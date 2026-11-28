@@ -19,7 +19,11 @@ const graph = graphOf(REGISTRY);
 
 describe('discovery: what matched, by evidence class', () => {
 	it('tells a name, a declared capability and a keyword apart', () => {
-		expect(discover(REGISTRY, 'rate limiting')[0]).toMatchObject({ id: 'rate-limiting', evidence: 'name', exact: true });
+		expect(discover(REGISTRY, 'rate limiting')[0]).toMatchObject({
+			id: 'rate-limiting',
+			evidence: 'name',
+			exact: true,
+		});
 		expect(discover(REGISTRY, 'grounded answers')[0]).toMatchObject({
 			id: 'layered-rag',
 			evidence: 'capability',
@@ -70,7 +74,9 @@ describe('exact-id planning', () => {
 		expect(a.text).toBe(b.text);
 		// Shared parts appear once, with every reason kept.
 		expect(steps(a.text).filter((id) => id === 'rate-limiting')).toHaveLength(1);
-		expect(a.text).toMatch(/`hosted-mcp` builds on it; `mcp-authorization` builds on it|`mcp-authorization` builds on it; `hosted-mcp` builds on it/);
+		expect(a.text).toMatch(
+			/`hosted-mcp` builds on it; `mcp-authorization` builds on it|`mcp-authorization` builds on it; `hosted-mcp` builds on it/,
+		);
 	});
 
 	it('adds nothing outside the adoption closure of the ids', () => {
@@ -121,10 +127,16 @@ describe('explicit requests and optional constituents', () => {
 		const open = plan({ ids: ['asset-production-pipeline'] }).text;
 		expect(steps(open)).not.toContain('hosted-mcp');
 		expect(open).toContain('**Open decisions**');
-		const settled = plan({ ids: ['asset-production-pipeline'], conditions: [{ id: condition, state: 'satisfied' }] }).text;
+		const settled = plan({
+			ids: ['asset-production-pipeline'],
+			conditions: [{ id: condition, state: 'satisfied' }],
+		}).text;
 		expect(steps(settled)).toContain('hosted-mcp');
 		expect(settled).toContain(`required because \`${condition}\` is satisfied`);
-		const wrongKey = plan({ ids: ['asset-production-pipeline'], conditions: [{ id: 'hosted-mcp', state: 'satisfied' }] });
+		const wrongKey = plan({
+			ids: ['asset-production-pipeline'],
+			conditions: [{ id: 'hosted-mcp', state: 'satisfied' }],
+		});
 		expect(steps(wrongKey.text)).not.toContain('hosted-mcp');
 		expect(wrongKey.text).toContain('Condition `hosted-mcp` is not met by this plan (ignored).');
 	});
@@ -150,7 +162,9 @@ describe('target fitness', () => {
 	it('missing mandatory infrastructure blocks the step and names what stands on it', () => {
 		const text = plan({ ids: ['hosted-mcp'], target_lacks: ['key-value-store'] }).text;
 		expect(text).toContain('1 blocked');
-		expect(section(text, 'Blocked')).toContain('`rate-limiting` needs key-value-store, which the target lacks; affects `hosted-mcp`');
+		expect(section(text, 'Blocked')).toContain(
+			'`rate-limiting` needs key-value-store, which the target lacks; affects `hosted-mcp`',
+		);
 	});
 
 	it('missing information is unknown, not absent', () => {

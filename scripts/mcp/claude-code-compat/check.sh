@@ -5,7 +5,7 @@
 # Runs on the HOST, where Claude Code is installed and signed in. For each transport (stdio, http)
 # and each field set (none = control, title, readOnlyHint, both) it starts the annotated fixture
 # server, runs ONE headless Claude Code turn against it in isolation, and reads the session's
-# `system/init` event: did the server connect, and how many of its eight tools did the client keep?
+# `system/init` event: did the server connect, and how many of its nine tools did the client keep?
 #
 #   scripts/mcp/claude-code-compat/check.sh            # list check (one tiny turn per case)
 #   scripts/mcp/claude-code-compat/check.sh --call     # also have the model call one tool per case
@@ -115,13 +115,13 @@ run_case() {
 		result="$(grep '"type":"result"' "$transcript" | tail -1 | grep -o '"result":"[^"]*"' | head -1 | sed 's/"result":"//;s/"$//' | cut -c1-120 || true)"
 		echo "       no call: ${result:-the turn ended without a result}" | tee -a "$OUT/summary.txt"
 	fi
-	[[ "$fields" != none || ( "$status" == connected && "$tools" == 8 && "$called" != no ) ]]
+	[[ "$fields" != none || ( "$status" == connected && "$tools" == 9 && "$called" != no ) ]]
 }
 
 {
 	echo "Claude Code: $(claude --version 2>/dev/null || echo unknown)"
 	echo "Fixture runtime: $RUNTIME   Date: $(date -u +%Y-%m-%dT%H:%MZ)   Repo HEAD: $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
-	echo "Pass = status connected and tools 8. 'none' is the control."
+	echo "Pass = status connected and tools 9. 'none' is the control."
 } | tee "$OUT/summary.txt"
 
 control_ok=1

@@ -85,6 +85,10 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   transports; Claude Code compat kit run in the cloud (ApeDevil's local run remains B1).
 - **Decision gate:** D-07 (controlled capability vocabulary) decided on these numbers.
 - **Checkpoint:** side-by-side plans before and after for every benchmark scenario.
+- **Status (2026-11-28):** implemented, at its checkpoint ([slice-4.md](./slice-4.md)). Dev and holdout targets met;
+  the fresh independent evaluation misses precision and recall on natural-language requests (exact-id plans
+  correct). D-07: keep capabilities free text. Proposed next: a description-only match never selects alone, a
+  paraphrase discovery lane, and a new blind set — each needs authorization.
 
 ## Slice 5 — Evidence model and derived maturity
 - **Objective:** maturity means what it says (D-08 as adjusted).

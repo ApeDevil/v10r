@@ -219,12 +219,16 @@ function mentioned(text: string, ids: string[]): string[] {
 /** The original golden answers: revised expectations with every recorded correction reverted. */
 function expectationsFor(fixture: Fixture, which: 'original' | 'revised'): Scenario[] {
 	if (which === 'revised') return fixture.scenarios;
-	const added = new Set((fixture.changes ?? []).filter((change) => change.kind === 'added').map((change) => change.scenario));
+	const added = new Set(
+		(fixture.changes ?? []).filter((change) => change.kind === 'added').map((change) => change.scenario),
+	);
 	return fixture.scenarios
 		.filter((scenario) => !added.has(scenario.id))
 		.map((scenario) => {
 			const original = structuredClone(scenario) as unknown as Record<string, unknown>;
-			const own = (fixture.changes ?? []).filter((change) => change.scenario === scenario.id && change.kind === 'golden');
+			const own = (fixture.changes ?? []).filter(
+				(change) => change.scenario === scenario.id && change.kind === 'golden',
+			);
 			for (const change of own.reverse()) {
 				const path = (change.field ?? '').split('.');
 				let node = original;

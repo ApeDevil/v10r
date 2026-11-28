@@ -176,7 +176,8 @@ export function select(registry: Registry, request: string): Selection {
 			request,
 			status: 'ambiguous',
 			candidates: [best, ...rest].slice(0, 4),
-			reason: 'no record names it or declares it as a capability or keyword, and the best description match covers only part of the request',
+			reason:
+				'no record names it or declares it as a capability or keyword, and the best description match covers only part of the request',
 		};
 	}
 	// When the leader stands on another record that declares the same evidence, that record is

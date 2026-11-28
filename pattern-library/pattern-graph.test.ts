@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest';
 import {
 	type Adoption,
 	type AdoptionContext,
-	compositionCondition as cond,
 	type ConditionDecisions,
+	compositionCondition as cond,
 	needCondition,
-	patternGraph,
 	type Proposal,
+	patternGraph,
 	type ResolvedNeed,
 } from './pattern-graph.ts';
 import type { Assumption, Constituent, NeedEntry, PatternRecord, Registry, RelationshipRef } from './schema.ts';

@@ -1,6 +1,6 @@
 {
-	"registryDigest": "645006606b7c9657",
-	"patterns": 170,
+	"registryDigest": "5763b3ac186c316e",
+	"patterns": 171,
 	"relevance": {
 		"dev": {
 			"queries": 66,
@@ -39,92 +39,92 @@
 				"g17 \"map with countries shaded by value\" → top translated-database-content, want data-visualization",
 				"g18 \"check if a username is taken while the user types, without hammering the server on every keystroke\" → top dynamic-attributes, want validation-timing",
 				"g35 \"one-to-one video calls between users in the browser\" (missing) → returned 76, top agentic-parametric-modeling",
-				"g37 \"bulk import customers from a CSV file with a column-mapping step\" (missing) → returned 47, top pim-sheet-transform"
+				"g37 \"bulk import customers from a CSV file with a column-mapping step\" (missing) → returned 48, top pim-sheet-transform"
 			]
 		}
 	},
 	"plans": [
 		{
 			"id": "p01",
-			"steps": 2,
-			"requiredCovered": "2/2",
+			"steps": 0,
+			"requiredCovered": "0/2",
 			"extra": [],
-			"tokens": 1680
+			"tokens": 673
 		},
 		{
 			"id": "p02",
-			"steps": 4,
-			"requiredCovered": "4/4",
+			"steps": 0,
+			"requiredCovered": "0/4",
 			"extra": [],
-			"tokens": 2693
+			"tokens": 769
 		},
 		{
 			"id": "p03",
-			"steps": 3,
-			"requiredCovered": "3/3",
+			"steps": 0,
+			"requiredCovered": "0/3",
 			"extra": [],
-			"tokens": 2046
+			"tokens": 799
 		},
 		{
 			"id": "p04",
-			"steps": 2,
-			"requiredCovered": "2/2",
+			"steps": 0,
+			"requiredCovered": "0/2",
 			"extra": [],
-			"tokens": 922
+			"tokens": 455
 		},
 		{
 			"id": "p05",
-			"steps": 7,
-			"requiredCovered": "7/7",
+			"steps": 0,
+			"requiredCovered": "0/7",
 			"extra": [],
-			"tokens": 3717
+			"tokens": 1029
 		}
 	],
 	"responseTokens": {
-		"toolsList": 2450,
+		"toolsList": 3156,
 		"search_patterns": {
 			"mean": 708,
-			"p50": 685,
+			"p50": 714,
 			"p95": 1110,
 			"max": 1248
 		},
 		"trace_capability": {
-			"mean": 1063,
-			"p50": 1128,
-			"p95": 1950,
-			"max": 2495
+			"mean": 1103,
+			"p50": 1179,
+			"p95": 1976,
+			"max": 2539
 		},
 		"get_pattern_all": {
-			"mean": 562,
+			"mean": 564,
 			"p50": 336,
-			"p95": 1445,
+			"p95": 1414,
 			"max": 3422
 		},
 		"get_pattern_deep": {
-			"mean": 1026,
+			"mean": 1020,
 			"p50": 934,
 			"p95": 1596,
 			"max": 3422
 		},
 		"recommend_emulation_plan": {
-			"mean": 2212,
-			"p50": 2046,
-			"p95": 3717,
-			"max": 3717
+			"mean": 745,
+			"p50": 769,
+			"p95": 1029,
+			"max": 1029
 		}
 	},
 	"latency": {
 		"search_patterns": {
-			"p50us": 155,
-			"p95us": 315
+			"p50us": 222,
+			"p95us": 500
 		},
 		"get_pattern": {
-			"p50us": 6,
-			"p95us": 20
+			"p50us": 8,
+			"p95us": 30
 		},
 		"recommend_emulation_plan": {
-			"p50us": 367,
-			"p95us": 735
+			"p50us": 936,
+			"p95us": 3502
 		}
 	},
 	"workflows": {
@@ -133,7 +133,7 @@
 				"id": "w1-fit-check",
 				"task": "Decide whether the cache-stampede pattern fits a target project that runs Postgres but no Redis.",
 				"calls": 3,
-				"tokens": 2680,
+				"tokens": 2692,
 				"errors": 0
 			},
 			{
@@ -161,28 +161,28 @@
 				"id": "w5-invariants-of-three",
 				"task": "Collect the invariants of three already-known patterns before a review.",
 				"calls": 3,
-				"tokens": 3078,
+				"tokens": 3108,
 				"errors": 0
 			},
 			{
 				"id": "w6-browse-category",
 				"task": "List what the velocity-data category offers.",
 				"calls": 2,
-				"tokens": 1138,
+				"tokens": 1167,
 				"errors": 0
 			},
 			{
 				"id": "w7-plan-two-capabilities",
 				"task": "Build a plan for background jobs + grounded retrieval in a target with Postgres but no pgvector.",
 				"calls": 1,
-				"tokens": 1723,
+				"tokens": 716,
 				"errors": 0
 			},
 			{
 				"id": "w8-emulate-one",
 				"task": "Find, ground and start emulating the jobs pattern: card plus the runner entry point.",
 				"calls": 3,
-				"tokens": 2341,
+				"tokens": 2371,
 				"errors": 0
 			}
 		],
@@ -219,21 +219,21 @@
 				"id": "w5-invariants-of-three",
 				"task": "Collect the invariants of three already-known patterns before a review.",
 				"calls": 1,
-				"tokens": 1141,
+				"tokens": 1172,
 				"errors": 0
 			},
 			{
 				"id": "w6-browse-category",
 				"task": "List what the velocity-data category offers.",
 				"calls": 1,
-				"tokens": 440,
+				"tokens": 469,
 				"errors": 0
 			},
 			{
 				"id": "w7-plan-two-capabilities",
 				"task": "Build a plan for background jobs + grounded retrieval in a target with Postgres but no pgvector.",
 				"calls": 1,
-				"tokens": 1806,
+				"tokens": 748,
 				"errors": 0
 			},
 			{
@@ -249,7 +249,7 @@
 				"id": "w7-plan-two-capabilities",
 				"task": "Build a plan for background jobs + grounded retrieval in a target with Postgres but no pgvector.",
 				"calls": 2,
-				"tokens": 1745,
+				"tokens": 1875,
 				"errors": 0
 			}
 		]
@@ -259,392 +259,392 @@
 			"id": "w1-fit-check",
 			"direct-baseline": {
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 113,
-				"resultTokens": 2567,
-				"intermediateTokens": 1430,
-				"total": 5130,
-				"totalWithCachedDefinitions": 2925
+				"resultTokens": 2579,
+				"intermediateTokens": 1442,
+				"total": 5848,
+				"totalWithCachedDefinitions": 3008
 			},
 			"direct-progressive": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 47,
 				"resultTokens": 301,
 				"intermediateTokens": 0,
-				"total": 2798,
-				"totalWithCachedDefinitions": 593
+				"total": 3504,
+				"totalWithCachedDefinitions": 664
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 60,
 				"resultTokens": 301,
 				"intermediateTokens": 0,
-				"total": 2377,
-				"totalWithCachedDefinitions": 563
+				"total": 2954,
+				"totalWithCachedDefinitions": 620
 			},
 			"discovery": {
 				"calls": 2,
 				"definitionTokens": 84,
 				"callTokens": 86,
-				"resultTokens": 1234,
-				"intermediateTokens": 933,
-				"total": 1404,
-				"totalWithCachedDefinitions": 1328
+				"resultTokens": 1322,
+				"intermediateTokens": 1021,
+				"total": 1492,
+				"totalWithCachedDefinitions": 1416
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 47,
 				"resultTokens": 301,
 				"intermediateTokens": 0,
-				"total": 2798,
-				"totalWithCachedDefinitions": 593
+				"total": 3504,
+				"totalWithCachedDefinitions": 664
 			}
 		},
 		{
 			"id": "w2-pick-between-candidates",
 			"direct-baseline": {
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 111,
 				"resultTokens": 2394,
 				"intermediateTokens": 1525,
-				"total": 4955,
-				"totalWithCachedDefinitions": 2750
+				"total": 5661,
+				"totalWithCachedDefinitions": 2821
 			},
 			"direct-progressive": {
 				"calls": 2,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 79,
 				"resultTokens": 1371,
 				"intermediateTokens": 502,
-				"total": 3900,
-				"totalWithCachedDefinitions": 1695
+				"total": 4606,
+				"totalWithCachedDefinitions": 1766
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 71,
 				"resultTokens": 869,
 				"intermediateTokens": 0,
-				"total": 2956,
-				"totalWithCachedDefinitions": 1142
+				"total": 3533,
+				"totalWithCachedDefinitions": 1199
 			},
 			"discovery": {
 				"calls": 4,
 				"definitionTokens": 84,
 				"callTokens": 157,
-				"resultTokens": 3157,
-				"intermediateTokens": 2288,
-				"total": 3398,
-				"totalWithCachedDefinitions": 3322
+				"resultTokens": 3335,
+				"intermediateTokens": 2466,
+				"total": 3576,
+				"totalWithCachedDefinitions": 3500
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 2,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 79,
 				"resultTokens": 1371,
 				"intermediateTokens": 502,
-				"total": 3900,
-				"totalWithCachedDefinitions": 1695
+				"total": 4606,
+				"totalWithCachedDefinitions": 1766
 			}
 		},
 		{
 			"id": "w3-read-kernel-function",
 			"direct-baseline": {
 				"calls": 2,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 87,
 				"resultTokens": 2169,
 				"intermediateTokens": 1110,
-				"total": 4706,
-				"totalWithCachedDefinitions": 2501
+				"total": 5412,
+				"totalWithCachedDefinitions": 2572
 			},
 			"direct-progressive": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 47,
 				"resultTokens": 1285,
 				"intermediateTokens": 0,
-				"total": 3782,
-				"totalWithCachedDefinitions": 1577
+				"total": 4488,
+				"totalWithCachedDefinitions": 1648
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 60,
 				"resultTokens": 1285,
 				"intermediateTokens": 0,
-				"total": 3361,
-				"totalWithCachedDefinitions": 1547
+				"total": 3938,
+				"totalWithCachedDefinitions": 1604
 			},
 			"discovery": {
 				"calls": 2,
 				"definitionTokens": 84,
 				"callTokens": 86,
-				"resultTokens": 2172,
-				"intermediateTokens": 887,
-				"total": 2342,
-				"totalWithCachedDefinitions": 2266
+				"resultTokens": 2260,
+				"intermediateTokens": 975,
+				"total": 2430,
+				"totalWithCachedDefinitions": 2354
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 47,
 				"resultTokens": 1285,
 				"intermediateTokens": 0,
-				"total": 3782,
-				"totalWithCachedDefinitions": 1577
+				"total": 4488,
+				"totalWithCachedDefinitions": 1648
 			}
 		},
 		{
 			"id": "w4-read-doc-section",
 			"direct-baseline": {
 				"calls": 2,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 86,
 				"resultTokens": 2660,
 				"intermediateTokens": 1275,
-				"total": 5196,
-				"totalWithCachedDefinitions": 2991
+				"total": 5902,
+				"totalWithCachedDefinitions": 3062
 			},
 			"direct-progressive": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 49,
 				"resultTokens": 568,
 				"intermediateTokens": 0,
-				"total": 3067,
-				"totalWithCachedDefinitions": 862
+				"total": 3773,
+				"totalWithCachedDefinitions": 933
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 63,
 				"resultTokens": 568,
 				"intermediateTokens": 0,
-				"total": 2647,
-				"totalWithCachedDefinitions": 833
+				"total": 3224,
+				"totalWithCachedDefinitions": 890
 			},
 			"discovery": {
 				"calls": 2,
 				"definitionTokens": 84,
 				"callTokens": 88,
-				"resultTokens": 1455,
-				"intermediateTokens": 887,
-				"total": 1627,
-				"totalWithCachedDefinitions": 1551
+				"resultTokens": 1543,
+				"intermediateTokens": 975,
+				"total": 1715,
+				"totalWithCachedDefinitions": 1639
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 49,
 				"resultTokens": 568,
 				"intermediateTokens": 0,
-				"total": 3067,
-				"totalWithCachedDefinitions": 862
+				"total": 3773,
+				"totalWithCachedDefinitions": 933
 			}
 		},
 		{
 			"id": "w5-invariants-of-three",
 			"direct-baseline": {
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 111,
-				"resultTokens": 2967,
-				"intermediateTokens": 1716,
-				"total": 5528,
-				"totalWithCachedDefinitions": 3323
+				"resultTokens": 2997,
+				"intermediateTokens": 1728,
+				"total": 6264,
+				"totalWithCachedDefinitions": 3424
 			},
 			"direct-progressive": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 54,
-				"resultTokens": 1087,
+				"resultTokens": 1118,
 				"intermediateTokens": 0,
-				"total": 3591,
-				"totalWithCachedDefinitions": 1386
+				"total": 4328,
+				"totalWithCachedDefinitions": 1488
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 66,
-				"resultTokens": 1087,
+				"resultTokens": 1118,
 				"intermediateTokens": 0,
-				"total": 3169,
-				"totalWithCachedDefinitions": 1355
+				"total": 3777,
+				"totalWithCachedDefinitions": 1443
 			},
 			"discovery": {
 				"calls": 2,
 				"definitionTokens": 84,
 				"callTokens": 93,
-				"resultTokens": 1941,
-				"intermediateTokens": 854,
-				"total": 2118,
-				"totalWithCachedDefinitions": 2042
+				"resultTokens": 2060,
+				"intermediateTokens": 942,
+				"total": 2237,
+				"totalWithCachedDefinitions": 2161
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 54,
-				"resultTokens": 1087,
+				"resultTokens": 1118,
 				"intermediateTokens": 0,
-				"total": 3591,
-				"totalWithCachedDefinitions": 1386
+				"total": 4328,
+				"totalWithCachedDefinitions": 1488
 			}
 		},
 		{
 			"id": "w6-browse-category",
 			"direct-baseline": {
 				"calls": 2,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 94,
-				"resultTokens": 1044,
+				"resultTokens": 1073,
 				"intermediateTokens": 269,
-				"total": 3588,
-				"totalWithCachedDefinitions": 1383
+				"total": 4323,
+				"totalWithCachedDefinitions": 1483
 			},
 			"direct-progressive": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 45,
-				"resultTokens": 395,
+				"resultTokens": 424,
 				"intermediateTokens": 0,
-				"total": 2890,
-				"totalWithCachedDefinitions": 685
+				"total": 3625,
+				"totalWithCachedDefinitions": 785
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 58,
-				"resultTokens": 395,
+				"resultTokens": 424,
 				"intermediateTokens": 0,
-				"total": 2469,
-				"totalWithCachedDefinitions": 655
+				"total": 3075,
+				"totalWithCachedDefinitions": 741
 			},
 			"discovery": {
 				"calls": 2,
 				"definitionTokens": 84,
 				"callTokens": 84,
-				"resultTokens": 1328,
-				"intermediateTokens": 933,
-				"total": 1496,
-				"totalWithCachedDefinitions": 1420
+				"resultTokens": 1445,
+				"intermediateTokens": 1021,
+				"total": 1613,
+				"totalWithCachedDefinitions": 1537
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 45,
-				"resultTokens": 395,
+				"resultTokens": 424,
 				"intermediateTokens": 0,
-				"total": 2890,
-				"totalWithCachedDefinitions": 685
+				"total": 3625,
+				"totalWithCachedDefinitions": 785
 			}
 		},
 		{
 			"id": "w7-plan-two-capabilities",
 			"direct-baseline": {
 				"calls": 1,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 43,
-				"resultTokens": 1680,
+				"resultTokens": 673,
 				"intermediateTokens": 0,
-				"total": 4173,
-				"totalWithCachedDefinitions": 1968
+				"total": 3872,
+				"totalWithCachedDefinitions": 1032
 			},
 			"direct-progressive": {
-				"calls": 2,
-				"definitionTokens": 2450,
-				"callTokens": 105,
-				"resultTokens": 1640,
-				"intermediateTokens": 568,
-				"total": 4195,
-				"totalWithCachedDefinitions": 1990
+				"calls": 1,
+				"definitionTokens": 3156,
+				"callTokens": 50,
+				"resultTokens": 698,
+				"intermediateTokens": 0,
+				"total": 3904,
+				"totalWithCachedDefinitions": 1064
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
-				"callTokens": 99,
-				"resultTokens": 1072,
+				"definitionTokens": 2593,
+				"callTokens": 65,
+				"resultTokens": 698,
 				"intermediateTokens": 0,
-				"total": 3187,
-				"totalWithCachedDefinitions": 1373
+				"total": 3356,
+				"totalWithCachedDefinitions": 1022
 			},
 			"discovery": {
-				"calls": 4,
+				"calls": 2,
 				"definitionTokens": 84,
-				"callTokens": 183,
-				"resultTokens": 3539,
-				"intermediateTokens": 2467,
-				"total": 3806,
-				"totalWithCachedDefinitions": 3730
+				"callTokens": 89,
+				"resultTokens": 2329,
+				"intermediateTokens": 1631,
+				"total": 2502,
+				"totalWithCachedDefinitions": 2426
 			},
 			"hybrid": {
 				"rule": "direct",
-				"calls": 2,
-				"definitionTokens": 2450,
-				"callTokens": 105,
-				"resultTokens": 1640,
-				"intermediateTokens": 568,
-				"total": 4195,
-				"totalWithCachedDefinitions": 1990
+				"calls": 1,
+				"definitionTokens": 3156,
+				"callTokens": 50,
+				"resultTokens": 698,
+				"intermediateTokens": 0,
+				"total": 3904,
+				"totalWithCachedDefinitions": 1064
 			}
 		},
 		{
 			"id": "w8-emulate-one",
 			"direct-baseline": {
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 113,
-				"resultTokens": 2228,
-				"intermediateTokens": 1779,
-				"total": 4791,
-				"totalWithCachedDefinitions": 2586
+				"resultTokens": 2258,
+				"intermediateTokens": 1809,
+				"total": 5527,
+				"totalWithCachedDefinitions": 2687
 			},
 			"direct-progressive": {
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 125,
 				"resultTokens": 1688,
 				"intermediateTokens": 1357,
-				"total": 4263,
-				"totalWithCachedDefinitions": 2058
+				"total": 4969,
+				"totalWithCachedDefinitions": 2129
 			},
 			"code-mode": {
 				"calls": 1,
-				"definitionTokens": 2016,
+				"definitionTokens": 2593,
 				"callTokens": 98,
 				"resultTokens": 331,
 				"intermediateTokens": 0,
-				"total": 2445,
-				"totalWithCachedDefinitions": 631
+				"total": 3022,
+				"totalWithCachedDefinitions": 688
 			},
 			"discovery": {
 				"calls": 6,
 				"definitionTokens": 84,
 				"callTokens": 242,
-				"resultTokens": 4361,
-				"intermediateTokens": 4030,
-				"total": 4687,
-				"totalWithCachedDefinitions": 4611
+				"resultTokens": 4627,
+				"intermediateTokens": 4296,
+				"total": 4953,
+				"totalWithCachedDefinitions": 4877
 			},
 			"hybrid": {
 				"rule": "direct",
 				"calls": 3,
-				"definitionTokens": 2450,
+				"definitionTokens": 3156,
 				"callTokens": 125,
 				"resultTokens": 1688,
 				"intermediateTokens": 1357,
-				"total": 4263,
-				"totalWithCachedDefinitions": 2058
+				"total": 4969,
+				"totalWithCachedDefinitions": 2129
 			}
 		}
 	],
@@ -652,68 +652,68 @@
 		"rows": [
 			{
 				"tools": 8,
-				"definitionTokens": 2450,
-				"direct-progressive": 28486,
-				"code-mode": 22611,
-				"discovery": 20878,
-				"hybrid": 28486,
+				"definitionTokens": 2976,
+				"direct-progressive": 31757,
+				"code-mode": 25799,
+				"discovery": 20989,
+				"hybrid": 31757,
 				"cachedDefinitions": {
-					"direct-progressive": 10846,
-					"code-mode": 8099,
-					"discovery": 20270,
-					"hybrid": 10846
+					"direct-progressive": 10333,
+					"code-mode": 8103,
+					"discovery": 20381,
+					"hybrid": 10333
 				}
 			},
 			{
 				"tools": 32,
-				"definitionTokens": 9879,
-				"direct-progressive": 87918,
-				"code-mode": 70051,
-				"discovery": 20932,
-				"hybrid": 24606,
+				"definitionTokens": 11441,
+				"direct-progressive": 99477,
+				"code-mode": 79759,
+				"discovery": 20670,
+				"hybrid": 25308,
 				"cachedDefinitions": {
-					"direct-progressive": 16790,
-					"code-mode": 12843,
-					"discovery": 20324,
-					"hybrid": 16923
+					"direct-progressive": 17101,
+					"code-mode": 13495,
+					"discovery": 20062,
+					"hybrid": 16493
 				}
 			},
 			{
 				"tools": 128,
-				"definitionTokens": 39621,
-				"direct-progressive": 325854,
-				"code-mode": 259987,
-				"discovery": 20953,
-				"hybrid": 48364,
+				"definitionTokens": 45168,
+				"direct-progressive": 369293,
+				"code-mode": 296351,
+				"discovery": 20570,
+				"hybrid": 52310,
 				"cachedDefinitions": {
-					"direct-progressive": 40582,
-					"code-mode": 31835,
-					"discovery": 20345,
-					"hybrid": 19313
+					"direct-progressive": 44085,
+					"code-mode": 35159,
+					"discovery": 19962,
+					"hybrid": 19129
 				}
 			},
 			{
 				"tools": 512,
-				"definitionTokens": 158685,
-				"direct-progressive": 1278366,
-				"code-mode": 1020499,
-				"discovery": 20965,
-				"hybrid": 143437,
+				"definitionTokens": 181628,
+				"direct-progressive": 1460973,
+				"code-mode": 1172879,
+				"discovery": 20606,
+				"hybrid": 161901,
 				"cachedDefinitions": {
-					"direct-progressive": 135838,
-					"code-mode": 107883,
-					"discovery": 20357,
-					"hybrid": 28828
+					"direct-progressive": 153253,
+					"code-mode": 122807,
+					"discovery": 19998,
+					"hybrid": 30110
 				}
 			}
 		],
 		"crossover": {
-			"code-mode": 8,
-			"discovery": 8
+			"code-mode": 9,
+			"discovery": 9
 		},
 		"crossoverWithCachedDefinitions": {
-			"code-mode": 8,
-			"discovery": 47
+			"code-mode": 9,
+			"discovery": 43
 		}
 	}
 }

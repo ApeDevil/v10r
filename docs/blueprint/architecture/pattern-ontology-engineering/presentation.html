@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 3 checkpoint</div>
+  <div class="brand">POE · Slice 4 checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice4">Slice 4 result</a>
   <a href="#slice3">Slice 3 result</a>
   <a href="#slice2">Slice 2 result</a>
   <a href="#slice1">Slice 1 result</a>
@@ -87,6 +88,32 @@ ol.steps li.opt{color:var(--muted)}
 </nav>
 <main id="main"></main>
 </div>
+
+<template id="t-slice4"><section>
+  <div class="eyebrow">Slice 4 · graph correctness, a three-stage planner, a fresh evaluation · checkpoint</div>
+  <h2>Exact plans are right. Natural-language selection does not yet generalize.</h2>
+  <p>Conditions are now keyed by the relationship that states them; a satisfied condition makes a conditional part required but never selects an optional one; references no longer suppress inherited edges; a specialization must keep every obligation of its generalization. The planner runs in three stages: <b>discovery</b> (evidence: name, capability, keyword, text), <b>selection</b> (one record or an explicit ambiguity, never a runner-up) and <b>assembly</b> (deterministic, through the one graph). Hosted MCP, offline MCP and Vely share one query layer, now including <code>explore_patterns</code>.</p>
+  <div class="grid">
+    <div class="panel stat"><b>100 / 100</b><span>dev and holdout precision / recall (targets met)</span></div>
+    <div class="panel stat"><b>61.5 / 36.4</b><span>fresh precision / recall: written after the freeze, scored once</span></div>
+    <div class="panel stat"><b>2 / 2</b><span>fresh exact-id plans fully correct</span></div>
+    <div class="panel stat"><b>−66%</b><span>plan size (≈2212 → 756 tokens); retrieval accuracy unchanged</span></div>
+    <div class="panel stat"><b>1 new record</b><span><code>asset-production-engine</code>: MCP 3D specialized a pipeline whose store and provenance it refuses</span></div>
+    <div class="panel stat"><b>0 rows changed</b><span>telemetry attributed at read time (rename, merge; split ambiguous; retire kept)</span></div>
+  </div>
+  <h3>Results, kept apart</h3>
+  <div class="panel scroll"><table><thead><tr><th>Metric</th><th class="num">Target</th><th class="num">Slice 3</th><th class="num">Dev</th><th class="num">Holdout</th><th class="num">Exposed (H5)</th><th class="num">Fresh</th></tr></thead><tbody><tr><td>Step precision %</td><td class="num">≥ 90</td><td class="num">63</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num"><b style="color:var(--bad)">61.5</b></td></tr><tr><td>Step recall %</td><td class="num">100</td><td class="num">77.3</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num"><b style="color:var(--bad)">36.4</b></td></tr><tr><td>Required infrastructure recall %</td><td class="num">100</td><td class="num">—</td><td class="num">100</td><td class="num">100</td><td class="num">n/a</td><td class="num"><b style="color:var(--bad)">36.4</b></td></tr><tr><td>Spurious required needs</td><td class="num">0</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><b style="color:var(--bad)">1</b></td></tr><tr><td>Optional coverage %</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">100</td></tr><tr><td>Pin preservation %</td><td class="num">100</td><td class="num">0</td><td class="num">100</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr><tr><td>Capability selection %</td><td class="num">—</td><td class="num">—</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">16.7</td></tr><tr><td>Largest plan ≈ tokens</td><td class="num">≤ 8k</td><td class="num">—</td><td class="num">998</td><td class="num">879</td><td class="num">1059</td><td class="num">1025</td></tr></tbody></table></div>
+  <p class="eyebrow">Dev and holdout measure the design: holdout capabilities were seen while designing selection, and H5 while reviewing stale-while-revalidate. Only the fresh set measures generalization.</p>
+  <h3>Fresh evaluation, per scenario</h3>
+  <div class="panel scroll"><table><thead><tr><th>Id</th><th>Request</th><th>Plan</th></tr></thead><tbody><tr><td class="mono">F1</td><td>sign in with Face ID / security key; re-ask an authenticator code</td><td><span class="pill high">unmatched / ambiguous (vocabulary gap)</span></td></tr><tr><td class="mono">F2</td><td>short message after save, with undo</td><td><span class="pill medium">unmatched — toasts was the closest overlap</span></td></tr><tr><td class="mono">F3</td><td>throttle repeated requests per IP or email</td><td><span class="pill good">rate-limiting ✓</span></td></tr><tr><td class="mono">F4</td><td>markdown articles with drafts and languages; reader remarks</td><td><span class="pill high">wrong record (provenance-record) + unmatched</span></td></tr><tr><td class="mono">F5</td><td>profile picture upload, resized, in a bucket</td><td><span class="pill medium">unmatched — file-uploads was the closest overlap</span></td></tr><tr><td class="mono">F6</td><td>wipe user data older than N days</td><td><span class="pill high">unmatched (vocabulary gap)</span></td></tr><tr><td class="mono">F7</td><td>add to home screen; friendly offline page</td><td><span class="pill high">wrong record (external-service-runtime) + unmatched</span></td></tr><tr><td class="mono">F8</td><td>first-party pageviews; signup-step conversion</td><td><span class="pill medium">pageview-collector ✓, funnels unmatched</span></td></tr><tr><td class="mono">F9</td><td>make my app feel faster (ambiguous)</td><td><span class="pill medium">nothing adopted, no candidates named</span></td></tr><tr><td class="mono">F10</td><td>keep bots from spamming signup (ambiguous)</td><td><span class="pill medium">nothing adopted, one candidate named</span></td></tr><tr><td class="mono">F11</td><td>ids: desk-spreadsheet-panel, desk-explorer</td><td><span class="pill good">3/3 ✓</span></td></tr><tr><td class="mono">F12</td><td>ids: stale-while-revalidate</td><td><span class="pill good">3/3 ✓</span></td></tr></tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Causes:</b> a vocabulary gap between users' words and records' words (shared by search_patterns); a conservative rule that refuses a correct but weak top candidate; description-only evidence that adopted two wrong records.</li>
+    <li><b>Proposed, not applied:</b> description-only matches never select alone; a paraphrase discovery lane; a new blind set. Tuning against this set is forbidden.</li>
+    <li><b>D-07:</b> keep capabilities free text — a controlled vocabulary would not have fixed one miss. One capability collision to lint.</li>
+    <li><b>Questioned relationships</b> (unverified): funnels → pageview-collector, desk panels → desk-panel-menus, pageview-collector's undeclared parts.</li>
+    <li><b>Release:</b> RAG, corpus map and cached pages must stop serving obsolete ids before the deployment counts as complete.</li>
+  </ul></div>
+</section></template>
 
 <template id="t-slice3"><section>
   <div class="eyebrow">Slice 3 · typed relationships, recursive composition, one graph module · checkpoint</div>
@@ -167,9 +194,9 @@ ol.steps li.opt{color:var(--muted)}
 </section></template>
 
 <template id="t-overview"><section>
-  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1 and 2 accepted · Slice 3 implemented, awaiting review</div>
+  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–3 accepted · Slice 4 implemented, at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 and 2 are accepted; Slice 3 (typed relationships, recursive composition, scoped assumptions, one graph module) is on the branch and stopped at its checkpoint; see <a href="#slice3">Slice 3 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 3 are accepted; Slice 4 (graph correctness, a three-stage planner, MCP and Vely alignment, a fresh evaluation) is on the branch and stopped at its checkpoint; see <a href="#slice4">Slice 4 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -379,7 +406,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

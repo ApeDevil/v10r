@@ -195,6 +195,21 @@ Where the implementation refines the text above, the implementation is the refer
 - **Deferred to Slice 4** (plan assembly): naming the number of other reason paths on a step (rule 1 lists all
   reasons, sorted, instead), and reporting a caller-excluded prerequisite as a conflict (rule 5's second half).
 
+### C.3.6 As implemented (Slice 4)
+
+- **A condition is identified by the declaration that states it**, never by its target:
+  `<whole>/composes/<part>` or `<declarer>/needs/<need>`. Two wholes that compose one part conditionally pose
+  two decisions. Identity, origin, state, selection and obligation are separate fields.
+- **Satisfied ≠ selected.** A satisfied condition makes a *conditional* part required; it never selects an
+  *optional* part (the caller selects it). Conditions conjoin along a path and are alternatives across paths;
+  a conditional pin stays conditional; an unknown condition stays visible.
+- **References never suppress inherited edges**; only a specialization's own adoption edge overrides one, and
+  it must bind at least as strongly as its generalization's (same `when` at the conditional level) — a
+  specialization keeps every obligation of its generalization. Validation enforces it.
+- **Existing and excluded records** are reached but not expanded; excluding a required record is a conflict,
+  reported, never resolved silently. Rule 5's second half (deferred in Slice 3) is implemented.
+- Planner stages, query contract and results: [slice-4.md](./slice-4.md).
+
 ### Considered and rejected
 
 | Candidate | Verdict | Reason |

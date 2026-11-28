@@ -955,7 +955,12 @@ function needText(need: ResolvedNeed, status: NeedStatus | null): string {
 		...(need.conflict ? [] : pins),
 		need.level === 'conditional' ? `when ${need.conditions.join('; or when ')}` : '',
 		need.level === 'optional' || need.level === 'implementation' ? (need.why ?? '') : '',
-		`from ${need.origins.map((origin) => `\`${origin}\``).join(', ')}`,
+		// Only the records that carry the need at its stated level: an open optional part's own needs
+		// (carried at optional level) must not read as a source of a required need.
+		`from ${[...new Set(need.sources.filter((source) => source.level === need.level).map((source) => source.origin))]
+			.sort()
+			.map((origin) => `\`${origin}\``)
+			.join(', ')}`,
 		status ? NEED_STATUS_TEXT[status] : '',
 	].filter((part) => part.length > 0);
 	return `${need.need} (${details.join('; ')})`;

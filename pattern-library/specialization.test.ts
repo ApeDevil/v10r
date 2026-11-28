@@ -66,7 +66,11 @@ describe('the reviewed specializations', () => {
 			'Stores are write-once and owner-scoped',
 		];
 		const now = [...record('asset-production-engine').invariants, ...record('asset-production-pipeline').invariants];
-		for (const start of before) expect(now.some((rule) => rule.startsWith(start)), start).toBe(true);
+		for (const start of before)
+			expect(
+				now.some((rule) => rule.startsWith(start)),
+				start,
+			).toBe(true);
 	});
 
 	it('the source-of-truth gates keep their non-empty controls; URL state is a kind of state management', () => {

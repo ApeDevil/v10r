@@ -54,8 +54,10 @@ lists *dependents*.
 **One tool, two readers.** The tool answers markdown *and* the same projection as
 `structuredContent`. The View renders the JSON; every other client reads the text. The JSON is
 complete on its own because Claude Code shows the model only `structuredContent` when both are
-present (mcp/README.md) — for this tool that costs readability, not information. The eight
-Pattern tools stay text-only; `outputSchema` is not declared (B1).
+present (mcp/README.md) — for this tool that costs readability, not information. The other
+eight Pattern tools stay text-only; `outputSchema` is not declared (B1). Since Slice 4 the tool's text
+answer lives in the shared query layer (`pattern-library/query.ts`), so the stdio server serves
+`explore_patterns` as text too; the hosted wrapper adds only the View and `structuredContent`.
 
 **The View computes nothing about the graph.** It renders the server's projection; picking a
 pattern calls `explore_patterns` again through `app.callServerTool`, and the first focus answer is

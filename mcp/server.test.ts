@@ -122,11 +122,10 @@ describe('tools', () => {
 		);
 		expect(result.isError).toBeUndefined();
 		const body = result.content[0]?.text ?? '';
-		expect(body).toContain('### Step 1: Grounded retrieval with a corpus map (`layered-rag`)');
-		expect(body).not.toMatch(/### Step \d+: .*\(`multi-client-core`\)/);
-		expect(body).toMatch(/- Assumes \(platform conventions[^\n]*`multi-client-core` for `layered-rag`/);
-		expect(body).toContain('Unmatched capabilities');
-		expect(body).toContain('quantum teleport');
+		expect(body).toContain('### 1. Implement: Grounded retrieval with a corpus map (`layered-rag`)');
+		expect(body).not.toMatch(/### \d+\. Implement: .*\(`multi-client-core`\)/);
+		expect(body).toMatch(/## Assumes \(platform conventions[^\n]*\n- `multi-client-core` for `layered-rag`/);
+		expect(body).toContain('"quantum teleport" → **unmatched**');
 	});
 
 	// The fitness block is how an agent rules a pattern OUT. A plan that lists steps without
@@ -135,14 +134,17 @@ describe('tools', () => {
 	test("recommend_emulation_plan carries each step's contraindications and the needs by level", () => {
 		const result = handleToolCall('recommend_emulation_plan', { capabilities: ['grounded answers', 'caching'] }, ctx);
 		const body = result.content[0]?.text ?? '';
-		expect(body).toContain('**Avoid when:**');
-		expect(body).toMatch(/- Required infrastructure: [a-z-]+(, [a-z-]+)*\./);
-		const needs = /- Required infrastructure: ([a-z, -]+)\./.exec(body)?.[1].split(', ') ?? [];
+		expect(body).toMatch(/\nAvoid when: .+/);
+		const line = /^- Required: (.+)\.$/m.exec(body)?.[1] ?? '';
+		const needs = [...line.matchAll(/(?:^|, )([a-z-]+) \(/g)].map((match) => match[1]);
 		expect(needs.length).toBe(new Set(needs).size);
 		expect(needs).toContain('vector-search');
 		// The shared cache tier is conditional, never stated as required.
 		expect(needs).not.toContain('key-value-store');
-		expect(body).toMatch(/- Conditional infrastructure: .*key-value-store/);
+		expect(body).toMatch(/^- Conditional \([^)]*\): .*key-value-store/m);
+		// A need is attributed only to the records that carry it at its stated level: the open
+		// optional graph tier is not a source of the required needs.
+		expect(line).not.toContain('`graph-rag`');
 	});
 
 	test('tool results are text-only — structuredContent hides text from Claude Code', () => {

@@ -1,94 +1,139 @@
 {
 	"expectations": "revised",
-	"scenarioChanges": 6,
+	"scenarioChanges": 9,
+	"scenarioFile": "pattern-library/bench/composition-scenarios.json",
 	"measuredAt": "2026-11-28",
-	"commit": "786b603-dirty",
-	"registryDigest": "645006606b7c9657",
+	"commit": "16d360d-dirty",
+	"registryDigest": "5763b3ac186c316e",
 	"totals": {
 		"design": {
 			"scenarios": 10,
-			"precision": 62.8,
-			"recall": 90,
-			"unnecessarySteps": 16,
-			"missingSteps": 3,
+			"precision": 100,
+			"recall": 100,
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
 			"optionalAsRequired": 0,
 			"optionalCoverage": 100,
 			"optionalOmitted": 0,
-			"needRecall": 91.3,
-			"levelAccuracy": 82.6,
+			"needRecall": 100,
+			"levelAccuracy": 100,
 			"conditionalPromoted": 0,
-			"requiredDowngraded": 3,
-			"pinPreservation": 0,
-			"spuriousNeeds": 4,
+			"requiredDowngraded": 0,
+			"pinPreservation": 100,
+			"spuriousNeeds": 0,
 			"factNeedRecall": 100,
 			"factLevelAccuracy": 100,
-			"planTokensEstimated": 7356
+			"requiredInfrastructureRecall": 100,
+			"capabilitySelection": 100,
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 5471,
+			"planTokensMax": 989
 		},
 		"holdout": {
-			"scenarios": 10,
-			"precision": 63.6,
-			"recall": 50,
-			"unnecessarySteps": 4,
-			"missingSteps": 7,
+			"scenarios": 9,
+			"precision": 100,
+			"recall": 100,
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
 			"optionalAsRequired": 0,
 			"optionalCoverage": "n/a",
 			"optionalOmitted": 0,
-			"needRecall": 50,
-			"levelAccuracy": 50,
+			"needRecall": 100,
+			"levelAccuracy": 100,
 			"conditionalPromoted": 0,
-			"requiredDowngraded": 1,
+			"requiredDowngraded": 0,
 			"pinPreservation": "n/a",
 			"spuriousNeeds": 0,
 			"factNeedRecall": 100,
 			"factLevelAccuracy": 100,
-			"planTokensEstimated": 2816
+			"requiredInfrastructureRecall": 100,
+			"capabilitySelection": 100,
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 3732,
+			"planTokensMax": 873
+		},
+		"exposed": {
+			"scenarios": 1,
+			"precision": 100,
+			"recall": 100,
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": 100,
+			"levelAccuracy": 100,
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": 100,
+			"factLevelAccuracy": 100,
+			"requiredInfrastructureRecall": "n/a",
+			"capabilitySelection": 100,
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 1059,
+			"planTokensMax": 1059
+		},
+		"fresh": {
+			"scenarios": 0,
+			"precision": "n/a",
+			"recall": "n/a",
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": "n/a",
+			"levelAccuracy": "n/a",
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": "n/a",
+			"factLevelAccuracy": "n/a",
+			"requiredInfrastructureRecall": "n/a",
+			"capabilitySelection": "n/a",
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 0,
+			"planTokensMax": 0
 		},
 		"all": {
 			"scenarios": 20,
-			"precision": 63,
-			"recall": 77.3,
-			"unnecessarySteps": 20,
-			"missingSteps": 10,
+			"precision": 100,
+			"recall": 100,
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
 			"optionalAsRequired": 0,
 			"optionalCoverage": 100,
 			"optionalOmitted": 0,
-			"needRecall": 77.1,
-			"levelAccuracy": 71.4,
+			"needRecall": 100,
+			"levelAccuracy": 100,
 			"conditionalPromoted": 0,
-			"requiredDowngraded": 4,
-			"pinPreservation": 0,
-			"spuriousNeeds": 4,
+			"requiredDowngraded": 0,
+			"pinPreservation": 100,
+			"spuriousNeeds": 0,
 			"factNeedRecall": 100,
 			"factLevelAccuracy": 100,
-			"planTokensEstimated": 10172
+			"requiredInfrastructureRecall": 100,
+			"capabilitySelection": 100,
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 10260,
+			"planTokensMax": 1059
 		}
+	},
+	"latencyMs": {
+		"median": 1.1,
+		"max": 41.8
 	},
 	"scenarios": [
 		{
 			"id": "S1",
-			"steps": [
-				"passwordless-auth",
-				"rate-limiting",
-				"hosted-mcp",
-				"mcp-authorization",
-				"ai-tool-harness",
-				"ai-surfaces",
-				"durable-step-execution",
-				"deskbot-approval-gate",
-				"untrusted-content-boundary",
-				"mcp-client"
-			],
+			"steps": ["passwordless-auth", "rate-limiting", "hosted-mcp", "mcp-authorization"],
 			"correct": 4,
 			"required": 4,
-			"scored": 10,
-			"unnecessary": [
-				"ai-tool-harness",
-				"ai-surfaces",
-				"durable-step-execution",
-				"deskbot-approval-gate",
-				"untrusted-content-boundary",
-				"mcp-client"
-			],
+			"scored": 4,
+			"unnecessary": [],
 			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
@@ -102,67 +147,37 @@
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
 			"pinsPreserved": [],
-			"spuriousNeeds": ["external-api", "llm-provider"],
+			"spuriousNeeds": [],
 			"factNeedsMissing": [],
 			"factLevelCorrect": 3,
 			"named": {
 				"email-delivery": {
 					"level": "required"
 				},
-				"external-api": {
-					"level": "required"
-				},
 				"key-value-store": {
-					"level": "required"
-				},
-				"llm-provider": {
 					"level": "required"
 				},
 				"relational-db": {
 					"level": "required"
 				}
 			},
-			"planChars": 5293,
+			"planChars": 1934,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 3,
+			"requiredNeedsFound": 3,
 			"set": "design"
 		},
 		{
 			"id": "S2",
-			"steps": ["hierarchical-cache"],
-			"correct": 0,
+			"steps": ["rate-limiting"],
+			"correct": 1,
 			"required": 1,
 			"scored": 1,
-			"unnecessary": ["hierarchical-cache"],
-			"missing": ["rate-limiting"],
-			"optionalGolden": 0,
-			"optionalAsRequired": [],
-			"optionalListed": [],
-			"optionalOmitted": [],
-			"goldenNeeds": 1,
-			"needsFound": ["key-value-store"],
-			"needsMissing": [],
-			"levelCorrect": [],
-			"conditionalPromoted": [],
-			"requiredDowngraded": ["key-value-store"],
-			"pinsGolden": 0,
-			"pinsPreserved": [],
-			"spuriousNeeds": [],
-			"factNeedsMissing": [],
-			"factLevelCorrect": 1,
-			"named": {
-				"key-value-store": {
-					"level": "conditional"
-				}
-			},
-			"planChars": 1199,
-			"set": "design"
-		},
-		{
-			"id": "S3",
-			"steps": ["passwordless-auth", "rate-limiting", "hosted-mcp", "mcp-authorization", "mcp-app-provider"],
-			"correct": 2,
-			"required": 2,
-			"scored": 5,
-			"unnecessary": ["passwordless-auth", "mcp-authorization", "mcp-app-provider"],
+			"unnecessary": [],
 			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
@@ -176,37 +191,71 @@
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
 			"pinsPreserved": [],
-			"spuriousNeeds": ["email-delivery", "relational-db"],
+			"spuriousNeeds": [],
 			"factNeedsMissing": [],
 			"factLevelCorrect": 1,
 			"named": {
-				"email-delivery": {
-					"level": "required"
-				},
 				"key-value-store": {
-					"level": "required"
-				},
-				"relational-db": {
 					"level": "required"
 				}
 			},
-			"planChars": 2506,
+			"planChars": 1066,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "design"
+		},
+		{
+			"id": "S3",
+			"steps": ["rate-limiting", "hosted-mcp"],
+			"correct": 2,
+			"required": 2,
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["key-value-store"],
+			"needsMissing": [],
+			"levelCorrect": ["key-value-store"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"relational-db": {
+					"level": "implementation"
+				},
+				"key-value-store": {
+					"level": "required"
+				}
+			},
+			"planChars": 1595,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "design"
 		},
 		{
 			"id": "S4",
-			"steps": [
-				"passwordless-auth",
-				"rate-limiting",
-				"hosted-mcp",
-				"mcp-authorization",
-				"derivation-key",
-				"provenance-record",
-				"agentic-parametric-modeling"
-			],
-			"correct": 7,
-			"required": 7,
-			"scored": 7,
+			"steps": ["passwordless-auth", "rate-limiting", "hosted-mcp", "mcp-authorization", "agentic-parametric-modeling"],
+			"correct": 5,
+			"required": 5,
+			"scored": 5,
 			"unnecessary": [],
 			"missing": [],
 			"optionalGolden": 2,
@@ -225,12 +274,6 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 4,
 			"named": {
-				"llm-provider": {
-					"level": "implementation"
-				},
-				"vector-search": {
-					"level": "implementation"
-				},
 				"web-worker": {
 					"level": "conditional"
 				},
@@ -244,7 +287,14 @@
 					"level": "required"
 				}
 			},
-			"planChars": 5173,
+			"planChars": 3956,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 3,
+			"requiredNeedsFound": 3,
 			"set": "design"
 		},
 		{
@@ -271,17 +321,24 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 0,
 			"named": {},
-			"planChars": 878,
+			"planChars": 904,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
 			"set": "design"
 		},
 		{
 			"id": "S6",
-			"steps": ["ai-tool-harness", "ai-surfaces", "layered-rag"],
-			"correct": 1,
+			"steps": ["graph-rag", "layered-rag"],
+			"correct": 2,
 			"required": 2,
-			"scored": 3,
-			"unnecessary": ["ai-tool-harness", "ai-surfaces"],
-			"missing": ["graph-rag"],
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -289,9 +346,9 @@
 			"goldenNeeds": 4,
 			"needsFound": ["relational-db", "vector-search", "llm-provider", "graph-db"],
 			"needsMissing": [],
-			"levelCorrect": ["relational-db", "vector-search", "llm-provider"],
+			"levelCorrect": ["relational-db", "vector-search", "llm-provider", "graph-db"],
 			"conditionalPromoted": [],
-			"requiredDowngraded": ["graph-db"],
+			"requiredDowngraded": [],
 			"pinsGolden": 0,
 			"pinsPreserved": [],
 			"spuriousNeeds": [],
@@ -299,7 +356,7 @@
 			"factLevelCorrect": 4,
 			"named": {
 				"graph-db": {
-					"level": "conditional"
+					"level": "required"
 				},
 				"llm-provider": {
 					"level": "required"
@@ -311,7 +368,14 @@
 					"level": "required"
 				}
 			},
-			"planChars": 2483,
+			"planChars": 1886,
+			"capabilities": 2,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 2,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 4,
+			"requiredNeedsFound": 4,
 			"set": "design"
 		},
 		{
@@ -348,7 +412,14 @@
 					"level": "required"
 				}
 			},
-			"planChars": 1643,
+			"planChars": 1941,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "design"
 		},
 		{
@@ -385,7 +456,14 @@
 					"level": "required"
 				}
 			},
-			"planChars": 3290,
+			"planChars": 3723,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "design"
 		},
 		{
@@ -396,13 +474,12 @@
 				"resilience-policy",
 				"deadline-propagation",
 				"multi-source-aggregation",
-				"name-check",
-				"evidence-status-dimensions"
+				"name-check"
 			],
 			"correct": 6,
 			"required": 6,
-			"scored": 7,
-			"unnecessary": ["evidence-status-dimensions"],
+			"scored": 6,
+			"unnecessary": [],
 			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
@@ -430,41 +507,56 @@
 					"level": "required"
 				}
 			},
-			"planChars": 4382,
+			"planChars": 3577,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "design"
 		},
 		{
 			"id": "S10",
-			"steps": ["hierarchical-cache", "critical-path-deferred-tail", "stale-while-revalidate"],
-			"correct": 0,
+			"steps": ["database-branch-refresh"],
+			"correct": 1,
 			"required": 1,
-			"scored": 3,
-			"unnecessary": ["hierarchical-cache", "critical-path-deferred-tail", "stale-while-revalidate"],
-			"missing": ["database-branch-refresh"],
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [],
-			"needsMissing": ["relational-db", "external-api"],
-			"levelCorrect": [],
+			"needsFound": ["relational-db", "external-api"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "external-api"],
 			"conditionalPromoted": [],
-			"requiredDowngraded": ["relational-db"],
+			"requiredDowngraded": [],
 			"pinsGolden": 1,
-			"pinsPreserved": [],
+			"pinsPreserved": ["relational-db=postgres"],
 			"spuriousNeeds": [],
 			"factNeedsMissing": [],
 			"factLevelCorrect": 2,
 			"named": {
-				"relational-db": {
-					"level": "implementation"
+				"external-api": {
+					"level": "required"
 				},
-				"key-value-store": {
-					"level": "conditional"
+				"relational-db": {
+					"level": "required",
+					"pinned": "postgres"
 				}
 			},
-			"planChars": 2577,
+			"planChars": 1299,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "design"
 		},
 		{
@@ -501,25 +593,32 @@
 					"level": "required"
 				}
 			},
-			"planChars": 1098,
+			"planChars": 1578,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "holdout"
 		},
 		{
 			"id": "H2",
-			"steps": [],
-			"correct": 0,
+			"steps": ["passwordless-auth"],
+			"correct": 1,
 			"required": 1,
-			"scored": 0,
+			"scored": 1,
 			"unnecessary": [],
-			"missing": ["passwordless-auth"],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [],
-			"needsMissing": ["relational-db", "email-delivery"],
-			"levelCorrect": [],
+			"needsFound": ["relational-db", "email-delivery"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "email-delivery"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -527,26 +626,40 @@
 			"spuriousNeeds": [],
 			"factNeedsMissing": [],
 			"factLevelCorrect": 2,
-			"named": {},
-			"planChars": 241,
+			"named": {
+				"email-delivery": {
+					"level": "required"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 1208,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "holdout"
 		},
 		{
 			"id": "H3",
-			"steps": ["resilience-policy"],
-			"correct": 0,
+			"steps": ["object-storage-adapter", "file-uploads"],
+			"correct": 2,
 			"required": 2,
-			"scored": 1,
-			"unnecessary": ["resilience-policy"],
-			"missing": ["file-uploads", "object-storage-adapter"],
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [],
-			"needsMissing": ["object-storage"],
-			"levelCorrect": [],
+			"needsFound": ["object-storage"],
+			"needsMissing": [],
+			"levelCorrect": ["object-storage"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -555,29 +668,39 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 1,
 			"named": {
-				"key-value-store": {
-					"level": "conditional"
+				"relational-db": {
+					"level": "implementation"
+				},
+				"object-storage": {
+					"level": "required"
 				}
 			},
-			"planChars": 1106,
+			"planChars": 1607,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "holdout"
 		},
 		{
 			"id": "H4",
-			"steps": ["durable-step-execution"],
-			"correct": 0,
+			"steps": ["notification-channels", "notification-settings-matrix", "notification-outbox"],
+			"correct": 1,
 			"required": 1,
-			"scored": 0,
+			"scored": 1,
 			"unnecessary": [],
-			"missing": ["notification-outbox"],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": ["relational-db"],
-			"needsMissing": ["scheduler"],
-			"levelCorrect": ["relational-db"],
+			"needsFound": ["relational-db", "scheduler"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "scheduler"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -586,11 +709,30 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 2,
 			"named": {
+				"key-value-store": {
+					"level": "optional"
+				},
+				"email-delivery": {
+					"level": "conditional"
+				},
+				"external-api": {
+					"level": "conditional"
+				},
+				"scheduler": {
+					"level": "conditional"
+				},
 				"relational-db": {
 					"level": "required"
 				}
 			},
-			"planChars": 957,
+			"planChars": 3491,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "holdout"
 		},
 		{
@@ -624,8 +766,15 @@
 					"level": "conditional"
 				}
 			},
-			"planChars": 2584,
-			"set": "holdout"
+			"planChars": 4233,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "exposed"
 		},
 		{
 			"id": "H6",
@@ -651,7 +800,14 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 0,
 			"named": {},
-			"planChars": 717,
+			"planChars": 960,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
 			"set": "holdout"
 		},
 		{
@@ -682,17 +838,24 @@
 					"level": "required"
 				}
 			},
-			"planChars": 964,
+			"planChars": 1254,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "holdout"
 		},
 		{
 			"id": "H8",
-			"steps": ["derivation-key", "provenance-record"],
-			"correct": 0,
+			"steps": ["gdpr-data-rights"],
+			"correct": 1,
 			"required": 1,
-			"scored": 2,
-			"unnecessary": ["derivation-key", "provenance-record"],
-			"missing": ["gdpr-data-rights"],
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -709,48 +872,71 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 1,
 			"named": {
-				"llm-provider": {
+				"key-value-store": {
 					"level": "implementation"
 				},
-				"vector-search": {
-					"level": "implementation"
+				"graph-db": {
+					"level": "conditional"
+				},
+				"object-storage": {
+					"level": "conditional"
 				},
 				"relational-db": {
 					"level": "required"
 				}
 			},
-			"planChars": 1677,
+			"planChars": 2142,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
 			"set": "holdout"
 		},
 		{
 			"id": "H9",
-			"steps": ["latency-tracing"],
-			"correct": 0,
+			"steps": ["service-worker-caching", "web-push"],
+			"correct": 2,
 			"required": 2,
-			"scored": 1,
-			"unnecessary": ["latency-tracing"],
-			"missing": ["web-push", "service-worker-caching"],
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [],
-			"needsMissing": ["service-worker", "relational-db"],
-			"levelCorrect": [],
+			"needsFound": ["service-worker", "relational-db"],
+			"needsMissing": [],
+			"levelCorrect": ["service-worker", "relational-db"],
 			"conditionalPromoted": [],
-			"requiredDowngraded": ["relational-db"],
+			"requiredDowngraded": [],
 			"pinsGolden": 0,
 			"pinsPreserved": [],
 			"spuriousNeeds": [],
 			"factNeedsMissing": [],
 			"factLevelCorrect": 2,
 			"named": {
-				"relational-db": {
+				"email-delivery": {
 					"level": "implementation"
+				},
+				"relational-db": {
+					"level": "required"
+				},
+				"service-worker": {
+					"level": "required"
 				}
 			},
-			"planChars": 991,
+			"planChars": 1657,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
 			"set": "holdout"
 		},
 		{
@@ -777,90 +963,97 @@
 			"factNeedsMissing": [],
 			"factLevelCorrect": 0,
 			"named": {},
-			"planChars": 926,
+			"planChars": 1028,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
 			"set": "holdout"
 		}
 	],
 	"plans": {
 		"S1": {
-			"text": "# Emulation plan (10 pattern(s), foundations and constituents first)\n\n### Step 1: Passwordless auth (`passwordless-auth`)\nIncluded because mcp-authorization builds on it.\nRisk: medium — external managed service (email delivery)\nNeeds: required email-delivery, relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 2 doc(s).\n\n### Step 2: Rate limiting (`rate-limiting`)\nIncluded because hosted-mcp builds on it; mcp-authorization builds on it.\nRisk: medium — throttling correctness affects both abuse defense and legitimate-user access\nNeeds: required key-value-store\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 3: Hosted MCP (`hosted-mcp`)\nIncluded because mcp-authorization builds on it.\nRisk: low — structural pattern, no external services\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 4: MCP authorization (`mcp-authorization`)\nSatisfies: mcp authorization\nRisk: high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited\nNot shown: 6 invariant(s) that MUST hold, 8 code entry point(s), 1 doc(s).\n\n### Step 5: AI tool manifest and harness split (`ai-tool-harness`)\nIncluded because ai-surfaces builds on it; deskbot-approval-gate builds on it; mcp-client builds on it; untrusted-content-boundary builds on it.\nRisk: high — governs what an LLM is allowed to execute\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern\nNot shown: 3 invariant(s) that MUST hold, 5 code entry point(s), 2 doc(s).\n\n### Step 6: AI surfaces (`ai-surfaces`)\nIncluded because deskbot-approval-gate builds on it.\nRisk: high — user-facing LLM behavior and permissions\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate\nNot shown: 3 invariant(s) that MUST hold, 8 code entry point(s), 4 doc(s).\n\n### Step 7: Durable step execution (`durable-step-execution`)\nIncluded because it is part of deskbot-approval-gate.\nRisk: medium — leases without fences and app-clock leases are the classic failures; both are checked here\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n### Step 8: Deskbot approval gate (`deskbot-approval-gate`)\nIncluded because mcp-client builds on it; untrusted-content-boundary builds on it.\nRisk: high — the safety boundary for AI mutation\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal\nNot shown: 7 invariant(s) that MUST hold, 7 code entry point(s), 3 doc(s).\n\n### Step 9: Untrusted-content boundary (`untrusted-content-boundary`)\nIncluded because mcp-client builds on it.\nRisk: medium — the wrapper lowers but cannot remove the chance a model follows embedded text; the guarantee comes from leg 2 and leg 3 staying closed, which the gate holds\nNeeds: required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)\nAvoid when: The assistant only ever reads a corpus you own and has no tools that act or send — there is no untrusted leg to bound\nNot shown: 4 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n### Step 10: MCP client (`mcp-client`)\nSatisfies: mcp authorization\nRisk: high if wired without review — contained by default-write risk, fingerprint pins and the egress guard\nNeeds: required external-api, llm-provider, relational-db\nAvoid when: The tools are yours — add them to the catalogue instead\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 2 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: email-delivery, external-api, key-value-store, llm-provider, relational-db.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Applies (principles; review the work against them, never a step): `design-philosophy` for `ai-surfaces`; `agent-harness-lens` for `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`, `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`; `component-system` for `ai-surfaces`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"mcp authorization\" → `mcp-authorization` (pattern, deep): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `hosted-mcp` builds on it; `mcp-authorization` builds on it.\nNeeds: required key-value-store\n\n### 3. Implement: Hosted MCP (`hosted-mcp`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\n\n### 4. Implement: MCP authorization (`mcp-authorization`)\nWhy: requested (\"mcp authorization\").\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), key-value-store (from `rate-limiting`), relational-db (from `mcp-authorization`, `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S2": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Hierarchical cache (`hierarchical-cache`)\nSatisfies: rate limiting\nRisk: medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 3 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Conditional infrastructure: key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier). Settle each condition against the target.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `hierarchical-cache`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"rate limiting\" → `rate-limiting` (pattern, light): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: requested (\"rate limiting\").\nNeeds: required key-value-store\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S3": {
-			"text": "# Emulation plan (5 pattern(s), foundations and constituents first)\n\n### Step 1: Passwordless auth (`passwordless-auth`)\nIncluded because mcp-authorization builds on it.\nRisk: medium — external managed service (email delivery)\nNeeds: required email-delivery, relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 2 doc(s).\n\n### Step 2: Rate limiting (`rate-limiting`)\nIncluded because hosted-mcp builds on it; mcp-authorization builds on it.\nRisk: medium — throttling correctness affects both abuse defense and legitimate-user access\nNeeds: required key-value-store\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 3: Hosted MCP (`hosted-mcp`)\nIncluded because mcp-app-provider builds on it; mcp-authorization builds on it.\nRisk: low — structural pattern, no external services\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 4: MCP authorization (`mcp-authorization`)\nSatisfies: hosted mcp\nRisk: high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited\nNot shown: 6 invariant(s) that MUST hold, 8 code entry point(s), 1 doc(s).\n\n### Step 5: MCP App provider (`mcp-app-provider`)\nSatisfies: hosted mcp\nRisk: low — read-only data the public MCP already serves; the host's sandbox is the enforcement point\nNeeds: required key-value-store (via rate-limiting)\nAvoid when: Your audience is CLI agents only: they get the text, so build the text answer and skip the View\nNot shown: 4 invariant(s) that MUST hold, 3 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: email-delivery, key-value-store, relational-db.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`, `mcp-app-provider`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"hosted mcp\" → `hosted-mcp` (pattern, light): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `hosted-mcp` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Hosted MCP (`hosted-mcp`) — light record\nWhy: requested (\"hosted mcp\").\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `hosted-mcp`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r stores tool-call telemetry (mcp.call_log) and the demo-state service in Postgres; the registry is static JSON and the private and admin surfaces authenticate with environment bearer tokens, so the pattern itself needs no database; from `hosted-mcp`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S4": {
-			"text": "# Emulation plan (7 pattern(s), foundations and constituents first)\n\n### Step 1: Passwordless auth (`passwordless-auth`)\nIncluded because mcp-authorization builds on it.\nRisk: medium — external managed service (email delivery)\nNeeds: required email-delivery, relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 2 doc(s).\n\n### Step 2: Rate limiting (`rate-limiting`)\nIncluded because agentic-parametric-modeling builds on it (inherited from asset-production-pipeline); hosted-mcp builds on it; mcp-authorization builds on it.\nRisk: medium — throttling correctness affects both abuse defense and legitimate-user access\nNeeds: required key-value-store\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 3: Hosted MCP (`hosted-mcp`)\nIncluded because agentic-parametric-modeling builds on it; mcp-authorization builds on it.\nRisk: low — structural pattern, no external services\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 4: MCP authorization (`mcp-authorization`)\nIncluded because it is part of agentic-parametric-modeling.\nRisk: high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited\nNot shown: 6 invariant(s) that MUST hold, 8 code entry point(s), 1 doc(s).\n\n### Step 5: Derivation key (`derivation-key`)\nIncluded because it is part of agentic-parametric-modeling (inherited from asset-production-pipeline); it is part of provenance-record.\nRisk: medium — an undeclared input silently serves stale output; the fingerprint test is the guard\nNeeds: conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses llm-provider\nAvoid when: A full rebuild is cheap and nothing reads a stale output in between — regenerate from scratch instead\nNot shown: 5 invariant(s) that MUST hold, 6 code entry point(s), 1 doc(s).\n\n### Step 6: Provenance record (`provenance-record`)\nIncluded because it is part of agentic-parametric-modeling (inherited from asset-production-pipeline).\nRisk: low — mostly columns you already have; the failure mode is pointing provenance at mutable ids\nNeeds: required relational-db · v10r's implementation uses vector-search\nAvoid when: The data has one author and no derivation — a user's own settings row is its own provenance\nNot shown: 4 invariant(s) that MUST hold, 5 code entry point(s), 1 doc(s).\n\n### Step 7: Agentic parametric modeling (`agentic-parametric-modeling`)\nSatisfies: agentic parametric modeling\nSpecializes asset-production-pipeline: its invariants hold here and its foundations and constituents are steps of this plan; it is not built twice.\nRisk: medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db (via mcp-authorization, passwordless-auth, provenance-record) · conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)\nAvoid when: The geometry needs B-rep CAD (fillets, chamfers, STEP, tolerances) — put a CAD kernel (OpenCascade/replicad) behind the same contract\nNot shown: 7 invariant(s) that MUST hold, 12 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: email-delivery, key-value-store, relational-db.\n- Conditional infrastructure: web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker). Settle each condition against the target.\n- v10r's implementation also uses llm-provider, vector-search: not needed to emulate the patterns (each step says why).\n- If the target lacks a required need, drop or replace the step that needs it.\n- Optional constituents (enhancements that may be omitted even when they apply): `threlte-integration` (part of `agentic-parametric-modeling` when the model is shown in the native viewer), `mcp-app-provider` (part of `agentic-parametric-modeling` when the MCP host renders Views).\n- Applies (principles; review the work against them, never a step): `design-philosophy` for `agentic-parametric-modeling`.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`, `derivation-key`, `provenance-record`, `agentic-parametric-modeling`; `component-system` for `agentic-parametric-modeling`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 5 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"agentic parametric modeling\" → `agentic-parametric-modeling` (pattern, deep): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `hosted-mcp` builds on it; `mcp-authorization` builds on it.\nNeeds: required key-value-store\n\n### 3. Implement: Hosted MCP (`hosted-mcp`) — light record\nWhy: `agentic-parametric-modeling` builds on it; `mcp-authorization` builds on it.\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\n\n### 4. Implement: MCP authorization (`mcp-authorization`)\nWhy: required part of `agentic-parametric-modeling`.\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited (+2 more)\n\n### 5. Implement: Agentic parametric modeling (`agentic-parametric-modeling`)\nWhy: requested (\"agentic parametric modeling\").\nSpecializes `asset-production-engine`: its invariants hold here; it is not built separately.\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db (via mcp-authorization, passwordless-auth) · conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)\nAvoid when: The geometry needs B-rep CAD (fillets, chamfers, STEP, tolerances) — put a CAD kernel (OpenCascade/replicad) behind the same contract (+2 more)\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `threlte-integration` — optional part of `agentic-parametric-modeling` when the model is shown in the native viewer (`agentic-parametric-modeling/composes/threlte-integration`: unknown)\n- `mcp-app-provider` — optional part of `agentic-parametric-modeling` when the MCP host renders Views (`agentic-parametric-modeling/composes/mcp-app-provider`: unknown)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `agentic-parametric-modeling`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`, `agentic-parametric-modeling`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `agentic-parametric-modeling`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), key-value-store (from `rate-limiting`), relational-db (from `mcp-authorization`, `passwordless-auth`).\n- Conditional (needed only when its condition holds; settle each): web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker; from `agentic-parametric-modeling`).\n\n## Unresolved conditions on needs\n- `agentic-parametric-modeling/needs/web-worker`: the app shows the model in the native viewer, where the kernel runs in a Web Worker\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S5": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Architecture Engineering (`architecture-engineering`)\nSatisfies: architecture engineering\nRisk: low — read-only reasoning over a reviewed rule table; the main risk is a recommendation read as authoritative, mitigated by showing the rule, the alternatives, the unknowns and the evidence kind on every outcome\nAvoid when: The decision has one obvious answer in this codebase — a record and a rule add ceremony without information\nNot shown: 8 invariant(s) that MUST hold, 10 code entry point(s), 3 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"architecture engineering\" → `architecture-engineering` (pattern, deep): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Architecture Engineering (`architecture-engineering`)\nWhy: requested (\"architecture engineering\").\nAvoid when: The decision has one obvious answer in this codebase — a record and a rule add ceremony without information (+2 more)\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S6": {
-			"text": "# Emulation plan (3 pattern(s), foundations and constituents first)\n\n### Step 1: AI tool manifest and harness split (`ai-tool-harness`)\nIncluded because ai-surfaces builds on it.\nRisk: high — governs what an LLM is allowed to execute\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern\nNot shown: 3 invariant(s) that MUST hold, 5 code entry point(s), 2 doc(s).\n\n### Step 2: AI surfaces (`ai-surfaces`)\nSatisfies: graph rag\nRisk: high — user-facing LLM behavior and permissions\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate\nNot shown: 3 invariant(s) that MUST hold, 8 code entry point(s), 4 doc(s).\n\n### Step 3: Grounded retrieval with a corpus map (`layered-rag`)\nSatisfies: grounded answers\nRisk: medium — external embedding/LLM providers with quota limits\nNeeds: required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions)\nAvoid when: The corpus fits in the prompt whole — an ingest-built map plus full text needs no embeddings, quota or chunk-level tenant filter\nNot shown: 4 invariant(s) that MUST hold, 6 code entry point(s), 3 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: llm-provider, relational-db, vector-search.\n- Conditional infrastructure: graph-db (when the graph tier answers multi-hop relationship questions). Settle each condition against the target.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Optional constituents (enhancements that may be omitted even when they apply): `graph-rag` (part of `layered-rag` when multi-hop relationship questions matter).\n- Applies (principles; review the work against them, never a step): `design-philosophy` for `ai-surfaces`; `agent-harness-lens` for `ai-tool-harness`, `ai-surfaces`.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `layered-rag`; `component-system` for `ai-surfaces`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"grounded answers\" → `layered-rag` (pattern, deep): its declared capability \"grounded answers\" matches, and no other record matches with evidence as strong.\n- \"graph rag\" → `graph-rag` (pattern, light): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Graph RAG pipeline (`graph-rag`) — light record\nWhy: requested (\"graph rag\"); also an optional part of `layered-rag` (`layered-rag/composes/graph-rag`, unknown).\nNeeds: required graph-db, llm-provider, relational-db, vector-search\n\n### 2. Implement: Grounded retrieval with a corpus map (`layered-rag`)\nWhy: requested (\"grounded answers\").\nNeeds: required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions)\nAvoid when: The corpus fits in the prompt whole — an ingest-built map plus full text needs no embeddings, quota or chunk-level tenant filter (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `graph-rag`, `layered-rag`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: graph-db (from `graph-rag`), llm-provider (from `graph-rag`, `layered-rag`), relational-db (from `graph-rag`, `layered-rag`), vector-search (from `graph-rag`, `layered-rag`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S7": {
-			"text": "# Emulation plan (2 pattern(s), foundations and constituents first)\n\n### Step 1: Jobs and scheduling (`job-scheduling`)\nIncluded because encryption-key-ring builds on it.\nRisk: medium — touches deploy config and background execution\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job\nNot shown: 5 invariant(s) that MUST hold, 8 code entry point(s), 2 doc(s).\n\n### Step 2: Encryption key ring (`encryption-key-ring`)\nSatisfies: encryption key rotation\nRisk: medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so\nNeeds: required relational-db, scheduler\nAvoid when: The secrets can live in a managed KMS or secret store that does the envelope encryption and rotation for you\nNot shown: 4 invariant(s) that MUST hold, 5 code entry point(s), 2 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: relational-db, scheduler.\n- v10r's implementation also uses object-storage: not needed to emulate the patterns (each step says why).\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `job-scheduling`, `encryption-key-ring`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"encryption key rotation\" → `encryption-key-ring` (pattern, deep): its declared capability \"key rotation\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: `encryption-key-ring` builds on it.\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n### 2. Implement: Encryption key ring (`encryption-key-ring`)\nWhy: requested (\"encryption key rotation\").\nNeeds: required relational-db, scheduler\nAvoid when: The secrets can live in a managed KMS or secret store that does the envelope encryption and rotation for you (+1 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`, `encryption-key-ring`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `encryption-key-ring`, `job-scheduling`), scheduler (from `encryption-key-ring`, `job-scheduling`).\n- Implementation-specific (v10r's choice, not needed to emulate): object-storage (v10r's registered jobs (implementation inventory) uses it: one registered job reaps orphaned blog assets in object storage; from `job-scheduling`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S8": {
-			"text": "# Emulation plan (4 pattern(s), foundations and constituents first)\n\n### Step 1: Hierarchical cache (`hierarchical-cache`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 3 doc(s).\n\n### Step 2: Resilience policy (`resilience-policy`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — fail-open and fail-closed are both wrong somewhere\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n### Step 3: Deadline propagation (`deadline-propagation`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — a wrong deadline turns a slow success into a failure\nNeeds: v10r's implementation uses relational-db\nAvoid when: The request makes one flat call with no nesting or retries, so its own timeout already states the bound\nNot shown: 5 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 4: Multi-source aggregation (`multi-source-aggregation`)\nSatisfies: resilient multi-source lookup\nRisk: medium — upstream contracts change without notice; a source without a usable API still needs its manual row\nNeeds: required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)\nAvoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate\nNot shown: 4 invariant(s) that MUST hold, 3 code entry point(s), 2 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: external-api.\n- Conditional infrastructure: key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials). Settle each condition against the target.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `hierarchical-cache`, `resilience-policy`, `deadline-propagation`, `multi-source-aggregation`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"resilient multi-source lookup\" → `multi-source-aggregation` (pattern, deep): its description matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Resilience policy (`resilience-policy`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n### 3. Implement: Deadline propagation (`deadline-propagation`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The request makes one flat call with no nesting or retries, so its own timeout already states the bound (+2 more)\n\n### 4. Implement: Multi-source aggregation (`multi-source-aggregation`)\nWhy: requested (\"resilient multi-source lookup\").\nNeeds: required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)\nAvoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `resilience-policy`, `deadline-propagation`, `multi-source-aggregation`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `multi-source-aggregation`).\n- Conditional (needed only when its condition holds; settle each): key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `multi-source-aggregation`, `resilience-policy`), relational-db (when paid sources need stored, encrypted API credentials; from `multi-source-aggregation`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `multi-source-aggregation/needs/key-value-store`: daily per-source quotas and cached reports are shared across instances\n- `multi-source-aggregation/needs/relational-db`: paid sources need stored, encrypted API credentials\n- `resilience-policy/needs/key-value-store`: breaker state must be shared across instances\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S9": {
-			"text": "# Emulation plan (7 pattern(s), foundations and constituents first)\n\n### Step 1: Rate limiting (`rate-limiting`)\nIncluded because name-check builds on it.\nRisk: medium — throttling correctness affects both abuse defense and legitimate-user access\nNeeds: required key-value-store\nNot shown: 0 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 2: Hierarchical cache (`hierarchical-cache`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 3 doc(s).\n\n### Step 3: Resilience policy (`resilience-policy`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — fail-open and fail-closed are both wrong somewhere\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n### Step 4: Deadline propagation (`deadline-propagation`)\nIncluded because multi-source-aggregation builds on it.\nRisk: medium — a wrong deadline turns a slow success into a failure\nNeeds: v10r's implementation uses relational-db\nAvoid when: The request makes one flat call with no nesting or retries, so its own timeout already states the bound\nNot shown: 5 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 5: Multi-source aggregation (`multi-source-aggregation`)\nIncluded because name-check builds on it.\nRisk: medium — upstream contracts change without notice; a source without a usable API still needs its manual row\nNeeds: required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)\nAvoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate\nNot shown: 4 invariant(s) that MUST hold, 3 code entry point(s), 2 doc(s).\n\n### Step 6: Name check (`name-check`)\nSatisfies: name check\nRisk: medium — upstream contracts change without notice; EUIPO subscription approval takes days and its Sandbox runs on separate hosts\nNeeds: required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)\nAvoid when: The caller needs an authoritative verdict such as legal clearance — the report only describes what was found and where it could not look\nNot shown: 3 invariant(s) that MUST hold, 5 code entry point(s), 1 doc(s).\n\n### Step 7: Evidence status dimensions (`evidence-status-dimensions`)\nSatisfies: name check\nRisk: low — a modelling discipline; the cost is more fields where one number was tempting\nAvoid when: The value is internal and nobody reads it as evidence — a cache-hit flag needs no confidence model\nNot shown: 5 invariant(s) that MUST hold, 6 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: external-api, key-value-store.\n- Conditional infrastructure: relational-db (when paid sources need stored, encrypted API credentials). Settle each condition against the target.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `rate-limiting`, `hierarchical-cache`, `resilience-policy`, `deadline-propagation`, `multi-source-aggregation`, `name-check`, `evidence-status-dimensions`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 6 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"name check\" → `name-check` (pattern, deep): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `name-check` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 3. Implement: Resilience policy (`resilience-policy`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n### 4. Implement: Deadline propagation (`deadline-propagation`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The request makes one flat call with no nesting or retries, so its own timeout already states the bound (+2 more)\n\n### 5. Implement: Multi-source aggregation (`multi-source-aggregation`)\nWhy: `name-check` builds on it.\nNeeds: required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)\nAvoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate\n\n### 6. Implement: Name check (`name-check`)\nWhy: requested (\"name check\").\nNeeds: required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)\nAvoid when: The caller needs an authoritative verdict such as legal clearance — the report only describes what was found and where it could not look\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `hierarchical-cache`, `resilience-policy`, `deadline-propagation`, `multi-source-aggregation`, `name-check`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `multi-source-aggregation`), key-value-store (from `name-check`, `rate-limiting`).\n- Conditional (needed only when its condition holds; settle each): relational-db (when paid sources need stored, encrypted API credentials; from `multi-source-aggregation`).\n\n## Unresolved conditions on needs\n- `multi-source-aggregation/needs/relational-db`: paid sources need stored, encrypted API credentials\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"S10": {
-			"text": "# Emulation plan (3 pattern(s), foundations and constituents first)\n\n### Step 1: Hierarchical cache (`hierarchical-cache`)\nIncluded because stale-while-revalidate builds on it.\nRisk: medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 3 doc(s).\n\n### Step 2: Critical path / deferred tail (`critical-path-deferred-tail`)\nIncluded because stale-while-revalidate builds on it.\nRisk: medium — work moved off the response must be genuinely optional to it\nNeeds: v10r's implementation uses relational-db\nAvoid when: The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail\nNot shown: 5 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 3: Stale-while-revalidate (`stale-while-revalidate`)\nSatisfies: database branch refresh\nRisk: medium — the staleness window is a correctness decision, not a tuning knob\nNeeds: conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission\nNot shown: 4 invariant(s) that MUST hold, 1 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Conditional infrastructure: key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier). Settle each condition against the target.\n- v10r's implementation also uses relational-db: not needed to emulate the patterns (each step says why).\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `hierarchical-cache`, `critical-path-deferred-tail`, `stale-while-revalidate`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 0 to implement, 1 to perform\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"database branch refresh\" → `database-branch-refresh` (workflow, light): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Perform (a workflow, run against the project): Database branch refresh from production (`database-branch-refresh`) — light record\nWhy: requested (\"database branch refresh\").\nNeeds: required external-api, relational-db (pinned: postgres)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `database-branch-refresh`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `database-branch-refresh`), relational-db (pinned to postgres; from `database-branch-refresh`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H1": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Jobs and scheduling (`job-scheduling`)\nSatisfies: background jobs\nRisk: medium — touches deploy config and background execution\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job\nNot shown: 5 invariant(s) that MUST hold, 8 code entry point(s), 2 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: relational-db, scheduler.\n- v10r's implementation also uses object-storage: not needed to emulate the patterns (each step says why).\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `job-scheduling`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"background jobs\" → `job-scheduling` (pattern, deep): its declared capability \"background jobs\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: requested (\"background jobs\").\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `job-scheduling`), scheduler (from `job-scheduling`).\n- Implementation-specific (v10r's choice, not needed to emulate): object-storage (v10r's registered jobs (implementation inventory) uses it: one registered job reaps orphaned blog assets in object storage; from `job-scheduling`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H2": {
-			"text": "No deep pattern card matches these capabilities yet, but the index knows them.\n\n## Related index entries (no deep card yet)\n- \"magic link login\" → `auth-forms`, `passwordless-auth`\n\nCall get_pattern on an id above for its docs/code pointers.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"magic link login\" → `passwordless-auth` (pattern, light): its declared capability \"magic link\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: requested (\"magic link login\").\nNeeds: required email-delivery, relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H3": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Resilience policy (`resilience-policy`)\nSatisfies: file uploads to object storage\nRisk: medium — fail-open and fail-closed are both wrong somewhere\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Conditional infrastructure: key-value-store (when breaker state must be shared across instances). Settle each condition against the target.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `resilience-policy`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"file uploads to object storage\" → `file-uploads` (pattern, light): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Object storage adapter (`object-storage-adapter`) — light record\nWhy: `file-uploads` builds on it.\nNeeds: required object-storage · v10r's implementation uses relational-db\n\n### 2. Implement: File uploads (`file-uploads`) — light record\nWhy: requested (\"file uploads to object storage\").\nNeeds: required object-storage · v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `object-storage-adapter`, `file-uploads`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: object-storage (from `file-uploads`, `object-storage-adapter`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r records upload metadata (avatars, blog assets) in Postgres; from `file-uploads`, `object-storage-adapter`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H4": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Durable step execution (`durable-step-execution`)\nSatisfies: notification outbox\nRisk: medium — leases without fences and app-clock leases are the classic failures; both are checked here\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: relational-db.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `durable-step-execution`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"notification outbox\" → `notification-outbox` (pattern, light): the request is its exact id or title.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Channel providers (`notification-channels`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db · conditional email-delivery (when the email channel is enabled), external-api (when chat channels are enabled (Telegram bot API, Discord))\n\n### 2. Implement: Settings matrix (`notification-settings-matrix`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db\n\n### 3. Implement: Notification router, outbox and delivery worker (`notification-outbox`) — light record\nWhy: requested (\"notification outbox\").\nNeeds: required relational-db · conditional email-delivery (when the email channel is enabled; via notification-channels), external-api (when chat channels are enabled (Telegram bot API, Discord); via notification-channels), scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `notification-stream` — optional part of `notification-outbox` when in-app notifications should arrive live (`notification-outbox/composes/notification-stream`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-channels`, `notification-settings-matrix`, `notification-outbox`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `notification-channels`, `notification-outbox`, `notification-settings-matrix`).\n- Conditional (needed only when its condition holds; settle each): email-delivery (when the email channel is enabled; from `notification-channels`), external-api (when chat channels are enabled (Telegram bot API, Discord); from `notification-channels`), scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox); from `notification-outbox`).\n- Optional (never blocks): key-value-store (part of an optional constituent (notification-stream) when in-app notifications should arrive live and the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-channels/needs/email-delivery`: the email channel is enabled\n- `notification-channels/needs/external-api`: chat channels are enabled (Telegram bot API, Discord)\n- `notification-outbox/needs/scheduler`: the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H5": {
-			"text": "# Emulation plan (3 pattern(s), foundations and constituents first)\n\n### Step 1: Hierarchical cache (`hierarchical-cache`)\nIncluded because stale-while-revalidate builds on it.\nRisk: medium — a mis-scoped key is a data leak, which is why the key builder refuses rather than warns\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth\nNot shown: 5 invariant(s) that MUST hold, 4 code entry point(s), 3 doc(s).\n\n### Step 2: Critical path / deferred tail (`critical-path-deferred-tail`)\nIncluded because stale-while-revalidate builds on it.\nRisk: medium — work moved off the response must be genuinely optional to it\nNeeds: v10r's implementation uses relational-db\nAvoid when: The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail\nNot shown: 5 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n### Step 3: Stale-while-revalidate (`stale-while-revalidate`)\nSatisfies: stale-while-revalidate caching\nRisk: medium — the staleness window is a correctness decision, not a tuning knob\nNeeds: conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission\nNot shown: 4 invariant(s) that MUST hold, 1 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Conditional infrastructure: key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier). Settle each condition against the target.\n- v10r's implementation also uses relational-db: not needed to emulate the patterns (each step says why).\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `hierarchical-cache`, `critical-path-deferred-tail`, `stale-while-revalidate`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"stale-while-revalidate caching\" → `stale-while-revalidate` (pattern, deep): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Critical path / deferred tail (`critical-path-deferred-tail`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail (+2 more)\n\n### 3. Implement: Stale-while-revalidate (`stale-while-revalidate`)\nWhy: requested (\"stale-while-revalidate caching\").\nNeeds: conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission (+2 more)\n\n**Open decisions** (conditional constituents — required when the condition holds; settle with \"conditions\", or adopt with \"select\"):\n- `singleflight` — conditional part of `stale-while-revalidate` when concurrent readers or several instances can revalidate the same stale key (`stale-while-revalidate/composes/singleflight`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `critical-path-deferred-tail`, `stale-while-revalidate`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `singleflight`, `stale-while-revalidate`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the cited example defers analytics writes to Postgres; from `critical-path-deferred-tail`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `singleflight/needs/key-value-store`: more than one instance refreshes the same key (the cross-instance refresh claim)\n- `stale-while-revalidate/needs/key-value-store`: cached values are shared across instances (the refresh claim lives in the shared store)\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H6": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Optimistic mutation (`optimistic-mutation`)\nSatisfies: optimistic updates with rollback\nRisk: low — client-side state; the server contract is unchanged\nAvoid when: The action is a payment, an irreversible deletion or a permission change — a rollback cannot restore it\nNot shown: 5 invariant(s) that MUST hold, 1 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"optimistic updates with rollback\" → `optimistic-mutation` (pattern, deep): its declared capability \"rollback\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Optimistic mutation (`optimistic-mutation`)\nWhy: requested (\"optimistic updates with rollback\").\nAvoid when: The action is a payment, an irreversible deletion or a permission change — a rollback cannot restore it (+2 more)\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H7": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Durable step execution (`durable-step-execution`)\nSatisfies: crash-safe multi-step work\nRisk: medium — leases without fences and app-clock leases are the classic failures; both are checked here\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing\nNot shown: 6 invariant(s) that MUST hold, 4 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: relational-db.\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `durable-step-execution`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"crash-safe multi-step work\" → `durable-step-execution` (pattern, deep): its description matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Durable step execution (`durable-step-execution`)\nWhy: requested (\"crash-safe multi-step work\").\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `durable-step-execution`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `durable-step-execution`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H8": {
-			"text": "# Emulation plan (2 pattern(s), foundations and constituents first)\n\n### Step 1: Derivation key (`derivation-key`)\nIncluded because it is part of provenance-record.\nRisk: medium — an undeclared input silently serves stale output; the fingerprint test is the guard\nNeeds: conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses llm-provider\nAvoid when: A full rebuild is cheap and nothing reads a stale output in between — regenerate from scratch instead\nNot shown: 5 invariant(s) that MUST hold, 6 code entry point(s), 1 doc(s).\n\n### Step 2: Provenance record (`provenance-record`)\nSatisfies: gdpr data export and erasure\nRisk: low — mostly columns you already have; the failure mode is pointing provenance at mutable ids\nNeeds: required relational-db · v10r's implementation uses vector-search\nAvoid when: The data has one author and no derivation — a user's own settings row is its own provenance\nNot shown: 4 invariant(s) that MUST hold, 5 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: relational-db.\n- v10r's implementation also uses llm-provider, vector-search: not needed to emulate the patterns (each step says why).\n- If the target lacks a required need, drop or replace the step that needs it.\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `derivation-key`, `provenance-record`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"gdpr data export and erasure\" → `gdpr-data-rights` (pattern, light): its declared capability \"export\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: GDPR data rights (`gdpr-data-rights`) — light record\nWhy: requested (\"gdpr data export and erasure\").\nNeeds: required relational-db · conditional graph-db (when user content is also projected into a graph store that erasure must reach), object-storage (when users own stored files (avatars, uploads) that export and erasure must reach) · v10r's implementation uses key-value-store\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `gdpr-data-rights`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `gdpr-data-rights`).\n- Conditional (needed only when its condition holds; settle each): graph-db (when user content is also projected into a graph store that erasure must reach; from `gdpr-data-rights`), object-storage (when users own stored files (avatars, uploads) that export and erasure must reach; from `gdpr-data-rights`).\n- Implementation-specific (v10r's choice, not needed to emulate): key-value-store (the bot-hit buffer it cites is kept in Redis; from `gdpr-data-rights`).\n\n## Unresolved conditions on needs\n- `gdpr-data-rights/needs/graph-db`: user content is also projected into a graph store that erasure must reach\n- `gdpr-data-rights/needs/object-storage`: users own stored files (avatars, uploads) that export and erasure must reach\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H9": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: Latency tracing (`latency-tracing`)\nSatisfies: web push notifications\nRisk: medium — it sits on every request, and the header is client-readable\nNeeds: v10r's implementation uses relational-db\nAvoid when: The site is mostly prerendered and CDN-served, so few requests ever reach the handler to be traced\nNot shown: 5 invariant(s) that MUST hold, 2 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- v10r's implementation also uses relational-db: not needed to emulate the patterns (each step says why).\n- Assumes (platform conventions the steps rely on; build only if the target lacks them): `multi-client-core` for `latency-tracing`.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"web push notifications\" → `web-push` (pattern, light): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Service-worker caching contract (`service-worker-caching`) — light record\nWhy: `web-push` builds on it.\nNeeds: required service-worker\nAvoid when: Unvisited routes must work fully offline — precaching only the offline shell leaves them to the offline page\n\n### 2. Implement: Web push channel (`web-push`) — light record\nWhy: requested (\"web push notifications\").\nNeeds: required relational-db, service-worker · v10r's implementation uses email-delivery\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `web-push`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `web-push`), service-worker (from `service-worker-caching`, `web-push`).\n- Implementation-specific (v10r's choice, not needed to emulate): email-delivery (the channels directory it points at also holds the email channel; from `web-push`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		},
 		"H10": {
-			"text": "# Emulation plan (1 pattern(s), foundations and constituents first)\n\n### Step 1: URL state (`url-search-state`)\nSatisfies: typed url search params\nSpecializes state-management: its invariants hold here and its foundations and constituents are steps of this plan; it is not built twice.\nRisk: low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)\nAvoid when: The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links\nNot shown: 4 invariant(s) that MUST hold, 3 code entry point(s), 1 doc(s).\n\n---\n- Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.\n- Required infrastructure: none beyond the app runtime.\n- Next: get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"] for the steps you keep.",
-			"format": "levels"
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"typed url search params\" → `url-search-state` (pattern, deep): its declared capability \"search params\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: URL state (`url-search-state`)\nWhy: requested (\"typed url search params\").\nSpecializes `state-management`: its invariants hold here; it is not built separately.\nAvoid when: The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links (+1 more)\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
 		}
 	}
 }
