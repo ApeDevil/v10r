@@ -7,6 +7,8 @@
  *   bun run patterns:bench --expectations original           # score against the original golden answers
  *   bun run patterns:bench --write <file> [--compare <file>]
  *   bun run patterns:bench --rescore <results.json> --write <file>   # rescore a stored run's plans
+ *   bun run patterns:bench --scenarios pattern-library/bench/composition-fresh.json --write <file>
+ *     # score another scenario file (the fresh independent evaluation), reported as its own set
  *
  * Scenarios live in `pattern-library/bench/composition-scenarios.json`. `scenarios` holds the
  * current (revised) expectations; every correction since the baseline is a dated entry in
@@ -59,13 +61,19 @@ interface Expectations {
 
 interface Scenario extends Expectations {
 	id: string;
-	set: 'design' | 'holdout';
+	set: 'design' | 'holdout' | 'fresh';
 	capabilities: string[];
 	/** Canonical ids the scenario plans by (exact-id selection), instead of or beside capabilities. */
 	ids?: string[];
 	/** A holdout whose expectations were inspected during implementation: reported apart, never as independent. */
 	exposed?: { since: string; why: string };
 	note?: string;
+	/**
+	 * The request is genuinely ambiguous: a correct plan selects none of `candidates` for it and
+	 * says so. Scored as ambiguity detection, never as step recall.
+	 */
+	expectAmbiguous?: boolean;
+	candidates?: string[];
 }
 
 interface ScenarioChange {
@@ -81,7 +89,7 @@ interface ScenarioChange {
 
 interface Fixture {
 	scenarios: Scenario[];
-	changes: ScenarioChange[];
+	changes?: ScenarioChange[];
 }
 
 /** What a plan named: steps, and per need the level and pin it was stated with. */
@@ -211,12 +219,12 @@ function mentioned(text: string, ids: string[]): string[] {
 /** The original golden answers: revised expectations with every recorded correction reverted. */
 function expectationsFor(fixture: Fixture, which: 'original' | 'revised'): Scenario[] {
 	if (which === 'revised') return fixture.scenarios;
-	const added = new Set(fixture.changes.filter((change) => change.kind === 'added').map((change) => change.scenario));
+	const added = new Set((fixture.changes ?? []).filter((change) => change.kind === 'added').map((change) => change.scenario));
 	return fixture.scenarios
 		.filter((scenario) => !added.has(scenario.id))
 		.map((scenario) => {
 			const original = structuredClone(scenario) as unknown as Record<string, unknown>;
-			const own = fixture.changes.filter((change) => change.scenario === scenario.id && change.kind === 'golden');
+			const own = (fixture.changes ?? []).filter((change) => change.scenario === scenario.id && change.kind === 'golden');
 			for (const change of own.reverse()) {
 				const path = (change.field ?? '').split('.');
 				let node = original;
@@ -300,10 +308,20 @@ function score(
 		factLevelCorrect: [...goldenLevel].filter(([need, level]) => factNeeds.get(need) === level).length,
 		named: plan.needs,
 		planChars: plan.text.length,
-		capabilities: golden.capabilities.length,
+		/** Capabilities that should select one record (an expected ambiguity is scored apart). */
+		capabilities: golden.expectAmbiguous ? 0 : golden.capabilities.length,
+		ambiguityExpected: golden.expectAmbiguous ? 1 : 0,
+		/** An expected ambiguity was reported: every capability unselected, and no candidate adopted. */
+		ambiguityHonored:
+			golden.expectAmbiguous &&
+			plan.selected !== undefined &&
+			golden.capabilities.every((capability) => plan.selected?.[capability] === null) &&
+			!(golden.candidates ?? []).some((id) => steps.includes(id))
+				? 1
+				: 0,
 		/** Capabilities whose selected record is one the golden requires (Slice 4 plans; null before). */
 		selectedCorrectly: plan.selected
-			? golden.capabilities.filter((capability) => {
+			? (golden.expectAmbiguous ? [] : golden.capabilities).filter((capability) => {
 					const id = plan.selected?.[capability];
 					return id !== null && id !== undefined && required.has(translate.get(id) ?? id);
 				}).length
@@ -373,6 +391,10 @@ function aggregate(results: ScenarioResult[]) {
 					sum((result) => result.selectedCorrectly ?? 0),
 					sum((result) => result.capabilities),
 				),
+		ambiguityDetection: pct(
+			sum((result) => result.ambiguityHonored),
+			sum((result) => result.ambiguityExpected),
+		),
 		planTokensEstimated: Math.ceil(sum((result) => result.planChars) / 4),
 		planTokensMax: Math.ceil(Math.max(0, ...results.map((result) => result.planChars)) / 4),
 	};
@@ -391,7 +413,8 @@ function commitOf(): string {
 const args = process.argv.slice(2);
 const arg = (flag: string) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
 const which = arg('--expectations') === 'original' ? 'original' : 'revised';
-const fixture = JSON.parse(readFileSync(SCENARIOS, 'utf8')) as Fixture;
+const scenariosFile = arg('--scenarios') ? resolve(ROOT, arg('--scenarios') as string) : SCENARIOS;
+const fixture = JSON.parse(readFileSync(scenariosFile, 'utf8')) as Fixture;
 const goldens = expectationsFor(fixture, which);
 const { registry } = loadRegistry();
 if (!registry) throw new Error('registry did not load');
@@ -441,7 +464,8 @@ const results: ScenarioResult[] = goldens.map((golden) => {
 const report = {
 	expectations: which,
 	/** Recorded scenario corrections and additions this result was scored with. */
-	scenarioChanges: which === 'revised' ? fixture.changes.length : 0,
+	scenarioChanges: which === 'revised' ? (fixture.changes ?? []).length : 0,
+	scenarioFile: scenariosFile.slice(ROOT.length + 1),
 	measuredAt: new Date().toISOString().slice(0, 10),
 	commit: stored ? stored.commit : commitOf(),
 	registryDigest: stored ? stored.registryDigest : registryDigest(registry),
@@ -451,6 +475,8 @@ const report = {
 		/** Untouched holdouts only; an exposed holdout is reported apart. */
 		holdout: aggregate(results.filter((result) => result.set === 'holdout')),
 		exposed: aggregate(results.filter((result) => result.set === 'exposed')),
+		/** Written after the implementation froze, by a reviewer who never saw it; scored once. */
+		fresh: aggregate(results.filter((result) => result.set === 'fresh')),
 		all: aggregate(results),
 	},
 	/** Wall time of each plan call in this process, ms (cold first call included). */
@@ -479,7 +505,8 @@ const rows = (label: string, totals: ReturnType<typeof aggregate>, before?: Retu
 console.log(
 	`composition bench — ${which} expectations, commit ${report.commit}, registry ${report.registryDigest}, ${goldens.length} scenarios`,
 );
-for (const set of ['design', 'holdout', 'exposed', 'all'] as const) {
+for (const set of ['design', 'holdout', 'exposed', 'fresh', 'all'] as const) {
+	if (report.totals[set].scenarios === 0) continue;
 	console.log(rows(set, report.totals[set], baseline?.totals[set as keyof typeof baseline.totals]).join('\n'));
 }
 if (report.latencyMs) console.log(`latency  median ${report.latencyMs.median} ms, max ${report.latencyMs.max} ms`);
