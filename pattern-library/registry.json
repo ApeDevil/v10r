@@ -1222,6 +1222,7 @@
 				{
 					"id": "stdio-server-bun",
 					"kind": "unit-test",
+					"runner": "bun",
 					"path": "mcp/server.test.ts",
 					"tests": ["stdio — legacy era (initialize handshake)", "stdio — modern era (2026-07-28)"],
 					"covers": [
@@ -1254,6 +1255,7 @@
 				{
 					"id": "stdio-tools-and-security",
 					"kind": "unit-test",
+					"runner": "bun",
 					"path": "mcp/server.test.ts",
 					"tests": ["registry", "search", "security", "tools"],
 					"covers": [],
@@ -18359,7 +18361,7 @@
 					"covers": [
 						{
 							"invariant": "egress-needs-approval",
-							"partial": "asserts every external-reach manifest tool has a risk for which requiresApproval is true; it does not exercise the runtime proposal/approval path, relies on reach being self-declared, and the static egress scan of src/lib/server/ai/tools returns early because the manifest already declares an external tool (delegate_architecture_review)"
+							"partial": "asserts every external-reach manifest tool has a risk for which requiresApproval is true, and (per module, with a positive control) that every tool module importing an egress door or calling the network implements external tools only; it does not exercise the runtime proposal/approval path, the scan reads each module's own imports (not transitive ones), and the model and embedding providers are outside its scope"
 						}
 					],
 					"environments": ["node"],

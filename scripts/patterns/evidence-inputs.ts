@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contentIdentity, type EvidenceIdentity } from '../../pattern-library/evidence/content-identity.ts';
 import type { PatternEvidence } from '../../pattern-library/evidence/evidence-model.ts';
-import { declaredEvidenceOf } from '../../pattern-library/evidence/projection.ts';
+import { declaredEvidenceOf, invariantDigests } from '../../pattern-library/evidence/projection.ts';
+import { type EvidenceSnapshot, snapshotOf } from '../../pattern-library/evidence/run-report.ts';
 import { parseRegistry, type Registry } from '../../pattern-library/schema.ts';
 
 export function authoredRegistry(root: string): Registry {
@@ -34,5 +35,22 @@ export function evidenceIdentities(
 	const refs = codeRefsOf(registry);
 	return Object.fromEntries(
 		evidence.map((entry) => [entry.ref, contentIdentity(root, refs.get(entry.record) ?? [], entry)]),
+	);
+}
+
+/**
+ * Today's execution snapshot of every given evidence (`run-report.ts`): identity, declaration and
+ * scope digests, covered invariant digests. Captured by a reporter before its run, and again when
+ * the run is recorded, by this one function.
+ */
+export function evidenceSnapshots(
+	root: string,
+	evidence: readonly PatternEvidence[],
+	registry: Registry = authoredRegistry(root),
+): Record<string, EvidenceSnapshot> {
+	const identities = evidenceIdentities(root, evidence, registry);
+	const digests = invariantDigests(registry);
+	return Object.fromEntries(
+		evidence.map((entry) => [entry.ref, snapshotOf(entry, identities[entry.ref], (id) => digests.get(id))]),
 	);
 }

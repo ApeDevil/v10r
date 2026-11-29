@@ -7,8 +7,9 @@
  * Per invariant (own and inherited):
  *   failing     a fresh failed / incomplete / expected-failure observation of a check covering it
  *   verified    an applicable machine check of THIS record covers it fully, in every environment it
- *               declares and the runner observed; or every member of its reviewed `combined` group is
- *               applicable and covers it
+ *               declares and the runner observed; or its reviewed `combined` group holds: ≥ 2
+ *               distinct MACHINE checks of this record, each applicable, observed in every declared
+ *               environment, and covering it (a measurement, showcase or live check never counts)
  *   partial     applicable checks cover part of it (a `partial` gap, or a declared environment not observed)
  *   unverified  nothing applicable covers it
  *
@@ -212,10 +213,19 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 		// A reviewed group: only the origin record's own groups for own invariants (never inherited).
 		const group = !inherited ? invariant.combined : undefined;
 		if (group) {
+			// Re-checked here, not only at parse time: the derivation never trusts a group it cannot see whole.
 			const members = group.evidence.map((slug) => input.evidence.find((evidence) => evidence.id === slug));
-			const complete = members.every(
-				(member) => member && applicable.has(member.ref) && coverageOf(member, id) && !unobserved.has(member.ref),
-			);
+			const complete =
+				members.length >= 2 &&
+				new Set(group.evidence).size === group.evidence.length &&
+				members.every(
+					(member) =>
+						member &&
+						isMachine(member.kind) &&
+						applicable.has(member.ref) &&
+						coverageOf(member, id) &&
+						!unobserved.has(member.ref),
+				);
 			if (complete) {
 				return { invariant: id, inherited, status: 'verified', by: members.map((member) => member?.ref as string) };
 			}

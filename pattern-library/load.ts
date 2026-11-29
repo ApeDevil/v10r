@@ -8,8 +8,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { VerificationProjection } from './evidence/projection.ts';
-import { parseRegistry, REGISTRY_FILENAME, type Registry, withVerification } from './schema.ts';
+import { withVerification } from './evidence/attach.ts';
+import { parseRegistry, REGISTRY_FILENAME, type Registry } from './schema.ts';
 
 /** The generated projection, beside the registry (`bun run patterns:evidence` writes it). */
 export const PROJECTION_FILENAME = join('evidence', 'verification-projection.json');
@@ -30,9 +30,9 @@ export function loadRegistry(dir: string = import.meta.dir): { registry: Registr
 	}
 	const { registry, errors } = parseRegistry(data);
 	if (!registry) return { registry: null, error: errors.join('; ') };
-	let projection: VerificationProjection;
+	let projection: unknown;
 	try {
-		projection = JSON.parse(readFileSync(join(dir, PROJECTION_FILENAME), 'utf8')) as VerificationProjection;
+		projection = JSON.parse(readFileSync(join(dir, PROJECTION_FILENAME), 'utf8'));
 	} catch (cause) {
 		return {
 			registry: null,

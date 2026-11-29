@@ -11,6 +11,12 @@
 import { createHash } from 'node:crypto';
 import type { Registry } from './schema.ts';
 
+/**
+ * Over the AUTHORED registry only: the attached verification projection (and a refusal of one) is
+ * generated from the registry and carries this digest, so including it would make the digest depend
+ * on itself. One digest names the registry everywhere — the projection, tool responses, skills, benches.
+ */
 export function registryDigest(registry: Registry): string {
-	return createHash('sha256').update(JSON.stringify(registry)).digest('hex').slice(0, 16);
+	const { verification: _verification, verificationRefused: _refused, ...authored } = registry;
+	return createHash('sha256').update(JSON.stringify(authored)).digest('hex').slice(0, 16);
 }

@@ -43,4 +43,14 @@ describe('drizzle schemaFilter', () => {
 	it('lists exactly the declared pgSchema namespaces', () => {
 		expect(filteredNamespaces()).toEqual(declaredNamespaces());
 	});
+
+	// Two empty lists are equal: without these controls a broken scan (a moved schema directory, a
+	// changed pgSchema call, a reformatted config) would pass the equality above (POE Slice 6).
+	it('the schema scan finds namespaces', () => {
+		expect(declaredNamespaces().length).toBeGreaterThan(0);
+	});
+
+	it('the config scan finds the filter entries', () => {
+		expect(filteredNamespaces().length).toBeGreaterThan(0);
+	});
 });

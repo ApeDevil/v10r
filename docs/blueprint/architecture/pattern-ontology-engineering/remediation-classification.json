@@ -1,0 +1,76 @@
+{
+	"format": 1,
+	"note": "AUTHORED judgment over the 251 findings of slice-5-inventory.json, keyed <record>#<index>. Holds no finding text (the inventory is the one copy). Findings not listed here take the class the generator's wording rules give them (scripts/patterns/remediation-register.ts). 'status' records what Slice 6 did; 'releaseBlocker' marks a confirmed critical security defect or an ineffective mandatory security gate.",
+	"overrides": {
+		"untrusted-content-boundary#0": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"releaseBlocker": true,
+			"why": "A mandatory security gate (egress backstop) returned early for every module once one tool declared external reach. Intended contract: a tool module that can reach out implements external (approval-gated) tools only. Rewritten per module with a positive and a non-empty control; it revealed no ungated egress module (only delegate-review.ts reaches out, and it implements only delegate_architecture_review, which is external and approval-gated)."
+		},
+		"source-of-truth-gate#0": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"why": "EXPIRY_DRIVEN_SWEEPS now fails when an entry no longer exists, is named by a retention rule, or no longer sweeps by expiresAt."
+		},
+		"source-of-truth-gate#1": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"why": "Non-empty controls added to schema-filter.gate (both scans), the retention hard-coded-window scan (an unreadable job module now fails instead of being skipped) and parity.test (queries, plans, records, excerpt allowlist)."
+		},
+		"source-of-truth-gate#2": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"why": "The credits LICENSE check now fails on a package whose metadata cannot be read instead of skipping it; no package was being skipped at the time of the fix."
+		},
+		"source-of-truth-gate#4": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"why": "The retention exemption list is the populated list this finding names; its every-entry-still-applies check is the shrink-only control."
+		},
+		"docs-nav-hubs#3": {
+			"class": "ineffective-test",
+			"status": "fixed",
+			"why": "Confirmed: hrefSeq arrays were compared with ===, so the check could never fail. Now compared by value; no node repeats its ancestor today."
+		},
+		"resource-anchor-integrity#0": { "class": "ineffective-test" },
+		"mcp-protocol-evolution#4": { "class": "incorrect-attribution" },
+		"optimistic-mutation#0": {
+			"class": "contradictory-invariant",
+			"why": "Either the invariant (confirmed value only from the server) or the void-commit code path is wrong; decide which before changing either."
+		},
+		"pim-sheet-transform#1": {
+			"class": "contradictory-invariant",
+			"why": "Candidate implementation defect: ok:true with remaining issues. Unconfirmed until the intended meaning of ok is decided."
+		},
+		"agent-skills#1": { "class": "contradictory-invariant" },
+		"architecture-engineering#0": { "class": "contradictory-invariant" },
+		"mcp-client#1": {
+			"class": "ineffective-test",
+			"why": "Weak assertion; a regression would make tools MORE restricted, so not a security hole."
+		},
+		"mcp-client#3": { "class": "unavailable-execution-environment" },
+		"mcp-client#4": { "class": "unavailable-execution-environment" },
+		"agent-to-agent#1": { "class": "unavailable-execution-environment" },
+		"provider-routing#1": { "class": "ineffective-test" },
+		"hierarchical-cache#1": { "class": "ineffective-test" },
+		"query-budget#0": { "class": "ineffective-test" },
+		"dynamic-attributes#4": { "class": "ineffective-test" },
+		"singleflight#3": { "class": "partial-verification" },
+		"performance-budget-ratchet#4": { "class": "ineffective-test" },
+		"wasm-compute-kernel#2": { "class": "ineffective-test" },
+		"asset-production-pipeline#2": { "class": "incorrect-attribution" },
+		"ai-tool-harness#2": { "class": "incorrect-attribution" },
+		"docs-nav-hubs#2": { "class": "incorrect-attribution" },
+		"docs-nav-hubs#4": { "class": "incorrect-attribution" },
+		"desk-workspace#4": { "class": "incorrect-attribution" },
+		"product-connection-engine#1": { "class": "incorrect-attribution" },
+		"markdown-pipeline#1": { "class": "incorrect-attribution" },
+		"encryption-key-ring#2": { "class": "incorrect-attribution" },
+		"product-connection-engine#2": { "class": "ineffective-test" },
+		"external-service-runtime#0": {
+			"class": "ineffective-test",
+			"why": "The isolation gate permits the client-component directory to import external-service modules, which weakens the 'browser never calls the service' guarantee."
+		}
+	}
+}

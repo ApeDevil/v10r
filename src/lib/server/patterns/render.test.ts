@@ -98,8 +98,9 @@ const verified = (
 const REGISTRY: Registry = {
 	format: 6,
 	verification: {
-		format: 1,
+		format: 2,
 		note: 'fixture',
+		registry: 'fixture',
 		summary: {
 			maturity: { planned: 0, implemented: 2, demonstrated: 0, proven: 1 },
 			health: {},

@@ -52,11 +52,21 @@ export const MACHINE_EVIDENCE_KINDS: readonly PatternEvidenceKind[] = [
 	'workflow-run',
 ];
 
-/** The runner that produces observations for a kind. A lane never overwrites another lane's results. */
-export const VERIFICATION_LANES = ['vitest', 'playwright', 'live', 'review'] as const;
+/**
+ * The runner that produces observations for a piece of evidence. A lane never overwrites another
+ * lane's results. `bun` is the `bun test` run of `mcp/` (`test:mcp`): a unit test executed by a
+ * different runner is still executed, and is recorded from that runner's own report.
+ */
+export const VERIFICATION_LANES = ['vitest', 'bun', 'playwright', 'live', 'review'] as const;
 export type VerificationLane = (typeof VERIFICATION_LANES)[number];
 
-export function laneOf(kind: PatternEvidenceKind): VerificationLane {
+/** Runners other than the default one of a kind. Only a unit test can name one. */
+export const EVIDENCE_RUNNERS = ['bun'] as const;
+export type EvidenceRunner = (typeof EVIDENCE_RUNNERS)[number];
+
+export function laneOf(evidence: { kind: PatternEvidenceKind; runner?: EvidenceRunner }): VerificationLane {
+	const { kind } = evidence;
+	if (kind === 'unit-test' && evidence.runner === 'bun') return 'bun';
 	if (kind === 'unit-test' || kind === 'db-test') return 'vitest';
 	if (kind === 'browser-test') return 'playwright';
 	if (kind === 'live-check' || kind === 'measurement' || kind === 'workflow-run') return 'live';
@@ -83,8 +93,11 @@ export interface KeyedInvariant {
 	text: string;
 	/**
 	 * Complementary checks that together establish the whole invariant although none does alone.
-	 * Reviewed once and written down: each member must cover the invariant (partially is fine), all
-	 * must be applicable, and `why` says how the parts add up to the whole.
+	 * Reviewed once and written down: the members are distinct machine checks of this record (a unit,
+	 * database, browser or workflow run; never a measurement, showcase or live check), each covers the
+	 * invariant (partially is fine), each has an applicable passing observation in every environment it
+	 * declares, and `why` says how the parts add up to the whole. A group is a reviewed conjunction of
+	 * named checks, not a proof language: nothing else is inferred from it.
 	 */
 	combined?: { evidence: string[]; why: string };
 }
@@ -107,6 +120,8 @@ export interface RegEvidence {
 	tests?: string[];
 	covers: InvariantCoverage[];
 	claims?: { scope: EvidenceScope; claim: string }[];
+	/** A unit test run by `bun test` instead of Vitest (lane `bun`). */
+	runner?: EvidenceRunner;
 	/** Where it is INTENDED to run. What actually ran is observed by the runner, never copied from here. */
 	environments: string[];
 	/** Files beyond the record's code refs that the verified behaviour runs (fingerprinted with it). */
@@ -199,6 +214,11 @@ export interface LedgerObservation {
 	/** Text digest of every covered invariant (by global id) when it ran. */
 	invariantDigests: Record<string, string>;
 	provenance: { by: 'cloud' | 'local' | 'human'; command: string };
+	/**
+	 * The run that produced it (`RunReport.run`): the result, the identities and the invariant digests
+	 * all come from that one run's snapshot. Required for the machine lanes.
+	 */
+	run?: string;
 	limitation?: string;
 }
 
@@ -214,6 +234,7 @@ export interface VerificationLedger {
 const SHA_PREFIX = /^[0-9a-f]{32}$/;
 const DIGEST = /^[0-9a-f]{16}$/;
 const PROVENANCE = ['cloud', 'local', 'human'];
+export const RUN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
  * Structural and semantic validation of the ledger against today's declarations. An invalid
@@ -250,7 +271,11 @@ export function validateLedger(
 		else {
 			if (o.record !== evidence.record) errors.push(`owning record ${o.record} is not ${evidence.record}`);
 			if (o.kind !== evidence.kind) errors.push(`kind ${o.kind} is not the declared ${evidence.kind}`);
-			if (o.lane !== laneOf(evidence.kind)) errors.push(`lane ${o.lane} cannot observe a ${evidence.kind}`);
+			if (o.lane !== laneOf(evidence))
+				errors.push(`lane ${o.lane} cannot observe this ${evidence.kind} (its lane is ${laneOf(evidence)})`);
+			if ((o.lane === 'vitest' || o.lane === 'bun') && !RUN_ID.test(o.run ?? '')) {
+				errors.push('no run identity: a machine result must name the run whose snapshot it was bound to');
+			}
 			const covered = new Set(evidence.covers.map((c) => globalInvariantId(evidence.record, c.invariant)));
 			for (const invariant of covered) {
 				if (!DIGEST.test(o.invariantDigests?.[invariant] ?? '')) errors.push(`no digest for covered ${invariant}`);

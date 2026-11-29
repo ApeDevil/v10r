@@ -91,6 +91,11 @@ if (!registry) {
 	process.exit(1);
 }
 
+if (registry.verificationRefused) {
+	console.error(`FAIL projection: not attached — ${registry.verificationRefused.join('; ')}`);
+	process.exit(1);
+}
+
 const byId = buildById(registry);
 
 // Relationship integrity — targets, kinds, one relationship per pair, acyclic adoption — is a

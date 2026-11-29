@@ -34,7 +34,7 @@ function ran(
 		evidence: item.ref,
 		record: item.record,
 		kind: item.kind,
-		lane: laneOf(item.kind),
+		lane: laneOf(item),
 		result,
 		counts: {
 			passed: result === 'passed' ? 1 : 0,
@@ -198,6 +198,79 @@ describe('derived maturity: negative fixtures', () => {
 		);
 		expect(derived.invariants.find((entry) => entry.invariant === 'r#a')?.status).toBe('verified');
 		expect(derived.maturity).toBe('proven');
+	});
+
+	describe('a combined group establishes nothing unless every member holds', () => {
+		const why = 'the status check and the no-work check together are the contract';
+		const part = (id: string, gap: string, extra: Partial<PatternEvidence> = {}) =>
+			evidence(id, [], { covers: [{ invariant: 'a', partial: gap }], ...extra });
+		const grouped = (members: string[]): KeyedInvariant => ({ ...A, combined: { evidence: members, why } });
+		const statusOf = (derived: ReturnType<typeof deriveMaturity>) =>
+			derived.invariants.find((entry) => entry.invariant === 'r#a')?.status;
+
+		it('a measurement member never establishes machine verification', () => {
+			const one = part('one', 'the refusal status only');
+			const numbers = part('numbers', 'timings under load only', { kind: 'measurement', path: 'docs/perf.md' });
+			const derived = deriveMaturity(
+				input([one, numbers], [ran(one), ran(numbers)], { invariants: [grouped(['one', 'numbers']), B] }),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('a showcase or live check member never establishes machine verification', () => {
+			const one = part('one', 'the refusal status only');
+			const live = part('live', 'production answered 401 only', { kind: 'live-check', path: 'https://x.test' });
+			const derived = deriveMaturity(
+				input([one, live], [ran(one), ran(live)], { invariants: [grouped(['one', 'live']), B] }),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('naming the same check twice is not two checks', () => {
+			const one = part('one', 'the refusal status only');
+			const derived = deriveMaturity(input([one], [ran(one)], { invariants: [grouped(['one', 'one']), B] }));
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('a member without a passing observation leaves the group open', () => {
+			const one = part('one', 'the refusal status only');
+			const two = part('two', 'the no-work side only');
+			const derived = deriveMaturity(
+				input([one, two], [ran(one), ran(two, 'skipped')], { invariants: [grouped(['one', 'two']), B] }),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('a stale member leaves the group open', () => {
+			const one = part('one', 'the refusal status only');
+			const two = part('two', 'the no-work side only');
+			const derived = deriveMaturity(
+				input([one, two], [ran(one), ran(two, 'passed', { contentIdentity: 'id-older' })], {
+					invariants: [grouped(['one', 'two']), B],
+				}),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('a member not observed in an environment it declares leaves the group open', () => {
+			const one = part('one', 'the refusal status only');
+			const two = part('two', 'the no-work side only', { environments: ['node', 'pglite'] });
+			const observed = ran(two);
+			observed.observed = { ...observed.observed, environments: ['node'] };
+			const derived = deriveMaturity(
+				input([one, two], [ran(one), observed], { invariants: [grouped(['one', 'two']), B] }),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
+
+		it('a member that does not cover the invariant leaves the group open', () => {
+			const one = part('one', 'the refusal status only');
+			const other = evidence('other', ['b']);
+			const derived = deriveMaturity(
+				input([one, other], [ran(one), ran(other)], { invariants: [grouped(['one', 'other']), B] }),
+			);
+			expect(statusOf(derived)).toBe('partial');
+		});
 	});
 
 	it('a declared environment the runner did not observe leaves coverage partial', () => {

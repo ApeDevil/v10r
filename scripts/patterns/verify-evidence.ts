@@ -1,136 +1,69 @@
 /**
- * The verification ledger and projection (POE Slice 5).
+ * The verification ledger and projection (POE Slices 5–6). Four modes, four contracts:
  *
- *   bun run patterns:evidence          record the last Vitest run (the evidence report the validation
- *                                      run already wrote) into the ledger, then regenerate the projection
- *   bun run patterns:evidence --run    run only the evidence test files first (when there is no report)
- *   bun run patterns:evidence --check  (validate) fail when the ledger or projection does not match
- *                                      what the last run and today's files say; writes nothing
- *   bun run patterns:evidence --derive regenerate the projection from the committed ledger only; never
- *                                      creates a result and never makes a stale one fresh
+ *   bun run patterns:evidence           RECORD. Reads the runner reports the last `bun run test`
+ *                                       (Vitest) and `bun run test:mcp` (bun) wrote, records every
+ *                                       result that can be bound to today's declarations, writes the
+ *                                       ledger and the projection. Needs at least one report; a report
+ *                                       that is unfinished, interrupted or malformed is refused and
+ *                                       NOTHING is written. Results that cannot be bound (an invariant,
+ *                                       scope or file changed after the run started) are not recorded
+ *                                       and are listed; the exit status is then 1.
+ *   bun run patterns:evidence --run     RUN, then RECORD. Runs only the evidence files (Vitest, then
+ *                                       bun) under a fresh run identity per lane, after deleting the
+ *                                       old reports, and accepts only reports carrying those
+ *                                       identities — an earlier report is never reused. Exits with the
+ *                                       runners' failure status after recording (a failure is a result).
+ *   bun run patterns:evidence --check   CHECK (validate). Writes nothing. Needs a finished report of
+ *                                       every machine lane, each bindable to today's files as a whole
+ *                                       (a report about other files is not this tree's run), and fails
+ *                                       unless recording it would change neither the ledger nor the
+ *                                       projection. A missing report never establishes success.
+ *   bun run patterns:evidence --derive  DERIVE. Reads no report and runs nothing: regenerates the
+ *                                       projection from the committed ledger and today's files. Never
+ *                                       creates a result and never makes a stale one fresh.
  *
- * The ledger keeps ONE current observation per (evidence, lane). Recording a run replaces only the
- * vitest-lane observations of evidence files that were in that run; other lanes and files that did not
- * run keep their observation (which goes stale on its own when its files change). An observation whose
- * outcome, identity and observed environment are unchanged is kept byte-for-byte, so re-running the
- * same checks on the same code changes nothing. Superseded observations live in git history.
+ * The ledger keeps ONE current observation per (evidence, lane). Recording replaces only the
+ * observations of the lane whose report it records, and only for evidence files that were in that
+ * run; other lanes and files keep theirs (which go stale on their own when their files change). An
+ * observation whose outcome, identity and observed environment are unchanged is kept byte-for-byte.
  */
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { aggregate } from '../../pattern-library/evidence/aggregate.ts';
 import {
-	globalInvariantId,
 	LEDGER_FORMAT,
-	type LedgerObservation,
 	laneOf,
 	type PatternEvidence,
 	type VerificationLedger,
 } from '../../pattern-library/evidence/evidence-model.ts';
-import { buildProjection, invariantDigests } from '../../pattern-library/evidence/projection.ts';
+import { buildProjection } from '../../pattern-library/evidence/projection.ts';
+import { type RunReport, recordRun, reportProblems } from '../../pattern-library/evidence/run-report.ts';
 import { graphOf } from '../../pattern-library/pattern-graph.ts';
-import { authoredRegistry, declaredEvidence, evidenceIdentities } from './evidence-inputs.ts';
-import { EVIDENCE_REPORT, type EvidenceReport } from './evidence-reporter.ts';
+import { authoredRegistry, declaredEvidence, evidenceIdentities, evidenceSnapshots } from './evidence-inputs.ts';
+import { readReport, removeReport, reportPath } from './run-reports.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const LEDGER = join(ROOT, 'pattern-library', 'evidence', 'verification-ledger.json');
 const PROJECTION = join(ROOT, 'pattern-library', 'evidence', 'verification-projection.json');
 const LEDGER_NOTE =
-	'GENERATED by `bun run patterns:evidence` from the Vitest run (and, per lane, from Playwright or a recorded live check). Never edit by hand: a result is what the runner reported; a check that did not run has no observation, and a missing observation is never a pass.';
+	"GENERATED by `bun run patterns:evidence` from the runner reports (Vitest, bun test) and, per lane, from Playwright or a recorded live check. Never edit by hand: a result is what the runner reported in one run, bound to that run's snapshot; a check that did not run has no observation, and a missing observation is never a pass.";
+const MACHINE_LANES: RunReport['lane'][] = ['vitest', 'bun'];
 
 const args = new Set(process.argv.slice(2));
+const mode = args.has('--derive') ? 'derive' : args.has('--check') ? 'check' : args.has('--run') ? 'run' : 'record';
 const registry = authoredRegistry(ROOT);
 const evidence = declaredEvidence(ROOT, registry);
 const graph = graphOf(registry);
-const digests = invariantDigests(registry);
+const fail = (lines: string[]): never => {
+	console.error(`[patterns:evidence] ${mode}: ${lines.join('\n  ')}`);
+	process.exit(1);
+};
 
 function readLedger(): VerificationLedger {
 	if (!existsSync(LEDGER)) return { format: LEDGER_FORMAT, note: LEDGER_NOTE, observations: [] };
 	return JSON.parse(readFileSync(LEDGER, 'utf8')) as VerificationLedger;
-}
-
-/** Outcome fields: an observation that matches on all of them is kept as it was (no churn). */
-const outcome = (o: LedgerObservation) =>
-	JSON.stringify([
-		o.result,
-		o.counts,
-		o.missing,
-		o.failures,
-		o.contentIdentity,
-		o.packages,
-		o.invariantDigests,
-		o.observed.environments,
-		o.covers,
-		o.declaredEnvironments,
-	]);
-
-function record(
-	ledger: VerificationLedger,
-	report: EvidenceReport,
-): { ledger: VerificationLedger; recorded: number; unbound: string[] } {
-	const after = evidenceIdentities(ROOT, evidence, registry);
-	const byRef = new Map(ledger.observations.map((o) => [`${o.evidence}\u0000${o.lane}`, o]));
-	const unbound: string[] = [];
-	let recorded = 0;
-	for (const entry of evidence) {
-		if (laneOf(entry.kind) !== 'vitest') continue;
-		const module = report.modules.find((m) => m.file === entry.path);
-		if (!module) continue; // not in this run: keep whatever was observed before
-		const before = report.identitiesBefore[entry.ref];
-		if (!before) {
-			unbound.push(`${entry.ref}: declared after the run started`);
-			continue;
-		}
-		const limitation =
-			before.identity !== after[entry.ref]?.identity
-				? 'its files changed after the run started: bound to the files the run started with'
-				: undefined;
-		const observation: LedgerObservation = {
-			evidence: entry.ref,
-			record: entry.record,
-			kind: entry.kind,
-			lane: 'vitest',
-			...aggregate(module, entry.tests, {
-				interrupted: report.reason === 'interrupted',
-				unhandledErrors: report.unhandledErrors,
-			}),
-			covers: entry.covers,
-			declaredEnvironments: entry.environments,
-			observed: {
-				runner: report.runner,
-				runtime: report.runtime,
-				platform: report.platform,
-				environments: module.environments,
-			},
-			executedAt: report.finishedAt,
-			contentIdentity: before.identity,
-			packages: before.packages,
-			invariantDigests: Object.fromEntries(
-				entry.covers.map((c) => {
-					const id = globalInvariantId(entry.record, c.invariant);
-					return [id, digests.get(id) ?? 'unknown'];
-				}),
-			),
-			provenance: {
-				by: process.env.CLAUDE_CODE_REMOTE === 'true' ? 'cloud' : 'local',
-				command: 'bun run test → bun run patterns:evidence',
-			},
-			...(limitation ? { limitation } : {}),
-		};
-		if (limitation) unbound.push(`${entry.ref}: ${limitation}`);
-		const key = `${entry.ref}\u0000vitest`;
-		const previous = byRef.get(key);
-		if (!previous || outcome(previous) !== outcome(observation)) {
-			byRef.set(key, observation);
-			recorded++;
-		}
-	}
-	// Observations of evidence no longer declared are dropped: they are about nothing.
-	const declaredRefs = new Set(evidence.map((entry) => entry.ref));
-	const observations = [...byRef.values()]
-		.filter((o) => declaredRefs.has(o.evidence))
-		.sort((a, b) => (a.evidence === b.evidence ? a.lane.localeCompare(b.lane) : a.evidence.localeCompare(b.evidence)));
-	return { ledger: { format: LEDGER_FORMAT, note: LEDGER_NOTE, observations }, recorded, unbound };
 }
 
 function project(ledger: VerificationLedger) {
@@ -145,42 +78,92 @@ function project(ledger: VerificationLedger) {
 
 const json = (value: unknown) => `${JSON.stringify(value, null, '\t')}\n`;
 
-if (args.has('--run')) {
-	const files = [...new Set(evidence.filter((entry) => laneOf(entry.kind) === 'vitest').map((entry) => entry.path))];
-	const run = spawnSync('bunx', ['vitest', 'run', ...files], { cwd: ROOT, stdio: 'inherit', env: process.env });
-	if (!existsSync(EVIDENCE_REPORT)) {
-		console.error(`vitest wrote no evidence report (exit ${run.status}); nothing recorded`);
-		process.exit(1);
+/** `--run`: the evidence files of each machine lane, under a run identity the caller then insists on. */
+function runEvidence(): { expected: Map<RunReport['lane'], string>; failed: boolean } {
+	const expected = new Map<RunReport['lane'], string>();
+	let failed = false;
+	for (const lane of MACHINE_LANES) {
+		const files = [...new Set(evidence.filter((entry) => laneOf(entry) === lane).map((entry) => entry.path))];
+		if (files.length === 0) continue;
+		const run = randomUUID();
+		expected.set(lane, run);
+		removeReport(lane);
+		const env = { ...process.env, V10R_EVIDENCE_RUN_ID: run };
+		const result =
+			lane === 'vitest'
+				? spawnSync('bunx', ['vitest', 'run', ...files], { cwd: ROOT, stdio: 'inherit', env })
+				: spawnSync('bun', ['run', 'scripts/patterns/bun-evidence.ts'], { cwd: ROOT, stdio: 'inherit', env });
+		if (result.status !== 0) failed = true;
 	}
+	return { expected, failed };
 }
 
 const committed = readLedger();
-const report =
-	existsSync(EVIDENCE_REPORT) && !args.has('--derive')
-		? (JSON.parse(readFileSync(EVIDENCE_REPORT, 'utf8')) as EvidenceReport)
-		: null;
-const { ledger, recorded, unbound } = report
-	? record(committed, report)
-	: { ledger: committed, recorded: 0, unbound: [] };
+
+if (mode === 'derive') {
+	const projection = project(committed);
+	writeFileSync(PROJECTION, json(projection));
+	console.log(`[patterns:evidence] derive: projection regenerated from the committed ledger (no report read)`);
+	process.exit(0);
+}
+
+const { expected, failed } = mode === 'run' ? runEvidence() : { expected: new Map(), failed: false };
+const reports: RunReport[] = [];
+const refused: string[] = [];
+for (const lane of MACHINE_LANES) {
+	const report = readReport(lane);
+	if (report === null) {
+		if (mode === 'check' || expected.has(lane))
+			refused.push(`${lane}: no report at ${reportPath(lane)} — a missing report never establishes success`);
+		continue;
+	}
+	const problems = reportProblems(report, lane, expected.get(lane));
+	if (problems.length > 0) refused.push(`${lane}: ${problems.join('; ')}`);
+	else reports.push(report as RunReport);
+}
+if (refused.length > 0) fail([...refused, 'nothing was recorded; the committed ledger is unchanged']);
+if (reports.length === 0)
+	fail(['no runner report: run `bun run test` / `bun run test:mcp` first, or use --run or --derive']);
+
+const now = evidenceSnapshots(ROOT, evidence, registry);
+const provenance = {
+	by: process.env.CLAUDE_CODE_REMOTE === 'true' ? ('cloud' as const) : ('local' as const),
+	command:
+		mode === 'run' ? 'bun run patterns:evidence --run' : 'bun run test && bun run test:mcp → bun run patterns:evidence',
+};
+let ledger = committed;
+let recorded = 0;
+const unbound: string[] = [];
+for (const report of reports) {
+	const outcome = recordRun({ ledger, report, evidence, now, provenance, note: LEDGER_NOTE });
+	ledger = outcome.ledger;
+	recorded += outcome.recorded;
+	unbound.push(...outcome.unbound.map((line) => `${report.lane} run ${report.run}: ${line}`));
+}
 const projection = project(ledger);
 
-if (args.has('--check')) {
+if (mode === 'check') {
 	const problems: string[] = [];
+	if (unbound.length > 0) {
+		problems.push(
+			`the last run is not about today's files (${unbound.length} result(s) cannot be bound) — re-run the tests:`,
+			...unbound.slice(0, 10).map((line) => `  ${line}`),
+		);
+	}
 	if (json(ledger) !== json(committed)) {
 		problems.push(
-			`the last test run changed ${recorded} observation(s) the committed ledger does not have — run \`bun run patterns:evidence\` (no re-run needed) and commit the ledger and projection`,
+			`the last run changed ${recorded} observation(s) the committed ledger does not have — run \`bun run patterns:evidence\` (no re-run needed) and commit the ledger and projection`,
 		);
 	}
 	if (!existsSync(PROJECTION) || readFileSync(PROJECTION, 'utf8') !== json(projection)) {
 		problems.push(
-			"verification-projection.json is not what the ledger and today's files derive — run `bun run patterns:evidence`, then `bun run refresh`-style rebuilds of pages, skills and bundles",
+			"verification-projection.json is not what the ledger and today's files derive — run `bun run patterns:evidence`, then rebuild pages, skills and bundles",
 		);
 	}
-	if (problems.length > 0) {
-		console.error(`[patterns:evidence] ${problems.join('\n  ')}`);
-		process.exit(1);
-	}
-	console.log(`[patterns:evidence] OK — ledger and projection current (${ledger.observations.length} observations)`);
+	if (problems.length > 0) fail(problems);
+	console.log(
+		`[patterns:evidence] check: OK — ledger and projection current (${ledger.observations.length} observations; runs ${reports.map((r) => `${r.lane} ${r.run}`).join(', ')})`,
+	);
 	process.exit(0);
 }
 
@@ -188,7 +171,7 @@ writeFileSync(LEDGER, json(ledger));
 writeFileSync(PROJECTION, json(projection));
 const s = projection.summary;
 console.log(
-	`[patterns:evidence] ${report ? `recorded ${recorded} changed observation(s) from the run of ${report.finishedAt}` : 'derived from the committed ledger only'}; maturity ${Object.entries(
+	`[patterns:evidence] ${mode}: recorded ${recorded} changed observation(s) from ${reports.map((r) => `${r.lane} run ${r.run} (${r.finishedAt})`).join(', ')}; maturity ${Object.entries(
 		s.maturity,
 	)
 		.map(([k, v]) => `${k} ${v}`)
@@ -196,4 +179,5 @@ console.log(
 		.map(([k, v]) => `${k} ${v}`)
 		.join(' · ')}`,
 );
-for (const line of unbound) console.log(`  unbound: ${line}`);
+for (const line of unbound) console.log(`  unbound (not recorded): ${line}`);
+if (unbound.length > 0 || failed) process.exit(1);

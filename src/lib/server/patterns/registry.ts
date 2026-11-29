@@ -10,10 +10,10 @@
  * filesystem access. This module is under `#lib/server`, so it never reaches a client bundle.
  */
 
-import type { VerificationProjection } from '#patterns/evidence/projection.ts';
+import { withVerification } from '#patterns/evidence/attach.ts';
 import projectionJson from '#patterns/evidence/verification-projection.json';
 import registryJson from '#patterns/registry.json';
-import { buildById, type PatternRecord, type RegCategory, type Registry, withVerification } from '#patterns/schema.ts';
+import { buildById, type PatternRecord, type RegCategory, type Registry } from '#patterns/schema.ts';
 
 export type {
 	PatternMaturity,
@@ -26,11 +26,12 @@ export type {
 	RegRef,
 } from '#patterns/schema.ts';
 
-/** The authored registry with the generated verification projection attached (derived maturity). */
-export const REGISTRY = withVerification(
-	registryJson as unknown as Registry,
-	projectionJson as unknown as VerificationProjection,
-);
+/**
+ * The authored registry with the generated verification projection attached (derived maturity) —
+ * only when the projection was derived from this registry (`attach.ts`); otherwise maturity reads
+ * `unassessed` and `REGISTRY.verificationRefused` says why.
+ */
+export const REGISTRY = withVerification(registryJson as unknown as Registry, projectionJson);
 
 export const PATTERNS: PatternRecord[] = REGISTRY.patterns;
 

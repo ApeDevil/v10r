@@ -1,43 +1,30 @@
 /**
- * Vitest reporter for the verification ledger (POE Slice 5).
+ * Vitest reporter for the verification ledger (POE Slices 5–6).
  *
  * Added to the validation run (`bun run test`) beside the default reporter, so the evidence ledger is
  * built from the run that already happens — the suite never runs twice. It records what the runner
  * itself knows and the JSON reporter drops: the module, the exact suite hierarchy, the `fails` option
  * of each test, module and hook errors, the project (lane environment) and why the run ended.
  *
- * Before any test runs it captures the content identity of every declared evidence, so a result is
- * bound to the source that was there when it started; `verify-evidence.ts` compares it with the
- * identity after the run and refuses to bind a result to files that changed underneath it.
+ * When the run starts it captures the execution snapshot of every vitest-lane evidence (declaration,
+ * scope, content identity, covered invariant digests — `run-report.ts`) and immediately writes a
+ * `running` report under a fresh run identity, replacing any earlier report. Only the end of the run
+ * writes `finished`. So a run that crashes or is killed leaves a report that is refused, never an
+ * older report that would look like this run's.
  *
- * Output: `$V10R_EVIDENCE_REPORT`, default `node_modules/.cache/v10r/evidence-report.json`.
+ * Output: `<report dir>/vitest.json` (`reportPath`). `V10R_EVIDENCE_RUN_ID` sets the run identity
+ * (`patterns:evidence --run` does, and then accepts only that run's report).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { join } from 'node:path';
 import type { Reporter, SerializedError, TestModule, TestRunEndReason, TestSuite } from 'vitest/node';
 import type { ReportedModule } from '../../pattern-library/evidence/aggregate.ts';
-import { declaredEvidence, evidenceIdentities } from './evidence-inputs.ts';
-
-export type { ReportedModule, ReportedTest } from '../../pattern-library/evidence/aggregate.ts';
+import { laneOf } from '../../pattern-library/evidence/evidence-model.ts';
+import { RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
+import { declaredEvidence, evidenceSnapshots } from './evidence-inputs.ts';
+import { writeReport } from './run-reports.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
-export const EVIDENCE_REPORT =
-	process.env.V10R_EVIDENCE_REPORT ?? join(ROOT, 'node_modules', '.cache', 'v10r', 'evidence-report.json');
-
-export interface EvidenceReport {
-	format: 1;
-	startedAt: string;
-	finishedAt: string;
-	reason: TestRunEndReason;
-	runner: string;
-	runtime: string;
-	platform: string;
-	/** True when the run was filtered (files or a name pattern): absent tests then mean "not selected". */
-	filtered: boolean;
-	unhandledErrors: string[];
-	identitiesBefore: Record<string, { identity: string; missing: string[]; packages: Record<string, string> }>;
-	modules: ReportedModule[];
-}
 
 const firstLine = (error: { message?: string } | SerializedError) => (error.message ?? String(error)).split('\n')[0];
 
@@ -52,23 +39,36 @@ function suitePath(parent: TestSuite | TestModule): string[] {
 }
 
 export default class EvidenceReporter implements Reporter {
-	private startedAt = new Date().toISOString();
-	private identitiesBefore: EvidenceReport['identitiesBefore'] = {};
-	private filtered = false;
-	private runner = 'vitest';
+	private report: RunReport | null = null;
 
-	onInit(vitest: { version: string; config: { testNamePattern?: unknown }; filenamePattern?: unknown }): void {
-		this.startedAt = new Date().toISOString();
-		this.runner = `vitest ${vitest.version}`;
-		this.filtered =
-			Boolean(vitest.config.testNamePattern) ||
-			process.argv.slice(2).some((arg) => !arg.startsWith('-') && arg !== 'run');
+	onInit(vitest: { version: string; config: { testNamePattern?: unknown } }): void {
+		const report: RunReport = {
+			format: RUN_REPORT_FORMAT,
+			lane: 'vitest',
+			run: process.env.V10R_EVIDENCE_RUN_ID ?? randomUUID(),
+			status: 'running',
+			startedAt: new Date().toISOString(),
+			runner: `vitest ${vitest.version}`,
+			runtime: `node ${process.versions.node}${process.versions.bun ? ` · bun ${process.versions.bun}` : ''}`,
+			platform: `${process.platform}-${process.arch}`,
+			filtered:
+				Boolean(vitest.config.testNamePattern) ||
+				process.argv.slice(2).some((arg) => !arg.startsWith('-') && arg !== 'run'),
+			unhandledErrors: [],
+			snapshot: {},
+			modules: [],
+		};
 		try {
-			this.identitiesBefore = evidenceIdentities(ROOT, declaredEvidence(ROOT));
+			report.snapshot = evidenceSnapshots(
+				ROOT,
+				declaredEvidence(ROOT).filter((entry) => laneOf(entry) === 'vitest'),
+			);
 		} catch (cause) {
-			// No identities → every observation of this run is recorded unbound.
-			console.error(`[evidence-reporter] could not capture identities before the run: ${String(cause)}`);
+			// No snapshot → the report is refused when recorded; nothing of this run is bound.
+			report.problem = `the execution snapshot could not be captured before the run: ${String(cause)}`;
 		}
+		this.report = report;
+		writeReport(report);
 	}
 
 	onTestRunEnd(
@@ -76,6 +76,7 @@ export default class EvidenceReporter implements Reporter {
 		unhandledErrors: ReadonlyArray<SerializedError>,
 		reason: TestRunEndReason,
 	): void {
+		if (!this.report) return;
 		const modules: ReportedModule[] = testModules.map((module) => {
 			const errors = [...module.errors().map(firstLine)];
 			for (const suite of module.children.allSuites())
@@ -100,20 +101,13 @@ export default class EvidenceReporter implements Reporter {
 				}),
 			};
 		});
-		const report: EvidenceReport = {
-			format: 1,
-			startedAt: this.startedAt,
+		writeReport({
+			...this.report,
+			status: 'finished',
 			finishedAt: new Date().toISOString(),
 			reason,
-			runner: this.runner,
-			runtime: `node ${process.versions.node}${process.versions.bun ? ` · bun ${process.versions.bun}` : ''}`,
-			platform: `${process.platform}-${process.arch}`,
-			filtered: this.filtered,
 			unhandledErrors: unhandledErrors.map(firstLine),
-			identitiesBefore: this.identitiesBefore,
 			modules,
-		};
-		mkdirSync(dirname(EVIDENCE_REPORT), { recursive: true });
-		writeFileSync(EVIDENCE_REPORT, `${JSON.stringify(report)}\n`);
+		});
 	}
 }

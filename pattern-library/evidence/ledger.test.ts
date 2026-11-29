@@ -33,6 +33,7 @@ const good = (): LedgerObservation => ({
 	packages: {},
 	invariantDigests: { 'r#a': '0123456789abcdef' },
 	provenance: { by: 'cloud', command: 'bun run test' },
+	run: '0b8c4a6e-1f2d-4c3b-9a8e-7d6c5b4a3f21',
 });
 const ledger = (...observations: unknown[]) => ({ format: LEDGER_FORMAT, note: '', observations });
 const problemsOf = (...observations: unknown[]) =>
@@ -53,6 +54,11 @@ describe('validateLedger', () => {
 
 	it('rejects an observation of evidence the registry does not declare', () => {
 		expect(problemsOf({ ...good(), evidence: 'r/ghost' })).toContain('no such evidence is declared in the registry');
+	});
+
+	it('rejects a machine observation that names no run', () => {
+		const { run: _run, ...unbound } = good();
+		expect(problemsOf(unbound).join()).toContain('no run identity');
 	});
 
 	it('rejects a wrong record, kind or lane', () => {

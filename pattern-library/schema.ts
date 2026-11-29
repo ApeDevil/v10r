@@ -305,6 +305,11 @@ export interface Registry {
 	 * derived maturity and verification health per record. Absent on hand-built fixtures.
 	 */
 	verification?: VerificationProjection;
+	/**
+	 * Why a projection was NOT attached (`evidence/attach.ts`): another registry version, a wrong
+	 * format, missing or extra records. Maturity then reads `unassessed` everywhere, never a stale grade.
+	 */
+	verificationRefused?: string[];
 }
 
 /** A record's derived maturity and current verification health, or undefined when none is attached. */
@@ -312,16 +317,7 @@ export function verificationOf(registry: Registry, id: string): RecordVerificati
 	return registry.verification?.records[id];
 }
 
-/**
- * The registry as every reader sees it: the authored records with the generated verification
- * projection attached. The loaders (`load.ts` off disk, the app's static import) call this; no
- * reader derives maturity itself, and none needs the ledger, the filesystem or Vitest.
- */
-export function withVerification(registry: Registry, projection: VerificationProjection): Registry {
-	return { ...registry, verification: projection };
-}
-
-/** The derived maturity, or `unassessed` when no projection is attached (fixtures only). */
+/** The derived maturity, or `unassessed` when no projection is attached (fixtures, or a refused projection). */
 export function maturityOf(registry: Registry, id: string): PatternMaturity | 'unassessed' {
 	return verificationOf(registry, id)?.maturity ?? 'unassessed';
 }
@@ -645,7 +641,7 @@ export function parseRegistry(data: unknown): { registry: Registry | null; error
 	if (data.format !== REGISTRY_FORMAT) {
 		errors.push(`format: this reader understands registry format ${REGISTRY_FORMAT}, got ${String(data.format)}`);
 	}
-	if (data.verification !== undefined) {
+	if (data.verification !== undefined || data.verificationRefused !== undefined) {
 		errors.push(
 			'verification: generated (evidence/verification-projection.json) and attached by the loaders — never authored in registry.json',
 		);

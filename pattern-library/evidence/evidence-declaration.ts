@@ -6,8 +6,10 @@
  * live in `pattern-library/validate.ts`.
  */
 import {
+	EVIDENCE_RUNNERS,
 	EVIDENCE_SCOPES,
 	type KeyedInvariant,
+	MACHINE_EVIDENCE_KINDS,
 	PATTERN_EVIDENCE_KINDS,
 	type RegEvidence,
 	TEST_IDENTITY_SEPARATOR,
@@ -152,6 +154,9 @@ export function checkEvidenceDeclarations(subject: EvidenceSubject, where: strin
 		}
 		if (entry.routes !== undefined && entry.kind !== 'browser-test')
 			errors.push(`${at}.routes: only a browser-test visits routes`);
+		if (entry.runner !== undefined && (entry.kind !== 'unit-test' || !EVIDENCE_RUNNERS.includes(entry.runner))) {
+			errors.push(`${at}.runner: only a unit-test names a runner (${EVIDENCE_RUNNERS.join('|')})`);
+		}
 		if (entry.appRoute !== undefined && (entry.kind !== 'showcase' || entry.appRoute !== true)) {
 			errors.push(`${at}.appRoute: only a showcase is marked, and only as true`);
 		}
@@ -165,10 +170,17 @@ export function checkEvidenceDeclarations(subject: EvidenceSubject, where: strin
 		}
 		if ((invariant.combined.why ?? '').trim().length < 30)
 			errors.push(`${at}.why: say how the parts add up to the whole`);
+		if (new Set(invariant.combined.evidence).size !== invariant.combined.evidence.length) {
+			errors.push(`${at}: a member is named twice; a group is distinct checks`);
+		}
 		for (const slug of invariant.combined.evidence) {
 			const member = subject.evidence.find((entry) => entry.id === slug);
 			if (!member) errors.push(`${at}: no evidence "${slug}" in this record`);
-			else if (!member.covers.some((coverage) => coverage.invariant === invariant.key)) {
+			else if (!MACHINE_EVIDENCE_KINDS.includes(member.kind)) {
+				errors.push(
+					`${at}: "${slug}" is a ${member.kind}; only machine checks (${MACHINE_EVIDENCE_KINDS.join(', ')}) can be members — a measurement, showcase or live check never establishes verification`,
+				);
+			} else if (!member.covers.some((coverage) => coverage.invariant === invariant.key)) {
 				errors.push(`${at}: "${slug}" does not cover ${invariant.key}`);
 			}
 		}
