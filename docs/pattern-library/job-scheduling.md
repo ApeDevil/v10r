@@ -83,6 +83,10 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 - [Rollup & cleanup jobs](/docs/pattern-library/analytics-rollups)
 - [Encryption key ring](/docs/pattern-library/encryption-key-ring)
 
+**Referenced by**
+
+- [Notification router, outbox and delivery worker](/docs/pattern-library/notification-outbox)
+
 
 ---
 

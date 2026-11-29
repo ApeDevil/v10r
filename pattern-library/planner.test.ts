@@ -286,3 +286,27 @@ describe('Slice 4.1: evidence that may adopt, and recovery when none does', () =
 		expect(selection.candidates.map((c) => c.id)).toContain('optimistic-mutation');
 	});
 });
+
+describe('Slice 4.1 corrections: capability ownership', () => {
+	it('consuming third-party MCP servers never adopts the modeling record or the registry server', () => {
+		for (const request of [
+			'make the assistant agentic and let it use tools from third-party MCP servers',
+			'use tools from third-party MCP servers',
+		]) {
+			const selection = select(REGISTRY, request);
+			const adopted = selection.status === 'selected' ? selection.chosen.id : null;
+			expect(adopted, request).not.toBe('agentic-parametric-modeling');
+			expect(adopted, request).not.toBe('pattern-mcp');
+			expect(steps(plan({ capabilities: [request] }).text), request).not.toContain('agentic-parametric-modeling');
+		}
+	});
+
+	it('the modeling record declares modeling capabilities, not generic MCP service ownership', () => {
+		const record = REGISTRY.patterns.find((pattern) => pattern.id === 'agentic-parametric-modeling');
+		expect(record?.capabilities).not.toContain('mcp server');
+		expect(record?.capabilities).not.toContain('mcp app');
+		// Its MCP dependence stays in the graph: it builds on hosted MCP, an MCP App is optional.
+		expect(record?.builds_on.map((edge) => edge.id)).toContain('hosted-mcp');
+		expect(record?.composes.find((edge) => edge.id === 'mcp-app-provider')?.level).toBe('optional');
+	});
+});

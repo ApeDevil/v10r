@@ -185,3 +185,18 @@ Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the a
 
 #lib/3d/desk-panels.ts         # Panel type -> component registry
 ```
+
+## Pattern-registry findings for the Desk refactor
+
+Recorded by the Pattern Ontology Engineering review (2026-11-29). D-14 keeps Desk relationships out of
+the registry until the refactor settles them; these are the code facts the refactor should resolve,
+not edits to make now.
+
+- **Panel menus:** `ExplorerPanel` and `SpreadsheetPanel` call `getPanelMenus` (desk-panel-menus), but no
+  registry record says they compose it.
+- **Markdown editor:** `src/lib/components/desk/panels/editor/EditorPanel.svelte` imports
+  `#lib/components/desk/file-panel.ts`, so the markdown-editor record (CodeMirror editing, slash commands) is
+  coded as a Desk panel although its record has no Desk relationship. Its CodeMirror part looks separable;
+  the refactor decides whether it is a Desk panel or a standalone editor the Desk hosts.
+
+Source: `docs/blueprint/architecture/pattern-ontology-engineering/slice-4-1.md` §5 and §12.

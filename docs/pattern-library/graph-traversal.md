@@ -34,6 +34,14 @@ Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over
 
 ## Relationships
 
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Graph modeling](/docs/pattern-library/graph-modeling) — Traversal queries are written against the modeled labels and relationships; a target's own graph model satisfies it.
+
+**References (context only, never a step)**
+
+- [Neo4j connection](/docs/pattern-library/neo4j-connection) — v10r runs the Cypher over its Neo4j HTTP Query API connection; the connection is how this implementation reaches the graph, not part of the traversal contract (the need is graph-db).
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.

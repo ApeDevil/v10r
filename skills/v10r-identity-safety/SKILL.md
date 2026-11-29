@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, route guards, data aggregation, consent state, scheduled purge, pairing code, audit log, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 18 patterns, 1 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 18 patterns, 1 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "d54808b864ba9b01"
+  registry-digest: "74400711cd4a72ba"
   generated: "true"
 ---
 

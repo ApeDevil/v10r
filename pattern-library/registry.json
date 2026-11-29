@@ -707,7 +707,7 @@
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [],
-			"capabilities": ["pattern registry", "agent tooling", "mcp server"],
+			"capabilities": ["pattern registry", "agent tooling", "pattern registry mcp server"],
 			"keywords": ["mcp", "pattern registry", "stdio", "emulation", "agent-queryable pattern registry", "local stdio"],
 			"builds_on": [],
 			"composes": [],
@@ -2370,7 +2370,6 @@
 			"capabilities": [
 				"ui components",
 				"design system",
-				"design tokens",
 				"component library",
 				"styling architecture",
 				"styled primitives",
@@ -2412,7 +2411,8 @@
 				"dropdown menus",
 				"context menus",
 				"resizable panes",
-				"reorderable panes"
+				"reorderable panes",
+				"design tokens"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -4191,10 +4191,20 @@
 			"needs": ["graph-db"],
 			"capabilities": ["graph traversal"],
 			"keywords": ["neo4j", "cypher", "shortest path", "traversal"],
-			"builds_on": [],
+			"builds_on": [
+				{
+					"id": "graph-modeling",
+					"why": "Traversal queries are written against the modeled labels and relationships; a target's own graph model satisfies it."
+				}
+			],
 			"composes": [],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "neo4j-connection",
+					"why": "v10r runs the Cypher over its Neo4j HTTP Query API connection; the connection is how this implementation reaches the graph, not part of the traversal contract (the need is graph-db)."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/db/graph.md"
@@ -5120,7 +5130,7 @@
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": ["relational-db"],
-			"capabilities": ["route guards", "data table"],
+			"capabilities": ["admin area layout", "data table"],
 			"keywords": ["admin", "guards", "data table", "sidebar"],
 			"builds_on": [
 				{
@@ -5695,7 +5705,6 @@
 			"capabilities": [
 				"ai chat",
 				"chatbot",
-				"deskbot",
 				"ai surface split",
 				"streaming chat",
 				"ai assistant",
@@ -5711,7 +5720,8 @@
 				"deskbot split over one guard",
 				"streaming",
 				"ai sdk",
-				"chat assistant"
+				"chat assistant",
+				"deskbot"
 			],
 			"builds_on": [
 				{
@@ -6198,7 +6208,12 @@
 			"needs": ["llm-provider"],
 			"capabilities": ["persistent session", "minimize state"],
 			"keywords": ["chatbot session", "minimize", "dock", "state machine"],
-			"builds_on": [],
+			"builds_on": [
+				{
+					"id": "ai-surfaces",
+					"why": "The session keeps an existing streaming chat (an AI SDK Chat) alive across navigation; without a chat surface there is nothing to keep. A target's own streaming chat satisfies it."
+				}
+			],
 			"composes": [],
 			"specializes": null,
 			"references": [],
@@ -6988,7 +7003,12 @@
 				}
 			],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "job-scheduling",
+					"why": "In v10r the serverless sweep is the registered notification-delivery job; the contract is the conditional scheduler need, the job registry is this implementation's way of meeting it."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/notifications/routing.md"
@@ -8289,8 +8309,8 @@
 			"capabilities": [
 				"parametric 3d modeling",
 				"ai tool for 3d",
-				"mcp server",
-				"mcp app",
+				"3d modeling mcp tools",
+				"3d preview mcp app",
 				"csg booleans",
 				"stateless sharing",
 				"glb export",
@@ -8522,6 +8542,10 @@
 				{
 					"id": "rate-limiting",
 					"why": "Posting is rate limited; the target's own limiter satisfies it."
+				},
+				{
+					"id": "route-guards",
+					"why": "Posting is signed-in only (guardApiUser on the comments endpoint) and hiding, unhiding and removing are admin-only (guardApiAdmin); every comment row references its author's user id. The contract is an authenticated identity plus an admin check: a target's own guards satisfy it."
 				}
 			],
 			"composes": [],
@@ -9263,7 +9287,7 @@
 				}
 			],
 			"needs": [],
-			"capabilities": ["preloading", "prefetch", "speculative navigation", "idle work"],
+			"capabilities": ["preloading", "prefetch", "speculative navigation", "idle-time preloading"],
 			"keywords": [
 				"preload",
 				"prefetch",

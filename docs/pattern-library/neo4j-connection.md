@@ -39,6 +39,10 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Graph traversal](/docs/pattern-library/graph-traversal)
+
 
 ---
 

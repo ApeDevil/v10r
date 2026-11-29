@@ -18,7 +18,7 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 **When to use:** Use when a floating chat widget must survive route changes and reloads without losing the live thread.
 
-**Needs:** required llm-provider
+**Needs:** required llm-provider · conditional relational-db (when conversations are kept beyond the page; via ai-surfaces)
 
 ## Docs
 
@@ -31,6 +31,13 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 ## Proof
 
 - [`/showcases/ai/chatbot`](/showcases/ai/chatbot)
+
+## Relationships
+
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [AI surfaces](/docs/pattern-library/ai-surfaces) — The session keeps an existing streaming chat (an AI SDK Chat) alive across navigation; without a chat surface there is nothing to keep. A target's own streaming chat satisfies it.
+
 
 ---
 

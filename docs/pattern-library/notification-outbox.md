@@ -48,6 +48,10 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 - [Settings matrix](/docs/pattern-library/notification-settings-matrix) — required: sendNotification evaluates the user’s channel-by-type matrix before queueing.
 - [In-app SSE stream & notification center](/docs/pattern-library/notification-stream) — optional when in-app notifications should arrive live: The in-app record can be pushed over SSE; without it the notification centre shows it on the next load.
 
+**References (context only, never a step)**
+
+- [Jobs and scheduling](/docs/pattern-library/job-scheduling) — In v10r the serverless sweep is the registered notification-delivery job; the contract is the conditional scheduler need, the job registry is this implementation's way of meeting it.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.

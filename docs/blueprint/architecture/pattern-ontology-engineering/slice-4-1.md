@@ -184,12 +184,15 @@ canonical id (exact, never aliased), declared capability (may adopt), technical 
 phrase level, `synonyms.json`), contextual keyword (adopts only when it is most of the request),
 reference-implementation terms (prose: never adopt). No one-capability-one-owner gate. One narrow lint
 is warranted: a generic capability phrase that is another record's title (`mcp server` on
-agentic-parametric-modeling vs hosted-mcp) — proposed, not built.
+agentic-parametric-modeling vs hosted-mcp) — proposed, not built. *Built after acceptance (§12): `patterns:validate` fails a capability that is exactly another record's title or bare id.*
 
 ## 10. Is discovery reliable for real-world agent use?
 
 **Yes, through the agent-assisted path**: 97.1% root recall, 100% precision, 7/7 unresolvable requests
-refused, required infrastructure 100% on a set the implementation never saw. **The single call is
+refused, required infrastructure 100% on a set the implementation never saw — but its final **plan** recall
+is 88.9%, narrowly below the 90% agent-assisted target: correct roots are not the same as complete plans.
+The evidence is enough to proceed; it does not establish universal correctness or generalization across
+AI models. **The single call is
 reliable as a gate, not as a resolver**: it adopts rarely and almost never wrongly (90% precision,
 one collision), and always returns ranked candidates (R@5 91.2 lexical) for the agent to finish. Exact
 ids are deterministic (100%).
@@ -219,3 +222,60 @@ Limits:
   implementation was frozen (`4819243`); no implementation change followed except the post-score
   user-journeys correction, reported as such. A further change scored on this set makes it exposed.
 - Not run in the cloud: the RAG ingest (needs the database), live MCP telemetry, CDN checks.
+
+## 12. Acceptance and targeted corrections (2026-11-29)
+
+**Accepted by ApeDevil** with its documented limits. Rulings that change how this report reads:
+- The primary natural-language workflow is **Discover → Inspect applicability → Select canonical ids →
+  Assemble**, done by the consuming agent; no internal LLM.
+- The single-call planner is a **conservative selection mechanism**, not a natural-language resolver. The
+  ≥ 80% single-call selection recall target is **revised: no longer release-blocking**. It was **not
+  achieved** (26.5%) and is not reported as achieved.
+- Results above stay as scored. `composition-fresh-2.json` is now **regression-only**; no further large paid
+  agent evaluation to raise the score.
+- Semantic search: no production provider in this slice; the optional, freshness-checked lane stays.
+  Reconsidered in Slice 6, starting with the already-configured provider (Gemini) and the validation list
+  ApeDevil set (vector dimensions and finite values, index format and completeness, registry and document
+  freshness, model identity, malformed or empty vectors, lexical fallback, query cost, latency and abuse).
+  Semantic similarity never authorizes adoption. Local-model results stay labelled as a proxy.
+
+**Capability ownership.** A sweep for capabilities that name another record, or that a record holds only by
+inheritance:
+
+| Record | Was | Now | Why |
+|---|---|---|---|
+| agentic-parametric-modeling | `mcp server`, `mcp app` | `3d modeling mcp tools`, `3d preview mcp app` | It provides modeling; the graph already says it builds on hosted-mcp and optionally composes mcp-app-provider |
+| pattern-mcp | `mcp server` | `pattern registry mcp server` | Serving any MCP server is not this record; consuming one is mcp-client |
+| admin-area | `route guards` | `admin area layout` | Inherited: it builds on route-guards, which owns guarding |
+| component-system | `design tokens` | (keyword) | design-tokens owns the token system |
+| ai-surfaces | `deskbot` | (keyword) | ai-deskbot is the deskbot; ai-surfaces owns the surface split |
+| intent-preloading | `idle work` | `idle-time preloading` | idle-work owns idle work in general |
+
+Gate: `patterns:validate` now fails a capability that is exactly another record's name (title or bare
+id); nothing else about overlap is gated. Kept on purpose: overlaps between a specialization and its generalization (`glb export`, `mesh validation`,
+`deterministic build`) and genuine shared properties (`fail-closed`, `circuit breaker`, `db connection`). No
+one-capability-one-owner rule. Every dropped capability is recorded in `reconciliation/manifest.json`.
+Regression test: "use tools from third-party MCP servers" (alone and in G37's wording) adopts neither the
+modeling record nor pattern-mcp (`planner.test.ts`); it now returns candidates led by mcp-client.
+
+**Evaluator findings, checked against code** (relationships in `reconciliation/relationships.json`):
+
+| Finding | Verdict | Change |
+|---|---|---|
+| Comments need authenticated access | Prerequisite: posting is `guardApiUser`, every row references its author | comments **builds on** route-guards (a target's own guards satisfy it) |
+| Comments need admin authorization | Same contract: hide/unhide/remove are `guardApiAdmin` | covered by the same edge |
+| Notification outbox ↔ scheduled delivery | The contract is the existing conditional `scheduler` need; the job registry is v10r's way of meeting it | **references** job-scheduling (planning-neutral) |
+| Markdown editor ↔ Desk | Implementation detail tied to the Desk (`EditorPanel` imports `desk/file-panel.ts`) | none (D-14); recorded in `docs/blueprint/desk/README.md` for the Desk refactor |
+| Chatbot session ↔ AI surfaces | Prerequisite: the session keeps an existing AI SDK chat alive | chatbot-session **builds on** ai-surfaces (a target's own streaming chat satisfies it) |
+| Graph traversal ↔ Neo4j | Traversal is written against the graph model (prerequisite); the Neo4j HTTP connection is how v10r reaches it | **builds on** graph-modeling; **references** neo4j-connection; need stays `graph-db` |
+
+**Post-correction regression results** (labelled apart; the independent results in §6 are unchanged):
+
+| Set | Result after the corrections |
+|---|---|
+| Design, holdout, exposed holdout | precision, recall, level accuracy, capability selection 100; 0 spurious needs |
+| Slice 4 fresh (exposed) | precision 92.3 (was 100), recall 54.5: F4's frozen golden predates the comments → route-guards prerequisite, which now appears as a step |
+| `composition-fresh-2.json` single call (regression) | selection precision 100 (9/9, the G37 wrong adoption is gone), recall 26.5, plan precision 100 / recall 35.4, 0 spurious needs, oracle recall 96.2 (G18 fixed), R@5 91.2 |
+| `composition-fresh-2.json` agent plans, rescored on today's registry | plan precision 100 / recall 88.9 (recorded runs, not re-run) |
+
+Stored: `pattern-library/bench/composition-fresh-2-regression-post-4.1-corrections.json`.

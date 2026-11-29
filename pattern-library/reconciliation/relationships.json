@@ -1,5 +1,5 @@
 {
-	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship). Slice 4.1 (2026-11-29) adds seven relationships confirmed on code after the independent evaluation questioned them (funnels, pageview-collector, analytics-rollups, the passkeys/step-up split), and one found by the Slice 4.1 blind evaluator and applied after scoring (user-journeys → pageview-collector); each carries its evidence in why.",
+	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship). Slice 4.1 (2026-11-29) adds seven relationships confirmed on code after the independent evaluation questioned them (funnels, pageview-collector, analytics-rollups, the passkeys/step-up split), and one found by the Slice 4.1 blind evaluator and applied after scoring (user-journeys → pageview-collector); each carries its evidence in why. Slice 4.1 corrections add five more from the evaluator's remaining findings (comments, chatbot-session, graph-traversal ×2, notification-outbox), checked against code; markdown-editor's Desk coupling is recorded for the Desk refactor, not edited (D-14).",
 	"baseCommit": "786b603",
 	"entries": [
 		{
@@ -1435,6 +1435,51 @@
 				"type": "builds_on"
 			},
 			"why": "Transitions are read from pageview events keyed by session, restricted to human-confirmed sessions (getTopTransitions: LEAD(path) OVER (PARTITION BY session_id) over analytics.events joined to analytics.sessions on human_confirmed_at); the journey beacon adds only client-side navigations, the first load of every session is the collector's row. The contract is the session-keyed pageview stream: a target's own equivalent collector satisfies it. Slice 4.1 (2026-11-29): found by the blind evaluator from the code and applied AFTER the blind set was scored; the scored results predate it."
+		},
+		{
+			"from": "comments",
+			"to": "route-guards",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Posting is signed-in only (guardApiUser on the comments endpoint) and hiding, unhiding and removing are admin-only (guardApiAdmin); every comment row references its author's user id. The contract is an authenticated identity plus an admin check: a target's own guards satisfy it. Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
+		},
+		{
+			"from": "chatbot-session",
+			"to": "ai-surfaces",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "The session keeps an existing streaming chat (an AI SDK Chat) alive across navigation; without a chat surface there is nothing to keep. A target's own streaming chat satisfies it. Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
+		},
+		{
+			"from": "graph-traversal",
+			"to": "graph-modeling",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Traversal queries are written against the modeled labels and relationships; a target's own graph model satisfies it. Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
+		},
+		{
+			"from": "graph-traversal",
+			"to": "neo4j-connection",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "v10r runs the Cypher over its Neo4j HTTP Query API connection; the connection is how this implementation reaches the graph, not part of the traversal contract (the need is graph-db). Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
+		},
+		{
+			"from": "notification-outbox",
+			"to": "job-scheduling",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "In v10r the serverless sweep is the registered notification-delivery job; the contract is the conditional scheduler need, the job registry is this implementation's way of meeting it. Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
 		}
 	]
 }

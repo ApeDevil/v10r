@@ -38,6 +38,10 @@ Defines how entities and their relationships are represented as nodes and edges 
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Built on by**
+
+- [Graph traversal](/docs/pattern-library/graph-traversal)
+
 
 ---
 

@@ -39,6 +39,7 @@ Server-side guard functions that check a user's capability grants or admin statu
 **Built on by**
 
 - [Admin area, guards & data-table pattern](/docs/pattern-library/admin-area)
+- [Comments](/docs/pattern-library/comments)
 
 
 ---

@@ -80,6 +80,7 @@ Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (V
 **Built on by**
 
 - [Deskbot approval gate](deskbot-approval-gate.md)
+- [Persistent minimizable chatbot session](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/chatbot-session.md)
 - [Turn trace and turn graph](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/turn-trace.md)
 - [Agent actions](agent-actions.md)
 

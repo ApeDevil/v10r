@@ -77,6 +77,10 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 - [Rollup & cleanup jobs](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/analytics-rollups.md)
 - [Encryption key ring](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/encryption-key-ring.md)
 
+**Referenced by**
+
+- [Notification router, outbox and delivery worker](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/notification-outbox.md)
+
 
 ---
 

@@ -132,6 +132,27 @@ for (const pattern of registry.patterns) {
 	}
 }
 
+// Capability ownership (Slice 4.1, D-07 narrow lint): a record may not declare, as a capability, exactly
+// another record's name (its title or bare id). Overlapping and inherited capabilities stay allowed; a
+// name match is the case that made selection adopt the wrong owner (`mcp server` on the modeling record).
+{
+	const names = new Map<string, string>();
+	for (const pattern of registry.patterns) {
+		const bare = pattern.id.startsWith(`${pattern.category}-`) ? pattern.id.slice(pattern.category.length + 1) : pattern.id;
+		for (const name of [pattern.title.toLowerCase(), bare.replace(/-/g, ' ')]) names.set(name, pattern.id);
+	}
+	for (const pattern of registry.patterns) {
+		for (const capability of pattern.capabilities) {
+			const owner = names.get(capability.toLowerCase());
+			if (owner && owner !== pattern.id) {
+				errors.push(
+					`${pattern.id}: capability '${capability}' is the name of ${owner} — qualify it with what this record provides, or keep it as a keyword`,
+				);
+			}
+		}
+	}
+}
+
 // Needs evidence: every infrastructure adapter the record's code imports directly must be declared
 // on the record at some level — required, conditional, optional or implementation. Declaring it
 // "implementation" is honest (v10r's reference uses it, the pattern does not); omitting it is not.

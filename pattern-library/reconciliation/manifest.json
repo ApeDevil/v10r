@@ -3019,7 +3019,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "mcp server",
+					"reason": "Slice 4.1 corrections (2026-11-29): generic ownership narrowed to what this record provides — 'pattern registry mcp server'; serving any MCP server is hosted-mcp / the SDK, consuming one is mcp-client."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "architecture-pattern-mcp",
@@ -4633,7 +4639,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "design tokens",
+					"reason": "Slice 4.1 corrections (2026-11-29): misleading ownership — design-tokens owns the token system; the component system consumes it. Kept as a keyword (contextual term)."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ui-component-system",
@@ -7359,7 +7371,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "route guards",
+					"reason": "Slice 4.1 corrections (2026-11-29): inherited, not provided — admin-area builds_on route-guards, which owns guarding; replaced by 'admin area layout'."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "admin-privacy-admin-area",

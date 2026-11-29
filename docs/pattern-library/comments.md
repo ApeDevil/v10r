@@ -37,6 +37,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Rate limiting](/docs/pattern-library/rate-limiting) — Posting is rate limited; the target's own limiter satisfies it.
+- [Route guards & per-route authorization](/docs/pattern-library/route-guards) — Posting is signed-in only (guardApiUser on the comments endpoint) and hiding, unhiding and removing are admin-only (guardApiAdmin); every comment row references its author's user id. The contract is an authenticated identity plus an admin check: a target's own guards satisfy it.
 
 **Assumes (platform conventions in scope)**
 
