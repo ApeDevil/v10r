@@ -90,6 +90,13 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   correct). D-07: keep capabilities free text. Proposed next: a description-only match never selects alone, a
   paraphrase discovery lane, and a new blind set — each needs authorization.
 
+## Slice 4.1 — Semantic discovery and selection
+- **Status (2026-11-29):** implemented, at its checkpoint ([slice-4-1.md](./slice-4-1.md)). Evidence-gated
+  selection (description and semantic evidence never adopt; `insufficient` with ranked recovery candidates),
+  phrase-level technical synonyms, an optional digest-bound semantic lane (proposed for production, not wired),
+  code-verified ontology corrections incl. the passkeys / step-up-verification split. New blind set (40):
+  single call precision 90 / recall 26.5 (a gate, not a resolver); agent-assisted 100 / 97.1; exact ids 100.
+
 ## Slice 5 — Evidence model and derived maturity
 - **Objective:** maturity means what it says (D-08 as adjusted).
 - **Changes:** `evidence[]` with scope (`covers`); a generated verification ledger (result, provenance, content

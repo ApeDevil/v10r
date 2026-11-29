@@ -1,5 +1,5 @@
 {
-	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship). Slice 4.1 (2026-11-29) adds seven relationships confirmed on code after the independent evaluation questioned them (funnels, pageview-collector, analytics-rollups, the passkeys/step-up split); each carries its evidence in why.",
+	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship). Slice 4.1 (2026-11-29) adds seven relationships confirmed on code after the independent evaluation questioned them (funnels, pageview-collector, analytics-rollups, the passkeys/step-up split), and one found by the Slice 4.1 blind evaluator and applied after scoring (user-journeys → pageview-collector); each carries its evidence in why.",
 	"baseCommit": "786b603",
 	"entries": [
 		{
@@ -1426,6 +1426,15 @@
 				"type": "references"
 			},
 			"why": "The other second credential of the same account; both report through factor-changes.ts. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "user-journeys",
+			"to": "pageview-collector",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Transitions are read from pageview events keyed by session, restricted to human-confirmed sessions (getTopTransitions: LEAD(path) OVER (PARTITION BY session_id) over analytics.events joined to analytics.sessions on human_confirmed_at); the journey beacon adds only client-side navigations, the first load of every session is the collector's row. The contract is the session-keyed pageview stream: a target's own equivalent collector satisfies it. Slice 4.1 (2026-11-29): found by the blind evaluator from the code and applied AFTER the blind set was scored; the scored results predate it."
 		}
 	]
 }

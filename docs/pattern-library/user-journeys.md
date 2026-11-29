@@ -32,6 +32,13 @@ Page-to-page journeys are computed in Postgres with a LEAD() window function ove
 
 - [`/showcases/analytics/journeys`](/showcases/analytics/journeys)
 
+## Relationships
+
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Pageview collector hook](/docs/pattern-library/pageview-collector) — Transitions are read from pageview events keyed by session, restricted to human-confirmed sessions (getTopTransitions: LEAD(path) OVER (PARTITION BY session_id) over analytics.events joined to analytics.sessions on human_confirmed_at); the journey beacon adds only client-side navigations, the first load of every session is the collector's row. The contract is the session-keyed pageview stream: a target's own equivalent collector satisfies it.
+
+
 ---
 
 _Machine-readable record: `user-journeys` in `pattern-library/registry.json`._

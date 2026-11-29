@@ -49,6 +49,7 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 **Built on by**
 
+- [User journeys](/docs/pattern-library/user-journeys)
 - [Funnels](/docs/pattern-library/funnels)
 
 

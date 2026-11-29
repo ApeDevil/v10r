@@ -1,0 +1,32 @@
+# Benchmark sets and results
+
+What each file in this directory is, and — for every evaluation set — whether it may still be
+used as independent evidence. A set whose expectations were inspected while the implementation
+changed is **exposed**: it stays useful for diagnosis and regression, and is never again reported
+as independent. The rule and the procedure: `docs/blueprint/architecture/pattern-ontology-engineering/slice-4-1.md`.
+
+## Search relevance (`bun run mcp:bench`)
+
+| File | Status |
+|---|---|
+| `dev-queries.json` | Author-labelled, tuned against. Regression only. |
+| `holdout-queries.json` | Labelled blind before the ranking work; since inspected. Regression only. |
+| `holdout2-queries.json` | Labelled blind after the ranking work. Regression only. |
+| `workflows.json` | Scripted agent workflows (an oracle that knows the answer): interface token cost, not choice quality. |
+| `baseline.json`, `results.json` | Retrieval bench baseline and the latest run. |
+
+## Plan composition (`bun run patterns:bench`)
+
+| File | Status |
+|---|---|
+| `composition-scenarios.json` | Design scenarios and the Slice 3 holdouts (H5 exposed since Slice 4). Tuned against. |
+| `composition-baseline*.json`, `composition-results*.json` | Earlier runs and their rescoring. |
+| `composition-fresh.json` | Slice 4 blind set, frozen in `16d360d`, scored once in Slice 4 (`composition-fresh-results.json`). **Exposed since Slice 4.1**: its failures were diagnosed request by request. Diagnosis and regression only. |
+| `composition-fresh-2.json` | Slice 4.1 blind set (40 scenarios, per-request `roots`), written by an evaluator that saw no planner, search, synonym, scenario or fixture file; frozen in `83839b4` before any run; scored once against the implementation frozen in `4819243`. Not to be edited to fit results. |
+| `composition-fresh-2-lexical.json` | That score: the deterministic single call, lexical discovery only. |
+| `composition-fresh-2-semantic-minilm.json` | Semantic rankings for its requests from a local all-MiniLM-L6-v2 proxy (not a production embedding). |
+| `composition-fresh-2-hybrid.json` | The single call with those rankings as a semantic discovery lane. |
+| `composition-fresh-2-agent.json` | The agent-assisted run (`scripts/patterns/agent-eval.ts`): reported apart, never combined with the single call. |
+
+A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
+too; independent evidence after that needs a new blind set.

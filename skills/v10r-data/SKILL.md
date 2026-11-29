@@ -4,7 +4,7 @@ description: "v10r reference patterns for Data in SvelteKit + TypeScript apps (D
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "001742a041dc7f25"
+  registry-digest: "d54808b864ba9b01"
   generated: "true"
 ---
 

@@ -1,0 +1,3870 @@
+{
+	"expectations": "revised",
+	"scenarioChanges": 0,
+	"scenarioFile": "pattern-library/bench/composition-fresh-2.json",
+	"measuredAt": "2026-11-29",
+	"commit": "4819243-dirty",
+	"registryDigest": "001742a041dc7f25",
+	"semanticRankings": "pattern-library/bench/composition-fresh-2-semantic-minilm.json",
+	"totals": {
+		"design": {
+			"scenarios": 0,
+			"precision": "n/a",
+			"recall": "n/a",
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": "n/a",
+			"levelAccuracy": "n/a",
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": "n/a",
+			"factLevelAccuracy": "n/a",
+			"requiredInfrastructureRecall": "n/a",
+			"capabilitySelection": "n/a",
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 0,
+			"planTokensMax": 0
+		},
+		"holdout": {
+			"scenarios": 0,
+			"precision": "n/a",
+			"recall": "n/a",
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": "n/a",
+			"levelAccuracy": "n/a",
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": "n/a",
+			"factLevelAccuracy": "n/a",
+			"requiredInfrastructureRecall": "n/a",
+			"capabilitySelection": "n/a",
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 0,
+			"planTokensMax": 0
+		},
+		"exposed": {
+			"scenarios": 0,
+			"precision": "n/a",
+			"recall": "n/a",
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": "n/a",
+			"levelAccuracy": "n/a",
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": "n/a",
+			"factLevelAccuracy": "n/a",
+			"requiredInfrastructureRecall": "n/a",
+			"capabilitySelection": "n/a",
+			"ambiguityDetection": "n/a",
+			"planTokensEstimated": 0,
+			"planTokensMax": 0
+		},
+		"fresh": {
+			"scenarios": 40,
+			"precision": 87.5,
+			"recall": 35.4,
+			"unnecessarySteps": 4,
+			"missingSteps": 51,
+			"optionalAsRequired": 0,
+			"optionalCoverage": 25,
+			"optionalOmitted": 9,
+			"needRecall": 33.3,
+			"levelAccuracy": 33.3,
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 1,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 2,
+			"factNeedRecall": 100,
+			"factLevelAccuracy": 92.2,
+			"requiredInfrastructureRecall": 33.3,
+			"capabilitySelection": 24.3,
+			"ambiguityDetection": 100,
+			"discoveryRequests": 34,
+			"discoveryRecallAt1": 76.5,
+			"discoveryRecallAt5": 97.1,
+			"discoveryRecallAt10": 100,
+			"discoveryMeanFirstRank": 1.6,
+			"discoveryNotFound": 0,
+			"ambiguousCandidatesTop5": 70.2,
+			"selectionCorrect": 9,
+			"selectionWrong": 1,
+			"selectionAbstained": 24,
+			"selectionPrecision": 90,
+			"selectionRecall": 26.5,
+			"selectionAbstention": 70.6,
+			"unresolvableHandled": "7/7",
+			"oraclePrecision": 100,
+			"oracleRecall": 91.1,
+			"oracleRequiredInfrastructureRecall": 83.3,
+			"oracleSpuriousNeeds": 0,
+			"oracleLevelAccuracy": 86.3,
+			"oraclePinPreservation": "n/a",
+			"planTokensEstimated": 15236,
+			"planTokensMax": 1029
+		},
+		"exactIds": {
+			"scenarios": 3,
+			"precision": 100,
+			"recall": 100,
+			"unnecessarySteps": 0,
+			"missingSteps": 0,
+			"optionalAsRequired": 0,
+			"optionalCoverage": "n/a",
+			"optionalOmitted": 0,
+			"needRecall": 100,
+			"levelAccuracy": 100,
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 0,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 0,
+			"factNeedRecall": 100,
+			"factLevelAccuracy": 100,
+			"requiredInfrastructureRecall": 100,
+			"capabilitySelection": "n/a",
+			"ambiguityDetection": "n/a",
+			"discoveryRequests": 0,
+			"discoveryRecallAt1": "n/a",
+			"discoveryRecallAt5": "n/a",
+			"discoveryRecallAt10": "n/a",
+			"discoveryMeanFirstRank": "n/a",
+			"discoveryNotFound": 0,
+			"ambiguousCandidatesTop5": "n/a",
+			"selectionCorrect": 0,
+			"selectionWrong": 0,
+			"selectionAbstained": 0,
+			"selectionPrecision": "n/a",
+			"selectionRecall": "n/a",
+			"selectionAbstention": "n/a",
+			"unresolvableHandled": "0/0",
+			"oraclePrecision": 100,
+			"oracleRecall": 100,
+			"oracleRequiredInfrastructureRecall": 100,
+			"oracleSpuriousNeeds": 0,
+			"oracleLevelAccuracy": 100,
+			"oraclePinPreservation": "n/a",
+			"planTokensEstimated": 2489,
+			"planTokensMax": 981
+		},
+		"all": {
+			"scenarios": 40,
+			"precision": 87.5,
+			"recall": 35.4,
+			"unnecessarySteps": 4,
+			"missingSteps": 51,
+			"optionalAsRequired": 0,
+			"optionalCoverage": 25,
+			"optionalOmitted": 9,
+			"needRecall": 33.3,
+			"levelAccuracy": 33.3,
+			"conditionalPromoted": 0,
+			"requiredDowngraded": 1,
+			"pinPreservation": "n/a",
+			"spuriousNeeds": 2,
+			"factNeedRecall": 100,
+			"factLevelAccuracy": 92.2,
+			"requiredInfrastructureRecall": 33.3,
+			"capabilitySelection": 24.3,
+			"ambiguityDetection": 100,
+			"discoveryRequests": 34,
+			"discoveryRecallAt1": 76.5,
+			"discoveryRecallAt5": 97.1,
+			"discoveryRecallAt10": 100,
+			"discoveryMeanFirstRank": 1.6,
+			"discoveryNotFound": 0,
+			"ambiguousCandidatesTop5": 70.2,
+			"selectionCorrect": 9,
+			"selectionWrong": 1,
+			"selectionAbstained": 24,
+			"selectionPrecision": 90,
+			"selectionRecall": 26.5,
+			"selectionAbstention": 70.6,
+			"unresolvableHandled": "7/7",
+			"oraclePrecision": 100,
+			"oracleRecall": 91.1,
+			"oracleRequiredInfrastructureRecall": 83.3,
+			"oracleSpuriousNeeds": 0,
+			"oracleLevelAccuracy": 86.3,
+			"oraclePinPreservation": "n/a",
+			"planTokensEstimated": 15236,
+			"planTokensMax": 1029
+		}
+	},
+	"latencyMs": {
+		"median": 12.3,
+		"max": 78.6
+	},
+	"scenarios": [
+		{
+			"id": "G1",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["passwordless-auth"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "email-delivery"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1149,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["let people sign in by clicking a link we email them, with no passwords at all"],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "let people sign in by clicking a link we email them, with no passwords at all",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "let people sign in by clicking a link we email them, with no passwords at all",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G1",
+				"steps": ["passwordless-auth"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "email-delivery"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "email-delivery"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"email-delivery": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1073,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G2",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["chatbot-session"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": [],
+			"needsMissing": ["llm-provider"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {},
+			"planChars": 1194,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"keep the chat assistant's conversation alive while the visitor clicks through to other pages"
+			],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "keep the chat assistant's conversation alive while the visitor clicks through to other pages",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "keep the chat assistant's conversation alive while the visitor clicks through to other pages",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G2",
+				"steps": ["chatbot-session"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["llm-provider"],
+				"needsMissing": [],
+				"levelCorrect": ["llm-provider"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"llm-provider": {
+						"level": "required"
+					}
+				},
+				"planChars": 735,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G3",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["toasts"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1164,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["show a quick little 'Saved!' message in the corner after someone presses a button"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "show a quick little 'Saved!' message in the corner after someone presses a button",
+						"answerable": true,
+						"rank": 2,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "show a quick little 'Saved!' message in the corner after someone presses a button",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G3",
+				"steps": ["toasts"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {},
+				"planChars": 1109,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G4",
+			"steps": [],
+			"correct": 0,
+			"required": 2,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["singleflight", "hierarchical-cache"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": [],
+			"needsMissing": ["key-value-store"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {},
+			"planChars": 1206,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G4",
+				"steps": ["hierarchical-cache", "singleflight"],
+				"correct": 2,
+				"required": 2,
+				"scored": 2,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"key-value-store": {
+						"level": "conditional"
+					}
+				},
+				"planChars": 2310,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G5",
+			"steps": [],
+			"correct": 0,
+			"required": 2,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["form-draft-recovery", "schema-validated-forms"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1209,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"if someone's browser crashes halfway through a long form, give them back what they had typed"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "if someone's browser crashes halfway through a long form, give them back what they had typed",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "if someone's browser crashes halfway through a long form, give them back what they had typed",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G5",
+				"steps": ["schema-validated-forms", "form-draft-recovery"],
+				"correct": 2,
+				"required": 2,
+				"scored": 2,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {},
+				"planChars": 1470,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G6",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["virtualized-rendering"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1183,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G6",
+				"steps": ["virtualized-rendering"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {},
+				"planChars": 1284,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G7",
+			"steps": ["rate-limiting", "comments"],
+			"correct": 2,
+			"required": 2,
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": ["relational-db", "key-value-store"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "key-value-store"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {
+				"key-value-store": {
+					"level": "required"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 1424,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "let readers write comments under articles, and let an admin hide the nasty ones",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "let readers write comments under articles, and let an admin hide the nasty ones",
+						"outcome": "correct",
+						"chosen": "comments"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G7",
+				"steps": ["rate-limiting", "comments"],
+				"correct": 2,
+				"required": 2,
+				"scored": 2,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"key-value-store": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1191,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G8",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["web-app-manifest"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1184,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"let visitors add the site to their phone's home screen, with the app name in their own language"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "let visitors add the site to their phone's home screen, with the app name in their own language",
+						"answerable": true,
+						"rank": 2,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "let visitors add the site to their phone's home screen, with the app name in their own language",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G8",
+				"steps": ["web-app-manifest"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {},
+				"planChars": 695,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G9",
+			"steps": [],
+			"correct": 0,
+			"required": 2,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["data-retention", "job-scheduling"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 3,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "scheduler", "object-storage"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 3,
+			"named": {},
+			"planChars": 1189,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"automatically throw away old personal records after a set period instead of keeping them forever"
+			],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "automatically throw away old personal records after a set period instead of keeping them forever",
+						"answerable": true,
+						"rank": 2,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "automatically throw away old personal records after a set period instead of keeping them forever",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G9",
+				"steps": ["job-scheduling", "data-retention"],
+				"correct": 2,
+				"required": 2,
+				"scored": 2,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 3,
+				"needsFound": ["relational-db", "scheduler", "object-storage"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "scheduler", "object-storage"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 3,
+				"named": {
+					"object-storage": {
+						"level": "conditional"
+					},
+					"relational-db": {
+						"level": "required"
+					},
+					"scheduler": {
+						"level": "required"
+					}
+				},
+				"planChars": 1763,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G10",
+			"steps": [],
+			"correct": 0,
+			"required": 4,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["deskbot-approval-gate", "ai-tool-harness", "ai-surfaces", "durable-step-execution"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["llm-provider", "relational-db"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1200,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"whenever the AI wants to change something in the workspace, a person has to click approve before it happens"
+			],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "whenever the AI wants to change something in the workspace, a person has to click approve before it happens",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "whenever the AI wants to change something in the workspace, a person has to click approve before it happens",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G10",
+				"steps": ["ai-tool-harness", "ai-surfaces", "durable-step-execution", "deskbot-approval-gate"],
+				"correct": 4,
+				"required": 4,
+				"scored": 4,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["llm-provider", "relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["llm-provider", "relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"llm-provider": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 2911,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G11",
+			"steps": ["rate-limiting"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["key-value-store"],
+			"needsMissing": [],
+			"levelCorrect": ["key-value-store"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"key-value-store": {
+					"level": "required"
+				}
+			},
+			"planChars": 1250,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "Redis-backed sliding-window throttling per key",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "Redis-backed sliding-window throttling per key",
+						"outcome": "correct",
+						"chosen": "rate-limiting"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G11",
+				"steps": ["rate-limiting"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"key-value-store": {
+						"level": "required"
+					}
+				},
+				"planChars": 998,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G12",
+			"steps": ["notification-stream"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": ["relational-db", "key-value-store"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "key-value-store"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {
+				"key-value-store": {
+					"level": "conditional"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 1631,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "SSE notification stream",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "SSE notification stream",
+						"outcome": "correct",
+						"chosen": "notification-stream"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G12",
+				"steps": ["notification-stream"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"key-value-store": {
+						"level": "conditional"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1510,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G13",
+			"steps": ["resilience-policy"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["key-value-store"],
+			"needsMissing": [],
+			"levelCorrect": ["key-value-store"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"key-value-store": {
+					"level": "conditional"
+				}
+			},
+			"planChars": 1678,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "breaker plus bulkhead around a flaky upstream",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "breaker plus bulkhead around a flaky upstream",
+						"outcome": "correct",
+						"chosen": "resilience-policy"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G13",
+				"steps": ["resilience-policy"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"key-value-store": {
+						"level": "conditional"
+					}
+				},
+				"planChars": 1488,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G14",
+			"steps": ["object-storage-adapter"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["object-storage"],
+			"needsMissing": [],
+			"levelCorrect": ["object-storage"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"relational-db": {
+					"level": "implementation"
+				},
+				"object-storage": {
+					"level": "required"
+				}
+			},
+			"planChars": 1409,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "presigned URL object storage",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "presigned URL object storage",
+						"outcome": "correct",
+						"chosen": "object-storage-adapter"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G14",
+				"steps": ["object-storage-adapter"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["object-storage"],
+				"needsMissing": [],
+				"levelCorrect": ["object-storage"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"relational-db": {
+						"level": "implementation"
+					},
+					"object-storage": {
+						"level": "required"
+					}
+				},
+				"planChars": 1246,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G15",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["graph-traversal"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": [],
+			"needsMissing": ["graph-db"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {},
+			"planChars": 1114,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["Cypher multi-hop shortest path"],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "Cypher multi-hop shortest path",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "Cypher multi-hop shortest path",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G15",
+				"steps": ["graph-traversal"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["graph-db"],
+				"needsMissing": [],
+				"levelCorrect": ["graph-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"graph-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 994,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G16",
+			"steps": ["latency-tracing"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {
+				"relational-db": {
+					"level": "implementation"
+				}
+			},
+			"planChars": 1441,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "Server-Timing span attribution",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "Server-Timing span attribution",
+						"outcome": "correct",
+						"chosen": "latency-tracing"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G16",
+				"steps": ["latency-tracing"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {
+					"relational-db": {
+						"level": "implementation"
+					}
+				},
+				"planChars": 1284,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G17",
+			"steps": [],
+			"correct": 0,
+			"required": 3,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["oauth-sign-in", "step-up-verification", "passwordless-auth"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 4,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "external-api", "key-value-store", "email-delivery"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 4,
+			"named": {},
+			"planChars": 1808,
+			"capabilities": 2,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"sign in with an existing GitHub or Google account",
+				"ask for an authenticator-app code again right before someone does something dangerous like removing a login method"
+			],
+			"requiredNeedsGolden": 4,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "sign in with an existing GitHub or Google account",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					},
+					{
+						"request": "ask for an authenticator-app code again right before someone does something dangerous like removing a login method",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "sign in with an existing GitHub or Google account",
+						"outcome": "abstained",
+						"chosen": null
+					},
+					{
+						"request": "ask for an authenticator-app code again right before someone does something dangerous like removing a login method",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G17",
+				"steps": ["passwordless-auth", "oauth-sign-in", "step-up-verification"],
+				"correct": 3,
+				"required": 3,
+				"scored": 3,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 4,
+				"needsFound": ["relational-db", "external-api", "key-value-store", "email-delivery"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "external-api", "key-value-store", "email-delivery"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 4,
+				"named": {
+					"email-delivery": {
+						"level": "required"
+					},
+					"external-api": {
+						"level": "required"
+					},
+					"key-value-store": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 2191,
+				"capabilities": 2,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 4,
+				"requiredNeedsFound": 4
+			}
+		},
+		{
+			"id": "G18",
+			"steps": [],
+			"correct": 0,
+			"required": 7,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [
+				"user-journeys",
+				"analytics-rollups",
+				"job-scheduling",
+				"pageview-collector",
+				"consent-gated-sessions",
+				"consent-cookies",
+				"critical-path-deferred-tail"
+			],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "scheduler"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1765,
+			"capabilities": 2,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"see which page visitors go to after which page, per visit",
+				"every night, roll up yesterday's events into daily totals and clean out old analytics rows"
+			],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "see which page visitors go to after which page, per visit",
+						"answerable": true,
+						"rank": 4,
+						"candidateShare": null
+					},
+					{
+						"request": "every night, roll up yesterday's events into daily totals and clean out old analytics rows",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "see which page visitors go to after which page, per visit",
+						"outcome": "abstained",
+						"chosen": null
+					},
+					{
+						"request": "every night, roll up yesterday's events into daily totals and clean out old analytics rows",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G18",
+				"steps": ["user-journeys", "job-scheduling", "analytics-rollups"],
+				"correct": 3,
+				"required": 7,
+				"scored": 3,
+				"unnecessary": [],
+				"missing": ["pageview-collector", "consent-gated-sessions", "consent-cookies", "critical-path-deferred-tail"],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "scheduler"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "scheduler"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"object-storage": {
+						"level": "implementation"
+					},
+					"relational-db": {
+						"level": "required"
+					},
+					"scheduler": {
+						"level": "required"
+					}
+				},
+				"planChars": 1836,
+				"capabilities": 2,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G19",
+			"steps": ["markdown-pipeline", "markdown-editor"],
+			"correct": 2,
+			"required": 3,
+			"scored": 2,
+			"unnecessary": [],
+			"missing": ["blog-engine"],
+			"optionalGolden": 1,
+			"optionalAsRequired": [],
+			"optionalListed": ["comments"],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "object-storage"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": ["relational-db"],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {
+				"object-storage": {
+					"level": "implementation"
+				},
+				"relational-db": {
+					"level": "implementation"
+				}
+			},
+			"planChars": 2728,
+			"capabilities": 2,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": ["a blog with posts written in markdown"],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "a blog with posts written in markdown",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					},
+					{
+						"request": "an editor for writing those posts with slash commands that insert our custom embed syntax",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "a blog with posts written in markdown",
+						"outcome": "abstained",
+						"chosen": null
+					},
+					{
+						"request": "an editor for writing those posts with slash commands that insert our custom embed syntax",
+						"outcome": "correct",
+						"chosen": "markdown-editor"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G19",
+				"steps": ["markdown-pipeline", "blog-engine", "markdown-editor"],
+				"correct": 3,
+				"required": 3,
+				"scored": 3,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 1,
+				"optionalAsRequired": [],
+				"optionalListed": ["comments"],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "object-storage"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "object-storage"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"key-value-store": {
+						"level": "optional"
+					},
+					"object-storage": {
+						"level": "conditional"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 2538,
+				"capabilities": 2,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G20",
+			"steps": [],
+			"correct": 0,
+			"required": 4,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["notification-outbox", "notification-channels", "notification-settings-matrix", "audit-log"],
+			"optionalGolden": 1,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": ["notification-stream"],
+			"goldenNeeds": 4,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "email-delivery", "external-api", "scheduler"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1807,
+			"capabilities": 2,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"send users their alerts by email and by Telegram according to their own preferences",
+				"an append-only record of which admin did what to which record and when"
+			],
+			"requiredNeedsGolden": 3,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "send users their alerts by email and by Telegram according to their own preferences",
+						"answerable": true,
+						"rank": 3,
+						"candidateShare": null
+					},
+					{
+						"request": "an append-only record of which admin did what to which record and when",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "send users their alerts by email and by Telegram according to their own preferences",
+						"outcome": "abstained",
+						"chosen": null
+					},
+					{
+						"request": "an append-only record of which admin did what to which record and when",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G20",
+				"steps": ["audit-log", "notification-channels", "notification-settings-matrix", "notification-outbox"],
+				"correct": 4,
+				"required": 4,
+				"scored": 4,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 1,
+				"optionalAsRequired": [],
+				"optionalListed": ["notification-stream"],
+				"optionalOmitted": [],
+				"goldenNeeds": 4,
+				"needsFound": ["relational-db", "email-delivery", "external-api", "scheduler"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "scheduler"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": ["email-delivery", "external-api"],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"key-value-store": {
+						"level": "optional"
+					},
+					"email-delivery": {
+						"level": "conditional"
+					},
+					"external-api": {
+						"level": "conditional"
+					},
+					"scheduler": {
+						"level": "conditional"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 3579,
+				"capabilities": 2,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 3,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G21",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1106,
+			"capabilities": 0,
+			"ambiguityExpected": 1,
+			"ambiguityHonored": 1,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["make the app faster"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "make the app faster",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": 0.14285714285714285
+					}
+				],
+				"selection": [
+					{
+						"request": "make the app faster",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G22",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1127,
+			"capabilities": 0,
+			"ambiguityExpected": 1,
+			"ambiguityHonored": 1,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["add search"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "add search",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": 1
+					}
+				],
+				"selection": [
+					{
+						"request": "add search",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G23",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1035,
+			"capabilities": 0,
+			"ambiguityExpected": 1,
+			"ambiguityHonored": 1,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["connect to the database"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "connect to the database",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": 1
+					}
+				],
+				"selection": [
+					{
+						"request": "connect to the database",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G24",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1113,
+			"capabilities": 0,
+			"ambiguityExpected": 1,
+			"ambiguityHonored": 1,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["keep bots off my signup form"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "keep bots off my signup form",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": 0.6666666666666666
+					}
+				],
+				"selection": [
+					{
+						"request": "keep bots off my signup form",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G25",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1136,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["take credit card payments and run monthly subscriptions with Stripe"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "take credit card payments and run monthly subscriptions with Stripe",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "take credit card payments and run monthly subscriptions with Stripe",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G26",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1204,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"several people typing in the same document at once and seeing each other's cursors, like Google Docs"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "several people typing in the same document at once and seeing each other's cursors, like Google Docs",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "several people typing in the same document at once and seeing each other's cursors, like Google Docs",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G27",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1170,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["transcode uploaded videos and stream them with adaptive bitrate (HLS)"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "transcode uploaded videos and stream them with adaptive bitrate (HLS)",
+						"answerable": false,
+						"rank": null,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "transcode uploaded videos and stream them with adaptive bitrate (HLS)",
+						"outcome": "handled",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G28",
+			"steps": [],
+			"correct": 0,
+			"required": 3,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["stale-while-revalidate", "hierarchical-cache", "critical-path-deferred-tail"],
+			"optionalGolden": 1,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": ["singleflight"],
+			"goldenNeeds": 1,
+			"needsFound": [],
+			"needsMissing": ["key-value-store"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {},
+			"planChars": 1237,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out",
+						"answerable": true,
+						"rank": 2,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G28",
+				"steps": ["hierarchical-cache", "critical-path-deferred-tail", "stale-while-revalidate"],
+				"correct": 3,
+				"required": 3,
+				"scored": 3,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 1,
+				"optionalAsRequired": [],
+				"optionalListed": ["singleflight"],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["key-value-store"],
+				"needsMissing": [],
+				"levelCorrect": ["key-value-store"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"relational-db": {
+						"level": "implementation"
+					},
+					"key-value-store": {
+						"level": "conditional"
+					}
+				},
+				"planChars": 4099,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G29",
+			"steps": ["passwordless-auth", "passkeys"],
+			"correct": 2,
+			"required": 2,
+			"scored": 2,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": ["relational-db", "email-delivery"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db", "email-delivery"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {
+				"email-delivery": {
+					"level": "required"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 1533,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "phishing-resistant sign-in using the fingerprint or face unlock built into the device",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "phishing-resistant sign-in using the fingerprint or face unlock built into the device",
+						"outcome": "correct",
+						"chosen": "passkeys"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G29",
+				"steps": ["passwordless-auth", "passkeys"],
+				"correct": 2,
+				"required": 2,
+				"scored": 2,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "email-delivery"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "email-delivery"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"email-delivery": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1244,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G30",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["honeypot"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1201,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"filter spam bots out of a contact form without making real people solve or wait for anything"
+			],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "filter spam bots out of a contact form without making real people solve or wait for anything",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "filter spam bots out of a contact form without making real people solve or wait for anything",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G30",
+				"steps": ["honeypot"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 0,
+				"needsFound": [],
+				"needsMissing": [],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 0,
+				"named": {
+					"relational-db": {
+						"level": "implementation"
+					}
+				},
+				"planChars": 1142,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 0,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G31",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["database-branch-refresh"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "external-api"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1220,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["refresh my development database with a fresh copy of production data"],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "refresh my development database with a fresh copy of production data",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "refresh my development database with a fresh copy of production data",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G31",
+				"steps": ["database-branch-refresh"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["relational-db", "external-api"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "external-api"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"external-api": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required",
+						"pinned": "postgres"
+					}
+				},
+				"planChars": 1211,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G32",
+			"steps": [],
+			"correct": 0,
+			"required": 0,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 0,
+			"needsFound": [],
+			"needsMissing": [],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 0,
+			"named": {},
+			"planChars": 1143,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["how should I organise a toolbar that has grown to twenty unrelated buttons"],
+			"requiredNeedsGolden": 0,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "how should I organise a toolbar that has grown to twenty unrelated buttons",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "how should I organise a toolbar that has grown to twenty unrelated buttons",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			}
+		},
+		{
+			"id": "G33",
+			"steps": [
+				"ai-tool-harness",
+				"ai-surfaces",
+				"durable-step-execution",
+				"deskbot-approval-gate",
+				"untrusted-content-boundary",
+				"agent-actions"
+			],
+			"correct": 6,
+			"required": 6,
+			"scored": 6,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": ["llm-provider", "relational-db"],
+			"needsMissing": [],
+			"levelCorrect": ["llm-provider", "relational-db"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {
+				"llm-provider": {
+					"level": "required"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 3921,
+			"capabilities": 0,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
+			"set": "fresh",
+			"stages": {
+				"discovery": [],
+				"selection": []
+			},
+			"oracle": {
+				"id": "G33",
+				"steps": [
+					"ai-tool-harness",
+					"ai-surfaces",
+					"durable-step-execution",
+					"deskbot-approval-gate",
+					"untrusted-content-boundary",
+					"agent-actions"
+				],
+				"correct": 6,
+				"required": 6,
+				"scored": 6,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": ["llm-provider", "relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["llm-provider", "relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"llm-provider": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 3921,
+				"capabilities": 0,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G34",
+			"steps": ["desk-workspace", "desk-mobile-chrome", "desk-panel-menus", "desk-explorer"],
+			"correct": 4,
+			"required": 4,
+			"scored": 4,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["relational-db"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 2516,
+			"capabilities": 0,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [],
+				"selection": []
+			},
+			"oracle": {
+				"id": "G34",
+				"steps": ["desk-workspace", "desk-mobile-chrome", "desk-panel-menus", "desk-explorer"],
+				"correct": 4,
+				"required": 4,
+				"scored": 4,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 2516,
+				"capabilities": 0,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G35",
+			"steps": [
+				"rate-limiting",
+				"hierarchical-cache",
+				"resilience-policy",
+				"deadline-propagation",
+				"multi-source-aggregation",
+				"name-check"
+			],
+			"correct": 6,
+			"required": 6,
+			"scored": 6,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 3,
+			"needsFound": ["external-api", "key-value-store", "relational-db"],
+			"needsMissing": [],
+			"levelCorrect": ["external-api", "key-value-store", "relational-db"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 3,
+			"named": {
+				"relational-db": {
+					"level": "conditional"
+				},
+				"external-api": {
+					"level": "required"
+				},
+				"key-value-store": {
+					"level": "required"
+				}
+			},
+			"planChars": 3516,
+			"capabilities": 0,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 2,
+			"set": "fresh",
+			"stages": {
+				"discovery": [],
+				"selection": []
+			},
+			"oracle": {
+				"id": "G35",
+				"steps": [
+					"rate-limiting",
+					"hierarchical-cache",
+					"resilience-policy",
+					"deadline-propagation",
+					"multi-source-aggregation",
+					"name-check"
+				],
+				"correct": 6,
+				"required": 6,
+				"scored": 6,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 3,
+				"needsFound": ["external-api", "key-value-store", "relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["external-api", "key-value-store", "relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 3,
+				"named": {
+					"relational-db": {
+						"level": "conditional"
+					},
+					"external-api": {
+						"level": "required"
+					},
+					"key-value-store": {
+						"level": "required"
+					}
+				},
+				"planChars": 3516,
+				"capabilities": 0,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G36",
+			"steps": [],
+			"correct": 0,
+			"required": 3,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["notification-outbox", "notification-channels", "notification-settings-matrix"],
+			"optionalGolden": 1,
+			"optionalAsRequired": [],
+			"optionalListed": ["notification-stream"],
+			"optionalOmitted": [],
+			"goldenNeeds": 4,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "scheduler", "email-delivery", "external-api"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 1219,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"queue notifications for email delivery on Vercel serverless, where nothing runs between requests"
+			],
+			"requiredNeedsGolden": 3,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "queue notifications for email delivery on Vercel serverless, where nothing runs between requests",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "queue notifications for email delivery on Vercel serverless, where nothing runs between requests",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G36",
+				"steps": ["notification-channels", "notification-settings-matrix", "notification-outbox"],
+				"correct": 3,
+				"required": 3,
+				"scored": 3,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 1,
+				"optionalAsRequired": [],
+				"optionalListed": ["notification-stream"],
+				"optionalOmitted": [],
+				"goldenNeeds": 4,
+				"needsFound": ["relational-db", "scheduler", "email-delivery", "external-api"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db", "external-api"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": ["scheduler", "email-delivery"],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {
+					"key-value-store": {
+						"level": "optional"
+					},
+					"email-delivery": {
+						"level": "conditional"
+					},
+					"external-api": {
+						"level": "conditional"
+					},
+					"scheduler": {
+						"level": "conditional"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 3411,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 3,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G37",
+			"steps": ["passwordless-auth", "rate-limiting", "hosted-mcp", "mcp-authorization", "agentic-parametric-modeling"],
+			"correct": 0,
+			"required": 9,
+			"scored": 4,
+			"unnecessary": ["passwordless-auth", "rate-limiting", "mcp-authorization", "agentic-parametric-modeling"],
+			"missing": [
+				"agentic-architecture",
+				"agent-actions",
+				"untrusted-content-boundary",
+				"turn-trace",
+				"mcp-client",
+				"ai-tool-harness",
+				"ai-surfaces",
+				"deskbot-approval-gate",
+				"durable-step-execution"
+			],
+			"optionalGolden": 8,
+			"optionalAsRequired": [],
+			"optionalListed": ["mcp-app-provider"],
+			"optionalOmitted": [
+				"mcp-protocol-evolution",
+				"agent-to-agent",
+				"ag-ui-endpoint",
+				"generative-ui",
+				"agent-skills",
+				"webmcp",
+				"agent-observability"
+			],
+			"goldenNeeds": 3,
+			"needsFound": ["relational-db"],
+			"needsMissing": ["llm-provider", "external-api"],
+			"levelCorrect": ["relational-db"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": ["email-delivery", "key-value-store"],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 3,
+			"named": {
+				"web-worker": {
+					"level": "conditional"
+				},
+				"email-delivery": {
+					"level": "required"
+				},
+				"key-value-store": {
+					"level": "required"
+				},
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 4115,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 3,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "make the assistant agentic and let it use tools from third-party MCP servers",
+						"answerable": true,
+						"rank": 4,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "make the assistant agentic and let it use tools from third-party MCP servers",
+						"outcome": "wrong",
+						"chosen": "agentic-parametric-modeling"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G37",
+				"steps": [
+					"ai-tool-harness",
+					"ai-surfaces",
+					"turn-trace",
+					"durable-step-execution",
+					"deskbot-approval-gate",
+					"untrusted-content-boundary",
+					"agent-actions",
+					"agentic-architecture"
+				],
+				"correct": 8,
+				"required": 9,
+				"scored": 8,
+				"unnecessary": [],
+				"missing": ["mcp-client"],
+				"optionalGolden": 8,
+				"optionalAsRequired": [],
+				"optionalListed": [
+					"mcp-protocol-evolution",
+					"agent-to-agent",
+					"ag-ui-endpoint",
+					"generative-ui",
+					"agent-skills",
+					"webmcp",
+					"agent-observability",
+					"mcp-app-provider"
+				],
+				"optionalOmitted": [],
+				"goldenNeeds": 3,
+				"needsFound": ["llm-provider", "relational-db", "external-api"],
+				"needsMissing": [],
+				"levelCorrect": ["llm-provider", "relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": ["external-api"],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 3,
+				"named": {
+					"external-api": {
+						"level": "conditional"
+					},
+					"key-value-store": {
+						"level": "conditional"
+					},
+					"llm-provider": {
+						"level": "required"
+					},
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 7217,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 3,
+				"requiredNeedsFound": 2
+			}
+		},
+		{
+			"id": "G38",
+			"steps": ["comments"],
+			"correct": 1,
+			"required": 1,
+			"scored": 1,
+			"unnecessary": [],
+			"missing": [],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": ["relational-db"],
+			"needsMissing": [],
+			"levelCorrect": ["relational-db"],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {
+				"relational-db": {
+					"level": "required"
+				}
+			},
+			"planChars": 1256,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 1,
+			"ambiguousOrUnmatched": [],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 1,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "let signed-in readers comment on posts, with admin moderation",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "let signed-in readers comment on posts, with admin moderation",
+						"outcome": "correct",
+						"chosen": "comments"
+					}
+				]
+			},
+			"oracle": {
+				"id": "G38",
+				"steps": ["comments"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1059,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		},
+		{
+			"id": "G39",
+			"steps": [],
+			"correct": 0,
+			"required": 2,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["mcp-authorization", "rate-limiting"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 2,
+			"needsFound": [],
+			"needsMissing": ["relational-db", "key-value-store"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 2,
+			"named": {},
+			"planChars": 306,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": [
+				"let users connect outside MCP clients to our MCP endpoint with OAuth, and revoke them later"
+			],
+			"requiredNeedsGolden": 2,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "let users connect outside MCP clients to our MCP endpoint with OAuth, and revoke them later",
+						"answerable": true,
+						"rank": 1,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "let users connect outside MCP clients to our MCP endpoint with OAuth, and revoke them later",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G39",
+				"steps": [],
+				"correct": 0,
+				"required": 2,
+				"scored": 0,
+				"unnecessary": [],
+				"missing": ["mcp-authorization", "rate-limiting"],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 2,
+				"needsFound": [],
+				"needsMissing": ["relational-db", "key-value-store"],
+				"levelCorrect": [],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 2,
+				"named": {},
+				"planChars": 306,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 2,
+				"requiredNeedsFound": 0
+			}
+		},
+		{
+			"id": "G40",
+			"steps": [],
+			"correct": 0,
+			"required": 1,
+			"scored": 0,
+			"unnecessary": [],
+			"missing": ["funnels"],
+			"optionalGolden": 0,
+			"optionalAsRequired": [],
+			"optionalListed": [],
+			"optionalOmitted": [],
+			"goldenNeeds": 1,
+			"needsFound": [],
+			"needsMissing": ["relational-db"],
+			"levelCorrect": [],
+			"conditionalPromoted": [],
+			"requiredDowngraded": [],
+			"pinsGolden": 0,
+			"pinsPreserved": [],
+			"spuriousNeeds": [],
+			"factNeedsMissing": [],
+			"factLevelCorrect": 1,
+			"named": {},
+			"planChars": 1135,
+			"capabilities": 1,
+			"ambiguityExpected": 0,
+			"ambiguityHonored": 0,
+			"selectedCorrectly": 0,
+			"ambiguousOrUnmatched": ["show what share of visitors make it through each step of our checkout pages"],
+			"requiredNeedsGolden": 1,
+			"requiredNeedsFound": 0,
+			"set": "fresh",
+			"stages": {
+				"discovery": [
+					{
+						"request": "show what share of visitors make it through each step of our checkout pages",
+						"answerable": true,
+						"rank": 9,
+						"candidateShare": null
+					}
+				],
+				"selection": [
+					{
+						"request": "show what share of visitors make it through each step of our checkout pages",
+						"outcome": "abstained",
+						"chosen": null
+					}
+				]
+			},
+			"oracle": {
+				"id": "G40",
+				"steps": ["funnels"],
+				"correct": 1,
+				"required": 1,
+				"scored": 1,
+				"unnecessary": [],
+				"missing": [],
+				"optionalGolden": 0,
+				"optionalAsRequired": [],
+				"optionalListed": [],
+				"optionalOmitted": [],
+				"goldenNeeds": 1,
+				"needsFound": ["relational-db"],
+				"needsMissing": [],
+				"levelCorrect": ["relational-db"],
+				"conditionalPromoted": [],
+				"requiredDowngraded": [],
+				"pinsGolden": 0,
+				"pinsPreserved": [],
+				"spuriousNeeds": [],
+				"factNeedsMissing": [],
+				"factLevelCorrect": 1,
+				"named": {
+					"relational-db": {
+						"level": "required"
+					}
+				},
+				"planChars": 1058,
+				"capabilities": 1,
+				"ambiguityExpected": 0,
+				"ambiguityHonored": 0,
+				"selectedCorrectly": 0,
+				"ambiguousOrUnmatched": [],
+				"requiredNeedsGolden": 1,
+				"requiredNeedsFound": 1
+			}
+		}
+	],
+	"plans": {
+		"G1": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"let people sign in by clicking a link we email them, with no passwords at all\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `passwordless-auth` (keyword: email), `auth-forms` (description, similarity 0.32), `passkeys` (description, similarity 0.51), `oauth-sign-in` (description, similarity 0.44), `name-check` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G2": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"keep the chat assistant's conversation alive while the visitor clicks through to other pages\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `chatbot-session` (description, similarity 0.49), `ai-surfaces` (keyword: chat assistant), `chatbot-site-awareness` (description, similarity 0.40), `generative-ui` (description), `ai-cost-monitoring` (description, similarity 0.29). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G3": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"show a quick little 'Saved!' message in the corner after someone presses a button\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `command-palette` (description), `toasts` (description, similarity 0.39), `generative-ui` (description), `form-draft-recovery` (description, similarity 0.32), `versioned-document-session` (description, similarity 0.27). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G4": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `singleflight` (description, similarity 0.34), `hierarchical-cache` (capability: caching), `grant-requests` (description, similarity 0.29), `stale-while-revalidate` (description, similarity 0.39), `derivation-key` (keyword: rebuild). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G5": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"if someone's browser crashes halfway through a long form, give them back what they had typed\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `form-draft-recovery` (description, similarity 0.45), `durable-step-execution` (description), `versioned-document-session` (description, similarity 0.35), `architecture-engineering` (description), `untrusted-content-boundary` (meaning, similarity 0.28). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G6": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `virtualized-rendering` (keyword: scroll), `latent-cards` (description), `no-waterfall-loading` (description, similarity 0.29), `external-service-runtime` (description), `main-thread-budget` (description, similarity 0.28). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G7": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"let readers write comments under articles, and let an admin hide the nasty ones\" → `comments` (pattern, light): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `comments` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Comments (`comments`) — light record\nWhy: requested (\"let readers write comments under articles, and let an admin hide the nasty ones\").\nNeeds: required key-value-store (via rate-limiting), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`), relational-db (from `comments`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G8": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"let visitors add the site to their phone's home screen, with the app name in their own language\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `visitor-style-resolution` (keyword: language), `web-app-manifest` (description, similarity 0.37), `name-check` (description), `web-push` (description, similarity 0.27), `locale-routing` (description, similarity 0.25). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G9": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"automatically throw away old personal records after a set period instead of keeping them forever\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `dynamic-attributes` (description, similarity 0.25), `data-retention` (description, similarity 0.42), `mcp-protocol-evolution` (description), `analytics-rollups` (description, similarity 0.36), `pageview-collector` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G10": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"whenever the AI wants to change something in the workspace, a person has to click approve before it happens\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `deskbot-approval-gate` (description, similarity 0.50), `agent-actions` (description, similarity 0.36), `desk-ai-effects` (description, similarity 0.49), `generative-ui` (description), `ai-deskbot` (description, similarity 0.42). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G11": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"Redis-backed sliding-window throttling per key\" → `rate-limiting` (pattern, light): its name (through the synonym Redis-backed sliding-window throttling per key → Rate limiting) matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: requested (\"Redis-backed sliding-window throttling per key\").\nNeeds: required key-value-store\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G12": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"SSE notification stream\" → `notification-stream` (pattern, light): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: In-app SSE stream & notification center (`notification-stream`) — light record\nWhy: requested (\"SSE notification stream\").\nNeeds: required relational-db · conditional key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-stream`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `notification-stream`).\n- Conditional (needed only when its condition holds; settle each): key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G13": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"breaker plus bulkhead around a flaky upstream\" → `resilience-policy` (pattern, deep): its declared capability \"bulkhead\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Resilience policy (`resilience-policy`)\nWhy: requested (\"breaker plus bulkhead around a flaky upstream\").\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `resilience-policy`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when breaker state must be shared across instances; from `resilience-policy`).\n\n## Unresolved conditions on needs\n- `resilience-policy/needs/key-value-store`: breaker state must be shared across instances\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G14": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"presigned URL object storage\" → `object-storage-adapter` (pattern, light): its declared capability \"object storage\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Object storage adapter (`object-storage-adapter`) — light record\nWhy: requested (\"presigned URL object storage\").\nNeeds: required object-storage · v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `object-storage-adapter`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: object-storage (from `object-storage-adapter`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r records stored-object metadata in Postgres; from `object-storage-adapter`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G15": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"Cypher multi-hop shortest path\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `graph-traversal` (keyword: cypher, shortest path), `graph-rag` (description, similarity 0.39), `neo4j-connection` (keyword: cypher), `desk-workspace` (description), `user-journeys` (description, similarity 0.30). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G16": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"Server-Timing span attribution\" → `latency-tracing` (pattern, deep): its declared capability \"spans\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Latency tracing (`latency-tracing`)\nWhy: requested (\"Server-Timing span attribution\").\nNeeds: v10r's implementation uses relational-db\nAvoid when: The site is mostly prerendered and CDN-served, so few requests ever reach the handler to be traced (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `latency-tracing`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the query census beside the tracer reads the database layer; from `latency-tracing`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G17": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"sign in with an existing GitHub or Google account\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `oauth-sign-in` (keyword: github, google), `passkeys` (description, similarity 0.31), `mcp-authorization` (description, similarity 0.25), `passwordless-auth` (description, similarity 0.27), `gdpr-data-rights` (keyword: account). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"ask for an authenticator-app code again right before someone does something dangerous like removing a login method\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `step-up-verification` (keyword: totp), `passwordless-auth` (description, similarity 0.38), `asset-rights-manifest` (keyword: rights), `ai-eval-regression-suite` (description), `session-lifecycle-ui` (description, similarity 0.36). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G18": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"see which page visitors go to after which page, per visit\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `gdpr-data-rights` (description), `pageview-collector` (description, similarity 0.48), `visitor-style-resolution` (description), `user-journeys` (description, similarity 0.48), `funnels` (description, similarity 0.30). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"every night, roll up yesterday's events into daily totals and clean out old analytics rows\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `analytics-rollups` (description, similarity 0.69), `job-scheduling` (description), `data-retention` (meaning, similarity 0.36), `data-visualization` (keyword: events), `pageview-collector` (description, similarity 0.33). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G19": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"a blog with posts written in markdown\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `blog-engine` (keyword: blog, posts), `markdown-pipeline` (description, similarity 0.49), `markdown-editor` (description, similarity 0.37), `agent-experience` (description, similarity 0.25), `comments` (keyword: blog). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"an editor for writing those posts with slash commands that insert our custom embed syntax\" → `markdown-editor` (pattern, light): its declared capability \"slash commands\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Markdown pipeline and custom syntax (`markdown-pipeline`) — light record\nWhy: `markdown-editor` builds on it.\nNeeds: v10r's implementation uses object-storage, relational-db\n\n### 2. Implement: Markdown editor (`markdown-editor`) — light record\nWhy: requested (\"an editor for writing those posts with slash commands that insert our custom embed syntax\").\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `markdown-editor`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `markdown-pipeline`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `markdown-editor`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): object-storage (v10r's content push uploads referenced assets to object storage; rendering needs none; from `markdown-pipeline`), relational-db (v10r's content push records assets in Postgres; rendering needs none; from `markdown-pipeline`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G20": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"send users their alerts by email and by Telegram according to their own preferences\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `notification-channels` (keyword: telegram, email), `visitor-style-resolution` (keyword: preferences, user preferences), `notification-outbox` (description, similarity 0.38), `notification-settings-matrix` (keyword: preferences), `latent-cards` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"an append-only record of which admin did what to which record and when\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `audit-log` (keyword: admin), `dynamic-attributes` (description, similarity 0.30), `admin-area` (keyword: admin), `provenance-record` (description, similarity 0.35), `database-branch-refresh` (keyword: admin). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G21": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"make the app faster\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `mcp-app-provider` (description), `intent-preloading` (description, similarity 0.37), `notification-stream` (description, similarity 0.25), `pwa-update-flow` (meaning, similarity 0.30), `agentic-architecture` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G22": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"add search\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `command-palette` (description, similarity 0.39), `layered-rag` (description, similarity 0.27), `keyboard-shortcuts` (description, similarity 0.23), `url-search-state` (description, similarity 0.24), `retrieval-endpoints` (description, similarity 0.17). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G23": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"connect to the database\" → **ambiguous**, nothing adopted for it: 3 records match about equally (postgres-connection: overlap, neo4j-connection: overlap, mcp-authorization: overlap) and none adopts another. Candidates: `postgres-connection` (overlap: title, category), `neo4j-connection` (overlap: title, category), `mcp-authorization` (overlap: capabilities). Recover: read them (get_pattern with ids, sections [\"fitness\"]) and call again with \"ids\" naming the one you mean.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G24": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"keep bots off my signup form\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `honeypot` (keyword: forms, form), `proof-of-work-captcha` (description, similarity 0.32), `bot-decision-audit` (description, similarity 0.34), `architecture-engineering` (description), `ai-surfaces` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G25": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"take credit card payments and run monthly subscriptions with Stripe\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `latent-cards` (description), `job-scheduling` (description, similarity 0.17), `asset-rights-manifest` (keyword: credits), `oauth-sign-in` (meaning, similarity 0.16), `agent-to-agent` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G26": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"several people typing in the same document at once and seeing each other's cursors, like Google Docs\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `prerendered-docs-site` (keyword: docs), `versioned-document-session` (description, similarity 0.35), `docs-nav-hubs` (description, similarity 0.33), `desk-workspace` (description, similarity 0.34), `oauth-sign-in` (keyword: google). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G27": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"transcode uploaded videos and stream them with adaptive bitrate (HLS)\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `file-uploads` (description, similarity 0.27), `image-metadata-reader` (keyword: upload), `latency-tracing` (meaning, similarity 0.23), `agentic-architecture` (description), `object-storage-adapter` (description, similarity 0.22). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G28": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `critical-path-deferred-tail` (keyword: after response), `stale-while-revalidate` (description, similarity 0.24), `hierarchical-cache` (capability: caching), `latency-tracing` (description), `no-waterfall-loading` (description, similarity 0.16). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G29": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"phishing-resistant sign-in using the fingerprint or face unlock built into the device\" → `passkeys` (pattern, light): its declared capability \"phishing-resistant sign-in\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `passkeys` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Passkeys (`passkeys`) — light record\nWhy: requested (\"phishing-resistant sign-in using the fingerprint or face unlock built into the device\").\nNeeds: required email-delivery (via passwordless-auth), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `passkeys`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passkeys`, `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G30": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"filter spam bots out of a contact form without making real people solve or wait for anything\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `honeypot` (keyword: spam, forms), `proof-of-work-captcha` (description, similarity 0.30), `bot-decision-audit` (description, similarity 0.36), `schema-validated-forms` (keyword: forms, contact form), `deadline-propagation` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G31": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"refresh my development database with a fresh copy of production data\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `database-branch-refresh` (description, similarity 0.42), `database-bootstrap-seed` (description, similarity 0.42), `dev-to-prod-schema-workflow` (description, similarity 0.36), `polyglot-freshness` (description, similarity 0.23), `queries-mutations-split` (description, similarity 0.26). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G32": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"how should I organise a toolbar that has grown to twenty unrelated buttons\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `explosive-discovery` (description, similarity 0.41), `generative-ui` (description), `desk-explorer` (meaning, similarity 0.35), `latent-cards` (description), `desk-panel-menus` (meaning, similarity 0.28). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G33": {
+			"text": "# Emulation plan: 6 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `agent-actions` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: AI tool manifest and harness split (`ai-tool-harness`)\nWhy: `agent-actions` builds on it; `ai-surfaces` builds on it; `deskbot-approval-gate` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern (+1 more)\n\n### 2. Implement: AI surfaces (`ai-surfaces`)\nWhy: `agent-actions` builds on it; `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate (+1 more)\n\n### 3. Implement: Durable step execution (`durable-step-execution`)\nWhy: required part of `deskbot-approval-gate`.\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n### 4. Implement: Deskbot approval gate (`deskbot-approval-gate`)\nWhy: `agent-actions` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal (+1 more)\n\n### 5. Implement: Untrusted-content boundary (`untrusted-content-boundary`)\nWhy: `agent-actions` builds on it.\nNeeds: required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)\nAvoid when: The assistant only ever reads a corpus you own and has no tools that act or send — there is no untrusted leg to bound (+1 more)\n\n### 6. Implement: Agent actions (`agent-actions`)\nWhy: requested (by id).\nNeeds: required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)\nAvoid when: The operation changes stored data — make it a server tool so approval, receipts and undo apply; a browser's word must never stand in for a write (+2 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `ai-surfaces`, `agent-actions`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `agent-harness-lens` — applies to `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary`, `agent-actions`: Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`, `untrusted-content-boundary`, `agent-actions`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `ai-surfaces`, `agent-actions`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: llm-provider (from `agent-actions`, `ai-surfaces`, `ai-tool-harness`, `deskbot-approval-gate`, `untrusted-content-boundary`), relational-db (from `deskbot-approval-gate`, `durable-step-execution`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G34": {
+			"text": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `desk-explorer` by id (pattern)\n- `desk-mobile-chrome` by id (pattern)\n- `desk-panel-menus` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Desk workspace (`desk-workspace`)\nWhy: `desk-explorer` builds on it; `desk-mobile-chrome` builds on it; `desk-panel-menus` builds on it.\nNeeds: required relational-db\nAvoid when: One content type in one view — a page with one panel needs no split tree, panel registry or DeskBus (+2 more)\n\n### 2. Implement: Desk mobile chrome (`desk-mobile-chrome`) — light record\nWhy: requested (by id).\nNeeds: required relational-db (via desk-workspace)\n\n### 3. Implement: Composed panel menus (`desk-panel-menus`) — light record\nWhy: requested (by id).\nNeeds: required relational-db (via desk-workspace)\n\n### 4. Implement: Explorer panel (`desk-explorer`) — light record\nWhy: requested (by id).\nNeeds: required relational-db (via desk-workspace)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `desk-workspace`, `desk-mobile-chrome`, `desk-panel-menus`, `desk-explorer`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `explosive-discovery` — applies to `desk-mobile-chrome`, `desk-panel-menus`: Menus, toolbars and command surfaces that offer many actions are reviewed against it (directions that narrow intent, an expert path beside every discovery path); latent cards apply it at the scale of one card.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `desk-workspace`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `desk-workspace`, `desk-mobile-chrome`, `desk-panel-menus`, `desk-explorer`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `desk-workspace`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G35": {
+			"text": "# Emulation plan: 6 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `name-check` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `name-check` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 3. Implement: Resilience policy (`resilience-policy`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n### 4. Implement: Deadline propagation (`deadline-propagation`)\nWhy: `multi-source-aggregation` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The request makes one flat call with no nesting or retries, so its own timeout already states the bound (+2 more)\n\n### 5. Implement: Multi-source aggregation (`multi-source-aggregation`)\nWhy: `name-check` builds on it.\nNeeds: required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)\nAvoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate\n\n### 6. Implement: Name check (`name-check`)\nWhy: requested (by id).\nNeeds: required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)\nAvoid when: The caller needs an authoritative verdict such as legal clearance — the report only describes what was found and where it could not look\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `hierarchical-cache`, `resilience-policy`, `deadline-propagation`, `multi-source-aggregation`, `name-check`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `multi-source-aggregation`), key-value-store (from `name-check`, `rate-limiting`).\n- Conditional (needed only when its condition holds; settle each): relational-db (when paid sources need stored, encrypted API credentials; from `multi-source-aggregation`).\n\n## Unresolved conditions on needs\n- `multi-source-aggregation/needs/relational-db`: paid sources need stored, encrypted API credentials\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G36": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"queue notifications for email delivery on Vercel serverless, where nothing runs between requests\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `notification-outbox` (keyword: notification_deliveries), `notification-stream` (description, similarity 0.35), `deployment-target` (keyword: vercel, vercel serverless), `job-scheduling` (keyword: delivery), `postgres-connection` (keyword: serverless). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G37": {
+			"text": "# Emulation plan: 5 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"make the assistant agentic and let it use tools from third-party MCP servers\" → `agentic-parametric-modeling` (pattern, deep): its declared capability \"mcp server\" matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `hosted-mcp` builds on it; `mcp-authorization` builds on it.\nNeeds: required key-value-store\n\n### 3. Implement: Hosted MCP (`hosted-mcp`) — light record\nWhy: `agentic-parametric-modeling` builds on it; `mcp-authorization` builds on it.\nNeeds: required key-value-store (via rate-limiting) · v10r's implementation uses relational-db\n\n### 4. Implement: MCP authorization (`mcp-authorization`)\nWhy: required part of `agentic-parametric-modeling`.\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited (+2 more)\n\n### 5. Implement: Agentic parametric modeling (`agentic-parametric-modeling`)\nWhy: requested (\"make the assistant agentic and let it use tools from third-party MCP servers\").\nSpecializes `asset-production-engine`: its invariants hold here; it is not built separately.\nNeeds: required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db (via mcp-authorization, passwordless-auth) · conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)\nAvoid when: The geometry needs B-rep CAD (fillets, chamfers, STEP, tolerances) — put a CAD kernel (OpenCascade/replicad) behind the same contract (+2 more)\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `threlte-integration` — optional part of `agentic-parametric-modeling` when the model is shown in the native viewer (`agentic-parametric-modeling/composes/threlte-integration`: unknown)\n- `mcp-app-provider` — optional part of `agentic-parametric-modeling` when the MCP host renders Views (`agentic-parametric-modeling/composes/mcp-app-provider`: unknown)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `agentic-parametric-modeling`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `rate-limiting`, `hosted-mcp`, `mcp-authorization`, `agentic-parametric-modeling`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `agentic-parametric-modeling`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), key-value-store (from `rate-limiting`), relational-db (from `mcp-authorization`, `passwordless-auth`).\n- Conditional (needed only when its condition holds; settle each): web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker; from `agentic-parametric-modeling`).\n\n## Unresolved conditions on needs\n- `agentic-parametric-modeling/needs/web-worker`: the app shows the model in the native viewer, where the kernel runs in a Web Worker\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G38": {
+			"text": "# Emulation plan: 1 to implement, 1 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"let signed-in readers comment on posts, with admin moderation\" → `comments` (pattern, light): its name matches, and no other record matches with evidence as strong.\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Comments (`comments`) — light record\nWhy: requested (\"let signed-in readers comment on posts, with admin moderation\").\nNeeds: required relational-db\n\n## Already satisfied by the target (not built again)\n- `rate-limiting` (`comments` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: relational-db (from `comments`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G39": {
+			"text": "\"target_infra\" must be an array of: relational-db, vector-search, graph-db, key-value-store, object-storage, scheduler, llm-provider, email-delivery, external-api, web-worker, service-worker, wasm-toolchain, container-host, postgres, mysql, sqlite, pgvector, neo4j, redis, s3, cron, resend, podman, docker.",
+			"format": "planner"
+		},
+		"G40": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"show what share of visitors make it through each step of our checkout pages\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `agentic-parametric-modeling` (description), `user-journeys` (description, similarity 0.37), `visitor-style-resolution` (description, similarity 0.18), `pageview-collector` (description, similarity 0.36), `turn-trace` (description, similarity 0.27). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		}
+	}
+}

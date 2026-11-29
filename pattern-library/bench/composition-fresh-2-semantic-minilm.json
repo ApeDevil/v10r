@@ -1,0 +1,1724 @@
+{
+	"let people sign in by clicking a link we email them, with no passwords at all": [
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.5763
+		},
+		{
+			"id": "passkeys",
+			"similarity": 0.5053
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.4442
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.3185
+		},
+		{
+			"id": "consent-gated-sessions",
+			"similarity": 0.2184
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.2161
+		},
+		{
+			"id": "mcp-authorization",
+			"similarity": 0.2098
+		},
+		{
+			"id": "hosted-mcp",
+			"similarity": 0.1967
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"similarity": 0.1917
+		},
+		{
+			"id": "form-draft-recovery",
+			"similarity": 0.1744
+		}
+	],
+	"keep the chat assistant's conversation alive while the visitor clicks through to other pages": [
+		{
+			"id": "chatbot-session",
+			"similarity": 0.4914
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"similarity": 0.4018
+		},
+		{
+			"id": "ai-surfaces",
+			"similarity": 0.3466
+		},
+		{
+			"id": "ai-cost-monitoring",
+			"similarity": 0.2885
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.2795
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.2749
+		},
+		{
+			"id": "pageview-collector",
+			"similarity": 0.2627
+		},
+		{
+			"id": "desk-ai-effects",
+			"similarity": 0.261
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.253
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"similarity": 0.2429
+		}
+	],
+	"show a quick little 'Saved!' message in the corner after someone presses a button": [
+		{
+			"id": "toasts",
+			"similarity": 0.3919
+		},
+		{
+			"id": "form-draft-recovery",
+			"similarity": 0.3164
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.267
+		},
+		{
+			"id": "chatbot-session",
+			"similarity": 0.2643
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"similarity": 0.2543
+		},
+		{
+			"id": "consent-cookies",
+			"similarity": 0.2371
+		},
+		{
+			"id": "audit-log",
+			"similarity": 0.2341
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.2244
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.2138
+		},
+		{
+			"id": "optimistic-mutation",
+			"similarity": 0.2074
+		}
+	],
+	"when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment": [
+		{
+			"id": "hierarchical-cache",
+			"similarity": 0.4591
+		},
+		{
+			"id": "stale-while-revalidate",
+			"similarity": 0.3923
+		},
+		{
+			"id": "singleflight",
+			"similarity": 0.343
+		},
+		{
+			"id": "no-waterfall-loading",
+			"similarity": 0.3089
+		},
+		{
+			"id": "grant-requests",
+			"similarity": 0.2947
+		},
+		{
+			"id": "durable-step-execution",
+			"similarity": 0.294
+		},
+		{
+			"id": "scenario-harness",
+			"similarity": 0.2928
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.2894
+		},
+		{
+			"id": "resilience-policy",
+			"similarity": 0.2791
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"similarity": 0.2772
+		}
+	],
+	"if someone's browser crashes halfway through a long form, give them back what they had typed": [
+		{
+			"id": "form-draft-recovery",
+			"similarity": 0.4521
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.3535
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"similarity": 0.2838
+		},
+		{
+			"id": "schema-validated-forms",
+			"similarity": 0.2658
+		},
+		{
+			"id": "url-search-state",
+			"similarity": 0.2602
+		},
+		{
+			"id": "webmcp",
+			"similarity": 0.2515
+		},
+		{
+			"id": "optimistic-mutation",
+			"similarity": 0.241
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"similarity": 0.2293
+		},
+		{
+			"id": "chatbot-session",
+			"similarity": 0.2265
+		},
+		{
+			"id": "main-thread-budget",
+			"similarity": 0.2211
+		}
+	],
+	"a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser": [
+		{
+			"id": "virtualized-rendering",
+			"similarity": 0.397
+		},
+		{
+			"id": "no-waterfall-loading",
+			"similarity": 0.2856
+		},
+		{
+			"id": "main-thread-budget",
+			"similarity": 0.2763
+		},
+		{
+			"id": "critical-rendering-path",
+			"similarity": 0.2695
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.2425
+		},
+		{
+			"id": "stale-while-revalidate",
+			"similarity": 0.2416
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.237
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"similarity": 0.2307
+		},
+		{
+			"id": "idle-work",
+			"similarity": 0.2165
+		},
+		{
+			"id": "analytics-rollups",
+			"similarity": 0.2095
+		}
+	],
+	"let readers write comments under articles, and let an admin hide the nasty ones": [
+		{
+			"id": "comments",
+			"similarity": 0.5035
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"similarity": 0.2989
+		},
+		{
+			"id": "blog-engine",
+			"similarity": 0.2417
+		},
+		{
+			"id": "route-guards",
+			"similarity": 0.2031
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.196
+		},
+		{
+			"id": "gdpr-data-rights",
+			"similarity": 0.1957
+		},
+		{
+			"id": "consent-cookies",
+			"similarity": 0.1936
+		},
+		{
+			"id": "audit-log",
+			"similarity": 0.1911
+		},
+		{
+			"id": "mcp-client",
+			"similarity": 0.189
+		},
+		{
+			"id": "docs-nav-hubs",
+			"similarity": 0.1857
+		}
+	],
+	"let visitors add the site to their phone's home screen, with the app name in their own language": [
+		{
+			"id": "web-app-manifest",
+			"similarity": 0.3736
+		},
+		{
+			"id": "web-push",
+			"similarity": 0.2711
+		},
+		{
+			"id": "locale-routing",
+			"similarity": 0.2453
+		},
+		{
+			"id": "translated-database-content",
+			"similarity": 0.2124
+		},
+		{
+			"id": "asset-rights-manifest",
+			"similarity": 0.1988
+		},
+		{
+			"id": "desk-mobile-chrome",
+			"similarity": 0.1975
+		},
+		{
+			"id": "debug-pairing",
+			"similarity": 0.1895
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.1811
+		},
+		{
+			"id": "model-viewer-customizer",
+			"similarity": 0.1797
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.1784
+		}
+	],
+	"automatically throw away old personal records after a set period instead of keeping them forever": [
+		{
+			"id": "data-retention",
+			"similarity": 0.4154
+		},
+		{
+			"id": "analytics-rollups",
+			"similarity": 0.3636
+		},
+		{
+			"id": "temporal-data-modeling",
+			"similarity": 0.3033
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.3017
+		},
+		{
+			"id": "form-draft-recovery",
+			"similarity": 0.2877
+		},
+		{
+			"id": "gdpr-data-rights",
+			"similarity": 0.2747
+		},
+		{
+			"id": "polyglot-freshness",
+			"similarity": 0.2606
+		},
+		{
+			"id": "dynamic-attributes",
+			"similarity": 0.2507
+		},
+		{
+			"id": "durable-step-execution",
+			"similarity": 0.2073
+		},
+		{
+			"id": "provenance-record",
+			"similarity": 0.1987
+		}
+	],
+	"whenever the AI wants to change something in the workspace, a person has to click approve before it happens": [
+		{
+			"id": "deskbot-approval-gate",
+			"similarity": 0.4981
+		},
+		{
+			"id": "desk-ai-effects",
+			"similarity": 0.4943
+		},
+		{
+			"id": "ai-deskbot",
+			"similarity": 0.4232
+		},
+		{
+			"id": "agent-actions",
+			"similarity": 0.3649
+		},
+		{
+			"id": "ag-ui-endpoint",
+			"similarity": 0.36
+		},
+		{
+			"id": "ai-surfaces",
+			"similarity": 0.3292
+		},
+		{
+			"id": "image-metadata-reader",
+			"similarity": 0.3133
+		},
+		{
+			"id": "agent-to-agent",
+			"similarity": 0.2803
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.2793
+		},
+		{
+			"id": "optimistic-mutation",
+			"similarity": 0.2755
+		}
+	],
+	"Redis-backed sliding-window throttling per key": [
+		{
+			"id": "rate-limiting",
+			"similarity": 0.6123
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.2905
+		},
+		{
+			"id": "provider-routing",
+			"similarity": 0.2881
+		},
+		{
+			"id": "hierarchical-cache",
+			"similarity": 0.2775
+		},
+		{
+			"id": "ai-token-budget",
+			"similarity": 0.2752
+		},
+		{
+			"id": "singleflight",
+			"similarity": 0.2751
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.2573
+		},
+		{
+			"id": "performance-budget-ratchet",
+			"similarity": 0.2453
+		},
+		{
+			"id": "ag-ui-endpoint",
+			"similarity": 0.2419
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"similarity": 0.2316
+		}
+	],
+	"SSE notification stream": [
+		{
+			"id": "notification-stream",
+			"similarity": 0.7038
+		},
+		{
+			"id": "notification-outbox",
+			"similarity": 0.3861
+		},
+		{
+			"id": "web-push",
+			"similarity": 0.3093
+		},
+		{
+			"id": "notification-channels",
+			"similarity": 0.2997
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.2947
+		},
+		{
+			"id": "toasts",
+			"similarity": 0.2853
+		},
+		{
+			"id": "ag-ui-endpoint",
+			"similarity": 0.2651
+		},
+		{
+			"id": "notification-settings-matrix",
+			"similarity": 0.2544
+		},
+		{
+			"id": "chatbot-session",
+			"similarity": 0.2248
+		},
+		{
+			"id": "state-management",
+			"similarity": 0.2222
+		}
+	],
+	"breaker plus bulkhead around a flaky upstream": [
+		{
+			"id": "multi-source-aggregation",
+			"similarity": 0.3049
+		},
+		{
+			"id": "no-waterfall-loading",
+			"similarity": 0.3036
+		},
+		{
+			"id": "resilience-policy",
+			"similarity": 0.2628
+		},
+		{
+			"id": "provider-routing",
+			"similarity": 0.245
+		},
+		{
+			"id": "heavy-dependency-quarantine",
+			"similarity": 0.2275
+		},
+		{
+			"id": "middleware-hook-chain",
+			"similarity": 0.2272
+		},
+		{
+			"id": "scenario-harness",
+			"similarity": 0.2042
+		},
+		{
+			"id": "singleflight",
+			"similarity": 0.203
+		},
+		{
+			"id": "durable-step-execution",
+			"similarity": 0.1903
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.1833
+		}
+	],
+	"presigned URL object storage": [
+		{
+			"id": "object-storage-adapter",
+			"similarity": 0.55
+		},
+		{
+			"id": "resource-anchor-integrity",
+			"similarity": 0.3414
+		},
+		{
+			"id": "url-search-state",
+			"similarity": 0.3025
+		},
+		{
+			"id": "prerendered-docs-site",
+			"similarity": 0.271
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"similarity": 0.2491
+		},
+		{
+			"id": "polyglot-freshness",
+			"similarity": 0.2424
+		},
+		{
+			"id": "file-uploads",
+			"similarity": 0.2305
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"similarity": 0.2265
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.2213
+		},
+		{
+			"id": "markdown-pipeline",
+			"similarity": 0.2192
+		}
+	],
+	"Cypher multi-hop shortest path": [
+		{
+			"id": "graph-traversal",
+			"similarity": 0.5949
+		},
+		{
+			"id": "graph-rag",
+			"similarity": 0.3921
+		},
+		{
+			"id": "neo4j-connection",
+			"similarity": 0.3181
+		},
+		{
+			"id": "user-journeys",
+			"similarity": 0.3023
+		},
+		{
+			"id": "graph-modeling",
+			"similarity": 0.2853
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.261
+		},
+		{
+			"id": "locale-routing",
+			"similarity": 0.2133
+		},
+		{
+			"id": "scenario-harness",
+			"similarity": 0.2078
+		},
+		{
+			"id": "deadline-propagation",
+			"similarity": 0.1967
+		},
+		{
+			"id": "command-palette",
+			"similarity": 0.1945
+		}
+	],
+	"Server-Timing span attribution": [
+		{
+			"id": "latency-tracing",
+			"similarity": 0.5964
+		},
+		{
+			"id": "deadline-propagation",
+			"similarity": 0.4015
+		},
+		{
+			"id": "source-of-truth-gate",
+			"similarity": 0.3473
+		},
+		{
+			"id": "scenario-harness",
+			"similarity": 0.3414
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"similarity": 0.3176
+		},
+		{
+			"id": "performance-budget-ratchet",
+			"similarity": 0.3039
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.2902
+		},
+		{
+			"id": "validation-timing",
+			"similarity": 0.2879
+		},
+		{
+			"id": "singleflight",
+			"similarity": 0.2787
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"similarity": 0.2773
+		}
+	],
+	"sign in with an existing GitHub or Google account": [
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.6514
+		},
+		{
+			"id": "passkeys",
+			"similarity": 0.3061
+		},
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.2726
+		},
+		{
+			"id": "mcp-authorization",
+			"similarity": 0.2531
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.2432
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.2057
+		},
+		{
+			"id": "hosted-mcp",
+			"similarity": 0.1808
+		},
+		{
+			"id": "notification-channels",
+			"similarity": 0.1625
+		},
+		{
+			"id": "web-push",
+			"similarity": 0.1351
+		},
+		{
+			"id": "encryption-key-ring",
+			"similarity": 0.133
+		}
+	],
+	"ask for an authenticator-app code again right before someone does something dangerous like removing a login method": [
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.3785
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.3778
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"similarity": 0.3596
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.3414
+		},
+		{
+			"id": "passkeys",
+			"similarity": 0.3288
+		},
+		{
+			"id": "debug-pairing",
+			"similarity": 0.3271
+		},
+		{
+			"id": "mcp-authorization",
+			"similarity": 0.3089
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.2751
+		},
+		{
+			"id": "encryption-key-ring",
+			"similarity": 0.2662
+		},
+		{
+			"id": "grant-requests",
+			"similarity": 0.2654
+		}
+	],
+	"see which page visitors go to after which page, per visit": [
+		{
+			"id": "pageview-collector",
+			"similarity": 0.4843
+		},
+		{
+			"id": "user-journeys",
+			"similarity": 0.4823
+		},
+		{
+			"id": "funnels",
+			"similarity": 0.3017
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.2995
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.2269
+		},
+		{
+			"id": "consent-gated-sessions",
+			"similarity": 0.2122
+		},
+		{
+			"id": "consent-cookies",
+			"similarity": 0.2113
+		},
+		{
+			"id": "url-search-state",
+			"similarity": 0.2085
+		},
+		{
+			"id": "analytics-rollups",
+			"similarity": 0.1978
+		},
+		{
+			"id": "page-header",
+			"similarity": 0.1921
+		}
+	],
+	"every night, roll up yesterday's events into daily totals and clean out old analytics rows": [
+		{
+			"id": "analytics-rollups",
+			"similarity": 0.6941
+		},
+		{
+			"id": "data-retention",
+			"similarity": 0.36
+		},
+		{
+			"id": "pageview-collector",
+			"similarity": 0.3324
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.3046
+		},
+		{
+			"id": "temporal-data-modeling",
+			"similarity": 0.3041
+		},
+		{
+			"id": "gdpr-data-rights",
+			"similarity": 0.2733
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.2471
+		},
+		{
+			"id": "evidence-status-dimensions",
+			"similarity": 0.2312
+		},
+		{
+			"id": "multi-source-aggregation",
+			"similarity": 0.2306
+		},
+		{
+			"id": "funnels",
+			"similarity": 0.2288
+		}
+	],
+	"a blog with posts written in markdown": [
+		{
+			"id": "blog-engine",
+			"similarity": 0.5119
+		},
+		{
+			"id": "markdown-pipeline",
+			"similarity": 0.4883
+		},
+		{
+			"id": "markdown-editor",
+			"similarity": 0.3685
+		},
+		{
+			"id": "comments",
+			"similarity": 0.3358
+		},
+		{
+			"id": "prerendered-docs-site",
+			"similarity": 0.2877
+		},
+		{
+			"id": "layered-rag",
+			"similarity": 0.2768
+		},
+		{
+			"id": "agent-experience",
+			"similarity": 0.2506
+		},
+		{
+			"id": "mcp-app-provider",
+			"similarity": 0.2369
+		},
+		{
+			"id": "webmcp",
+			"similarity": 0.2303
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.217
+		}
+	],
+	"an editor for writing those posts with slash commands that insert our custom embed syntax": [
+		{
+			"id": "markdown-editor",
+			"similarity": 0.5691
+		},
+		{
+			"id": "markdown-pipeline",
+			"similarity": 0.4648
+		},
+		{
+			"id": "blog-engine",
+			"similarity": 0.2846
+		},
+		{
+			"id": "layered-rag",
+			"similarity": 0.2753
+		},
+		{
+			"id": "product-connection-engine",
+			"similarity": 0.2557
+		},
+		{
+			"id": "translated-messages",
+			"similarity": 0.2552
+		},
+		{
+			"id": "mcp-app-provider",
+			"similarity": 0.2537
+		},
+		{
+			"id": "agent-experience",
+			"similarity": 0.2493
+		},
+		{
+			"id": "desk-explorer",
+			"similarity": 0.2435
+		},
+		{
+			"id": "keyboard-shortcuts",
+			"similarity": 0.2413
+		}
+	],
+	"send users their alerts by email and by Telegram according to their own preferences": [
+		{
+			"id": "notification-channels",
+			"similarity": 0.4025
+		},
+		{
+			"id": "notification-outbox",
+			"similarity": 0.3767
+		},
+		{
+			"id": "notification-settings-matrix",
+			"similarity": 0.296
+		},
+		{
+			"id": "toasts",
+			"similarity": 0.2638
+		},
+		{
+			"id": "translated-messages",
+			"similarity": 0.2288
+		},
+		{
+			"id": "ai-cost-monitoring",
+			"similarity": 0.2111
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.1814
+		},
+		{
+			"id": "bot-decision-audit",
+			"similarity": 0.1565
+		},
+		{
+			"id": "agent-observability",
+			"similarity": 0.1503
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.1496
+		}
+	],
+	"an append-only record of which admin did what to which record and when": [
+		{
+			"id": "audit-log",
+			"similarity": 0.483
+		},
+		{
+			"id": "admin-area",
+			"similarity": 0.3803
+		},
+		{
+			"id": "provenance-record",
+			"similarity": 0.3466
+		},
+		{
+			"id": "dynamic-attributes",
+			"similarity": 0.2962
+		},
+		{
+			"id": "temporal-data-modeling",
+			"similarity": 0.2816
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.2777
+		},
+		{
+			"id": "database-branch-refresh",
+			"similarity": 0.272
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.271
+		},
+		{
+			"id": "deskbot-approval-gate",
+			"similarity": 0.2691
+		},
+		{
+			"id": "reproducible-artifact-build",
+			"similarity": 0.2549
+		}
+	],
+	"make the app faster": [
+		{
+			"id": "intent-preloading",
+			"similarity": 0.3715
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.3016
+		},
+		{
+			"id": "virtualized-rendering",
+			"similarity": 0.2966
+		},
+		{
+			"id": "no-waterfall-loading",
+			"similarity": 0.2728
+		},
+		{
+			"id": "latency-tracing",
+			"similarity": 0.2525
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.2504
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"similarity": 0.2478
+		},
+		{
+			"id": "heavy-dependency-quarantine",
+			"similarity": 0.2273
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.2178
+		},
+		{
+			"id": "stale-while-revalidate",
+			"similarity": 0.2169
+		}
+	],
+	"add search": [
+		{
+			"id": "command-palette",
+			"similarity": 0.3877
+		},
+		{
+			"id": "layered-rag",
+			"similarity": 0.2654
+		},
+		{
+			"id": "url-search-state",
+			"similarity": 0.2403
+		},
+		{
+			"id": "keyboard-shortcuts",
+			"similarity": 0.2318
+		},
+		{
+			"id": "docs-nav-hubs",
+			"similarity": 0.2107
+		},
+		{
+			"id": "pattern-index",
+			"similarity": 0.2026
+		},
+		{
+			"id": "graph-rag",
+			"similarity": 0.1776
+		},
+		{
+			"id": "retrieval-endpoints",
+			"similarity": 0.1745
+		},
+		{
+			"id": "graph-traversal",
+			"similarity": 0.1725
+		},
+		{
+			"id": "empty-states",
+			"similarity": 0.171
+		}
+	],
+	"connect to the database": [
+		{
+			"id": "postgres-connection",
+			"similarity": 0.3813
+		},
+		{
+			"id": "neo4j-connection",
+			"similarity": 0.3806
+		},
+		{
+			"id": "database-bootstrap-seed",
+			"similarity": 0.3658
+		},
+		{
+			"id": "translated-database-content",
+			"similarity": 0.2463
+		},
+		{
+			"id": "database-branch-refresh",
+			"similarity": 0.222
+		},
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.2105
+		},
+		{
+			"id": "queries-mutations-split",
+			"similarity": 0.205
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.2011
+		},
+		{
+			"id": "graph-modeling",
+			"similarity": 0.1555
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.1418
+		}
+	],
+	"keep bots off my signup form": [
+		{
+			"id": "honeypot",
+			"similarity": 0.5012
+		},
+		{
+			"id": "bot-decision-audit",
+			"similarity": 0.3388
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"similarity": 0.3211
+		},
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.2916
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.285
+		},
+		{
+			"id": "passkeys",
+			"similarity": 0.2844
+		},
+		{
+			"id": "chatbot-session",
+			"similarity": 0.2677
+		},
+		{
+			"id": "schema-validated-forms",
+			"similarity": 0.2559
+		},
+		{
+			"id": "form-draft-recovery",
+			"similarity": 0.2552
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"similarity": 0.2474
+		}
+	],
+	"take credit card payments and run monthly subscriptions with Stripe": [
+		{
+			"id": "job-scheduling",
+			"similarity": 0.1673
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.1599
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.1592
+		},
+		{
+			"id": "data-retention",
+			"similarity": 0.157
+		},
+		{
+			"id": "provider-routing",
+			"similarity": 0.1414
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.1388
+		},
+		{
+			"id": "pageview-collector",
+			"similarity": 0.1365
+		},
+		{
+			"id": "analytics-rollups",
+			"similarity": 0.1339
+		},
+		{
+			"id": "ai-token-budget",
+			"similarity": 0.131
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.1271
+		}
+	],
+	"several people typing in the same document at once and seeing each other's cursors, like Google Docs": [
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.3473
+		},
+		{
+			"id": "desk-workspace",
+			"similarity": 0.3381
+		},
+		{
+			"id": "docs-nav-hubs",
+			"similarity": 0.3259
+		},
+		{
+			"id": "desk-spreadsheet-panel",
+			"similarity": 0.299
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.2906
+		},
+		{
+			"id": "prerendered-docs-site",
+			"similarity": 0.285
+		},
+		{
+			"id": "desk-mobile-chrome",
+			"similarity": 0.2849
+		},
+		{
+			"id": "desk-ai-effects",
+			"similarity": 0.2707
+		},
+		{
+			"id": "ai-surfaces",
+			"similarity": 0.2657
+		},
+		{
+			"id": "ai-deskbot",
+			"similarity": 0.2524
+		}
+	],
+	"transcode uploaded videos and stream them with adaptive bitrate (HLS)": [
+		{
+			"id": "file-uploads",
+			"similarity": 0.2679
+		},
+		{
+			"id": "latency-tracing",
+			"similarity": 0.2305
+		},
+		{
+			"id": "object-storage-adapter",
+			"similarity": 0.2163
+		},
+		{
+			"id": "image-metadata-reader",
+			"similarity": 0.207
+		},
+		{
+			"id": "wasm-compute-kernel",
+			"similarity": 0.1852
+		},
+		{
+			"id": "asset-delivery-pipeline",
+			"similarity": 0.1839
+		},
+		{
+			"id": "derivation-key",
+			"similarity": 0.1681
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.1672
+		},
+		{
+			"id": "asset-rights-manifest",
+			"similarity": 0.1462
+		},
+		{
+			"id": "rate-limiting",
+			"similarity": 0.1428
+		}
+	],
+	"hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out": [
+		{
+			"id": "stale-while-revalidate",
+			"similarity": 0.2405
+		},
+		{
+			"id": "hierarchical-cache",
+			"similarity": 0.1691
+		},
+		{
+			"id": "no-waterfall-loading",
+			"similarity": 0.1624
+		},
+		{
+			"id": "session-lifecycle-ui",
+			"similarity": 0.1444
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.1392
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"similarity": 0.1347
+		},
+		{
+			"id": "service-worker-caching",
+			"similarity": 0.132
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.1299
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"similarity": 0.1299
+		},
+		{
+			"id": "versioned-document-session",
+			"similarity": 0.1271
+		}
+	],
+	"phishing-resistant sign-in using the fingerprint or face unlock built into the device": [
+		{
+			"id": "passkeys",
+			"similarity": 0.5121
+		},
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.3966
+		},
+		{
+			"id": "debug-pairing",
+			"similarity": 0.3713
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"similarity": 0.3193
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.3166
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.3091
+		},
+		{
+			"id": "honeypot",
+			"similarity": 0.2794
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.2674
+		},
+		{
+			"id": "name-check",
+			"similarity": 0.2414
+		},
+		{
+			"id": "encryption-key-ring",
+			"similarity": 0.2308
+		}
+	],
+	"filter spam bots out of a contact form without making real people solve or wait for anything": [
+		{
+			"id": "honeypot",
+			"similarity": 0.5872
+		},
+		{
+			"id": "bot-decision-audit",
+			"similarity": 0.3576
+		},
+		{
+			"id": "proof-of-work-captcha",
+			"similarity": 0.2986
+		},
+		{
+			"id": "chatbot-site-awareness",
+			"similarity": 0.2511
+		},
+		{
+			"id": "ai-surfaces",
+			"similarity": 0.2204
+		},
+		{
+			"id": "layered-rag",
+			"similarity": 0.2092
+		},
+		{
+			"id": "schema-validated-forms",
+			"similarity": 0.1984
+		},
+		{
+			"id": "untrusted-content-boundary",
+			"similarity": 0.1893
+		},
+		{
+			"id": "name-check",
+			"similarity": 0.1827
+		},
+		{
+			"id": "validation-timing",
+			"similarity": 0.1815
+		}
+	],
+	"refresh my development database with a fresh copy of production data": [
+		{
+			"id": "database-bootstrap-seed",
+			"similarity": 0.4193
+		},
+		{
+			"id": "database-branch-refresh",
+			"similarity": 0.4172
+		},
+		{
+			"id": "dev-to-prod-schema-workflow",
+			"similarity": 0.3572
+		},
+		{
+			"id": "queries-mutations-split",
+			"similarity": 0.2642
+		},
+		{
+			"id": "derivation-key",
+			"similarity": 0.252
+		},
+		{
+			"id": "polyglot-freshness",
+			"similarity": 0.2269
+		},
+		{
+			"id": "reproducible-artifact-build",
+			"similarity": 0.2157
+		},
+		{
+			"id": "asset-production-pipeline",
+			"similarity": 0.1966
+		},
+		{
+			"id": "stale-while-revalidate",
+			"similarity": 0.1941
+		},
+		{
+			"id": "translated-database-content",
+			"similarity": 0.1854
+		}
+	],
+	"how should I organise a toolbar that has grown to twenty unrelated buttons": [
+		{
+			"id": "explosive-discovery",
+			"similarity": 0.4059
+		},
+		{
+			"id": "desk-explorer",
+			"similarity": 0.3455
+		},
+		{
+			"id": "desk-panel-menus",
+			"similarity": 0.2759
+		},
+		{
+			"id": "navigation-structure",
+			"similarity": 0.2695
+		},
+		{
+			"id": "modal-layer-stack",
+			"similarity": 0.2631
+		},
+		{
+			"id": "desk-workspace",
+			"similarity": 0.2561
+		},
+		{
+			"id": "responsive-sidebar",
+			"similarity": 0.25
+		},
+		{
+			"id": "keyboard-shortcuts",
+			"similarity": 0.2243
+		},
+		{
+			"id": "component-system",
+			"similarity": 0.2206
+		},
+		{
+			"id": "ai-tool-harness",
+			"similarity": 0.2155
+		}
+	],
+	"queue notifications for email delivery on Vercel serverless, where nothing runs between requests": [
+		{
+			"id": "notification-outbox",
+			"similarity": 0.4205
+		},
+		{
+			"id": "deployment-target",
+			"similarity": 0.3787
+		},
+		{
+			"id": "notification-stream",
+			"similarity": 0.3495
+		},
+		{
+			"id": "postgres-connection",
+			"similarity": 0.3395
+		},
+		{
+			"id": "pwa-update-flow",
+			"similarity": 0.3317
+		},
+		{
+			"id": "critical-path-deferred-tail",
+			"similarity": 0.2715
+		},
+		{
+			"id": "pageview-collector",
+			"similarity": 0.2533
+		},
+		{
+			"id": "singleflight",
+			"similarity": 0.2332
+		},
+		{
+			"id": "job-scheduling",
+			"similarity": 0.2265
+		},
+		{
+			"id": "agent-actions",
+			"similarity": 0.2109
+		}
+	],
+	"make the assistant agentic and let it use tools from third-party MCP servers": [
+		{
+			"id": "agentic-parametric-modeling",
+			"similarity": 0.5347
+		},
+		{
+			"id": "mcp-client",
+			"similarity": 0.5129
+		},
+		{
+			"id": "agentic-architecture",
+			"similarity": 0.4905
+		},
+		{
+			"id": "agent-actions",
+			"similarity": 0.4546
+		},
+		{
+			"id": "agent-experience",
+			"similarity": 0.4529
+		},
+		{
+			"id": "mcp-protocol-evolution",
+			"similarity": 0.4527
+		},
+		{
+			"id": "mcp-authorization",
+			"similarity": 0.4231
+		},
+		{
+			"id": "hosted-mcp",
+			"similarity": 0.4206
+		},
+		{
+			"id": "mcp-app-provider",
+			"similarity": 0.4082
+		},
+		{
+			"id": "agent-skills",
+			"similarity": 0.3927
+		}
+	],
+	"let signed-in readers comment on posts, with admin moderation": [
+		{
+			"id": "comments",
+			"similarity": 0.4103
+		},
+		{
+			"id": "consent-cookies",
+			"similarity": 0.2936
+		},
+		{
+			"id": "route-guards",
+			"similarity": 0.2103
+		},
+		{
+			"id": "blog-engine",
+			"similarity": 0.2065
+		},
+		{
+			"id": "audit-log",
+			"similarity": 0.1987
+		},
+		{
+			"id": "step-up-verification",
+			"similarity": 0.194
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.1919
+		},
+		{
+			"id": "consent-gated-sessions",
+			"similarity": 0.172
+		},
+		{
+			"id": "provenance-record",
+			"similarity": 0.1672
+		},
+		{
+			"id": "gdpr-data-rights",
+			"similarity": 0.1644
+		}
+	],
+	"let users connect outside MCP clients to our MCP endpoint with OAuth, and revoke them later": [
+		{
+			"id": "mcp-authorization",
+			"similarity": 0.6316
+		},
+		{
+			"id": "oauth-sign-in",
+			"similarity": 0.4498
+		},
+		{
+			"id": "hosted-mcp",
+			"similarity": 0.4411
+		},
+		{
+			"id": "passwordless-auth",
+			"similarity": 0.3932
+		},
+		{
+			"id": "mcp-client",
+			"similarity": 0.3585
+		},
+		{
+			"id": "mcp-app-provider",
+			"similarity": 0.3184
+		},
+		{
+			"id": "mcp-protocol-evolution",
+			"similarity": 0.3057
+		},
+		{
+			"id": "notification-channels",
+			"similarity": 0.2795
+		},
+		{
+			"id": "auth-forms",
+			"similarity": 0.2759
+		},
+		{
+			"id": "route-guards",
+			"similarity": 0.2569
+		}
+	],
+	"show what share of visitors make it through each step of our checkout pages": [
+		{
+			"id": "user-journeys",
+			"similarity": 0.3745
+		},
+		{
+			"id": "pageview-collector",
+			"similarity": 0.3639
+		},
+		{
+			"id": "turn-trace",
+			"similarity": 0.2732
+		},
+		{
+			"id": "query-budget",
+			"similarity": 0.25
+		},
+		{
+			"id": "funnels",
+			"similarity": 0.2265
+		},
+		{
+			"id": "gdpr-data-rights",
+			"similarity": 0.2122
+		},
+		{
+			"id": "visitor-style-resolution",
+			"similarity": 0.1825
+		},
+		{
+			"id": "consent-cookies",
+			"similarity": 0.1796
+		},
+		{
+			"id": "name-check",
+			"similarity": 0.1631
+		},
+		{
+			"id": "screen-read-model",
+			"similarity": 0.1627
+		}
+	]
+}

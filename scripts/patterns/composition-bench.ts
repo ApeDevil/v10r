@@ -9,6 +9,8 @@
  *   bun run patterns:bench --rescore <results.json> --write <file>   # rescore a stored run's plans
  *   bun run patterns:bench --scenarios pattern-library/bench/composition-fresh.json --write <file>
  *     # score another scenario file (the fresh independent evaluation), reported as its own set
+ *   bun run patterns:bench --scenarios <file> --rescore <agent-run.json> --partial
+ *     # score an agent-assisted run's plans (scripts/patterns/agent-eval.ts), only the scenarios it ran
  *   bun run patterns:bench --scenarios <file> --semantic <rankings.json>
  *     # add a semantic lane's precomputed rankings ({request: [{id, similarity}]}) to discovery
  *
@@ -265,7 +267,7 @@ const LEVEL_ORDER: Level[] = ['required', 'conditional', 'optional', 'implementa
 
 /** Discovery and selection per request, against the scenario's `roots` (Slice 4.1). */
 function stagesOf(golden: Scenario, registry: Registry, semantic?: (request: string) => SemanticHits | undefined) {
-	const discovery: { request: string; rank: number | null; candidateShare: number | null }[] = [];
+	const discovery: { request: string; answerable: boolean; rank: number | null; candidateShare: number | null }[] = [];
 	const selection: {
 		request: string;
 		outcome: 'correct' | 'wrong' | 'abstained' | 'handled' | 'adopted';
@@ -280,7 +282,12 @@ function stagesOf(golden: Scenario, registry: Registry, semantic?: (request: str
 		const picked = chosen.status === 'selected' ? chosen.chosen.id : null;
 		if (roots.length > 0) {
 			const ranks = roots.map((id) => ranking.indexOf(id)).filter((rank) => rank >= 0);
-			discovery.push({ request, rank: ranks.length > 0 ? Math.min(...ranks) + 1 : null, candidateShare: null });
+			discovery.push({
+				request,
+				answerable: true,
+				rank: ranks.length > 0 ? Math.min(...ranks) + 1 : null,
+				candidateShare: null,
+			});
 			selection.push({
 				request,
 				outcome: picked === null ? 'abstained' : roots.includes(picked) ? 'correct' : 'wrong',
@@ -291,6 +298,7 @@ function stagesOf(golden: Scenario, registry: Registry, semantic?: (request: str
 			const candidates = golden.candidates ?? [];
 			discovery.push({
 				request,
+				answerable: false,
 				rank: null,
 				candidateShare:
 					candidates.length > 0
@@ -472,7 +480,7 @@ function aggregate(results: ScenarioResult[]) {
 
 function stageTotals(results: ScenarioResult[]) {
 	const discovery = results.flatMap((result) => result.stages?.discovery ?? []);
-	const answerable = discovery.filter((entry) => entry.candidateShare === null && entry.rank !== undefined);
+	const answerable = discovery.filter((entry) => entry.answerable);
 	const labelled = results.flatMap((result) => result.stages?.selection ?? []);
 	const roots = labelled.filter((entry) => entry.outcome !== 'handled' && entry.outcome !== 'adopted');
 	const within = (k: number) => answerable.filter((entry) => entry.rank !== null && entry.rank <= k).length;
@@ -574,7 +582,9 @@ const targetArgs = (golden: Scenario) => ({
 
 const plans: Record<string, { text: string; format: PlanFormat; facts?: Record<string, Level> }> = {};
 const timings: number[] = [];
-const results: ScenarioResult[] = goldens.map((golden) => {
+// `--partial`: score only the scenarios a stored run has plans for (an agent run skips exact-id ones).
+const scored = stored && args.includes('--partial') ? goldens.filter((golden) => stored.plans[golden.id]) : goldens;
+const results: ScenarioResult[] = scored.map((golden) => {
 	let text: string;
 	let format: PlanFormat;
 	if (stored) {

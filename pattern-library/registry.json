@@ -6805,7 +6805,12 @@
 			"needs": ["relational-db"],
 			"capabilities": ["user journeys", "session analysis"],
 			"keywords": ["journey beacon", "window function", "session flow", "client beacon"],
-			"builds_on": [],
+			"builds_on": [
+				{
+					"id": "pageview-collector",
+					"why": "Transitions are read from pageview events keyed by session, restricted to human-confirmed sessions (getTopTransitions: LEAD(path) OVER (PARTITION BY session_id) over analytics.events joined to analytics.sessions on human_confirmed_at); the journey beacon adds only client-side navigations, the first load of every session is the collector's row. The contract is the session-keyed pageview stream: a target's own equivalent collector satisfies it."
+				}
+			],
 			"composes": [],
 			"specializes": null,
 			"references": [],

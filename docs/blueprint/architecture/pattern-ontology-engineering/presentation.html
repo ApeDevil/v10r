@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 4 checkpoint</div>
+  <div class="brand">POE · Slice 4.1 checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice41">Slice 4.1 result</a>
   <a href="#slice4">Slice 4 result</a>
   <a href="#slice3">Slice 3 result</a>
   <a href="#slice2">Slice 2 result</a>
@@ -88,6 +89,37 @@ ol.steps li.opt{color:var(--muted)}
 </nav>
 <main id="main"></main>
 </div>
+
+<template id="t-slice41"><section>
+  <div class="eyebrow">Slice 4.1 · semantic discovery and selection · a new blind evaluation · checkpoint</div>
+  <h2>The server decides only on evidence. The agent resolves the wording.</h2>
+  <p>Selection now adopts a record only on its name, a declared capability (literally or through a phrase-level <b>technical synonym</b>), a strong structured overlap or a dominant keyword. Description or semantic similarity never adopts: such a request comes back <b>not enough evidence</b> with ranked candidates and a recovery call. An optional <b>semantic lane</b> (a regenerable index bound to the registry digest and the model, refused when stale) ranks candidates; it is not wired to a production provider. For natural language, the measured path is <b>agent-assisted</b>: search, read fitness, plan by ids.</p>
+  <div class="grid">
+    <div class="panel stat"><b>97.1 / 100</b><span>agent-assisted root recall / precision on 40 blind scenarios</span></div>
+    <div class="panel stat"><b>90 / 26.5</b><span>single-call selection precision / recall: a gate, not a resolver</span></div>
+    <div class="panel stat"><b>91.2 → 97.1</b><span>discovery Recall@5, lexical → with a local semantic proxy</span></div>
+    <div class="panel stat"><b>7 / 7</b><span>ambiguous and unsupported requests: nothing adopted, either path</span></div>
+    <div class="panel stat"><b>100%</b><span>exact-id assembly; dev and holdout unchanged at 100</span></div>
+    <div class="panel stat"><b>3,156 → 2,693</b><span>tools/list tokens (+9.9% over Slice 3)</span></div>
+  </div>
+  <h3>Blind set by layer (frozen before scoring; never combined)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Layer · metric</th><th class="num">Target</th><th class="num">Single call</th><th class="num">+ semantic proxy</th><th class="num">Agent-assisted</th></tr></thead><tbody>
+  <tr><td>Discovery Recall@5 %</td><td class="num">≥ 95</td><td class="num"><b style="color:var(--bad)">91.2</b></td><td class="num"><b style="color:var(--good)">97.1</b></td><td class="num">—</td></tr>
+  <tr><td>Selection precision %</td><td class="num">≥ 90</td><td class="num"><b style="color:var(--good)">90.0</b></td><td class="num">90.0</td><td class="num"><b style="color:var(--good)">100</b></td></tr>
+  <tr><td>Selection recall %</td><td class="num">≥ 80</td><td class="num"><b style="color:var(--bad)">26.5</b></td><td class="num">26.5</td><td class="num"><b style="color:var(--good)">97.1</b></td></tr>
+  <tr><td>Unresolvable handled</td><td class="num">all</td><td class="num">7/7</td><td class="num">7/7</td><td class="num">7/7</td></tr>
+  <tr><td>Plan precision / recall %</td><td class="num">—</td><td class="num">87.5 / 35.4</td><td class="num">87.5 / 35.4</td><td class="num">100 / 88.9</td></tr>
+  <tr><td>Required infrastructure recall %</td><td class="num">100</td><td class="num">33.3</td><td class="num">33.3</td><td class="num"><b style="color:var(--good)">100</b></td></tr>
+  <tr><td>Spurious needs in correctly selected plans</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+  <tr><td>Calls · cost per request</td><td class="num">—</td><td class="num">1 · ~14 ms</td><td class="num">1 · +6 ms embed</td><td class="num">median 5 · ≈ $0.43</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Ontology, code-verified:</b> funnels and user-journeys build on the pageview collector (a data contract); the collector's consent, deferral and fail-open rate limiting; rollups vs retention; passkeys split, <code>step-up-verification</code> keeps its fail-closed key-value store. User-journeys was found by the blind evaluator and applied after scoring.</li>
+    <li><b>The one wrong adoption:</b> <code>agentic-parametric-modeling</code> declares the generic capability "mcp server". Proposed: narrow it, and lint a generic capability equal to another record's title (D-07 stays free text).</li>
+    <li><b>Semantic in production:</b> proposed, not shipped — the embedding provider and its per-query cost on the public endpoint are your decision.</li>
+    <li><b>Limits:</b> no provider-backed run (blocked network, no key); one agent model, one run per scenario.</li>
+  </ul></div>
+</section></template>
 
 <template id="t-slice4"><section>
   <div class="eyebrow">Slice 4 · graph correctness, a three-stage planner, a fresh evaluation · checkpoint</div>
@@ -194,9 +226,9 @@ ol.steps li.opt{color:var(--muted)}
 </section></template>
 
 <template id="t-overview"><section>
-  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–3 accepted · Slice 4 implemented, at its checkpoint</div>
+  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–3 accepted · Slices 4 and 4.1 implemented, at the Slice 4.1 checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 3 are accepted; Slice 4 (graph correctness, a three-stage planner, MCP and Vely alignment, a fresh evaluation) is on the branch and stopped at its checkpoint; see <a href="#slice4">Slice 4 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 3 are accepted; Slice 4 (graph correctness, a three-stage planner, MCP and Vely alignment, a fresh evaluation) and Slice 4.1 (semantic discovery and selection, a new blind evaluation) are on the branch, stopped at the Slice 4.1 checkpoint; see <a href="#slice41">Slice 4.1 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -406,7 +438,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

@@ -4,8 +4,8 @@ Review accepted by ApeDevil on 2026-11-28 (reviewed commit `5720c96`); his rulin
 [decision register](./decision-register.md) and the target ontology and roadmap are reconciled with them.
 **Slices 1 and 2 are implemented and accepted** ([slice-1.md](./slice-1.md), [slice-2.md](./slice-2.md));
 **Slice 3 is implemented and accepted** ([slice-3.md](./slice-3.md)); **Slice 4 is implemented**
-([slice-4.md](./slice-4.md)) and stopped at its checkpoint; nothing proceeds to Slice 5, a merge or a deploy
-without ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
+([slice-4.md](./slice-4.md)); **Slice 4.1 is implemented** ([slice-4-1.md](./slice-4-1.md)) and stopped at its
+checkpoint; nothing proceeds to Slice 5, a merge or a deploy without ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
 
 ## Outcome
 
@@ -34,6 +34,7 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-2.md](./slice-2.md) | Slice 2: Slice 1 review corrections, entity kinds, reconciliation manifest, inventory, benchmark comparison, remaining issues, validation |
 | [slice-3.md](./slice-3.md) | Slice 3: Slice 2 refinements, typed relationships and counts, migration manifest, worked composition examples, requirement resolution, graph module, tests, benchmark comparison, remaining issues |
 | [slice-4.md](./slice-4.md) | Slice 4: graph semantics, specialization review, the three-stage planner and its query contract, exact-id examples, MCP/Vely alignment, telemetry lineage, dev/exposed/fresh results, tokens and latency, D-07 recommendation, remaining issues |
+| [slice-4-1.md](./slice-4-1.md) | Slice 4.1: root cause, lexical vs semantic vs agent discovery, selected architecture, selection contract, ontology corrections, new blind evaluation by layer, agent measurements, tokens and latency, D-07, limits |
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |
 | [presentation.html](./presentation.html) | H. Interactive review presentation (self-contained) |
