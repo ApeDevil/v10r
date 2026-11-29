@@ -196,7 +196,23 @@ ids are deterministic (100%).
 
 ## 11. Validation and limits
 
-See the checkpoint report for the gate results on the final tree. Limits:
+Cloud, 2026-11-29:
+
+| Check | Result |
+|---|---|
+| `bun run validate` (typecheck, biome, all tests, registry, surfaces, skills, excerpts, i18n, content) | pass (1,875 pattern/MCP/AI tests included; registry 172 records, 0 errors) |
+| `bun run validate:build` (production build, perf ratchet) | pass, 5 ratchets within ceilings |
+| `bun run mcp:conformance` (dev server) | pass: every revision matches its baseline |
+| Hosted/offline parity (`parity.test.ts`, in validate) | pass |
+| Claude Code compat kit, list and `--call` | pass: stdio and http, all 5 field sets, connected, 9 tools, tool called (Claude Code 2.1.332) |
+| Composition bench: design, holdout, exposed | 100 / 100, 0 spurious needs |
+| Retrieval bench (`mcp:bench`) | relevance unchanged; tools/list 2,693 |
+| Not run | RAG ingest (`db:ingest-docs`, needs the database), live telemetry counts, CDN checks, a provider-backed semantic run |
+
+Release-blocking requirements kept: the passkeys split and the new step-up-verification page need the RAG
+re-ingest and cache checks of the release checklist (row 14) before a deployment counts as complete.
+
+Limits:
 - No provider-backed semantic run (blocked network, no key); the proxy is a small general model.
 - One agent model, one run per scenario: no variance measured.
 - The blind set's evaluator report summarized its scenarios to the implementer **after** the
