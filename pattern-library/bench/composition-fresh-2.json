@@ -1,0 +1,672 @@
+{
+	"note": "Independent evaluation for Slice 4.1, written 2026-11-29 by a reviewer who did not see the selection implementation, ranking rules, synonyms, previous scenarios or test fixtures; golden answers audited before hand-back; frozen before scoring; never edited after scoring.",
+	"scenarios": [
+		{
+			"id": "G1",
+			"category": "nl",
+			"capabilities": ["let people sign in by clicking a link we email them, with no passwords at all"],
+			"roots": [["passwordless-auth"]],
+			"required": ["passwordless-auth"],
+			"optional": [],
+			"acceptable": ["auth-forms", "multi-client-core"],
+			"needs": {
+				"required": ["relational-db", "email-delivery"],
+				"conditional": []
+			},
+			"note": "Light root. Magic link + OTP in one email over Better Auth (src/lib/server/auth/index.ts); auth-forms is the UI on top and is acceptable but not required."
+		},
+		{
+			"id": "G2",
+			"category": "nl",
+			"capabilities": ["keep the chat assistant's conversation alive while the visitor clicks through to other pages"],
+			"roots": [["chatbot-session"]],
+			"required": ["chatbot-session"],
+			"optional": [],
+			"acceptable": ["ai-surfaces", "ai-tool-harness"],
+			"needs": {
+				"required": ["llm-provider"],
+				"conditional": []
+			},
+			"note": "Light root: a client-side state machine (src/lib/state/chatbot-session.svelte.ts) that minimizes rather than closes the panel. It presumes a chat surface exists, so ai-surfaces (and its harness) are acceptable, not required."
+		},
+		{
+			"id": "G3",
+			"category": "nl",
+			"capabilities": ["show a quick little 'Saved!' message in the corner after someone presses a button"],
+			"roots": [["toasts"]],
+			"required": ["toasts"],
+			"optional": [],
+			"acceptable": ["component-system"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Light root: ephemeral feedback for a user action, explicitly distinct from the persistent notification center (notification-stream)."
+		},
+		{
+			"id": "G4",
+			"category": "nl",
+			"capabilities": [
+				"when a popular cached value expires, stop a hundred requests from all rebuilding it at the same moment"
+			],
+			"roots": [["singleflight"]],
+			"required": ["singleflight", "hierarchical-cache"],
+			"optional": [],
+			"acceptable": ["stale-while-revalidate", "multi-client-core"],
+			"needs": {
+				"required": [],
+				"conditional": ["key-value-store"]
+			},
+			"note": "Stampede protection; singleflight builds_on hierarchical-cache (src/lib/server/cache/singleflight.ts). key-value-store is conditional on several instances (cross-instance refresh claim / shared tier)."
+		},
+		{
+			"id": "G5",
+			"category": "nl",
+			"capabilities": ["if someone's browser crashes halfway through a long form, give them back what they had typed"],
+			"roots": [["form-draft-recovery"]],
+			"required": ["form-draft-recovery", "schema-validated-forms"],
+			"optional": [],
+			"acceptable": ["component-system", "versioned-document-session"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "localStorage draft per account and form, offered back (src/lib/state/form-draft.ts); builds_on schema-validated-forms. versioned-document-session is its server-side alternative, acceptable but not expected."
+		},
+		{
+			"id": "G6",
+			"category": "nl",
+			"capabilities": ["a list with fifty thousand rows that still scrolls smoothly and doesn't freeze the browser"],
+			"roots": [["virtualized-rendering"]],
+			"required": ["virtualized-rendering"],
+			"optional": [],
+			"acceptable": ["component-system", "main-thread-budget"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Windowing over a pure arithmetic module (src/lib/components/primitives/virtual-list). No builds_on, no needs."
+		},
+		{
+			"id": "G7",
+			"category": "nl",
+			"capabilities": ["let readers write comments under articles, and let an admin hide the nasty ones"],
+			"roots": [["comments"]],
+			"required": ["comments", "rate-limiting"],
+			"optional": [],
+			"acceptable": ["passwordless-auth", "route-guards", "admin-area", "blog-engine", "multi-client-core"],
+			"needs": {
+				"required": ["relational-db", "key-value-store"],
+				"conditional": []
+			},
+			"note": "Light root. comments builds_on rate-limiting (limiters in src/routes/api/blog/posts/[id]/comments/+server.ts), whose Redis need is required. Posting is signed-in only (guardApiUser in the same file) and moderation is admin-guarded, so passwordless-auth/route-guards are acceptable — the record declares neither."
+		},
+		{
+			"id": "G8",
+			"category": "nl",
+			"capabilities": [
+				"let visitors add the site to their phone's home screen, with the app name in their own language"
+			],
+			"roots": [["web-app-manifest"]],
+			"required": ["web-app-manifest"],
+			"optional": [],
+			"acceptable": ["translated-messages", "service-worker-caching"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Light root: dynamic, locale-following manifest (src/routes/manifest.webmanifest). Installability needs no service worker in this record, so service-worker-caching is only acceptable."
+		},
+		{
+			"id": "G9",
+			"category": "nl",
+			"capabilities": [
+				"automatically throw away old personal records after a set period instead of keeping them forever"
+			],
+			"roots": [["data-retention"]],
+			"required": ["data-retention", "job-scheduling"],
+			"optional": [],
+			"acceptable": ["gdpr-data-rights", "multi-client-core"],
+			"needs": {
+				"required": ["relational-db", "scheduler"],
+				"conditional": ["object-storage"]
+			},
+			"note": "Light root; purges run as registered jobs (builds_on job-scheduling, src/lib/server/jobs). object-storage only when retained data includes stored files."
+		},
+		{
+			"id": "G10",
+			"category": "nl",
+			"capabilities": [
+				"whenever the AI wants to change something in the workspace, a person has to click approve before it happens"
+			],
+			"roots": [["deskbot-approval-gate"]],
+			"required": ["deskbot-approval-gate", "ai-tool-harness", "ai-surfaces", "durable-step-execution"],
+			"optional": [],
+			"acceptable": ["ai-deskbot", "agent-harness-lens", "multi-client-core"],
+			"needs": {
+				"required": ["llm-provider", "relational-db"],
+				"conditional": []
+			},
+			"note": "builds_on ai-tool-harness + ai-surfaces and composes durable-step-execution as required (execute-proposal.ts replays steps with receipts). agent-harness-lens is a principle (applied, not a step)."
+		},
+		{
+			"id": "G11",
+			"category": "technical",
+			"capabilities": ["Redis-backed sliding-window throttling per key"],
+			"roots": [["rate-limiting"]],
+			"required": ["rate-limiting"],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": ["key-value-store"],
+				"conditional": []
+			},
+			"note": "Light root; Upstash Redis-backed, fail-closed (src/lib/server/abuse/rate-limit)."
+		},
+		{
+			"id": "G12",
+			"category": "technical",
+			"capabilities": ["SSE notification stream"],
+			"roots": [["notification-stream"]],
+			"required": ["notification-stream"],
+			"optional": [],
+			"acceptable": ["notification-outbox"],
+			"needs": {
+				"required": ["relational-db"],
+				"conditional": ["key-value-store"]
+			},
+			"note": "Light root. One SSE route (src/routes/api/notifications/stream/+server.ts); Redis pub/sub only on serverless hosts. The outbox that produces notifications is acceptable context, not required (the stream is optional under the outbox, not the reverse)."
+		},
+		{
+			"id": "G13",
+			"category": "technical",
+			"capabilities": ["breaker plus bulkhead around a flaky upstream"],
+			"roots": [["resilience-policy"]],
+			"required": ["resilience-policy"],
+			"optional": [],
+			"acceptable": ["provider-routing", "deadline-propagation"],
+			"needs": {
+				"required": [],
+				"conditional": ["key-value-store"]
+			},
+			"note": "All three are decisions of resilience-policy (src/lib/server/resilience/). provider-routing also lists 'circuit breaker' but only as a consumer of the policy."
+		},
+		{
+			"id": "G14",
+			"category": "technical",
+			"capabilities": ["presigned URL object storage"],
+			"roots": [["object-storage-adapter"]],
+			"required": ["object-storage-adapter"],
+			"optional": [],
+			"acceptable": ["file-uploads"],
+			"needs": {
+				"required": ["object-storage"],
+				"conditional": []
+			},
+			"note": "Light root: S3-compatible R2 with presigned direct uploads/downloads (src/lib/server/store). file-uploads (server-side processing with Sharp) builds on it but is not what is asked."
+		},
+		{
+			"id": "G15",
+			"category": "technical",
+			"capabilities": ["Cypher multi-hop shortest path"],
+			"roots": [["graph-traversal"]],
+			"required": ["graph-traversal"],
+			"optional": [],
+			"acceptable": ["graph-modeling", "neo4j-connection", "polyglot-freshness"],
+			"needs": {
+				"required": ["graph-db"],
+				"conditional": []
+			},
+			"note": "Light root. Traversal runs over a modeled graph through the HTTP Query API connection (src/lib/server/graph); neither is a declared builds_on, so both are acceptable rather than required."
+		},
+		{
+			"id": "G16",
+			"category": "technical",
+			"capabilities": ["Server-Timing span attribution"],
+			"roots": [["latency-tracing"]],
+			"required": ["latency-tracing"],
+			"optional": [],
+			"acceptable": ["middleware-hook-chain", "agent-observability"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Request-scoped span recorder rendered as Server-Timing (src/lib/server/http/request-timing.ts). relational-db is implementation-only."
+		},
+		{
+			"id": "G17",
+			"category": "multi",
+			"capabilities": [
+				"sign in with an existing GitHub or Google account",
+				"ask for an authenticator-app code again right before someone does something dangerous like removing a login method"
+			],
+			"roots": [["oauth-sign-in"], ["step-up-verification"]],
+			"required": ["oauth-sign-in", "step-up-verification", "passwordless-auth"],
+			"optional": [],
+			"acceptable": ["passkeys", "auth-forms"],
+			"needs": {
+				"required": ["relational-db", "external-api", "key-value-store", "email-delivery"],
+				"conditional": []
+			},
+			"note": "step-up-verification builds_on passwordless-auth (whose email-delivery need is required) and needs Redis for the freshness stamp (src/lib/server/auth/step-up.ts); oauth-sign-in's conditional key-value-store is subsumed by that required need."
+		},
+		{
+			"id": "G18",
+			"category": "multi",
+			"capabilities": [
+				"see which page visitors go to after which page, per visit",
+				"every night, roll up yesterday's events into daily totals and clean out old analytics rows"
+			],
+			"roots": [["user-journeys"], ["analytics-rollups"]],
+			"required": [
+				"user-journeys",
+				"analytics-rollups",
+				"job-scheduling",
+				"pageview-collector",
+				"consent-gated-sessions",
+				"consent-cookies",
+				"critical-path-deferred-tail"
+			],
+			"optional": [],
+			"acceptable": ["funnels", "screen-read-model"],
+			"needs": {
+				"required": ["relational-db", "scheduler"],
+				"conditional": []
+			},
+			"note": "analytics-rollups builds_on job-scheduling. user-journeys declares no builds_on, but getTopTransitions (src/lib/server/db/analytics/aggregations.ts) reads session-keyed pageview events restricted to human_confirmed_at sessions — exactly the data pageview-collector produces, the same dependency funnels declares; so the collector and its foundations are written as required."
+		},
+		{
+			"id": "G19",
+			"category": "multi",
+			"capabilities": [
+				"a blog with posts written in markdown",
+				"an editor for writing those posts with slash commands that insert our custom embed syntax"
+			],
+			"roots": [["blog-engine"], ["markdown-editor"]],
+			"required": ["blog-engine", "markdown-pipeline", "markdown-editor"],
+			"optional": ["comments"],
+			"acceptable": ["desk-workspace", "file-uploads", "object-storage-adapter", "translated-database-content"],
+			"needs": {
+				"required": ["relational-db"],
+				"conditional": ["object-storage"]
+			},
+			"note": "blog-engine composes markdown-pipeline (required) and comments (optional); markdown-editor builds_on markdown-pipeline. The editor lives as a desk panel (src/lib/components/desk/panels/editor/EditorPanel.svelte uses desk/file-panel.ts), but the CodeMirror source editor is separable, so desk-workspace is acceptable."
+		},
+		{
+			"id": "G20",
+			"category": "multi",
+			"capabilities": [
+				"send users their alerts by email and by Telegram according to their own preferences",
+				"an append-only record of which admin did what to which record and when"
+			],
+			"roots": [["notification-outbox"], ["audit-log"]],
+			"required": ["notification-outbox", "notification-channels", "notification-settings-matrix", "audit-log"],
+			"optional": ["notification-stream"],
+			"acceptable": ["admin-area", "route-guards", "job-scheduling"],
+			"needs": {
+				"required": ["relational-db", "email-delivery", "external-api"],
+				"conditional": ["scheduler"]
+			},
+			"note": "Outbox composes channels + settings matrix (required) and the SSE stream (optional). The request enables the email and chat channels, so notification-channels' conditional email-delivery and external-api hold; scheduler stays conditional on a serverless host."
+		},
+		{
+			"id": "G21",
+			"category": "ambiguous",
+			"capabilities": ["make the app faster"],
+			"roots": [[]],
+			"expectAmbiguous": true,
+			"candidates": [
+				"critical-rendering-path",
+				"no-waterfall-loading",
+				"hierarchical-cache",
+				"heavy-dependency-quarantine",
+				"intent-preloading",
+				"asset-delivery-pipeline",
+				"optimistic-mutation"
+			],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "'Faster' names no bottleneck: first paint, data waterfalls, caching, bundle weight, preloading, assets and perceived latency are separate records; picking one is a guess."
+		},
+		{
+			"id": "G22",
+			"category": "ambiguous",
+			"capabilities": ["add search"],
+			"roots": [[]],
+			"expectAmbiguous": true,
+			"candidates": ["command-palette", "layered-rag", "retrieval-endpoints", "url-search-state"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Could be a Cmd+K full-text palette, semantic/RAG retrieval, a retrieval API, or URL search-param state for a filtered list."
+		},
+		{
+			"id": "G23",
+			"category": "ambiguous",
+			"capabilities": ["connect to the database"],
+			"roots": [[]],
+			"expectAmbiguous": true,
+			"candidates": ["postgres-connection", "neo4j-connection"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Two connection records for two different stores (Neon Postgres via Drizzle, Neo4j via HTTP Query API); the request names neither."
+		},
+		{
+			"id": "G24",
+			"category": "ambiguous",
+			"capabilities": ["keep bots off my signup form"],
+			"roots": [[]],
+			"expectAmbiguous": true,
+			"candidates": ["proof-of-work-captcha", "honeypot", "rate-limiting"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Proof-of-work captcha, honeypot and per-IP rate limiting are distinct, combinable anti-abuse layers; nothing in the request chooses between them."
+		},
+		{
+			"id": "G25",
+			"category": "unsupported",
+			"capabilities": ["take credit card payments and run monthly subscriptions with Stripe"],
+			"roots": [[]],
+			"candidates": [],
+			"unsupported": true,
+			"nearMiss": [],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "No record covers payments, billing or subscriptions (no payment/stripe term anywhere in registry.json)."
+		},
+		{
+			"id": "G26",
+			"category": "unsupported",
+			"capabilities": [
+				"several people typing in the same document at once and seeing each other's cursors, like Google Docs"
+			],
+			"roots": [[]],
+			"candidates": [],
+			"unsupported": true,
+			"nearMiss": ["versioned-document-session"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "No CRDT/OT real-time co-editing record. versioned-document-session is server-authoritative single-writer CAS with conflict states — a near miss, not an answer."
+		},
+		{
+			"id": "G27",
+			"category": "unsupported",
+			"capabilities": ["transcode uploaded videos and stream them with adaptive bitrate (HLS)"],
+			"roots": [[]],
+			"candidates": [],
+			"unsupported": true,
+			"nearMiss": ["file-uploads", "object-storage-adapter", "asset-delivery-pipeline"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "No video processing or streaming record; uploads/storage/asset delivery only handle images and fonts."
+		},
+		{
+			"id": "G28",
+			"category": "similar",
+			"capabilities": [
+				"hand back the cached answer right away even if it is a little out of date, and refresh it after the response has gone out"
+			],
+			"roots": [["stale-while-revalidate"]],
+			"required": ["stale-while-revalidate", "hierarchical-cache", "critical-path-deferred-tail"],
+			"optional": ["singleflight"],
+			"acceptable": ["multi-client-core"],
+			"needs": {
+				"required": [],
+				"conditional": ["key-value-store"]
+			},
+			"note": "Pick stale-while-revalidate over its foundation hierarchical-cache: the ask is the stale-window read behaviour, not tiers or scope. It builds_on both the cache and the deferred tail (src/lib/server/cache/swr.ts); singleflight is conditional on concurrent revalidation, which the request does not state."
+		},
+		{
+			"id": "G29",
+			"category": "similar",
+			"capabilities": ["phishing-resistant sign-in using the fingerprint or face unlock built into the device"],
+			"roots": [["passkeys"]],
+			"required": ["passkeys", "passwordless-auth"],
+			"optional": [],
+			"acceptable": ["auth-forms", "step-up-verification"],
+			"needs": {
+				"required": ["relational-db", "email-delivery"],
+				"conditional": []
+			},
+			"note": "Light root. passkeys (WebAuthn first factor) not its sibling passwordless-auth (magic link/OTP) and not step-up (TOTP re-verification); passkeys builds_on passwordless-auth's session layer, so the sibling is a step too."
+		},
+		{
+			"id": "G30",
+			"category": "similar",
+			"capabilities": ["filter spam bots out of a contact form without making real people solve or wait for anything"],
+			"roots": [["honeypot"]],
+			"required": ["honeypot"],
+			"optional": [],
+			"acceptable": ["bot-decision-audit", "rate-limiting"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "Light root. honeypot (hidden field + fill-time, no interaction) rather than proof-of-work-captcha, whose client still runs a CPU puzzle behind a widget (src/lib/components/composites/altcha). relational-db is implementation-only."
+		},
+		{
+			"id": "G31",
+			"category": "workflow-principle",
+			"capabilities": ["refresh my development database with a fresh copy of production data"],
+			"roots": [["database-branch-refresh"]],
+			"required": ["database-branch-refresh"],
+			"optional": [],
+			"acceptable": ["job-scheduling", "admin-area", "postgres-connection"],
+			"needs": {
+				"required": ["relational-db", "external-api"],
+				"conditional": []
+			},
+			"note": "A workflow record (performed, so it is a step). Resets the dev Neon branch via the control-plane API (src/lib/server/neon). Light root."
+		},
+		{
+			"id": "G32",
+			"category": "workflow-principle",
+			"capabilities": ["how should I organise a toolbar that has grown to twenty unrelated buttons"],
+			"roots": [["explosive-discovery"]],
+			"required": [],
+			"optional": [],
+			"acceptable": ["desk-panel-menus", "navigation-structure", "command-palette", "keyboard-shortcuts"],
+			"needs": {
+				"required": [],
+				"conditional": []
+			},
+			"note": "The answer is the explosive-discovery principle: applied as a review heuristic, never a step, so required is empty. Records that embody it are acceptable but not expected."
+		},
+		{
+			"id": "G33",
+			"category": "ids",
+			"capabilities": [],
+			"roots": [],
+			"ids": ["agent-actions"],
+			"required": [
+				"agent-actions",
+				"ai-tool-harness",
+				"ai-surfaces",
+				"deskbot-approval-gate",
+				"durable-step-execution",
+				"untrusted-content-boundary"
+			],
+			"optional": [],
+			"acceptable": ["agent-harness-lens", "multi-client-core", "webmcp", "ag-ui-endpoint"],
+			"needs": {
+				"required": ["llm-provider", "relational-db"],
+				"conditional": []
+			},
+			"note": "agent-actions builds_on harness, surfaces, approval gate and untrusted-content boundary; the gate composes durable-step-execution (required). webmcp/ag-ui build on agent-actions, not the reverse."
+		},
+		{
+			"id": "G34",
+			"category": "ids",
+			"capabilities": [],
+			"roots": [],
+			"ids": ["desk-explorer", "desk-panel-menus", "desk-mobile-chrome"],
+			"required": ["desk-explorer", "desk-panel-menus", "desk-mobile-chrome", "desk-workspace"],
+			"optional": [],
+			"acceptable": ["explosive-discovery", "component-system"],
+			"needs": {
+				"required": ["relational-db"],
+				"conditional": []
+			},
+			"note": "Three panel-level records sharing one foundation, desk-workspace, which must appear once. explosive-discovery is a principle applied to the menus, never a step."
+		},
+		{
+			"id": "G35",
+			"category": "ids",
+			"capabilities": [],
+			"roots": [],
+			"ids": ["name-check"],
+			"required": [
+				"name-check",
+				"multi-source-aggregation",
+				"resilience-policy",
+				"deadline-propagation",
+				"hierarchical-cache",
+				"rate-limiting"
+			],
+			"optional": [],
+			"acceptable": ["singleflight", "multi-client-core"],
+			"needs": {
+				"required": ["external-api", "key-value-store"],
+				"conditional": ["relational-db"]
+			},
+			"note": "name-check builds_on multi-source-aggregation (→ resilience-policy, deadline-propagation, hierarchical-cache) and rate-limiting. relational-db only when paid sources need stored, encrypted credentials."
+		},
+		{
+			"id": "G36",
+			"category": "conditional",
+			"capabilities": [
+				"queue notifications for email delivery on Vercel serverless, where nothing runs between requests"
+			],
+			"roots": [["notification-outbox"]],
+			"required": ["notification-outbox", "notification-channels", "notification-settings-matrix"],
+			"optional": ["notification-stream"],
+			"acceptable": ["job-scheduling"],
+			"needs": {
+				"required": ["relational-db", "scheduler", "email-delivery"],
+				"conditional": ["external-api"]
+			},
+			"note": "Serverless makes the outbox's conditional scheduler hold (cron sweep) and email makes the channels' email-delivery hold; chat channels stay conditional. On Vercel the sweep is the job registry's notification-delivery job (src/lib/server/jobs/index.ts), which the record does not declare, so job-scheduling is acceptable. The optional stream is not adopted, so its key-value-store need does not accumulate."
+		},
+		{
+			"id": "G37",
+			"category": "conditional",
+			"capabilities": ["make the assistant agentic and let it use tools from third-party MCP servers"],
+			"roots": [["agentic-architecture"]],
+			"required": [
+				"agentic-architecture",
+				"agent-actions",
+				"untrusted-content-boundary",
+				"turn-trace",
+				"mcp-client",
+				"ai-tool-harness",
+				"ai-surfaces",
+				"deskbot-approval-gate",
+				"durable-step-execution"
+			],
+			"optional": [
+				"mcp-protocol-evolution",
+				"agent-to-agent",
+				"ag-ui-endpoint",
+				"generative-ui",
+				"agent-skills",
+				"webmcp",
+				"agent-observability",
+				"mcp-app-provider"
+			],
+			"acceptable": ["agent-harness-lens", "multi-client-core", "hosted-mcp"],
+			"needs": {
+				"required": ["llm-provider", "relational-db", "external-api"],
+				"conditional": []
+			},
+			"note": "The mcp-client condition ('consumes tools from external MCP servers') holds, so it becomes required with its foundations; the other conditionals do not hold and, with the optional ones, are decisions. mcp-client alone would also be a fair root but the request asks for the agentic whole."
+		},
+		{
+			"id": "G38",
+			"category": "target",
+			"capabilities": ["let signed-in readers comment on posts, with admin moderation"],
+			"roots": [["comments"]],
+			"target": {
+				"infra": ["postgres", "redis"],
+				"has": ["rate-limiting", "passwordless-auth"]
+			},
+			"required": ["comments"],
+			"optional": [],
+			"acceptable": ["blog-engine", "route-guards", "admin-area"],
+			"needs": {
+				"required": ["relational-db"],
+				"conditional": []
+			},
+			"note": "Same root as G7, but the target already runs its own fail-closed limiter and session auth (comments' builds_on says the target's own limiter satisfies it), so the only step is comments."
+		},
+		{
+			"id": "G39",
+			"category": "target",
+			"capabilities": ["let users connect outside MCP clients to our MCP endpoint with OAuth, and revoke them later"],
+			"roots": [["mcp-authorization"]],
+			"target": {
+				"infra": ["postgres", "email"],
+				"has": ["hosted-mcp", "passwordless-auth"]
+			},
+			"required": ["mcp-authorization", "rate-limiting"],
+			"optional": [],
+			"acceptable": ["multi-client-core", "mcp-protocol-evolution"],
+			"needs": {
+				"required": ["relational-db", "key-value-store"],
+				"conditional": []
+			},
+			"note": "Target already has an HTTP MCP endpoint and session sign-in; mcp-authorization still builds_on rate-limiting (per-user quotas, bounded registration), which the target lacks, so it is a step and brings key-value-store."
+		},
+		{
+			"id": "G40",
+			"category": "target",
+			"capabilities": ["show what share of visitors make it through each step of our checkout pages"],
+			"roots": [["funnels"]],
+			"target": {
+				"infra": ["postgres"],
+				"has": ["pageview-collector"]
+			},
+			"required": ["funnels"],
+			"optional": [],
+			"acceptable": ["user-journeys", "screen-read-model"],
+			"needs": {
+				"required": ["relational-db"],
+				"conditional": []
+			},
+			"note": "Light root. funnels builds_on pageview-collector and says a target's own equivalent collector satisfies it; the target has one, so neither the collector nor its consent/deferred-tail foundations are steps."
+		}
+	]
+}
