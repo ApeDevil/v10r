@@ -217,19 +217,14 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"passwordless-auth"
-			],
+			"missing": ["passwordless-auth"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"email-delivery"
-			],
+			"needsMissing": ["relational-db", "email-delivery"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -244,9 +239,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"let people sign in by clicking a link we email them, with no passwords at all"
-			],
+			"ambiguousOrUnmatched": ["let people sign in by clicking a link we email them, with no passwords at all"],
 			"requiredNeedsGolden": 2,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -269,9 +262,7 @@
 			},
 			"oracle": {
 				"id": "G1",
-				"steps": [
-					"passwordless-auth"
-				],
+				"steps": ["passwordless-auth"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -282,15 +273,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"email-delivery"
-				],
+				"needsFound": ["relational-db", "email-delivery"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"email-delivery"
-				],
+				"levelCorrect": ["relational-db", "email-delivery"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -323,18 +308,14 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"chatbot-session"
-			],
+			"missing": ["chatbot-session"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
 			"needsFound": [],
-			"needsMissing": [
-				"llm-provider"
-			],
+			"needsMissing": ["llm-provider"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -374,11 +355,7 @@
 			},
 			"oracle": {
 				"id": "G2",
-				"steps": [
-					"ai-tool-harness",
-					"ai-surfaces",
-					"chatbot-session"
-				],
+				"steps": ["ai-tool-harness", "ai-surfaces", "chatbot-session"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -389,13 +366,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"llm-provider"
-				],
+				"needsFound": ["llm-provider"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"llm-provider"
-				],
+				"levelCorrect": ["llm-provider"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -428,9 +401,7 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"toasts"
-			],
+			"missing": ["toasts"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -452,9 +423,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"show a quick little 'Saved!' message in the corner after someone presses a button"
-			],
+			"ambiguousOrUnmatched": ["show a quick little 'Saved!' message in the corner after someone presses a button"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -477,9 +446,7 @@
 			},
 			"oracle": {
 				"id": "G3",
-				"steps": [
-					"toasts"
-				],
+				"steps": ["toasts"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -518,19 +485,14 @@
 			"required": 2,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"singleflight",
-				"hierarchical-cache"
-			],
+			"missing": ["singleflight", "hierarchical-cache"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
 			"needsFound": [],
-			"needsMissing": [
-				"key-value-store"
-			],
+			"needsMissing": ["key-value-store"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -570,10 +532,7 @@
 			},
 			"oracle": {
 				"id": "G4",
-				"steps": [
-					"hierarchical-cache",
-					"singleflight"
-				],
+				"steps": ["hierarchical-cache", "singleflight"],
 				"correct": 2,
 				"required": 2,
 				"scored": 2,
@@ -584,13 +543,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"key-value-store"
-				],
+				"needsFound": ["key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"key-value-store"
-				],
+				"levelCorrect": ["key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -620,10 +575,7 @@
 			"required": 2,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"form-draft-recovery",
-				"schema-validated-forms"
-			],
+			"missing": ["form-draft-recovery", "schema-validated-forms"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -670,10 +622,7 @@
 			},
 			"oracle": {
 				"id": "G5",
-				"steps": [
-					"schema-validated-forms",
-					"form-draft-recovery"
-				],
+				"steps": ["schema-validated-forms", "form-draft-recovery"],
 				"correct": 2,
 				"required": 2,
 				"scored": 2,
@@ -712,9 +661,7 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"virtualized-rendering"
-			],
+			"missing": ["virtualized-rendering"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -761,9 +708,7 @@
 			},
 			"oracle": {
 				"id": "G6",
-				"steps": [
-					"virtualized-rendering"
-				],
+				"steps": ["virtualized-rendering"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -797,11 +742,7 @@
 		},
 		{
 			"id": "G7",
-			"steps": [
-				"route-guards",
-				"rate-limiting",
-				"comments"
-			],
+			"steps": ["route-guards", "rate-limiting", "comments"],
 			"correct": 2,
 			"required": 2,
 			"scored": 2,
@@ -812,15 +753,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [
-				"relational-db",
-				"key-value-store"
-			],
+			"needsFound": ["relational-db", "key-value-store"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"relational-db",
-				"key-value-store"
-			],
+			"levelCorrect": ["relational-db", "key-value-store"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -864,11 +799,7 @@
 			},
 			"oracle": {
 				"id": "G7",
-				"steps": [
-					"route-guards",
-					"rate-limiting",
-					"comments"
-				],
+				"steps": ["route-guards", "rate-limiting", "comments"],
 				"correct": 2,
 				"required": 2,
 				"scored": 2,
@@ -879,15 +810,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"key-value-store"
-				],
+				"needsFound": ["relational-db", "key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"key-value-store"
-				],
+				"levelCorrect": ["relational-db", "key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -920,9 +845,7 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"web-app-manifest"
-			],
+			"missing": ["web-app-manifest"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -969,9 +892,7 @@
 			},
 			"oracle": {
 				"id": "G8",
-				"steps": [
-					"web-app-manifest"
-				],
+				"steps": ["web-app-manifest"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1010,21 +931,14 @@
 			"required": 2,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"data-retention",
-				"job-scheduling"
-			],
+			"missing": ["data-retention", "job-scheduling"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 3,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"scheduler",
-				"object-storage"
-			],
+			"needsMissing": ["relational-db", "scheduler", "object-storage"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -1064,10 +978,7 @@
 			},
 			"oracle": {
 				"id": "G9",
-				"steps": [
-					"job-scheduling",
-					"data-retention"
-				],
+				"steps": ["job-scheduling", "data-retention"],
 				"correct": 2,
 				"required": 2,
 				"scored": 2,
@@ -1078,17 +989,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 3,
-				"needsFound": [
-					"relational-db",
-					"scheduler",
-					"object-storage"
-				],
+				"needsFound": ["relational-db", "scheduler", "object-storage"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"scheduler",
-					"object-storage"
-				],
+				"levelCorrect": ["relational-db", "scheduler", "object-storage"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1124,22 +1027,14 @@
 			"required": 4,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"deskbot-approval-gate",
-				"ai-tool-harness",
-				"ai-surfaces",
-				"durable-step-execution"
-			],
+			"missing": ["deskbot-approval-gate", "ai-tool-harness", "ai-surfaces", "durable-step-execution"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"llm-provider",
-				"relational-db"
-			],
+			"needsMissing": ["llm-provider", "relational-db"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -1179,12 +1074,7 @@
 			},
 			"oracle": {
 				"id": "G10",
-				"steps": [
-					"ai-tool-harness",
-					"ai-surfaces",
-					"durable-step-execution",
-					"deskbot-approval-gate"
-				],
+				"steps": ["ai-tool-harness", "ai-surfaces", "durable-step-execution", "deskbot-approval-gate"],
 				"correct": 4,
 				"required": 4,
 				"scored": 4,
@@ -1195,15 +1085,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"llm-provider",
-					"relational-db"
-				],
+				"needsFound": ["llm-provider", "relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"llm-provider",
-					"relational-db"
-				],
+				"levelCorrect": ["llm-provider", "relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1231,9 +1115,7 @@
 		},
 		{
 			"id": "G11",
-			"steps": [
-				"rate-limiting"
-			],
+			"steps": ["rate-limiting"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -1244,13 +1126,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [
-				"key-value-store"
-			],
+			"needsFound": ["key-value-store"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"key-value-store"
-			],
+			"levelCorrect": ["key-value-store"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -1291,9 +1169,7 @@
 			},
 			"oracle": {
 				"id": "G11",
-				"steps": [
-					"rate-limiting"
-				],
+				"steps": ["rate-limiting"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1304,13 +1180,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"key-value-store"
-				],
+				"needsFound": ["key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"key-value-store"
-				],
+				"levelCorrect": ["key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1335,9 +1207,7 @@
 		},
 		{
 			"id": "G12",
-			"steps": [
-				"notification-stream"
-			],
+			"steps": ["notification-stream"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -1348,15 +1218,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [
-				"relational-db",
-				"key-value-store"
-			],
+			"needsFound": ["relational-db", "key-value-store"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"relational-db",
-				"key-value-store"
-			],
+			"levelCorrect": ["relational-db", "key-value-store"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -1400,9 +1264,7 @@
 			},
 			"oracle": {
 				"id": "G12",
-				"steps": [
-					"notification-stream"
-				],
+				"steps": ["notification-stream"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1413,15 +1275,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"key-value-store"
-				],
+				"needsFound": ["relational-db", "key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"key-value-store"
-				],
+				"levelCorrect": ["relational-db", "key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1449,9 +1305,7 @@
 		},
 		{
 			"id": "G13",
-			"steps": [
-				"resilience-policy"
-			],
+			"steps": ["resilience-policy"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -1462,13 +1316,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [
-				"key-value-store"
-			],
+			"needsFound": ["key-value-store"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"key-value-store"
-			],
+			"levelCorrect": ["key-value-store"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -1509,9 +1359,7 @@
 			},
 			"oracle": {
 				"id": "G13",
-				"steps": [
-					"resilience-policy"
-				],
+				"steps": ["resilience-policy"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1522,13 +1370,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"key-value-store"
-				],
+				"needsFound": ["key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"key-value-store"
-				],
+				"levelCorrect": ["key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1553,9 +1397,7 @@
 		},
 		{
 			"id": "G14",
-			"steps": [
-				"object-storage-adapter"
-			],
+			"steps": ["object-storage-adapter"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -1566,13 +1408,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [
-				"object-storage"
-			],
+			"needsFound": ["object-storage"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"object-storage"
-			],
+			"levelCorrect": ["object-storage"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -1616,9 +1454,7 @@
 			},
 			"oracle": {
 				"id": "G14",
-				"steps": [
-					"object-storage-adapter"
-				],
+				"steps": ["object-storage-adapter"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1629,13 +1465,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"object-storage"
-				],
+				"needsFound": ["object-storage"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"object-storage"
-				],
+				"levelCorrect": ["object-storage"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1668,18 +1500,14 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"graph-traversal"
-			],
+			"missing": ["graph-traversal"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
 			"needsFound": [],
-			"needsMissing": [
-				"graph-db"
-			],
+			"needsMissing": ["graph-db"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -1694,9 +1522,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"Cypher multi-hop shortest path"
-			],
+			"ambiguousOrUnmatched": ["Cypher multi-hop shortest path"],
 			"requiredNeedsGolden": 1,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -1719,10 +1545,7 @@
 			},
 			"oracle": {
 				"id": "G15",
-				"steps": [
-					"graph-modeling",
-					"graph-traversal"
-				],
+				"steps": ["graph-modeling", "graph-traversal"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1733,13 +1556,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"graph-db"
-				],
+				"needsFound": ["graph-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"graph-db"
-				],
+				"levelCorrect": ["graph-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -1764,9 +1583,7 @@
 		},
 		{
 			"id": "G16",
-			"steps": [
-				"latency-tracing"
-			],
+			"steps": ["latency-tracing"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -1820,9 +1637,7 @@
 			},
 			"oracle": {
 				"id": "G16",
-				"steps": [
-					"latency-tracing"
-				],
+				"steps": ["latency-tracing"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -1865,23 +1680,14 @@
 			"required": 3,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"oauth-sign-in",
-				"step-up-verification",
-				"passwordless-auth"
-			],
+			"missing": ["oauth-sign-in", "step-up-verification", "passwordless-auth"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 4,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"external-api",
-				"key-value-store",
-				"email-delivery"
-			],
+			"needsMissing": ["relational-db", "external-api", "key-value-store", "email-delivery"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -1933,11 +1739,7 @@
 			},
 			"oracle": {
 				"id": "G17",
-				"steps": [
-					"passwordless-auth",
-					"oauth-sign-in",
-					"step-up-verification"
-				],
+				"steps": ["passwordless-auth", "oauth-sign-in", "step-up-verification"],
 				"correct": 3,
 				"required": 3,
 				"scored": 3,
@@ -1948,19 +1750,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 4,
-				"needsFound": [
-					"relational-db",
-					"external-api",
-					"key-value-store",
-					"email-delivery"
-				],
+				"needsFound": ["relational-db", "external-api", "key-value-store", "email-delivery"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"external-api",
-					"key-value-store",
-					"email-delivery"
-				],
+				"levelCorrect": ["relational-db", "external-api", "key-value-store", "email-delivery"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -2014,10 +1806,7 @@
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"scheduler"
-			],
+			"needsMissing": ["relational-db", "scheduler"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -2088,15 +1877,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"scheduler"
-				],
+				"needsFound": ["relational-db", "scheduler"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"scheduler"
-				],
+				"levelCorrect": ["relational-db", "scheduler"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -2130,34 +1913,22 @@
 		},
 		{
 			"id": "G19",
-			"steps": [
-				"markdown-pipeline",
-				"markdown-editor"
-			],
+			"steps": ["markdown-pipeline", "markdown-editor"],
 			"correct": 2,
 			"required": 3,
 			"scored": 2,
 			"unnecessary": [],
-			"missing": [
-				"blog-engine"
-			],
+			"missing": ["blog-engine"],
 			"optionalGolden": 1,
 			"optionalAsRequired": [],
-			"optionalListed": [
-				"comments"
-			],
+			"optionalListed": ["comments"],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"object-storage"
-			],
+			"needsMissing": ["relational-db", "object-storage"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
-			"requiredDowngraded": [
-				"relational-db"
-			],
+			"requiredDowngraded": ["relational-db"],
 			"pinsGolden": 0,
 			"pinsPreserved": [],
 			"spuriousNeeds": [],
@@ -2176,9 +1947,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 1,
-			"ambiguousOrUnmatched": [
-				"a blog with posts written in markdown"
-			],
+			"ambiguousOrUnmatched": ["a blog with posts written in markdown"],
 			"requiredNeedsGolden": 1,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2212,11 +1981,7 @@
 			},
 			"oracle": {
 				"id": "G19",
-				"steps": [
-					"markdown-pipeline",
-					"blog-engine",
-					"markdown-editor"
-				],
+				"steps": ["markdown-pipeline", "blog-engine", "markdown-editor"],
 				"correct": 3,
 				"required": 3,
 				"scored": 3,
@@ -2224,20 +1989,12 @@
 				"missing": [],
 				"optionalGolden": 1,
 				"optionalAsRequired": [],
-				"optionalListed": [
-					"comments"
-				],
+				"optionalListed": ["comments"],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"object-storage"
-				],
+				"needsFound": ["relational-db", "object-storage"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"object-storage"
-				],
+				"levelCorrect": ["relational-db", "object-storage"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -2273,26 +2030,14 @@
 			"required": 4,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"notification-outbox",
-				"notification-channels",
-				"notification-settings-matrix",
-				"audit-log"
-			],
+			"missing": ["notification-outbox", "notification-channels", "notification-settings-matrix", "audit-log"],
 			"optionalGolden": 1,
 			"optionalAsRequired": [],
 			"optionalListed": [],
-			"optionalOmitted": [
-				"notification-stream"
-			],
+			"optionalOmitted": ["notification-stream"],
 			"goldenNeeds": 4,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"email-delivery",
-				"external-api",
-				"scheduler"
-			],
+			"needsMissing": ["relational-db", "email-delivery", "external-api", "scheduler"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -2344,12 +2089,7 @@
 			},
 			"oracle": {
 				"id": "G20",
-				"steps": [
-					"audit-log",
-					"notification-channels",
-					"notification-settings-matrix",
-					"notification-outbox"
-				],
+				"steps": ["audit-log", "notification-channels", "notification-settings-matrix", "notification-outbox"],
 				"correct": 4,
 				"required": 4,
 				"scored": 4,
@@ -2357,27 +2097,14 @@
 				"missing": [],
 				"optionalGolden": 1,
 				"optionalAsRequired": [],
-				"optionalListed": [
-					"notification-stream"
-				],
+				"optionalListed": ["notification-stream"],
 				"optionalOmitted": [],
 				"goldenNeeds": 4,
-				"needsFound": [
-					"relational-db",
-					"email-delivery",
-					"external-api",
-					"scheduler"
-				],
+				"needsFound": ["relational-db", "email-delivery", "external-api", "scheduler"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"scheduler"
-				],
+				"levelCorrect": ["relational-db", "scheduler"],
 				"conditionalPromoted": [],
-				"requiredDowngraded": [
-					"email-delivery",
-					"external-api"
-				],
+				"requiredDowngraded": ["email-delivery", "external-api"],
 				"pinsGolden": 0,
 				"pinsPreserved": [],
 				"spuriousNeeds": [],
@@ -2439,9 +2166,7 @@
 			"ambiguityExpected": 1,
 			"ambiguityHonored": 1,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"make the app faster"
-			],
+			"ambiguousOrUnmatched": ["make the app faster"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2492,9 +2217,7 @@
 			"ambiguityExpected": 1,
 			"ambiguityHonored": 1,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"add search"
-			],
+			"ambiguousOrUnmatched": ["add search"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2545,9 +2268,7 @@
 			"ambiguityExpected": 1,
 			"ambiguityHonored": 1,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"connect to the database"
-			],
+			"ambiguousOrUnmatched": ["connect to the database"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2598,9 +2319,7 @@
 			"ambiguityExpected": 1,
 			"ambiguityHonored": 1,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"keep bots off my signup form"
-			],
+			"ambiguousOrUnmatched": ["keep bots off my signup form"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2651,9 +2370,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"take credit card payments and run monthly subscriptions with Stripe"
-			],
+			"ambiguousOrUnmatched": ["take credit card payments and run monthly subscriptions with Stripe"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2757,9 +2474,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"transcode uploaded videos and stream them with adaptive bitrate (HLS)"
-			],
+			"ambiguousOrUnmatched": ["transcode uploaded videos and stream them with adaptive bitrate (HLS)"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -2788,22 +2503,14 @@
 			"required": 3,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"stale-while-revalidate",
-				"hierarchical-cache",
-				"critical-path-deferred-tail"
-			],
+			"missing": ["stale-while-revalidate", "hierarchical-cache", "critical-path-deferred-tail"],
 			"optionalGolden": 1,
 			"optionalAsRequired": [],
 			"optionalListed": [],
-			"optionalOmitted": [
-				"singleflight"
-			],
+			"optionalOmitted": ["singleflight"],
 			"goldenNeeds": 1,
 			"needsFound": [],
-			"needsMissing": [
-				"key-value-store"
-			],
+			"needsMissing": ["key-value-store"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -2843,11 +2550,7 @@
 			},
 			"oracle": {
 				"id": "G28",
-				"steps": [
-					"hierarchical-cache",
-					"critical-path-deferred-tail",
-					"stale-while-revalidate"
-				],
+				"steps": ["hierarchical-cache", "critical-path-deferred-tail", "stale-while-revalidate"],
 				"correct": 3,
 				"required": 3,
 				"scored": 3,
@@ -2855,18 +2558,12 @@
 				"missing": [],
 				"optionalGolden": 1,
 				"optionalAsRequired": [],
-				"optionalListed": [
-					"singleflight"
-				],
+				"optionalListed": ["singleflight"],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"key-value-store"
-				],
+				"needsFound": ["key-value-store"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"key-value-store"
-				],
+				"levelCorrect": ["key-value-store"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -2894,10 +2591,7 @@
 		},
 		{
 			"id": "G29",
-			"steps": [
-				"passwordless-auth",
-				"passkeys"
-			],
+			"steps": ["passwordless-auth", "passkeys"],
 			"correct": 2,
 			"required": 2,
 			"scored": 2,
@@ -2908,15 +2602,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [
-				"relational-db",
-				"email-delivery"
-			],
+			"needsFound": ["relational-db", "email-delivery"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"relational-db",
-				"email-delivery"
-			],
+			"levelCorrect": ["relational-db", "email-delivery"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -2960,10 +2648,7 @@
 			},
 			"oracle": {
 				"id": "G29",
-				"steps": [
-					"passwordless-auth",
-					"passkeys"
-				],
+				"steps": ["passwordless-auth", "passkeys"],
 				"correct": 2,
 				"required": 2,
 				"scored": 2,
@@ -2974,15 +2659,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"email-delivery"
-				],
+				"needsFound": ["relational-db", "email-delivery"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"email-delivery"
-				],
+				"levelCorrect": ["relational-db", "email-delivery"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3015,9 +2694,7 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"honeypot"
-			],
+			"missing": ["honeypot"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
@@ -3064,9 +2741,7 @@
 			},
 			"oracle": {
 				"id": "G30",
-				"steps": [
-					"honeypot"
-				],
+				"steps": ["honeypot"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -3109,19 +2784,14 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"database-branch-refresh"
-			],
+			"missing": ["database-branch-refresh"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"external-api"
-			],
+			"needsMissing": ["relational-db", "external-api"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -3136,9 +2806,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"refresh my development database with a fresh copy of production data"
-			],
+			"ambiguousOrUnmatched": ["refresh my development database with a fresh copy of production data"],
 			"requiredNeedsGolden": 2,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -3161,9 +2829,7 @@
 			},
 			"oracle": {
 				"id": "G31",
-				"steps": [
-					"database-branch-refresh"
-				],
+				"steps": ["database-branch-refresh"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -3174,15 +2840,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"relational-db",
-					"external-api"
-				],
+				"needsFound": ["relational-db", "external-api"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"external-api"
-				],
+				"levelCorrect": ["relational-db", "external-api"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3238,9 +2898,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"how should I organise a toolbar that has grown to twenty unrelated buttons"
-			],
+			"ambiguousOrUnmatched": ["how should I organise a toolbar that has grown to twenty unrelated buttons"],
 			"requiredNeedsGolden": 0,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -3282,15 +2940,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
-			"needsFound": [
-				"llm-provider",
-				"relational-db"
-			],
+			"needsFound": ["llm-provider", "relational-db"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"llm-provider",
-				"relational-db"
-			],
+			"levelCorrect": ["llm-provider", "relational-db"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -3339,15 +2991,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
-				"needsFound": [
-					"llm-provider",
-					"relational-db"
-				],
+				"needsFound": ["llm-provider", "relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"llm-provider",
-					"relational-db"
-				],
+				"levelCorrect": ["llm-provider", "relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3375,12 +3021,7 @@
 		},
 		{
 			"id": "G34",
-			"steps": [
-				"desk-workspace",
-				"desk-mobile-chrome",
-				"desk-panel-menus",
-				"desk-explorer"
-			],
+			"steps": ["desk-workspace", "desk-mobile-chrome", "desk-panel-menus", "desk-explorer"],
 			"correct": 4,
 			"required": 4,
 			"scored": 4,
@@ -3391,13 +3032,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [
-				"relational-db"
-			],
+			"needsFound": ["relational-db"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"relational-db"
-			],
+			"levelCorrect": ["relational-db"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -3425,12 +3062,7 @@
 			},
 			"oracle": {
 				"id": "G34",
-				"steps": [
-					"desk-workspace",
-					"desk-mobile-chrome",
-					"desk-panel-menus",
-					"desk-explorer"
-				],
+				"steps": ["desk-workspace", "desk-mobile-chrome", "desk-panel-menus", "desk-explorer"],
 				"correct": 4,
 				"required": 4,
 				"scored": 4,
@@ -3441,13 +3073,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"relational-db"
-				],
+				"needsFound": ["relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db"
-				],
+				"levelCorrect": ["relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3490,17 +3118,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 3,
-			"needsFound": [
-				"external-api",
-				"key-value-store",
-				"relational-db"
-			],
+			"needsFound": ["external-api", "key-value-store", "relational-db"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"external-api",
-				"key-value-store",
-				"relational-db"
-			],
+			"levelCorrect": ["external-api", "key-value-store", "relational-db"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -3552,17 +3172,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 3,
-				"needsFound": [
-					"external-api",
-					"key-value-store",
-					"relational-db"
-				],
+				"needsFound": ["external-api", "key-value-store", "relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"external-api",
-					"key-value-store",
-					"relational-db"
-				],
+				"levelCorrect": ["external-api", "key-value-store", "relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3598,25 +3210,14 @@
 			"required": 3,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"notification-outbox",
-				"notification-channels",
-				"notification-settings-matrix"
-			],
+			"missing": ["notification-outbox", "notification-channels", "notification-settings-matrix"],
 			"optionalGolden": 1,
 			"optionalAsRequired": [],
-			"optionalListed": [
-				"notification-stream"
-			],
+			"optionalListed": ["notification-stream"],
 			"optionalOmitted": [],
 			"goldenNeeds": 4,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"scheduler",
-				"email-delivery",
-				"external-api"
-			],
+			"needsMissing": ["relational-db", "scheduler", "email-delivery", "external-api"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -3656,11 +3257,7 @@
 			},
 			"oracle": {
 				"id": "G36",
-				"steps": [
-					"notification-channels",
-					"notification-settings-matrix",
-					"notification-outbox"
-				],
+				"steps": ["notification-channels", "notification-settings-matrix", "notification-outbox"],
 				"correct": 3,
 				"required": 3,
 				"scored": 3,
@@ -3668,27 +3265,14 @@
 				"missing": [],
 				"optionalGolden": 1,
 				"optionalAsRequired": [],
-				"optionalListed": [
-					"notification-stream"
-				],
+				"optionalListed": ["notification-stream"],
 				"optionalOmitted": [],
 				"goldenNeeds": 4,
-				"needsFound": [
-					"relational-db",
-					"scheduler",
-					"email-delivery",
-					"external-api"
-				],
+				"needsFound": ["relational-db", "scheduler", "email-delivery", "external-api"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db",
-					"external-api"
-				],
+				"levelCorrect": ["relational-db", "external-api"],
 				"conditionalPromoted": [],
-				"requiredDowngraded": [
-					"scheduler",
-					"email-delivery"
-				],
+				"requiredDowngraded": ["scheduler", "email-delivery"],
 				"pinsGolden": 0,
 				"pinsPreserved": [],
 				"spuriousNeeds": [],
@@ -3754,11 +3338,7 @@
 			],
 			"goldenNeeds": 3,
 			"needsFound": [],
-			"needsMissing": [
-				"llm-provider",
-				"relational-db",
-				"external-api"
-			],
+			"needsMissing": ["llm-provider", "relational-db", "external-api"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -3773,9 +3353,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"make the assistant agentic and let it use tools from third-party MCP servers"
-			],
+			"ambiguousOrUnmatched": ["make the assistant agentic and let it use tools from third-party MCP servers"],
 			"requiredNeedsGolden": 3,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -3812,9 +3390,7 @@
 				"required": 9,
 				"scored": 8,
 				"unnecessary": [],
-				"missing": [
-					"mcp-client"
-				],
+				"missing": ["mcp-client"],
 				"optionalGolden": 8,
 				"optionalAsRequired": [],
 				"optionalListed": [
@@ -3829,20 +3405,11 @@
 				],
 				"optionalOmitted": [],
 				"goldenNeeds": 3,
-				"needsFound": [
-					"llm-provider",
-					"relational-db",
-					"external-api"
-				],
+				"needsFound": ["llm-provider", "relational-db", "external-api"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"llm-provider",
-					"relational-db"
-				],
+				"levelCorrect": ["llm-provider", "relational-db"],
 				"conditionalPromoted": [],
-				"requiredDowngraded": [
-					"external-api"
-				],
+				"requiredDowngraded": ["external-api"],
 				"pinsGolden": 0,
 				"pinsPreserved": [],
 				"spuriousNeeds": [],
@@ -3874,10 +3441,7 @@
 		},
 		{
 			"id": "G38",
-			"steps": [
-				"route-guards",
-				"comments"
-			],
+			"steps": ["route-guards", "comments"],
 			"correct": 1,
 			"required": 1,
 			"scored": 1,
@@ -3888,13 +3452,9 @@
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
-			"needsFound": [
-				"relational-db"
-			],
+			"needsFound": ["relational-db"],
 			"needsMissing": [],
-			"levelCorrect": [
-				"relational-db"
-			],
+			"levelCorrect": ["relational-db"],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
 			"pinsGolden": 0,
@@ -3935,10 +3495,7 @@
 			},
 			"oracle": {
 				"id": "G38",
-				"steps": [
-					"route-guards",
-					"comments"
-				],
+				"steps": ["route-guards", "comments"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -3949,13 +3506,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"relational-db"
-				],
+				"needsFound": ["relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db"
-				],
+				"levelCorrect": ["relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,
@@ -3985,20 +3538,14 @@
 			"required": 2,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"mcp-authorization",
-				"rate-limiting"
-			],
+			"missing": ["mcp-authorization", "rate-limiting"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 2,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db",
-				"key-value-store"
-			],
+			"needsMissing": ["relational-db", "key-value-store"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -4043,20 +3590,14 @@
 				"required": 2,
 				"scored": 0,
 				"unnecessary": [],
-				"missing": [
-					"mcp-authorization",
-					"rate-limiting"
-				],
+				"missing": ["mcp-authorization", "rate-limiting"],
 				"optionalGolden": 0,
 				"optionalAsRequired": [],
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 2,
 				"needsFound": [],
-				"needsMissing": [
-					"relational-db",
-					"key-value-store"
-				],
+				"needsMissing": ["relational-db", "key-value-store"],
 				"levelCorrect": [],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
@@ -4083,18 +3624,14 @@
 			"required": 1,
 			"scored": 0,
 			"unnecessary": [],
-			"missing": [
-				"funnels"
-			],
+			"missing": ["funnels"],
 			"optionalGolden": 0,
 			"optionalAsRequired": [],
 			"optionalListed": [],
 			"optionalOmitted": [],
 			"goldenNeeds": 1,
 			"needsFound": [],
-			"needsMissing": [
-				"relational-db"
-			],
+			"needsMissing": ["relational-db"],
 			"levelCorrect": [],
 			"conditionalPromoted": [],
 			"requiredDowngraded": [],
@@ -4109,9 +3646,7 @@
 			"ambiguityExpected": 0,
 			"ambiguityHonored": 0,
 			"selectedCorrectly": 0,
-			"ambiguousOrUnmatched": [
-				"show what share of visitors make it through each step of our checkout pages"
-			],
+			"ambiguousOrUnmatched": ["show what share of visitors make it through each step of our checkout pages"],
 			"requiredNeedsGolden": 1,
 			"requiredNeedsFound": 0,
 			"set": "fresh",
@@ -4134,9 +3669,7 @@
 			},
 			"oracle": {
 				"id": "G40",
-				"steps": [
-					"funnels"
-				],
+				"steps": ["funnels"],
 				"correct": 1,
 				"required": 1,
 				"scored": 1,
@@ -4147,13 +3680,9 @@
 				"optionalListed": [],
 				"optionalOmitted": [],
 				"goldenNeeds": 1,
-				"needsFound": [
-					"relational-db"
-				],
+				"needsFound": ["relational-db"],
 				"needsMissing": [],
-				"levelCorrect": [
-					"relational-db"
-				],
+				"levelCorrect": ["relational-db"],
 				"conditionalPromoted": [],
 				"requiredDowngraded": [],
 				"pinsGolden": 0,

@@ -108,6 +108,9 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
 - **Acceptance:** maturity computed for all records; 0 hand-set maturities; every machine check path is inside
   a vitest project; a stale code hash demotes maturity in a test fixture.
 - **Checkpoint:** prototype on three records first, then the full migration.
+- **Status (2026-11-29):** prototype built on `asset-production-engine`, `agentic-parametric-modeling`,
+  `mcp-authorization` ([slice-5.md](./slice-5.md)); all three derive `demonstrated`. The full migration waits for
+  ApeDevil.
 
 ## Slice 6 — Human surfaces on one projection
 - **Objective:** every human surface shows the same model agents get (open question 2).

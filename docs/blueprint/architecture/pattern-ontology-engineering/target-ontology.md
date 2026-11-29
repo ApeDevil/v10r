@@ -320,7 +320,10 @@ attestations are removed: `verifiedSha` everywhere, and the 2026-08-20 bulk `ver
 Traceability survives in git history and in the ledger. This is the `evidence-status-dimensions` pattern
 applied to the registry itself.
 
-Open for Slice 5 design: the invariant key (index vs. stable slug) and how a vitest test names what it covers
+**Settled by the Slice 5 prototype** ([slice-5.md](./slice-5.md)): stable slug keys (`<record>#<key>`), a
+`covers` list per evidence entry naming test titles, nine facets instead of six, the pattern library's own
+`PATTERN_EVIDENCE_KINDS` (not AE's), provenance `cloud`/`local`/`human`. The text below records the question as
+it was asked. Open for Slice 5 design: the invariant key (index vs. stable slug) and how a vitest test names what it covers
 (test title tag or a `covers` list in the registry). Both are decided at the Slice 5 checkpoint with a
 prototype on three records.
 

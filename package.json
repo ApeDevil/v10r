@@ -83,6 +83,7 @@
 		"mcp:client:interop": "bun run scripts/mcp-client/interop.ts",
 		"patterns:build": "bun run scripts/patterns/build-derived.ts",
 		"patterns:check": "bun run scripts/patterns/build-derived.ts --check",
+		"patterns:evidence": "bun run scripts/patterns/verify-evidence.ts",
 		"skills:build": "bun run scripts/agent-skills/build.ts",
 		"skills:check": "bun run scripts/agent-skills/build.ts --check",
 		"skills:validate": "bun run scripts/agent-skills/validate.ts",

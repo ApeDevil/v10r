@@ -21,6 +21,8 @@
 			"!**/.claude/settings.local.json",
 			"!**/mcp/public-excerpts.snapshot.json",
 			"!**/src/lib/showcases/interop/scenario-report.json",
+			"!**/pattern-library/evidence/verification-ledger.json",
+			"!**/pattern-library/evidence/maturity-derivation.json",
 			"!**/mcp/server.bundle.js",
 			"!**/src/lib/server/mcp/apps/*.view.html"
 		]

@@ -1,0 +1,610 @@
+{
+	"format": 1,
+	"note": "Slice 5 PROTOTYPE (three records): keyed invariants and the evidence for them, authored by reading each test — a test file being referenced by a record proves nothing on its own. Every `covers` entry states what the named tests actually assert; `partial` names what they leave out. Results live in the generated verification-ledger.json, never here. `dependsOn` names what a check runs beyond the record's own code refs: the modeling checks run the engine (the whole src/lib/asset-production directory, coarse on purpose), the account check runs the authorization modules.",
+	"records": {
+		"asset-production-engine": {
+			"invariants": [
+				{
+					"key": "strict-request",
+					"text": "Callers ask through one strict request schema — a generator id and bounded parameters; no request can name a script, a file or an engine flag."
+				},
+				{
+					"key": "budget-before-build",
+					"text": "The budget is checked from an exact estimate before anything is built and from the real mesh after; an over-budget request costs one arithmetic pass."
+				},
+				{
+					"key": "same-bytes",
+					"text": "Same request, same bytes — in-process or in a worker, on V8 or JSC; the label is presentation and never enters the derivation key."
+				},
+				{
+					"key": "glb-inspection",
+					"text": "Every exported GLB passes inspection (closed outward shells, finite values, declared envelope) and its own read-back gate; tests hold it to the Khronos validator with zero errors and warnings."
+				},
+				{
+					"key": "findings-no-bytes",
+					"text": "Findings are data with a fixed severity per code; a refused or failed run returns no bytes, and a cancelled one keeps nothing."
+				},
+				{
+					"key": "framework-free-core",
+					"text": "The core imports no framework, DOM or runtime API, so the same engine runs in a function, a worker process, a terminal and a browser."
+				}
+			],
+			"evidence": [
+				{
+					"id": "asset-production-engine/request-refusals",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": ["untrusted input is refused before any geometry is built"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#strict-request"
+							}
+						]
+					},
+					"environments": ["node"],
+					"note": "Every unknown generator, extra field and out-of-bound parameter is refused by the strict schema before any geometry exists."
+				},
+				{
+					"id": "asset-production-engine/budget",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": [
+							"the estimate is exact at every parameter bound",
+							"a request over the triangle budget is refused from its estimate alone",
+							"produces a GLB whose read-back matches the inspection and the estimate"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#budget-before-build"
+							}
+						]
+					},
+					"environments": ["node"]
+				},
+				{
+					"id": "asset-production-engine/determinism",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": ["is deterministic: the same request gives the same bytes"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#same-bytes",
+								"partial": "one process on Node only: the worker path and JavaScriptCore are not exercised"
+							}
+						]
+					},
+					"environments": ["node"]
+				},
+				{
+					"id": "asset-production-engine/glb-validity",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/glb.test.ts"
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#glb-inspection",
+								"partial": "encoder output against the Khronos validator and the read-back gate; the inspection checks themselves are inspect.test"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production/glb.ts"]
+				},
+				{
+					"id": "asset-production-engine/mesh-inspection",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/inspect.test.ts"
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#glb-inspection",
+								"partial": "every mesh defect is a finding; the GLB read-back is glb.test"
+							}
+						]
+					},
+					"environments": ["node"]
+				},
+				{
+					"id": "asset-production-engine/failures-keep-nothing",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": ["failures keep nothing"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#findings-no-bytes",
+								"partial": "no bytes on refusal, cancellation or deadline; \"a fixed severity per code\" is not asserted anywhere"
+							}
+						]
+					},
+					"environments": ["node"]
+				},
+				{
+					"id": "asset-production-engine/core-boundary",
+					"record": "asset-production-engine",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": ["the core imports no framework, renderer or runtime API"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#framework-free-core"
+							}
+						]
+					},
+					"environments": ["node"],
+					"note": "A static import scan over every non-test module under src/lib/asset-production (modeling included). It proves the import boundary, from which the \"runs anywhere\" consequence follows; it does not run the engine in a browser."
+				},
+				{
+					"id": "asset-production-engine/produce-browser",
+					"record": "asset-production-engine",
+					"kind": "browser-test",
+					"ref": {
+						"path": "tests/browser/produce.spec.ts"
+					},
+					"covers": {
+						"invariants": [],
+						"claims": [
+							{
+								"scope": "integration",
+								"claim": "The produce showcase generates, shows and downloads a GLB, and refuses an invalid request (asset-production-pipeline UI over this engine)."
+							}
+						]
+					},
+					"environments": ["browser"]
+				}
+			]
+		},
+		"agentic-parametric-modeling": {
+			"invariants": [
+				{
+					"key": "definition-not-code",
+					"text": "The assistant sends a definition, never code: no field, operation or expression can name a script, a file, a URL or an engine flag."
+				},
+				{
+					"key": "one-engine",
+					"text": "One engine for every surface: MCP tools, the App's geometry, the native viewer, the showcase and the tests all call runParametricModel, and the same model gives the same GLB bytes on Node, Bun and the browser."
+				},
+				{
+					"key": "nothing-stored",
+					"text": "Nothing is stored: every call carries the whole model, modify_model returns the whole new model, and a model link carries it in the URL fragment."
+				},
+				{
+					"key": "refused-before-kernel",
+					"text": "A model over any limit is refused before the kernel runs, with the path of the field; the real triangle count and a deadline are checked between operations."
+				},
+				{
+					"key": "never-logged",
+					"text": "Model definitions are never logged, traced or recorded."
+				},
+				{
+					"key": "separate-service",
+					"text": "The MCP 3D service shares protocol infrastructure with the Pattern MCP and nothing else: separate endpoint, identity, registry, App and limits."
+				},
+				{
+					"key": "requires-account",
+					"text": "The MCP 3D service requires a Velociraptor account: an OAuth access token for its audience on every request (mcp-authorization)."
+				}
+			],
+			"evidence": [
+				{
+					"id": "agentic-parametric-modeling/definition-refusals",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/modeling.test.ts",
+						"tests": [
+							"the bounded expression language",
+							"an invalid or oversized model is refused before the kernel runs"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#definition-not-code"
+							},
+							{
+								"invariant": "agentic-parametric-modeling#refused-before-kernel"
+							},
+							{
+								"invariant": "asset-production-engine#strict-request"
+							}
+						]
+					},
+					"environments": ["node"],
+					"note": "The parametric generator is the engine request here, so these refusals verify the inherited strict-request invariant for this implementation.",
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/tool-refusals",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/server/mcp/modeling/tools.test.ts",
+						"tests": [
+							"refuses code, an unknown operation or a bad reference with the path and a next step",
+							"refuses a missing model"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#definition-not-code"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/determinism",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/modeling.test.ts",
+						"tests": ["is deterministic: the same model gives the same GLB bytes and digest"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#one-engine",
+								"partial": "same bytes within one Node process; Bun and the browser are not exercised, and \"every surface calls runParametricModel\" is not asserted"
+							},
+							{
+								"invariant": "asset-production-engine#same-bytes",
+								"partial": "one process on Node only"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/link-compatibility",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/link-compatibility.test.ts"
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#nothing-stored",
+								"partial": "pins the geometry of every example carried by an m1 link"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/stateless-modification",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/modeling.test.ts",
+						"tests": ["stateless modification", "model links"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#nothing-stored"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/limits",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/modeling.test.ts",
+						"tests": [
+							"an estimate over budget is refused at check",
+							"a model over the byte limit is refused",
+							"a deadline stops a run between operations and keeps nothing",
+							"an empty Boolean result is a finding, not a crash"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#budget-before-build"
+							},
+							{
+								"invariant": "asset-production-engine#findings-no-bytes",
+								"partial": "refusal, deadline and empty-result findings; fixed severity per code not asserted"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/glb-readback",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/modeling/modeling.test.ts",
+						"tests": ["the GLB reads back and the STL has 50 bytes per triangle"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#glb-inspection",
+								"partial": "read-back only; the modeling output is not run through the Khronos validator"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/service-separation",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/server/mcp/modeling/tools.test.ts",
+						"tests": ["is a separate service: no Pattern tool here, no 3D tool on the Pattern MCP"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#separate-service",
+								"partial": "catalogue separation only; separate identity, App and limits are not asserted"
+							}
+						]
+					},
+					"environments": ["node"],
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/requires-account",
+					"record": "agentic-parametric-modeling",
+					"kind": "db-test",
+					"ref": {
+						"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+						"tests": [
+							"refuses every method without a token before any work — initialize and the app-only render tool included"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "agentic-parametric-modeling#requires-account"
+							}
+						]
+					},
+					"environments": ["pglite"],
+					"sharedScope": {
+						"why": "The test is mcp-authorization's, but it calls this record's own endpoint (/api/mcp/3d) with every method and no token: the refusal it verifies is this service's."
+					},
+					"dependsOn": [
+						"src/lib/server/auth/resource-access.ts",
+						"src/lib/server/auth/protected-mcp-services.ts",
+						"src/lib/server/auth/application-authorizations.ts"
+					]
+				},
+				{
+					"id": "agentic-parametric-modeling/core-boundary",
+					"record": "agentic-parametric-modeling",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/asset-production/engine.test.ts",
+						"tests": ["the core imports no framework, renderer or runtime API"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "asset-production-engine#framework-free-core"
+							}
+						]
+					},
+					"environments": ["node"],
+					"sharedScope": {
+						"why": "The scan reads every non-test module under src/lib/asset-production, modeling/ included: it checks this implementation's code, not only the generalization's."
+					},
+					"dependsOn": ["src/lib/asset-production"]
+				},
+				{
+					"id": "agentic-parametric-modeling/showcase",
+					"record": "agentic-parametric-modeling",
+					"kind": "showcase",
+					"ref": {
+						"path": "/showcases/3d/mcp"
+					},
+					"covers": {
+						"invariants": []
+					},
+					"environments": ["browser"],
+					"verifiedBy": "agentic-parametric-modeling/showcase-browser"
+				},
+				{
+					"id": "agentic-parametric-modeling/showcase-browser",
+					"record": "agentic-parametric-modeling",
+					"kind": "browser-test",
+					"ref": {
+						"path": "tests/browser/mcp-3d-showcase.spec.ts"
+					},
+					"covers": {
+						"invariants": []
+					},
+					"environments": ["browser"],
+					"note": "No such spec exists: the /showcases/3d/mcp route has never had an executed check. Kept as the verifiedBy target so the showcase stays visibly unverified."
+				}
+			]
+		},
+		"mcp-authorization": {
+			"invariants": [
+				{
+					"key": "bearer-challenge",
+					"text": "Every JSON-RPC request to a protected service, initialize and app-only tools included, is refused with a 401 bearer challenge before any body is parsed unless it carries a token for that service's audience and scope."
+				},
+				{
+					"key": "json-refusals",
+					"text": "A JSON-RPC client never receives an HTML redirect: refusals are JSON with WWW-Authenticate."
+				},
+				{
+					"key": "revocation-next-request",
+					"text": "Revocation and suspension take effect on the next request: the liveness check runs on every call, and revoking deletes the authorization and its tokens in one transaction."
+				},
+				{
+					"key": "unverified-names",
+					"text": "A client's self-declared name is never presented as verified; recognition keys on the verified metadata-document domain."
+				},
+				{
+					"key": "per-user-quotas",
+					"text": "Quotas key on the user, not the IP: all of one user's clients share one allowance."
+				},
+				{
+					"key": "no-secret-logging",
+					"text": "No token, code, secret or PKCE verifier is logged, and the MCP endpoint never reads the session cookie."
+				}
+			],
+			"evidence": [
+				{
+					"id": "mcp-authorization/challenge",
+					"record": "mcp-authorization",
+					"kind": "db-test",
+					"ref": {
+						"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+						"tests": [
+							"challenges an unauthenticated call with 401 and the protected resource metadata URL",
+							"refuses every method without a token before any work — initialize and the app-only render tool included",
+							"refuses a garbage bearer and a token for another audience",
+							"answers 403 insufficient_scope to a token for the resource without the service scope"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "mcp-authorization#bearer-challenge"
+							},
+							{
+								"invariant": "mcp-authorization#json-refusals",
+								"partial": "the 401 challenge is asserted JSON with WWW-Authenticate; the 403 and other refusal bodies are not checked for content type"
+							}
+						]
+					},
+					"environments": ["pglite"]
+				},
+				{
+					"id": "mcp-authorization/revocation",
+					"record": "mcp-authorization",
+					"kind": "db-test",
+					"ref": {
+						"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+						"tests": ["revocation and suspension"]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "mcp-authorization#revocation-next-request",
+								"partial": "next-request refusal after revoke, ban and deletion; that revocation deletes in ONE transaction is not asserted"
+							}
+						]
+					},
+					"environments": ["pglite"]
+				},
+				{
+					"id": "mcp-authorization/client-identity",
+					"record": "mcp-authorization",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/server/auth/application-identity.test.ts"
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "mcp-authorization#unverified-names"
+							}
+						]
+					},
+					"environments": ["node"]
+				},
+				{
+					"id": "mcp-authorization/self-declared-registration",
+					"record": "mcp-authorization",
+					"kind": "db-test",
+					"ref": {
+						"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+						"tests": [
+							"labels a dynamically registered client as self-declared even when it claims a known name",
+							"verifies the domain, recognizes the host by it, and completes the flow without registration"
+						]
+					},
+					"covers": {
+						"invariants": [
+							{
+								"invariant": "mcp-authorization#unverified-names"
+							}
+						]
+					},
+					"environments": ["pglite"]
+				},
+				{
+					"id": "mcp-authorization/authorization-page",
+					"record": "mcp-authorization",
+					"kind": "db-test",
+					"ref": {
+						"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+						"tests": ["the authorization page, through SvelteKit (regression: Allow answered 500)"]
+					},
+					"covers": {
+						"invariants": [],
+						"claims": [
+							{
+								"scope": "security",
+								"claim": "Allow/Deny, tampered, expired and replayed consent answers through the real SvelteKit action; CSP form-action names only the registered callback."
+							}
+						]
+					},
+					"environments": ["pglite"]
+				},
+				{
+					"id": "mcp-authorization/resume-path",
+					"record": "mcp-authorization",
+					"kind": "unit-test",
+					"ref": {
+						"path": "src/lib/server/auth/authorization-request.test.ts"
+					},
+					"covers": {
+						"invariants": [],
+						"claims": [
+							{
+								"scope": "integration",
+								"claim": "An authorization request survives sign-in as returnTo."
+							}
+						]
+					},
+					"environments": ["node"]
+				}
+			]
+		}
+	}
+}

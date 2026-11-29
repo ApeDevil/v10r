@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 4.1 checkpoint</div>
+  <div class="brand">POE · Slice 5 prototype checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice5">Slice 5 prototype</a>
   <a href="#slice41">Slice 4.1 result</a>
   <a href="#slice4">Slice 4 result</a>
   <a href="#slice3">Slice 3 result</a>
@@ -90,8 +91,40 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-slice5"><section>
+  <div class="eyebrow">Slice 5 · evidence model and derived maturity · prototype on three records · checkpoint</div>
+  <h2>Maturity comes from what actually ran, against today's code.</h2>
+  <p>Each check declares what it covers: stable invariant keys (<code>asset-production-engine#same-bytes</code>), fully or <b>partially</b> with the gap named. A script runs the checks and writes a <b>generated verification ledger</b>: the result, the counts, the failures, the runner, the time, and the <b>content identity</b> of the files the result is about. Maturity is then derived. A result that did not happen is recorded as not-run or unavailable, never as passed. A changed file or a reworded invariant makes its results stale.</p>
+  <div class="grid">
+    <div class="panel stat"><b>3 / 6</b><span>invariants verified in asset-production-engine, the one record hand-set "proven": it derives demonstrated</span></div>
+    <div class="panel stat"><b>7/13 · 2/6</b><span>agentic-parametric-modeling and mcp-authorization: hand-set implemented, both derive demonstrated</span></div>
+    <div class="panel stat"><b>25</b><span>ledger entries: 23 passed, 1 unavailable (Playwright), 1 not-run (no spec exists)</span></div>
+    <div class="panel stat"><b>0</b><span>records proven. None was hand-promoted or hand-demoted</span></div>
+    <div class="panel stat"><b>26</b><span>negative-fixture and declaration tests</span></div>
+    <div class="panel stat"><b>9</b><span>facets kept apart, from reference to derived maturity</span></div>
+  </div>
+  <h3>Per invariant, from the real run</h3>
+  <div class="panel scroll"><table><thead><tr><th>Record</th><th class="num">Verified</th><th class="num">Partial</th><th class="num">Unverified</th><th>What stops "proven"</th></tr></thead><tbody>
+  <tr><td>asset-production-engine</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td>same bytes tested in one Node process only; inspection checked in two halves; fixed severity per code asserted nowhere</td></tr>
+  <tr><td>agentic-parametric-modeling</td><td class="num">7</td><td class="num">5</td><td class="num">1</td><td>"never logged" has no test; one engine in one process; service separation checks the catalogue only; the showcase has no executed check</td></tr>
+  <tr><td>mcp-authorization</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td>per-user quotas and "no secret logged" untested; JSON refusals checked for the 401 only</td></tr>
+  </tbody></table></div>
+  <h3>Probes on the real files (restored afterwards)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Change</th><th>Effect</th></tr></thead><tbody>
+  <tr><td>A comment added to <code>engine.ts</code></td><td>engine falls to implemented; the modeling record keeps only its account check (the one check that does not run the engine)</td></tr>
+  <tr><td>An invariant reworded in the registry</td><td>the declaration check fails until the key is reassessed; then the results about that invariant are stale</td></tr>
+  <tr><td>A declared test title that never ran</td><td>the entry is not-run. This caught seven prefix titles on the first run</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Coverage judgement:</b> <code>covers</code> and <code>partial</code> were authored by reading each test, and they sit in one file for review.</li>
+    <li><b>Content identity is coarse on purpose:</b> a directory ref stales everything in it, and package versions are not hashed.</li>
+    <li><b>Full migration (not started):</b> keys and evidence move into the registry, hand-set maturity is removed, and every surface reads the derived value. Most of the 124 bulk-stamped "proven" records are expected to come out demonstrated or implemented.</li>
+    <li><b>Slice 4.1 corrections in the same push:</b> modeling-specific MCP capabilities and four similar cases, a narrow ownership lint, a regression test, the five evaluator findings, and post-correction regressions reported apart from the independent evaluation.</li>
+  </ul></div>
+</section></template>
+
 <template id="t-slice41"><section>
-  <div class="eyebrow">Slice 4.1 · semantic discovery and selection · a new blind evaluation · checkpoint</div>
+  <div class="eyebrow">Slice 4.1 · semantic discovery and selection · a new blind evaluation · accepted 2026-11-29 with documented limits</div>
   <h2>The server decides only on evidence. The agent resolves the wording.</h2>
   <p>Selection now adopts a record only on its name, a declared capability (literally or through a phrase-level <b>technical synonym</b>), a strong structured overlap or a dominant keyword. Description or semantic similarity never adopts: such a request comes back <b>not enough evidence</b> with ranked candidates and a recovery call. An optional <b>semantic lane</b> (a regenerable index bound to the registry digest and the model, refused when stale) ranks candidates; it is not wired to a production provider. For natural language, the measured path is <b>agent-assisted</b>: search, read fitness, plan by ids.</p>
   <div class="grid">
@@ -226,9 +259,9 @@ ol.steps li.opt{color:var(--muted)}
 </section></template>
 
 <template id="t-overview"><section>
-  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–3 accepted · Slices 4 and 4.1 implemented, at the Slice 4.1 checkpoint</div>
+  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 prototype at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 3 are accepted; Slice 4 (graph correctness, a three-stage planner, MCP and Vely alignment, a fresh evaluation) and Slice 4.1 (semantic discovery and selection, a new blind evaluation) are on the branch, stopped at the Slice 4.1 checkpoint; see <a href="#slice41">Slice 4.1 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). The Slice 5 evidence-model prototype is on the branch, stopped at its checkpoint; see <a href="#slice5">Slice 5 prototype</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -438,7 +471,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

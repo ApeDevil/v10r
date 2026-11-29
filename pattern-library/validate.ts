@@ -138,7 +138,9 @@ for (const pattern of registry.patterns) {
 {
 	const names = new Map<string, string>();
 	for (const pattern of registry.patterns) {
-		const bare = pattern.id.startsWith(`${pattern.category}-`) ? pattern.id.slice(pattern.category.length + 1) : pattern.id;
+		const bare = pattern.id.startsWith(`${pattern.category}-`)
+			? pattern.id.slice(pattern.category.length + 1)
+			: pattern.id;
 		for (const name of [pattern.title.toLowerCase(), bare.replace(/-/g, ' ')]) names.set(name, pattern.id);
 	}
 	for (const pattern of registry.patterns) {
