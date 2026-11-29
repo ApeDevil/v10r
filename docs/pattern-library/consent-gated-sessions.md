@@ -41,6 +41,10 @@ Session identification switches between a cookie-based id under the analytics co
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Built on by**
+
+- [Pageview collector hook](/docs/pattern-library/pageview-collector)
+
 
 ---
 

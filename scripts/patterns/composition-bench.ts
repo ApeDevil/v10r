@@ -9,6 +9,18 @@
  *   bun run patterns:bench --rescore <results.json> --write <file>   # rescore a stored run's plans
  *   bun run patterns:bench --scenarios pattern-library/bench/composition-fresh.json --write <file>
  *     # score another scenario file (the fresh independent evaluation), reported as its own set
+ *   bun run patterns:bench --scenarios <file> --semantic <rankings.json>
+ *     # add a semantic lane's precomputed rankings ({request: [{id, similarity}]}) to discovery
+ *
+ * Slice 4.1 splits the measurement by stage when a scenario labels its `roots` (per request, the
+ * records that would correctly answer it):
+ * - discovery: Recall@1/5/10 and the rank of the first correct record in the candidate ranking
+ *   (`rankCandidates`); for an expected ambiguity, the share of its candidates offered in the top 5
+ * - selection: per answerable request selected-correct / selected-wrong / abstained → precision,
+ *   recall, abstention; an expected ambiguity or an unsupported request is handled when nothing is
+ *   adopted for it
+ * - assembly ("oracle"): the plan of the golden roots by id, scored like any plan — assembly
+ *   correctness with selection taken out
  *
  * Scenarios live in `pattern-library/bench/composition-scenarios.json`. `scenarios` holds the
  * current (revised) expectations; every correction since the baseline is a dated entry in
@@ -42,7 +54,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadRegistry } from '../../pattern-library/load.ts';
 import { patternGraph } from '../../pattern-library/pattern-graph.ts';
-import { REGISTRY_QUERIES } from '../../pattern-library/query.ts';
+import { discover, rankCandidates, type SemanticHits, select } from '../../pattern-library/planner.ts';
+import { recommendPlan } from '../../pattern-library/query.ts';
 import { registryDigest } from '../../pattern-library/registry-digest.ts';
 import type { Registry } from '../../pattern-library/schema.ts';
 
@@ -61,7 +74,14 @@ interface Expectations {
 
 interface Scenario extends Expectations {
 	id: string;
-	set: 'design' | 'holdout' | 'fresh';
+	set?: 'design' | 'holdout' | 'fresh';
+	/** Per capability, the records that correctly answer it on its own ([] = none should be selected). */
+	roots?: string[][];
+	/** The request names something the registry does not provide: nothing may be adopted. */
+	unsupported?: boolean;
+	/** What the target already has: infrastructure (need words or technologies) and implemented records. */
+	target?: { infra?: string[]; lacks?: string[]; has?: string[] };
+	category?: string;
 	capabilities: string[];
 	/** Canonical ids the scenario plans by (exact-id selection), instead of or beside capabilities. */
 	ids?: string[];
@@ -243,6 +263,46 @@ type PlanFormat = 'legacy' | 'levels' | 'planner';
 
 const LEVEL_ORDER: Level[] = ['required', 'conditional', 'optional', 'implementation'];
 
+/** Discovery and selection per request, against the scenario's `roots` (Slice 4.1). */
+function stagesOf(golden: Scenario, registry: Registry, semantic?: (request: string) => SemanticHits | undefined) {
+	const discovery: { request: string; rank: number | null; candidateShare: number | null }[] = [];
+	const selection: {
+		request: string;
+		outcome: 'correct' | 'wrong' | 'abstained' | 'handled' | 'adopted';
+		chosen: string | null;
+	}[] = [];
+	if (!golden.roots) return { discovery, selection };
+	golden.capabilities.forEach((request, position) => {
+		const roots = golden.roots?.[position] ?? [];
+		const hits = semantic?.(request);
+		const ranking = rankCandidates(discover(registry, request, Number.POSITIVE_INFINITY, hits)).map((c) => c.id);
+		const chosen = select(registry, request, hits);
+		const picked = chosen.status === 'selected' ? chosen.chosen.id : null;
+		if (roots.length > 0) {
+			const ranks = roots.map((id) => ranking.indexOf(id)).filter((rank) => rank >= 0);
+			discovery.push({ request, rank: ranks.length > 0 ? Math.min(...ranks) + 1 : null, candidateShare: null });
+			selection.push({
+				request,
+				outcome: picked === null ? 'abstained' : roots.includes(picked) ? 'correct' : 'wrong',
+				chosen: picked,
+			});
+		} else {
+			// An expected ambiguity or an unsupported request: handled when nothing is adopted.
+			const candidates = golden.candidates ?? [];
+			discovery.push({
+				request,
+				rank: null,
+				candidateShare:
+					candidates.length > 0
+						? candidates.filter((id) => ranking.slice(0, 5).includes(id)).length / candidates.length
+						: null,
+			});
+			selection.push({ request, outcome: picked === null ? 'handled' : 'adopted', chosen: picked });
+		}
+	});
+	return { discovery, selection };
+}
+
 function score(
 	golden: Scenario,
 	plan: NamedPlan,
@@ -338,7 +398,12 @@ function score(
 	};
 }
 
-type ScenarioResult = ReturnType<typeof score> & { set: string };
+type ScenarioResult = ReturnType<typeof score> & {
+	set: string;
+	stages?: ReturnType<typeof stagesOf>;
+	/** The plan of the golden roots by id: assembly scored with selection taken out. */
+	oracle?: ReturnType<typeof score>;
+};
 
 const pct = (part: number, whole: number) => (whole === 0 ? 'n/a' : Math.round((part / whole) * 1000) / 10);
 
@@ -399,8 +464,70 @@ function aggregate(results: ScenarioResult[]) {
 			sum((result) => result.ambiguityHonored),
 			sum((result) => result.ambiguityExpected),
 		),
+		...stageTotals(results),
 		planTokensEstimated: Math.ceil(sum((result) => result.planChars) / 4),
 		planTokensMax: Math.ceil(Math.max(0, ...results.map((result) => result.planChars)) / 4),
+	};
+}
+
+function stageTotals(results: ScenarioResult[]) {
+	const discovery = results.flatMap((result) => result.stages?.discovery ?? []);
+	const answerable = discovery.filter((entry) => entry.candidateShare === null && entry.rank !== undefined);
+	const labelled = results.flatMap((result) => result.stages?.selection ?? []);
+	const roots = labelled.filter((entry) => entry.outcome !== 'handled' && entry.outcome !== 'adopted');
+	const within = (k: number) => answerable.filter((entry) => entry.rank !== null && entry.rank <= k).length;
+	const count = (outcome: string) => labelled.filter((entry) => entry.outcome === outcome).length;
+	const found = answerable.filter((entry) => entry.rank !== null);
+	const shares = discovery.flatMap((entry) => (entry.candidateShare === null ? [] : [entry.candidateShare]));
+	const oracle = results.flatMap((result) => (result.oracle ? [result.oracle] : []));
+	const oracleSum = (pick: (entry: ReturnType<typeof score>) => number) =>
+		oracle.reduce((total, entry) => total + pick(entry), 0);
+	if (labelled.length === 0 && oracle.length === 0) return {};
+	return {
+		discoveryRequests: roots.length,
+		discoveryRecallAt1: pct(within(1), roots.length),
+		discoveryRecallAt5: pct(within(5), roots.length),
+		discoveryRecallAt10: pct(within(10), roots.length),
+		discoveryMeanFirstRank:
+			found.length === 0
+				? 'n/a'
+				: Math.round((found.reduce((total, entry) => total + (entry.rank ?? 0), 0) / found.length) * 10) / 10,
+		discoveryNotFound: answerable.length - found.length,
+		ambiguousCandidatesTop5:
+			shares.length === 0
+				? 'n/a'
+				: pct(
+						shares.reduce((a, b) => a + b, 0),
+						shares.length,
+					),
+		selectionCorrect: count('correct'),
+		selectionWrong: count('wrong'),
+		selectionAbstained: count('abstained'),
+		selectionPrecision: pct(count('correct'), count('correct') + count('wrong')),
+		selectionRecall: pct(count('correct'), roots.length),
+		selectionAbstention: pct(count('abstained'), roots.length),
+		unresolvableHandled: `${count('handled')}/${count('handled') + count('adopted')}`,
+		oraclePrecision: pct(
+			oracleSum((entry) => entry.correct),
+			oracleSum((entry) => entry.scored),
+		),
+		oracleRecall: pct(
+			oracleSum((entry) => entry.correct),
+			oracleSum((entry) => entry.required),
+		),
+		oracleRequiredInfrastructureRecall: pct(
+			oracleSum((entry) => entry.requiredNeedsFound),
+			oracleSum((entry) => entry.requiredNeedsGolden),
+		),
+		oracleSpuriousNeeds: oracleSum((entry) => entry.spuriousNeeds.length),
+		oracleLevelAccuracy: pct(
+			oracleSum((entry) => entry.levelCorrect.length),
+			oracleSum((entry) => entry.goldenNeeds),
+		),
+		oraclePinPreservation: pct(
+			oracleSum((entry) => entry.pinsPreserved.length),
+			oracleSum((entry) => entry.pinsGolden),
+		),
 	};
 }
 
@@ -434,6 +561,16 @@ const stored = rescoreFrom
 		})
 	: undefined;
 const legacy = args.includes('--legacy-plans');
+const semanticFile = arg('--semantic');
+const semanticRankings = semanticFile
+	? (JSON.parse(readFileSync(resolve(ROOT, semanticFile), 'utf8')) as Record<string, SemanticHits>)
+	: undefined;
+const semantic = semanticRankings ? (request: string) => semanticRankings[request]?.slice(0, 10) : undefined;
+const targetArgs = (golden: Scenario) => ({
+	...(golden.target?.infra ? { target_infra: golden.target.infra } : {}),
+	...(golden.target?.lacks ? { target_lacks: golden.target.lacks } : {}),
+	...(golden.target?.has ? { target_has: golden.target.has } : {}),
+});
 
 const plans: Record<string, { text: string; format: PlanFormat; facts?: Record<string, Level> }> = {};
 const timings: number[] = [];
@@ -447,10 +584,15 @@ const results: ScenarioResult[] = goldens.map((golden) => {
 		plans[golden.id] = plan;
 	} else {
 		const started = performance.now();
-		text = REGISTRY_QUERIES.recommend_emulation_plan(registry, {
-			...(golden.capabilities.length > 0 ? { capabilities: golden.capabilities } : {}),
-			...(golden.ids ? { ids: golden.ids } : {}),
-		}).text;
+		text = recommendPlan(
+			registry,
+			{
+				...(golden.capabilities.length > 0 ? { capabilities: golden.capabilities } : {}),
+				...(golden.ids ? { ids: golden.ids } : {}),
+				...targetArgs(golden),
+			},
+			{ semantic },
+		).text;
 		timings.push(performance.now() - started);
 		format = legacy ? 'legacy' : 'planner';
 	}
@@ -461,8 +603,24 @@ const results: ScenarioResult[] = goldens.map((golden) => {
 			: format === 'levels'
 				? parsePlan(text, golden)
 				: parsePlannerPlan(text, golden);
-	const set = golden.set === 'holdout' && golden.exposed ? 'exposed' : golden.set;
-	return { ...score(golden, plan, registry, translate, stored?.plans[golden.id]?.facts), set };
+	const set = golden.set === 'holdout' && golden.exposed ? 'exposed' : (golden.set ?? 'fresh');
+	const scored = score(golden, plan, registry, translate, stored?.plans[golden.id]?.facts);
+	if (stored || !golden.roots) return { ...scored, set };
+	// Oracle assembly: the scenario's ids plus the first golden root per request, planned by id.
+	const oracleIds = [...new Set([...(golden.ids ?? []), ...golden.roots.flatMap((roots) => roots.slice(0, 1))])];
+	const oracle =
+		oracleIds.length > 0 && golden.required.length > 0
+			? score(
+					golden,
+					parsePlannerPlan(recommendPlan(registry, { ids: oracleIds, ...targetArgs(golden) }).text, {
+						...golden,
+						capabilities: [],
+					}),
+					registry,
+					translate,
+				)
+			: undefined;
+	return { ...scored, set, stages: stagesOf(golden, registry, semantic), oracle };
 });
 
 const report = {
@@ -474,6 +632,8 @@ const report = {
 	commit: stored ? stored.commit : commitOf(),
 	registryDigest: stored ? stored.registryDigest : registryDigest(registry),
 	rescoredFrom: rescoreFrom,
+	/** The semantic lane's precomputed rankings this run used, if any (discovery evidence only). */
+	semanticRankings: semanticFile,
 	totals: {
 		design: aggregate(results.filter((result) => result.set === 'design')),
 		/** Untouched holdouts only; an exposed holdout is reported apart. */
@@ -481,6 +641,13 @@ const report = {
 		exposed: aggregate(results.filter((result) => result.set === 'exposed')),
 		/** Written after the implementation froze, by a reviewer who never saw it; scored once. */
 		fresh: aggregate(results.filter((result) => result.set === 'fresh')),
+		/** Scenarios named by exact ids only: assembly by id must be 100% correct. */
+		exactIds: aggregate(
+			results.filter((result) => {
+				const golden = goldens.find((entry) => entry.id === result.id);
+				return golden?.ids !== undefined && golden.capabilities.length === 0;
+			}),
+		),
 		all: aggregate(results),
 	},
 	/** Wall time of each plan call in this process, ms (cold first call included). */
@@ -509,7 +676,7 @@ const rows = (label: string, totals: ReturnType<typeof aggregate>, before?: Retu
 console.log(
 	`composition bench — ${which} expectations, commit ${report.commit}, registry ${report.registryDigest}, ${goldens.length} scenarios`,
 );
-for (const set of ['design', 'holdout', 'exposed', 'fresh', 'all'] as const) {
+for (const set of ['design', 'holdout', 'exposed', 'fresh', 'exactIds', 'all'] as const) {
 	if (report.totals[set].scenarios === 0) continue;
 	console.log(rows(set, report.totals[set], baseline?.totals[set as keyof typeof baseline.totals]).join('\n'));
 }

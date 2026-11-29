@@ -24,13 +24,16 @@ describe('discovery: what matched, by evidence class', () => {
 			evidence: 'name',
 			exact: true,
 		});
-		expect(discover(REGISTRY, 'grounded answers')[0]).toMatchObject({
-			id: 'layered-rag',
-			evidence: 'capability',
-			matched: ['grounded answers'],
-		});
+		const grounded = discover(REGISTRY, 'grounded answers')[0];
+		expect(grounded).toMatchObject({ id: 'layered-rag', evidence: 'capability' });
+		// The literal capability first; "rag" also fits, through the "grounded answers" synonym group.
+		expect(grounded.matched).toEqual(['grounded answers', 'rag']);
 		const magic = discover(REGISTRY, 'magic link login');
-		expect(magic.find((candidate) => candidate.id === 'auth-forms')?.evidence).toBe('keyword');
+		// The login forms declare "passwordless login", a synonym of "magic link login": a capability
+		// reached through a synonym, which says so and ranks below the literal one.
+		const forms = magic.find((candidate) => candidate.id === 'auth-forms');
+		expect(forms?.evidence).toBe('capability');
+		expect(forms?.synonyms.length).toBeGreaterThan(0);
 		expect(magic.find((candidate) => candidate.id === 'passwordless-auth')?.evidence).toBe('capability');
 	});
 });
@@ -55,7 +58,7 @@ describe('selection: one record or an explicit ambiguity', () => {
 		expect(selection.candidates.length).toBeGreaterThan(1);
 		const text = plan({ capabilities: ['notifications'] }).text;
 		expect(text).toContain('**ambiguous**, nothing adopted for it');
-		expect(text).toContain('Recover: call again with "ids"');
+		expect(text).toContain('call again with "ids" naming the one you mean');
 	});
 
 	it('no runner-up is adopted because its score is close', () => {
@@ -230,5 +233,56 @@ describe('semantics per kind and explainability', () => {
 		expect(compact.length / 4).toBeLessThan(10_000);
 		expect(full.length / 4).toBeLessThan(10_000);
 		expect(steps(compact)).toEqual(steps(full));
+	});
+});
+
+describe('Slice 4.1: evidence that may adopt, and recovery when none does', () => {
+	it("a technical synonym of a record's own name selects it, and says so", () => {
+		const selection = select(REGISTRY, 'throttle my API');
+		expect(selection).toMatchObject({ status: 'selected', chosen: { id: 'rate-limiting', evidence: 'name' } });
+		const passkeys = discover(REGISTRY, 'sign in with face id')[0];
+		expect(passkeys).toMatchObject({ id: 'passkeys', evidence: 'name' });
+		expect(passkeys.synonyms.length).toBeGreaterThan(0);
+	});
+
+	it('a word of a synonym phrase never stands in for an unrelated word', () => {
+		// "rate limiting" ≡ "request quota" as a phrase; a record that merely says "request" gains nothing.
+		for (const candidate of discover(REGISTRY, 'rate limiting an API endpoint')) {
+			expect(candidate.synonyms.some((use) => use.endsWith('→ request'))).toBe(false);
+		}
+	});
+
+	it('description-only evidence never adopts: candidates and recovery instead', () => {
+		const selection = select(REGISTRY, 're-verify before deleting the account');
+		expect(selection.status).toBe('insufficient');
+		if (selection.status !== 'insufficient') return;
+		expect(selection.candidates.map((c) => c.id)).toContain('step-up-verification');
+		const text = plan({ capabilities: ['re-verify before deleting the account'] }).text;
+		expect(text).toContain('**not enough evidence**, nothing adopted for it');
+		expect(text).toContain('`step-up-verification`');
+		expect(steps(text)).toEqual([]);
+	});
+
+	it('the passkeys record no longer owns step-up: its own record does, with its fail-closed store', () => {
+		expect(select(REGISTRY, 'step-up totp')).toMatchObject({
+			status: 'selected',
+			chosen: { id: 'step-up-verification' },
+		});
+		const needs = graph.needs('step-up-verification');
+		expect(needs.find((need) => need.need === 'key-value-store')?.level).toBe('required');
+		expect(graph.needs('passkeys').some((need) => need.need === 'key-value-store')).toBe(false);
+	});
+
+	it('semantic candidates are offered, never adopted, and resolve to current ids only', () => {
+		const semantic = [
+			{ id: 'optimistic-mutation', similarity: 0.71 },
+			{ id: 'no-such-record', similarity: 0.7 },
+		];
+		const all = discover(REGISTRY, 'make it feel snappier when people click save', Number.POSITIVE_INFINITY, semantic);
+		expect(all.some((c) => c.id === 'no-such-record')).toBe(false);
+		const selection = select(REGISTRY, 'make it feel snappier when people click save', semantic);
+		expect(selection.status).not.toBe('selected');
+		if (selection.status === 'selected' || selection.status === 'unmatched') return;
+		expect(selection.candidates.map((c) => c.id)).toContain('optimistic-mutation');
 	});
 });

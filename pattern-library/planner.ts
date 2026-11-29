@@ -3,13 +3,14 @@
  *
  * 1. **Discovery** (`discover`) — natural language in, candidates out. It reads names, ids,
  *    provided capabilities, keywords and the rest of a record's text through the one scorer
- *    (`search.ts`) and says WHICH kind of evidence matched: a name (id or title), a capability the
- *    record declares it provides, a keyword (a related term, not a promise), or other text.
- * 2. **Selection** (`select`) — one candidate per request, or an explicit ambiguity. Every tier
- *    and kind is eligible (a light record is a record, not a lesser answer); no runner-up is
- *    adopted because its score is close; when the evidence does not single out one record, the
- *    answer is the candidates, the reason, and a recovery call with exact ids. Canonical ids skip
- *    discovery: they are validated, never resolved through aliases.
+ *    (`search.ts`, with technical synonyms from `synonyms.json`) and says WHICH kind of evidence
+ *    matched: a name (id or title), a capability the record declares it provides, a keyword (a
+ *    contextual term, not a promise), other text, or — when a semantic lane ran — meaning.
+ * 2. **Selection** (`select`) — one candidate per request, an explicit ambiguity, or not enough
+ *    evidence. Only a name or a declared capability (or a keyword said in full) may authorize
+ *    automatic adoption; a description or semantic match yields candidates and a recovery call,
+ *    never a step (Slice 4.1). Every tier and kind is eligible; no runner-up is adopted because
+ *    its score is close. Canonical ids skip discovery: validated, never resolved through aliases.
  * 3. **Assembly** (`assemble`) — canonical ids in, a plan out, deterministically, through the
  *    shared graph (`pattern-graph.ts`) and nothing else: prerequisites, constituents at every
  *    level, specializations, principles, assumptions, needs, pins, order, conflicts, provenance.
@@ -29,12 +30,18 @@ import {
 	type StepReason,
 } from './pattern-graph.ts';
 import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.ts';
-import { patternTerms, type Scored, scorePatterns } from './search.ts';
+import { patternTerms, type Scored, scorePatterns, synonymsOf } from './search.ts';
 
 // ── Discovery ────────────────────────────────────────────────────────────────
 
-/** What matched, strongest first: a name is a lookup; a capability a promise; a keyword only a related term. */
-export const EVIDENCE = ['name', 'capability', 'keyword', 'text'] as const;
+/**
+ * What matched, strongest first: a name is a lookup; a capability a promise the record makes;
+ * `overlap` most of the request in the record's own name and capabilities, though no whole phrase
+ * ("crash-safe multi-step work" in "Durable step execution" / "crash recovery"); a keyword a
+ * contextual term; text a description that mentions the words; `semantic` a meaning
+ * match from an embedding lane (Slice 4.1) — discovery evidence only, never ownership.
+ */
+export const EVIDENCE = ['name', 'capability', 'overlap', 'keyword', 'text', 'semantic'] as const;
 export type Evidence = (typeof EVIDENCE)[number];
 
 export interface Candidate {
@@ -51,70 +58,131 @@ export interface Candidate {
 	complete: boolean;
 	/** The request IS its id or title: a lookup, chosen over any other candidate. */
 	exact: boolean;
+	/** Request words that matched only through a technical synonym (`synonyms.json`), as "said → matched". */
+	synonyms: string[];
+	/** Cosine similarity from a semantic lane, when one ran (0-1). */
+	similarity?: number;
+	/** For keyword evidence: the share of the request's terms the matched keyword makes up. */
+	keywordShare: number;
 }
 
 /**
  * How a phrase of the record meets the request: `complete` when the request says all of it
  * ("stampede protection" in "cache stampede protection"), `partial` when the whole request is
- * inside it ("jobs" in "background jobs"), otherwise not at all.
+ * inside it ("jobs" in "background jobs"), otherwise not at all. `expanded` are the request's
+ * synonym alternatives: they may complete a phrase, never make one partial.
  */
-function phraseFit(phrase: string, terms: ReadonlySet<string>): 'complete' | 'partial' | null {
+function phraseFit(
+	phrase: string,
+	terms: ReadonlySet<string>,
+	expanded: readonly (readonly string[])[],
+): { fit: 'complete' | 'partial'; viaSynonym: boolean } | null {
 	const own = patternTerms(phrase);
 	if (own.length === 0 || terms.size === 0) return null;
-	if (own.every((term) => terms.has(term))) return 'complete';
-	return [...terms].every((term) => own.includes(term)) ? 'partial' : null;
+	if (own.every((term) => terms.has(term))) return { fit: 'complete', viaSynonym: false };
+	// Only whole alternative phrases inside the record's phrase count: "rag" may complete "rag",
+	// one word of "retrieval-augmented generation" never completes "retrieval".
+	const covered = new Set(expanded.filter((words) => words.every((word) => own.includes(word))).flat());
+	if (covered.size > 0 && own.every((term) => terms.has(term) || covered.has(term)))
+		return { fit: 'complete', viaSynonym: true };
+	return [...terms].every((term) => own.includes(term)) ? { fit: 'partial', viaSynonym: false } : null;
 }
 
 /**
  * The strongest evidence, in this order: a complete name, a complete declared capability, a
  * partial name, a partial capability, a keyword (complete, then partial), other text. A keyword
- * is a related term, never a promise, so it never outranks a capability or a name.
+ * is a contextual term, never a promise, so it never outranks a capability or a name.
  */
 const EVIDENCE_ORDER = [
 	['name', true],
 	['capability', true],
 	['name', false],
 	['capability', false],
+	['overlap', false],
 	['keyword', true],
 	['keyword', false],
 	['text', false],
+	['semantic', false],
 ] as const;
 
-function evidenceOf(request: string, hit: Scored): { evidence: Evidence; complete: boolean; matched: string[] } {
+function evidenceOf(
+	request: string,
+	hit: Scored,
+): { evidence: Evidence; complete: boolean; matched: string[]; viaSynonym: boolean } {
 	const pattern = hit.pattern;
-	const terms = new Set(patternTerms(request));
+	const said = patternTerms(request);
+	const terms = new Set(said);
+	const expanded = [...synonymsOf(request).values()].flat().flatMap((use) => use.means);
 	const asId = request.trim().toLowerCase().replace(/\s+/g, '-');
 	const bareId = pattern.id.startsWith(`${pattern.category}-`)
 		? pattern.id.slice(pattern.category.length + 1)
 		: pattern.id;
 	const fits = (phrases: readonly string[]) => {
-		const fitted = phrases.map((phrase) => ({ phrase, fit: phraseFit(phrase, terms) }));
-		const complete = fitted.filter((entry) => entry.fit === 'complete').map((entry) => entry.phrase);
-		const partial = fitted.filter((entry) => entry.fit === 'partial').map((entry) => entry.phrase);
-		return { complete, partial };
+		const fitted = phrases.map((phrase) => ({ phrase, fit: phraseFit(phrase, terms, expanded) }));
+		const complete = fitted.filter((entry) => entry.fit?.fit === 'complete');
+		const partial = fitted.filter((entry) => entry.fit?.fit === 'partial');
+		// A literal fit outranks one completed through a synonym.
+		complete.sort((a, b) => Number(a.fit?.viaSynonym) - Number(b.fit?.viaSynonym));
+		return {
+			complete: complete.map((entry) => entry.phrase),
+			partial: partial.map((entry) => entry.phrase),
+			viaSynonym: complete.length > 0 && complete.every((entry) => entry.fit?.viaSynonym),
+		};
 	};
 	const name = fits([pattern.title, bareId.replace(/-/g, ' ')]);
 	const capability = fits(pattern.capabilities);
 	const keyword = fits(pattern.keywords);
-	if (pattern.id === asId) name.complete.unshift(pattern.title);
-	const found: Record<Evidence, { complete: string[]; partial: string[] }> = {
-		name: { complete: name.complete.slice(0, 1), partial: name.partial.slice(0, 1) },
+	if (pattern.id === asId) {
+		name.complete.unshift(pattern.title);
+		name.viaSynonym = false;
+	}
+	const found: Record<Evidence, { complete: string[]; partial: string[]; viaSynonym: boolean }> = {
+		name: { complete: name.complete.slice(0, 1), partial: name.partial.slice(0, 1), viaSynonym: name.viaSynonym },
 		capability,
 		keyword,
-		text: { complete: [], partial: hit.matchedFields },
+		overlap: {
+			complete: [],
+			// Most of the request (IDF-weighted) is in the record's own naming fields and keywords —
+			// not only in its description — and some of it in its own name or capabilities.
+			partial: hit.structuredCoverage >= OWN_OVERLAP && hit.ownCoverage >= OWN_NAME_SHARE ? hit.matchedFields : [],
+			viaSynonym: false,
+		},
+		text: { complete: [], partial: hit.matchedFields, viaSynonym: false },
+		semantic: { complete: [], partial: [], viaSynonym: false },
 	};
 	for (const [evidence, complete] of EVIDENCE_ORDER) {
 		const matched = complete ? found[evidence].complete : found[evidence].partial;
-		if (matched.length > 0) return { evidence, complete, matched };
+		if (matched.length > 0) return { evidence, complete, matched, viaSynonym: complete && found[evidence].viaSynonym };
 	}
-	return { evidence: 'text', complete: false, matched: [] };
+	return { evidence: 'text', complete: false, matched: [], viaSynonym: false };
 }
 
-/** Ranked candidates for one request; weak overlaps are kept, graded, never selected. */
-export function discover(registry: Registry, request: string, limit = 5): Candidate[] {
-	return scorePatterns(request, registry.patterns)
-		.slice(0, limit)
-		.map((hit) => ({
+/**
+ * `overlap` evidence: this share of a request (IDF-weighted) must sit in a record's naming fields
+ * and keywords, and at least `OWN_NAME_SHARE` in its id, title or declared capabilities.
+ */
+export const OWN_OVERLAP = 0.6;
+export const OWN_NAME_SHARE = 0.25;
+
+/** A semantic lane's ranking for one request: canonical ids with their similarity (see `semantic-index.ts`). */
+export type SemanticHits = readonly { id: string; similarity: number }[];
+
+/**
+ * Every lexical candidate for one request, graded by its evidence (the whole scored population:
+ * evidence is classified before anything is cut, so a stronger candidate ranked sixth is not lost),
+ * plus the semantic lane's candidates when one ran. Weak overlaps are kept, graded, never selected.
+ */
+export function discover(
+	registry: Registry,
+	request: string,
+	limit = Number.POSITIVE_INFINITY,
+	semantic?: SemanticHits,
+): Candidate[] {
+	const byId = new Map(registry.patterns.map((pattern) => [pattern.id, pattern]));
+	const lexical = scorePatterns(request, registry.patterns).map((hit): Candidate => {
+		const { viaSynonym, ...evidence } = evidenceOf(request, hit);
+		const requestTerms = new Set(patternTerms(request));
+		return {
 			exact:
 				hit.pattern.id === request.trim().toLowerCase().replace(/\s+/g, '-') ||
 				hit.pattern.title.toLowerCase() === request.trim().toLowerCase(),
@@ -124,8 +192,47 @@ export function discover(registry: Registry, request: string, limit = 5): Candid
 			tier: hit.pattern.tier,
 			score: hit.score,
 			strength: hit.strength,
-			...evidenceOf(request, hit),
-		}));
+			synonyms:
+				viaSynonym && hit.viaSynonym.length === 0
+					? [`${request.trim()} → ${evidence.matched[0]}`]
+					: viaSynonym || evidence.evidence === 'text'
+						? hit.viaSynonym.map((use) => `${use.said} → ${use.matched}`)
+						: [],
+			keywordShare:
+				evidence.evidence === 'keyword' && requestTerms.size > 0
+					? new Set(patternTerms(evidence.matched[0] ?? '')).size / requestTerms.size
+					: 0,
+			...evidence,
+		};
+	});
+	const seen = new Set(lexical.map((candidate) => candidate.id));
+	const similarity = new Map((semantic ?? []).map((hit) => [hit.id, hit.similarity]));
+	for (const candidate of lexical) {
+		const value = similarity.get(candidate.id);
+		if (value !== undefined) candidate.similarity = value;
+	}
+	// Semantic-only candidates: current canonical ids only (a stale or unknown id is never shown).
+	const meaningOnly = (semantic ?? [])
+		.filter((hit) => !seen.has(hit.id) && byId.has(hit.id))
+		.map((hit): Candidate => {
+			const pattern = byId.get(hit.id) as PatternRecord;
+			return {
+				exact: false,
+				id: pattern.id,
+				title: pattern.title,
+				kind: pattern.kind,
+				tier: pattern.tier,
+				score: 0,
+				strength: 'weak',
+				evidence: 'semantic',
+				matched: [],
+				complete: false,
+				synonyms: [],
+				keywordShare: 0,
+				similarity: hit.similarity,
+			};
+		});
+	return [...lexical, ...meaningOnly].slice(0, limit);
 }
 
 // ── Selection ────────────────────────────────────────────────────────────────
@@ -135,30 +242,93 @@ export function discover(registry: Registry, request: string, limit = 5): Candid
  * ambiguous — unless one already adopts the other (asking for a part names the whole's need).
  */
 export const AMBIGUITY_RATIO = 0.75;
+/** How many candidates an unresolved request offers for recovery. */
+export const RECOVERY_CANDIDATES = 5;
 const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	EVIDENCE_ORDER.findIndex(
 		([evidence, complete]) =>
-			evidence === candidate.evidence && (complete === candidate.complete || evidence === 'text'),
+			evidence === candidate.evidence &&
+			(complete === candidate.complete || evidence === 'text' || evidence === 'semantic' || evidence === 'overlap'),
 	);
+
+/**
+ * Evidence that may authorize automatic adoption (Slice 4.1): the record's own name or a
+ * capability it declares (literally or through a technical synonym), or a contextual keyword the
+ * request says in full. A description match or a semantic match is a candidate, never an owner.
+ */
+function authorizes(candidate: Candidate): boolean {
+	if (candidate.exact) return true;
+	if (candidate.strength === 'weak') return false;
+	if (candidate.evidence === 'name' || candidate.evidence === 'capability') return true;
+	if (candidate.evidence === 'overlap') return candidate.strength === 'strong';
+	// A contextual keyword authorizes only when it is most of what the request says.
+	return candidate.evidence === 'keyword' && candidate.complete && candidate.keywordShare >= 0.5;
+}
+
+/** Strongest evidence first, then score; semantic-only candidates last, by similarity. */
+function byEvidence(a: Candidate, b: Candidate): number {
+	return (
+		Number(b.exact) - Number(a.exact) ||
+		rankOf(a) - rankOf(b) ||
+		// The request's own words before a synonym's, at the same evidence class.
+		Number(a.synonyms.length > 0 && a.evidence !== 'text') - Number(b.synonyms.length > 0 && b.evidence !== 'text') ||
+		b.score - a.score ||
+		(b.similarity ?? 0) - (a.similarity ?? 0) ||
+		(a.id < b.id ? -1 : 1)
+	);
+}
+
+/**
+ * The order candidates are offered in — the ranking discovery is measured on (Slice 4.1): records
+ * whose evidence may authorize adoption first (strongest evidence, then score), then the rest by
+ * lexical score interleaved with semantic candidates by similarity.
+ */
+export function rankCandidates(all: readonly Candidate[]): Candidate[] {
+	const owners = all.filter(authorizes).sort(byEvidence);
+	const rest = all.filter((candidate) => !authorizes(candidate));
+	const lexical = rest.filter((candidate) => candidate.evidence !== 'semantic');
+	const semantic = rest
+		.filter((candidate) => candidate.similarity !== undefined)
+		.sort((a, b) => (b.similarity ?? 0) - (a.similarity ?? 0));
+	const out: Candidate[] = [...owners];
+	const seen = new Set(out.map((candidate) => candidate.id));
+	for (let i = 0; i < lexical.length || i < semantic.length; i++) {
+		for (const candidate of [lexical[i], semantic[i]]) {
+			if (candidate && !seen.has(candidate.id)) {
+				seen.add(candidate.id);
+				out.push(candidate);
+			}
+		}
+	}
+	return out;
+}
 
 export type Selection =
 	| { request: string; status: 'selected'; chosen: Candidate; reason: string }
+	/** Several records match with equally strong ownership evidence. */
 	| { request: string; status: 'ambiguous'; candidates: Candidate[]; reason: string }
-	| { request: string; status: 'unmatched'; closest: Candidate | null; reason: string };
+	/** Candidates exist, but none names the request or declares it: related, not established. */
+	| { request: string; status: 'insufficient'; candidates: Candidate[]; reason: string }
+	/** Nothing in the registry relates to the request. */
+	| { request: string; status: 'unmatched'; candidates: []; reason: string };
 
-export function select(registry: Registry, request: string): Selection {
-	const all = discover(registry, request);
-	const eligible = all.filter((candidate) => candidate.strength !== 'weak');
-	// The strongest evidence first — a declared capability outranks a louder keyword match — then score.
-	const [best, ...rest] = [...eligible].sort(
-		(a, b) => Number(b.exact) - Number(a.exact) || rankOf(a) - rankOf(b) || b.score - a.score || (a.id < b.id ? -1 : 1),
-	);
+export function select(registry: Registry, request: string, semantic?: SemanticHits): Selection {
+	const all = discover(registry, request, Number.POSITIVE_INFINITY, semantic);
+	if (all.length === 0) {
+		return { request, status: 'unmatched', candidates: [], reason: 'nothing in the registry relates to it' };
+	}
+	const [best, ...rest] = all.filter(authorizes).sort(byEvidence);
 	if (!best) {
+		const candidates = rankCandidates(all).slice(0, RECOVERY_CANDIDATES);
 		return {
 			request,
-			status: 'unmatched',
-			closest: all[0] ?? null,
-			reason: all[0] ? 'only weak overlaps: no record answers the whole request' : 'nothing in the registry matches',
+			status: 'insufficient',
+			candidates,
+			reason:
+				candidates.length > 0 &&
+				candidates.every((candidate) => candidate.evidence === 'semantic' || candidate.evidence === 'text')
+					? 'no record names it or declares it as a capability; these only describe or mean something similar'
+					: 'no record names it or declares it as a capability with enough of the request matched; these are related',
 		};
 	}
 	const graph = graphOf(registry);
@@ -170,16 +340,6 @@ export function select(registry: Registry, request: string): Selection {
 			!adopts(best.id, other.id) &&
 			!adopts(other.id, best.id),
 	);
-	// Matched only on descriptions, with company: nothing names the request — say so instead of guessing.
-	if (!best.exact && best.evidence === 'text' && best.strength !== 'strong' && rest.length > 0) {
-		return {
-			request,
-			status: 'ambiguous',
-			candidates: [best, ...rest].slice(0, 4),
-			reason:
-				'no record names it or declares it as a capability or keyword, and the best description match covers only part of the request',
-		};
-	}
 	// When the leader stands on another record that declares the same evidence, that record is
 	// what provides it: the request names the part, and the whole would only add what it builds on.
 	if (!best.exact && rivals.length === 0) {
@@ -191,7 +351,7 @@ export function select(registry: Registry, request: string): Selection {
 				request,
 				status: 'selected',
 				chosen: part,
-				reason: `its ${part.evidence === 'capability' ? `declared capability "${part.matched[0]}"` : part.evidence} matches; \`${best.id}\` matches as well but builds on it, so this record is what provides it`,
+				reason: `${evidenceText(part)} matches; \`${best.id}\` matches as well but builds on it, so this record is what provides it`,
 			};
 		}
 	}
@@ -202,18 +362,34 @@ export function select(registry: Registry, request: string): Selection {
 			chosen: best,
 			reason: best.exact
 				? 'the request is its exact id or title'
-				: `${best.evidence === 'name' ? 'its name' : best.evidence === 'capability' ? `its declared capability "${best.matched[0]}"` : best.evidence === 'keyword' ? `its keyword "${best.matched[0]}"` : 'its description'} matches, and no other record matches with evidence as strong`,
+				: `${evidenceText(best)} matches, and no other record matches with evidence as strong`,
 		};
 	}
 	return {
 		request,
 		status: 'ambiguous',
-		candidates: [best, ...rivals].slice(0, 4),
+		candidates: [best, ...rivals].slice(0, RECOVERY_CANDIDATES),
 		reason: `${rivals.length + 1} records match about equally (${[best, ...rivals]
-			.slice(0, 4)
+			.slice(0, RECOVERY_CANDIDATES)
 			.map((candidate) => `${candidate.id}: ${candidate.evidence}`)
 			.join(', ')}) and none adopts another`,
 	};
+}
+
+function evidenceText(candidate: Candidate): string {
+	const via = candidate.synonyms.length > 0 ? ` (through the synonym ${candidate.synonyms.join(', ')})` : '';
+	switch (candidate.evidence) {
+		case 'name':
+			return `its name${via}`;
+		case 'capability':
+			return `its declared capability "${candidate.matched[0]}"${via}`;
+		case 'keyword':
+			return `its keyword "${candidate.matched[0]}"${via}`;
+		case 'overlap':
+			return `most of the request is in its own name and capabilities (${candidate.matched.join(', ')})`;
+		default:
+			return 'its description';
+	}
 }
 
 // ── Assembly ─────────────────────────────────────────────────────────────────

@@ -57,7 +57,10 @@ const PROFILE_SCHEMA = {
 	properties: Object.fromEntries(
 		WORKLOAD_FACTOR_IDS.map((factor) => [
 			factor,
-			{ type: 'string', enum: [UNKNOWN, ...WORKLOAD_FACTORS[factor]], description: WORKLOAD_FACTOR_LABELS[factor] },
+			// The factor's name says what it is; a label is sent only where it adds meaning (Slice 4.1 trim).
+			factor === 'dataOrigin'
+				? { type: 'string', enum: [UNKNOWN, ...WORKLOAD_FACTORS[factor]], description: WORKLOAD_FACTOR_LABELS[factor] }
+				: { type: 'string', enum: [UNKNOWN, ...WORKLOAD_FACTORS[factor]] },
 		]),
 	),
 };
@@ -66,7 +69,7 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 	{
 		name: 'explore_architecture',
 		description:
-			'Recommend an architecture for a workload — deterministic decision records, no inference: for each decision (where compute runs, runtime, interaction style, data store, processing locality, deployment shape, acceleration) the chosen approach, the rule that chose it, the alternatives and why they lost, missing information, evidence kinds and the patterns to emulate. Unknown factors stay unknown.',
+			'Recommend an architecture for a workload as deterministic decision records (compute placement, runtime, interaction, data store, locality, deployment, acceleration): the chosen approach, the rule that chose it, the alternatives and why they lost, missing information and patterns to emulate. Unknown factors stay unknown.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -89,7 +92,7 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 	{
 		name: 'check_architecture',
 		description:
-			'Statically check an architecture model — deterministic rules, nothing executed or measured: secrets exposed to clients, unauthenticated trust boundaries, CPU work on the main thread, long-running work in requests, incompatible protocols, missing failure handling, shared data ownership, unjustified services. Each finding has a severity (error, warning, unknown, recommendation), the constraint, a fix and patterns. Security findings are reported apart.',
+			'Statically check an architecture model with deterministic rules (exposed secrets, unauthenticated boundaries, main-thread CPU, long work in requests, protocol mismatch, missing failure handling, shared ownership, unjustified services). Each finding: severity, constraint, fix, patterns; security apart.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,

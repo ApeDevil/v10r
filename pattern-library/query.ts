@@ -29,6 +29,7 @@ import {
 	type Plan,
 	type PlanStep,
 	type Selection,
+	type SemanticHits,
 	select as selectRecord,
 } from './planner.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
@@ -69,11 +70,13 @@ const CARDS_BUDGET_CHARS = 36_000;
  * them (`INFRASTRUCTURE_NEEDS`). Absent means unknown — rows then state needs without a verdict;
  * present, every step says whether the target has what it needs, its dependencies' needs included.
  */
+// The vocabulary is listed once, in target_infra's description, not as an enum on both lists:
+// the handler validates every word and names the vocabulary when one is wrong (Slice 4.1 trim).
 const TARGET_INFRA_SCHEMA = {
 	type: 'array',
-	items: { type: 'string', enum: TARGET_INFRA_WORDS },
-	description:
-		'What the target project HAS — capabilities or technologies, e.g. ["relational-db"] or ["postgres", "redis"] ([] = none); each step then says whether it fits.',
+	items: { type: 'string', maxLength: MAX_ARG_CHARS },
+	maxItems: TARGET_INFRA_WORDS.length,
+	description: `What the target HAS ([] = none); each step then says whether it fits. Words: ${TARGET_INFRA_WORDS.join(', ')}.`,
 };
 
 const PLAN_DETAILS = ['compact', 'full'] as const;
@@ -129,7 +132,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
 					description:
-						'Natural-language or keyword query describing the capability you are looking for — e.g. "background jobs", "approval gate for AI tools", "grounded answers over a corpus".',
+						'The capability, feature or concept you need, in words — e.g. "background jobs", "approval gate for AI tools".',
 				},
 				limit: {
 					type: 'integer',
@@ -166,7 +169,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 				id: {
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
-					description: 'Exact pattern id from search_patterns results, e.g. "layered-rag" or "multi-client-core".',
+					description: 'Exact pattern id, e.g. "layered-rag".',
 				},
 				ids: {
 					type: 'array',
@@ -196,7 +199,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
 					description:
-						'Repo-relative path from a pattern card, e.g. "src/lib/server/ai/tools/index.ts" — a "#heading" suffix as cards print it reads that section. Absolute paths, ".." traversal and secret files (.env, *.pem, .git/, node_modules/) are rejected.',
+						'Repo-relative path from a pattern card, e.g. "src/lib/server/ai/tools/index.ts"; a "#heading" suffix reads that section. Absolute, ".." and secret paths are rejected.',
 				},
 				section: {
 					type: 'string',
@@ -237,7 +240,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'recommend_emulation_plan',
 		description:
-			'Plan an emulation in three explained stages: discovery and selection turn each capability into one record (or report it ambiguous, with candidates and a recovery call — nothing is guessed), canonical "ids" skip both, and assembly deterministically adds prerequisites, constituents, specializations, principles, assumptions, infrastructure, pins, order and the reason for every step. Patterns are implemented, workflows performed, principles applied (never steps). Conditional constituents stay open decisions until "conditions" settles them by id; optional ones are adopted only via "select" or an explicit request. Compact by default.',
+			'Plan an emulation. Each capability is selected only on a record\'s name or declared capability; otherwise it is reported ambiguous or not enough evidence, with candidates and a recovery call — nothing is guessed. Canonical "ids" skip selection. Assembly is deterministic: prerequisites, constituents, principles, infrastructure, pins, order and a reason per step. Conditional parts stay open until "conditions" settles them; optional ones need "select".',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -247,7 +250,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					items: { type: 'string', maxLength: MAX_ARG_CHARS },
 					minItems: 1,
 					maxItems: MAX_CAPABILITIES,
-					description: `What the target needs, in words (1-${MAX_CAPABILITIES}) — e.g. ["grounded answers", "background jobs"]. Each is selected separately and the selection explained.`,
+					description: `What the target needs, in words (1-${MAX_CAPABILITIES}) — e.g. ["grounded answers"]. Each is selected separately, with its evidence.`,
 				},
 				ids: {
 					type: 'array',
@@ -255,7 +258,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					minItems: 1,
 					maxItems: MAX_CAPABILITIES,
 					description:
-						'Canonical record ids to plan exactly (from search_patterns or get_pattern): validated, never aliased; unknown ids are reported. With capabilities, both sets of roots are planned together and shared parts appear once.',
+						'Canonical ids to plan exactly (with capabilities too: planned together, shared parts once). Unknown ids are reported, never aliased.',
 				},
 				conditions: {
 					type: 'array',
@@ -274,7 +277,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 						required: ['id', 'state'],
 					},
 					description:
-						'Settled conditions, by the id a plan prints; leave unknown ones out. A satisfied condition makes a conditional constituent or need required; it never adopts an optional one.',
+						'Settled conditions, by the id a plan prints. Satisfied makes a conditional part or need required; it never adopts an optional one.',
 				},
 				select: {
 					type: 'array',
@@ -286,15 +289,15 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'array',
 					items: { type: 'string', maxLength: MAX_ARG_CHARS },
 					maxItems: MAX_CAPABILITIES,
-					description:
-						'Record ids the target refuses; a step that requires one is reported as a conflict, never dropped silently.',
+					description: 'Ids the target refuses; a step requiring one is reported as a conflict.',
 				},
 				target_infra: TARGET_INFRA_SCHEMA,
 				target_lacks: {
 					type: 'array',
-					items: { type: 'string', enum: TARGET_INFRA_WORDS },
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					maxItems: TARGET_INFRA_WORDS.length,
 					description:
-						'Infrastructure the target is known NOT to have. Steps that require it are reported blocked, with what stands on them. A need in neither list is unknown, never assumed absent.',
+						'What the target is known NOT to have (target_infra words): steps needing it are reported blocked. A need in neither list is unknown.',
 				},
 				target_has: {
 					type: 'array',
@@ -306,8 +309,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					enum: PLAN_DETAILS,
 					default: 'compact',
-					description:
-						'compact (default) = steps, reasons, fitness and every decision; full adds docs, code, tests and invariants per step.',
+					description: 'full adds docs, code, tests and invariants per step.',
 				},
 			},
 		},
@@ -326,8 +328,9 @@ export const QUERY_WORKFLOW =
 	"each record's requirements and headline contraindication; weak-only means no record covers it), trace_capability " +
 	'(owners of a capability first, then related records), explore_patterns (the relationship graph). Select: get_pattern ' +
 	'for cards (ids for several, sections for part of one; invariants MUST hold when emulating) and choose canonical ids. ' +
-	'Assemble: recommend_emulation_plan with "ids" for an exact, deterministic plan (or "capabilities" — each selected ' +
-	'and explained, an ambiguous one returned with candidates); settle open conditions with "conditions" by the ids it ' +
+	"For a natural-language request, split it into capabilities, search each, read the likely cards' fitness and choose " +
+	'ids yourself. Assemble: recommend_emulation_plan with "ids" for an exact, deterministic plan (or "capabilities" — ' +
+	'each selected only on name or declared-capability evidence, otherwise returned with candidates to read); settle open conditions with "conditions" by the ids it ' +
 	'prints, adopt optional parts with "select", describe the target with target_infra / target_lacks / target_has. ' +
 	'Patterns are implemented, workflows performed, principles applied (never steps). get_file_excerpt for exact evidence ' +
 	'(section = one heading or declaration); validate_snippet to check code you wrote (loop until clean); ' +
@@ -904,9 +907,27 @@ function selectionLine(selection: Selection): string {
 		return `"${selection.request}" → \`${chosen.id}\` (${chosen.kind}, ${chosen.tier}): ${selection.reason}.`;
 	}
 	if (selection.status === 'ambiguous') {
-		return `"${selection.request}" → **ambiguous**, nothing adopted for it: ${selection.reason}. Candidates: ${selection.candidates.map((candidate) => `\`${candidate.id}\` (${candidate.evidence}${candidate.matched.length > 0 ? `: ${candidate.matched.slice(0, 2).join(', ')}` : ''})`).join(', ')}. Recover: call again with "ids" naming the one you mean.`;
+		return `"${selection.request}" → **ambiguous**, nothing adopted for it: ${selection.reason}. Candidates: ${candidateList(selection.candidates)}. Recover: read them (get_pattern with ids, sections ["fitness"]) and call again with "ids" naming the one you mean.`;
 	}
-	return `"${selection.request}" → **unmatched**: ${selection.reason}${selection.closest ? ` (closest weak overlap: \`${selection.closest.id}\`)` : ''}. Cover it manually, or search with other terms.`;
+	if (selection.status === 'insufficient') {
+		return `"${selection.request}" → **not enough evidence**, nothing adopted for it: ${selection.reason}. Candidates: ${candidateList(selection.candidates)}. Recover: read the likely ones (get_pattern with ids, sections ["fitness"]), then call again with "ids"; or rephrase with the technical term.`;
+	}
+	return `"${selection.request}" → **unmatched**: ${selection.reason}. The registry may not cover it: build it without a pattern, or search with other terms.`;
+}
+
+/** Candidates with what each matched on: the evidence an agent decides with. */
+function candidateList(candidates: readonly Candidate[]): string {
+	return candidates
+		.map((candidate) => {
+			const evidence =
+				candidate.evidence === 'semantic'
+					? `meaning, similarity ${candidate.similarity?.toFixed(2)}`
+					: candidate.evidence === 'text'
+						? `description${candidate.similarity !== undefined ? `, similarity ${candidate.similarity.toFixed(2)}` : ''}`
+						: `${candidate.evidence}${candidate.matched.length > 0 ? `: ${candidate.matched.slice(0, 2).join(', ')}` : ''}`;
+			return `\`${candidate.id}\` (${evidence})`;
+		})
+		.join(', ');
 }
 
 /** Why a step is in the plan, every reason kept, the causes first and context after. */
@@ -1076,7 +1097,19 @@ const PLAN_EXAMPLE: NextAction = {
 	why: 'a well-formed example call.',
 };
 
-export function recommendPlan(registry: Registry, args: Record<string, unknown>): QueryOutcome {
+/**
+ * Optional discovery lanes a caller with more infrastructure can add (Slice 4.1). A semantic lane
+ * contributes candidates per request; it never authorizes adoption. The offline MCP passes none.
+ */
+export interface DiscoveryLanes {
+	semantic?: (request: string) => SemanticHits | undefined;
+}
+
+export function recommendPlan(
+	registry: Registry,
+	args: Record<string, unknown>,
+	lanes: DiscoveryLanes = {},
+): QueryOutcome {
 	const capabilities = stringList(args.capabilities, MAX_CAPABILITIES);
 	// Ids are a set: the plan is the same whatever order they are given in.
 	const listed = stringList(args.ids, MAX_CAPABILITIES);
@@ -1134,7 +1167,9 @@ export function recommendPlan(registry: Registry, args: Record<string, unknown>)
 
 	// Ids are validated, never resolved: an unknown or retired id is reported, not aliased.
 	const unknownIds = (ids as string[]).filter((id) => !byId.has(id));
-	const selections = (capabilities as string[]).map((capability) => selectRecord(registry, capability));
+	const selections = (capabilities as string[]).map((capability) =>
+		selectRecord(registry, capability, lanes.semantic?.(capability)),
+	);
 	const roots = new Map<string, string[]>();
 	for (const id of ids as string[]) if (byId.has(id)) roots.set(id, [...(roots.get(id) ?? []), 'id']);
 	for (const selection of selections) {
@@ -1144,11 +1179,11 @@ export function recommendPlan(registry: Registry, args: Record<string, unknown>)
 	}
 	if (roots.size === 0) {
 		if (unknownIds.length > 0 && selections.length === 0) return unknownIdsOutcome(registry, unknownIds);
-		const ambiguous = selections.filter((selection) => selection.status === 'ambiguous');
+		const ambiguous = selections.filter(
+			(selection) => selection.status === 'ambiguous' || selection.status === 'insufficient',
+		);
 		if (ambiguous.length === 0) {
-			const closest = selections.flatMap((selection) =>
-				selection.status === 'unmatched' && selection.closest ? [selection.closest.id] : [],
-			);
+			const closest: string[] = [];
 			return failure(
 				[
 					`No record matches ${selections.map((selection) => `"${selection.request}"`).join(', ')}.`,

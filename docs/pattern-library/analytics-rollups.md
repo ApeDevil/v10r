@@ -39,6 +39,10 @@ Two scheduled jobs aggregate yesterday's events into a daily_page_stats table an
 
 - [Jobs and scheduling](/docs/pattern-library/job-scheduling) — Rollups and retention windows run as registered jobs.
 
+**References (context only, never a step)**
+
+- [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — The general retention policy; this record enforces only the analytics tables' own windows (60-180 days) beside the daily rollup.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.

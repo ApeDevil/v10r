@@ -45,7 +45,8 @@ Session-based authentication through Better Auth using a magic link and OTP code
 - [MCP authorization](/docs/pattern-library/mcp-authorization)
 - [Session lifecycle UI](/docs/pattern-library/session-lifecycle-ui)
 - [Auth forms](/docs/pattern-library/auth-forms)
-- [Passkeys & step-up TOTP](/docs/pattern-library/passkeys)
+- [Passkeys](/docs/pattern-library/passkeys)
+- [Step-up verification](/docs/pattern-library/step-up-verification)
 
 **Referenced by**
 

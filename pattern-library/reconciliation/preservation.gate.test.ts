@@ -42,9 +42,15 @@ import {
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
-/** A record as the manifest snapshots it: the format-4 shape, with `depends_on`. */
+/**
+ * A record as the manifest snapshots it: the format-4 shape, with `depends_on` — or, for a
+ * `slice-4` snapshot (a Slice 4.1 split of a current record), the format-5 shape with typed
+ * relationships instead.
+ */
 type SnapshotRecord = Omit<PatternRecord, 'builds_on' | 'composes' | 'specializes' | 'references'> & {
-	depends_on: string[];
+	depends_on?: string[];
+	builds_on?: { id: string }[];
+	composes?: { id: string }[];
 	requires?: string[];
 };
 
@@ -60,7 +66,7 @@ interface ManifestEntry {
 	alsoTarget?: string;
 	action: 'rename' | 'rename+reclassify' | 'merge' | 'retire' | 'split';
 	reason: string;
-	recordState: 'slice-1' | 'corrected-before-reconciliation';
+	recordState: 'slice-1' | 'corrected-before-reconciliation' | 'slice-4';
 	historical?: { commit: string; differences: { field: string; slice1: unknown; reason: string }[] };
 	dropped: Correction[];
 	reclassified?: (Correction & { to: string; class: string })[];
@@ -275,7 +281,9 @@ function items(entry: ManifestEntry): Item[] {
 		...record.alternatives.map(alternativeItem),
 		...record.needs.map(needItem),
 		...(maturity ? [maturity] : []),
-		...record.depends_on.map((to) => relationshipItem(record.id, to)),
+		...(record.depends_on ?? []).map((to) => relationshipItem(record.id, to)),
+		// A format-5 snapshot: its adoption relationships must survive on a target.
+		...[...(record.builds_on ?? []), ...(record.composes ?? [])].map((edge) => relationshipItem(record.id, edge.id)),
 		...(['summary', 'when_to_use'] as const).map(
 			(field): Item => ({
 				field,
@@ -315,6 +323,20 @@ function reclassificationHolds(
 	return false;
 }
 
+/**
+ * Knowledge keeps flowing: when a target was itself split later (a `split` entry whose previous id
+ * is that target), what reached the target may now live on the record split from it.
+ */
+function onward(ids: string[]): string[] {
+	const reached = new Set(ids);
+	for (const id of ids) {
+		for (const later of manifest.entries) {
+			if (later.action === 'split' && later.previousId === id && later.alsoTarget) reached.add(later.alsoTarget);
+		}
+	}
+	return [...reached];
+}
+
 describe('reconciliation manifest', () => {
 	it('names an existing target for every entry, and no previous id survives in the registry', () => {
 		for (const entry of manifest.entries) {
@@ -333,7 +355,7 @@ describe('reconciliation manifest', () => {
 
 	it('says which state each snapshot is, and explains every pre-reconciliation correction', () => {
 		for (const entry of manifest.entries) {
-			expect(['slice-1', 'corrected-before-reconciliation'], entry.previousId).toContain(entry.recordState);
+			expect(['slice-1', 'corrected-before-reconciliation', 'slice-4'], entry.previousId).toContain(entry.recordState);
 			expect(entry.recordState === 'corrected-before-reconciliation', entry.previousId).toBe(
 				entry.historical !== undefined,
 			);
@@ -383,11 +405,17 @@ describe('reconciliation manifest', () => {
 
 	for (const entry of manifest.entries) {
 		it(`${entry.previousId} (${entry.action} → ${entry.target}) loses no knowledge`, () => {
-			const targets = [entry.target, entry.alsoTarget]
-				.filter((id): id is string => typeof id === 'string')
-				.map((id) => byId.get(id) as PatternRecord);
+			const targets = onward([entry.target, entry.alsoTarget].filter((id): id is string => typeof id === 'string')).map(
+				(id) => byId.get(id) as PatternRecord,
+			);
+			// A later split of a target records its own corrections; they apply to what reached it.
+			const laterSplits = manifest.entries.filter(
+				(later) => later !== entry && later.action === 'split' && later.previousId === entry.target,
+			);
 			const corrected = (field: string, value: string) =>
-				entry.dropped.some((dropped) => dropped.field === field && dropped.value === value) ||
+				[entry, ...laterSplits].some((source) =>
+					source.dropped.some((dropped) => dropped.field === field && dropped.value === value),
+				) ||
 				(entry.reclassified ?? []).some(
 					(correction) =>
 						correction.field === field && correction.value === value && reclassificationHolds(correction, targets),

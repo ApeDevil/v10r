@@ -42,6 +42,10 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Rollup & cleanup jobs](/docs/pattern-library/analytics-rollups)
+
 
 ---
 

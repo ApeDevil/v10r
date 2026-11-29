@@ -149,7 +149,7 @@
 			"id": "h25",
 			"query": "WebAuthn plus step-up re-auth",
 			"relevant": ["passkeys"],
-			"acceptable": ["session-lifecycle-ui"]
+			"acceptable": ["session-lifecycle-ui", "step-up-verification"]
 		},
 		{
 			"id": "h26",

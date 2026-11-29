@@ -9344,7 +9344,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "middleware hook",
+					"reason": "Slice 4.1 (2026-11-29): misleading ownership — the collector is one stage of the hook chain, it does not provide middleware hooks (middleware-hook-chain does); replaced by 'first-party pageview collection'"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-pageview-hook",
@@ -9578,7 +9584,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "data retention",
+					"reason": "Slice 4.1 (2026-11-29): misleading ownership — the general retention policy is data-retention's; this record enforces analytics-only windows, now 'analytics retention windows', and references data-retention"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-rollup-cleanup",
@@ -11299,6 +11311,135 @@
 				"mcp/server.bundle.js, mcp/public-excerpts.snapshot.json (generated)"
 			],
 			"recordState": "slice-1"
+		},
+		{
+			"previousId": "passkeys",
+			"target": "passkeys",
+			"alsoTarget": "step-up-verification",
+			"action": "split",
+			"class": "two adoption scenarios",
+			"kind": "pattern",
+			"reason": "Slice 4.1 review (2026-11-29) of the independent evaluator's finding: the record conflated a first-factor credential (WebAuthn passkeys, which needs no key-value store) with step-up verification (TOTP re-verification gated by a Redis freshness stamp). src/lib/server/auth/step-up.ts fails closed in production whenever Redis is unavailable, on one instance as on many, so the key-value store is a required need of step-up, never a conditional one; passkey sign-in has no such need. passkeys keeps the credential; step-up-verification owns the gate.",
+			"transferred": {
+				"step-up-verification": [
+					"capabilities: step-up totp",
+					"keywords: totp, step-up",
+					"code: src/lib/server/auth/step-up.ts, src/lib/components/composites/step-up-dialog",
+					"showcases: /account/security",
+					"needs: key-value-store (now required: the gate fails closed), relational-db, email-delivery implementation",
+					"risk: the Redis-backed step-up gate"
+				]
+			},
+			"dropped": [
+				{
+					"field": "needs",
+					"value": "key-value-store",
+					"reason": "level conditional → required, and moved: the step-up gate (src/lib/server/auth/step-up.ts) fails closed without Redis even on one instance, so step-up-verification needs the key-value store at required level; passkey sign-in does not need it"
+				},
+				{
+					"field": "title",
+					"value": "Passkeys & step-up TOTP",
+					"reason": "split: the title named both concepts; each record now names its own (Passkeys, Step-up verification)"
+				},
+				{
+					"field": "summary",
+					"value": "WebAuthn passkeys serve as a phishing-resistant first-factor sign-in credential, while TOTP is repurposed as a step-up check before sensitive actions, gated by a Redis freshness stamp.",
+					"reason": "split: the passkey half is the passkeys summary, the step-up half (sharpened: fails closed in production) is the step-up-verification summary"
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use passkeys to harden sign-in and step-up TOTP to re-verify identity right before a sensitive action like disabling 2FA.",
+					"reason": "split: each half is the when_to_use of its record"
+				},
+				{
+					"field": "code",
+					"value": "src/lib/server/auth/step-up.ts",
+					"reason": "moved to step-up-verification, the record that owns the gate"
+				},
+				{
+					"field": "code",
+					"value": "src/lib/components/composites/step-up-dialog",
+					"reason": "moved to step-up-verification"
+				},
+				{
+					"field": "risk",
+					"value": "medium — security-critical auth factor, Redis-backed step-up gate",
+					"reason": "split: passkeys keeps the security-critical credential risk, step-up-verification the gate's"
+				}
+			],
+			"relationships": [
+				"step-up-verification builds on passwordless-auth (the session it re-verifies) and references passkeys; passkeys keeps its foundation passwordless-auth"
+			],
+			"consumersUpdated": [
+				"pattern-library/registry.json",
+				"pattern-library/bench/holdout-queries.json (h25: step-up-verification acceptable, the query names both concepts)"
+			],
+			"record": {
+				"id": "passkeys",
+				"kind": "pattern",
+				"tier": "light",
+				"title": "Passkeys & step-up TOTP",
+				"category": "identity",
+				"summary": "WebAuthn passkeys serve as a phishing-resistant first-factor sign-in credential, while TOTP is repurposed as a step-up check before sensitive actions, gated by a Redis freshness stamp.",
+				"when_to_use": "Use passkeys to harden sign-in and step-up TOTP to re-verify identity right before a sensitive action like disabling 2FA.",
+				"avoid_when": [],
+				"alternatives": [],
+				"needs": [
+					"relational-db",
+					{
+						"need": "email-delivery",
+						"level": "implementation",
+						"why": "factor-change notices are sent by the auth module it lives in"
+					},
+					{
+						"need": "key-value-store",
+						"level": "conditional",
+						"when": "step-up stamps must hold across instances"
+					}
+				],
+				"capabilities": ["passkeys", "step-up totp"],
+				"keywords": ["webauthn", "totp", "step-up", "mfa"],
+				"builds_on": [
+					{
+						"id": "passwordless-auth",
+						"why": "Passkeys are another first-factor credential on the same session layer."
+					}
+				],
+				"composes": [],
+				"specializes": null,
+				"references": [],
+				"docs": [
+					{
+						"path": "docs/blueprint/auth.md"
+					}
+				],
+				"code": [
+					{
+						"path": "src/lib/server/auth/step-up.ts"
+					},
+					{
+						"path": "src/lib/server/auth/factor-changes.ts"
+					},
+					{
+						"path": "src/lib/components/composites/step-up-dialog",
+						"kind": "dir"
+					}
+				],
+				"tests": [],
+				"showcases": [
+					{
+						"path": "/account/security",
+						"kind": "approute"
+					}
+				],
+				"invariants": [],
+				"emulation_notes": [],
+				"risk": "medium — security-critical auth factor, Redis-backed step-up gate",
+				"maturity": "proven",
+				"verifiedAt": "2026-08-20",
+				"verifiedSha": "1a130d67"
+			},
+			"recordState": "slice-4"
 		}
 	]
 }

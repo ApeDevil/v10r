@@ -30,14 +30,14 @@ const MAX_HUBS = 5;
 export const EXPLORE_PATTERNS_TOOL: ToolDef = {
 	name: EXPLORE_PATTERNS_TOOL_NAME,
 	description:
-		"Explore the pattern library's relationship graph. With `id`: that pattern's maturity, infrastructure needs by level, an invariants summary, everything adopting it builds (foundations and required constituents, transitively, in adoption order), its conditional and optional constituents, its generalization and references, and every pattern that builds on or contains it, with a docs link. Without `id`: the patterns in adoption relationships, by category, and the hubs. Read-only. Hosts that support MCP Apps render it as an interactive explorer; every other client gets the same answer as text.",
+		"Explore the pattern library's relationship graph. With `id`: maturity, needs by level, invariants summary, what adopting it builds (in order), its conditional and optional constituents, generalization, references and dependents. Without `id`: the adoption graph by category, and the hubs. MCP Apps hosts render an interactive explorer; others get the same answer as text.",
 	inputSchema: {
 		type: 'object',
 		properties: {
 			id: {
 				type: 'string',
 				maxLength: MAX_ARG_CHARS,
-				description: 'A pattern id, e.g. "multi-client-core". Omit for the overview.',
+				description: 'A pattern id; omit for the overview.',
 			},
 		},
 		additionalProperties: false,

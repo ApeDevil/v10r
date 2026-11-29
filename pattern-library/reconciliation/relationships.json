@@ -1,5 +1,5 @@
 {
-	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship).",
+	"note": "Slice 3 relationship migration (2026-11-28, Pattern Ontology Engineering). One entry per Slice 2 depends_on edge (before: depends_on) and per relationship that did not exist as an edge before (before: none). after.type is builds_on, composes (with level and when), specializes, references, or none with the home the knowledge moved to (assumption, alternative, decision catalogue, inherited). Edges were judged from the reconciled records, not translated mechanically. Ids are the Slice 2 ids (unchanged in Slice 3). Slice 4 revisions carry \"revised\": {slice, previously} with the evidence in why; \"inherited\" means the target is reached through the record's adoption closure (a foundation's or a generalization's relationship). Slice 4.1 (2026-11-29) adds seven relationships confirmed on code after the independent evaluation questioned them (funnels, pageview-collector, analytics-rollups, the passkeys/step-up split); each carries its evidence in why.",
 	"baseCommit": "786b603",
 	"entries": [
 		{
@@ -1363,6 +1363,69 @@
 				"type": "references"
 			},
 			"why": "One of the anti-abuse layers whose decisions it records."
+		},
+		{
+			"from": "funnels",
+			"to": "pageview-collector",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Funnel steps count pageview events keyed by session over human-confirmed sessions (src/lib/server/db/analytics/aggregations.ts getFunnelSteps); the session-keyed pageview stream is the contract, and a target's own collector satisfies it. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "pageview-collector",
+			"to": "consent-gated-sessions",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "collector.hook.ts derives the session id through consent.ts (hasConsent, deriveCookielessSessionId). Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "pageview-collector",
+			"to": "critical-path-deferred-tail",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "collector.hook.ts runs every write through deferAfterResponse. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "pageview-collector",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The per-IP collection limiter is created with onError 'open' (collector.hook.ts), so the fail-closed limiter contract and its required key-value store are not adopted; the store is an optional need of the collector. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "analytics-rollups",
+			"to": "data-retention",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Analytics retention windows are one application of the general retention policy, not the policy; the capability 'data retention' was renamed to 'analytics retention windows' so the general record owns it. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "step-up-verification",
+			"to": "passwordless-auth",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Step-up re-verifies a user who already holds a session from the passwordless session layer (split from passkeys). Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
+		},
+		{
+			"from": "step-up-verification",
+			"to": "passkeys",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The other second credential of the same account; both report through factor-changes.ts. Slice 4.1 (2026-11-29): confirmed on code after the independent evaluator questioned it."
 		}
 	]
 }

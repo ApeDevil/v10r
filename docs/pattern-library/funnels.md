@@ -34,6 +34,10 @@ Funnel conversion is computed as count(distinct session_id) per step in one grou
 
 ## Relationships
 
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Pageview collector hook](/docs/pattern-library/pageview-collector) — Funnel steps are counted from pageview events keyed by session, restricted to human-confirmed sessions (getFunnelSteps joins events to sessions on humanConfirmedAt); only the collector produces that data. The contract is the session-keyed pageview stream: a target's own equivalent collector satisfies it.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.

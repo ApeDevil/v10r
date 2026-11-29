@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, route guards, data aggregation, consent state, scheduled purge, pairing code, audit log, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 17 patterns, 1 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, route guards, data aggregation, consent state, scheduled purge, pairing code, audit log, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 18 patterns, 1 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5763b3ac186c316e"
+  registry-digest: "001742a041dc7f25"
   generated: "true"
 ---
 
@@ -37,7 +37,8 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - OAuth sign-in (`oauth-sign-in`, proven) — Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's built-in OAuth…
 - Route guards & per-route authorization (`route-guards`, proven) — Server-side guard functions that check a user's capability grants or admin status before allowing…
 - Grant requests (`grant-requests`, proven) — A request-approve-expire workflow where users request a named capability, an admin approves or…
-- Passkeys & step-up TOTP (`passkeys`, proven) — WebAuthn passkeys serve as a phishing-resistant first-factor sign-in credential, while TOTP is…
+- Passkeys (`passkeys`, proven) — WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the passwordless…
+- Step-up verification (`step-up-verification`, proven) — TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful…
 
 ### Anti-Abuse
 

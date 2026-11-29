@@ -69,6 +69,7 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 **Built on by**
 
+- [Pageview collector hook](/docs/pattern-library/pageview-collector)
 - [Stale-while-revalidate](/docs/pattern-library/stale-while-revalidate)
 
 

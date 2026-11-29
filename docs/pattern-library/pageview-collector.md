@@ -18,7 +18,7 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 **When to use:** Reach for it when first-party pageview logging needs to sit directly in the request hook chain instead of a third-party analytics script.
 
-**Needs:** required relational-db
+**Needs:** required relational-db · optional key-value-store
 
 ## Docs
 
@@ -34,9 +34,22 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 ## Relationships
 
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Consent-gated sessions](/docs/pattern-library/consent-gated-sessions) — The session id is the consent cookie under the analytics tier and the cookieless day-rotating hash otherwise (collector.hook.ts uses deriveCookielessSessionId and hasConsent from consent.ts).
+- [Critical path / deferred tail](/docs/pattern-library/critical-path-deferred-tail) — Every write runs after the response through deferAfterResponse, so collection never touches time to first byte.
+
+**References (context only, never a step)**
+
+- [Rate limiting](/docs/pattern-library/rate-limiting) — Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the fail-closed limiter's contract and its required key-value store do not apply.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Built on by**
+
+- [Funnels](/docs/pattern-library/funnels)
 
 
 ---
