@@ -10,6 +10,10 @@
 
 **When to use:** Use when a system reports findings a person will act on: aggregated external lookups, AI-proposed values, citations, verification grades, performance verdicts.
 
+**Capabilities:** coverage reporting · confidence vs acceptance · citation grounding status · machine-checkable maturity grade · targets vs ratchets · freshness tracking
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=evidence-status-dimensions)
+
 ## Avoid when
 
 - The value is internal and nobody reads it as evidence — a cache-hit flag needs no confidence model

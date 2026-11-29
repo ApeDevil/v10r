@@ -18,6 +18,10 @@ Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, au
 
 **When to use:** Use when adding or editing any user-facing translatable string.
 
+**Capabilities:** compiled messages · icu messageformat
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=translated-messages)
+
 ## Docs
 
 - [docs/blueprint/i18n.md](/docs/blueprint/i18n) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/i18n.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/i18n.md))

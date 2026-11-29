@@ -16,6 +16,10 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 **When to use:** Use whenever an operation performs secondary effects before returning. Not for a durable write that must be acknowledged before the response.
 
+**Capabilities:** deferred work · after-response execution · fire-and-forget · background effects
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=critical-path-deferred-tail)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Avoid when

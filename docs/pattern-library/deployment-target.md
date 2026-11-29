@@ -18,6 +18,10 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 **When to use:** Reach for it when configuring or switching the deployment adapter/target for the app.
 
+**Capabilities:** deployment configuration · adapter selection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=deployment-target)
+
 ## Docs
 
 - [docs/blueprint/deployment.md](/docs/blueprint/deployment) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/deployment.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/deployment.md))

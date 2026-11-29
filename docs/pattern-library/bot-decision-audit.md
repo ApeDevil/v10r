@@ -18,6 +18,10 @@ A shared Decision type and audit trail that lets the anti-abuse layers (captcha,
 
 **When to use:** Use when a new abuse-detection signal needs to plug into the shared decision and audit-logging pipeline.
 
+**Capabilities:** decision aggregation · audit logging
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=bot-decision-audit)
+
 ## Docs
 
 - `docs/blueprint/abuse/README.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/abuse/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/abuse/README.md))

@@ -16,6 +16,10 @@ A committed golden set of questions, each with the facts its recorded turn must 
 
 **When to use:** Use when prompts, retrieval, tools or models change often and unit tests mock the model, so quality regressions would ship unnoticed.
 
+**Capabilities:** ai evals · golden set · regression testing · deterministic grading · quality ratchet
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-eval-regression-suite)
+
 **Needs:** required llm-provider, relational-db (via turn-trace)
 
 ## Avoid when

@@ -10,6 +10,10 @@ Every action the assistant may take is one tool-catalogue entry with a risk (wha
 
 **When to use:** Use when an in-app assistant must operate live interface state (layout, focus, selection, navigation) as part of the same turn that reads or proposes changes to server data, and must report honestly whether the interface change happened.
 
+**Capabilities:** agent actions · client-side tools · frontend tool execution · cross-surface agent turn · ui automation by registered actions · action discovery · dynamic tool availability · execution confirmation
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agent-actions)
+
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 
 ## Avoid when

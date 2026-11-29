@@ -12,11 +12,15 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** medium — an authenticated, mutating surface behind the AI guard; deny-by-default export
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped) · **Risk:** medium — an authenticated, mutating surface behind the AI guard; deny-by-default export
 
 Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAgentInput is validated by the official schemas and mapped onto the surface's own request, the same orchestrator turn runs, and its stream is projected to AG-UI events under a deny-by-default export policy. Client actions are AG-UI frontend tools; server tool results replay only under a server-issued ticket; state and resume are refused, approvals stay on the approve route.
 
 **When to use:** Use when an AG-UI frontend must talk to an existing AI SDK agent.
+
+**Capabilities:** ag-ui · agent frontend events
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ag-ui-endpoint)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

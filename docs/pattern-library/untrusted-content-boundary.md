@@ -16,6 +16,10 @@ Every AI tool declares where its result comes from and whether it can send data 
 
 **When to use:** Use when an assistant reads content a user or third party wrote — files, retrieved documents, web pages, tool output — and can also act or answer with links.
 
+**Capabilities:** prompt injection defense · lethal trifecta · tool result wrapping · exfiltration control · untrusted content
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=untrusted-content-boundary)
+
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 
 ## Avoid when

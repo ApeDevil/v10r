@@ -18,6 +18,10 @@ Wizard (per-step schema validation), dynamic array fields, and dependent/cascadi
 
 **When to use:** Use when a form spans multiple steps, has user-added repeating fields, or has fields whose options depend on another field's value.
 
+**Capabilities:** multi-step wizard · dependent fields
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=multi-step-forms)
+
 ## Docs
 
 - [docs/blueprint/forms.md](/docs/blueprint/forms) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/forms.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/forms.md))

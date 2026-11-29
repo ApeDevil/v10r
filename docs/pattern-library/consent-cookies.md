@@ -18,6 +18,10 @@ Client-side consent state and a consent banner component that gate any cookie or
 
 **When to use:** Use before writing any non-essential cookie or client-side tracking value that requires prior user consent.
 
+**Capabilities:** consent state · cookie gating
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=consent-cookies)
+
 ## Docs
 
 - [docs/stack/capabilities/gdpr.md](/docs/stack/gdpr) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/capabilities/gdpr.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/capabilities/gdpr.md))

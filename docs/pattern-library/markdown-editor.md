@@ -18,6 +18,10 @@ A CodeMirror-based source markdown editor with a slash-command palette that auto
 
 **When to use:** Use when authoring or editing markdown content that relies on the project's custom directive syntax.
 
+**Capabilities:** codemirror editing · slash commands
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=markdown-editor)
+
 ## Docs
 
 - `docs/blueprint/blog.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/blog.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/blog.md))

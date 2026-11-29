@@ -16,6 +16,10 @@ Every third-party file the app ships carries one AssetRights record (author, SPD
 
 **When to use:** Use when the app ships third-party media — models, photos, fonts, sounds — whose licenses require attribution or restrict use.
 
+**Capabilities:** license metadata · attribution · spdx · asset inventory gate · credits page
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=asset-rights-manifest)
+
 ## Avoid when
 
 - Every asset is first-party — there is no author to credit and no license to record

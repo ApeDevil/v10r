@@ -18,6 +18,10 @@ Establishes v10r's rune-based state strategy — $state/$derived for component s
 
 **When to use:** Reach for it when deciding whether shared reactive state should be a .svelte.ts module or Context-API-provided, especially anything touched during SSR.
 
+**Capabilities:** reactive state · ssr-safe sharing
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=state-management)
+
 **Needs:** v10r's implementation uses llm-provider
 
 ## Docs

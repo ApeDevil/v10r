@@ -18,6 +18,10 @@ Email (Resend), Telegram (bot API), and Discord (OAuth2) each implement a common
 
 **When to use:** Use when adding or maintaining an outbound notification channel that must plug into the shared router and outbox.
 
+**Capabilities:** channel providers · oauth2 connection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-channels)
+
 **Needs:** required relational-db · conditional email-delivery (when the email channel is enabled), external-api (when chat channels are enabled (Telegram bot API, Discord))
 
 ## Docs

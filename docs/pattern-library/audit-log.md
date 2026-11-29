@@ -18,6 +18,10 @@ An append-only audit trail of privileged admin actions — who did what to which
 
 **When to use:** Use when an admin action needs to be logged or a message needs to be broadcast to users.
 
+**Capabilities:** audit log
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=audit-log)
+
 **Needs:** required relational-db
 
 ## Docs

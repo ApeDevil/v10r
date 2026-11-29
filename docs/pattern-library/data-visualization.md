@@ -18,6 +18,10 @@ Svelte components over specialised renderers, each loaded only in the browser: C
 
 **When to use:** Reach for it when a page needs a standard chart, plot, diagram, map or timeline backed by a proven renderer rather than a custom SVG visualization.
 
+**Capabilities:** bar/line/pie charts · canvas cleanup · ssr guard
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=data-visualization)
+
 **Needs:** v10r's implementation uses external-api
 
 ## Docs

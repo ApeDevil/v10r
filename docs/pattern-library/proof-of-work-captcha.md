@@ -18,6 +18,10 @@ A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle a
 
 **When to use:** Reach for it on public forms that need bot resistance without third-party captcha services or extra user interaction.
 
+**Capabilities:** proof-of-work · hmac verification · replay protection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=proof-of-work-captcha)
+
 **Needs:** conditional key-value-store (when solved challenges must be refused on replay across instances)
 
 ## Docs

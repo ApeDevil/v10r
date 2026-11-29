@@ -10,6 +10,10 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 **When to use:** Use when a request or job calls external APIs, AI providers, distributed services, several databases in sequence, or anything that retries.
 
+**Capabilities:** deadline propagation · timeout budget · cancellation · bounded request latency
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=deadline-propagation)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Avoid when

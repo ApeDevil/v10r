@@ -15,11 +15,26 @@
  */
 
 import { healthSummary } from './evidence/evidence-text.ts';
+import {
+	type AdoptionPerspective,
+	adoptionOf,
+	type CompositionPerspective,
+	compositionOf,
+	type DependencyPerspective,
+	dependenciesOf,
+	type EvidencePerspective,
+	EXPLORER_PERSPECTIVES,
+	type ExplorerPerspective,
+	evidenceOf,
+	type TaxonomyPerspective,
+	taxonomyOf,
+} from './explorer-perspectives.ts';
 import { needsSummary } from './infrastructure-needs.ts';
-import { type OpenConstituent, type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
+import { graphOf, type OpenConstituent, type PatternGraph, type ResolvedNeed } from './pattern-graph.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type ToolDef, withNextActions } from './query-contract.ts';
 import { registryDigest } from './registry-digest.ts';
 import {
+	type EntityKind,
 	maturityOf,
 	type PatternMaturity,
 	type PatternRecord,
@@ -38,7 +53,7 @@ const MAX_HUBS = 5;
 export const EXPLORE_PATTERNS_TOOL: ToolDef = {
 	name: EXPLORE_PATTERNS_TOOL_NAME,
 	description:
-		"Explore the pattern library's relationship graph. With `id`: maturity, needs by level, invariants summary, what adopting it builds (in order), its conditional and optional constituents, generalization, references and dependents. Without `id`: the adoption graph by category, and the hubs. MCP Apps hosts render an interactive explorer; others get the same answer as text.",
+		"The pattern library's relationship graph. With `id`: maturity, needs by level, invariants, what adopting it builds (in order), open constituents, generalization, references, dependents. Without: the graph by category and its hubs. MCP Apps hosts render it interactively; others get text.",
 	inputSchema: {
 		type: 'object',
 		properties: {
@@ -46,6 +61,11 @@ export const EXPLORE_PATTERNS_TOOL: ToolDef = {
 				type: 'string',
 				maxLength: MAX_ARG_CHARS,
 				description: 'A pattern id; omit for the overview.',
+			},
+			view: {
+				type: 'string',
+				enum: [...EXPLORER_PERSPECTIVES],
+				description: 'With id: also one explorer perspective.',
 			},
 		},
 		additionalProperties: false,
@@ -56,6 +76,7 @@ export const EXPLORE_PATTERNS_TOOL: ToolDef = {
 export interface ExploredPattern {
 	id: string;
 	title: string;
+	kind: EntityKind;
 	category: string;
 	tier: PatternTier;
 	/** Derived from evidence (the verification projection), with health beside it. */
@@ -102,6 +123,18 @@ export interface ExploredFocus extends ExploredPattern {
 	/** Site path of the generated docs page (`/docs/pattern-library/<id>`); absolute when an origin was given. */
 	docsUrl: string;
 	cyclic: boolean;
+	/**
+	 * The explorer perspectives asked for (`view`, or the human route's selection), from the same
+	 * graph, projection and planner. Only those asked for are computed: a plain answer carries none,
+	 * so an agent's context does not pay for five views it did not open.
+	 */
+	perspectives: Partial<{
+		taxonomy: TaxonomyPerspective;
+		composition: CompositionPerspective;
+		dependencies: DependencyPerspective;
+		evidence: EvidencePerspective;
+		adoption: AdoptionPerspective;
+	}>;
 }
 
 export interface ExploredCategory {
@@ -128,6 +161,8 @@ export type PatternExploration =
 			/** Registry patterns in no adoption relationship. */
 			unconnected: number;
 			patterns: ExploredPattern[];
+			/** Every record, connected or not, in registry order (only when `catalog` was asked for). */
+			catalog?: ExploredPattern[];
 	  };
 
 export type ExplorationOutcome =
@@ -137,12 +172,19 @@ export type ExplorationOutcome =
 export interface ExploreOptions {
 	/** The public origin the docs pages live on; without it `docsUrl` is a site path. */
 	siteOrigin?: string;
+	/** Conditions settled for the adoption perspective (the human explorer's toggles). */
+	conditions?: ReadonlyMap<string, 'satisfied' | 'unsatisfied'>;
+	/** Perspectives to compute for a focus, beside any `view` argument. */
+	perspectives?: readonly ExplorerPerspective[];
+	/** Add the full record list to the overview (the human explorer's finder). */
+	catalog?: boolean;
 }
 
 function nodeOf(registry: Registry): (pattern: PatternRecord) => ExploredPattern {
 	return (pattern) => ({
 		id: pattern.id,
 		title: pattern.title,
+		kind: pattern.kind,
 		category: pattern.category,
 		tier: pattern.tier,
 		maturity: maturityOf(registry, pattern.id),
@@ -182,7 +224,7 @@ export function patternDocsUrl(id: string, options: ExploreOptions = {}): string
 }
 
 function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOptions): ExplorationOutcome {
-	const graph = patternGraph(registry);
+	const graph = graphOf(registry);
 	const registryOrder = registry.patterns.map((entry) => entry.id);
 	const adoption = graph.adopt([pattern.id]);
 	const required = (id: string) =>
@@ -224,7 +266,15 @@ function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOpt
 		referencedBy: graph.edgesTo(pattern.id, 'references').map((edge) => edge.from),
 		docsUrl: patternDocsUrl(pattern.id, options),
 		cyclic: adoption.cyclic || upstream.has(pattern.id) || downstream.has(pattern.id),
+		perspectives: {},
 	};
+	const wanted = new Set(options.perspectives ?? []);
+	if (wanted.has('taxonomy')) focus.perspectives.taxonomy = taxonomyOf(registry, pattern);
+	if (wanted.has('composition')) focus.perspectives.composition = compositionOf(graph, pattern);
+	if (wanted.has('dependencies')) focus.perspectives.dependencies = dependenciesOf(graph, pattern);
+	if (wanted.has('evidence')) focus.perspectives.evidence = evidenceOf(registry, graph, pattern);
+	if (wanted.has('adoption')) focus.perspectives.adoption = adoptionOf(registry, pattern, options.conditions);
+	const { composition, dependencies, adoption: plan } = focus.perspectives;
 	const named = new Set([
 		pattern.id,
 		...steps,
@@ -233,6 +283,12 @@ function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOpt
 		...focus.references,
 		...focus.referencedBy,
 		...(focus.specializes ? [focus.specializes] : []),
+		...(composition?.constituents.flatMap((node) => [node.id, ...node.sharedWith]) ?? []),
+		...(composition?.partOf.map((entry) => entry.id) ?? []),
+		...(composition?.generalizations ?? []),
+		...(composition?.specializations ?? []),
+		...(dependencies?.assumptions.map((entry) => entry.id) ?? []),
+		...(plan?.steps.map((step) => step.id) ?? []),
 	]);
 	const exploration: PatternExploration = {
 		kind: 'focus',
@@ -290,8 +346,8 @@ function focusText(registry: Registry, focus: ExploredFocus, byId: ReadonlyMap<s
 	return withNextActions(body.join('\n\n'), next);
 }
 
-function overview(registry: Registry): ExplorationOutcome {
-	const graph = patternGraph(registry);
+function overview(registry: Registry, options: ExploreOptions): ExplorationOutcome {
+	const graph = graphOf(registry);
 	const adopters = new Map(registry.patterns.map((pattern) => [pattern.id, adoptersOf(graph, pattern.id)]));
 	const connected = registry.patterns.filter(
 		(pattern) =>
@@ -318,6 +374,7 @@ function overview(registry: Registry): ExplorationOutcome {
 		hubs,
 		unconnected: registry.patterns.length - connected.length,
 		patterns: connected.map(nodeOf(registry)),
+		...(options.catalog ? { catalog: registry.patterns.map(nodeOf(registry)) } : {}),
 	};
 	const body = [
 		`# Pattern relationship graph (registry ${exploration.registryDigest})`,
@@ -344,7 +401,15 @@ export function explorePatterns(
 	args: Record<string, unknown>,
 	options: ExploreOptions = {},
 ): ExplorationOutcome {
-	if (args.id === undefined) return overview(registry);
+	if (args.view !== undefined && !(EXPLORER_PERSPECTIVES as readonly unknown[]).includes(args.view)) {
+		return {
+			ok: false,
+			text: `"view" must be one of ${EXPLORER_PERSPECTIVES.join(', ')}.`,
+			diag: 'invalid_args',
+			next: [{ tool: EXPLORE_PATTERNS_TOOL_NAME, why: 'the overview lists every id in the graph.' }],
+		};
+	}
+	if (args.id === undefined) return overview(registry, options);
 	// Bounded before use: the not-found branch echoes the id back into text and telemetry.
 	if (typeof args.id !== 'string' || args.id.length === 0 || args.id.length > MAX_ARG_CHARS) {
 		return {
@@ -366,5 +431,10 @@ export function explorePatterns(
 			],
 		};
 	}
-	return focusOn(registry, pattern, options);
+	const view = args.view as ExplorerPerspective | undefined;
+	return focusOn(
+		registry,
+		pattern,
+		view ? { ...options, perspectives: [...(options.perspectives ?? []), view] } : options,
+	);
 }

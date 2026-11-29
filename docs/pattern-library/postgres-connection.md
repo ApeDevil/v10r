@@ -18,6 +18,10 @@ Sets up the Drizzle client for PostgreSQL using the Neon serverless driver as th
 
 **When to use:** Reach for it whenever server-side code needs a database handle to run Drizzle queries.
 
+**Capabilities:** db connection · serverless driver
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=postgres-connection)
+
 **Needs:** required relational-db (pinned: postgres)
 
 ## Docs

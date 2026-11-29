@@ -18,6 +18,10 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's 
 
 **When to use:** Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.
 
+**Capabilities:** oauth sign-in
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=oauth-sign-in)
+
 **Needs:** required external-api, relational-db · conditional key-value-store (when sessions must be revoked across instances (the revocation list is shared)) · v10r's implementation uses email-delivery
 
 ## Docs

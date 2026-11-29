@@ -18,6 +18,10 @@ Page-to-page journeys are computed in Postgres with a LEAD() window function ove
 
 **When to use:** Use when you need real per-visitor navigation paths without merging visitors with different journeys into one misleading diagram.
 
+**Capabilities:** user journeys · session analysis
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=user-journeys)
+
 **Needs:** required relational-db
 
 ## Docs

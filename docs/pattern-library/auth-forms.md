@@ -18,6 +18,10 @@ Passwordless login (magic link + OTP) and OAuth forms built directly on the Bett
 
 **When to use:** Use for any authentication entry point (email login, OTP verification, OAuth) instead of wiring the flow through Superforms.
 
+**Capabilities:** passwordless login · oauth forms
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=auth-forms)
+
 **Needs:** required email-delivery (via passwordless-auth), relational-db (via passwordless-auth)
 
 ## Docs

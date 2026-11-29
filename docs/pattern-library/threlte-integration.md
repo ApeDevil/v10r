@@ -18,6 +18,10 @@ Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D 
 
 **When to use:** Use when adding any Three.js/WebGL 3D scene to a SvelteKit route in this app.
 
+**Capabilities:** declarative three.js scenes · ssr-off subtree · model config registry · gltf loading
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=threlte-integration)
+
 ## Docs
 
 - [docs/blueprint/3d/3d-integration.md](/docs/blueprint/3d/3d-integration) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/3d-integration.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/3d-integration.md))

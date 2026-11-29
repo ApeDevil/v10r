@@ -18,6 +18,10 @@ A pending service-worker update rides the next client-side navigation silently, 
 
 **When to use:** Use when rolling out a new service-worker version without disrupting an in-progress user session.
 
+**Capabilities:** update prompt · service worker update
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pwa-update-flow)
+
 **Needs:** required service-worker
 
 ## Docs

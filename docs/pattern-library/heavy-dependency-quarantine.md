@@ -16,6 +16,10 @@ Optional heavyweight capabilities load behind dynamic-import boundaries, and the
 
 **When to use:** Use when a dependency is large, feature-specific, rarely used, browser-only or expensive to initialize — 3D, maps, charts, editors, graph visualization.
 
+**Capabilities:** code splitting · bundle budget · dynamic import · dependency isolation
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=heavy-dependency-quarantine)
+
 ## Avoid when
 
 - The dependency is small or needed by most routes, so splitting it out moves no weight off the shared baseline

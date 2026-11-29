@@ -18,6 +18,10 @@ A pure, SSR-safe TypeScript engine that computes each surface's relative depth (
 
 **When to use:** Use when a new stacked surface (menu, dialog, panel) needs a consistent tonal depth cue that survives Bits UI portals.
 
+**Capabilities:** surface depth · elevation context
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=tonal-elevation)
+
 ## Docs
 
 - [docs/blueprint/design/tokens.md](/docs/blueprint/design/tokens) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/design/tokens.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/design/tokens.md))

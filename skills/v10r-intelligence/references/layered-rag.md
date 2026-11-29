@@ -10,6 +10,10 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 
 **When to use:** Use when a project needs grounded answers over a corpus: start with read-only search plus citation/provenance before adding any mutating tools.
 
+**Capabilities:** rag · retrieval · grounded answers · citations · knowledge base · embeddings search · corpus map
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=layered-rag)
+
 **Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions)
 
 ## Avoid when

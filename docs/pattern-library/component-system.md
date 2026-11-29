@@ -16,6 +16,10 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 **When to use:** Emulate when a project needs consistent UI at any scale: the layer split keeps styling decisions in one place and bans ad-hoc HTML.
 
+**Capabilities:** ui components · design system · component library · styling architecture · styled primitives · cva variants · composite components · component composition · layout wrappers
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=component-system)
+
 ## Avoid when
 
 - A non-Svelte frontend — every primitive wraps Bits UI, which is Svelte-native and the layer system depends on it

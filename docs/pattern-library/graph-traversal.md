@@ -18,6 +18,10 @@ Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over
 
 **When to use:** Use when a feature needs to walk relationships between entities, like related-to queries or navigation paths.
 
+**Capabilities:** graph traversal
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-traversal)
+
 **Needs:** required graph-db
 
 ## Docs

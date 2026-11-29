@@ -69,7 +69,7 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 	{
 		name: 'explore_architecture',
 		description:
-			'Recommend an architecture for a workload as deterministic decision records (compute placement, runtime, interaction, data store, locality, deployment, acceleration): the chosen approach, the rule that chose it, the alternatives and why they lost, missing information and patterns to emulate. Unknown factors stay unknown.',
+			'Recommend an architecture for a workload as deterministic decision records (compute placement, runtime, interaction, data store, locality, deployment, acceleration): each with its choice, the rule that chose it, rejected alternatives and why, missing information and patterns to emulate. Unknown factors stay unknown.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -78,13 +78,12 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 				example: {
 					type: 'string',
 					enum: EXAMPLE_IDS,
-					description: 'Start from one of the example workloads; factors in profile override it.',
+					description: 'A preset workload; profile factors override it.',
 				},
 				include_model: {
 					type: 'boolean',
 					default: false,
-					description:
-						'Also return a starting architecture model (JSON) built from the recommendation, ready for check_architecture.',
+					description: 'Also return a starting model for check_architecture.',
 				},
 			},
 		},

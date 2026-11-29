@@ -18,6 +18,10 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 **When to use:** Use when visualizing relationships, hierarchies, or flow volumes between entities as a node graph.
 
+**Capabilities:** force-directed layout · tree/dag layout · sankey flow
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=node-graph-layout)
+
 ## Docs
 
 - [docs/stack/capabilities/viz.md](/docs/stack/viz) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/capabilities/viz.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/capabilities/viz.md))

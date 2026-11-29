@@ -18,6 +18,10 @@ Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security h
 
 **When to use:** Reach for it when adding or reordering cross-cutting request handling such as auth, CSRF, or security headers.
 
+**Capabilities:** request interception · cross-cutting concerns
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=middleware-hook-chain)
+
 ## Docs
 
 - [docs/blueprint/middleware.md](/docs/blueprint/middleware) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/middleware.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/middleware.md))

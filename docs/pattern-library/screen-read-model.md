@@ -18,6 +18,10 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 
 **When to use:** Use when one screen repeatedly needs several tables, counts, permissions and aggregates at once. Not for a screen a direct query already answers.
 
+**Capabilities:** read model · projection · denormalization · dashboard performance
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=screen-read-model)
+
 **Needs:** required relational-db
 
 ## Docs

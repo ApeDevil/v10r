@@ -16,6 +16,10 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 
 **When to use:** Use when a reader must tell who or what produced a value — AI-drafted vs human-edited fields, published revisions, derived corpora, privileged actions, built binaries.
 
+**Capabilities:** attribution · ai vs human authorship · revision pinning · derivation trail · audit trail · erasure policy for agent references
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provenance-record)
+
 **Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Avoid when

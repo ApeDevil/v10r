@@ -18,6 +18,10 @@ Locale-explicit date, number, currency, percent, and relative-time formatting he
 
 **When to use:** Use whenever displaying a date, number, currency, or relative-time value that should format per the visitor's locale.
 
+**Capabilities:** locale formatting · cldr plurals
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=locale-formatting)
+
 ## Docs
 
 - [docs/blueprint/i18n.md](/docs/blueprint/i18n) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/i18n.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/i18n.md))

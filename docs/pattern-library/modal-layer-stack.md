@@ -18,6 +18,10 @@ Manages a stacked layer of modals and dialogs (quick search, shortcuts help, ses
 
 **When to use:** Reach for it when opening a new modal that must coexist with, or stack above, other overlays.
 
+**Capabilities:** modal stack · overlay management
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=modal-layer-stack)
+
 ## Docs
 
 - [docs/blueprint/app-shell/shell-state.md](/docs/blueprint/app-shell/shell-state) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/shell-state.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/shell-state.md))

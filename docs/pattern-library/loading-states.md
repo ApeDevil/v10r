@@ -18,6 +18,10 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 **When to use:** Reach for it when a page or component needs perceived-performance feedback while data or a route is loading.
 
+**Capabilities:** loading skeletons · navigation progress
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=loading-states)
+
 ## Docs
 
 - [docs/blueprint/app-shell/loading-states.md](/docs/blueprint/app-shell/loading-states) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/loading-states.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/loading-states.md))

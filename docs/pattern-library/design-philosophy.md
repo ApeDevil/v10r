@@ -18,6 +18,10 @@ Five content-first, accessibility-driven design principles paired with a three-t
 
 **When to use:** Read before making a visual design decision or introducing a new design token, to keep it aligned with the system's principles and token layering.
 
+**Capabilities:** design principles · token layering
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=design-philosophy)
+
 ## Docs
 
 - `docs/blueprint/design/README.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/design/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/design/README.md))

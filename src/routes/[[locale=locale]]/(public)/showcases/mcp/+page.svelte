@@ -201,14 +201,18 @@ const handshakeEdges: Edge[] = [
 						</Table>
 					{/snippet}
 					{#snippet code()}
-						<pre><code>{`// #lib/showcases/mcp/registry-viz.ts — fed by a build-time JSON import
+						<pre><code>{`// #lib/showcases/mcp/registry-viz.ts — projected server-side in +page.server.ts
 const dagData = toDagData(registry); // deep-tier subgraph only
 // nodes: deep.map((p) => ({ id: p.id, label: SHORT_LABELS[p.id], group: p.category }))
-// edges: deep.flatMap((p) => adoptedIds(p).map((id) => ({ source: id, target: p.id })))
+// edges: deep.flatMap((p) => adoptionTargets(p).map((e) => ({ source: e.id, target: p.id })))
 
 <DagGraph data={dagData} ariaLabel="Pattern dependency graph" />`}</code></pre>
 					{/snippet}
 				</VizDemoCard>
+				<p class="dag-caption">
+					This graph is a showcase of the DAG renderer. To follow one record's composition, dependencies,
+					evidence or adoption plan, open it in the <a href="/docs/pattern-library/explorer">Pattern Explorer</a>.
+				</p>
 				{#if undrawn.length > 0}
 					<p class="dag-caption">
 						{undrawn.length} of {stats.deepCount} deep patterns ({undrawn.map((n) => n.id).join(', ')}) have no

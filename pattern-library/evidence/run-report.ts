@@ -1,7 +1,7 @@
 /**
  * A runner's report, and how it becomes ledger observations (POE Slice 6). Pure: the reporters
  * (`scripts/patterns/evidence-reporter.ts` for Vitest, `scripts/patterns/bun-evidence.ts` for
- * `bun test`) write a report, `scripts/patterns/verify-evidence.ts` reads it, and this module decides
+ * `bun test`, `scripts/patterns/playwright-evidence-reporter.ts` for Playwright) write a report, `scripts/patterns/verify-evidence.ts` reads it, and this module decides
  * what may be recorded.
  *
  * Execution snapshot. BEFORE any test runs, the reporter captures, per declared evidence of its lane:
@@ -47,7 +47,7 @@ export interface EvidenceSnapshot extends EvidenceIdentity {
 
 export interface RunReport {
 	format: typeof RUN_REPORT_FORMAT;
-	lane: Extract<VerificationLane, 'vitest' | 'bun'>;
+	lane: Extract<VerificationLane, 'vitest' | 'bun' | 'playwright'>;
 	/** One identity per run (a UUID). `--run` passes its own and accepts only a report carrying it. */
 	run: string;
 	status: 'running' | 'finished';

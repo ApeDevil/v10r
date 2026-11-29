@@ -10,6 +10,10 @@ Supplier Excel/CSV product exports become a target's import sheet without the mo
 
 **When to use:** Use when product data (supplier exports, ERP dumps, marketplace templates) arrives as spreadsheets that must be analysed and transformed into a fixed import format, the same kind of file recurs, or the sheet is too large to check by eye.
 
+**Capabilities:** pim · product data · excel transformation · data cleansing · agent workflow · target schema validation
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=pim-sheet-transform)
+
 **Needs:** required llm-provider
 
 ## Avoid when

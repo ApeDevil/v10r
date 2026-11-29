@@ -18,6 +18,10 @@ A conceptual audit lens (not a module) names which slice — loop, context, poli
 
 **When to use:** Use when auditing whether an LLM-agent product has the harness primitives it needs and where each one is implemented.
 
+**Capabilities:** harness audit · agent loop
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-harness-lens)
+
 ## Docs
 
 - [docs/blueprint/ai/harness-lens.md](/docs/blueprint/ai/harness-lens) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/harness-lens.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/harness-lens.md))

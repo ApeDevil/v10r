@@ -18,6 +18,12 @@ const description = $derived(
 		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Pattern Library' }]}
 	/>
 
+	<p class="explore">
+		Maturity is derived from executed evidence, not a quality score; health says whether that evidence is current.
+		<a href="/docs/pattern-library/explorer">Open the Pattern Explorer</a> to search, filter and follow any record's
+		composition, dependencies, evidence and adoption plan.
+	</p>
+
 	<div class="catalog">
 		{#each data.catalog.groups as group (group.title)}
 			<section class="group">
@@ -32,7 +38,12 @@ const description = $derived(
 										{pattern.title}
 										{#if pattern.tier === 'deep'}<span class="tier">deep</span>{/if}
 									</dt>
-									<dd>{pattern.summary}</dd>
+									<dd>
+										{pattern.summary}
+										<span class="grade">
+											maturity {pattern.maturity}{pattern.health !== 'healthy' ? ` · health ${pattern.health}` : ''}
+										</span>
+									</dd>
 								</a>
 							{/each}
 						</dl>
@@ -46,6 +57,23 @@ const description = $derived(
 </PageContainer>
 
 <style>
+	.explore {
+		font-size: var(--text-sm);
+		color: var(--color-muted);
+		margin: 0 0 var(--spacing-6);
+		max-width: 48rem;
+	}
+
+	.explore a {
+		color: var(--color-primary);
+	}
+
+	.grade {
+		display: block;
+		font-size: var(--text-xs);
+		margin-top: var(--spacing-1);
+	}
+
 	.catalog {
 		margin-bottom: var(--spacing-7);
 	}

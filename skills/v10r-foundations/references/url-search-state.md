@@ -10,6 +10,10 @@ Search params are read and written through one typed spec shared by loads and co
 
 **When to use:** Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.
 
+**Capabilities:** url state · search params · shareable list state · shallow routing · typed query params
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=url-search-state)
+
 ## Avoid when
 
 - The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links

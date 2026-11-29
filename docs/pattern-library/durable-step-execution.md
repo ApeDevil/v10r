@@ -16,6 +16,10 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 
 **When to use:** Use for short, few-step work that outlives a request or can be interrupted — outbox delivery, replaying an approved AI plan, driving an external long-running operation.
 
+**Capabilities:** durable execution · lease and reaper · fencing token · idempotent claim · step receipts · exactly-once database effects · crash recovery
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=durable-step-execution)
+
 **Needs:** required relational-db
 
 ## Avoid when

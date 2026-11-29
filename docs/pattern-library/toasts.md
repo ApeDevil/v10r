@@ -18,6 +18,10 @@ Ephemeral, stacking feedback messages (success/error/warning/info) shown in resp
 
 **When to use:** Reach for it when giving immediate feedback for a user action such as a save, delete, or copy, optionally with an undo affordance.
 
+**Capabilities:** toast notifications · stacking feedback
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=toasts)
+
 ## Docs
 
 - [docs/blueprint/app-shell/toast.md](/docs/blueprint/app-shell/toast) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/toast.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/toast.md))

@@ -10,6 +10,10 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 
 **When to use:** Use as soon as an LLM gets tools: the manifest/harness split is what keeps tool permissions auditable and surfaces honest.
 
+**Capabilities:** ai tools · tool calling · tool registry · tool risk metadata · agent loop · tool manifest
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=ai-tool-harness)
+
 **Needs:** required llm-provider
 
 ## Avoid when

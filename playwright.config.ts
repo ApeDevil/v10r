@@ -16,7 +16,8 @@ export default defineConfig({
 	workers: 1,
 	// A flaky spec stays visible: no retries hide it.
 	retries: 0,
-	reporter: [['list']],
+	// The evidence reporter writes the ledger's `playwright` lane report (`patterns:evidence` records it).
+	reporter: [['list'], ['./scripts/patterns/playwright-evidence-reporter.ts']],
 	use: {
 		baseURL,
 		viewport: { width: 1440, height: 1000 },
@@ -29,7 +30,11 @@ export default defineConfig({
 			use: {
 				browserName: 'chromium',
 				// Headless Chromium has no GPU; SwiftShader gives WebGL only when explicitly allowed.
-				launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+				launchOptions: {
+					args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+					// A preinstalled browser outside Playwright's cache (the cloud image: /opt/pw-browsers/chromium).
+					executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+				},
 			},
 		},
 	],

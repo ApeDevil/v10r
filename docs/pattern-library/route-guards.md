@@ -18,6 +18,10 @@ Server-side guard functions that check a user's capability grants or admin statu
 
 **When to use:** Use on any route or endpoint that must restrict access beyond plain authentication, including the 404-not-403 admin gate.
 
+**Capabilities:** authorization guards
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=route-guards)
+
 ## Docs
 
 - [docs/blueprint/auth.md](/docs/blueprint/auth) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/auth.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/auth.md))

@@ -10,6 +10,10 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 
 **When to use:** Use around any dependency that can fail, throttle or slow down: AI providers, Redis, the database, external APIs, object storage.
 
+**Capabilities:** circuit breaker · bulkhead · load shedding · bounded retry · timeout policy · fail-open · fail-closed · graceful degradation
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=resilience-policy)
+
 **Needs:** conditional key-value-store (when breaker state must be shared across instances)
 
 ## Avoid when

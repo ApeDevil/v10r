@@ -19,3 +19,8 @@ export function evidenceHref(ref: string): { href: string; external: boolean } {
 export function patternHref(id: string): string {
 	return `/docs/pattern-library/${id}`;
 }
+
+/** The same record in the Pattern Explorer, optionally on one perspective. */
+export function explorerHref(id: string, view?: string): string {
+	return `/docs/pattern-library/explorer?id=${encodeURIComponent(id)}${view ? `&view=${encodeURIComponent(view)}` : ''}`;
+}

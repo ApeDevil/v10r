@@ -18,6 +18,10 @@ An agentic AI surface embedded in the desk workspace calls desk-mutating tools, 
 
 **When to use:** Use when an AI assistant needs to act on a workspace's files and panels, not just answer read-only questions.
 
+**Capabilities:** agentic ai · desk tool calling
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-deskbot)
+
 **Needs:** required llm-provider, relational-db
 
 ## Docs

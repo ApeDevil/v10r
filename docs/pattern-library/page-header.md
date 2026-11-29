@@ -18,6 +18,10 @@ A per-page header component (breadcrumbs, title, actions) rendered inside the ma
 
 **When to use:** Reach for it when a page needs a title, breadcrumbs, or action buttons without adding a site-wide header.
 
+**Capabilities:** page header · breadcrumbs
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=page-header)
+
 ## Docs
 
 - [docs/blueprint/app-shell/page-header.md](/docs/blueprint/app-shell/page-header) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/page-header.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/page-header.md))

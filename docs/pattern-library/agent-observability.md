@@ -12,11 +12,15 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** low — pure projection
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped) · **Risk:** low — pure projection
 
 Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans with GenAI semantic-convention names, v10r facts under v10r.*, and no content by construction — a lossy, exporter-neutral export beside the audit-grade trace.
 
 **When to use:** Use when an OpenTelemetry backend should read agent turns without a second tracer.
+
+**Capabilities:** opentelemetry genai · agent telemetry
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-observability)
 
 **Needs:** required llm-provider (via ai-surfaces, ai-tool-harness), relational-db (via turn-trace)
 

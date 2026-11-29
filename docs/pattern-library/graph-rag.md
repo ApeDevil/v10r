@@ -18,6 +18,10 @@ Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph travers
 
 **When to use:** Use when vector search alone misses multi-hop relationship queries that a knowledge graph can answer.
 
+**Capabilities:** graph rag · tiered retrieval
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-rag)
+
 **Needs:** required graph-db, llm-provider, relational-db, vector-search
 
 ## Docs

@@ -548,3 +548,28 @@ export function assemble(registry: Registry, request: AssemblyRequest): Plan {
 		blocked: steps.filter((step) => step.blockedBy.length > 0),
 	};
 }
+
+/** Why a step is in the plan, every reason kept, the causes first and context after. */
+export function stepReasonText(step: PlanStep): string {
+	const parts = step.reasons.map((reason) => {
+		const via =
+			'inheritedFrom' in reason && reason.inheritedFrom ? ` (inherited from \`${reason.inheritedFrom}\`)` : '';
+		switch (reason.kind) {
+			case 'requested':
+				return step.requestedAs.length > 0
+					? `requested (${step.requestedAs.map((as) => (as === 'id' ? 'by id' : `"${as}"`)).join(', ')})`
+					: 'requested';
+			case 'builds_on':
+				return `\`${reason.from}\` builds on it${via}`;
+			case 'part_of':
+				return reason.binding === 'required'
+					? `required part of \`${reason.from}\`${via}`
+					: reason.binding === 'condition'
+						? `conditional part of \`${reason.from}\`${via}, required because \`${reason.condition?.id}\` is satisfied (${reason.condition?.when})`
+						: `${reason.level} part of \`${reason.from}\`${via}, selected by the caller`;
+			default:
+				return `also a${reason.level === 'optional' ? 'n optional' : ' conditional'} part of \`${reason.from}\` (\`${reason.condition.id}\`, ${reason.state})`;
+		}
+	});
+	return parts.join('; ');
+}

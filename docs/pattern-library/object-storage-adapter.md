@@ -18,6 +18,10 @@ S3-compatible object storage on Cloudflare R2, accessed via @aws-sdk/client-s3 w
 
 **When to use:** Use when the app needs to store or serve user files without routing large payloads through the server.
 
+**Capabilities:** object storage · presigned urls
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=object-storage-adapter)
+
 **Needs:** required object-storage · v10r's implementation uses relational-db
 
 ## Docs

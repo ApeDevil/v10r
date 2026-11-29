@@ -18,6 +18,10 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 
 **When to use:** Reach for it when server code needs to execute Cypher queries against the graph store.
 
+**Capabilities:** db connection · http query api
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=neo4j-connection)
+
 **Needs:** required graph-db (pinned: neo4j)
 
 ## Docs

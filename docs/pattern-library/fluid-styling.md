@@ -18,6 +18,10 @@ A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/s
 
 **When to use:** Apply when a component or page needs to scale smoothly across viewport sizes or respond to its own container rather than the viewport.
 
+**Capabilities:** fluid typography · container queries
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=fluid-styling)
+
 ## Docs
 
 - [docs/blueprint/design/styling.md](/docs/blueprint/design/styling) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/design/styling.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/design/styling.md))

@@ -18,6 +18,10 @@ The settings UI renders a channel-by-notification-type matrix backed by a form s
 
 **When to use:** Use when users need granular per-channel, per-type control over which notifications they receive.
 
+**Capabilities:** settings matrix · channel preferences
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-settings-matrix)
+
 **Needs:** required relational-db
 
 ## Docs

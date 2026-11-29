@@ -16,6 +16,10 @@ What a person types into a form is kept in localStorage per account and form, st
 
 **When to use:** Use when a form takes long enough to fill that losing it to a closed tab, crash or expired session would hurt.
 
+**Capabilities:** form drafts · draft recovery · unsaved changes guard · leave prompt · localStorage persistence
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=form-draft-recovery)
+
 ## Avoid when
 
 - The form holds secrets or regulated data a shared browser must never retain, beyond what field exclusion covers

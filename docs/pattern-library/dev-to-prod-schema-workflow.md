@@ -18,6 +18,10 @@ Uses drizzle-kit push for schema changes during development and defers versioned
 
 **When to use:** Follow this while prototyping solo, then switch to generate+migrate before a production database with real user data goes live.
 
+**Capabilities:** schema migration workflow
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=dev-to-prod-schema-workflow)
+
 **Needs:** required relational-db
 
 ## Docs

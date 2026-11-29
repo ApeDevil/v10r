@@ -10,6 +10,10 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 
 **When to use:** Use for IDE-like authoring surfaces where several content types (editor, explorer, spreadsheet, AI bot) must coexist, communicate, and stay AI-drivable — and where the same workspace must work on phones without forking its state model.
 
+**Capabilities:** dock layout panels · workspace persistence · panel focus model · cross-panel pub/sub · mobile workspace projection · panel registry
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=desk-workspace)
+
 **Needs:** required relational-db
 
 ## Avoid when

@@ -17,7 +17,6 @@
  */
 
 import { ARCHITECTURE_QUERIES, ARCHITECTURE_TOOLS } from './architecture-queries.ts';
-import { EXPLORE_PATTERNS_TOOL, explorePatterns } from './dependency-explorer.ts';
 import { DERIVED_MATURITIES } from './evidence/derive-maturity.ts';
 import {
 	coverageSummary,
@@ -29,6 +28,7 @@ import {
 } from './evidence/evidence-text.ts';
 import { DEFAULT_LINES, type ExcerptRequest, MAX_LINES } from './excerpt.ts';
 import { needsSummary, TARGET_INFRA_WORDS } from './infrastructure-needs.ts';
+import { EXPLORE_PATTERNS_TOOL, explorePatterns } from './pattern-explorer.ts';
 import { type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
 import {
 	assemble,
@@ -40,6 +40,7 @@ import {
 	type Selection,
 	type SemanticHits,
 	select as selectRecord,
+	stepReasonText,
 } from './planner.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
 import type { PatternRecord, Registry, RegRef } from './schema.ts';
@@ -123,7 +124,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'search_patterns',
 		description:
-			'Search the v10r pattern library by capability, feature, or concept — start here to find which proven pattern to emulate, then get_pattern. Hits are graded strong/partial/weak; weak-only means no pattern covers it. query "*" browses: the category map, or the patterns a filter selects.',
+			'Search the v10r pattern library by capability, feature or concept; start here, then get_pattern. Hits are graded strong/partial/weak; weak-only means no pattern covers it. query "*" browses the category map, or what a filter selects.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -150,7 +151,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 				category: {
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
-					description: 'Optional exact category filter — use a category value from any search result.',
+					description: 'Exact category, as a result prints it.',
 				},
 				tier: { type: 'string', enum: ['deep', 'light'], description: 'deep = full emulation cards.' },
 				maturity: {
@@ -165,7 +166,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_pattern',
 		description:
-			"Fetch a pattern's curated card: when to use and when NOT to (contraindications, alternatives, required infrastructure), docs, code entry points, evidence (what each check covers and its current result), invariants that MUST hold when emulating with their verification status, emulation notes. ids = several cards; sections = part of each (omissions are listed).",
+			"A pattern's card: when to use and when NOT to (contraindications, alternatives, infrastructure), docs, code, evidence (what each check covers, its result), invariants that MUST hold with their verification status, emulation notes. ids = several cards; sections = parts of each (omissions listed).",
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -194,7 +195,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_file_excerpt',
 		description:
-			'Read a bounded, line-numbered excerpt of a reference file. Use the repo-relative paths returned by get_pattern or trace_capability; on the hosted endpoint only files referenced by deep pattern cards can be read.',
+			'A bounded, line-numbered excerpt of a file a get_pattern or trace_capability answer names (hosted: only files deep cards reference).',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -211,13 +212,13 @@ export const QUERY_TOOLS: ToolDef[] = [
 					description:
 						'Read one block instead of a line range: a markdown heading (text or slug) or a code declaration name. Unknown names list the real ones.',
 				},
-				start_line: { type: 'integer', minimum: 1, default: 1, description: '1-based line to start from. Default 1.' },
+				start_line: { type: 'integer', minimum: 1, default: 1, description: '1-based first line.' },
 				line_count: {
 					type: 'integer',
 					minimum: 1,
 					maximum: MAX_LINES,
 					default: DEFAULT_LINES,
-					description: `Number of lines to return (1-${MAX_LINES}). Default ${DEFAULT_LINES}.`,
+					description: `Lines (1-${MAX_LINES}).`,
 				},
 			},
 			required: ['path'],
@@ -226,7 +227,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'trace_capability',
 		description:
-			'Trace a capability end-to-end through v10r: concept → docs → code → evidence (each check, what it covers, its current result), with the invariants and their verification status attached. Use it to understand how a capability is actually wired before emulating it.',
+			'Trace a capability end-to-end through v10r: concept → docs → code → evidence (each check, what it covers, its current result), with the invariants and their verification status attached.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -244,7 +245,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'recommend_emulation_plan',
 		description:
-			'Plan an emulation. Each capability is selected only on a record\'s name or declared capability; otherwise it is reported ambiguous or not enough evidence, with candidates and a recovery call — nothing is guessed. Canonical "ids" skip selection. Assembly is deterministic: prerequisites, constituents, principles, infrastructure, pins, order and a reason per step. Conditional parts stay open until "conditions" settles them; optional ones need "select".',
+			'Plan an emulation. A capability is selected only on a record\'s name or declared capability, else reported ambiguous or not enough evidence with candidates and a recovery call; nothing is guessed. "ids" skip selection. Deterministic: prerequisites, constituents, principles, infrastructure, pins, order, a reason per step. Conditional parts stay open until "conditions" settles them; optional ones need "select".',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -358,13 +359,12 @@ export function validateSnippetDef(maxSnippetChars: number): ToolDef {
 				snippet: {
 					type: 'string',
 					maxLength: maxSnippetChars,
-					description: `The code to validate (at most ${maxSnippetChars} characters — larger snippets are refused, never truncated).`,
+					description: `The code (at most ${maxSnippetChars} characters; longer is refused, never truncated).`,
 				},
 				language: {
 					type: 'string',
 					enum: ['svelte', 'ts'],
 					default: 'svelte',
-					description: "Snippet language. Default 'svelte'.",
 				},
 			},
 			required: ['snippet'],
@@ -961,31 +961,6 @@ function candidateList(candidates: readonly Candidate[]): string {
 		.join(', ');
 }
 
-/** Why a step is in the plan, every reason kept, the causes first and context after. */
-function reasonText(step: PlanStep): string {
-	const parts = step.reasons.map((reason) => {
-		const via =
-			'inheritedFrom' in reason && reason.inheritedFrom ? ` (inherited from \`${reason.inheritedFrom}\`)` : '';
-		switch (reason.kind) {
-			case 'requested':
-				return step.requestedAs.length > 0
-					? `requested (${step.requestedAs.map((as) => (as === 'id' ? 'by id' : `"${as}"`)).join(', ')})`
-					: 'requested';
-			case 'builds_on':
-				return `\`${reason.from}\` builds on it${via}`;
-			case 'part_of':
-				return reason.binding === 'required'
-					? `required part of \`${reason.from}\`${via}`
-					: reason.binding === 'condition'
-						? `conditional part of \`${reason.from}\`${via}, required because \`${reason.condition?.id}\` is satisfied (${reason.condition?.when})`
-						: `${reason.level} part of \`${reason.from}\`${via}, selected by the caller`;
-			default:
-				return `also a${reason.level === 'optional' ? 'n optional' : ' conditional'} part of \`${reason.from}\` (\`${reason.condition.id}\`, ${reason.state})`;
-		}
-	});
-	return parts.join('; ');
-}
-
 const NEED_STATUS_TEXT: Record<NeedStatus, string> = {
 	provided: 'the target provides it',
 	lacking: 'the target LACKS it',
@@ -1079,7 +1054,7 @@ function renderStep(registry: Registry, step: PlanStep, index: number, graph: Pa
 	const verb = step.action === 'perform' ? 'Perform (a workflow, run against the project)' : 'Implement';
 	const lines = [
 		`### ${index + 1}. ${verb}: ${pattern.title} (\`${step.id}\`)${pattern.tier === 'light' ? ' — light record' : ''}`,
-		`Why: ${reasonText(step)}.`,
+		`Why: ${stepReasonText(step)}.`,
 		step.generalizations.length > 0
 			? `Specializes ${step.generalizations.map((id) => `\`${id}\``).join(' → ')}: its invariants hold here; it is not built separately.`
 			: '',
@@ -1336,7 +1311,7 @@ export function recommendPlan(
 
 /** The reasons of a reached record that is not a step (satisfied or excluded), as text. */
 function reasonTextOf(plan: Plan, id: string): string {
-	return reasonText({
+	return stepReasonText({
 		id,
 		kind: 'pattern',
 		tier: 'deep',

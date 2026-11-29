@@ -4,11 +4,15 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/7 invariants verified, 6 partial · **Risk:** low — frontend only; plausibility checks, not engineering certification
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 6 partial · **Risk:** low — frontend only; plausibility checks, not engineering certification
 
 Reusable 3D products with typed connection ports join into an editable assembly: a framework-free core keeps definitions, occurrences, ports, couplings, conduit routes and port rules apart, validates and edits them deterministically, and a thin Threlte layer renders and edits the result.
 
 **When to use:** Use when users assemble products that connect through defined points — pipes and fittings, cables and devices, modular furniture — and the assembly must be saved, validated against port rules and edited by pointer and keyboard.
+
+**Capabilities:** product configurator · connectable 3d parts · port compatibility rules · pipe and cable routing · assembly editor · deterministic document model
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=product-connection-engine)
 
 ## Avoid when
 
@@ -54,7 +58,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/showcases/3d/compose/compose.test.ts` (2 selected test groups) — passed, current · covers pure-deterministic-operations (partly), conduit-ends-derived (partly), mates-hold (partly) · claims: The heating and shelving fixtures parse, round-trip byte-equal, have no error findings, and heating leaves exactly five intended ports open. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/compose/compose.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/compose/compose.test.ts))
 - unit-test `src/lib/components/3d/composition/composition-editor.svelte.test.ts` — passed, current · claims: CompositionEditor applies an operation as one undo step, a refused one changes nothing and exposes its diagnostics, and undo returns the original document. A drag gesture re-applies to its start snapshot and ends as a single undo step; import replaces the document as one undo step and a broken file changes nothing. Coupling options mark which ports would refuse and why, and a new waypoint goes halfway along the longest run or after the selected one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/3d/composition/composition-editor.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/3d/composition/composition-editor.svelte.test.ts))
 - unit-test `src/lib/components/3d/composition/conduit-tube.test.ts` — passed, current · claims: filletedPath keeps straight runs as lines and turns each corner into one quadratic fillet no longer than half a neighbouring run; conduitTube draws nothing for fewer than two points. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/3d/composition/conduit-tube.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/3d/composition/conduit-tube.test.ts))
-- browser-test `tests/browser/compose.spec.ts` — not-run · covers mates-hold (partly) · claims: By keyboard: coupling radiator-2 to the tank adds one coupling, an added waypoint survives export -> import -> export byte-equal, and the DN 20 spare port is offered no coupling. Switching to Shelving and back keeps the work, findings show no errors, undo walks nudges back one at a time, and a gizmo drag is one undo step. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/compose.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/compose.spec.ts))
+- browser-test `tests/browser/compose.spec.ts` — passed, current · covers mates-hold (partly) · claims: By keyboard: coupling radiator-2 to the tank adds one coupling, an added waypoint survives export -> import -> export byte-equal, and the DN 20 spare port is offered no coupling. Switching to Shelving and back keeps the work, findings show no errors, undo walks nudges back one at a time, and a gizmo drag is one undo step. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/compose.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/compose.spec.ts))
 
 ## Proof
 

@@ -18,6 +18,10 @@ The custom service worker precaches only the icons and the offline page's own as
 
 **When to use:** Use when you need an installable offline shell without caching personalized HTML, plus a documented recovery path for a broken worker.
 
+**Capabilities:** service worker · offline fallback
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=service-worker-caching)
+
 **Needs:** required service-worker
 
 ## Avoid when

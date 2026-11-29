@@ -10,11 +10,15 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** medium — many young standards; contained because each is an optional adapter with its own gate
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped) · 0/4 invariants verified, 3 partial · **Risk:** medium — many young standards; contained because each is an optional adapter with its own gate
 
 How an application becomes AI-accessible, AI-interactive and AI-adaptive without a second architecture per standard: the tool catalogue, orchestrator, approval gate, untrusted-content boundary and turn trace stay authoritative, and MCP, A2A, AG-UI, A2UI, WebMCP, Agent Skills and OpenTelemetry are adapters that translate into them and never decide. A living matrix grades every technology (upstream, SDK and implementation maturity kept apart) with an adoption decision and a reassessment trigger.
 
 **When to use:** Use when deciding which agentic standards an application should speak, and how, without accumulating runtimes: before adopting a protocol, framework or generative-UI format.
+
+**Capabilities:** agentic architecture · interoperability adapters · technology assessment matrix · risk by effect · protocol adoption decisions
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agentic-architecture)
 
 **Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution, turn-trace) · conditional external-api (when the application serves a specialist agent or delegates to other agents over A2A; or when the assistant consumes tools from external MCP servers; via agent-to-agent, mcp-client), key-value-store (when the application serves its tools to MCP clients; via rate-limiting)
 

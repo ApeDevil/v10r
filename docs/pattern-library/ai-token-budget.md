@@ -18,6 +18,10 @@ A per-user daily token cap stored in Redis that prevents a single authenticated 
 
 **When to use:** Apply it to any AI-backed feature where per-user spend must be bounded before a request is served.
 
+**Capabilities:** token budget · cost control
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-token-budget)
+
 **Needs:** required key-value-store, llm-provider
 
 ## Docs

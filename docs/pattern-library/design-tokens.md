@@ -18,6 +18,10 @@ Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index va
 
 **When to use:** Reach for this when adding or changing a spacing, breakpoint, typography, or stacking-order value that should be shared across the app.
 
+**Capabilities:** design tokens · fluid scale · typography scale
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=design-tokens)
+
 ## Docs
 
 - [docs/blueprint/design/tokens.md](/docs/blueprint/design/tokens) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/design/tokens.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/design/tokens.md))

@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 5 full migration checkpoint</div>
+  <div class="brand">POE · Slice 6 checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice6">Slice 6 result</a>
   <a href="#slice5">Slice 5 result</a>
   <a href="#slice41">Slice 4.1 result</a>
   <a href="#slice4">Slice 4 result</a>
@@ -91,8 +92,42 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-slice6"><section>
+  <div class="eyebrow">Slice 6 · evidence integrity, remediation register, one Pattern Explorer · at its checkpoint</div>
+  <h2>Humans now read the same model agents read, and a result is bound to what it ran against.</h2>
+  <p>A run's result is recorded only if the declaration, scope, files and covered invariant text it ran against still match; otherwise the earlier observation stays and goes stale. The projection is bound to the registry it was derived from and is refused for any other. One <b>Pattern Explorer</b> serves the docs route and the MCP App: five perspectives computed by the same graph, projection and planner, never a second ontology. A gate compares every surface record by record. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned. Nothing was weakened to win a grade.</p>
+  <div class="grid">
+    <div class="panel stat"><b>251</b><span>findings classified: 0 confirmed defects, 16 ineffective tests, 8 contradictions, 19 attribution errors, 70 partial, 125 missing, 13 unavailable</span></div>
+    <div class="panel stat"><b>1 P0 fixed</b><span>the untrusted-content egress backstop asserted nothing; rewritten per module, no ungated module found</span></div>
+    <div class="panel stat"><b>693</b><span>cross-surface consistency checks: catalog, explorers, pages, skills, get_pattern, Vely, showcase links</span></div>
+    <div class="panel stat"><b>15 / 15</b><span>browser tests pass in the new Playwright lane (7 new for the explorer)</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens, from 2,777 (budget 2,695), with a new <code>view</code> argument</span></div>
+    <div class="panel stat"><b>100</b><span>composition bench precision and recall, design and holdout; retrieval unchanged</span></div>
+  </div>
+  <h3>Five perspectives, one computation</h3>
+  <div class="panel scroll"><table><thead><tr><th>Perspective</th><th>Question</th><th>Computed by</th></tr></thead><tbody>
+  <tr><td>Taxonomy</td><td>What is it, where is it filed? Navigation only.</td><td>registry categories and groups</td></tr>
+  <tr><td>Composition</td><td>What is it made of, what contains it, what is it a kind of?</td><td><code>graphOf</code>, one node per record, no duplicates</td></tr>
+  <tr><td>Dependencies</td><td>What must exist first, and what only gives context?</td><td><code>graphOf</code>: prerequisites apart from references</td></tr>
+  <tr><td>Evidence</td><td>What has been shown, by which executed checks?</td><td>the verification projection; maturity and health apart; a gap is not a failure</td></tr>
+  <tr><td>Adoption</td><td>What would adopting it build, in which order?</td><td><code>assemble</code>, the planner behind recommend_emulation_plan</td></tr>
+  </tbody></table></div>
+  <h3>Evidence integrity, four contracts</h3>
+  <div class="panel scroll"><table><thead><tr><th>Mode</th><th>Contract</th></tr></thead><tbody>
+  <tr><td>record</td><td>needs a finished report; refuses running, interrupted or malformed ones and writes nothing; lists unbound results</td></tr>
+  <tr><td>--run</td><td>deletes old reports, runs the evidence files under fresh run ids, accepts only those</td></tr>
+  <tr><td>--check</td><td>needs every machine lane's finished, bindable report; writes nothing; a missing report never establishes success</td></tr>
+  <tr><td>--derive</td><td>projection only, from the committed ledger; never creates a result</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Workflows</b> have no derived link back: no registry record cites them, and a hand map would be a second source of truth.</li>
+    <li><b>Prepared, not started:</b> key persistence, secret logging, per-user quotas, external MCP trust, DB leases and outbox, multi-client core, retrieval endpoints, contradictory invariants.</li>
+    <li><b>Semantic search</b> is not needed for the human explorer now; no provider key in the cloud, so no provider-backed result exists. A proposal reuses the Slice 4.1 index.</li>
+    <li><b>Not run:</b> RAG re-ingest, CDN, live MCP, an MCP Apps host rendering the new tabs.</li>
+  </ul></div>
+</section></template>
 <template id="t-slice5"><section>
-  <div class="eyebrow">Slice 5 · evidence model and derived maturity · prototype accepted · full migration at its checkpoint</div>
+  <div class="eyebrow">Slice 5 · evidence model and derived maturity · accepted</div>
   <h2>Every grade is derived from what ran, against today's code. None is proven.</h2>
   <p>The registry now holds keyed invariants and, per record, the evidence that could show it works, each with its scope: invariant keys, fully or <b>partially</b> with the gap named, or a stated claim. The validate run's own Vitest report becomes a <b>generated verification ledger</b>, so the suite never runs twice. Maturity, invariant status and health are derived into one projection that every surface reads: MCP hosted and offline, Vely, pages, skills, the explorer, the README index. <b>Proven</b> means every declared invariant is verified by applicable, current evidence. It is not mathematical proof.</p>
   <div class="grid">
@@ -266,7 +301,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). The Slice 5 evidence-model prototype is on the branch, stopped at its checkpoint; see <a href="#slice5">Slice 5 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slice 5 is accepted; Slice 6 is built and stopped at its checkpoint; see <a href="#slice6">Slice 6 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -476,7 +511,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

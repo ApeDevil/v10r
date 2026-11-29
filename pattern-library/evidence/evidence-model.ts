@@ -273,7 +273,7 @@ export function validateLedger(
 			if (o.kind !== evidence.kind) errors.push(`kind ${o.kind} is not the declared ${evidence.kind}`);
 			if (o.lane !== laneOf(evidence))
 				errors.push(`lane ${o.lane} cannot observe this ${evidence.kind} (its lane is ${laneOf(evidence)})`);
-			if ((o.lane === 'vitest' || o.lane === 'bun') && !RUN_ID.test(o.run ?? '')) {
+			if ((o.lane === 'vitest' || o.lane === 'bun' || o.lane === 'playwright') && !RUN_ID.test(o.run ?? '')) {
 				errors.push('no run identity: a machine result must name the run whose snapshot it was bound to');
 			}
 			const covered = new Set(evidence.covers.map((c) => globalInvariantId(evidence.record, c.invariant)));

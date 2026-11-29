@@ -18,6 +18,10 @@ Implements an asymmetric responsive sidebar — a persistent hover-expanding rai
 
 **When to use:** Reach for it when adapting primary navigation to different viewport sizes or adjusting sidebar width/expand behavior.
 
+**Capabilities:** responsive sidebar · rail navigation · mobile drawer
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=responsive-sidebar)
+
 **Needs:** v10r's implementation uses service-worker
 
 ## Docs

@@ -18,6 +18,10 @@ A locality map derived from the environment rather than typed into a table: whic
 
 **When to use:** Use when the architecture contains remote databases, caches, object storage or AI providers — which is to say, almost always on serverless.
 
+**Capabilities:** deployment locality · region placement · cross-region latency · locality probe
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=compute-locality)
+
 ## Docs
 
 - [docs/blueprint/velocity/runtime.md#compute-and-data-locality](/docs/blueprint/velocity/runtime) — Why the map is derived, and the open question it raises ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/runtime.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/runtime.md))

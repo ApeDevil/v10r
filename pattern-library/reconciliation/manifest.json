@@ -8791,7 +8791,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "pattern-library/dependency-explorer.ts",
+					"reason": "renamed to pattern-library/pattern-explorer.ts in Slice 6 (it now backs both the human and the MCP App explorer); still a code ref of mcp-app-provider"
+				},
+				{
+					"field": "tests",
+					"value": "pattern-library/dependency-explorer.test.ts",
+					"reason": "renamed to pattern-library/pattern-explorer.test.ts in Slice 6, with the file it tests; still evidence of mcp-app-provider"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-mcp-app-provider",

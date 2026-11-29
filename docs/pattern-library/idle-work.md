@@ -18,6 +18,10 @@ Useful non-critical preparation performed after the page is interactive: preload
 
 **When to use:** Use to spend the idle time between the critical render and the next interaction — warming caches, loading probable feature code, preparing indexes.
 
+**Capabilities:** idle work · speculative preparation · lazy hydration
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=idle-work)
+
 ## Docs
 
 - [docs/blueprint/velocity/interaction.md#idle-and-speculative-work](/docs/blueprint/velocity/interaction) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/velocity/interaction.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/velocity/interaction.md))

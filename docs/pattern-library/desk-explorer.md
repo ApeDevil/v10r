@@ -18,6 +18,10 @@ One recursive tree over heterogeneous content APIs: adapters normalize every sou
 
 **When to use:** Use when a file-browser UI must merge several backends (posts, assets, files) and every row action should be declaratively controlled per item type.
 
+**Capabilities:** unified file tree · capability-driven menus · adapter normalization
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-explorer)
+
 **Needs:** required relational-db (via desk-workspace)
 
 ## Docs

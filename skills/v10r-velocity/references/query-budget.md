@@ -10,6 +10,10 @@ Database round trips counted per request by the driver's own logger, and per ope
 
 **When to use:** Use on any user-facing path that touches a datastore, and on every list endpoint without exception.
 
+**Capabilities:** query budget · N+1 detection · round-trip counting · EXPLAIN · index verification
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=query-budget)
+
 **Needs:** required relational-db
 
 ## Avoid when

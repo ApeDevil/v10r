@@ -18,6 +18,10 @@ A universal search combining an instant client-side lane with a debounced server
 
 **When to use:** Reach for it when adding a new searchable surface (page, doc, showcase) or extending the command palette's result grouping.
 
+**Capabilities:** command palette · full-text search · two-lane search
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=command-palette)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Docs

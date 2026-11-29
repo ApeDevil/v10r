@@ -10,6 +10,10 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 
 **When to use:** Use for documents a user edits over time while the server, another tab or an AI write can change them — sheets, notes, settings pages with autosave.
 
+**Capabilities:** autosave · compare-and-swap · conflict state · offline draft · multi-tab safety · stale read guard
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=versioned-document-session)
+
 **Needs:** required relational-db
 
 ## Avoid when

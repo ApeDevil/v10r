@@ -18,6 +18,10 @@ Session identification switches between a cookie-based id under the analytics co
 
 **When to use:** Use when session tracking must stay legally gated by consent tier (TDDDG/ePrivacy) while still counting unique sessions at the lowest tier.
 
+**Capabilities:** consent management · cookieless sessions
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=consent-gated-sessions)
+
 ## Docs
 
 - [docs/blueprint/analytics/activation.md](/docs/blueprint/analytics/activation) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/analytics/activation.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/analytics/activation.md))

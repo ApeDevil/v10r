@@ -18,6 +18,10 @@ A full-screen model viewer and GLTF customizer (materials, parts, morph targets,
 
 **When to use:** Use when a 3D showcase needs an immersive, full-screen viewer with live material or part customization.
 
+**Capabilities:** material customization · morph-target presets · layout reset
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=model-viewer-customizer)
+
 ## Docs
 
 - [docs/blueprint/3d/3d-integration.md](/docs/blueprint/3d/3d-integration) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/3d-integration.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/3d-integration.md))

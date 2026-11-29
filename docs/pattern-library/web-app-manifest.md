@@ -18,6 +18,10 @@ The web manifest is served dynamically so name/description follow the Paraglide 
 
 **When to use:** Use when the app must be installable across locales with a manifest that stays consistent with the visitor's language.
 
+**Capabilities:** web manifest · installability
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=web-app-manifest)
+
 ## Docs
 
 - [docs/blueprint/pwa.md](/docs/blueprint/pwa) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/pwa.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/pwa.md))

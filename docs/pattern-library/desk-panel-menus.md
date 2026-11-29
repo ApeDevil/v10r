@@ -18,6 +18,10 @@ A context-scoped registry where each panel instance registers its command menus,
 
 **When to use:** Use when per-panel commands must appear identically on multiple surfaces (desktop menus, mobile sheets, shortcut handlers) without each surface maintaining its own copy.
 
+**Capabilities:** per-panel command menus · menu composition
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-panel-menus)
+
 **Needs:** required relational-db (via desk-workspace)
 
 ## Docs

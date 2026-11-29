@@ -18,6 +18,10 @@ A vision-capable LLM proposes title, caption, alt text, keywords, and category f
 
 **When to use:** Use when uploaded media needs AI-drafted metadata but a human must confirm every field before it is saved.
 
+**Capabilities:** vision analysis · human approval · ai metadata
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=image-metadata-reader)
+
 **Needs:** required llm-provider, object-storage, relational-db
 
 ## Docs

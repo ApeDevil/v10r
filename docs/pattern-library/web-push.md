@@ -18,6 +18,10 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 **When to use:** Use when adding browser push notifications that must render on iOS Safari without SW code while staying privacy-safe on lock screens.
 
+**Capabilities:** web push · declarative push
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=web-push)
+
 **Needs:** required relational-db, service-worker · v10r's implementation uses email-delivery
 
 ## Docs

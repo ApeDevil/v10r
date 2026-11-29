@@ -10,6 +10,10 @@ The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a
 
 **When to use:** Use when the corpus must be maintainable from more than one runtime (app UI and scripts) without forking chunking logic.
 
+**Capabilities:** rag ingest · corpus ingest · retrieval api · search endpoint · document ingestion
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=retrieval-endpoints)
+
 **Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions; via layered-rag)
 
 ## Avoid when

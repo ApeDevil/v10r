@@ -18,6 +18,10 @@ Structures nav items as compound split buttons — a primary click zone that nav
 
 **When to use:** Reach for it when adding a new top-level navigation item or deciding how its children should be disclosed.
 
+**Capabilities:** progressive disclosure · nav hierarchy
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=navigation-structure)
+
 ## Docs
 
 - [docs/blueprint/app-shell/navigation.md](/docs/blueprint/app-shell/navigation) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/navigation.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/navigation.md))

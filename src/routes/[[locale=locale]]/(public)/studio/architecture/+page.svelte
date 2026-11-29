@@ -1,6 +1,7 @@
 <script lang="ts">
 import { NavGrid } from '#lib/components/composites/index.ts';
 import { Badge, LinkCard } from '#lib/components/index.ts';
+import { evidenceHref } from '#lib/docs/repository-links.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { findStudioArea, studioModeHref } from '#lib/studio/catalog.ts';
@@ -13,7 +14,6 @@ import {
 	EVIDENCE_LABS,
 } from '#patterns/architecture-engineering/index.ts';
 import DecisionDetails from './_components/DecisionDetails.svelte';
-import { evidenceHref } from './_components/links.ts';
 import PatternLinks from './_components/PatternLinks.svelte';
 
 const area = findStudioArea('architecture');

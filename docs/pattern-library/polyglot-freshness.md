@@ -18,6 +18,10 @@ Documents strategies for keeping references between Postgres and Neo4j valid, si
 
 **When to use:** Apply when a delete or update in one store, such as a Postgres user or item, must propagate to or invalidate related Neo4j nodes.
 
+**Capabilities:** cross-store consistency
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=polyglot-freshness)
+
 **Needs:** required graph-db, relational-db
 
 ## Docs

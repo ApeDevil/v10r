@@ -16,6 +16,10 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 
 **When to use:** Use when a feature aggregates third-party APIs of uneven reliability and the user needs an honest partial answer — what was found, and where the search could not look — rather than an all-or-nothing one.
 
+**Capabilities:** multi-source aggregation · per-source coverage · external api resilience · daily quota · manual fallback links
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=multi-source-aggregation)
+
 **Needs:** required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)
 
 ## Avoid when

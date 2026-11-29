@@ -18,6 +18,10 @@ Resolver functions pick an active chat, tool-calling, or vision LLM provider per
 
 **When to use:** Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.
 
+**Capabilities:** provider routing · circuit breaker
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provider-routing)
+
 **Needs:** required llm-provider · conditional key-value-store (when breaker state must be shared across instances; via resilience-policy)
 
 ## Docs

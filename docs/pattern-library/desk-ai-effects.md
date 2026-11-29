@@ -18,6 +18,10 @@ AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify
 
 **When to use:** Use when an AI assistant should manipulate a live UI workspace: effects go through the same single-writer actions as user input, so AI behavior stays consistent with direct manipulation.
 
+**Capabilities:** ai-driven ui effects · tool result dispatch
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-ai-effects)
+
 **Needs:** required llm-provider (via ai-deskbot), relational-db (via ai-deskbot, desk-workspace)
 
 ## Docs

@@ -18,6 +18,10 @@ Classifies errors into expected, unexpected, form, and API categories, each hand
 
 **When to use:** Reach for it when deciding how to surface a failure from a load function, form action, or API endpoint.
 
+**Capabilities:** error classification · error handling
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=error-handling)
+
 ## Docs
 
 - [docs/blueprint/error-handling.md](/docs/blueprint/error-handling) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/error-handling.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/error-handling.md))

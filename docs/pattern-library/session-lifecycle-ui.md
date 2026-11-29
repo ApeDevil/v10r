@@ -18,6 +18,10 @@ Shell-level UI that reacts to authentication session state — showing an expiry
 
 **When to use:** Reach for it when handling session expiry warnings or re-authentication prompts inside the app shell.
 
+**Capabilities:** session expiry ui · re-authentication
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=session-lifecycle-ui)
+
 **Needs:** required email-delivery (via passwordless-auth), relational-db (via passwordless-auth)
 
 ## Docs

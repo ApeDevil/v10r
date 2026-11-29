@@ -18,6 +18,10 @@ Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files
 
 **When to use:** Reach for it when writing tests that need database isolation, when deciding whether a guarantee earns a test at all, or when adding a gate that scans the source tree.
 
+**Capabilities:** test isolation · in-process database · source-scanning gates
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=testing-infrastructure)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Docs

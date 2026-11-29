@@ -16,6 +16,10 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 
 **When to use:** Use when the facts on a record differ from one record to the next and belong to the person writing them — an asset panel, a character sheet, a sample log — and the record loads and saves as one unit.
 
+**Capabilities:** user-defined fields · typed values · schema evolution · safe type conversion · undo · autosave · three-way merge · conflict detection · untrusted json parsing · shared attribute definitions · versioned labels · multi-consumer projection · value history
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=dynamic-attributes)
+
 **Needs:** required relational-db (via versioned-document-session)
 
 ## Avoid when

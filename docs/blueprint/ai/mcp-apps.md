@@ -16,14 +16,17 @@ do not support MCP Apps?
 
 ## Decision
 
-One read-only App, **the pattern dependency explorer**, on the public and private hosted surfaces:
+One read-only App, **the Pattern Explorer** (the same projection as the docs route `/docs/pattern-library/explorer`), on the public and private hosted surfaces:
 
-- **Tool** `explore_patterns` (`{ id? }`): for a pattern, its maturity, tier, requirements (own and
+- **Tool** `explore_patterns` (`{ id?, view? }`): for a pattern, its maturity, tier, requirements (own and
   inherited), the first three invariants, every transitive prerequisite in adoption order, every
   pattern that builds on it, and a link to its docs page; without `id`, the patterns that sit in
-  the dependency graph by category, and its hubs.
+  the dependency graph by category, and its hubs. `view` (with `id`) adds one of the five explorer
+  perspectives (taxonomy, composition, dependencies, evidence, adoption); a plain answer carries none,
+  so an agent's context pays only for what it opened.
 - **View** `ui://v10r/pattern-explorer.html`: pick a pattern, see both directions, follow a chip to
-  re-focus, filter the list, open the docs page through the host.
+  re-focus, filter the list, open the docs page through the host; its perspective tabs ask the same
+  tool for `{ id, view }`, so it shows what the human explorer shows.
 
 Why this candidate over a Studio view: it reuses the registry the Pattern MCP already serves —
 the relationships, `maturity`, `invariants` and resolved needs from `pattern-library/pattern-graph.ts` —
@@ -44,7 +47,7 @@ lists *dependents*.
 
 | Part | Where | Role |
 |---|---|---|
-| Projection | `pattern-library/dependency-explorer.ts` | Pure, framework-free: `explorePatterns(registry, args, { siteOrigin })` → `{ text, exploration }` or a `QueryOutcome`-style failure with next actions |
+| Projection | `pattern-library/pattern-explorer.ts` | Pure, framework-free: `explorePatterns(registry, args, { siteOrigin })` → `{ text, exploration }` or a `QueryOutcome`-style failure with next actions |
 | SDK bridge | `mcp/tool-server.ts` | A registry may carry `views` (`AppView`). The view's tool is registered with `registerAppTool` (adds `_meta.ui.resourceUri` and the legacy `ui/resourceUri`), the View with `registerAppResource` (MIME `text/html;profile=mcp-app`, `_meta.ui` on both the list entry and the read content). Same dispatcher and error hygiene as every tool. `resources.listChanged: false` declared up front |
 | Surface composition | `src/lib/server/mcp/apps/pattern-explorer.ts` | `patternRegistryWithExplorer(siteOrigin)`: the untouched `publicPatternRegistry` plus one tool and its View. The public and private routes build it per request so docs links name the deployment that answered |
 | View source | `src/lib/server/mcp/apps/view/pattern-explorer.{ts,css}` | Vanilla TypeScript on `App` + `PostMessageTransport`. Under `server/` on purpose: SvelteKit refuses a client import of it, so it can never enter the app bundle |

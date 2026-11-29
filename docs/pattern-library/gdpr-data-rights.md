@@ -18,6 +18,10 @@ A privacy aggregator that collects everything the app knows about a user into on
 
 **When to use:** Use whenever a new domain stores personal data and must be reflected in access, portability or erasure requests, and when visitors should see what analytics has captured about them.
 
+**Capabilities:** data aggregation · export · erasure · gdpr transparency · data access request
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=gdpr-data-rights)
+
 **Needs:** required relational-db · conditional graph-db (when user content is also projected into a graph store that erasure must reach), object-storage (when users own stored files (avatars, uploads) that export and erasure must reach) · v10r's implementation uses key-value-store
 
 ## Docs

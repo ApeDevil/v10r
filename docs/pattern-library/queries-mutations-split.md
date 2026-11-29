@@ -18,6 +18,10 @@ Splits each domain's database access into separate queries.ts (reads) and mutati
 
 **When to use:** Apply when structuring a new domain's database layer so reads and writes stay independently reusable across UI, API, and job clients.
 
+**Capabilities:** code organization
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=queries-mutations-split)
+
 **Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Docs

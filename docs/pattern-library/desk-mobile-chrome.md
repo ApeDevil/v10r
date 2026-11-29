@@ -18,6 +18,10 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 **When to use:** Use when a desktop multi-panel workspace must work on phones without forking its layout state — the chrome only focuses, opens, and closes panels on the persisted desktop tree.
 
+**Capabilities:** mobile workspace chrome · bottom sheet menus · soft keyboard handling
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-mobile-chrome)
+
 **Needs:** required relational-db (via desk-workspace)
 
 ## Docs

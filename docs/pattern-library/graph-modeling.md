@@ -18,6 +18,10 @@ Defines how entities and their relationships are represented as nodes and edges 
 
 **When to use:** Use when deciding how to structure related entities, such as recommendations or knowledge graphs, that would otherwise need recursive SQL.
 
+**Capabilities:** graph modeling
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-modeling)
+
 **Needs:** required graph-db
 
 ## Docs

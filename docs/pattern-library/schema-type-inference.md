@@ -18,6 +18,10 @@ Drizzle table definitions split across pgSchema() namespaces, one per domain, an
 
 **When to use:** Use when adding or changing database tables and query results need to stay type-safe end to end.
 
+**Capabilities:** schema definition · type inference
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=schema-type-inference)
+
 **Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Docs

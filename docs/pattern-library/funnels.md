@@ -18,6 +18,10 @@ Funnel conversion is computed as count(distinct session_id) per step in one grou
 
 **When to use:** Use when measuring step-by-step conversion through a defined sequence of pages or events.
 
+**Capabilities:** funnel analysis · conversion tracking
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=funnels)
+
 **Needs:** required relational-db
 
 ## Docs

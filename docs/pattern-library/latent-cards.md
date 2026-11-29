@@ -16,6 +16,10 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 
 **When to use:** A grid or list of comparable cards that each offer the same few actions, where showing every card's actions at full strength would turn the content into a wall of buttons.
 
+**Capabilities:** neutral-at-rest actions · hover, focus and touch engagement · center engagement while scrolling on touch · touch pin with outside-tap and Escape release · level-2 depth: scroll area, accordion, carousel
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=latent-cards)
+
 ## Avoid when
 
 - One or two actions dominate the card — show them at full strength

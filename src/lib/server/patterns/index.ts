@@ -42,3 +42,4 @@ export {
 	renderPatternsHub,
 	renderReadmeIndex,
 } from './render';
+export { patternsShownAt, type ShownPattern, showcasePage, showcasePages } from './shown-at';

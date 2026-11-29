@@ -18,6 +18,10 @@ A DB-backed blog system with posts, immutable revisions, and locale-aware publis
 
 **When to use:** Use when building a real content/blog section that needs draft/publish workflows and per-locale revisions.
 
+**Capabilities:** post revisions · locale-aware publishing · multi-author drafts
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=blog-engine)
+
 **Needs:** required relational-db · conditional object-storage (when posts carry uploaded images) · optional key-value-store (via rate-limiting)
 
 ## Docs

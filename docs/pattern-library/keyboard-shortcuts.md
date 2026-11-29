@@ -18,6 +18,10 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 **When to use:** Reach for it when adding a new keyboard shortcut or needing conflict-free discoverability across the app shell.
 
+**Capabilities:** keyboard shortcuts · shortcut discoverability
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=keyboard-shortcuts)
+
 ## Docs
 
 - [docs/blueprint/app-shell/keyboard-shortcuts.md](/docs/blueprint/app-shell/keyboard-shortcuts) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/keyboard-shortcuts.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/keyboard-shortcuts.md))

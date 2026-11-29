@@ -10,6 +10,10 @@ Every fact has exactly one owner; every other copy is typed, imported, generated
 
 **When to use:** Use whenever a fact must exist in more than one place — a client mirror of a server enum, a public page that states what a job enforces, a script that runs outside the bundler, two runtimes serving one registry.
 
+**Capabilities:** single source of truth · drift test · generated artifact check · fail-closed configuration · mirror binding · stale allowance ratchet · copy drift detection
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=source-of-truth-gate)
+
 **Needs:** v10r's implementation uses llm-provider, relational-db
 
 ## Avoid when

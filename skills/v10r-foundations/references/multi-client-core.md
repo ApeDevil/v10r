@@ -10,6 +10,10 @@ One backend operations layer (#lib/server/[domain]/) serves four clients — hum
 
 **When to use:** Reach for this whenever a backend capability must be reachable from more than one entry point (page action, API route, AI tool, cron job). It is the foundation nearly every other v10r pattern builds on.
 
+**Capabilities:** domain modules · hexagonal architecture · backend structure · multi-client backend · service layer · business logic · layered architecture
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=multi-client-core)
+
 **Needs:** v10r's implementation uses llm-provider, relational-db
 
 ## Avoid when

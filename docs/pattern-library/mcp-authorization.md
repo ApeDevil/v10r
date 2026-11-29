@@ -16,6 +16,10 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 
 **When to use:** Use when an MCP host (Claude, ChatGPT, an IDE agent) should call one of your MCP endpoints on behalf of a signed-in user of your app, with per-user quotas, consent the user can review and revoke, and no static shared secret.
 
+**Capabilities:** mcp authorization · oauth authorization server · protected resource · per-user mcp quota · client registration · token revocation · connected applications
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=mcp-authorization)
+
 **Needs:** required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db
 
 ## Avoid when

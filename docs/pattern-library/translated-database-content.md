@@ -18,6 +18,10 @@ A source-column plus JSONB-sidecar convention (e.g. name / name_i18n) for transl
 
 **When to use:** Use when a database field (title, name, summary) needs per-locale translations stored alongside the English canonical value.
 
+**Capabilities:** db content translation · jsonb sidecar
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=translated-database-content)
+
 **Needs:** required relational-db
 
 ## Docs

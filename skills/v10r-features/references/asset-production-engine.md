@@ -10,6 +10,10 @@ One untrusted structured request in, one checked GLB or the reasons there is non
 
 **When to use:** Use when 3D geometry is generated from parameters by code you control and every output must be bounded, deterministic and validated before anyone loads it, whether or not the result is kept.
 
+**Capabilities:** procedural 3d generation · parametric geometry · glb export · mesh validation · deterministic build
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=asset-production-engine)
+
 ## Avoid when
 
 - The assets are authored by hand in a DCC tool and only need viewing — a model viewer is enough

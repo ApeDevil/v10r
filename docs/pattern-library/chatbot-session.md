@@ -18,6 +18,10 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 **When to use:** Use when a floating chat widget must survive route changes and reloads without losing the live thread.
 
+**Capabilities:** persistent session · minimize state
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=chatbot-session)
+
 **Needs:** required llm-provider · conditional relational-db (when conversations are kept beyond the page; via ai-surfaces)
 
 ## Docs

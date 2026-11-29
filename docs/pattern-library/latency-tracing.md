@@ -16,6 +16,10 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 **When to use:** Use anywhere performance matters and a slow response needs to decompose — the request lifecycle, domain operations, databases, caches, external services.
 
+**Capabilities:** tracing · spans · server-timing · latency attribution · observability
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=latency-tracing)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Avoid when

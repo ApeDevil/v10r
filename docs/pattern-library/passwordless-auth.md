@@ -18,6 +18,10 @@ Session-based authentication through Better Auth using a magic link and OTP code
 
 **When to use:** Use as the primary sign-in method to avoid password-related breach risk and reset friction.
 
+**Capabilities:** magic link · otp
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=passwordless-auth)
+
 **Needs:** required email-delivery, relational-db
 
 ## Docs

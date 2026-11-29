@@ -45,7 +45,7 @@ const PAGES_BASE = '/docs/pattern-library';
  * relationships, needs by level, and, for a search hit, which evidence matched (a record that
  * names or declares the capability owns it; a keyword or description match is only related).
  */
-function toRow(pattern: PatternRecord, candidate?: Candidate) {
+export function patternLibraryRow(pattern: PatternRecord, candidate?: Candidate) {
 	return {
 		id: pattern.id,
 		kind: pattern.kind,
@@ -157,7 +157,7 @@ export function createSearchPatternLibraryTool(locale: Locale, sink?: CatalogSin
 							browsed.map((pattern) => toSinkRow(pattern, locale, 0)),
 							toolCallId,
 						);
-						return { results: browsed.map((pattern) => toRow(pattern)), total: pool.length };
+						return { results: browsed.map((pattern) => patternLibraryRow(pattern)), total: pool.length };
 					}
 
 					// The whole registry is the corpus (IDF is a property of the library), the category a filter.
@@ -170,7 +170,7 @@ export function createSearchPatternLibraryTool(locale: Locale, sink?: CatalogSin
 						scored.map((hit) => toSinkRow(byId.get(hit.id) as PatternRecord, locale, hit.score)),
 						toolCallId,
 					);
-					return { results: scored.map((hit) => toRow(byId.get(hit.id) as PatternRecord, hit)) };
+					return { results: scored.map((hit) => patternLibraryRow(byId.get(hit.id) as PatternRecord, hit)) };
 				} catch (err) {
 					console.error('[ai:tool:search_pattern_library] failed:', err instanceof Error ? err.message : err);
 					return { results: [], error: 'Pattern search failed.' };

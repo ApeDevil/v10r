@@ -18,6 +18,10 @@ Defines the file-based +server.ts convention for REST endpoints, covering Valibo
 
 **When to use:** Reach for it when building a new REST or SSE endpoint under src/routes/api/.
 
+**Capabilities:** rest endpoints · pagination · response envelopes
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=rest-api-conventions)
+
 **Needs:** v10r's implementation uses key-value-store
 
 ## Docs

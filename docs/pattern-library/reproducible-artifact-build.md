@@ -16,6 +16,10 @@ Committed generated artifacts are proven current by the gate: regenerate-and-dif
 
 **When to use:** Use for any generated output committed to the repo or shipped as a file: generated docs and indexes, snapshots, compiled binaries, vendored builds.
 
+**Capabilities:** generated artifact check · build manifest · digest verification · orphan output detection · pinned toolchain · reproducibility labelling
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=reproducible-artifact-build)
+
 ## Avoid when
 
 - The output is rebuilt on every deploy and never committed — the deploy itself is the regeneration

@@ -18,6 +18,10 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 
 **When to use:** Use when a visitor's own style preference should drive theming instead of a fixed site-wide brand, or when playground surfaces benefit from memorable visual variation without harming accessibility.
 
+**Capabilities:** style resolution · custom palettes · randomizer · style randomization · palette selection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=visitor-style-resolution)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Docs

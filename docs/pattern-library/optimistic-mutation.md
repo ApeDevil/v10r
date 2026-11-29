@@ -16,6 +16,10 @@ The confirmed value and the pending intents are stored separately and the UI rea
 
 **When to use:** Use for reversible, predictable actions where failure is uncommon: rename, toggle, reorder, move, favourite. Never for payments, irreversible deletion, or permission changes.
 
+**Capabilities:** optimistic UI · instant interaction · rollback · idempotency · perceived latency
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=optimistic-mutation)
+
 ## Avoid when
 
 - The action is a payment, an irreversible deletion or a permission change — a rollback cannot restore it

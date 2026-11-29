@@ -10,6 +10,10 @@ Independent operations execute concurrently; sequential waiting requires a real 
 
 **When to use:** Use whenever one request needs several independent resources. Reach for it fourth, after removing the fetch, combining the query, and batching.
 
+**Capabilities:** concurrency · parallel loading · N+1 avoidance · request fan-out
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=no-waterfall-loading)
+
 **Needs:** v10r's implementation uses key-value-store, relational-db
 
 ## Avoid when

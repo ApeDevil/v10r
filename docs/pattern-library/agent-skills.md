@@ -10,11 +10,15 @@ category: "Docs & Agent Experience"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · 1/3 invariants verified, 1 partial · **Risk:** low — generated files, gated
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped) · 1/3 invariants verified, 1 partial · **Risk:** low — generated files, gated
 
 The canonical pattern registry is projected into spec-valid Agent Skills (one per registry group plus an architecture-selection skill, per-pattern references disclosed on demand), generated deterministically and checked in the gate — so any skills-compatible agent loads the same knowledge the docs, MCP tools and RAG corpus serve, with no hand-maintained copy.
 
 **When to use:** Use when knowledge with a canonical machine-readable source should reach the agent products (editors, CLIs, assistants) that load Agent Skills.
+
+**Capabilities:** agent skills · portable agent knowledge · generated skill packages · progressive disclosure
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-skills)
 
 ## Avoid when
 

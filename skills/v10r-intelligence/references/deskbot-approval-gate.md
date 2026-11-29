@@ -10,6 +10,10 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 
 **When to use:** Mandatory companion to any mutating AI tool: it converts 'the model wants to write' into an auditable human decision.
 
+**Capabilities:** approval gate · human in the loop · mutating ai tools · proposals · plan gating · ai safety · undo · compensating transaction · change set
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=deskbot-approval-gate)
+
 **Needs:** required llm-provider, relational-db
 
 ## Avoid when

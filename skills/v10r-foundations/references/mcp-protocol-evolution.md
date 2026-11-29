@@ -10,6 +10,10 @@ One endpoint serves both MCP generations — the 2025 initialize handshake and t
 
 **When to use:** Reach for this when an MCP server must move to a new protocol revision without breaking the clients still on the old one, or when deciding whether a new MCP capability (Code Mode, tool discovery, an extension) is worth adopting.
 
+**Capabilities:** mcp protocol versioning · dual-era mcp · official mcp sdk · mcp conformance testing · protocol migration · mcp benchmark · server discover
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=mcp-protocol-evolution)
+
 **Needs:** required key-value-store (via rate-limiting)
 
 ## Avoid when

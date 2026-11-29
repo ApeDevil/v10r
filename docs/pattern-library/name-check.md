@@ -16,6 +16,10 @@ Checks a proposed name against trademark registries, company registers and domai
 
 **When to use:** Use when users check a proposed product or company name against several registries at once and need an honest, partial-coverage answer, served from a public endpoint that must not let one caller spend the deployment's source quotas.
 
+**Capabilities:** name similarity · conflict signal · name availability check · public endpoint protection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=name-check)
+
 **Needs:** required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)
 
 ## Avoid when

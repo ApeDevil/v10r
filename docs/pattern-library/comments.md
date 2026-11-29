@@ -18,6 +18,10 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 **When to use:** Use when a content page needs reader comments with moderation controls rather than nested threads.
 
+**Capabilities:** per-locale comments · moderation · author edit window
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=comments)
+
 **Needs:** required key-value-store (via rate-limiting), relational-db
 
 ## Docs

@@ -18,6 +18,10 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 
 **When to use:** Use when adding or reasoning about localized routes so URLs stay canonical and SEO-safe across locales.
 
+**Capabilities:** locale routing · canonical redirects
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=locale-routing)
+
 ## Docs
 
 - [docs/blueprint/i18n.md](/docs/blueprint/i18n) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/i18n.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/i18n.md))

@@ -18,6 +18,10 @@ Demonstrates the three Superforms validation timing strategies: realtime (oninpu
 
 **When to use:** Use when deciding how aggressively a field should validate, e.g. instant feedback vs. debounced async server checks vs. submit-time only.
 
+**Capabilities:** validation timing · async validation
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=validation-timing)
+
 ## Docs
 
 - [docs/blueprint/forms.md](/docs/blueprint/forms) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/forms.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/forms.md))

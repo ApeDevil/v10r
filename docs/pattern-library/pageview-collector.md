@@ -18,6 +18,10 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 **When to use:** Reach for it when first-party pageview logging needs to sit directly in the request hook chain instead of a third-party analytics script.
 
+**Capabilities:** pageview tracking · first-party pageview collection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pageview-collector)
+
 **Needs:** required relational-db · optional key-value-store
 
 ## Docs

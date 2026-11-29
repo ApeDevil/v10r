@@ -18,6 +18,10 @@ Server-side file upload handling that processes images with Sharp and persists t
 
 **When to use:** Use when a form needs to accept file uploads (e.g. images) that are processed and stored server-side.
 
+**Capabilities:** file uploads · image processing
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=file-uploads)
+
 **Needs:** required object-storage · v10r's implementation uses relational-db
 
 ## Docs

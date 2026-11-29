@@ -18,6 +18,10 @@ The overall admin area architecture — a vertical sidebar, route guards, and a 
 
 **When to use:** Reference this when adding a new admin page or list view that needs consistent guarding and table UX.
 
+**Capabilities:** admin area layout · data table
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=admin-area)
+
 **Needs:** required relational-db
 
 ## Docs

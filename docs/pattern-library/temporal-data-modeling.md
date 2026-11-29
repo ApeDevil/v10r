@@ -18,6 +18,10 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 
 **When to use:** Use when deciding whether a table needs history, an effective period, or both.
 
+**Capabilities:** valid time · transaction time · bitemporal · as-of query · range non-overlap
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=temporal-data-modeling)
+
 **Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Avoid when

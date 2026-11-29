@@ -16,6 +16,10 @@ Keeping images and fonts from dominating page load: metric-matched fallback face
 
 **When to use:** Use wherever fonts or media are served — the JavaScript budget usually gets the attention while the bytes and the layout shift are elsewhere.
 
+**Capabilities:** font loading · layout shift · image delivery · CDN delivery · responsive images
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=asset-delivery-pipeline)
+
 **Needs:** conditional object-storage (when assets are served from object storage)
 
 ## Avoid when

@@ -119,6 +119,10 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   perspectives) backed by `pattern-graph.ts`; `/showcases/mcp` graph uses the same projection; pattern pages show
   inverses, needs by level and maturity; showcases, workflows and Studio link back to patterns.
 - **Acceptance:** catalog, explorer, `/showcases/mcp`, pages and tools agree on counts (one test).
+- **Status (2026-11-29):** built ([slice-6.md](./slice-6.md)), with the evidence-integrity corrections and the
+  remediation register the Slice 5 acceptance asked for. The explorer lives at `/docs/pattern-library/explorer`;
+  `surface-consistency.gate.test.ts` is the one test. Workflows have no derived link back (no canonical
+  reference exists). Stopped at the Slice 6 checkpoint.
 
 ## Slice 7 — Semantic-integrity gates and the authoring path
 - **Objective:** correct future work is the path of least resistance; claims match enforcement (D-12).

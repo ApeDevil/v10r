@@ -79,7 +79,13 @@ export const TOOL_CARDS: ToolCard[] = [
 		icon: 'i-lucide-git-fork',
 		summary:
 			'Explore the relationship graph — one pattern with what adopting it builds and what builds on it, or the whole graph by category; an interactive View where the host supports MCP Apps.',
-		params: [{ name: 'id', detail: 'a pattern id; omit for the overview' }],
+		params: [
+			{ name: 'id', detail: 'a pattern id; omit for the overview' },
+			{
+				name: 'view',
+				detail: 'with an id, one explorer perspective: taxonomy, composition, dependencies, evidence or adoption',
+			},
+		],
 	},
 	{
 		name: 'explore_architecture',

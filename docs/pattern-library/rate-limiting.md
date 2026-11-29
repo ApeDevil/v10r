@@ -18,6 +18,10 @@ A sliding-window rate limiter factory backed by Upstash Redis that produces per-
 
 **When to use:** Use whenever an endpoint or action needs abuse-resistant request throttling with predictable fail-closed behavior.
 
+**Capabilities:** sliding window · fail-closed · per-key limiter
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=rate-limiting)
+
 **Needs:** required key-value-store
 
 ## Docs

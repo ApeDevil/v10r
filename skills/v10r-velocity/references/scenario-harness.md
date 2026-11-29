@@ -10,6 +10,10 @@ Representative paths driven under one adverse condition at a time — cold cache
 
 **When to use:** Use once the obvious latency work is done and the remaining risk is behaviour under failure and load rather than in the happy path.
 
+**Capabilities:** scenario testing · load behaviour · failure testing · resilience proof
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=scenario-harness)
+
 **Needs:** v10r's implementation uses key-value-store
 
 ## Avoid when

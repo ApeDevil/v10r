@@ -18,6 +18,10 @@ A prerendered documentation site where each page both explains and demonstrates 
 
 **When to use:** Use when publishing static, self-verifying documentation pages alongside the live app.
 
+**Capabilities:** prerendered docs · self-documenting pages
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=prerendered-docs-site)
+
 ## Docs
 
 - [docs/blueprint/pages.md](/docs/blueprint/pages) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/pages.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/pages.md))

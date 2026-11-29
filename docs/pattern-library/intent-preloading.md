@@ -16,6 +16,10 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 **When to use:** Use when a link's cost or its probability differs from the average — an expensive report gets `code`, a strongly predicted next step gets `code-data` or a programmatic preload.
 
+**Capabilities:** preloading · prefetch · speculative navigation · idle-time preloading
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=intent-preloading)
+
 ## Avoid when
 
 - The route's data is expensive, highly volatile or unlikely to be used — a preload creates real backend work on a guess

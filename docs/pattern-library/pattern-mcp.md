@@ -18,6 +18,10 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 **When to use:** Reach for it when an agent needs to query or emulate an existing v10r pattern from outside the repo, or when adding a new pattern record.
 
+**Capabilities:** pattern registry · agent tooling · pattern registry mcp server
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pattern-mcp)
+
 ## Docs
 
 - [docs/blueprint/architecture/pattern-mcp.md](/docs/blueprint/architecture/pattern-mcp) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/pattern-mcp.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/pattern-mcp.md))

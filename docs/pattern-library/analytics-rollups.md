@@ -18,6 +18,10 @@ Two scheduled jobs aggregate yesterday's events into a daily_page_stats table an
 
 **When to use:** Use this pair as the pattern for turning raw event tables into a trend-friendly daily rollup while keeping storage bounded.
 
+**Capabilities:** scheduled rollup · analytics retention windows
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=analytics-rollups)
+
 **Needs:** required relational-db, scheduler
 
 ## Docs

@@ -18,6 +18,10 @@ Server-resolved page context is injected as a passive block into the chatbot's p
 
 **When to use:** Use when a floating assistant needs to ground answers in whatever public page the user currently has open.
 
+**Capabilities:** page context · deixis grounding
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=chatbot-site-awareness)
+
 **Needs:** required llm-provider
 
 ## Docs

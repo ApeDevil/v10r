@@ -10,6 +10,10 @@ A read walks outward from process memory to Redis to the origin. The policy decl
 
 **When to use:** Use when reads substantially outnumber writes, the result is expensive and reused, and bounded staleness is acceptable. Not because a cache exists.
 
+**Capabilities:** caching · cache tiers · TTL · cache invalidation · cache scope
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=hierarchical-cache)
+
 **Needs:** conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)
 
 ## Avoid when

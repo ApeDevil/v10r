@@ -18,6 +18,10 @@ A compact, TOON-style serialization packs structured context data for LLM prompt
 
 **When to use:** Use when prompt context is large structured/tabular data and token budget for the call is tight.
 
+**Capabilities:** prompt compaction · context formatting
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=toon-context-format)
+
 ## Docs
 
 - [docs/blueprint/ai/toon.md](/docs/blueprint/ai/toon) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/toon.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/toon.md))

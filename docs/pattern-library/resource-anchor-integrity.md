@@ -18,6 +18,10 @@ Every #fragment a registry doc ref names must be a heading the page renders, che
 
 **When to use:** Use when docs, registries or agent context files deep-link into headings or route agents to repo paths that refactors can move.
 
+**Capabilities:** anchor validation · link integrity · stale reference detection · hidden character scan
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=resource-anchor-integrity)
+
 ## Avoid when
 
 - Links are generated from the same source as their targets — they cannot drift

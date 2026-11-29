@@ -10,11 +10,15 @@ category: "AI"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · 0/6 invariants verified, 6 partial · **Risk:** medium — fresh 0.x core that breaks often; pinned exactly and gated
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped) · 0/6 invariants verified, 6 partial · **Risk:** medium — fresh 0.x core that breaks often; pinned exactly and gated
 
 The model composes interfaces as A2UI v1.0 data from a closed catalog the application defines; a policy and the official validator refuse anything outside it; a lazy Svelte 5 adapter over the lit-free core of @a2ui/web_core renders it with the app's own components and tokens, binds inputs locally and emits bounded view-risk actions. The catalog has a general section (layout, text, notices, disclosure, form fields with bound errors, a data-table bar chart, progress) and a domain section a derived app replaces. Each press carries an event id and a submission key, and is admitted once against the persisted conversation by a claimed row id, so a retry or double click starts no second turn. The human-facing record stays separate from the model prompt. A2UI Express is the model-output language (about 40 % fewer tokens than A2UI JSON, measured).
 
 **When to use:** Use when the shape of an answer depends on the question and must be interactive — forms for missing inputs, comparisons, choices, updates to what is on screen.
+
+**Capabilities:** generative ui · a2ui renderer · component catalog · declarative ui validation · surface actions · idempotent surface actions · multi-turn surface evaluation
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=generative-ui)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

@@ -18,6 +18,10 @@ One SSE route serves notifications in real time over two transports: an in-memor
 
 **When to use:** Use when the UI needs near-real-time in-app notification delivery without standing up a third-party pub/sub service.
 
+**Capabilities:** sse stream · notification center · sse streaming
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-stream)
+
 **Needs:** required relational-db · conditional key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map)
 
 ## Docs

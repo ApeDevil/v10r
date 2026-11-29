@@ -3,7 +3,7 @@
  * renders for it (SEP-1865), served on the public and private hosted surfaces next to the other
  * Pattern tools. See docs/blueprint/ai/mcp-apps.md.
  *
- * What is here is composition only. The graph projection is `pattern-library/dependency-explorer.ts`
+ * What is here is composition only. The graph projection is `pattern-library/pattern-explorer.ts`
  * (framework-free, the same registry every other tool reads); the View is a generated, self-contained
  * document (`pattern-explorer.view.html`, built by `scripts/mcp/build-app-views.ts`); the SDK bridge
  * (`#mcp/tool-server.ts`) registers both through the official `ext-apps/server` helpers.
@@ -16,7 +16,7 @@
 
 import { REGISTRY } from '#lib/server/patterns/index.ts';
 import type { AppView } from '#mcp/tool-server.ts';
-import { EXPLORE_PATTERNS_TOOL_NAME, explorePatterns } from '#patterns/dependency-explorer.ts';
+import { EXPLORE_PATTERNS_TOOL_NAME, explorePatterns } from '#patterns/pattern-explorer.ts';
 import { publicPatternRegistry } from '../patterns/tools';
 import { errorResult, type ToolRegistry, type ToolResult } from '../types';
 import viewDocument from './pattern-explorer.view.html?raw';

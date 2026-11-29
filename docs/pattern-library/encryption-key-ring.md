@@ -16,6 +16,10 @@ Stored credentials are AES-256-GCM envelopes that name the key sealing them (a d
 
 **When to use:** Use when the app stores third-party credentials or other secrets encrypted under a deployment key that must be rotatable.
 
+**Capabilities:** key rotation · credentials at rest · envelope encryption · re-encryption sweep · key id
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=encryption-key-ring)
+
 **Needs:** required relational-db, scheduler
 
 ## Avoid when

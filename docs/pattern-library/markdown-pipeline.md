@@ -18,6 +18,10 @@ A remark/rehype-based markdown rendering pipeline extended with custom directive
 
 **When to use:** Use when rendering blog/content markdown that needs project-specific directive syntax beyond plain CommonMark.
 
+**Capabilities:** directive syntax · markdown ast processing
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=markdown-pipeline)
+
 **Needs:** v10r's implementation uses object-storage, relational-db
 
 ## Docs

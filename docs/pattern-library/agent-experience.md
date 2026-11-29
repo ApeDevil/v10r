@@ -16,6 +16,10 @@ Five derived surfaces make the repo consumable by coding agents: a root AGENTS.m
 
 **When to use:** Adopt when a repo's primary consumers are AI agents: it turns passive docs into addressable, self-correcting surfaces without any hand-maintained duplicate content.
 
+**Capabilities:** agent experience · llms.txt · markdown content negotiation · agent onboarding · self-correcting errors · snippet validation
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-experience)
+
 ## Avoid when
 
 - Docs read only by humans or crawlers — Search ignores llms.txt; these surfaces serve agents already fetching the repo

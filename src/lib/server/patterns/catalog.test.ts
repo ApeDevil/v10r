@@ -63,6 +63,8 @@ describe('buildCatalog', () => {
 			// No projection attached to the fixture: nothing is assessed, and the catalog says so.
 			maturity: 'unassessed',
 			maturityLabel: 'unassessed',
+			health: 'unassessed',
+			explorerHref: '/docs/pattern-library/explorer?id=alpha-deep',
 			summary: 'What alpha-deep does.',
 			href: '/docs/pattern-library/alpha-deep',
 		});

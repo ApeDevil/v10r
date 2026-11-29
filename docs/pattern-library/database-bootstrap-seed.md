@@ -18,6 +18,10 @@ Scripts and seed modules that populate a fresh database with baseline and sample
 
 **When to use:** Run when provisioning a new environment or resetting a dev database to a known-good starting state.
 
+**Capabilities:** seeding · bootstrap
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=database-bootstrap-seed)
+
 **Needs:** required relational-db · conditional graph-db (when the project mirrors its catalogue into a graph store), llm-provider (when the seed also embeds documents for retrieval)
 
 ## Docs

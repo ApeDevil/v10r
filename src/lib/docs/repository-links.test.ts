@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceHref, patternHref } from './links.ts';
+import { evidenceHref, patternHref } from './repository-links.ts';
 
 describe('evidence links', () => {
 	it('keeps app routes and external URLs as they are', () => {

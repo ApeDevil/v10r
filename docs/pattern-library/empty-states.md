@@ -18,6 +18,10 @@ Standardizes the anatomy (icon, title, description, action) for UI shown when th
 
 **When to use:** Reach for it when a list, search, or page has no data to render and needs a first-run or zero-result affordance instead of a blank screen.
 
+**Capabilities:** empty state ui
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=empty-states)
+
 ## Docs
 
 - [docs/blueprint/app-shell/empty-states.md](/docs/blueprint/app-shell/empty-states) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/empty-states.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/empty-states.md))

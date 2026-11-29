@@ -18,6 +18,10 @@ Every chatbot and deskbot turn records what was available, considered, included 
 
 **When to use:** Use when an AI feature must be explainable after the fact: what the prompt contained block by block, what retrieval considered versus what the prompt took, which tools ran with what result, how provider attempts rotated, and what the answer actually cited.
 
+**Capabilities:** turn trace · observability · turn inspector · turn graph · prompt provenance
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=turn-trace)
+
 **Needs:** required llm-provider (via ai-surfaces, ai-tool-harness), relational-db
 
 ## Docs

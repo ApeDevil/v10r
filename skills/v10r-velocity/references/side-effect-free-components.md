@@ -10,6 +10,10 @@ Compiled Svelte components run code at module scope, so the bundler keeps every 
 
 **When to use:** Use when a Svelte component library is consumed through barrel files and the shared or per-route bundle carries components the page never renders.
 
+**Capabilities:** tree shaking · bundle size · barrel files · dead code elimination
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=side-effect-free-components)
+
 ## Avoid when
 
 - A module in the tree registers something at module scope (a custom element, a global listener, a plugin) — that import would be dropped without an error

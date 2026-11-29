@@ -16,6 +16,10 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 **When to use:** Use when slightly stale is better than waiting: dashboards, feeds, metadata, public content, aggregate counts. Never for authorization, security state or balances requiring strong consistency.
 
+**Capabilities:** stale-while-revalidate · stale-if-error · background refresh · bounded staleness
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=stale-while-revalidate)
+
 **Needs:** conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)
 
 ## Avoid when

@@ -18,6 +18,10 @@ The default form stack: one schema per form (Valibot) validated on the server an
 
 **When to use:** Use as the default for any non-auth form (CRUD, settings, contact) needing server-validated, progressively-enhanced submission, including forms that confirm before submitting, clear after success or pre-populate from existing data.
 
+**Capabilities:** form validation · progressive enhancement · confirm submit · reset after submit · edit forms
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=schema-validated-forms)
+
 ## Docs
 
 - [docs/blueprint/forms.md](/docs/blueprint/forms) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/forms.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/forms.md))

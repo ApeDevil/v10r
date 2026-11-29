@@ -10,6 +10,10 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 **When to use:** Use above roughly 200 rows for tables, trees, explorer lists, timelines, feeds and logs. Below that, windowing adds more complexity than it removes.
 
+**Capabilities:** virtualization · windowing · long lists · large tables
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=virtualized-rendering)
+
 ## Avoid when
 
 - The collection stays under roughly 200 rows — windowing adds more complexity than it removes

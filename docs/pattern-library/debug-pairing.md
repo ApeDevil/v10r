@@ -18,6 +18,10 @@ A short-lived, single-use pairing code and QR flow that attributes a phone's ano
 
 **When to use:** Use when an admin needs to test the live site on a second device and see its activity attributed on the dashboard.
 
+**Capabilities:** pairing code · hmac cookie · qr flow
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=debug-pairing)
+
 **Needs:** required relational-db
 
 ## Docs

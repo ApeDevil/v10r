@@ -10,6 +10,10 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 
 **When to use:** Use when an AI assistant should create or modify 3D geometry to view and export — parts, enclosures, procedural forms — and every result must be validated, bounded, reproducible and free of executed code, with no model database.
 
+**Capabilities:** parametric 3d modeling · ai tool for 3d · 3d modeling mcp tools · 3d preview mcp app · csg booleans · stateless sharing · glb export · stl export · mesh validation · deterministic build
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agentic-parametric-modeling)
+
 **Needs:** required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db (via mcp-authorization, passwordless-auth) · conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)
 
 ## Avoid when

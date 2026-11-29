@@ -18,6 +18,10 @@ A spreadsheet file type managed through the desk's unified file registry, editab
 
 **When to use:** Use when a desk-based workspace needs to support tabular/spreadsheet data alongside markdown documents.
 
+**Capabilities:** spreadsheet grid · dual-mode panel
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-spreadsheet-panel)
+
 **Needs:** required relational-db (via desk-workspace)
 
 ## Docs

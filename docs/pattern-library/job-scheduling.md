@@ -16,6 +16,10 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 
 **When to use:** Use for any recurring or background work — the registry/runner split keeps jobs testable and host-portable.
 
+**Capabilities:** background jobs · cron · scheduled tasks · job registry · recurring work · cron scheduling · platform-agnostic jobs
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=job-scheduling)
+
 **Needs:** required relational-db, scheduler · v10r's implementation uses object-storage
 
 ## Avoid when

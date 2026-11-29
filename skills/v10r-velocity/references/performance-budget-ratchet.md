@@ -10,6 +10,10 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 
 **When to use:** Use for any deterministic metric worth defending — shared JS, route JS, prerendered document weight, known expensive queries.
 
+**Capabilities:** performance budget · regression gate · ratchet · bundle size
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=performance-budget-ratchet)
+
 ## Avoid when
 
 - The metric is not deterministic run to run, like cold-start time or field latency — report it, don't gate it

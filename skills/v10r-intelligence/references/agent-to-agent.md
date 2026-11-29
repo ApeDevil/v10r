@@ -4,11 +4,15 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 stale · 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale) · 0/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route
 
 Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.
 
 **When to use:** Use when an evaluation belongs to an independently operated agent (another team, language or framework), or when your own specialist should be callable by such agents.
+
+**Capabilities:** a2a server · a2a client · agent card · remote delegation · assistant-driven delegation · cross-language interop
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agent-to-agent)
 
 **Needs:** required external-api, llm-provider (via ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db
 

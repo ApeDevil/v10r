@@ -16,6 +16,10 @@ A deterministic decision discipline for where code runs, how parts talk, where d
 
 **When to use:** Use when architecture choices (browser vs server compute, JS vs Rust/Wasm, monolith vs service, SQL vs application processing) need to be explained, reviewable and reproducible rather than asserted, and when a team or an agent should get the same answer from the same inputs.
 
+**Capabilities:** architecture decision records · architecture recommendation · architecture model · architecture static checks · architecture comparison · architecture evolution · workload profile
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=architecture-engineering)
+
 ## Avoid when
 
 - The decision has one obvious answer in this codebase — a record and a rule add ceremony without information

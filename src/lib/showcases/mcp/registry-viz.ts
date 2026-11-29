@@ -1,19 +1,18 @@
 /**
  * Registry → visualization projections for the Pattern MCP showcase.
  *
- * Pure functions and types only — the registry JSON itself is imported by the
- * route's +page.server.ts, never here: this module is client-bundled, and a
- * client-graph import of /pattern-library/registry.json is 403'd by Vite's dev
- * server fs.allow (SSR works, the browser 500s). The record types come from
- * `$patterns/schema`, which exists precisely so both runtimes can share one
- * declaration; the import is type-only, so none of that module's validation
- * code reaches the client bundle. Structural validity is enforced upstream by
- * `patterns:validate` (wired into `bun run validate`), so nothing is
- * re-validated here.
+ * Imported only by the route's +page.server.ts (and its test): the page receives the projected
+ * data, never this module, so the registry and the schema stay out of the client bundle. The
+ * adoption edges are the schema's own `adoptionTargets` (the relation `recommend_emulation_plan`
+ * and the Pattern Explorer walk); nothing here re-derives the graph. Structural validity is
+ * enforced upstream by `patterns:validate`.
  */
 
 import type { DagData } from '#lib/components/viz/graph/index.ts';
-import type { PatternRecord, Registry } from '#patterns/schema.ts';
+import { adoptionTargets, type Registry } from '#patterns/schema.ts';
+
+/** The records adopting `pattern` brings in: builds on, composes, specializes (never references). */
+const adopted = (pattern: Registry['patterns'][number]): string[] => adoptionTargets(pattern).map((edge) => edge.id);
 
 export interface RegistryStats {
 	patternCount: number;
@@ -24,21 +23,6 @@ export interface RegistryStats {
 	invariantCount: number;
 	/** Category breakdown in first-seen registry order. */
 	categories: Array<{ name: string; count: number }>;
-}
-
-/**
- * The records adopting `pattern` brings in: its foundations (`builds_on`), its constituents at every
- * level (`composes`) and its generalization (`specializes`). `references` are navigation, not
- * adoption, so they are not edges of the build-order graph. Inlined rather than importing
- * `adoptionTargets` from the schema, because that import would pull validation code into the client
- * bundle.
- */
-export function adoptedIds(pattern: PatternRecord): string[] {
-	return [
-		...pattern.builds_on.map((entry) => entry.id),
-		...pattern.composes.map((entry) => entry.id),
-		...(pattern.specializes ? [pattern.specializes.id] : []),
-	];
 }
 
 export function computeStats(reg: Registry): RegistryStats {
@@ -57,7 +41,7 @@ export function computeStats(reg: Registry): RegistryStats {
 		deepCount,
 		lightCount: reg.patterns.length - deepCount,
 		categoryCount: categories.length,
-		edgeCount: reg.patterns.reduce((sum, p) => sum + adoptedIds(p).length, 0),
+		edgeCount: reg.patterns.reduce((sum, p) => sum + adopted(p).length, 0),
 		invariantCount: reg.patterns.reduce((sum, p) => sum + p.invariants.length, 0),
 		categories,
 	};
@@ -152,7 +136,7 @@ export function toDagData(reg: Registry, shortLabels: Record<string, string> = D
 	return {
 		nodes: deep.map((p) => ({ id: p.id, label: shortLabels[p.id] ?? p.title, group: p.category })),
 		edges: deep.flatMap((p) =>
-			adoptedIds(p)
+			adopted(p)
 				.filter((dep) => deepIds.has(dep))
 				.map((dep) => ({ source: dep, target: p.id })),
 		),

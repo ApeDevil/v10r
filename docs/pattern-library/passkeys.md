@@ -18,6 +18,10 @@ WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the
 
 **When to use:** Use passkeys to offer phishing-resistant sign-in (platform authenticators or security keys) beside or instead of email links.
 
+**Capabilities:** passkeys · phishing-resistant sign-in
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=passkeys)
+
 **Needs:** required email-delivery (via passwordless-auth), relational-db
 
 ## Docs

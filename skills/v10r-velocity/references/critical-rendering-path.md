@@ -10,6 +10,10 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 **When to use:** Use when lab or field data shows LCP landing with hydration or the load event — the LCP element is hidden until JavaScript runs, or is an image found only after CSS and layout.
 
+**Capabilities:** largest contentful paint · server-side rendering · progressive enhancement · resource discovery
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=critical-rendering-path)
+
 ## Avoid when
 
 - The LCP asset is large (over roughly 50 KB gz), so inlining it re-sends those bytes in every uncached document

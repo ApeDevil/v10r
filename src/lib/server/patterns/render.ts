@@ -280,7 +280,12 @@ interface PatternLinkStyle {
 	docsLines(refs: RegRef[]): string;
 	proofLines(refs: RegRef[]): string;
 	dependencyHref(id: string): string;
+	/** The record in the Pattern Explorer (all five perspectives on the same registry). */
+	explorerHref(id: string): string;
 }
+
+/** The Pattern Explorer route, site-relative; `explorerHref` in `#lib/docs/repository-links` builds the same. */
+const EXPLORER_PATH = '/docs/pattern-library/explorer';
 
 /** The production site, where showcase routes are live for a reader outside the app. */
 const SITE_ORIGIN = 'https://www.v10r.dev';
@@ -306,6 +311,7 @@ export function renderPatternPage(pattern: PatternRecord, registry: Registry, op
 		docsLines: (refs) => pageDocsLines(refs, opts),
 		proofLines: pageProofLines,
 		dependencyHref: (id) => `/${PATTERN_PAGES_DIR}/${id}`,
+		explorerHref: (id) => `${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
 	};
 	return [
 		'---',
@@ -336,7 +342,12 @@ export function renderPatternReference(
 	generatedNote: string,
 	dependencyHref: (id: string) => string,
 ): string {
-	const links: PatternLinkStyle = { docsLines: pageRefLines, proofLines: portableProofLines, dependencyHref };
+	const links: PatternLinkStyle = {
+		docsLines: pageRefLines,
+		proofLines: portableProofLines,
+		dependencyHref,
+		explorerHref: (id) => `${SITE_ORIGIN}${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
+	};
 	return [`# ${pattern.title}`, '', generatedNote, '', ...patternBody(pattern, registry, links)].join('\n');
 }
 
@@ -412,6 +423,13 @@ function patternBody(pattern: PatternRecord, registry: Registry, links: PatternL
 		pattern.summary,
 		'',
 		`**When to use:** ${pattern.when_to_use}`,
+		'',
+	);
+	if (pattern.capabilities.length > 0) {
+		sections.push(`**Capabilities:** ${pattern.capabilities.join(' · ')}`, '');
+	}
+	sections.push(
+		`[Explore its composition, dependencies, evidence and adoption plan](${links.explorerHref(pattern.id)})`,
 		'',
 	);
 	const link = (id: string) => `[${byId.get(id)?.title ?? id}](${links.dependencyHref(id)})`;

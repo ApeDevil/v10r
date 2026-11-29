@@ -18,6 +18,10 @@ A request-approve-expire workflow where users request a named capability, an adm
 
 **When to use:** Use in place of static roles when access to a feature, such as blog authoring, needs an auditable grant/revoke lifecycle.
 
+**Capabilities:** capability grants
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=grant-requests)
+
 **Needs:** required relational-db · conditional scheduler (when grant requests expire on a schedule)
 
 ## Docs

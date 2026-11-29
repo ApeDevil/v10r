@@ -21,11 +21,11 @@ const INTERPRETERS = ['pattern-library/schema.ts', 'pattern-library/pattern-grap
 /** Readers that display one record's own relationships and walk nothing. */
 const DISPLAY_READERS = [
 	'pattern-library/query.ts',
-	'pattern-library/dependency-explorer.ts',
+	'pattern-library/pattern-explorer.ts',
+	'pattern-library/explorer-perspectives.ts',
 	'src/lib/server/patterns/render.ts',
 	'src/lib/server/patterns/agent-skills.ts',
 	'src/lib/server/ai/tools/search-pattern-library.ts',
-	'src/lib/showcases/mcp/registry-viz.ts',
 ];
 /** Same spelling, different concept: an example relationship type in the GraphRAG extraction prompt. */
 const HOMONYMS = ['src/lib/server/retrieval/ingest/entity-extract.ts'];

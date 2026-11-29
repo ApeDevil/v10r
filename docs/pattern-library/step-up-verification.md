@@ -18,6 +18,10 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 **When to use:** Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.
 
+**Capabilities:** step-up totp · re-verification before sensitive actions
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=step-up-verification)
+
 **Needs:** required email-delivery (via passwordless-auth), key-value-store, relational-db
 
 ## Docs

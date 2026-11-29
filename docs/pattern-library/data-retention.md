@@ -18,6 +18,10 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 
 **When to use:** Use when a new data domain needs an automatic expiry/purge cycle rather than indefinite retention.
 
+**Capabilities:** scheduled purge · retention policy
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=data-retention)
+
 **Needs:** required relational-db, scheduler · conditional object-storage (when retained data includes stored files)
 
 ## Docs

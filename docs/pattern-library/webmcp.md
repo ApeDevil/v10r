@@ -12,11 +12,15 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** low — feature-detected, view-risk only
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped) · **Risk:** low — feature-detected, view-risk only
 
 Publishes existing client-action contracts to the browser's own agent through document.modelContext when it exists: same schema, runner, timeouts and bounded results; only read and view actions; a per-minute budget; withdrawn on dispose. Progressive enhancement only.
 
 **When to use:** Use when bounded client actions exist and external browser agents should operate the view without screen-scraping.
+
+**Capabilities:** webmcp · browser agent tools
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=webmcp)
 
 **Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution)
 

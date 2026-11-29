@@ -10,6 +10,10 @@ An AI-optimized docs tree where every directory's README.md is a navigation hub 
 
 **When to use:** Adopt in any repo meant to be read by AI agents: it turns documentation from a pile of files into an addressable index.
 
+**Capabilities:** docs navigation · ai-readable docs · documentation structure · docs index
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=docs-nav-hubs)
+
 ## Avoid when
 
 - A doc set small enough for one README — a hub per directory adds an index with nothing to route

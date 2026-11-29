@@ -18,6 +18,10 @@ Chat and image telemetry are merged into one admin table that derives a referenc
 
 **When to use:** Use when multiple AI surfaces need a single cross-surface view of token usage and reference spend.
 
+**Capabilities:** cost monitoring · usage telemetry
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-cost-monitoring)
+
 ## Docs
 
 - [docs/blueprint/ai/cost-monitoring.md](/docs/blueprint/ai/cost-monitoring) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/cost-monitoring.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/cost-monitoring.md))

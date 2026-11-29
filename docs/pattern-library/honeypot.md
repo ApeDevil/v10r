@@ -18,6 +18,10 @@ A no-interaction bot check combining a hidden form field bots tend to fill with 
 
 **When to use:** Use on forms where adding a visible captcha would hurt conversion but basic bot filtering is still needed.
 
+**Capabilities:** hidden field trap · fill-time check · spam protection
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=honeypot)
+
 **Needs:** v10r's implementation uses relational-db
 
 ## Docs

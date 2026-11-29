@@ -8,7 +8,8 @@
  */
 
 import { REGISTRY as registry } from '#lib/server/patterns/registry.ts';
-import { adoptedIds, computeStats, toDagData } from '#lib/showcases/mcp/registry-viz.ts';
+import { computeStats, toDagData } from '#lib/showcases/mcp/registry-viz.ts';
+import { adoptionTargets } from '#patterns/schema.ts';
 import type { PageServerLoad } from './$types';
 
 // Deep cards first (they carry the DAG), light index rows after — both in
@@ -16,7 +17,7 @@ import type { PageServerLoad } from './$types';
 // table is deterministic without client work.
 const rows = [...registry.patterns]
 	.sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'deep' ? -1 : 1))
-	.map((p) => ({ id: p.id, tier: p.tier, category: p.category, adopts: adoptedIds(p) }));
+	.map((p) => ({ id: p.id, tier: p.tier, category: p.category, adopts: adoptionTargets(p).map((edge) => edge.id) }));
 
 export const load: PageServerLoad = () => {
 	return {

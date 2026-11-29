@@ -18,6 +18,10 @@ Defines the app shell's structural layout — a collapsible sidebar for primary 
 
 **When to use:** Reach for it when building or modifying the top-level app shell wrapper or its breakpoint/z-index behavior.
 
+**Capabilities:** shell layout · sidebar-first navigation
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=app-shell-layout)
+
 ## Docs
 
 - [docs/blueprint/app-shell/layout.md](/docs/blueprint/app-shell/layout) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/app-shell/layout.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/app-shell/layout.md))
