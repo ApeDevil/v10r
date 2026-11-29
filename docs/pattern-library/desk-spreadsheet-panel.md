@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Desk Workspace · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — persists spreadsheet data via desk file registry
+**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · **Risk:** medium — persists spreadsheet data via desk file registry
 
 A spreadsheet file type managed through the desk's unified file registry, editable in a dual-mode (grid/panel) UI, with one formula evaluator shared by the grid and the AI write path so a stored sheet never disagrees with itself.
 
@@ -30,10 +30,13 @@ A spreadsheet file type managed through the desk's unified file registry, editab
 - `src/lib/desk/formula.ts` — Expression evaluator + grid resolver (dependency order, per-pass memoization, cycle detection) — below the component layer because the sheet has two writers ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/desk/formula.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/desk/formula.ts))
 - `src/lib/desk/spreadsheet-cells.ts` — The persisted cell contract and recalculateCells(): every stored value re-derived at the write door, whoever wrote it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/desk/spreadsheet-cells.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/desk/spreadsheet-cells.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/desk/spreadsheet-cells.test.ts` — Re-derivation, canonical labels, idempotence, refused addresses ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/desk/spreadsheet-cells.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/desk/spreadsheet-cells.test.ts))
-- `src/lib/server/ai/tools/desk-execute.pglite.test.ts` — AI writes an input of a stored formula → desk_read_file reads the recomputed total ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/desk/spreadsheet-cells.test.ts` — passed, current · claims: recalculateCells re-derives stale formula results, marks a formula written as a bare value, resolves in dependency order, stores #CIRC! for cycles, is idempotent, canonicalises labels, drops empty cells and keeps format type. recalculateCells throws a RangeError for a label the grid cannot address (AA1, total); rawText/persistedCell round-trip formulas and literals. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/desk/spreadsheet-cells.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/desk/spreadsheet-cells.test.ts))
+- db-test `src/lib/server/ai/tools/desk-execute.pglite.test.ts` (4 selected test groups) — passed, current · claims: Against PGlite, desk_update_cells on an input of a stored formula stores the recomputed total as read back by desk_read_file, and desk_create_spreadsheet stores an AI-written formula with its result. An unaddressable cell (AA1) and a write reviewed against a since-edited sheet are refused (failed / conflict) and leave the stored cells unchanged. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts))
+- db-test `src/lib/server/ai/tools/desk-execute.pglite.test.ts` (3 selected test groups) — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.pglite.test.ts))
 
 ## Proof
 

@@ -23,6 +23,9 @@ const shared = {
 
 export default defineConfig({
 	test: {
+		// The evidence reporter records what the runner knows (suite paths, `.fails`, module and hook
+		// errors, the lane) for the verification ledger, from this same run: the suite never runs twice.
+		reporters: ['default', './scripts/patterns/evidence-reporter.ts'],
 		projects: [
 			{
 				// The zod resolution the app build uses, so web_core is tested as it ships.

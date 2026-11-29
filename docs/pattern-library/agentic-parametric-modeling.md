@@ -10,7 +10,7 @@ category: "3D"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity:** implemented · **Risk:** medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 1/14 invariants verified, 11 partial · **Risk:** medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization
 
 An assistant describes a solid as a typed feature graph — parameters, operations, outputs — never as code; one deterministic Manifold (WASM) kernel, run as a generator of the asset production engine, validates, builds, inspects and encodes it on a separate stateless MCP service, in the visitor's browser and in tests alike, and a model link in the URL fragment reproduces it anywhere without storage. An MCP App draws a server-side preview mesh; the native viewer runs the kernel in a Web Worker.
 
@@ -49,11 +49,24 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 - `scripts/asset-production/modeling-bench.ts` — Performance measurements ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/asset-production/modeling-bench.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/asset-production/modeling-bench.ts))
 - `scripts/asset-production/modeling-tokens.ts` — Token-cost measurements against code baselines ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/asset-production/modeling-tokens.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/asset-production/modeling-tokens.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/asset-production/modeling/modeling.test.ts` — Expressions and refusals, analytic volume and genus, all examples closed, determinism, GLB/STL, preview, budget, deadline, patches, links and the compression bomb ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
-- `src/lib/server/mcp/modeling/tools.test.ts` — Catalogue separation from the Pattern MCP, App wiring and app-only visibility, answers, refusals, patches, exact downloads ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
-- `src/lib/asset-production/modeling/link-compatibility.test.ts` — The m1 compatibility pin: every example's triangles, manifold status, size, volume and genus ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/link-compatibility.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/link-compatibility.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — passed, current · covers definition-not-code (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — passed, current · covers definition-not-code (partly), refused-before-kernel (partly), asset-production-engine#strict-request (partly), asset-production-engine#budget-before-build (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/server/mcp/modeling/tools.test.ts` (3 selected test groups) — passed, current · covers definition-not-code (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (1 selected test group) — passed, current · covers one-engine (partly), asset-production-engine#same-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/asset-production/modeling/link-compatibility.test.ts` — passed, current · covers nothing-stored (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/link-compatibility.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/link-compatibility.test.ts))
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (2 selected test groups) — passed, current · covers nothing-stored (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — passed, current · covers nothing-stored (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (3 selected test groups) — passed, current · covers asset-production-engine#findings-no-bytes (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/asset-production/modeling/modeling.test.ts` (2 selected test groups) — passed, current · covers asset-production-engine#glb-inspection (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/modeling/modeling.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/modeling/modeling.test.ts))
+- unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — passed, current · covers separate-service (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
+- unit-test `src/lib/server/mcp/modeling/tools.test.ts` (1 selected test group) — passed, current · claims: The committed View is self-contained, makes no network or storage call and compiles no WebAssembly. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/modeling/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/modeling/tools.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — passed, current · covers requires-account (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- unit-test `src/lib/asset-production/engine.test.ts` (1 selected test group) — passed, current · covers asset-production-engine#framework-free-core ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/asset-production/engine.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/asset-production/engine.test.ts))
+- live-check `https://www.v10r.dev/api/mcp/3d` — passed on a deployment, not current proof for this code · claims: The deployed 3D endpoint refuses an unauthenticated initialize with 401 and a Bearer challenge naming its protected-resource metadata and the mcp:3d:use scope, and that metadata resolves. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/api/mcp/3d) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/api/mcp/3d))
 
 ## Proof
 
@@ -61,22 +74,23 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 
 ## Invariants
 
-- The assistant sends a definition, never code: no field, operation or expression can name a script, a file, a URL or an engine flag.
-- One engine for every surface: MCP tools, the App's geometry, the native viewer, the showcase and the tests all call runParametricModel, and the same model gives the same GLB bytes on Node, Bun and the browser.
-- Nothing is stored: every call carries the whole model, modify_model returns the whole new model, and a model link carries it in the URL fragment.
-- A model over any limit is refused before the kernel runs, with the path of the field; the real triangle count and a deadline are checked between operations.
-- Model definitions are never logged, traced or recorded.
-- The MCP 3D service shares protocol infrastructure with the Pattern MCP and nothing else: separate endpoint, identity, registry, App and limits.
-- The MCP 3D service requires a Velociraptor account: an OAuth access token for its audience on every request (mcp-authorization).
+- `definition-not-code` [partially verified] The assistant sends a definition, never code: no field, operation or expression can name a script, a file, a URL or an engine flag.
+- `one-engine` [partially verified] One engine for every surface: MCP tools, the App's geometry, the native viewer, the showcase and the tests all call runParametricModel, and the same model gives the same GLB bytes on Node, Bun and the browser.
+- `nothing-stored` [partially verified] Nothing is stored: every call carries the whole model, modify_model returns the whole new model, and a model link carries it in the URL fragment.
+- `refused-before-kernel` [partially verified] A model over any limit is refused before the kernel runs, with the path of the field; the real triangle count and a deadline are checked between operations.
+- `never-logged` [not verified] Model definitions are never logged, traced or recorded.
+- `separate-service` [partially verified] The MCP 3D service shares protocol infrastructure with the Pattern MCP and nothing else: separate endpoint, identity, registry, App and limits.
+- `requires-account` [partially verified] The MCP 3D service requires a Velociraptor account: an OAuth access token for its audience on every request (mcp-authorization).
 
-Inherited from [Asset production engine](/docs/pattern-library/asset-production-engine) (specializes):
+Inherited from [Asset production engine](/docs/pattern-library/asset-production-engine) (specializes); the status is this record's own verification:
 
-- Callers ask through one strict request schema — a generator id and bounded parameters; no request can name a script, a file or an engine flag.
-- The budget is checked from an exact estimate before anything is built and from the real mesh after; an over-budget request costs one arithmetic pass.
-- Same request, same bytes — in-process or in a worker, on V8 or JSC; the label is presentation and never enters the derivation key.
-- Every exported GLB passes inspection (closed outward shells, finite values, declared envelope) and its own read-back gate; tests hold it to the Khronos validator with zero errors and warnings.
-- Findings are data with a fixed severity per code; a refused or failed run returns no bytes, and a cancelled one keeps nothing.
-- The core imports no framework, DOM or runtime API, so the same engine runs in a function, a worker process, a terminal and a browser.
+- `strict-request` [partially verified] Callers ask through one strict request schema — a generator id and bounded parameters; no request can name a script, a file or an engine flag.
+- `budget-before-build` [partially verified] The budget is checked from an exact estimate before anything is built and from the real mesh after; an over-budget request costs one arithmetic pass.
+- `same-bytes` [partially verified] Same request, same bytes — in-process or in a worker, on V8 or JSC; the label is presentation and never enters the derivation key.
+- `glb-inspection` [partially verified] Every exported GLB passes inspection (closed outward shells, finite values, declared envelope) and its own read-back gate; tests hold it to the Khronos validator with zero errors and warnings.
+- `findings-no-bytes` [partially verified] Findings are data with a fixed severity per code; a refused or failed run returns no bytes, and a cancelled one keeps nothing.
+- `framework-free-core` [verified] The core imports no framework, DOM or runtime API.
+- `runs-everywhere` [not verified] The same engine runs in a function, a worker process, a terminal and a browser.
 
 ## Emulation notes
 

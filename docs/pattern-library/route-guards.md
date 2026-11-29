@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — application-level authorization logic, no external calls
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — application-level authorization logic, no external calls
 
 Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API endpoint.
 

@@ -10,7 +10,7 @@ category: "Truth & Evidence"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — the gates are tests; the cost is discipline about where facts live
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 4 partial · **Risk:** low — the gates are tests; the cost is discipline about where facts live
 
 Every fact has exactly one owner; every other copy is typed, imported, generated with a --check, or bound by a drift test with a non-empty control — and reading the owner fails closed instead of falling back to a second source.
 
@@ -41,22 +41,25 @@ Every fact has exactly one owner; every other copy is typed, imported, generated
 - `src/lib/server/ai/index.ts` — loadProviderRegistry: the DB is the only source; unreadable is an error, undecryptable is degraded, never an env fallback ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/index.ts))
 - `scripts/patterns/build-derived.ts` — Generated copies with a byte-diff --check ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/patterns/build-derived.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/patterns/build-derived.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/types/db-enums.drift.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/db-enums.drift.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/db-enums.drift.test.ts))
-- `src/lib/server/db/schema-filter.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))
-- `src/lib/server/retention/schedule.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/schedule.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/schedule.gate.test.ts))
-- `src/lib/credits/registry.gate.test.ts` — Includes the non-empty scan control ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.gate.test.ts))
-- `src/lib/server/mcp/patterns/parity.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/parity.test.ts))
-- `src/lib/server/ai/connections.test.ts` — Undecryptable key marks the registry degraded ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/connections.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/types/db-enums.drift.test.ts` — passed, current · covers one-fact-one-owner (partly), four-copy-kinds (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/db-enums.drift.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/db-enums.drift.test.ts))
+- unit-test `src/lib/server/db/schema-filter.gate.test.ts` — passed, current · covers one-fact-one-owner (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema-filter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema-filter.gate.test.ts))
+- unit-test `src/lib/server/retention/schedule.gate.test.ts` — passed, current · covers one-fact-one-owner (partly) · claims: Every retention rule names an existing job, rule ids are unique, and windows are positive whole days. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retention/schedule.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retention/schedule.gate.test.ts))
+- unit-test `src/lib/credits/registry.gate.test.ts` — passed, current · covers non-empty-scan (partly), one-fact-one-owner (partly) · claims: Credit ids are unique, every entry belongs to a declared group, and every group has entries; hosted services claim no license and datasets name theirs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/credits/registry.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/credits/registry.gate.test.ts))
+- unit-test `src/lib/server/mcp/patterns/parity.test.ts` — passed, current · covers one-fact-one-owner (partly) · claims: Malformed and unknown inputs are errors in both runtimes, with identical text. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/parity.test.ts))
+- unit-test `src/lib/server/ai/connections.test.ts` (3 selected test groups) — passed, current · covers owner-read-loud (partly) · claims: With no rows every provider is unconfigured with its suggested model; a stored key opens and derives capabilities; a disabled provider stays unconfigured even with a good key. The registry yields the Google embedding key once without serialising it, and reports the same unavailability reasons as resolveEmbeddingConnection. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/connections.test.ts))
+- unit-test `src/lib/server/ai/connections.test.ts` (2 selected test groups) — passed, current · claims: The public provider projection carries neither plaintext, ciphertext nor the model closure, and serialises updatedAt as ISO. The import closure of connections.ts and provider-connections.ts contains no $ or # alias imports and no import.meta. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/connections.test.ts))
 
 ## Invariants
 
-- One fact, one owner. A second writable copy is a defect, not a configuration option.
-- Every non-owner copy is typed, imported, generated with a check, or drift-tested — there is no fifth kind.
-- A drift test asserts its own scan was non-empty; an empty list must not pass vacuously.
-- Exemption lists fail when an entry no longer applies, so allowances only shrink.
-- Reading the owner succeeds or fails loudly; it never silently substitutes another source.
+- `one-fact-one-owner` [partially verified] One fact, one owner. A second writable copy is a defect, not a configuration option.
+- `four-copy-kinds` [partially verified] Every non-owner copy is typed, imported, generated with a check, or drift-tested — there is no fifth kind.
+- `non-empty-scan` [partially verified] A drift test asserts its own scan was non-empty; an empty list must not pass vacuously.
+- `exemptions-shrink` [not verified] Exemption lists fail when an entry no longer applies, so allowances only shrink.
+- `owner-read-loud` [partially verified] Reading the owner succeeds or fails loudly; it never silently substitutes another source.
 
 ## Emulation notes
 

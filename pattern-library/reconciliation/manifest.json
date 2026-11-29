@@ -10613,7 +10613,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "showcases",
+					"value": "blog",
+					"reason": "Format-6 migration (POE Slice 5): the app route lacked its leading slash, which the evidence schema rejects; it survives otherwise unchanged as the showcase evidence /blog on comments."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "content-comments",

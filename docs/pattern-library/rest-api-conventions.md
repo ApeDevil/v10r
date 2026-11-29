@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
 
 Defines the file-based +server.ts convention for REST endpoints, covering Valibot validation, error() status codes, pagination, and response envelopes.
 
@@ -30,11 +30,13 @@ Defines the file-based +server.ts convention for REST endpoints, covering Valibo
 - `src/routes/api/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api))
 - `src/lib/server/http/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/http) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/http))
 
-## Tests
+## Evidence
 
-- `src/lib/api.gate.test.ts` — Client fetches to /api must ride apiFetch (CSRF header) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
-- `src/lib/server/http/body.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/body.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/body.test.ts))
-- `src/lib/server/http/rate-limit.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/api.gate.test.ts` — passed, current · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant; the matcher's controls show it fires, ignores apiFetch and GETs, and accepts inline and constant headers. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
+- unit-test `src/lib/server/http/body.test.ts` — passed, current · claims: readJsonBounded refuses a declared oversize without pulling the stream (and cancels it), refuses an undeclared oversize by counting bytes, accepts exactly the budget and refuses one byte more, counts bytes not characters, decodes split multi-byte sequences, and distinguishes invalid or empty JSON from oversize. readTextBounded returns text within budget, refuses oversize and returns '' for an empty body; payloadTooLargeResponse is a 413 with error.code payload_too_large and no jsonrpc key. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/body.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/body.test.ts))
+- unit-test `src/lib/server/http/rate-limit.test.ts` — passed, current · claims: createLimiter passes through in dev without Redis, fails closed in prod without Redis and when Redis throws, defaults onError to closed, and passes through only when onError is open; onError and onTimeout are independent. peek reports quota without consuming it, failing closed on a Redis error and open when Redis hangs past the bounded timeout; isDocumentRequest trusts Sec-Fetch-Dest over Accept and defaults to non-document. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/rate-limit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/rate-limit.test.ts))
 
 ## Relationships
 

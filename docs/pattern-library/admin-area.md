@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — gates privileged access; guard bugs risk privilege escalation
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — gates privileged access; guard bugs risk privilege escalation
 
 The overall admin area architecture — a vertical sidebar, route guards, and a canonical data-table pattern reused across admin pages.
 

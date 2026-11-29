@@ -22,7 +22,7 @@
 			"!**/mcp/public-excerpts.snapshot.json",
 			"!**/src/lib/showcases/interop/scenario-report.json",
 			"!**/pattern-library/evidence/verification-ledger.json",
-			"!**/pattern-library/evidence/maturity-derivation.json",
+			"!**/pattern-library/evidence/verification-projection.json",
 			"!**/mcp/server.bundle.js",
 			"!**/src/lib/server/mcp/apps/*.view.html"
 		]

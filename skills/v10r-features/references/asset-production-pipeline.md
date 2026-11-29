@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity:** proven (verified 2026-10-29 @ 6a2cd80-dirty) · **Risk:** medium — real CPU per request (bounded by budget and rate limit); checks prove file and surface integrity, never structural strength
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/1 invariants verified, 1 partial · **Risk:** medium — real CPU per request (bounded by budget and rate limit); checks prove file and surface integrity, never structural strength
 
 A structured, validated request becomes a checked 3D asset through the asset production engine, and one job shape around it — report, PROV-DM provenance, the derivation key, measurements and a write-once owner-scoped store when the asset is kept — serves an HTTP route, a CLI and MCP tools, in-process or in a killable worker process.
 
@@ -37,12 +37,15 @@ A structured, validated request becomes a checked 3D asset through the asset pro
 - `scripts/asset-production/worker.ts` — The isolated worker entrypoint a container would run ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/asset-production/worker.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/asset-production/worker.ts))
 - `scripts/asset-production/bench.ts` — The measurements the doc quotes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/asset-production/bench.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/asset-production/bench.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/asset-production/run-job.test.ts` — Report and provenance, label-independent derivation, write-once stores, lifecycle ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
-- `src/lib/server/asset-production/isolated-process.test.ts` — Same bytes on Bun and Node; worker killed at deadline, on cancel and past its output cap ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/isolated-process.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/isolated-process.test.ts))
-- `src/lib/server/asset-production/tools.test.ts` — MCP registry: typed operations only; code, unknown generators and over-budget requests refused ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/tools.test.ts))
-- `tests/browser/produce.spec.ts` — Playwright: generate, see the model and the report, refuse a conflict — bun run test:browser, outside validate ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/produce.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/produce.spec.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/asset-production/run-job.test.ts` (1 selected test group) — passed, current · covers write-once-owner-scoped-store (partly) · claims: The directory store keeps exactly asset.glb and report.json under the owner key and leaves no staging entries behind. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
+- unit-test `src/lib/server/asset-production/run-job.test.ts` (2 selected test groups) — passed, current · claims: A succeeded job reports output sha256 and byte length, PROV-DM provenance whose entity hash equals the output hash, measurements, and the derivation embedded in the GLB extras. The label changes neither the derivation key nor the output sha256. A request with one spoke is refused with diagnostic parameter.conflict and no output or GLB. Job status moves only forward, terminal states have no exit, and a run cancelled before start reports no output. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/run-job.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/run-job.test.ts))
+- unit-test `src/lib/server/asset-production/isolated-process.test.ts` — passed, current · claims: The default isolated worker reports a bun runtime and produces the same output sha256 as the in-process Node run. A hung worker is killed at its deadline (run.deadline, under 3 s) and on abort (run.cancelled). A worker writing past maxOutputBytes fails the run, and a worker that cannot start is a failed run (run.failed), not a thrown error. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/isolated-process.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/isolated-process.test.ts))
+- unit-test `src/lib/server/asset-production/tools.test.ts` — passed, current · covers write-once-owner-scoped-store (partly) · claims: The registry lists exactly describe_asset_generators and produce_asset, with an input schema closed to unknown keys. A request carrying a script, an unsupported generator, or an over-budget parameter set is refused as invalid_args, and an unknown tool name as unknown_tool. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/asset-production/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/asset-production/tools.test.ts))
+- browser-test `tests/browser/produce.spec.ts` — not-run · claims: /showcases/3d/produce generates the default ring on load, shows the canvas and report (hash, transform), and downloads a GLB whose bytes start with glTF and exceed 100 KB. Choosing the Station preset and regenerating changes the asset. One spoke is flagged before sending, and after sending the page reports parameter.conflict and "No asset was produced", with no console errors other than the expected 422. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/produce.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/produce.spec.ts))
 
 ## Proof
 
@@ -50,7 +53,7 @@ A structured, validated request becomes a checked 3D asset through the asset pro
 
 ## Invariants
 
-- Stores are write-once and owner-scoped: a repeat run reuses, different bytes under a kept key are refused, and a job never publishes.
+- `write-once-owner-scoped-store` [partially verified] Stores are write-once and owner-scoped: a repeat run reuses, different bytes under a kept key are refused, and a job never publishes.
 
 ## Emulation notes
 

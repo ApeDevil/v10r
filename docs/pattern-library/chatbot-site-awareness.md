@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity:** implemented · **Risk:** medium — external LLM providers with quota limits
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — external LLM providers with quota limits
 
 Server-resolved page context is injected as a passive block into the chatbot's prompt so deictic questions like "how does this work?" resolve to the page the user is viewing.
 

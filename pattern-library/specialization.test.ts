@@ -33,13 +33,13 @@ describe('the reviewed specializations', () => {
 	it('MCP 3D specializes the engine, not the pipeline whose store and provenance it refuses', () => {
 		// The child stores and records nothing (its own invariants); the pipeline's job layer does both.
 		const child = record('agentic-parametric-modeling');
-		expect(child.invariants.some((rule) => rule.startsWith('Nothing is stored'))).toBe(true);
+		expect(child.invariants.some((rule) => rule.text.startsWith('Nothing is stored'))).toBe(true);
 		const pipeline = record('asset-production-pipeline');
-		expect(pipeline.invariants.some((rule) => rule.startsWith('Stores are write-once'))).toBe(true);
+		expect(pipeline.invariants.some((rule) => rule.text.startsWith('Stores are write-once'))).toBe(true);
 		expect(graph.generalizations('agentic-parametric-modeling')).toEqual(['asset-production-engine']);
 		// Nothing the engine requires or inherits is a store, a provenance record or a derivation key.
 		const engine = record('asset-production-engine');
-		expect(engine.invariants.join(' ')).not.toMatch(/\bstore|write-once|PROV-DM/i);
+		expect(engine.invariants.map((rule) => rule.text).join(' ')).not.toMatch(/\bstore|write-once|PROV-DM/i);
 		const adopted = graph.adopt(['agentic-parametric-modeling']).steps;
 		for (const job of ['asset-production-pipeline', 'provenance-record', 'derivation-key']) {
 			expect(adopted).not.toContain(job);
@@ -65,7 +65,10 @@ describe('the reviewed specializations', () => {
 			'The core imports no framework, DOM or runtime API',
 			'Stores are write-once and owner-scoped',
 		];
-		const now = [...record('asset-production-engine').invariants, ...record('asset-production-pipeline').invariants];
+		const now = [
+			...record('asset-production-engine').invariants,
+			...record('asset-production-pipeline').invariants,
+		].map((rule) => rule.text);
 		for (const start of before)
 			expect(
 				now.some((rule) => rule.startsWith(start)),
@@ -76,7 +79,7 @@ describe('the reviewed specializations', () => {
 	it('the source-of-truth gates keep their non-empty controls; URL state is a kind of state management', () => {
 		for (const id of ['asset-rights-manifest', 'resource-anchor-integrity']) {
 			expect(graph.inheritedInvariants(id).map((entry) => entry.from)).toEqual(['source-of-truth-gate']);
-			expect(record(id).tests.length).toBeGreaterThan(0);
+			expect(record(id).evidence.some((entry) => entry.kind.endsWith('-test'))).toBe(true);
 		}
 		expect(graph.inheritedInvariants('url-search-state')).toEqual([]);
 	});

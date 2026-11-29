@@ -10,7 +10,7 @@ category: "UI Components & Design System"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 1 unscoped · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -48,9 +48,11 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 - `src/lib/components/primitives/pane/` — Split panes — Resizable and reorderable split-pane primitives and composites for dividing screen space into adjustable regions. Use when a layout needs user-resizable or drag-reorderable panes, such as a multi-pane workspace. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/pane) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/pane))
 - `src/lib/components/composites/reorderable-panes/` — Split panes ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/reorderable-panes) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/reorderable-panes))
 
-## Tests
+## Evidence
 
-- `src/lib/components/desk/dock.state.svelte.test.ts` — Example colocated component test ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
 
 ## Proof
 
@@ -65,9 +67,9 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 ## Invariants
 
-- Never use raw HTML elements when a project component exists — raw <input>/<button>/<select> bypass the design system.
-- Styling flows through CVA → UnoCSS utilities → token-backed CSS variables; components never hardcode colors or spacing.
-- Components are zero-margin; layout is gap-based on the spacing scale.
+- `no-raw-elements` [not verified] Never use raw HTML elements when a project component exists — raw <input>/<button>/<select> bypass the design system.
+- `token-styling-pipeline` [not verified] Styling flows through CVA → UnoCSS utilities → token-backed CSS variables; components never hardcode colors or spacing.
+- `zero-margin-gap-layout` [not verified] Components are zero-margin; layout is gap-based on the spacing scale.
 
 ## Emulation notes
 

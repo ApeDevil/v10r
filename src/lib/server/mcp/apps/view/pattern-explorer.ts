@@ -203,7 +203,14 @@ function focusCard(exploration: Extract<PatternExploration, { kind: 'focus' }>):
 		el(
 			'div',
 			{ class: 'badges' },
-			el('span', { class: 'badge', 'data-maturity': focus.maturity }, focus.maturity),
+			el(
+				'span',
+				{ class: 'badge', 'data-maturity': focus.maturity, title: 'Derived from evidence, never hand-set' },
+				focus.maturity,
+			),
+			focus.health === 'healthy'
+				? null
+				: el('span', { class: 'badge', 'data-health': 'attention' }, `health: ${focus.health}`),
 			el('span', { class: 'badge' }, focus.tier),
 			el('span', { class: 'badge' }, focus.category),
 		),

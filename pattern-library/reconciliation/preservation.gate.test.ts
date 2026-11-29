@@ -11,7 +11,10 @@
  * - invariants hold on the target, its own or inherited through `specializes`;
  * - alternatives keep their approach AND the condition under which they win;
  * - needs keep their level, condition, pin and the justification of a pin or a weak level;
- * - a proven record's verification provenance survives on a proven target;
+ * - a proven record's verification provenance survives: in format 6 maturity is derived, so the
+ *   hand-set grade and its stamp survive in the target's archive entry (`evidence/hand-set-maturity.json`);
+ * - an invariant split or corrected at the format-6 migration survives as its recorded correction
+ *   (`evidence/invariant-corrections.json`);
  * - relationships keep their semantics: the target adopts, references or assumes the old target,
  *   or `relationships.json` records the edge's fate with a reason.
  *
@@ -47,7 +50,17 @@ const ROOT = resolve(import.meta.dirname, '../..');
  * `slice-4` snapshot (a Slice 4.1 split of a current record), the format-5 shape with typed
  * relationships instead.
  */
-type SnapshotRecord = Omit<PatternRecord, 'builds_on' | 'composes' | 'specializes' | 'references'> & {
+type SnapshotRecord = Omit<
+	PatternRecord,
+	'builds_on' | 'composes' | 'specializes' | 'references' | 'invariants' | 'evidence'
+> & {
+	/** Format 4/5: positional invariant texts, evidence as plain refs, a hand-set grade. */
+	invariants: string[];
+	tests: RegRef[];
+	showcases: RegRef[];
+	maturity: string;
+	verifiedAt?: string;
+	verifiedSha?: string;
 	depends_on?: string[];
 	builds_on?: { id: string }[];
 	composes?: { id: string }[];
@@ -106,11 +119,31 @@ const OLD_ID = new RegExp(
 const normalize = (text: string | undefined) => (text ?? '').replace(OLD_ID, (id) => renamed.get(id) ?? id);
 const now = (id: string) => renamed.get(id) ?? id;
 
+/** Snapshot ref fields: `tests` and `showcases` are format-4/5 evidence, now `evidence` entries. */
 const REF_FIELDS = ['docs', 'code', 'tests', 'showcases'] as const;
 /** Evidence refs stay evidence: a test moved into `docs` no longer pins anything. */
 const EVIDENCE_FIELDS: readonly string[] = ['tests', 'showcases'];
 const TEXT_FIELDS = ['capabilities', 'keywords', 'avoid_when', 'emulation_notes'] as const;
-const MATURITY_RANK = ['planned', 'implemented', 'proven'];
+/** The format-5 hand-set grades and stamps, archived at the format-6 migration. */
+const handSet = readJson<{ records: Record<string, { maturity?: string; verifiedAt?: string; verifiedSha?: string }> }>(
+	'pattern-library/evidence/hand-set-maturity.json',
+).records;
+/** Invariants corrected at the format-6 migration: the old text and the keys that replaced it. */
+const corrections = readJson<{ corrections: { record: string; before: string; after: { key: string }[] }[] }>(
+	'pattern-library/evidence/invariant-corrections.json',
+).corrections;
+
+/** A target's refs for one snapshot field: evidence fields read the target's evidence entries. */
+function targetRefs(target: PatternRecord, field: (typeof REF_FIELDS)[number]): RegRef[] {
+	if (field === 'docs' || field === 'code') return target[field];
+	return target.evidence
+		.filter((entry) => (field === 'showcases') === (entry.kind === 'showcase'))
+		.map((entry) => ({
+			path: entry.path,
+			...(field === 'showcases' ? { kind: entry.appRoute ? 'approute' : 'route' } : {}),
+			...(entry.note ? { note: entry.note } : {}),
+		}));
+}
 
 /** One preserved item: its identity (what a correction names) and the check that proves it. */
 interface Item {
@@ -128,7 +161,7 @@ function refItem(field: (typeof REF_FIELDS)[number], ref: RegRef): Item {
 			const fields = EVIDENCE_FIELDS.includes(field) ? EVIDENCE_FIELDS : REF_FIELDS;
 			const candidates = targets.flatMap((target) =>
 				fields
-					.flatMap((name) => target[name as (typeof REF_FIELDS)[number]])
+					.flatMap((name) => targetRefs(target, name as (typeof REF_FIELDS)[number]))
 					.filter((entry) => entry.path === ref.path),
 			);
 			if (candidates.length === 0)
@@ -165,10 +198,16 @@ function invariantItem(value: string): Item {
 		lost: (targets) =>
 			targets.some(
 				(target) =>
-					target.invariants.some((text) => normalize(text) === normalize(value)) ||
+					target.invariants.some((invariant) => normalize(invariant.text) === normalize(value)) ||
 					graph
 						.inheritedInvariants(target.id)
-						.some((entry) => entry.invariants.some((text) => normalize(text) === normalize(value))),
+						.some((entry) => entry.invariants.some((invariant) => normalize(invariant.text) === normalize(value))) ||
+					corrections.some(
+						(correction) =>
+							correction.record === target.id &&
+							normalize(correction.before) === normalize(value) &&
+							correction.after.every(({ key }) => target.invariants.some((invariant) => invariant.key === key)),
+					),
 			)
 				? null
 				: 'invariant does not hold on the target, own or inherited',
@@ -230,18 +269,20 @@ function needItem(entry: NeedEntry): Item {
 	};
 }
 
-/** A proven record's verification survives only on a target that still claims proof for it. */
+/**
+ * A proven record's verification provenance survives on a target whose archived hand-set grade was
+ * proven with its stamp. Format 6 derives maturity from evidence, so today's grade may be lower:
+ * that is the migration being honest, not knowledge lost.
+ */
 function maturityItem(record: SnapshotRecord): Item | null {
 	if (record.maturity !== 'proven') return null;
 	return {
 		field: 'maturity',
 		value: record.maturity,
 		lost: (targets) =>
-			targets.some(
-				(target) => MATURITY_RANK.indexOf(target.maturity) >= MATURITY_RANK.indexOf('proven') && target.verifiedAt,
-			)
+			targets.some((target) => handSet[target.id]?.maturity === 'proven' && handSet[target.id]?.verifiedAt)
 				? null
-				: `proven (verified ${record.verifiedAt ?? '?'}) on a target that is not proven`,
+				: `proven (verified ${record.verifiedAt ?? '?'}) has no archived proven stamp on a target`,
 	};
 }
 

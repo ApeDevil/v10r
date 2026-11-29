@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Database Operations · **Tier:** light · **Maturity:** implemented · **Risk:** low — dev-time workflow/config, no runtime dependency
+**Category:** Database Operations · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — dev-time workflow/config, no runtime dependency
 
 Uses drizzle-kit push for schema changes during development and defers versioned generate/migrate SQL files until production holds real data.
 

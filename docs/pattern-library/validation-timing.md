@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — client/server validation only
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** implemented (health: 3 unverified-showcase) · **Risk:** low — client/server validation only
 
 Demonstrates the three Superforms validation timing strategies: realtime (oninput), debounced async server checks, and onblur/server-only validation.
 

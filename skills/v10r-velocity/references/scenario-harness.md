@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — a measurement harness, not runtime code
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** low — a measurement harness, not runtime code
 
 Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal — with the deterministic columns gated and the timings only reported. A system is not proven fast because localhost is fast.
 
@@ -32,17 +32,19 @@ Representative paths driven under one adverse condition at a time — cold cache
 - `src/lib/server/perf/scenarios.ts` — Nine scenarios against the real mechanisms, plus the committed-run comparison ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.ts))
 - `scripts/perf/scenarios.ts` — The door: spawns the gate in write mode, because the harness needs Vite to resolve $app/env ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/scenarios.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/scenarios.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/perf/scenarios.gate.test.ts` — Asserts the deterministic columns against the committed results; also the writer ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/perf/scenarios.gate.test.ts` — passed, current · covers deterministic-columns-asserted (partly), one-code-path (partly), no-shared-cache-tier (partly) · claims: Every declared scenario runs and has a committed result. The slow-dependency scenario ends deadline-exceeded in under 200ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
 
 ## Invariants
 
-- Deterministic and reported columns are kept apart: origin counts and outcomes are asserted, latency never is.
-- A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
-- The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
-- The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
-- Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
+- `deterministic-columns-asserted` [partially verified] Deterministic and reported columns are kept apart: origin counts and outcomes are asserted, latency never is.
+- `unreproducible-only-reported` [not verified] A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
+- `one-code-path` [partially verified] The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
+- `no-shared-cache-tier` [partially verified] The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
+- `uncovered-conditions-named` [not verified] Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
 
 ## Emulation notes
 

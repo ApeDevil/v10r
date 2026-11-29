@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — form validation only, no external services
+**Category:** Forms & Validation · **Tier:** light · **Maturity (derived):** implemented (health: 6 unverified-showcase) · **Risk:** low — form validation only, no external services
 
 The default form stack: one schema per form (Valibot) validated on the server and enhanced on the client (Superforms v2), type-safe and progressive-enhancement friendly, with the confirm-before-submit, reset-after-submit and edit-existing-data variants layered on the same flow.
 

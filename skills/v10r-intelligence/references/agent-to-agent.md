@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity:** implemented · **Risk:** medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 stale · 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation approval-gated and not yet wired to a route
 
 Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.
 
@@ -33,12 +33,21 @@ Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKi
 - `src/lib/server/ai/capabilities/agent-delegation.ts` — The deskbot capability that mounts delegate_architecture_review behind the external-operations approval door ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/agent-delegation.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/agent-delegation.ts))
 - `scripts/a2a/peer/performance_agent.py` — The independently implemented Python peer ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/a2a/peer/performance_agent.py) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/a2a/peer/performance_agent.py))
 
-## Tests
+## Evidence
 
-- `src/lib/server/a2a/http.adapter.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
-- `src/lib/server/a2a/delegate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/delegate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/delegate.test.ts))
-- `src/lib/server/a2a/external-adapter.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
-- `src/lib/server/http/peer-egress.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/peer-egress.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/peer-egress.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/a2a/http.adapter.test.ts` (1 selected test group) — passed, current · covers no-shared-task-store (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
+- unit-test `src/lib/server/a2a/http.adapter.test.ts` (4 selected test groups) — passed, current · covers no-shared-task-store (partly) · claims: The Agent Card carries the A2A 1.0 interface and both skills with no kind discriminators, and SendMessage returns deterministic findings equal to checkArchitecture (or checkSecurity for the security skill). Invalid models, unknown skills, text-only and over-many parts are rejected; unknown method, malformed JSON, missing A2A-Version, oversized body (413) and non-JSON content type are refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/http.adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/http.adapter.test.ts))
+- unit-test `src/lib/server/a2a/delegate.test.ts` (2 selected test groups) — passed, current · covers remote-answer-is-claim (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/delegate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/delegate.test.ts))
+- unit-test `src/lib/server/a2a/delegate.test.ts` (2 selected test groups) — passed, current · covers pinned-allowlisted-egress (partly) · claims: Only the operator bearer is sent, and an unset secret reference refuses before sending. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/delegate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/delegate.test.ts))
+- unit-test `src/lib/server/a2a/delegate.test.ts` (1 selected test group) — passed, current · claims: Deadlines and aborts report delivery (not_sent / possibly_sent / sent) and cancellation (no_task / confirmed / not_confirmed), and a stalled streaming task gets CancelTask. Oversized responses, wrong envelopes, too many findings, a message instead of a task, and a card whose digest changed since approval are refused. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/delegate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/delegate.test.ts))
+- unit-test `src/lib/server/a2a/external-adapter.test.ts` (3 selected test groups) — passed, current · covers approved-listed-delegation (partly), remote-answer-is-claim (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
+- unit-test `src/lib/server/a2a/external-adapter.test.ts` (1 selected test group) — passed, current · covers approved-listed-delegation (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
+- unit-test `src/lib/server/a2a/external-adapter.test.ts` (1 selected test group) — passed, current · claims: A peer rejection or invalid result is a failed, sent operation (never a claim), a timeout after the send is unknown/possibly_sent and not retried, and an abort reaches the peer call. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/a2a/external-adapter.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/a2a/external-adapter.test.ts))
+- unit-test `src/lib/server/http/peer-egress.test.ts` — passed, current · covers pinned-allowlisted-egress (partly) · claims: The caller's cookie, authorization and proxy-authorization are stripped and only the peer credential is sent. Bodies past the cap are refused (declared) or error mid-stream (streamed), and an already-aborted signal refuses with requestSent false. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/peer-egress.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/peer-egress.test.ts))
+- browser-test `tests/browser/interop-lab.spec.ts` — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
+- live-check `https://www.v10r.dev/.well-known/agent-card.json` — passed on a deployment, not current proof for this code · claims: The deployed agent card is served as JSON with a name, a version, an interface URL and at least one skill. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/.well-known/agent-card.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/.well-known/agent-card.json))
 
 ## Proof
 
@@ -46,11 +55,11 @@ Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKi
 
 ## Invariants
 
-- A remote answer is a claim: verified is always false, findings are rebuilt from known fields, malformed entries are dropped and counted.
-- No task store is shared between requests; every served task completes inside its request.
-- Every outbound URL, including the interface a card names, passes the allowlist and is connected to by its pinned, validated address; redirects are refused.
-- The assistant delegates only to an operator-listed peer, only after a human approves the disclosed operation, at most once per approval, and never from a delegated turn.
-- The served skill never delegates further.
+- `remote-answer-is-claim` [partially verified] A remote answer is a claim: verified is always false, findings are rebuilt from known fields, malformed entries are dropped and counted.
+- `no-shared-task-store` [partially verified] No task store is shared between requests; every served task completes inside its request.
+- `pinned-allowlisted-egress` [partially verified] Every outbound URL, including the interface a card names, passes the allowlist and is connected to by its pinned, validated address; redirects are refused.
+- `approved-listed-delegation` [partially verified] The assistant delegates only to an operator-listed peer, only after a human approves the disclosed operation, at most once per approval, and never from a delegated turn.
+- `served-skill-no-delegation` [not verified] The served skill never delegates further.
 
 ## Emulation notes
 

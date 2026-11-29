@@ -1,20 +1,11 @@
 /**
- * POE Slice 5 prototype: maturity derivation against synthetic negative fixtures, and the prototype
- * declaration against today's registry. Each fixture is one way a record could look more verified
- * than it is; each must NOT come out proven.
+ * Derived maturity and verification health (POE Slice 5) against synthetic negative fixtures. Each
+ * fixture is one way a record could look more verified than it is; each must NOT come out proven.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { invariantDigest } from './content-identity.ts';
 import { deriveMaturity, type MaturityInput } from './derive-maturity.ts';
-import {
-	checkDeclaration,
-	type EvidenceDeclaration,
-	type KeyedInvariant,
-	type LedgerEntry,
-	type PatternEvidence,
-} from './evidence-model.ts';
+import { type KeyedInvariant, type LedgerObservation, laneOf, type PatternEvidence } from './evidence-model.ts';
+import { invariantDigestOf } from './invariant-digest.ts';
 
 const A: KeyedInvariant = { key: 'a', text: 'Requests are refused before any work.' };
 const B: KeyedInvariant = { key: 'b', text: 'The same request gives the same bytes.' };
@@ -23,11 +14,12 @@ const texts: Record<string, string> = { 'r#a': A.text, 'r#b': B.text, 'parent#p'
 
 function evidence(id: string, covers: string[], extra: Partial<PatternEvidence> = {}): PatternEvidence {
 	return {
-		id: `r/${id}`,
+		id,
+		ref: `r/${id}`,
 		record: 'r',
 		kind: 'unit-test',
-		ref: { path: `src/${id}.test.ts` },
-		covers: { invariants: covers.map((invariant) => ({ invariant })) },
+		path: `src/${id}.test.ts`,
+		covers: covers.map((invariant) => ({ invariant })),
 		environments: ['node'],
 		...extra,
 	};
@@ -35,261 +27,259 @@ function evidence(id: string, covers: string[], extra: Partial<PatternEvidence> 
 
 function ran(
 	item: PatternEvidence,
-	result: LedgerEntry['result'] = 'passed',
-	extra: Partial<LedgerEntry> = {},
-): LedgerEntry {
+	result: LedgerObservation['result'] = 'passed',
+	extra: Partial<LedgerObservation> = {},
+): LedgerObservation {
 	return {
-		evidence: item.id,
+		evidence: item.ref,
 		record: item.record,
 		kind: item.kind,
+		lane: laneOf(item.kind),
 		result,
-		tests: {
+		counts: {
 			passed: result === 'passed' ? 1 : 0,
 			failed: result === 'failed' ? 1 : 0,
-			skipped: 0,
-			expectedFailures: 0,
+			expectedFailures: result === 'expected-failure' ? 1 : 0,
+			unexpectedPasses: 0,
+			skipped: result === 'skipped' ? 1 : 0,
+			missing: 0,
 		},
-		failures: result === 'failed' ? ['r › a: expected 1, got 2'] : [],
+		missing: [],
+		failures: result === 'failed' ? ['r > a: expected 1, got 2'] : [],
 		covers: item.covers,
-		environment: { runner: 'vitest', runtime: 'node', platform: 'linux-x64', environments: item.environments },
+		declaredEnvironments: item.environments,
+		observed: { runner: 'vitest 4', runtime: 'node 24', platform: 'linux-x64', environments: item.environments },
 		executedAt: '2026-11-29T10:00:00.000Z',
-		contentIdentity: `id-${item.id}`,
+		contentIdentity: `id-${item.ref}`,
+		packages: {},
 		invariantDigests: Object.fromEntries(
-			item.covers.invariants.map((c) => [c.invariant, invariantDigest(texts[c.invariant] ?? '')]),
+			item.covers.map((c) => {
+				const id = c.invariant.includes('#') ? c.invariant : `r#${c.invariant}`;
+				return [id, invariantDigestOf(texts[id] ?? '')];
+			}),
 		),
 		provenance: { by: 'cloud', command: 'test' },
 		...extra,
 	};
 }
 
-function derive(input: Partial<MaturityInput> & Pick<MaturityInput, 'evidence' | 'ledger'>) {
-	return deriveMaturity({
+function input(
+	evidenceList: PatternEvidence[],
+	observations: LedgerObservation[],
+	extra: Partial<MaturityInput> = {},
+): MaturityInput {
+	return {
 		record: 'r',
 		kind: 'pattern',
 		hasCode: true,
 		invariants: [A, B],
 		inherited: [],
-		currentIdentity: (id) => `id-${id}`,
-		currentDigest: (invariant) => (texts[invariant] ? invariantDigest(texts[invariant]) : undefined),
-		...input,
-	});
+		evidence: evidenceList,
+		observations,
+		currentIdentity: (item) => ({ identity: `id-${item.ref}`, missing: [] }),
+		currentDigest: (id) => (texts[id] ? invariantDigestOf(texts[id]) : undefined),
+		...extra,
+	};
 }
-
-const both = [evidence('a', ['r#a']), evidence('b', ['r#b'])];
 
 describe('derived maturity: the positive case', () => {
 	it('is proven only when every invariant has an applicable, passing, full machine check', () => {
-		const result = derive({ evidence: both, ledger: both.map((item) => ran(item)) });
-		expect(result.maturity).toBe('proven');
-		expect(result.health).toEqual([]);
-	});
-
-	it('takes the latest result per evidence: a newer failure replaces an older pass', () => {
-		const ledger = [ran(both[0]), ran(both[1]), ran(both[1], 'failed', { executedAt: '2026-11-29T11:00:00.000Z' })];
-		const result = derive({ evidence: both, ledger });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.health).toEqual([expect.objectContaining({ evidence: 'r/b', state: 'failed' })]);
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(input([both], [ran(both)]));
+		expect(derived.maturity).toBe('proven');
+		expect(derived.health).toEqual([]);
 	});
 });
 
 describe('derived maturity: negative fixtures', () => {
-	it('a test that exists but was not executed is not-run, never a pass', () => {
-		const result = derive({ evidence: both, ledger: [ran(both[0])] });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.invariants.find((i) => i.invariant === 'r#b')?.status).toBe('unverified');
-		expect(result.health).toEqual([expect.objectContaining({ evidence: 'r/b', state: 'not-run' })]);
+	it('a declared check with no observation is not-run, never a pass', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(input([both], []));
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health.map((finding) => finding.state)).toEqual(['not-run']);
 	});
 
-	it('nothing recorded at all leaves the record implemented, not demonstrated', () => {
-		const result = derive({ evidence: both, ledger: [] });
-		expect(result.maturity).toBe('implemented');
-		expect(result.health.map((h) => h.state)).toEqual(['not-run', 'not-run']);
+	it('a failure keeps its message and marks the invariants failing', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(input([both], [ran(both, 'failed')]));
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.invariants.every((entry) => entry.status === 'failing')).toBe(true);
+		expect(derived.health[0].detail).toContain('expected 1, got 2');
 	});
 
-	it.each([
-		'skipped',
-		'failed',
-		'unavailable',
-		'not-run',
-		'expected-failure',
-	] as const)('a %s result proves nothing and stays visible', (state) => {
-		const result = derive({ evidence: both, ledger: [ran(both[0]), ran(both[1], state)] });
-		expect(result.maturity).not.toBe('proven');
-		expect(result.health).toEqual([expect.objectContaining({ evidence: 'r/b', state })]);
+	it('an expected failure blocks proof and never verifies what it covers', () => {
+		const a = evidence('a', ['a']);
+		const b = evidence('b', ['b']);
+		const derived = deriveMaturity(input([a, b], [ran(a), ran(b, 'expected-failure')]));
+		expect(derived.maturity).toBe('demonstrated');
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#b')?.status).toBe('failing');
+		expect(derived.health.map((finding) => finding.state)).toEqual(['expected-failure']);
 	});
 
-	it('a failure keeps its message', () => {
-		const result = derive({ evidence: both, ledger: [ran(both[0]), ran(both[1], 'failed')] });
-		expect(result.health[0].detail).toContain('expected 1, got 2');
+	it('an incomplete run (a module error, a missing test) blocks proof', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(input([both], [ran(both, 'incomplete', { missing: ['r > gone'] })]));
+		expect(derived.maturity).not.toBe('proven');
+		expect(derived.health[0]).toMatchObject({ state: 'incomplete' });
+		expect(derived.health[0].detail).toContain('did not run: r > gone');
+	});
+
+	it('a skipped check verifies nothing', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(input([both], [ran(both, 'skipped')]));
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0].state).toBe('skipped');
 	});
 
 	it('stale evidence: the files it verified changed since it ran', () => {
-		const result = derive({
-			evidence: both,
-			ledger: both.map((item) => ran(item)),
-			currentIdentity: (id) => (id === 'r/b' ? 'changed' : `id-${id}`),
-		});
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.health).toEqual([expect.objectContaining({ evidence: 'r/b', state: 'stale' })]);
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(
+			input([both], [ran(both)], { currentIdentity: () => ({ identity: 'changed', missing: [] }) }),
+		);
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0].state).toBe('stale');
 	});
 
-	it('an invariant whose meaning changed makes the results about it stale, and only those', () => {
-		const reworded = { ...texts, 'r#b': 'The same request gives similar bytes.' };
-		const result = derive({
-			evidence: both,
-			ledger: both.map((item) => ran(item)),
-			currentDigest: (invariant) => (reworded[invariant] ? invariantDigest(reworded[invariant]) : undefined),
-		});
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.health).toEqual([
-			expect.objectContaining({ evidence: 'r/b', state: 'stale', detail: expect.stringContaining('r#b') }),
-		]);
-		expect(result.invariants.find((i) => i.invariant === 'r#a')?.status).toBe('verified');
+	it('a missing required file never counts as applicable', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(
+			input([both], [ran(both)], {
+				currentIdentity: (item) => ({ identity: `id-${item.ref}`, missing: ['src/gone.ts'] }),
+			}),
+		);
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0]).toMatchObject({ state: 'missing-file' });
+	});
+
+	it('an invariant whose meaning changed makes the results about it stale', () => {
+		const a = evidence('a', ['a']);
+		const b = evidence('b', ['b']);
+		const derived = deriveMaturity(
+			input([a, b], [ran(a), ran(b)], {
+				currentDigest: (id) => (id === 'r#b' ? invariantDigestOf('reworded') : invariantDigestOf(texts[id] ?? '')),
+			}),
+		);
+		expect(derived.health).toEqual([expect.objectContaining({ evidence: 'r/b', state: 'stale' })]);
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#a')?.status).toBe('verified');
 	});
 
 	it('partial coverage never proves the invariant and names the gap', () => {
-		const partial = evidence('b', [], {
-			covers: { invariants: [{ invariant: 'r#b', partial: 'one process only' }] },
-		});
-		const result = derive({ evidence: [both[0], partial], ledger: [ran(both[0]), ran(partial)] });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.invariants.find((i) => i.invariant === 'r#b')).toMatchObject({
+		const a = evidence('a', ['a']);
+		const b = evidence('b', [], { covers: [{ invariant: 'b', partial: 'only the cached path' }] });
+		const derived = deriveMaturity(input([a, b], [ran(a), ran(b)]));
+		expect(derived.maturity).toBe('demonstrated');
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#b')).toMatchObject({
 			status: 'partial',
-			gap: 'one process only',
+			gap: 'only the cached path',
 		});
 	});
 
-	it("incorrect inheritance: the generalization's passing check does not prove the specialization", () => {
-		const parentCheck: PatternEvidence = { ...evidence('p', ['parent#p']), id: 'parent/p', record: 'parent' };
-		const result = derive({
-			evidence: both,
-			inherited: [{ origin: 'parent', invariant: PARENT }],
-			// The parent's result is in the ledger, but only THIS record's evidence is consulted.
-			ledger: [...both.map((item) => ran(item)), ran(parentCheck)],
-		});
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.invariants.find((i) => i.invariant === 'parent#p')).toMatchObject({
-			inherited: true,
-			status: 'unverified',
-		});
+	it('several partial checks never add up to full coverage on their own', () => {
+		const one = evidence('one', [], { covers: [{ invariant: 'a', partial: 'the refusal status only' }] });
+		const two = evidence('two', [], { covers: [{ invariant: 'a', partial: 'the no-work side only' }] });
+		const both = evidence('b', ['b']);
+		const derived = deriveMaturity(input([one, two, both], [ran(one), ran(two), ran(both)]));
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#a')?.status).toBe('partial');
+		expect(derived.maturity).toBe('demonstrated');
+	});
+
+	it('a reviewed combined group does establish full coverage', () => {
+		const one = evidence('one', ['a']);
+		const two = evidence('two', ['a']);
+		const grouped: KeyedInvariant = {
+			...A,
+			combined: { evidence: ['one', 'two'], why: 'the status check and the no-work check together are the contract' },
+		};
+		const one2 = { ...one, covers: [{ invariant: 'a', partial: 'the refusal status only' }] };
+		const two2 = { ...two, covers: [{ invariant: 'a', partial: 'the no-work side only' }] };
+		const both = evidence('b', ['b']);
+		const derived = deriveMaturity(
+			input([one2, two2, both], [ran(one2), ran(two2), ran(both)], { invariants: [grouped, B] }),
+		);
+		expect(derived.invariants.find((entry) => entry.invariant === 'r#a')?.status).toBe('verified');
+		expect(derived.maturity).toBe('proven');
+	});
+
+	it('a declared environment the runner did not observe leaves coverage partial', () => {
+		const both = evidence('both', ['a', 'b'], { environments: ['node', 'browser'] });
+		const observation = ran(both);
+		observation.observed = { ...observation.observed, environments: ['node'] };
+		const derived = deriveMaturity(input([both], [observation]));
+		expect(derived.maturity).toBe('demonstrated');
+		expect(derived.invariants[0].gap).toContain('browser not observed');
+	});
+
+	it("a generalization's passing check does not prove the specialization", () => {
+		const own = evidence('own', ['a', 'b']);
+		const derived = deriveMaturity(input([own], [ran(own)], { inherited: [{ origin: 'parent', invariant: PARENT }] }));
+		expect(derived.invariants.find((entry) => entry.invariant === 'parent#p')?.status).toBe('unverified');
+		expect(derived.maturity).toBe('demonstrated');
 	});
 
 	it('an inherited invariant verified by evidence of this record can complete the proof', () => {
-		const own = evidence('p', ['parent#p']);
-		const result = derive({
-			evidence: [...both, own],
-			inherited: [{ origin: 'parent', invariant: PARENT }],
-			ledger: [...both, own].map((item) => ran(item)),
-		});
-		expect(result.maturity).toBe('proven');
+		const own = evidence('own', ['a', 'b', 'parent#p']);
+		const derived = deriveMaturity(input([own], [ran(own)], { inherited: [{ origin: 'parent', invariant: PARENT }] }));
+		expect(derived.maturity).toBe('proven');
 	});
 
-	it('a showcase with no verified execution demonstrates nothing', () => {
-		const showcase: PatternEvidence = {
-			...evidence('showcase', []),
-			kind: 'showcase',
-			ref: { path: '/showcases/x' },
-			verifiedBy: 'r/showcase-browser',
-		};
-		const result = derive({ evidence: [showcase], ledger: [] });
-		expect(result.maturity).toBe('implemented');
-		expect(result.health).toEqual([expect.objectContaining({ evidence: 'r/showcase', state: 'unverified-showcase' })]);
+	it('a showcase with no executed check demonstrates nothing', () => {
+		const showcase = evidence('showcase-x', [], { kind: 'showcase', path: '/showcases/x', environments: ['browser'] });
+		const derived = deriveMaturity(input([showcase], []));
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0].state).toBe('unverified-showcase');
 	});
 
 	it('a showcase whose executed check passed demonstrates, and still proves no invariant', () => {
-		const check: PatternEvidence = { ...evidence('showcase-browser', []), kind: 'browser-test' };
-		check.covers.claims = [{ scope: 'integration', claim: 'the route renders and answers' }];
-		const showcase: PatternEvidence = {
-			...evidence('showcase', []),
+		const spec = evidence('browser-x', [], {
+			kind: 'browser-test',
+			path: 'tests/browser/x.spec.ts',
+			routes: ['/showcases/x'],
+			claims: [{ claim: 'the showcase renders and responds', scope: 'capability' }],
+			environments: ['browser'],
+		});
+		const showcase = evidence('showcase-x', [], {
 			kind: 'showcase',
-			ref: { path: '/showcases/x' },
-			verifiedBy: check.id,
-		};
-		const result = derive({ evidence: [showcase, check], ledger: [ran(check)] });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.invariants.every((i) => i.status === 'unverified')).toBe(true);
+			path: '/showcases/x',
+			verifiedBy: 'browser-x',
+			environments: ['browser'],
+		});
+		const derived = deriveMaturity(input([spec, showcase], [ran(spec)]));
+		expect(derived.maturity).toBe('demonstrated');
+		expect(derived.invariants.every((entry) => entry.status === 'unverified')).toBe(true);
 	});
 
 	it('a passing check that covers nothing (an unrelated test) demonstrates nothing', () => {
-		const unrelated = evidence('unrelated', []);
-		const result = derive({ evidence: [unrelated], ledger: [ran(unrelated)] });
-		expect(result.maturity).toBe('implemented');
+		const loose = evidence('loose', [], { note: 'unscoped: imports the module' });
+		const derived = deriveMaturity(input([loose], [ran(loose)]));
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0].state).toBe('unscoped');
 	});
 
 	it('a record with no invariants is never proven, however much passes', () => {
-		const claim = evidence('claim', [], { covers: { invariants: [], claims: [{ scope: 'capability', claim: 'x' }] } });
-		const result = derive({ invariants: [], evidence: [claim], ledger: [ran(claim)] });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.reason).toContain('declares no invariant');
+		const claim = evidence('claim', [], { claims: [{ claim: 'the happy path renders', scope: 'capability' }] });
+		const derived = deriveMaturity(input([claim], [ran(claim)], { invariants: [] }));
+		expect(derived.maturity).toBe('demonstrated');
 	});
 
-	it('a measurement or a live check demonstrates but verifies no invariant', () => {
-		const measured: PatternEvidence = { ...evidence('bench', ['r#a', 'r#b']), kind: 'measurement' };
-		const result = derive({ evidence: [measured], ledger: [ran(measured)] });
-		expect(result.maturity).toBe('demonstrated');
-		expect(result.invariants.every((i) => i.status === 'unverified')).toBe(true);
+	it('an invalid observation is never used', () => {
+		const both = evidence('both', ['a', 'b']);
+		const derived = deriveMaturity(
+			input([both], [], { invalid: new Map([['r/both', ['lane vitest cannot observe a live-check']]]) }),
+		);
+		expect(derived.maturity).toBe('implemented');
+		expect(derived.health[0].state).toBe('invalid-observation');
 	});
 
 	it('no code refs is planned, whatever the ledger holds', () => {
-		expect(derive({ hasCode: false, evidence: both, ledger: both.map((item) => ran(item)) }).maturity).toBe('planned');
+		const both = evidence('both', ['a', 'b']);
+		expect(deriveMaturity(input([both], [ran(both)], { hasCode: false })).maturity).toBe('planned');
 	});
 });
 
 describe('derived maturity: principles', () => {
 	it('is planned until conformance is shown, then demonstrated — never implemented or proven', () => {
-		const review: PatternEvidence = { ...evidence('review', ['r#a']), kind: 'conformance-check' };
-		expect(derive({ kind: 'principle', evidence: [review], ledger: [] }).maturity).toBe('planned');
-		const shown = derive({ kind: 'principle', evidence: [review], ledger: [ran(review)] });
-		expect(shown.maturity).toBe('demonstrated');
-		expect(derive({ kind: 'principle', evidence: both, ledger: both.map((item) => ran(item)) }).maturity).toBe(
-			'demonstrated',
-		);
-	});
-});
-
-describe('the prototype declaration', () => {
-	const root = join(import.meta.dirname, '..', '..');
-	const registry = JSON.parse(readFileSync(join(root, 'pattern-library', 'registry.json'), 'utf8')) as {
-		patterns: { id: string; invariants?: string[]; tests?: { path: string }[] }[];
-	};
-	const byId = new Map(registry.patterns.map((record) => [record.id, record]));
-	const declaration = JSON.parse(
-		readFileSync(join(import.meta.dirname, 'prototype-evidence.json'), 'utf8'),
-	) as EvidenceDeclaration;
-	const check = (candidate: EvidenceDeclaration) =>
-		checkDeclaration(
-			candidate,
-			(id) => byId.get(id)?.invariants ?? (byId.has(id) ? [] : undefined),
-			(id) => (byId.get(id)?.tests ?? []).map((test) => test.path),
-		);
-
-	it("keys every registry invariant of its three records, by today's text", () => {
-		expect(check(declaration)).toEqual([]);
-	});
-
-	it('a reworded or reordered registry invariant is caught by its key, not by its position', () => {
-		const reworded = structuredClone(declaration);
-		const first = reworded.records['asset-production-engine'].invariants[0];
-		first.text = `${first.text} (reworded)`;
-		expect(check(reworded).join('\n')).toMatch(/asset-production-engine#strict-request: its text is not one/);
-		const reordered = structuredClone(declaration);
-		reordered.records['asset-production-engine'].invariants.reverse();
-		expect(check(reordered)).toEqual([]);
-	});
-
-	it("citing another record's test without a shared-scope reason is refused", () => {
-		const unjustified = structuredClone(declaration);
-		const shared = unjustified.records['agentic-parametric-modeling'].evidence.find((e) => e.sharedScope);
-		if (!shared) throw new Error('the prototype has a shared-scope entry');
-		delete shared.sharedScope;
-		expect(check(unjustified).join('\n')).toMatch(/shared evidence needs "sharedScope.why"/);
-	});
-
-	it('a showcase without an executed check is refused outright', () => {
-		const bare = structuredClone(declaration);
-		const showcase = bare.records['agentic-parametric-modeling'].evidence.find((e) => e.kind === 'showcase');
-		if (!showcase) throw new Error('the prototype has a showcase');
-		delete showcase.verifiedBy;
-		expect(check(bare).join('\n')).toMatch(/a showcase needs "verifiedBy"/);
+		const check = evidence('conformance', ['a', 'b'], { kind: 'conformance-check' });
+		expect(deriveMaturity(input([check], [], { kind: 'principle' })).maturity).toBe('planned');
+		expect(deriveMaturity(input([check], [ran(check)], { kind: 'principle' })).maturity).toBe('demonstrated');
 	});
 });

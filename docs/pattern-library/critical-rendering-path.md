@@ -10,7 +10,7 @@ category: "Runtime Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** implemented · **Risk:** low — rendering only; the cost is document weight on one page
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented · 0/3 invariants verified · **Risk:** low — rendering only; the cost is document weight on one page
 
 What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic inlined server-side once, with a hashed CSS-mask fallback for client navigation.
 
@@ -38,9 +38,9 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 ## Invariants
 
-- Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
-- A preload is a measurement, not a default; it ships only when the lab shows the resource finishing earlier and first paint not getting later.
-- An inlined asset ships once: a server-only value, never also in the client bundle.
+- `first-viewport-no-js` [not verified] Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
+- `preload-is-measured` [not verified] A preload is a measurement, not a default; it ships only when the lab shows the resource finishing earlier and first paint not getting later.
+- `inlined-asset-ships-once` [not verified] An inlined asset ships once: a server-only value, never also in the client bundle.
 
 ## Emulation notes
 

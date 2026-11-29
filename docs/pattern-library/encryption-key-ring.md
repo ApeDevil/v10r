@@ -10,7 +10,7 @@ category: "Admin & Privacy"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** deep · **Maturity:** proven (verified 2026-10-23 @ 95de612-dirty) · **Risk:** medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so
+**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 3 partial · **Risk:** medium — dropping a previous key before the sweep ran makes the secrets it sealed undecryptable; the failed sweep and the admin pages' undecryptable status say so
 
 Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and previous keys, so rotating ENCRYPTION_KEY is a ring change plus a re-seal sweep with a compare-and-swap on the envelope — never a mass re-entry of secrets.
 
@@ -41,17 +41,21 @@ Stored credentials are AES-256-GCM envelopes that name the key sealing them (a d
 - `src/lib/server/jobs/encryption-reseal.ts` — The daily sweep; fails loudly on an unreadable envelope ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/encryption-reseal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/encryption-reseal.ts))
 - `src/lib/server/db/ai/provider-connections.ts` — replaceProviderKeyEnvelope: compare-and-swap on the envelope ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/provider-connections.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/provider-connections.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/security/aes-gcm.test.ts` — Legacy vector, kid routing, stale after rotation, unknown kid, tamper, ring parsing, re-seal loop ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
-- `src/lib/server/db/name-check/source-connections.pglite.test.ts` — Envelope swap keeps version and updatedAt, and loses to a concurrent write ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/security/aes-gcm.test.ts` (1 selected test group) — passed, current · covers sealed-under-current-key (partly), undecryptable-reported-kept (partly) · claims: A pre-ring legacy vector opens with the ring and is reported stale; an envelope whose named key left the ring never yields plaintext; a tampered ciphertext is refused. parseEncryptionKey and parseKeyRing reject short, non-hex, placeholder and repeated keys. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
+- unit-test `src/lib/server/security/aes-gcm.test.ts` (1 selected test group) — passed, current · covers sealed-under-current-key (partly), reseal-preserves-secret (partly), undecryptable-reported-kept (partly) · claims: resealEnvelope returns null for a current envelope, and the sweep counts a lost race (swap returning false) as not re-sealed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
+- db-test `src/lib/server/db/name-check/source-connections.pglite.test.ts` (1 selected test group) — passed, current · covers reseal-preserves-secret (partly) · claims: listNameSourceSecretEnvelopes lists only rows holding an envelope. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts))
+- db-test `src/lib/server/db/name-check/source-connections.pglite.test.ts` (3 selected test groups) — passed, current · claims: saveNameSourceConnection inserts at version 1, stores the ciphertext as given, keeps/replaces/clears the secret, and reports a conflict on a stale or concurrent first insert without touching the saved row. CHECK constraints (23514) refuse EUIPO-only fields on another vendor and a plain-http EUIPO host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/name-check/source-connections.pglite.test.ts))
 
 ## Invariants
 
-- Every new envelope is sealed under the current key and names it by a derived key id.
-- No key of the ring is stored in the database or sent to a client.
-- The re-seal sweep never changes a secret's plaintext, version or updatedAt, and swaps only the envelope it read.
-- An envelope no key opens is reported as undecryptable, never overwritten or deleted.
+- `sealed-under-current-key` [partially verified] Every new envelope is sealed under the current key and names it by a derived key id.
+- `keys-never-persisted` [not verified] No key of the ring is stored in the database or sent to a client.
+- `reseal-preserves-secret` [partially verified] The re-seal sweep never changes a secret's plaintext, version or updatedAt, and swaps only the envelope it read.
+- `undecryptable-reported-kept` [partially verified] An envelope no key opens is reported as undecryptable, never overwritten or deleted.
 
 ## Emulation notes
 

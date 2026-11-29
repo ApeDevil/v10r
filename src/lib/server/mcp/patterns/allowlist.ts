@@ -52,7 +52,11 @@ export function isFileRef(ref: RegRef): boolean {
 export function deriveExcerptAllowlist(): string[] {
 	const allow = new Set<string>();
 	for (const pattern of DEEP_PATTERNS) {
-		for (const ref of [...pattern.docs, ...pattern.code, ...pattern.tests, ...pattern.showcases]) {
+		// Evidence files (tests, specs, scripts) are excerptable; showcase routes and live endpoints are not files.
+		const evidenceRefs: RegRef[] = pattern.evidence
+			.filter((entry) => entry.kind !== 'showcase' && entry.kind !== 'live-check')
+			.map((entry) => ({ path: entry.path, kind: 'file' }));
+		for (const ref of [...pattern.docs, ...pattern.code, ...evidenceRefs]) {
 			if (!isFileRef(ref)) continue;
 			const path = excerptPath(ref.path);
 			if (SECRET_DENY.some((rx) => rx.test(path))) continue;

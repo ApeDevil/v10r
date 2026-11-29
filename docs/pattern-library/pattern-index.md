@@ -10,7 +10,7 @@ category: "Docs & Agent Experience"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — documentation artifact
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 2 partial · **Risk:** low — documentation artifact
 
 A generated table in README.md mapping every repo pattern to the doc that explains it, the code that implements it, and the showcase page that proves it — rendered from this registry, one row per record, grouped by category.
 
@@ -37,16 +37,18 @@ A generated table in README.md mapping every repo pattern to the doc that explai
 - `src/lib/server/patterns/render.ts` — Pure renderers (testable, Vite-free) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.ts))
 - `src/lib/showcases/catalog/registry.ts` — Showcase-route cells are validated against this registry's hrefs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/registry.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/registry.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/patterns/render.test.ts` — Pins the generated index/page renderers; staleness is gated by patterns:check in the same validate gate — runs on every bun run validate ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.test.ts))
-- `src/lib/server/patterns/links.gate.test.ts` — Every registry docs ref must resolve to a published manifest entry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/links.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/links.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/patterns/render.test.ts` — passed, current · covers registry-generates-index (partly), row-docs-code-proof (partly) · claims: renderReadmeIndex wraps its output in the exact PATTERN-INDEX markers, renders the grouped TOC with GitHub anchors, bolds deep rows, links every pattern to its page, badges only non-proven rows and omits empty categories. renderPatternPage, renderPatternsHub and renderPatternReference emit frontmatter, deep sections, maturity attestations, published-vs-unpublished doc links, GitHub/GitLab source links and portable reference links for fixture records. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/render.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/render.test.ts))
+- unit-test `src/lib/server/patterns/links.gate.test.ts` — passed, current · covers row-docs-code-proof (partly) · claims: Every registry pattern has at least one docs ref, and every non-dir, non-blocked docs ref resolves to a published /docs manifest entry for that exact source file (README.md is the only allowed non-docs ref). The Velocity coverage matrix names only registry ids and places every Velocity-group record. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/links.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/links.gate.test.ts))
 
 ## Invariants
 
-- Coverage source of truth is pattern-library/registry.json — the README region between the PATTERN-INDEX markers is generated and must never be hand-edited.
-- Every row must point to docs AND code AND (where possible) a live proof route — a row without proof is a claim, not a pattern.
-- patterns:check in the validate gate blocks shipping a stale index; bun run patterns:build (or vr ref) regenerates it.
+- `registry-generates-index` [partially verified] Coverage source of truth is pattern-library/registry.json — the README region between the PATTERN-INDEX markers is generated and must never be hand-edited.
+- `row-docs-code-proof` [partially verified] Every row must point to docs AND code AND (where possible) a live proof route — a row without proof is a claim, not a pattern.
+- `stale-index-blocked` [not verified] patterns:check in the validate gate blocks shipping a stale index; bun run patterns:build (or vr ref) regenerates it.
 
 ## Emulation notes
 

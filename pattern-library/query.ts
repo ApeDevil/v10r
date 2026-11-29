@@ -18,6 +18,15 @@
 
 import { ARCHITECTURE_QUERIES, ARCHITECTURE_TOOLS } from './architecture-queries.ts';
 import { EXPLORE_PATTERNS_TOOL, explorePatterns } from './dependency-explorer.ts';
+import { DERIVED_MATURITIES } from './evidence/derive-maturity.ts';
+import {
+	coverageSummary,
+	evidenceLines,
+	healthSummary,
+	invariantLine,
+	maturityText,
+	PROVEN_MEANING,
+} from './evidence/evidence-text.ts';
 import { DEFAULT_LINES, type ExcerptRequest, MAX_LINES } from './excerpt.ts';
 import { needsSummary, TARGET_INFRA_WORDS } from './infrastructure-needs.ts';
 import { type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
@@ -34,7 +43,7 @@ import {
 } from './planner.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
 import type { PatternRecord, Registry, RegRef } from './schema.ts';
-import { ADOPTION_SEMANTICS, type NEED_LEVELS } from './schema.ts';
+import { ADOPTION_SEMANTICS, maturityOf, type NEED_LEVELS, verificationOf } from './schema.ts';
 import { type Scored, scorePatterns } from './search.ts';
 
 export {
@@ -91,16 +100,7 @@ const SEARCH_DETAILS = ['ids', 'compact', 'summary'] as const;
 type SearchDetail = (typeof SEARCH_DETAILS)[number];
 
 /** The parts of a card `get_pattern` can return selectively. The header is not one: it is always shown. */
-const CARD_SECTIONS = [
-	'overview',
-	'fitness',
-	'docs',
-	'code',
-	'tests',
-	'showcases',
-	'invariants',
-	'emulation_notes',
-] as const;
+const CARD_SECTIONS = ['overview', 'fitness', 'docs', 'code', 'evidence', 'invariants', 'emulation_notes'] as const;
 type CardSection = (typeof CARD_SECTIONS)[number];
 
 /** Reject rather than truncate: a silently shortened query returns confidently wrong results. */
@@ -153,7 +153,11 @@ export const QUERY_TOOLS: ToolDef[] = [
 					description: 'Optional exact category filter — use a category value from any search result.',
 				},
 				tier: { type: 'string', enum: ['deep', 'light'], description: 'deep = full emulation cards.' },
-				maturity: { type: 'string', enum: ['proven', 'implemented', 'planned'] },
+				maturity: {
+					type: 'string',
+					enum: DERIVED_MATURITIES,
+					description: `Derived from evidence, never hand-set. ${PROVEN_MEANING}.`,
+				},
 			},
 			required: ['query'],
 		},
@@ -161,7 +165,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_pattern',
 		description:
-			"Fetch a pattern's curated card: when to use and when NOT to (contraindications, alternatives, required infrastructure), docs, code entry points, tests, showcase proof, invariants that MUST hold when emulating, emulation notes. ids = several cards; sections = part of each (omissions are listed).",
+			"Fetch a pattern's curated card: when to use and when NOT to (contraindications, alternatives, required infrastructure), docs, code entry points, evidence (what each check covers and its current result), invariants that MUST hold when emulating with their verification status, emulation notes. ids = several cards; sections = part of each (omissions are listed).",
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -222,7 +226,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'trace_capability',
 		description:
-			'Trace a capability end-to-end through v10r: concept → docs → code → tests → showcase proof, with the invariants attached. Use it to understand how a capability is actually wired before emulating it.',
+			'Trace a capability end-to-end through v10r: concept → docs → code → evidence (each check, what it covers, its current result), with the invariants and their verification status attached. Use it to understand how a capability is actually wired before emulating it.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -436,6 +440,11 @@ function viewOf(registry: Registry): RegistryView {
 
 const bullets = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
 
+/** The test files a record's evidence names, in declaration order: what an emulation mirrors. */
+const testsToMirror = (pattern: PatternRecord) => [
+	...new Set(pattern.evidence.filter((entry) => entry.kind.endsWith('-test')).map((entry) => entry.path)),
+];
+
 function refLines(refs: RegRef[]): string {
 	if (refs.length === 0) return '- (none)';
 	return refs.map((ref) => `- ${ref.path}${ref.note ? ` — ${ref.note}` : ''}`).join('\n');
@@ -556,10 +565,11 @@ function relationshipLines(pattern: PatternRecord, graph: PatternGraph): string[
 }
 
 /** The always-shown part of a card: identity, evidence grade, risk and how it relates. */
-function cardHeader(pattern: PatternRecord, needs: ResolvedNeed[], graph: PatternGraph): string {
+function cardHeader(registry: Registry, pattern: PatternRecord, needs: ResolvedNeed[], graph: PatternGraph): string {
+	const coverage = coverageSummary(registry, pattern);
 	const facts = [
 		`**Kind:** ${pattern.kind} — ${ADOPTION_SEMANTICS[pattern.kind]}`,
-		`**Category:** ${pattern.category} · **Tier:** ${pattern.tier} · **Maturity:** ${pattern.maturity}${pattern.verifiedAt ? ` (verified ${pattern.verifiedAt})` : ''} · **Risk:** ${pattern.risk}`,
+		`**Category:** ${pattern.category} · **Tier:** ${pattern.tier} · **Maturity (derived):** ${maturityText(registry, pattern.id)}${coverage ? ` · ${coverage}` : ''} · **Risk:** ${pattern.risk}`,
 		...relationshipLines(pattern, graph),
 		needs.length > 0 ? `**Needs:** ${needsSummary(needs, { condition: true })}` : '',
 	].filter((line) => line.length > 0);
@@ -572,6 +582,7 @@ function cardHeader(pattern: PatternRecord, needs: ResolvedNeed[], graph: Patter
  * instead of repeated: the invariants are stated once, and still named with their count.
  */
 function inheritedInvariantLines(
+	registry: Registry,
 	pattern: PatternRecord,
 	graph: PatternGraph,
 	shownWithInvariants: ReadonlySet<string> = new Set(),
@@ -580,10 +591,14 @@ function inheritedInvariantLines(
 		.inheritedInvariants(pattern.id)
 		.map((entry) =>
 			shownWithInvariants.has(entry.from)
-				? `Inherited from \`${entry.from}\` (specializes): its ${entry.invariants.length} invariant(s), stated on its card in this response, hold here too.`
-				: `Inherited from \`${entry.from}\` (specializes):\n${bullets(entry.invariants)}`,
+				? `Inherited from \`${entry.from}\` (specializes): its ${entry.invariants.length} invariant(s), stated on its card in this response, hold here too; their verification HERE is this record's own (a generalization's evidence never verifies a specialization).`
+				: `Inherited from \`${entry.from}\` (specializes), status as verified for THIS record:\n${entry.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant, entry.from)).join('\n')}`,
 		)
 		.join('\n');
+}
+
+function ownInvariantLines(registry: Registry, pattern: PatternRecord): string {
+	return pattern.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant)).join('\n');
 }
 
 /**
@@ -592,10 +607,13 @@ function inheritedInvariantLines(
  * rather than as empty headings.
  */
 function cardSection(
+	registry: Registry,
 	pattern: PatternRecord,
 	section: CardSection,
 	graph: PatternGraph,
 	shownWithInvariants?: ReadonlySet<string>,
+	/** The whole card was asked for: evidence is listed compactly (its claims on request). */
+	whole = false,
 ): string {
 	const light = pattern.tier === 'light';
 	switch (section) {
@@ -608,14 +626,17 @@ function cardSection(
 			return `## Docs to read\n${refLines(pattern.docs)}`;
 		case 'code':
 			return light && pattern.code.length === 0 ? '' : `## Code entry points\n${refLines(pattern.code)}`;
-		case 'tests':
-			return light && pattern.tests.length === 0 ? '' : `## Tests that pin it\n${refLines(pattern.tests)}`;
-		case 'showcases':
-			return light && pattern.showcases.length === 0 ? '' : `## Showcase proof\n${refLines(pattern.showcases)}`;
+		case 'evidence': {
+			if (pattern.evidence.length === 0) return light ? '' : '## Evidence\n- (none declared)';
+			const health = verificationOf(registry, pattern.id)?.health ?? [];
+			const lines = evidenceLines(registry, pattern, { compact: whole }).join('\n');
+			const more = whole ? '\n_Claims and selected tests: request sections ["evidence"]._' : '';
+			return `## Evidence (what each check covers; results from the generated ledger)\n${lines}${health.length > 0 ? `\nHealth: ${healthSummary(verificationOf(registry, pattern.id))}.` : ''}${more}`;
+		}
 		case 'invariants': {
-			const inherited = inheritedInvariantLines(pattern, graph, shownWithInvariants);
+			const inherited = inheritedInvariantLines(registry, pattern, graph, shownWithInvariants);
 			return pattern.invariants.length > 0 || inherited.length > 0
-				? `## Invariants (must hold when emulating)\n${[bullets(pattern.invariants), inherited].filter((part) => part.length > 0).join('\n')}`
+				? `## Invariants (must hold when emulating; [status] = verified for this record by current evidence)\n${[ownInvariantLines(registry, pattern), inherited].filter((part) => part.length > 0).join('\n')}`
 				: '';
 		}
 		case 'emulation_notes':
@@ -628,6 +649,7 @@ function cardSection(
  * counts — selective disclosure must never read as "this pattern has no invariants".
  */
 function patternCard(
+	registry: Registry,
 	pattern: PatternRecord,
 	needs: ResolvedNeed[],
 	graph: PatternGraph,
@@ -636,7 +658,9 @@ function patternCard(
 	shownWithInvariants?: ReadonlySet<string>,
 ): string {
 	const shown = sections
-		.map((section) => cardSection(pattern, section, graph, shownWithInvariants))
+		.map((section) =>
+			cardSection(registry, pattern, section, graph, shownWithInvariants, sections.length === CARD_SECTIONS.length),
+		)
 		.filter((text) => text.length > 0);
 	const withheld = CARD_SECTIONS.filter((section) => !sections.includes(section))
 		.map((section) => ({ section, size: sectionSize(pattern, section) }))
@@ -647,7 +671,7 @@ function patternCard(
 			: pattern.tier === 'light'
 				? '_Index record — the docs above are the canonical explanation; deep-tier cards carry invariants and emulation notes._'
 				: '';
-	return [cardHeader(pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
+	return [cardHeader(registry, pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
 }
 
 /** How many entries a section holds — the count a withheld section is announced with. */
@@ -670,6 +694,7 @@ function matchLine(hit: Scored): string {
 
 /** One search row at the requested detail. `compact` is what ruling a pattern in or out needs. */
 function searchRow(
+	registry: Registry,
 	pattern: PatternRecord,
 	index: number,
 	detail: SearchDetail,
@@ -687,7 +712,7 @@ function searchRow(
 		pattern.avoid_when.length > 0 ? `avoid when: ${pattern.avoid_when[0]}` : '',
 	].filter((part) => part.length > 0);
 	const lines = [
-		`${index + 1}. **${pattern.title}** (\`${pattern.id}\`, ${pattern.kind === 'pattern' ? '' : `${pattern.kind}, `}${pattern.category}, ${pattern.tier}, ${pattern.maturity})`,
+		`${index + 1}. **${pattern.title}** (\`${pattern.id}\`, ${pattern.kind === 'pattern' ? '' : `${pattern.kind}, `}${pattern.category}, ${pattern.tier}, ${maturityText(registry, pattern.id)})`,
 		detail === 'summary' ? `   ${pattern.summary}` : '',
 		fitness.length > 0 ? `   ${fitness.join(' · ')}` : '',
 		hit ? `   _${matchLine(hit)}_` : '',
@@ -732,13 +757,13 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 	}
 	const { needs } = viewOf(registry);
 	const tier = oneOf(args.tier, ['deep', 'light'] as const);
-	const maturity = oneOf(args.maturity, ['proven', 'implemented', 'planned'] as const);
+	const maturity = oneOf(args.maturity, DERIVED_MATURITIES);
 	const detail = oneOf(args.detail, SEARCH_DETAILS) ?? 'summary';
 	const filtered = Boolean(category || tier || maturity);
 	const keep = (pattern: PatternRecord) =>
 		(!category || pattern.category === category) &&
 		(!tier || pattern.tier === tier) &&
-		(!maturity || pattern.maturity === maturity);
+		(!maturity || maturityOf(registry, pattern.id) === maturity);
 	const browsing = query.trim() === BROWSE_QUERY;
 	const limit =
 		typeof args.limit === 'number'
@@ -752,7 +777,7 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		const members = registry.patterns.filter(keep);
 		const rows = members
 			.slice(0, limit)
-			.map((pattern, index) => searchRow(pattern, index, detail, needs.get(pattern.id) ?? []));
+			.map((pattern, index) => searchRow(registry, pattern, index, detail, needs.get(pattern.id) ?? []));
 		const more =
 			members.length > limit
 				? `\n\n${members.length - limit} more — raise limit (max ${MAX_RESULTS}) or narrow the filter.`
@@ -768,10 +793,19 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		.slice(0, limit);
 	if (scored.length === 0 || scored[0].strength === 'weak') {
 		return noMatch(registry, `"${query}"`, scored, (hit, index) =>
-			searchRow(hit.pattern, index, detail === 'ids' ? 'ids' : 'compact', needs.get(hit.pattern.id) ?? [], hit),
+			searchRow(
+				registry,
+				hit.pattern,
+				index,
+				detail === 'ids' ? 'ids' : 'compact',
+				needs.get(hit.pattern.id) ?? [],
+				hit,
+			),
 		);
 	}
-	const lines = scored.map((hit, index) => searchRow(hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit));
+	const lines = scored.map((hit, index) =>
+		searchRow(registry, hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit),
+	);
 	return ok(
 		`Found ${scored.length} pattern(s) for "${query}":\n\n${lines.join('\n')}\n\nNext: get_pattern with an id (or ids, and sections) for the card.`,
 	);
@@ -839,10 +873,10 @@ export function getPattern(registry: Registry, args: Record<string, unknown>): Q
 	const cards: string[] = [];
 	let size = 0;
 	for (const pattern of patterns as PatternRecord[]) {
-		const full = patternCard(pattern, needs.get(pattern.id) ?? [], graph, sections, shownWithInvariants);
+		const full = patternCard(registry, pattern, needs.get(pattern.id) ?? [], graph, sections, shownWithInvariants);
 		const card =
 			cards.length > 0 && size + full.length > CARDS_BUDGET_CHARS
-				? `${cardHeader(pattern, needs.get(pattern.id) ?? [], graph)}\n\n_Withheld for size (this response is near the ${CARDS_BUDGET_CHARS / 4 / 1000}k-token budget): ${sections
+				? `${cardHeader(registry, pattern, needs.get(pattern.id) ?? [], graph)}\n\n_Withheld for size (this response is near the ${CARDS_BUDGET_CHARS / 4 / 1000}k-token budget): ${sections
 						.map((section) => ({ section, count: sectionSize(pattern, section) }))
 						.filter(({ count }) => count > 0)
 						.map(({ section, count }) => `${section} (${count})`)
@@ -886,17 +920,14 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 			`**Concept:** ${pattern.summary} ${pattern.when_to_use}`,
 			`**Docs:**\n${refLines(pattern.docs)}`,
 			`**Code:**\n${refLines(pattern.code)}`,
-			`**Tests:**\n${refLines(pattern.tests)}`,
-			`**Proof:**\n${refLines(pattern.showcases)}`,
-			pattern.invariants.length > 0
-				? `**Invariants:**\n${pattern.invariants.map((rule) => `- ${rule}`).join('\n')}`
-				: '',
+			`**Evidence (${maturityText(registry, pattern.id)}):**\n${pattern.evidence.some((entry) => entry.kind !== 'showcase') ? evidenceLines(registry, { ...pattern, evidence: pattern.evidence.filter((entry) => entry.kind !== 'showcase') }, { compact: true }).join('\n') : '- (no executable check)'}`,
+			pattern.invariants.length > 0 ? `**Invariants:**\n${ownInvariantLines(registry, pattern)}` : '',
 		]
 			.filter((line) => line.length > 0)
 			.join('\n');
 	});
 	return ok(
-		`Trace for "${capability}" (${scored.length} matching pattern(s), owners first; concept → docs → code → tests → proof):\n\n${sections.join('\n\n')}`,
+		`Trace for "${capability}" (${scored.length} matching pattern(s), owners first; concept → docs → code → evidence):\n\n${sections.join('\n\n')}`,
 	);
 }
 
@@ -1043,7 +1074,7 @@ function openLines(plan: Plan): string[] {
 	].filter((part) => part.length > 0);
 }
 
-function renderStep(step: PlanStep, index: number, graph: PatternGraph, full: boolean): string {
+function renderStep(registry: Registry, step: PlanStep, index: number, graph: PatternGraph, full: boolean): string {
 	const pattern = graph.byId.get(step.id) as PatternRecord;
 	const verb = step.action === 'perform' ? 'Perform (a workflow, run against the project)' : 'Implement';
 	const lines = [
@@ -1063,9 +1094,13 @@ function renderStep(step: PlanStep, index: number, graph: PatternGraph, full: bo
 			...fitnessLines(pattern),
 			`Read:\n${refLines(pattern.docs)}`,
 			pattern.code.length > 0 ? `Model on:\n${refLines(pattern.code)}` : '',
-			pattern.tests.length > 0 ? `Mirror tests:\n${refLines(pattern.tests)}` : '',
+			testsToMirror(pattern).length > 0
+				? `Mirror tests:\n${testsToMirror(pattern)
+						.map((path) => `- ${path}`)
+						.join('\n')}`
+				: '',
 		);
-		const invariants = [bullets(pattern.invariants), inheritedInvariantLines(pattern, graph)].filter(
+		const invariants = [ownInvariantLines(registry, pattern), inheritedInvariantLines(registry, pattern, graph)].filter(
 			(part) => part.length > 0,
 		);
 		lines.push(
@@ -1252,7 +1287,7 @@ export function recommendPlan(
 		...plan.unknownIds.map((id) => `"select"/"exclude"/"target_has" id \`${id}\` is not a record.`),
 		...plan.irrelevantConditions.map((id) => `Condition \`${id}\` is not met by this plan (ignored).`),
 	];
-	const render = (full: boolean) => plan.steps.map((step, index) => renderStep(step, index, graph, full));
+	const render = (full: boolean) => plan.steps.map((step, index) => renderStep(registry, step, index, graph, full));
 	let steps = render(detail === 'full');
 	const fullSize = steps.join('\n\n').length;
 	const overBudget = detail === 'full' && fullSize > PLAN_BUDGET_CHARS;

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 4 partial · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
 
 Database round trips counted per request by the driver's own logger, and per operation by a gate that runs each one over two data sizes — because N+1 is a claim about how cost SCALES, which no single request can settle.
 
@@ -32,19 +32,21 @@ Database round trips counted per request by the driver's own logger, and per ope
 - `src/lib/server/db/query-budget.ts` — The registered operations and their measured round-trip budgets ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.ts))
 - `scripts/perf/db-explain.ts` — EXPLAIN ANALYZE over the hot queries; scores vector_query_ms from the executor's own timing ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/db-explain.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/db-explain.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/db/query-budget.gate.pglite.test.ts` — Two data sizes per operation, plus a deliberately N+1 control ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
-- `src/lib/server/db/query-census.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — passed, current · covers n-plus-one-is-scaling (partly), flat-round-trips (partly), budget-is-measured (partly) · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
+- unit-test `src/lib/server/db/query-census.test.ts` — passed, current · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
 
 ## Invariants
 
-- N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
-- A declared budget is the number that was measured on the day it was accepted, never an estimate.
-- A registered operation costs the same number of round trips at any row count.
-- Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
-- The absence of an operation from the registry means nobody measured it, never that it is fine.
-- A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
+- `n-plus-one-is-scaling` [partially verified] N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
+- `budget-is-measured` [partially verified] A declared budget is the number that was measured on the day it was accepted, never an estimate.
+- `flat-round-trips` [partially verified] A registered operation costs the same number of round trips at any row count.
+- `census-free-outside-scope` [partially verified] Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
+- `unregistered-means-unmeasured` [not verified] The absence of an operation from the registry means nobody measured it, never that it is fine.
+- `seqscan-reported-first` [not verified] A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
 
 ## Emulation notes
 

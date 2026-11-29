@@ -14,11 +14,19 @@
  * next-action convention it reuses.
  */
 
+import { healthSummary } from './evidence/evidence-text.ts';
 import { needsSummary } from './infrastructure-needs.ts';
 import { type OpenConstituent, type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type ToolDef, withNextActions } from './query-contract.ts';
 import { registryDigest } from './registry-digest.ts';
-import type { PatternMaturity, PatternRecord, PatternTier, Registry } from './schema.ts';
+import {
+	maturityOf,
+	type PatternMaturity,
+	type PatternRecord,
+	type PatternTier,
+	type Registry,
+	verificationOf,
+} from './schema.ts';
 
 export const EXPLORE_PATTERNS_TOOL_NAME = 'explore_patterns';
 
@@ -50,7 +58,9 @@ export interface ExploredPattern {
 	title: string;
 	category: string;
 	tier: PatternTier;
-	maturity: PatternMaturity;
+	/** Derived from evidence (the verification projection), with health beside it. */
+	maturity: PatternMaturity | 'unassessed';
+	health: string;
 }
 
 /** A step adopting the focus builds, in adoption order, with how many adoption hops away it is. */
@@ -129,14 +139,15 @@ export interface ExploreOptions {
 	siteOrigin?: string;
 }
 
-function node(pattern: PatternRecord): ExploredPattern {
-	return {
+function nodeOf(registry: Registry): (pattern: PatternRecord) => ExploredPattern {
+	return (pattern) => ({
 		id: pattern.id,
 		title: pattern.title,
 		category: pattern.category,
 		tier: pattern.tier,
-		maturity: pattern.maturity,
-	};
+		maturity: maturityOf(registry, pattern.id),
+		health: healthSummary(verificationOf(registry, pattern.id)),
+	});
 }
 
 /** Records whose adoption directly includes `id`: built on by, part of (any level), specialized by. */
@@ -190,13 +201,13 @@ function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOpt
 	const needs = graph.needs(pattern.id);
 	const steps = adoption.steps.filter((id) => id !== pattern.id);
 	const focus: ExploredFocus = {
-		...node(pattern),
+		...nodeOf(registry)(pattern),
 		summary: pattern.summary,
 		risk: pattern.risk,
 		needs: needs.map(({ sources: _sources, ...need }) => need),
 		needsSummary: needsSummary(needs, { condition: true }),
 		invariantCount: pattern.invariants.length,
-		invariants: pattern.invariants.slice(0, MAX_SUMMARY_INVARIANTS),
+		invariants: pattern.invariants.slice(0, MAX_SUMMARY_INVARIANTS).map((invariant) => invariant.text),
 		avoidWhen: pattern.avoid_when[0] ?? null,
 		buildsOn: pattern.builds_on.map((entry) => entry.id),
 		composes: pattern.composes.map((entry) => ({
@@ -227,22 +238,23 @@ function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOpt
 		kind: 'focus',
 		registryDigest: registryDigest(registry),
 		focus,
-		patterns: registry.patterns.filter((entry) => named.has(entry.id)).map(node),
+		patterns: registry.patterns.filter((entry) => named.has(entry.id)).map(nodeOf(registry)),
 	};
-	return { ok: true, text: focusText(focus, graph.byId), exploration };
+	return { ok: true, text: focusText(registry, focus, graph.byId), exploration };
 }
 
-function label(id: string, byId: ReadonlyMap<string, PatternRecord>): string {
+function label(registry: Registry, id: string, byId: ReadonlyMap<string, PatternRecord>): string {
 	const pattern = byId.get(id);
-	return pattern ? `\`${id}\` — ${pattern.title} (${pattern.maturity})` : `\`${id}\``;
+	return pattern ? `\`${id}\` — ${pattern.title} (${maturityOf(registry, id)})` : `\`${id}\``;
 }
 
-function focusText(focus: ExploredFocus, byId: ReadonlyMap<string, PatternRecord>): string {
-	const list = (ids: string[]) => (ids.length === 0 ? '- (none)' : ids.map((id) => `- ${label(id, byId)}`).join('\n'));
+function focusText(registry: Registry, focus: ExploredFocus, byId: ReadonlyMap<string, PatternRecord>): string {
+	const list = (ids: string[]) =>
+		ids.length === 0 ? '- (none)' : ids.map((id) => `- ${label(registry, id, byId)}`).join('\n');
 	const more = focus.invariantCount - focus.invariants.length;
 	const body = [
 		`# ${focus.title} (\`${focus.id}\`)`,
-		`${focus.tier} · ${focus.maturity} · ${focus.category}`,
+		`${focus.tier} · ${focus.maturity} (derived; health: ${focus.health}) · ${focus.category}`,
 		focus.summary,
 		`Needs: ${focus.needsSummary || 'nothing beyond the app runtime'}`,
 		focus.avoidWhen ? `Avoid when: ${focus.avoidWhen}` : '',
@@ -257,7 +269,7 @@ function focusText(focus: ExploredFocus, byId: ReadonlyMap<string, PatternRecord
 			? `## Conditional and optional constituents (decide against the target; never added silently)\n${focus.open
 					.map(
 						(entry) =>
-							`- ${label(entry.id, byId)} — ${entry.level}: ${entry.proposedBy.map((proposal) => `part of \`${proposal.from}\` when ${proposal.condition.when}`).join('; ')}`,
+							`- ${label(registry, entry.id, byId)} — ${entry.level}: ${entry.proposedBy.map((proposal) => `part of \`${proposal.from}\` when ${proposal.condition.when}`).join('; ')}`,
 					)
 					.join('\n')}`
 			: '',
@@ -305,7 +317,7 @@ function overview(registry: Registry): ExplorationOutcome {
 		categories,
 		hubs,
 		unconnected: registry.patterns.length - connected.length,
-		patterns: connected.map(node),
+		patterns: connected.map(nodeOf(registry)),
 	};
 	const body = [
 		`# Pattern relationship graph (registry ${exploration.registryDigest})`,

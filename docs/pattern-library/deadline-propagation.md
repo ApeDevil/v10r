@@ -10,7 +10,7 @@ category: "Runtime Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — a wrong deadline turns a slow success into a failure
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/5 invariants verified, 2 partial · **Risk:** medium — a wrong deadline turns a slow success into a failure
 
 A latency budget stamped once at the edge, from which every downstream operation takes what is LEFT rather than a fresh window of its own — so the request has a stated bound instead of the sum of independently-chosen timeouts.
 
@@ -37,9 +37,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 - `src/lib/server/http/deadline.ts` — startDeadline, child() clamping, run() with the pre-race catch ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.ts))
 - `src/lib/server/jobs/bot-ranges-refresh.ts` — Real adoption: ten feeds under one 50s budget instead of ten independent timeouts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/bot-ranges-refresh.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/bot-ranges-refresh.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/http/deadline.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/http/deadline.test.ts` — passed, current · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
 
 ## Proof
 
@@ -47,11 +49,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 ## Invariants
 
-- Every timeout value is bounded — there is no operation whose wait is unstated.
-- A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
-- A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
-- Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
-- A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
+- `every-timeout-bounded` [partially verified] Every timeout value is bounded — there is no operation whose wait is unstated.
+- `child-clamped-to-parent` [partially verified] A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
+- `retry-shares-budget` [not verified] A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
+- `fallback-per-leaf` [not verified] Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
+- `bounds-wait-not-work` [verified] A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
 
 ## Emulation notes
 

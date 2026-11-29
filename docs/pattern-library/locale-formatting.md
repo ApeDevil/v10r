@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Internationalization (i18n) · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — presentation formatting only
+**Category:** Internationalization (i18n) · **Tier:** light · **Maturity (derived):** implemented (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** low — presentation formatting only
 
 Locale-explicit date, number, currency, percent, and relative-time formatting helpers built on the native Intl API, decoupled from the translation locale to avoid SSR/CSR hydration mismatches.
 
@@ -26,9 +26,11 @@ Locale-explicit date, number, currency, percent, and relative-time formatting he
 
 - `src/lib/i18n/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/i18n) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/i18n))
 
-## Tests
+## Evidence
 
-- `src/lib/i18n/plurals.test.ts` — CLDR plural-category correctness across locales ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/i18n/plurals.test.ts` — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/i18n/plurals.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/i18n/plurals.test.ts))
 
 ## Proof
 

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — work moved off the response must be genuinely optional to it
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified · **Risk:** medium — work moved off the response must be genuinely optional to it
 
 Only work the caller's intent depends on runs before the response; analytics, indexing, outbox routing and telemetry run after it through one wrapper that owns the platform's survival rule and the catch-before-handoff rule.
 
@@ -33,9 +33,11 @@ Only work the caller's intent depends on runs before the response; analytics, in
 - `src/lib/server/platform/after-response.ts` — deferAfterResponse — the one place the rules live ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.ts))
 - `src/lib/server/analytics/collector.hook.ts` — The largest consumer: pageviews, bot hits, user events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/collector.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/collector.hook.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/platform/after-response.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/platform/after-response.test.ts` — passed, current · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
 
 ## Proof
 
@@ -43,11 +45,11 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 ## Invariants
 
-- Deferred work is never necessary for the correctness of the returned result.
-- The `.catch` is attached BEFORE the promise is handed to the platform — attached after, an unhandled rejection can take the serverless process down (SvelteKit #9785).
-- Deferred failures are logged, never rethrown: the response is gone and there is nobody to tell.
-- Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it.
-- A durable write that must be acknowledged before the response is critical, not deferred.
+- `deferred-not-needed` [not verified] Deferred work is never necessary for the correctness of the returned result.
+- `catch-before-handoff` [verified] The `.catch` is attached BEFORE the promise is handed to the platform — attached after, an unhandled rejection can take the serverless process down (SvelteKit #9785).
+- `logged-never-rethrown` [verified] Deferred failures are logged, never rethrown: the response is gone and there is nobody to tell.
+- `deferred-idempotent` [not verified] Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it.
+- `acked-writes-critical` [not verified] A durable write that must be acknowledged before the response is critical, not deferred.
 
 ## Emulation notes
 

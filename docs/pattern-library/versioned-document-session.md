@@ -10,7 +10,7 @@ category: "Durable Execution"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Durable Execution · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — the failure mode is a silent overwrite, which the version check turns into a visible conflict
+**Category:** Durable Execution · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — the failure mode is a silent overwrite, which the version check turns into a visible conflict
 
 A browser-edited document stays server-authoritative: debounced serialised saves carrying their base version, compare-and-swap rejection as an explicit conflict state, per-writer local drafts no other tab can erase, and reloads that fetch before they replace.
 
@@ -39,17 +39,19 @@ A browser-edited document stays server-authoritative: debounced serialised saves
 - `src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts` — PUT with expectedVersion ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/spreadsheet/spreadsheet-session.svelte.ts))
 - `src/routes/api/desk/files/[id]/+server.ts` — 409 version_conflict on a stale base ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/+server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/state/document-autosave.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/document-autosave.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/document-autosave.test.ts))
-- `src/routes/api/desk/files/[id]/server.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/server.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/document-autosave.test.ts` — passed, current · covers base-version-cas (partly), one-unsaved-place (partly), conflict-user-resolved (partly), session-outlives-component (partly) · claims: Rapid edits are backed up immediately and debounced into one save of the latest snapshot, and saves are serialised so the second carries the first's returned version. A failed initial load leaves the document uneditable and never saves an empty replacement; out-of-order reads and reads racing a local edit are ignored. A failed draft backup sets backupFailed without blocking editing or the server save, and staged uncommitted input stays unsaved after an earlier save succeeds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/document-autosave.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/document-autosave.test.ts))
+- unit-test `src/routes/api/desk/files/[id]/server.test.ts` — passed, current · covers base-version-cas (partly), conflict-user-resolved (partly) · claims: PUT refuses mixed metadata operations and records mixed with other changes with 400 before calling any mutation. The spreadsheet PUT accepts the persisted cell shape, rejects unaddressable keys or a formula without a value, and returns the new version in the data envelope. An invalid record document maps to 422 with per-path field errors, and an oversized body is refused with 413 before parsing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/desk/files/[id]/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/desk/files/[id]/server.test.ts))
 
 ## Invariants
 
-- Every save carries its base version, and the server rejects a stale one.
-- Unsaved work lives in exactly one place per writer and survives until a save of it succeeds or the user discards it.
-- A conflict is a state the user resolves — never last-write-wins.
-- The session lives as long as the document, not a component; closing a panel flushes, never drops.
+- `base-version-cas` [partially verified] Every save carries its base version, and the server rejects a stale one.
+- `one-unsaved-place` [partially verified] Unsaved work lives in exactly one place per writer and survives until a save of it succeeds or the user discards it.
+- `conflict-user-resolved` [partially verified] A conflict is a state the user resolves — never last-write-wins.
+- `session-outlives-component` [partially verified] The session lives as long as the document, not a component; closing a panel flushes, never drops.
 
 ## Emulation notes
 

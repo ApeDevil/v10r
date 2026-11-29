@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — persists user-generated content, moderation authority
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — persists user-generated content, moderation authority
 
 A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove).
 
@@ -30,7 +30,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 ## Proof
 
-- [`blog`](blog) (app route, no showcase) — Comment threads on blog posts
+- [`/blog`](/blog) (app route, no showcase) — Comment threads on blog posts
 
 ## Relationships
 

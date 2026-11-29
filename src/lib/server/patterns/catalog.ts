@@ -6,13 +6,18 @@
  * unlike the generated per-pattern markdown pages, the catalog needs no
  * `patterns:build` run to be current.
  */
-import { REGISTRY, type Registry } from './registry';
+import { maturityText } from '#patterns/evidence/evidence-text.ts';
+import { maturityOf } from '#patterns/schema.ts';
+import { type PatternMaturity, REGISTRY, type Registry } from './registry';
 
 export interface CatalogPattern {
 	id: string;
 	title: string;
 	tier: 'deep' | 'light';
-	maturity: 'planned' | 'implemented' | 'proven';
+	/** Derived from evidence (the verification projection), never hand-set. */
+	maturity: PatternMaturity | 'unassessed';
+	/** The grade with its health, e.g. `demonstrated (health: 2 not-run)`. */
+	maturityLabel: string;
 	summary: string;
 	href: string;
 }
@@ -43,7 +48,8 @@ export function buildCatalog(registry: Registry = REGISTRY): Catalog {
 					id: p.id,
 					title: p.title,
 					tier: p.tier,
-					maturity: p.maturity,
+					maturity: maturityOf(registry, p.id),
+					maturityLabel: maturityText(registry, p.id),
 					summary: p.summary,
 					href: `/docs/pattern-library/${p.id}`,
 				}));

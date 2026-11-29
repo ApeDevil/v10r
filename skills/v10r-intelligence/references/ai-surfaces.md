@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** high — user-facing LLM behavior and permissions
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** high — user-facing LLM behavior and permissions
 
 Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (Vely) vs an agentic, mutating, approval-gated deskbot — with a showcase-only rag-demo value kept out of production paths.
 
@@ -39,11 +39,15 @@ Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (V
 - `src/routes/api/ai/deskbot/+server.ts` — Deskbot route adapter ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/deskbot/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/deskbot/+server.ts))
 - `src/lib/components/composites/chatbot/` — Chatbot UI ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/chatbot) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/chatbot))
 
-## Tests
+## Evidence
 
-- `src/lib/server/ai/chat-orchestrator.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/chat-orchestrator.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/chat-orchestrator.test.ts))
-- `src/lib/server/ai/profile/profile.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
-- `src/lib/server/ai/tool-leak-guard.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/chat-orchestrator.test.ts` (1 selected test group) — passed, current · covers chatbot-no-desk-effects (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/chat-orchestrator.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/chat-orchestrator.test.ts))
+- unit-test `src/lib/server/ai/chat-orchestrator.test.ts` (5 selected test groups) — passed, current · claims: orchestrateChat answers 503/404/403 pre-stream refusals and a DbError as a DB envelope. Chatbot turns stamp timings, use the last-step rule, rotate a pre-text 429 to another connection, cool the provider only for rate limits, and persist what streamed when cancelled. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/chat-orchestrator.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/chat-orchestrator.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — passed, current · covers scope-follows-surface (partly), chatbot-no-desk-effects (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (3 selected test groups) — passed, current · claims: Exactly two profiles exist; the chatbot identity is Vely, read-only and free of workspace wording; step budgets are 3 for chatbot and read-only desk turns and 5 with a mutating scope. composeTurn orders blocks for the cache, records each capability verdict, degrades with no tools when providers are cooled, and keeps the stable prefix identical across questions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
+- unit-test `src/lib/server/ai/tool-leak-guard.test.ts` — passed, current · claims: stripTextualToolCall blanks a turn that is entirely a textual tool-call leak (several marker forms, case-insensitive) and leaves legitimate prose untouched. The stream guard suppresses a leak split across deltas, passes non-text parts through, does not gag a later step, and releases buffered text at step end. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
 
 ## Proof
 
@@ -52,9 +56,9 @@ Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (V
 
 ## Invariants
 
-- The chatbot never emits a DeskEffect and never creates a proposal.
-- A chatbot tool never carries a desk scope; a deskbot tool always does — topology derives from manifest membership, not a scope artifact.
-- rag-demo is not a product surface and must not dilute the chatbot.
+- `chatbot-no-desk-effects` [partially verified] The chatbot never emits a DeskEffect and never creates a proposal.
+- `scope-follows-surface` [partially verified] A chatbot tool never carries a desk scope; a deskbot tool always does — topology derives from manifest membership, not a scope artifact.
+- `rag-demo-not-surface` [not verified] rag-demo is not a product surface and must not dilute the chatbot.
 
 ## Emulation notes
 

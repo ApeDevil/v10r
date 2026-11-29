@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — a modelling discipline; the cost is more fields where one number was tempting
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** low — a modelling discipline; the cost is more fields where one number was tempting
 
 "How sure are we?" is several questions — what the evidence suggests, how far we looked, who produced it and how confident they were, whether the reference still resolves, and when it goes stale — each stored in its own field, never merged into one score.
 
@@ -32,13 +32,15 @@
 - `pattern-library/schema.ts` — PatternMaturity: a grade only as fine as a machine can check ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/schema.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/schema.ts))
 - `src/lib/server/perf/budgets.ts` — Targets (reported) vs ratchets (gated) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/name-check/signal.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))
-- `src/lib/schemas/image-metadata.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
-- `src/lib/server/ai/catalog-citations.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/catalog-citations.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/catalog-citations.test.ts))
-- `src/lib/server/perf/budgets.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
-- `src/lib/server/patterns/registry.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/registry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/registry.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/name-check/signal.test.ts` — passed, current · covers distinct-dimension-fields (partly), evidence-not-conclusion-names (partly), missing-coverage-recorded (partly) · claims: An exact live trademark in territory and category is strong with four named reasons; unknown or related category is potential; expired or other-territory marks are similar. An exact active company in territory lifts to potential, a similar company stays similar, and a registered exact domain becomes potential only with web usage. territoryRelevance treats EU marks as covering member states and maps Nice classes to same/possibly/unrelated/unknown for the chosen category. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))
+- unit-test `src/lib/schemas/image-metadata.test.ts` — passed, current · covers confidence-not-acceptance (partly), distinct-dimension-fields (partly) · claims: The save schema requires a non-blank title and alt text, rejects unknown categories, more than 25 keywords and out-of-range GPS, and defaults caption and includeLocation. analysisIsEmpty is true only when every content field is empty, and emptyImageMetadata passes the save schema once title and alt text are filled. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
+- unit-test `src/lib/server/ai/catalog-citations.test.ts` — passed, current · covers evidence-not-conclusion-names (partly) · claims: A tool-surfaced path is exists, a real but unsurfaced path is drifted, an invented path is none, after normalising locale prefix and anchor and deduping repeats. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/catalog-citations.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/catalog-citations.test.ts))
+- unit-test `src/lib/server/perf/budgets.test.ts` — passed, current · covers machine-verifiable-grades (partly), distinct-dimension-fields (partly) · claims: Every budget has warn below fail, a lab/field kind and a note; threshold values fall in the better band; every Web Vitals metric maps to a field budget and an unknown metric maps to null. hasEnoughSamples gates at MIN_SAMPLES_FOR_P75. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/budgets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/budgets.test.ts))
+- unit-test `src/lib/server/patterns/registry.test.ts` — passed, current · claims: parseRegistry accepts the committed registry and rejects deep cards without avoid_when, needs outside the closed vocabulary or missing their condition/reason/pin, duplicate needs, an unknown format, and alternatives without approach or prefer_when. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/registry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/registry.test.ts))
 
 ## Proof
 
@@ -46,11 +48,11 @@
 
 ## Invariants
 
-- Distinct dimensions get distinct fields; a score merging confidence, coverage, provenance and freshness is never stored.
-- A grade is only as fine as a machine can verify — self-declared rungs rot.
-- Names describe the evidence, not a conclusion: signal, coverage, drifted — never safe, verified or valid.
-- Self-reported confidence never stands in for acceptance; the model's tier and the human's approval are separate facts.
-- Missing coverage is a recorded value, not an absence — an unanswered source is counted as unanswered.
+- `distinct-dimension-fields` [partially verified] Distinct dimensions get distinct fields; a score merging confidence, coverage, provenance and freshness is never stored.
+- `machine-verifiable-grades` [partially verified] A grade is only as fine as a machine can verify — self-declared rungs rot.
+- `evidence-not-conclusion-names` [partially verified] Names describe the evidence, not a conclusion: signal, coverage, drifted — never safe, verified or valid.
+- `confidence-not-acceptance` [partially verified] Self-reported confidence never stands in for acceptance; the model's tier and the human's approval are separate facts.
+- `missing-coverage-recorded` [partially verified] Missing coverage is a recorded value, not an absence — an unanswered source is counted as unanswered.
 
 ## Emulation notes
 

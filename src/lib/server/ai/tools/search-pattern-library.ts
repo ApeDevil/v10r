@@ -19,6 +19,7 @@ import { jsonSchema, tool } from 'ai';
 import type { Locale } from '#lib/i18n/index.ts';
 import type { SearchResult } from '#lib/search/types.ts';
 import { CATEGORIES, PATTERNS, type PatternRecord, REGISTRY } from '#lib/server/patterns/index.ts';
+import { maturityText } from '#patterns/evidence/evidence-text.ts';
 import { needsSummary } from '#patterns/infrastructure-needs.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
 import { type Candidate, discover } from '#patterns/planner.ts';
@@ -51,12 +52,13 @@ function toRow(pattern: PatternRecord, candidate?: Candidate) {
 		title: pattern.title,
 		category: pattern.category,
 		tier: pattern.tier,
-		maturity: pattern.maturity,
+		// Derived from evidence, with its health: the same wording the Pattern MCP prints.
+		maturity: maturityText(REGISTRY, pattern.id),
 		summary: pattern.summary,
 		when_to_use: pattern.when_to_use,
 		path: `${PAGES_BASE}/${pattern.id}`,
 		docs: pattern.docs.map((ref) => ref.path),
-		showcases: pattern.showcases.map((ref) => ref.path),
+		showcases: pattern.evidence.filter((entry) => entry.kind === 'showcase').map((entry) => entry.path),
 		// Structural facts are tier-independent: every record states its infrastructure needs.
 		needs: needsSummary(graphOf(REGISTRY).needs(pattern.id), { condition: true }),
 		// What adopting it builds on and contains — typed, so a foundation never reads as a part.

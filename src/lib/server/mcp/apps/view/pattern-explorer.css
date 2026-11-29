@@ -163,7 +163,8 @@ body {
 }
 
 .badge[data-maturity="implemented"],
-.badge[data-maturity="planned"] {
+.badge[data-maturity="planned"],
+.badge[data-health="attention"] {
 	color: var(--color-warning-fg);
 	background: var(--color-warning-light);
 }

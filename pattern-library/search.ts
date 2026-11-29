@@ -163,7 +163,7 @@ const FIELD_WEIGHTS: Array<[string, number, (p: PatternRecord) => string[]]> = [
 	['summary', 2, (p) => [p.summary]],
 	// The problem-language field: "Use when you need …" is how a developer phrases the need.
 	['when_to_use', 2, (p) => [p.when_to_use]],
-	['invariants', 1, (p) => p.invariants],
+	['invariants', 1, (p) => p.invariants.map((invariant) => invariant.text)],
 ];
 
 interface FieldHit {

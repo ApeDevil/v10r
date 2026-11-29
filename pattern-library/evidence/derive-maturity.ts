@@ -1,31 +1,69 @@
 /**
  * Derived maturity (POE Slice 5, D-08) — deterministic, from current applicable evidence only.
  *
- * Per invariant (own and inherited): `verified` when an applicable passing MACHINE check of this
- * record covers it fully; `partial` when the only applicable checks cover part of it; otherwise
- * `unverified`. Applicable = a ledger result exists, passed, and is fresh (its content identity and
- * the covered invariants' text digests equal today's).
+ * An observation is APPLICABLE when it is valid (ledger validation), passed, fresh (its content
+ * identity and every covered invariant's text digest equal today's), and no required file is missing.
+ *
+ * Per invariant (own and inherited):
+ *   failing     a fresh failed / incomplete / expected-failure observation of a check covering it
+ *   verified    an applicable machine check of THIS record covers it fully, in every environment it
+ *               declares and the runner observed; or every member of its reviewed `combined` group is
+ *               applicable and covers it
+ *   partial     applicable checks cover part of it (a `partial` gap, or a declared environment not observed)
+ *   unverified  nothing applicable covers it
  *
  * Maturity, per entity kind:
  * - pattern / workflow:
- *     proven        ⇔ code refs ∧ ≥ 1 invariant ∧ every invariant (own + inherited) verified
- *     demonstrated  ⇔ code refs ∧ some applicable passing evidence (a machine check covering an
- *                     invariant, a showcase whose executed check passed, a measurement, a live check)
+ *     proven        ⇔ code refs ∧ ≥ 1 invariant ∧ every invariant verified ∧ no fresh failing,
+ *                     incomplete or expected-failure observation in the record
+ *     demonstrated  ⇔ code refs ∧ some applicable evidence with a stated scope: a machine check
+ *                     covering an invariant or a claim, a showcase whose executed check passed, an
+ *                     applicable measurement or live check
  *     implemented   ⇔ code refs, nothing applicable
  *     planned       ⇔ no code refs
- *   A record with no invariants can be demonstrated, never proven: an absence of claims is not proof.
- * - principle: a principle is not a software module. `demonstrated` ⇔ applicable conformance
- *   evidence (a conformance check, or a machine check that asserts the principle); otherwise
- *   `planned` (stated, conformance not shown). Never `implemented` or `proven`.
+ *   No invariants → never proven: an absence of claims is not proof.
+ * - principle: a principle is applied, not built. `demonstrated` ⇔ applicable conformance evidence (a
+ *   conformance check, or a machine check with a stated scope); otherwise `planned`.
  *
- * Verification HEALTH is separate from maturity and never folded into it: a failed current check,
- * a stale result and a check that did not run are each reported, whatever the maturity is.
+ * "proven" means: verified against the record's declared invariants by applicable evidence. It is not
+ * mathematical proof and not a claim of universal correctness.
+ *
+ * Verification HEALTH is reported beside maturity and never folded into it.
  */
-import type { KeyedInvariant, LedgerEntry, PatternEvidence, PatternEvidenceKind } from './evidence-model.ts';
-import { MACHINE_EVIDENCE_KINDS } from './evidence-model.ts';
+import {
+	globalInvariantId,
+	type KeyedInvariant,
+	type LedgerObservation,
+	MACHINE_EVIDENCE_KINDS,
+	type PatternEvidence,
+	type PatternEvidenceKind,
+} from './evidence-model.ts';
 
 export const DERIVED_MATURITIES = ['planned', 'implemented', 'demonstrated', 'proven'] as const;
 export type DerivedMaturity = (typeof DERIVED_MATURITIES)[number];
+
+export const HEALTH_STATES = [
+	'failed',
+	'incomplete',
+	'expected-failure',
+	'skipped',
+	'stale',
+	'not-run',
+	'unavailable',
+	'missing-file',
+	'invalid-observation',
+	'unverified-showcase',
+	'unscoped',
+] as const;
+export type HealthState = (typeof HEALTH_STATES)[number];
+
+export const INVARIANT_STATUSES = ['verified', 'partial', 'unverified', 'failing'] as const;
+export type InvariantStatus = (typeof INVARIANT_STATUSES)[number];
+
+export interface EvidenceCurrentIdentity {
+	identity: string;
+	missing: string[];
+}
 
 export interface MaturityInput {
 	record: string;
@@ -35,21 +73,29 @@ export interface MaturityInput {
 	invariants: KeyedInvariant[];
 	/** Invariants inherited from its generalization chain, with their origin record. */
 	inherited: { origin: string; invariant: KeyedInvariant }[];
-	/** Evidence declared for THIS record (a generalization's evidence is not passed in). */
+	/** Evidence declared on THIS record (a generalization's evidence is never passed in). */
 	evidence: PatternEvidence[];
-	ledger: readonly LedgerEntry[];
-	/** Today's content identity per evidence id (recomputed, never read from the ledger). */
-	currentIdentity: (evidenceId: string) => string | undefined;
-	/** Today's text digest per `<record>#<key>`. */
+	/** VALID observations (see `validateLedger`); others are passed as `invalid`. */
+	observations: readonly LedgerObservation[];
+	invalid?: ReadonlyMap<string, string[]>;
+	/** Today's identity per evidence ref (recomputed, never read from the ledger). */
+	currentIdentity: (evidence: PatternEvidence) => EvidenceCurrentIdentity;
+	/** Today's text digest per global invariant id. */
 	currentDigest: (invariant: string) => string | undefined;
 }
 
-export type InvariantStatus = 'verified' | 'partial' | 'unverified';
-
 export interface HealthFinding {
 	evidence: string;
-	state: 'failed' | 'stale' | 'not-run' | 'skipped' | 'unavailable' | 'expected-failure' | 'unverified-showcase';
+	state: HealthState;
 	detail: string;
+}
+
+export interface InvariantDerivation {
+	invariant: string;
+	inherited: boolean;
+	status: InvariantStatus;
+	by: string[];
+	gap?: string;
 }
 
 export interface MaturityDerivation {
@@ -57,114 +103,151 @@ export interface MaturityDerivation {
 	maturity: DerivedMaturity;
 	/** Why this maturity and not the next one up, in words. */
 	reason: string;
-	invariants: { invariant: string; inherited: boolean; status: InvariantStatus; by: string[]; gap?: string }[];
+	invariants: InvariantDerivation[];
 	health: HealthFinding[];
 }
 
 const isMachine = (kind: PatternEvidenceKind) => MACHINE_EVIDENCE_KINDS.includes(kind);
-
-function staleness(entry: LedgerEntry, input: MaturityInput): string | null {
-	const identity = input.currentIdentity(entry.evidence);
-	if (identity !== entry.contentIdentity) return 'the files it verified changed since it ran';
-	for (const [invariant, digest] of Object.entries(entry.invariantDigests)) {
-		if (input.currentDigest(invariant) !== digest) return `the meaning of ${invariant} changed since it ran: reassess`;
-	}
-	return null;
-}
+const BLOCKING: readonly string[] = ['failed', 'incomplete', 'expected-failure'];
 
 export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 	const health: HealthFinding[] = [];
-	const latest = new Map<string, LedgerEntry>();
-	for (const entry of input.ledger) {
-		const previous = latest.get(entry.evidence);
-		if (!previous || previous.executedAt <= entry.executedAt) latest.set(entry.evidence, entry);
-	}
-	/** Evidence ids whose current result may count. */
+	const byRef = new Map(input.observations.map((o) => [o.evidence, o]));
 	const applicable = new Set<string>();
+	/** Fresh observations whose result blocks: failed, incomplete, expected failure. */
+	const blocking = new Set<string>();
+	/** Declared environments the runner did not observe, per evidence ref. */
+	const unobserved = new Map<string, string[]>();
+
 	for (const evidence of input.evidence) {
-		// A showcase has no result of its own: it is judged through its `verifiedBy` check below.
-		if (evidence.kind === 'showcase') continue;
-		const entry = latest.get(evidence.id);
-		if (!entry) {
-			// A missing result is never a success.
-			health.push({ evidence: evidence.id, state: 'not-run', detail: 'no recorded execution' });
+		if (evidence.kind === 'showcase') continue; // judged through its verifiedBy check below
+		if (evidence.covers.length === 0 && (evidence.claims ?? []).length === 0) {
+			health.push({ evidence: evidence.ref, state: 'unscoped', detail: evidence.note ?? 'declares no scope' });
+		}
+		const problems = input.invalid?.get(evidence.ref);
+		if (problems && problems.length > 0) {
+			health.push({ evidence: evidence.ref, state: 'invalid-observation', detail: problems.join('; ') });
 			continue;
 		}
-		if (entry.result !== 'passed') {
+		const current = input.currentIdentity(evidence);
+		if (current.missing.length > 0) {
+			health.push({ evidence: evidence.ref, state: 'missing-file', detail: `missing: ${current.missing.join(', ')}` });
+			continue;
+		}
+		const observation = byRef.get(evidence.ref);
+		if (!observation) {
+			// A missing result is never a success.
+			health.push({ evidence: evidence.ref, state: 'not-run', detail: 'no recorded execution' });
+			continue;
+		}
+		const stale =
+			observation.contentIdentity !== current.identity
+				? observation.observed.endpoint
+					? `observed against ${observation.observed.endpoint} (${observation.observed.deployment ?? 'deployment unknown'}): a deployment's result does not verify these files`
+					: 'the files, packages or declaration it verified changed since it ran'
+				: Object.entries(observation.invariantDigests).find(([id, digest]) => input.currentDigest(id) !== digest)
+					? `the meaning of ${Object.entries(observation.invariantDigests).find(([id, digest]) => input.currentDigest(id) !== digest)?.[0]} changed since it ran: reassess`
+					: null;
+		if (stale) {
+			health.push({ evidence: evidence.ref, state: 'stale', detail: stale });
+			continue;
+		}
+		if (observation.result !== 'passed') {
+			if (BLOCKING.includes(observation.result)) blocking.add(evidence.ref);
 			health.push({
-				evidence: evidence.id,
-				state: entry.result as HealthFinding['state'],
-				detail: entry.failures.length > 0 ? entry.failures.join('; ') : (entry.limitation ?? entry.result),
+				evidence: evidence.ref,
+				state: observation.result as HealthState,
+				detail:
+					[...observation.failures, ...observation.missing.map((id) => `did not run: ${id}`)].join('; ') ||
+					observation.limitation ||
+					observation.result,
 			});
 			continue;
 		}
-		const stale = staleness(entry, input);
-		if (stale) {
-			health.push({ evidence: evidence.id, state: 'stale', detail: stale });
-			continue;
-		}
-		applicable.add(evidence.id);
+		const notObserved = evidence.environments.filter((env) => !observation.observed.environments.includes(env));
+		if (notObserved.length > 0) unobserved.set(evidence.ref, notObserved);
+		applicable.add(evidence.ref);
 	}
-	// A showcase counts only through a passing executed check of it.
 	for (const evidence of input.evidence) {
 		if (evidence.kind !== 'showcase') continue;
-		if (!evidence.verifiedBy || !applicable.has(evidence.verifiedBy)) {
-			applicable.delete(evidence.id);
+		const check = evidence.verifiedBy ? `${input.record}/${evidence.verifiedBy}` : undefined;
+		if (check && applicable.has(check)) applicable.add(evidence.ref);
+		else {
 			health.push({
-				evidence: evidence.id,
+				evidence: evidence.ref,
 				state: 'unverified-showcase',
-				detail: evidence.verifiedBy
-					? `its check ${evidence.verifiedBy} has no applicable passing result`
-					: 'no executed check of the route',
+				detail: check ? `its check ${check} has no applicable passing result` : 'no executed check of the route',
 			});
-		} else {
-			applicable.add(evidence.id);
 		}
 	}
 
 	const all = [
-		...input.invariants.map((invariant) => ({ id: `${input.record}#${invariant.key}`, inherited: false })),
-		...input.inherited.map(({ origin, invariant }) => ({ id: `${origin}#${invariant.key}`, inherited: true })),
+		...input.invariants.map((invariant) => ({ id: `${input.record}#${invariant.key}`, invariant, inherited: false })),
+		...input.inherited.map(({ origin, invariant }) => ({
+			id: `${origin}#${invariant.key}`,
+			invariant,
+			inherited: true,
+		})),
 	];
-	const invariants = all.map(({ id, inherited }) => {
-		const covering = input.evidence.filter(
-			(evidence) =>
-				applicable.has(evidence.id) &&
-				isMachine(evidence.kind) &&
-				evidence.covers.invariants.some((covered) => covered.invariant === id),
-		);
-		const full = covering.filter((evidence) =>
-			evidence.covers.invariants.some((covered) => covered.invariant === id && !covered.partial),
-		);
-		const gaps = covering.flatMap((evidence) =>
-			evidence.covers.invariants.filter((covered) => covered.invariant === id && covered.partial).map((c) => c.partial),
-		);
-		const status: InvariantStatus = full.length > 0 ? 'verified' : covering.length > 0 ? 'partial' : 'unverified';
-		return {
-			invariant: id,
-			inherited,
-			status,
-			by: (full.length > 0 ? full : covering).map((evidence) => evidence.id),
-			...(status === 'partial' ? { gap: gaps.join('; ') } : {}),
+	const coverageOf = (evidence: PatternEvidence, id: string) =>
+		evidence.covers.find((covered) => globalInvariantId(input.record, covered.invariant) === id);
+
+	const invariants: InvariantDerivation[] = all.map(({ id, invariant, inherited }) => {
+		const covering = input.evidence.filter((evidence) => isMachine(evidence.kind) && coverageOf(evidence, id));
+		const failing = covering.filter((evidence) => blocking.has(evidence.ref));
+		if (failing.length > 0) {
+			return { invariant: id, inherited, status: 'failing', by: failing.map((evidence) => evidence.ref) };
+		}
+		const live = covering.filter((evidence) => applicable.has(evidence.ref));
+		const gapOf = (evidence: PatternEvidence) => {
+			const parts = [
+				coverageOf(evidence, id)?.partial,
+				unobserved.has(evidence.ref) ? `declared ${unobserved.get(evidence.ref)?.join(', ')} not observed` : undefined,
+			];
+			return parts.filter(Boolean).join('; ');
 		};
+		const full = live.filter((evidence) => gapOf(evidence) === '');
+		if (full.length > 0)
+			return { invariant: id, inherited, status: 'verified', by: full.map((evidence) => evidence.ref) };
+		// A reviewed group: only the origin record's own groups for own invariants (never inherited).
+		const group = !inherited ? invariant.combined : undefined;
+		if (group) {
+			const members = group.evidence.map((slug) => input.evidence.find((evidence) => evidence.id === slug));
+			const complete = members.every(
+				(member) => member && applicable.has(member.ref) && coverageOf(member, id) && !unobserved.has(member.ref),
+			);
+			if (complete) {
+				return { invariant: id, inherited, status: 'verified', by: members.map((member) => member?.ref as string) };
+			}
+		}
+		if (live.length > 0) {
+			return {
+				invariant: id,
+				inherited,
+				status: 'partial',
+				by: live.map((evidence) => evidence.ref),
+				gap: live.map(gapOf).join('; '),
+			};
+		}
+		return { invariant: id, inherited, status: 'unverified', by: [] };
 	});
 
-	const anyApplicable = input.evidence.some(
-		(evidence) =>
-			applicable.has(evidence.id) &&
-			(!isMachine(evidence.kind) || evidence.covers.invariants.length > 0 || (evidence.covers.claims ?? []).length > 0),
-	);
-	const unverified = invariants.filter((entry) => entry.status !== 'verified');
+	const scoped = (evidence: PatternEvidence) =>
+		!isMachine(evidence.kind) || evidence.covers.length > 0 || (evidence.claims ?? []).length > 0;
+	const anyApplicable = input.evidence.some((evidence) => applicable.has(evidence.ref) && scoped(evidence));
+	const notVerified = invariants.filter((entry) => entry.status !== 'verified');
 
 	if (input.kind === 'principle') {
 		const conformance = input.evidence.some(
-			(evidence) => applicable.has(evidence.id) && (evidence.kind === 'conformance-check' || isMachine(evidence.kind)),
+			(evidence) =>
+				applicable.has(evidence.ref) &&
+				(evidence.kind === 'conformance-check' || (isMachine(evidence.kind) && scoped(evidence))),
 		);
 		return {
 			record: input.record,
 			maturity: conformance ? 'demonstrated' : 'planned',
 			reason: conformance
-				? 'conformance evidence shows an implementation following it; a principle is never "implemented" or "proven"'
+				? 'conformance evidence shows an implementation following it; a principle is applied, never "implemented" or "proven"'
 				: 'stated; no applicable conformance evidence',
 			invariants,
 			health,
@@ -175,18 +258,20 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 	if (!input.hasCode) {
 		maturity = 'planned';
 		reason = 'no code refs';
-	} else if (invariants.length > 0 && unverified.length === 0) {
+	} else if (invariants.length > 0 && notVerified.length === 0 && blocking.size === 0) {
 		maturity = 'proven';
-		reason = `every invariant (${invariants.length}, ${invariants.filter((i) => i.inherited).length} inherited) is verified by an applicable passing machine check`;
+		reason = `every invariant (${invariants.length}, ${invariants.filter((entry) => entry.inherited).length} inherited) is verified by applicable evidence`;
 	} else if (anyApplicable) {
 		maturity = 'demonstrated';
 		reason =
 			invariants.length === 0
-				? 'shown working, but it declares no invariant: nothing to prove'
-				: `shown working; not proven: ${unverified.length} of ${invariants.length} invariants not fully verified (${unverified.map((entry) => entry.invariant).join(', ')})`;
+				? 'shown working by applicable evidence; it declares no invariant, so it cannot be proven'
+				: blocking.size > 0 && notVerified.length === 0
+					? 'every invariant verified, but a current check fails or is incomplete'
+					: `shown working; ${notVerified.length} of ${invariants.length} invariants not verified`;
 	} else {
 		maturity = 'implemented';
-		reason = 'code exists; no applicable passing evidence';
+		reason = 'code exists; no applicable evidence with a stated scope';
 	}
 	return { record: input.record, maturity, reason, invariants, health };
 }

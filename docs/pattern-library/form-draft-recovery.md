@@ -10,7 +10,7 @@ category: "Forms & Validation"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Forms & Validation · **Tier:** deep · **Maturity:** proven (verified 2026-10-23 @ a1f1074-dirty) · **Risk:** low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks
+**Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** low — a failed write degrades to the old behaviour (a leave prompt), and a bad draft is discarded by type checks
 
 What a person types into a form is kept in localStorage per account and form, stripped of credential-like fields, offered back after a closed tab or crash (never applied on its own), cleared on a valid submit; the leave prompt fires only when the draft could not be kept.
 
@@ -38,10 +38,12 @@ What a person types into a form is kept in localStorage per account and form, st
 - `src/lib/state/leave-guard.svelte.ts` — guardUnsavedChanges / leaveDecision: one beforeNavigate, native prompt on leave ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/leave-guard.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/leave-guard.svelte.ts))
 - `src/lib/components/composites/draft-recovery-notice/DraftRecoveryNotice.svelte` — Restore or discard ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/draft-recovery-notice/DraftRecoveryNotice.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/draft-recovery-notice/DraftRecoveryNotice.svelte))
 
-## Tests
+## Evidence
 
-- `src/lib/state/form-draft.test.ts` — Credential and exclusion filter, per-account keys, version and type checks, refused writes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft.test.ts))
-- `src/lib/state/leave-guard.test.ts` — No prompt when clean; native prompt on leave; confirm in-app ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/leave-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/leave-guard.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/form-draft.test.ts` (1 selected test group) — passed, current · covers offered-never-applied (partly), no-credentials-stored (partly), per-account-keys · claims: The draft store round-trips typed data with a savedAt, clears, drops drafts of another form version, unknown fields, wrongly typed values and unparseable JSON on read, and reports a refused write while surviving missing or throwing storage. isSensitiveField flags credential-like names in camelCase, snake_case and kebab-case without flagging plain names. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/form-draft.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/form-draft.test.ts))
+- unit-test `src/lib/state/leave-guard.test.ts` (1 selected test group) — passed, current · covers leave-prompt-lossy-only (partly) · claims: leaveDecision allows without asking when nothing would be lost, cancels a document unload without its own confirm, and follows the confirm answer for in-app navigations. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/leave-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/leave-guard.test.ts))
 
 ## Proof
 
@@ -49,10 +51,10 @@ What a person types into a form is kept in localStorage per account and form, st
 
 ## Invariants
 
-- A draft is offered, never applied on its own, and never offered when it equals the form.
-- No credential-like field and no field outside the form's shape is ever written to storage.
-- Drafts are keyed per account and form; another account in the same browser sees none.
-- The leave prompt fires only for work that could not be kept.
+- `offered-never-applied` [partially verified] A draft is offered, never applied on its own, and never offered when it equals the form.
+- `no-credentials-stored` [partially verified] No credential-like field and no field outside the form's shape is ever written to storage.
+- `per-account-keys` [verified] Drafts are keyed per account and form; another account in the same browser sees none.
+- `leave-prompt-lossy-only` [partially verified] The leave prompt fires only for work that could not be kept.
 
 ## Emulation notes
 

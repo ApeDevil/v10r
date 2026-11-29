@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Viz · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — frontend only
+**Category:** Data Viz · **Tier:** light · **Maturity (derived):** implemented (health: 4 unverified-showcase) · **Risk:** low — frontend only
 
 Svelte components over specialised renderers, each loaded only in the browser: Chart.js charts and scatter plots with an SSR-safe canvas lifecycle, a canvas heatmap, @xyflow flow and state diagrams, MapLibre maps with GeoJSON choropleths, and timelines of dated events.
 

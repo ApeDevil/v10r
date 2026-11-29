@@ -105,7 +105,11 @@ describe('splitFragment', () => {
 describe('registry fragments', () => {
 	it('every cited #fragment resolves to a heading in its file', () => {
 		const dead = PATTERNS.flatMap((pattern) =>
-			[...pattern.docs, ...pattern.code, ...pattern.tests]
+			[
+				...pattern.docs,
+				...pattern.code,
+				...pattern.evidence.filter((entry) => entry.kind.endsWith('-test')).map((entry) => ({ path: entry.path })),
+			]
 				.map((ref) => splitFragment(ref.path))
 				.filter((ref): ref is { file: string; fragment: string } => ref.fragment !== undefined)
 				.filter(({ file, fragment }) => !renderExcerpt(file, readFileSync(file, 'utf8'), { section: fragment }).ok)

@@ -10,7 +10,7 @@ category: "Docs & Agent Experience"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — read-only derived surfaces; no new state
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/6 invariants verified, 4 partial · **Risk:** low — read-only derived surfaces; no new state
 
 Five derived surfaces make the repo consumable by coding agents: a root AGENTS.md contract, raw-markdown doc variants with Accept negotiation, an /llms.txt URL map with in-band prior corrections, MCP tool errors that carry machine-actionable recovery steps, and a generated pattern library (README index + per-pattern docs pages) rendered from the pattern registry.
 
@@ -42,12 +42,14 @@ Five derived surfaces make the repo consumable by coding agents: a root AGENTS.m
 - `scripts/patterns/build-derived.ts` — Pattern-library generator (README region + per-pattern pages) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/patterns/build-derived.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/patterns/build-derived.ts))
 - `src/lib/docs/heading-anchors.server.ts` — The one heading slugger: validator, README TOC and rendered page agree ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/docs/llms-txt.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/llms-txt.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/llms-txt.test.ts))
-- `src/lib/server/mcp/next-actions.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/next-actions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/next-actions.gate.test.ts))
-- `src/lib/agent-instructions.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))
-- `src/lib/docs/heading-anchors.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/docs/llms-txt.test.ts` (1 selected test group) — passed, current · covers surfaces-derived (partly) · claims: buildLlmsTxt(getManifest()) starts with the H1 and a blockquote, carries every required section with Pattern Library first, links each root doc, and is deterministic. Every link line is well-formed against https://www.v10r.dev, every emitted /docs/*.md URL resolves through resolveMarkdownRequest, and no blocked doc or README URL appears. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/llms-txt.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/llms-txt.test.ts))
+- unit-test `src/lib/server/mcp/next-actions.gate.test.ts` (1 selected test group) — passed, current · covers errors-carry-recovery (partly) · claims: A static scan finds more than three fail( calls in mcp/tools.ts, each passing an actions array or .next; NEXT_ACTIONS_HEADING is declared once in pattern-library/query-contract.ts and imported by stdio; mcp/tool-server.ts stays bare; why-strings are at most 120 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/next-actions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/next-actions.gate.test.ts))
+- unit-test `src/lib/agent-instructions.gate.test.ts` (1 selected test group) — passed, current · covers instruction-files-clean (partly) · claims: AGENTS.md, CLAUDE.md and .claude/skills/**/*.md contain no zero-width, bidi-override or Unicode tag characters, and the detector recognises U+202E and U+E0041. Every backticked path-shaped token in those files resolves to an existing file or directory, and each ABSENT_ON_PURPOSE allowance must still be mentioned and still be absent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/agent-instructions.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/agent-instructions.gate.test.ts))
+- unit-test `src/lib/docs/heading-anchors.test.ts` (1 selected test group) — passed, current · covers fragments-resolve (partly) · claims: headingAnchors returns rehype-slug ids for headings (including punctuation, code spans, accents and duplicates) and ignores headings inside fenced code. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/docs/heading-anchors.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/docs/heading-anchors.test.ts))
 
 ## Proof
 
@@ -55,12 +57,12 @@ Five derived surfaces make the repo consumable by coding agents: a root AGENTS.m
 
 ## Invariants
 
-- Every surface is derived — llms.txt from the docs manifest, .md bodies from the published registry, tool cards from shared JSON, the README Pattern Index and /docs/pattern-library pages from the pattern registry; none is hand-maintained.
-- Every registry-produced MCP error carries a required diag code AND a Next-actions recovery trailer — a new error branch without them is a compile error.
-- Content negotiation is 303 + Vary: Accept + no-store; each cacheable artifact lives at exactly one URL.
-- Tool results are text-only and never echo caller input beyond the bounded id reflection.
-- Instruction files route only to paths that exist and carry no hidden bidi or zero-width characters — a gate, not a review habit; a path named as absent on purpose is an allowance that fails when it goes stale.
-- Every registry #fragment resolves to a heading the page renders, checked through the renderer's own slugger.
+- `surfaces-derived` [partially verified] Every surface is derived — llms.txt from the docs manifest, .md bodies from the published registry, tool cards from shared JSON, the README Pattern Index and /docs/pattern-library pages from the pattern registry; none is hand-maintained.
+- `errors-carry-recovery` [partially verified] Every registry-produced MCP error carries a required diag code AND a Next-actions recovery trailer — a new error branch without them is a compile error.
+- `negotiation-303-vary` [not verified] Content negotiation is 303 + Vary: Accept + no-store; each cacheable artifact lives at exactly one URL.
+- `text-only-results` [not verified] Tool results are text-only and never echo caller input beyond the bounded id reflection.
+- `instruction-files-clean` [partially verified] Instruction files route only to paths that exist and carry no hidden bidi or zero-width characters — a gate, not a review habit; a path named as absent on purpose is an allowance that fails when it goes stale.
+- `fragments-resolve` [partially verified] Every registry #fragment resolves to a heading the page renders, checked through the renderer's own slugger.
 
 ## Emulation notes
 

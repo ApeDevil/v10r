@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — application-level authorization logic, Postgres-backed
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped) · **Risk:** low — application-level authorization logic, Postgres-backed
 
 A request-approve-expire workflow where users request a named capability, an admin approves or denies it, and pending requests auto-expire after 14 days.
 
@@ -29,9 +29,12 @@ A request-approve-expire workflow where users request a named capability, an adm
 - `src/lib/server/auth/grants.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grants.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grants.ts))
 - `src/lib/server/auth/grant-requests.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/grant-requests.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/grant-requests.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/http/guards.test.ts` — Covers grant-based capability checks ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — passed, current · claims: guardApiBlogAuthor returns the user for a blog-author grant or an admin, 401 when unauthenticated and 403 for a signed-in user without the grant. readsGrants loads grants only for /api/blog/* paths, and a source scan finds no reader of locals.grants or importer of guardApiBlogAuthor outside that predicate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- unit-test `src/lib/server/http/guards.test.ts` (8 selected test groups) — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
 
 ## Relationships
 

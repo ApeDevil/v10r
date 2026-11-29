@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Interaction Velocity · **Tier:** light · **Maturity:** implemented · **Risk:** low — never on a correctness path
+**Category:** Interaction Velocity · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — never on a correctness path
 
 Useful non-critical preparation performed after the page is interactive: preloading probable code, hydrating embeds on intersection, and the PWA's idle update toast, which never calls skipWaiting on its own.
 

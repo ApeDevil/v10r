@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — security gate; must fail closed without its freshness store
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security gate; must fail closed without its freshness store
 
 TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis, and gated actions fail closed in production when the stamp is absent or Redis is unavailable.
 
@@ -29,9 +29,11 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 - `src/lib/server/auth/step-up.ts` — stampStepUp / requireStepUp: Redis freshness stamp, fails closed in production ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.ts))
 - `src/lib/components/composites/step-up-dialog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/step-up-dialog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/step-up-dialog))
 
-## Tests
+## Evidence
 
-- `src/lib/server/auth/step-up.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/auth/step-up.test.ts` — passed, current · claims: isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry), and is false in production and true in dev when Redis is unavailable. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
 
 ## Proof
 

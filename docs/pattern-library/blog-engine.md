@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Content & Blog · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — persists content revisions across locales, multi-author permissions
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — persists content revisions across locales, multi-author permissions
 
 A DB-backed blog system with posts, immutable revisions, and locale-aware publishing supporting multiple authors.
 

@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
 
 One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via thin wrappers, with zero duplicated business logic.
 
@@ -43,10 +43,12 @@ One backend operations layer (#lib/server/[domain]/) serves four clients — hum
 - `src/lib/server/showcases/cycle/` — Request-cycle visualizer — An interactive showcase that visualizes the full form, REST API, and AI request cycles as they pass through the hooks chain and domain layers. Reach for it when you need a live, didactic demonstration of how a form submission, API call, or AI request actually traverses the stack. ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/showcases/cycle) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/showcases/cycle))
 - `src/lib/components/showcases/cycle/` — Request-cycle visualizer ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/showcases/cycle) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/showcases/cycle))
 
-## Tests
+## Evidence
 
-- `src/lib/server/security/handle-chain.gate.test.ts` — Middleware-order contract of the multi-client wiring; validate gate — runs on every bun run validate; pins the middleware order the layer model describes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
-- `src/lib/api.gate.test.ts` — Adapter-boundary gate: client code reaches /api only through apiFetch ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` — passed, current · claims: The sequence() call in src/hooks.server.ts lists exactly the eighteen reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+- unit-test `src/lib/api.gate.test.ts` — passed, current · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant, and the matcher is shown to fire, skip apiFetch, skip GETs and accept header constants. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
 
 ## Proof
 
@@ -56,10 +58,10 @@ One backend operations layer (#lib/server/[domain]/) serves four clients — hum
 
 ## Invariants
 
-- Domain functions must not import from @sveltejs/kit or $app/ — binding to the request cycle breaks tool and job reuse.
-- AI tools RETURN structured errors — never throw.
-- The tool manifest is fail-closed: if a tool is not in the manifest, the AI cannot call it; AI tools get a narrower permission set than the human UI.
-- Tools capture userId by closure — a tool never sees an unauthenticated call.
+- `domains-framework-free` [not verified] Domain functions must not import from @sveltejs/kit or $app/ — binding to the request cycle breaks tool and job reuse.
+- `tools-return-errors` [not verified] AI tools RETURN structured errors — never throw.
+- `manifest-fail-closed` [not verified] The tool manifest is fail-closed: if a tool is not in the manifest, the AI cannot call it; AI tools get a narrower permission set than the human UI.
+- `userid-by-closure` [not verified] Tools capture userId by closure — a tool never sees an unauthenticated call.
 
 ## Emulation notes
 

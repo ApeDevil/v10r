@@ -1,0 +1,36 @@
+{
+	"format": 1,
+	"note": "Invariant corrections made during the format-6 migration (POE Slice 5): contradictory or compound invariants, what replaced them, and why. The meaning is preserved or the contract corrected to what the implementation and its standard require; nothing is weakened.",
+	"corrections": [
+		{
+			"record": "asset-production-engine",
+			"before": "The core imports no framework, DOM or runtime API, so the same engine runs in a function, a worker process, a terminal and a browser.",
+			"after": [
+				{
+					"key": "framework-free-core",
+					"text": "The core imports no framework, DOM or runtime API."
+				},
+				{
+					"key": "runs-everywhere",
+					"text": "The same engine runs in a function, a worker process, a terminal and a browser."
+				}
+			],
+			"reason": "Two independent claims: the import boundary (verified by a static scan) and execution in four environments (a consequence that needs its own execution evidence). Split so each is verified on its own; the meaning is unchanged."
+		},
+		{
+			"record": "mcp-authorization",
+			"before": "Every JSON-RPC request to a protected service, initialize and app-only tools included, is refused with a 401 bearer challenge before any body is parsed unless it carries a token for that service's audience and scope.",
+			"after": [
+				{
+					"key": "bearer-challenge",
+					"text": "Every JSON-RPC request to a protected service, initialize and app-only tools included, is refused with a 401 bearer challenge before any body is parsed unless it carries a valid, live token for that service's audience."
+				},
+				{
+					"key": "insufficient-scope",
+					"text": "A valid token for the service's audience that lacks the service scope is refused with 403 insufficient_scope."
+				}
+			],
+			"reason": "Contradictory contract: the text promised a 401 for a missing scope, while the implementation (resource-access.ts) and its test answer 403 insufficient_scope, which is what RFC 6750 §3.1 prescribes. Authentication (no or invalid token, wrong audience → 401) and authorization (missing scope → 403) are now separate invariants; nothing is weakened — both refusals are still required."
+		}
+	]
+}

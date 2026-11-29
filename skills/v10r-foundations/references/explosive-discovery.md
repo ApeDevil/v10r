@@ -4,7 +4,7 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity:** proven (verified 2026-09-18 @ b9287328-dirty) · **Risk:** low — a review heuristic and pure composition code; no persistence, no external services
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/5 invariants verified, 3 partial · **Risk:** low — a review heuristic and pure composition code; no persistence, no external services
 
 A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5 ± 2 simultaneous choices, structure capability as directions that narrow intent (Overview → Direction → Context → Action → Detail), promote actions by context, keep an expert path beside every discovery path, and project one semantic hierarchy per device. The desk's panel menus embody it: one composed array rendered as desktop sub-menus and as a flat mobile sheet, with shortcuts declared on the same items.
 
@@ -37,9 +37,11 @@ A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5
 - `src/lib/components/desk/panels/explorer/context-menu-items.ts` — Capability-gated builder — availability ≠ visibility; groups Open → AI context → Edit → Type-specific → Create → Destructive and omits empty groups ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.ts))
 - `src/lib/components/composites/selection-bar/` — Context promotion: a toolbar that exists only while a selection does ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/selection-bar) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/selection-bar))
 
-## Tests
+## Evidence
 
-- `src/lib/components/desk/compose-menus.test.ts` — Pins the projection invariants (View appended only where a projection passes one; the floor menu is never empty; the About table derives from the array) — not the heuristic's UX efficacy ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/desk/compose-menus.test.ts` — passed, current · covers same-set-every-projection (partly), expert-path-beside-item (partly), context-promotion-temporary (partly) · claims: The Panel floor menu always carries Close Panel (Ctrl+W) for a closable panel, places About <title> last only when help is given, and drops empty registered menus and Close for closable:false panels. Separators are normalised once for every projection, and Close Other Instances is destructive and closes all siblings in one batch call. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
 
 ## Proof
 
@@ -48,11 +50,11 @@ A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5
 
 ## Invariants
 
-- Availability is not visibility: the capability model stays explicit (what can be done) and the page decides what to show now; hiding never removes a capability from the model.
-- Every projection (desktop, mobile, keyboard) renders the same composed capability set — only the arrangement differs; a command present on one and absent on another is a bug, not an adaptation.
-- Every discovery path has an expert path — a shortcut, palette entry or recent — declared beside the menu item, never in a second table that can drift.
-- Context promotion is temporary: an action surfaced by state (selection, dirty, siblings) returns to its depth when the state ends.
-- ~5 ± 2 simultaneous primary choices is a review trigger, never a limit; a flat list stays flat when it is familiar, scannable, repeated, or a comparison.
+- `availability-not-visibility` [not verified] Availability is not visibility: the capability model stays explicit (what can be done) and the page decides what to show now; hiding never removes a capability from the model.
+- `same-set-every-projection` [partially verified] Every projection (desktop, mobile, keyboard) renders the same composed capability set — only the arrangement differs; a command present on one and absent on another is a bug, not an adaptation.
+- `expert-path-beside-item` [partially verified] Every discovery path has an expert path — a shortcut, palette entry or recent — declared beside the menu item, never in a second table that can drift.
+- `context-promotion-temporary` [partially verified] Context promotion is temporary: an action surfaced by state (selection, dirty, siblings) returns to its depth when the state ends.
+- `choice-count-review-trigger` [not verified] ~5 ± 2 simultaneous primary choices is a review trigger, never a limit; a flat list stays flat when it is familiar, scannable, repeated, or a comparison.
 
 ## Emulation notes
 

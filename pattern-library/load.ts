@@ -1,5 +1,5 @@
 /**
- * Reads the registry off disk.
+ * Reads the registry off disk, with the generated verification projection attached.
  *
  * Separate from `schema.ts` because `import.meta.dir` is a Bun API. The app imports the
  * registry as a static JSON module through Vite instead, and pulling this file into that
@@ -8,7 +8,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseRegistry, REGISTRY_FILENAME, type Registry } from './schema.ts';
+import type { VerificationProjection } from './evidence/projection.ts';
+import { parseRegistry, REGISTRY_FILENAME, type Registry, withVerification } from './schema.ts';
+
+/** The generated projection, beside the registry (`bun run patterns:evidence` writes it). */
+export const PROJECTION_FILENAME = join('evidence', 'verification-projection.json');
 
 /** Load and parse the registry JSON that sits next to this module. */
 export function loadRegistry(dir: string = import.meta.dir): { registry: Registry | null; error: string | null } {
@@ -25,5 +29,15 @@ export function loadRegistry(dir: string = import.meta.dir): { registry: Registr
 		return { registry: null, error: `${REGISTRY_FILENAME} is not valid JSON: ${String(cause)}` };
 	}
 	const { registry, errors } = parseRegistry(data);
-	return registry ? { registry, error: null } : { registry: null, error: errors.join('; ') };
+	if (!registry) return { registry: null, error: errors.join('; ') };
+	let projection: VerificationProjection;
+	try {
+		projection = JSON.parse(readFileSync(join(dir, PROJECTION_FILENAME), 'utf8')) as VerificationProjection;
+	} catch (cause) {
+		return {
+			registry: null,
+			error: `cannot read ${PROJECTION_FILENAME} (run \`bun run patterns:evidence --derive\`): ${String(cause)}`,
+		};
+	}
+	return { registry: withVerification(registry, projection), error: null };
 }

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — browser-only compute, no external services; rebuilds need only podman
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — browser-only compute, no external services; rebuilds need only podman
 
 Rust crate compiled to wasm in an ephemeral container, artifacts vendored into src/lib/wasm/kernel/, loaded via ?url + explicit init with zero Vite plugins, benchmarked honestly against a line-for-line JS twin with a vitest parity gate.
 
@@ -32,11 +32,13 @@ Rust crate compiled to wasm in an ephemeral container, artifacts vendored into s
 - `src/lib/wasm/kernel-bench.worker.ts` — Worker shell — handler installed synchronously, counterbalanced warm-up/timed protocol. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-bench.worker.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-bench.worker.ts))
 - `scripts/wasm/build.sh` — Ephemeral rust: container build; digest-pinned image + rust-toolchain.toml + Cargo.lock + bindgen version; emits the freshness manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/wasm/build.sh) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/wasm/build.sh))
 
-## Tests
+## Evidence
 
-- `src/lib/wasm/kernel-parity.test.ts` — Parity gate: committed wasm artifact vs JS twins, byte-identical, loaded under plain Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
-- `src/lib/wasm/kernel-manifest.test.ts` — Freshness gate: recomputes build-manifest.json hashes so a Rust edit without a rebuild goes red — without Rust in the gate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
-- `src/lib/wasm/filters.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/wasm/kernel-parity.test.ts` (1 selected test group) — passed, current · claims: The committed kernel_bg.wasm, compiled from bytes read off disk under Node, produces byte-identical output to the JS twins for grayscale, box blur at radii 1, 3 and 7, and five rounds of scaling on both the copied and the resident lane. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
+- unit-test `src/lib/wasm/kernel-manifest.test.ts` (1 selected test group) — passed, current · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the wasm-bindgen version and rust image string agree between Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
+- unit-test `src/lib/wasm/filters.test.ts` — passed, current · claims: The JS twins compute integer Rec.601 grayscale preserving alpha, an identity box blur at radius 0, a uniform image staying uniform, truncating (not rounding) integer division, and exact f32 scaling on representable data. checksum matches the published FNV-1a vector and distinguishes frames differing in one byte; makeTestImage is deterministic with full alpha. The bench statistics helpers compute median (odd, even, empty), min/median/max summaries and per-round stage totals. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/filters.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/filters.test.ts))
 
 ## Proof
 

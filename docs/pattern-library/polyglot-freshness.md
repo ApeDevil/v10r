@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity:** implemented · **Risk:** medium — spans two external managed services (Postgres, Neo4j)
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — spans two external managed services (Postgres, Neo4j)
 
 Documents strategies for keeping references between Postgres and Neo4j valid, since no foreign keys exist across the two stores.
 

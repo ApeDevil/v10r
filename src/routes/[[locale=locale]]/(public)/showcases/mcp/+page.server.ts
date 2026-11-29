@@ -1,18 +1,15 @@
 /**
- * Server-only home of the registry JSON import. The static import is inlined
- * by Vite at build time (a runtime fs read would not survive Vercel's function
- * bundling), and it must stay in a server module: importing it from anything
+ * Server-only reader of the registry (through `#lib/server/patterns/registry`, whose
+ * static JSON imports Vite inlines at build time: a runtime fs read would not survive
+ * Vercel's function bundling). It must stay in a server module: importing it from anything
  * client-bundled makes the browser fetch /pattern-library/registry.json as a dev
  * module, which Vite's fs.allow rejects with a 403 (SSR renders fine, the
  * browser 500s). The page receives only the projected data it renders.
  */
 
+import { REGISTRY as registry } from '#lib/server/patterns/registry.ts';
 import { adoptedIds, computeStats, toDagData } from '#lib/showcases/mcp/registry-viz.ts';
-import registryJson from '#patterns/registry.json';
-import type { Registry } from '#patterns/schema.ts';
 import type { PageServerLoad } from './$types';
-
-const registry = registryJson as unknown as Registry;
 
 // Deep cards first (they carry the DAG), light index rows after — both in
 // registry (= category) order within their tier. Sorted server-side so the

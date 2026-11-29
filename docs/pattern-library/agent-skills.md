@@ -10,7 +10,7 @@ category: "Docs & Agent Experience"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity:** implemented · **Risk:** low — generated files, gated
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · 1/3 invariants verified, 1 partial · **Risk:** low — generated files, gated
 
 The canonical pattern registry is projected into spec-valid Agent Skills (one per registry group plus an architecture-selection skill, per-pattern references disclosed on demand), generated deterministically and checked in the gate — so any skills-compatible agent loads the same knowledge the docs, MCP tools and RAG corpus serve, with no hand-maintained copy.
 
@@ -35,10 +35,14 @@ The canonical pattern registry is projected into spec-valid Agent Skills (one pe
 - `src/lib/server/patterns/agent-skill-spec.ts` — The spec validator ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skill-spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skill-spec.ts))
 - `skills//` — Generated agent skills ([GitHub](https://github.com/ApeDevil/v10r/tree/main/skills/) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/skills/))
 
-## Tests
+## Evidence
 
-- `src/lib/server/patterns/agent-skills.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skills.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skills.test.ts))
-- `src/lib/server/patterns/agent-skill-spec.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skill-spec.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skill-spec.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/patterns/agent-skills.test.ts` (1 selected test group) — passed, current · covers skills-generated-gated, progressive-disclosure-limits (partly) · claims: The committed skills/ tree has exactly the generated file set (no missing or extra paths), byte-identical content, and passes validateAgentSkillTree. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skills.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skills.test.ts))
+- unit-test `src/lib/server/patterns/agent-skills.test.ts` (1 selected test group) — passed, current · covers progressive-disclosure-limits (partly) · claims: renderAgentSkills is deterministic and spec-valid, renders one skill per registry group plus the selection skill, ships a reference for every deep record and none for light ones, and lists each pattern in exactly one group index. Every generated SKILL.md carries license MIT and metadata with the registry digest and no timestamp; references contain no in-app /docs or /showcases links. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skills.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skills.test.ts))
+- unit-test `src/lib/server/patterns/agent-skill-spec.test.ts` — passed, current · covers progressive-disclosure-limits (partly) · claims: validateAgentSkill accepts minimal and full valid skills and rejects a name/dir mismatch, malformed or over-64-character names, missing/empty/over-1024 descriptions, unexpected fields, non-string metadata, over-long compatibility, missing SKILL.md, bad frontmatter and relative links to unshipped files. validateAgentSkillTree validates each top-level directory and ignores top-level files. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/agent-skill-spec.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/agent-skill-spec.test.ts))
+- browser-test `tests/browser/interop-lab.spec.ts` — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
 
 ## Proof
 
@@ -46,9 +50,9 @@ The canonical pattern registry is projected into spec-valid Agent Skills (one pe
 
 ## Invariants
 
-- skills/ is generated from the registry and fails the gate when stale or invalid; it is never edited by hand.
-- Every SKILL.md stays within the spec's progressive-disclosure limits (body under 500 lines and 5,000 tokens); detail lives in references/.
-- Maturity is stated honestly: implemented is never presented as proven.
+- `skills-generated-gated` [verified] skills/ is generated from the registry and fails the gate when stale or invalid; it is never edited by hand.
+- `progressive-disclosure-limits` [partially verified] Every SKILL.md stays within the spec's progressive-disclosure limits (body under 500 lines and 5,000 tokens); detail lives in references/.
+- `maturity-honest` [not verified] Maturity is stated honestly: implemented is never presented as proven.
 
 ## Emulation notes
 

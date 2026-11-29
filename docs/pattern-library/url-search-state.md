@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity:** proven (verified 2026-10-23 @ 1a5496b-dirty) · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
 
 Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach the URL, foreign params survive — and every write picks navigate (goto, the load re-runs) or shallow (replaceState from $app/navigation, no load, no navigation hooks), never raw history.
 
@@ -36,10 +36,12 @@ Search params are read and written through one typed spec shared by loads and co
 - `src/lib/state/url-state.svelte.ts` — createUrlState: navigate vs shallow, debounce ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.ts))
 - `src/routes/[[locale=locale]]/admin/users/list-params.ts` — A route-local spec the load and the page share ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/admin/users/list-params.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/admin/users/list-params.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/state/url-state.test.ts` — Fallbacks on hostile input, clamping, canonical URLs, foreign params, round trip ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.test.ts))
-- `src/lib/state/url-state.svelte.test.ts` — navigate writes via goto, shallow via replaceState with page.state, debounce ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/url-state.test.ts` — passed, current · covers reading-never-throws (partly), fallbacks-not-written · claims: writeUrlState applies a patch over the URL's current state, canonicalises invalid values already in the URL to nothing, round-trips through readUrlState, and urlStateHref renders a same-origin path+query. Integers are clamped into their min/max bounds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.test.ts))
+- unit-test `src/lib/state/url-state.svelte.test.ts` — passed, current · covers no-direct-history (partly), fallbacks-not-written (partly) · claims: A debounced navigate write shows the new value at once and navigates once for a burst; shallow writes build on the address bar and, after Back, seed from it rather than page.url. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.test.ts))
 
 ## Proof
 
@@ -48,10 +50,10 @@ Search params are read and written through one typed spec shared by loads and co
 
 ## Invariants
 
-- Every search param a page uses is parsed and written through one spec shared by its load and its component.
-- Reading never throws; an invalid value is the param's fallback.
-- A param equal to its fallback is never written, and params outside the spec are preserved.
-- No code writes history directly; view state uses shallow replaceState, load-driving state uses goto.
+- `one-shared-spec` [not verified] Every search param a page uses is parsed and written through one spec shared by its load and its component.
+- `reading-never-throws` [partially verified] Reading never throws; an invalid value is the param's fallback.
+- `fallbacks-not-written` [verified] A param equal to its fallback is never written, and params outside the spec are preserved.
+- `no-direct-history` [partially verified] No code writes history directly; view state uses shallow replaceState, load-driving state uses goto.
 
 ## Emulation notes
 

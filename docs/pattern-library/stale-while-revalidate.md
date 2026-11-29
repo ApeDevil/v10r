@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
 
 A value past its TTL but inside its stale window is returned immediately and refreshed behind the response; a failing refresh leaves the stale value in place rather than turning a slow dependency into a 500.
 
@@ -36,9 +36,11 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 - `src/lib/server/cache/swr.ts` — readThrough: fresh / stale / miss / stale-if-error ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/cache/swr.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — passed, current · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
 
 ## Proof
 
@@ -46,10 +48,10 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 ## Invariants
 
-- The staleness window is explicit per policy — a value with no declared window is never served stale.
-- Revalidation never blocks the stale response.
-- A stale value is never mistaken for authoritative security state.
-- A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
+- `explicit-stale-window` [partially verified] The staleness window is explicit per policy — a value with no declared window is never served stale.
+- `revalidation-never-blocks` [partially verified] Revalidation never blocks the stale response.
+- `stale-not-security-state` [not verified] A stale value is never mistaken for authoritative security state.
+- `cold-miss-throws` [verified] A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
 
 ## Emulation notes
 

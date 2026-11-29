@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — audit integrity and flag correctness affect privileged operations
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — audit integrity and flag correctness affect privileged operations
 
 An append-only audit trail of privileged admin actions — who did what to which record, when — under the admin server module (which also hosts the site-announcements feature).
 

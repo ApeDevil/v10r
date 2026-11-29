@@ -9,6 +9,8 @@
  * framework-free and filesystem-free, so it runs in the offline MCP bundle as well as in the app.
  * Results never depend on traversal order: every set is sorted before it is returned.
  */
+
+import type { KeyedInvariant } from './evidence/evidence-model.ts';
 import {
 	type AdoptionRelationship,
 	type Assumption,
@@ -313,7 +315,7 @@ export interface PatternGraph {
 	/** The specialization chain upward: parent, grandparent, … */
 	generalizations(id: string): string[];
 	/** Invariants that hold in a record because it specializes another, per generalization. */
-	inheritedInvariants(id: string): { from: string; invariants: string[] }[];
+	inheritedInvariants(id: string): { from: string; invariants: KeyedInvariant[] }[];
 	/** The record's own adoption edges plus those inherited from its generalizations. */
 	effectiveEdges(id: string): EffectiveEdge[];
 	/** A record's adoption needs with every condition unknown. */

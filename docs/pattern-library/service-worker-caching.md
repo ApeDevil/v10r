@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity:** proven (verified 2026-10-10 @ 149f43a7-dirty) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
 
 The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.
 
@@ -33,9 +33,11 @@ The custom service worker precaches only the icons and the offline page's own as
 - `src/service-worker/index.ts` — built on $app/manifest, $app/service-worker and $app/env (SvelteKit 3); its own tsconfig carries the WebWorker types ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/service-worker/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/service-worker/index.ts))
 - `src/lib/pwa/sw-policy.ts` — offlineShellAssets: what install precaches ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/pwa/sw-policy.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/pwa/sw-policy.test.ts` — passed, current · claims: shouldHandle handles same-origin GET pages and refuses non-GET methods, every /api/ path and any text/event-stream request. isImmutableAsset accepts hashed /_app/immutable/ assets only without a query string, and mayCache accepts only basic 2xx responses without no-store/private or Set-Cookie. offlineShellAssets returns only the build assets the offline HTML references, de-duplicated, and manifestPathname maps base-relative manifest paths to request pathnames, keeping a base path. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
 
 ## Proof
 

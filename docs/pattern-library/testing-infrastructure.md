@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity:** proven (verified 2026-09-06 @ 4d097488) · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
 
 Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files restore a PGlite datadir snapshot built once per run, plus the source-scanning gate tests that ratchet architectural and naming invariants.
 
@@ -30,10 +30,12 @@ Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files
 - `src/lib/server/test/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/test) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/test))
 - `vitest.config.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vitest.config.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vitest.config.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/architecture.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
-- `src/lib/naming.gate.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/naming.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/naming.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/architecture.gate.test.ts` — passed, current · claims: Server domain modules import no SvelteKit or $app surface, environment reads stay in a recorded set, cross-domain imports resolve to the target barrel, db imports no sibling domain, errors/ stays beneath the sink, and the domain graph has no growing mutually-recursive cluster. Components import downward only, the default barrel re-exports only the cheap layers, and nothing imports a component module for its side effects alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
+- unit-test `src/lib/naming.gate.test.ts` — passed, current · claims: The source tree reintroduces no retired term, /api/me, rag-named declaration or retired package-script subsystem, and every allowance names existing files with a reason and is still needed. Each exported type, function and constant is declared in exactly one file, client projections use Public<Name> not <Name>DTO, no file is named for a bucket, acronyms are spelled as words in mixed-case names, and every i18n key has a namespace. Every suite that boots a test database is named *.pglite.test.ts, and the scan finds such suites. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/naming.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/naming.gate.test.ts))
 
 ## Relationships
 

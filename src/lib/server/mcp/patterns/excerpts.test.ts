@@ -22,7 +22,14 @@ describe('EXCERPT_ALLOWLIST', () => {
 		// test exists to catch, so it uses the same helper the derivation does.
 		const deepFilePaths = new Set(
 			PATTERNS.filter((p) => p.tier === 'deep')
-				.flatMap((p) => [...p.docs, ...p.code, ...p.tests, ...p.showcases])
+				.flatMap((p) => [
+					...p.docs,
+					...p.code,
+					...p.evidence.map((entry) => ({
+						path: entry.path,
+						kind: entry.kind === 'showcase' || entry.kind === 'live-check' ? ('route' as const) : ('file' as const),
+					})),
+				])
 				.filter((ref) => isFileRef(ref))
 				.map((ref) => excerptPath(ref.path)),
 		);

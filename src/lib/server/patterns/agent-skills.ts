@@ -27,7 +27,7 @@
 import { needsSummary, ownNeeds } from '#patterns/infrastructure-needs.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
 import { registryDigest } from '#patterns/registry-digest.ts';
-import { INFRASTRUCTURE_NEEDS } from '#patterns/schema.ts';
+import { INFRASTRUCTURE_NEEDS, maturityOf } from '#patterns/schema.ts';
 import type { PatternRecord, RegGroup, Registry } from './registry';
 import { clipAtWord, patternPageSourceUrl, renderPatternReference } from './render';
 
@@ -109,21 +109,23 @@ function groupDescription(registry: Registry, group: RegGroup): string {
 	return fitList(head, capabilities, tail, DESCRIPTION_MAX);
 }
 
-function maturityTag(pattern: PatternRecord): string {
-	const maturity = pattern.maturity === 'proven' ? 'proven' : `**${pattern.maturity}**`;
+/** Derived maturity (verification projection); the reference card states its health and evidence. */
+function maturityTag(registry: Registry, pattern: PatternRecord): string {
+	const derived = maturityOf(registry, pattern.id);
+	const maturity = derived === 'proven' ? 'proven' : `**${derived}**`;
 	return pattern.kind === 'pattern' ? maturity : `${pattern.kind}, ${maturity}`;
 }
 
-function indexRow(pattern: PatternRecord): string[] {
+function indexRow(registry: Registry, pattern: PatternRecord): string[] {
 	const own = needsSummary(ownNeeds(pattern));
 	const needs = own.length > 0 ? ` · needs ${own}` : '';
 	if (pattern.tier === 'light') {
 		return [
-			`- ${pattern.title} (\`${pattern.id}\`, ${maturityTag(pattern)}) — ${clipAtWord(pattern.summary, LIGHT_SUMMARY_MAX)}`,
+			`- ${pattern.title} (\`${pattern.id}\`, ${maturityTag(registry, pattern)}) — ${clipAtWord(pattern.summary, LIGHT_SUMMARY_MAX)}`,
 		];
 	}
 	const rows = [
-		`- **[${pattern.title}](references/${pattern.id}.md)** (${maturityTag(pattern)}${needs}) — ${clipAtWord(pattern.summary, DEEP_LINE_MAX)}`,
+		`- **[${pattern.title}](references/${pattern.id}.md)** (${maturityTag(registry, pattern)}${needs}) — ${clipAtWord(pattern.summary, DEEP_LINE_MAX)}`,
 		`  - ${clipAtWord(pattern.when_to_use, DEEP_LINE_MAX)}`,
 	];
 	if (pattern.avoid_when.length > 0) rows.push(`  - Avoid when: ${clipAtWord(pattern.avoid_when[0], DEEP_LINE_MAX)}`);
@@ -163,7 +165,7 @@ function renderGroupSkill(registry: Registry, group: RegGroup): string {
 		const inCategory = patterns.filter((p) => p.category === category.id);
 		if (inCategory.length === 0) continue;
 		lines.push('', `### ${category.title}`, '');
-		for (const pattern of inCategory) lines.push(...indexRow(pattern));
+		for (const pattern of inCategory) lines.push(...indexRow(registry, pattern));
 	}
 	lines.push('');
 	return lines.join('\n');

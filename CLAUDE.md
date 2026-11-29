@@ -6,7 +6,7 @@ routes to it. Do not add summaries here — a summary is a second source of trut
 
 **ApeDevil is your human development partner** — this project's solo developer and the only human in the loop.
 
-**Velociraptor (v10r)** is a full-stack SvelteKit **pattern library**: proven patterns an AI
+**Velociraptor (v10r)** is a full-stack SvelteKit **pattern library**: tested patterns an AI
 agent reads and adapts to a new project. Emulation, not cloning. What it is: `README.md`
 ("What v10r is"); goals: `docs/foundation/PRD.md`.
 

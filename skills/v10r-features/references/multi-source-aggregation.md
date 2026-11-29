@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** External Integrations · **Tier:** deep · **Maturity:** proven (verified 2026-09-18 @ dff6f415) · **Risk:** medium — upstream contracts change without notice; a source without a usable API still needs its manual row
+**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 4 partial · **Risk:** medium — upstream contracts change without notice; a source without a usable API still needs its manual row
 
 One honest report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, and a coverage row per source instead of an all-or-nothing failure.
 
@@ -32,10 +32,12 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 - `src/lib/server/name-check/name-source.ts` — The NameSource contract: territories and manualUrl before search ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/name-source.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/name-source.ts))
 - `src/lib/server/name-check/connections.ts` — Saved source connections → the credentials closure; configured decided once, secrets never on a field ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/name-check/check.test.ts` — Partial failure, timeout, quota, credentials, cache hit, floor, scoping, and the name never reaching a log ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
-- `src/lib/server/name-check/connections.test.ts` — none / ready / undecryptable, configured needs enabled + opened (+ client id), the projection carries no secret ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/name-check/check.test.ts` — passed, current · covers failure-to-coverage-row (partly), manual-link-always (partly), quota-breaker-deadline (partly) · claims: checkName runs every source in scope (manual ones as manual_only), maps thrown errors, quota_exhausted, rate_limited and unconfigured sources to their coverage statuses, times a never-settling source out within the deadline, and consults only sources covering the territory. An identical second check is served from cache keeping the upstream retrievedAt, a failure is not cached, and cache keys separate spellings, territories and EUIPO sandbox vs production only where the search reads them. A failing source's error log names the source but not the submitted name. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/check.test.ts))
+- unit-test `src/lib/server/name-check/connections.test.ts` — passed, current · covers sealed-admin-credentials (partly) · claims: resolveNameSourceConnections opens AES-GCM-sealed secrets only into the credentials closure and only for enabled, configured vendors, marks secrets the key ring cannot open as undecryptable and the set as degraded, and needs a client id before EUIPO counts as configured. publicNameSourceConnection carries no secret, ciphertext or closure. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/connections.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/connections.test.ts))
 
 ## Proof
 
@@ -43,10 +45,10 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 
 ## Invariants
 
-- A source failure changes its coverage row, never the HTTP status of the check.
-- Every source shows its authoritative manual link, searched or not.
-- Vendor credentials are administrator-managed source connections sealed under ENCRYPTION_KEY, never environment variables; the only shape that reaches a client is the projection without the envelope.
-- Each live source has a daily quota, a breaker and a deadline child of the request's budget.
+- `failure-to-coverage-row` [partially verified] A source failure changes its coverage row, never the HTTP status of the check.
+- `manual-link-always` [partially verified] Every source shows its authoritative manual link, searched or not.
+- `sealed-admin-credentials` [partially verified] Vendor credentials are administrator-managed source connections sealed under ENCRYPTION_KEY, never environment variables; the only shape that reaches a client is the projection without the envelope.
+- `quota-breaker-deadline` [partially verified] Each live source has a daily quota, a breaker and a deadline child of the request's budget.
 
 ## Emulation notes
 

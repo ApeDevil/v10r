@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 3 unverified-showcase) · **Risk:** low — cosmetic per-visitor theming, no sensitive data involved
 
 Per-visitor palette, typography and radius resolution: a randomizer over pre-validated, WCAG-compliant sets, a manual picker and optional saved custom palettes, kept orthogonal to the dark/light theme and deliberately without a site-wide brand lock.
 

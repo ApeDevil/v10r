@@ -10,7 +10,7 @@ category: "External Integrations"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** External Integrations · **Tier:** deep · **Maturity:** proven (verified 2026-09-18 @ dff6f415) · **Risk:** medium — upstream contracts change without notice; EUIPO subscription approval takes days and its Sandbox runs on separate hosts
+**Category:** External Integrations · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/3 invariants verified, 1 partial · **Risk:** medium — upstream contracts change without notice; EUIPO subscription approval takes days and its Sandbox runs on separate hosts
 
 Checks a proposed name against trademark registries, company registers and domains through a protected public endpoint: the IP limiter runs before any upstream call, then multi-source aggregation, dependency-free name similarity and a descriptive conflict signal that never claims legal availability.
 
@@ -38,10 +38,12 @@ Checks a proposed name against trademark registries, company registers and domai
 - `src/lib/name-check/report.ts` — Wire contract with no field that could render as legal availability ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/name-check/report.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/name-check/report.ts))
 - `src/routes/api/name-check/+server.ts` — The protected public endpoint: IP limiter before any upstream call, bounded body, deadline child for the fan-out ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/name-check/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/name-check/+server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/name-check/similarity.test.ts` — The spec ladder in order, Kölner Phonetik on the textbook examples ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/similarity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/similarity.test.ts))
-- `src/lib/server/name-check/signal.test.ts` — Each level's predicate and the manual-review rule ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/name-check/similarity.test.ts` — passed, current · covers no-legal-verdict (partly) · claims: levenshtein, bigram Dice, token Jaccard and Kölner Phonetik return the textbook values; scoreSimilarity follows the exact/normalized/spelling/phonetic/token/loose ladder with fixed scores, handles legal forms, affixes and multi-word names, drops unrelated names below the floor, and bestSimilarity takes the strongest alias. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/similarity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/similarity.test.ts))
+- unit-test `src/lib/server/name-check/signal.test.ts` — passed, current · covers no-legal-verdict (partly) · claims: conflictSignal grades strong, potential, similar and none from trademark, company, domain and web matches with reason codes, recommends manual review when a trademark source in scope was not searched, and ignores non-trademark gaps. territoryRelevance and categoryRelevance map jurisdictions and Nice classes to same/overlapping/other/possibly/unrelated/unknown. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/name-check/signal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/name-check/signal.test.ts))
 
 ## Proof
 
@@ -49,9 +51,9 @@ Checks a proposed name against trademark registries, company registers and domai
 
 ## Invariants
 
-- The report never states legal availability, a safety verdict or a risk percentage; a similarity score is always shown with its basis.
-- The submitted name never reaches a log line or a store; only its sha256 keys the cache, and only successes are cached.
-- The public endpoint runs the IP rate limiter before any upstream call; the limiter fails closed, so without its key-value store the endpoint refuses rather than spending source quotas unprotected.
+- `no-legal-verdict` [partially verified] The report never states legal availability, a safety verdict or a risk percentage; a similarity score is always shown with its basis.
+- `name-never-logged` [not verified] The submitted name never reaches a log line or a store; only its sha256 keys the cache, and only successes are cached.
+- `limiter-fails-closed` [not verified] The public endpoint runs the IP rate limiter before any upstream call; the limiter fails closed, so without its key-value store the endpoint refuses rather than spending source quotas unprotected.
 
 ## Emulation notes
 

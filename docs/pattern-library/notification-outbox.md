@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
 
 sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.
 
@@ -31,10 +31,12 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 - `src/lib/server/notifications/outbox.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.ts))
 - `src/lib/server/db/schema/notifications/` — Schema & delivery log ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/schema/notifications) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/schema/notifications))
 
-## Tests
+## Evidence
 
-- `src/lib/server/notifications/outbox.pglite.test.ts` — Schema & delivery log ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
-- `src/lib/server/jobs/notification-delivery.pglite.test.ts` — Schema & delivery log ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — passed, current · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
+- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — passed, current · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
 
 ## Proof
 

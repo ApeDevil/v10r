@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
+**Category:** Admin & Privacy · **Tier:** light · **Maturity (derived):** implemented (health: 4 unverified-showcase) · **Risk:** medium — legal-compliance surface; incomplete data collection breaches GDPR obligations
 
 A privacy aggregator that collects everything the app knows about a user into one report, backing the view, export and erasure surfaces GDPR requires, and a visitor "your data" page that streams cookie state, live request metadata and the same report.
 

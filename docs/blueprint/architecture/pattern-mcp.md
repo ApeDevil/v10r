@@ -41,7 +41,7 @@ Every human- and agent-facing form of the pattern library is generated from this
 
 ### Curated cards over raw grep
 
-Each card bundles five things a grep hit never gives you together: **docs** (what to read first), **code** (where the canonical implementation lives), **tests** (what pins its behavior), **showcases** (where it's proven live), and **invariants** (what must hold true after emulation, not just after copying). `get_pattern` returns the whole card; `trace_capability` walks concept → docs → code → tests → proof for a free-text query; `search_patterns` ranks cards lexically — no embeddings, no network call, because the container has neither.
+Each card bundles five things a grep hit never gives you together: **docs** (what to read first), **code** (where the canonical implementation lives), **evidence** (each check — test, browser spec, showcase, live check — with the invariants it covers and its current result from the generated ledger), and **invariants** (what must hold true after emulation, not just after copying, each marked verified, partially verified or not verified). The maturity in the header is derived from that evidence, never hand-set ([slice-5.md](./pattern-ontology-engineering/slice-5.md)). `get_pattern` returns the whole card; `trace_capability` walks concept → docs → code → tests → proof for a free-text query; `search_patterns` ranks cards lexically — no embeddings, no network call, because the container has neither.
 
 ### Ranking
 

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** UI Components & Design System · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — documentation/convention only
+**Category:** UI Components & Design System · **Tier:** light · **Maturity (derived):** planned (health: 2 unverified-showcase) · **Risk:** low — documentation/convention only
 
 Five content-first, accessibility-driven design principles paired with a three-tier token system (primitives → semantic tokens → component usage) flowing from src/app.css through tokens.ts into UnoCSS.
 

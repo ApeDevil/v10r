@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity:** implemented · **Risk:** low — pure projection
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 not-run · 1 unverified-showcase) · **Risk:** low — pure projection
 
 Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans with GenAI semantic-convention names, v10r facts under v10r.*, and no content by construction — a lossy, exporter-neutral export beside the audit-grade trace.
 
@@ -32,9 +32,12 @@ Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans wi
 
 - `src/lib/server/ai/trace/gen-ai-spans.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/gen-ai-spans.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/gen-ai-spans.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/ai/trace/gen-ai-spans.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/gen-ai-spans.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/gen-ai-spans.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/trace/gen-ai-spans.test.ts` — passed, current · claims: A turn trace projects to one invoke_agent root with one chat span per model call and one execute_tool span per execution, using the GenAI semantic-convention names and summed usage. No block text, tool input or tool output, nor gen_ai.input/output.messages, appears in the serialized spans of two fixtures. Non-convention facts are namespaced v10r., an awaiting-decision turn is status unset, and an external call carries its correlation ids but not a null contextId. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/gen-ai-spans.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/gen-ai-spans.test.ts))
+- browser-test `tests/browser/interop-lab.spec.ts` — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
 
 ## Proof
 

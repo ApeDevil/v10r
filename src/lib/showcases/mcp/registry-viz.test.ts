@@ -34,16 +34,14 @@ const pattern = (
 	references: [],
 	docs: [],
 	code: [],
-	tests: [],
-	showcases: [],
-	invariants,
+	evidence: [],
+	invariants: invariants.map((text, index) => ({ key: `i${index}`, text })),
 	emulation_notes: [],
 	risk: 'low',
-	maturity: 'implemented' as const,
 });
 
 const fixture: Registry = {
-	format: 5,
+	format: 6,
 	assumptions: [],
 	groups: [{ id: 'g', title: 'G' }],
 	categories: [

@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity:** implemented · **Risk:** high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 2/7 invariants verified, 3 partial · **Risk:** high — an authorization server; verified in-process against the real library, not yet against any real MCP host or a deployment
 
 A specialized MCP service that needs a user account becomes an OAuth protected resource with its own audience and scope, and the app becomes its own OAuth 2.1 authorization server on the Better Auth it already runs — PKCE, RFC 9728/8414 discovery, resource-bound JWT access tokens with a per-request liveness check, Client ID Metadata Documents first and bounded Dynamic Client Registration, an authorization page that labels untrusted client metadata, and a connected-applications page whose revoke takes effect on the next request.
 
@@ -45,20 +45,29 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 - `src/routes/[[locale=locale]]/account/connections/+page.svelte` — Connected applications with revoke ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/account/connections/+page.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/account/connections/+page.svelte))
 - `src/routes/api/mcp/3d/+server.ts` — A protected service: entry limit, resource access, per-account limits, in-flight bound ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/mcp/3d/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/mcp/3d/+server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/auth/mcp-authorization.pglite.test.ts` — Full flow against the real Better Auth instance and Postgres: discovery, DCR and CIMD, PKCE + resource, audience and scope refusals, refresh rotation, revocation, ban, deletion, every method refused without a token ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
-- `src/lib/server/auth/application-identity.test.ts` — Identity labelling and name sanitizing ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/application-identity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/application-identity.test.ts))
-- `src/lib/server/auth/authorization-request.test.ts` — The authorization request survives sign-in as returnTo ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-request.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-request.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (4 selected test groups) — passed, current · covers bearer-challenge (partly), json-refusals (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — passed, current · covers insufficient-scope ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — passed, current · covers revocation-next-request (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- unit-test `src/lib/server/auth/application-identity.test.ts` — passed, current · covers unverified-names ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/application-identity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/application-identity.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (2 selected test groups) — passed, current · covers unverified-names ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (5 selected test groups) — passed, current · claims: Discovery metadata, bounded registration, the PKCE authorization-code flow with resource indicators and refresh rotation work against the real Better Auth instance and Postgres. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — passed, current · claims: Allow and Deny through the real SvelteKit action; manipulated, expired, replayed and signed-out answers are refused; CSP form-action names only the registered callback. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- unit-test `src/lib/server/auth/authorization-request.test.ts` — passed, current · claims: An authorization request survives sign-in as returnTo, without its signature parameters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/authorization-request.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/authorization-request.test.ts))
+- live-check `https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth` — passed on a deployment, not current proof for this code · claims: The deployed authorization server publishes RFC 8414 metadata (issuer, authorization and token endpoints, S256 PKCE), and the protected 3D service it guards answers an unauthenticated request with 401 and a Bearer challenge whose metadata names that issuer. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/https://www.v10r.dev/.well-known/oauth-authorization-server/api/auth))
 
 ## Invariants
 
-- Every JSON-RPC request to a protected service, initialize and app-only tools included, is refused with a 401 bearer challenge before any body is parsed unless it carries a token for that service's audience and scope.
-- A JSON-RPC client never receives an HTML redirect: refusals are JSON with WWW-Authenticate.
-- Revocation and suspension take effect on the next request: the liveness check runs on every call, and revoking deletes the authorization and its tokens in one transaction.
-- A client's self-declared name is never presented as verified; recognition keys on the verified metadata-document domain.
-- Quotas key on the user, not the IP: all of one user's clients share one allowance.
-- No token, code, secret or PKCE verifier is logged, and the MCP endpoint never reads the session cookie.
+- `bearer-challenge` [partially verified] Every JSON-RPC request to a protected service, initialize and app-only tools included, is refused with a 401 bearer challenge before any body is parsed unless it carries a valid, live token for that service's audience.
+- `insufficient-scope` [verified] A valid token for the service's audience that lacks the service scope is refused with 403 insufficient_scope.
+- `json-refusals` [partially verified] A JSON-RPC client never receives an HTML redirect: refusals are JSON with WWW-Authenticate.
+- `revocation-next-request` [partially verified] Revocation and suspension take effect on the next request: the liveness check runs on every call, and revoking deletes the authorization and its tokens in one transaction.
+- `unverified-names` [verified] A client's self-declared name is never presented as verified; recognition keys on the verified metadata-document domain.
+- `per-user-quotas` [not verified] Quotas key on the user, not the IP: all of one user's clients share one allowance.
+- `no-secret-logging` [not verified] No token, code, secret or PKCE verifier is logged, and the MCP endpoint never reads the session cookie.
 
 ## Emulation notes
 

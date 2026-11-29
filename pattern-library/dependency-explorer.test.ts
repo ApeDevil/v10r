@@ -3,7 +3,7 @@ import { REGISTRY } from '../src/lib/server/patterns/registry.ts';
 import { EXPLORE_PATTERNS_TOOL, explorePatterns, type PatternExploration } from './dependency-explorer.ts';
 import { patternGraph } from './pattern-graph.ts';
 import { NEXT_ACTIONS_HEADING } from './query.ts';
-import { adoptionTargets } from './schema.ts';
+import { adoptionTargets, maturityOf } from './schema.ts';
 
 function focus(id: string) {
 	const outcome = explorePatterns(REGISTRY, { id }, { siteOrigin: 'https://v10r.example' });
@@ -101,8 +101,8 @@ describe('explorePatterns — focus', () => {
 	it('summarises invariants and links the docs page on the given origin', () => {
 		const { exploration, text } = focus(hub.id);
 		expect(exploration.focus.invariantCount).toBe(hub.invariants.length);
-		expect(exploration.focus.invariants).toEqual(hub.invariants.slice(0, 3));
-		expect(exploration.focus.maturity).toBe(hub.maturity);
+		expect(exploration.focus.invariants).toEqual(hub.invariants.slice(0, 3).map((invariant) => invariant.text));
+		expect(exploration.focus.maturity).toBe(maturityOf(REGISTRY, hub.id));
 		expect(exploration.focus.docsUrl).toBe(`https://v10r.example/docs/pattern-library/${hub.id}`);
 		expect(text).toContain(exploration.focus.docsUrl);
 		expect(text).toContain(NEXT_ACTIONS_HEADING);

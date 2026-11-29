@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity:** implemented · **Risk:** low — no PII in payload, subscriptions capped and pruned per user
+**Category:** PWA · **Tier:** light · **Maturity (derived):** implemented · **Risk:** low — no PII in payload, subscriptions capped and pruned per user
 
 Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.
 

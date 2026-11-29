@@ -10,7 +10,7 @@ category: "AI"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-09-12 @ 6307c4b6) · **Risk:** medium — external embedding/LLM providers with quota limits
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** medium — external embedding/LLM providers with quota limits
 
 One shared retrieve() kernel (embed → tiers → RRF fusion) under a single user_id tenant filter, composed per turn by the chatbot profile: a deterministic corpus map anchors every turn, a relevance-gated docs lane and the catalog lane ground the prompt, and a post-stream verifier ties each path the answer names to what the turn surfaced.
 
@@ -44,13 +44,17 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 - `src/lib/server/ai/capabilities/project-docs.ts` — Relevance-gated docs lane + search_project_docs ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-docs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-docs.ts))
 - `src/lib/server/db/schema/retrieval/corpus-map.ts` — retrieval.corpus_map — built at ingest, never by a model ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/retrieval/corpus-map.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/retrieval/corpus-map.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/retrieval/index.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
-- `src/lib/server/retrieval/plan.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
-- `src/lib/server/retrieval/rank.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/rank.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/rank.test.ts))
-- `src/lib/server/ai/capabilities/project-map.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-map.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-map.test.ts))
-- `src/lib/server/ai/profile/chatbot.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/retrieval/index.test.ts` (1 selected test group) — passed, current · covers single-tenant-filter (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
+- unit-test `src/lib/server/retrieval/index.test.ts` (5 selected test groups) — passed, current · claims: retrieve reuses a supplied embedding, looks up graph entities only when the graph tier contributed, survives a failed tier, and emits step events; formatContextForPrompt numbers chunks with titles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/index.test.ts))
+- unit-test `src/lib/server/retrieval/plan.test.ts` — passed, current · claims: planChunks yields parents with nested children, sequential positions, unique chk_ ids and SHA-256 hashes, and its output matches the fingerprint pinned for CHUNKER_VERSION. The planner modules import no #lib or $app module and use no import.meta (static scan). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
+- unit-test `src/lib/server/retrieval/rank.test.ts` — passed, current · claims: Reciprocal rank fusion boosts chunks found in several lists, sorts descending, keeps metadata deterministically and does not mutate inputs; deduplicateAndCap removes duplicate chunk ids and caps. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/rank.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/rank.test.ts))
+- unit-test `src/lib/server/ai/capabilities/project-map.test.ts` — passed, current · covers corpus-map-from-ingest (partly) · claims: loadProjectMap returns null without a map, the body whole under budget, and a cut with an ellipsis and truncatedAt over budget. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/capabilities/project-map.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/capabilities/project-map.test.ts))
+- unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — passed, current · covers included-not-cited (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
+- unit-test `src/lib/server/ai/profile/chatbot.test.ts` (3 selected test groups) — passed, current · claims: The chatbot embeds the user message once per turn (nothing on a trivial turn), shares the vector with the docs lane and reuses the request connection. Lane timings are recorded without query text, and the docs retrieval is handed to search_project_docs as its seed, empty results included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/chatbot.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/chatbot.test.ts))
 
 ## Proof
 
@@ -58,10 +62,10 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 
 ## Invariants
 
-- The kernel is never forked — a single user_id tenant filter at the chunk level is the corpus boundary; a duplicated filter would be a cross-tenant leak.
-- Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
-- The corpus map is built from the documents at ingest, never compiled by a model: the prompt anchor cannot drift from the corpus it describes.
-- Inclusion never claims influence — a chunk in the prompt is `included`; only a path the answer names against a surfaced row is `cited`.
+- `single-tenant-filter` [partially verified] The kernel is never forked — a single user_id tenant filter at the chunk level is the corpus boundary; a duplicated filter would be a cross-tenant leak.
+- `tools-bind-user` [not verified] Retrieval tools close over the turn's userId when their capability mounts them — the model cannot forge identity.
+- `corpus-map-from-ingest` [partially verified] The corpus map is built from the documents at ingest, never compiled by a model: the prompt anchor cannot drift from the corpus it describes.
+- `included-not-cited` [partially verified] Inclusion never claims influence — a chunk in the prompt is `included`; only a path the answer names against a surfaced row is `cited`.
 
 ## Emulation notes
 

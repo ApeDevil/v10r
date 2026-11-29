@@ -5,8 +5,12 @@
  * The positive semantics are in `pattern-graph.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { REGISTRY } from '../src/lib/server/patterns/registry.ts';
+import registryJson from './registry.json';
+import type { Registry } from './schema.ts';
 import { parseRegistry } from './schema.ts';
+
+/** The registry as authored: what the parser reads (the loaders attach the generated projection after). */
+const REGISTRY = registryJson as unknown as Registry;
 
 type Raw = { assumptions: Record<string, unknown>[]; patterns: Record<string, unknown>[] } & Record<string, unknown>;
 

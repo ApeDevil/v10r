@@ -10,7 +10,7 @@ category: "UI Components & Design System"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity:** proven (verified 2026-11-06) · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/6 invariants verified, 1 partial · **Risk:** low — frontend only
 
 A card whose actions sit in their final place, neutral but enabled, and take their colour when the user engages the card: hover (only under hover: hover), keyboard focus via :focus-within, on touch screens the card nearest the screen's center as the user scrolls, or a touch tap on the card's surface that pins it until an outside tap or Escape. Three disclosure levels: the card (always), latent actions (always operable, emphasised on engagement), and depth (a scroll area, accordion or carousel) opened only by a deliberate act. Explosive Discovery at the scale of one card.
 
@@ -39,9 +39,11 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 - `src/lib/components/composites/latent-card/latent-card.ts` — Action and tone types; the touch-pin rule (nextPinned, isSurfaceTap) and the center rule (pickCenteredCard) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.ts))
 - `src/lib/components/composites/latent-card/center-engagement.ts` — One page-wide tracker: passive scroll and resize, one measure per frame, only under (hover: none) and (pointer: coarse) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/center-engagement.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/center-engagement.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/components/composites/latent-card/latent-card.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/composites/latent-card/latent-card.test.ts` — passed, current · covers one-centered-card (partly) · claims: A touch or pen tap on the card surface toggles the pin, a mouse click or a tap on a control does not count as a surface tap, and an outside tap or Escape releases the pin and never sets it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts))
 
 ## Proof
 
@@ -49,12 +51,12 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 
 ## Invariants
 
-- A resting action is enabled and meets text contrast: muted token, no fill, no accent — never opacity or a disabled look
-- Engagement changes emphasis, never capability: no action exists only on hover, none is removed at rest
-- Actions hold their place in both looks; engaging a card never reflows the grid
-- Hover never opens level-2 depth; only a click, scroll, swipe or key does
-- Hover styles live under @media (hover: hover); keyboard engagement is :focus-within and needs no script
-- On touch, at most one card is centered at a time, and only a card whose own center is on screen
+- `resting-action-enabled` [not verified] A resting action is enabled and meets text contrast: muted token, no fill, no accent — never opacity or a disabled look
+- `engagement-not-capability` [not verified] Engagement changes emphasis, never capability: no action exists only on hover, none is removed at rest
+- `actions-hold-place` [not verified] Actions hold their place in both looks; engaging a card never reflows the grid
+- `hover-never-opens-depth` [not verified] Hover never opens level-2 depth; only a click, scroll, swipe or key does
+- `hover-under-media-query` [not verified] Hover styles live under @media (hover: hover); keyboard engagement is :focus-within and needs no script
+- `one-centered-card` [partially verified] On touch, at most one card is centered at a time, and only a card whose own center is on screen
 
 ## Emulation notes
 

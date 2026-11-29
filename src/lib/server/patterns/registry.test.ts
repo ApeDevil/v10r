@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseRegistry } from '#patterns/schema.ts';
-import { DEEP_PATTERNS, REGISTRY } from './registry';
+import registryJson from '#patterns/registry.json';
+import { parseRegistry, type Registry } from '#patterns/schema.ts';
+import { DEEP_PATTERNS } from './registry';
+
+/** The registry as authored: what the parser reads (the loaders attach the generated projection after). */
+const REGISTRY = registryJson as unknown as Registry;
 
 /**
  * The fitness fields (`avoid_when`, `alternatives`, `needs`) are what lets a reader rule a
@@ -57,7 +61,7 @@ describe('registry fitness fields', () => {
 
 	it('refuses a registry format this reader does not understand', () => {
 		const { errors } = parseRegistry({ ...REGISTRY, format: 2 });
-		expect(errors.some((error) => error.includes('this reader understands registry format 5'))).toBe(true);
+		expect(errors.some((error) => error.includes('this reader understands registry format 6'))).toBe(true);
 	});
 
 	it('rejects an alternative with no approach', () => {

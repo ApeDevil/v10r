@@ -29,6 +29,10 @@ checklist is what ApeDevil reviews before saying "ship it". Nothing here runs wi
 | 12 | Dev evidence and infrastructure configuration | `pattern-library/bench/*` baselines, `reconciliation/*`, `.env.placeholder`, `vercel.json`, compose files | Losing them loses the before/after proof | Preserve: Slices 3–4 edit no infra config. Slice 4 corrected two golden answers (S4, and the scenario note on H5) with their previous values kept in place (`before`, `exposed`); the gate's HISTORY list keeps the baseline files exempt from the alias scan |
 | 13 | New identity `asset-production-engine` (Slice 4) | A new record and page; no old id changes. `asset-production-pipeline` narrows but keeps its id and composes the engine | The RAG index lacks the new page until re-ingest; the pipeline page's old text overstated its scope | **Yes**, fixed by the step-3 ingest (a changed page is re-derived, a new page ingested). Not treated as a split in the lineage: the pipeline still adopts the engine, so a historic pipeline call is still a pipeline call |
 | 14 | Split `passkeys` → `passkeys` + new `step-up-verification` (Slice 4.1) | A new record and page; `passkeys` keeps its id and narrows to WebAuthn sign-in; step-up TOTP and its fail-closed key-value store move to the new record (`reconciliation/manifest.json`, recordState `slice-4`) | The RAG index lacks the new page and holds passkeys text that still claims step-up until re-ingest; historic `passkeys` calls may have meant step-up | **Yes**, fixed by the step-3 ingest. Lineage treats it as a split: a historic `passkeys` call stays ambiguous, never divided |
+| 15 | Derived maturity (Slice 5) | Format 6 removes `maturity`, `verifiedAt`, `verifiedSha`, `tests`, `showcases`; every surface states a **derived** grade (148 proven → 0 proven, 88 demonstrated). RAG documents, CDN pages and connected agents still hold the old "proven" text and the old card shape | Vely and `search_project_docs` cite pages that call a record proven; a client filtering `maturity: "proven"` now gets none | **Yes**, fixed by the step-3 ingest (every pattern page changed) and the deploy. Note the derived grades and the new `demonstrated` filter value in the release notes |
+| 16 | Projection freshness | `verification-projection.json` and the surfaces rendered from it (pages, skills, MCP bundle answers, README index) must match the ledger and today's files at the shipped commit | A deploy would show grades for code that changed after the ledger was recorded | **Yes.** `bun run validate` on the squashed tree must pass `patterns:evidence --check` (the ledger equals that run's report; the projection equals the ledger and today's files) and the surface checks. A failing check means re-record (`bun run patterns:evidence`), rebuild, re-gate. Never hand-edit either file |
+| 17 | Live-lane results | `live`-lane observations are deployment results recorded against a named deployment | After the ship, the recorded deployment is the previous production; the results stay deployment results until re-run | No. Optionally re-run `bun run patterns:live` after the deploy (read-only), then `patterns:evidence --derive` and rebuild, in a follow-up commit |
+| 18 | Browser and workflow lanes | 12 browser specs, 179 showcases, 5 workflow runs and 2 `bun test` entries have no observation | Their records cannot reach proven; the showcases stay `unverified-showcase` | No. Accepted as is for Slice 5 (an accurate picture of incomplete verification); a Playwright lane is follow-up work |
 
 ## What each surface is (Slice 4)
 
@@ -63,6 +67,14 @@ serves an obsolete id, the release is still in progress, whatever the deploy sta
 
 Every step that writes (3, and 5 if a data migration is chosen instead) needs ApeDevil's explicit
 authorization at that time; steps 1 and 4 are read-only.
+
+## Slice 5 additions to the procedure
+
+- Before step 2: `bun run validate` on the squashed tree, including `patterns:evidence --check` (row 16). The
+  ledger in the tree is the one recorded from that tree's run; nothing is re-graded by hand.
+- Step 4 adds: one pattern page and one `get_pattern` answer from production show `Maturity (derived)` and an
+  Evidence section (read-only `curl`), so no surface serves a hand-set grade.
+- No step writes the ledger against production data. Live checks stay read-only probes (`live-checks.md`).
 
 ## Not run in Slices 3 and 4
 

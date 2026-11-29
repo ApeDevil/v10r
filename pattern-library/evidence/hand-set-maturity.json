@@ -1,0 +1,816 @@
+{
+	"format": 1,
+	"note": "Archived at the format-6 migration (POE Slice 5, 2026-11-29): the hand-set maturity and verification stamps each record carried in format 5. History only — no reader derives anything from it; maturity is now derived (evidence/verification-projection.json).",
+	"records": {
+		"multi-client-core": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"middleware-hook-chain": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"rest-api-conventions": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"error-handling": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"state-management": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"deployment-target": {
+			"maturity": "implemented"
+		},
+		"testing-infrastructure": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-06",
+			"verifiedSha": "4d097488"
+		},
+		"pattern-mcp": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"hosted-mcp": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"mcp-protocol-evolution": {
+			"maturity": "proven",
+			"verifiedAt": "2026-11-21"
+		},
+		"mcp-authorization": {
+			"maturity": "implemented"
+		},
+		"agentic-architecture": {
+			"maturity": "implemented"
+		},
+		"wasm-compute-kernel": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"external-service-runtime": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "aee98e2"
+		},
+		"architecture-engineering": {
+			"maturity": "implemented"
+		},
+		"app-shell-layout": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"responsive-sidebar": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"navigation-structure": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"keyboard-shortcuts": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"modal-layer-stack": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"toasts": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"session-lifecycle-ui": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"loading-states": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"empty-states": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"page-header": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"command-palette": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"component-system": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"design-philosophy": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"explosive-discovery": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-18",
+			"verifiedSha": "b9287328-dirty"
+		},
+		"latent-cards": {
+			"maturity": "proven",
+			"verifiedAt": "2026-11-06"
+		},
+		"design-tokens": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"tonal-elevation": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"fluid-styling": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"schema-validated-forms": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"validation-timing": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"multi-step-forms": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"auth-forms": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"file-uploads": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"locale-routing": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"translated-messages": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"locale-formatting": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"translated-database-content": {
+			"maturity": "implemented"
+		},
+		"docs-nav-hubs": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"pattern-index": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"agent-experience": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"resource-anchor-integrity": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"agent-skills": {
+			"maturity": "implemented"
+		},
+		"postgres-connection": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"schema-type-inference": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"queries-mutations-split": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"neo4j-connection": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"graph-modeling": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"graph-traversal": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"polyglot-freshness": {
+			"maturity": "implemented"
+		},
+		"object-storage-adapter": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"temporal-data-modeling": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"dev-to-prod-schema-workflow": {
+			"maturity": "implemented"
+		},
+		"database-branch-refresh": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"database-bootstrap-seed": {
+			"maturity": "implemented"
+		},
+		"passwordless-auth": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"oauth-sign-in": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"route-guards": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"grant-requests": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"passkeys": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"step-up-verification": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"proof-of-work-captcha": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"honeypot": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"rate-limiting": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"ai-token-budget": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"bot-decision-audit": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"admin-area": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"gdpr-data-rights": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"consent-cookies": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"data-retention": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"debug-pairing": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"visitor-style-resolution": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"audit-log": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"ai-tool-harness": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"ai-surfaces": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"deskbot-approval-gate": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"layered-rag": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-12",
+			"verifiedSha": "6307c4b6"
+		},
+		"retrieval-endpoints": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"chatbot-session": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"provider-routing": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"chatbot-site-awareness": {
+			"maturity": "implemented"
+		},
+		"graph-rag": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"turn-trace": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-12",
+			"verifiedSha": "511776fa"
+		},
+		"image-metadata-reader": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"ai-cost-monitoring": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"toon-context-format": {
+			"maturity": "implemented"
+		},
+		"ai-deskbot": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"agent-harness-lens": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"pageview-collector": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"consent-gated-sessions": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"user-journeys": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"funnels": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"analytics-rollups": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"notification-outbox": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"notification-channels": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"notification-stream": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"notification-settings-matrix": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"job-scheduling": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"web-app-manifest": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"service-worker-caching": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"pwa-update-flow": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"web-push": {
+			"maturity": "implemented"
+		},
+		"data-visualization": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"node-graph-layout": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"threlte-integration": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"model-viewer-customizer": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"product-connection-engine": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-20",
+			"verifiedSha": "42d5b7c-dirty"
+		},
+		"asset-production-engine": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-29",
+			"verifiedSha": "6a2cd80-dirty"
+		},
+		"asset-production-pipeline": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-29",
+			"verifiedSha": "6a2cd80-dirty"
+		},
+		"agentic-parametric-modeling": {
+			"maturity": "implemented"
+		},
+		"blog-engine": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"comments": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"markdown-pipeline": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"markdown-editor": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"prerendered-docs-site": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-workspace": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-spreadsheet-panel": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-mobile-chrome": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-panel-menus": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-ai-effects": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"desk-explorer": {
+			"maturity": "proven",
+			"verifiedAt": "2026-08-20",
+			"verifiedSha": "1a130d67"
+		},
+		"optimistic-mutation": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"intent-preloading": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"virtualized-rendering": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"idle-work": {
+			"maturity": "implemented"
+		},
+		"hierarchical-cache": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"stale-while-revalidate": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"singleflight": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"no-waterfall-loading": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"screen-read-model": {
+			"maturity": "implemented"
+		},
+		"query-budget": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"critical-path-deferred-tail": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"critical-rendering-path": {
+			"maturity": "implemented"
+		},
+		"heavy-dependency-quarantine": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"side-effect-free-components": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"main-thread-budget": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"resilience-policy": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"asset-delivery-pipeline": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"compute-locality": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"deadline-propagation": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"latency-tracing": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"performance-budget-ratchet": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "149f43a7-dirty"
+		},
+		"scenario-harness": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-09",
+			"verifiedSha": "921e8266-dirty"
+		},
+		"multi-source-aggregation": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-18",
+			"verifiedSha": "dff6f415"
+		},
+		"name-check": {
+			"maturity": "proven",
+			"verifiedAt": "2026-09-18",
+			"verifiedSha": "dff6f415"
+		},
+		"source-of-truth-gate": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"evidence-status-dimensions": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"derivation-key": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"reproducible-artifact-build": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"provenance-record": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"durable-step-execution": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"versioned-document-session": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"dynamic-attributes": {
+			"maturity": "proven",
+			"verifiedAt": "2026-11-05",
+			"verifiedSha": "e3023614"
+		},
+		"asset-rights-manifest": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-10",
+			"verifiedSha": "91f61a76-dirty"
+		},
+		"encryption-key-ring": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "95de612-dirty"
+		},
+		"url-search-state": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "1a5496b-dirty"
+		},
+		"form-draft-recovery": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "a1f1074-dirty"
+		},
+		"untrusted-content-boundary": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "3cd3a97-dirty"
+		},
+		"agent-actions": {
+			"maturity": "implemented"
+		},
+		"mcp-client": {
+			"maturity": "implemented"
+		},
+		"mcp-app-provider": {
+			"maturity": "implemented"
+		},
+		"agent-to-agent": {
+			"maturity": "implemented"
+		},
+		"generative-ui": {
+			"maturity": "implemented"
+		},
+		"webmcp": {
+			"maturity": "implemented"
+		},
+		"ag-ui-endpoint": {
+			"maturity": "implemented"
+		},
+		"agent-observability": {
+			"maturity": "implemented"
+		},
+		"ai-eval-regression-suite": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-23",
+			"verifiedSha": "cf85a2c-dirty"
+		},
+		"pim-sheet-transform": {
+			"maturity": "proven",
+			"verifiedAt": "2026-10-27",
+			"verifiedSha": "42c9dfe-dirty"
+		}
+	}
+}

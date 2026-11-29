@@ -10,7 +10,7 @@ category: "Derivation & Provenance"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — the check is cheap; the failure mode is a generator added without one
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** low — the check is cheap; the failure mode is a generator added without one
 
 Committed generated artifacts are proven current by the gate: regenerate-and-diff (missing and orphan outputs included) when the generator can run there, an SLSA-shaped manifest of input/output digests plus a pinned toolchain when it cannot — each artifact labelled bit-for-bit or input-addressed.
 
@@ -37,19 +37,21 @@ Committed generated artifacts are proven current by the gate: regenerate-and-dif
 - `scripts/wasm/build.sh` — Pinned-digest container build that writes the manifest ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/wasm/build.sh) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/wasm/build.sh))
 - `src/lib/wasm/kernel/build-manifest.json` — Image digest, bindgen version, input and output sha256 ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel/build-manifest.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel/build-manifest.json))
 
-## Tests
+## Evidence
 
-- `src/lib/wasm/kernel-manifest.test.ts` — Recomputes every digest; states its own limits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
-- `src/lib/server/perf/snapshot.gate.test.ts` — Refuses a snapshot without gitSha or a production build ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
-- `src/lib/server/mcp/patterns/excerpts.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/wasm/kernel-manifest.test.ts` — passed, current · covers committed-artifact-gated (partly), check-missing-orphans (partly), toolchain-digest-pinned (partly) · claims: The sha256 of every input and output listed in build-manifest.json equals the recorded hash, and the bindgen version and RUST_IMAGE string agree across Cargo.toml, build.sh and the manifest. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-manifest.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — passed, current · covers committed-artifact-gated (partly) · claims: Every lab-snapshot metric stays within its accepted ceiling, every ceiling names a measured metric, and every target metric is scored against a defined budget. snapshot.json must come from a production build and carry a generatedAt timestamp and a gitSha; an unparseable timestamp counts as infinitely stale. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/server/mcp/patterns/excerpts.test.ts` — passed, current · covers committed-artifact-gated (partly), check-missing-orphans (partly) · claims: The excerpt allowlist equals its pure derivation from deep-tier registry refs, and the bundled snapshot holds every allowlisted path and no other. readAllowlistedExcerpt serves only allowlisted snapshot paths, refuses non-allowlisted, secret-looking, absolute and traversal paths, and caps returned lines. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/patterns/excerpts.test.ts))
 
 ## Invariants
 
-- A committed artifact is checked by the gate; a generator with no check is an unbound mirror.
-- --check fails on missing and orphaned outputs, not only on changed bytes.
-- Generators read neither the clock nor the network and iterate in a declared order.
-- A manifest pins its toolchain by digest, not by tag, and carries no wall-clock time.
-- Each artifact is labelled with the proof it actually has — bit-for-bit, manifest-matched, or input-addressed.
+- `committed-artifact-gated` [partially verified] A committed artifact is checked by the gate; a generator with no check is an unbound mirror.
+- `check-missing-orphans` [partially verified] --check fails on missing and orphaned outputs, not only on changed bytes.
+- `no-clock-network` [not verified] Generators read neither the clock nor the network and iterate in a declared order.
+- `toolchain-digest-pinned` [partially verified] A manifest pins its toolchain by digest, not by tag, and carries no wall-clock time.
+- `proof-labelled` [not verified] Each artifact is labelled with the proof it actually has — bit-for-bit, manifest-matched, or input-addressed.
 
 ## Emulation notes
 

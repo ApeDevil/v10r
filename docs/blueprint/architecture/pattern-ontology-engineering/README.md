@@ -5,8 +5,9 @@ Review accepted by ApeDevil on 2026-11-28 (reviewed commit `5720c96`); his rulin
 **Slices 1 and 2 are implemented and accepted** ([slice-1.md](./slice-1.md), [slice-2.md](./slice-2.md));
 **Slice 3 is implemented and accepted** ([slice-3.md](./slice-3.md)); **Slice 4 is implemented**
 ([slice-4.md](./slice-4.md)); **Slice 4.1 is implemented and accepted** ([slice-4-1.md](./slice-4-1.md)); **Slice 5's prototype is
-built** ([slice-5.md](./slice-5.md)) and stopped at its checkpoint: the full evidence migration, Slice 6, a
-merge or a deploy each wait for ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
+accepted and its full migration is built** ([slice-5.md](./slice-5.md)): maturity is derived from evidence
+for all 172 records (0 proven, 88 demonstrated, 82 implemented, 2 planned). It stopped at the full Slice 5
+checkpoint: Slice 6, a merge or a deploy each wait for ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
 
 ## Outcome
 
@@ -36,7 +37,9 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-3.md](./slice-3.md) | Slice 3: Slice 2 refinements, typed relationships and counts, migration manifest, worked composition examples, requirement resolution, graph module, tests, benchmark comparison, remaining issues |
 | [slice-4.md](./slice-4.md) | Slice 4: graph semantics, specialization review, the three-stage planner and its query contract, exact-id examples, MCP/Vely alignment, telemetry lineage, dev/exposed/fresh results, tokens and latency, D-07 recommendation, remaining issues |
 | [slice-4-1.md](./slice-4-1.md) | Slice 4.1: root cause, lexical vs semantic vs agent discovery, selected architecture, selection contract, ontology corrections, new blind evaluation by layer, agent measurements, tokens and latency, D-07, limits |
-| [slice-5.md](./slice-5.md) | Slice 5 prototype: the nine evidence facets, keyed invariants, the generated verification ledger, content identity and its limits, derivation per kind, negative fixtures, results on three records, the migration plan |
+| [slice-5.md](./slice-5.md) | Slice 5 full migration: schema format 6, runner and ledger, content identity, freshness and applicability, inventory, maturity before and after, health, coverage, results by type and environment, gaps, corrections, MCP consistency, tokens, limits |
+| [slice-5-inventory.json](./slice-5-inventory.json) | Slice 5: per record, measured (derived maturity, invariant status, health, results) apart from authored (evidence, declared coverage, findings, priority) |
+| [live-checks.md](./live-checks.md) | Slice 5: the read-only live-check procedure for MCP 3D, MCP authorization and A2A, and the recorded runs |
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |
 | [presentation.html](./presentation.html) | H. Interactive review presentation (self-contained) |

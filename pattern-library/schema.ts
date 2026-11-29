@@ -8,6 +8,11 @@
  *
  * Reading the registry off disk lives in `load.ts`, which is Bun-only.
  */
+import type { DerivedMaturity } from './evidence/derive-maturity.ts';
+import { checkEvidenceDeclarations } from './evidence/evidence-declaration.ts';
+import type { KeyedInvariant, RegEvidence } from './evidence/evidence-model.ts';
+import type { RecordVerification, VerificationProjection } from './evidence/projection.ts';
+
 export type RefKind = 'file' | 'dir' | 'route' | 'approute' | 'anchor';
 
 /** `deep` = full emulation card (invariants + emulation notes required);
@@ -15,15 +20,12 @@ export type RefKind = 'file' | 'dir' | 'route' | 'approute' | 'anchor';
 export type PatternTier = 'deep' | 'light';
 
 /**
- * Machine-checkable evidence grade, orthogonal to tier (tier = documentation
- * depth, maturity = proof). Every value is verifiable from the record itself:
- * `proven` ⇔ at least one tests/showcases ref (whose existence patterns:validate
- * already enforces) plus a `verifiedAt`/`verifiedSha` attestation;
- * `planned` ⇔ no proof refs at all; `implemented` = code exists, no linked
- * proof surface yet. Finer self-declared rungs (unit- vs browser-verified)
- * were deliberately rejected: a grade no machine can check will rot.
+ * Maturity is DERIVED, never authored (POE Slice 5, D-08): `planned` · `implemented` ·
+ * `demonstrated` · `proven`, computed from the record's keyed invariants, its declared evidence and
+ * the generated verification ledger (`pattern-library/evidence/derive-maturity.ts`). Consumers read
+ * it from the generated verification projection (`verificationOf`), with its health beside it.
  */
-export type PatternMaturity = 'planned' | 'implemented' | 'proven';
+export type PatternMaturity = DerivedMaturity;
 
 /**
  * Entity kinds: what a record IS, and therefore what adopting it means. Every consumer (plan,
@@ -276,16 +278,12 @@ export interface PatternRecord {
 	references: RelationshipRef[];
 	docs: RegRef[];
 	code: RegRef[];
-	tests: RegRef[];
-	showcases: RegRef[];
-	invariants: string[];
+	/** Rules that must hold when emulating, each under a stable key scoped to this record (`<id>#<key>`). */
+	invariants: KeyedInvariant[];
+	/** What could show the record works, and exactly what each check covers (authored, reviewable). */
+	evidence: RegEvidence[];
 	emulation_notes: string[];
 	risk: string;
-	maturity: PatternMaturity;
-	/** ISO date (YYYY-MM-DD) the proof surface was last verified. Required on `proven`, forbidden otherwise. */
-	verifiedAt?: string;
-	/** Short git sha of the verifying commit (`-dirty` suffix allowed, matching the perf snapshot convention). */
-	verifiedSha?: string;
 }
 
 /**
@@ -293,7 +291,7 @@ export interface PatternRecord {
  * reshapes fields, and every reader changes with it in the same commit (no compatibility layer).
  * Content identity is not a version number — see `registry-digest.ts`.
  */
-export const REGISTRY_FORMAT = 5;
+export const REGISTRY_FORMAT = 6;
 
 export interface Registry {
 	format: typeof REGISTRY_FORMAT;
@@ -302,6 +300,30 @@ export interface Registry {
 	categories: RegCategory[];
 	assumptions: Assumption[];
 	patterns: PatternRecord[];
+	/**
+	 * The generated verification projection, attached by the loaders (never part of registry.json):
+	 * derived maturity and verification health per record. Absent on hand-built fixtures.
+	 */
+	verification?: VerificationProjection;
+}
+
+/** A record's derived maturity and current verification health, or undefined when none is attached. */
+export function verificationOf(registry: Registry, id: string): RecordVerification | undefined {
+	return registry.verification?.records[id];
+}
+
+/**
+ * The registry as every reader sees it: the authored records with the generated verification
+ * projection attached. The loaders (`load.ts` off disk, the app's static import) call this; no
+ * reader derives maturity itself, and none needs the ledger, the filesystem or Vitest.
+ */
+export function withVerification(registry: Registry, projection: VerificationProjection): Registry {
+	return { ...registry, verification: projection };
+}
+
+/** The derived maturity, or `unassessed` when no projection is attached (fixtures only). */
+export function maturityOf(registry: Registry, id: string): PatternMaturity | 'unassessed' {
+	return verificationOf(registry, id)?.maturity ?? 'unassessed';
 }
 
 export const REGISTRY_FILENAME = 'registry.json';
@@ -309,16 +331,16 @@ export const REGISTRY_FILENAME = 'registry.json';
 const REF_KINDS: readonly string[] = ['file', 'dir', 'route', 'approute', 'anchor'];
 const TIERS: readonly string[] = ['deep', 'light'];
 const KINDS: readonly string[] = ENTITY_KINDS;
-const MATURITIES: readonly string[] = ['planned', 'implemented', 'proven'];
 const NEEDS_BY_ID = new Map<string, (typeof INFRASTRUCTURE_NEEDS)[number]>(
 	INFRASTRUCTURE_NEEDS.map((entry) => [entry.id, entry]),
 );
 const LEVELS: readonly string[] = NEED_LEVELS;
 const CONSTITUENT_LEVEL_NAMES: readonly string[] = CONSTITUENT_LEVELS;
-const VERIFIED_AT_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const STRING_LIST_FIELDS = ['avoid_when', 'capabilities', 'keywords', 'invariants', 'emulation_notes'] as const;
-const REF_LIST_FIELDS = ['docs', 'code', 'tests', 'showcases'] as const;
+const STRING_LIST_FIELDS = ['avoid_when', 'capabilities', 'keywords', 'emulation_notes'] as const;
+const REF_LIST_FIELDS = ['docs', 'code'] as const;
+/** Retired in format 6: maturity is derived, evidence is declared with its scope. */
+const RETIRED_FIELDS = ['tests', 'showcases', 'maturity', 'verifiedAt', 'verifiedSha', 'verification'] as const;
 const STRING_FIELDS = ['id', 'title', 'category', 'summary', 'when_to_use', 'risk'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -529,14 +551,14 @@ function validatePattern(value: unknown, index: number, errors: string[]): void 
 	// Per-tier contract: "deep" is a promise (full emulation card), "light" a pointer
 	// row. Enforced structurally so a violating registry never loads anywhere.
 	if (value.tier === 'deep') {
-		for (const field of ['avoid_when', 'invariants', 'emulation_notes', 'capabilities', 'keywords', 'docs'] as const) {
+		for (const field of ['avoid_when', 'emulation_notes', 'capabilities', 'keywords', 'docs'] as const) {
 			if (Array.isArray(value[field]) && value[field].length === 0) {
 				errors.push(`${where}.${field}: deep records must have at least one entry`);
 			}
 		}
 	}
 	if (value.tier === 'light') {
-		for (const field of ['invariants', 'emulation_notes'] as const) {
+		for (const field of ['emulation_notes'] as const) {
 			if (Array.isArray(value[field]) && value[field].length > 0) {
 				errors.push(`${where}.${field}: light records must keep this empty — promote to tier "deep" instead`);
 			}
@@ -545,38 +567,28 @@ function validatePattern(value: unknown, index: number, errors: string[]): void 
 			errors.push(`${where}.docs: light records still need at least one docs ref`);
 		}
 	}
-	// Maturity contract, enforced structurally (validation here is allow-extra,
-	// so an unchecked field would "work" invisibly and rot):
-	// proven ⇔ proof refs + attestation; planned ⇔ no proof refs; attestation
-	// only on proven.
-	if (typeof value.maturity !== 'string' || !MATURITIES.includes(value.maturity)) {
-		errors.push(`${where}.maturity: must be one of ${MATURITIES.join('|')}`);
-	} else {
-		const proofRefs =
-			(Array.isArray(value.tests) ? value.tests.length : 0) +
-			(Array.isArray(value.showcases) ? value.showcases.length : 0);
-		if (value.maturity === 'proven') {
-			if (proofRefs === 0) {
-				errors.push(`${where}: maturity "proven" requires at least one tests or showcases ref`);
-			}
-			if (typeof value.verifiedAt !== 'string' || !VERIFIED_AT_PATTERN.test(value.verifiedAt)) {
-				errors.push(`${where}.verifiedAt: proven records need a YYYY-MM-DD verification date`);
-			}
-		} else {
-			if (value.maturity === 'planned' && proofRefs > 0) {
-				errors.push(
-					`${where}: maturity "planned" contradicts its tests/showcases refs — use "implemented" or "proven"`,
-				);
-			}
-			if (value.verifiedAt !== undefined || value.verifiedSha !== undefined) {
-				errors.push(
-					`${where}: verifiedAt/verifiedSha are attestations of "proven" — remove them or promote the maturity`,
-				);
-			}
+	for (const field of RETIRED_FIELDS) {
+		if (value[field] !== undefined) {
+			errors.push(
+				`${where}.${field}: retired in format 6 — maturity is derived; declare evidence with its scope instead`,
+			);
 		}
 	}
-	if (value.verifiedSha !== undefined && (typeof value.verifiedSha !== 'string' || value.verifiedSha.length === 0)) {
-		errors.push(`${where}.verifiedSha: must be a non-empty string when present`);
+	if (
+		!Array.isArray(value.invariants) ||
+		!value.invariants.every(
+			(entry) => isRecord(entry) && typeof entry.key === 'string' && typeof entry.text === 'string',
+		)
+	) {
+		errors.push(`${where}.invariants: must be an array of {key, text}`);
+	}
+	if (
+		!Array.isArray(value.evidence) ||
+		!value.evidence.every((entry) => isRecord(entry) && Array.isArray(entry.covers))
+	) {
+		errors.push(
+			`${where}.evidence: must be an array of evidence declarations {id, kind, path, covers, environments, …}`,
+		);
 	}
 }
 
@@ -633,6 +645,11 @@ export function parseRegistry(data: unknown): { registry: Registry | null; error
 	if (data.format !== REGISTRY_FORMAT) {
 		errors.push(`format: this reader understands registry format ${REGISTRY_FORMAT}, got ${String(data.format)}`);
 	}
+	if (data.verification !== undefined) {
+		errors.push(
+			'verification: generated (evidence/verification-projection.json) and attached by the loaders — never authored in registry.json',
+		);
+	}
 	const categoryIds = validateTaxonomy(data, errors);
 	validateAssumptionShapes(data.assumptions, errors);
 	if (!Array.isArray(data.patterns) || data.patterns.length === 0) {
@@ -661,6 +678,20 @@ export function parseRegistry(data: unknown): { registry: Registry | null; error
 		}
 	}
 	if (errors.length === 0) validateGraph(registry, categoryIds, errors);
+	if (errors.length === 0) {
+		const byId = buildById(registry);
+		for (const pattern of registry.patterns) {
+			const chain: PatternRecord[] = [];
+			for (
+				let parent = pattern.specializes?.id;
+				parent && byId.has(parent);
+				parent = byId.get(parent)?.specializes?.id
+			) {
+				chain.push(byId.get(parent) as PatternRecord);
+			}
+			errors.push(...checkEvidenceDeclarations({ ...pattern, chain }, pattern.id));
+		}
+	}
 	// The taxonomy is navigation only (D-11): a category nothing is filed under is obsolete.
 	const used = new Set(registry.patterns.map((pattern) => pattern.category));
 	for (const id of categoryIds) {

@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity:** implemented · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — deployment configuration spans external hosting targets (Vercel, Koyeb)
 
 Covers the deployment setup — Vercel Node.js serverless is the one wired target (adapter-vercel hardcoded); a Bun container target (Koyeb) is a planned portability goal the job system and env parity already accommodate.
 

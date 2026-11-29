@@ -10,7 +10,7 @@ category: "Data Velocity"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — a reordering of awaits, with no contract change
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/3 invariants verified, 1 partial · **Risk:** low — a reordering of awaits, with no contract change
 
 Independent operations execute concurrently; sequential waiting requires a real dependency. The same round trips happen either way — only the waiting is removed, which is why the fix is free.
 
@@ -39,9 +39,11 @@ Independent operations execute concurrently; sequential waiting requires a real 
 - `src/hooks.server.ts` — sessionPopulate runs the revocation check and grant lookup concurrently ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/hooks.server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/hooks.server.ts))
 - `src/lib/server/showcases/velocity/measurements.ts` — The measured serial-vs-parallel comparison ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/showcases/velocity/measurements.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/showcases/velocity/measurements.test.ts` — passed, current · covers no-accidental-waterfalls (partly) · claims: The showcase measurements show cache (3 to 1 origin calls), stampede collapse to one rebuild, deferred tail work, stale-while-revalidate with zero origin calls, a breaker stopping at its threshold, bulkhead isolation and a deadline-bounded chain. Every measurement reports both arms with labels and at least two caveat lines, and the waterfall spans match the reported figures. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/velocity/measurements.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/velocity/measurements.test.ts))
 
 ## Proof
 
@@ -49,9 +51,9 @@ Independent operations execute concurrently; sequential waiting requires a real 
 
 ## Invariants
 
-- Independent awaits on latency-sensitive paths do not form accidental waterfalls.
-- N+1 access patterns do not exist on hot paths.
-- Parallelization stays bounded where fan-out could overload a dependency — `Promise.all` over an unbounded list is a load test aimed at your own database.
+- `no-accidental-waterfalls` [partially verified] Independent awaits on latency-sensitive paths do not form accidental waterfalls.
+- `no-hot-path-n-plus-one` [not verified] N+1 access patterns do not exist on hot paths.
+- `bounded-fan-out` [not verified] Parallelization stays bounded where fan-out could overload a dependency — `Promise.all` over an unbounded list is a load test aimed at your own database.
 
 ## Emulation notes
 
