@@ -81,7 +81,23 @@ export const catalog: AssistantCapability = {
 		for (const { row, source } of state.surfacedCatalog.values()) {
 			if (answer.includes(row.path)) citations.push({ itemId: row.id, source, match: 'path', path: row.path });
 		}
+		// Passages that ENTERED the prompt (not merely considered) carry their page: a path the
+		// answer names from one is cited to that passage, its resource beside it.
 		const surfacedPaths = new Set(Array.from(state.surfacedCatalog.values(), ({ row }) => row.path));
+		const cited = new Set<string>();
+		for (const item of state.grounding.get('project-docs')?.items ?? []) {
+			if (item.state !== 'included' || !item.path) continue;
+			surfacedPaths.add(item.path);
+			if (cited.has(item.path) || !answer.includes(item.path)) continue;
+			cited.add(item.path);
+			citations.push({
+				itemId: item.id,
+				source: 'project-docs',
+				match: 'path',
+				path: item.path,
+				...(item.resourceKey ? { resourceKey: item.resourceKey } : {}),
+			});
+		}
 		const knownPaths = new Set(buildSearchIndex(turn.locale).map((r) => r.path));
 		for (const verdict of verifyCatalogCitations(answer, surfacedPaths, knownPaths).verdicts) {
 			if (verdict.status === 'exists') continue;

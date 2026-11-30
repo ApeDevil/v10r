@@ -1,5 +1,5 @@
 import { type DocEntry, type DocSection, type DocsManifest, STACK_LAYER_ORDER } from '#lib/docs/types.ts';
-import { deriveTitle, isBlocked, parseFrontmatter, slugify } from './doc-filter';
+import { deriveTitle, docsRoute, isBlocked, parseFrontmatter } from './doc-filter';
 
 const rawModules = import.meta.glob('/docs/**/*.md', {
 	query: '?raw',
@@ -53,19 +53,10 @@ function buildEntry(absPath: string, raw: string): DocEntry | null {
 	if (!sourcePath.startsWith('docs/')) return null;
 	if (isBlocked(sourcePath)) return null;
 
+	const route = docsRoute(sourcePath);
+	if (!route) return null;
+	const { section, slug } = route;
 	const parts = sourcePath.split('/');
-	const sectionDir = parts[1];
-	const section: DocSection | null =
-		sectionDir === 'foundation'
-			? 'foundation'
-			: sectionDir === 'blueprint'
-				? 'blueprint'
-				: sectionDir === 'stack'
-					? 'stack'
-					: sectionDir === 'pattern-library'
-						? 'pattern-library'
-						: null;
-	if (!section) return null;
 
 	const { frontmatter, body } = parseFrontmatter(raw);
 
@@ -85,25 +76,16 @@ function buildEntry(absPath: string, raw: string): DocEntry | null {
 
 	const order = typeof frontmatter.order === 'number' ? frontmatter.order : undefined;
 
-	const fileBase = parts[parts.length - 1].replace(/\.md$/, '');
-	let slug: string;
 	let layer: string | undefined;
 	let group: string | undefined;
-
 	if (section === 'stack') {
-		slug = slugify(fileBase);
 		layer = parts.length >= 4 ? parts[2] : undefined;
 	} else if (section === 'blueprint') {
-		const sub = parts.slice(2).join('/').replace(/\.md$/, '');
-		slug = sub;
 		group = parts.length >= 4 ? parts[2] : 'general';
 	} else if (section === 'pattern-library') {
-		// Generated pattern pages: flat slug (= registry id); the generator stamps
-		// the category title into frontmatter, which becomes the grouping key.
-		slug = slugify(fileBase);
+		// Generated pattern pages: the generator stamps the category title into frontmatter,
+		// which becomes the grouping key.
 		group = typeof frontmatter.category === 'string' ? frontmatter.category : undefined;
-	} else {
-		slug = slugify(fileBase);
 	}
 
 	return {

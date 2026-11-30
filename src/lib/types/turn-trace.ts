@@ -146,6 +146,11 @@ export interface GroundingItem {
 	toolCallId?: string;
 	/** Catalog rows, doc pages and doc chunks: the canonical path the answer would cite. */
 	path?: string;
+	/**
+	 * Chunks of a public corpus: the resource the chunk supports (`#lib/search/resource-key.ts`).
+	 * The item's `id` is the supporting fragment (the chunk), `documentId` the indexed copy.
+	 */
+	resourceKey?: string;
 	catalog?: CatalogItemView;
 	/** Read side only: the body, resolved by id for the turn's owner. */
 	body?: string;
@@ -339,20 +344,22 @@ export interface AttemptRecord {
 }
 
 /**
- * How the answer refers to a source: names its path, quotes it verbatim, carries the
- * provider's own citation — or names a path nothing this turn produced (`unsurfaced`: the
- * answer's claim, not the turn's).
+ * How the answer refers to a source: names the path of an item this turn surfaced, or names a
+ * path nothing this turn produced (`unsurfaced`: the answer's claim, not the turn's). Only what
+ * a producer decides is declared; a provider's native citation format would be translated at
+ * its boundary into these, never stored in its own vocabulary.
  */
-export type CitationMatch = 'path' | 'quote' | 'provider_source' | 'unsurfaced';
+export type CitationMatch = 'path' | 'unsurfaced';
 
 /** A deterministic fact tying the answer to a grounding item, or to a path no item backs. */
 export interface CitationRecord {
-	/** The grounding item; for `unsurfaced`, the path itself. */
+	/** The grounding item (for a docs chunk, the supporting fragment); for `unsurfaced`, the path itself. */
 	itemId: string;
 	source: GroundingSourceId;
 	match: CitationMatch;
 	path?: string;
-	quote?: string;
+	/** The cited resource, when the item indexes one (a docs chunk's page). */
+	resourceKey?: string;
 	answerStart?: number;
 	answerEnd?: number;
 	/** `unsurfaced` only: the path does exist in the catalog (recalled, not grounded) vs. not at all. */

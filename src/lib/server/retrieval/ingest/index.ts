@@ -7,7 +7,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { getActiveProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { contentHash, derivationKey } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
-import { claimGraphWrite, recordGraphMirror } from '#lib/server/db/retrieval/mutations.ts';
+import { claimGraphWrite, recordGraphMirror, reopenFailedGraphWrite } from '#lib/server/db/retrieval/mutations.ts';
 import { chunk, document } from '#lib/server/db/schema/retrieval/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { graphConfigured } from '#lib/server/graph/index.ts';
@@ -29,10 +29,10 @@ import { generateEmbeddings } from '../embed';
 import { RetrievalError } from '../errors';
 import { chunkingInput } from '../plan';
 import { retireDocuments, settleGraphCleanup } from '../retirement';
-import type { DocumentSource, IngestableDocument, IngestResult } from '../types';
+import type { DocumentSource, IngestableDocument, IngestResult, RawChunk } from '../types';
 import { addContextPrefixes } from './contextual-prep';
 import { extractEntitiesFromSections } from './entity-extract';
-import { storeChunkStructure, storeEntitiesAndRelationships } from './graph-store';
+import { storeChunkNodes, storeEntitiesAndRelationships } from './graph-store';
 
 type IngestEmitFn = (event: IngestEvent) => void;
 
@@ -102,14 +102,49 @@ export async function ingest(doc: IngestableDocument, onEvent?: IngestEmitFn): P
 	return runIngest(doc, await planIngest(doc), onEvent);
 }
 
+/** The stored copy a re-derivation decision reads: what it was asked to be, and how it went. */
+export interface StoredDerivation {
+	id: string;
+	derivationKey: string | null;
+	derivationOutcome: 'complete' | 'degraded' | null;
+	graphMirror: string | null;
+}
+
 /**
- * Re-derive a document only when its derivation key moved. Same content, title, chunker,
- * embedding model and context model produce the same chunks, so re-embedding them is
- * quota spent for nothing. Returns null when the stored copy is already current.
+ * What a stored copy needs (R-2, R-12): nothing (`current`), a full derivation (`derive`: the
+ * inputs moved, the copy is degraded, or there is no ready copy), or only its graph again
+ * (`derive_graph`: the chunks are current but the graph derivation failed). The key holds the
+ * intended inputs only; the outcome never enters it, so it decides nothing about execution.
+ * A legacy copy's unknown outcome (null) is not re-derived for its own sake: that would spend
+ * the whole corpus's embeddings to learn nothing; its next input change derives it.
  */
-export async function ingestIfChanged(doc: IngestableDocument, storedKey: string | null): Promise<IngestResult | null> {
+export function derivationDecision(
+	stored: StoredDerivation | null,
+	plannedKey: string,
+): 'current' | 'derive' | 'derive_graph' {
+	if (!stored || stored.derivationKey === null || stored.derivationKey !== plannedKey) return 'derive';
+	if (stored.derivationOutcome === 'degraded') return 'derive';
+	if (stored.graphMirror === 'failed') return 'derive_graph';
+	return 'current';
+}
+
+/**
+ * Re-derive a document only when it needs it (`derivationDecision`). Same content, title,
+ * chunker, embedding model and context model produce the same chunks, so re-embedding them is
+ * quota spent for nothing. Returns null when the stored copy is already current. `stored` is
+ * the READY copy (an errored ingest also stored its key, and matching it would skip its retry).
+ */
+export async function ingestIfChanged(
+	doc: IngestableDocument,
+	stored: StoredDerivation | null,
+): Promise<IngestResult | null> {
 	const plan = await planIngest(doc);
-	if (storedKey !== null && storedKey === plan.derivationKey) return null;
+	const decision = derivationDecision(stored, plan.derivationKey);
+	if (decision === 'current') return null;
+	if (decision === 'derive_graph' && stored) {
+		const retried = await retryGraphDerivation(stored.id);
+		if (retried) return retried;
+	}
 	return runIngest(doc, plan, undefined);
 }
 
@@ -159,10 +194,11 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		// 3. Add context prefixes to child chunks
 		emit(onEvent, 'contextual_prep', 'active');
 		const ctxStart = performance.now();
-		const contextualizedChildren = await addContextPrefixes(chatModel, doc.title, children);
+		const prepared = await addContextPrefixes(chatModel, doc.title, children);
+		const contextualizedChildren = prepared.chunks;
 		emit(onEvent, 'contextual_prep', 'done', {
 			durationMs: Math.round(performance.now() - ctxStart),
-			detail: { childrenProcessed: contextualizedChildren.length },
+			detail: { childrenProcessed: contextualizedChildren.length, fellBack: prepared.fellBack },
 		});
 
 		// 4. Generate embeddings for all child chunks (batch)
@@ -244,6 +280,9 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 				.update(document)
 				.set({
 					status: 'ready',
+					// What actually happened, beside what was asked (the key): a prefix the model
+					// did not write makes the copy usable but degraded, and the next run derives again.
+					derivationOutcome: prepared.fellBack > 0 ? 'degraded' : 'complete',
 					totalChunks: allChunks.length,
 					totalTokens,
 					updatedAt: new Date(),
@@ -263,66 +302,15 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { chunks: allChunks.length, totalTokens },
 		});
 
-		// 6. Store chunk structure in Neo4j (only for a corpus with a graph consumer). Each
-		// write phase first claims the write lease, which only a LIVE document grants: once the
-		// document is retired the writer writes nothing more, and whatever it wrote before is
-		// settled through the cleanup obligation (`settleMirror`).
-		let entityCount = 0;
-		if (mirrored)
-			try {
-				if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
-				emit(onEvent, 'graph_mirror', 'active');
-				const mirrorStart = performance.now();
-				await storeChunkStructure(documentId, parents, contextualizedChildren, ownerId);
-				emit(onEvent, 'graph_mirror', 'done', {
-					durationMs: Math.round(performance.now() - mirrorStart),
-					detail: { parents: parents.length, children: contextualizedChildren.length },
-				});
-
-				// 7. Extract entities from parent chunks and store in Neo4j
-				emit(onEvent, 'entity_extract', 'active');
-				const entStart = performance.now();
-				const extraction = await extractEntitiesFromSections(
-					parents.map((p) => p.content),
+		// 6–7. The graph derivation (only for a corpus with a graph consumer), recorded apart from
+		// the document's own outcome: a failed or partial graph is `failed`, never `written`.
+		const entityCount = mirrored
+			? await deriveGraph(
+					{ documentId, ownerId, sections: parents.map((p) => p.content), chunks: contextualizedChildren },
 					chatModel,
-				);
-
-				const chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }> = [];
-				for (const child of contextualizedChildren) {
-					for (const entity of extraction.entities) {
-						if (child.content.toLowerCase().includes(entity.name.toLowerCase())) {
-							chunkEntityMap.push({
-								chunkPgId: child.id,
-								entityName: entity.name,
-								confidence: 0.8,
-							});
-						}
-					}
-				}
-
-				// The extraction is a model call and may outlast the first lease: claim again.
-				if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
-				const graphResult = await storeEntitiesAndRelationships(documentId, extraction, chunkEntityMap, ownerId);
-				entityCount = graphResult.entityCount;
-				emit(onEvent, 'entity_extract', 'done', {
-					durationMs: Math.round(performance.now() - entStart),
-					detail: { entities: entityCount, relationships: extraction.relationships.length },
-				});
-				await settleMirror(documentId, 'written');
-			} catch (err) {
-				// Graph storage is non-critical for answering, but its outcome is recorded: a failed
-				// write may have left data behind, and retirement must still find and remove it.
-				await settleMirror(documentId, 'failed');
-				if (err instanceof IngestWithdrawn) throw err;
-				// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
-				console.error(`[retrieval:ingest] Neo4j storage failed ${describeFailure(err)}`);
-				emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
-				emit(onEvent, 'entity_extract', 'skipped');
-			}
-		else {
-			emit(onEvent, 'graph_mirror', 'skipped');
-			emit(onEvent, 'entity_extract', 'skipped');
-		}
+					onEvent,
+				)
+			: (emit(onEvent, 'graph_mirror', 'skipped'), emit(onEvent, 'entity_extract', 'skipped'), 0);
 
 		const durationMs = Math.round(performance.now() - start);
 		const result: IngestResult = {
@@ -362,6 +350,115 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 
 		throw err;
 	}
+}
+
+/** One document's graph derivation inputs: its sections and the chunks mentions anchor on. */
+interface GraphDerivation {
+	documentId: string;
+	ownerId: string;
+	sections: string[];
+	chunks: Array<Pick<RawChunk, 'id' | 'level' | 'content'>>;
+}
+
+/** The graph derivation did not produce every section's extraction: never recorded as written. */
+class GraphDerivationIncomplete extends Error {}
+
+/**
+ * Derive one document's graph: chunk nodes, then entities, relationships and mentions. Each
+ * write phase first claims the write lease, which only a LIVE document grants: once the
+ * document is retired the writer writes nothing more, and whatever it wrote before is settled
+ * through the cleanup obligation (`settleMirror`). Returns the entity count; a failure is
+ * recorded as `failed` (retryable from the stored chunks, `retryGraphDerivation`) and swallowed,
+ * because the graph is not needed to answer.
+ */
+async function deriveGraph(
+	input: GraphDerivation,
+	chatModel: LanguageModel | null,
+	onEvent?: IngestEmitFn,
+): Promise<number> {
+	const { documentId, ownerId } = input;
+	try {
+		if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
+		emit(onEvent, 'graph_mirror', 'active');
+		const mirrorStart = performance.now();
+		await storeChunkNodes(documentId, input.chunks, ownerId);
+		emit(onEvent, 'graph_mirror', 'done', {
+			durationMs: Math.round(performance.now() - mirrorStart),
+			detail: { chunks: input.chunks.length },
+		});
+
+		emit(onEvent, 'entity_extract', 'active');
+		const entStart = performance.now();
+		const extraction = await extractEntitiesFromSections(input.sections, chatModel);
+		// A section the model failed on leaves the graph partial: nothing of it is published as
+		// derived, and the document stays retryable.
+		if (extraction.failedSections > 0) throw new GraphDerivationIncomplete();
+
+		const chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }> = [];
+		for (const c of input.chunks) {
+			for (const entity of extraction.entities) {
+				if (c.content.toLowerCase().includes(entity.name.toLowerCase())) {
+					chunkEntityMap.push({ chunkPgId: c.id, entityName: entity.name, confidence: 0.8 });
+				}
+			}
+		}
+
+		// The extraction is a model call and may outlast the first lease: claim again.
+		if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
+		const graphResult = await storeEntitiesAndRelationships(documentId, extraction, chunkEntityMap, ownerId);
+		emit(onEvent, 'entity_extract', 'done', {
+			durationMs: Math.round(performance.now() - entStart),
+			detail: { entities: graphResult.entityCount, relationships: extraction.relationships.length },
+		});
+		await settleMirror(documentId, 'written');
+		return graphResult.entityCount;
+	} catch (err) {
+		// A failed write may have left data behind: retirement must still find and remove it.
+		await settleMirror(documentId, 'failed');
+		if (err instanceof IngestWithdrawn) throw err;
+		// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
+		const what = err instanceof GraphDerivationIncomplete ? 'entity extraction incomplete' : describeFailure(err);
+		console.error(`[retrieval:ingest] graph derivation failed ${what}`);
+		emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
+		emit(onEvent, 'entity_extract', 'skipped');
+		return 0;
+	}
+}
+
+/**
+ * Derive the graph again for a live, ready document whose graph derivation failed, from the
+ * chunks Postgres already holds: no re-chunking, no re-embedding. Null when the document is not
+ * a live, ready graph document whose graph is `failed`.
+ */
+export async function retryGraphDerivation(documentId: string): Promise<IngestResult | null> {
+	const start = performance.now();
+	const [row] = await db
+		.select({ ownerId: document.userId, source: document.source, totalChunks: document.totalChunks })
+		.from(document)
+		.where(eq(document.id, documentId));
+	if (!row || !MIRRORED.has(row.source) || !graphConfigured()) return null;
+	if (!(await reopenFailedGraphWrite(documentId))) return null;
+	const rows = await db
+		.select({ id: chunk.id, level: chunk.level, content: chunk.content })
+		.from(chunk)
+		.where(eq(chunk.documentId, documentId))
+		.orderBy(chunk.position);
+	const registry = await loadProviderRegistry().catch(() => null);
+	const chatModel = (registry ? getActiveProvider(registry) : null)?.getInstance() ?? null;
+	const entityCount = await deriveGraph(
+		{
+			documentId,
+			ownerId: row.ownerId,
+			sections: rows.filter((c) => c.level === 'section').map((c) => c.content),
+			// The children mentions anchor on: the paragraph chunks the ingest wrote.
+			chunks: rows.flatMap((c) => (c.level === 'paragraph' ? [{ ...c, level: c.level }] : [])),
+		},
+		chatModel,
+	).catch((err: unknown) => {
+		if (err instanceof IngestWithdrawn) return 0;
+		throw err;
+	});
+	return { documentId, chunkCount: row.totalChunks, entityCount, durationMs: Math.round(performance.now() - start) };
 }
 
 /**

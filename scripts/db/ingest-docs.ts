@@ -8,7 +8,7 @@
  *
  *   podman exec -it v10r bun run scripts/db/ingest-docs.ts
  *
- * Design (mirrors scripts/db/catalog-sync.ts):
+ * Design:
  *   - Hand-rolls its OWN Neon pool + Gemini embedder from process.env — the app's
  *     retrieval `ingest()` / `embed.ts` reach `$app/env`, which exists only inside Vite.
  *   - Reuses the Vite-free `planChunks` (the SAME hierarchical section/paragraph
@@ -39,13 +39,21 @@ import { neonConfig, Pool } from '@neondatabase/serverless';
 import { APICallError, embedMany, RetryError } from 'ai';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/neon-serverless';
+import { resourceKey } from '../../src/lib/search/resource-key';
 import { EMBEDDING_UNAVAILABLE_MESSAGES, resolveEmbeddingConnection } from '../../src/lib/server/ai/connections';
 import { listProviderConnections } from '../../src/lib/server/db/ai/provider-connections';
 import { contentHash, derivationKey } from '../../src/lib/server/db/content-hash';
 import * as schema from '../../src/lib/server/db/schema';
-import { deriveTitle, isBlocked, parseFrontmatter, slugify } from '../../src/lib/server/docs/doc-filter';
+import {
+	deriveTitle,
+	docsRoute,
+	GENERATED_DOCS_SECTIONS,
+	isBlocked,
+	parseFrontmatter,
+} from '../../src/lib/server/docs/doc-filter';
 import { buildOverviewBody } from '../../src/lib/server/docs/overview-body';
 import { chunkingInput, planChunks } from '../../src/lib/server/retrieval/plan';
+import { PROJECT_DOCS_COLLECTION_ID, SYSTEM_DOCS_USER_ID } from '../../src/lib/server/retrieval-shared/corpus-identity';
 import {
 	CHUNK_OVERLAP,
 	EMBEDDING_DIMENSIONS,
@@ -59,11 +67,9 @@ import { tryParseKeyRing } from '../../src/lib/server/security/aes-gcm';
 
 neonConfig.poolQueryViaFetch = true;
 
-// Embedding model + chunk-sizing constants come from the Vite-free embed-config leaf
-// (imported above) — the single source of truth shared with the app. Only docs-corpus
-// identity + the batch/rate-limit knobs are local to this script.
-const SYSTEM_DOCS_USER_ID = 'system-docs';
-const PROJECT_DOCS_COLLECTION_ID = 'project-docs';
+// Embedding model, chunk sizing and the docs corpus's owner and collection come from the
+// Vite-free `retrieval-shared` leaves (imported above), shared with the app. Only the
+// batch/rate-limit knobs are local to this script.
 const EMBED_BATCH = 32;
 // Gemini free-tier embeddings cap at 100 requests/minute — pace safely under it.
 const MAX_EMBED_PER_MIN = 90;
@@ -116,11 +122,11 @@ const vecLiteral = (v: number[]) => `[${v.join(',')}]`;
 const DOCS_ROOT = fileURLToPath(new URL('../../docs', import.meta.url));
 const WORKFLOWS_ROOT = fileURLToPath(new URL('../../content/workflows', import.meta.url));
 /**
- * The tutorial locale that enters the corpus. One language keeps the corpus free of three
+ * The corpus's language: the docs are English, and so is the tutorial locale that enters it. One language keeps the corpus free of three
  * copies of every passage; the embedding model matches a German or Russian question to it,
  * and Vely answers in the reader's language anyway.
  */
-const WORKFLOW_CORPUS_LOCALE = 'en';
+const CORPUS_LOCALE = 'en';
 
 // Docs that render for humans at /docs but must NOT enter the chatbot corpus —
 // planned-but-unbuilt designs the assistant would otherwise assert as live code.
@@ -156,6 +162,8 @@ const RETRIEVAL_ONLY_BLOCK = new Set<string>([
 interface DocFile {
 	sourcePath: string; // docs/…/x.md
 	docsPath: string; // /docs/section/slug or /workflows/slug  (== quick-search record path)
+	/** The canonical resource key of that page (`#lib/search/resource-key.ts`). */
+	resourceKey: string;
 	title: string;
 	body: string;
 	raw: string;
@@ -198,14 +206,11 @@ function buildDocFile(absPath: string): DocFile | null {
 	const sourcePath = `docs/${relative(DOCS_ROOT, absPath).split('\\').join('/')}`;
 	if (isBlocked(sourcePath, RETRIEVAL_ONLY_BLOCK)) return null;
 
-	const parts = sourcePath.split('/');
-	const sectionDir = parts[1];
-	// `pattern-library` is generated from the registry and stays out (`PATTERN_PAGES_DOCS_PATH`,
-	// retrieval/config.ts):
-	// the delete-not-seen reconcile below retires the copies an earlier run embedded.
-	const section =
-		sectionDir === 'foundation' || sectionDir === 'blueprint' || sectionDir === 'stack' ? sectionDir : null;
-	if (!section) return null;
+	// The page the file renders at, by the /docs manifest's own rule. A generated section
+	// (`pattern-library`, built from the registry) stays out (R-3): the delete-not-seen
+	// reconcile below retires the copies an earlier run embedded.
+	const route = docsRoute(sourcePath);
+	if (!route || GENERATED_DOCS_SECTIONS.has(route.section)) return null;
 
 	const raw = readFileSync(absPath, 'utf8');
 	const { frontmatter, body } = parseFrontmatter(raw);
@@ -217,10 +222,7 @@ function buildDocFile(absPath: string): DocFile | null {
 		return null;
 	}
 
-	const fileBase = parts[parts.length - 1].replace(/\.md$/, '');
-	const slug = section === 'blueprint' ? parts.slice(2).join('/').replace(/\.md$/, '') : slugify(fileBase);
-
-	return { sourcePath, docsPath: `/docs/${section}/${slug}`, title, body, raw };
+	return { sourcePath, docsPath: route.path, resourceKey: resourceKey('doc', route.path), title, body, raw };
 }
 
 /**
@@ -235,7 +237,7 @@ function listWorkflowTutorials(): DocFile[] {
 		if (!statSync(categoryDir).isDirectory()) continue;
 		for (const slug of readdirSync(categoryDir)) {
 			if (!statSync(join(categoryDir, slug)).isDirectory()) continue;
-			const absPath = join(categoryDir, slug, `${WORKFLOW_CORPUS_LOCALE}.md`);
+			const absPath = join(categoryDir, slug, `${CORPUS_LOCALE}.md`);
 			let raw: string;
 			try {
 				raw = readFileSync(absPath, 'utf8');
@@ -249,8 +251,9 @@ function listWorkflowTutorials(): DocFile[] {
 				continue;
 			}
 			out.push({
-				sourcePath: `content/workflows/${category}/${slug}/${WORKFLOW_CORPUS_LOCALE}.md`,
+				sourcePath: `content/workflows/${category}/${slug}/${CORPUS_LOCALE}.md`,
 				docsPath: `/workflows/${slug}`,
+				resourceKey: resourceKey('page', `/workflows/${slug}`),
 				title,
 				body,
 				raw,
@@ -390,11 +393,12 @@ async function insertDoc(doc: KeyedDoc): Promise<number> {
 	const totalTokens = parents.reduce((s, p) => s + p.tokenCount, 0) + children.reduce((s, c) => s + c.tokenCount, 0);
 	await db.execute(sql`
 		INSERT INTO retrieval.document (
-			id, user_id, title, source, source_uri, status, total_chunks, total_tokens, content_hash, derivation_key,
-			graph_mirror
+			id, user_id, title, source, source_uri, resource_key, locale, status, total_chunks, total_tokens,
+			content_hash, derivation_key, derivation_outcome, graph_mirror
 		)
-		VALUES (${docId}, ${SYSTEM_DOCS_USER_ID}, ${doc.title}, 'docs', ${doc.docsPath}, 'ready',
-			${totalChunks}, ${totalTokens}, ${doc.rawHash}, ${doc.derivationKey}, 'skipped')
+		VALUES (${docId}, ${SYSTEM_DOCS_USER_ID}, ${doc.title}, 'docs', ${doc.docsPath}, ${doc.resourceKey},
+			${CORPUS_LOCALE}, 'ready', ${totalChunks}, ${totalTokens}, ${doc.rawHash}, ${doc.derivationKey},
+			'complete', 'skipped')
 	`);
 
 	// Parents: section-level context containers — no embedding, no prefix. They surface
@@ -433,6 +437,14 @@ async function insertDoc(doc: KeyedDoc): Promise<number> {
 }
 
 const PROJECT_MAP_ID = 'map_project_docs';
+/** Version of the map's own transform (`buildOverviewBody`); bump when it changes what it writes. */
+const CORPUS_MAP_TRANSFORM = 'corpus-map@1';
+
+/** The map's derivation key over its contributing documents, independent of their order. */
+function corpusMapKey(files: KeyedDoc[]): Promise<string> {
+	const contributions = files.map((f) => `${f.resourceKey}=${f.derivationKey}`).sort();
+	return derivationKey(CORPUS_MAP_TRANSFORM, contributions);
+}
 const PROJECT_MAP_TITLE = 'Velociraptor (v10r) — Documentation Map';
 
 /**
@@ -440,13 +452,24 @@ const PROJECT_MAP_TITLE = 'Velociraptor (v10r) — Documentation Map';
  * `<project-overview>` for broad questions ("what is v10r", "how do I use it"). A
  * deterministic body (no LLM, no embedding): one row per collection, replaced in place.
  */
-async function writeProjectMap(files: DocFile[]): Promise<void> {
+async function writeProjectMap(files: KeyedDoc[]): Promise<void> {
+	// Identity of the map: the documents it was built from, each by resource and derivation (R-8,
+	// P-22). An unchanged set leaves the stored map as it is, so `built_at` says when it last moved.
+	const key = await corpusMapKey(files);
+	const current = await db.execute<{ derivationKey: string | null }>(sql`
+		SELECT derivation_key AS "derivationKey" FROM retrieval.corpus_map WHERE collection_id = ${PROJECT_DOCS_COLLECTION_ID}
+	`);
+	if (current.rows[0]?.derivationKey === key) {
+		console.log('[ingest-docs] project docs corpus map current.');
+		return;
+	}
 	const body = buildOverviewBody(files);
 	await db.execute(sql`
-		INSERT INTO retrieval.corpus_map (id, user_id, collection_id, title, body, built_at)
-		VALUES (${PROJECT_MAP_ID}, ${SYSTEM_DOCS_USER_ID}, ${PROJECT_DOCS_COLLECTION_ID}, ${PROJECT_MAP_TITLE}, ${body}, now())
+		INSERT INTO retrieval.corpus_map (id, user_id, collection_id, title, body, derivation_key, built_at)
+		VALUES (${PROJECT_MAP_ID}, ${SYSTEM_DOCS_USER_ID}, ${PROJECT_DOCS_COLLECTION_ID}, ${PROJECT_MAP_TITLE}, ${body}, ${key}, now())
 		ON CONFLICT (collection_id) DO UPDATE
-			SET id = EXCLUDED.id, user_id = EXCLUDED.user_id, title = EXCLUDED.title, body = EXCLUDED.body, built_at = now()
+			SET id = EXCLUDED.id, user_id = EXCLUDED.user_id, title = EXCLUDED.title, body = EXCLUDED.body,
+				derivation_key = EXCLUDED.derivation_key, built_at = now()
 	`);
 	console.log(`[ingest-docs] project docs corpus map written (${files.length} docs mapped).`);
 }

@@ -46,7 +46,7 @@ site-awareness is the chatbot's mirror of it, and the surface split stays clean.
 
 A showcase's `page.route.id`, after the server strips the `[[locale=locale]]` and
 `(public)`/`(group)` segments, **is exactly the catalog key** that
-`catalog-projection.ts` already maps to `{ title, description, kind }`. So three things
+the showcase registry (`#lib/showcases/catalog/registry.ts`) already maps to a title and description. So three things
 that looked like separate problems are the same string:
 
 - **the safe thing to send** (a route *template* — structurally id-free),

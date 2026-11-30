@@ -1,3 +1,4 @@
+import { resourcePath } from '#lib/search/resource-key.ts';
 import { redactCredentials } from '#lib/security/credential-shapes.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RetrievalStepEvent, StepDetail } from '#lib/types/retrieval-trace.ts';
@@ -220,8 +221,14 @@ export function contextChunkCut(result: RetrievalResult, maxChars = MAX_CONTEXT_
 	return result.chunks.length;
 }
 
+/**
+ * One passage of the prompt block: its title and, for a chunk of a public resource, the page it
+ * supports, so a path the answer names from the passage is a citation the turn can verify (R-11).
+ */
 function formatContextChunk(c: RetrievalResult['chunks'][number], index: number): string {
-	return `[${index + 1}] ${escapeXmlText(c.documentTitle)}\n${escapeXmlText(c.content)}`;
+	const path = c.resourceKey ? resourcePath(c.resourceKey) : null;
+	const head = path ? `${escapeXmlText(c.documentTitle)} (${escapeXmlText(path)})` : escapeXmlText(c.documentTitle);
+	return `[${index + 1}] ${head}\n${escapeXmlText(c.content)}`;
 }
 
 function formatContextChunks(chunks: RetrievalResult['chunks']): string {

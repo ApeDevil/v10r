@@ -1,4 +1,5 @@
 import { cypher } from '#lib/server/graph/index.ts';
+import { graphLabels } from '#lib/server/graph/schema.ts';
 import { ensureConstraints } from './constraints';
 
 /**
@@ -8,7 +9,7 @@ import { ensureConstraints } from './constraints';
  */
 export async function reseedGraph(): Promise<void> {
 	// 1. Clear all existing data
-	await cypher('MATCH (n) WHERE n:Layer OR n:Technology OR n:Concept OR n:Showcase DETACH DELETE n');
+	await cypher('MATCH (n) WHERE any(l IN labels(n) WHERE l IN $demo) DETACH DELETE n', { demo: graphLabels('demo') });
 
 	// 2. Ensure constraints + indexes exist
 	await ensureConstraints();

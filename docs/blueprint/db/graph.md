@@ -326,7 +326,7 @@ export async function setNextPage(
 
 ## Seed Data
 
-> **Illustrative.** There is no `scripts/seed-graph.ts`; the live graph is seeded by the catalog-sync flow. The block below shows the shape of a seed, not a shipped script.
+> **Illustrative.** There is no `scripts/seed-graph.ts`; the live graphs are the retrieval graph (written by ingest) and the demo graph (`showcases/graph/seed.ts`); their vocabulary is `src/lib/server/graph/schema.ts`. The block below shows the shape of a seed, not a shipped script.
 
 ```typescript
 // Example only — call cypher() per statement; there is no getSession/closeDriver.

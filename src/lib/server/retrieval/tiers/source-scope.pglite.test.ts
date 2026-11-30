@@ -24,6 +24,7 @@ const { searchContextual } = await import('./contextual');
 const { searchParentChild } = await import('./parent-child');
 const { db } = await import('#lib/server/db/index.ts');
 const { SYSTEM_DOCS_USER_ID } = await import('../config');
+const { resourceKey } = await import('#lib/search/resource-key.ts');
 
 const OWNER = makeUser({ id: 'user-scope' });
 const OTHER = makeUser({ id: 'user-other' });
@@ -43,6 +44,7 @@ async function seed(
 	source: 'desk' | 'upload' | 'docs',
 	deletedAt: Date | null = null,
 	sourceUri?: string,
+	key?: string,
 ) {
 	await db.insert(document).values({
 		id: `doc_${id}`,
@@ -50,6 +52,7 @@ async function seed(
 		title: `Doc ${id}`,
 		source,
 		sourceUri: sourceUri ?? (source === 'desk' ? `desk_file_${id}` : null),
+		resourceKey: key ?? (source === 'docs' && sourceUri ? resourceKey('doc', sourceUri) : null),
 		contentHash: `h_${id}`,
 		status: 'ready',
 		deletedAt,
@@ -96,6 +99,17 @@ describe('sourceScope in the tier SQL', () => {
 		await db.insert(user).values(makeUser({ id: SYSTEM_DOCS_USER_ID }));
 		await seed('guide', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/blueprint/state');
 		await seed('pattern', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/pattern-library/sveltekit-hooks');
+		// Each representation on its own: a row whose page path alone names a pattern page
+		// (the legacy representation, the only one before M8), and one whose resource key alone does.
+		await seed(
+			'legacy',
+			SYSTEM_DOCS_USER_ID,
+			'docs',
+			null,
+			'/docs/pattern-library/query-budget',
+			'doc:/docs/blueprint/unrelated',
+		);
+		await seed('keyed', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/blueprint/moved', 'doc:/docs/pattern-library/retry');
 	});
 	afterAll(async () => {
 		await testClient?.close();
@@ -111,6 +125,14 @@ describe('sourceScope in the tier SQL', () => {
 		const hits = await searchContextual('budget total', QUERY, 10, OWNER.id);
 		const docs = new Set(hits.map((h) => h.documentId));
 		expect(docs).toEqual(new Set(['doc_desk1', 'doc_desk2', 'doc_upload', 'doc_gone']));
+	});
+
+	it('a docs hit carries its resource key beside its page path', async () => {
+		const hits = await searchContextual('budget total', QUERY, 10, SYSTEM_DOCS_USER_ID);
+		expect(hits.find((h) => h.chunkId === 'chk_guide')).toMatchObject({
+			sourceUri: '/docs/blueprint/state',
+			resourceKey: 'doc:/docs/blueprint/state',
+		});
 	});
 
 	it('tier 1 carries each hit’s place in its document — parent, level, position, hash, source uri', async () => {
@@ -133,7 +155,7 @@ describe('sourceScope in the tier SQL', () => {
 		expect(docs).toEqual(new Set(['doc_desk1', 'doc_desk2']));
 	});
 
-	it('the system docs corpus never returns a generated pattern page an older ingest left behind (R-3)', async () => {
+	it('the system docs corpus never returns a generated pattern page an older ingest left behind, by path or by resource key (R-3)', async () => {
 		for (const hits of [
 			await searchContextual('budget total', QUERY, 10, SYSTEM_DOCS_USER_ID),
 			await searchParentChild(QUERY, 10, SYSTEM_DOCS_USER_ID),

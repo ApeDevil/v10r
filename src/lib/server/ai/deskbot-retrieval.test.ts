@@ -97,7 +97,7 @@ describe('syncDeskFileToRetrieval', () => {
 				userId: USER,
 				stillWanted: expect.any(Function),
 			},
-			'k_old',
+			expect.objectContaining({ id: 'doc_old', derivationKey: 'k_old' }),
 		);
 		// Replacement retires every other copy of the source, not only the one read before.
 		expect(mockRetire).toHaveBeenCalledWith({ ownerId: USER, sourceUri: 'desk_file_fil_1', keepDocumentId: 'doc_new' });

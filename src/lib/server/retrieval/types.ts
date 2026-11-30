@@ -1,4 +1,5 @@
 import type { EmbeddingConnection } from '#lib/server/ai/index.ts';
+import type { documentSourceEnum } from '#lib/server/db/schema/retrieval/document.ts';
 import type { ChunkLevel } from '#lib/types/turn-trace.ts';
 
 /** A retrieved chunk with relevance metadata */
@@ -11,15 +12,18 @@ export interface RankedChunk {
 	source: 'vector' | 'bm25' | 'graph';
 	tier: 1 | 2 | 3;
 	/**
-	 * The chunk's place in its document and the document's canonical path — carried so a
-	 * turn can record where a candidate came from without a second read. Tier 1 fills them;
-	 * the parent-child and graph tiers do not yet.
+	 * The chunk's place in its document, the document's source location and the public
+	 * resource it indexes — carried so a turn can record where a candidate came from and what
+	 * it can cite without a second read. Tier 1 fills them; the parent-child and graph tiers
+	 * do not yet. The chunk is the supporting fragment, the document the indexed copy, the
+	 * resource key the cited thing (R-5, R-11).
 	 */
 	parentId?: string | null;
 	level?: ChunkLevel;
 	position?: number;
 	contentHash?: string;
 	sourceUri?: string | null;
+	resourceKey?: string | null;
 }
 
 /** What the retrieval retrieval system returns */
@@ -66,8 +70,8 @@ export interface RetrievalOptions {
 	embeddingConnection?: EmbeddingConnection;
 }
 
-/** Where a retrieval document came from — mirrors `retrieval.document.source`. */
-export type DocumentSource = 'upload' | 'web' | 'text' | 'api' | 'docs' | 'desk';
+/** Where a retrieval document came from: `retrieval.document.source`'s own values. */
+export type DocumentSource = (typeof documentSourceEnum.enumValues)[number];
 
 /** Input for the ingestion pipeline */
 export interface IngestableDocument {

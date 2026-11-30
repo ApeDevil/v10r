@@ -35,33 +35,6 @@ export async function batchCreateChunks(
 	);
 }
 
-/** Batch-create HAS_CHILD edges between parent and child chunks. */
-export async function batchCreateHasChild(
-	edges: Array<{ parentPgId: string; childPgId: string; position: number }>,
-): Promise<void> {
-	if (edges.length === 0) return;
-	await cypher(
-		`UNWIND $edges AS e
-		 MATCH (p:Chunk {pgId: e.parentPgId})
-		 MATCH (c:Chunk {pgId: e.childPgId})
-		 MERGE (p)-[r:HAS_CHILD]->(c)
-		 ON CREATE SET r.position = e.position`,
-		{ edges },
-	);
-}
-
-/** Batch-create NEXT_CHUNK edges for sequential ordering. */
-export async function batchCreateNextChunk(edges: Array<{ fromPgId: string; toPgId: string }>): Promise<void> {
-	if (edges.length === 0) return;
-	await cypher(
-		`UNWIND $edges AS e
-		 MATCH (a:Chunk {pgId: e.fromPgId})
-		 MATCH (b:Chunk {pgId: e.toPgId})
-		 MERGE (a)-[:NEXT_CHUNK]->(b)`,
-		{ edges },
-	);
-}
-
 /**
  * Batch-create entities, relationships, and mentions for a document.
  *

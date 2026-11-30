@@ -221,8 +221,9 @@ canonical writes → source of truth → projection → optimized read model →
 ```
 
 **Where v10r already does this.** `analytics.aggregates` (rollups the dashboards read instead
-of scanning `analytics.events`), the Neo4j catalog projection built by `db:catalog-sync`, and
-the per-locale prerendered search index shards.
+of scanning `analytics.events`) and the per-locale prerendered search index shards. (A Neo4j
+catalog projection used to sit here; nothing read it, so Stage 8C removed it rather than keep a
+projection without a reader.)
 
 **Invariants.**
 
@@ -231,8 +232,7 @@ the per-locale prerendered search index shards.
 - A rebuild/recovery path exists.
 - Read models do not become accidental second sources of truth.
 
-**Implementation.** `src/lib/server/db/analytics/`, `src/lib/server/search/catalog-projection.ts`,
-`scripts/db/catalog-sync.ts`.
+**Implementation.** `src/lib/server/db/analytics/`, `src/routes/api/search-index/[locale]/+server.ts`.
 
 ## Query budget and hot-query proof
 

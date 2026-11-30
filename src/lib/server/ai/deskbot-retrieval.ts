@@ -100,7 +100,7 @@ export async function syncDeskFileToRetrieval(userId: string, fileId: string, ty
 			// Unpinned or deleted while this copy was derived: the copy is retired, not published.
 			stillWanted: () => isAiContextFile(fileId, userId),
 		},
-		existing?.status === 'ready' ? existing.derivationKey : null,
+		existing?.status === 'ready' ? existing : null,
 	).catch((err: unknown) => {
 		// Overtaken by an unpin or delete: the copy is already retired, nothing to report.
 		if (err instanceof RetrievalError && err.kind === 'withdrawn') return 'withdrawn' as const;

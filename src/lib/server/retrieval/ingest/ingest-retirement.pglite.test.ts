@@ -23,14 +23,24 @@ vi.mock('#lib/server/ai/index.ts', () => ({
 	loadProviderRegistry: async () => null,
 	getActiveProvider: () => null,
 }));
+const embedCalls = { count: 0 };
 vi.mock('#lib/server/retrieval/embed.ts', async () => {
 	const { EMBEDDING_DIMENSIONS } = await import('#lib/server/retrieval/config.ts');
 	return {
-		generateEmbeddings: async (texts: string[]) => texts.map(() => Array(EMBEDDING_DIMENSIONS).fill(0.01)),
+		generateEmbeddings: async (texts: string[]) => {
+			embedCalls.count++;
+			return texts.map(() => Array(EMBEDDING_DIMENSIONS).fill(0.01));
+		},
 	};
 });
+/** How many sections the fake extraction fails on (R-2: a partial extraction). */
+const extraction = { failedSections: 0 };
 vi.mock('#lib/server/retrieval/ingest/entity-extract.ts', () => ({
-	extractEntitiesFromSections: async () => ({ entities: [], relationships: [] }),
+	extractEntitiesFromSections: async () => ({
+		entities: [],
+		relationships: [],
+		failedSections: extraction.failedSections,
+	}),
 }));
 
 /** Graph fake: configured, and able to run a hook in the middle of the mirror write. */
@@ -45,15 +55,13 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 	batchCreateChunks: async () => {
 		await graphHooks.duringMirror?.();
 	},
-	batchCreateHasChild: async () => {},
-	batchCreateNextChunk: async () => {},
 	storeDocumentGraph: storeEntitiesAndRelationships,
 	deleteDocumentGraph,
 	documentGraphRemains: async () => ({ chunks: 0, entities: 0, relationships: 0 }),
 }));
 
 const { db } = await import('#lib/server/db/index.ts');
-const { ingest } = await import('./index');
+const { ingest, retryGraphDerivation, derivationDecision } = await import('./index');
 const { retireDocuments } = await import('../retirement');
 const { RetrievalError } = await import('../errors');
 
@@ -84,6 +92,8 @@ beforeEach(async () => {
 	await db.delete(user);
 	await db.insert(user).values({ id: OWNER, name: 'Racer', email: 'race@example.com' });
 	graphHooks.duringMirror = null;
+	extraction.failedSections = 0;
+	embedCalls.count = 0;
 	deleteDocumentGraph.mockClear();
 	storeEntitiesAndRelationships.mockClear();
 	vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -155,5 +165,59 @@ describe('an ingest overtaken by retirement', () => {
 		expect(deleteDocumentGraph).toHaveBeenCalledTimes(2);
 		expect(doc?.graphMirror).toBe('removed');
 		expect(await chunkCount()).toBe(0);
+	});
+});
+
+describe('derivation identity (R-2, R-12)', () => {
+	it('decides from the intended inputs, the outcome and the graph separately', () => {
+		const stored = { id: 'd', derivationKey: 'k', derivationOutcome: 'complete' as const, graphMirror: 'written' };
+		expect(derivationDecision(stored, 'k')).toBe('current');
+		expect(derivationDecision(stored, 'k2')).toBe('derive');
+		expect(derivationDecision(null, 'k')).toBe('derive');
+		expect(derivationDecision({ ...stored, derivationKey: null }, 'k')).toBe('derive');
+		expect(derivationDecision({ ...stored, derivationOutcome: 'degraded' }, 'k')).toBe('derive');
+		expect(derivationDecision({ ...stored, graphMirror: 'failed' }, 'k')).toBe('derive_graph');
+		// A legacy copy's unknown outcome is not re-embedded for its own sake.
+		expect(derivationDecision({ ...stored, derivationOutcome: null }, 'k')).toBe('current');
+	});
+
+	it('a partial entity extraction publishes the chunks but records the graph as failed, never written', async () => {
+		extraction.failedSections = 1;
+		const { documentId } = await ingest({
+			title: 'Up',
+			content: CONTENT,
+			sourcePath: 'up_1',
+			sourceType: 'upload',
+			userId: OWNER,
+		});
+		const [row] = await db
+			.select({ status: document.status, graphMirror: document.graphMirror, outcome: document.derivationOutcome })
+			.from(document)
+			.where(eq(document.id, documentId));
+		expect(row).toEqual({ status: 'ready', graphMirror: 'failed', outcome: 'complete' });
+		expect(storeEntitiesAndRelationships).not.toHaveBeenCalled();
+	});
+
+	it('an unchanged document whose graph failed derives its graph again from the stored chunks, without embedding', async () => {
+		extraction.failedSections = 1;
+		const { documentId } = await ingest({
+			title: 'Up',
+			content: CONTENT,
+			sourcePath: 'up_2',
+			sourceType: 'upload',
+			userId: OWNER,
+		});
+		extraction.failedSections = 0;
+		const embedsBefore = embedCalls.count;
+		const retried = await retryGraphDerivation(documentId);
+		expect(retried?.documentId).toBe(documentId);
+		expect(embedCalls.count).toBe(embedsBefore);
+		const [row] = await db
+			.select({ graphMirror: document.graphMirror })
+			.from(document)
+			.where(eq(document.id, documentId));
+		expect(row?.graphMirror).toBe('written');
+		// Nothing to retry on a written graph.
+		expect(await retryGraphDerivation(documentId)).toBeNull();
 	});
 });

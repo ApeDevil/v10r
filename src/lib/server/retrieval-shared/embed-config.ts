@@ -1,7 +1,7 @@
 /**
  * embed-config — the single source of truth for embedding model identity + chunk
  * sizing, shared by BOTH the in-app retrieval pipeline and the standalone Bun ingestion
- * scripts (scripts/db/ingest-docs.ts, scripts/db/catalog-sync.ts).
+ * scripts (scripts/db/ingest-docs.ts).
  *
  * It MUST stay dependency-free — no `#lib`, no `$app/env`, no `import.meta` — because the
  * Bun scripts import it by relative path and cannot resolve Vite aliases. The scripts

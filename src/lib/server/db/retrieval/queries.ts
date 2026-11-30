@@ -37,6 +37,8 @@ export async function getDocumentBySourcePath(sourceUri: string, userId: string)
 			updatedAt: document.updatedAt,
 			contentHash: document.contentHash,
 			derivationKey: document.derivationKey,
+			derivationOutcome: document.derivationOutcome,
+			graphMirror: document.graphMirror,
 			status: document.status,
 		})
 		.from(document)
@@ -137,7 +139,7 @@ export async function deskCorpusState(userId: string): Promise<DeskCorpusState> 
 
 export async function countCorpus(
 	userId: string,
-	source?: 'upload' | 'web' | 'text' | 'api' | 'docs' | 'desk',
+	source?: (typeof document.source.enumValues)[number],
 ): Promise<{ documents: number; chunks: number }> {
 	const [row] = await db
 		.select({

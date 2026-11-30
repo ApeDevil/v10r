@@ -26,6 +26,9 @@ export const corpusMap = retrievalSchema.table(
 		collectionId: text('collection_id').notNull(),
 		title: text('title').notNull(),
 		body: text('body').notNull(),
+		// derivationKey(corpus-map@N, the sorted resource keys and derivation keys of the documents
+		// it was built from): the map is current while that set is. Null = built before keys.
+		derivationKey: text('derivation_key'),
 		builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(t) => [

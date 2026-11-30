@@ -11,24 +11,11 @@ import type { DocumentSource } from './types';
 
 // Docs corpus (project documentation retrieval)
 
-/**
- * Reserved system user that owns every ingested project-documentation row. Each
- * The retrieval query hard-filters `user_id`, so docs must be owned by a real,
- * stable user id the orchestrator can substitute when querying the docs corpus.
- */
-export const SYSTEM_DOCS_USER_ID = 'system-docs';
-
-/** Reserved collection holding the project-documentation corpus (and its corpus map). */
-export const PROJECT_DOCS_COLLECTION_ID = 'project-docs';
-
-/**
- * Canonical path prefix of the generated pattern pages (`docs/pattern-library/`, built from the
- * registry). They render for humans at /docs but are not part of the docs corpus: an embedded
- * copy cannot follow the registry digest, so it would answer with obsolete pattern text
- * (finding R-3). Pattern questions go to the live registry tool (`search_pattern_library`). The
- * docs ingest leaves them out, and the docs read path refuses rows still carrying this path.
- */
-export const PATTERN_PAGES_DOCS_PATH = '/docs/pattern-library/';
+export {
+	PATTERN_PAGES_DOCS_PATH,
+	PROJECT_DOCS_COLLECTION_ID,
+	SYSTEM_DOCS_USER_ID,
+} from '../retrieval-shared/corpus-identity';
 
 /**
  * Corpora mirrored into Neo4j. A graph representation needs a consumer: tier 3 and the graph

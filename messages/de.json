@@ -2965,7 +2965,7 @@
 	"showcase_ai_orch_no_body": "Für diesen Eintrag ist kein Inhalt aufgezeichnet.",
 	"showcase_ai_orch_capped": "Das Ergebnis hatte {n} Zeichen; der Trace behält die ersten 8000, die das Modell gesehen hat.",
 	"showcase_ai_orch_drifted": "der Live-Inhalt passt nicht mehr zum aufgezeichneten Hash",
-	"showcase_ai_orch_match_gloss": "Ein Zitat ist ein String-Fakt, keine Kausalaussage: path — die Antwort nennt den Pfad des Eintrags; quote — eine wörtliche Passage; provider_source — das eigene Zitat des Providers; unsurfaced — ein Pfad, den nichts in diesem Turn erzeugt hat.",
+	"showcase_ai_orch_match_gloss": "Ein Zitat ist eine Zeichenketten-Tatsache, keine kausale Aussage: path — die Antwort nennt den Pfad eines Elements, das dieser Zug geliefert hat (bei einer Doku-Passage die Seite, die sie stützt); unsurfaced — ein Pfad, den in diesem Zug nichts geliefert hat.",
 	"showcase_ai_orch_known_yes": "der Pfad existiert im Katalog — erinnert, nicht fundiert",
 	"showcase_ai_orch_known_no": "der Pfad existiert nicht",
 	"showcase_ai_prompt_total": "{blocks} Blöcke · {chars} Zeichen wie gesendet",

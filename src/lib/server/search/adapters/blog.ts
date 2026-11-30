@@ -4,6 +4,7 @@
  * native (no fallback badge). Snippets come from `ts_headline`; we strip its
  * non-printing sentinels into plain text + highlight ranges (HTML-free).
  */
+import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchResult } from '#lib/search/types.ts';
 import { HL_START, HL_STOP, searchPublishedRevisions } from '#lib/server/blog/index.ts';
 
@@ -32,7 +33,7 @@ export async function searchBlog(query: string, locale: string, limit = 10): Pro
 	return hits.map((hit) => {
 		const { snippet, highlight } = parseHeadline(hit.headline);
 		return {
-			id: `blog:${hit.locale}:${hit.slug}`,
+			id: searchRecordId('blog', hit.locale, `/blog/${hit.slug}`),
 			surface: 'blog' as const,
 			title: hit.title,
 			icon: 'i-lucide-newspaper',

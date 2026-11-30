@@ -5871,7 +5871,8 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/graph/catalog.ts"
+					"path": "src/lib/server/retrieval/graph-reconciliation.ts",
+					"note": "Fail-closed Postgres/Neo4j inventory and reconciliation plan"
 				}
 			],
 			"invariants": [],
@@ -13651,7 +13652,7 @@
 			"tier": "light",
 			"title": "Screen read model",
 			"category": "velocity-data",
-			"summary": "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups, the Neo4j catalog projection, and the per-locale prerendered search shards.",
+			"summary": "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale prerendered search shards.",
 			"when_to_use": "Use when one screen repeatedly needs several tables, counts, permissions and aggregates at once. Not for a screen a direct query already answers.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -13674,8 +13675,8 @@
 					"note": "Rollups the dashboards read instead of scanning events"
 				},
 				{
-					"path": "src/lib/server/search/catalog-projection.ts",
-					"note": "The Neo4j catalog projection"
+					"path": "src/routes/api/search-index/[locale]/+server.ts",
+					"note": "The per-locale prerendered search shard"
 				}
 			],
 			"invariants": [],

@@ -1,59 +1,21 @@
 /**
  * Graph store: persist entities and relationships to Neo4j.
  */
-import {
-	batchCreateChunks,
-	batchCreateHasChild,
-	batchCreateNextChunk,
-	storeDocumentGraph,
-} from '#lib/server/graph/index.ts';
+import { batchCreateChunks, storeDocumentGraph } from '#lib/server/graph/index.ts';
 import type { RawChunk } from '../types';
 import type { ExtractionResult } from './entity-extract';
 
 /**
- * Store chunk structure in Neo4j (HAS_CHILD + NEXT_CHUNK edges).
+ * Mirror a document's chunks as `:Chunk` nodes, the anchors `MENTIONS` edges hang from.
+ * Chunk hierarchy and order stay in Postgres (`parent_id`, `position`), where tier 2 reads
+ * them; the graph carries no copy nobody reads (R-4/R-6).
  */
-export async function storeChunkStructure(
+export async function storeChunkNodes(
 	documentId: string,
-	parents: RawChunk[],
-	children: RawChunk[],
+	chunks: Array<Pick<RawChunk, 'id' | 'level'>>,
 	ownerId: string,
 ): Promise<void> {
-	// Batch all chunk nodes in one call
-	const allChunks = [...parents, ...children].map((c) => ({
-		pgId: c.id,
-		documentId,
-		level: c.level,
-		ownerId,
-	}));
-	await batchCreateChunks(allChunks);
-
-	// Batch HAS_CHILD edges
-	const hasChildEdges = children
-		.filter((c) => c.parentId)
-		.map((c) => ({
-			parentPgId: c.parentId ?? '',
-			childPgId: c.id,
-			position: c.position,
-		}));
-	await batchCreateHasChild(hasChildEdges);
-
-	// Batch NEXT_CHUNK edges (within same level)
-	const byLevel = new Map<string, RawChunk[]>();
-	for (const chunk of [...parents, ...children]) {
-		const group = byLevel.get(chunk.level) ?? [];
-		group.push(chunk);
-		byLevel.set(chunk.level, group);
-	}
-
-	const nextEdges: Array<{ fromPgId: string; toPgId: string }> = [];
-	for (const group of byLevel.values()) {
-		const sorted = group.sort((a, b) => a.position - b.position);
-		for (let i = 0; i < sorted.length - 1; i++) {
-			nextEdges.push({ fromPgId: sorted[i].id, toPgId: sorted[i + 1].id });
-		}
-	}
-	await batchCreateNextChunk(nextEdges);
+	await batchCreateChunks(chunks.map((c) => ({ pgId: c.id, documentId, level: c.level, ownerId })));
 }
 
 /**

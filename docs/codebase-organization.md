@@ -210,8 +210,6 @@ These are the reasons behind placements that otherwise look arbitrary.
 - **`server/retrieval-shared/embed-config.ts` is dependency-free** so standalone Bun ingest
   scripts can import it by relative path. Never re-declare those constants;
   `retrieval/config.ts` re-exports them so retrieval code has one place to look.
-- **`#lib/showcases/catalog/registry.ts` uses relative imports**, not `#lib`, so it stays
-  resolvable from `scripts/db/catalog-sync.ts` under bare Bun.
 - **`ai/connections.ts`, `db/ai/provider-connections.ts` and `security/aes-gcm.ts` are
   alias-free** for the same reason: the ingest and seed scripts read the administrator's saved
   Google connection through them by relative path, so the app and the scripts share one

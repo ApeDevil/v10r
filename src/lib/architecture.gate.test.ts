@@ -461,7 +461,6 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/desk/file-tree.ts -> blog/queries',
 	'src/lib/server/docs/loader.ts -> blog/pipeline',
 	'src/lib/server/docs/loader.ts -> blog/types',
-	'src/lib/server/graph/catalog.ts -> search/catalog-projection',
 	'src/lib/server/http/guards.ts -> auth/admin-ids',
 	'src/lib/server/imagemeta/extract.ts -> ai/budget',
 	'src/lib/server/imagemeta/extract.ts -> ai/pricing',

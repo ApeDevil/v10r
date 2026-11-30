@@ -2965,7 +2965,7 @@
 	"showcase_ai_orch_no_body": "No body recorded for this item.",
 	"showcase_ai_orch_capped": "The result was {n} chars; the trace keeps the first 8,000 the model saw.",
 	"showcase_ai_orch_drifted": "the live body no longer matches the recorded hash",
-	"showcase_ai_orch_match_gloss": "A citation is a string fact, not a causal claim: path — the answer names the item's path; quote — a verbatim span; provider_source — the provider's own citation; unsurfaced — a path nothing this turn produced.",
+	"showcase_ai_orch_match_gloss": "A citation is a string fact, not a causal claim: path — the answer names the path of an item this turn surfaced (for a docs passage, the page it supports); unsurfaced — a path nothing this turn produced.",
 	"showcase_ai_orch_known_yes": "the path exists in the catalog — recalled, not grounded",
 	"showcase_ai_orch_known_no": "the path does not exist",
 	"showcase_ai_prompt_total": "{blocks} blocks · {chars} chars as sent",

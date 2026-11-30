@@ -114,6 +114,27 @@ export async function claimGraphWrite(documentId: string, leaseMs: number): Prom
 }
 
 /**
+ * Reopen a live document's failed graph derivation for a retry: `failed` → `writing`, at a new
+ * generation. Only one caller wins (the row's own condition), and a retired document is never
+ * reopened, so the write fence holds for the retry as for the first write.
+ */
+export async function reopenFailedGraphWrite(documentId: string): Promise<boolean> {
+	const rows = await db
+		.update(document)
+		.set({ graphMirror: 'writing', graphGeneration: sql`${document.graphGeneration} + 1` })
+		.where(
+			and(
+				eq(document.id, documentId),
+				isNull(document.deletedAt),
+				eq(document.status, 'ready'),
+				eq(document.graphMirror, 'failed'),
+			),
+		)
+		.returning({ id: document.id });
+	return rows.length > 0;
+}
+
+/**
  * Record the outcome of a graph write and release the lease. On a live document the outcome is
  * the state. On a document retired during the write the obligation is (re)opened instead, at a
  * new generation, and false is returned: the write may have landed after a cleanup observed the
