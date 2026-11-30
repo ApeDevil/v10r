@@ -77,6 +77,8 @@ export type ProposedToolCall = {
 	rationale?: string;
 	/** Reviewed baseline; absent for creates. */
 	target?: ProposedTarget;
+	/** An external operation's own risk (`ExternalOperationRisk`), frozen with the step; absent for manifest tools. */
+	risk?: 'read' | 'write' | 'destructive';
 };
 
 export const agentProposal = aiSchema.table(

@@ -66,7 +66,6 @@ export {
 	type PeerCallResult,
 } from './peer-call';
 export {
-	audienceAdmits,
 	connectDirectoryPeer,
 	type DirectoryPeer,
 	directoryPeerOf,

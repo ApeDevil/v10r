@@ -924,6 +924,12 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					} else if (conversationId && approval.steps.length > 0 && !harnessMetadata.proposal) {
 						const goal = approval.goal ?? approval.steps.map((s) => s.action).join('; ');
 						const prepared = external.kind === 'one' ? external.prepared : null;
+						// The external step carries the operation's own risk (A-5); card and tier read it.
+						if (prepared) {
+							for (const step of approval.steps) {
+								if (step.toolName === prepared.toolName) step.risk = prepared.risk;
+							}
+						}
 						try {
 							const proposal = await createProposal({
 								conversationId,
@@ -931,7 +937,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 								// Freeze the grant the plan was proposed under. The approve route
 								// replays these, never scopes sent with the approval request.
 								consentScopes,
-								riskTier: prepared ? (prepared.disclosure.mutates ? 'high' : 'medium') : riskTierOf(approval.steps),
+								riskTier: riskTierOf(approval.steps),
 								payload: approval.steps,
 								rationale: goal,
 								...(prepared ? { externalOperation: externalOperationRecord(prepared) } : {}),

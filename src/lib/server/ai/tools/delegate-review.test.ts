@@ -49,7 +49,7 @@ function context(overrides: Partial<DelegationTurnContext> = {}) {
 		protocol: 'a2a',
 		prepare: async (request) => {
 			calls.prepare++;
-			return { ok: true, disclosure, binding: binding(request.arguments) };
+			return { ok: true, disclosure, binding: binding(request.arguments), risk: 'write' };
 		},
 		verify: async () => ({ ok: true }),
 		execute: async () => {
@@ -61,7 +61,6 @@ function context(overrides: Partial<DelegationTurnContext> = {}) {
 		adapter,
 		peers: [{ id: 'reviewer', label: 'Independent reviewer', skills: ['architecture-review'] }],
 		budget: createDelegationBudget({ depth: 0, proposedInConversation: 0 }),
-		conversationId: 'conv-1',
 		...overrides,
 	};
 	return { ctx, calls, stash: new Map<string, PreparedExternalOperation>() };
@@ -73,7 +72,7 @@ const run = (
 	signal?: AbortSignal,
 	model: unknown = MODEL,
 ) =>
-	createDelegateReviewTool('user-1', ctx, stash).execute?.(
+	createDelegateReviewTool({ userId: 'user-1', role: 'user' }, ctx, stash).execute?.(
 		{ peer_id: 'reviewer', skill: 'architecture-review', model },
 		{ toolCallId: 'c', messages: [], abortSignal: signal ?? new AbortController().signal, context: {} },
 	);

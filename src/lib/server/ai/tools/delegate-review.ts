@@ -20,6 +20,7 @@
 import { jsonSchema, tool } from 'ai';
 import { createDelegationBudget, type DelegationBudget } from '#lib/server/a2a/index.ts';
 import {
+	type ExternalOperationActor,
 	type ExternalOperationAdapter,
 	type ExternalOperationRequest,
 	type PreparedExternalOperation,
@@ -45,7 +46,6 @@ export interface DelegationTurnContext {
 	adapter: ExternalOperationAdapter;
 	peers: readonly DelegationPeerChoice[];
 	budget: DelegationBudget;
-	conversationId: string | null;
 }
 
 interface DelegateReviewInput {
@@ -71,7 +71,6 @@ export function unconfiguredDelegation(): DelegationTurnContext {
 		},
 		peers: [],
 		budget: createDelegationBudget({ depth: 0, proposedInConversation: 0 }),
-		conversationId: null,
 	};
 }
 
@@ -80,7 +79,8 @@ export function unconfiguredDelegation(): DelegationTurnContext {
  * `externalOperations` map, which the orchestrator reads when it persists the proposal.
  */
 export function createDelegateReviewTool(
-	userId: string,
+	/** Who proposes, as the session says now; null when the turn has no session role. */
+	actor: ExternalOperationActor | null,
 	context: DelegationTurnContext,
 	stash: Map<string, PreparedExternalOperation>,
 	panelContext?: Parameters<typeof readContentOf>[1],
@@ -109,6 +109,7 @@ export function createDelegateReviewTool(
 		execute: async ({ peer_id, skill, model }, { abortSignal, toolCallId, messages }) => {
 			const gone = cancelledBefore(abortSignal);
 			if (gone) return gone;
+			if (!actor) return { error: 'Not proposed: not_permitted. Nothing was sent.', refusal: 'not_permitted' };
 			const spent = context.budget.take();
 			if (!spent.ok) {
 				return { error: `Not proposed: the delegation budget is spent (${spent.refusal}).`, refusal: spent.refusal };
@@ -118,8 +119,7 @@ export function createDelegateReviewTool(
 				peerId: peer_id,
 				operation: skill,
 				arguments: { model },
-				userId,
-				conversationId: context.conversationId,
+				actor,
 				readContent: readContentOf(messages, panelContext),
 			};
 			const prepared = await prepareExternalOperation(context.adapter, request, { toolName: DELEGATE_REVIEW_TOOL });
@@ -135,7 +135,7 @@ export function createDelegateReviewTool(
 				policy: 'external',
 				toolName: DELEGATE_REVIEW_TOOL,
 				toolCallId,
-				actorId: userId,
+				actorId: actor.userId,
 			});
 		},
 	});

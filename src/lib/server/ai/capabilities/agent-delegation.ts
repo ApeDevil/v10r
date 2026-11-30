@@ -10,6 +10,7 @@
  * The guidance keeps the claim boundary in the model's words too: a peer's findings are its
  * assertion, reported as such, never merged into v10r's own checks.
  */
+import type { ToolSet } from 'ai';
 import { createDelegationBudget, loadDelegationPeers } from '#lib/server/a2a/index.ts';
 import { countConversationExternalOperations } from '#lib/server/db/ai/external-operations.ts';
 import type { AssistantCapability } from '../profile/profile';
@@ -30,7 +31,6 @@ export async function delegationTurnContext(conversationId: string): Promise<Del
 		adapter,
 		peers,
 		budget: createDelegationBudget({ depth: 0, proposedInConversation }),
-		conversationId,
 	};
 }
 
@@ -49,9 +49,10 @@ export const agentDelegation: AssistantCapability = {
 		if (!turn.delegation || turn.delegation.peers.length === 0) return { active: false, reason: 'no_peers' };
 		return { active: true };
 	},
-	tools: (turn, state) => ({
+	tools: (turn, state): ToolSet => ({
+		// No session role, no actor: the tool refuses every proposal (A-4).
 		delegate_architecture_review: createDelegateReviewTool(
-			turn.userId,
+			turn.authCeiling ? { userId: turn.userId, role: turn.authCeiling } : null,
 			turn.delegation ?? unconfiguredDelegation(),
 			state.externalOperations,
 			turn,

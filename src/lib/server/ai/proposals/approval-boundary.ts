@@ -122,7 +122,13 @@ export function collectApprovalRequests(
 	return { goal, steps };
 }
 
-const riskOf = (toolName: string): ToolRisk => TOOL_MANIFEST.find((d) => d.name === toolName)?.risk ?? 'write';
+/**
+ * A step's risk — the one function the card and the proposal's `riskTier` read (A-5): the
+ * external operation's own risk when the step is one (operator policy, raised by the peer, never
+ * lowered), otherwise the manifest's; `write` for a name neither knows.
+ */
+export const stepRisk = (step: Pick<ApprovalRequest, 'toolName' | 'risk'>): ToolRisk =>
+	step.risk ?? TOOL_MANIFEST.find((d) => d.name === step.toolName)?.risk ?? 'write';
 
 /**
  * The retention rule each recovery leans on: the card names the window the schedule
@@ -144,7 +150,7 @@ export function toCardSteps(steps: readonly ApprovalRequest[]): ProposalCardStep
 		return {
 			action: s.action,
 			tool: s.toolName,
-			risk: riskOf(s.toolName),
+			risk: stepRisk(s),
 			rationale: s.rationale ?? '',
 			recovery,
 			retentionDays: rule === null ? null : retentionDays(rule),
@@ -162,8 +168,9 @@ export function toCardSteps(steps: readonly ApprovalRequest[]): ProposalCardStep
 	});
 }
 
+/** `high` exactly when a step is destructive — for desk plans and external operations alike. */
 export const riskTierOf = (steps: readonly ApprovalRequest[]): 'medium' | 'high' =>
-	steps.some((s) => riskOf(s.toolName) === 'destructive') ? 'high' : 'medium';
+	steps.some((s) => stepRisk(s) === 'destructive') ? 'high' : 'medium';
 
 /** The step that produced an approval request is the turn's last: stop the loop there. */
 export const stoppedAtApproval: StopCondition<ToolSet> = ({ steps }) => {

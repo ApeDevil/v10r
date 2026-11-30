@@ -64,6 +64,7 @@ describe('A2A delegation — tool → proposal → persistent claim → one send
 					skills: ['architecture-review'],
 					auth: { kind: 'none' },
 					privateDestinations: peer.destinations,
+					audience: 'user',
 				},
 			],
 			resolveSecret: () => undefined,
@@ -79,12 +80,11 @@ describe('A2A delegation — tool → proposal → persistent claim → one send
 	it('runs once across racing executors and records the remote task', async () => {
 		const stash = new Map<string, Prepared>();
 		const tool = createDelegateReviewTool(
-			OWNER.id,
+			{ userId: OWNER.id, role: 'user' },
 			{
 				adapter,
 				peers: [{ id: 'reviewer', label: 'Independent reviewer', skills: ['architecture-review'] }],
 				budget: createDelegationBudget({ depth: 0, proposedInConversation: 0 }),
-				conversationId,
 			},
 			stash,
 		);

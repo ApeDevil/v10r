@@ -35,6 +35,8 @@ async function serve(handler: A2aPeerHandler) {
 
 const wrap = (source: string, text: string) => `<untrusted-content source="${source}">\n${text}\n</untrusted-content>`;
 
+const USER_ACTOR = { userId: 'user-1', role: 'user' as const };
+
 function peerEntry(served: ServedA2aPeer, extra: Partial<A2aDelegationPeer> = {}): A2aDelegationPeer {
 	return {
 		id: 'reviewer',
@@ -43,6 +45,7 @@ function peerEntry(served: ServedA2aPeer, extra: Partial<A2aDelegationPeer> = {}
 		skills: ['architecture-review'],
 		auth: { kind: 'none' },
 		privateDestinations: served.destinations,
+		audience: 'user',
 		...extra,
 	};
 }
@@ -84,7 +87,7 @@ function fakeExternalOperations(adapter: ExternalOperationAdapter) {
 			if (prior === 'claimed') return { outcome: 'unknown', delivery: 'possibly_sent', reason: 'claimed' };
 			if (prior) return prior;
 			receipts.set(id, 'claimed');
-			const verified = await adapter.verify(proposal.binding);
+			const verified = await adapter.verify(proposal.binding, { userId, role: 'user' });
 			if (!verified.ok) {
 				const receipt: ExternalExecutionResult = { outcome: 'refused', delivery: 'not_sent', reason: verified.reason };
 				receipts.set(id, receipt);
@@ -105,8 +108,7 @@ function request(extra: Partial<ExternalOperationRequest> = {}): ExternalOperati
 		peerId: 'reviewer',
 		operation: 'architecture-review',
 		arguments: { model: sampleReviewModel() },
-		userId: 'user-1',
-		conversationId: 'conv-1',
+		actor: USER_ACTOR,
 		...extra,
 	};
 }
@@ -268,7 +270,23 @@ describe('A2A delegation adapter — between approval and execution', () => {
 		const widened = adapterFor([
 			peerEntry(served, { skills: ['architecture-review', 'architecture-security-review'] }),
 		]);
-		expect(await widened.verify(prepared.binding)).toEqual({ ok: false, reason: 'policy_changed' });
+		expect(await widened.verify(prepared.binding, USER_ACTOR)).toEqual({ ok: false, reason: 'policy_changed' });
+	});
+
+	it('a peer left at the default audience admits admins only, at prepare and at verify (A-4)', async () => {
+		const served = await serve(v10rReviewAgent);
+		const adminOnly = adapterFor([peerEntry(served, { audience: undefined })]);
+		expect(await adminOnly.prepare(request())).toEqual({ ok: false, reason: 'not_permitted' });
+		const admin = { userId: 'user-1', role: 'admin' as const };
+		const prepared = await adminOnly.prepare(request({ actor: admin }));
+		if (!prepared.ok) throw new Error(prepared.reason);
+		expect(await adminOnly.verify(prepared.binding, admin)).toEqual({ ok: true });
+		// The role lost since the approval is lost for the execution too.
+		expect(await adminOnly.verify(prepared.binding, USER_ACTOR)).toEqual({ ok: false, reason: 'not_permitted' });
+		expect(await adminOnly.verify(prepared.binding, { userId: 'someone-else', role: 'admin' })).toEqual({
+			ok: false,
+			reason: 'user_mismatch',
+		});
 	});
 
 	it('arguments that differ from the approved ones are refused, not sent', async () => {

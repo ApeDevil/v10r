@@ -86,7 +86,7 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 			description: definition.description,
 			inputSchema: jsonSchema<Record<string, unknown>>(definition.inputSchema as Parameters<typeof jsonSchema>[0]),
 			execute: async (args, { toolCallId, messages }) => {
-				const adapter = createMcpOperationAdapter({ actor: { userId: turn.userId, role } });
+				const adapter = createMcpOperationAdapter();
 				const prepared = await prepareExternalOperation(
 					adapter,
 					{
@@ -94,8 +94,7 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 						peerId: descriptor.peerId,
 						operation: descriptor.remoteName,
 						arguments: args,
-						userId: turn.userId,
-						conversationId: null,
+						actor: { userId: turn.userId, role },
 						readContent: readContentOf(messages, turn),
 					},
 					{ toolName: definition.name },

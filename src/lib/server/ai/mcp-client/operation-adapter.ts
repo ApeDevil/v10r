@@ -7,7 +7,8 @@
  * external-operations domain owns the owner check, the consent window, the claim (the "once")
  * and the receipt; this adapter owns the MCP policy and stores nothing.
  *
- * Authority, revalidated at every step from the operator's CURRENT directory row:
+ * Authority, revalidated at every step from the operator's CURRENT directory row, for the actor
+ * the calling door names (the adapter holds no actor of its own, A-4):
  *  - the peer is live (not revoked) and its audience admits the actor's role NOW;
  *  - the tool is activated, at the pin the operator reviewed;
  *  - the policy digest — the MCP permission digest (endpoint, credential reference, allow list,
@@ -18,30 +19,35 @@
 
 import { createHash } from 'node:crypto';
 import {
+	audienceAdmits,
 	type ExternalExecutionResult,
+	type ExternalOperationActor,
 	type ExternalOperationAdapter,
 	type ExternalOperationBinding,
 	type ExternalOperationRequest,
+	type ExternalOperationRisk,
 	type ExternalPreparation,
 	previewExternalArguments,
 } from '#lib/server/external-operations/index.ts';
-import type { ActorRole } from '#lib/types/actor-role.ts';
+import type { ToolRisk } from '#lib/types/ai-tools.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { callApprovedPeerTool, draftPeerCall, type PeerCallDraft, peerPermissionDigest } from './approved-call';
 import { peerCallCredential } from './disclosure';
 import { peerToolMutates, peerToolReversibility } from './peer';
-import { audienceAdmits, connectDirectoryPeer, type DirectoryPeer, loadDirectoryPeer } from './peer-directory';
+import { connectDirectoryPeer, type DirectoryPeer, loadDirectoryPeer } from './peer-directory';
 import { listPeerTools, type PeerConnection } from './peer-tools';
 import { projectPeerTools } from './projection';
 
 export interface McpOperationAdapterOptions {
-	/** Who is proposing or executing, as the request's session says now. */
-	actor: { userId: string; role: ActorRole };
 	/** The operator's directory; default the database. */
 	loadPeer?: (peerId: string) => Promise<DirectoryPeer | null>;
 	/** How a directory peer is connected; default `connectDirectoryPeer`. */
 	connect?: (entry: DirectoryPeer, signal?: AbortSignal) => Promise<PeerConnection>;
 }
+
+/** A projected peer tool's risk as an external operation's: anything but `read`/`destructive` is `write`. */
+const operationRisk = (risk: ToolRisk): ExternalOperationRisk =>
+	risk === 'read' || risk === 'destructive' ? risk : 'write';
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -70,14 +76,16 @@ async function withConnection<T>(
 	}
 }
 
-export function createMcpOperationAdapter(options: McpOperationAdapterOptions): ExternalOperationAdapter {
+export function createMcpOperationAdapter(options: McpOperationAdapterOptions = {}): ExternalOperationAdapter {
 	const loadPeer = options.loadPeer ?? loadDirectoryPeer;
 	const connect = options.connect ?? ((entry, signal) => connectDirectoryPeer(entry.peer, { signal }));
-	const { actor } = options;
 
-	/** The directory checks shared by prepare and verify; a reason string when one fails. */
-	async function authority(peerId: string, remoteName: string, userId: string) {
-		if (userId !== actor.userId) return { ok: false as const, reason: 'user_mismatch' };
+	/**
+	 * The directory checks shared by prepare, verify and execute, for the actor the door names
+	 * now (the proposing turn, the executing approval); a reason string when one fails.
+	 */
+	async function authority(peerId: string, remoteName: string, ownerId: string, actor: ExternalOperationActor) {
+		if (ownerId !== actor.userId) return { ok: false as const, reason: 'user_mismatch' };
 		const entry = await loadPeer(peerId);
 		if (!entry) return { ok: false as const, reason: 'peer_revoked' };
 		if (!audienceAdmits(entry.audience, actor.role)) return { ok: false as const, reason: 'not_permitted' };
@@ -89,10 +97,12 @@ export function createMcpOperationAdapter(options: McpOperationAdapterOptions): 
 		protocol: 'mcp',
 
 		async prepare(request: ExternalOperationRequest): Promise<ExternalPreparation> {
-			const checked = await authority(request.peerId, request.operation, request.userId);
+			const checked = await authority(request.peerId, request.operation, request.actor.userId, request.actor);
 			if (!checked.ok) return checked;
 			const { entry } = checked;
 			let drafted: Extract<PeerCallDraft, { ok: true }>;
+			// The projection's risk: the operator's read-only list, raised by a peer's destructiveHint.
+			let risk: ExternalOperationRisk = 'write';
 			try {
 				const draft = await withConnection(
 					connect,
@@ -108,6 +118,7 @@ export function createMcpOperationAdapter(options: McpOperationAdapterOptions): 
 								reason: withheld?.reason === 'changed_since_approval' ? 'tool_drift' : 'tool_unavailable',
 							};
 						}
+						risk = operationRisk(projected.descriptor.risk);
 						return draftPeerCall(entry.peer, projected, request.arguments, connection.resolveSecret);
 					},
 				);
@@ -144,13 +155,14 @@ export function createMcpOperationAdapter(options: McpOperationAdapterOptions): 
 					contractDigest: drafted.terms.fingerprint,
 					policyDigest: mcpPolicyDigest(entry, request.operation),
 					argumentsDigest: drafted.terms.argumentsHash,
-					userId: request.userId,
+					userId: request.actor.userId,
 				},
+				risk,
 			};
 		},
 
-		async verify(binding: ExternalOperationBinding) {
-			const checked = await authority(binding.peerId, binding.operation, binding.userId);
+		async verify(binding: ExternalOperationBinding, actor: ExternalOperationActor) {
+			const checked = await authority(binding.peerId, binding.operation, binding.userId, actor);
 			if (!checked.ok) return checked;
 			const { entry } = checked;
 			if (new URL(entry.peer.url).href !== binding.endpoint) return { ok: false, reason: 'endpoint_changed' };
@@ -170,7 +182,7 @@ export function createMcpOperationAdapter(options: McpOperationAdapterOptions): 
 		},
 
 		async execute(request, binding, signal): Promise<ExternalExecutionResult> {
-			const checked = await authority(binding.peerId, binding.operation, binding.userId);
+			const checked = await authority(binding.peerId, binding.operation, binding.userId, request.actor);
 			if (!checked.ok) return { outcome: 'refused', delivery: 'not_sent', reason: checked.reason };
 			const { entry } = checked;
 			if (mcpPolicyDigest(entry, binding.operation) !== binding.policyDigest) {

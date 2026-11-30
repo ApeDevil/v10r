@@ -249,12 +249,12 @@ async function delegationLeg(origin: string, model: ArchitectureModel): Promise<
 			peerId: peer.id,
 			operation,
 			arguments: { model },
-			userId: 'interop',
-			conversationId: null,
+			// The harness acts as the operator: an admin, which the default peer audience admits.
+			actor: { userId: 'interop', role: 'admin' },
 		};
 		const prepared = await adapter.prepare(request);
 		if (!prepared.ok) return { prepared: prepared.reason };
-		const verified = await adapter.verify(prepared.binding);
+		const verified = await adapter.verify(prepared.binding, request.actor);
 		if (!verified.ok) return { prepared: `verify:${verified.reason}` };
 		return adapter.execute(request, prepared.binding, signal);
 	};

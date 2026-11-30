@@ -20,6 +20,9 @@
  * passing it in `ExternalOperationAdapters` — the domain imports no protocol.
  */
 
+import type { ActorRole } from '#lib/types/actor-role.ts';
+import type { ToolRisk } from '#lib/types/ai-tools.ts';
+
 export type ExternalProtocol = 'mcp' | 'a2a';
 
 /** What the operator says undoing a successful operation takes — never inferred from the peer. */
@@ -102,19 +105,50 @@ export interface ExternalOperationBinding {
 	userId: string;
 }
 
+/**
+ * Who asks for an external operation, as the request's session says NOW. Built by the door that
+ * receives the request (the turn proposing it, the approval executing it) — never read from a
+ * stored row, so a role lost since the proposal is lost for the execution too (A-4).
+ */
+export interface ExternalOperationActor {
+	userId: string;
+	role: ActorRole;
+}
+
+/**
+ * Who among signed-in users an operator lets reach a peer, for every protocol alike (A-4):
+ * `admin` (the default) or every `user`.
+ */
+export type ExternalPeerAudience = 'admin' | 'user';
+
+/** Whether an actor with `role` may reach a peer serving `audience`. The one rule, both protocols. */
+export function audienceAdmits(audience: ExternalPeerAudience, role: ActorRole): boolean {
+	return audience === 'user' || role === 'admin';
+}
+
+/**
+ * One external operation request. Its identity is the proposal that carries it (and through it
+ * the conversation); the request itself names only who asks and what (A-12).
+ */
 export interface ExternalOperationRequest {
 	protocol: ExternalProtocol;
 	peerId: string;
 	operation: string;
 	arguments: unknown;
-	userId: string;
-	conversationId: string | null;
+	actor: ExternalOperationActor;
 	/** What the turn read before proposing (content screen input); never sent anywhere. */
 	readContent?: readonly ExternalReadContent[];
 }
 
+/**
+ * v10r's risk for one external operation (A-5): the operator's policy, raised (never lowered) by
+ * what the peer declares about itself. The approval card's step risk and the proposal's
+ * `riskTier` both read it, through `stepRisk` (`ai/proposals/approval-boundary.ts`).
+ */
+export type ExternalOperationRisk = Extract<ToolRisk, 'read' | 'write' | 'destructive'>;
+
 export type ExternalPreparation =
-	| { ok: true; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding }
+	| { ok: true; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding; risk: ExternalOperationRisk }
 	| { ok: false; reason: string };
 
 /** The four outcomes, each a claim of different strength (see `mcp-client/approved-execution.ts`). */
@@ -149,7 +183,11 @@ export interface ExternalRemoteTask {
 export interface ExternalOperationAdapter {
 	protocol: ExternalProtocol;
 	prepare(request: ExternalOperationRequest): Promise<ExternalPreparation>;
-	verify(binding: ExternalOperationBinding): Promise<{ ok: true } | { ok: false; reason: string }>;
+	/** Revalidate the approval against the current policy, for the actor the executor names now. */
+	verify(
+		binding: ExternalOperationBinding,
+		actor: ExternalOperationActor,
+	): Promise<{ ok: true } | { ok: false; reason: string }>;
 	execute(
 		request: ExternalOperationRequest,
 		binding: ExternalOperationBinding,

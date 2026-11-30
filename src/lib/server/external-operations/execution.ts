@@ -48,12 +48,12 @@ import {
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import { approveProposal, EXECUTION_LEASE_MS, getProposalWithExpiry } from '#lib/server/db/ai/proposals.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { ExternalOperationCard, ExternalOperationReceiptView } from '#lib/types/ai-proposal.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type {
 	ExternalDisclosure,
 	ExternalExecutionResult,
+	ExternalOperationActor,
 	ExternalOperationAdapter,
 	ExternalOperationAdapters,
 	ExternalOperationBinding,
@@ -67,7 +67,7 @@ import { externalArgumentsDigest, type PreparedExternalOperation } from './prepa
 export function externalOperationRecord(prepared: PreparedExternalOperation) {
 	const { request, binding } = prepared;
 	return {
-		userId: request.userId,
+		userId: request.actor.userId,
 		protocol: request.protocol,
 		peerId: request.peerId,
 		operation: request.operation,
@@ -127,12 +127,6 @@ export function externalReceiptView(row: ExternalOperationRow): ExternalOperatio
 		result: row.result?.text || null,
 		settledAt: row.settledAt?.toISOString() ?? null,
 	};
-}
-
-/** Who is executing, as the approve request's session says NOW (not as it was at proposal time). */
-export interface ExternalOperationActor {
-	userId: string;
-	role: ActorRole;
 }
 
 /** Why the approve door refused without claiming anything (nothing recorded, nothing sent). */
@@ -257,6 +251,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 	async function run(
 		row: ExternalOperationRow,
 		claimToken: string,
+		actor: ExternalOperationActor,
 		adapter: ExternalOperationAdapter | undefined,
 		signal?: AbortSignal,
 	): Promise<ExternalOperationRow | null> {
@@ -277,7 +272,9 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 		};
 		let verified: Awaited<ReturnType<ExternalOperationAdapter['verify']>>;
 		try {
-			verified = await adapter.verify(binding);
+			// The executor names the actor (its session's user and role NOW); the claim already
+			// held that user to the row's owner, the adapter holds the role to the peer's policy.
+			verified = await adapter.verify(binding, actor);
 		} catch {
 			verified = { ok: false, reason: 'verification_failed' };
 		}
@@ -292,8 +289,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			peerId: row.peerId,
 			operation: row.operation,
 			arguments: row.arguments,
-			userId: row.userId,
-			conversationId: null,
+			actor,
 		};
 		let result: ExternalExecutionResult;
 		try {
@@ -353,7 +349,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 				return answer(proposalId, row);
 			}
 
-			const settled = await run(claimed, claimToken, options.adapters[claimed.protocol], approveOptions.signal);
+			const settled = await run(claimed, claimToken, actor, options.adapters[claimed.protocol], approveOptions.signal);
 			if (!settled) return answer(proposalId, claimed);
 			const receiptMessage = await ensureReceiptMessage(current.proposal.conversationId, settled);
 			return { kind: 'receipt', row: settled, receiptMessage };

@@ -125,6 +125,14 @@ describe('toCardSteps / riskTierOf', () => {
 		expect(riskTierOf([{ toolName: 'desk_delete_file', args: {}, action: 'd' }])).toBe('high');
 		expect(riskTierOf([{ toolName: 'desk_rename_file', args: {}, action: 'r' }])).toBe('medium');
 	});
+
+	it('an external step carries its operation risk to the card and the tier; a peer cannot lower it (A-5)', () => {
+		const destructive = { toolName: 'mcp_bank_wipe', args: {}, action: 'w', risk: 'destructive' as const };
+		expect(toCardSteps([destructive])[0]?.risk).toBe('destructive');
+		expect(riskTierOf([destructive])).toBe('high');
+		// Unknown to the manifest and carrying no risk of its own: never read, always at least write.
+		expect(toCardSteps([{ toolName: 'mcp_bank_transfer', args: {}, action: 't' }])[0]?.risk).toBe('write');
+	});
 });
 
 describe('stoppedAtApproval', () => {

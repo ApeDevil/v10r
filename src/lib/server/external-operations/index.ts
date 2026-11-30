@@ -32,11 +32,16 @@ export type {
 	ExternalReversibility,
 } from './contract';
 export {
+	audienceAdmits,
+	type ExternalOperationActor,
+	type ExternalOperationRisk,
+	type ExternalPeerAudience,
+} from './contract';
+export {
 	type ApproveExternalOptions,
 	createExternalOperationExecutor,
 	type ExternalApproval,
 	type ExternalApprovalRefusal,
-	type ExternalOperationActor,
 	type ExternalOperationExecutor,
 	type ExternalOperationExecutorOptions,
 	type ExternalReceiptMessage,
