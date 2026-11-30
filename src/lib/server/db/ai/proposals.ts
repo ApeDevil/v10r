@@ -70,8 +70,9 @@ export interface CreateProposalInput {
 
 /** Create a new `pending` proposal (and its external operation, when it carries one). */
 export async function createProposal(input: CreateProposalInput) {
-	const now = Date.now();
-	const expiresAt = new Date(now + (input.expiresInMs ?? DEFAULT_EXPIRY_MS));
+	// The consent window opens and closes on the database clock (A-7): the same clock every
+	// predicate that reads it uses. No app clock mints it.
+	const expiresAt = sql<Date>`now() + make_interval(secs => ${(input.expiresInMs ?? DEFAULT_EXPIRY_MS) / 1000})`;
 	return db.transaction(async (tx) => {
 		const [row] = await tx
 			.insert(agentProposal)
@@ -91,7 +92,10 @@ export async function createProposal(input: CreateProposalInput) {
 			})
 			.returning();
 		if (input.externalOperation) {
-			await tx.insert(agentExternalOperation).values({ ...input.externalOperation, proposalId: row.id, expiresAt });
+			// The operation's window is the proposal's, copied from the row just written.
+			await tx
+				.insert(agentExternalOperation)
+				.values({ ...input.externalOperation, proposalId: row.id, expiresAt: row.expiresAt });
 		}
 		return row;
 	});

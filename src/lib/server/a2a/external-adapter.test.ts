@@ -260,7 +260,7 @@ describe('A2A delegation adapter — between approval and execution', () => {
 		expect(served.seen.filter((line) => line.startsWith('POST'))).toEqual([]);
 	});
 
-	it('a changed operator policy or an expired approval refuses at verify', async () => {
+	it('a changed operator policy refuses at verify', async () => {
 		const served = await serve(v10rReviewAgent);
 		const first = adapterFor([peerEntry(served)]);
 		const prepared = await first.prepare(request());
@@ -269,10 +269,6 @@ describe('A2A delegation adapter — between approval and execution', () => {
 			peerEntry(served, { skills: ['architecture-review', 'architecture-security-review'] }),
 		]);
 		expect(await widened.verify(prepared.binding)).toEqual({ ok: false, reason: 'policy_changed' });
-		const later = adapterFor([peerEntry(served)], {
-			now: () => new Date(Date.now() + A2A_DELEGATION_LIMITS.approvalTtlMs + 1000),
-		});
-		expect(await later.verify(prepared.binding)).toEqual({ ok: false, reason: 'expired' });
 	});
 
 	it('arguments that differ from the approved ones are refused, not sent', async () => {

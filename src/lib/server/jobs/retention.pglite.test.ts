@@ -63,6 +63,7 @@ describe('retrievalRetention — never touches a live document', () => {
 			userId: USER_ID,
 			title: id,
 			source: 'docs' as const,
+			resourceKey: `doc:/docs/${id}`,
 			status: 'ready' as const,
 			contentHash: `hash_${id}`,
 			deletedAt,

@@ -274,7 +274,6 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			policyDigest: row.policyDigest,
 			argumentsDigest: row.argumentsDigest,
 			userId: row.userId,
-			expiresAt: row.expiresAt.toISOString(),
 		};
 		let verified: Awaited<ReturnType<ExternalOperationAdapter['verify']>>;
 		try {

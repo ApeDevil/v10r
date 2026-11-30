@@ -41,7 +41,6 @@ const binding = (args: unknown): ExternalOperationBinding => ({
 	policyDigest: 'policy',
 	argumentsDigest: externalArgumentsDigest(args),
 	userId: 'user-1',
-	expiresAt: new Date(Date.now() + 60_000).toISOString(),
 });
 
 function context(overrides: Partial<DelegationTurnContext> = {}) {

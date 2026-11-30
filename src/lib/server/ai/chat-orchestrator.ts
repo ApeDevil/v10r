@@ -63,7 +63,7 @@ import type { PageContext } from '#lib/server/search/index.ts';
 import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { AiRequestRefusal } from '#lib/types/ai-error.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
-import type { ToolExecutionRecord, TurnAwareness, TurnTimings } from '#lib/types/turn-trace.ts';
+import type { ToolExecutionRecord, TurnTimings } from '#lib/types/turn-trace.ts';
 import {
 	type AttemptFailure,
 	type PumpableTextResult,

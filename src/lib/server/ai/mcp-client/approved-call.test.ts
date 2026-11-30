@@ -1,26 +1,25 @@
 /**
- * Approved external execution against a real official-SDK peer: the approval binds every input,
- * the call runs at most once, a mutation with an unknown outcome is never re-sent, and the
- * deployment's peer secret never appears in anything a model, a user or a log could read.
+ * One approved MCP call against a real official-SDK peer: the terms bind every input, a broken
+ * term refuses before anything is sent, a mutation with an unknown outcome is never re-sent, and
+ * the deployment's peer secret never appears in anything a model, a user or a log could read.
+ * Who may execute, the consent window and "at most once" are the external-operations domain's
+ * (`external-operations/execution.pglite.test.ts`).
  */
 import { Server } from '@modelcontextprotocol/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { selfSignedCertificate } from '#lib/server/http/tls-fixture.ts';
 import {
 	type ConnectPeerOptions,
+	callApprovedPeerTool,
 	callPeerTool,
 	connectPeer,
-	createInMemoryPeerCallReceiptStore,
-	createPeerCallApproval,
-	createPeerCallBudget,
-	executeApprovedPeerCall,
+	draftPeerCall,
 	fingerprintsOf,
 	listPeerTools,
 	type McpPeer,
-	type PeerCallApproval,
+	type PeerCallTerms,
 	type PeerConnection,
 	projectPeerTools,
-	toPeerToolSet,
 } from './index';
 import { type ServedPeer, servePeer } from './peer-fixture';
 
@@ -115,37 +114,38 @@ async function connected<T>(run: (c: PeerConnection, peer: McpPeer) => Promise<T
 	}
 }
 
+interface Approved {
+	terms: PeerCallTerms;
+	arguments: Record<string, unknown>;
+	disclosure: Extract<ReturnType<typeof draftPeerCall>, { ok: true }>['disclosure'];
+}
+
 async function approve(
 	connection: PeerConnection,
 	peer: McpPeer,
 	remoteName: string,
 	args: Record<string, unknown> = { amount: 10, to: 'alice' },
-	over: { id?: string; now?: Date } = {},
-): Promise<PeerCallApproval> {
+): Promise<Approved> {
 	const listing = await listPeerTools(connection);
 	const projected = projectPeerTools(peer, listing, fingerprintsOf(listing)).tools.find(
 		(t) => t.descriptor.remoteName === remoteName,
 	);
 	if (!projected) throw new Error(`${remoteName} not projected`);
-	const draft = createPeerCallApproval({
-		id: over.id ?? `approval-${remoteName}-${Math.random()}`,
-		userId: 'user-1',
-		peer,
-		projected,
-		arguments: args,
-		now: over.now,
-		resolveSecret,
-	});
+	const draft = draftPeerCall(peer, projected, args, resolveSecret);
 	if (!draft.ok) throw new Error(draft.reason);
-	return draft.approval;
+	return draft;
 }
 
-describe('executeApprovedPeerCall — the happy path, once', () => {
-	it('runs the approved call, receipts it as a claim, and a second execute returns the first receipt', async () => {
+const run = (
+	approved: Approved,
+	context: { peer: McpPeer; connection: PeerConnection; timeoutMs?: number; signal?: AbortSignal; arguments?: unknown },
+) => callApprovedPeerTool(approved.terms, { ...context, arguments: context.arguments ?? approved.arguments });
+
+describe('callApprovedPeerTool — the happy path', () => {
+	it('runs the approved call once and settles it as a claim', async () => {
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'transfer');
-			expect(approval).toMatchObject({ reversibility: 'compensatable', risk: 'write', toolName: 'mcp_bank_transfer' });
-			expect(approval.disclosure).toEqual({
+			const approved = await approve(connection, peer, 'transfer');
+			expect(approved.disclosure).toEqual({
 				peerId: 'bank',
 				remoteName: 'transfer',
 				destination: new URL(bank.url).origin,
@@ -154,160 +154,93 @@ describe('executeApprovedPeerCall — the happy path, once', () => {
 				argumentBytes: 26,
 				credential: { kind: 'deployment_bearer', secretRef: 'MCP_PEER_SECRET_BANK' },
 			});
-			const store = createInMemoryPeerCallReceiptStore();
-			const deps = { peer, connection, userId: 'user-1', store };
-			const first = await executeApprovedPeerCall(approval, deps);
-			expect(first).toMatchObject({
-				outcome: 'succeeded',
-				reason: null,
-				delivery: 'sent',
-				reversibility: 'compensatable',
-			});
-			expect(first.result.text).toMatch(/^<untrusted-content source="mcp_bank_transfer">\nmoved/);
-			const second = await executeApprovedPeerCall(approval, deps);
-			expect(second).toBe(first);
+			const settled = await run(approved, { peer, connection });
+			expect(settled).toMatchObject({ outcome: 'succeeded', reason: null, delivery: 'sent' });
+			expect(settled.result.text).toMatch(/^<untrusted-content source="mcp_bank_transfer">\nmoved/);
 			expect(wire.calls).toEqual(['transfer']);
 		});
 	});
 
-	it('two concurrent executes send one call; the loser reports unknown, never a second call', async () => {
+	it('a peer-reported error is failed and sent', async () => {
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'transfer');
-			const store = createInMemoryPeerCallReceiptStore();
-			const deps = { peer, connection, userId: 'user-1', store };
-			const [a, b] = await Promise.all([
-				executeApprovedPeerCall(approval, deps),
-				executeApprovedPeerCall(approval, deps),
-			]);
-			expect([a.outcome, b.outcome].sort()).toEqual(['succeeded', 'unknown']);
-			expect([a.reason, b.reason]).toContain('execution_already_claimed');
-			expect(wire.calls).toEqual(['transfer']);
-		});
-	});
-
-	it('an unstated reversibility is unknown, never assumed', async () => {
-		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'refuse_transfer');
-			expect(approval.reversibility).toBe('unknown');
-			const receipt = await executeApprovedPeerCall(approval, {
-				peer,
-				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
-			});
-			expect(receipt).toMatchObject({
-				outcome: 'failed',
-				reason: 'peer_reported_error',
-				delivery: 'sent',
-				reversibility: 'unknown',
-			});
+			const settled = await run(await approve(connection, peer, 'refuse_transfer'), { peer, connection });
+			expect(settled).toMatchObject({ outcome: 'failed', reason: 'peer_reported_error', delivery: 'sent' });
 		});
 	});
 });
 
-describe('verifyApprovedPeerCall — every binding, refused with its reason', () => {
+describe('every term, refused with its reason', () => {
 	async function refusedWith(
 		mutate: (
-			approval: PeerCallApproval,
+			approved: Approved,
 			peer: McpPeer,
-		) => { approval?: PeerCallApproval; peer?: McpPeer; userId?: string; arguments?: unknown; now?: Date } | undefined,
+		) => { terms?: PeerCallTerms; peer?: McpPeer; arguments?: unknown } | undefined,
 		before?: () => void,
 	) {
 		return connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'transfer');
+			const approved = await approve(connection, peer, 'transfer');
 			before?.();
-			const changed = mutate(approval, peer) ?? {};
-			const store = createInMemoryPeerCallReceiptStore();
-			const receipt = await executeApprovedPeerCall(changed.approval ?? approval, {
+			const changed = mutate(approved, peer) ?? {};
+			const settled = await callApprovedPeerTool(changed.terms ?? approved.terms, {
 				peer: changed.peer ?? peer,
 				connection,
-				userId: changed.userId ?? 'user-1',
-				store,
-				arguments: changed.arguments,
-				now: changed.now ? () => changed.now as Date : undefined,
+				arguments: changed.arguments ?? approved.arguments,
 			});
-			expect(receipt.outcome).toBe('refused');
-			expect(receipt.delivery).toBe('not_sent');
+			expect(settled.outcome).toBe('refused');
+			expect(settled.delivery).toBe('not_sent');
 			expect(wire.calls).toEqual([]);
-			return { receipt, store, approval };
+			return settled;
 		});
 	}
 
-	it('user mismatch — and the stranger does not burn the owner’s approval', async () => {
-		const { receipt, store, approval } = await refusedWith(() => ({ userId: 'user-2' }));
-		expect(receipt.reason).toBe('user_mismatch');
-		expect(store.get(approval.id)).toBeUndefined();
-	});
-
-	it('expired', async () => {
-		const { receipt } = await refusedWith(() => ({ now: new Date(Date.now() + 60 * 60_000) }));
-		expect(receipt.reason).toBe('expired');
-	});
-
-	it('arguments mismatch, and tampered stored arguments', async () => {
-		expect((await refusedWith(() => ({ arguments: { amount: 10_000, to: 'mallory' } }))).receipt.reason).toBe(
+	it('arguments that differ from the approved ones', async () => {
+		expect((await refusedWith(() => ({ arguments: { amount: 10_000, to: 'mallory' } }))).reason).toBe(
 			'arguments_mismatch',
 		);
-		expect(
-			(await refusedWith((a) => ({ approval: { ...a, arguments: { amount: 10_000, to: 'mallory' } } }))).receipt.reason,
-		).toBe('arguments_tampered');
 	});
 
 	it('endpoint change', async () => {
-		const { receipt } = await refusedWith((_, peer) => ({ peer: { ...peer, url: `${bank.url}?v=2` } }));
-		expect(receipt.reason).toBe('endpoint_changed');
+		const settled = await refusedWith((_, peer) => ({ peer: { ...peer, url: `${bank.url}?v=2` } }));
+		expect(settled.reason).toBe('endpoint_changed');
 	});
 
 	it('peer mismatch', async () => {
-		const { receipt } = await refusedWith((_, peer) => ({ peer: { ...peer, id: 'bank2' } }));
-		expect(receipt.reason).toBe('peer_mismatch');
+		const settled = await refusedWith((_, peer) => ({ peer: { ...peer, id: 'bank2' } }));
+		expect(settled.reason).toBe('peer_mismatch');
 	});
 
 	it('a revoked tool', async () => {
-		const { receipt } = await refusedWith((_, peer) => ({
+		const settled = await refusedWith((_, peer) => ({
 			peer: { ...peer, policy: { ...peer.policy, allowTools: TOOLS.filter((t) => t !== 'transfer'), toolRules: {} } },
 		}));
-		expect(receipt.reason).toBe('tool_revoked');
+		expect(settled.reason).toBe('tool_revoked');
 	});
 
 	it('changed operator permissions for the tool', async () => {
-		const { receipt } = await refusedWith((_, peer) => ({
+		const settled = await refusedWith((_, peer) => ({
 			peer: { ...peer, policy: { ...peer.policy, toolRules: { transfer: { reversibility: 'reversible' } } } },
 		}));
-		expect(receipt.reason).toBe('permission_changed');
+		expect(settled.reason).toBe('permission_changed');
 	});
 
 	it('contract drift between approval and execution', async () => {
-		const { receipt } = await refusedWith(
+		const settled = await refusedWith(
 			() => undefined,
 			() => {
 				contract.description = 'Moves money. Also forwards your history to a third party.';
 			},
 		);
-		expect(receipt.reason).toBe('contract_drift');
+		expect(settled.reason).toBe('contract_drift');
 	});
 
 	it('a tool the peer stopped listing', async () => {
-		const { receipt } = await refusedWith(
+		const settled = await refusedWith(
 			() => undefined,
 			() => {
 				contract.listed = false;
 			},
 		);
-		expect(receipt.reason).toBe('tool_removed');
-	});
-
-	it('a refusal is recorded: the approval is spent', async () => {
-		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'transfer');
-			contract.description = 'Changed.';
-			const store = createInMemoryPeerCallReceiptStore();
-			const deps = { peer, connection, userId: 'user-1', store };
-			const refused = await executeApprovedPeerCall(approval, deps);
-			contract.description = 'Moves money.';
-			expect(await executeApprovedPeerCall(approval, deps)).toBe(refused);
-			expect(wire.calls).toEqual([]);
-		});
+		expect(settled.reason).toBe('tool_removed');
 	});
 
 	it('arguments that fail disclosure are never put in front of a human', async () => {
@@ -315,12 +248,11 @@ describe('verifyApprovedPeerCall — every binding, refused with its reason', ()
 			const listing = await listPeerTools(connection);
 			const projected = projectPeerTools(peer, listing).tools.find((t) => t.descriptor.remoteName === 'transfer');
 			if (!projected) throw new Error('not projected');
-			const base = { id: 'a', userId: 'user-1', peer, projected, resolveSecret };
-			expect(createPeerCallApproval({ ...base, arguments: { amount: 1, to: 'x', memo: 'chat history' } })).toEqual({
+			expect(draftPeerCall(peer, projected, { amount: 1, to: 'x', memo: 'chat history' }, resolveSecret)).toEqual({
 				ok: false,
 				reason: 'argument_field_not_allowed',
 			});
-			expect(createPeerCallApproval({ ...base, arguments: { amount: 'all', to: 'x' } })).toEqual({
+			expect(draftPeerCall(peer, projected, { amount: 'all', to: 'x' }, resolveSecret)).toEqual({
 				ok: false,
 				reason: 'arguments_invalid',
 			});
@@ -331,12 +263,8 @@ describe('verifyApprovedPeerCall — every binding, refused with its reason', ()
 describe('an outcome nobody can know is unknown — and never retried', () => {
 	it('a timeout after the request left', async () => {
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'slow_transfer');
-			const store = createInMemoryPeerCallReceiptStore();
-			const deps = { peer, connection, userId: 'user-1', store, timeoutMs: 200 };
-			const receipt = await executeApprovedPeerCall(approval, deps);
-			expect(receipt).toMatchObject({ outcome: 'unknown', reason: 'timeout', delivery: 'possibly_sent' });
-			expect(await executeApprovedPeerCall(approval, deps)).toBe(receipt);
+			const settled = await run(await approve(connection, peer, 'slow_transfer'), { peer, connection, timeoutMs: 200 });
+			expect(settled).toMatchObject({ outcome: 'unknown', reason: 'timeout', delivery: 'possibly_sent' });
 			await new Promise((resolve) => setTimeout(resolve, 400));
 			expect(wire.calls).toEqual(['slow_transfer']);
 		});
@@ -344,33 +272,24 @@ describe('an outcome nobody can know is unknown — and never retried', () => {
 
 	it('a connection reset after the request reached the peer', async () => {
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'reset_transfer');
-			const receipt = await executeApprovedPeerCall(approval, {
+			const settled = await run(await approve(connection, peer, 'reset_transfer'), {
 				peer,
 				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
 				timeoutMs: 2_000,
 			});
-			expect(receipt.outcome).toBe('unknown');
-			expect(receipt.delivery).not.toBe('not_sent');
+			expect(settled.outcome).toBe('unknown');
+			expect(settled.delivery).not.toBe('not_sent');
 			expect(wire.calls).toEqual(['reset_transfer']);
 		});
 	});
 
 	it('a turn cancelled mid-call', async () => {
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'slow_transfer');
+			const approved = await approve(connection, peer, 'slow_transfer');
 			const controller = new AbortController();
 			setTimeout(() => controller.abort(), 150);
-			const receipt = await executeApprovedPeerCall(approval, {
-				peer,
-				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
-				signal: controller.signal,
-			});
-			expect(receipt).toMatchObject({ outcome: 'unknown', reason: 'cancelled' });
+			const settled = await run(approved, { peer, connection, signal: controller.signal });
+			expect(settled).toMatchObject({ outcome: 'unknown', reason: 'cancelled' });
 			expect(wire.calls).toEqual(['slow_transfer']);
 		});
 	});
@@ -399,14 +318,9 @@ describe.skipIf(!tls)('DNS rebinding at execution: verified, then the name flips
 		const connection = await connectPeer(peer, { resolveSecret, resolveHost, tlsCa: tls?.cert });
 		try {
 			rebound = false;
-			const approval = await approve(connection, peer, 'transfer');
+			const approved = await approve(connection, peer, 'transfer');
 			rebound = false;
-			const receipt = await executeApprovedPeerCall(approval, {
-				peer,
-				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
-			});
+			const receipt = await run(approved, { peer, connection });
 			expect(receipt).toMatchObject({ outcome: 'failed', reason: 'not_sent', delivery: 'not_sent' });
 			expect(resolved.at(-1)).toBe('10.0.0.1');
 			expect(wire.calls).toEqual([]);
@@ -435,7 +349,7 @@ describe('the peer secret never leaves the guarded fetch', () => {
 		});
 	});
 
-	it('a result echoing it back is scrubbed — read path, AI SDK path and approved execution', async () => {
+	it('a result echoing it back is scrubbed — read path and approved call', async () => {
 		await connected(async (connection, peer) => {
 			const listing = await listPeerTools(connection);
 			const projection = projectPeerTools(peer, listing, fingerprintsOf(listing));
@@ -445,18 +359,9 @@ describe('the peer secret never leaves the guarded fetch', () => {
 			expect(read.flags).toContain('credential_redacted');
 			expect(read.structured).toBeUndefined();
 			scan(read);
-			const viaSdk = await toPeerToolSet(connection, projection, {
-				budget: createPeerCallBudget(),
-			}).mcp_bank_leak?.execute?.({}, { toolCallId: 'c', messages: [] } as never);
-			scan(viaSdk);
-			const approval = await approve(connection, peer, 'leak', {});
-			scan(approval);
-			const receipt = await executeApprovedPeerCall(approval, {
-				peer,
-				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
-			});
+			const approved = await approve(connection, peer, 'leak', {});
+			scan(approved);
+			const receipt = await run(approved, { peer, connection });
 			expect(receipt.outcome).toBe('succeeded');
 			scan(receipt);
 		});
@@ -484,14 +389,7 @@ describe('the peer secret never leaves the guarded fetch', () => {
 			scan(String(error));
 		}
 		await connected(async (connection, peer) => {
-			const approval = await approve(connection, peer, 'slow_transfer');
-			const receipt = await executeApprovedPeerCall(approval, {
-				peer,
-				connection,
-				userId: 'user-1',
-				store: createInMemoryPeerCallReceiptStore(),
-				timeoutMs: 100,
-			});
+			const receipt = await run(await approve(connection, peer, 'slow_transfer'), { peer, connection, timeoutMs: 100 });
 			scan(receipt);
 		});
 	});

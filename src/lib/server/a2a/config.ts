@@ -57,8 +57,6 @@ export const A2A_DELEGATION_LIMITS = {
 	perConversation: 3,
 	/** A human turn is depth 0; a delegation from it is depth 1, and nothing deeper is sent. */
 	maxDepth: 1,
-	/** How long a human's approval of one delegation stays executable. */
-	approvalTtlMs: 10 * 60 * 1000,
 } as const;
 
 /** Message metadata key carrying the sender's delegation depth (1 for every v10r delegation). */

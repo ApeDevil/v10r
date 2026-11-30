@@ -108,7 +108,6 @@ function fakeAdapter(result: ExternalExecutionResult = { outcome: 'succeeded', d
 					policyDigest: 'policy-1',
 					argumentsDigest: externalArgumentsDigest(request.arguments),
 					userId: request.userId,
-					expiresAt: new Date(Date.now() + 60_000).toISOString(),
 				},
 			}),
 			verify: async () => (fake.verifyReason ? { ok: false, reason: fake.verifyReason } : { ok: true }),

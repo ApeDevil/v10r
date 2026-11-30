@@ -305,6 +305,7 @@ describe('AI mutations', () => {
 				title: 'Doc A',
 				source: 'docs',
 				sourceUri: '/docs/a',
+				resourceKey: 'doc:/docs/a',
 				contentHash: 'h_doc_a',
 				status: 'ready',
 			});

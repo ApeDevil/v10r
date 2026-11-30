@@ -7,33 +7,24 @@
  * `reach`, `resultOrigin`) by operator policy — no second tool registry, no second approval path.
  * Every external tool is `reach: 'external'` and `resultOrigin: 'user'`; only an operator-listed
  * tool is `read`, every other one waits for approval (`mcp-client.gate.test.ts`), and an approved
- * call runs through `executeApprovedPeerCall`, once, with a receipt.
+ * call runs as an external operation (`operation-adapter.ts` → `callApprovedPeerTool`), once,
+ * with the domain's receipt.
  *
  * Server-only: the package and `node:dns` never reach a client bundle because nothing outside
  * `#lib/server/` imports this module.
  */
 export {
-	createInMemoryPeerCallReceiptStore,
-	type ExecutePeerCallDeps,
-	executeApprovedPeerCall,
-	type PeerCallDelivery,
-	type PeerCallReceipt,
-	type PeerCallReceiptStore,
-	type PeerReceiptOutcome,
-	type PeerReceiptReason,
-} from './approved-execution';
-export {
-	type CreatePeerCallApprovalInput,
-	createPeerCallApproval,
-	type PeerCallApproval,
-	type PeerCallApprovalDraft,
+	type CallApprovedPeerToolContext,
+	callApprovedPeerTool,
+	draftPeerCall,
+	type PeerCallDraft,
+	type PeerCallReason,
 	type PeerCallRefusal,
-	type PeerCallVerification,
+	type PeerCallSettlement,
+	type PeerCallTerms,
 	peerArgumentsHash,
 	peerPermissionDigest,
-	type VerifyPeerCallContext,
-	verifyApprovedPeerCall,
-} from './call-approval';
+} from './approved-call';
 export { PEER_CALLS_PER_TURN, PEER_SECRET_PREFIX } from './config';
 export {
 	type DisclosureRefusal,
@@ -89,7 +80,6 @@ export {
 	savePeerConfig,
 	testDirectoryPeer,
 } from './peer-directory';
-export { toPeerToolSet } from './peer-tool-set';
 export {
 	type ConnectPeerOptions,
 	connectPeer,

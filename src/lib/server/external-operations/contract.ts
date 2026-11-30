@@ -100,7 +100,6 @@ export interface ExternalOperationBinding {
 	/** Digest of the canonical JSON of the exact arguments. */
 	argumentsDigest: string;
 	userId: string;
-	expiresAt: string;
 }
 
 export interface ExternalOperationRequest {
