@@ -98,6 +98,10 @@ export const actions: Actions = {
 		if (result.status === 'failure') {
 			return fail(500, { message: result.errorMessage || 'Job failed.' });
 		}
+		// Another run holds the job's claim: nothing ran, so this is not reported as a success.
+		if (result.status === 'skipped') {
+			return fail(409, { message: `${slug} is already running; this start was skipped.` });
+		}
 
 		return {
 			success: true,

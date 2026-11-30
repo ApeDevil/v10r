@@ -32,7 +32,7 @@ vi.mock('./index', () => ({
 	},
 }));
 
-const { runJob } = await import('./runner');
+const { runJob, JOB_CLAIM_RENEW_MS } = await import('./runner');
 const { db } = await import('#lib/server/db/index.ts');
 const { jobClaim } = await import('#lib/server/db/schema/jobs/index.ts');
 
@@ -71,5 +71,29 @@ describe('job-run claim', () => {
 		});
 		expect((await runJob('slow-job', 'cron')).status).toBe('skipped');
 		expect(gate.runs).toBe(2);
+	});
+
+	it('a run that outlives one lease keeps its claim by renewing it', async () => {
+		await db.delete(jobClaim);
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+		try {
+			const runsBefore = gate.runs;
+			const run = runJob('slow-job', 'scheduler');
+			await vi.waitFor(() => expect(gate.runs).toBe(runsBefore + 1));
+			// Pretend the lease is about to lapse, then let one renewal fire.
+			await db.update(jobClaim).set({ leaseUntil: sql`now() + interval '1 second'` });
+			vi.advanceTimersByTime(JOB_CLAIM_RENEW_MS);
+			await vi.waitFor(async () => {
+				const [claim] = await db
+					.select({ live: sql<boolean>`${jobClaim.leaseUntil} > now() + interval '10 minutes'` })
+					.from(jobClaim);
+				expect(claim?.live).toBe(true);
+			});
+			expect((await runJob('slow-job', 'manual')).status).toBe('skipped');
+			gate.release();
+			expect((await run).status).toBe('success');
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
