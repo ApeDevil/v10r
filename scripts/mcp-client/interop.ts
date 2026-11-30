@@ -326,7 +326,9 @@ async function v10rPeer(): Promise<void> {
 		try {
 			const listing = await listPeerTools(c);
 			listings.push({ peer, listing });
-			await check(id, 'tools/list: every pattern tool', () => expectEqual(listing.tools.length, registry.tools.length, 'tool count'));
+			await check(id, 'tools/list: every pattern tool', () =>
+				expectEqual(listing.tools.length, registry.tools.length, 'tool count'),
+			);
 			const projection = projectPeerTools(peer, listing, fingerprintsOf(listing));
 			summaries.push({
 				peer: id,

@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Stage 8B checkpoint</div>
+  <div class="brand">POE · Stage 8C checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#stage8c">Stage 8C result</a>
   <a href="#stage8b">Stage 8B result</a>
   <a href="#stage8a">Stage 8A result</a>
   <a href="#slice8">Slice 8 result</a>
@@ -96,8 +97,64 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-stage8c"><section>
+  <div class="eyebrow">Stage 8C · identity, lifecycle and authority · at the Stage 8C checkpoint</div>
+  <h2>One door decides each lifecycle, an identity means one thing everywhere, and the past keeps what it recorded.</h2>
+  <p>Stage 8B was accepted (<code>2a95429</code>). Stage 8C finished the reconciliation with direct corrections: no compatibility layer was added, and the MCP approval layer that remained was removed.</p>
+  <ul>
+    <li><b>Identity.</b> A resource key, a source location, a document, a chunk and a citation target are different things, mapped deterministically. The docs corpus stores its resource key and locale; pattern pages stay out of it, and the release ingest retires the embedded ones.</li>
+    <li><b>Lifecycle.</b> Proposals move through one door on the database clock; seven CHECKs refuse a row no transition makes. Jobs run at most once at a time by a claim row.</li>
+    <li><b>Authority.</b> Consent, identity, role, policy, risk and approval are separate. The executor names the actor; MCP and A2A peers share one audience rule; a peer can raise risk, never lower it; its answer is a report.</li>
+    <li><b>Lease end is not proof.</b> Cleanup waits a 5-minute settle margin past a writer's lease before it believes no Neo4j write can still land; erasure refuses while an object stored after its sweep remains.</li>
+  </ul>
+  <p><b>Nothing live was touched.</b> M8 and M9 are written and rehearsed after M1–M7, not applied. M6 is still not run.</p>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M9</b><span>one plan; migrated <code>origin/main</code> equals the target schema</span></div>
+    <div class="panel stat"><b>0</b><span>facts written that the past did not record: outcomes, map keys and timestamps stay unknown</span></div>
+    <div class="panel stat"><b>7</b><span>lifecycle coherence CHECKs on proposals and external operations</span></div>
+    <div class="panel stat"><b>D-49–D-60</b><span>twelve decisions, each traced to its ruling</span></div>
+    <div class="panel stat"><b>6,110</b><span>of 6,110 tests pass; build within all five perf ceilings</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens (ceiling 2,695)</span></div>
+  </div>
+  <h3>The two new migrations</h3>
+  <div class="panel scroll"><table><thead><tr><th>#</th><th>Change</th><th>Old app afterwards</th></tr></thead><tbody>
+  <tr><td>M8</td><td>resource key and locale for the docs corpus (from <code>source_uri</code>), derivation outcome, corpus-map key</td><td>breaks: old docs ingest refused</td></tr>
+  <tr><td>M9</td><td>coherence CHECKs, <code>consent_scopes</code>, <code>job_claim</code></td><td>breaks: deploy right after</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>Refused, never guessed.</b> A docs row with no derivable key stops M8; an executed proposal with no execution time stops M9's VALIDATE. Both were rehearsed.</p>
+  <h3>The release, as a controlled window</h3>
+  <ol class="steps">
+    <li>Release candidate built and ready to promote</li>
+    <li>Read-only, schema-aware preflight (approved run)</li>
+    <li>Window: restore point, writers paused, approval doors drained</li>
+    <li>Migrations M1–M9 without M6, each verified</li>
+    <li>Promotion</li>
+    <li>Writers resumed</li>
+    <li>Authorized reconciliation: graph sweep, docs ingest, retired graph names</li>
+    <li>Read-only verification, incl. the R-3 three-part check</li>
+    <li>Closure on evidence</li>
+  </ol>
+  <p class="panel"><b>A Vercel rollback alone is not a recovery</b> once the schema is incompatible: recovery is the restore point together with the previous deployment.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td><b>passed</b>: 6,110 of 6,110 tests; ledger re-recorded from that run</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b>: 5 ratchets within ceilings</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M9 verify 0; migrated = target; two 8C negative runs stop as designed</td></tr>
+  <tr><td>test:neo4j (local engine)</td><td><b>21 of 21</b>; schema statements idempotent; Enterprise-only existence constraints unavailable locally</td></tr>
+  <tr><td>MCP conformance · benches</td><td>both revisions match baseline · composition and retrieval benches ok</td></tr>
+  <tr><td>Interop · browser</td><td>MCP client 19/19, A2A 24/24 (Python SDK peers) · browser lane 15/15</td></tr>
+  <tr><td>Not run</td><td>production preflight, ingest, sweep; paid evaluation; Claude Code compat (no affected surface)</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Release checklist rows 38–45</b> and the rewritten procedure; rows 2, 3, 13–15 and 24 now say pattern pages are retired, not re-ingested.</li>
+    <li><b>A2A audience:</b> delegation peers now admit admins unless listed <code>"audience":"user"</code> (row 43).</li>
+    <li><b>Neo4j timeout</b> must be ≤ 5 minutes for the settle margin to hold (row 42).</li>
+    <li><b>Desk-coordinated findings</b> (S-9, A-6, A-13) wait for the Desk refactor; Stage 8D not started.</li>
+  </ul></div>
+</section></template>
+
 <template id="t-stage8b"><section>
-  <div class="eyebrow">Stage 8B · persistence and identity · at the Stage 8B checkpoint</div>
+  <div class="eyebrow">Stage 8B · persistence and identity · accepted</div>
   <h2>Who acted stays true after erasure, and the database refuses a row that crosses an owner.</h2>
   <p>Stage 8A's integrity corrections landed first (<code>5ea3c32</code>): graph reads admit only facts of live documents of the fact's own owner, a write fence keeps a cleanup observation from closing over a newer write, and erasure fails closed. Stage 8B then made the persistence layer say what it means.</p>
   <ul>
@@ -495,7 +552,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 is accepted, and Stage 8A is built and stopped at its checkpoint; see <a href="#stage8a">Stage 8A result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 and Stages 8A and 8B are accepted, and Stage 8C is built and stopped at its checkpoint; see <a href="#stage8c">Stage 8C result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -705,7 +762,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

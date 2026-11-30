@@ -1,9 +1,9 @@
-# Stage 8 migration manifest (8A + 8B)
+# Stage 8 migration manifest (8A + 8B + 8C)
 
 One plan for every production schema change of Stage 8. Each migration is a hand-written SQL file in
 `scripts/db/changes/poe-stage-8/` with a read-only `.preflight.sql` and a `.verify.sql` beside it.
 The Drizzle schema in the tree is the target. The rehearsal proves that `origin/main` (the
-production schema) plus M1–M7 equals that target, fact for fact.
+production schema) plus M1–M9 equals that target, fact for fact.
 
 **Authorization.** Nothing here has been applied to a live database. Every step that writes needs
 ApeDevil's explicit operational approval at the time it runs. "No production enum migration is
@@ -31,18 +31,22 @@ checklist, step 1).
 | M5 | `05-vocabulary.sql` | 8B | P-11, P-21, R-10 | — | one, then VALIDATE | **Breaks:** MCP call logging (column renamed) |
 | M6 | `06-enum-removal.sql` | 8B | P-15 | — | one | Works (the old code never writes the removed members) |
 | M7 | `07-append-only.sql` | 8B | P-23 | M2 | per statement, idempotent | **Breaks:** the old erasure reassigns `revision.author_id`, which the trigger refuses |
+| M8 | `08-retrieval-identity.sql` | 8C | R-5, R-2, R-8, R-12 | M1 | one, then VALIDATE | **Breaks:** an old docs ingest (it writes no `resource_key`); everything else works (nullable additions) |
+| M9 | `09-lifecycle-coherence.sql` | 8C | P-17, A-2, S-7 | M4 | one, then VALIDATE | **Breaks:** proposal creation (column renamed `consent_scopes`) |
 
-**Release order.** M1 goes before the 8A application, as it did in 8A. M2–M7 go in one maintenance
-window, followed **immediately** by the deploy of the corrected application, because the old
-application is incompatible with M2, M4, M5 and M7. In the window, the old application can fail:
+**Release order.** M1 goes before the 8A application, as it did in 8A. M2–M5, M7, M8 and M9 go in one maintenance
+window (M6 only on its own approval), followed **immediately** by the deploy of the corrected application, because the old
+application is incompatible with M2, M4, M5, M7, M8 and M9. In the window, the old application can fail:
 - grant-request expiry;
 - proposal creation;
 - MCP call logging;
 - the deletion of a non-empty folder;
-- an account erasure.
+- an account erasure;
+- a docs ingest (no resource key).
 
 None of these failures corrupts data, because each one is refused by a constraint. Keep the window
-short: apply M2–M7 (about 0.5 s in the rehearsal), then promote the deploy.
+short: apply M2–M9 without M6 (about 0.7 s in the rehearsal), then promote the deploy. The window's
+procedure — draining, failures, recovery — is the release checklist's step 3.
 
 ## M1 — retrieval graph mirror (8A, R-1)
 
@@ -199,6 +203,48 @@ short: apply M2–M7 (about 0.5 s in the rehearsal), then promote the deploy.
 - **Failure and recovery:** idempotent (`CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`), so a rerun is safe. To withdraw, `DROP TRIGGER …` and `DROP FUNCTION admin.enforce_append_only()`.
 - **Verify:** `triggers_missing = 0`.
 
+## M8 — retrieval identity and derivation outcome (8C, R-5, R-2, R-8, R-12)
+
+- **Delta:** enum `retrieval.document_derivation_outcome` (`complete`, `degraded`); nullable
+  `document.resource_key`, `document.locale`, `document.derivation_outcome`,
+  `corpus_map.derivation_key`; CHECKs `document_docs_resource_key` (a docs document has a key) and
+  `document_derivation_outcome_ready` (an outcome only on a `ready` document).
+- **Conversion (deterministic, docs corpus only):** `source_uri` `/docs/…` → `doc:/docs/…`,
+  `/workflows/…` → `page:/workflows/…` (the same function the ingest uses,
+  `#lib/search/resource-key.ts`), `locale = 'en'` (the corpus is English by construction). Every
+  other source keeps null: private content is no public resource, and its language was never
+  recorded.
+- **Not converted:** `derivation_outcome` and `corpus_map.derivation_key` stay null. Their facts
+  were never recorded; null reads as unknown, and the next ingest or map refresh derives again.
+  Nothing is written that the past did not record.
+- **Refusal:** a docs row whose `source_uri` is null or outside `/docs` and `/workflows` stops the
+  change before any DDL (`violation_docs_without_derivable_key`). It is decided row by row.
+- **Effects and locks:** catalog changes (brief ACCESS EXCLUSIVE, no rewrite); the backfill updates
+  the docs corpus rows only; VALIDATE takes SHARE UPDATE EXCLUSIVE.
+- **Release order:** in the window, with no docs ingest running; the 8C application writes the key.
+- **Failure and recovery:** one transaction; a failed VALIDATE leaves the CHECK NOT VALID. The old
+  application never reads the new columns, so an app rollback is compatible once
+  `document_docs_resource_key` is dropped.
+- **Verify:** `constraints_not_validated`, `docs_without_key`, `key_not_from_source`,
+  `keys_outside_docs`, `outcomes_fabricated`, `map_keys_fabricated` all 0.
+
+## M9 — lifecycle coherence, consent scopes, job claim (8C, P-17, A-2, S-7)
+
+- **Delta:** five `agent_proposal_*_coherent` CHECKs and two `agent_external_operation_*_coherent`
+  CHECKs (each lifecycle fact exists exactly in the states that imply it); `granted_scopes` renamed
+  `consent_scopes`; table `jobs.job_claim`.
+- **Conversion:** none. A historical row that violates a CHECK fails VALIDATE; the constraint stays
+  NOT VALID (enforced for new rows) and the preflight's `violation_*` counts go to ApeDevil. A
+  missing timestamp is never invented.
+- **Not rewritten:** stored external disclosures keep the key `grant: 'once'` they were shown under
+  (`disclosures_with_grant_key` counts them). The current word is `approvalSpan`; no reader reads
+  the key back, and a disclosure is the record of the card the user saw.
+- **Before applying:** drain the approval doors. The preflight's `in_flight_proposals` and
+  `in_flight_external_operations` are 0, so no transition crosses the rename.
+- **Effects and locks:** catalog changes under a brief ACCESS EXCLUSIVE; no rewrite.
+- **Failure and recovery:** one transaction; the reverse rename restores the old application.
+- **Verify:** `constraints_not_validated = 0`, `consent_scopes_missing = 0`, `job_claims = 0`.
+
 ## Rehearsal record (2026-11-30)
 
 The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable, loopback Postgres 16. Inputs:
@@ -210,6 +256,9 @@ The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable,
 | M1–M7 on the populated seed | Every preflight printed, every verify 0. Apply times: 45, 60, 110, 120, 52, 75 and 38 ms. **The migrated database equals the target schema** (columns, constraints, indexes, enum labels in order, triggers, function bodies) |
 | M1–M7 on `rehearsal-seed-anomalies.sql` | Stops at M4: `violation_post_foreign_folder = 1`, and VALIDATE refuses `blog_post_folder_owner_fk` |
 | M6 alone on the anomaly seed | `violation_removed_members_in_use = 1`, raises `M6: a member to be removed is still in use` |
+| M1–M9 on the populated seed (8C) | Every preflight printed, every verify 0. Apply times 56, 73, 139, 121, 54, 105, 61, 145 and 62 ms. **The migrated database equals the target schema.** The seed gained the 8C shapes: executed proposals with their approval and execution times (as the transitions write them), external operations pending and settled under the old `grant` disclosure key, and a workflow docs row |
+| M1–M9 on `rehearsal-seed-anomalies-8c.sql` | Stops at M8: `violation_docs_without_derivable_key = 1`, raises `M8: a docs document has no derivable resource key` |
+| M1–M7 and M9 on the same seed | Stops at M9's VALIDATE: `violation_execution = 1`, `agent_proposal_execution_coherent` refused |
 
 To reproduce:
 

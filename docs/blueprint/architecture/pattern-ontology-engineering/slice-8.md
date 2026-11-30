@@ -142,23 +142,23 @@ visible in the register as a decision.
 
 ## 5. Cross-layer correspondence matrix (key concepts)
 
-Each row asks whether the same concept is named and held the same way at every layer. A dash means the concept does not exist at that layer.
+Each row asks whether the same concept is named and held the same way at every layer. A dash means the concept does not exist at that layer. The arrow records where Stages 8B and 8C left each verdict ([stage-8c.md](./stage-8c.md) §2).
 
 | Concept | Database | Server domain | AI / agent | Retrieval / Neo4j | Frontend | MCP / API | Verdict |
 |---|---|---|---|---|---|---|---|
-| Document / resource identity | `document.id`, `source_uri` | `retrieval` ids | citation `path` | `:Chunk.pgId`, SearchRecord `doc:en:…` | route path | resource URI | **Diverges** (R-5: four id schemes) |
-| Owner | `user_id`, `owner_id`, `author_id`, `created_by`, `granted_by`, `admin_id` | `actor`, `userId` | `ownerId` checks ×2 (P-7) | `user_id` filter | `page.data.user` | token subject | **Diverges** (P-14, P-1: owner vs author vs actor fused) |
-| Proposal / approval | `ai.agent_proposal.status` | two state-machine owners (S-1) | sentinel by shape (A-1), expiry ×3 (A-7) | — | approval dialog | MCP elicitation, legacy shim (A-3) | **Diverges in authority** |
-| Consent scopes vs grant | `auth.grant` | `grant` | `grantedScopes` = client consent (A-2) | — | scope toggles | OAuth `scope` (external) | **Name collision** (A-2) |
-| Surface | — | profile `surface` | decided by message shape (A-8) | — | route | client kind | **Diverges** (A-8) |
-| Outcome / termination | 7 success and 6 failure words (P-10) | `ExternalOutcome`, `PeerCallReceipt.outcome` (A-3) | `aiKind` | document `status` | toast variants | `isError` (external) | **Fragmented** |
-| Registry digest | `mcp.call_log.registry_version` (R-10) | `registryDigest` | — | snapshot `registryVersion` undefined (R-10) | — | `registry digest` | **Retired term persists** |
-| Session | `auth.session` | `Session` | — | — | `*.session.svelte.ts` stores (F-8) | MCP session | **Overloaded** (F-8) |
-| Workspace / panel | `desk.*` | `desk` | panel content (A-13) | — | `panel` ×3 meanings, `workspace` ×3 (F-1, F-2) | — | **Overloaded** (Desk, D-14) |
-| Source | `document.source` ×5 vocabularies (R-9) | `DocumentSource` | citation source | `source` filter (R-7 tier 3 ignores it) | — | — | **Duplicated vocabulary** |
-| Version | `version` columns for different meanings (P-13) | revision | model version | `derivation_key` | — | protocol version (external) | **Overloaded** |
-| Error kind | — | `ServerError.kind` ×13 vs bare `Error` ×20 (S-3) | `AI_ERROR_KINDS`, header broken (S-2) | `RetrievalError` | `#lib/errors/codes.ts` | REST codes free strings | **Split** |
-| Request id | — | minted per domain (S-11) | `requestId` in the orchestrator | — | — | — | **No single owner** |
+| Document / resource identity | `document.id`, `source_uri` | `retrieval` ids | citation `path` | `:Chunk.pgId`, SearchRecord `doc:en:…` | route path | resource URI | **Diverges** (R-5: four id schemes) → **8C: reconciled** — resource key, source location, document, chunk, citation target kept distinct (D-51, M8) |
+| Owner | `user_id`, `owner_id`, `author_id`, `created_by`, `granted_by`, `admin_id` | `actor`, `userId` | `ownerId` checks ×2 (P-7) | `user_id` filter | `page.data.user` | token subject | **Diverges** (P-14, P-1: owner vs author vs actor fused) → **8B/8C: reconciled** — owner composites, actor attribution, typed `ActorRole` (D-41, D-49, A-9) |
+| Proposal / approval | `ai.agent_proposal.status` | two state-machine owners (S-1) | sentinel by shape (A-1), expiry ×3 (A-7) | — | approval dialog | MCP elicitation, legacy shim (A-3) | **Diverges in authority** → **8C: one door** (`ai/proposals/lifecycle.ts`, DB clock, coherence CHECKs; D-55) |
+| Consent scopes vs grant | `auth.grant` | `grant` | `grantedScopes` = client consent (A-2) | — | scope toggles | OAuth `scope` (external) | **Name collision** (A-2) → **8C: `consentScopes`** |
+| Surface | — | profile `surface` | decided by message shape (A-8) | — | route | client kind | **Diverges** (A-8) → **8C: from the entry route** |
+| Outcome / termination | 7 success and 6 failure words (P-10) | `ExternalOutcome`, `PeerCallReceipt.outcome` (A-3) | `aiKind` | document `status` | toast variants | `isError` (external) | **Fragmented** → **8B/8C: closed sets per process** (D-43); peer outcome is a settlement/report (A-3, A-11) |
+| Registry digest | `mcp.call_log.registry_version` (R-10) | `registryDigest` | — | snapshot `registryVersion` undefined (R-10) | — | `registry digest` | **Retired term persists** → **8B: `registry_digest`** (R-10) |
+| Session | `auth.session` | `Session` | — | — | `*.session.svelte.ts` stores (F-8) | MCP session | **Overloaded** (F-8) → Stage 8D |
+| Workspace / panel | `desk.*` | `desk` | panel content (A-13) | — | `panel` ×3 meanings, `workspace` ×3 (F-1, F-2) | — | **Overloaded** (Desk, D-14) → Desk refactor |
+| Source | `document.source` ×5 vocabularies (R-9) | `DocumentSource` | citation source | `source` filter (R-7 tier 3 ignores it) | — | — | **Duplicated vocabulary** → **8C: one source per vocabulary** (R-9); tier 3 scoped (R-7, 8A) |
+| Version | `version` columns for different meanings (P-13) | revision | model version | `derivation_key` | — | protocol version (external) | **Overloaded** → **8B: recorded, not renamed** (D-43); derivation outcome apart from its key (8C, D-52) |
+| Error kind | — | `ServerError.kind` ×13 vs bare `Error` ×20 (S-3) | `AI_ERROR_KINDS`, header broken (S-2) | `RetrievalError` | `#lib/errors/codes.ts` | REST codes free strings | **Split** → **8C: declared** — `AiErrorKind` + `AiRequestRefusal`, `classifyGraphError`; local bare errors accepted (S-3) |
+| Request id | — | minted per domain (S-11) | `requestId` in the orchestrator | — | — | — | **No single owner** → **8C: one `requestId`** per request (S-11) |
 
 ## 6. Target ontology (proposed)
 
