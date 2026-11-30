@@ -119,11 +119,13 @@ export const document = retrievalSchema.table(
 			'document_graph_mirror_lifecycle',
 			sql`${table.graphMirror} IS NULL OR (${table.deletedAt} IS NULL AND ${table.graphMirror} IN ('skipped', 'writing', 'written', 'failed')) OR (${table.deletedAt} IS NOT NULL AND ${table.graphMirror} IN ('skipped', 'pending_removal', 'removed'))`,
 		),
-		// A lease exists only while a write may be in flight: on a live document being written,
-		// or on one retired during its write (the lease then holds the cleanup back).
+		// A lease exists only while a write may be in flight: on a live document being written, on
+		// one whose write failed with its answer lost (`failed`, R-1: the lease then holds a retry
+		// back), or on one retired during its write (the lease then holds the cleanup back). A
+		// written graph has no writer left.
 		check(
 			'document_graph_write_lease',
-			sql`${table.graphWriteLeaseUntil} IS NULL OR ${table.graphMirror} IN ('writing', 'pending_removal')`,
+			sql`${table.graphWriteLeaseUntil} IS NULL OR ${table.graphMirror} IN ('writing', 'failed', 'pending_removal')`,
 		),
 	],
 );

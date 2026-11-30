@@ -9,6 +9,8 @@ export type Neo4jErrorKind =
 	| 'timeout'
 	/** A response without the shape the statement must return: never read as an empty result. */
 	| 'malformed'
+	/** A write statement not dispatched: its authorization window (the write lease) had ended. */
+	| 'write_window_closed'
 	| 'unknown';
 
 export class Neo4jError extends ServerError {
@@ -16,6 +18,13 @@ export class Neo4jError extends ServerError {
 		public readonly kind: Neo4jErrorKind,
 		message: string,
 		public readonly code?: string,
+		/**
+		 * Whether the statement is known to have ended: the server answered (an error in its
+		 * response rolls the auto-commit transaction back), or the statement was never sent. False
+		 * when the answer was lost (a client timeout, a dropped connection, a gateway error): the
+		 * statement may still be running, and may still commit (R-1).
+		 */
+		public readonly answered = false,
 	) {
 		super(kind, message, code);
 		this.name = 'Neo4jError';
@@ -37,6 +46,8 @@ export class Neo4jError extends ServerError {
 				return 504;
 			case 'malformed':
 				return 502;
+			case 'write_window_closed':
+				return 409;
 			default:
 				return 500;
 		}
@@ -58,6 +69,7 @@ const SAFE_GRAPH_MESSAGES: Record<Neo4jErrorKind, string> = {
 	unavailable: 'The graph database is temporarily unavailable. Please retry.',
 	timeout: 'The graph query took too long. Please retry.',
 	malformed: 'The graph database returned an unexpected response.',
+	write_window_closed: 'The graph write was stopped because its time ran out. Please retry.',
 	unknown: 'An unexpected graph database error occurred.',
 };
 

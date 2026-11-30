@@ -43,9 +43,15 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 const { db } = await import('#lib/server/db/index.ts');
 const { retireDocuments, retireDocumentAsAdmin, settleGraphCleanups } = await import('./retirement');
 const { listGraphLiveDocuments } = await import('#lib/server/db/retrieval/queries.ts');
-const { claimGraphWrite, closeGraphCleanup, listPendingGraphCleanups, recordGraphMirror } = await import(
-	'#lib/server/db/retrieval/mutations.ts'
-);
+const {
+	claimGraphWrite,
+	closeGraphCleanup,
+	listPendingGraphCleanups,
+	observeGraphCleanup,
+	recordGraphMirror,
+	reopenFailedGraphWrite,
+} = await import('#lib/server/db/retrieval/mutations.ts');
+const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
 const { settleGraphCleanup } = await import('./retirement');
 const { retrievalRetention } = await import('#lib/server/jobs/retrieval-retention.ts');
 
@@ -95,7 +101,11 @@ async function seed(
 
 async function row(id: string) {
 	const [r] = await db
-		.select({ deletedAt: document.deletedAt, graphMirror: document.graphMirror })
+		.select({
+			deletedAt: document.deletedAt,
+			graphMirror: document.graphMirror,
+			graphWriteLeaseUntil: document.graphWriteLeaseUntil,
+		})
 		.from(document)
 		.where(eq(document.id, id));
 	return r;
@@ -301,7 +311,6 @@ describe('the write fence: no observation settles a write it did not see', () =>
 	});
 
 	it('a crashed writer’s lease expires and its settle margin passes, and only then can the obligation close', async () => {
-		const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
 		await seed('doc_a', { graphMirror: 'writing' });
 		await claimGraphWrite('doc_a', 60_000);
 		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
@@ -342,6 +351,93 @@ describe('the write fence: no observation settles a write it did not see', () =>
 	});
 });
 
+/**
+ * R-1 (8D): a write whose answer was lost may still commit. Its lease, and so the settle
+ * deadline, outlives the writer's own record of the failure.
+ */
+describe('an uncertain write keeps its settle deadline', () => {
+	const lease = async (id: string) => (await row(id))?.graphWriteLeaseUntil ?? null;
+	/** Move the lease into the past by `ms` (the clock passing). */
+	const age = (id: string, ms: number) =>
+		db
+			.update(document)
+			.set({ graphWriteLeaseUntil: new Date(Date.now() - ms) })
+			.where(eq(document.id, id));
+
+	it('a lost or timed-out answer is recorded failed and keeps the lease; a confirmed outcome releases it', async () => {
+		await seed('doc_u', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_u', 60_000);
+		const claimed = await lease('doc_u');
+		expect(await recordGraphMirror('doc_u', 'uncertain')).toBe(true);
+		expect((await row('doc_u'))?.graphMirror).toBe('failed');
+		expect(await lease('doc_u')).toEqual(claimed);
+
+		await seed('doc_c', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_c', 60_000);
+		await recordGraphMirror('doc_c', 'failed');
+		expect(await lease('doc_c')).toBeNull();
+		await seed('doc_w', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_w', 60_000);
+		await recordGraphMirror('doc_w', 'written');
+		expect(await lease('doc_w')).toBeNull();
+	});
+
+	it('retirement racing an uncertain write: cleanup deletes but cannot close until the deadline passes', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await recordGraphMirror('doc_a', 'uncertain');
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		expect(await lease('doc_a')).not.toBeNull();
+		expect(await settleGraphCleanup('doc_a')).toBe('leased');
+		// The lease ended, but the margin has not: the lost statement may still commit.
+		await age('doc_a', 1000);
+		expect(await settleGraphCleanup('doc_a')).toBe('leased');
+		await age('doc_a', GRAPH_WRITE_SETTLE_MS + 1000);
+		expect(await settleGraphCleanup('doc_a')).toBe('removed');
+	});
+
+	it('an uncertain outcome recorded after retirement reopens the obligation with the lease kept', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		expect(await recordGraphMirror('doc_a', 'uncertain')).toBe(false);
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		expect(await lease('doc_a')).not.toBeNull();
+	});
+
+	it('an empty read-back before the deadline does not close the obligation', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await recordGraphMirror('doc_a', 'uncertain');
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		await age('doc_a', 1000);
+		// The graph reads back empty now; the lost statement can still commit afterwards.
+		expect(graph.held.has('doc_a')).toBe(false);
+		const observed = await observeGraphCleanup('doc_a', GRAPH_WRITE_SETTLE_MS);
+		expect(observed).toMatchObject({ writeLeased: true });
+		expect(await closeGraphCleanup('doc_a', observed?.generation ?? -1, GRAPH_WRITE_SETTLE_MS)).toBe(false);
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+	});
+
+	it('a retry never reopens a derivation whose previous write is unresolved', async () => {
+		await seed('doc_r', { graphMirror: 'writing', status: 'ready' });
+		await claimGraphWrite('doc_r', 60_000);
+		await recordGraphMirror('doc_r', 'uncertain');
+		expect(await reopenFailedGraphWrite('doc_r', GRAPH_WRITE_SETTLE_MS)).toBe(false);
+		await age('doc_r', 1000);
+		expect(await reopenFailedGraphWrite('doc_r', GRAPH_WRITE_SETTLE_MS)).toBe(false);
+		await age('doc_r', GRAPH_WRITE_SETTLE_MS + 1000);
+		const retries = await Promise.all([
+			reopenFailedGraphWrite('doc_r', GRAPH_WRITE_SETTLE_MS),
+			reopenFailedGraphWrite('doc_r', GRAPH_WRITE_SETTLE_MS),
+		]);
+		// Exactly one retry wins, and it starts with no stale lease.
+		expect(retries.filter(Boolean)).toHaveLength(1);
+		expect(await row('doc_r')).toMatchObject({ graphMirror: 'writing', graphWriteLeaseUntil: null });
+	});
+});
+
 describe('the mirror state follows the document lifecycle (CHECK constraints)', () => {
 	const insert = (values: Partial<typeof document.$inferInsert>) =>
 		db.insert(document).values({
@@ -367,6 +463,7 @@ describe('the mirror state follows the document lifecycle (CHECK constraints)', 
 		['legacy unknown, live', { graphMirror: null }],
 		['legacy unknown, retired', { graphMirror: null, deletedAt: new Date() }],
 		['a write in flight', { graphMirror: 'writing' as const, graphWriteLeaseUntil: new Date() }],
+		['a failed write whose answer was lost', { graphMirror: 'failed' as const, graphWriteLeaseUntil: new Date() }],
 		[
 			'retired during its write',
 			{ graphMirror: 'pending_removal' as const, deletedAt: new Date(), graphWriteLeaseUntil: new Date() },

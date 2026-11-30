@@ -9,7 +9,7 @@ export function graphConfigured(): boolean {
 
 /** Derive HTTPS host from NEO4J_URI (neo4j+s://xxx → https://xxx) */
 function getHttpHost(): string {
-	if (!NEO4J_URI) throw new Neo4jError('unavailable', 'NEO4J_URI is not set');
+	if (!NEO4J_URI) throw new Neo4jError('unavailable', 'NEO4J_URI is not set', undefined, true);
 	return NEO4J_URI.replace(/^neo4j(\+s)?:\/\//, 'https://');
 }
 
@@ -23,7 +23,7 @@ let cachedAuthHeader: string | undefined;
 function getAuthHeader(): string {
 	if (cachedAuthHeader) return cachedAuthHeader;
 	if (!NEO4J_USERNAME || !NEO4J_PASSWORD) {
-		throw new Neo4jError('authentication', 'NEO4J_USERNAME or NEO4J_PASSWORD is not set');
+		throw new Neo4jError('authentication', 'NEO4J_USERNAME or NEO4J_PASSWORD is not set', undefined, true);
 	}
 	cachedAuthHeader = `Basic ${btoa(`${NEO4J_USERNAME}:${NEO4J_PASSWORD}`)}`;
 	return cachedAuthHeader;
@@ -77,24 +77,29 @@ export async function cypher<T = Record<string, unknown>>(
 		if (err instanceof DOMException && err.name === 'TimeoutError') {
 			throw new Neo4jError('timeout', `Query timed out after ${timeoutMs}ms`);
 		}
-		// The driver's text is not kept: it can name the endpoint and its parameters.
+		// The driver's text is not kept: it can name the endpoint and its parameters. The request
+		// may have reached the server before the connection failed: the outcome is unknown.
 		throw new Neo4jError('unavailable', 'Failed to reach Neo4j');
 	}
 
 	if (response.status === 401 || response.status === 403) {
-		throw new Neo4jError('authentication', 'Invalid Neo4j credentials');
+		throw new Neo4jError('authentication', 'Invalid Neo4j credentials', undefined, true);
 	}
 
 	if (!response.ok) {
 		const text = await response.text().catch(() => 'No response body');
-		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`);
+		// A 4xx is the server refusing the request; a 5xx may come from a gateway in front of a
+		// statement that is still running, so its outcome stays unknown.
+		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`, undefined, response.status < 500);
 	}
 
-	const result: Neo4jHttpResponse = await response.json();
+	const result: Neo4jHttpResponse = await response.json().catch(() => {
+		throw new Neo4jError('malformed', 'Neo4j returned a response that is not JSON', undefined, true);
+	});
 
 	if (result.errors && result.errors.length > 0) {
 		const err = result.errors[0];
-		throw new Neo4jError(classifyGraphError(err.code), err.message, err.code);
+		throw new Neo4jError(classifyGraphError(err.code), err.message, err.code, true);
 	}
 
 	// No data means a write-only query (CREATE, DELETE, etc.)

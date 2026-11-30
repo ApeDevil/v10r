@@ -1,7 +1,7 @@
 /**
  * Graph store: persist entities and relationships to Neo4j.
  */
-import { batchCreateChunks, storeDocumentGraph } from '#lib/server/graph/index.ts';
+import { batchCreateChunks, type GraphWriteWindow, storeDocumentGraph } from '#lib/server/graph/index.ts';
 import type { RawChunk } from '../types';
 import type { ExtractionResult } from './entity-extract';
 
@@ -14,8 +14,12 @@ export async function storeChunkNodes(
 	documentId: string,
 	chunks: Array<Pick<RawChunk, 'id' | 'level'>>,
 	ownerId: string,
+	window: GraphWriteWindow,
 ): Promise<void> {
-	await batchCreateChunks(chunks.map((c) => ({ pgId: c.id, documentId, level: c.level, ownerId })));
+	await batchCreateChunks(
+		chunks.map((c) => ({ pgId: c.id, documentId, level: c.level, ownerId })),
+		window,
+	);
 }
 
 /**
@@ -27,6 +31,7 @@ export async function storeEntitiesAndRelationships(
 	extraction: ExtractionResult,
 	chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }>,
 	ownerId: string,
+	window: GraphWriteWindow,
 ): Promise<{ entityCount: number; relationshipCount: number }> {
 	return storeDocumentGraph(
 		documentId,
@@ -39,5 +44,6 @@ export async function storeEntitiesAndRelationships(
 		})),
 		chunkEntityMap,
 		ownerId,
+		window,
 	);
 }

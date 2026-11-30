@@ -1,6 +1,33 @@
+import { TIMEOUT_MS } from '../config';
 import { Neo4jError } from '../errors';
 import { cypher } from '../index';
 import { DOCUMENT_REMOVAL_STATEMENTS } from './statements';
+
+/**
+ * The authorization window of one graph-write phase: the time its write lease
+ * (`claimGraphWrite`) grants. No statement is dispatched once it has ended, and each statement's
+ * client timeout ends with it, so every statement a phase sends starts inside its lease (R-1).
+ * Measured on this process's monotonic clock from just before the claim was requested, so it
+ * never outlasts the lease the database granted.
+ */
+export interface GraphWriteWindow {
+	/** Milliseconds left; zero or less once the window has ended. */
+	remainingMs(): number;
+}
+
+/** The window a lease of `leaseMs` grants, counted from `openedAt` (`performance.now()` before the claim). */
+export function graphWriteWindow(openedAt: number, leaseMs: number): GraphWriteWindow {
+	return { remainingMs: () => openedAt + leaseMs - performance.now() };
+}
+
+/** The client timeout for the next write statement, or a refusal once the window has ended. */
+function dispatchTimeout(window: GraphWriteWindow): number {
+	const left = window.remainingMs();
+	if (left <= 0) {
+		throw new Neo4jError('write_window_closed', 'The graph write lease ended before the statement', undefined, true);
+	}
+	return Math.min(TIMEOUT_MS, left);
+}
 
 interface EntityInput {
 	name: string;
@@ -24,6 +51,7 @@ interface RelationshipInput {
  */
 export async function batchCreateChunks(
 	chunks: Array<{ pgId: string; documentId: string; level: string; ownerId: string }>,
+	window: GraphWriteWindow,
 ): Promise<void> {
 	if (chunks.length === 0) return;
 	await cypher(
@@ -32,6 +60,7 @@ export async function batchCreateChunks(
 		 ON CREATE SET ch.documentId = c.documentId, ch.level = c.level, ch.ownerId = c.ownerId
 		 ON MATCH SET ch.ownerId = c.ownerId`,
 		{ chunks },
+		{ timeoutMs: dispatchTimeout(window) },
 	);
 }
 
@@ -62,6 +91,7 @@ export async function storeDocumentGraph(
 	relationships: RelationshipInput[],
 	chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }>,
 	ownerId: string,
+	window: GraphWriteWindow,
 ): Promise<{ entityCount: number; relationshipCount: number }> {
 	const uniqueEntities = [...new Map(entities.map((e) => [e.name, e])).values()];
 	const strongest = new Map<string, RelationshipInput>();
@@ -85,6 +115,7 @@ export async function storeDocumentGraph(
 			     n.type = e.type,
 			     n.description = e.description`,
 			{ entities: uniqueEntities, ownerId, documentId },
+			{ timeoutMs: dispatchTimeout(window) },
 		);
 	}
 
@@ -101,6 +132,7 @@ export async function storeDocumentGraph(
 			     rel.sourceWeights = nws,
 			     rel.weight = reduce(m = nws[0], w IN nws | CASE WHEN w > m THEN w ELSE m END)`,
 			{ rels: uniqueRelationships, ownerId, documentId },
+			{ timeoutMs: dispatchTimeout(window) },
 		);
 	}
 
@@ -112,6 +144,7 @@ export async function storeDocumentGraph(
 			 MERGE (c)-[r:MENTIONS]->(e)
 			 ON CREATE SET r.confidence = m.confidence`,
 			{ mentions: chunkEntityMap, ownerId },
+			{ timeoutMs: dispatchTimeout(window) },
 		);
 	}
 

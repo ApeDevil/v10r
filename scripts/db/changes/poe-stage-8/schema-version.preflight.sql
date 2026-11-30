@@ -22,4 +22,6 @@ UNION ALL SELECT 'm7_triggers', (count(*) > 0)::text FROM pg_proc p JOIN pg_name
 UNION ALL SELECT 'm8_resource_key', (count(*) = 1)::text FROM information_schema.columns
 	WHERE table_schema = 'retrieval' AND table_name = 'document' AND column_name = 'resource_key'
 UNION ALL SELECT 'm9_consent_scopes', (count(*) = 1)::text FROM information_schema.columns
-	WHERE table_schema = 'ai' AND table_name = 'agent_proposal' AND column_name = 'consent_scopes';
+	WHERE table_schema = 'ai' AND table_name = 'agent_proposal' AND column_name = 'consent_scopes'
+UNION ALL SELECT 'm10_uncertain_lease', (count(*) = 1)::text FROM pg_constraint
+	WHERE conname = 'document_graph_write_lease' AND pg_get_constraintdef(oid) LIKE '%failed%';

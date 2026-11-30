@@ -98,8 +98,9 @@ export async function liveDocumentOwner(documentId: string): Promise<{ ownerId: 
 
 /**
  * True while a document's graph write may still land: its lease, plus the settle margin the
- * caller names (`GRAPH_WRITE_SETTLE_MS`, `retrieval-shared/graph-write.ts`) — a lease's end is
- * not proof the remote statement stopped.
+ * caller names (`GRAPH_WRITE_SETTLE_MS`, `retrieval-shared/graph-write-config.ts`) — a lease's
+ * end is not proof the remote statement stopped. The lease survives an uncertain outcome
+ * (`recordGraphMirror`), so this holds after a lost answer exactly as during the write.
  */
 export const graphWriteMayLand = (settleMs: number) =>
 	sql<boolean>`coalesce(${document.graphWriteLeaseUntil} + make_interval(secs => ${settleMs / 1000}) >= now(), false)`;
@@ -124,18 +125,25 @@ export async function claimGraphWrite(documentId: string, leaseMs: number): Prom
 /**
  * Reopen a live document's failed graph derivation for a retry: `failed` → `writing`, at a new
  * generation. Only one caller wins (the row's own condition), and a retired document is never
- * reopened, so the write fence holds for the retry as for the first write.
+ * reopened, so the write fence holds for the retry as for the first write. Refused while the
+ * failed attempt's statements may still land (`graphWriteMayLand`): a retry never races the
+ * write it replaces.
  */
-export async function reopenFailedGraphWrite(documentId: string): Promise<boolean> {
+export async function reopenFailedGraphWrite(documentId: string, settleMs: number): Promise<boolean> {
 	const rows = await db
 		.update(document)
-		.set({ graphMirror: 'writing', graphGeneration: sql`${document.graphGeneration} + 1` })
+		.set({
+			graphMirror: 'writing',
+			graphWriteLeaseUntil: null,
+			graphGeneration: sql`${document.graphGeneration} + 1`,
+		})
 		.where(
 			and(
 				eq(document.id, documentId),
 				isNull(document.deletedAt),
 				eq(document.status, 'ready'),
 				eq(document.graphMirror, 'failed'),
+				sql`NOT ${graphWriteMayLand(settleMs)}`,
 			),
 		)
 		.returning({ id: document.id });
@@ -143,25 +151,40 @@ export async function reopenFailedGraphWrite(documentId: string): Promise<boolea
 }
 
 /**
- * Record the outcome of a graph write and release the lease. On a live document the outcome is
- * the state. On a document retired during the write the obligation is (re)opened instead, at a
- * new generation, and false is returned: the write may have landed after a cleanup observed the
- * graph, so that observation can no longer settle it and the caller must clean up again.
+ * How a graph write ended, as the writer knows it.
+ * - `written`: every statement answered and the graph is complete (confirmed completion).
+ * - `failed`: the write stopped, and every statement sent is known to have ended (the server
+ *   answered, or the failure came before or between statements).
+ * - `uncertain`: a statement's answer was lost (client timeout, dropped connection, gateway
+ *   error). It may still be running and may still commit: the lease, and with it the settle
+ *   deadline, is kept (R-1). Recorded as `failed`, retryable once the deadline has passed.
  */
-export async function recordGraphMirror(documentId: string, outcome: 'written' | 'failed'): Promise<boolean> {
+export type GraphWriteOutcome = 'written' | 'failed' | 'uncertain';
+
+/**
+ * Record the outcome of a graph write. A confirmed outcome (`written`, `failed`) releases the
+ * lease; an `uncertain` one keeps it, so cleanup, erasure and a retry still wait out the settle
+ * margin. On a live document the outcome is the state. On a document retired during the write
+ * the obligation is (re)opened instead, at a new generation, and false is returned: the write may
+ * have landed after a cleanup observed the graph, so that observation can no longer settle it and
+ * the caller must clean up again.
+ */
+export async function recordGraphMirror(documentId: string, outcome: GraphWriteOutcome): Promise<boolean> {
+	// An uncertain outcome leaves the lease exactly as the last claim set it.
+	const lease = outcome === 'uncertain' ? {} : { graphWriteLeaseUntil: null };
 	const kept = await db
 		.update(document)
-		.set({ graphMirror: outcome, graphWriteLeaseUntil: null, graphGeneration: sql`${document.graphGeneration} + 1` })
+		.set({
+			graphMirror: outcome === 'written' ? 'written' : 'failed',
+			...lease,
+			graphGeneration: sql`${document.graphGeneration} + 1`,
+		})
 		.where(and(eq(document.id, documentId), isNull(document.deletedAt)))
 		.returning({ id: document.id });
 	if (kept.length > 0) return true;
 	await db
 		.update(document)
-		.set({
-			graphMirror: 'pending_removal',
-			graphWriteLeaseUntil: null,
-			graphGeneration: sql`${document.graphGeneration} + 1`,
-		})
+		.set({ graphMirror: 'pending_removal', ...lease, graphGeneration: sql`${document.graphGeneration} + 1` })
 		.where(eq(document.id, documentId));
 	return false;
 }

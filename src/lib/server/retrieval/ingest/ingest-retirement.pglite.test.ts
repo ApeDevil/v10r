@@ -49,6 +49,7 @@ const deleteDocumentGraph = vi.fn(async () => {});
 const storeEntitiesAndRelationships = vi.fn(async () => ({ entityCount: 0, relationshipCount: 0 }));
 vi.mock('#lib/server/graph/index.ts', async () => ({
 	graphConfigured: () => true,
+	Neo4jError: (await import('#lib/server/graph/errors.ts')).Neo4jError,
 	...(await import('#lib/server/graph/retrieval/mutations.ts')),
 }));
 vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
@@ -56,6 +57,7 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 		await graphHooks.duringMirror?.();
 	},
 	storeDocumentGraph: storeEntitiesAndRelationships,
+	graphWriteWindow: () => ({ remainingMs: () => 60_000 }),
 	deleteDocumentGraph,
 	documentGraphRemains: async () => ({ chunks: 0, entities: 0, relationships: 0 }),
 }));
@@ -64,6 +66,7 @@ const { db } = await import('#lib/server/db/index.ts');
 const { ingest, retryGraphDerivation, derivationDecision } = await import('./index');
 const { retireDocuments } = await import('../retirement');
 const { RetrievalError } = await import('../errors');
+const { Neo4jError } = await import('#lib/server/graph/errors.ts');
 
 const OWNER = 'usr_ingest_race';
 const CONTENT = '# Notes\n\nA private paragraph about the quarterly plan.\n\nAnother paragraph.';
@@ -219,5 +222,46 @@ describe('derivation identity (R-2, R-12)', () => {
 		expect(row?.graphMirror).toBe('written');
 		// Nothing to retry on a written graph.
 		expect(await retryGraphDerivation(documentId)).toBeNull();
+	});
+});
+
+/** R-1 (8D): how a failed graph write ended decides whether its settle deadline stands. */
+describe('a failed graph write records what is known about it', () => {
+	const mirrorOf = async (documentId: string) =>
+		(
+			await db
+				.select({ graphMirror: document.graphMirror, lease: document.graphWriteLeaseUntil })
+				.from(document)
+				.where(eq(document.id, documentId))
+		)[0];
+
+	it('a lost answer (client timeout) is uncertain: failed, lease kept, and no retry before the deadline', async () => {
+		storeEntitiesAndRelationships.mockRejectedValueOnce(new Neo4jError('timeout', 'timed out'));
+		const { documentId } = await ingest({
+			title: 'Up',
+			content: CONTENT,
+			sourcePath: 'up_lost',
+			sourceType: 'upload',
+			userId: OWNER,
+		});
+		const row = await mirrorOf(documentId);
+		expect(row?.graphMirror).toBe('failed');
+		expect(row?.lease).toBeInstanceOf(Date);
+		expect(await retryGraphDerivation(documentId)).toBeNull();
+	});
+
+	it('an answered refusal is a confirmed failure: failed, lease released, retryable at once', async () => {
+		storeEntitiesAndRelationships.mockRejectedValueOnce(
+			new Neo4jError('constraint', 'refused', 'Neo.ClientError.Schema.ConstraintValidationFailed', true),
+		);
+		const { documentId } = await ingest({
+			title: 'Up',
+			content: CONTENT,
+			sourcePath: 'up_refused',
+			sourceType: 'upload',
+			userId: OWNER,
+		});
+		expect(await mirrorOf(documentId)).toEqual({ graphMirror: 'failed', lease: null });
+		expect((await retryGraphDerivation(documentId))?.documentId).toBe(documentId);
 	});
 });

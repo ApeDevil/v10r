@@ -27,8 +27,15 @@ process.env.NEO4J_USERNAME = 'neo4j';
 process.env.NEO4J_PASSWORD = 'rehearsal';
 
 const { cypher } = await import('../index');
-const { batchCreateChunks, deleteDocumentGraph, deleteUserGraph, documentGraphRemains, storeDocumentGraph } =
-	await import('./mutations');
+const graphWrites = await import('./mutations');
+const { deleteDocumentGraph, deleteUserGraph, documentGraphRemains } = graphWrites;
+// Every write here runs inside one open authorization window; the window itself is unit-tested.
+const OPEN = graphWrites.graphWriteWindow(performance.now(), 3_600_000);
+const batchCreateChunks = (chunks: Parameters<typeof graphWrites.batchCreateChunks>[0]) =>
+	graphWrites.batchCreateChunks(chunks, OPEN);
+const storeDocumentGraph = (...args: DropLast<Parameters<typeof graphWrites.storeDocumentGraph>>) =>
+	graphWrites.storeDocumentGraph(...args, OPEN);
+type DropLast<T extends unknown[]> = T extends [...infer Head, unknown] ? Head : never;
 const {
 	expandViaGraph,
 	findShortestPath,

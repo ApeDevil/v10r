@@ -7,12 +7,18 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { getActiveProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { contentHash, derivationKey } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
-import { claimGraphWrite, recordGraphMirror, reopenFailedGraphWrite } from '#lib/server/db/retrieval/mutations.ts';
+import {
+	claimGraphWrite,
+	type GraphWriteOutcome,
+	recordGraphMirror,
+	reopenFailedGraphWrite,
+} from '#lib/server/db/retrieval/mutations.ts';
 import { chunk, document } from '#lib/server/db/schema/retrieval/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import { graphConfigured } from '#lib/server/graph/index.ts';
+import { type GraphWriteWindow, graphConfigured, graphWriteWindow, Neo4jError } from '#lib/server/graph/index.ts';
 import type { IngestEvent, IngestStepEvent, IngestStepId, IngestStepStatus } from '#lib/types/ingest-pipeline.ts';
 import type { ChunkLevel } from '#lib/types/turn-trace.ts';
+import { GRAPH_WRITE_SETTLE_MS } from '../../retrieval-shared/graph-write-config';
 import { chunkDocument } from '../chunk';
 import {
 	CHUNK_OVERLAP,
@@ -338,13 +344,13 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		}
 		// Mark document as errored AND remove any partial chunks: an errored document
 		// keeps no chunks (retrieval also reads only ready, live documents). A graph write that
-		// never finished is recorded as such (`failed`), never left reading `writing`.
+		// never finished is recorded as such (`failed`), never left reading `writing`; its lease is
+		// kept, because nothing here proves its statements stopped (R-1).
 		await db.delete(chunk).where(eq(chunk.documentId, documentId));
 		await db
 			.update(document)
 			.set({
 				graphMirror: sql`CASE WHEN ${document.graphMirror} = 'writing' THEN 'failed'::retrieval.document_graph_mirror ELSE ${document.graphMirror} END`,
-				graphWriteLeaseUntil: null,
 				status: 'error',
 				// Persisted and shown in the documents list: the safe diagnostic, never a provider's text.
 				errorMessage: `Ingestion failed (${describeFailure(err)})`,
@@ -368,6 +374,28 @@ interface GraphDerivation {
 class GraphDerivationIncomplete extends Error {}
 
 /**
+ * Claim one write phase's lease and return its authorization window, or null when the document
+ * was retired meanwhile. The window is measured from before the claim was sent, so it ends no
+ * later than the lease the database granted.
+ */
+async function openGraphWrite(documentId: string): Promise<GraphWriteWindow | null> {
+	const openedAt = performance.now();
+	if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) return null;
+	return graphWriteWindow(openedAt, GRAPH_WRITE_LEASE_MS);
+}
+
+/**
+ * How a failed derivation ended. `failed` only when every statement sent is known to have
+ * ended: the server answered, or the failure came before or between statements. Anything else
+ * may still be running in Neo4j and is `uncertain`: its lease, and so the settle margin, stays.
+ */
+function failedWriteOutcome(err: unknown): 'failed' | 'uncertain' {
+	if (err instanceof IngestWithdrawn || err instanceof GraphDerivationIncomplete) return 'failed';
+	if (err instanceof Neo4jError) return err.answered ? 'failed' : 'uncertain';
+	return 'uncertain';
+}
+
+/**
  * Derive one document's graph: chunk nodes, then entities, relationships and mentions. Each
  * write phase first claims the write lease, which only a LIVE document grants: once the
  * document is retired the writer writes nothing more, and whatever it wrote before is settled
@@ -382,10 +410,11 @@ async function deriveGraph(
 ): Promise<number> {
 	const { documentId, ownerId } = input;
 	try {
-		if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
+		const mirrorWindow = await openGraphWrite(documentId);
+		if (!mirrorWindow) throw new IngestWithdrawn();
 		emit(onEvent, 'graph_mirror', 'active');
 		const mirrorStart = performance.now();
-		await storeChunkNodes(documentId, input.chunks, ownerId);
+		await storeChunkNodes(documentId, input.chunks, ownerId, mirrorWindow);
 		emit(onEvent, 'graph_mirror', 'done', {
 			durationMs: Math.round(performance.now() - mirrorStart),
 			detail: { chunks: input.chunks.length },
@@ -408,8 +437,15 @@ async function deriveGraph(
 		}
 
 		// The extraction is a model call and may outlast the first lease: claim again.
-		if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
-		const graphResult = await storeEntitiesAndRelationships(documentId, extraction, chunkEntityMap, ownerId);
+		const entityWindow = await openGraphWrite(documentId);
+		if (!entityWindow) throw new IngestWithdrawn();
+		const graphResult = await storeEntitiesAndRelationships(
+			documentId,
+			extraction,
+			chunkEntityMap,
+			ownerId,
+			entityWindow,
+		);
 		emit(onEvent, 'entity_extract', 'done', {
 			durationMs: Math.round(performance.now() - entStart),
 			detail: { entities: graphResult.entityCount, relationships: extraction.relationships.length },
@@ -417,8 +453,9 @@ async function deriveGraph(
 		await settleMirror(documentId, 'written');
 		return graphResult.entityCount;
 	} catch (err) {
-		// A failed write may have left data behind: retirement must still find and remove it.
-		await settleMirror(documentId, 'failed');
+		// A failed write may have left data behind: retirement must still find and remove it. A
+		// lost answer leaves the write uncertain, and its settle deadline stands.
+		await settleMirror(documentId, failedWriteOutcome(err));
 		if (err instanceof IngestWithdrawn) throw err;
 		// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
 		const what = err instanceof GraphDerivationIncomplete ? 'entity extraction incomplete' : describeFailure(err);
@@ -441,7 +478,8 @@ export async function retryGraphDerivation(documentId: string): Promise<IngestRe
 		.from(document)
 		.where(eq(document.id, documentId));
 	if (!row || !MIRRORED.has(row.source) || !graphConfigured()) return null;
-	if (!(await reopenFailedGraphWrite(documentId))) return null;
+	// Never while a previous attempt's statements may still land (R-1).
+	if (!(await reopenFailedGraphWrite(documentId, GRAPH_WRITE_SETTLE_MS))) return null;
 	const rows = await db
 		.select({ id: chunk.id, level: chunk.level, content: chunk.content })
 		.from(chunk)
@@ -470,6 +508,6 @@ export async function retryGraphDerivation(documentId: string): Promise<IngestRe
  * written, the write may have landed after a cleanup ran: the obligation is reopened and
  * settled again here, so a slow ingest cannot leave retired content in the graph.
  */
-async function settleMirror(documentId: string, outcome: 'written' | 'failed'): Promise<void> {
+async function settleMirror(documentId: string, outcome: GraphWriteOutcome): Promise<void> {
 	if (!(await recordGraphMirror(documentId, outcome))) await settleGraphCleanup(documentId);
 }

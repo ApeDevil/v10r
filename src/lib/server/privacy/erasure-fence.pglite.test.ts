@@ -156,6 +156,22 @@ describe('every stop is honest and retryable', () => {
 		expect(await accountExists()).toBe(true);
 	});
 
+	it('an uncertain write (failed, answer lost) holds the erasure until its settle deadline', async () => {
+		const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
+		// The writer recorded `failed`, but its last statement's answer was lost: the lease stays.
+		await seedDoc('doc_u', { graphMirror: 'failed', graphWriteLeaseUntil: new Date(Date.now() - 60_000) });
+		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'write_in_flight' });
+		expect(fake.sweeps).toBe(0);
+		expect(await accountExists()).toBe(true);
+		await db
+			.update(document)
+			.set({ graphWriteLeaseUntil: new Date(Date.now() - GRAPH_WRITE_SETTLE_MS - 60_000) })
+			.where(eq(document.id, 'doc_u'));
+		await deleteUserData(ERASED);
+		expect(fake.sweeps).toBe(1);
+		expect(await accountExists()).toBe(false);
+	});
+
 	it('a lease that ended beyond the settle margin no longer holds the erasure', async () => {
 		const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
 		await seedDoc('doc_old', {
