@@ -8,8 +8,12 @@ Review accepted by ApeDevil on 2026-11-28 (reviewed commit `5720c96`); his rulin
 accepted and its full migration is built** ([slice-5.md](./slice-5.md)): maturity is derived from evidence
 for all 172 records (0 proven, 88 demonstrated, 82 implemented, 2 planned). **Slice 5 is accepted** (`25f7711`).
 **Slice 6 is built** ([slice-6.md](./slice-6.md)): evidence-integrity corrections, the remediation register, one
-Pattern Explorer for humans and agents on the same projection, and a cross-surface consistency gate. It stopped
-at the Slice 6 checkpoint: Slice 7, a merge or a deploy each wait for ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
+Pattern Explorer for humans and agents on the same projection, and a cross-surface consistency gate. **Slice 6 is accepted** (`7256e8a`).
+**Slice 7 is built** ([slice-7.md](./slice-7.md)): authored, inherited and effective relationships; evidence
+decisions derived once and serialized (format 3); projection integrity checks; workflow page references; retired
+terms read from naming.md; the enforcement inventory; an advisory overlap report; the authoring lifecycle;
+remediation by consequence. It stopped at the Slice 7 checkpoint: Slice 8, a merge or a deploy each wait for
+ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
 
 ## Outcome
 
@@ -43,6 +47,9 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-5-inventory.json](./slice-5-inventory.json) | Slice 5: per record, measured (derived maturity, invariant status, health, results) apart from authored (evidence, declared coverage, findings, priority) |
 | [slice-6.md](./slice-6.md) | Slice 6: evidence integrity, remediation register, surface audit and IA, the Pattern Explorer and its shared projection, consistency gate, semantic decision, measurements, validation, limits |
 | [remediation-register.md](./remediation-register.md) | Slice 6: the 251 findings by class and priority, release blockers, prepared workstreams (generated) |
+| [slice-7.md](./slice-7.md) | Slice 7: relationships with provenance, evidence decisions, projection integrity, workflow references, vocabulary, enforcement, gates with negative controls, overlap report, authoring, remediation by consequence, validation, limits |
+| [enforcement-inventory.md](./enforcement-inventory.md) | Slice 7: every architectural claim classified by what holds it (gate, test, partial, advisory, judgment, unenforced) |
+| [mcp-apps-host-acceptance.md](./mcp-apps-host-acceptance.md) | Slice 7: the procedure for accepting the explorer View in a real MCP Apps host (not executed) |
 | [live-checks.md](./live-checks.md) | Slice 5: the read-only live-check procedure for MCP 3D, MCP authorization and A2A, and the recorded runs |
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |

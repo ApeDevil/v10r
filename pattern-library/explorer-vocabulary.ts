@@ -1,6 +1,7 @@
 /**
- * The Pattern Explorer's vocabulary: its perspective ids with their labels and questions, and the
- * evidence states a check is shown in. A dependency-free leaf, so the MCP App View can name the
+ * The Pattern Explorer's vocabulary: its perspective ids with their labels and questions. How a check
+ * is shown is the derivation's decision (`EVIDENCE_DECISIONS`, worded by `EVIDENCE_DECISION_TEXT`),
+ * never a second state vocabulary here. A dependency-free leaf, so the MCP App View can name the
  * perspectives exactly as the human explorer does without bundling the projections
  * (`explorer-perspectives.ts` re-exports it).
  */
@@ -16,15 +17,3 @@ export const PERSPECTIVE_TEXT: Record<ExplorerPerspective, { label: string; ques
 	evidence: { label: 'Evidence', question: 'What has been shown, by which executed checks, and what has not?' },
 	adoption: { label: 'Adoption', question: 'What would adopting it build, in which order, needing what?' },
 };
-
-/** How one evidence check is shown: a gap (unverified, not executed, unavailable) is never a failure. */
-export const EVIDENCE_STATES = [
-	'verified',
-	'partial',
-	'unverified',
-	'failing',
-	'stale',
-	'not-executed',
-	'unavailable',
-] as const;
-export type EvidenceState = (typeof EVIDENCE_STATES)[number];

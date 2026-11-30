@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { renderWorkflowTutorial } from '#lib/server/workflows/index.ts';
+import { patternsAppliedBy, renderWorkflowTutorial } from '#lib/server/workflows/index.ts';
 
 export const load = async ({ params, locals }) => {
 	const rendered = await renderWorkflowTutorial(params.slug, locals.locale);
@@ -9,5 +9,7 @@ export const load = async ({ params, locals }) => {
 		slug: rendered.card.slug,
 		html: rendered.html,
 		toc: rendered.toc,
+		/** The records this page declares it applies (`pattern-references.ts`), with derived maturity. */
+		patternsApplied: patternsAppliedBy(rendered.card.slug),
 	};
 };

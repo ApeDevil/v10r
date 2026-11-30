@@ -41,7 +41,7 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/platform/after-response.test.ts` — passed, current · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
+- unit-test `src/lib/server/platform/after-response.test.ts` — verifies (passed, current) · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
 
 ## Proof
 

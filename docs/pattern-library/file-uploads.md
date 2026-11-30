@@ -36,7 +36,7 @@ Server-side file upload handling that processes images with Sharp and persists t
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/store/blog/upload-ticket.test.ts` (1 selected test group) — passed, current · claims: verifyUploadTicket returns the issuance claims and refuses a ticket presented by another user, for another key, expired, forged, signed for another purpose, or with its bound user swapped. The ticket carries the size limit chosen at issuance (50 MB for a model MIME, 10 MB for an image) rather than a re-derived one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-ticket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-ticket.test.ts))
+- unit-test `src/lib/server/store/blog/upload-ticket.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: verifyUploadTicket returns the issuance claims and refuses a ticket presented by another user, for another key, expired, forged, signed for another purpose, or with its bound user swapped. The ticket carries the size limit chosen at issuance (50 MB for a model MIME, 10 MB for an image) rather than a re-derived one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/store/blog/upload-ticket.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/store/blog/upload-ticket.test.ts))
 
 ## Proof
 

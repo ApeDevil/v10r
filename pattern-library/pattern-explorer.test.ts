@@ -210,10 +210,12 @@ describe('explorePatterns — perspectives (one graph, one projection, one plann
 		for (const id of ids) {
 			const { dependencies } = focus(id).exploration.focus.perspectives;
 			const record = byId.get(id);
-			expect(dependencies.foundations, id).toEqual(record?.builds_on.map((entry) => entry.id));
+			// Own foundations first, then inherited ones (each named by its generalization).
+			const own = dependencies.foundations.filter((entry) => !entry.inheritedFrom).map((entry) => entry.id);
+			expect(own, id).toEqual(record?.builds_on.map((entry) => entry.id));
 			expect(dependencies.references, id).toEqual(record?.references.map((entry) => entry.id));
 			expect(
-				dependencies.foundations.filter((entry) => dependencies.references.includes(entry)),
+				dependencies.foundations.filter((entry) => dependencies.references.includes(entry.id)),
 				id,
 			).toEqual([]);
 		}
@@ -228,18 +230,25 @@ describe('explorePatterns — perspectives (one graph, one projection, one plann
 				evidence.invariants.map((entry) => [entry.id, entry.status]),
 				id,
 			).toEqual(verification?.invariants.map((entry) => [entry.invariant, entry.status]));
-			expect(evidence.checks.map((check) => check.ref)).toEqual(verification?.evidence.map((entry) => entry.id));
+			expect(evidence.checks.map((check) => check.ref)).toEqual(verification?.evidence.map((entry) => entry.evidence));
 		}
 	});
 
-	it('an evidence gap is never shown as a failure, and an unexecuted showcase never as verified', () => {
+	it('a check shows the derivation decision as is: a gap is never a failure, a demonstration never verification', () => {
 		for (const id of ids) {
 			const { evidence } = focus(id).exploration.focus.perspectives;
+			const decisions = REGISTRY.verification?.records[id]?.evidence ?? [];
 			for (const check of evidence.checks) {
-				if (check.state === 'failing')
-					expect(check.health?.state, check.ref).toMatch(/failed|incomplete|expected-failure/);
-				if (check.kind === 'showcase' && check.health?.state === 'unverified-showcase')
-					expect(check.state, check.ref).toBe('unverified');
+				const decided = decisions.find((entry) => entry.evidence === check.ref);
+				expect(check.decision, check.ref).toBe(decided?.decision);
+				if (check.label.startsWith('FAILED'))
+					expect(check.decision, check.ref).toMatch(/^(failed|incomplete|expected-failure)$/);
+				if (check.decision === 'not-run' || check.decision === 'unavailable') expect(check.label).not.toMatch(/fail/i);
+				if (check.kind === 'showcase') {
+					expect(check.decision, check.ref).toMatch(/^(demonstrates|unverified-showcase)$/);
+					expect(check.verifies, check.ref).toEqual([]);
+					expect(check.label, check.ref).not.toMatch(/^verifies/);
+				}
 			}
 		}
 	});

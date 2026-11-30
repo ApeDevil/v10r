@@ -356,3 +356,144 @@ describe('derived maturity: principles', () => {
 		expect(deriveMaturity(input([check], [ran(check)], { kind: 'principle' })).maturity).toBe('demonstrated');
 	});
 });
+
+/**
+ * Slice 7: the derivation decides each evidence once; the projection serializes the decision. These
+ * fixtures pin each decision, positive and negative, so no surface has to reconstruct it.
+ */
+describe('evidence decisions', () => {
+	const decision = (derived: ReturnType<typeof deriveMaturity>, ref: string) =>
+		derived.evidence.find((entry) => entry.evidence === ref);
+
+	it('one decision per declared evidence, in declaration order', () => {
+		const first = evidence('first', ['a']);
+		const second = evidence('second', ['b']);
+		const derived = deriveMaturity(input([first, second], [ran(first)]));
+		expect(derived.evidence.map((entry) => entry.evidence)).toEqual(['r/first', 'r/second']);
+	});
+
+	it('a full passing check verifies, naming what it verifies, and counts', () => {
+		const both = evidence('both', ['a', 'b']);
+		const d = decision(deriveMaturity(input([both], [ran(both)])), 'r/both');
+		expect(d).toMatchObject({
+			decision: 'verifies',
+			counts: true,
+			result: 'passed',
+			verifies: ['r#a', 'r#b'],
+			partial: [],
+		});
+		expect(d?.observed).toEqual(['node']);
+	});
+
+	it('partial scope partially verifies, and never verifies', () => {
+		const part = { ...evidence('part', []), covers: [{ invariant: 'a', partial: 'happy path only' }] };
+		const d = decision(deriveMaturity(input([part], [ran(part)])), 'r/part');
+		expect(d).toMatchObject({ decision: 'partially-verifies', verifies: [], partial: ['r#a'] });
+	});
+
+	it('a declared environment the runner did not observe is named, and leaves it partial', () => {
+		const two = evidence('two', ['a'], { environments: ['node', 'browser'] });
+		const observed = ran(two, 'passed', {
+			observed: { runner: 'vitest 4', runtime: 'node 24', platform: 'linux-x64', environments: ['node'] },
+		});
+		const d = decision(deriveMaturity(input([two], [observed])), 'r/two');
+		expect(d).toMatchObject({ decision: 'partially-verifies', observed: ['node'], unobserved: ['browser'] });
+	});
+
+	it('a passing check with claims and no invariant coverage supports claims only', () => {
+		const claim = evidence('claim', [], { claims: [{ claim: 'renders', scope: 'capability' }] });
+		expect(decision(deriveMaturity(input([claim], [ran(claim)])), 'r/claim')?.decision).toBe('supports-claims');
+	});
+
+	it('a passing check that declares no scope is unscoped and does not count', () => {
+		const loose = evidence('loose', []);
+		expect(decision(deriveMaturity(input([loose], [ran(loose)])), 'r/loose')).toMatchObject({
+			decision: 'unscoped',
+			counts: false,
+		});
+	});
+
+	it('a showcase through its passing check demonstrates: no own result, the check named, nothing verified', () => {
+		const spec = evidence('browser-x', ['a'], { kind: 'browser-test', environments: ['browser'] });
+		const showcase = evidence('showcase-x', [], {
+			kind: 'showcase',
+			path: '/x',
+			verifiedBy: 'browser-x',
+			environments: ['browser'],
+		});
+		const derived = deriveMaturity(input([spec, showcase], [ran(spec)]));
+		expect(decision(derived, 'r/showcase-x')).toMatchObject({
+			decision: 'demonstrates',
+			counts: true,
+			result: 'none',
+			via: { evidence: 'r/browser-x', decision: 'verifies' },
+			verifies: [],
+		});
+		// The check verifies its invariant; the showcase never does.
+		expect(derived.invariants.find((i) => i.invariant === 'r#a')?.by).toEqual(['r/browser-x']);
+	});
+
+	it('a showcase whose check did not pass is an unverified showcase, naming the failed check', () => {
+		const spec = evidence('browser-x', ['a'], { kind: 'browser-test', environments: ['browser'] });
+		const showcase = evidence('showcase-x', [], {
+			kind: 'showcase',
+			path: '/x',
+			verifiedBy: 'browser-x',
+			environments: ['browser'],
+		});
+		const d = decision(deriveMaturity(input([spec, showcase], [ran(spec, 'failed')])), 'r/showcase-x');
+		expect(d).toMatchObject({
+			decision: 'unverified-showcase',
+			counts: false,
+			via: { evidence: 'r/browser-x', decision: 'failed' },
+		});
+	});
+
+	it('a measurement or live check that passed demonstrates and verifies nothing', () => {
+		const numbers = evidence('numbers', ['a'], {
+			kind: 'measurement',
+			claims: [{ claim: 'p95 < 200ms', scope: 'capability' }],
+		});
+		const derived = deriveMaturity(input([numbers], [ran(numbers)]));
+		expect(decision(derived, 'r/numbers')).toMatchObject({ decision: 'demonstrates', verifies: [] });
+		expect(derived.invariants.every((i) => i.status === 'unverified')).toBe(true);
+	});
+
+	it('every non-applicable decision is its health state, and never counts', () => {
+		const cases: [string, LedgerObservation['result'] | null, Partial<MaturityInput>][] = [
+			['failed', 'failed', {}],
+			['incomplete', 'incomplete', {}],
+			['expected-failure', 'expected-failure', {}],
+			['skipped', 'skipped', {}],
+			['unavailable', 'unavailable', {}],
+			['not-run', null, {}],
+			['missing-file', 'passed', { currentIdentity: () => ({ identity: 'x', missing: ['src/x.ts'] }) }],
+			['stale', 'passed', { currentIdentity: () => ({ identity: 'changed', missing: [] }) }],
+			['invalid-observation', null, { invalid: new Map([['r/c', ['bad']]]) }],
+		];
+		for (const [state, result, extra] of cases) {
+			const c = evidence('c', ['a']);
+			const d = decision(deriveMaturity(input([c], result ? [ran(c, result)] : [], extra)), 'r/c');
+			expect(d?.decision, state).toBe(state);
+			expect(d?.counts, state).toBe(false);
+			expect(d?.verifies, state).toEqual([]);
+		}
+	});
+});
+
+describe('a showcase counts only through a check that counts', () => {
+	it('a passing check with no scope leaves the showcase unverified, and says why', () => {
+		const spec = evidence('browser-x', [], { kind: 'browser-test', environments: ['browser'] });
+		const showcase = evidence('showcase-x', [], {
+			kind: 'showcase',
+			path: '/x',
+			verifiedBy: 'browser-x',
+			environments: ['browser'],
+		});
+		const derived = deriveMaturity(input([spec, showcase], [ran(spec)]));
+		const decided = derived.evidence.find((entry) => entry.evidence === 'r/showcase-x');
+		expect(decided).toMatchObject({ decision: 'unverified-showcase', counts: false, via: { decision: 'unscoped' } });
+		expect(derived.health.find((f) => f.evidence === 'r/showcase-x')?.detail).toContain('declares no scope');
+		expect(derived.maturity).toBe('implemented');
+	});
+});

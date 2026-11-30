@@ -40,7 +40,7 @@ describe('relationship validation refuses malformed graphs', () => {
 		const errors = errorsAfter((_, byId) => {
 			(byId('hosted-mcp').builds_on as unknown[]).push({ id: 'no-such-record', why });
 		});
-		expect(errors).toContain("hosted-mcp: builds_on 'no-such-record' does not exist");
+		expect(errors.join('\n')).toContain("hosted-mcp: builds_on 'no-such-record' does not exist");
 	});
 
 	it('a relationship to itself', () => {
@@ -234,5 +234,30 @@ describe('relationship validation refuses malformed graphs', () => {
 		const nowhere = assuming({ id: 'rate-limiting', applies_to: { categories: ['no-such-category'] } });
 		expect(nowhere).toContain("assumption 'rate-limiting': scope category 'no-such-category' does not exist");
 		expect(nowhere).toContain("assumption 'rate-limiting': its scope matches no record");
+	});
+});
+
+describe('diagnostics name the record and suggest, never repair (Slice 7)', () => {
+	it('an unknown target one typo away suggests the id it probably meant', () => {
+		const target = REGISTRY.patterns[1].id;
+		const typo = `${target.slice(0, -1)}${target.endsWith('x') ? 'y' : 'x'}`;
+		const errors = errorsAfter((registry) => {
+			registry.patterns[0].builds_on = [{ id: typo, why }];
+		});
+		expect(errors.join('\n')).toContain(`did you mean '${target}'`);
+	});
+
+	it('an unknown target far from every id says how to fix it instead of guessing', () => {
+		const errors = errorsAfter((registry) => {
+			registry.patterns[0].references = [{ id: 'zzzz-nothing-like-it-qqqq', why }];
+		});
+		expect(errors.join('\n')).toContain('fix the id, or add the record first');
+	});
+
+	it('a shape error names the record by id as well as by position', () => {
+		const errors = errorsAfter((registry) => {
+			registry.patterns[2].composes = [{ id: REGISTRY.patterns[3].id, level: 'optional', why }];
+		});
+		expect(errors.join('\n')).toContain(`patterns[2] (${REGISTRY.patterns[2].id})`);
 	});
 });

@@ -42,7 +42,7 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — passed, current · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
+- unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — partially verifies (passed, current) · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
 
 ## Proof
 

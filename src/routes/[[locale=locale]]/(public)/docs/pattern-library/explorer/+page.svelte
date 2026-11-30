@@ -39,6 +39,9 @@ function href(change: Record<string, string | null | string[]>): string {
 	return `/docs/pattern-library/explorer${query ? `?${query}` : ''}`;
 }
 const select = (id: string) => href({ id, cond: [] });
+/** How a relationship reaches the record: authored on it, or inherited from a generalization. */
+const origin = (entry: { inheritedFrom?: string }) =>
+	entry.inheritedFrom ? ` · inherited from ${entry.inheritedFrom}` : '';
 const titleOf = (id: string) => known.get(id)?.title ?? id;
 
 const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 'warning' | 'secondary'> = {
@@ -48,18 +51,20 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	unassessed: 'muted',
 	failing: 'error',
 	stale: 'warning',
-	'not-executed': 'muted',
 	unavailable: 'muted',
-};
-const STATE_TEXT: Record<string, string> = {
-	verified: 'verified',
-	partial: 'partially verified',
-	unverified: 'not verified',
-	unassessed: 'unassessed',
-	failing: 'failing',
-	stale: 'stale',
-	'not-executed': 'not executed',
-	unavailable: 'unavailable here',
+	verifies: 'success',
+	'partially-verifies': 'default',
+	'supports-claims': 'secondary',
+	demonstrates: 'secondary',
+	unscoped: 'muted',
+	failed: 'error',
+	incomplete: 'error',
+	'expected-failure': 'error',
+	skipped: 'warning',
+	'not-run': 'muted',
+	'missing-file': 'warning',
+	'invalid-observation': 'warning',
+	'unverified-showcase': 'muted',
 };
 </script>
 
@@ -218,7 +223,7 @@ const STATE_TEXT: Record<string, string> = {
 							<h3>Part of ({c.partOf.length})</h3>
 							{#if c.partOf.length === 0}<p class="muted">No whole composes it.</p>{/if}
 							<ul class="records">
-								{#each c.partOf as whole (whole.id)}<li>{@render record(whole.id, `${whole.level}${whole.when ? ` when ${whole.when}` : ''}`)}</li>{/each}
+								{#each c.partOf as whole (whole.id)}<li>{@render record(whole.id, `${whole.level}${whole.when ? ` when ${whole.when}` : ''}${origin(whole)}`)}</li>{/each}
 							</ul>
 							<h3>Kind of</h3>
 							{@render list(c.generalizations, 'It specializes nothing.')}
@@ -233,18 +238,26 @@ const STATE_TEXT: Record<string, string> = {
 									<li style:--depth={node.depth - 1}>
 										{@render record(
 											node.id,
-											`${node.partOf.map((p) => `${p.level} in ${p.id}`).join('; ')}${node.sharedWith.length ? ` · also in ${node.sharedWith.length} other` : ''}`,
+											`${node.partOf.map((p) => `${p.level} in ${p.id}${origin(p)}`).join('; ')}${node.sharedWith.length ? ` · also in ${node.sharedWith.length} other` : ''}`,
 										)}
 									</li>
 								{/each}
 							</ul>
-							<p class="muted">Each record appears once, at its nearest depth; every whole it is part of is named.</p>
+							<p class="muted">
+								Effective composition: what adopting it obliges, authored on a record or inherited from its
+								generalization (named). Each record appears once, at its nearest depth; every whole it is part of is named.
+							</p>
 						</section>
 					</div>
 				{:else if view.perspective === 'dependencies' && focus.perspectives.dependencies}
 					{@const d = focus.perspectives.dependencies}
 					<div class="columns">
 						<section>
+							<h3>Built on, directly ({d.foundations.length})</h3>
+							{#if d.foundations.length === 0}<p class="muted">No foundation.</p>{/if}
+							<ul class="records">
+								{#each d.foundations as foundation (foundation.id)}<li>{@render record(foundation.id, `foundation${origin(foundation)}`)}</li>{/each}
+							</ul>
 							<h3>Prerequisites: adopting it builds ({focus.prerequisites.length}, in order)</h3>
 							<ol class="records">
 								{#each focus.prerequisites as step (step.id)}<li>{@render record(step.id, `${step.relation === 'builds_on' ? 'foundation' : 'required part'}, ${step.depth} hop${step.depth === 1 ? '' : 's'}`)}</li>{/each}
@@ -284,14 +297,15 @@ const STATE_TEXT: Record<string, string> = {
 						<p class="muted">{e.provenMeaning}. Maturity is not a quality score, and a demonstration never verifies every contract.</p>
 						<p class="muted">
 							{e.counts.failing} failing invariant(s) · {e.counts.gaps} evidence gap(s) (unverified or partial — a gap is not a failure) ·
-							{e.counts.executed} of {e.checks.length} checks executed · {e.counts.showcasesUnverified} showcase(s) without an executed check
+							{e.counts.executed} of {e.checks.length} checks executed · {e.counts.verifying} verifying · {e.counts.demonstrating} demonstrating (a demonstration never verifies an invariant) ·
+							{e.counts.showcasesUnverified} showcase(s) without a passing check
 						</p>
 					</section>
 					<h3>Invariants ({e.invariants.length})</h3>
 					<ul class="plain invariants">
 						{#each e.invariants as inv (inv.id)}
 							<li>
-								<Badge variant={STATE_VARIANT[inv.status]}>{STATE_TEXT[inv.status]}</Badge>
+								<Badge variant={STATE_VARIANT[inv.status]}>{inv.label}</Badge>
 								{inv.text}
 								<span class="muted"><code>{inv.id}</code>{inv.inherited ? ' · inherited' : ''}{inv.by.length ? ` · by ${inv.by.join(', ')}` : ''}{inv.gap ? ` · gap: ${inv.gap}` : ''}</span>
 							</li>
@@ -302,7 +316,7 @@ const STATE_TEXT: Record<string, string> = {
 						{@const link = evidenceHref(check.path)}
 						<details class="check">
 							<summary>
-								<Badge variant={STATE_VARIANT[check.state]}>{STATE_TEXT[check.state]}</Badge>
+								<Badge variant={STATE_VARIANT[check.decision]}>{check.label}</Badge>
 								<span>{check.kind}</span>
 								<code>{check.ref}</code>
 							</summary>
@@ -313,7 +327,9 @@ const STATE_TEXT: Record<string, string> = {
 								<dt>Environments</dt>
 								<dd>{check.environments.join(', ')}</dd>
 								<dt>Result</dt>
-								<dd>{check.result === 'none' ? 'no recorded execution' : check.result}{check.applicable ? ', applicable now' : ''}</dd>
+								<dd>{check.result === 'none' ? (check.via ? `no observation of its own; judged through ${check.via.evidence} (${check.via.decision})` : 'no recorded execution') : check.result}{check.counts ? ', counts now' : ''}{check.observed.length ? ` · observed in ${check.observed.join(', ')}` : ''}{check.unobserved.length ? ` · declared but not observed: ${check.unobserved.join(', ')}` : ''}</dd>
+								{#if check.verifies.length}<dt>Verifies</dt><dd>{check.verifies.join(', ')}</dd>{/if}
+								{#if check.partial.length}<dt>Partly verifies</dt><dd>{check.partial.join(', ')}</dd>{/if}
 								{#if check.health}<dt>Attention</dt><dd>{check.health.state}: {check.health.detail}</dd>{/if}
 								<dt>Covers</dt>
 								<dd>

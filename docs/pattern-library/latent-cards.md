@@ -47,7 +47,7 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/composites/latent-card/latent-card.test.ts` — passed, current · covers one-centered-card (partly) · claims: A touch or pen tap on the card surface toggles the pin, a mouse click or a tap on a control does not count as a surface tap, and an outside tap or Escape releases the pin and never sets it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts))
+- unit-test `src/lib/components/composites/latent-card/latent-card.test.ts` — partially verifies (passed, current) · covers one-centered-card (partly) · claims: A touch or pen tap on the card surface toggles the pin, a mouse click or a tap on a control does not count as a surface tap, and an outside tap or Escape releases the pin and never sets it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/composites/latent-card/latent-card.test.ts))
 
 ## Proof
 

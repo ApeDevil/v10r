@@ -38,7 +38,7 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/state/visual-viewport.svelte.test.ts` — passed, current · claims: computeKeyboardState stays closed up to 150px, opens above it, stays open down to 100px once open, closes below 100px, and rounds fractional insets. Outside a browser the visualViewportWatcher attach is a no-op that reports closed with a zero inset. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/visual-viewport.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/visual-viewport.svelte.test.ts))
+- unit-test `src/lib/state/visual-viewport.svelte.test.ts` — supports claims only (passed, current; covers no invariant) · claims: computeKeyboardState stays closed up to 150px, opens above it, stays open down to 100px once open, closes below 100px, and rounds fractional insets. Outside a browser the visualViewportWatcher attach is a no-op that reports closed with a zero inset. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/visual-viewport.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/visual-viewport.svelte.test.ts))
 
 ## Proof
 

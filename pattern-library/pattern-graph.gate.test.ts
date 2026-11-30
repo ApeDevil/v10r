@@ -26,6 +26,8 @@ const DISPLAY_READERS = [
 	'src/lib/server/patterns/render.ts',
 	'src/lib/server/patterns/agent-skills.ts',
 	'src/lib/server/ai/tools/search-pattern-library.ts',
+	// A workflow page's own declared relationships (Slice 7), checked and listed, never walked.
+	'src/lib/server/workflows/pattern-references.ts',
 ];
 /** Same spelling, different concept: an example relationship type in the GraphRAG extraction prompt. */
 const HOMONYMS = ['src/lib/server/retrieval/ingest/entity-extract.ts'];
@@ -53,6 +55,14 @@ const read = (file: string) => {
 };
 
 describe('one graph module', () => {
+	it('scans real code, and every listed file still exists and still reads relationships (Slice 7)', () => {
+		// A broken listing would make every check below pass vacuously; a listed file that is gone or no
+		// longer reads relationships is a stale exemption, removed rather than kept "just in case".
+		expect(liveCode().length).toBeGreaterThan(500);
+		const stale = [...INTERPRETERS, ...DISPLAY_READERS].filter((file) => !RELATIONSHIP_FIELD.test(read(file)));
+		expect(stale, 'drop these from the lists').toEqual([]);
+	});
+
 	it('no live code keeps a retired walker', () => {
 		const offenders = liveCode().filter((file) =>
 			RETIRED_WALKER.test(read(file).replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm, '')),

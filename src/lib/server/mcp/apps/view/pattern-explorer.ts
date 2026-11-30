@@ -203,6 +203,29 @@ function chips(ids: string[], empty: string): HTMLElement {
 	return el('div', { class: 'picker' }, ...ids.map((id) => chip(id, false)));
 }
 
+/** Relationship entries as chips, each inherited one labelled with the generalization that authored it. */
+function entries(list: { id: string; level?: string; inheritedFrom?: string }[], empty: string): HTMLElement {
+	if (list.length === 0) return el('p', { class: 'muted' }, empty);
+	return el(
+		'ul',
+		{ class: 'links' },
+		...list.map((entry) =>
+			el(
+				'li',
+				{},
+				chip(entry.id, false),
+				el(
+					'span',
+					{ class: 'muted' },
+					[entry.level, entry.inheritedFrom ? `inherited from ${entry.inheritedFrom}` : 'authored']
+						.filter(Boolean)
+						.join(' · '),
+				),
+			),
+		),
+	);
+}
+
 function section(title: string, ...children: Child[]): HTMLElement {
 	return el('section', {}, el('h3', {}, title), ...children);
 }
@@ -242,13 +265,8 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 	} else if (view === 'composition' && p.composition) {
 		const c = p.composition;
 		body.push(
-			section(
-				`Part of (${c.partOf.length})`,
-				chips(
-					c.partOf.map((entry) => entry.id),
-					'No whole composes it.',
-				),
-			),
+			el('p', { class: 'muted' }, 'Effective composition: authored, and inherited from a generalization.'),
+			section(`Part of (${c.partOf.length})`, entries(c.partOf, 'No whole composes it.')),
 			section(
 				`Made of (${c.constituents.length}, each once)`,
 				c.constituents.length === 0
@@ -262,7 +280,16 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 									{},
 									el('span', { class: 'depth', title: 'composition hops' }, `${node.depth}↓`),
 									chip(node.id, false),
-									el('span', { class: 'muted' }, node.partOf.map((part) => `${part.level} in ${part.id}`).join(', ')),
+									el(
+										'span',
+										{ class: 'muted' },
+										node.partOf
+											.map(
+												(part) =>
+													`${part.level} in ${part.id}${part.inheritedFrom ? ` (inherited from ${part.inheritedFrom})` : ''}`,
+											)
+											.join(', '),
+									),
 								),
 							),
 						),
@@ -273,7 +300,7 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 	} else if (view === 'dependencies' && p.dependencies) {
 		const d = p.dependencies;
 		body.push(
-			section(`Built on, directly (${d.foundations.length})`, chips(d.foundations, 'No foundation.')),
+			section(`Built on, directly (${d.foundations.length})`, entries(d.foundations, 'No foundation.')),
 			section(
 				`Prerequisites, transitively (${focus.prerequisites.length})`,
 				chips(
@@ -298,7 +325,7 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 			el(
 				'p',
 				{ class: 'muted' },
-				`${e.counts.executed} executed · ${e.counts.failing} failing · ${e.counts.gaps} evidence gaps (not failures) · ${e.counts.showcasesUnverified} showcases (demonstrations, never verification)`,
+				`${e.counts.executed} executed · ${e.counts.verifying} verifying · ${e.counts.demonstrating} demonstrating (never verification) · ${e.counts.failing} failing · ${e.counts.gaps} evidence gaps (not failures) · ${e.counts.showcasesUnverified} showcases without a passing check`,
 			),
 			section(
 				`Invariants (${e.invariants.length})`,
@@ -306,7 +333,7 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 					'ul',
 					{ class: 'invariants' },
 					...e.invariants.map((entry) =>
-						el('li', {}, `[${entry.status}${entry.inherited ? ', inherited' : ''}] ${entry.text}`),
+						el('li', {}, `[${entry.label}${entry.inherited ? ', inherited' : ''}] ${entry.text}`),
 					),
 				),
 			),
@@ -316,7 +343,11 @@ function perspectiveCard(focus: ExploredFocus, view: ExplorerPerspective): HTMLE
 					'ul',
 					{ class: 'invariants' },
 					...e.checks.map((check) =>
-						el('li', { 'data-state': check.state }, `[${check.state}] ${check.kind} · ${check.path}`),
+						el(
+							'li',
+							{ 'data-state': check.decision },
+							`[${check.label}${check.via ? ` through ${check.via.evidence}` : ''}] ${check.kind} · ${check.path}`,
+						),
 					),
 				),
 			),

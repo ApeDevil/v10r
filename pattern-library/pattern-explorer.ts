@@ -26,6 +26,7 @@ import {
 	EXPLORER_PERSPECTIVES,
 	type ExplorerPerspective,
 	evidenceOf,
+	type PageApplication,
 	type TaxonomyPerspective,
 	taxonomyOf,
 } from './explorer-perspectives.ts';
@@ -178,6 +179,8 @@ export interface ExploreOptions {
 	perspectives?: readonly ExplorerPerspective[];
 	/** Add the full record list to the overview (the human explorer's finder). */
 	catalog?: boolean;
+	/** The pages that declare they apply a record (the site's workflow declarations); none offline. */
+	appliedBy?: (id: string) => readonly PageApplication[];
 }
 
 function nodeOf(registry: Registry): (pattern: PatternRecord) => ExploredPattern {
@@ -271,7 +274,8 @@ function focusOn(registry: Registry, pattern: PatternRecord, options: ExploreOpt
 	const wanted = new Set(options.perspectives ?? []);
 	if (wanted.has('taxonomy')) focus.perspectives.taxonomy = taxonomyOf(registry, pattern);
 	if (wanted.has('composition')) focus.perspectives.composition = compositionOf(graph, pattern);
-	if (wanted.has('dependencies')) focus.perspectives.dependencies = dependenciesOf(graph, pattern);
+	if (wanted.has('dependencies'))
+		focus.perspectives.dependencies = dependenciesOf(graph, pattern, options.appliedBy?.(pattern.id));
 	if (wanted.has('evidence')) focus.perspectives.evidence = evidenceOf(registry, graph, pattern);
 	if (wanted.has('adoption')) focus.perspectives.adoption = adoptionOf(registry, pattern, options.conditions);
 	const { composition, dependencies, adoption: plan } = focus.perspectives;

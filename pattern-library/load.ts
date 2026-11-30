@@ -15,7 +15,12 @@ import { parseRegistry, REGISTRY_FILENAME, type Registry } from './schema.ts';
 export const PROJECTION_FILENAME = join('evidence', 'verification-projection.json');
 
 /** Load and parse the registry JSON that sits next to this module. */
-export function loadRegistry(dir: string = import.meta.dir): { registry: Registry | null; error: string | null } {
+export function loadRegistry(dir: string = import.meta.dir): {
+	registry: Registry | null;
+	error: string | null;
+	/** The structural errors one by one (`error` joins them), for a reader that lists them. */
+	errors?: string[];
+} {
 	let raw: string;
 	try {
 		raw = readFileSync(join(dir, REGISTRY_FILENAME), 'utf8');
@@ -29,7 +34,7 @@ export function loadRegistry(dir: string = import.meta.dir): { registry: Registr
 		return { registry: null, error: `${REGISTRY_FILENAME} is not valid JSON: ${String(cause)}` };
 	}
 	const { registry, errors } = parseRegistry(data);
-	if (!registry) return { registry: null, error: errors.join('; ') };
+	if (!registry) return { registry: null, error: errors.join('; '), errors };
 	let projection: unknown;
 	try {
 		projection = JSON.parse(readFileSync(join(dir, PROJECTION_FILENAME), 'utf8'));

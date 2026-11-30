@@ -98,7 +98,7 @@ const verified = (
 const REGISTRY: Registry = {
 	format: 6,
 	verification: {
-		format: 2,
+		format: 3,
 		note: 'fixture',
 		registry: 'fixture',
 		summary: {

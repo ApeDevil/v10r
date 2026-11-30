@@ -35,7 +35,7 @@ A locality map derived from the environment rather than typed into a table: whic
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/perf/locality.test.ts` — passed, current · claims: neonRegion and upstashRegion extract the region from synthetic hosts and return null when none is derivable. describeLocality output contains neither the password, the endpoint id nor the Upstash host it was derived from. describeLocality lists all five providers and distinguishes configured-but-not-derivable from not configured. R2 is the only non-blocking critical-path hop and every hop has a note. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/locality.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/locality.test.ts))
+- unit-test `src/lib/server/perf/locality.test.ts` — supports claims only (passed, current; covers no invariant) · claims: neonRegion and upstashRegion extract the region from synthetic hosts and return null when none is derivable. describeLocality output contains neither the password, the endpoint id nor the Upstash host it was derived from. describeLocality lists all five providers and distinguishes configured-but-not-derivable from not configured. R2 is the only non-blocking critical-path hop and every hop has a note. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/locality.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/locality.test.ts))
 
 ## Relationships
 

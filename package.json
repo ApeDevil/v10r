@@ -86,6 +86,7 @@
 		"patterns:evidence": "bun run scripts/patterns/verify-evidence.ts",
 		"patterns:remediation": "bun run scripts/patterns/remediation-register.ts",
 		"patterns:live": "bun run scripts/patterns/live-checks.ts",
+		"patterns:overlap": "bun run scripts/patterns/overlap-report.ts",
 		"skills:build": "bun run scripts/agent-skills/build.ts",
 		"skills:check": "bun run scripts/agent-skills/build.ts --check",
 		"skills:validate": "bun run scripts/agent-skills/validate.ts",

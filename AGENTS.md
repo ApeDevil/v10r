@@ -63,6 +63,10 @@ Never hand-edit generated pattern pages, Paraglide output, MCP excerpts, or retr
 indexes. Use `package.json` generators; `refresh` also ingests docs into
 the database. See [mcp/README.md](mcp/README.md) for machine-readable access.
 
+Before changing a pattern record, follow the Authoring section of
+[pattern-library/README.md](pattern-library/README.md): the one procedure for adding, relating,
+renaming, splitting, merging and retiring records, with what to refresh afterwards.
+
 ## Commits and Branches
 
 History mixes informal subjects with `feat(scope):` and `refactor(scope):`; prefer

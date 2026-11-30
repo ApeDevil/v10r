@@ -85,14 +85,45 @@ function checkRef(ref: RegRef, where: string): void {
 	}
 }
 
-const { registry, error } = loadRegistry();
+/**
+ * What to do next, per kind of failure: the fix or the regeneration command, and where the
+ * operation is described. Printed after the failures, never applied (no silent repair).
+ */
+const AUTHORING = 'pattern-library/README.md (Authoring)';
+function nextSteps(messages: readonly string[]): string[] {
+	const steps = new Set<string>();
+	for (const message of messages) {
+		if (/does not exist|did you mean/.test(message))
+			steps.add('fix the id, or add the record first (authoring: "Add a record")');
+		if (/cycle/.test(message))
+			steps.add(
+				'an adoption cycle: one of the edges is a reference, not a foundation or part (authoring: "Add a prerequisite")',
+			);
+		if (/related twice/.test(message))
+			steps.add('keep the one relationship that is true; the others go (authoring: "Add a reference")');
+		if (/governing condition|takes no when|conditional|optional/.test(message))
+			steps.add(
+				'a conditional or optional part states its `when`; a required one has none (authoring: "Add a composition")',
+			);
+		if (/projection|patterns:evidence/.test(message))
+			steps.add('regenerate the projection: `bun run patterns:evidence --derive`');
+		if (/retired/.test(message)) steps.add('use the current field or term named in the message (docs/naming.md)');
+	}
+	return [...steps, `the operations, step by step: ${AUTHORING}`];
+}
+
+const { registry, error, errors: structural } = loadRegistry();
 if (!registry) {
-	console.error(`FAIL structural: ${error}`);
+	const messages = structural ?? [String(error)];
+	for (const message of messages) console.error(`FAIL structural: ${message}`);
+	for (const step of nextSteps(messages)) console.error(`NEXT ${step}`);
+	console.error(`registry INVALID: ${messages.length} structural error(s); later checks did not run`);
 	process.exit(1);
 }
 
 if (registry.verificationRefused) {
 	console.error(`FAIL projection: not attached — ${registry.verificationRefused.join('; ')}`);
+	for (const step of nextSteps(['projection'])) console.error(`NEXT ${step}`);
 	process.exit(1);
 }
 
@@ -241,6 +272,7 @@ if (errors.length > 0) {
 	for (const message of errors) {
 		console.error(`FAIL ${message}`);
 	}
+	for (const step of nextSteps(errors)) console.error(`NEXT ${step}`);
 	console.error(`registry INVALID: ${errors.length} error(s), ${warnings.length} warning(s)`);
 	process.exit(1);
 }

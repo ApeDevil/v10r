@@ -18,27 +18,24 @@ import {
 	type DerivedMaturity,
 	deriveMaturity,
 	type EvidenceCurrentIdentity,
+	type EvidenceDecision,
 	type HealthFinding,
 	type HealthState,
 	type InvariantDerivation,
 } from './derive-maturity.ts';
-import {
-	globalEvidenceId,
-	type LedgerResult,
-	type PatternEvidence,
-	type PatternEvidenceKind,
-	validateLedger,
-} from './evidence-model.ts';
+import { globalEvidenceId, type PatternEvidence, validateLedger } from './evidence-model.ts';
 import { invariantDigestOf } from './invariant-digest.ts';
 
-export const PROJECTION_FORMAT = 2;
+/** 3 (Slice 7): `evidence` carries the derivation's decisions, serialized, never reconstructed. */
+export const PROJECTION_FORMAT = 3;
 
 export interface RecordVerification {
 	maturity: DerivedMaturity;
 	reason: string;
 	invariants: InvariantDerivation[];
 	health: HealthFinding[];
-	evidence: { id: string; kind: PatternEvidenceKind; result: LedgerResult | 'none'; applicable: boolean }[];
+	/** The derivation's decision per declared evidence (`deriveMaturity().evidence`), as is. */
+	evidence: EvidenceDecision[];
 }
 
 export interface VerificationProjection {
@@ -103,25 +100,12 @@ export function buildProjection(
 			currentIdentity: identityOf,
 			currentDigest: (id) => digests.get(id),
 		});
-		const applicable = new Set(
-			derivation.invariants.flatMap((entry) =>
-				entry.status === 'verified' || entry.status === 'partial' ? entry.by : [],
-			),
-		);
-		const unhealthy = new Set(derivation.health.map((finding) => finding.evidence));
 		records[record.id] = {
 			maturity: derivation.maturity,
 			reason: derivation.reason,
 			invariants: derivation.invariants,
 			health: derivation.health,
-			evidence: evidence.map((entry) => ({
-				id: entry.ref,
-				kind: entry.kind,
-				result: observations.find((observation) => observation.evidence === entry.ref)?.result ?? 'none',
-				applicable:
-					applicable.has(entry.ref) ||
-					(!unhealthy.has(entry.ref) && observations.some((o) => o.evidence === entry.ref && o.result === 'passed')),
-			})),
+			evidence: derivation.evidence,
 		};
 	}
 	const count = <K extends string>(keys: readonly K[], values: K[]) =>

@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 6 checkpoint</div>
+  <div class="brand">POE · Slice 7 checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice7">Slice 7 result</a>
   <a href="#slice6">Slice 6 result</a>
   <a href="#slice5">Slice 5 result</a>
   <a href="#slice41">Slice 4.1 result</a>
@@ -92,8 +93,46 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-slice7"><section>
+  <div class="eyebrow">Slice 7 · semantic integrity and the authoring path · at its checkpoint</div>
+  <h2>Each claim says what holds it, and the right change is the easy one.</h2>
+  <p>The derivation now decides every evidence once and the projection carries that decision as it is (format 3): no surface rebuilds applicability. A showcase never verifies, and it counts only through a check that itself counts; eight showcases had counted through checks that declare no scope, and no longer do. Relationships show where they come from: authored, inherited from a generalization, or overridden. Workflow pages declare the records they apply once, and both directions are derived. Retired terms are read from <code>naming.md</code>. Every architectural claim is classified by what holds it. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned.</p>
+  <div class="grid">
+    <div class="panel stat"><b>8</b><span>showcases stopped counting through unscoped checks; no claims added to win them back</span></div>
+    <div class="panel stat"><b>27</b><span>retired terms enforced from naming.md; 4 stated exemptions, 2 stale ones removed</span></div>
+    <div class="panel stat"><b>6 classes</b><span>enforcement inventory: gate, test, partial, advisory, judgment, unenforced</span></div>
+    <div class="panel stat"><b>0</b><span>near-duplicates in the advisory overlap report (closest pair 0.23); 16 capability collisions for review</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens, now a gate at 2,695; no ceiling raised</span></div>
+    <div class="panel stat"><b>1 P0</b><span>by consequence (P1 6, P2 57); the 251 findings and classes unchanged</span></div>
+  </div>
+  <h3>What each evidence decides</h3>
+  <div class="panel scroll"><table><thead><tr><th>Decision</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td>verifies</td><td>a current, applicable check that verifies at least one invariant</td></tr>
+  <tr><td>partially verifies</td><td>it covers invariants that are not yet verified as a whole</td></tr>
+  <tr><td>supports claims only</td><td>it passed, but covers no invariant</td></tr>
+  <tr><td>demonstrates</td><td>a showcase, through a check that counts; never invariant verification</td></tr>
+  <tr><td>scope not established</td><td>it passed but declares no covers and no claims: counts for nothing</td></tr>
+  <tr><td>a health state</td><td>stale, not run, failing or not applicable: why it did not count</td></tr>
+  </tbody></table></div>
+  <h3>Gates that cannot pass on nothing</h3>
+  <div class="panel scroll"><table><thead><tr><th>Gate</th><th>Negative control</th></tr></thead><tbody>
+  <tr><td>naming</td><td>parser refusals, planted term, stale exemption, population sentinel</td></tr>
+  <tr><td>graph walker</td><td>a listed reader that stops reading fails; scan sentinel over 500 files</td></tr>
+  <tr><td>surface consistency</td><td>workflow associations, evidence wording; ids sentinel over 100</td></tr>
+  <tr><td>projection attach</td><td>seven malformed bodies under the right digest</td></tr>
+  <tr><td>workflow references</td><td>each refusal rule</td></tr>
+  <tr><td>authoring</td><td>each operation done right and done wrong, on a clone</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Secret logging (W2):</b> the chat orchestrator logs raw provider errors. Your ruling decides whether it blocks the ship.</li>
+    <li><b>Unenforced today:</b> component-first (178 raw buttons), hex colors outside the viz layer. Recommended gates, not built.</li>
+    <li><b>MCP Apps host acceptance</b> is a procedure; it needs a deployment to run.</li>
+    <li><b>Not run:</b> RAG re-ingest, CDN, live MCP.</li>
+  </ul></div>
+</section></template>
+
 <template id="t-slice6"><section>
-  <div class="eyebrow">Slice 6 · evidence integrity, remediation register, one Pattern Explorer · at its checkpoint</div>
+  <div class="eyebrow">Slice 6 · evidence integrity, remediation register, one Pattern Explorer · accepted</div>
   <h2>Humans now read the same model agents read, and a result is bound to what it ran against.</h2>
   <p>A run's result is recorded only if the declaration, scope, files and covered invariant text it ran against still match; otherwise the earlier observation stays and goes stale. The projection is bound to the registry it was derived from and is refused for any other. One <b>Pattern Explorer</b> serves the docs route and the MCP App: five perspectives computed by the same graph, projection and planner, never a second ontology. A gate compares every surface record by record. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned. Nothing was weakened to win a grade.</p>
   <div class="grid">
@@ -301,7 +340,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slice 5 is accepted; Slice 6 is built and stopped at its checkpoint; see <a href="#slice6">Slice 6 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5 and 6 are accepted; Slice 7 is built and stopped at its checkpoint; see <a href="#slice7">Slice 7 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -511,7 +550,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

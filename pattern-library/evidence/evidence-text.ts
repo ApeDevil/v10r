@@ -6,7 +6,7 @@
  */
 import type { PatternRecord, Registry } from '../schema.ts';
 import { verificationOf } from '../schema.ts';
-import type { InvariantStatus } from './derive-maturity.ts';
+import type { EvidenceDecisionState, InvariantStatus } from './derive-maturity.ts';
 import { globalInvariantId, type KeyedInvariant } from './evidence-model.ts';
 import type { RecordVerification } from './projection.ts';
 
@@ -30,7 +30,30 @@ export function maturityText(registry: Registry, id: string): string {
 	return health === 'healthy' ? verification.maturity : `${verification.maturity} (health: ${health})`;
 }
 
-const STATUS_MARK: Record<InvariantStatus, string> = {
+/**
+ * How each evidence decision reads, on every surface. A demonstration and a claim are never worded
+ * as verification; a gap (not executed, unavailable) is never worded as a failure.
+ */
+export const EVIDENCE_DECISION_TEXT: Record<EvidenceDecisionState, string> = {
+	verifies: 'verifies (passed, current)',
+	'partially-verifies': 'partially verifies (passed, current)',
+	'supports-claims': 'supports claims only (passed, current; covers no invariant)',
+	demonstrates: 'demonstrates (not invariant verification)',
+	unscoped: 'passed, scope not established (counts for nothing)',
+	failed: 'FAILED',
+	incomplete: 'FAILED: run incomplete',
+	'expected-failure': 'FAILED: known failure',
+	skipped: 'partly skipped',
+	stale: 'stale',
+	'not-run': 'not executed',
+	unavailable: 'unavailable here',
+	'missing-file': 'missing file',
+	'invalid-observation': 'invalid observation',
+	'unverified-showcase': 'showcase without a passing check',
+};
+
+/** How an invariant's status reads, on every surface. */
+export const INVARIANT_STATUS_TEXT: Record<InvariantStatus, string> = {
 	verified: 'verified',
 	partial: 'partially verified',
 	unverified: 'not verified',
@@ -41,7 +64,7 @@ const STATUS_MARK: Record<InvariantStatus, string> = {
 export function invariantLine(registry: Registry, record: string, invariant: KeyedInvariant, origin = record): string {
 	const id = globalInvariantId(origin, invariant.key);
 	const status = verificationOf(registry, record)?.invariants.find((entry) => entry.invariant === id);
-	const mark = status ? STATUS_MARK[status.status] : 'unassessed';
+	const mark = status ? INVARIANT_STATUS_TEXT[status.status] : 'unassessed';
 	return `- \`${invariant.key}\` [${mark}] ${invariant.text}`;
 }
 
@@ -54,8 +77,7 @@ export function evidenceLines(
 	const verification = verificationOf(registry, pattern.id);
 	return pattern.evidence.map((entry) => {
 		const ref = `${pattern.id}/${entry.id}`;
-		const current = verification?.evidence.find((item) => item.id === ref);
-		const health = verification?.health.find((finding) => finding.evidence === ref);
+		const current = verification?.evidence.find((item) => item.evidence === ref);
 		const scope = [
 			entry.covers.length > 0
 				? `covers ${entry.covers.map((covered) => `${covered.invariant}${covered.partial ? ' (partly)' : ''}`).join(', ')}`
@@ -63,13 +85,12 @@ export function evidenceLines(
 			(entry.claims ?? []).length > 0 ? `claims: ${(entry.claims ?? []).map((claim) => claim.claim).join(' ')}` : '',
 			entry.covers.length === 0 && (entry.claims ?? []).length === 0 ? 'scope not established' : '',
 		].filter(Boolean);
-		const state = !health
-			? current?.applicable
-				? 'passed, current'
-				: (current?.result ?? 'no result')
-			: health.state === 'stale' && entry.kind === 'live-check'
-				? `${current?.result ?? 'no result'} on a deployment, not current proof for this code`
-				: health.state;
+		const state =
+			current?.decision === 'stale' && entry.kind === 'live-check'
+				? `${current.result} on a deployment, not current proof for this code`
+				: current
+					? `${EVIDENCE_DECISION_TEXT[current.decision]}${current.via ? ` through ${current.via.evidence}` : ''}`
+					: 'unassessed';
 		const tests = entry.tests
 			? ` (${entry.tests.length} selected test group${entry.tests.length === 1 ? '' : 's'})`
 			: '';

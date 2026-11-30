@@ -11,18 +11,15 @@
  *
  * Framework-free and filesystem-free.
  */
-import type { HealthState, InvariantStatus } from './evidence/derive-maturity.ts';
+import type { EvidenceDecisionState, HealthState, InvariantStatus } from './evidence/derive-maturity.ts';
 import { globalEvidenceId, type PatternEvidenceKind } from './evidence/evidence-model.ts';
-import { PROVEN_MEANING } from './evidence/evidence-text.ts';
-import type { EvidenceState } from './explorer-vocabulary.ts';
+import { EVIDENCE_DECISION_TEXT, INVARIANT_STATUS_TEXT, PROVEN_MEANING } from './evidence/evidence-text.ts';
 import { NEED_LEVEL_LABELS, needLabel } from './infrastructure-needs.ts';
-import type { PatternGraph } from './pattern-graph.ts';
+import type { EffectiveEdge, PatternGraph, StepReason } from './pattern-graph.ts';
 import { assemble, type NeedStatus, stepReasonText } from './planner.ts';
 import { type EntityKind, maturityOf, type PatternRecord, type Registry, verificationOf } from './schema.ts';
 
 export {
-	EVIDENCE_STATES,
-	type EvidenceState,
 	EXPLORER_PERSPECTIVES,
 	type ExplorerPerspective,
 	PERSPECTIVE_TEXT,
@@ -55,10 +52,31 @@ export function taxonomyOf(registry: Registry, record: PatternRecord): TaxonomyP
 
 // ─── Composition ──────────────────────────────────────────────────────────────────────────────
 
+/**
+ * One relationship as a perspective shows it. Perspectives show EFFECTIVE relationships — what
+ * adopting the record obliges, authored on it or inherited from a generalization
+ * (`PatternGraph.effectiveEdges`) — and say which: `inheritedFrom` names the generalization that
+ * authored an inherited one. An authored-only view would silently drop inherited obligations.
+ */
+export interface RelationshipEntry {
+	id: string;
+	level?: string;
+	when?: string;
+	/** The generalization that authored the relationship; absent when the record authored it. */
+	inheritedFrom?: string;
+}
+
+const entryOf = (id: string, edge: EffectiveEdge): RelationshipEntry => ({
+	id,
+	...(edge.type === 'composes' ? { level: edge.level ?? 'required' } : {}),
+	...(edge.when ? { when: edge.when } : {}),
+	...(edge.inheritedFrom ? { inheritedFrom: edge.inheritedFrom } : {}),
+});
+
 export interface CompositionNode {
 	id: string;
-	/** Each record appears once; every whole that composes it is listed here, nearest first. */
-	partOf: { id: string; level: string; when?: string }[];
+	/** Each record appears once; every whole that composes it (effectively) is listed here, nearest first. */
+	partOf: RelationshipEntry[];
 	/** Composition hops from the focus. */
 	depth: number;
 	/** Also a constituent of records outside this tree. */
@@ -66,10 +84,10 @@ export interface CompositionNode {
 }
 
 export interface CompositionPerspective {
-	/** The constituent tree below the focus, flattened: one node per record, never duplicated. */
+	/** The effective constituent tree below the focus, flattened: one node per record, never duplicated. */
 	constituents: CompositionNode[];
-	/** Wholes that compose the focus (derived inverse of `composes`). */
-	partOf: { id: string; level: string; when?: string }[];
+	/** Wholes whose effective composition includes the focus (authored or inherited). */
+	partOf: RelationshipEntry[];
 	/** Its generalization chain, nearest first. */
 	generalizations: string[];
 	/** Records that specialize it (derived inverse of `specializes`). */
@@ -81,9 +99,9 @@ export function compositionOf(graph: PatternGraph, record: PatternRecord): Compo
 	const queue: { id: string; depth: number }[] = [{ id: record.id, depth: 0 }];
 	while (queue.length > 0) {
 		const current = queue.shift() as { id: string; depth: number };
-		for (const edge of graph.edgesFrom(current.id, 'composes')) {
-			if (edge.to === record.id) continue;
-			const via = { id: current.id, level: edge.level ?? 'required', ...(edge.when ? { when: edge.when } : {}) };
+		for (const edge of graph.effectiveEdges(current.id)) {
+			if (edge.type !== 'composes' || edge.to === record.id) continue;
+			const via = entryOf(current.id, edge);
 			const known = nodes.get(edge.to);
 			if (known) {
 				if (!known.partOf.some((entry) => entry.id === via.id)) known.partOf.push(via);
@@ -95,16 +113,18 @@ export function compositionOf(graph: PatternGraph, record: PatternRecord): Compo
 	}
 	const inTree = new Set([record.id, ...nodes.keys()]);
 	for (const node of nodes.values()) {
-		node.sharedWith = graph
-			.edgesTo(node.id, 'composes')
-			.map((edge) => edge.from)
-			.filter((from) => !inTree.has(from));
+		node.sharedWith = [
+			...new Set(
+				graph
+					.effectiveEdgesTo(node.id, 'composes')
+					.map((edge) => edge.from)
+					.filter((from) => !inTree.has(from)),
+			),
+		];
 	}
 	return {
 		constituents: [...nodes.values()],
-		partOf: graph
-			.edgesTo(record.id, 'composes')
-			.map((edge) => ({ id: edge.from, level: edge.level ?? 'required', ...(edge.when ? { when: edge.when } : {}) })),
+		partOf: graph.effectiveEdgesTo(record.id, 'composes').map((edge) => entryOf(edge.from, edge)),
 		generalizations: graph.generalizations(record.id),
 		specializations: graph.edgesTo(record.id, 'specializes').map((edge) => edge.from),
 	};
@@ -113,8 +133,11 @@ export function compositionOf(graph: PatternGraph, record: PatternRecord): Compo
 // ─── Dependencies ─────────────────────────────────────────────────────────────────────────────
 
 export interface DependencyPerspective {
-	/** Its direct foundations (`builds_on`); the transitive prerequisites are the focus's `prerequisites`. */
-	foundations: string[];
+	/**
+	 * Its direct effective foundations (`builds_on`, authored or inherited, with provenance); the
+	 * transitive prerequisites are the focus's `prerequisites`.
+	 */
+	foundations: RelationshipEntry[];
 	/** Infrastructure by level, with pins and conditions as every surface prints them. */
 	needs: { need: string; level: string; label: string; conditions: string[]; pins: string[] }[];
 	/** Assumptions about the target (platform conventions and principles) that scope it. */
@@ -124,11 +147,33 @@ export interface DependencyPerspective {
 	/** References: context only, never a step and never a prerequisite. */
 	references: string[];
 	referencedBy: string[];
+	/**
+	 * Concrete pages (workflow tutorials) that declare they apply this record, in the registry's
+	 * relationship meanings. Supplied by the caller from the pages' own declarations (the site does;
+	 * the offline MCP, which has no pages, supplies none). A page is never a registry record.
+	 */
+	appliedBy: PageApplication[];
 }
 
-export function dependenciesOf(graph: PatternGraph, record: PatternRecord): DependencyPerspective {
+/** One page's declared use of a record: a foundation, a part of its procedure, or context. */
+export interface PageApplication {
+	page: string;
+	relation: 'builds_on' | 'composes' | 'references';
+	level?: string;
+	when?: string;
+	why: string;
+}
+
+export function dependenciesOf(
+	graph: PatternGraph,
+	record: PatternRecord,
+	appliedBy: readonly PageApplication[] = [],
+): DependencyPerspective {
 	return {
-		foundations: record.builds_on.map((entry) => entry.id),
+		foundations: graph
+			.effectiveEdges(record.id)
+			.filter((edge) => edge.type === 'builds_on')
+			.map((edge) => entryOf(edge.to, edge)),
 		needs: graph.needs(record.id).map((need) => ({
 			need: need.need,
 			level: NEED_LEVEL_LABELS[need.level],
@@ -143,6 +188,7 @@ export function dependenciesOf(graph: PatternGraph, record: PatternRecord): Depe
 		})),
 		references: record.references.map((entry) => entry.id),
 		referencedBy: graph.edgesTo(record.id, 'references').map((edge) => edge.from),
+		appliedBy: [...appliedBy],
 	};
 }
 
@@ -159,12 +205,20 @@ export interface EvidenceCheck {
 	environments: string[];
 	covers: { invariant: string; partial?: string }[];
 	claims: string[];
-	/** The ledger result as the projection carries it (`none` = no recorded execution). */
+	/** Its own recorded result (`none` = no observation of it; a showcase is judged `via` its check). */
 	result: string;
-	applicable: boolean;
+	/** The derivation's decision, as the projection serialized it (`unassessed` without one). */
+	decision: EvidenceDecisionState | 'unassessed';
+	label: string;
+	/** Counts toward maturity (applicable and scoped). */
+	counts: boolean;
+	via?: { evidence: string; decision: EvidenceDecisionState };
+	verifies: string[];
+	partial: string[];
+	observed: string[];
+	unobserved: string[];
 	/** The health finding, when the check needs attention. */
 	health: { state: HealthState; detail: string } | null;
-	state: EvidenceState;
 }
 
 export interface EvidencePerspective {
@@ -179,25 +233,23 @@ export interface EvidencePerspective {
 		text: string;
 		inherited: boolean;
 		status: InvariantStatus | 'unassessed';
+		/** The status as every surface words it. */
+		label: string;
 		by: string[];
 		gap?: string;
 	}[];
 	checks: EvidenceCheck[];
 	/** An evidence gap (nothing applicable) is not a failing implementation; both are counted apart. */
-	counts: { failing: number; gaps: number; executed: number; showcasesUnverified: number };
-}
-
-function checkState(health: EvidenceCheck['health'], applicable: boolean, partial: boolean): EvidenceState {
-	if (health) {
-		if (health.state === 'failed' || health.state === 'incomplete' || health.state === 'expected-failure')
-			return 'failing';
-		if (health.state === 'stale') return 'stale';
-		if (health.state === 'unavailable') return 'unavailable';
-		if (health.state === 'not-run' || health.state === 'skipped') return 'not-executed';
-		return 'unverified';
-	}
-	if (!applicable) return 'unverified';
-	return partial ? 'partial' : 'verified';
+	counts: {
+		failing: number;
+		gaps: number;
+		executed: number;
+		/** Checks that fully verify at least one invariant. */
+		verifying: number;
+		/** Applicable demonstrations (showcases through their check, measurements, live checks): never verification. */
+		demonstrating: number;
+		showcasesUnverified: number;
+	};
 }
 
 export function evidenceOf(registry: Registry, graph: PatternGraph, record: PatternRecord): EvidencePerspective {
@@ -212,10 +264,11 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 	]);
 	const checks: EvidenceCheck[] = record.evidence.map((entry) => {
 		const ref = globalEvidenceId(record.id, entry.id);
-		const current = verification?.evidence.find((item) => item.id === ref);
-		const finding = verification?.health.find((item) => item.evidence === ref);
+		const current = verification?.evidence.find((item) => item.evidence === ref);
+		const finding =
+			verification?.health.find((item) => item.evidence === ref && item.state !== 'unscoped') ??
+			verification?.health.find((item) => item.evidence === ref);
 		const health = finding ? { state: finding.state, detail: finding.detail } : null;
-		const applicable = current?.applicable ?? false;
 		return {
 			ref,
 			kind: entry.kind,
@@ -225,13 +278,15 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 			covers: entry.covers.map((c) => ({ invariant: c.invariant, ...(c.partial ? { partial: c.partial } : {}) })),
 			claims: (entry.claims ?? []).map((claim) => `${claim.scope}: ${claim.claim}`),
 			result: current?.result ?? 'none',
-			applicable,
+			decision: current?.decision ?? 'unassessed',
+			label: current ? EVIDENCE_DECISION_TEXT[current.decision] : 'unassessed',
+			counts: current?.counts ?? false,
+			...(current?.via ? { via: current.via } : {}),
+			verifies: current?.verifies ?? [],
+			partial: current?.partial ?? [],
+			observed: current?.observed ?? [],
+			unobserved: current?.unobserved ?? [],
 			health,
-			state: checkState(
-				health,
-				applicable,
-				entry.covers.length === 0 || entry.covers.some((c) => c.partial !== undefined),
-			),
 		};
 	});
 	const invariants = verification
@@ -240,6 +295,7 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 				text: texts.get(entry.invariant) ?? entry.invariant,
 				inherited: entry.inherited,
 				status: entry.status,
+				label: INVARIANT_STATUS_TEXT[entry.status],
 				by: entry.by,
 				...(entry.gap ? { gap: entry.gap } : {}),
 			}))
@@ -248,6 +304,7 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 				text,
 				inherited: !id.startsWith(`${record.id}#`),
 				status: 'unassessed' as const,
+				label: 'unassessed',
 				by: [],
 			}));
 	const health = verification?.health ?? [];
@@ -269,6 +326,8 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 			failing: invariants.filter((entry) => entry.status === 'failing').length,
 			gaps: invariants.filter((entry) => entry.status === 'unverified' || entry.status === 'partial').length,
 			executed: checks.filter((check) => check.result !== 'none').length,
+			verifying: checks.filter((check) => check.decision === 'verifies').length,
+			demonstrating: checks.filter((check) => check.decision === 'demonstrates').length,
 			showcasesUnverified: health.filter((f) => f.state === 'unverified-showcase').length,
 		},
 	};
@@ -277,7 +336,8 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 // ─── Adoption ─────────────────────────────────────────────────────────────────────────────────
 
 export interface AdoptionPerspective {
-	steps: { id: string; action: string; why: string; blocked: boolean }[];
+	/** The plan's steps; `inheritedFrom` when the step is there only because a generalization requires it. */
+	steps: { id: string; action: string; why: string; blocked: boolean; inheritedFrom?: string }[];
 	needs: { label: string; status: NeedStatus | null }[];
 	/** Conditions the plan meets that nobody settled: each changes the plan when decided. */
 	conditions: { id: string; when: string; state: 'satisfied' | 'unsatisfied' | 'unknown' }[];
@@ -291,6 +351,13 @@ export interface AdoptionPerspective {
  * The planner's plan for adopting this one record, as `recommend_emulation_plan {ids: [id]}` would
  * assemble it, with the caller's settled conditions. Principles are applied, never adopted.
  */
+/** A step every reason of which is inherited names the generalization; any own reason makes it authored. */
+function inheritedOnly(reasons: readonly StepReason[]): { inheritedFrom?: string } {
+	const origins = reasons.map((reason) => ('inheritedFrom' in reason ? reason.inheritedFrom : undefined));
+	if (origins.length === 0 || origins.some((origin) => origin === undefined)) return {};
+	return { inheritedFrom: origins[0] as string };
+}
+
 export function adoptionOf(
 	registry: Registry,
 	record: PatternRecord,
@@ -314,6 +381,7 @@ export function adoptionOf(
 			action: step.action,
 			why: stepReasonText(step),
 			blocked: step.blockedBy.length > 0,
+			...inheritedOnly(step.reasons),
 		})),
 		needs: plan.needs.map((entry) => ({ label: needLabel(entry.need, { condition: true }), status: entry.status })),
 		conditions: [

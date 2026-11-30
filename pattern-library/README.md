@@ -5,7 +5,7 @@ rather than clone it.
 
 | File | Role |
 |---|---|
-| `registry.json` | The complete two-tier record set — each record of one entity `kind` (pattern, principle or workflow) — deep emulation cards (invariants + emulation notes) and light index rows — each carrying a machine-checked `maturity` grade (`proven` ⇔ linked test/showcase + `verifiedAt`) and its typed relationships (`builds_on`, `composes`, `specializes`, `references`, each with its rationale), plus the scoped platform `assumptions` and the `groups`/`categories` taxonomy that orders every generated surface |
+| `registry.json` | The complete two-tier record set — each record of one entity `kind` (pattern, principle or workflow) — deep emulation cards (invariants + emulation notes) and light index rows — each with keyed `invariants` and declared `evidence` (its maturity is DERIVED from executed evidence into `evidence/verification-projection.json`, never authored) and its typed relationships (`builds_on`, `composes`, `specializes`, `references`, each with its rationale), plus the scoped platform `assumptions` and the `groups`/`categories` taxonomy that orders every generated surface |
 | `schema.ts` | What a record *is*: its entity kind and what adopting it means (`ENTITY_KINDS`, `ADOPTION_SEMANTICS`), types, structural validation (including the relationship graph: targets, kinds, one relationship per pair, acyclic adoption), and the fitness vocabulary (`avoid_when`, `alternatives`, infrastructure `needs` from `INFRASTRUCTURE_NEEDS` with their levels) that says when *not* to adopt one, and the registry `format`. The single declaration, shared by every reader |
 | `pattern-graph.ts` | The ONE semantic graph over the registry: relationship meaning (`RELATIONSHIP_SEMANTICS`), traversal, recursive composition with conditions, specialization inheritance, need resolution with levels, pins, conditions and provenance, scoped assumptions, derived inverses and adoption order. Every reader asks it; `pattern-graph.gate.test.ts` keeps it the only walker. Framework-free and filesystem-free |
 | `search.ts` | The one tokenizer and scorer behind every search over the registry (both MCP transports, Vely's `search_pattern_library`) |
@@ -20,7 +20,49 @@ rather than clone it.
 | `bench/` | Retrieval benchmark fixtures: the dev and blind holdout query sets, scripted agent workflows, and the committed baseline (`bun run mcp:bench`); the composition benchmark: design and holdout scenarios, its original baseline, the baseline rescored against corrected expectations, and the latest results (`bun run patterns:bench`; `scripts/patterns/composition-replay.ts` replays an earlier commit) |
 | `evidence/` | POE Slice 5: the evidence model. Authored in `registry.json` (keyed `invariants`, per-record `evidence[]`); generated here: `verification-ledger.json` (one observation per evidence and lane, from the validate run's Vitest report, `patterns:live` and later lanes) and `verification-projection.json` (derived maturity, invariant status and health per record — the one projection every reader uses). `evidence-model.ts` (kinds, lanes, ledger validation), `evidence-declaration.ts` (declaration checks), `aggregate.ts` (test results → one result), `content-identity.ts`, `derive-maturity.ts`, `projection.ts`, `evidence-text.ts` (one wording for every surface). History: `hand-set-maturity.json` (the format-5 grades and stamps), `invariant-corrections.json` |
 | `load.ts` | Reads the registry off disk. Bun-only (`import.meta.dir`), which is why it is separate from `schema.ts` |
+| `overlap-report.ts` | The advisory overlap report (`bun run patterns:overlap`): deterministic, explainable review candidates (capability collisions, near-duplicates, shared code, combined responsibilities, unexplained isolation, …). Never a gate, never a merge |
+| `authoring.test.ts` | The authoring operations below as executable examples on an isolated clone of the registry: each done right (accepted, with its consequence in the graph) and done wrong (refused, with the diagnostic) |
 | `validate.ts` | Drift guard: every referenced path must exist, every showcase href must be registered, every infrastructure adapter a record's code imports must be declared as a need, every Architecture Engineering node-kind need must be declared by one of its patterns, and titles carry no volatile facts. Wired into `bun run validate` as `patterns:validate` |
+
+## Authoring
+
+The one procedure for changing the library, for people and agents alike (POE Slice 7). The gates
+decide whether a change holds; this says which decision is yours and what to refresh. Nothing is
+repaired for you: a refused change names the record, the rule and the next step
+(`bun run patterns:validate` prints `FAIL` lines, then `NEXT` lines).
+
+**Canonical sources.** A record, its relationships, invariants and evidence: `registry.json`
+(shape and rules: `schema.ts`; meanings: `pattern-graph.ts` `RELATIONSHIP_SEMANTICS`). Renames,
+merges, splits and retirements: `reconciliation/manifest.json`. Words: `docs/naming.md`. Which
+records a workflow PAGE applies: `src/lib/server/workflows/pattern-references.ts` (a page is never
+a record). Everything else is generated: never edit `evidence/verification-*.json`,
+`docs/pattern-library/`, `skills/`, the MCP bundle, App views or excerpts.
+
+**After every registry change**, in this order: `bun run patterns:evidence --derive` (otherwise the
+projection is refused and every surface reads `unassessed`), then `bun run patterns:build`,
+`skills:build`, `mcp:bundle:build`, `mcp:apps:build`, `mcp:excerpts:build`, then
+`bun run validate`. A change to code an evidence check covers also needs that check re-run
+(`bun run test`, then `bun run patterns:evidence`) before its result counts again.
+
+| Operation | Your semantic decision | What to write | Evidence to reassess | Gates that hold you to it | Identity and RAG |
+|---|---|---|---|---|---|
+| Add a pattern, workflow record or principle | Is it a new CONCEPT (not a product, not a page)? Which `kind`: built (`pattern`), performed (`workflow`), applied (`principle`)? | A record named for the concept; category; needs; ≥ 1 doc; deep ⇒ keyed invariants, notes, avoid_when, alternatives | Declare evidence that runs; maturity follows from it (no evidence: `implemented` at best) | structural schema, referential integrity, needs import scan, titles, `patterns:check` | New id: nothing to reconcile; the docs corpus picks it up at the next ingest (release checklist) |
+| Extend a record | Does the addition belong to this concept, or is it a constituent or a narrower case? | Refs, docs, capabilities on the record; otherwise one of the rows below | Re-run the checks whose files changed | as above | — |
+| Add a prerequisite (`builds_on`) | Must it exist BEFORE this one operates (a target's own equivalent satisfying it)? If it is only context, it is a reference | `{id, why}` | none | target exists, no self, one relationship per pair, acyclic adoption, never a principle or workflow target | — |
+| Add a composition (`composes`) | Is it part of the solution? At which level: required, conditional (adopt when `when` holds), optional (may be omitted even then)? | `{id, level, when?, why}` | none | level/when rule, acyclic, override conflicts | — |
+| Add a specialization (`specializes`) | Is it a narrower realization that keeps every invariant, prerequisite and constituent of the general one? | one `{id, why}` | inherited invariants now count against this record: declare evidence for them or they stay unverified | same kind, acyclic, compatible overrides; `attach.ts` refuses a projection without the inherited invariants | — |
+| Add a reference | Context only: no step, no obligation | `{id, why}` | none | target exists, one relationship per pair (references may cycle) | — |
+| Link a workflow page to a record | Is the record a foundation of the page's procedure, a part of it (obliging its invariants), or context? | an entry in `pattern-references.ts` | none (following a page verifies nothing) | `workflowReferenceProblems` in the consistency gate | — |
+| Revise an invariant | A wording fix, or a different promise? A different promise is a new key | the text, or a new key | every observation covering it turns `stale` (the text digest changed): re-run them | evidence freshness (`patterns:evidence --check`) | — |
+| Change evidence | Does the check exercise what it claims (covers, partial, claims, environments)? A showcase needs a scoped check (`verifiedBy`) | the `evidence` entry | the changed check | evidence declaration checks, ledger validation, the projection's correspondence | — |
+| Rename | Same concept, better name (`docs/naming.md`) | new id everywhere it is referenced; a `renamed` entry in `manifest.json` | none (evidence ids are record-local) | preservation gate, no old id as an alias | persisted ids, RAG documents and telemetry lineage: release checklist rows |
+| Split or merge | Two concepts in one record, or one concept in two? (the overlap report suggests candidates; it never decides) | the new records; a `split` / `merged` entry naming where every item went | every check moved with its item | preservation gate (no knowledge lost) | as rename |
+| Retire | Is the concept gone, or covered elsewhere? | remove the record and every relationship to it; a `retired` entry | none | referential integrity (a record still related to cannot vanish), preservation gate | as rename |
+
+Examples. A person: `pattern-library/authoring.test.ts` shows each operation accepted and refused on a
+clone. An agent: read this section, make the change, run `bun run patterns:validate` and act on its
+`NEXT` lines, then the refresh order above; to spot candidates for a split or merge, run
+`bun run patterns:overlap` and treat its output as questions, not instructions.
 
 ## Why it lives outside `src/`
 

@@ -4,6 +4,9 @@
  * each linking to the record in the Pattern Explorer. The list is derived server-side from the
  * registry (`patternsShownAt`), never hand-maintained; nothing renders for a page no record cites.
  * Maturity is printed as plain text beside each record: a showcase demonstrates, it never verifies.
+ *
+ * A workflow page passes its own `heading` and `note` and a `relation` per record (what the page
+ * declares the record to be for it: a foundation, a part of the procedure, or context).
  */
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -13,15 +16,21 @@ interface ShownPattern {
 	title: string;
 	kind: string;
 	maturity: string;
+	/** The declared relationship, already worded for the reader. */
+	relation?: string;
 }
 
-let { patterns = [] }: { patterns?: ShownPattern[] } = $props();
+let {
+	patterns = [],
+	heading = m.showcase_patterns_heading(),
+	note = m.showcase_patterns_note(),
+}: { patterns?: ShownPattern[]; heading?: string; note?: string } = $props();
 </script>
 
 {#if patterns.length > 0}
 	<aside class="patterns-shown" aria-labelledby="patterns-shown-heading">
-		<h2 id="patterns-shown-heading">{m.showcase_patterns_heading()}</h2>
-		<p class="note">{m.showcase_patterns_note()}</p>
+		<h2 id="patterns-shown-heading">{heading}</h2>
+		<p class="note">{note}</p>
 		<ul>
 			{#each patterns as pattern (pattern.id)}
 				<li>
@@ -29,7 +38,7 @@ let { patterns = [] }: { patterns?: ShownPattern[] } = $props();
 						href={localizeHref(`/docs/pattern-library/explorer?id=${encodeURIComponent(pattern.id)}`)}
 						title={m.showcase_patterns_explore()}>{pattern.title}</a
 					>
-					<span class="meta">{pattern.kind} · maturity {pattern.maturity}</span>
+					<span class="meta">{pattern.relation ? `${pattern.relation} · ` : ''}{pattern.kind} · maturity {pattern.maturity}</span>
 				</li>
 			{/each}
 		</ul>

@@ -15,6 +15,7 @@
  */
 
 import { REGISTRY } from '#lib/server/patterns/index.ts';
+import { pageApplications } from '#lib/server/workflows/index.ts';
 import type { AppView } from '#mcp/tool-server.ts';
 import { EXPLORE_PATTERNS_TOOL_NAME, explorePatterns } from '#patterns/pattern-explorer.ts';
 import { publicPatternRegistry } from '../patterns/tools';
@@ -45,7 +46,11 @@ export const PATTERN_EXPLORER_VIEW: AppView = {
 
 function explorePatternsTool(args: unknown, siteOrigin: string): ToolResult {
 	const params = typeof args === 'object' && args !== null && !Array.isArray(args) ? args : {};
-	const outcome = explorePatterns(REGISTRY, params as Record<string, unknown>, { siteOrigin });
+	const outcome = explorePatterns(REGISTRY, params as Record<string, unknown>, {
+		siteOrigin,
+		// The site's workflow pages, as absolute links on the deployment the request reached.
+		appliedBy: (id) => pageApplications(id).map((entry) => ({ ...entry, page: `${siteOrigin}${entry.page}` })),
+	});
 	if (!outcome.ok) return errorResult(outcome.text, outcome.diag, outcome.next);
 	return { content: [{ type: 'text', text: outcome.text }], structuredContent: outcome.exploration };
 }

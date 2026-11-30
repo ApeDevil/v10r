@@ -12,7 +12,12 @@
  */
 import { DERIVED_MATURITIES } from '#patterns/evidence/derive-maturity.ts';
 import { EXPLORER_PERSPECTIVES, type ExplorerPerspective, PERSPECTIVE_TEXT } from '#patterns/explorer-perspectives.ts';
-import { type ExploredPattern, explorePatterns, type PatternExploration } from '#patterns/pattern-explorer.ts';
+import {
+	type ExploredPattern,
+	type ExploreOptions,
+	explorePatterns,
+	type PatternExploration,
+} from '#patterns/pattern-explorer.ts';
 import { registryDigest } from '#patterns/registry-digest.ts';
 import { ENTITY_KINDS, maturityOf } from '#patterns/schema.ts';
 import { scorePatterns } from '#patterns/search.ts';
@@ -49,7 +54,12 @@ export interface ExplorerView {
 const oneOf = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
 	value !== null && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
-export function explorerView(params: URLSearchParams, registry: Registry = REGISTRY): ExplorerView {
+export function explorerView(
+	params: URLSearchParams,
+	registry: Registry = REGISTRY,
+	/** The site's page declarations (workflow tutorials), supplied by the adapter. */
+	appliedBy?: ExploreOptions['appliedBy'],
+): ExplorerView {
 	const perspective = oneOf(params.get('view'), EXPLORER_PERSPECTIVES, 'composition');
 	const overview = explorePatterns(registry, {}, { catalog: true });
 	if (!overview.ok || overview.exploration.kind !== 'overview') throw new Error('the explorer overview failed');
@@ -87,7 +97,11 @@ export function explorerView(params: URLSearchParams, registry: Registry = REGIS
 		const outcome = explorePatterns(
 			registry,
 			{ id },
-			{ conditions: new Map(conditions.map((entry) => [entry.id, entry.state])), perspectives: [perspective] },
+			{
+				conditions: new Map(conditions.map((entry) => [entry.id, entry.state])),
+				perspectives: [perspective],
+				appliedBy,
+			},
 		);
 		if (outcome.ok && outcome.exploration.kind === 'focus') focus = outcome.exploration;
 		else notFound = id.slice(0, 120);

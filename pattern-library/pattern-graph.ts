@@ -316,8 +316,17 @@ export interface PatternGraph {
 	generalizations(id: string): string[];
 	/** Invariants that hold in a record because it specializes another, per generalization. */
 	inheritedInvariants(id: string): { from: string; invariants: KeyedInvariant[] }[];
-	/** The record's own adoption edges plus those inherited from its generalizations. */
+	/**
+	 * The record's EFFECTIVE adoption edges: its own (authored) plus those inherited from its
+	 * generalizations (`inheritedFrom` names the generalization that authored one). An own edge to
+	 * the same target overrides the inherited one. These are what adopting the record obliges.
+	 */
 	effectiveEdges(id: string): EffectiveEdge[];
+	/**
+	 * Derived inverse of `effectiveEdges`: every effective adoption edge arriving at `id`, authored or
+	 * inherited, sorted by source. `edgesTo` is the authored-only inverse.
+	 */
+	effectiveEdgesTo(id: string, type?: EffectiveEdge['type']): EffectiveEdge[];
 	/** A record's adoption needs with every condition unknown. */
 	needs(id: string): ResolvedNeed[];
 	/** The need sources that reach a record, before merging, under the caller's settled conditions and selections. */
@@ -402,6 +411,33 @@ export function patternGraph(registry: Registry): PatternGraph {
 			}
 		}
 		return [...own, ...inherited];
+	};
+
+	/** Every record that specializes `id`, directly or through another specialization. */
+	const specializers = (id: string): string[] => {
+		const found: string[] = [];
+		const queue = [id];
+		while (queue.length > 0) {
+			const current = queue.shift() as string;
+			for (const edge of edgesTo(current, 'specializes')) {
+				if (found.includes(edge.from) || edge.from === id) continue;
+				found.push(edge.from);
+				queue.push(edge.from);
+			}
+		}
+		return found;
+	};
+
+	const effectiveEdgesTo = (id: string, type?: EffectiveEdge['type']): EffectiveEdge[] => {
+		const authors = edgesTo(id)
+			.filter((edge) => edge.type === 'builds_on' || edge.type === 'composes')
+			.map((edge) => edge.from);
+		const candidates = new Set(authors.flatMap((author) => [author, ...specializers(author)]));
+		return [...candidates]
+			.sort(byRank)
+			.flatMap((from) =>
+				effectiveEdges(from).filter((edge) => edge.to === id && (type === undefined || edge.type === type)),
+			);
 	};
 
 	/** The condition an effective conditional or optional edge carries: its authoring whole's. */
@@ -684,6 +720,7 @@ export function patternGraph(registry: Registry): PatternGraph {
 				.map((from) => ({ from, invariants: [...(byId.get(from)?.invariants ?? [])] }))
 				.filter((entry) => entry.invariants.length > 0),
 		effectiveEdges,
+		effectiveEdgesTo,
 		needs: (id) => resolveNeeds(needSources(id), [id]),
 		needSources,
 		conditionsOf,

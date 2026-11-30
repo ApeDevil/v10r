@@ -30,11 +30,16 @@
  * mathematical proof and not a claim of universal correctness.
  *
  * Verification HEALTH is reported beside maturity and never folded into it.
+ *
+ * Every declared evidence also gets ONE decision (`EvidenceDecision`, Slice 7), made here and nowhere
+ * else: the projection serializes it and every surface reads it, so no consumer reconstructs
+ * applicability from invariant coverage, health and observations.
  */
 import {
 	globalInvariantId,
 	type KeyedInvariant,
 	type LedgerObservation,
+	type LedgerResult,
 	MACHINE_EVIDENCE_KINDS,
 	type PatternEvidence,
 	type PatternEvidenceKind,
@@ -60,6 +65,47 @@ export type HealthState = (typeof HEALTH_STATES)[number];
 
 export const INVARIANT_STATUSES = ['verified', 'partial', 'unverified', 'failing'] as const;
 export type InvariantStatus = (typeof INVARIANT_STATUSES)[number];
+
+/**
+ * What the derivation decided about one declared evidence, in one vocabulary. Applicable decisions
+ * first, then the health states (one name per concept: a non-applicable decision IS its health state).
+ * - `verifies`            applicable machine check that fully verifies ≥ 1 invariant (alone, or as a
+ *                         member of a reviewed combined group)
+ * - `partially-verifies`  applicable machine check covering invariants, none of them fully
+ * - `supports-claims`     applicable machine check with stated claims and no invariant coverage
+ * - `demonstrates`        applicable non-machine evidence: a showcase through its passing check
+ *                         (`via`), a measurement, a live check, a conformance review. It shows the
+ *                         behaviour under stated conditions; it never verifies an invariant.
+ * - `unscoped`            passed, but declares no scope, so it counts for nothing
+ * - the remaining HEALTH_STATES: not applicable, for that reason
+ */
+export const EVIDENCE_DECISIONS = [
+	'verifies',
+	'partially-verifies',
+	'supports-claims',
+	'demonstrates',
+	...HEALTH_STATES,
+] as const;
+export type EvidenceDecisionState = (typeof EVIDENCE_DECISIONS)[number];
+
+export interface EvidenceDecision {
+	/** Global evidence ref (`<record>/<slug>`). */
+	evidence: string;
+	kind: PatternEvidenceKind;
+	decision: EvidenceDecisionState;
+	/** Counts toward maturity: applicable and scoped. */
+	counts: boolean;
+	/** This evidence's own recorded result (`none` = no observation of it; a showcase has none). */
+	result: LedgerResult | 'none';
+	/** A showcase: the check it is judged through, and that check's decision. */
+	via?: { evidence: string; decision: EvidenceDecisionState };
+	/** Invariants (global ids) it fully verifies / only partly verifies. */
+	verifies: string[];
+	partial: string[];
+	/** Environments the runner observed, and declared ones it did not. */
+	observed: string[];
+	unobserved: string[];
+}
 
 export interface EvidenceCurrentIdentity {
 	identity: string;
@@ -106,6 +152,8 @@ export interface MaturityDerivation {
 	reason: string;
 	invariants: InvariantDerivation[];
 	health: HealthFinding[];
+	/** One decision per declared evidence, in declaration order. */
+	evidence: EvidenceDecision[];
 }
 
 const isMachine = (kind: PatternEvidenceKind) => MACHINE_EVIDENCE_KINDS.includes(kind);
@@ -169,15 +217,24 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 		if (notObserved.length > 0) unobserved.set(evidence.ref, notObserved);
 		applicable.add(evidence.ref);
 	}
+	// A showcase counts only through a check that itself counts: applicable AND scoped. A check that
+	// passes but declares no scope (Slice 7: previously enough) shows nothing about the route.
+	const declaresScope = (evidence: PatternEvidence | undefined) =>
+		evidence !== undefined && (evidence.covers.length > 0 || (evidence.claims ?? []).length > 0);
 	for (const evidence of input.evidence) {
 		if (evidence.kind !== 'showcase') continue;
 		const check = evidence.verifiedBy ? `${input.record}/${evidence.verifiedBy}` : undefined;
-		if (check && applicable.has(check)) applicable.add(evidence.ref);
+		const checked = check ? input.evidence.find((entry) => entry.ref === check) : undefined;
+		if (check && applicable.has(check) && declaresScope(checked)) applicable.add(evidence.ref);
 		else {
 			health.push({
 				evidence: evidence.ref,
 				state: 'unverified-showcase',
-				detail: check ? `its check ${check} has no applicable passing result` : 'no executed check of the route',
+				detail: !check
+					? 'no executed check of the route'
+					: applicable.has(check)
+						? `its check ${check} passed but declares no scope (no covers, no claims), so it shows nothing about the route`
+						: `its check ${check} has no applicable passing result`,
 			});
 		}
 	}
@@ -247,6 +304,49 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 	const anyApplicable = input.evidence.some((evidence) => applicable.has(evidence.ref) && scoped(evidence));
 	const notVerified = invariants.filter((entry) => entry.status !== 'verified');
 
+	const decisionOf = (evidence: PatternEvidence): EvidenceDecision => {
+		const observation = byRef.get(evidence.ref);
+		const finding = [...health]
+			.reverse()
+			.find((entry) => entry.evidence === evidence.ref && entry.state !== 'unscoped');
+		const verifies = invariants
+			.filter((i) => i.status === 'verified' && i.by.includes(evidence.ref))
+			.map((i) => i.invariant);
+		const partial = invariants
+			.filter((i) => i.status !== 'verified' && i.status !== 'failing' && i.by.includes(evidence.ref))
+			.map((i) => i.invariant);
+		const isApplicable = applicable.has(evidence.ref);
+		const decision: EvidenceDecisionState = !isApplicable
+			? (finding?.state ?? 'not-run')
+			: !isMachine(evidence.kind)
+				? 'demonstrates'
+				: verifies.length > 0
+					? 'verifies'
+					: partial.length > 0
+						? 'partially-verifies'
+						: (evidence.claims ?? []).length > 0
+							? 'supports-claims'
+							: 'unscoped';
+		const check =
+			evidence.kind === 'showcase' && evidence.verifiedBy ? `${input.record}/${evidence.verifiedBy}` : undefined;
+		const checkEvidence = check ? input.evidence.find((entry) => entry.ref === check) : undefined;
+		return {
+			evidence: evidence.ref,
+			kind: evidence.kind,
+			decision,
+			counts: isApplicable && scoped(evidence),
+			result: observation?.result ?? 'none',
+			...(check
+				? { via: { evidence: check, decision: checkEvidence ? decisionOf(checkEvidence).decision : 'not-run' } }
+				: {}),
+			verifies,
+			partial,
+			observed: observation && isApplicable ? [...observation.observed.environments] : [],
+			unobserved: unobserved.get(evidence.ref) ?? [],
+		};
+	};
+	const decisions = input.evidence.map(decisionOf);
+
 	if (input.kind === 'principle') {
 		const conformance = input.evidence.some(
 			(evidence) =>
@@ -261,6 +361,7 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 				: 'stated; no applicable conformance evidence',
 			invariants,
 			health,
+			evidence: decisions,
 		};
 	}
 	let maturity: DerivedMaturity;
@@ -283,5 +384,5 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 		maturity = 'implemented';
 		reason = 'code exists; no applicable evidence with a stated scope';
 	}
-	return { record: input.record, maturity, reason, invariants, health };
+	return { record: input.record, maturity, reason, invariants, health, evidence: decisions };
 }

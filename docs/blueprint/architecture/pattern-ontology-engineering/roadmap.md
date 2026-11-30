@@ -129,6 +129,9 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
 - **Changes:** retired-term list generated from naming.md; prose counts bound or removed; advisory overlap
   report; each self-expressive facet mapped to a gate or labelled "practice requiring judgement"; authoring
   procedure (add / extend / compose / retire a pattern) with the gate as the checklist.
+- **Status (2026-11-30):** built ([slice-7.md](./slice-7.md)), with the workflow page references, evidence
+  decisions and remediation-by-consequence ApeDevil's Slice 7 authorization added; semantic search deferred.
+  Stopped at the Slice 7 checkpoint.
 
 ## Slice 8 — Platform-wide semantic integrity (mandatory, D-13)
 - **Objective:** the ontology is coherent beyond the pattern library.

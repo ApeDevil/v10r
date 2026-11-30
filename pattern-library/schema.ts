@@ -479,7 +479,11 @@ function validateRelationships(value: Record<string, unknown>, where: string, er
 }
 
 function validatePattern(value: unknown, index: number, errors: string[]): void {
-	const where = `patterns[${index}]`;
+	// Name the record, not only its position: the author edits it by id.
+	const where =
+		isRecord(value) && typeof value.id === 'string' && value.id
+			? `patterns[${index}] (${value.id})`
+			: `patterns[${index}]`;
 	if (!isRecord(value)) {
 		errors.push(`${where}: must be an object`);
 		return;
@@ -728,6 +732,33 @@ function validateAssumptionShapes(value: unknown, errors: string[]): void {
 }
 
 /**
+ * Ids within a small edit distance of an unknown one (a typo), nearest first, at most two. A
+ * suggestion only: the registry is never repaired from it.
+ */
+export function closestIds(id: string, ids: Iterable<string>): string[] {
+	const distance = (a: string, b: string): number => {
+		const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+		for (let i = 1; i <= a.length; i += 1) {
+			let previous = row[0];
+			row[0] = i;
+			for (let j = 1; j <= b.length; j += 1) {
+				const kept = row[j];
+				row[j] = Math.min(row[j] + 1, row[j - 1] + 1, previous + (a[i - 1] === b[j - 1] ? 0 : 1));
+				previous = kept;
+			}
+		}
+		return row[b.length];
+	};
+	const limit = Math.max(2, Math.floor(id.length / 4));
+	return [...ids]
+		.map((candidate) => ({ candidate, d: distance(id, candidate) }))
+		.filter((entry) => entry.d > 0 && entry.d <= limit)
+		.sort((x, y) => x.d - y.d || x.candidate.localeCompare(y.candidate))
+		.slice(0, 2)
+		.map((entry) => entry.candidate);
+}
+
+/**
  * The semantic graph invariants (target-ontology §C.3): every target exists and is not the source;
  * a pair is related once across all four types; kinds decide what may be an adoption target;
  * the adoption relationships form one acyclic graph (references may cycle: they carry no
@@ -741,7 +772,10 @@ function validateGraph(registry: Registry, categoryIds: ReadonlySet<string>, err
 		const relate = (type: string, id: string) => {
 			const target = byId.get(id);
 			if (!target) {
-				errors.push(`${pattern.id}: ${type} '${id}' does not exist`);
+				const near = closestIds(id, byId.keys());
+				errors.push(
+					`${pattern.id}: ${type} '${id}' does not exist${near.length ? ` — did you mean ${near.map((n) => `'${n}'`).join(' or ')}?` : ' — fix the id, or add the record first'}`,
+				);
 				return;
 			}
 			if (id === pattern.id) errors.push(`${pattern.id}: ${type} itself`);

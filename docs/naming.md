@@ -4,8 +4,11 @@ One name, one concept. One concept, one name.
 
 CLAUDE.md makes naming load-bearing — the codebase is meant to explain the system by
 itself, which only works if a term means the same thing everywhere it appears. This file is
-the authority for that vocabulary. `src/lib/naming.gate.test.ts` enforces the retired-term
-column; everything else here is a decision record you read before inventing a name.
+the authority for that vocabulary. `src/lib/naming.gate.test.ts` enforces the terms listed under
+[Retired terms the gate enforces](#retired-terms-the-gate-enforces), read from this file; the
+"Retired" column of the tables is the decision record (it names words that are retired *for a
+concept* and may stay in use for others, so it is not matched). Everything else here is a
+decision record you read before inventing a name.
 
 For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 [`content/glossary.md`](../content/glossary.md) — a different file for a different job.
@@ -36,7 +39,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What could show a registry record works, and what it covers (POE Slice 5) | **pattern evidence** (authored `evidence[]` per record as `RegEvidence`; `PatternEvidence` once its record is attached; `PATTERN_EVIDENCE_KINDS` in `pattern-library/evidence/evidence-model.ts`) with its **scope** (`covers`: invariant keys, fully or `partial`, and `claims`); the **invariant key** (`<record>#<key>`) is an invariant's stable id; a reviewed **combined** group (`invariants[].combined`) is the only way several checks together verify one invariant; a check's runner is its **lane** (`vitest`, `bun` for a unit test with `runner: "bun"`, `playwright`, `live`, `review`); a lane's **run report** (`RunReport`, `running` then `finished`, one run id) is what `patterns:evidence` records, bound to the **execution snapshot** taken before the run | `test reference` for the whole; `EvidenceKind`/`EVIDENCE_KINDS` (Architecture Engineering's, a different vocabulary) |
 | One investigation surface over one record, for humans and agents (POE Slice 6) | the **Pattern Explorer** (`pattern-library/pattern-explorer.ts` `explorePatterns`, the `explore_patterns` tool, its MCP App View, the route `/docs/pattern-library/explorer`); its five **perspectives** (`EXPLORER_PERSPECTIVES` in `explorer-vocabulary.ts`: taxonomy, composition, dependencies, evidence, adoption); a page's **patterns shown here** (`patternsShownAt`, derived from showcase evidence) | `dependency explorer`, `ontology browser`, `view` for a perspective in prose (the tool argument is `view`) |
 | The generated record of what a check run actually reported | the **verification ledger** (`VerificationLedger`, `pattern-library/evidence/verification-ledger.json`, written by `bun run patterns:evidence` from the validate run's report and by `bun run patterns:live`); each **observation** (`LedgerObservation`, one per evidence and lane) carries a **content identity** (hash of the bounded file set and package versions it ran against), the covered invariants' text digests and the **observed** environment; what every reader sees is the **verification projection** (`VerificationProjection`, `verification-projection.json`, attached as `Registry.verification`) | `attestation`, `verifiedSha`, `verification.json` |
-| A record's maturity computed from applicable evidence | **derived maturity** (`deriveMaturity`, `DERIVED_MATURITIES`: `planned`/`implemented`/`demonstrated`/`proven`); verification **health** (`HEALTH_STATES`: failed, incomplete, expected-failure, skipped, stale, not-run, unavailable, missing-file, invalid-observation, unverified-showcase, unscoped) is reported beside it, never folded in; an invariant's **status** is verified, partial, unverified or failing | `status`, `score`, a hand-set `maturity` |
+| A record's maturity computed from applicable evidence | **derived maturity** (`deriveMaturity`, `DERIVED_MATURITIES`: `planned`/`implemented`/`demonstrated`/`proven`); verification **health** (`HEALTH_STATES`: failed, incomplete, expected-failure, skipped, stale, not-run, unavailable, missing-file, invalid-observation, unverified-showcase, unscoped) is reported beside it, never folded in; an invariant's **status** is verified, partial, unverified or failing; what the derivation decided about one evidence is its **evidence decision** (`EvidenceDecision`, `EVIDENCE_DECISIONS`: `verifies`, `partially-verifies`, `supports-claims`, `demonstrates`, `unscoped`, or the health state that kept it from counting; worded by `EVIDENCE_DECISION_TEXT`), serialized by the projection, never reconstructed by a reader | `status`, `score`, a hand-set `maturity`; `applicable` as a reader's own reconstruction; a check "verified" (a check verifies, an invariant is verified) |
 | How a historical telemetry subject relates to today's registry | its **lineage** (`historicalLineage`, `attributeUsage` in `pattern-library/reconciliation/lineage.ts`): `current`, `renamed`, `merged`, `split` (ambiguous), `retired`, `not-a-pattern`, `unknown` — analytics only | `alias`, `redirect`, `compat map` (no tool resolves an id through it) |
 | A convention or principle that applies to records by scope instead of by edge | an **assumption** (`assumptions[]` on the registry root: `{id, applies_to: {ids?, categories?, code_under?}, why}`; `Assumes` for a platform convention, `Applies` for a principle) — never unconditional (D-05), never a step | `baseline`, a `depends_on` edge to the platform core, "always required" |
 | The graph view every reader asks | the **pattern graph** (`patternGraph`, `graphOf` in `pattern-library/pattern-graph.ts`); what adopting records takes is an **adoption** (`adopt()`: steps, reasons, open constituents, generalizations, assumptions, needs) | `walker`, `topoSort` per reader, `adoptionNeeds` |
@@ -50,7 +53,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Which corpus a chunk came from | `RetrievalCorpus` | `RetrievalLayer` |
 | Which build emitted a telemetry sample | `TelemetryOrigin` | `TelemetryLane` |
 | Anonymous vs authenticated analytics | `lane` | — |
-| A step-by-step pattern for real work, published as a tutorial at `/workflows/<slug>` | `workflow` (`WorkflowCard`, `#lib/workflows/catalog.ts`; tutorial bodies at `content/workflows/<category>/<slug>/<locale>.md`; i18n prefix `workflow_`), its downloadable example job folder `starter folder` (`buildStarterFolder`, `<slug>/starter/<locale>/`) and its hub section `workflow category` (`WorkflowCategoryId`: `office`, …) | a `showcase` (that is a live feature demo), `recipe` (that is the PIM transform recipe) |
+| A step-by-step pattern for real work, published as a tutorial at `/workflows/<slug>` | a **workflow page** (`WorkflowCard`, `#lib/workflows/catalog.ts`; tutorial bodies at `content/workflows/<category>/<slug>/<locale>.md`; i18n prefix `workflow_`), its downloadable example job folder `starter folder` (`buildStarterFolder`, `<slug>/starter/<locale>/`) and its hub section `workflow category` (`WorkflowCategoryId`: `office`, …). Not a registry record: a **workflow record** is a registry record of `kind: workflow` (a reusable procedure, e.g. `pim-sheet-transform`); bare `workflow` is fine where only one can be meant | a `showcase` (that is a live feature demo), `recipe` (that is the PIM transform recipe), calling a page a record or a record a page |
+| Which registry records a workflow page applies (POE Slice 7) | its **pattern references** (`WORKFLOW_PATTERNS` in `#lib/server/workflows/pattern-references.ts`), in the registry's relationship meanings (`builds_on` foundation, `composes` part of the procedure at a level, `references` context); the derived reverse is **applied by** (`workflowsApplying`, the explorer's `dependencies.appliedBy`, a pattern page's "Applied by workflows") | `uses`, `related patterns`, a hand-kept reverse map |
 | The brand-name pre-screen | `name check` (`server/name-check/`, `/showcases/name-check`, `/api/name-check`, `showcase_name_check_*`) | `clearance`, `brand search`, `viability` |
 | One upstream the name check asks | `NameSource` (`name-check/sources/*.ts`) | `adapter` (that is `*.adapter.ts`), bare `source` |
 | What a live name source's search reads that can change its answer — the result cache's key | `searchInputs` on `LiveNameSource` | `cacheIdentity` (`identity` is the assistant's), `fingerprint`, `derivation key` (that one is stored beside a derived output) |
@@ -532,6 +536,52 @@ Flagged by audit, examined, kept:
 - **Never name a Svelte prop `state`.** It collides with the `$state` rune and fails at
   compile time with `store_invalid_shape`. Use the thing's own name (`status`, `phase`,
   `layout`) — the collision is the only reason this generic word is off-limits.
+
+## Retired terms the gate enforces
+
+The one list `src/lib/naming.gate.test.ts` reads (Slice 7: it used to keep its own copy). Each
+term is matched case-sensitively on word boundaries in `src/`, `scripts/`, `mcp/`,
+`pattern-library/` and `docs/` (generated trees excepted); a match fails and prints the
+replacement. Add a row when a rename retires an identifier everywhere; a word retired only for one
+concept stays in its table's "Retired" column instead.
+
+This file names every term by definition, so it is the one standing exemption. Any other file
+that may keep a term is listed with its reason, and must still contain the term: an exemption for a
+file that no longer needs it fails as stale. The count below is checked too, so an exemption is
+never added in passing.
+
+Exemptions outside this file: **4**.
+
+| Retired term | Use instead | May also appear in | Why |
+|---|---|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | R2_ACCOUNT_ID | — | — |
+| `rag-shared` | retrieval-shared | — | — |
+| `nRAG` | retrieval | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
+| `RetrieverLane` | RetrieverId | — | — |
+| `TelemetryLane` | TelemetryOrigin | — | — |
+| `ProbeLane` | ProbeCorpus | — | — |
+| `RetrievalLayer` | RetrievalCorpus | — | — |
+| `PIPELINE_REGISTRY` | RetrievalStepId | — | — |
+| `NotificationProvider` | DeliveryChannel | — | — |
+| `Progressive Revelation` | Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis) | — | — |
+| `ProgRev` | Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis) | — | — |
+| `progressive-revelation` | explosive-discovery (the foundation doc and its slug) | — | — |
+| `NotificationService` | sendNotification | — | — |
+| `workbench` | dock | — | — |
+| `conversation_step` | model_call | `docs/blueprint/ai/turn-trace.md` | the trace doc records the rename |
+| `conversationStep` | modelCall | — | — |
+| `assembleChatbotContext` | composeTurn | — | — |
+| `buildSystemPrompt` | composeTurn | — | — |
+| `createDeskTools` | the deskbot capabilities' tools() | — | — |
+| `buildRetrievalTools` | the chatbot capabilities' tools() | — | — |
+| `stepsForScopes` | profile.stepBudget | — | — |
+| `DESK_SYSTEM_PROMPT` | DESKBOT_PROFILE.identity | — | — |
+| `ContextProbeRequestSchema` | the turn inspector over GET /api/ai/conversations/[id]/turns/[messageId] | — | — |
+| `ProbeReport` | InspectedTurn | — | — |
+| `PROMPT_BLOCKS` | a turn's recorded blocks (TurnTrace.blocks) | `docs/blueprint/ai/turn-trace.md` | the design record says what replaced the mirror |
+| `liveTurnTrace` | TurnInspectorState.inspect | — | — |
+| `llmwiki` | corpus map (retrieval.corpus_map, the project-map capability) | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
+
 
 ## Before you add a name
 

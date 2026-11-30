@@ -37,8 +37,8 @@ A request-approve-expire workflow where users request a named capability, an adm
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — passed, current · claims: guardApiBlogAuthor returns the user for a blog-author grant or an admin, 401 when unauthenticated and 403 for a signed-in user without the grant. readsGrants loads grants only for /api/blog/* paths, and a source scan finds no reader of locals.grants or importer of guardApiBlogAuthor outside that predicate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
-- unit-test `src/lib/server/http/guards.test.ts` (8 selected test groups) — unscoped · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- unit-test `src/lib/server/http/guards.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: guardApiBlogAuthor returns the user for a blog-author grant or an admin, 401 when unauthenticated and 403 for a signed-in user without the grant. readsGrants loads grants only for /api/blog/* paths, and a source scan finds no reader of locals.grants or importer of guardApiBlogAuthor outside that predicate. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
+- unit-test `src/lib/server/http/guards.test.ts` (8 selected test groups) — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/guards.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/guards.test.ts))
 
 ## Relationships
 
