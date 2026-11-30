@@ -1,18 +1,34 @@
 /**
  * Retrieval graph reconciliation — the plan, computed from two inventories and nothing else:
- * Postgres's live documents (the authority) and what Neo4j holds per document. Pure: no
- * database, no Neo4j, no clock. `scripts/db/neo4j-reconcile.ts` gathers the inventories
- * (read-only), prints this plan as a dry run, and applies it only against the digest a human
- * reviewed. Procedure: `docs/blueprint/architecture/pattern-ontology-engineering/neo4j-reconciliation.md`.
+ * Postgres's documents (the authority: metadata only) and what Neo4j holds per document (counts
+ * only). Pure: no database, no Neo4j, no clock. `scripts/db/neo4j-reconcile.ts` gathers the
+ * inventories read-only, prints this plan as a dry run, and applies it only against the digest a
+ * human reviewed. Procedure: `docs/blueprint/architecture/pattern-ontology-engineering/neo4j-reconciliation.md`.
  *
  * Scope: retrieval nodes only (`:Chunk`, `:Entity` carrying `ownerId`). The catalog and demo
  * graphs (`:Resource`, `:Technology`, `:Showcase`, `:Layer`, `:Concept`) are never read or touched.
+ *
+ * Safety model. Neo4j is inventoried FIRST, Postgres second. A document's Postgres row is
+ * committed before any of its graph data is written, so a footprint whose document is not live in
+ * the later Postgres read can never become live: retirement is terminal and document ids are never
+ * reused. Removing such a footprint is therefore safe while the application keeps running, and
+ * every destructive statement re-checks its own condition when it executes. What concurrency CAN
+ * change is the verification: the apply step re-inventories both stores in the same order and
+ * reports what it finds per category. The digest binds the reviewed plan; it does not make the
+ * two stores one atomic snapshot.
  */
 
-/** A live Postgres document: the only thing allowed to keep graph data. */
-export interface LiveDocument {
+/** One Postgres document, metadata only (no title, no content). */
+export interface PostgresDocument {
 	id: string;
 	ownerId: string;
+	source: string;
+	live: boolean;
+	status: string;
+	graphMirror: string | null;
+	/** A graph write lease that has not expired. */
+	writeLeased: boolean;
+	totalTokens: number;
 }
 
 /** What Neo4j holds for one (owner, document) pair. */
@@ -26,72 +42,247 @@ export interface GraphDocumentFootprint {
 	relationships: number;
 }
 
-/** Facts recorded before provenance existed: they cannot be attributed to a document. */
+/** Facts recorded before provenance existed: they cannot be attributed to any document. */
 export interface LegacyFootprint {
 	ownerId: string;
 	/** Entities without `sourceDocumentIds`. */
 	entities: number;
-	/** …of which no chunk mentions now: removable by rule 4 of the removal statements. */
+	/** …of which no chunk mentions now: removed by rule 4 of every document removal. */
 	unmentionedEntities: number;
 	/** `RELATED_TO` edges without `sourceDocumentIds`. */
 	relationships: number;
 }
 
+/** Facts whose recorded provenance does not have the shape the application writes. */
+export interface MalformedFootprint {
+	ownerId: string;
+	/** Entities whose contribution lists differ in length. */
+	entities: number;
+	/** Relationships whose `sourceDocumentIds` and `sourceWeights` differ in length. */
+	relationships: number;
+	/** Relationships between entities of two different owners. */
+	crossOwnerRelationships: number;
+	/** Chunks without a `documentId`. */
+	chunksWithoutDocument: number;
+}
+
+/** What one apply run is bound to, beyond the inventories. */
+export interface ReconciliationScope {
+	neo4jDatabase: string;
+	/** SHA-256 of the Neo4j host (the URL itself is not printed). */
+	neo4jHostDigest: string;
+	postgres: 'prod' | 'rehearsal';
+	/** The corpora whose documents may hold graph data (`GRAPH_CORPORA`). */
+	graphCorpora: readonly string[];
+	/** Also delete every fact without provenance, for the owners that have any. */
+	purgeLegacy: boolean;
+}
+
+export type RemovalReason = 'retired_or_absent' | 'ineligible';
+
 export interface ReconciliationPlan {
-	/** Graph data of documents that are not live in Postgres under the same owner: to remove. */
-	orphans: GraphDocumentFootprint[];
-	/** Graph data whose document is live in Postgres under ANOTHER owner: reported, never removed. */
+	scope: ReconciliationScope;
+	/** Graph data no live, eligible document of the same owner supports: removed by `--apply`. */
+	removals: Array<GraphDocumentFootprint & { reason: RemovalReason }>;
+	/** Graph data whose document exists in Postgres under ANOTHER owner: reported, never removed. */
 	ownerMismatches: Array<GraphDocumentFootprint & { postgresOwnerId: string }>;
-	/** Unattributable facts per owner: reported; removing them needs a rebuild (see the procedure). */
+	/** Graph data of live documents whose ingest has not finished: left alone. */
+	inFlight: GraphDocumentFootprint[];
+	/** Unattributable facts per owner: removed only with `purgeLegacy`. */
 	legacy: LegacyFootprint[];
+	/** Provenance of the wrong shape: reported, never removed by this procedure. */
+	malformed: MalformedFootprint[];
+	/** Retrieval nodes without an owner (written before tenancy): reported, never removed. */
+	unowned: number;
+	/** Live documents whose graph write never finished (`writing`, lease expired or absent). */
+	stalledWrites: string[];
+	/**
+	 * Live graph documents with no attributable graph facts (legacy or never written): their
+	 * graph would need a re-extraction. Reported with its input size; never run by this script.
+	 */
+	rebuildCandidates: { documents: number; totalTokens: number };
+	/** Facts that are valid now: live, eligible, same owner. */
+	valid: { documents: number; chunks: number; entityContributions: number; relationshipContributions: number };
 	expected: {
 		documents: number;
 		chunks: number;
 		entityContributions: number;
 		relationshipContributions: number;
-		/** Rule 4 of the removal also clears unmentioned legacy entities of every owner it touches. */
+		/** Rule 4 of the removal clears unmentioned legacy entities of every owner it touches. */
 		unmentionedLegacyEntities: number;
+		/** With `purgeLegacy`: every legacy entity and relationship of the listed owners. */
+		legacyEntities: number;
+		legacyRelationships: number;
 	};
-	/** Identity of the plan: the apply step refuses to run against any other. */
+	/** Categories with something left that THIS plan does not resolve. */
+	unresolved: string[];
+	/** Identity of the plan and its scope: the apply step refuses to run against any other. */
 	digest: string;
+}
+
+/** A missing or malformed inventory answer: the run stops, it never reads as "nothing found". */
+export class InventoryShapeError extends Error {
+	constructor(readonly inventory: string) {
+		super(`inventory ${inventory} has an unexpected shape`);
+		this.name = 'InventoryShapeError';
+	}
+}
+
+const isId = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 200;
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+/** Validate rows of `{ ownerId, documentId, count }`. */
+export function documentCounts(
+	inventory: string,
+	rows: unknown,
+): Array<{ ownerId: string; documentId: string; count: number }> {
+	if (!Array.isArray(rows)) throw new InventoryShapeError(inventory);
+	return rows.map((r) => {
+		const row = r as Record<string, unknown>;
+		if (!isId(row?.ownerId) || !isId(row?.documentId) || !isCount(row?.count)) throw new InventoryShapeError(inventory);
+		return { ownerId: row.ownerId, documentId: row.documentId, count: row.count };
+	});
+}
+
+/** Validate rows of `{ ownerId, <count fields> }`. */
+export function ownerCounts<K extends string>(
+	inventory: string,
+	rows: unknown,
+	fields: readonly K[],
+): Array<{ ownerId: string } & Record<K, number>> {
+	if (!Array.isArray(rows)) throw new InventoryShapeError(inventory);
+	return rows.map((r) => {
+		const row = r as Record<string, unknown>;
+		if (!isId(row?.ownerId) || !fields.every((f) => isCount(row[f]))) throw new InventoryShapeError(inventory);
+		return Object.fromEntries([['ownerId', row.ownerId], ...fields.map((f) => [f, row[f]])]) as {
+			ownerId: string;
+		} & Record<K, number>;
+	});
+}
+
+/** Validate a single-row `{ count }` answer. */
+export function singleCount(inventory: string, rows: unknown): number {
+	if (!Array.isArray(rows) || rows.length !== 1 || !isCount((rows[0] as Record<string, unknown>)?.count))
+		throw new InventoryShapeError(inventory);
+	return (rows[0] as { count: number }).count;
+}
+
+/** Validate the Postgres document inventory. */
+export function postgresDocuments(rows: unknown): PostgresDocument[] {
+	if (!Array.isArray(rows)) throw new InventoryShapeError('postgres');
+	return rows.map((r) => {
+		const row = r as Record<string, unknown>;
+		const ok =
+			isId(row?.id) &&
+			isId(row?.ownerId) &&
+			isId(row?.source) &&
+			typeof row?.live === 'boolean' &&
+			isId(row?.status) &&
+			(row?.graphMirror === null || isId(row?.graphMirror)) &&
+			typeof row?.writeLeased === 'boolean' &&
+			isCount(row?.totalTokens);
+		if (!ok) throw new InventoryShapeError('postgres');
+		return row as unknown as PostgresDocument;
+	});
 }
 
 const byKey = (a: { ownerId: string; documentId: string }, b: { ownerId: string; documentId: string }) =>
 	a.ownerId.localeCompare(b.ownerId) || a.documentId.localeCompare(b.documentId);
+const byOwner = (a: { ownerId: string }, b: { ownerId: string }) => a.ownerId.localeCompare(b.ownerId);
 
 /**
- * Compare the graph against the authority. A footprint is an orphan when its document is not
- * live in Postgres for that owner; when the document is live under another owner, that is a
- * tenancy anomaly to investigate, not something to delete.
+ * Classify every graph footprint against the authority:
+ * - its document is absent or retired in Postgres → `retired_or_absent` (removed);
+ * - live, same owner, but not a graph corpus → `ineligible` (removed: no reader may see it);
+ * - live, same owner, eligible, ingest finished → valid;
+ * - live, same owner, eligible, ingest unfinished → in flight (left alone);
+ * - present under another owner → owner mismatch (reported, never removed).
  */
-export async function planGraphReconciliation(
-	live: readonly LiveDocument[],
-	footprints: readonly GraphDocumentFootprint[],
-	legacy: readonly LegacyFootprint[],
-): Promise<ReconciliationPlan> {
-	const ownerOf = new Map(live.map((d) => [d.id, d.ownerId]));
-	const orphans: GraphDocumentFootprint[] = [];
+export async function planGraphReconciliation(input: {
+	postgres: readonly PostgresDocument[];
+	footprints: readonly GraphDocumentFootprint[];
+	legacy: readonly LegacyFootprint[];
+	malformed: readonly MalformedFootprint[];
+	unowned: number;
+	scope: ReconciliationScope;
+}): Promise<ReconciliationPlan> {
+	const { scope } = input;
+	const eligible = new Set(scope.graphCorpora);
+	const byId = new Map(input.postgres.map((d) => [d.id, d]));
+	const removals: ReconciliationPlan['removals'] = [];
 	const ownerMismatches: ReconciliationPlan['ownerMismatches'] = [];
-	for (const f of footprints) {
-		const owner = ownerOf.get(f.documentId);
-		if (owner === f.ownerId) continue;
-		if (owner === undefined) orphans.push({ ...f });
-		else ownerMismatches.push({ ...f, postgresOwnerId: owner });
+	const inFlight: GraphDocumentFootprint[] = [];
+	const valid = { documents: 0, chunks: 0, entityContributions: 0, relationshipContributions: 0 };
+	const attributed = new Set<string>();
+	for (const f of input.footprints) {
+		const doc = byId.get(f.documentId);
+		if (doc && doc.ownerId !== f.ownerId) ownerMismatches.push({ ...f, postgresOwnerId: doc.ownerId });
+		else if (!doc || !doc.live) removals.push({ ...f, reason: 'retired_or_absent' });
+		else if (!eligible.has(doc.source)) removals.push({ ...f, reason: 'ineligible' });
+		else if (doc.status !== 'ready') inFlight.push({ ...f });
+		else {
+			valid.documents++;
+			valid.chunks += f.chunks;
+			valid.entityContributions += f.entities;
+			valid.relationshipContributions += f.relationships;
+			if (f.entities + f.relationships > 0) attributed.add(f.documentId);
+		}
 	}
-	orphans.sort(byKey);
+	removals.sort(byKey);
 	ownerMismatches.sort(byKey);
-	const sortedLegacy = [...legacy].sort((a, b) => a.ownerId.localeCompare(b.ownerId));
-	const expected = {
-		documents: orphans.length,
-		chunks: orphans.reduce((n, o) => n + o.chunks, 0),
-		entityContributions: orphans.reduce((n, o) => n + o.entities, 0),
-		relationshipContributions: orphans.reduce((n, o) => n + o.relationships, 0),
-		unmentionedLegacyEntities: sortedLegacy
-			.filter((l) => orphans.some((o) => o.ownerId === l.ownerId))
-			.reduce((n, l) => n + Number(l.unmentionedEntities), 0),
+	inFlight.sort(byKey);
+	const legacy = input.legacy.filter((l) => l.entities + l.relationships > 0).sort(byOwner);
+	const malformed = input.malformed
+		.filter((m) => m.entities + m.relationships + m.crossOwnerRelationships + m.chunksWithoutDocument > 0)
+		.sort(byOwner);
+
+	const liveGraphDocs = input.postgres.filter((d) => d.live && eligible.has(d.source) && d.status === 'ready');
+	const stalledWrites = input.postgres
+		.filter((d) => d.live && d.graphMirror === 'writing' && !d.writeLeased)
+		.map((d) => d.id)
+		.sort();
+	const rebuild = liveGraphDocs.filter((d) => !attributed.has(d.id) && d.graphMirror !== 'skipped');
+	const rebuildCandidates = {
+		documents: rebuild.length,
+		totalTokens: rebuild.reduce((n, d) => n + d.totalTokens, 0),
 	};
-	const digest = await sha256(JSON.stringify({ orphans, ownerMismatches, legacy: sortedLegacy }));
-	return { orphans, ownerMismatches, legacy: sortedLegacy, expected, digest };
+
+	const touched = new Set(removals.map((r) => r.ownerId));
+	const expected = {
+		documents: removals.length,
+		chunks: removals.reduce((n, o) => n + o.chunks, 0),
+		entityContributions: removals.reduce((n, o) => n + o.entities, 0),
+		relationshipContributions: removals.reduce((n, o) => n + o.relationships, 0),
+		unmentionedLegacyEntities: legacy
+			.filter((l) => touched.has(l.ownerId))
+			.reduce((n, l) => n + l.unmentionedEntities, 0),
+		legacyEntities: scope.purgeLegacy ? legacy.reduce((n, l) => n + l.entities, 0) : 0,
+		legacyRelationships: scope.purgeLegacy ? legacy.reduce((n, l) => n + l.relationships, 0) : 0,
+	};
+
+	const unresolved = [
+		...(ownerMismatches.length > 0 ? ['owner_mismatches'] : []),
+		...(inFlight.length > 0 ? ['in_flight'] : []),
+		...(legacy.length > 0 && !scope.purgeLegacy ? ['legacy_unattributable'] : []),
+		...(malformed.length > 0 ? ['malformed_provenance'] : []),
+		...(input.unowned > 0 ? ['unowned_nodes'] : []),
+		...(stalledWrites.length > 0 ? ['stalled_writes'] : []),
+		...(rebuildCandidates.documents > 0 ? ['rebuild_candidates'] : []),
+	];
+
+	const bound = {
+		scope: { ...scope, graphCorpora: [...scope.graphCorpora].sort() },
+		removals,
+		ownerMismatches,
+		inFlight,
+		legacy,
+		malformed,
+		unowned: input.unowned,
+		stalledWrites,
+		rebuildCandidates,
+	};
+	const digest = await sha256(JSON.stringify(bound));
+	return { ...bound, valid, expected, unresolved, digest };
 }
 
 /**
@@ -113,13 +304,16 @@ export function mergeFootprints(
 		}
 		return f;
 	};
-	for (const r of chunks) at(r.ownerId, r.documentId).chunks += Number(r.count);
-	for (const r of entities) at(r.ownerId, r.documentId).entities += Number(r.count);
-	for (const r of relationships) at(r.ownerId, r.documentId).relationships += Number(r.count);
+	for (const r of chunks) at(r.ownerId, r.documentId).chunks += r.count;
+	for (const r of entities) at(r.ownerId, r.documentId).entities += r.count;
+	for (const r of relationships) at(r.ownerId, r.documentId).relationships += r.count;
 	return [...merged.values()];
 }
 
-/** Read-only inventory statements (retrieval labels only, owner-carrying nodes only). */
+/**
+ * Read-only inventory statements (retrieval labels only, owner-carrying nodes only). Each returns
+ * identifiers and counts, never a name, a description or any other content.
+ */
 export const INVENTORY_STATEMENTS = {
 	chunks: `MATCH (c:Chunk) WHERE c.ownerId IS NOT NULL AND c.documentId IS NOT NULL
 	         RETURN c.ownerId AS ownerId, c.documentId AS documentId, count(c) AS count`,
@@ -129,17 +323,49 @@ export const INVENTORY_STATEMENTS = {
 	relationships: `MATCH (a:Entity)-[r:RELATED_TO]->(:Entity) WHERE a.ownerId IS NOT NULL AND r.sourceDocumentIds IS NOT NULL
 	                UNWIND r.sourceDocumentIds AS documentId
 	                RETURN a.ownerId AS ownerId, documentId, count(*) AS count`,
-	legacy: `MATCH (n:Entity) WHERE n.ownerId IS NOT NULL AND n.sourceDocumentIds IS NULL
-	         WITH n.ownerId AS ownerId, count(n) AS entities,
-	              sum(CASE WHEN NOT (n)<-[:MENTIONS]-() THEN 1 ELSE 0 END) AS unmentionedEntities
-	         OPTIONAL MATCH (:Entity {ownerId: ownerId})-[r:RELATED_TO]->(:Entity {ownerId: ownerId})
-	         WHERE r.sourceDocumentIds IS NULL
-	         RETURN ownerId, entities, unmentionedEntities, count(r) AS relationships`,
-	/** Retrieval nodes with no owner (written before tenancy): reported, never touched. */
+	legacy: `MATCH (n:Entity) WHERE n.ownerId IS NOT NULL
+	         WITH n.ownerId AS ownerId,
+	              sum(CASE WHEN n.sourceDocumentIds IS NULL THEN 1 ELSE 0 END) AS entities,
+	              sum(CASE WHEN n.sourceDocumentIds IS NULL AND NOT (n)<-[:MENTIONS]-() THEN 1 ELSE 0 END) AS unmentionedEntities
+	         CALL {
+	           WITH ownerId
+	           MATCH (:Entity {ownerId: ownerId})-[r:RELATED_TO]->(:Entity)
+	           WHERE r.sourceDocumentIds IS NULL
+	           RETURN count(r) AS relationships
+	         }
+	         RETURN ownerId, entities, unmentionedEntities, relationships`,
+	malformed: `MATCH (n:Entity) WHERE n.ownerId IS NOT NULL
+	            WITH n.ownerId AS ownerId,
+	                 sum(CASE WHEN n.sourceDocumentIds IS NOT NULL AND (size(coalesce(n.sourceTypes, [])) <> size(n.sourceDocumentIds)
+	                     OR size(coalesce(n.sourceDescriptions, [])) <> size(n.sourceDocumentIds)) THEN 1 ELSE 0 END) AS entities
+	            CALL {
+	              WITH ownerId
+	              MATCH (:Entity {ownerId: ownerId})-[r:RELATED_TO]->(b:Entity)
+	              RETURN sum(CASE WHEN r.sourceDocumentIds IS NOT NULL AND size(coalesce(r.sourceWeights, [])) <> size(r.sourceDocumentIds) THEN 1 ELSE 0 END) AS relationships,
+	                     sum(CASE WHEN b.ownerId IS NULL OR b.ownerId <> ownerId THEN 1 ELSE 0 END) AS crossOwnerRelationships
+	            }
+	            CALL {
+	              WITH ownerId
+	              MATCH (c:Chunk {ownerId: ownerId}) WHERE c.documentId IS NULL
+	              RETURN count(c) AS chunksWithoutDocument
+	            }
+	            RETURN ownerId, entities, relationships, crossOwnerRelationships, chunksWithoutDocument`,
 	unowned: `MATCH (n) WHERE (n:Chunk OR n:Entity) AND n.ownerId IS NULL RETURN count(n) AS count`,
 } as const;
 
-async function sha256(text: string): Promise<string> {
+/** Removes every fact without provenance of one owner (`--purge-legacy` only). */
+export const LEGACY_PURGE_STATEMENTS: readonly string[] = [
+	`MATCH (:Entity {ownerId: $ownerId})-[r:RELATED_TO]->(:Entity) WHERE r.sourceDocumentIds IS NULL DELETE r`,
+	`MATCH (n:Entity {ownerId: $ownerId}) WHERE n.sourceDocumentIds IS NULL DETACH DELETE n`,
+];
+
+/** The Postgres inventory: metadata only, read in a READ ONLY transaction. */
+export const POSTGRES_INVENTORY_STATEMENT = `SELECT id, user_id AS "ownerId", source::text AS source,
+	(deleted_at IS NULL) AS live, status::text AS status, graph_mirror::text AS "graphMirror",
+	coalesce(graph_write_lease_until >= now(), false) AS "writeLeased", total_tokens AS "totalTokens"
+	FROM retrieval.document`;
+
+export async function sha256(text: string): Promise<string> {
 	const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
 	return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }

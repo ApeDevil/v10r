@@ -8,6 +8,7 @@ export interface KnowledgeNode extends GraphNode {
 export interface KnowledgeEdge extends GraphEdge {
 	relationshipType: string;
 	label?: string;
+	properties?: Record<string, unknown>;
 }
 
 export interface KnowledgeData extends GraphData<KnowledgeNode, KnowledgeEdge> {

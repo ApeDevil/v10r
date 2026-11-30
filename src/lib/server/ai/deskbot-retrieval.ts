@@ -120,8 +120,13 @@ export async function syncDeskFileToRetrieval(userId: string, fileId: string, ty
 /**
  * Remove a desk file's retrieval copies — on unpin and on delete. No embedding involved. Every
  * copy of the source is retired, including one still being ingested.
+ *
+ * The desk file is the authority, read now: an unpin deferred after the response can run after
+ * a re-pin of the same file, and must not then retire the copy the re-pin made. A file that is
+ * pinned again keeps its copies; a deleted or unpinned one loses them.
  */
 export async function removeDeskFileFromRetrieval(userId: string, fileId: string): Promise<boolean> {
+	if (await isAiContextFile(fileId, userId)) return false;
 	const retired = await retireDocuments({ ownerId: userId, sourceUri: deskSourcePath(fileId) });
 	return retired.length > 0;
 }

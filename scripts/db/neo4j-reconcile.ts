@@ -1,31 +1,42 @@
 /**
- * neo4j-reconcile — find and (only on explicit, reviewed authorization) remove retrieval graph
- * data whose document is no longer live in Postgres. Procedure, safety rules and recovery:
+ * neo4j-reconcile — inventory the retrieval graph against Postgres and (only on explicit,
+ * reviewed authorization) remove graph data that no live, eligible document of the same owner
+ * supports. Procedure, safety model, categories and recovery:
  * `docs/blueprint/architecture/pattern-ontology-engineering/neo4j-reconciliation.md`.
  *
- *   bun run scripts/db/neo4j-reconcile.ts                      # inventory + dry run (read-only)
- *   bun run scripts/db/neo4j-reconcile.ts --apply --expect=<digest>
+ *   bun run scripts/db/neo4j-reconcile.ts                                  # read-only inventory + dry run
+ *   bun run scripts/db/neo4j-reconcile.ts --apply --expect=<digest>        # remove what that plan lists
+ *   bun run scripts/db/neo4j-reconcile.ts --purge-legacy [--apply …]       # also facts without provenance
  *
- * Inputs:
- *   NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD   the graph (HTTP Query API)
- *   NEON_DATABASE_URL_PROD                      Postgres, read with one SELECT
- *   --live-documents=<file.json>                instead of Postgres: [{ id, ownerId }] (rehearsal)
+ * Inputs (environment; nothing secret is ever printed):
+ *   NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD, NEO4J_DATABASE   the graph (HTTP Query API)
+ *   --postgres=prod (default)       NEON_DATABASE_URL_PROD, read in a READ ONLY transaction
+ *   --postgres=rehearsal            V10R_REHEARSAL_DATABASE_URL, loopback only (disposable Postgres)
  *
- * Read-only unless `--apply`. `--apply` re-runs the inventory and refuses unless its digest equals
- * `--expect` (the plan a human reviewed), removes each orphan document with the app's own
- * statements (`DOCUMENT_REMOVAL_STATEMENTS`), and verifies by inventorying again. Each removal is
- * idempotent, so an interrupted run is resumed by running the dry run again and applying its new
- * digest. Catalog and demo labels are never read or written.
+ * Read-only unless `--apply`: inventory statements run with `accessMode: Read`, the Postgres read
+ * in a READ ONLY transaction, and the output holds identifiers and counts only. `--apply`
+ * re-inventories (Neo4j first, then Postgres), refuses unless the digest equals `--expect`, runs
+ * the app's own removal statements per listed document (and the legacy purge if it was part of
+ * the reviewed plan), then inventories both stores AGAIN and reports every category. It exits 0
+ * only when nothing it was asked to remove remains; it never reports privacy reconciliation as
+ * complete while any category is unresolved. Each statement is idempotent: an interrupted run is
+ * resumed by a new dry run and an apply of its digest. Catalog and demo labels are never touched.
  */
-import { readFileSync } from 'node:fs';
 import { DOCUMENT_REMOVAL_STATEMENTS } from '../../src/lib/server/graph/retrieval/statements';
+import { GRAPH_CORPORA } from '../../src/lib/server/retrieval/config';
 import {
+	documentCounts,
 	INVENTORY_STATEMENTS,
-	type LegacyFootprint,
-	type LiveDocument,
+	LEGACY_PURGE_STATEMENTS,
 	mergeFootprints,
+	ownerCounts,
+	POSTGRES_INVENTORY_STATEMENT,
 	planGraphReconciliation,
+	postgresDocuments,
 	type ReconciliationPlan,
+	type ReconciliationScope,
+	sha256,
+	singleCount,
 } from '../../src/lib/server/retrieval/graph-reconciliation';
 
 const args = new Map(
@@ -35,111 +46,176 @@ const args = new Map(
 	}),
 );
 
+function fail(message: string, code = 2): never {
+	console.error(`[neo4j-reconcile] ${message}`);
+	process.exit(code);
+}
+
+const LOOPBACK = /^(https?|postgres(ql)?):\/\/([^@/]*@)?(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/;
+
 const NEO4J_URI = process.env.NEO4J_URI;
 if (!NEO4J_URI) fail('NEO4J_URI is not set');
 const host = NEO4J_URI.replace(/^neo4j(\+s)?:\/\//, 'https://');
 const auth = `Basic ${btoa(`${process.env.NEO4J_USERNAME ?? ''}:${process.env.NEO4J_PASSWORD ?? ''}`)}`;
 const database = process.env.NEO4J_DATABASE || 'neo4j';
+const postgresTarget = args.get('postgres') ?? 'prod';
+if (postgresTarget !== 'prod' && postgresTarget !== 'rehearsal') fail('--postgres must be prod or rehearsal');
 
-function fail(message: string): never {
-	console.error(`[neo4j-reconcile] ${message}`);
-	process.exit(2);
-}
-
-async function cypher<T>(statement: string, parameters: Record<string, unknown> = {}): Promise<T[]> {
-	const res = await fetch(`${host}/db/${database}/query/v2`, {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth },
-		body: JSON.stringify({ statement, parameters }),
-		signal: AbortSignal.timeout(60_000),
-	});
-	const body = (await res.json()) as { data?: { fields: string[]; values: unknown[][] }; errors?: { code: string }[] };
-	// Only the error code is printed: a driver message can echo parameters.
-	if (!res.ok || body.errors?.length)
-		fail(`Neo4j refused a statement (status ${res.status}, ${body.errors?.[0]?.code ?? 'no code'})`);
-	const fields = body.data?.fields ?? [];
-	return (body.data?.values ?? []).map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])) as T);
-}
-
-async function liveDocuments(): Promise<LiveDocument[]> {
-	const file = args.get('live-documents');
-	if (file) return JSON.parse(readFileSync(file, 'utf8')) as LiveDocument[];
-	const url = process.env.NEON_DATABASE_URL_PROD;
-	if (!url) fail('NEON_DATABASE_URL_PROD is not set (or pass --live-documents=<file.json>)');
-	const { neonConfig, Pool } = await import('@neondatabase/serverless');
-	neonConfig.poolQueryViaFetch = true;
-	const pool = new Pool({ connectionString: url });
+async function cypher(
+	statement: string,
+	parameters: Record<string, unknown>,
+	mode: 'Read' | 'Write',
+): Promise<unknown[]> {
+	let res: Response;
 	try {
-		const { rows } = await pool.query<{ id: string; ownerId: string }>(
-			'SELECT id, user_id AS "ownerId" FROM retrieval.document WHERE deleted_at IS NULL',
-		);
-		return rows;
-	} finally {
-		await pool.end();
+		res = await fetch(`${host}/db/${database}/query/v2`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth },
+			body: JSON.stringify({ statement, parameters, accessMode: mode }),
+			signal: AbortSignal.timeout(60_000),
+		});
+	} catch {
+		fail('Neo4j could not be reached');
 	}
+	const body = (await res.json().catch(() => null)) as {
+		data?: { fields?: unknown; values?: unknown };
+		errors?: Array<{ code?: unknown }>;
+	} | null;
+	// Only the status and error code are printed: a driver message can echo parameters.
+	if (!res.ok || !body || body.errors?.length)
+		fail(`Neo4j refused a statement (status ${res.status}, ${String(body?.errors?.[0]?.code ?? 'no code')})`);
+	if (mode === 'Write') return [];
+	const fields = body.data?.fields;
+	const values = body.data?.values;
+	if (!Array.isArray(fields) || !Array.isArray(values)) fail('Neo4j answered a read without data');
+	return values.map((row) => Object.fromEntries((fields as string[]).map((f, i) => [f, (row as unknown[])[i]])));
 }
 
-type Row = { ownerId: string; documentId: string; count: number };
+async function postgresInventory(): Promise<unknown> {
+	if (postgresTarget === 'rehearsal') {
+		const url = process.env.V10R_REHEARSAL_DATABASE_URL ?? '';
+		if (!LOOPBACK.test(url)) fail('--postgres=rehearsal needs a loopback V10R_REHEARSAL_DATABASE_URL');
+		const { SQL } = await import('bun');
+		const sql = new SQL(url);
+		try {
+			return await sql.begin(async (tx) => {
+				await tx.unsafe('SET TRANSACTION READ ONLY');
+				return [...(await tx.unsafe(POSTGRES_INVENTORY_STATEMENT))];
+			});
+		} finally {
+			await sql.close();
+		}
+	}
+	const url = process.env.NEON_DATABASE_URL_PROD;
+	if (!url) fail('NEON_DATABASE_URL_PROD is not set');
+	const { neon } = await import('@neondatabase/serverless');
+	const sql = neon(url);
+	const [rows] = await sql.transaction([sql.query(POSTGRES_INVENTORY_STATEMENT)], { readOnly: true });
+	return rows;
+}
 
-async function inventory(live: LiveDocument[]): Promise<{ plan: ReconciliationPlan; unowned: number }> {
-	const [chunks, entities, relationships, legacy, unowned] = await Promise.all([
-		cypher<Row>(INVENTORY_STATEMENTS.chunks),
-		cypher<Row>(INVENTORY_STATEMENTS.entities),
-		cypher<Row>(INVENTORY_STATEMENTS.relationships),
-		cypher<LegacyFootprint>(INVENTORY_STATEMENTS.legacy),
-		cypher<{ count: number }>(INVENTORY_STATEMENTS.unowned),
+const scope: ReconciliationScope = {
+	neo4jDatabase: database,
+	neo4jHostDigest: await sha256(host),
+	postgres: postgresTarget,
+	graphCorpora: GRAPH_CORPORA,
+	purgeLegacy: args.get('purge-legacy') === 'true',
+};
+
+/** Neo4j first, then Postgres (the safety model in graph-reconciliation.ts). */
+async function inventory(): Promise<ReconciliationPlan> {
+	const read = (s: string) => cypher(s, {}, 'Read');
+	const [chunks, entities, relationships, legacy, malformed, unowned] = await Promise.all([
+		read(INVENTORY_STATEMENTS.chunks),
+		read(INVENTORY_STATEMENTS.entities),
+		read(INVENTORY_STATEMENTS.relationships),
+		read(INVENTORY_STATEMENTS.legacy),
+		read(INVENTORY_STATEMENTS.malformed),
+		read(INVENTORY_STATEMENTS.unowned),
 	]);
-	const plan = await planGraphReconciliation(live, mergeFootprints(chunks, entities, relationships), legacy);
-	return { plan, unowned: Number(unowned[0]?.count ?? 0) };
+	const postgres = postgresDocuments(await postgresInventory());
+	return planGraphReconciliation({
+		postgres,
+		footprints: mergeFootprints(
+			documentCounts('chunks', chunks),
+			documentCounts('entities', entities),
+			documentCounts('relationships', relationships),
+		),
+		legacy: ownerCounts('legacy', legacy, ['entities', 'unmentionedEntities', 'relationships']),
+		malformed: ownerCounts('malformed', malformed, [
+			'entities',
+			'relationships',
+			'crossOwnerRelationships',
+			'chunksWithoutDocument',
+		]),
+		unowned: singleCount('unowned', unowned),
+		scope,
+	});
 }
 
-/** Counts only: document and owner ids are opaque identifiers, no content is printed. */
-function report(plan: ReconciliationPlan, unowned: number) {
+/** Identifiers and counts only: no title, name, description or content is ever printed. */
+function report(label: string, plan: ReconciliationPlan) {
+	const { scope: s, ...rest } = plan;
 	console.log(
 		JSON.stringify(
-			{
-				digest: plan.digest,
-				expected: plan.expected,
-				orphans: plan.orphans,
-				ownerMismatches: plan.ownerMismatches,
-				legacy: plan.legacy,
-				unownedRetrievalNodes: unowned,
-			},
+			{ report: label, scope: { ...s, neo4jHostDigest: `${s.neo4jHostDigest.slice(0, 12)}…` }, ...rest },
 			null,
 			2,
 		),
 	);
 }
 
-const live = await liveDocuments();
-const before = await inventory(live);
+let before: ReconciliationPlan;
+try {
+	before = await inventory();
+} catch (err) {
+	fail(err instanceof Error && err.name === 'InventoryShapeError' ? err.message : 'inventory failed');
+}
 
 if (args.get('apply') !== 'true') {
-	report(before.plan, before.unowned);
+	report('dry-run', before);
 	console.error(
-		`[neo4j-reconcile] dry run: ${before.plan.expected.documents} orphan document(s). Nothing was changed. To apply this plan: --apply --expect=${before.plan.digest}`,
+		`[neo4j-reconcile] dry run: ${before.removals.length} document footprint(s) to remove` +
+			(scope.purgeLegacy ? `, legacy facts of ${before.legacy.length} owner(s) to purge` : '') +
+			`; unresolved by this plan: ${before.unresolved.join(', ') || 'none'}. Nothing was changed.` +
+			` To apply this plan: --apply --expect=${before.digest}${scope.purgeLegacy ? ' --purge-legacy' : ''}`,
 	);
 	process.exit(0);
 }
 
-if (args.get('expect') !== before.plan.digest) {
-	fail(
-		`the graph or Postgres changed since the reviewed dry run (digest now ${before.plan.digest}); review a new dry run`,
-	);
+if (args.get('expect') !== before.digest) {
+	fail(`the plan changed since the reviewed dry run (digest now ${before.digest}); review a new dry run`);
 }
 
 let removed = 0;
-for (const orphan of before.plan.orphans) {
+for (const r of before.removals) {
 	for (const statement of DOCUMENT_REMOVAL_STATEMENTS) {
-		await cypher(statement, { documentId: orphan.documentId, ownerId: orphan.ownerId });
+		await cypher(statement, { documentId: r.documentId, ownerId: r.ownerId }, 'Write');
 	}
 	removed++;
-	if (removed % 50 === 0) console.error(`[neo4j-reconcile] removed ${removed}/${before.plan.orphans.length}`);
+	if (removed % 50 === 0) console.error(`[neo4j-reconcile] removed ${removed}/${before.removals.length}`);
+}
+if (scope.purgeLegacy) {
+	for (const l of before.legacy) {
+		for (const statement of LEGACY_PURGE_STATEMENTS) await cypher(statement, { ownerId: l.ownerId }, 'Write');
+	}
 }
 
-const after = await inventory(live);
-report(after.plan, after.unowned);
-if (after.plan.orphans.length > 0) {
-	fail(`verification failed: ${after.plan.orphans.length} orphan document(s) remain; re-run the dry run`);
+// Verification: both stores read again, in the same order; Postgres is NOT reused from before.
+const after = await inventory();
+report('verification', after);
+const remaining = after.removals.length + (scope.purgeLegacy ? after.legacy.length : 0);
+if (remaining > 0) {
+	fail(
+		`verification: ${after.removals.length} footprint(s)` +
+			(scope.purgeLegacy ? ` and legacy facts of ${after.legacy.length} owner(s)` : '') +
+			' still to remove (concurrent retirements, or an incomplete run): run a new dry run',
+	);
 }
-console.error(`[neo4j-reconcile] applied: ${removed} orphan document(s) removed and verified (0 remain).`);
+console.error(
+	`[neo4j-reconcile] applied: ${removed} footprint(s) removed and verified.` +
+		(after.unresolved.length > 0
+			? ` NOT a complete privacy reconciliation: unresolved ${after.unresolved.join(', ')}.`
+			: ' No category is unresolved.'),
+);
+process.exit(after.unresolved.length > 0 ? 3 : 0);

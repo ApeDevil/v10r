@@ -11,31 +11,53 @@ import { toKnowledgeData } from '../types';
  */
 
 /**
- * Retirement visibility. A retired document whose graph cleanup is still pending
- * (`graph_mirror = 'pending_removal'`) must already be invisible: every read takes the owner's
- * `retired` document ids and treats a fact as visible only while some surviving document
- * supports it. Facts recorded before provenance existed (no `sourceDocumentIds`) cannot be
- * attributed and stay visible until reconciliation.
+ * Graph facts are authorized by Postgres, never by the graph's own state. Every read takes
+ * `live`: the documents of the reading owners that are live, published and of a graph corpus,
+ * each with its owner (`listGraphLiveDocuments`). A fact is visible only while one of ITS OWN
+ * recorded contributions comes from such a document of the fact's own owner:
+ * - a retired document's contributions are invisible at once, while cleanup is pending, after
+ *   it closes, and if a delayed write lands later;
+ * - a document of a corpus with no graph reader (Desk, docs) contributes nothing;
+ * - a fact with no recorded provenance (`sourceDocumentIds` absent, written before provenance
+ *   existed) is invisible: unknown provenance is not provenance;
+ * - attributes are derived from the live contributions only (`visibleNode`, `visibleRel`), so a
+ *   surviving fact never shows what a retired document said.
  */
-const supported = (v: string) =>
-	`(${v}.sourceDocumentIds IS NULL OR any(d IN ${v}.sourceDocumentIds WHERE NOT d IN $retired))`;
+export type LiveGraphDocuments = Record<string, string>;
 
-/** The entity as the surviving documents describe it: never a retired document's words. */
+/** A node is supported when a live document of its own owner contributed it. */
+const supported = (v: string) => `any(d IN coalesce(${v}.sourceDocumentIds, []) WHERE $live[d] = ${v}.ownerId)`;
+
+/** A relationship is supported when a live document of its endpoints' owner contributed it. */
+const supportedRel = (v: string) =>
+	`any(d IN coalesce(${v}.sourceDocumentIds, []) WHERE $live[d] = startNode(${v}).ownerId AND $live[d] = endNode(${v}).ownerId)`;
+
+/** A chunk is visible when its document is live under the chunk's own owner. */
+const liveChunk = (v: string) => `$live[${v}.documentId] = ${v}.ownerId`;
+
+/** Indices of the live contributions of a fact owned by `owner`. */
+const liveIndices = (v: string, owner: string) =>
+	`[i IN range(0, size(coalesce(${v}.sourceDocumentIds, [])) - 1) WHERE $live[${v}.sourceDocumentIds[i]] = ${owner}]`;
+
+/** An entity's type as its live contributions say it (the latest one). */
+const visibleType = (v: string) => `last([i IN ${liveIndices(v, `${v}.ownerId`)} | ${v}.sourceTypes[i]])`;
+
+/** The entity as the live documents describe it: never a retired document's words. */
 const visibleNode = (v: string) => `{
 	elementId: elementId(${v}),
 	labels: labels(${v}),
 	properties: {
 		name: ${v}.name,
-		type: CASE WHEN ${v}.sourceDocumentIds IS NULL THEN ${v}.type
-			ELSE last([i IN range(0, size(${v}.sourceDocumentIds) - 1) WHERE NOT ${v}.sourceDocumentIds[i] IN $retired | ${v}.sourceTypes[i]]) END,
-		description: CASE WHEN ${v}.sourceDocumentIds IS NULL THEN ${v}.description
-			ELSE last([i IN range(0, size(${v}.sourceDocumentIds) - 1) WHERE NOT ${v}.sourceDocumentIds[i] IN $retired | ${v}.sourceDescriptions[i]]) END
+		type: ${visibleType(v)},
+		description: last([i IN ${liveIndices(v, `${v}.ownerId`)} | ${v}.sourceDescriptions[i]])
 	}
 }`;
 
-/** A relationship as KnowledgeData reads it, without its provenance list. */
+/** A relationship as KnowledgeData reads it: its type (identity) and the largest live weight. */
 const visibleRel = (v: string) =>
-	`{elementId: elementId(${v}), type: type(${v}), properties: {type: ${v}.type, weight: ${v}.weight}}`;
+	`{elementId: elementId(${v}), type: type(${v}), properties: {type: ${v}.type,
+	  weight: reduce(m = null, w IN [i IN ${liveIndices(v, `startNode(${v}).ownerId`)} | ${v}.sourceWeights[i]] |
+	          CASE WHEN m IS NULL OR w > m THEN w ELSE m END)}}`;
 
 interface GraphChunkResult {
 	pgId: string;
@@ -53,7 +75,7 @@ const HOP_PATTERNS: Record<number, string> = { 1: '*1..1', 2: '*1..2' };
 export async function expandViaGraph(
 	seedChunkIds: string[],
 	ownerIds: string[],
-	retired: string[],
+	live: LiveGraphDocuments,
 	maxHops: number = 2,
 	/** Per-query Neo4j timeout. Omit to inherit the 30s ingest/admin default; user-facing
 	 *  retrieval passes USER_TIMEOUT_MS so a slow Aura instance can't block a response. */
@@ -65,19 +87,21 @@ export async function expandViaGraph(
 
 	return cypher<GraphChunkResult>(
 		`UNWIND $seedChunkIds AS seedId
-		 MATCH (seed:Chunk {pgId: seedId})-[:MENTIONS]->(e:Entity)
+		 MATCH (seed:Chunk {pgId: seedId})
+		 WHERE seed.ownerId IN $ownerIds AND ${liveChunk('seed')}
+		 MATCH (seed)-[:MENTIONS]->(e:Entity)
 		 WHERE e.ownerId IN $ownerIds AND ${supported('e')}
 		 MATCH p = (e)-[:RELATED_TO${hopPattern}]->(related:Entity)
-		 WHERE related.ownerId IN $ownerIds AND ${supported('related')}
-		   AND all(r IN relationships(p) WHERE ${supported('r')})
+		 WHERE all(n IN nodes(p) WHERE n.ownerId IN $ownerIds AND ${supported('n')})
+		   AND all(r IN relationships(p) WHERE ${supportedRel('r')})
 		 MATCH (related)<-[:MENTIONS]-(relChunk:Chunk)
-		 WHERE relChunk.ownerId IN $ownerIds AND NOT relChunk.pgId IN $seedChunkIds AND NOT relChunk.documentId IN $retired
+		 WHERE relChunk.ownerId IN $ownerIds AND NOT relChunk.pgId IN $seedChunkIds AND ${liveChunk('relChunk')}
 		 RETURN DISTINCT relChunk.pgId AS pgId,
 		        related.name AS entityName,
-		        related.type AS entityType,
+		        ${visibleType('related')} AS entityType,
 		        'RELATED_TO' AS relType
 		 LIMIT 20`,
-		{ seedChunkIds, ownerIds, retired },
+		{ seedChunkIds, ownerIds, live },
 		timeoutMs !== undefined ? { timeoutMs } : undefined,
 	);
 }
@@ -94,7 +118,7 @@ interface EntityInfo {
 export async function getEntitiesForChunks(
 	chunkPgIds: string[],
 	ownerIds: string[],
-	retired: string[],
+	live: LiveGraphDocuments,
 	/** Per-query Neo4j timeout. Omit to inherit the 30s default; user-facing retrieval
 	 *  passes USER_TIMEOUT_MS to keep the response path from blocking on Aura. */
 	timeoutMs?: number,
@@ -102,17 +126,17 @@ export async function getEntitiesForChunks(
 	return cypher<EntityInfo>(
 		`UNWIND $chunkPgIds AS chunkId
 		 MATCH (c:Chunk {pgId: chunkId})-[:MENTIONS]->(e:Entity)
-		 WHERE e.ownerId IN $ownerIds AND ${supported('e')}
+		 WHERE c.ownerId IN $ownerIds AND ${liveChunk('c')} AND e.ownerId IN $ownerIds AND ${supported('e')}
 		 OPTIONAL MATCH (e)-[rel:RELATED_TO]-(related:Entity)
-		 WHERE related.ownerId IN $ownerIds AND ${supported('rel')} AND ${supported('related')}
+		 WHERE related.ownerId IN $ownerIds AND ${supportedRel('rel')} AND ${supported('related')}
 		 WITH e, collect(DISTINCT related) AS relatedNodes
 		 WITH e, relatedNodes, ${visibleNode('e')} AS shown
-		 RETURN shown.elementId AS elementId,
+		 RETURN DISTINCT shown.elementId AS elementId,
 		        shown.properties.name AS name,
 		        shown.properties.type AS type,
 		        shown.properties.description AS description,
 		        [r IN relatedNodes WHERE r IS NOT NULL | {elementId: elementId(r), name: r.name}] AS related`,
-		{ chunkPgIds, ownerIds, retired },
+		{ chunkPgIds, ownerIds, live },
 		timeoutMs !== undefined ? { timeoutMs } : undefined,
 	);
 }
@@ -120,18 +144,19 @@ export async function getEntitiesForChunks(
 /** Lightweight graph corpus stats for the retrieval overview (tenant-scoped). */
 export async function getRetrievalGraphStats(
 	ownerIds: string[],
-	retired: string[],
+	live: LiveGraphDocuments,
 ): Promise<{ nodes: number; edges: number }> {
 	const [nodeCount, edgeCount] = await Promise.all([
 		cypher<{ c: number }>(`MATCH (n:Entity) WHERE n.ownerId IN $ownerIds AND ${supported('n')} RETURN count(n) AS c`, {
 			ownerIds,
-			retired,
+			live,
 		}),
 		cypher<{ c: number }>(
 			`MATCH (e1:Entity)-[r:RELATED_TO]->(e2:Entity)
-			 WHERE e1.ownerId IN $ownerIds AND e2.ownerId IN $ownerIds AND ${supported('r')}
+			 WHERE e1.ownerId IN $ownerIds AND e2.ownerId IN $ownerIds
+			   AND ${supported('e1')} AND ${supported('e2')} AND ${supportedRel('r')}
 			 RETURN count(r) AS c`,
-			{ ownerIds, retired },
+			{ ownerIds, live },
 		),
 	]);
 	return {
@@ -141,19 +166,19 @@ export async function getRetrievalGraphStats(
 }
 
 /** Get all retrieval entities and their relationships as KnowledgeData for visualization (tenant-scoped). */
-export async function getAllRetrievalEntities(ownerIds: string[], retired: string[]): Promise<KnowledgeData> {
+export async function getAllRetrievalEntities(ownerIds: string[], live: LiveGraphDocuments): Promise<KnowledgeData> {
 	const [nodeRows, relRows] = await Promise.all([
 		cypher<{ n: Neo4jNodeRecord }>(
 			`MATCH (n:Entity) WHERE n.ownerId IN $ownerIds AND ${supported('n')} RETURN ${visibleNode('n')} AS n LIMIT 500`,
-			{ ownerIds, retired },
+			{ ownerIds, live },
 		),
 		cypher<{ r: Neo4jRelRecord; startId: string; endId: string }>(
 			`MATCH (e1:Entity)-[r:RELATED_TO]->(e2:Entity)
 			 WHERE e1.ownerId IN $ownerIds AND e2.ownerId IN $ownerIds
-			   AND ${supported('e1')} AND ${supported('e2')} AND ${supported('r')}
+			   AND ${supported('e1')} AND ${supported('e2')} AND ${supportedRel('r')}
 			 RETURN ${visibleRel('r')} AS r, elementId(e1) AS startId, elementId(e2) AS endId
 			 LIMIT 1000`,
-			{ ownerIds, retired },
+			{ ownerIds, live },
 		),
 	]);
 	return toKnowledgeData(
@@ -166,25 +191,25 @@ export async function getAllRetrievalEntities(ownerIds: string[], retired: strin
 export async function getEntityNeighborhood(
 	elementId: string,
 	ownerIds: string[],
-	retired: string[],
+	live: LiveGraphDocuments,
 ): Promise<KnowledgeData> {
 	const [nodeRows, relRows] = await Promise.all([
 		cypher<{ n: Neo4jNodeRecord }>(
 			`MATCH (center:Entity) WHERE elementId(center) = $id AND center.ownerId IN $ownerIds AND ${supported('center')}
 			 OPTIONAL MATCH (center)-[r:RELATED_TO]-(neighbor:Entity)
-			 WHERE neighbor.ownerId IN $ownerIds AND ${supported('r')} AND ${supported('neighbor')}
+			 WHERE neighbor.ownerId IN $ownerIds AND ${supportedRel('r')} AND ${supported('neighbor')}
 			 WITH center, collect(DISTINCT neighbor) AS neighbors
 			 UNWIND (neighbors + [center]) AS n
 			 WITH DISTINCT n WHERE n IS NOT NULL
 			 RETURN ${visibleNode('n')} AS n`,
-			{ id: elementId, ownerIds, retired },
+			{ id: elementId, ownerIds, live },
 		),
 		cypher<{ r: Neo4jRelRecord; startId: string; endId: string }>(
 			`MATCH (center:Entity) WHERE elementId(center) = $id AND center.ownerId IN $ownerIds AND ${supported('center')}
 			 MATCH (center)-[r:RELATED_TO]-(neighbor:Entity)
-			 WHERE neighbor.ownerId IN $ownerIds AND ${supported('r')} AND ${supported('neighbor')}
+			 WHERE neighbor.ownerId IN $ownerIds AND ${supportedRel('r')} AND ${supported('neighbor')}
 			 RETURN ${visibleRel('r')} AS r, elementId(startNode(r)) AS startId, elementId(endNode(r)) AS endId`,
-			{ id: elementId, ownerIds, retired },
+			{ id: elementId, ownerIds, live },
 		),
 	]);
 	return toKnowledgeData(
@@ -202,37 +227,29 @@ export async function findShortestPath(
 	fromId: string,
 	toId: string,
 	ownerIds: string[],
-	retired: string[],
+	live: LiveGraphDocuments,
 	maxHops: number = 4,
 ): Promise<{ data: KnowledgeData; nodeIds: string[]; edgeKeys: string[] } | null> {
 	const hops = Math.max(1, Math.min(maxHops, 6));
 
-	// Pull the path's nodes/rels separately so we can use the same map shape
-	// toKnowledgeData expects (startId/endId alongside the rel record). The path
-	// pattern requires every intermediate node to be owned by the caller.
-	const [nodeRows, relRows] = await Promise.all([
-		cypher<{ n: Neo4jNodeRecord }>(
-			`MATCH (a:Entity) WHERE elementId(a) = $fromId AND a.ownerId IN $ownerIds
-			 MATCH (b:Entity) WHERE elementId(b) = $toId AND b.ownerId IN $ownerIds
-			 MATCH p = shortestPath((a)-[:RELATED_TO*..${hops}]-(b))
-			 WHERE all(node IN nodes(p) WHERE node.ownerId IN $ownerIds AND ${supported('node')})
-			   AND all(rel IN relationships(p) WHERE ${supported('rel')})
-			 UNWIND nodes(p) AS n
-			 WITH DISTINCT n
-			 RETURN ${visibleNode('n')} AS n`,
-			{ fromId, toId, ownerIds, retired },
-		),
-		cypher<{ r: Neo4jRelRecord; startId: string; endId: string }>(
-			`MATCH (a:Entity) WHERE elementId(a) = $fromId AND a.ownerId IN $ownerIds
-			 MATCH (b:Entity) WHERE elementId(b) = $toId AND b.ownerId IN $ownerIds
-			 MATCH p = shortestPath((a)-[:RELATED_TO*..${hops}]-(b))
-			 WHERE all(node IN nodes(p) WHERE node.ownerId IN $ownerIds AND ${supported('node')})
-			   AND all(rel IN relationships(p) WHERE ${supported('rel')})
-			 UNWIND relationships(p) AS r
-			 RETURN ${visibleRel('r')} AS r, elementId(startNode(r)) AS startId, elementId(endNode(r)) AS endId`,
-			{ fromId, toId, ownerIds, retired },
-		),
-	]);
+	// One statement returns the path's nodes and relationships together: two separate
+	// shortestPath calls could pick two different paths of equal length.
+	const rows = await cypher<{
+		nodes: Neo4jNodeRecord[];
+		rels: Array<{ r: Neo4jRelRecord; startId: string; endId: string }>;
+	}>(
+		`MATCH (a:Entity) WHERE elementId(a) = $fromId AND a.ownerId IN $ownerIds AND ${supported('a')}
+		 MATCH (b:Entity) WHERE elementId(b) = $toId AND b.ownerId IN $ownerIds AND ${supported('b')}
+		 MATCH p = shortestPath((a)-[:RELATED_TO*..${hops}]-(b))
+		 WHERE all(node IN nodes(p) WHERE node.ownerId IN $ownerIds AND ${supported('node')})
+		   AND all(rel IN relationships(p) WHERE ${supportedRel('rel')})
+		 WITH p LIMIT 1
+		 RETURN [n IN nodes(p) | ${visibleNode('n')}] AS nodes,
+		        [r IN relationships(p) | {r: ${visibleRel('r')}, startId: elementId(startNode(r)), endId: elementId(endNode(r))}] AS rels`,
+		{ fromId, toId, ownerIds, live },
+	);
+	const nodeRows = (rows[0]?.nodes ?? []).map((n) => ({ n }));
+	const relRows = (rows[0]?.rels ?? []).map((row) => ({ r: row.r, startId: row.startId, endId: row.endId }));
 
 	if (nodeRows.length === 0) return null;
 

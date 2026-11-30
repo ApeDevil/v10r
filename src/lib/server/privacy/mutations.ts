@@ -43,11 +43,25 @@
  * - `debugOwnerId` / `pairedAdminUserId` use 'set null': the event survives, the
  *   attribution to a since-deleted admin does not.
  *
- * Postgres CASCADE does not reach Neo4j, so the retrieval graph mirror (the user's
- * :Chunk/:Entity nodes) is swept separately, and FIRST: erasure fails closed (Stage 8A, R-1).
- * When the graph is configured and the sweep fails, nothing is deleted and the caller answers
- * 503 (`GraphErasureUnavailableError`) — deleting the relational rows first would erase the only
- * record of what the graph still holds for this person. Retrying is safe: both halves are idempotent.
+ * Postgres CASCADE does not reach Neo4j or object storage, so erasure runs in stages, each
+ * idempotent, and the account row (the only durable record of what is still owed) goes LAST:
+ *
+ * 1. **Withdrawal fence** (one transaction): every retrieval document of the user is retired.
+ *    From here none of their graph facts is authorized, no in-flight ingest can publish, and no
+ *    graph write can be claimed (R-1: claims need a live document).
+ * 2. **Graph sweep**: the user's whole retrieval graph is deleted. It waits for nothing: if a
+ *    graph write still holds its lease, erasure stops here and is retried. A deployment without
+ *    graph configuration does not prove the graph holds nothing: if Postgres records any
+ *    document that is or may be mirrored, erasure stops rather than forget it.
+ * 3. **Object sweep**: the user's stored objects. A failed object delete stops the erasure too:
+ *    the keys live only in rows the final step deletes.
+ * 4. **Relational erasure** (one transaction, user row locked so no new document can reference
+ *    it): a document that is or may become mirrored, or a write lease taken since the fence,
+ *    means data could have reached the graph after the sweep, so the transaction aborts and the
+ *    erasure is retried. Otherwise the reassignments and deletes below run and the user row goes.
+ *
+ * A stop after stage 1 is reported honestly (`ErasureIncompleteError`): the account still
+ * exists, and documents, graph data or objects may already be gone. Retrying resumes safely.
  */
 
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
@@ -62,6 +76,7 @@ import { imageAsset } from '#lib/server/db/schema/showcase/image-metadata.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { eraseSubmitterFeedback } from '#lib/server/feedback/index.ts';
 import { deleteUserGraph, graphConfigured } from '#lib/server/graph/index.ts';
+import { ownerGraphFootprintState, withdrawOwnerDocuments } from '#lib/server/retrieval/index.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
 import { BUCKET, s3 } from '#lib/server/store/index.ts';
 
@@ -71,15 +86,21 @@ import { BUCKET, s3 } from '#lib/server/store/index.ts';
  * deleted. Call sites map this to 409 — it is a resolvable configuration state, not a bug.
  */
 /**
- * The retrieval graph could not be erased (Neo4j unreachable), so the erasure did not start.
- * Nothing was deleted; call sites map this to 503 and the user retries.
+ * Erasure stopped before the account row was deleted: the graph could not be swept (or its
+ * absence could not be established), an object delete failed, or a write may have landed after
+ * the sweep. The account still exists; some of its data may already have been removed. Call
+ * sites map this to 503 and the user retries; every stage is idempotent.
  */
-export class GraphErasureUnavailableError extends Error {
-	readonly code = 'erasure_unavailable';
+export class ErasureIncompleteError extends Error {
+	readonly code = 'erasure_incomplete';
 
-	constructor(message = 'Account deletion is temporarily unavailable. Nothing was deleted; please try again later.') {
+	constructor(
+		/** Where it stopped (logged; never shown). */
+		readonly stage: 'graph_unreachable' | 'graph_unconfigured' | 'write_in_flight' | 'objects',
+		message = 'Account deletion could not finish. Your account still exists, and some of its data may already have been removed. Please try again later.',
+	) {
 		super(message);
-		this.name = 'GraphErasureUnavailableError';
+		this.name = 'ErasureIncompleteError';
 	}
 }
 
@@ -101,13 +122,14 @@ export class SoleAdminBlockedError extends Error {
  * the rows are gone the storage keys are unrecoverable and every object is
  * orphaned in the bucket forever — erasure that leaves the actual images behind.
  *
- * Best-effort, like the Neo4j sweep: an R2 outage must not block the
- * authoritative relational erasure. Failures are logged, never thrown.
+ * Returns how many deletes failed. Erasure stops on any failure (the keys live only in the rows
+ * the final step deletes), so a retry can still find and delete them.
  *
  * Blog assets are deliberately NOT swept — `blog.asset.uploader_id` is
  * `SET NULL`, so those rows outlive the uploader by design.
  */
-async function sweepUserObjects(userId: string): Promise<void> {
+async function sweepUserObjects(userId: string): Promise<number> {
+	let failed = 0;
 	try {
 		const rows = await db
 			.select({ storageKey: imageAsset.storageKey })
@@ -118,10 +140,12 @@ async function sweepUserObjects(userId: string): Promise<void> {
 			try {
 				await deleteImagemetaObject(storageKey);
 			} catch (err) {
+				failed++;
 				console.error(`[privacy] R2 image delete failed ${describeFailure(err, { storageKey })}`);
 			}
 		}
 	} catch (err) {
+		failed++;
 		console.error(`[privacy] R2 image sweep failed ${describeFailure(err)}`);
 	}
 
@@ -133,40 +157,61 @@ async function sweepUserObjects(userId: string): Promise<void> {
 			await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: row.image.slice(1) }));
 		}
 	} catch (err) {
+		failed++;
 		console.error(`[privacy] R2 avatar delete failed ${describeFailure(err)}`);
 	}
+	return failed;
+}
+
+/** Whether a post or a grant still names the user (two cheap existence probes). */
+async function referencesNeedingReassignment(conn: Pick<typeof db, 'select'>, userId: string): Promise<boolean> {
+	const [blockingPost] = await conn.select({ id: post.id }).from(post).where(eq(post.authorId, userId)).limit(1);
+	const [blockingGrant] = await conn.select({ id: grant.id }).from(grant).where(eq(grant.grantedBy, userId)).limit(1);
+	return Boolean(blockingPost || blockingGrant);
 }
 
 export async function deleteUserData(userId: string): Promise<void> {
-	// The retrieval graph goes first and its failure stops the erasure: once the user row is
-	// gone, nothing durable would remember that this owner's Neo4j data still exists. A
-	// failure here leaves the account intact, so the erasure can simply be retried.
+	// Never hand the rows to the user being erased — that would re-create the FK we are
+	// clearing. `find` also gives us the first-listed admin, the canonical system author.
+	const reassignTo = getAdminUserIds().find((id) => id !== userId) ?? null;
+	// Refuse before anything is touched; the transaction below checks again under lock.
+	if (!reassignTo && (await referencesNeedingReassignment(db, userId))) throw new SoleAdminBlockedError();
+
+	// 1. Withdrawal fence.
+	await withdrawOwnerDocuments(userId);
+
+	// 2. Graph sweep.
+	const graph = await ownerGraphFootprintState(userId);
+	if (graph.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
 	if (graphConfigured()) {
 		try {
 			await deleteUserGraph(userId);
 		} catch (err) {
-			console.error(`[privacy] Neo4j graph sweep failed; erasure not started ${describeFailure(err)}`);
-			throw new GraphErasureUnavailableError();
+			console.error(`[privacy] Neo4j graph sweep failed; erasure incomplete ${describeFailure(err)}`);
+			throw new ErasureIncompleteError('graph_unreachable');
 		}
+	} else if (graph.mayHaveGraphData) {
+		console.error('[privacy] graph not configured but documents may be mirrored; erasure incomplete');
+		throw new ErasureIncompleteError('graph_unconfigured');
 	}
 
-	// Order matters: object keys live in rows that the cascade is about to erase.
-	await sweepUserObjects(userId);
+	// 3. Object sweep. Order matters: object keys live in rows that the cascade is about to erase.
+	if ((await sweepUserObjects(userId)) > 0) throw new ErasureIncompleteError('objects');
 
-	// Never hand the rows to the user being erased — that would re-create the FK we are
-	// clearing. `find` also gives us the first-listed admin, the canonical system author.
-	const reassignTo = getAdminUserIds().find((id) => id !== userId) ?? null;
-
+	// 4. Relational erasure.
 	await db.transaction(async (tx) => {
+		// Lock the account: a document insert references it (FOR KEY SHARE) and now waits, then
+		// fails once the row is gone. Anything committed before the lock is visible below.
+		await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
+		const since = await ownerGraphFootprintState(userId, tx);
+		if (since.liveMirrored > 0 || since.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
+
 		if (reassignTo) {
 			await tx.update(post).set({ authorId: reassignTo }).where(eq(post.authorId, userId));
 			await tx.update(grant).set({ grantedBy: reassignTo }).where(eq(grant.grantedBy, userId));
 		} else {
 			// Sole (or unconfigured) admin: erasure is only legal if nothing references them.
-			// Two cheap existence probes rather than counts — we only need "any".
-			const [blockingPost] = await tx.select({ id: post.id }).from(post).where(eq(post.authorId, userId)).limit(1);
-			const [blockingGrant] = await tx.select({ id: grant.id }).from(grant).where(eq(grant.grantedBy, userId)).limit(1);
-			if (blockingPost || blockingGrant) throw new SoleAdminBlockedError();
+			if (await referencesNeedingReassignment(tx, userId)) throw new SoleAdminBlockedError();
 		}
 
 		// Feedback first: in-development rows become shells that survive the cascade below.

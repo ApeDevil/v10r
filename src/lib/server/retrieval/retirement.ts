@@ -5,24 +5,34 @@
  * so retirement is four separate, observable steps:
  *
  * 1. **Logical retirement** (`retireDocuments`, one Postgres transaction): the document is
- *    tombstoned and its chunks deleted, so tiers 1–3 cannot return it even when Neo4j is down,
- *    and every graph read excludes it from then on (`listGraphRetiredDocumentIds`).
- * 2. **Cleanup obligation**: the same transaction sets `graph_mirror = 'pending_removal'`
- *    for any document that may have a graph representation. The row is the durable record.
+ *    tombstoned and its chunks deleted. Retirement is terminal, and it alone decides what may
+ *    be shown: tiers 1–2 read live rows only, and every graph read admits a fact only while a
+ *    LIVE, graph-eligible document supports it (`listGraphLiveDocumentIds`). Retired content is
+ *    therefore unauthorized from this moment, whatever the graph still holds, Neo4j up or down,
+ *    and whether or not a delayed write lands later.
+ * 2. **Cleanup obligation**: the same transaction sets `graph_mirror = 'pending_removal'` for
+ *    any document that may have a graph representation. The row is the durable record.
  * 3. **Physical deletion** (`settleGraphCleanup`): removes the document's chunks and its
  *    contributions to shared entities and relationships (`deleteDocumentGraph`).
  * 4. **Verified completion**: a read-back (`documentGraphRemains`) must find nothing before the
- *    obligation closes (`removed`). A failed or partial cleanup stays `pending_removal` and the
- *    `retrieval-graph-cleanup` job retries it; the retention job keeps the row until then.
+ *    obligation closes (`removed`), and it closes only at the generation observed BEFORE the
+ *    deletion and only while no writer holds a lease. A graph write claims a lease and bumps
+ *    the generation; its outcome bumps it again. So an observation taken while a write could
+ *    still land never settles the obligation, and a cleanup never closes a newer one. A failed,
+ *    partial or overtaken cleanup stays `pending_removal`; the `retrieval-graph-cleanup` job
+ *    retries it, and the retention job keeps the row until then.
  *
  * Every entry point goes through here: the REST and admin deletes, Desk unpin and file delete,
- * empty content, replacement of a re-ingested copy and the Desk sync reconcile. Account erasure
- * deletes the owner's whole graph instead (`privacy/mutations.ts`).
+ * empty content, replacement of a re-ingested copy, the Desk sync reconcile, and the
+ * withdrawal fence of account erasure (`privacy/mutations.ts`), which then sweeps the owner's
+ * whole graph.
  */
 import {
 	closeGraphCleanup,
+	type GraphCleanupObligation,
 	listPendingGraphCleanups,
 	liveDocumentOwner,
+	observeGraphCleanup,
 	type RetiredRow,
 	type RetirementTarget,
 	retireDocumentRows,
@@ -32,19 +42,36 @@ import { deleteDocumentGraph, documentGraphRemains } from '#lib/server/graph/ind
 
 export type { RetirementTarget } from '#lib/server/db/retrieval/mutations.ts';
 
-/** How far a document's graph cleanup got. */
-export type GraphCleanupOutcome = 'removed' | 'pending';
+/**
+ * How far a document's graph cleanup got: `removed` (verified and closed), `pending` (still
+ * open: Neo4j failed, data remains, or the obligation moved since it was observed) or `leased`
+ * (a writer may still write; nothing was closed).
+ */
+export type GraphCleanupOutcome = 'removed' | 'pending' | 'leased';
 
 /**
  * Retire documents (step 1 and 2), then try their graph cleanup at once (steps 3 and 4).
  * Returns the retired document ids. A cleanup that fails here is not an error for the
- * caller: the content is already out of retrieval and the obligation stays open for the job.
+ * caller: the content is already unauthorized and the obligation stays open for the job.
  */
 export async function retireDocuments(target: RetirementTarget): Promise<string[]> {
 	const retired = await retireDocumentRows(target);
 	await settleRetired(retired);
 	return retired.map((r) => r.id);
 }
+
+/**
+ * Account erasure's withdrawal fence: retire every live document of the owner in one
+ * transaction. From here no document of the owner can be published or claim a graph write, and
+ * none of its graph facts is authorized. No per-document cleanup runs: erasure sweeps the
+ * owner's whole graph next. Returns the number of documents withdrawn.
+ */
+export async function withdrawOwnerDocuments(ownerId: string): Promise<number> {
+	return (await retireDocumentRows({ ownerId, everything: true })).length;
+}
+
+/** What Postgres knows about the owner's graph data (erasure preflight and final check). */
+export { ownerGraphFootprintState } from '#lib/server/db/retrieval/queries.ts';
 
 /** The admin door: retire one live document of any owner. Returns its title, or null. */
 export async function retireDocumentAsAdmin(documentId: string): Promise<{ title: string } | null> {
@@ -56,17 +83,34 @@ export async function retireDocumentAsAdmin(documentId: string): Promise<{ title
 
 async function settleRetired(rows: readonly RetiredRow[]): Promise<void> {
 	for (const row of rows) {
-		if (row.graphCleanupPending) await settleGraphCleanup(row.id, row.ownerId);
+		if (row.graphCleanupPending) await settleGraphCleanup(row.id);
 	}
 }
 
 /**
- * Steps 3 and 4 for one document: delete, read back, and close the obligation only when the
- * read-back is empty. Idempotent. Never throws: a Neo4j failure leaves the obligation open.
+ * Steps 3 and 4 for one document: observe the obligation, delete, read back, and close at the
+ * observed generation only when the read-back is empty. Idempotent. Never throws: a Neo4j
+ * failure leaves the obligation open.
  */
-export async function settleGraphCleanup(documentId: string, ownerId: string): Promise<GraphCleanupOutcome> {
+export async function settleGraphCleanup(documentId: string): Promise<GraphCleanupOutcome> {
+	let observed: GraphCleanupObligation | null;
+	try {
+		observed = await observeGraphCleanup(documentId);
+	} catch (err) {
+		console.warn(`[retrieval:retire] graph cleanup deferred ${describeFailure(err, { documentId })}`);
+		return 'pending';
+	}
+	if (!observed) return 'removed';
+	return settleObserved(observed);
+}
+
+async function settleObserved(observed: GraphCleanupObligation): Promise<GraphCleanupOutcome> {
+	const { id: documentId, ownerId } = observed;
 	try {
 		await deleteDocumentGraph(documentId, ownerId);
+		// A writer may still land data after this deletion: delete what is there, but do not
+		// close. The writer's outcome reopens the obligation at a new generation.
+		if (observed.writeLeased) return 'leased';
 		const left = await documentGraphRemains(documentId, ownerId);
 		if (left.chunks + left.entities + left.relationships > 0) {
 			console.warn(
@@ -74,8 +118,7 @@ export async function settleGraphCleanup(documentId: string, ownerId: string): P
 			);
 			return 'pending';
 		}
-		await closeGraphCleanup(documentId);
-		return 'removed';
+		return (await closeGraphCleanup(documentId, observed.generation)) ? 'removed' : 'pending';
 	} catch (err) {
 		console.warn(`[retrieval:retire] graph cleanup deferred ${describeFailure(err, { documentId })}`);
 		return 'pending';
@@ -88,8 +131,8 @@ export async function settleGraphCleanup(documentId: string, ownerId: string): P
  */
 export async function settleGraphCleanups(limit = 200): Promise<number> {
 	let closed = 0;
-	for (const { id, ownerId } of await listPendingGraphCleanups(limit)) {
-		if ((await settleGraphCleanup(id, ownerId)) === 'removed') closed++;
+	for (const observed of await listPendingGraphCleanups(limit)) {
+		if ((await settleObserved(observed)) === 'removed') closed++;
 	}
 	return closed;
 }

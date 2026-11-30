@@ -7,14 +7,16 @@ import { EMBEDDING_DIMENSIONS, MAX_CONTEXT_CHUNKS, MAX_GRAPH_HOPS } from './conf
 // The query embedding is the engine's own door for its consumers (the chatbot profile's
 // shared per-turn vector), so no consumer reaches into `embed.ts` by file.
 export { generateEmbedding } from './embed';
-// One retirement door for every caller (R-1): REST, Desk, jobs, admin.
+// One retirement door for every caller (R-1): REST, Desk, jobs, admin, account erasure.
 export { RetrievalError } from './errors';
 export {
 	type GraphCleanupOutcome,
+	ownerGraphFootprintState,
 	type RetirementTarget,
 	retireDocumentAsAdmin,
 	retireDocuments,
 	settleGraphCleanups,
+	withdrawOwnerDocuments,
 } from './retirement';
 export type { RankedChunk, RetrievalResult } from './types';
 

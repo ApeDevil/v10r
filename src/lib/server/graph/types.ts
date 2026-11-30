@@ -25,7 +25,11 @@ export function toKnowledgeData(nodes: Neo4jNodeRecord[], relationships: Neo4jRe
 		(typeof n.properties.type === 'string' && n.properties.type) || n.labels[0];
 
 	const entityTypes = [...new Set(nodes.map(resolveEntityType))].sort();
-	const relationshipTypes = [...new Set(relationships.map((r) => r.type))].sort();
+	// A relationship's semantic type (`builds`, `funds`) is its identity; the Neo4j type
+	// (`RELATED_TO`) only says it is a relationship. Fall back to it when no semantic type exists.
+	const resolveRelationshipType = (r: Neo4jRelRecord): string =>
+		(typeof r.properties.type === 'string' && r.properties.type) || r.type;
+	const relationshipTypes = [...new Set(relationships.map(resolveRelationshipType))].sort();
 
 	const knowledgeNodes: KnowledgeNode[] = nodes.map((n) => ({
 		id: n.elementId,
@@ -37,8 +41,9 @@ export function toKnowledgeData(nodes: Neo4jNodeRecord[], relationships: Neo4jRe
 	const knowledgeEdges: KnowledgeEdge[] = relationships.map((r) => ({
 		source: r.startNodeElementId,
 		target: r.endNodeElementId,
-		relationshipType: r.type,
-		label: r.type,
+		relationshipType: resolveRelationshipType(r),
+		label: resolveRelationshipType(r),
+		properties: r.properties,
 	}));
 
 	return { nodes: knowledgeNodes, edges: knowledgeEdges, entityTypes, relationshipTypes };

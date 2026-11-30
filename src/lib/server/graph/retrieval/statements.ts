@@ -8,10 +8,16 @@
 export const DOCUMENT_REMOVAL_STATEMENTS: readonly string[] = [
 	// 1. The document's chunks and their MENTIONS.
 	`MATCH (c:Chunk {documentId: $documentId, ownerId: $ownerId}) DETACH DELETE c`,
-	// 2. Its support on RELATED_TO edges; an edge no surviving document supports goes.
+	// 2. Its contribution to each RELATED_TO edge; the weight is re-derived from the surviving
+	//    contributions, and an edge no surviving document supports goes.
 	`MATCH (:Entity {ownerId: $ownerId})-[r:RELATED_TO]->(:Entity {ownerId: $ownerId})
 	 WHERE $documentId IN r.sourceDocumentIds
-	 SET r.sourceDocumentIds = [d IN r.sourceDocumentIds WHERE d <> $documentId]
+	 WITH r, r.sourceDocumentIds AS ids, coalesce(r.sourceWeights, []) AS ws
+	 WITH r, ids, ws, [i IN range(0, size(ids) - 1) WHERE ids[i] <> $documentId] AS keep
+	 SET r.sourceDocumentIds = [i IN keep | ids[i]],
+	     r.sourceWeights = [i IN keep | ws[i]],
+	     r.weight = CASE WHEN size(keep) = 0 THEN null
+	                ELSE reduce(m = ws[keep[0]], i IN keep | CASE WHEN ws[i] > m THEN ws[i] ELSE m END) END
 	 WITH r WHERE size(r.sourceDocumentIds) = 0
 	 DELETE r`,
 	// 3. Its contribution to each entity; the shown type and description are rebuilt from the

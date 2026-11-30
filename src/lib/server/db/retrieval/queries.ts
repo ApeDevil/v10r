@@ -58,16 +58,28 @@ export async function listDocumentOrigins(ids: string[], userId: string) {
 }
 
 /**
- * Documents of these owners that are retired with their graph cleanup still open: every graph
- * read takes them so a pending cleanup never shows retired content (partial index, small).
+ * The documents whose graph facts these owners may see: live, published and of a graph corpus.
+ * Every graph read admits a fact only while one of these supports it, so authorization follows
+ * Postgres and never the graph's own state: a retired document, a document of a corpus with no
+ * graph consumer, and a fact with no recorded provenance are all invisible, whether or not the
+ * graph still holds them.
  */
-export async function listGraphRetiredDocumentIds(ownerIds: readonly string[]): Promise<string[]> {
-	if (ownerIds.length === 0) return [];
-	const rows = await db
-		.select({ id: document.id })
+export async function listGraphLiveDocuments(
+	ownerIds: readonly string[],
+	sources: ReadonlyArray<(typeof document.$inferSelect)['source']>,
+): Promise<Array<{ id: string; ownerId: string }>> {
+	if (ownerIds.length === 0 || sources.length === 0) return [];
+	return db
+		.select({ id: document.id, ownerId: document.userId })
 		.from(document)
-		.where(and(inArray(document.userId, [...ownerIds]), eq(document.graphMirror, 'pending_removal')));
-	return rows.map((r) => r.id);
+		.where(
+			and(
+				inArray(document.userId, [...ownerIds]),
+				inArray(document.source, [...sources]),
+				isNull(document.deletedAt),
+				eq(document.status, 'ready'),
+			),
+		);
 }
 
 /** List all active `source = 'desk'` documents (the deskbot corpus) for sync reconciliation. */
@@ -173,4 +185,30 @@ export async function countCorpusMaps(ownerIds: string[], collectionId: string):
 		.from(corpusMap)
 		.where(and(inArray(corpusMap.userId, ownerIds), eq(corpusMap.collectionId, collectionId)));
 	return row?.total ?? 0;
+}
+
+/**
+ * What Postgres knows about one owner's graph data, for account erasure:
+ * - `mayHaveGraphData`: a document whose mirror is not `skipped` or `removed` (legacy null
+ *   included: unknown is not none);
+ * - `writesInFlight`: documents whose graph write lease has not expired;
+ * - `liveMirrored`: live documents that are, or may become, mirrored.
+ */
+export async function ownerGraphFootprintState(
+	ownerId: string,
+	/** A transaction to read in (erasure's final check runs under the account lock). */
+	conn: Pick<typeof db, 'select'> = db,
+): Promise<{ mayHaveGraphData: boolean; writesInFlight: number; liveMirrored: number }> {
+	const [row] = await conn
+		.select({
+			mayHaveGraphData: sql<boolean>`coalesce(bool_or(${document.graphMirror} IS NULL OR ${document.graphMirror} NOT IN ('skipped', 'removed')), false)`,
+			writesInFlight: sql<number>`count(*) FILTER (WHERE ${document.graphWriteLeaseUntil} >= now())`.mapWith(Number),
+			liveMirrored:
+				sql<number>`count(*) FILTER (WHERE ${document.deletedAt} IS NULL AND (${document.graphMirror} IS NULL OR ${document.graphMirror} <> 'skipped'))`.mapWith(
+					Number,
+				),
+		})
+		.from(document)
+		.where(eq(document.userId, ownerId));
+	return row ?? { mayHaveGraphData: false, writesInFlight: 0, liveMirrored: 0 };
 }

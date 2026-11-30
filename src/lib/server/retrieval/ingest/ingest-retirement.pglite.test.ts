@@ -36,6 +36,7 @@ vi.mock('#lib/server/retrieval/ingest/entity-extract.ts', () => ({
 /** Graph fake: configured, and able to run a hook in the middle of the mirror write. */
 const graphHooks = { duringMirror: null as null | (() => Promise<void>) };
 const deleteDocumentGraph = vi.fn(async () => {});
+const storeEntitiesAndRelationships = vi.fn(async () => ({ entityCount: 0, relationshipCount: 0 }));
 vi.mock('#lib/server/graph/index.ts', async () => ({
 	graphConfigured: () => true,
 	...(await import('#lib/server/graph/retrieval/mutations.ts')),
@@ -46,7 +47,7 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 	},
 	batchCreateHasChild: async () => {},
 	batchCreateNextChunk: async () => {},
-	storeDocumentGraph: async () => ({ entityCount: 0, relationshipCount: 0 }),
+	storeDocumentGraph: storeEntitiesAndRelationships,
 	deleteDocumentGraph,
 	documentGraphRemains: async () => ({ chunks: 0, entities: 0, relationships: 0 }),
 }));
@@ -84,6 +85,7 @@ beforeEach(async () => {
 	await db.insert(user).values({ id: OWNER, name: 'Racer', email: 'race@example.com' });
 	graphHooks.duringMirror = null;
 	deleteDocumentGraph.mockClear();
+	storeEntitiesAndRelationships.mockClear();
 	vi.spyOn(console, 'warn').mockImplementation(() => {});
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -140,10 +142,16 @@ describe('an ingest overtaken by retirement', () => {
 		graphHooks.duringMirror = async () => {
 			await retireDocuments({ ownerId: OWNER, sourceUri: 'upload_1' });
 		};
-		await ingest({ title: 'Upload', content: CONTENT, sourcePath: 'upload_1', sourceType: 'upload', userId: OWNER });
+		// Retired mid-write: the next write phase is refused (no live claim), the ingest reports
+		// the withdrawal, and nothing it wrote survives.
+		await expect(
+			ingest({ title: 'Upload', content: CONTENT, sourcePath: 'upload_1', sourceType: 'upload', userId: OWNER }),
+		).rejects.toMatchObject({ kind: 'withdrawn' });
 		const [doc] = await docsOf('upload_1');
 		expect(doc?.deletedAt).toBeInstanceOf(Date);
-		// Cleaned twice: once at retirement, once after the late write reopened the obligation.
+		expect(storeEntitiesAndRelationships).not.toHaveBeenCalled();
+		// Cleaned twice: at retirement (under the lease: delete, no close), then after the
+		// write's outcome reopened the obligation at a new generation (delete, verify, close).
 		expect(deleteDocumentGraph).toHaveBeenCalledTimes(2);
 		expect(doc?.graphMirror).toBe('removed');
 		expect(await chunkCount()).toBe(0);

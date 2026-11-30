@@ -3,11 +3,11 @@
  */
 
 import type { LanguageModel } from 'ai';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { getActiveProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { contentHash, derivationKey } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
-import { recordGraphMirror } from '#lib/server/db/retrieval/mutations.ts';
+import { claimGraphWrite, recordGraphMirror } from '#lib/server/db/retrieval/mutations.ts';
 import { chunk, document } from '#lib/server/db/schema/retrieval/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { graphConfigured } from '#lib/server/graph/index.ts';
@@ -18,6 +18,8 @@ import {
 	CHUNK_OVERLAP,
 	EMBEDDING_INPUT,
 	EMBEDDING_MODEL_ID,
+	GRAPH_CORPORA,
+	GRAPH_WRITE_LEASE_MS,
 	MAX_CHUNKS_PER_DOCUMENT,
 	PARAGRAPH_CHUNK_TARGET,
 	SECTION_CHUNK_TARGET,
@@ -52,12 +54,8 @@ function emit(
  */
 const INGEST_TRANSFORM = 'retrieval-ingest@1';
 
-/**
- * Corpora written to Neo4j. A graph representation needs a consumer: tier 3 and the graph
- * views read user uploads and the API/text corpora. The Desk profile retrieves with tiers 1–2
- * only, so Desk files are never mirrored (`graph_mirror = 'skipped'`).
- */
-const GRAPH_CORPORA: ReadonlySet<DocumentSource> = new Set(['upload', 'web', 'text', 'api']);
+/** Corpora written to Neo4j (`GRAPH_CORPORA`); every other source is `skipped`. */
+const MIRRORED: ReadonlySet<DocumentSource> = new Set(GRAPH_CORPORA);
 
 /** The ingest was overtaken: its document was retired, or its source withdrawn, mid-flight. */
 class IngestWithdrawn extends Error {}
@@ -130,7 +128,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 	const documentId = `doc_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
 
 	const source = doc.sourceType ?? 'text';
-	const mirrored = GRAPH_CORPORA.has(source) && graphConfigured();
+	const mirrored = MIRRORED.has(source) && graphConfigured();
 	await db.insert(document).values({
 		id: documentId,
 		userId: ownerId,
@@ -140,7 +138,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		status: 'processing',
 		contentHash: documentHash,
 		derivationKey: plan.derivationKey,
-		graphMirror: mirrored ? null : 'skipped',
+		graphMirror: mirrored ? 'writing' : 'skipped',
 	});
 	emit(onEvent, 'insert', 'done', {
 		durationMs: Math.round(performance.now() - insertStart),
@@ -265,10 +263,14 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { chunks: allChunks.length, totalTokens },
 		});
 
-		// 6. Store chunk structure in Neo4j (only for a corpus with a graph consumer)
+		// 6. Store chunk structure in Neo4j (only for a corpus with a graph consumer). Each
+		// write phase first claims the write lease, which only a LIVE document grants: once the
+		// document is retired the writer writes nothing more, and whatever it wrote before is
+		// settled through the cleanup obligation (`settleMirror`).
 		let entityCount = 0;
 		if (mirrored)
 			try {
+				if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
 				emit(onEvent, 'graph_mirror', 'active');
 				const mirrorStart = performance.now();
 				await storeChunkStructure(documentId, parents, contextualizedChildren, ownerId);
@@ -298,21 +300,24 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 					}
 				}
 
+				// The extraction is a model call and may outlast the first lease: claim again.
+				if (!(await claimGraphWrite(documentId, GRAPH_WRITE_LEASE_MS))) throw new IngestWithdrawn();
 				const graphResult = await storeEntitiesAndRelationships(documentId, extraction, chunkEntityMap, ownerId);
 				entityCount = graphResult.entityCount;
 				emit(onEvent, 'entity_extract', 'done', {
 					durationMs: Math.round(performance.now() - entStart),
 					detail: { entities: entityCount, relationships: extraction.relationships.length },
 				});
-				await settleMirror(documentId, ownerId, 'written');
+				await settleMirror(documentId, 'written');
 			} catch (err) {
 				// Graph storage is non-critical for answering, but its outcome is recorded: a failed
 				// write may have left data behind, and retirement must still find and remove it.
+				await settleMirror(documentId, 'failed');
+				if (err instanceof IngestWithdrawn) throw err;
 				// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
 				console.error(`[retrieval:ingest] Neo4j storage failed ${describeFailure(err)}`);
 				emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
 				emit(onEvent, 'entity_extract', 'skipped');
-				await settleMirror(documentId, ownerId, 'failed');
 			}
 		else {
 			emit(onEvent, 'graph_mirror', 'skipped');
@@ -340,11 +345,14 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			throw new RetrievalError('withdrawn', 'The source was withdrawn during ingestion');
 		}
 		// Mark document as errored AND remove any partial chunks: an errored document
-		// keeps no chunks (retrieval also reads only ready, live documents).
+		// keeps no chunks (retrieval also reads only ready, live documents). A graph write that
+		// never finished is recorded as such (`failed`), never left reading `writing`.
 		await db.delete(chunk).where(eq(chunk.documentId, documentId));
 		await db
 			.update(document)
 			.set({
+				graphMirror: sql`CASE WHEN ${document.graphMirror} = 'writing' THEN 'failed'::retrieval.document_graph_mirror ELSE ${document.graphMirror} END`,
+				graphWriteLeaseUntil: null,
 				status: 'error',
 				// Persisted and shown in the documents list: the safe diagnostic, never a provider's text.
 				errorMessage: `Ingestion failed (${describeFailure(err)})`,
@@ -361,6 +369,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
  * written, the write may have landed after a cleanup ran: the obligation is reopened and
  * settled again here, so a slow ingest cannot leave retired content in the graph.
  */
-async function settleMirror(documentId: string, ownerId: string, outcome: 'written' | 'failed'): Promise<void> {
-	if (!(await recordGraphMirror(documentId, outcome))) await settleGraphCleanup(documentId, ownerId);
+async function settleMirror(documentId: string, outcome: 'written' | 'failed'): Promise<void> {
+	if (!(await recordGraphMirror(documentId, outcome))) await settleGraphCleanup(documentId);
 }

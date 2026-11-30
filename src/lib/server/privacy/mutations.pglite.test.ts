@@ -179,6 +179,9 @@ describe('deleteUserData — retrieval-active user', () => {
 			source: 'desk',
 			contentHash: 'dh1',
 			status: 'ready',
+			// Never mirrored. A legacy (null) or mirrored document with no graph configured
+			// refuses instead: see erasure-fence.pglite.test.ts.
+			graphMirror: 'skipped',
 		});
 		await db.insert(chunk).values({
 			id: 'chk_1',

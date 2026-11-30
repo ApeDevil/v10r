@@ -1,12 +1,18 @@
-import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { chunk, document } from '../schema/retrieval';
 
 /** Which live documents of one owner a retirement takes. */
 export type RetirementTarget =
 	| { ownerId: string; documentId: string }
-	/** Every live copy of one source (all ingest states), except the copy being kept. */
-	| { ownerId: string; sourceUri: string; keepDocumentId?: string };
+	/**
+	 * Every live copy of one source (all ingest states). With `keepDocumentId` (a replacement),
+	 * only the copies created BEFORE the kept one: two concurrent replacements of the same
+	 * source then never retire each other, and the newest copy is the one that survives.
+	 */
+	| { ownerId: string; sourceUri: string; keepDocumentId?: string }
+	/** Every live document of the owner (the withdrawal fence of account erasure). */
+	| { ownerId: string; everything: true };
 
 /** A document this call retired, and whether its graph data is now an open cleanup obligation. */
 export interface RetiredRow {
@@ -15,23 +21,45 @@ export interface RetiredRow {
 	graphCleanupPending: boolean;
 }
 
+/** An open graph cleanup obligation as a cleanup worker observes it. */
+export interface GraphCleanupObligation {
+	id: string;
+	ownerId: string;
+	/** The generation observed; the obligation closes only while it is unchanged. */
+	generation: number;
+	/** A writer may still be writing: nothing observed now can settle the obligation. */
+	writeLeased: boolean;
+}
+
+function retirementScope(target: RetirementTarget) {
+	if ('documentId' in target) return eq(document.id, target.documentId);
+	if ('everything' in target) return undefined;
+	if (!target.keepDocumentId) return eq(document.sourceUri, target.sourceUri);
+	const kept = db
+		.select({ createdAt: document.createdAt })
+		.from(document)
+		.where(eq(document.id, target.keepDocumentId));
+	return and(
+		eq(document.sourceUri, target.sourceUri),
+		ne(document.id, target.keepDocumentId),
+		// Older than the kept copy (ties by id), never a newer concurrent one.
+		sql`(${document.createdAt}, ${document.id}) < ((${kept}), ${target.keepDocumentId})`,
+	);
+}
+
 /**
  * Logical retirement, in one Postgres transaction: tombstone the documents, hard-delete their
  * chunks (so no tier can return them, Neo4j up or down) and open the graph cleanup obligation
  * for any document that may have a graph representation. A document never mirrored
- * (`skipped`) or already cleaned (`removed`) keeps that state.
+ * (`skipped`) or already cleaned (`removed`) keeps that state; a write lease is kept, so a
+ * write still in flight holds its cleanup back until it ends or the lease expires.
  *
- * A copy still being ingested is retired too: the ingest's final step is conditional on the
- * document being live, so a delayed ingest cannot bring retired content back.
+ * Retirement is terminal: a retired document never becomes live again and its id is never
+ * reused, which is what lets every graph read authorize facts by the LIVE documents alone.
+ * A copy still being ingested is retired too: its publish and its graph-write claim are
+ * conditional on the document being live, so a delayed ingest cannot bring it back.
  */
 export async function retireDocumentRows(target: RetirementTarget): Promise<RetiredRow[]> {
-	const scope =
-		'documentId' in target
-			? eq(document.id, target.documentId)
-			: and(
-					eq(document.sourceUri, target.sourceUri),
-					target.keepDocumentId ? ne(document.id, target.keepDocumentId) : undefined,
-				);
 	return db.transaction(async (tx) => {
 		const rows = await tx
 			.update(document)
@@ -40,7 +68,7 @@ export async function retireDocumentRows(target: RetirementTarget): Promise<Reti
 				updatedAt: new Date(),
 				graphMirror: sql`CASE WHEN ${document.graphMirror} IN ('skipped', 'removed') THEN ${document.graphMirror} ELSE 'pending_removal'::retrieval.document_graph_mirror END`,
 			})
-			.where(and(eq(document.userId, target.ownerId), isNull(document.deletedAt), scope))
+			.where(and(eq(document.userId, target.ownerId), isNull(document.deletedAt), retirementScope(target)))
 			.returning({ id: document.id, ownerId: document.userId, graphMirror: document.graphMirror });
 		if (rows.length > 0) {
 			await tx.delete(chunk).where(
@@ -69,38 +97,90 @@ export async function liveDocumentOwner(documentId: string): Promise<{ ownerId: 
 }
 
 /**
- * Record a finished graph cleanup: only a document whose obligation is still open moves to
- * `removed`. Returns false when the obligation was not open (already settled, or reopened).
+ * Claim the right to write a document's graph for one write phase: only a LIVE document in
+ * `writing` can be claimed. The claim takes the write lease and bumps the generation. Returns
+ * false when the document was retired meanwhile: the writer then writes nothing more.
  */
-export async function closeGraphCleanup(documentId: string): Promise<boolean> {
+export async function claimGraphWrite(documentId: string, leaseMs: number): Promise<boolean> {
 	const rows = await db
 		.update(document)
-		.set({ graphMirror: 'removed' })
-		.where(and(eq(document.id, documentId), eq(document.graphMirror, 'pending_removal')))
+		.set({
+			graphWriteLeaseUntil: sql`now() + make_interval(secs => ${leaseMs / 1000})`,
+			graphGeneration: sql`${document.graphGeneration} + 1`,
+		})
+		.where(and(eq(document.id, documentId), isNull(document.deletedAt), eq(document.graphMirror, 'writing')))
 		.returning({ id: document.id });
 	return rows.length > 0;
 }
 
 /**
- * Record the outcome of an ingest's graph write. Applies only to a live document; when the
- * document was retired while its graph was being written, the obligation is (re)opened instead
- * and false is returned: the write may have landed after a cleanup already ran.
+ * Record the outcome of a graph write and release the lease. On a live document the outcome is
+ * the state. On a document retired during the write the obligation is (re)opened instead, at a
+ * new generation, and false is returned: the write may have landed after a cleanup observed the
+ * graph, so that observation can no longer settle it and the caller must clean up again.
  */
 export async function recordGraphMirror(documentId: string, outcome: 'written' | 'failed'): Promise<boolean> {
 	const kept = await db
 		.update(document)
-		.set({ graphMirror: outcome })
+		.set({ graphMirror: outcome, graphWriteLeaseUntil: null, graphGeneration: sql`${document.graphGeneration} + 1` })
 		.where(and(eq(document.id, documentId), isNull(document.deletedAt)))
 		.returning({ id: document.id });
 	if (kept.length > 0) return true;
-	await db.update(document).set({ graphMirror: 'pending_removal' }).where(eq(document.id, documentId));
+	await db
+		.update(document)
+		.set({
+			graphMirror: 'pending_removal',
+			graphWriteLeaseUntil: null,
+			graphGeneration: sql`${document.graphGeneration} + 1`,
+		})
+		.where(eq(document.id, documentId));
 	return false;
 }
 
-/** Open graph cleanup obligations, oldest retirement first. */
-export async function listPendingGraphCleanups(limit: number): Promise<Array<{ id: string; ownerId: string }>> {
+/**
+ * Record a finished graph cleanup: the obligation moves to `removed` only if it is still open
+ * at the generation the cleanup observed and no writer holds a live lease. Returns false when
+ * anything moved since the observation (a write landed, a claim was taken, another worker
+ * settled it): the obligation then stays as it is and a later cleanup observes it afresh.
+ */
+export async function closeGraphCleanup(documentId: string, generation: number): Promise<boolean> {
+	const rows = await db
+		.update(document)
+		// An expired lease (a crashed writer) is cleared with it: a closed obligation has no writer.
+		.set({ graphMirror: 'removed', graphWriteLeaseUntil: null })
+		.where(
+			and(
+				eq(document.id, documentId),
+				eq(document.graphMirror, 'pending_removal'),
+				eq(document.graphGeneration, generation),
+				or(isNull(document.graphWriteLeaseUntil), lt(document.graphWriteLeaseUntil, sql`now()`)),
+			),
+		)
+		.returning({ id: document.id });
+	return rows.length > 0;
+}
+
+const obligationFields = {
+	id: document.id,
+	ownerId: document.userId,
+	generation: document.graphGeneration,
+	writeLeased: sql<boolean>`coalesce(${document.graphWriteLeaseUntil} >= now(), false)`,
+};
+
+/** One document's open obligation as observed now, or null when none is open. */
+export async function observeGraphCleanup(documentId: string): Promise<GraphCleanupObligation | null> {
+	const [row] = await db
+		.select(obligationFields)
+		.from(document)
+		.where(and(eq(document.id, documentId), eq(document.graphMirror, 'pending_removal')))
+		.limit(1);
+	return row ?? null;
+}
+
+/** Open graph cleanup obligations, oldest retirement first, as observed now. */
+export async function listPendingGraphCleanups(limit: number): Promise<GraphCleanupObligation[]> {
 	return db
-		.select({ id: document.id, ownerId: document.userId })
+		.select(obligationFields)
 		.from(document)
 		.where(eq(document.graphMirror, 'pending_removal'))
 		.orderBy(document.deletedAt)

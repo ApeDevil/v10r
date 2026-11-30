@@ -7,6 +7,8 @@ export type Neo4jErrorKind =
 	| 'constraint'
 	| 'unavailable'
 	| 'timeout'
+	/** A response without the shape the statement must return: never read as an empty result. */
+	| 'malformed'
 	| 'unknown';
 
 export class Neo4jError extends ServerError {
@@ -33,6 +35,8 @@ export class Neo4jError extends ServerError {
 				return 503;
 			case 'timeout':
 				return 504;
+			case 'malformed':
+				return 502;
 			default:
 				return 500;
 		}
@@ -53,6 +57,7 @@ const SAFE_GRAPH_MESSAGES: Record<Neo4jErrorKind, string> = {
 	constraint: 'A graph constraint prevented this change.',
 	unavailable: 'The graph database is temporarily unavailable. Please retry.',
 	timeout: 'The graph query took too long. Please retry.',
+	malformed: 'The graph database returned an unexpected response.',
 	unknown: 'An unexpected graph database error occurred.',
 };
 

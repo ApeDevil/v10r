@@ -1,8 +1,10 @@
 /**
  * Document retirement against real Postgres rows (PGlite): logical retirement is atomic and
  * immediate, the graph cleanup obligation is durable and observable, a failed or partial
- * cleanup stays open and is retried, completion needs an empty read-back, a delayed ingest
- * cannot bring a retired copy back, and owners never touch each other's documents.
+ * cleanup stays open and is retried, completion needs an empty read-back taken at an unchanged
+ * generation with no live write lease, a delayed ingest cannot bring a retired copy back,
+ * concurrent replacements keep the newest copy, the mirror state follows the lifecycle (CHECK),
+ * and owners never touch each other's documents.
  *
  * Neo4j is replaced by a fake here: it verifies the orchestration (what is asked of the graph
  * and what is recorded), not Cypher behavior. The Cypher itself is rehearsed against a real
@@ -40,18 +42,31 @@ vi.mock('#lib/server/graph/retrieval/mutations.ts', () => ({
 
 const { db } = await import('#lib/server/db/index.ts');
 const { retireDocuments, retireDocumentAsAdmin, settleGraphCleanups } = await import('./retirement');
-const { listGraphRetiredDocumentIds } = await import('#lib/server/db/retrieval/queries.ts');
-const { recordGraphMirror } = await import('#lib/server/db/retrieval/mutations.ts');
+const { listGraphLiveDocuments } = await import('#lib/server/db/retrieval/queries.ts');
+const { claimGraphWrite, closeGraphCleanup, listPendingGraphCleanups, recordGraphMirror } = await import(
+	'#lib/server/db/retrieval/mutations.ts'
+);
+const { settleGraphCleanup } = await import('./retirement');
 const { retrievalRetention } = await import('#lib/server/jobs/retrieval-retention.ts');
 
 const OWNER = 'usr_retire_owner';
 const OTHER = 'usr_retire_other';
 
-type Mirror = 'skipped' | 'written' | 'failed' | 'pending_removal' | 'removed' | null;
+type Mirror = 'skipped' | 'writing' | 'written' | 'failed' | 'pending_removal' | 'removed' | null;
+
+/** Graph-live ids of these owners, as every graph read receives them. */
+const graphLive = async (owners: string[]) =>
+	(await listGraphLiveDocuments(owners, ['upload'])).map((r) => r.id).sort();
 
 async function seed(
 	id: string,
-	opts: { owner?: string; sourceUri?: string; status?: 'processing' | 'ready'; graphMirror?: Mirror } = {},
+	opts: {
+		owner?: string;
+		sourceUri?: string;
+		status?: 'processing' | 'ready';
+		graphMirror?: Mirror;
+		createdAt?: Date;
+	} = {},
 ) {
 	const owner = opts.owner ?? OWNER;
 	await db.insert(document).values({
@@ -63,6 +78,7 @@ async function seed(
 		contentHash: `h_${id}`,
 		status: opts.status ?? 'ready',
 		graphMirror: opts.graphMirror === undefined ? 'written' : opts.graphMirror,
+		...(opts.createdAt ? { createdAt: opts.createdAt } : {}),
 	});
 	await db.insert(chunk).values({
 		id: `c_${id}`,
@@ -122,8 +138,8 @@ describe('logical retirement', () => {
 		expect(await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' })).toEqual(['doc_a']);
 		expect(await chunksOf('doc_a')).toBe(0);
 		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
-		// Every graph read now excludes it.
-		expect(await listGraphRetiredDocumentIds([OWNER])).toEqual(['doc_a']);
+		// Every graph read now excludes it: it is no longer among the live graph documents.
+		expect(await graphLive([OWNER])).toEqual([]);
 	});
 
 	it('does not open an obligation for a document that was never mirrored', async () => {
@@ -155,10 +171,11 @@ describe('logical retirement', () => {
 		expect(await chunksOf('doc_other')).toBe(1);
 	});
 
-	it('retires every live copy of a source, including one still being ingested, except the kept one', async () => {
-		await seed('doc_v1', { sourceUri: 'desk_file_f1' });
-		await seed('doc_v2', { sourceUri: 'desk_file_f1', status: 'processing', graphMirror: null });
-		await seed('doc_v3', { sourceUri: 'desk_file_f1' });
+	it('retires every older live copy of a source, including one still being ingested, except the kept one', async () => {
+		const at = (s: number) => new Date(Date.UTC(2026, 10, 30, 10, 0, s));
+		await seed('doc_v1', { sourceUri: 'desk_file_f1', createdAt: at(1) });
+		await seed('doc_v2', { sourceUri: 'desk_file_f1', status: 'processing', graphMirror: null, createdAt: at(2) });
+		await seed('doc_v3', { sourceUri: 'desk_file_f1', createdAt: at(3) });
 		await seed('doc_theirs', { owner: OTHER, sourceUri: 'desk_file_f1' });
 		const retired = await retireDocuments({ ownerId: OWNER, sourceUri: 'desk_file_f1', keepDocumentId: 'doc_v3' });
 		expect(retired.sort()).toEqual(['doc_v1', 'doc_v2']);
@@ -183,7 +200,7 @@ describe('cleanup obligation', () => {
 		graph.stuck.clear();
 		expect(await settleGraphCleanups()).toBe(1);
 		expect((await row('doc_a'))?.graphMirror).toBe('removed');
-		expect(await listGraphRetiredDocumentIds([OWNER])).toEqual([]);
+		expect(await graphLive([OWNER])).toEqual([]);
 	});
 
 	it('the job retries after an outage and is a no-op once everything is closed', async () => {
@@ -213,7 +230,7 @@ describe('cleanup obligation', () => {
 	});
 
 	it('a graph write that lands after the document was retired reopens the obligation', async () => {
-		await seed('doc_a', { graphMirror: null });
+		await seed('doc_a', { graphMirror: 'writing' });
 		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
 		expect((await row('doc_a'))?.graphMirror).toBe('removed');
 		// The slow ingest's graph write finishes now: it must not be recorded as the live mirror.
@@ -225,5 +242,128 @@ describe('cleanup obligation', () => {
 				.from(document)
 				.where(and(eq(document.id, 'doc_a'), eq(document.graphMirror, 'written'))),
 		).toEqual([]);
+	});
+});
+
+describe('concurrent replacements of one source', () => {
+	it('never retire each other: the newest copy survives whichever finishes first', async () => {
+		const at = (s: number) => new Date(Date.UTC(2026, 10, 30, 10, 0, s));
+		await seed('doc_old', { sourceUri: 'desk_file_f2', createdAt: at(1) });
+		await seed('doc_first', { sourceUri: 'desk_file_f2', createdAt: at(2) });
+		await seed('doc_second', { sourceUri: 'desk_file_f2', createdAt: at(3) });
+		// Both replacements published; each now retires "the others". The older one must not
+		// retire the newer, or no copy would survive.
+		expect(await retireDocuments({ ownerId: OWNER, sourceUri: 'desk_file_f2', keepDocumentId: 'doc_first' })).toEqual([
+			'doc_old',
+		]);
+		expect(await retireDocuments({ ownerId: OWNER, sourceUri: 'desk_file_f2', keepDocumentId: 'doc_second' })).toEqual([
+			'doc_first',
+		]);
+		expect((await row('doc_second'))?.deletedAt).toBeNull();
+	});
+});
+
+describe('the write fence: no observation settles a write it did not see', () => {
+	it('a retired document can no longer be claimed for a graph write', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		expect(await claimGraphWrite('doc_a', 60_000)).toBe(true);
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		expect(await claimGraphWrite('doc_a', 60_000)).toBe(false);
+	});
+
+	it('under a live lease, cleanup deletes but never closes; the write’s outcome reopens at a new generation', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		expect(graph.deletes).toEqual(['doc_a']);
+		expect(await settleGraphCleanup('doc_a')).toBe('leased');
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		// The writer lands data after those deletes, then records its outcome.
+		graph.held.add('doc_a');
+		expect(await recordGraphMirror('doc_a', 'written')).toBe(false);
+		expect(await settleGraphCleanups()).toBe(1);
+		expect((await row('doc_a'))?.graphMirror).toBe('removed');
+		expect(graph.held.has('doc_a')).toBe(false);
+	});
+
+	it('an observation taken before a write’s outcome cannot close the reopened obligation', async () => {
+		await seed('doc_a', { graphMirror: 'written' });
+		graph.down = true;
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		graph.down = false;
+		const [observed] = await listPendingGraphCleanups(10);
+		expect(observed).toMatchObject({ id: 'doc_a', writeLeased: false });
+		// A write outcome lands between this worker's observation and its close.
+		await recordGraphMirror('doc_a', 'written');
+		expect(await closeGraphCleanup('doc_a', observed?.generation ?? -1)).toBe(false);
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+	});
+
+	it('a crashed writer’s lease expires, and only then can the obligation close', async () => {
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		await db
+			.update(document)
+			.set({ graphWriteLeaseUntil: new Date(Date.now() - 1000) })
+			.where(eq(document.id, 'doc_a'));
+		expect(await settleGraphCleanups()).toBe(1);
+		expect((await row('doc_a'))?.graphMirror).toBe('removed');
+	});
+
+	it('two cleanup workers on one obligation close it once', async () => {
+		await seed('doc_a');
+		graph.down = true;
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		graph.down = false;
+		const outcomes = await Promise.all([settleGraphCleanup('doc_a'), settleGraphCleanup('doc_a')]);
+		expect(outcomes.filter((o) => o === 'removed').length).toBeGreaterThanOrEqual(1);
+		expect((await row('doc_a'))?.graphMirror).toBe('removed');
+	});
+
+	it('retention never removes a tombstone whose writer may still write', async () => {
+		const old = new Date(Date.now() - (retentionDays('retrieval-trash') + 5) * 86_400_000);
+		await seed('doc_a', { graphMirror: 'writing' });
+		await claimGraphWrite('doc_a', 60_000);
+		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
+		await db.update(document).set({ deletedAt: old }).where(eq(document.id, 'doc_a'));
+		expect(await retrievalRetention()).toBe(0);
+		expect(await row('doc_a')).toBeDefined();
+	});
+});
+
+describe('the mirror state follows the document lifecycle (CHECK constraints)', () => {
+	const insert = (values: Partial<typeof document.$inferInsert>) =>
+		db.insert(document).values({
+			id: `doc_chk_${Math.random().toString(36).slice(2, 8)}`,
+			userId: OWNER,
+			title: 't',
+			source: 'upload',
+			contentHash: 'h',
+			...values,
+		});
+
+	it.each([
+		['a live document awaiting removal', { graphMirror: 'pending_removal' as const }],
+		['a live document marked removed', { graphMirror: 'removed' as const }],
+		['a retired document still written', { graphMirror: 'written' as const, deletedAt: new Date() }],
+		['a retired document still writing', { graphMirror: 'writing' as const, deletedAt: new Date() }],
+		['a lease on a finished write', { graphMirror: 'written' as const, graphWriteLeaseUntil: new Date() }],
+	])('rejects %s', async (_label, values) => {
+		await expect(insert(values)).rejects.toThrow();
+	});
+
+	it.each([
+		['legacy unknown, live', { graphMirror: null }],
+		['legacy unknown, retired', { graphMirror: null, deletedAt: new Date() }],
+		['a write in flight', { graphMirror: 'writing' as const, graphWriteLeaseUntil: new Date() }],
+		[
+			'retired during its write',
+			{ graphMirror: 'pending_removal' as const, deletedAt: new Date(), graphWriteLeaseUntil: new Date() },
+		],
+	])('accepts %s', async (_label, values) => {
+		await expect(insert(values)).resolves.toBeDefined();
 	});
 });
