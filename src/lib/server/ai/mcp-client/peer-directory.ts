@@ -19,8 +19,8 @@ import {
 	recordMcpPeerTest,
 	saveMcpPeer,
 } from '#lib/server/db/ai/mcp-peers.ts';
-import { audienceAdmits } from '#lib/server/external-operations/index.ts';
 import type { ActorRole } from '#lib/types/actor-role.ts';
+import { audienceAdmits } from '#lib/types/actor-role.ts';
 import type { McpPeerAudience } from '#lib/types/db-enums.ts';
 import { type McpPeer, type PeerConfigProblem, type PeerToolRule, peerConfigProblems } from './peer';
 import {

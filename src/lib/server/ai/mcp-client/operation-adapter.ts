@@ -19,7 +19,6 @@
 
 import { createHash } from 'node:crypto';
 import {
-	audienceAdmits,
 	type ExternalExecutionResult,
 	type ExternalOperationActor,
 	type ExternalOperationAdapter,
@@ -29,6 +28,7 @@ import {
 	type ExternalPreparation,
 	previewExternalArguments,
 } from '#lib/server/external-operations/index.ts';
+import { audienceAdmits } from '#lib/types/actor-role.ts';
 import type { ToolRisk } from '#lib/types/ai-tools.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { callApprovedPeerTool, draftPeerCall, type PeerCallDraft, peerPermissionDigest } from './approved-call';

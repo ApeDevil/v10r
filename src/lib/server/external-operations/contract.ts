@@ -116,17 +116,6 @@ export interface ExternalOperationActor {
 }
 
 /**
- * Who among signed-in users an operator lets reach a peer, for every protocol alike (A-4):
- * `admin` (the default) or every `user`.
- */
-export type ExternalPeerAudience = 'admin' | 'user';
-
-/** Whether an actor with `role` may reach a peer serving `audience`. The one rule, both protocols. */
-export function audienceAdmits(audience: ExternalPeerAudience, role: ActorRole): boolean {
-	return audience === 'user' || role === 'admin';
-}
-
-/**
  * One external operation request. Its identity is the proposal that carries it (and through it
  * the conversation); the request itself names only who asks and what (A-12).
  */

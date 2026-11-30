@@ -10,8 +10,9 @@
  * offers is refused), never widen it.
  */
 
-import type { ExternalPeerAudience, ExternalReversibility } from '#lib/server/external-operations/index.ts';
+import type { ExternalReversibility } from '#lib/server/external-operations/index.ts';
 import { type PrivateDestination, privateDestinationProblems } from '#lib/server/http/egress-address.ts';
+import type { ExternalPeerAudience } from '#lib/types/actor-role.ts';
 import type { PeerPolicy } from './peer-policy.ts';
 
 export type A2aPeerAuth = { kind: 'none' } | { kind: 'bearer'; secretRef: string };

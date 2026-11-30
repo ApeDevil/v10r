@@ -20,22 +20,18 @@ export type {
 	ExternalDisclosureDraft,
 	ExternalEnvelopeField,
 	ExternalExecutionResult,
+	ExternalOperationActor,
 	ExternalOperationAdapter,
 	ExternalOperationAdapters,
 	ExternalOperationBinding,
 	ExternalOperationRequest,
+	ExternalOperationRisk,
 	ExternalOutcome,
 	ExternalPreparation,
 	ExternalProtocol,
 	ExternalReadContent,
 	ExternalRemoteTask,
 	ExternalReversibility,
-} from './contract';
-export {
-	audienceAdmits,
-	type ExternalOperationActor,
-	type ExternalOperationRisk,
-	type ExternalPeerAudience,
 } from './contract';
 export {
 	type ApproveExternalOptions,

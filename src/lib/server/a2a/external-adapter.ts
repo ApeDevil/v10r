@@ -20,17 +20,18 @@
  *
  * Remote task and context ids ride on every result (`remoteTask`) for trace correlation.
  */
+
 import { createHash } from 'node:crypto';
-import {
-	audienceAdmits,
-	type ExternalDisclosureDraft,
-	type ExternalExecutionResult,
-	type ExternalOperationActor,
-	type ExternalOperationAdapter,
-	type ExternalOperationBinding,
-	type ExternalOperationRequest,
-	type ExternalPreparation,
+import type {
+	ExternalDisclosureDraft,
+	ExternalExecutionResult,
+	ExternalOperationActor,
+	ExternalOperationAdapter,
+	ExternalOperationBinding,
+	ExternalOperationRequest,
+	ExternalPreparation,
 } from '#lib/server/external-operations/index.ts';
+import { audienceAdmits } from '#lib/types/actor-role.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { type ArchitectureModel, parseArchitectureModel } from '#patterns/architecture-engineering/index.ts';
 import { A2A_CLIENT_LIMITS, A2A_DELEGATION_DEPTH_KEY } from './config.ts';
