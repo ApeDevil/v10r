@@ -12,6 +12,7 @@ import {
 	isCropRatio,
 	isImageId,
 } from '#lib/schemas/showcase/image-kit.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	generateAttentionCrop,
 	generateCropDerivative,
@@ -105,7 +106,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			{ status: 200 },
 		);
 	} catch (err) {
-		const message = err instanceof Error ? err.message : 'Crop failed.';
+		console.error('[image-kit:crop]', describeFailure(err));
+		const message = 'Crop failed.';
 		return Response.json({ ok: false, reason: 'error', message } satisfies CropDerivativeResponse, { status: 500 });
 	}
 };

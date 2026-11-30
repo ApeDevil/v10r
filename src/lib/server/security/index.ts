@@ -30,5 +30,6 @@ export {
 } from './aes-gcm';
 export { getEncryptionKeyRing } from './encryption-key';
 export { type ResealOutcome, resealEnvelopes } from './envelope-reseal';
+export { secretsEqual } from './secret-compare';
 export { deriveSubkey, resetSubkeyCache, SUBKEY_PURPOSES, type SubkeyPurpose } from './subkey';
 export { signTicket, type TicketCheck, type TicketFields, verifyTicket } from './ticket';

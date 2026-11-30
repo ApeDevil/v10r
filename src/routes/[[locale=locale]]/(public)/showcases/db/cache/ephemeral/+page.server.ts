@@ -72,8 +72,8 @@ export const actions: Actions = {
 		try {
 			const result = await checkRateLimit(ipLimitKey(locals.clientIp ?? getClientAddress()));
 			return { success: true, rateLimit: result };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Rate limit check failed.' });
+		} catch {
+			return fail(500, { message: 'Rate limit check failed.' });
 		}
 	},
 };

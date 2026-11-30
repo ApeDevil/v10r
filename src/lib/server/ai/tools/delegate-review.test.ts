@@ -14,7 +14,7 @@ import {
 	type PreparedExternalOperation,
 } from '#lib/server/external-operations/index.ts';
 import { agentDelegation } from '../capabilities/agent-delegation';
-import { isApprovalSentinel } from '../proposals/approval-boundary';
+import { approvalRequestOf } from '../proposals/approval-boundary';
 import { createDelegateReviewTool, type DelegationTurnContext, unconfiguredDelegation } from './delegate-review';
 
 const disclosure: ExternalDisclosureDraft = {
@@ -83,7 +83,13 @@ describe('delegate_architecture_review', () => {
 	it('stashes the prepared operation and answers the approval sentinel — never executes', async () => {
 		const { ctx, calls, stash } = context();
 		const output = await run(ctx, stash);
-		expect(isApprovalSentinel(output)).toBe(true);
+		expect(approvalRequestOf({ toolName: 'delegate_architecture_review', toolCallId: 'c', output }, 'user-1')).toBe(
+			output,
+		);
+		// Issued for this user only.
+		expect(
+			approvalRequestOf({ toolName: 'delegate_architecture_review', toolCallId: 'c', output }, 'user-2'),
+		).toBeNull();
 		expect((output as { action: string }).action).toContain('https://reviews.example');
 		expect(calls).toEqual({ prepare: 1, execute: 0 });
 		const prepared = stash.get('c');

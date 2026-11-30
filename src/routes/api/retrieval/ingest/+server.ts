@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { safeParse } from 'valibot';
 import { checkDocumentLimit } from '#lib/server/db/retrieval/limits.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { MAX_AI_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
@@ -59,7 +60,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 		return apiCreated(result);
 	} catch (err) {
-		console.error('[api:retrieval:ingest] Error:', err instanceof Error ? err.message : err);
+		console.error('[api:retrieval:ingest] Error:', describeFailure(err));
 		if (err instanceof RetrievalError) {
 			return apiError(retrievalErrorToStatus(err.kind), err.kind, err.message);
 		}

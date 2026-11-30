@@ -11,6 +11,7 @@
  * limit without pretending to be shared.
  */
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 const localCounts = new Map<string, { count: number; day: string }>();
 
@@ -35,10 +36,7 @@ export async function takeDailyQuota(sourceId: string, limit: number, now: Date 
 			if (count === 1) await redis.expire(key, 2 * 24 * 60 * 60);
 			return count <= limit;
 		} catch (err) {
-			console.error(
-				`[name-check] quota counter unreadable for ${sourceId}, allowing:`,
-				err instanceof Error ? err.name : err,
-			);
+			console.error(`[name-check] quota counter unreadable for ${sourceId}, allowing:`, describeFailure(err));
 			return true;
 		}
 	}

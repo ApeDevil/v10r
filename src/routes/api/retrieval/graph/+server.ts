@@ -1,10 +1,11 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { Neo4jError, safeGraphMessage } from '#lib/server/graph/errors.ts';
-import { getAllRetrievalEntities } from '#lib/server/graph/retrieval/queries.ts';
 import { READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW } from '#lib/server/http/config.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
+import { readRetrievalGraph } from '#lib/server/retrieval/graph-views.ts';
 import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:retrieval:graph', READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW);
@@ -20,7 +21,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 	if (!success) return rateLimitResponse(reset);
 
 	try {
-		const data = await getAllRetrievalEntities([user.id, SYSTEM_DOCS_USER_ID]);
+		const data = await readRetrievalGraph([user.id, SYSTEM_DOCS_USER_ID]);
 		return apiOk(data);
 	} catch (err) {
 		if (err instanceof Neo4jError) {
@@ -28,7 +29,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 			// property names). Mirrors safeDbMessage() on the Postgres path.
 			return apiError(err.toStatus(), 'graph_error', safeGraphMessage(err.kind));
 		}
-		console.error('[api:retrieval:graph] Error:', err instanceof Error ? err.message : err);
+		console.error(`[api:retrieval:graph] failed ${describeFailure(err)}`);
 		return apiError(500, 'graph_failed', 'Failed to load graph data.');
 	}
 };

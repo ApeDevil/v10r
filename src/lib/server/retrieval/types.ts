@@ -76,6 +76,12 @@ export interface IngestableDocument {
 	sourcePath?: string;
 	sourceType?: DocumentSource;
 	userId?: string;
+	/**
+	 * Asked just before the ingest publishes the copy: false means the source was withdrawn
+	 * while it was being derived (a Desk file unpinned or deleted), and the copy is retired
+	 * instead of published. Omit for a source that cannot be withdrawn mid-ingest.
+	 */
+	stillWanted?: () => Promise<boolean>;
 }
 
 /** Result from ingestion */

@@ -129,12 +129,12 @@ async function proposeThroughTurn(
 	const toolCallId = `call-${crypto.randomUUID()}`;
 	const output = await tool.execute(args, { toolCallId, messages } as never);
 	const results = [{ toolCallId, toolName, input: args, output }];
-	const draft = externalProposalOf(results, state.externalOperations);
+	const draft = externalProposalOf(results, state.externalOperations, userId);
 	if (draft.kind !== 'one') return { mounted, lane, proposalId: null, output };
 	const proposal = await createProposal({
 		conversationId,
 		messageId,
-		payload: collectApprovalRequests(results).steps,
+		payload: collectApprovalRequests(results, userId).steps,
 		externalOperation: externalOperationRecord(draft.prepared),
 	});
 	return { mounted, lane, proposalId: proposal.id, output, prepared: draft.prepared };

@@ -57,6 +57,19 @@ export async function listDocumentOrigins(ids: string[], userId: string) {
 		.where(and(inArray(document.id, ids), eq(document.userId, userId)));
 }
 
+/**
+ * Documents of these owners that are retired with their graph cleanup still open: every graph
+ * read takes them so a pending cleanup never shows retired content (partial index, small).
+ */
+export async function listGraphRetiredDocumentIds(ownerIds: readonly string[]): Promise<string[]> {
+	if (ownerIds.length === 0) return [];
+	const rows = await db
+		.select({ id: document.id })
+		.from(document)
+		.where(and(inArray(document.userId, [...ownerIds]), eq(document.graphMirror, 'pending_removal')));
+	return rows.map((r) => r.id);
+}
+
 /** List all active `source = 'desk'` documents (the deskbot corpus) for sync reconciliation. */
 export async function listDeskRetrievalDocs() {
 	return db

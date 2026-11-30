@@ -28,6 +28,7 @@ import type {
 } from '#lib/name-check/report.ts';
 import type { NameCheckQueryOutput } from '#lib/schemas/name-check.ts';
 import { definePolicy, readThrough } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { type Deadline, DeadlineExceededError } from '#lib/server/http/deadline.ts';
 import { type Bulkhead, defineBreaker, defineBulkhead, ResilienceError } from '#lib/server/resilience/index.ts';
 import {
@@ -220,7 +221,7 @@ async function runSource(
 		}
 		// The error's name, never its message: messages can carry the URL, and the URL
 		// carries the name.
-		console.error(`[name-check] ${source.id} → ${status} (${err instanceof Error ? err.name : typeof err})`);
+		console.error(`[name-check] ${source.id} → ${status} ${describeFailure(err)}`);
 		return { coverage: row(status), matches: [] };
 	}
 }

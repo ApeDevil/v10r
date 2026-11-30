@@ -81,11 +81,3 @@ export function computePercentage(used: number, limit: number): number {
 	if (limit <= 0) return 0;
 	return Math.round((used / limit) * 1000) / 10;
 }
-
-export function sanitizeError(err: unknown): string {
-	if (!(err instanceof Error)) return 'Unknown error';
-	return err.message
-		.replace(/postgres(ql)?:\/\/[^\s]+/gi, '[redacted]')
-		.replace(/https?:\/\/[^\s]*(?:key|token|secret|password|auth)[^\s]*/gi, '[redacted]')
-		.replace(/\b[A-Za-z0-9+/=]{40,}\b/g, '[redacted]');
-}

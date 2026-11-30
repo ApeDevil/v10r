@@ -6,7 +6,7 @@ import {
 	batchCreateHasChild,
 	batchCreateNextChunk,
 	storeDocumentGraph,
-} from '#lib/server/graph/retrieval/mutations.ts';
+} from '#lib/server/graph/index.ts';
 import type { RawChunk } from '../types';
 import type { ExtractionResult } from './entity-extract';
 
@@ -61,11 +61,13 @@ export async function storeChunkStructure(
  * Links entities to their source chunks via MENTIONS edges.
  */
 export async function storeEntitiesAndRelationships(
+	documentId: string,
 	extraction: ExtractionResult,
 	chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }>,
 	ownerId: string,
 ): Promise<{ entityCount: number; relationshipCount: number }> {
 	return storeDocumentGraph(
+		documentId,
 		extraction.entities,
 		extraction.relationships.map((r) => ({
 			sourceName: r.source,

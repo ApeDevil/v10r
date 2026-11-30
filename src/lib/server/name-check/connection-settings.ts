@@ -12,6 +12,7 @@ import { type getAuditContext, recordAuditEvent } from '#lib/server/admin/index.
 import { classifyDbError } from '#lib/server/db/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { removeNameSourceSecret, saveNameSourceConnection } from '#lib/server/db/name-check/source-connections.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { EncryptionError, encryptAesGcm, getEncryptionKeyRing } from '#lib/server/security/index.ts';
 import type { NameSourceVendor } from '#lib/types/db-enums.ts';
 import { type NameSourceTestResult, testNameSourceConnection } from './connection-test';
@@ -48,7 +49,7 @@ async function audit(actor: Actor, action: string, vendor: NameSourceVendor, det
 		await recordAuditEvent({ ...actor, action, targetType: 'name_source_connection', targetId: vendor, detail });
 		return true;
 	} catch (err) {
-		console.error(`[name-check/connection-settings] audit failed for ${action}`, err);
+		console.error(`[name-check/connection-settings] audit failed for ${action}`, describeFailure(err));
 		return false;
 	}
 }

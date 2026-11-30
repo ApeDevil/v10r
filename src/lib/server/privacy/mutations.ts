@@ -44,8 +44,10 @@
  *   attribution to a since-deleted admin does not.
  *
  * Postgres CASCADE does not reach Neo4j, so the retrieval graph mirror (the user's
- * :Chunk/:Entity nodes) is swept separately. The graph sweep is best-effort:
- * an Aura outage must not block the authoritative relational erasure.
+ * :Chunk/:Entity nodes) is swept separately, and FIRST: erasure fails closed (Stage 8A, R-1).
+ * When the graph is configured and the sweep fails, nothing is deleted and the caller answers
+ * 503 (`GraphErasureUnavailableError`) — deleting the relational rows first would erase the only
+ * record of what the graph still holds for this person. Retrying is safe: both halves are idempotent.
  */
 
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
@@ -59,7 +61,7 @@ import { post } from '#lib/server/db/schema/blog/post.ts';
 import { imageAsset } from '#lib/server/db/schema/showcase/image-metadata.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { eraseSubmitterFeedback } from '#lib/server/feedback/index.ts';
-import { deleteUserGraph } from '#lib/server/graph/retrieval/mutations.ts';
+import { deleteUserGraph, graphConfigured } from '#lib/server/graph/index.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
 import { BUCKET, s3 } from '#lib/server/store/index.ts';
 
@@ -68,6 +70,19 @@ import { BUCKET, s3 } from '#lib/server/store/index.ts';
  * reassigned rather than destroyed. Thrown from inside the transaction, so nothing is
  * deleted. Call sites map this to 409 — it is a resolvable configuration state, not a bug.
  */
+/**
+ * The retrieval graph could not be erased (Neo4j unreachable), so the erasure did not start.
+ * Nothing was deleted; call sites map this to 503 and the user retries.
+ */
+export class GraphErasureUnavailableError extends Error {
+	readonly code = 'erasure_unavailable';
+
+	constructor(message = 'Account deletion is temporarily unavailable. Nothing was deleted; please try again later.') {
+		super(message);
+		this.name = 'GraphErasureUnavailableError';
+	}
+}
+
 export class SoleAdminBlockedError extends Error {
 	readonly code = 'sole_admin_blocked';
 
@@ -123,6 +138,18 @@ async function sweepUserObjects(userId: string): Promise<void> {
 }
 
 export async function deleteUserData(userId: string): Promise<void> {
+	// The retrieval graph goes first and its failure stops the erasure: once the user row is
+	// gone, nothing durable would remember that this owner's Neo4j data still exists. A
+	// failure here leaves the account intact, so the erasure can simply be retried.
+	if (graphConfigured()) {
+		try {
+			await deleteUserGraph(userId);
+		} catch (err) {
+			console.error(`[privacy] Neo4j graph sweep failed; erasure not started ${describeFailure(err)}`);
+			throw new GraphErasureUnavailableError();
+		}
+	}
+
 	// Order matters: object keys live in rows that the cascade is about to erase.
 	await sweepUserObjects(userId);
 
@@ -150,10 +177,4 @@ export async function deleteUserData(userId: string): Promise<void> {
 
 		await tx.delete(user).where(eq(user.id, userId));
 	});
-
-	try {
-		await deleteUserGraph(userId);
-	} catch (err) {
-		console.error(`[privacy] Neo4j graph sweep failed during user erasure ${describeFailure(err)}`);
-	}
 }

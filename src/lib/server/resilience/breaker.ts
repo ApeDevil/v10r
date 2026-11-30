@@ -42,6 +42,7 @@
  * wait on a lock.
  */
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 export interface BreakerPolicy {
 	/** Key namespace, and the prefix on every log line. One per dependency class. */
@@ -113,7 +114,10 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 		try {
 			await redis.set(openKey(subject), retryAt, { ex: openForSeconds });
 		} catch (err) {
-			console.error(`[resilience:breaker] ${policy.name} could not record open state for ${subject}:`, err);
+			console.error(
+				`[resilience:breaker] ${policy.name} could not record open state for ${subject}:`,
+				describeFailure(err),
+			);
 		}
 	}
 
@@ -127,7 +131,7 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 				if (retryAt === null || retryAt === undefined) return { open: false, retryAt: null };
 				return Date.now() < retryAt ? { open: true, retryAt } : { open: false, retryAt: null };
 			} catch (err) {
-				console.error(`[resilience:breaker] ${policy.name} could not read state for ${subject}:`, err);
+				console.error(`[resilience:breaker] ${policy.name} could not read state for ${subject}:`, describeFailure(err));
 				// Fall through to the local mirror rather than reporting "closed" — see the
 				// module comment on which way an unreadable breaker should fail.
 			}
@@ -160,7 +164,10 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 					// would make a steady trickle look like a burst and eventually trip.
 					if (count === 1) await redis.expire(failKey(subject), window);
 				} catch (err) {
-					console.error(`[resilience:breaker] ${policy.name} could not count failure for ${subject}:`, err);
+					console.error(
+						`[resilience:breaker] ${policy.name} could not count failure for ${subject}:`,
+						describeFailure(err),
+					);
 					count = countLocally(localKey(subject), window);
 				}
 			} else {
@@ -182,7 +189,10 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 			try {
 				await redis.del(failKey(subject));
 			} catch (err) {
-				console.error(`[resilience:breaker] ${policy.name} could not clear failures for ${subject}:`, err);
+				console.error(
+					`[resilience:breaker] ${policy.name} could not clear failures for ${subject}:`,
+					describeFailure(err),
+				);
 			}
 		},
 
@@ -194,7 +204,7 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 				await redis.del(openKey(subject));
 				await redis.del(failKey(subject));
 			} catch (err) {
-				console.error(`[resilience:breaker] ${policy.name} could not reset ${subject}:`, err);
+				console.error(`[resilience:breaker] ${policy.name} could not reset ${subject}:`, describeFailure(err));
 			}
 		},
 	};

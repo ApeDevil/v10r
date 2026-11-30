@@ -74,8 +74,8 @@ import { checkConversationLimit } from './conversation-quota';
 import { surfaceGraphsFromHistory } from './generative-ui/surface-history.ts';
 import { composeTurn, PROFILES, type TurnComposition, type TurnInput } from './profile';
 import {
+	approvalRequestOf,
 	collectApprovalRequests,
-	isApprovalSentinel,
 	riskTierOf,
 	stoppedAtApproval,
 	toCardSteps,
@@ -611,9 +611,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							abortSignal: modelCallSignal(cancellation, input.deadline),
 							// Net for Groq/llama emitting a tool call as plain text (`<function=…>`).
 							// Suppresses the raw markup so the user never reads it; the turn degrades
-							// to empty instead of leaking syntax. See `tool-leak-guard.ts`.
+							// to empty instead of leaking syntax. See `tool-leak-guard.ts`. The log keeps
+							// only the size: the suppressed text is model output and can echo tool arguments.
 							experimental_transform: createToolLeakGuard((lead) =>
-								console.warn(`[ai:chat:chatbot] suppressed textual tool-call leak: ${lead}…`),
+								console.warn(`[ai:chat:chatbot] suppressed textual tool-call leak chars=${lead.length}`),
 							),
 							onStepStart: () => {
 								stepsStarted++;
@@ -918,10 +919,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					// then stream the card. `stopWhen` ends the loop after this step, so a turn has
 					// at most one proposal; a second request would only ever come from a step the
 					// loop already stopped before.
-					const approval = collectApprovalRequests(results);
+					const approval = collectApprovalRequests(results, userId);
 					// An external operation is approved on its own, with its binding written beside
 					// the proposal (`agent_external_operation`) in the same transaction.
-					const external = externalProposalOf(results, deskComposition.state.externalOperations);
+					const external = externalProposalOf(results, deskComposition.state.externalOperations, userId);
 					let proposalPersisted = approval.steps.length === 0;
 					if (external.kind === 'refused' && !harnessMetadata.proposal) {
 						harnessMetadata.proposalError = { message: external.message };
@@ -994,7 +995,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					for (const tr of results) {
 						const output = tr.output && typeof tr.output === 'object' ? (tr.output as Record<string, unknown>) : {};
 						const hasError = 'error' in output;
-						const sentinel = isApprovalSentinel(tr.output);
+						const sentinel = approvalRequestOf(tr, userId) !== null;
 						const orphanedSentinel = !proposalPersisted && sentinel;
 						recorder.tool({
 							toolCallId: tr.toolCallId,
@@ -1037,7 +1038,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							// branch (which already guards at the chatbot stream), so without this a
 							// Groq-routed desk turn leaks raw tool-call markup into the UI.
 							experimental_transform: createToolLeakGuard((lead) =>
-								console.warn(`[ai:chat:desk] suppressed textual tool-call leak: ${lead}…`),
+								console.warn(`[ai:chat:desk] suppressed textual tool-call leak chars=${lead.length}`),
 							),
 							...(hasDeskTools
 								? {

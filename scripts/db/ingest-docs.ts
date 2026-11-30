@@ -200,13 +200,11 @@ function buildDocFile(absPath: string): DocFile | null {
 
 	const parts = sourcePath.split('/');
 	const sectionDir = parts[1];
+	// `pattern-library` is generated from the registry and stays out (`PATTERN_PAGES_DOCS_PATH`,
+	// retrieval/config.ts):
+	// the delete-not-seen reconcile below retires the copies an earlier run embedded.
 	const section =
-		sectionDir === 'foundation' ||
-		sectionDir === 'blueprint' ||
-		sectionDir === 'stack' ||
-		sectionDir === 'pattern-library'
-			? sectionDir
-			: null;
+		sectionDir === 'foundation' || sectionDir === 'blueprint' || sectionDir === 'stack' ? sectionDir : null;
 	if (!section) return null;
 
 	const raw = readFileSync(absPath, 'utf8');
@@ -392,10 +390,11 @@ async function insertDoc(doc: KeyedDoc): Promise<number> {
 	const totalTokens = parents.reduce((s, p) => s + p.tokenCount, 0) + children.reduce((s, c) => s + c.tokenCount, 0);
 	await db.execute(sql`
 		INSERT INTO retrieval.document (
-			id, user_id, title, source, source_uri, status, total_chunks, total_tokens, content_hash, derivation_key
+			id, user_id, title, source, source_uri, status, total_chunks, total_tokens, content_hash, derivation_key,
+			graph_mirror
 		)
 		VALUES (${docId}, ${SYSTEM_DOCS_USER_ID}, ${doc.title}, 'docs', ${doc.docsPath}, 'ready',
-			${totalChunks}, ${totalTokens}, ${doc.rawHash}, ${doc.derivationKey})
+			${totalChunks}, ${totalTokens}, ${doc.rawHash}, ${doc.derivationKey}, 'skipped')
 	`);
 
 	// Parents: section-level context containers — no embedding, no prefix. They surface
@@ -502,7 +501,7 @@ async function main() {
 		}
 		chunks += n;
 		if (prior) {
-			// Retire the prior version the way the app's `deleteDocument` does: tombstone the
+			// Retire the prior version the way the app's `retireDocuments` does: tombstone the
 			// document, drop its chunks now (they are the bulk of the bytes and leave the HNSW
 			// index with them). The `retrieval-trash` sweep removes the tombstone later.
 			await retireDocument(prior.id);

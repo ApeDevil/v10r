@@ -25,6 +25,23 @@ export const documentSourceEnum = retrievalSchema.enum('document_source', [
 
 export const documentStatusEnum = retrievalSchema.enum('document_status', ['pending', 'processing', 'ready', 'error']);
 
+/**
+ * The document's Neo4j representation, tracked apart from the ingest `status` because the two
+ * stores never share a transaction (Postgres is the authority, Neo4j a derived mirror).
+ * - `skipped`: never mirrored (a corpus with no graph consumer, e.g. `desk`).
+ * - `written` / `failed`: mirrored, or a mirror attempt failed part-way (it may have left data).
+ * - `pending_removal`: the document is retired and its graph data is an open cleanup obligation.
+ * - `removed`: cleanup ran and a read-back found nothing of this document left.
+ * Null = recorded before this column existed: treated as possibly mirrored.
+ */
+export const documentGraphMirrorEnum = retrievalSchema.enum('document_graph_mirror', [
+	'skipped',
+	'written',
+	'failed',
+	'pending_removal',
+	'removed',
+]);
+
 export const document = retrievalSchema.table(
 	'document',
 	{
@@ -47,6 +64,7 @@ export const document = retrievalSchema.table(
 		// are current while a recomputed key matches; a content hash alone misses a chunker or
 		// embedding-model change. Null = derived before keys existed, i.e. stale.
 		derivationKey: text('derivation_key'),
+		graphMirror: documentGraphMirrorEnum('graph_mirror'),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -56,5 +74,7 @@ export const document = retrievalSchema.table(
 		index('document_status_idx').on(table.status),
 		index('document_content_hash_idx').on(table.contentHash),
 		index('document_active_idx').on(table.createdAt).where(sql`deleted_at IS NULL`),
+		// The open cleanup obligations: small, and the retirement sweep reads nothing else.
+		index('document_graph_pending_idx').on(table.id).where(sql`graph_mirror = 'pending_removal'`),
 	],
 );

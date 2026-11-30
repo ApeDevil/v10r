@@ -11,6 +11,7 @@
  * same question again is answered without a second embedding.
  */
 
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
 import {
 	contextChunkCut,
@@ -19,13 +20,7 @@ import {
 	retrieve,
 } from '#lib/server/retrieval/index.ts';
 import type { GroundingItem } from '#lib/types/turn-trace.ts';
-import {
-	type AssistantCapability,
-	catalogSink,
-	describeError,
-	type TurnInput,
-	type TurnState,
-} from '../profile/profile';
+import { type AssistantCapability, catalogSink, type TurnInput, type TurnState } from '../profile/profile';
 import { createSearchDocsTool } from '../tools/search-docs';
 import { chunkPlace } from './chunk-place';
 import { pageSeededQuery } from './site-awareness';
@@ -91,7 +86,7 @@ export const projectDocs: AssistantCapability = {
 					: await retrieve(query, { ...options, embeddingConnection: turn.embeddingConnection });
 		} catch (err) {
 			return {
-				source: { id: 'project-docs', ran: false, error: describeError(err), pool, cutoff, items: [] },
+				source: { id: 'project-docs', ran: false, error: describeFailure(err), pool, cutoff, items: [] },
 				blocks: [],
 			};
 		}

@@ -16,7 +16,10 @@ remediation by consequence. **Slice 7 is accepted** (`9db8eae`).
 **Slice 8 is built** ([slice-8.md](./slice-8.md)): the P0 provider-error logging correction (fixed on the branch, not
 released), evidence attribution corrections, platform-wide inventories, the cross-layer correspondence matrix, a
 target ontology and a reconciliation plan. It stops at the inventory and target-architecture checkpoint: remediation,
-schema changes, a merge or a deploy each wait for ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
+schema changes, a merge or a deploy each wait for ApeDevil's word. **Slice 8 is accepted** and **Stage 8A is built**
+([stage-8a.md](./stage-8a.md)): the R-1 retrieval lifecycle and its reconciliation procedure, row 26 value checks and
+the unsafe-logging gate, R-3, A-1, S-4/S-5; stages 8B–8E are planned there and not started. The outcome section below
+is the review's finding, measured before Slice 1.
 
 ## Outcome
 
@@ -57,6 +60,8 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-8-inventory/](./slice-8-inventory/README.md) | Slice 8: persistence, server and AI, retrieval and Neo4j, frontend, native controls and colors inventories (observed / inferred / proposed) |
 | [live-checks.md](./live-checks.md) | Slice 5: the read-only live-check procedure for MCP 3D, MCP authorization and A2A, and the recorded runs |
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
+| [stage-8a.md](./stage-8a.md) | Stage 8A: R-1 lifecycle, schema change for review, R-3, row 26 value checks and gate, A-1, S-4/S-5, P-4–P-6 review, verification, dispositions of every Slice 8 finding, the 8B–8E backlog |
+| [neo4j-reconciliation.md](./neo4j-reconciliation.md) | Stage 8A: the R-1 retrieval graph reconciliation procedure (inventory, dry run, digest-bound apply, verification, recovery) and its local rehearsal |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |
 | [presentation.html](./presentation.html) | H. Interactive review presentation (self-contained) |
 

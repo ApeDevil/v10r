@@ -23,6 +23,7 @@ vi.mock('#lib/server/db/index.ts', async () => {
 const { searchContextual } = await import('./contextual');
 const { searchParentChild } = await import('./parent-child');
 const { db } = await import('#lib/server/db/index.ts');
+const { SYSTEM_DOCS_USER_ID } = await import('../config');
 
 const OWNER = makeUser({ id: 'user-scope' });
 const OTHER = makeUser({ id: 'user-other' });
@@ -36,13 +37,19 @@ function vectorAlong(axis: number, lean = 0): number[] {
 }
 const QUERY = vectorAlong(0);
 
-async function seed(id: string, userId: string, source: 'desk' | 'upload', deletedAt: Date | null = null) {
+async function seed(
+	id: string,
+	userId: string,
+	source: 'desk' | 'upload' | 'docs',
+	deletedAt: Date | null = null,
+	sourceUri?: string,
+) {
 	await db.insert(document).values({
 		id: `doc_${id}`,
 		userId,
 		title: `Doc ${id}`,
 		source,
-		sourceUri: source === 'desk' ? `desk_file_${id}` : null,
+		sourceUri: sourceUri ?? (source === 'desk' ? `desk_file_${id}` : null),
 		contentHash: `h_${id}`,
 		status: 'ready',
 		deletedAt,
@@ -86,6 +93,9 @@ describe('sourceScope in the tier SQL', () => {
 		await seed('upload', OWNER.id, 'upload');
 		await seed('gone', OWNER.id, 'desk', new Date());
 		await seed('foreign', OTHER.id, 'desk');
+		await db.insert(user).values(makeUser({ id: SYSTEM_DOCS_USER_ID }));
+		await seed('guide', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/blueprint/state');
+		await seed('pattern', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/pattern-library/sveltekit-hooks');
 	});
 	afterAll(async () => {
 		await testClient?.close();
@@ -121,5 +131,20 @@ describe('sourceScope in the tier SQL', () => {
 		const hits = await searchParentChild(QUERY, 10, OWNER.id, 'desk');
 		const docs = new Set(hits.map((h) => h.documentId));
 		expect(docs).toEqual(new Set(['doc_desk1', 'doc_desk2']));
+	});
+
+	it('the system docs corpus never returns a generated pattern page an older ingest left behind (R-3)', async () => {
+		for (const hits of [
+			await searchContextual('budget total', QUERY, 10, SYSTEM_DOCS_USER_ID),
+			await searchParentChild(QUERY, 10, SYSTEM_DOCS_USER_ID),
+		]) {
+			expect(new Set(hits.map((h) => h.documentId))).toEqual(new Set(['doc_guide']));
+		}
+	});
+
+	it('a user document at a pattern-looking path is not affected', async () => {
+		await seed('lookalike', OWNER.id, 'upload', null, '/docs/pattern-library/mine');
+		const hits = await searchContextual('budget total', QUERY, 20, OWNER.id);
+		expect(hits.map((h) => h.documentId)).toContain('doc_lookalike');
 	});
 });

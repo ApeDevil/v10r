@@ -3,12 +3,14 @@
  */
 
 import type { LanguageModel } from 'ai';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { getActiveProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { contentHash, derivationKey } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
+import { recordGraphMirror } from '#lib/server/db/retrieval/mutations.ts';
 import { chunk, document } from '#lib/server/db/schema/retrieval/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { graphConfigured } from '#lib/server/graph/index.ts';
 import type { IngestEvent, IngestStepEvent, IngestStepId, IngestStepStatus } from '#lib/types/ingest-pipeline.ts';
 import type { ChunkLevel } from '#lib/types/turn-trace.ts';
 import { chunkDocument } from '../chunk';
@@ -24,7 +26,8 @@ import {
 import { generateEmbeddings } from '../embed';
 import { RetrievalError } from '../errors';
 import { chunkingInput } from '../plan';
-import type { IngestableDocument, IngestResult } from '../types';
+import { retireDocuments, settleGraphCleanup } from '../retirement';
+import type { DocumentSource, IngestableDocument, IngestResult } from '../types';
 import { addContextPrefixes } from './contextual-prep';
 import { extractEntitiesFromSections } from './entity-extract';
 import { storeChunkStructure, storeEntitiesAndRelationships } from './graph-store';
@@ -48,6 +51,16 @@ function emit(
  * as separate inputs, so this moves only when THIS file changes what it writes.
  */
 const INGEST_TRANSFORM = 'retrieval-ingest@1';
+
+/**
+ * Corpora written to Neo4j. A graph representation needs a consumer: tier 3 and the graph
+ * views read user uploads and the API/text corpora. The Desk profile retrieves with tiers 1–2
+ * only, so Desk files are never mirrored (`graph_mirror = 'skipped'`).
+ */
+const GRAPH_CORPORA: ReadonlySet<DocumentSource> = new Set(['upload', 'web', 'text', 'api']);
+
+/** The ingest was overtaken: its document was retired, or its source withdrawn, mid-flight. */
+class IngestWithdrawn extends Error {}
 
 /** Everything the stored rows are derived from, resolved once before any write. */
 interface IngestPlan {
@@ -116,15 +129,18 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 	const insertStart = performance.now();
 	const documentId = `doc_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
 
+	const source = doc.sourceType ?? 'text';
+	const mirrored = GRAPH_CORPORA.has(source) && graphConfigured();
 	await db.insert(document).values({
 		id: documentId,
 		userId: ownerId,
 		title: doc.title,
-		source: doc.sourceType ?? 'text',
+		source,
 		sourceUri: doc.sourcePath ?? null,
 		status: 'processing',
 		contentHash: documentHash,
 		derivationKey: plan.derivationKey,
+		graphMirror: mirrored ? null : 'skipped',
 	});
 	emit(onEvent, 'insert', 'done', {
 		durationMs: Math.round(performance.now() - insertStart),
@@ -218,70 +234,88 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			});
 		}
 
-		const BATCH_SIZE = 50;
-		for (let i = 0; i < allChunks.length; i += BATCH_SIZE) {
-			const batch = allChunks.slice(i, i + BATCH_SIZE);
-			await db.insert(chunk).values(batch).onConflictDoNothing();
-		}
-
 		const totalTokens = allChunks.reduce((sum, c) => sum + c.tokenCount, 0);
-		await db
-			.update(document)
-			.set({
-				status: 'ready',
-				totalChunks: allChunks.length,
-				totalTokens,
-				updatedAt: new Date(),
-			})
-			.where(eq(document.id, documentId));
+		// Publish only a copy that is still wanted and still live. The chunks and the publish
+		// commit together, conditional on the document being live: a source withdrawn or a
+		// document retired while this ingest ran never becomes retrievable, not even briefly,
+		// and a retirement that races the commit waits on the row lock and then takes it.
+		if (doc.stillWanted && !(await doc.stillWanted())) throw new IngestWithdrawn();
+		const BATCH_SIZE = 50;
+		await db.transaction(async (tx) => {
+			const published = await tx
+				.update(document)
+				.set({
+					status: 'ready',
+					totalChunks: allChunks.length,
+					totalTokens,
+					updatedAt: new Date(),
+				})
+				.where(and(eq(document.id, documentId), isNull(document.deletedAt)))
+				.returning({ id: document.id });
+			if (published.length === 0) throw new IngestWithdrawn();
+			for (let i = 0; i < allChunks.length; i += BATCH_SIZE) {
+				await tx
+					.insert(chunk)
+					.values(allChunks.slice(i, i + BATCH_SIZE))
+					.onConflictDoNothing();
+			}
+		});
 		emit(onEvent, 'pg_upsert', 'done', {
 			durationMs: Math.round(performance.now() - pgStart),
 			detail: { chunks: allChunks.length, totalTokens },
 		});
 
-		// 6. Store chunk structure in Neo4j
+		// 6. Store chunk structure in Neo4j (only for a corpus with a graph consumer)
 		let entityCount = 0;
-		try {
-			emit(onEvent, 'graph_mirror', 'active');
-			const mirrorStart = performance.now();
-			await storeChunkStructure(documentId, parents, contextualizedChildren, ownerId);
-			emit(onEvent, 'graph_mirror', 'done', {
-				durationMs: Math.round(performance.now() - mirrorStart),
-				detail: { parents: parents.length, children: contextualizedChildren.length },
-			});
+		if (mirrored)
+			try {
+				emit(onEvent, 'graph_mirror', 'active');
+				const mirrorStart = performance.now();
+				await storeChunkStructure(documentId, parents, contextualizedChildren, ownerId);
+				emit(onEvent, 'graph_mirror', 'done', {
+					durationMs: Math.round(performance.now() - mirrorStart),
+					detail: { parents: parents.length, children: contextualizedChildren.length },
+				});
 
-			// 7. Extract entities from parent chunks and store in Neo4j
-			emit(onEvent, 'entity_extract', 'active');
-			const entStart = performance.now();
-			const extraction = await extractEntitiesFromSections(
-				parents.map((p) => p.content),
-				chatModel,
-			);
+				// 7. Extract entities from parent chunks and store in Neo4j
+				emit(onEvent, 'entity_extract', 'active');
+				const entStart = performance.now();
+				const extraction = await extractEntitiesFromSections(
+					parents.map((p) => p.content),
+					chatModel,
+				);
 
-			const chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }> = [];
-			for (const child of contextualizedChildren) {
-				for (const entity of extraction.entities) {
-					if (child.content.toLowerCase().includes(entity.name.toLowerCase())) {
-						chunkEntityMap.push({
-							chunkPgId: child.id,
-							entityName: entity.name,
-							confidence: 0.8,
-						});
+				const chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }> = [];
+				for (const child of contextualizedChildren) {
+					for (const entity of extraction.entities) {
+						if (child.content.toLowerCase().includes(entity.name.toLowerCase())) {
+							chunkEntityMap.push({
+								chunkPgId: child.id,
+								entityName: entity.name,
+								confidence: 0.8,
+							});
+						}
 					}
 				}
-			}
 
-			const graphResult = await storeEntitiesAndRelationships(extraction, chunkEntityMap, ownerId);
-			entityCount = graphResult.entityCount;
-			emit(onEvent, 'entity_extract', 'done', {
-				durationMs: Math.round(performance.now() - entStart),
-				detail: { entities: entityCount, relationships: extraction.relationships.length },
-			});
-		} catch (err) {
-			// Graph storage is non-critical — log and continue
-			// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
-			console.error(`[retrieval:ingest] Neo4j storage failed ${describeFailure(err)}`);
-			emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
+				const graphResult = await storeEntitiesAndRelationships(documentId, extraction, chunkEntityMap, ownerId);
+				entityCount = graphResult.entityCount;
+				emit(onEvent, 'entity_extract', 'done', {
+					durationMs: Math.round(performance.now() - entStart),
+					detail: { entities: entityCount, relationships: extraction.relationships.length },
+				});
+				await settleMirror(documentId, ownerId, 'written');
+			} catch (err) {
+				// Graph storage is non-critical for answering, but its outcome is recorded: a failed
+				// write may have left data behind, and retirement must still find and remove it.
+				// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
+				console.error(`[retrieval:ingest] Neo4j storage failed ${describeFailure(err)}`);
+				emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
+				emit(onEvent, 'entity_extract', 'skipped');
+				await settleMirror(documentId, ownerId, 'failed');
+			}
+		else {
+			emit(onEvent, 'graph_mirror', 'skipped');
 			emit(onEvent, 'entity_extract', 'skipped');
 		}
 
@@ -299,9 +333,14 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 
 		return result;
 	} catch (err) {
-		// Mark document as errored AND remove any partial chunks. Retrieval scopes
-		// purely on chunk.user_id (no document status JOIN), so an errored doc must
-		// not leave embedded chunks behind — otherwise they'd be retrievable.
+		if (err instanceof IngestWithdrawn) {
+			// Overtaken: retire this copy through the one door (idempotent if it was retired
+			// already), which also removes the chunks written above.
+			await retireDocuments({ ownerId, documentId });
+			throw new RetrievalError('withdrawn', 'The source was withdrawn during ingestion');
+		}
+		// Mark document as errored AND remove any partial chunks: an errored document
+		// keeps no chunks (retrieval also reads only ready, live documents).
 		await db.delete(chunk).where(eq(chunk.documentId, documentId));
 		await db
 			.update(document)
@@ -315,4 +354,13 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 
 		throw err;
 	}
+}
+
+/**
+ * Record the graph write's outcome. If the document was retired while the graph was being
+ * written, the write may have landed after a cleanup ran: the obligation is reopened and
+ * settled again here, so a slow ingest cannot leave retired content in the graph.
+ */
+async function settleMirror(documentId: string, ownerId: string, outcome: 'written' | 'failed'): Promise<void> {
+	if (!(await recordGraphMirror(documentId, outcome))) await settleGraphCleanup(documentId, ownerId);
 }

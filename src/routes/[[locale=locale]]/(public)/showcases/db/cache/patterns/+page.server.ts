@@ -39,8 +39,8 @@ export const actions: Actions = {
 			const detail = await getEntryDetail(key);
 			if (!detail) return fail(404, { message: 'Key not found.' });
 			return { success: true, detail };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Inspect failed.' });
+		} catch {
+			return fail(500, { message: 'Inspect failed.' });
 		}
 	},
 

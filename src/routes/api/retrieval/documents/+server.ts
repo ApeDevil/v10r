@@ -1,4 +1,5 @@
 import { listDocuments } from '#lib/server/db/retrieval/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW } from '#lib/server/http/config.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { apiPaginated, parsePagination } from '#lib/server/http/pagination.ts';
@@ -21,7 +22,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 		const { items, total } = await listDocuments(user.id, pagination.offset, pagination.pageSize);
 		return apiPaginated(items, total, pagination);
 	} catch (err) {
-		console.error('[api:retrieval:documents] Error:', err instanceof Error ? err.message : err);
+		console.error('[api:retrieval:documents] Error:', describeFailure(err));
 		return apiError(500, 'list_failed', 'Failed to list documents.');
 	}
 };

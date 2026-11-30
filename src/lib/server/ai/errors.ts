@@ -94,8 +94,56 @@ export function classifyAiError(err: unknown): AiError {
 	return classified('unknown', status !== undefined ? String(status) : undefined);
 }
 
-/** The AI SDK names its errors `AI_<Name>`: a closed shape, safe to report (never the message). */
-const AI_SDK_TYPE = /^AI_[A-Za-z]{1,48}$/;
+/**
+ * The AI SDK's error names, listed (not matched by shape): a name is reported only when it is one
+ * of these AND the value is a real `AISDKError` (the SDK's own marker). The list is the installed
+ * SDK's; `errors.test.ts` fails when an upgrade adds or renames one.
+ */
+export const AI_SDK_ERROR_NAMES: ReadonlySet<string> = new Set([
+	'AI_APICallError',
+	'AI_DecisionRefusalError',
+	'AI_DecisionUnsupportedQuestionTypeError',
+	'AI_EmptyResponseBodyError',
+	'AI_ExtractionRefusalError',
+	'AI_ExtractionUnsupportedFieldTypeError',
+	'AI_InvalidArgumentError',
+	'AI_InvalidDataContentError',
+	'AI_InvalidMessageRoleError',
+	'AI_InvalidPromptError',
+	'AI_InvalidResponseDataError',
+	'AI_InvalidStreamPartError',
+	'AI_InvalidToolApprovalError',
+	'AI_InvalidToolApprovalSignatureError',
+	'AI_InvalidToolInputError',
+	'AI_JSONParseError',
+	'AI_LoadAPIKeyError',
+	'AI_LoadSettingError',
+	'AI_MessageConversionError',
+	'AI_MissingToolResultsError',
+	'AI_NoContentGeneratedError',
+	'AI_NoImageGeneratedError',
+	'AI_NoObjectGeneratedError',
+	'AI_NoOutputGeneratedError',
+	'AI_NoSpeechGeneratedError',
+	'AI_NoSuchModelError',
+	'AI_NoSuchProviderError',
+	'AI_NoSuchProviderReferenceError',
+	'AI_NoSuchToolError',
+	'AI_NoTranscriptGeneratedError',
+	'AI_NoTranslationGeneratedError',
+	'AI_NoVideoGeneratedError',
+	'AI_RetryError',
+	'AI_StreamAlreadyConsumedError',
+	'AI_StreamProviderError',
+	'AI_TooManyEmbeddingValuesForCallError',
+	'AI_ToolCallNotFoundForApprovalError',
+	'AI_ToolCallRepairError',
+	'AI_ToolChoiceViolationError',
+	'AI_TypeValidationError',
+	'AI_UIMessageStreamError',
+	'AI_UnsupportedFunctionalityError',
+	'AI_UnsupportedModelVersionError',
+]);
 
 /** What an AI failure may say in a log or a trace: the safe diagnostic plus the classified kind. */
 export interface AiDiagnostic extends ErrorDiagnostic {
@@ -106,7 +154,7 @@ export interface AiDiagnostic extends ErrorDiagnostic {
 
 /** The diagnostic of a provider / AI SDK failure, built from permitted fields only. */
 export function aiDiagnostic(err: unknown): AiDiagnostic {
-	const base = errorDiagnostic(err, (name, value) => AI_SDK_TYPE.test(name) && AISDKError.isInstance(value));
+	const base = errorDiagnostic(err, (name, value) => AI_SDK_ERROR_NAMES.has(name) && AISDKError.isInstance(value));
 	const retryable = APICallError.isInstance(err) ? err.isRetryable === true : undefined;
 	return { ...base, aiKind: classifyAiError(err).kind, ...(retryable !== undefined ? { retryable } : {}) };
 }

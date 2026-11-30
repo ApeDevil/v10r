@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { RETRIEVAL_PAGE_SIZE } from '#lib/server/admin/config.ts';
 import { getAuditContext, recordAuditEvent } from '#lib/server/admin/index.ts';
-import { adminDeleteDocument, adminResetDocument } from '#lib/server/db/retrieval/admin-mutations.ts';
+import { adminResetDocument } from '#lib/server/db/retrieval/admin-mutations.ts';
 import {
 	getChunkCoverage,
 	getCollectionsAdmin,
@@ -10,10 +10,12 @@ import {
 	getErrorDocuments,
 	getRetrievalOverviewStats,
 } from '#lib/server/db/retrieval/admin-queries.ts';
-import { getRetrievalGraphStats } from '#lib/server/graph/retrieval/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
+import { readRetrievalGraphStats } from '#lib/server/retrieval/graph-views.ts';
+import { retireDocumentAsAdmin } from '#lib/server/retrieval/index.ts';
 import { buildSearchIndex } from '#lib/server/search/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,10 +33,10 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		getErrorDocuments(),
 		getDocumentsBySource(),
 		getChunkCoverage(),
-		getRetrievalGraphStats([user.id, SYSTEM_DOCS_USER_ID])
+		readRetrievalGraphStats([user.id, SYSTEM_DOCS_USER_ID])
 			.then((g) => ({ nodes: g.nodes, edges: g.edges }))
 			.catch((err) => {
-				console.error('[admin:retrieval] graph stats unavailable:', err);
+				console.error(`[admin:retrieval] graph stats unavailable ${describeFailure(err)}`);
 				return null;
 			}),
 	]);
@@ -69,7 +71,7 @@ export const actions: Actions = {
 
 		if (!documentId) return fail(400, { message: 'Document ID required' });
 
-		const doc = await adminDeleteDocument(documentId);
+		const doc = await retireDocumentAsAdmin(documentId);
 		if (!doc) return fail(404, { message: 'Document not found' });
 
 		const ctx = getAuditContext(event.locals.user, event.getClientAddress());

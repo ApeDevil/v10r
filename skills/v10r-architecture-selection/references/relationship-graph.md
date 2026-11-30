@@ -39,7 +39,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 31 | `chatbot-session` (light) | `v10r-intelligence` | `ai-surfaces` | — | — | required llm-provider |
 | 32 | `graph-rag` (light) | `v10r-intelligence` | — | — | — | required graph-db, vector-search, relational-db, llm-provider |
 | 33 | `layered-rag` (deep) | `v10r-intelligence` | — | `graph-rag` (optional) | — | required relational-db, vector-search, llm-provider · conditional graph-db |
-| 34 | `retrieval-endpoints` (deep) | `v10r-intelligence` | `layered-rag` | — | — | required relational-db, vector-search, llm-provider |
+| 34 | `retrieval-endpoints` (deep) | `v10r-intelligence` | `layered-rag` | — | — | required relational-db, vector-search, llm-provider · conditional graph-db |
 | 35 | `turn-trace` (light) | `v10r-intelligence` | `ai-surfaces` | — | — | required relational-db |
 | 36 | `ai-deskbot` (light) | `v10r-intelligence` | — | — | — | required llm-provider, relational-db |
 | 37 | `consent-gated-sessions` (light) | `v10r-features` | `consent-cookies` | — | — | — |
@@ -87,7 +87,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 79 | `multi-source-aggregation` (deep) | `v10r-features` | `resilience-policy`, `deadline-propagation`, `hierarchical-cache` | — | — | required external-api · conditional key-value-store, relational-db |
 | 80 | `name-check` (deep) | `v10r-features` | `multi-source-aggregation`, `rate-limiting` | — | — | required key-value-store |
 | 81 | `source-of-truth-gate` (deep) | `v10r-integrity` | — | — | — | v10r's implementation uses relational-db, llm-provider |
-| 82 | `derivation-key` (deep) | `v10r-integrity` | — | — | — | conditional relational-db · v10r's implementation uses llm-provider |
+| 82 | `derivation-key` (deep) | `v10r-integrity` | — | — | — | conditional relational-db · v10r's implementation uses llm-provider, graph-db |
 | 83 | `reproducible-artifact-build` (deep) | `v10r-integrity` | — | — | — | — |
 | 84 | `pattern-index` (deep) | `v10r-foundations` | `reproducible-artifact-build` | — | — | — |
 | 85 | `agent-experience` (deep) | `v10r-foundations` | — | `pattern-index` | — | — |

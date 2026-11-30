@@ -209,6 +209,16 @@ export async function getFolder(id: string, userId: string) {
  * Global: every ai_context file across all users (with owner + freshness), for the
  * deskbot retrieval sync job to reconcile against the retrieval corpus. Skips soft-deleted.
  */
+/** Whether one desk file is still a live AI-context file (the retrieval copy's reason to exist). */
+export async function isAiContextFile(fileId: string, userId: string): Promise<boolean> {
+	const [row] = await db
+		.select({ id: file.id })
+		.from(file)
+		.where(and(eq(file.id, fileId), eq(file.userId, userId), eq(file.aiContext, true), isNull(file.deletedAt)))
+		.limit(1);
+	return !!row;
+}
+
 export async function listAiContextFilesForSync() {
 	return db
 		.select({

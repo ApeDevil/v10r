@@ -19,10 +19,10 @@ export const load: PageServerLoad = async ({ url }) => {
 		const queryMs = Math.round((performance.now() - start) * 100) / 100;
 
 		return { funnel, queryMs };
-	} catch (err) {
+	} catch {
 		return {
 			funnel: [],
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };

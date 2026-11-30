@@ -33,10 +33,10 @@ import {
 	PROTOCOL_VERSION_META_KEY,
 	WebStandardStreamableHTTPServerTransport,
 } from '@modelcontextprotocol/server';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { MAX_MCP_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 // Dependency-free by construction (monitoring/index.ts has zero imports), so this does not pull a
 // DB or platform edge into the module graph the zero-mock protocol tests rely on.
-import { sanitizeError } from '#lib/server/monitoring/index.ts';
 import { createToolServer, type McpServerIdentity, type ToolCallRecord } from '#mcp/tool-server.ts';
 import { MCP_ALLOWED_ORIGINS } from '$app/env/private';
 import { asToolDiag, type McpCallObservation, type McpCallObserver, RPC, type ToolRegistry } from './types';
@@ -343,9 +343,9 @@ export async function respondToMcpPost(
 			onToolCall: (record) => {
 				toolCall = record;
 			},
-			// Error hygiene: the cause is logged server-side through sanitizeError, which reads only
-			// `err.message` — never the pg DatabaseError's `internalQuery`/`detail` surface.
-			onToolError: (name, cause) => console.error(`[mcp] tool '${name}' threw:`, sanitizeError(cause)),
+			// Error hygiene: the cause is logged server-side as its safe diagnostic only — never its
+			// message, nor the pg DatabaseError's `internalQuery`/`detail` surface.
+			onToolError: (name, cause) => console.error(`[mcp] tool '${name}' threw:`, describeFailure(cause)),
 		});
 
 	try {
@@ -356,7 +356,7 @@ export async function respondToMcpPost(
 	} catch (cause) {
 		// Defence in depth: tool throws are already caught in the tool server, but anything else
 		// stays a clean JSON-RPC internal error — never a raw 500 / exception string on the wire.
-		console.error('[mcp] transport error:', sanitizeError(cause));
+		console.error('[mcp] transport error:', describeFailure(cause));
 		emit({ stage: 'envelope', status: 500, isError: true, rpcErrorCode: RPC.INTERNAL });
 		return Response.json(
 			{ jsonrpc: '2.0', id: null, error: { code: RPC.INTERNAL, message: 'Internal error' } },

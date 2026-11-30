@@ -2,6 +2,7 @@
  * Admin pairing endpoint — generate a pairing code (+ its QR) for the current admin.
  */
 
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiCreated, apiError } from '#lib/server/http/response.ts';
@@ -31,7 +32,7 @@ export const POST: RequestHandler = async ({ locals, url, request }) => {
 			qrSvg: svg,
 		});
 	} catch (err) {
-		console.error('[pairing] createPairingCode failed', err);
+		console.error('[pairing] createPairingCode failed', describeFailure(err));
 		return apiError(500, 'internal', 'Failed to generate pairing code.');
 	}
 };

@@ -145,6 +145,10 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   target ontology and reconciliation plan, plus the authorized P0 logging correction and attribution corrections.
   At the inventory and target-architecture checkpoint; no remediation workstream started.
 
+**Stage 8A (built, 2026-11-30)** — security and privacy: [stage-8a.md](./stage-8a.md). Stages 8B (persistence and
+identity), 8C (domain and knowledge), 8D (frontend and performance) and 8E (integration) are planned there, each with
+scope, acceptance and what it needs; none is started.
+
 ## Order and dependencies
 
 ```text

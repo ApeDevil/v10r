@@ -5,6 +5,10 @@
  * reference, allow and read-only lists, fingerprint approval) and an approval card that can show
  * an external call. Until then this is the contract those pieces plug into.
  *
+ * Its sentinel below is deliberately NOT issued (`proposals/approval-issue.ts`): mounted as it is,
+ * it could not become a proposal. Wiring it means issuing it under the `external` policy with the
+ * tool call and actor, the way `capabilities/external-tools.ts` does (Stage 8A, A-1).
+ *
  * Only a `read` tool calls the peer from the loop, and even it passes the disclosure check
  * (`callPeerTool` → `preparePeerArguments`). A `write` or `destructive` tool mirrors the desk
  * write tools' hard gate (`tools/desk-write.ts`): its `execute` never contacts the peer. It

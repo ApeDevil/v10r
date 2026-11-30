@@ -4,7 +4,7 @@ description: "v10r reference patterns for Intelligence in SvelteKit + TypeScript
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "67b31b826c25a6ab"
+  registry-digest: "6640176dfcbbcefb"
   generated: "true"
 ---
 
@@ -45,7 +45,7 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Grounded retrieval with a corpus map](references/layered-rag.md)** (**demonstrated** · needs required relational-db, vector-search, llm-provider · conditional graph-db) — One shared retrieve() kernel (embed → tiers → RRF fusion) under a single user_id tenant filter, composed per turn by the chatbot profile…
   - Use when a project needs grounded answers over a corpus: start with read-only search plus citation/provenance before adding any mutating…
   - Avoid when: The corpus fits in the prompt whole — an ingest-built map plus full text needs no embeddings, quota or chunk-level tenant filter
-- **[Retrieval ingest/search endpoints](references/retrieval-endpoints.md)** (**demonstrated** · needs required relational-db, vector-search, llm-provider) — The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a unified ingest door: the app runtime and the Bun…
+- **[Retrieval ingest/search endpoints](references/retrieval-endpoints.md)** (**demonstrated** · needs required relational-db, vector-search, llm-provider · conditional graph-db) — The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a unified ingest door: the app runtime and the Bun…
   - Use when the corpus must be maintainable from more than one runtime (app UI and scripts) without forking chunking logic.
   - Avoid when: The corpus is fed from one runtime only — a single in-process ingest call needs no HTTP door or shared pure chunker
 - Persistent minimizable chatbot session (`chatbot-session`, **implemented**) — A client-side Svelte state machine keeps Vely's conversation alive across page navigation…

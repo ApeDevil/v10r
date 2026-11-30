@@ -1,7 +1,8 @@
 /**
  * The approval boundary — where a deskbot turn stops so a human can decide.
  *
- * A gated desk tool never mutates in the loop; it returns a `requiresApproval` sentinel.
+ * A gated desk tool never mutates in the loop; it returns a `requiresApproval` request that
+ * server code issued (`approval-issue.ts`) — the shape alone is never trusted.
  * `desk_propose_plan` returns one for a whole validated sequence. This module is the one
  * reader of both shapes: it turns a step's tool results into the `ProposedToolCall[]`
  * the proposal persists and the `ProposalCardStep[]` the PlanCard shows, and it is the
@@ -13,7 +14,8 @@ import type { ProposedTarget, ProposedToolCall } from '#lib/server/db/schema/ai/
 import { type RetentionRuleId, retentionDays } from '#lib/server/retention/index.ts';
 import type { ProposalCardStep, ProposalStepRecovery } from '#lib/types/ai-proposal.ts';
 import { TOOL_MANIFEST, type ToolRisk } from '#lib/types/ai-tools.ts';
-import { type DeskExecutableTool, TOOL_RECOVERY } from '../tools/desk-execute';
+import { DESK_EXECUTABLE_TOOLS, type DeskExecutableTool, TOOL_RECOVERY } from '../tools/desk-execute';
+import { type ApprovalIssue, issueOf } from './approval-issue';
 
 /** One approval the model asked for — a step of the proposal to be. */
 export type ApprovalRequest = ProposedToolCall;
@@ -32,18 +34,58 @@ export interface PlanSentinel {
 	steps: ApprovalRequest[];
 }
 
-export function isApprovalSentinel(output: unknown): output is GatedToolSentinel | PlanSentinel {
-	return (
-		typeof output === 'object' &&
-		output !== null &&
-		(output as { requiresApproval?: unknown }).requiresApproval === true
-	);
+/** The plan tool: its request carries its own validated steps. */
+const PLAN_TOOL = 'desk_propose_plan';
+
+const isDeskExecutable = (toolName: string): boolean => (DESK_EXECUTABLE_TOOLS as readonly string[]).includes(toolName);
+
+/**
+ * The policy decision: may a request issued under `issue` become a proposal for this tool?
+ * A desk request names an executable desk tool (the approve route can replay exactly that);
+ * a plan comes only from the plan tool and lists only executable desk tools; an external request
+ * is a single call (its prepared operation is matched by `externalProposalOf`).
+ */
+function policyAllows(issue: ApprovalIssue, toolName: string, output: GatedToolSentinel | PlanSentinel): boolean {
+	const isPlan = 'steps' in output;
+	switch (issue.policy) {
+		case 'desk':
+			return !isPlan && isDeskExecutable(toolName);
+		case 'plan':
+			return isPlan && toolName === PLAN_TOOL && output.steps.every((s) => isDeskExecutable(s.toolName));
+		case 'external':
+			return !isPlan && !isDeskExecutable(toolName) && toolName !== PLAN_TOOL;
+	}
 }
 
-interface ToolResultLike {
+/** One executed tool call of a step, as the AI SDK reports it. */
+export interface ToolInvocation {
 	toolName: string;
-	input?: unknown;
+	toolCallId?: string;
 	output?: unknown;
+}
+
+/**
+ * The approval request a tool call carries, or null. Accepted only when the output is an object
+ * server code issued (`approval-issue.ts`) for THIS tool, THIS call and, when given, THIS actor,
+ * and the policy for the tool allows it. A look-alike output is ignored: it never stops the loop,
+ * never becomes a proposal, and is recorded as an ordinary result.
+ */
+export function approvalRequestOf(
+	invocation: ToolInvocation,
+	actorId?: string,
+): GatedToolSentinel | PlanSentinel | null {
+	const issue = issueOf(invocation.output);
+	if (!issue) return null;
+	if (issue.toolName !== invocation.toolName) return null;
+	if (invocation.toolCallId !== undefined && issue.toolCallId !== invocation.toolCallId) return null;
+	if (actorId !== undefined && issue.actorId !== actorId) return null;
+	const output = invocation.output as GatedToolSentinel | PlanSentinel;
+	if (output.requiresApproval !== true) return null;
+	return policyAllows(issue, invocation.toolName, output) ? output : null;
+}
+
+interface ToolResultLike extends ToolInvocation {
+	input?: unknown;
 }
 
 /**
@@ -52,25 +94,29 @@ interface ToolResultLike {
  * — unlike the output — is never compaction-wrapped). Several parallel gated calls in one
  * step become one multi-step proposal: one card, one decision.
  */
-export function collectApprovalRequests(toolResults: readonly ToolResultLike[]): {
+export function collectApprovalRequests(
+	toolResults: readonly ToolResultLike[],
+	actorId: string,
+): {
 	goal: string | null;
 	steps: ApprovalRequest[];
 } {
 	const steps: ApprovalRequest[] = [];
 	let goal: string | null = null;
 	for (const tr of toolResults) {
-		if (!isApprovalSentinel(tr.output)) continue;
-		if ('steps' in tr.output) {
-			steps.push(...tr.output.steps);
-			goal = tr.output.goal;
+		const request = approvalRequestOf(tr, actorId);
+		if (!request) continue;
+		if ('steps' in request) {
+			steps.push(...request.steps);
+			goal = request.goal;
 			continue;
 		}
 		steps.push({
 			toolName: tr.toolName,
 			args: (tr.input ?? {}) as Record<string, unknown>,
-			rationale: tr.output.action,
-			action: tr.output.action,
-			target: tr.output.target,
+			rationale: request.action,
+			action: request.action,
+			target: request.target,
 		});
 	}
 	return { goal, steps };
@@ -122,5 +168,5 @@ export const riskTierOf = (steps: readonly ApprovalRequest[]): 'medium' | 'high'
 /** The step that produced an approval request is the turn's last: stop the loop there. */
 export const stoppedAtApproval: StopCondition<ToolSet> = ({ steps }) => {
 	const last = steps.at(-1);
-	return !!last?.toolResults.some((tr) => isApprovalSentinel(tr.output));
+	return !!last?.toolResults.some((tr) => approvalRequestOf(tr) !== null);
 };

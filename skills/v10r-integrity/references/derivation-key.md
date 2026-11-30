@@ -14,7 +14,7 @@ A derived output stores derivationKey(transform@version, inputs) beside itself a
 
 [Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=derivation-key)
 
-**Needs:** conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses llm-provider
+**Needs:** conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses graph-db, llm-provider
 
 ## Avoid when
 

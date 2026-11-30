@@ -32,6 +32,7 @@ import { settledPeerCall } from '../mcp-client/peer-call';
 import { connectDirectoryPeer } from '../mcp-client/peer-directory';
 import type { AssistantCapability, TurnInput, TurnState } from '../profile/profile';
 import type { GatedToolSentinel } from '../proposals/approval-boundary';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 
 /** One mounted peer tool with the directory entry it came from. */
 export interface MountedPeerTool {
@@ -112,7 +113,12 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 					requiresApproval: true,
 					action: `Call "${descriptor.remoteName}" on the external peer "${entry.label}"`,
 				};
-				return sentinel;
+				return issueApprovalRequest(sentinel, {
+					policy: 'external',
+					toolName: definition.name,
+					toolCallId,
+					actorId: turn.userId,
+				});
 			},
 		});
 	}

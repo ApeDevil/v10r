@@ -8267,7 +8267,16 @@
 					"prefer_when": "documents arrive only through the app UI and are never bulk-loaded by a script"
 				}
 			],
-			"needs": ["relational-db", "vector-search", "llm-provider"],
+			"needs": [
+				"relational-db",
+				"vector-search",
+				"llm-provider",
+				{
+					"need": "graph-db",
+					"level": "conditional",
+					"when": "a corpus also has a graph consumer, so ingest mirrors it into a graph store and retirement must clean it there"
+				}
+			],
 			"capabilities": ["rag ingest", "corpus ingest", "retrieval api", "search endpoint", "document ingestion"],
 			"keywords": [
 				"ingest door",
@@ -16246,6 +16255,11 @@
 					"need": "llm-provider",
 					"level": "implementation",
 					"why": "v10r's main example derives embeddings for retrieval chunks"
+				},
+				{
+					"need": "graph-db",
+					"level": "implementation",
+					"why": "v10r's main example is the retrieval ingest, which also mirrors graph-consumed corpora into Neo4j"
 				}
 			],
 			"capabilities": [

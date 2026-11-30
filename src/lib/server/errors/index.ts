@@ -1,3 +1,6 @@
+// Relative, not `#lib/…`: the bare-Bun scripts reach this module and resolve no aliases.
+import { containsSecretShape } from '../../security/credential-shapes';
+
 /**
  * Base error class for all server-side domain errors.
  *
@@ -22,15 +25,13 @@ export class ServerError extends Error {
 		return 500;
 	}
 
-	/** Structured representation for logging / JSON responses. */
+	/**
+	 * What `JSON.stringify` of this error says: the same permitted fields as `errorDiagnostic`,
+	 * never the message. A message may embed external text (a key, a file type, a provider's
+	 * words); responses carry their own mapped copy (`safeAiMessage`, `safeDbMessage`).
+	 */
 	toJSON() {
-		return {
-			name: this.name,
-			kind: this.kind,
-			message: this.message,
-			code: this.code,
-			status: this.toStatus(),
-		};
+		return errorDiagnostic(this);
 	}
 }
 
@@ -85,14 +86,105 @@ const KNOWN_TYPES = new Set([
 
 /** Our own class names: `ServerError` subclasses name themselves in code. */
 const OWN_TYPE = /^[A-Z][A-Za-z]{0,39}Error$/;
-/** Codes of a closed shape: SQLSTATE (`23505`), errno (`ECONNREFUSED`), our constants (`CONTEXT_LENGTH`), a status. */
-const SAFE_CODE = /^(?:[0-9A-Z]{5}|E[A-Z]{2,15}|[A-Z][A-Z_]{1,31}|[1-5][0-9]{2})$/;
-/** An identifier the CALLER passes (provider id, request id, operation): our own values, still shape-checked. */
-const SAFE_FIELD = /^[\w.:/-]{1,80}$/;
+/** Our kinds are lower-case literals of each domain's kind union, set in code. */
+const OWN_KIND = /^[a-z][a-z0-9_]{0,39}$/;
+/** Our codes are upper-case constants set in code (`EMPTY_ANSWER`) or a classified SQLSTATE. */
+const OWN_CODE = /^[A-Z0-9][A-Z0-9_]{1,39}$/;
+
+/**
+ * A foreign error's code is reported only when it is RECOGNIZED, never because it has a
+ * plausible shape: a SQLSTATE from a database driver's own error type, or one of the listed
+ * system and fetch codes. Anything else (an SDK's free-form code, a value that merely looks
+ * like a constant) is dropped.
+ */
+const DRIVER_TYPES = new Set(['DrizzleQueryError', 'NeonDbError', 'PostgresError', 'DatabaseError']);
+/** SQLSTATE classes (PostgreSQL, Appendix A). */
+const SQLSTATE_CLASSES = new Set([
+	'00',
+	'01',
+	'02',
+	'03',
+	'08',
+	'09',
+	'0A',
+	'0B',
+	'0F',
+	'0L',
+	'0P',
+	'0Z',
+	'20',
+	'21',
+	'22',
+	'23',
+	'24',
+	'25',
+	'26',
+	'27',
+	'28',
+	'2B',
+	'2D',
+	'2F',
+	'34',
+	'38',
+	'39',
+	'3B',
+	'3D',
+	'3F',
+	'40',
+	'42',
+	'44',
+	'53',
+	'54',
+	'55',
+	'57',
+	'58',
+	'72',
+	'F0',
+	'HV',
+	'P0',
+	'XX',
+]);
+const SQLSTATE = /^[0-9A-Z]{5}$/;
+/** Node system errors, DNS and undici (fetch) codes an outbound call may fail with. */
+const SYSTEM_CODES = new Set([
+	'ECONNRESET',
+	'ECONNREFUSED',
+	'ECONNABORTED',
+	'ETIMEDOUT',
+	'EPIPE',
+	'EHOSTUNREACH',
+	'ENETUNREACH',
+	'ENETDOWN',
+	'EADDRINUSE',
+	'EADDRNOTAVAIL',
+	'ENOTFOUND',
+	'EAI_AGAIN',
+	'EAI_FAIL',
+	'ENOENT',
+	'EACCES',
+	'EPERM',
+	'EEXIST',
+	'EISDIR',
+	'ENOTDIR',
+	'EMFILE',
+	'ENOSPC',
+	'EPROTO',
+	'ERR_TLS_CERT_ALTNAME_INVALID',
+	'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+	'CERT_HAS_EXPIRED',
+	'UND_ERR_CONNECT_TIMEOUT',
+	'UND_ERR_HEADERS_TIMEOUT',
+	'UND_ERR_BODY_TIMEOUT',
+	'UND_ERR_SOCKET',
+	'UND_ERR_ABORTED',
+	'UND_ERR_CLOSED',
+	'UND_ERR_RESPONSE_STATUS_CODE',
+	'ABORT_ERR',
+	'ERR_INVALID_URL',
+]);
 
 const MAX_CAUSES = 5;
-/** One V8 stack frame: `    at name (file:line:col)` or `    at file:line:col`. */
-const FRAME = /^\s+at [^\n]*:\d+:\d+\)?$/;
+const MAX_FRAMES = 20;
 
 function own(value: object, key: string): unknown {
 	try {
@@ -119,10 +211,14 @@ function statusOf(value: unknown): number | undefined {
 	return typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined;
 }
 
-function codeOf(value: unknown): string | undefined {
+/** A code we may report: ours, a driver's SQLSTATE, or a listed system code. */
+function codeOf(value: unknown, type: string): string | undefined {
 	if (value === null || typeof value !== 'object') return undefined;
 	const code = own(value, 'code');
-	return typeof code === 'string' && SAFE_CODE.test(code) ? code : undefined;
+	if (typeof code !== 'string') return undefined;
+	if (value instanceof ServerError) return OWN_CODE.test(code) ? code : undefined;
+	if (DRIVER_TYPES.has(type) && SQLSTATE.test(code) && SQLSTATE_CLASSES.has(code.slice(0, 2))) return code;
+	return SYSTEM_CODES.has(code) ? code : undefined;
 }
 
 /**
@@ -134,16 +230,21 @@ export function errorDiagnostic(error: unknown, trusted?: (name: string, value: 
 	const causes: string[] = [];
 	let cause = error instanceof Error ? own(error, 'cause') : undefined;
 	const seen = new Set<unknown>([error]);
+	const type = errorType(error, trusted);
+	// A wrapper (Drizzle around the pg driver) often carries no code of its own: the first
+	// recognized code down the cause chain is the failure's code.
+	let code = codeOf(error, type);
 	while (cause !== undefined && cause !== null && causes.length < MAX_CAUSES && !seen.has(cause)) {
 		seen.add(cause);
-		causes.push(errorType(cause, trusted));
+		const causeType = errorType(cause, trusted);
+		causes.push(causeType);
+		code ??= codeOf(cause, causeType);
 		cause = cause instanceof Error ? own(cause, 'cause') : undefined;
 	}
-	const kind = error instanceof ServerError && SAFE_FIELD.test(error.kind) ? error.kind : undefined;
+	const kind = error instanceof ServerError && OWN_KIND.test(error.kind) ? error.kind : undefined;
 	const status = statusOf(error);
-	const code = codeOf(error);
 	return {
-		type: errorType(error, trusted),
+		type,
 		...(kind ? { kind } : {}),
 		...(code ? { code } : {}),
 		...(status !== undefined ? { status } : {}),
@@ -155,18 +256,29 @@ export function errorDiagnostic(error: unknown, trusted?: (name: string, value: 
 export type DiagnosticContext = Readonly<Record<string, string | number | boolean | null | undefined>>;
 
 /**
+ * An identifier the CALLER owns (a provider id, a request id, a document id, an operation).
+ * The context is ours, but a value is still checked: a plain identifier with no scheme, and no
+ * credential format or secret-length run in it (`credential-shapes`). Anything else becomes `?`.
+ */
+const OWNED_IDENTIFIER = /^[A-Za-z0-9][\w.:/@-]{0,79}$/;
+
+function ownedIdentifier(value: string): boolean {
+	return OWNED_IDENTIFIER.test(value) && !value.includes('://') && !containsSecretShape(value);
+}
+
+/**
  * One log line's worth: `key=value` pairs of the diagnostic and the caller's context. A context
- * value that is not a plain identifier, number or boolean is written as `?` — the caller's fields
- * are ours, but a shape check keeps an accidental external string out.
+ * value that is not an owned identifier, number or boolean is written as `?`; a key that is not
+ * an identifier is dropped.
  */
 export function formatDiagnostic(diagnostic: ErrorDiagnostic, context: DiagnosticContext = {}): string {
 	const pairs: string[] = [];
 	for (const [key, value] of Object.entries(context)) {
-		if (value === undefined) continue;
+		if (value === undefined || !/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(key)) continue;
 		const safe =
 			value === null || typeof value === 'number' || typeof value === 'boolean'
 				? String(value)
-				: SAFE_FIELD.test(value)
+				: ownedIdentifier(value)
 					? value
 					: '?';
 		pairs.push(`${key}=${safe}`);
@@ -185,9 +297,24 @@ export function describeFailure(error: unknown, context?: DiagnosticContext): st
 }
 
 /**
- * A stack trace's frames without its first line (`Name: message`), so a log keeps where it
- * happened and drops what an external error said. Frames are code locations.
+ * Where a failure happened, as TRUSTED code locations only. A frame is kept when it points into
+ * this deployment's own code or the runtime: a `node:` module, or a source file under the
+ * application root (`process.cwd()`), written relative to that root. The function name must be
+ * an identifier path. Everything else is dropped — a frame-shaped line is not trusted for its
+ * shape: a library may rebuild `stack` from a cause's message, and a message can be written to
+ * look like `at x (/srv/app/<secret>.js:1:1)`, so a kept frame is also credential-checked.
  */
+const FRAME = /^\s+at (?:(?<fn>(?:async |new )?[\w$.<>[\] ]{1,120}) \()?(?<loc>[^\s()]+):(?<line>\d+):(?<col>\d+)\)?$/;
+const CODE_FILE = /^[\w@+.-]+(?:\/[\w@+.-]+)*\.(?:[cm]?js|ts|svelte)$/;
+
+function trustedLocation(location: string, root: string): string | undefined {
+	if (/^node:[\w/]+$/.test(location)) return location;
+	const path = location.startsWith('file://') ? location.slice('file://'.length) : location;
+	if (!root || !path.startsWith(`${root}/`)) return undefined;
+	const relative = path.slice(root.length + 1);
+	return CODE_FILE.test(relative) && !containsSecretShape(relative) ? relative : undefined;
+}
+
 export function stackFrames(error: unknown): string | undefined {
 	if (!(error instanceof Error) || typeof error.stack !== 'string') return undefined;
 	// The header is `Name: message` and the message may span lines: cut it off exactly, then keep frames.
@@ -198,6 +325,17 @@ export function stackFrames(error: unknown): string | undefined {
 		return undefined;
 	}
 	const body = error.stack.startsWith(header) ? error.stack.slice(header.length) : '';
-	const frames = body.split('\n').filter((line) => FRAME.test(line));
+	const root = typeof process === 'undefined' ? '' : process.cwd();
+	const frames: string[] = [];
+	for (const line of body.split('\n')) {
+		const match = FRAME.exec(line);
+		if (!match?.groups) continue;
+		const location = trustedLocation(match.groups.loc ?? '', root);
+		if (!location) continue;
+		const fn = match.groups.fn;
+		if (fn && containsSecretShape(fn)) continue;
+		frames.push(`    at ${fn ? `${fn} (` : ''}${location}:${match.groups.line}:${match.groups.col}${fn ? ')' : ''}`);
+		if (frames.length === MAX_FRAMES) break;
+	}
 	return frames.length > 0 ? frames.join('\n') : undefined;
 }

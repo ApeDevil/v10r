@@ -22,6 +22,7 @@ import type { Locale } from '#lib/i18n/index.ts';
 import type { SearchResult } from '#lib/search/types.ts';
 import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import type { DeskCorpusState } from '#lib/server/db/retrieval/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { PreparedExternalOperation } from '#lib/server/external-operations/index.ts';
 import { generateEmbedding, type RankedChunk } from '#lib/server/retrieval/index.ts';
 import type { PageContext } from '#lib/server/search/index.ts';
@@ -272,8 +273,6 @@ export function settle<T>(p: Promise<T>): { promise: Promise<T>; at: LaneSettled
 	return { promise, at };
 }
 
-export const describeError = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
-
 /** An activation rule's reason as the skipped source records it; anything else is a gate. */
 const skipReasonOf = (reason: string | undefined): GroundingSkipReason =>
 	reason === 'scope_off' || reason === 'empty_corpus' || reason === 'indexing' ? reason : 'gated_off';
@@ -411,7 +410,7 @@ export async function composeTurn(
 					recordSource({
 						id,
 						ran: false,
-						error: describeError(reason),
+						error: describeFailure(reason),
 						items: [],
 						startOffsetMs: offset(started),
 						ms: lane.at.ms,

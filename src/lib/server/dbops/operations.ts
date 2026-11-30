@@ -12,7 +12,7 @@ import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
 import { type DbopsOperation, dbopsOperation } from '#lib/server/db/schema/dbops/operation.ts';
-import { sanitizeError } from '#lib/server/monitoring/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	getOperation,
 	hasChildren,
@@ -118,7 +118,7 @@ export async function startOperation(
 			.update(dbopsOperation)
 			.set({
 				status: 'failed',
-				error: { message: sanitizeError(err), at: new Date().toISOString() },
+				error: { message: describeFailure(err), at: new Date().toISOString() },
 				finishedAt: new Date(),
 				leaseExpiresAt: null,
 				updatedAt: new Date(),

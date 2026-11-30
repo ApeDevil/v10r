@@ -17,6 +17,7 @@
  * in-flight can never be reaped out from under its own confirm.
  */
 import { listAllAssetStorageKeys } from '#lib/server/blog/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { deleteBlogObject, listBlogObjectsOlderThan, UPLOAD_TICKET_TTL_MS } from '#lib/server/store/blog/index.ts';
 
 /**
@@ -43,7 +44,7 @@ export async function blogOrphanReaper(): Promise<number> {
 		} catch (err) {
 			// One unreachable object must not abort the sweep — the next run picks
 			// it up, and a partial sweep is strictly better than none.
-			console.error('[blog-orphan-reaper] failed to delete', key, err);
+			console.error('[blog-orphan-reaper] failed to delete', key, describeFailure(err));
 		}
 	}
 

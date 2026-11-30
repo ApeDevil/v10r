@@ -21,11 +21,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 	try {
 		const nodes = await getAllNodes();
 		return { title: 'Traversal - Graph - Showcases', nodes, isAdmin: admin };
-	} catch (err) {
+	} catch {
 		return {
 			nodes: [],
 			isAdmin: admin,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
@@ -40,8 +40,8 @@ export const actions: Actions = {
 			const node = await getNodeWithConnections(elementId);
 			if (!node) return fail(404, { message: 'Node not found.' });
 			return { success: true, browseResult: node };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Browse failed.' });
+		} catch {
+			return fail(500, { message: 'Browse failed.' });
 		}
 	},
 
@@ -57,8 +57,8 @@ export const actions: Actions = {
 			if (path.length === 0)
 				return { success: true, pathResult: [], pathMessage: 'No path found between these nodes.' };
 			return { success: true, pathResult: path };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Path query failed.' });
+		} catch {
+			return fail(500, { message: 'Path query failed.' });
 		}
 	},
 
@@ -70,8 +70,8 @@ export const actions: Actions = {
 		try {
 			const recommendations = await getRecommendations(nodeId);
 			return { success: true, recommendations };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Recommendation query failed.' });
+		} catch {
+			return fail(500, { message: 'Recommendation query failed.' });
 		}
 	},
 
@@ -100,7 +100,7 @@ export const actions: Actions = {
 			if (err instanceof Neo4jError) {
 				return fail(400, { message: err.message });
 			}
-			return fail(500, { message: err instanceof Error ? err.message : 'Query failed.' });
+			return fail(500, { message: 'Query failed.' });
 		}
 	},
 };

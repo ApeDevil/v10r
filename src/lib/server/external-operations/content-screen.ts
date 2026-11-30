@@ -26,6 +26,7 @@
  * or a fragment shorter than the quote window passes. The human reading the complete arguments,
  * the operator's field allowlist and the approval gate are what protect the data.
  */
+import { containsCredential } from '#lib/security/credential-shapes.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type { ExternalContentClass, ExternalReadContent } from './contract';
 
@@ -45,17 +46,6 @@ const PREVIEW_CHARS = 600;
 const MIN_SECRET_CHARS = 12;
 
 const SECRET_NAME = /SECRET|TOKEN|PASSWORD|PRIVATE|API_KEY|_KEY$|DATABASE_URL|CREDENTIAL/;
-
-/** Credential shapes refused wherever they appear. */
-const CREDENTIAL_PATTERNS: readonly RegExp[] = [
-	/-----BEGIN [A-Z ]*PRIVATE KEY-----/,
-	/\bsk-[A-Za-z0-9_-]{20,}/,
-	/\bgh[pousr]_[A-Za-z0-9]{30,}/,
-	/\bxox[abprs]-[A-Za-z0-9-]{10,}/,
-	/\bAKIA[0-9A-Z]{16}\b/,
-	/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/,
-	/\b[a-z][a-z0-9+.-]*:\/\/[^/\s:@]+:[^/\s@]+@/i,
-];
 
 export type ContentScreenRefusal = 'secret_in_arguments' | 'untrusted_markup_in_arguments';
 
@@ -107,7 +97,7 @@ export function screenExternalArguments(args: unknown, options: ScreenOptions = 
 	const secrets = (options.secrets ?? deploymentSecretValues()).filter((s) => s.length >= MIN_SECRET_CHARS);
 	for (const leaf of leaves) {
 		if (secrets.some((secret) => leaf.includes(secret))) return { ok: false, reason: 'secret_in_arguments' };
-		if (CREDENTIAL_PATTERNS.some((pattern) => pattern.test(leaf))) return { ok: false, reason: 'secret_in_arguments' };
+		if (containsCredential(leaf)) return { ok: false, reason: 'secret_in_arguments' };
 		if (/<\s*untrusted-content\b/i.test(leaf)) return { ok: false, reason: 'untrusted_markup_in_arguments' };
 	}
 	const quotedFrom = new Set<string>();

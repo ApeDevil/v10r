@@ -1,4 +1,5 @@
 import { getConsentSplit, getDataAgeStats } from '#lib/server/db/analytics/aggregations.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { retentionDays } from '#lib/server/retention/index.ts';
 import type { PageServerLoad } from './$types';
 
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async () => {
 			aggregateRetentionDays: retentionDays('analytics-aggregates'),
 		};
 	} catch (err) {
-		console.error('[analytics:privacy] Failed to load data:', err);
+		console.error('[analytics:privacy] Failed to load data:', describeFailure(err));
 		return {
 			consent: [],
 			dataAge: { totalEvents: 0, oldestEvent: null, newestEvent: null, totalSessions: 0 },

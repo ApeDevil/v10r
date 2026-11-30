@@ -1,4 +1,5 @@
 import { cypher } from '../index';
+import { DOCUMENT_REMOVAL_STATEMENTS } from './statements';
 
 interface EntityInput {
 	name: string;
@@ -66,8 +67,18 @@ export async function batchCreateNextChunk(edges: Array<{ fromPgId: string; toPg
  * Entities are per-tenant: the MERGE key is `{name, ownerId}` so one user's
  * ingest can never read or overwrite another user's entity description (the
  * cross-tenant integrity bug that name-only MERGE allowed).
+ *
+ * Every derived fact records the document it came from, because one entity can be supported
+ * by several documents of the same owner:
+ * - an entity keeps one contribution per document in three aligned lists
+ *   (`sourceDocumentIds`, `sourceTypes`, `sourceDescriptions`); its `type` and `description`
+ *   are the latest contribution's;
+ * - a `RELATED_TO` edge keeps `sourceDocumentIds`.
+ * Retiring a document then removes exactly its contributions (`deleteDocumentGraph`) and
+ * rebuilds the shown description from what the surviving documents said.
  */
 export async function storeDocumentGraph(
+	documentId: string,
 	entities: EntityInput[],
 	relationships: RelationshipInput[],
 	chunkEntityMap: Array<{ chunkPgId: string; entityName: string; confidence: number }>,
@@ -77,9 +88,15 @@ export async function storeDocumentGraph(
 		await cypher(
 			`UNWIND $entities AS e
 			 MERGE (n:Entity {name: e.name, ownerId: $ownerId})
-			 ON CREATE SET n.type = e.type, n.description = e.description
-			 ON MATCH SET n.type = e.type, n.description = e.description`,
-			{ entities, ownerId },
+			 WITH n, e, coalesce(n.sourceDocumentIds, []) AS ids,
+			      coalesce(n.sourceTypes, []) AS ts, coalesce(n.sourceDescriptions, []) AS ds
+			 WITH n, e, ids, ts, ds, [i IN range(0, size(ids) - 1) WHERE ids[i] <> $documentId] AS keep
+			 SET n.sourceDocumentIds = [i IN keep | ids[i]] + $documentId,
+			     n.sourceTypes = [i IN keep | ts[i]] + e.type,
+			     n.sourceDescriptions = [i IN keep | ds[i]] + e.description,
+			     n.type = e.type,
+			     n.description = e.description`,
+			{ entities, ownerId, documentId },
 		);
 	}
 
@@ -90,8 +107,9 @@ export async function storeDocumentGraph(
 			 MATCH (b:Entity {name: r.targetName, ownerId: $ownerId})
 			 MERGE (a)-[rel:RELATED_TO]->(b)
 			 ON CREATE SET rel.type = r.type, rel.weight = r.weight
-			 ON MATCH SET rel.weight = CASE WHEN rel.weight < r.weight THEN r.weight ELSE rel.weight END`,
-			{ rels: relationships, ownerId },
+			 ON MATCH SET rel.weight = CASE WHEN rel.weight < r.weight THEN r.weight ELSE rel.weight END
+			 SET rel.sourceDocumentIds = [d IN coalesce(rel.sourceDocumentIds, []) WHERE d <> $documentId] + $documentId`,
+			{ rels: relationships, ownerId, documentId },
 		);
 	}
 
@@ -112,16 +130,48 @@ export async function storeDocumentGraph(
 	};
 }
 
-/** Delete all graph data for a document (owner-scoped) and clean up this owner's orphaned entities. */
+/**
+ * Remove everything one document contributed to its owner's graph. Idempotent: a second run
+ * finds nothing and changes nothing.
+ *
+ * 1. its chunks (and their `MENTIONS`);
+ * 2. its support on `RELATED_TO` edges; an edge no surviving document supports is deleted;
+ * 3. its contribution to each entity; an entity's shown type and description are rebuilt from
+ *    the latest surviving contribution, and an entity no surviving document supports is deleted;
+ * 4. entities from before provenance was recorded (no `sourceDocumentIds`) that no chunk mentions.
+ *
+ * Shared facts survive with what the other documents said; nothing the retired document alone
+ * said remains. Edges recorded before provenance cannot be attributed: they go only with an
+ * endpoint (the reconciliation procedure reports them).
+ */
 export async function deleteDocumentGraph(documentId: string, ownerId: string): Promise<void> {
-	await cypher(
-		`MATCH (c:Chunk {documentId: $documentId, ownerId: $ownerId})
-		 DETACH DELETE c`,
+	// Order matters: chunks (and their MENTIONS) first, so step 4 sees what is still mentioned.
+	for (const statement of DOCUMENT_REMOVAL_STATEMENTS) await cypher(statement, { documentId, ownerId });
+}
+
+/**
+ * What of one document is still in its owner's graph: the read-back that turns a cleanup
+ * attempt into a verified one. All zero means the document is gone from the graph.
+ */
+export async function documentGraphRemains(
+	documentId: string,
+	ownerId: string,
+): Promise<{ chunks: number; entities: number; relationships: number }> {
+	const [row] = await cypher<{ chunks: number; entities: number; relationships: number }>(
+		`CALL { MATCH (c:Chunk {documentId: $documentId, ownerId: $ownerId}) RETURN count(c) AS chunks }
+		 CALL { MATCH (n:Entity {ownerId: $ownerId}) WHERE $documentId IN n.sourceDocumentIds RETURN count(n) AS entities }
+		 CALL {
+		   MATCH (:Entity {ownerId: $ownerId})-[r:RELATED_TO]->(:Entity {ownerId: $ownerId})
+		   WHERE $documentId IN r.sourceDocumentIds RETURN count(r) AS relationships
+		 }
+		 RETURN chunks, entities, relationships`,
 		{ documentId, ownerId },
 	);
-
-	// Remove this owner's entities no longer mentioned by any chunk
-	await cypher(`MATCH (e:Entity {ownerId: $ownerId}) WHERE NOT (e)<-[:MENTIONS]-() DETACH DELETE e`, { ownerId });
+	return {
+		chunks: Number(row?.chunks ?? 0),
+		entities: Number(row?.entities ?? 0),
+		relationships: Number(row?.relationships ?? 0),
+	};
 }
 
 /**

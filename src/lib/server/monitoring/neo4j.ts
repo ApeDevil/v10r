@@ -1,3 +1,4 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { cypher } from '#lib/server/graph/index.ts';
 import {
 	computePercentage,
@@ -5,7 +6,6 @@ import {
 	type DependencyResult,
 	FREE_TIER_LIMITS,
 	type Neo4jMetrics,
-	sanitizeError,
 } from './index';
 
 export async function fetchNeo4jMetrics(): Promise<DependencyResult<Neo4jMetrics>> {
@@ -78,7 +78,7 @@ export async function fetchNeo4jMetrics(): Promise<DependencyResult<Neo4jMetrics
 		return {
 			status: 'unavailable',
 			data: null,
-			error: sanitizeError(err),
+			error: describeFailure(err),
 			measuredAt: new Date().toISOString(),
 			latencyMs,
 		};

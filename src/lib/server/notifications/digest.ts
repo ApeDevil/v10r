@@ -23,6 +23,7 @@ import {
 } from '#lib/server/db/notifications/mutations.ts';
 import { getNotificationsSince } from '#lib/server/db/notifications/queries.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { createDigestDelivery } from './outbox';
 import { DIGEST_BODY_LIMITS, renderDigest } from './render-message';
 import { channelsForSettings } from './router';
@@ -106,7 +107,7 @@ export async function runDigest(frequency: 'daily' | 'weekly', now: Date = new D
 			// One user's failure must not abort the run. They were already claimed,
 			// so they wait for the next window rather than blocking everyone else.
 			failed++;
-			console.error(`[notification-digest] user ${userId} failed:`, err);
+			console.error(`[notification-digest] user ${userId} failed:`, describeFailure(err));
 		}
 	}
 

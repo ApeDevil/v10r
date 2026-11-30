@@ -27,6 +27,7 @@
 import { redis } from '#lib/server/cache/index.ts';
 import { isValidPrefix } from '#lib/server/db/analytics/inet.ts';
 import type { BotRangeSource } from '#lib/server/db/schema/analytics/bot-hits.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { BOT_RANGES_CACHE_TTL_MS, BOT_RANGES_PROJECTION_KEY_PREFIX } from './config';
 
 export interface BotRangeFeed {
@@ -96,7 +97,7 @@ export async function publishedBotRanges(source: BotRangeSource): Promise<readon
 		const stored = await redis.get<unknown>(`${BOT_RANGES_PROJECTION_KEY_PREFIX}${source}`);
 		if (Array.isArray(stored)) prefixes = stored.filter((p): p is string => typeof p === 'string');
 	} catch (err) {
-		console.error(`[analytics] bot ranges for ${source} unavailable:`, err);
+		console.error(`[analytics] bot ranges for ${source} unavailable:`, describeFailure(err));
 	}
 	projected.set(source, { prefixes, loadedAt: Date.now() });
 	return prefixes;

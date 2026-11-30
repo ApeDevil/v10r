@@ -2,6 +2,11 @@ import { NEO4J_DATABASE, NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME } from '$app/
 import { TIMEOUT_MS } from './config';
 import { classifyError, Neo4jError } from './errors';
 
+/** Whether a Neo4j instance is configured at all (no instance: nothing can be mirrored). */
+export function graphConfigured(): boolean {
+	return !!NEO4J_URI;
+}
+
 /** Derive HTTPS host from NEO4J_URI (neo4j+s://xxx → https://xxx) */
 function getHttpHost(): string {
 	if (!NEO4J_URI) throw new Neo4jError('unavailable', 'NEO4J_URI is not set');
@@ -107,4 +112,7 @@ export async function cypher<T = Record<string, unknown>>(
 
 // Public surface — see the note in `store/index.ts`; same shape, same reason.
 export { Neo4jError } from './errors';
+// The retrieval graph's statements, reached by other domains only through this barrel.
+export * from './retrieval/mutations';
+export * from './retrieval/queries';
 export * from './types';

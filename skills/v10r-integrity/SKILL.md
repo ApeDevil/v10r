@@ -4,7 +4,7 @@ description: "v10r reference patterns for Integrity in SvelteKit + TypeScript ap
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "67b31b826c25a6ab"
+  registry-digest: "6640176dfcbbcefb"
   generated: "true"
 ---
 
@@ -46,7 +46,7 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 
 ### Derivation & Provenance
 
-- **[Derivation key](references/derivation-key.md)** (**demonstrated** · needs conditional relational-db · v10r's implementation uses llm-provider) — A derived output stores derivationKey(transform@version, inputs) beside itself and is current exactly while a recomputed key matches …
+- **[Derivation key](references/derivation-key.md)** (**demonstrated** · needs conditional relational-db · v10r's implementation uses llm-provider, graph-db) — A derived output stores derivationKey(transform@version, inputs) beside itself and is current exactly while a recomputed key matches …
   - Use for any stored output derived from inputs through code that evolves: chunks and embeddings, rendered projections, extracted metadata…
   - Avoid when: A full rebuild is cheap and nothing reads a stale output in between — regenerate from scratch instead
 - **[Reproducible artifact build](references/reproducible-artifact-build.md)** (**demonstrated**) — Committed generated artifacts are proven current by the gate: regenerate-and-diff (missing and orphan outputs included) when the generator…

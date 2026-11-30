@@ -5,6 +5,7 @@ import { getAuditContext, recordAuditEvent } from '#lib/server/admin/index.ts';
 import { clearRevocation, stampRevocation } from '#lib/server/auth/revocation.ts';
 import { db } from '#lib/server/db/index.ts';
 import { session as sessionTable, user } from '#lib/server/db/schema/auth/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { readUrlState } from '#lib/state/url-state.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -108,7 +109,7 @@ export const actions: Actions = {
 
 			return { success: true, message: 'User banned.' };
 		} catch (e) {
-			console.error('[admin:users] ban failed:', e);
+			console.error('[admin:users] ban failed:', describeFailure(e));
 			return fail(500, { message: 'Failed to ban user.' });
 		}
 	},
@@ -138,7 +139,7 @@ export const actions: Actions = {
 
 			return { success: true, message: 'User unbanned.' };
 		} catch (e) {
-			console.error('[admin:users] unban failed:', e);
+			console.error('[admin:users] unban failed:', describeFailure(e));
 			return fail(500, { message: 'Failed to unban user.' });
 		}
 	},

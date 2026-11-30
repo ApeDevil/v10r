@@ -3,7 +3,11 @@
  * kernel. The corpus is the user's OWN desk files (markdown/spreadsheet) opted into AI
  * context — distinct from the chatbot's system-owned docs corpus, but the same engine:
  *   - corpus: the real user's documents (`source = 'desk'`, hard-filtered by `user_id`)
- *   - tiers : 1–2 only (no graph tier — desk files aren't Neo4j-seeded)
+ *   - tiers : 1–2 only, so desk files are never mirrored to Neo4j (no consumer; see
+ *     `GRAPH_CORPORA` in the ingest)
+ *
+ * Every removal goes through the retrieval retirement door (`retireDocuments`), never a raw
+ * delete: unpin, file delete, empty content, replacement and the sync reconcile alike.
  *
  * Freshness is reconciled by the `desk-retrieval-sync` job (polls `updatedAt`), NOT on the
  * save hot-path — so editing a sheet doesn't pay an embedding round-trip per save. Pinning a
@@ -20,12 +24,13 @@ import {
 	getMarkdownByFileId,
 	getRecordByFileId,
 	getSpreadsheetByFileId,
+	isAiContextFile,
 	listFileTimestamps,
 } from '#lib/server/db/desk/queries.ts';
-import { deleteDocument, markDocumentCurrent } from '#lib/server/db/retrieval/mutations.ts';
+import { markDocumentCurrent } from '#lib/server/db/retrieval/mutations.ts';
 import { getDocumentBySourcePath, listDocumentOrigins } from '#lib/server/db/retrieval/queries.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
-import { retrieve } from '#lib/server/retrieval/index.ts';
+import { RetrievalError, retireDocuments, retrieve } from '#lib/server/retrieval/index.ts';
 import { ingestIfChanged } from '#lib/server/retrieval/ingest/index.ts';
 import type { RankedChunk, RetrievalResult } from '#lib/server/retrieval/types.ts';
 import type { DeskFileType } from '#lib/types/db-enums.ts';
@@ -74,9 +79,9 @@ export async function syncDeskFileToRetrieval(userId: string, fileId: string, ty
 	const sourcePath = deskSourcePath(fileId);
 	const existing = await getDocumentBySourcePath(sourcePath, userId);
 
-	// Empty file — nothing to index; drop any stale copy.
+	// Empty file — nothing to index; retire every copy of it.
 	if (!content.trim()) {
-		if (existing) await deleteDocument(existing.id, userId);
+		await retireDocuments({ ownerId: userId, sourceUri: sourcePath });
 		return false;
 	}
 
@@ -86,23 +91,39 @@ export async function syncDeskFileToRetrieval(userId: string, fileId: string, ty
 	// Only a READY copy's key counts: an errored ingest also stored its key, and matching it
 	// would skip the retry that copy needs.
 	const result = await ingestIfChanged(
-		{ title, content, sourcePath, sourceType: 'desk', userId },
+		{
+			title,
+			content,
+			sourcePath,
+			sourceType: 'desk',
+			userId,
+			// Unpinned or deleted while this copy was derived: the copy is retired, not published.
+			stillWanted: () => isAiContextFile(fileId, userId),
+		},
 		existing?.status === 'ready' ? existing.derivationKey : null,
-	);
+	).catch((err: unknown) => {
+		// Overtaken by an unpin or delete: the copy is already retired, nothing to report.
+		if (err instanceof RetrievalError && err.kind === 'withdrawn') return 'withdrawn' as const;
+		throw err;
+	});
+	if (result === 'withdrawn') return false;
 	if (!result) {
 		// A null key never matches, so a skip implies a ready `existing`.
 		if (existing) await markDocumentCurrent(existing.id, userId);
 		return false;
 	}
-	if (existing) await deleteDocument(existing.id, userId);
+	// Replacement: every other copy of this file goes, including one a concurrent sync wrote.
+	await retireDocuments({ ownerId: userId, sourceUri: sourcePath, keepDocumentId: result.documentId });
 	return true;
 }
 
-/** Remove a desk file's retrieval copy — on unpin and on delete. No embedding involved. */
+/**
+ * Remove a desk file's retrieval copies — on unpin and on delete. No embedding involved. Every
+ * copy of the source is retired, including one still being ingested.
+ */
 export async function removeDeskFileFromRetrieval(userId: string, fileId: string): Promise<boolean> {
-	const existing = await getDocumentBySourcePath(deskSourcePath(fileId), userId);
-	if (!existing) return false;
-	return deleteDocument(existing.id, userId);
+	const retired = await retireDocuments({ ownerId: userId, sourceUri: deskSourcePath(fileId) });
+	return retired.length > 0;
 }
 
 /**

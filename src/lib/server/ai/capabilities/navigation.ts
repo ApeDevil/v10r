@@ -11,7 +11,8 @@
  */
 import { tokenize } from '#lib/search/match.ts';
 import type { SearchResult, SearchSurface } from '#lib/search/types.ts';
-import { type AssistantCapability, catalogSink, describeError } from '../profile/profile';
+import { describeFailure } from '#lib/server/errors/index.ts';
+import { type AssistantCapability, catalogSink } from '../profile/profile';
 import { searchCatalogRecords } from '../tools/search-catalog';
 import { catalogGroundingItem } from './catalog';
 
@@ -142,7 +143,7 @@ export const navigation: AssistantCapability = {
 			rows = await search(catalogQuery.query);
 			if (rows.length === 0 && catalogQuery.literal) rows = await search(catalogQuery.literal);
 		} catch (err) {
-			return { source: { id: 'catalog', ran: false, error: describeError(err), items: [] }, blocks: [] };
+			return { source: { id: 'catalog', ran: false, error: describeFailure(err), items: [] }, blocks: [] };
 		}
 		catalogSink(state, 'catalog').record(rows);
 		const lines = rows.map(

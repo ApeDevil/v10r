@@ -25,6 +25,7 @@ import { createId } from '#lib/server/db/id.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { domain, post, publishedRevision, revision } from '#lib/server/db/schema/blog/index.ts';
 import type { Database } from '#lib/server/db/types.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { hasRelativeAssets, uploadReferencedAssets } from './assets';
 import { localeFromFilename, type ParsedContentFile, parseContentFile } from './frontmatter';
 import type { PushAction, PushReport } from './types';
@@ -236,7 +237,7 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 			const [hash, render] = await Promise.all([
 				Promise.resolve(fileHash),
 				renderBlogPost(body).catch((err) => {
-					console.warn(`[content/push] render failed for ${ref.slug}/${file.locale}:`, err);
+					console.warn(`[content/push] render failed for ${ref.slug}/${file.locale}:`, describeFailure(err));
 					return null;
 				}),
 			]);
@@ -292,7 +293,7 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 				kind: 'failed',
 				ref,
 				code: 'db_error',
-				message: err instanceof Error ? err.message : String(err),
+				message: describeFailure(err),
 			});
 		}
 	}

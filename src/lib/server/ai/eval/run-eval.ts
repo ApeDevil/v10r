@@ -12,6 +12,7 @@
  *
  * Alias-free (`scripts/ai/eval.ts` runs it under bare Bun).
  */
+
 import type { TurnSummary, TurnTrace } from '../../../types/turn-trace';
 import type { EvalCase, FollowUp } from './eval-case';
 import { type GradedTurn, renderedSurfaceIds } from './graders';

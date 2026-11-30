@@ -3,6 +3,7 @@
  * Separate from the main job scheduler which runs every 3 hours.
  */
 
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { DEFAULT_DELIVERY_INTERVAL_MS } from '#lib/server/notifications/config.ts';
 import { platform } from '#lib/server/platform/index.ts';
 import { building, dev } from '$app/env';
@@ -20,7 +21,7 @@ async function processDeliveries() {
 			console.log(`[delivery-scheduler] Processed ${count} deliveries`);
 		}
 	} catch (err) {
-		console.error('[delivery-scheduler] Error:', err);
+		console.error('[delivery-scheduler] Error:', describeFailure(err));
 	}
 }
 

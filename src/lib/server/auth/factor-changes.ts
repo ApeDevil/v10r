@@ -15,6 +15,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { db } from '#lib/server/db/index.ts';
 import { session } from '#lib/server/db/schema/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { stampRevocation } from './revocation';
 import { factorChangeTemplate, sendAuthEmail } from './send-auth-email';
 
@@ -74,7 +75,7 @@ export async function onFactorChanged(params: FactorChangeParams): Promise<void>
 			// current token is spared so the acting device survives, as before.
 			await stampRevocation(userId, currentSessionToken);
 		} catch (err) {
-			console.error('[factor-changes] sibling session revocation failed:', err);
+			console.error('[factor-changes] sibling session revocation failed:', describeFailure(err));
 		}
 	}
 
@@ -87,7 +88,7 @@ export async function onFactorChanged(params: FactorChangeParams): Promise<void>
 				html: factorChangeTemplate(label),
 			});
 		} catch (err) {
-			console.error('[factor-changes] notification email failed:', err);
+			console.error('[factor-changes] notification email failed:', describeFailure(err));
 		}
 	}
 }

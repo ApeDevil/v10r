@@ -27,6 +27,7 @@ import {
 } from '#lib/server/external-operations/index.ts';
 import { readContentOf } from '../capabilities/external-tools';
 import type { GatedToolSentinel } from '../proposals/approval-boundary';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 import { cancelledBefore } from './cancelled';
 
 /** A peer as the model may name it: id, label and the skills the operator allows. */
@@ -130,7 +131,12 @@ export function createDelegateReviewTool(
 				requiresApproval: true,
 				action: `Send the architecture model to ${disclosure.peerLabel} (${disclosure.destination}) for "${disclosure.operation}"`,
 			};
-			return sentinel;
+			return issueApprovalRequest(sentinel, {
+				policy: 'external',
+				toolName: DELEGATE_REVIEW_TOOL,
+				toolCallId,
+				actorId: userId,
+			});
 		},
 	});
 }

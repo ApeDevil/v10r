@@ -16,6 +16,7 @@ import {
 	tag,
 } from '#lib/server/db/schema/blog/index.ts';
 import { assertOwnedDestination } from '#lib/server/db/shared/folder-tree.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
 import { renderBlogPost } from './pipeline';
 import type { BlogAsset, BlogDomain, BlogPost, BlogRevision, BlogTag } from './types';
@@ -105,7 +106,7 @@ export async function createRevision(
 		renderedHtml = renderResult.html;
 		embedDescriptors = renderResult.embeds;
 	} catch (error) {
-		console.warn('[blog/mutations] Pipeline failed, saving revision without rendered HTML:', error);
+		console.warn('[blog/mutations] Pipeline failed, saving revision without rendered HTML:', describeFailure(error));
 		hash = await contentHash(data.markdown);
 	}
 

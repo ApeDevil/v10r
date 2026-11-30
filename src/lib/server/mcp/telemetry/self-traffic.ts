@@ -10,7 +10,7 @@
  * is an anti-pattern here: every query that forgets the filter silently lies, and the point of the
  * table is to stop the dashboard lying about adoption.
  */
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { secretsEqual } from '#lib/server/security/index.ts';
 
 export type McpTraffic = 'external' | 'self' | 'preview' | 'test';
 
@@ -36,9 +36,7 @@ const SYNTHETIC_UA_RE =
  */
 function matchesSelfSecret(presented: string | null, secret: string | undefined): boolean {
 	if (!presented || !secret) return false;
-	const a = createHash('sha256').update(presented).digest();
-	const b = createHash('sha256').update(secret).digest();
-	return timingSafeEqual(a, b);
+	return secretsEqual(presented, secret);
 }
 
 export interface TrafficInput {

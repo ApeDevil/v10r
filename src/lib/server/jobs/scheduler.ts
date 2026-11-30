@@ -1,3 +1,4 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { platform } from '#lib/server/platform/index.ts';
 import { building, dev } from '$app/env';
 import { JOB_INTERVAL_MS, JOBS_DEV_ENABLED } from '$app/env/private';
@@ -13,7 +14,7 @@ function runAll() {
 	for (const slug of Object.keys(jobs)) {
 		runJob(slug, 'scheduler')
 			.then((r) => console.log(`[scheduler] ${slug}: ${r.status} (${r.durationMs}ms)`))
-			.catch((err) => console.error(`[scheduler] ${slug} unexpected:`, err));
+			.catch((err) => console.error(`[scheduler] ${slug} unexpected:`, describeFailure(err)));
 	}
 }
 

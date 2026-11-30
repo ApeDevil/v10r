@@ -1,6 +1,7 @@
 import { APICallError, NoOutputGeneratedError } from 'ai';
 import { describe, expect, it } from 'vitest';
 import {
+	AI_SDK_ERROR_NAMES,
 	AiError,
 	aiDiagnostic,
 	aiErrorFrameText,
@@ -215,5 +216,30 @@ describe('provider error hygiene (release blocker row 26)', () => {
 	it('an error dressed as an SDK error by name alone is not believed', () => {
 		const fake = Object.assign(new Error(SENTINEL), { name: 'AI_APICallError' });
 		expect(aiDiagnostic(fake).type).toBe('Error');
+	});
+});
+
+describe('AI SDK error names are listed, not shape-matched (Stage 8A)', () => {
+	it('the list is exactly the installed SDK’s error names', async () => {
+		const { createRequire } = await import('node:module');
+		const { readdirSync, readFileSync } = await import('node:fs');
+		const { dirname, join } = await import('node:path');
+		const require = createRequire(import.meta.url);
+		const installed = new Set<string>();
+		for (const pkg of ['ai', '@ai-sdk/provider']) {
+			const dist = join(dirname(require.resolve(`${pkg}/package.json`)), 'dist');
+			for (const file of readdirSync(dist).filter((f) => /\.(?:m?js)$/.test(f))) {
+				for (const m of readFileSync(join(dist, file), 'utf8').matchAll(/"(AI_[A-Za-z]+Error)"/g))
+					installed.add(m[1] ?? '');
+			}
+		}
+		expect([...AI_SDK_ERROR_NAMES].sort()).toEqual([...installed].sort());
+	});
+
+	it('an error merely NAMED like an SDK error is reported as Error', () => {
+		const forged = Object.assign(new Error('x'), { name: 'AI_APICallError' });
+		expect(aiDiagnostic(forged).type).toBe('Error');
+		const invented = Object.assign(new Error('x'), { name: 'AI_SkProjSecretValueError' });
+		expect(aiDiagnostic(invented).type).toBe('Error');
 	});
 });

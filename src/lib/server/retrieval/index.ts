@@ -1,3 +1,4 @@
+import { redactCredentials } from '#lib/security/credential-shapes.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RetrievalStepEvent, StepDetail } from '#lib/types/retrieval-trace.ts';
 import { escapeXmlText } from '#lib/utils/xml.ts';
@@ -6,6 +7,15 @@ import { EMBEDDING_DIMENSIONS, MAX_CONTEXT_CHUNKS, MAX_GRAPH_HOPS } from './conf
 // The query embedding is the engine's own door for its consumers (the chatbot profile's
 // shared per-turn vector), so no consumer reaches into `embed.ts` by file.
 export { generateEmbedding } from './embed';
+// One retirement door for every caller (R-1): REST, Desk, jobs, admin.
+export { RetrievalError } from './errors';
+export {
+	type GraphCleanupOutcome,
+	type RetirementTarget,
+	retireDocumentAsAdmin,
+	retireDocuments,
+	settleGraphCleanups,
+} from './retirement';
 export type { RankedChunk, RetrievalResult } from './types';
 
 import { generateEmbedding } from './embed';
@@ -86,7 +96,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 					chunks = await searchParentChild(queryEmbedding, opts.maxChunks, opts.userId, opts.source);
 					break;
 				case 3:
-					chunks = await searchGraph(queryEmbedding, opts.maxChunks, opts.graphDepth, opts.userId);
+					chunks = await searchGraph(queryEmbedding, opts.maxChunks, opts.graphDepth ?? 2, opts.userId, opts.source);
 					break;
 			}
 
@@ -170,9 +180,6 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 	};
 }
 
-/** Redact credential patterns before injecting into LLM context. */
-const CREDENTIAL_RE = /(?:sk-|ghp_|gho_|glpat-|AKIA|Bearer\s)\S+/gi;
-
 /** Max characters for retrieval context injection (~4K tokens). */
 const MAX_CONTEXT_CHARS = 16_000;
 
@@ -217,5 +224,6 @@ function formatContextChunk(c: RetrievalResult['chunks'][number], index: number)
 
 function formatContextChunks(chunks: RetrievalResult['chunks']): string {
 	if (chunks.length === 0) return '';
-	return chunks.map(formatContextChunk).join('\n\n---\n\n').replace(CREDENTIAL_RE, '[REDACTED]');
+	// Credentials a document happens to hold never enter the prompt.
+	return redactCredentials(chunks.map(formatContextChunk).join('\n\n---\n\n'));
 }

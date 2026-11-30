@@ -8,7 +8,7 @@
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { DbError } from '#lib/server/db/errors.ts';
-import { describeFailure, errorDiagnostic, formatDiagnostic, stackFrames } from './index.ts';
+import { describeFailure, errorDiagnostic, formatDiagnostic, ServerError, stackFrames } from './index.ts';
 
 const SENTINEL = 'SENTINEL-ghp-0c3e9a7d';
 
@@ -82,5 +82,100 @@ describe('stackFrames', () => {
 
 	it('returns nothing for a non-error', () => {
 		expect(stackFrames(SENTINEL)).toBeUndefined();
+	});
+});
+
+/**
+ * Stage 8A: a permitted FIELD is not a safe VALUE. Each sentinel below has the exact shape the
+ * Slice 8 rules accepted (an upper-case "constant", a 5-character "SQLSTATE", a word-character
+ * "identifier", a frame-shaped line, a `kind`), so it would have been logged verbatim.
+ */
+describe('adversarial values in accepted shapes', () => {
+	const fromDriver = (code: string) => Object.assign(new Error(SENTINEL), { name: 'NeonDbError', code });
+
+	it('a foreign code shaped like one of our constants is dropped', () => {
+		const err = Object.assign(new Error('x'), { code: 'SECRETTOKENVALUEABC' });
+		expect(errorDiagnostic(err).code).toBeUndefined();
+	});
+
+	it('a SQLSTATE is reported only from a driver error, and only of a real class', () => {
+		expect(errorDiagnostic(fromDriver('28P01')).code).toBe('28P01');
+		expect(errorDiagnostic(fromDriver('ZQ9X1')).code).toBeUndefined();
+		expect(errorDiagnostic(Object.assign(new Error('x'), { code: '28P01' })).code).toBeUndefined();
+	});
+
+	it('an HTTP-status-shaped code on a foreign error is not a code (the status field carries it)', () => {
+		expect(errorDiagnostic(Object.assign(new Error('x'), { code: '401' })).code).toBeUndefined();
+	});
+
+	it('a kind that is not one of our literals is dropped, even on our own class', () => {
+		const forged = new ServerError(`sk-proj-${SENTINEL}`, 'x');
+		expect(errorDiagnostic(forged).kind).toBeUndefined();
+	});
+
+	it('toJSON carries the diagnostic, never the message', () => {
+		const err = new DbError('constraint', `dup key ${SENTINEL}`, '23505');
+		expect(JSON.stringify({ err })).not.toContain(SENTINEL);
+		expect(JSON.parse(JSON.stringify(err))).toEqual({
+			type: 'DbError',
+			kind: 'constraint',
+			code: '23505',
+			status: 409,
+		});
+	});
+
+	it('context values shaped like identifiers but holding a credential, a URL or a secret run are ?', () => {
+		const line = formatDiagnostic(
+			{ type: 'Error' },
+			{
+				provider: 'sk-proj-abcdefghijklmnopqrstu',
+				token: 'ghp_abcdefghijklmnopqrstuvwxyz0123456789',
+				peer: 'https://user@host/x',
+				opaque: 'Q2hhbmdlTWVQbGVhc2VJQW1BU2VjcmV0S2V5VmFsdWU',
+				requestId: '0b6f4c1e-8a2d-4f5b-9c3e-7d1a2b3c4d5e',
+				documentId: 'doc_a1b2c3d4',
+				'bad key=': 'x',
+			},
+		);
+		expect(line).toBe(
+			'provider=? token=? peer=? opaque=? requestId=0b6f4c1e-8a2d-4f5b-9c3e-7d1a2b3c4d5e documentId=doc_a1b2c3d4 type=Error',
+		);
+	});
+});
+
+describe('stack frames are trusted code locations', () => {
+	const root = process.cwd();
+	function withStack(lines: string[]): Error {
+		const err = new Error('boom');
+		err.stack = ['Error: boom', ...lines].join('\n');
+		return err;
+	}
+
+	it('keeps frames into the app and the runtime, written relative to the root', () => {
+		const frames = stackFrames(
+			withStack([`    at handle (${root}/src/hooks.server.ts:10:5)`, '    at process (node:internal/process:1:1)']),
+		);
+		expect(frames).toBe('    at handle (src/hooks.server.ts:10:5)\n    at process (node:internal/process:1:1)');
+		expect(frames).not.toContain(root);
+	});
+
+	it('drops frame-shaped lines outside the app, with a secret path or a secret name', () => {
+		const frames = stackFrames(
+			withStack([
+				`    at fake (${SENTINEL}:1:1)`,
+				'    at x (/elsewhere/lib.js:1:1)',
+				`    at y (${root}/ghp_abcdefghijklmnopqrstuvwxyz0123.js:1:1)`,
+				`    at sk-proj-abcdefghijklmnopqrstu (${root}/src/a.ts:1:1)`,
+				`    at y (https://evil.example/${SENTINEL}.js:1:1)`,
+				`    at keep (${root}/src/b.ts:2:3)`,
+			]),
+		);
+		expect(frames).toBe('    at keep (src/b.ts:2:3)');
+	});
+
+	it('a stack rebuilt from a cause’s message keeps none of the message', () => {
+		const err = new Error('outer');
+		err.stack = `Error: outer\nCaused by: ${SENTINEL}\n    at ${SENTINEL} (${root}/src/c.ts:1:1)`;
+		expect(stackFrames(err) ?? '').not.toContain(SENTINEL);
 	});
 });

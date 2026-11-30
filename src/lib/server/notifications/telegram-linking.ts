@@ -6,6 +6,7 @@
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { telegramVerificationTokens, userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 export type LinkResult = { status: 'invalid_token' } | { status: 'expired' } | { status: 'linked'; userId: string };
 
@@ -73,5 +74,5 @@ export async function sendTelegramMessage(botToken: string, chatId: string, text
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({ chat_id: chatId, text }),
-	}).catch((err) => console.error('[telegram] Failed to send message:', err));
+	}).catch((err) => console.error('[telegram] Failed to send message:', describeFailure(err)));
 }

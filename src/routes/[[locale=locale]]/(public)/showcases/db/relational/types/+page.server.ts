@@ -35,7 +35,7 @@ export const load: PageServerLoad = async () => {
 			bookings,
 			audits,
 		};
-	} catch (err) {
+	} catch {
 		return {
 			specimens: [],
 			temporals: [],
@@ -44,7 +44,7 @@ export const load: PageServerLoad = async () => {
 			networks: [],
 			bookings: [],
 			audits: [],
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
@@ -54,9 +54,9 @@ export const actions: Actions = {
 		try {
 			await reseedShowcase(db);
 			return { success: true, message: 'Showcase data reset to seed values.' };
-		} catch (err) {
+		} catch {
 			return fail(500, {
-				message: err instanceof Error ? err.message : 'Failed to reseed.',
+				message: 'Failed to reseed.',
 			});
 		}
 	},

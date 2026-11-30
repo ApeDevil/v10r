@@ -7,6 +7,7 @@
  */
 import { type EmbedFailureReason, type EmbedResponse, isImageId } from '#lib/schemas/showcase/image-kit.ts';
 import { checkUserBudget } from '#lib/server/ai/budget.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { embedCaptionText, embedImage, l2Norm } from '#lib/server/showcases/image-kit/index.ts';
 import { buildImagekitKey, getImagekitBytes } from '#lib/server/showcases/image-kit/storage.ts';
 import type { RequestHandler } from './$types';
@@ -76,8 +77,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 				status: 422,
 			});
 		}
-		const message = err instanceof Error ? err.message : 'Embedding failed.';
-		const reason: EmbedFailureReason = /no_provider/.test(message) ? 'no_provider' : 'error';
+		// The raw message only decides the reason; the response carries a fixed sentence.
+		const raw = err instanceof Error ? err.message : '';
+		const reason: EmbedFailureReason = /no_provider/.test(raw) ? 'no_provider' : 'error';
+		if (reason === 'error') console.error('[image-kit:embed]', describeFailure(err));
+		const message = reason === 'no_provider' ? 'No embedding provider is configured.' : 'Embedding failed.';
 		return Response.json({ ok: false, reason, message } satisfies EmbedResponse, { status: REASON_STATUS[reason] });
 	}
 };

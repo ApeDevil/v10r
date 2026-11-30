@@ -4,6 +4,7 @@
  */
 import { sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
+import type { DocumentSource } from './types';
 
 /** A raw chunk with its document context. */
 export type RawChunkRow = {
@@ -20,7 +21,11 @@ export type RawChunkRow = {
  * row itself (denormalized user_id); deleted/errored docs have no chunks, so the
  * document is joined only for its title.
  */
-export async function fetchChunksByIds(chunkIds: string[], userId: string): Promise<Map<string, RawChunkRow>> {
+export async function fetchChunksByIds(
+	chunkIds: string[],
+	userId: string,
+	source?: DocumentSource,
+): Promise<Map<string, RawChunkRow>> {
 	const map = new Map<string, RawChunkRow>();
 	if (chunkIds.length === 0) return map;
 
@@ -37,6 +42,8 @@ export async function fetchChunksByIds(chunkIds: string[], userId: string): Prom
 			sql`, `,
 		)})
 		  AND c.user_id = ${userId}
+		  AND d.deleted_at IS NULL
+		  ${source ? sql`AND d.source = ${source}` : sql``}
 	`);
 
 	for (const row of result.rows) {

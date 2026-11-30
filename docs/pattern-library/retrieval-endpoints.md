@@ -20,7 +20,7 @@ The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a
 
 [Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=retrieval-endpoints)
 
-**Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions; via layered-rag)
+**Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when a corpus also has a graph consumer, so ingest mirrors it into a graph store and retirement must clean it there; or when the graph tier answers multi-hop relationship questions)
 
 ## Avoid when
 

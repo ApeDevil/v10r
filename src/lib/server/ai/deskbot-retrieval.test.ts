@@ -10,17 +10,19 @@ vi.mock('#lib/server/db/index.ts', () => ({ db: {} }));
 const mockGetMarkdown = vi.fn();
 const mockGetSpreadsheet = vi.fn();
 const mockListFileTimestamps = vi.fn();
+const mockIsAiContext = vi.fn();
 vi.mock('#lib/server/db/desk/queries.ts', () => ({
 	getMarkdownByFileId: mockGetMarkdown,
 	getSpreadsheetByFileId: mockGetSpreadsheet,
+	isAiContextFile: mockIsAiContext,
 	listFileTimestamps: mockListFileTimestamps,
 }));
-const mockDeleteDocument = vi.fn();
 const mockMarkCurrent = vi.fn();
 vi.mock('#lib/server/db/retrieval/mutations.ts', () => ({
-	deleteDocument: mockDeleteDocument,
 	markDocumentCurrent: mockMarkCurrent,
 }));
+// Every removal goes through the retirement door (never a raw delete).
+const mockRetire = vi.fn();
 const mockGetBySourcePath = vi.fn();
 const mockListOrigins = vi.fn();
 vi.mock('#lib/server/db/retrieval/queries.ts', () => ({
@@ -28,7 +30,11 @@ vi.mock('#lib/server/db/retrieval/queries.ts', () => ({
 	listDocumentOrigins: mockListOrigins,
 }));
 const mockRetrieve = vi.fn();
-vi.mock('#lib/server/retrieval/index.ts', () => ({ retrieve: mockRetrieve }));
+vi.mock('#lib/server/retrieval/index.ts', async () => ({
+	retrieve: mockRetrieve,
+	retireDocuments: mockRetire,
+	RetrievalError: (await import('#lib/server/retrieval/errors.ts')).RetrievalError,
+}));
 const mockIngest = vi.fn();
 vi.mock('#lib/server/retrieval/ingest/index.ts', () => ({ ingestIfChanged: mockIngest }));
 const mockDefer = vi.fn((_label: string, work: () => Promise<unknown>) => void work());
@@ -49,7 +55,9 @@ const T1 = new Date('2026-09-12T09:00:00.000Z');
 beforeEach(() => {
 	vi.clearAllMocks();
 	mockRetrieve.mockResolvedValue({ chunks: [] });
-	mockDeleteDocument.mockResolvedValue(true);
+	mockRetire.mockResolvedValue(['doc_old']);
+	// An async function always returns a promise; the mock must too (the code chains `.catch`).
+	mockIngest.mockResolvedValue(null);
 });
 
 describe('retrieveDeskDocs', () => {
@@ -74,12 +82,12 @@ describe('syncDeskFileToRetrieval', () => {
 			order.push('ingest');
 			return { documentId: 'doc_new', chunkCount: 1, entityCount: 0, durationMs: 1 };
 		});
-		mockDeleteDocument.mockImplementationOnce(async () => {
-			order.push('delete');
-			return true;
+		mockRetire.mockImplementationOnce(async () => {
+			order.push('retire');
+			return ['doc_old'];
 		});
 		expect(await syncDeskFileToRetrieval(USER, 'fil_1', 'markdown')).toBe(true);
-		expect(order).toEqual(['ingest', 'delete']);
+		expect(order).toEqual(['ingest', 'retire']);
 		expect(mockIngest).toHaveBeenCalledWith(
 			{
 				title: 'Notes',
@@ -87,9 +95,17 @@ describe('syncDeskFileToRetrieval', () => {
 				sourcePath: 'desk_file_fil_1',
 				sourceType: 'desk',
 				userId: USER,
+				stillWanted: expect.any(Function),
 			},
 			'k_old',
 		);
+		// Replacement retires every other copy of the source, not only the one read before.
+		expect(mockRetire).toHaveBeenCalledWith({ ownerId: USER, sourceUri: 'desk_file_fil_1', keepDocumentId: 'doc_new' });
+		// The ingest asks whether the file is still pinned before it publishes.
+		mockIsAiContext.mockResolvedValueOnce(false);
+		const asked = mockIngest.mock.calls[0]?.[0] as { stillWanted: () => Promise<boolean> };
+		expect(await asked.stillWanted()).toBe(false);
+		expect(mockIsAiContext).toHaveBeenCalledWith('fil_1', USER);
 	});
 
 	// The derivation key, not updatedAt, decides: an edit that moved the timestamp but not the
@@ -105,7 +121,7 @@ describe('syncDeskFileToRetrieval', () => {
 		});
 		mockIngest.mockResolvedValueOnce(null);
 		expect(await syncDeskFileToRetrieval(USER, 'fil_1', 'markdown')).toBe(false);
-		expect(mockDeleteDocument).not.toHaveBeenCalled();
+		expect(mockRetire).not.toHaveBeenCalled();
 		expect(mockMarkCurrent).toHaveBeenCalledWith('doc_old', USER);
 	});
 
@@ -124,25 +140,35 @@ describe('syncDeskFileToRetrieval', () => {
 		mockGetBySourcePath.mockResolvedValueOnce({ id: 'doc_old', updatedAt: T0, contentHash: 'h' });
 		mockIngest.mockRejectedValueOnce(new Error('embedding quota'));
 		await expect(syncDeskFileToRetrieval(USER, 'fil_1', 'markdown')).rejects.toThrow('embedding quota');
-		expect(mockDeleteDocument).not.toHaveBeenCalled();
+		expect(mockRetire).not.toHaveBeenCalled();
 	});
 
-	it('drops the stale copy of a file that became empty, without ingesting', async () => {
+	// Unpinned while the copy was derived: the ingest retired its own copy instead of publishing.
+	it('reports a withdrawn ingest as nothing ingested, and retires nothing else', async () => {
+		const { RetrievalError } = await import('#lib/server/retrieval/errors.ts');
+		mockGetMarkdown.mockResolvedValueOnce({ file: { name: 'Notes' }, markdown: { content: 'hello', version: 1 } });
+		mockGetBySourcePath.mockResolvedValueOnce({ id: 'doc_old', updatedAt: T0, status: 'ready', derivationKey: 'k' });
+		mockIngest.mockRejectedValueOnce(new RetrievalError('withdrawn', 'withdrawn'));
+		expect(await syncDeskFileToRetrieval(USER, 'fil_1', 'markdown')).toBe(false);
+		expect(mockRetire).not.toHaveBeenCalled();
+	});
+
+	it('retires every copy of a file that became empty, without ingesting', async () => {
 		mockGetSpreadsheet.mockResolvedValueOnce({ file: { name: 'Empty' }, spreadsheet: { cells: {}, version: 0 } });
 		mockGetBySourcePath.mockResolvedValueOnce({ id: 'doc_old', updatedAt: T0, contentHash: 'h' });
 		expect(await syncDeskFileToRetrieval(USER, 'fil_2', 'spreadsheet')).toBe(false);
 		expect(mockIngest).not.toHaveBeenCalled();
-		expect(mockDeleteDocument).toHaveBeenCalledWith('doc_old', USER);
+		expect(mockRetire).toHaveBeenCalledWith({ ownerId: USER, sourceUri: 'desk_file_fil_2' });
 	});
 });
 
 describe('followAiContextChange', () => {
 	it('pins ingest and unpins remove — off the response', async () => {
-		mockGetBySourcePath.mockResolvedValueOnce({ id: 'doc_old', updatedAt: T0, contentHash: 'h' });
 		followAiContextChange(USER, 'fil_1', 'markdown', false);
 		expect(mockDefer).toHaveBeenCalledWith('desk-retrieval:unpin', expect.any(Function));
 		await Promise.resolve();
-		expect(mockDeleteDocument).toHaveBeenCalledWith('doc_old', USER);
+		// Every copy of the source, including one still being ingested.
+		expect(mockRetire).toHaveBeenCalledWith({ ownerId: USER, sourceUri: 'desk_file_fil_1' });
 
 		mockGetMarkdown.mockResolvedValueOnce({ file: { name: 'Notes' }, markdown: { content: 'x', version: 1 } });
 		mockGetBySourcePath.mockResolvedValueOnce(null);
@@ -150,10 +176,9 @@ describe('followAiContextChange', () => {
 		expect(mockDefer).toHaveBeenLastCalledWith('desk-retrieval:pin', expect.any(Function));
 	});
 
-	it('removing a file with no copy is a no-op', async () => {
-		mockGetBySourcePath.mockResolvedValueOnce(null);
+	it('removing a file with no copy retires nothing', async () => {
+		mockRetire.mockResolvedValueOnce([]);
 		expect(await removeDeskFileFromRetrieval(USER, 'fil_none')).toBe(false);
-		expect(mockDeleteDocument).not.toHaveBeenCalled();
 	});
 });
 

@@ -29,6 +29,7 @@
  * the rule it owns is the host's lifecycle, not the request's shape.
  */
 import { waitUntil } from '@vercel/functions';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 /**
  * Run `work` after the response, outside the caller's wait.
@@ -46,8 +47,8 @@ export function deferAfterResponse(label: string, work: () => Promise<unknown>):
 	} catch (err) {
 		// A synchronous throw before the first await never becomes a promise, so the
 		// .catch below would never see it.
-		console.error(`[after-response] ${label} threw before deferral:`, err);
+		console.error(`[after-response] ${label} threw before deferral:`, describeFailure(err));
 		return;
 	}
-	waitUntil(promise.catch((err) => console.error(`[after-response] ${label} failed:`, err)));
+	waitUntil(promise.catch((err) => console.error(`[after-response] ${label} failed:`, describeFailure(err))));
 }

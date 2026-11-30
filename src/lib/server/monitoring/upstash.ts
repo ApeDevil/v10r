@@ -1,10 +1,10 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { UPSTASH_DB_ID, UPSTASH_EMAIL, UPSTASH_MGMT_API_KEY } from '$app/env/private';
 import {
 	computePercentage,
 	computeThreshold,
 	type DependencyResult,
 	FREE_TIER_LIMITS,
-	sanitizeError,
 	type UpstashMetrics,
 } from './index';
 
@@ -65,7 +65,7 @@ export async function fetchUpstashMetrics(): Promise<DependencyResult<UpstashMet
 		return {
 			status: 'unavailable',
 			data: null,
-			error: sanitizeError(err),
+			error: describeFailure(err),
 			measuredAt: new Date().toISOString(),
 			latencyMs,
 		};

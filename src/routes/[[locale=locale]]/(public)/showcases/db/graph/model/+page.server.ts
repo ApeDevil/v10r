@@ -15,13 +15,13 @@ export const load: PageServerLoad = async ({ locals }) => {
 		]);
 
 		return { title: 'Model - Graph - Showcases', labels, relTypes, graphData, isAdmin: admin };
-	} catch (err) {
+	} catch {
 		return {
 			labels: [],
 			relTypes: [],
 			graphData: { nodes: [], edges: [], entityTypes: [], relationshipTypes: [] },
 			isAdmin: admin,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
@@ -36,9 +36,9 @@ export const actions: Actions = {
 		try {
 			await reseedGraph();
 			return { success: true, message: 'Graph data reset to seed values.' };
-		} catch (err) {
+		} catch {
 			return fail(500, {
-				message: err instanceof Error ? err.message : 'Failed to reseed graph.',
+				message: 'Failed to reseed graph.',
 			});
 		}
 	},

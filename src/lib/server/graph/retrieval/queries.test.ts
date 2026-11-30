@@ -21,6 +21,7 @@ const {
 } = await import('./queries');
 
 const OWNERS = ['user-a', 'system-docs'];
+const RETIRED = ['doc_retired01'];
 
 beforeEach(() => {
 	cypherMock.mockReset();
@@ -33,17 +34,20 @@ function expectAllCallsScoped(owners: string[]) {
 	for (const [statement, params] of cypherMock.mock.calls) {
 		expect(statement).toMatch(/ownerId/);
 		expect((params as { ownerIds?: unknown }).ownerIds).toEqual(owners);
+		// Retirement visibility: every read binds the retired documents and filters by them.
+		expect((params as { retired?: unknown }).retired).toEqual(RETIRED);
+		expect(statement).toMatch(/NOT d IN \$retired/);
 	}
 }
 
 describe('retrieval graph reads are tenant-scoped', () => {
 	it('getAllRetrievalEntities scopes nodes and edges', async () => {
-		await getAllRetrievalEntities(OWNERS);
+		await getAllRetrievalEntities(OWNERS, RETIRED);
 		expectAllCallsScoped(OWNERS);
 	});
 
 	it('getEntityNeighborhood scopes the center and neighbors', async () => {
-		await getEntityNeighborhood('elem-1', OWNERS);
+		await getEntityNeighborhood('elem-1', OWNERS, RETIRED);
 		expectAllCallsScoped(OWNERS);
 		for (const [, params] of cypherMock.mock.calls) {
 			expect((params as { id?: string }).id).toBe('elem-1');
@@ -51,16 +55,16 @@ describe('retrieval graph reads are tenant-scoped', () => {
 	});
 
 	it('findShortestPath scopes both endpoints and the path', async () => {
-		await findShortestPath('a', 'b', OWNERS);
+		await findShortestPath('a', 'b', OWNERS, RETIRED);
 		expectAllCallsScoped(OWNERS);
 		// the path predicate must guard every node on the path
 		for (const [statement] of cypherMock.mock.calls) {
-			expect(statement).toMatch(/all\(node IN nodes\(p\) WHERE node\.ownerId IN \$ownerIds\)/);
+			expect(statement).toMatch(/all\(node IN nodes\(p\) WHERE node\.ownerId IN \$ownerIds AND /);
 		}
 	});
 
 	it('expandViaGraph scopes the traversed entities and chunks', async () => {
-		await expandViaGraph(['seed-1'], OWNERS, 2);
+		await expandViaGraph(['seed-1'], OWNERS, RETIRED, 2);
 		expectAllCallsScoped(OWNERS);
 		for (const [, params] of cypherMock.mock.calls) {
 			expect((params as { seedChunkIds?: string[] }).seedChunkIds).toEqual(['seed-1']);
@@ -68,12 +72,12 @@ describe('retrieval graph reads are tenant-scoped', () => {
 	});
 
 	it('getEntitiesForChunks scopes the mentioned entities', async () => {
-		await getEntitiesForChunks(['chunk-1'], OWNERS);
+		await getEntitiesForChunks(['chunk-1'], OWNERS, RETIRED);
 		expectAllCallsScoped(OWNERS);
 	});
 
 	it('getRetrievalGraphStats scopes the node and edge counts', async () => {
-		await getRetrievalGraphStats(OWNERS);
+		await getRetrievalGraphStats(OWNERS, RETIRED);
 		expectAllCallsScoped(OWNERS);
 	});
 });

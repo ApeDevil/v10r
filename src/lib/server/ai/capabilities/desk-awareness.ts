@@ -9,6 +9,7 @@
  * early and the rest of that file reads as prompt rather than data — to a model holding
  * desk:write / desk:delete tools.
  */
+import { redactCredentials } from '#lib/security/credential-shapes.ts';
 import { CONTEXT_ENTRY_MAX_CHARS } from '#lib/types/desk-context-limits.ts';
 import { escapeXmlAttr, escapeXmlText } from '#lib/utils/xml.ts';
 import type { AssistantCapability, AssistantProfile, BlockDraft, TurnInput } from '../profile/profile';
@@ -32,7 +33,7 @@ export function deskContextBlock(panelContext: NonNullable<TurnInput['panelConte
 	const panels = panelContext
 		.map((pc) => ({
 			...pc,
-			content: pc.content.replace(/(?:sk-|ghp_|AKIA|Bearer\s)\S+/gi, '[REDACTED]').slice(0, CONTEXT_ENTRY_MAX_CHARS),
+			content: redactCredentials(pc.content).slice(0, CONTEXT_ENTRY_MAX_CHARS),
 		}))
 		.map((pc) => {
 			const statusAttr = pc.status ? ` status="${escapeXmlAttr(pc.status)}"` : '';

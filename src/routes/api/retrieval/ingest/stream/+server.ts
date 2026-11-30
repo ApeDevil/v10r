@@ -1,6 +1,7 @@
 import * as v from 'valibot';
 import { safeParse } from 'valibot';
 import { checkDocumentLimit } from '#lib/server/db/retrieval/limits.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { MAX_AI_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
@@ -66,7 +67,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 					write,
 				);
 			} catch (err) {
-				const msg = err instanceof Error ? err.message : 'Ingestion failed';
+				// Our own retrieval errors carry a message written for the user; anything else is not shown.
+				const msg = err instanceof RetrievalError ? err.message : 'Ingestion failed';
+				if (!(err instanceof RetrievalError)) console.error('[api:retrieval:ingest:stream]', describeFailure(err));
 				const kind = err instanceof RetrievalError ? err.kind : 'ingestion_failed';
 				write({
 					type: 'ingest:step',

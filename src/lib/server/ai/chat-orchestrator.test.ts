@@ -13,6 +13,7 @@
 
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TurnTrace, TurnTraceSnapshot } from '#lib/types/turn-trace.ts';
+import { issueApprovalRequest } from './proposals/approval-issue';
 
 // Mocks (hoisted before dynamic imports)
 
@@ -1075,7 +1076,10 @@ describe('desk turn streaming', () => {
 				toolCallId: 'call_u1',
 				toolName: 'desk_update_cells',
 				input: { file_id: 'fil_a', updates: [{ cell: 'A1', value: 1 }] },
-				output: { requiresApproval: true, action: 'Update 1 cell in "Budget"', target },
+				output: issueApprovalRequest(
+					{ requiresApproval: true, action: 'Update 1 cell in "Budget"', target },
+					{ policy: 'desk', toolName: 'desk_update_cells', toolCallId: 'call_u1', actorId: 'user-1' },
+				),
 			},
 		];
 		await orchestrateChat(input);
@@ -1120,7 +1124,10 @@ describe('desk turn streaming', () => {
 				toolCallId: 'call_d1',
 				toolName: 'desk_delete_file',
 				input: { file_id: 'fil_a' },
-				output: { requiresApproval: true, action: 'Delete "Budget"', target },
+				output: issueApprovalRequest(
+					{ requiresApproval: true, action: 'Delete "Budget"', target },
+					{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'call_d1', actorId: 'user-1' },
+				),
 			},
 		];
 		await orchestrateChat(input);
@@ -1177,9 +1184,16 @@ describe('desk turn streaming', () => {
 
 	it('the step that asks for approval is the last one: the stop condition names it', async () => {
 		const { stoppedAtApproval } = await import('./proposals/approval-boundary');
-		expect(
-			stoppedAtApproval({ steps: [{ toolResults: [{ output: { requiresApproval: true, action: 'x' } }] }] } as never),
-		).toBe(true);
+		const output = issueApprovalRequest(
+			{ requiresApproval: true, action: 'x' },
+			{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'c1', actorId: 'user-1' },
+		);
+		const step = (o: unknown) => ({
+			steps: [{ toolResults: [{ toolName: 'desk_delete_file', toolCallId: 'c1', output: o }] }],
+		});
+		expect(stoppedAtApproval(step(output) as never)).toBe(true);
+		// A look-alike never stops the loop.
+		expect(stoppedAtApproval(step({ requiresApproval: true, action: 'x' }) as never)).toBe(false);
 	});
 });
 
@@ -1524,17 +1538,20 @@ describe('provider and persistence errors never carry external text', () => {
 				toolCallId: 'call_d1',
 				toolName: 'desk_delete_file',
 				input: { file_id: 'fil_a' },
-				output: {
-					requiresApproval: true,
-					action: 'Delete "Budget"',
-					target: {
-						fileId: 'fil_a',
-						fileType: 'spreadsheet',
-						name: 'Budget',
-						version: 3,
-						updatedAt: '2026-09-12T08:00:00.000Z',
+				output: issueApprovalRequest(
+					{
+						requiresApproval: true,
+						action: 'Delete "Budget"',
+						target: {
+							fileId: 'fil_a',
+							fileType: 'spreadsheet',
+							name: 'Budget',
+							version: 3,
+							updatedAt: '2026-09-12T08:00:00.000Z',
+						},
 					},
-				},
+					{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'call_d1', actorId: 'user-1' },
+				),
 			},
 		];
 		const response = await orchestrateChat(desk);

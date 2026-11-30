@@ -204,7 +204,8 @@ describe('lane timings', () => {
 		const { composition, trace } = await turn(REAL_QUESTION);
 
 		// The lane degrades — the turn proceeds without its context, the failure on record.
-		expect(trace.grounding.find((g) => g.id === 'project-docs')?.error).toContain('429');
+		// The trace records the safe diagnostic, never the provider's words (Stage 8A, row 26).
+		expect(trace.grounding.find((g) => g.id === 'project-docs')?.error).toBe('type=Error');
 		expect(composition.systemPrompt).toContain('<catalog-map>');
 	});
 });
@@ -302,7 +303,7 @@ describe('navigation grounding', () => {
 
 		const { composition, trace } = await turn('Where is the auth showcase?');
 
-		expect(trace.grounding.find((g) => g.id === 'catalog')?.error).toContain('neon down');
+		expect(trace.grounding.find((g) => g.id === 'catalog')?.error).toBe('type=Error');
 		expect(composition.blocks.some((b) => b.id === 'catalog-results')).toBe(false);
 		expect(composition.systemPrompt).toContain('Project catalog rules');
 	});
