@@ -1,6 +1,6 @@
 ---
 title: "Screen read model"
-description: "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups, the Neo4j catalog…"
+description: "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale…"
 category: "Data Velocity"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Data Velocity · **Tier:** light · **Maturity (derived):** implemented · **Risk:** medium — a projection that outlives its rebuild path becomes a second source of truth
 
-Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups, the Neo4j catalog projection, and the per-locale prerendered search shards.
+Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups and the per-locale prerendered search shards.
 
 **When to use:** Use when one screen repeatedly needs several tables, counts, permissions and aggregates at once. Not for a screen a direct query already answers.
 
@@ -31,7 +31,7 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 ## Code
 
 - `src/lib/server/db/analytics/` — Rollups the dashboards read instead of scanning events ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/analytics))
-- `src/lib/server/search/catalog-projection.ts` — The Neo4j catalog projection ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/catalog-projection.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/catalog-projection.ts))
+- `src/routes/api/search-index/[locale]/+server.ts` — The per-locale prerendered search shard ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/search-index/[locale]/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/search-index/[locale]/+server.ts))
 
 ## Relationships
 

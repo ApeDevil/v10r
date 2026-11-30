@@ -42,6 +42,10 @@ export const tableEndings: Record<string, TableEnding> = {
 	'ai.provider_connection': { kind: 'bounded', note: 'One row per AI provider.' },
 	'name_check.source_connection': { kind: 'bounded', note: 'One row per name-check vendor.' },
 	'mcp.demo_state': { kind: 'bounded', note: 'A singleton row.' },
+	'jobs.job_claim': {
+		kind: 'bounded',
+		note: 'At most one row per registered job, deleted when its run releases the claim.',
+	},
 	'retrieval.embedding_model': { kind: 'bounded', note: 'Registered embedding models.' },
 	'analytics.bot_ip_ranges': {
 		kind: 'swept',

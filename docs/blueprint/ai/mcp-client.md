@@ -30,9 +30,7 @@ The official `@modelcontextprotocol/client` 2.4.0 (AA3), inside
 | Risk | `projection.ts` | Default **`write`** (approval-gated). `read` only if the operator lists the tool in `readOnlyTools` **and** pinned its fingerprint. `destructiveHint` raises to `destructive`; no annotation ever lowers risk. A changed or new tool is withheld (`changed_since_approval`, `not_yet_approved`) |
 | Disclosure | `disclosure.ts` | `preparePeerArguments` before every send, read or write (below) |
 | Calls | `peer-call.ts` | Timeout + abort, result ≤ 16,000 chars (flagged), `structuredContent` validated against `outputSchema` with the SDK's own validator (invalid → text, flagged), the peer's secret scrubbed from results (`credential_redacted`), wrapped by `wrapUntrusted`; 4 calls per turn (`createPeerCallBudget`) |
-| Approval | `call-approval.ts` | `PeerCallApproval` binds one call; `verifyApprovedPeerCall` re-checks every binding at execution (below) |
-| Execution | `approved-execution.ts` | `executeApprovedPeerCall` — once, verified, no retry, a `PeerCallReceipt` (below) |
-| AI SDK tools | `peer-tool-set.ts` | Read tools execute (through the disclosure check); write-risk tools check disclosure, then return the approval sentinel the desk write tools use and **never contact the peer** (a tool with no `execute` would be streamed to the browser as a client action, which the client-actions gate forbids for writes) |
+| Approved call | `approved-call.ts` | `draftPeerCall` drafts the call's `PeerCallTerms` and its disclosure; `callApprovedPeerTool` re-checks every term and makes the one call, settling it as a `PeerCallSettlement` (below). Approval, expiry and the exactly-once claim belong to the external-operations door (`operation-adapter.ts`), not to this module |
 
 Why the fingerprint pin on read-only tools: a read tool still sends the model's arguments out
 of the deployment. "Runs without approval" should apply to one reviewed version of a tool,
@@ -58,19 +56,22 @@ under the deployment's credential. So every call — read or write — passes
 
 The result carries a `PeerCallDisclosure` — `destination` origin, `sends`, `argumentFields`,
 `argumentBytes`, `credential` (`none` or `deployment_bearer` + the secret *reference*) — the
-data an approval card shows, and the receipt keeps.
+data an approval card shows, and the operation row keeps.
 
-## Approval binding
+## Approved call terms
 
-`createPeerCallApproval` records: user id, peer id, endpoint (`href`), remote name, projected
-name, contract fingerprint, `permissionDigest` (sha-256 of the operator policy that applies to
-this tool: URL, auth reference, allowed/read-only, its rule, the disclosure bound, the private
-destinations), the canonical arguments and their sha-256, the disclosure, risk, reversibility,
-and an expiry (15 min). Arguments that would fail disclosure are refused at creation, so a call
-that can never run is never put in front of a human.
+`draftPeerCall(peer, projected, args, resolveSecret)` returns the call's `PeerCallTerms` — peer
+id, endpoint (`href`), remote name, contract fingerprint, `permissionDigest` (sha-256 of the
+operator policy that applies to this tool: URL, auth reference, allowed/read-only, its rule, the
+disclosure bound, the private destinations) and `argumentsHash` — with the canonical arguments
+and the disclosure. Arguments that would fail disclosure are refused here, so a call that can
+never run is never put in front of a human. The terms travel in the
+`ai.agent_external_operation` binding; who may approve and until when is the proposal's, decided
+on the database clock ([external-operations.md](./external-operations.md)), so this module has
+no user or expiry check of its own.
 
-`verifyApprovedPeerCall` runs at the execution boundary and refuses with the first broken
-binding: `user_mismatch`, `expired`, `arguments_tampered`, `arguments_mismatch`,
+`callApprovedPeerTool(terms, deps)` re-checks the terms at the execution boundary and refuses
+with the first broken one (`PeerCallReason`): `arguments_tampered`, `arguments_mismatch`,
 `peer_mismatch`, `endpoint_changed`, `tool_revoked`, `permission_changed`, `peer_unreachable`,
 `tool_removed`, `contract_drift`, `tool_withheld`, `disclosure_refused`. It re-lists the tool
 (fresh `tools/list`) and re-fingerprints it.
@@ -80,28 +81,23 @@ description, schemas and annotations are the ones the user approved; it cannot s
 peer's code does with the arguments, or that the peer does not change between the check and
 the call a few milliseconds later.
 
-## Execution receipts
+## Settlement
 
-`executeApprovedPeerCall(approval, deps)`: owner check (a stranger's attempt is refused and
-**not** recorded, so it cannot burn the owner's approval) → claim the receipt store by approval
-id (a second execute returns the first receipt; a claim without a receipt answers `unknown`,
-never a second call) → verify → one `tools/call` with timeout and `AbortSignal` → receipt.
-There is no retry anywhere on this path.
+After the terms hold: one `tools/call` with timeout and `AbortSignal`, no retry anywhere on this
+path. The executor in front of it holds the durable claim (`ai.agent_external_operation`: claim,
+dispatch marker, lease healing), so a second approval answers from the row and never calls again.
 
 | `outcome` | Meaning | `delivery` |
 |---|---|---|
-| `succeeded` | The peer answered and reported success — a **claim**, not an observed effect | `sent` |
+| `succeeded` | The peer answered and reported success — the peer's **report**, not an observed effect | `sent` |
 | `failed` | The peer reported an error, or provably nothing was sent (socket never connected, guard refused pre-send) | `sent` / `not_sent` |
-| `unknown` | The request may have reached the peer and no reliable answer came back: timeout, reset after send, abort in flight, response over the cap, concurrent claim | `possibly_sent` / `sent` |
-| `refused` | A pre-execution check failed | `not_sent` |
+| `unknown` | The request may have reached the peer and no reliable answer came back: timeout, reset after send, abort in flight, response over the cap | `possibly_sent` / `sent` |
+| `refused` | A term no longer holds | `not_sent` |
 
 `reversibility` comes from the operator (`PeerToolRule.reversibility`: `reversible` ·
-`compensatable` · `irreversible` · `unknown`), default `unknown` — never assumed. The peer's
-answer stays wrapped as untrusted content in `receipt.result`. `PeerCallReceiptStore` is the
-contract (atomic `claim`, `record`); `createInMemoryPeerCallReceiptStore` serves tests and the
-interop run. In the product the durable record is `ai.agent_external_operation`: its claim,
-dispatch marker and lease healing sit in front of `executeApprovedPeerCall`, which then runs
-with a pass-through store ([external-operations.md](./external-operations.md)).
+`compensatable` · `irreversible` · `unknown`), default `unknown` — never assumed; it reaches the
+approval card through the disclosure. The peer's answer stays wrapped as untrusted content in the
+settlement's `result`.
 
 ## DNS rebinding: pinned at connect
 
@@ -116,7 +112,7 @@ opens exactly one socket, to the public address, per request, and refuses the ne
 before any socket (`endpoint-guard.test.ts`); a TLS peer reached by name through a pinned
 loopback address (`pinned-fetch.test.ts`); and at execution, a name that flips to a private
 address right after the verification's re-list yields `failed`/`not_sent` with no call reaching
-the peer (`approved-execution.test.ts`). No new dependency.
+the peer (`approved-call.test.ts`). No new dependency.
 
 The A2A client now uses the same mechanism: header hygiene, the pinned connect, redirect
 refusal and the byte cap live once in `server/http/peer-egress.ts` (`createPeerEgressFetch`),
@@ -134,15 +130,15 @@ cannot pin (everything stays approval-gated, which may be the honest answer).
 
 - `mcp-client.gate.test.ts`: no external tool below `write` unless operator-listed and
   pinned; annotations cannot lower risk; every projected tool is `reach: external` +
-  `resultOrigin: user`; external reach implies approval; a gated tool never touches the client.
+  `resultOrigin: user`; external reach implies approval unless operator-listed read-only and pinned.
 - `projection.test.ts`: every collision class — two peers, separator overlap, duplicate ids,
   `.`/`-`/`_` normalization, a forged hashed name, case, truncation, reserved names, order.
 - `disclosure.test.ts`, `peer.test.ts` (secret namespace incl. `DATABASE_URL`,
   `BETTER_AUTH_SECRET`), `egress-address.test.ts`, `pinned-fetch.test.ts`.
-- `approved-execution.test.ts` against an in-process official-SDK peer: once / idempotent /
-  concurrent, each refusal reason, timeout / reset / cancel → `unknown` with exactly one call
-  on the wire, rebinding at execution, and a scan of results, receipts, approvals and errors for
-  the bearer secret (a hostile peer echoing it is scrubbed).
+- `approved-call.test.ts` against an in-process official-SDK peer: one call, each refusal
+  reason, timeout / reset / cancel → `unknown` with exactly one call on the wire, rebinding at
+  execution, and a scan of results, settlements and errors for the bearer secret (a hostile peer
+  echoing it is scrubbed). Exactly-once across racing executors: `execution.pglite.test.ts`.
 - `peer-interop.test.ts` against in-process official-SDK servers, benign and **adversarial**.
 - `bun run mcp:client:interop` (**20/20**, `scripts/mcp-client/interop-report.json`): a
   Python server on the official Python SDK (`mcp==2.3.0`) — era negotiation, listing,
@@ -160,9 +156,9 @@ cannot pin (everything stays approval-gated, which may be the honest answer).
   An `HTTPS_PROXY` is not used by the pinned fetch (a proxy would resolve the name again).
 - The fingerprint check and the call are two requests: a peer can still change between them,
   and a fingerprint never proves behaviour.
-- `verifyApprovedPeerCall` spends the approval on any refusal, including a transient
-  `peer_unreachable` — re-approve.
-- `succeeded` is the peer's claim; nothing observes the remote effect.
+- A refused term settles the operation `refused`, including a transient `peer_unreachable`:
+  the approval is spent — re-approve.
+- `succeeded` is the peer's report; nothing observes the remote effect.
 - `@modelcontextprotocol/client` is still a devDependency, although the deskbot now imports
   it at runtime: moving it to `dependencies` re-hoists zod and changes the stdio bundle's
   inputs, so the move needs `mcp:bundle:build` and a production build, which this change did

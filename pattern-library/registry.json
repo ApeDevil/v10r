@@ -19039,7 +19039,7 @@
 					"covers": [
 						{
 							"invariant": "write-only-proposes",
-							"partial": "asserts toPeerToolSet's execute returns requiresApproval for every gated tool while any access to the client throws; the deskbot capability's own gated execute (external-tools.ts) is not exercised here"
+							"partial": "asserts every projected tool requires approval unless the operator listed it read-only and pinned its fingerprint; the deskbot capability's own gated execute (external-tools.ts) is not exercised here"
 						}
 					],
 					"claims": [
@@ -19150,31 +19150,31 @@
 					"note": "isNonPublicAddress cases are it.each and are selected through no title here; they are address-classification tests."
 				},
 				{
-					"id": "approved-execution",
+					"id": "approved-call",
 					"kind": "unit-test",
-					"path": "src/lib/server/ai/mcp-client/approved-execution.test.ts",
+					"path": "src/lib/server/ai/mcp-client/approved-call.test.ts",
 					"covers": [
 						{
 							"invariant": "no-session-forwarded",
-							"partial": "asserts the peer saw only 'Bearer <peer secret>' as authorization and that the secret is absent from results, receipts, approvals and errors; it does not assert the absence of any user cookie or token on the wire"
+							"partial": "asserts the peer saw only 'Bearer <peer secret>' as authorization and that the secret is absent from results, settlements and errors; it does not assert the absence of any user cookie or token on the wire"
 						}
 					],
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "An approved call runs once, receipts as a claim, and a repeat or concurrent execute returns the first receipt or unknown with exactly one tools/call on the wire."
+							"claim": "An approved call runs once and settles as the peer's report (succeeded, sent); a peer-reported error settles failed, sent. Exactly-once across racing executors is the external-operations claim (execution.pglite.test.ts)."
 						},
 						{
 							"scope": "security",
-							"claim": "Execution is refused with nothing sent for user mismatch, expiry, argument mismatch or tampering, endpoint or peer change, revoked tool, changed operator rules, contract drift and a tool no longer listed; a refusal spends the approval."
+							"claim": "Execution is refused with nothing sent for argument mismatch, endpoint or peer change, revoked tool, changed operator permissions, contract drift and a tool no longer listed; user and expiry are decided by the proposal door on the database clock."
 						},
 						{
 							"scope": "security",
-							"claim": "Approval creation refuses argument fields the operator did not allow and arguments that fail the schema."
+							"claim": "Arguments that fail disclosure are refused before an approval is put in front of a human."
 						},
 						{
 							"scope": "capability",
-							"claim": "A timeout, connection reset or cancellation after the request left is recorded unknown and never re-sent; an unstated reversibility is unknown."
+							"claim": "A timeout, connection reset or cancellation after the request left is recorded unknown and never re-sent."
 						},
 						{
 							"scope": "security",
@@ -19182,7 +19182,7 @@
 						},
 						{
 							"scope": "security",
-							"claim": "A peer result echoing the deployment secret is redacted on the read path, the AI SDK path and approved execution."
+							"claim": "A peer result echoing the deployment secret is redacted on the read path and the approved call."
 						}
 					],
 					"environments": ["node"]

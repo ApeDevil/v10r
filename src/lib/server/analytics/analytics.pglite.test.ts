@@ -1292,7 +1292,6 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 		const first = rows[0].humanConfirmedAt;
 
 		// a second batch must not advance the confirmation timestamp
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
 		await POST({
 			...event,
 			request: new Request('https://example.com/api/analytics/journey', {
@@ -1310,7 +1309,7 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 				}),
 				headers: { 'content-type': 'application/json', 'user-agent': UA },
 			}),
-		} as any);
+		} as unknown as Parameters<typeof POST>[0]);
 
 		const after = await db.select().from(sessions);
 		expect(after[0].humanConfirmedAt?.getTime()).toBe(first?.getTime());

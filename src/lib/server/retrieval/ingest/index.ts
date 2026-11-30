@@ -304,13 +304,17 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 
 		// 6–7. The graph derivation (only for a corpus with a graph consumer), recorded apart from
 		// the document's own outcome: a failed or partial graph is `failed`, never `written`.
-		const entityCount = mirrored
-			? await deriveGraph(
-					{ documentId, ownerId, sections: parents.map((p) => p.content), chunks: contextualizedChildren },
-					chatModel,
-					onEvent,
-				)
-			: (emit(onEvent, 'graph_mirror', 'skipped'), emit(onEvent, 'entity_extract', 'skipped'), 0);
+		let entityCount = 0;
+		if (mirrored) {
+			entityCount = await deriveGraph(
+				{ documentId, ownerId, sections: parents.map((p) => p.content), chunks: contextualizedChildren },
+				chatModel,
+				onEvent,
+			);
+		} else {
+			emit(onEvent, 'graph_mirror', 'skipped');
+			emit(onEvent, 'entity_extract', 'skipped');
+		}
 
 		const durationMs = Math.round(performance.now() - start);
 		const result: IngestResult = {

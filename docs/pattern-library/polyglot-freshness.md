@@ -30,7 +30,7 @@ Documents strategies for keeping references between Postgres and Neo4j valid, si
 
 ## Code
 
-- `src/lib/server/graph/catalog.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/graph/catalog.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/graph/catalog.ts))
+- `src/lib/server/retrieval/graph-reconciliation.ts` — Fail-closed Postgres/Neo4j inventory and reconciliation plan ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/graph-reconciliation.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/graph-reconciliation.ts))
 
 ## Relationships
 

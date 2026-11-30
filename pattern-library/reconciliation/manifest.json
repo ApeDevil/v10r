@@ -6381,7 +6381,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/graph/catalog.ts",
+					"reason": "removed in POE Stage 8C (R-6): the Neo4j catalog projection was written but never read, so the code and the claim went with it; the search catalog itself is the per-locale shards"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "databases-polyglot-freshness",
@@ -8649,7 +8655,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "tests",
+					"value": "src/lib/server/ai/mcp-client/approved-execution.test.ts",
+					"reason": "replaced in POE Stage 8C (A-3) by approved-call.test.ts: approval and the exactly-once claim moved to the external-operations door, the peer module keeps the call terms"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-mcp-client",
@@ -10939,7 +10951,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/search/catalog-projection.ts",
+					"reason": "removed in POE Stage 8C (R-6): the Neo4j catalog projection was written but never read, so the code and the claim went with it; the search catalog itself is the per-locale shards"
+				},
+				{
+					"field": "summary",
+					"value": "Frequently-read views are served from a purpose-built projection instead of rebuilding the same joins per request — analytics rollups, the Neo4j catalog projection, and the per-locale prerendered search shards.",
+					"reason": "removed in POE Stage 8C (R-6): the Neo4j catalog projection was written but never read, so the code and the claim went with it; the search catalog itself is the per-locale shards; the summary no longer names it"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "velocity-screen-read-model",
