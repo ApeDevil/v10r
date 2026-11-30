@@ -326,7 +326,8 @@ describe('persist', () => {
 		saveTurnTrace.mockRejectedValueOnce(new Error('neon down'));
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		await expect(recorderFor().persist()).resolves.toBeUndefined();
-		expect(error).toHaveBeenCalledWith(expect.stringContaining('persist turn trace'), 'neon down');
+		expect(error).toHaveBeenCalledWith(expect.stringContaining('persist turn trace'));
+		expect(JSON.stringify(error.mock.calls)).not.toContain('neon down');
 		error.mockRestore();
 	});
 });

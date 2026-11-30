@@ -107,13 +107,29 @@ const CONSEQUENCES: { id: string; label: string; records: string[]; pattern: Reg
 		id: 'stale-security-state',
 		label: 'security decisions on stale state',
 		records: [],
-		pattern: /revoc|revoked|liveness|suspend|stale (?:session|grant|token)/i,
+		// Slice 8: "a stale value is never mistaken for authoritative security state" (the SWR record) fell
+		// through to none; the rule now names security state read from a cache.
+		pattern: /revoc|revoked|liveness|suspend|stale (?:session|grant|token)|security state/i,
 	},
 	{
 		id: 'concurrent-durable-execution',
 		label: 'concurrent durable execution',
 		records: ['durable-step-execution', 'notification-outbox', 'job-scheduling'],
 		pattern: /concurren|lease|outbox|idempot|\brac(e|ing)\b|lock/i,
+	},
+];
+
+/**
+ * Confirmed defects found outside the 251 findings, ruled by ApeDevil. They rank P0 when ruled a
+ * release blocker and stay listed until the fix is on `main` and verified there.
+ */
+const CONFIRMED_DEFECTS: { key: string; ruling: string; status: string; done: string }[] = [
+	{
+		key: 'slice8:provider-error-logging',
+		ruling:
+			'P0 release blocker (ApeDevil, 2026-11-30): unsafe logging with potential credential disclosure; not evidence of a leak',
+		status: 'fixed on the branch, not released',
+		done: 'Failures are logged, traced, persisted and answered from a diagnostic built of permitted fields only (`errorDiagnostic`, `aiDiagnostic`); `AiError`, `DbError` and `CacheError` keep a safe message and a closed-shape code; chatbot and Desk orchestration, tool error records, proposal steps, job and delivery rows, retrieval events and the platform error hook converted; sentinel regression tests in `errors/diagnostic.test.ts`, `ai/errors.test.ts` and `chat-orchestrator.test.ts`.',
 	},
 ];
 
@@ -132,7 +148,7 @@ const WORKSTREAMS: {
 		title: 'Secret and sensitive-value logging',
 		records: ['name-check', 'external-service-runtime', 'mcp-protocol-evolution'],
 		gaps: [
-			'Slice 7 observation (not one of the 251): `chat-orchestrator.ts` logs the raw provider error object (`[ai:chat] Stream error`). An upstream error that echoes a credential is written to the server log verbatim; the AG-UI deskbot test (`server.test.ts`, its `SECRET` fixture) shows it in the log while the client answer stays generic. Needs a ruling on severity before a fix.',
+			'Slice 7 observation, ruled a P0 release blocker in Slice 8 and corrected on the branch (see Release blockers): the chat orchestrator logged the raw provider error object; nearby paths persisted or showed raw provider, driver or peer text.',
 		],
 	},
 	{
@@ -325,6 +341,7 @@ const lines: string[] = [
 	'| Finding | Status | What was done |',
 	'|---|---|---|',
 	...entries.filter((e) => e.releaseBlocker).map((e) => `| \`${e.key}\` | ${e.status} | ${cell(e.why ?? '')} |`),
+	...CONFIRMED_DEFECTS.map((d) => `| \`${d.key}\` | ${d.status} | ${cell(`${d.ruling}. ${d.done}`)} |`),
 	'',
 	'A fixed blocker stays listed until the fix is on `main`: the branch is not production.',
 	'',

@@ -404,6 +404,38 @@
 					"note": "About the HTTP adapter's CSRF transport, not the record's invariants; only string-literal URLs are visible to the scan (its header says so). Format-5 note: Adapter-boundary gate: client code reaches /api only through apiFetch"
 				},
 				{
+					"id": "architecture-gate-framework-free",
+					"kind": "unit-test",
+					"path": "src/lib/architecture.gate.test.ts",
+					"tests": ["server domain boundaries > domain modules import no SvelteKit or $app surface"],
+					"covers": [
+						{
+							"invariant": "domains-framework-free",
+							"partial": "Static import scan (static and dynamic import specifiers) of src/lib/server: no @sveltejs/kit or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet. $app/env reads are exempt and ratcheted separately (26 recorded), and the dev/building flags are allowed, so the invariant's literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"note": "Attribution corrected in POE Slice 8: the gate enforced this invariant all along but was declared only as a claim on testing-infrastructure."
+				},
+				{
+					"id": "profile-manifest-equivalence",
+					"kind": "unit-test",
+					"path": "src/lib/server/ai/profile/profile.test.ts",
+					"tests": [
+						"capabilities ≡ TOOL_MANIFEST > each profile, fully granted, mounts exactly the manifest tools of its surface, capability by capability"
+					],
+					"covers": [
+						{
+							"invariant": "manifest-fail-closed",
+							"partial": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"note": "Attribution corrected in POE Slice 8: an existing test that verifies the first clause of the invariant."
+				},
+				{
 					"id": "showcase-showcases-cycle-form",
 					"kind": "showcase",
 					"path": "/showcases/cycle/form",

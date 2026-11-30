@@ -36,22 +36,24 @@ export function classifyCacheError(err: unknown): CacheError {
 
 	const message = err instanceof Error ? err.message : 'Unknown cache error';
 	const name = (err as { name?: string })?.name ?? '';
+	// The provider's message decides the kind and is never kept: it is external text.
+	const SAFE = 'The cache service failed.';
 
 	if (message.includes('Unauthorized') || message.includes('401') || name === 'UrlError') {
-		return new CacheError('credentials', message, '401');
+		return new CacheError('credentials', SAFE, '401');
 	}
 	if (message.includes('WRONGTYPE')) {
-		return new CacheError('command', message, 'WRONGTYPE');
+		return new CacheError('command', SAFE, 'WRONGTYPE');
 	}
 	if (message.includes('timeout') || message.includes('ETIMEDOUT') || name === 'TimeoutError') {
-		return new CacheError('timeout', message, 'TIMEOUT');
+		return new CacheError('timeout', SAFE, 'TIMEOUT');
 	}
 	if (message.includes('rate') || message.includes('429')) {
-		return new CacheError('limit', message, '429');
+		return new CacheError('limit', SAFE, '429');
 	}
 	if (name === 'TypeError' || message.includes('fetch failed')) {
-		return new CacheError('unavailable', message, 'NETWORK');
+		return new CacheError('unavailable', SAFE, 'NETWORK');
 	}
 
-	return new CacheError('unknown', message, name || undefined);
+	return new CacheError('unknown', SAFE);
 }

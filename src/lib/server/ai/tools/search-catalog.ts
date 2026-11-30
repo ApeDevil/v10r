@@ -24,6 +24,7 @@ import { jsonSchema, tool } from 'ai';
 import type { Locale } from '#lib/i18n/index.ts';
 import { match, toResult } from '#lib/search/match.ts';
 import type { SearchResult, SearchSurface } from '#lib/search/types.ts';
+import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import { buildSearchIndex, searchContent } from '#lib/server/search/index.ts';
 
 // Tool metadata (name → risk) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
@@ -210,7 +211,7 @@ export function createSearchCatalogTool(locale: Locale, authCeiling: string | nu
 					});
 					return { results: results.map(toToolResult) };
 				} catch (err) {
-					console.error('[ai:tool:search_catalog] failed:', err instanceof Error ? err.message : err);
+					console.error(`[ai:tool:search_catalog] failed ${describeAiFailure(err)}`);
 					return { results: [], error: 'Catalog search failed.' };
 				}
 			},

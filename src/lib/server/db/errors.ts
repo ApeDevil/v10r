@@ -65,23 +65,23 @@ function classifyCode(code: string): DbErrorKind {
 	return 'unknown';
 }
 
-/** Classify an unknown error into a DbError. */
+/** A driver's SQLSTATE: five characters, nothing else. */
+const SQLSTATE = /^[0-9A-Z]{5}$/;
+
+/**
+ * Classify an unknown error into a DbError. The driver's message is read to decide a kind but
+ * never kept: it can carry the failed query and its parameters. The DbError holds the user-safe
+ * message of its kind and a SQLSTATE or one of our constants as its code.
+ */
 export function classifyDbError(err: unknown): DbError {
 	if (err instanceof DbError) return err;
+	const classified = (kind: DbErrorKind, code?: string) => new DbError(kind, safeDbMessage(kind), code);
 
-	const message = err instanceof Error ? err.message : 'Unknown database error';
-	const code = (err as { code?: string })?.code;
+	const message = err instanceof Error ? err.message : '';
+	const code = (err as { code?: unknown })?.code;
 
-	if (code) {
-		return new DbError(classifyCode(code), message, code);
-	}
-
-	if (message.includes('timeout') || message.includes('ETIMEDOUT')) {
-		return new DbError('timeout', message, 'TIMEOUT');
-	}
-	if (message.includes('fetch failed') || message.includes('ECONNREFUSED')) {
-		return new DbError('connection', message, 'NETWORK');
-	}
-
-	return new DbError('unknown', message);
+	if (typeof code === 'string' && SQLSTATE.test(code)) return classified(classifyCode(code), code);
+	if (message.includes('timeout') || message.includes('ETIMEDOUT')) return classified('timeout', 'TIMEOUT');
+	if (message.includes('fetch failed') || message.includes('ECONNREFUSED')) return classified('connection', 'NETWORK');
+	return classified('unknown');
 }

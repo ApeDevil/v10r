@@ -1,4 +1,5 @@
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 /**
  * Per-provider daily usage signals that `model_call` can't capture.
@@ -30,7 +31,7 @@ export async function incrProvider429(providerId: string): Promise<void> {
 		await redis.incr(key);
 		await redis.expire(key, TTL_SECONDS);
 	} catch (err) {
-		console.error('[ai:usage] Failed to record 429:', err);
+		console.error(`[ai:usage] Failed to record 429 ${describeFailure(err)}`);
 	}
 }
 
@@ -42,7 +43,7 @@ export async function incrEmbeddingCalls(count = 1, providerId = 'google'): Prom
 		await redis.incrby(key, count);
 		await redis.expire(key, TTL_SECONDS);
 	} catch (err) {
-		console.error('[ai:usage] Failed to record embeddings:', err);
+		console.error(`[ai:usage] Failed to record embeddings ${describeFailure(err)}`);
 	}
 }
 
@@ -63,7 +64,7 @@ export async function readProviderRedisUsage(providerId: string): Promise<Provid
 		]);
 		return { rateLimited: rateLimited ?? 0, embeddings: embeddings ?? 0 };
 	} catch (err) {
-		console.error('[ai:usage] Failed to read usage:', err);
+		console.error(`[ai:usage] Failed to read usage ${describeFailure(err)}`);
 		return { rateLimited: 0, embeddings: 0 };
 	}
 }

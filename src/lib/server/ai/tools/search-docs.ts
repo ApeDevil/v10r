@@ -24,6 +24,7 @@ import { jsonSchema, tool } from 'ai';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Locale } from '#lib/i18n/index.ts';
 import type { SearchResult } from '#lib/search/types.ts';
+import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import { db } from '#lib/server/db/index.ts';
 import { document } from '#lib/server/db/schema/retrieval/index.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
@@ -143,7 +144,7 @@ export function createSearchDocsTool(locale: Locale, sink?: CatalogSink, options
 
 					return { results };
 				} catch (err) {
-					console.error('[ai:tool:search_project_docs] failed:', err instanceof Error ? err.message : err);
+					console.error(`[ai:tool:search_project_docs] failed ${describeAiFailure(err)}`);
 					return { results: [], error: 'Docs search failed.' };
 				}
 			},

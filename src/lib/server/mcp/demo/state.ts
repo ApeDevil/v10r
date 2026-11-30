@@ -16,10 +16,12 @@
  * failure there is logged and never rolls back the accepted state change. Callers must not
  * treat audit persistence as guaranteed.
  */
+
 import { and, eq } from 'drizzle-orm';
 import { queryAuditLog, recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { db } from '#lib/server/db/index.ts';
 import { type McpDemoStateRow, mcpDemoState } from '#lib/server/db/schema/mcp/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { INITIAL_DEMO_STATE, MCP_DEMO_STATE_ID } from './config';
 import { parseColor, parseMessage } from './validation';
 
@@ -124,7 +126,7 @@ async function recordDemoAudit(
 		});
 	} catch (cause) {
 		// Attribution is best-effort — an audit failure must not undo an accepted change.
-		console.error('[mcp-demo] audit write failed (state change already applied):', cause);
+		console.error(`[mcp-demo] audit write failed (state change already applied) ${describeFailure(cause)}`);
 	}
 }
 

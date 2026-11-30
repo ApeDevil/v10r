@@ -2,7 +2,9 @@
  * Entity extraction: extract named entities and relationships from text.
  * Uses the active LLM provider for structured extraction.
  */
+
 import { generateText, type LanguageModel } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 export interface ExtractedEntity {
 	name: string;
@@ -95,7 +97,7 @@ export async function extractEntities(text: string, model?: LanguageModel | null
 
 		return { entities, relationships };
 	} catch (err) {
-		console.error('[retrieval:entity-extract] Extraction failed:', err instanceof Error ? err.message : err);
+		console.error(`[retrieval:entity-extract] Extraction failed ${describeFailure(err)}`);
 		return { entities: [], relationships: [] };
 	}
 }

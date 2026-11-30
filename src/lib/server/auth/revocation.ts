@@ -23,8 +23,10 @@
  * Must never import the Better Auth instance — `auth/index.ts` imports this
  * module via its hooks (same cycle constraint as step-up.ts).
  */
+
 import { createHash } from 'node:crypto';
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 import { SESSION_EXPIRES_IN } from './config';
 
@@ -77,7 +79,7 @@ export async function isSessionRevoked(
 	try {
 		raw = await redis.get<string>(key(userId));
 	} catch (err) {
-		console.error('[revocation] epoch read failed:', err instanceof Error ? err.message : err);
+		console.error(`[revocation] epoch read failed ${describeFailure(err)}`);
 		return false;
 	}
 	if (!raw) return false;

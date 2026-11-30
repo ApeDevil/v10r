@@ -12,8 +12,11 @@ Pattern Explorer for humans and agents on the same projection, and a cross-surfa
 **Slice 7 is built** ([slice-7.md](./slice-7.md)): authored, inherited and effective relationships; evidence
 decisions derived once and serialized (format 3); projection integrity checks; workflow page references; retired
 terms read from naming.md; the enforcement inventory; an advisory overlap report; the authoring lifecycle;
-remediation by consequence. It stopped at the Slice 7 checkpoint: Slice 8, a merge or a deploy each wait for
-ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
+remediation by consequence. **Slice 7 is accepted** (`9db8eae`).
+**Slice 8 is built** ([slice-8.md](./slice-8.md)): the P0 provider-error logging correction (fixed on the branch, not
+released), evidence attribution corrections, platform-wide inventories, the cross-layer correspondence matrix, a
+target ontology and a reconciliation plan. It stops at the inventory and target-architecture checkpoint: remediation,
+schema changes, a merge or a deploy each wait for ApeDevil's word. The outcome section below is the review's finding, measured before Slice 1.
 
 ## Outcome
 
@@ -50,6 +53,8 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-7.md](./slice-7.md) | Slice 7: relationships with provenance, evidence decisions, projection integrity, workflow references, vocabulary, enforcement, gates with negative controls, overlap report, authoring, remediation by consequence, validation, limits |
 | [enforcement-inventory.md](./enforcement-inventory.md) | Slice 7: every architectural claim classified by what holds it (gate, test, partial, advisory, judgment, unenforced) |
 | [mcp-apps-host-acceptance.md](./mcp-apps-host-acceptance.md) | Slice 7: the procedure for accepting the explorer View in a real MCP Apps host (not executed) |
+| [slice-8.md](./slice-8.md) | Slice 8: the P0 provider-error correction and its regression evidence, evidence attribution, confirmed defects, the cross-layer correspondence matrix, target ontology, reconciliation plan, enforcement proposals, validation, limits |
+| [slice-8-inventory/](./slice-8-inventory/README.md) | Slice 8: persistence, server and AI, retrieval and Neo4j, frontend, native controls and colors inventories (observed / inferred / proposed) |
 | [live-checks.md](./live-checks.md) | Slice 5: the read-only live-check procedure for MCP 3D, MCP authorization and A2A, and the recorded runs |
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |

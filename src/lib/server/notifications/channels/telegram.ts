@@ -1,3 +1,4 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { TELEGRAM_BOT_TOKEN } from '$app/env/private';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
@@ -54,7 +55,7 @@ export class TelegramChannel implements DeliveryChannel {
 			return {
 				success: false,
 				errorCode: 'NETWORK',
-				errorMessage: err instanceof Error ? err.message : 'Network error',
+				errorMessage: `Network error (${describeFailure(err)})`,
 				retryable: true,
 			};
 		}

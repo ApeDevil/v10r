@@ -9,12 +9,17 @@ describe('reportServerError', () => {
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
 	afterEach(() => log.mockClear());
 
-	it('logs an unexpected error once, under the id it returns', () => {
-		const result = reportServerError({ kind: 'unknown', error: new Error('db down'), event: event('/blog') });
+	it('logs an unexpected error once, under the id it returns: its type and frames, never its text', () => {
+		const sentinel = 'SENTINEL-sk-report-91c2';
+		const error = new Error(`provider said: invalid key ${sentinel}`, { cause: new Error(sentinel) });
+		const result = reportServerError({ kind: 'unknown', error, event: event('/blog') });
 		expect(result).toEqual({ errorId: expect.any(String) });
 		expect(log).toHaveBeenCalledOnce();
-		const line = JSON.parse(String(log.mock.calls[0]?.[0]));
-		expect(line).toMatchObject({ status: 500, route: '/blog', message: 'db down' });
+		const raw = String(log.mock.calls[0]?.[0]);
+		expect(raw).not.toContain(sentinel);
+		const line = JSON.parse(raw);
+		expect(line).toMatchObject({ status: 500, route: '/blog', error: { type: 'Error', causes: ['Error'] } });
+		expect(line.stack).toMatch(/^\s+at /);
 		expect(line.errorId).toBe((result as { errorId: string }).errorId);
 	});
 

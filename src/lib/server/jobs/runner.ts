@@ -1,5 +1,6 @@
 import { db } from '#lib/server/db/index.ts';
 import { jobExecution } from '#lib/server/db/schema/jobs/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import { jobs } from './index';
 
@@ -29,7 +30,8 @@ export async function runJob(slug: string, trigger: TriggerType): Promise<JobRes
 		resultCount = await job.execute();
 	} catch (err) {
 		status = 'failure';
-		errorMessage = err instanceof Error ? err.message : String(err);
+		// Persisted in the run log: the failure's safe diagnostic, never its text.
+		errorMessage = describeFailure(err);
 	}
 
 	const durationMs = Math.round(performance.now() - t0);

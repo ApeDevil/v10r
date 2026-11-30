@@ -6,6 +6,7 @@ import {
 	loadEmbeddingConnection,
 } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL } from './config';
 import { RetrievalError } from './errors';
 
@@ -106,11 +107,7 @@ export async function generateEmbedding(text: string, options?: EmbedOptions): P
 		return result.embedding;
 	} catch (err) {
 		if (err instanceof RetrievalError) throw err;
-		throw new RetrievalError(
-			'embedding',
-			`Failed to generate embedding: ${err instanceof Error ? err.message : 'Unknown error'}`,
-			{ cause: err },
-		);
+		throw new RetrievalError('embedding', `Failed to generate embedding (${describeFailure(err)})`, { cause: err });
 	}
 }
 
@@ -131,10 +128,6 @@ export async function generateEmbeddings(texts: string[]): Promise<number[][]> {
 		return result.embeddings;
 	} catch (err) {
 		if (err instanceof RetrievalError) throw err;
-		throw new RetrievalError(
-			'embedding',
-			`Failed to generate embeddings: ${err instanceof Error ? err.message : 'Unknown error'}`,
-			{ cause: err },
-		);
+		throw new RetrievalError('embedding', `Failed to generate embeddings (${describeFailure(err)})`, { cause: err });
 	}
 }

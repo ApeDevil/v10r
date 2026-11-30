@@ -1,12 +1,14 @@
 /**
  * Ingestion pipeline: document → chunks → embeddings → Postgres + Neo4j.
  */
+
 import type { LanguageModel } from 'ai';
 import { eq } from 'drizzle-orm';
 import { getActiveProvider, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { contentHash, derivationKey } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
 import { chunk, document } from '#lib/server/db/schema/retrieval/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { IngestEvent, IngestStepEvent, IngestStepId, IngestStepStatus } from '#lib/types/ingest-pipeline.ts';
 import type { ChunkLevel } from '#lib/types/turn-trace.ts';
 import { chunkDocument } from '../chunk';
@@ -277,9 +279,9 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			});
 		} catch (err) {
 			// Graph storage is non-critical — log and continue
-			const msg = err instanceof Error ? err.message : 'graph storage failed';
-			console.error('[retrieval:ingest] Neo4j storage failed:', msg);
-			emit(onEvent, 'graph_mirror', 'error', { error: msg });
+			// Logged as the safe diagnostic; the pipeline view gets a fixed text, never the driver's.
+			console.error(`[retrieval:ingest] Neo4j storage failed ${describeFailure(err)}`);
+			emit(onEvent, 'graph_mirror', 'error', { error: 'graph storage failed' });
 			emit(onEvent, 'entity_extract', 'skipped');
 		}
 
@@ -305,7 +307,8 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			.update(document)
 			.set({
 				status: 'error',
-				errorMessage: err instanceof Error ? err.message : 'Unknown ingestion error',
+				// Persisted and shown in the documents list: the safe diagnostic, never a provider's text.
+				errorMessage: `Ingestion failed (${describeFailure(err)})`,
 				updatedAt: new Date(),
 			})
 			.where(eq(document.id, documentId));

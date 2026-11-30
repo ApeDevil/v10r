@@ -57,6 +57,7 @@ import { grant } from '#lib/server/db/schema/auth/grant.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
 import { post } from '#lib/server/db/schema/blog/post.ts';
 import { imageAsset } from '#lib/server/db/schema/showcase/image-metadata.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { eraseSubmitterFeedback } from '#lib/server/feedback/index.ts';
 import { deleteUserGraph } from '#lib/server/graph/retrieval/mutations.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
@@ -102,11 +103,11 @@ async function sweepUserObjects(userId: string): Promise<void> {
 			try {
 				await deleteImagemetaObject(storageKey);
 			} catch (err) {
-				console.error('[privacy] R2 image delete failed:', storageKey, err instanceof Error ? err.message : err);
+				console.error(`[privacy] R2 image delete failed ${describeFailure(err, { storageKey })}`);
 			}
 		}
 	} catch (err) {
-		console.error('[privacy] R2 image sweep failed:', err instanceof Error ? err.message : err);
+		console.error(`[privacy] R2 image sweep failed ${describeFailure(err)}`);
 	}
 
 	// Avatar keys are derived, not stored in their own table — read the current
@@ -117,7 +118,7 @@ async function sweepUserObjects(userId: string): Promise<void> {
 			await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: row.image.slice(1) }));
 		}
 	} catch (err) {
-		console.error('[privacy] R2 avatar delete failed:', err instanceof Error ? err.message : err);
+		console.error(`[privacy] R2 avatar delete failed ${describeFailure(err)}`);
 	}
 }
 
@@ -153,6 +154,6 @@ export async function deleteUserData(userId: string): Promise<void> {
 	try {
 		await deleteUserGraph(userId);
 	} catch (err) {
-		console.error('[privacy] Neo4j graph sweep failed during user erasure:', err instanceof Error ? err.message : err);
+		console.error(`[privacy] Neo4j graph sweep failed during user erasure ${describeFailure(err)}`);
 	}
 }

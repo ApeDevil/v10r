@@ -25,6 +25,7 @@ import {
 } from '#lib/server/db/ai/proposals.ts';
 import { db } from '#lib/server/db/index.ts';
 import type { agentProposal } from '#lib/server/db/schema/ai/proposal.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ProposalOutcome, ProposalReceiptMessage, ProposalStepReceipt } from '#lib/types/ai-proposal.ts';
 import type { ProposalStatus } from '#lib/types/db-enums.ts';
 import type { DeskToolScope } from '../tools/_types';
@@ -119,7 +120,8 @@ export async function executeProposal(proposal: ProposalRow, userId: string): Pr
 		} catch (err) {
 			// The receipt could not be written, so the mutation rolled back with it. A primary
 			// key collision here means another execution already owns this step.
-			failure = err instanceof Error ? err.message : 'Step could not be recorded.';
+			console.error(`[ai:proposal] step receipt not recorded ${describeFailure(err)}`);
+			failure = err instanceof Error && err.message === FAILURE_FENCED ? FAILURE_FENCED : 'Step could not be recorded.';
 			break;
 		}
 
@@ -161,7 +163,7 @@ async function persistReceiptMessage(
 		return { id, text };
 	} catch (err) {
 		// The receipts already hold the truth; a lost message only costs the transcript a line.
-		console.error('[ai:proposal] Failed to persist the receipt message:', err);
+		console.error(`[ai:proposal] Failed to persist the receipt message ${describeFailure(err)}`);
 		return null;
 	}
 }

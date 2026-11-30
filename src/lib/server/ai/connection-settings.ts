@@ -8,6 +8,7 @@
  * Audit detail is deliberately shallow: provider, version, which fields changed and how
  * the key changed. Never the key, never the ciphertext, never a provider response.
  */
+
 import { recordAuditEvent } from '#lib/server/admin/index.ts';
 import {
 	removeProviderKey,
@@ -16,6 +17,7 @@ import {
 } from '#lib/server/db/ai/provider-connections.ts';
 import { classifyDbError } from '#lib/server/db/errors.ts';
 import { db } from '#lib/server/db/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { EncryptionError, encryptAesGcm, getEncryptionKeyRing } from '#lib/server/security/index.ts';
 import type { AiProviderId } from '#lib/types/db-enums.ts';
 import { type ConnectionTestResult, testLanguageModel } from './connection-test';
@@ -65,7 +67,7 @@ async function audit(actor: ConnectionActor, action: string, provider: AiProvide
 		});
 		return true;
 	} catch (err) {
-		console.error(`[ai/connection-settings] audit failed for ${action}`, err);
+		console.error(`[ai/connection-settings] audit failed for ${action} ${describeFailure(err)}`);
 		return false;
 	}
 }

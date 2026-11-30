@@ -8,6 +8,7 @@
  * The model returns only a salient HINT; the server snaps exact aspect geometry
  * deterministically (see geometry.ts) — model pixel edges are never trusted.
  */
+
 import { generateText, jsonSchema, Output } from 'ai';
 import sharp from 'sharp';
 import * as v from 'valibot';
@@ -26,6 +27,7 @@ import { chargeTokens, checkUserBudget } from '#lib/server/ai/budget.ts';
 import { MAX_TOKENS } from '#lib/server/ai/config.ts';
 import { getVisionProvider, loadProviderRegistry, type ProviderRegistry } from '#lib/server/ai/index.ts';
 import { estimateCost } from '#lib/server/ai/pricing.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { snapToAspect } from './geometry';
 
 /** Gemini "thinking" tokens, read defensively from provider metadata (null otherwise). */
@@ -208,8 +210,14 @@ export async function runVision(userId: string, bytes: Uint8Array): Promise<Visi
 			cost: estimateCost(provider.modelId, { inputTokens, outputTokens, reasoningTokens }),
 		};
 	} catch (err) {
-		const message = err instanceof Error ? err.message : 'Vision analysis failed.';
-		const reason: VisionFailureReason = /timeout|abort/i.test(message) ? 'timeout' : 'error';
-		return { ok: false, reason, message };
+		// The provider's text decides timeout vs error and is never returned: it can echo a credential.
+		const raw = err instanceof Error ? err.message : '';
+		const reason: VisionFailureReason = /timeout|abort/i.test(raw) ? 'timeout' : 'error';
+		console.error(`[vision] analysis failed ${describeFailure(err)}`);
+		return {
+			ok: false,
+			reason,
+			message: reason === 'timeout' ? 'Vision analysis timed out.' : 'Vision analysis failed.',
+		};
 	}
 }

@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 7 checkpoint</div>
+  <div class="brand">POE · Slice 8 checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#slice8">Slice 8 result</a>
   <a href="#slice7">Slice 7 result</a>
   <a href="#slice6">Slice 6 result</a>
   <a href="#slice5">Slice 5 result</a>
@@ -93,8 +94,45 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-slice8"><section>
+  <div class="eyebrow">Slice 8 · platform-wide semantic integrity · at the inventory and target-architecture checkpoint</div>
+  <h2>The P0 logging defect is corrected on the branch, and the rest of the platform now has a map.</h2>
+  <p>Error diagnostics are now <b>built from permitted fields only</b>: a closed type name, kind, a code of a closed shape, status, cause type names, shape-checked context and message-free stack frames. The classifier reads the provider's text to pick a kind and never copies it. Users see <code>safeAiMessage(kind)</code>. Sentinel tests plant a credential in the message, body, headers, URL and a nested cause, and find it in no log, trace, persisted record or response. Cooldown and fallback still rotate. Row 26 stays a release blocker until this tree is shipped and verified. The rest of the slice is investigation: inventories of persistence, server, AI, retrieval and Neo4j, the frontend, controls and colors, plus a cross-layer matrix, a target ontology and a plan. None of it is implemented. Maturity after recording is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned; own invariants 19 verified, 197 partial (+2 from the attribution), 95 unverified.</p>
+  <div class="grid">
+    <div class="panel stat"><b>P0 fixed</b><span>provider-error logging, on the branch, not released; about 60 sites converted, 8 reviewed and left</span></div>
+    <div class="panel stat"><b>2</b><span>evidence attributions corrected (architecture gate, profile manifest), both partial; no scope widened</span></div>
+    <div class="panel stat"><b>96 tables</b><span>16 schemas, 58 enums; 30 persistence findings (P-1 provenance on erasure, P-2 desk 1:1)</span></div>
+    <div class="panel stat"><b>R-1</b><span>desk deletes leave Neo4j chunks and entities behind: confirmed, needs your ruling</span></div>
+    <div class="panel stat"><b>164 of 428</b><span>native controls are debt (65 reuse, 99 missing; IconButton alone covers 46)</span></div>
+    <div class="panel stat"><b>≈118 of 615</b><span>hardcoded colors should be tokens; the rest are data</span></div>
+  </div>
+  <h3>One concept, one owner (proposed)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Concept</th><th>Today</th><th>Target owner</th></tr></thead><tbody>
+  <tr><td>Owner / author / actor</td><td>six column spellings; erasure rewrites authorship</td><td>reassignable owner, plus an actor snapshot</td></tr>
+  <tr><td>Document identity</td><td>four id schemes; graph deletes only on one route</td><td><code>document.id</code>, plus one <code>retireDocument</code> door</td></tr>
+  <tr><td>Proposal lifecycle</td><td>two state machines; sentinel by shape</td><td>one <code>approveProposal</code> door; sentinels by tool identity</td></tr>
+  <tr><td>Consent vs grant</td><td><code>grantedScopes</code> holds client consent</td><td><code>consentScopes</code>; <code>grant</code> stays <code>auth.grant</code></td></tr>
+  <tr><td>Registry digest</td><td><code>registry_version</code> column</td><td><code>registry digest</code> (naming.md)</td></tr>
+  <tr><td>Desk focus</td><td>three <code>focusedPanelId</code> authorities</td><td>the dock's derived value (with D-14)</td></tr>
+  </tbody></table></div>
+  <h3>Baseline JS headroom (0.4 KB left)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Part</th><th>KB gzip</th><th>Avoidable</th></tr></thead><tbody>
+  <tr><td>Root stylesheet</td><td>31.4</td><td>partly</td></tr>
+  <tr><td>↳ icon CSS (274 icons on every page)</td><td>13.9</td><td><b>yes</b>: per-route icons, about −10 to −13</td></tr>
+  <tr><td>Svelte runtime</td><td>23.9</td><td>no</td></tr>
+  <tr><td>Route dictionary</td><td>18.9</td><td>no</td></tr>
+  <tr><td>SvelteKit router</td><td>16.0</td><td>no</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>R-1 severity:</b> the plan proposes P1 and a fix before the next release that touches retrieval. The sweep needs Neo4j authorization.</li>
+    <li><b>Gates:</b> component-first and color-token designs with counted exceptions and ratchets. Proposed, not built.</li>
+    <li><b>Reconciliation order:</b> 17 prioritized rows; the schema rows need explicit authorization.</li>
+    <li><b>Not run:</b> database, Neo4j, browser runtime of the Desk findings, MCP Apps host, RAG ingest, paid evaluation.</li>
+  </ul></div>
+</section></template>
+
 <template id="t-slice7"><section>
-  <div class="eyebrow">Slice 7 · semantic integrity and the authoring path · at its checkpoint</div>
+  <div class="eyebrow">Slice 7 · semantic integrity and the authoring path · accepted</div>
   <h2>Each claim says what holds it, and the right change is the easy one.</h2>
   <p>The derivation now decides every evidence once and the projection carries that decision as it is (format 3): no surface rebuilds applicability. A showcase never verifies, and it counts only through a check that itself counts; eight showcases had counted through checks that declare no scope, and no longer do. Relationships show where they come from: authored, inherited from a generalization, or overridden. Workflow pages declare the records they apply once, and both directions are derived. Retired terms are read from <code>naming.md</code>. Every architectural claim is classified by what holds it. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned.</p>
   <div class="grid">
@@ -340,7 +378,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5 and 6 are accepted; Slice 7 is built and stopped at its checkpoint; see <a href="#slice7">Slice 7 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 is built and stopped at the inventory and target-architecture checkpoint; see <a href="#slice8">Slice 8 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -550,7 +588,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

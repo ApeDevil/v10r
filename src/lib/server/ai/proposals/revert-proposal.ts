@@ -43,6 +43,7 @@ import type { DbHandle } from '#lib/server/db/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import type { agentProposal } from '#lib/server/db/schema/ai/proposal.ts';
 import type { StepRecoveryPoint } from '#lib/server/db/schema/ai/proposal-step.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ProposalOutcome, ProposalRevertReceipt } from '#lib/types/ai-proposal.ts';
 import type { ProposalStepKind } from '#lib/types/db-enums.ts';
 import { followAiContextChange } from '../deskbot-retrieval';
@@ -229,7 +230,9 @@ export async function revertProposal(proposal: ProposalRow, userId: string): Pro
 				break;
 			}
 			// The compensating mutation rolled back with its receipt; record the failure alone.
-			const errorMessage = err instanceof Error ? err.message : 'Undo failed.';
+			// Persisted on the step and shown to the user: never the driver's own text.
+			console.error(`[ai:proposal] undo step failed ${describeFailure(err)}`);
+			const errorMessage = 'Undo failed.';
 			result = { kind: 'failed', errorMessage };
 			try {
 				await recordRevertStep(db, {
@@ -240,7 +243,7 @@ export async function revertProposal(proposal: ProposalRow, userId: string): Pro
 				});
 			} catch (recordErr) {
 				// The step stays without a receipt; the response and message below still name it.
-				console.error('[ai:proposal] Failed to record a failed undo step:', recordErr);
+				console.error(`[ai:proposal] Failed to record a failed undo step ${describeFailure(recordErr)}`);
 			}
 		}
 
@@ -269,7 +272,7 @@ export async function revertProposal(proposal: ProposalRow, userId: string): Pro
 		receiptMessage = { id: messageId, text };
 	} catch (err) {
 		// The revert receipts already hold the truth; a lost message only costs the transcript a line.
-		console.error('[ai:proposal] Failed to persist the revert message:', err);
+		console.error(`[ai:proposal] Failed to persist the revert message ${describeFailure(err)}`);
 	}
 
 	const fresh = (await getProposal(proposal.id)) ?? proposal;

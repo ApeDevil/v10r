@@ -1,3 +1,4 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RetrievalStepEvent, StepDetail } from '#lib/types/retrieval-trace.ts';
 import { escapeXmlText } from '#lib/utils/xml.ts';
 import { EMBEDDING_DIMENSIONS, MAX_CONTEXT_CHUNKS, MAX_GRAPH_HOPS } from './config';
@@ -63,7 +64,8 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 		onEvent &&
 			emit(onEvent, 'embed', 'error', {
 				durationMs: Math.round(performance.now() - embedStart),
-				error: err instanceof Error ? err.message : 'Embedding failed',
+				// Streamed to the pipeline view: a provider's text never reaches the browser.
+				error: 'Embedding failed',
 			});
 		throw err;
 	}
@@ -103,10 +105,12 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 
 			return chunks;
 		} catch (err) {
+			// A tier degrades to no results; the operator still sees why, without the provider's text.
+			console.warn(`[retrieval] tier ${tier} failed ${describeFailure(err)}`);
 			onEvent &&
 				emit(onEvent, stepId, 'error', {
 					durationMs: Math.round(performance.now() - tierStart),
-					error: err instanceof Error ? err.message : `Tier ${tier} failed`,
+					error: `Tier ${tier} failed`,
 				});
 			return [] as RankedChunk[];
 		}

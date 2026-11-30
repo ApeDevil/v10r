@@ -15,8 +15,10 @@
  * Reads are not exempt: an external read discloses its arguments as much as a write does, so
  * no peer tool runs unattended here (the directory never lists a tool read-only).
  */
+
 import type { ModelMessage, ToolSet } from 'ai';
 import { jsonSchema, tool } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { type ExternalReadContent, prepareExternalOperation } from '#lib/server/external-operations/index.ts';
 import {
 	createMcpOperationAdapter,
@@ -65,7 +67,7 @@ async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
 			const projection = projectPeerTools(entry.peer, await listPeerTools(connection), entry.pins);
 			for (const projected of projection.tools) mounted.push({ entry, projected });
 		} catch (err) {
-			console.warn(`[ai:external-tools] peer ${entry.peer.id} not mounted:`, err instanceof Error ? err.message : err);
+			console.warn(`[ai:external-tools] peer ${entry.peer.id} not mounted ${describeFailure(err)}`);
 		} finally {
 			await connection?.close().catch(() => {});
 		}

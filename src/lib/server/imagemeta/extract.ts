@@ -19,6 +19,7 @@ import { chargeTokens, checkUserBudget } from '#lib/server/ai/budget.ts';
 import { MAX_TOKENS } from '#lib/server/ai/config.ts';
 import { getVisionProvider, type ProviderRegistry } from '#lib/server/ai/index.ts';
 import { estimateCost } from '#lib/server/ai/pricing.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { getImagemetaBytes } from '#lib/server/store/image.ts';
 import type { ExtractFailureReason, ExtractResult } from './types';
 
@@ -156,8 +157,14 @@ export async function extractImageMetadata(
 			cost: estimateCost(provider.modelId, { inputTokens, outputTokens, reasoningTokens }),
 		};
 	} catch (err) {
-		const message = err instanceof Error ? err.message : 'Vision analysis failed.';
-		const reason: ExtractFailureReason = /timeout|abort/i.test(message) ? 'timeout' : 'error';
-		return { ok: false, reason, message };
+		// The provider's text decides timeout vs error and is never returned: it can echo a credential.
+		const raw = err instanceof Error ? err.message : '';
+		const reason: ExtractFailureReason = /timeout|abort/i.test(raw) ? 'timeout' : 'error';
+		console.error(`[vision] analysis failed ${describeFailure(err)}`);
+		return {
+			ok: false,
+			reason,
+			message: reason === 'timeout' ? 'Vision analysis timed out.' : 'Vision analysis failed.',
+		};
 	}
 }

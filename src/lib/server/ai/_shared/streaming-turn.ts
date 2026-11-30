@@ -81,7 +81,7 @@ import {
 	type UIMessage,
 	type UIMessageStreamWriter,
 } from 'ai';
-import { AiError, aiErrorFrameText, classifyAiError, safeAiMessage } from '#lib/server/ai/errors.ts';
+import { AiError, aiErrorFrameText, classifyAiError, describeAiFailure, safeAiMessage } from '#lib/server/ai/errors.ts';
 import type { TurnError } from '#lib/types/ai-error.ts';
 
 /**
@@ -234,7 +234,7 @@ export async function streamTextIntoOpenMessage(
 		try {
 			await afterText(text, usage);
 		} catch (err) {
-			console.error('[ai:streaming-turn] afterText failed (answer already streamed):', err);
+			console.error(`[ai:streaming-turn] afterText failed (answer already streamed) ${describeAiFailure(err)}`);
 		}
 	};
 

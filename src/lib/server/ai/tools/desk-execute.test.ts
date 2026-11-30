@@ -225,10 +225,13 @@ describe('executeDeskToolCall — the argument contract', () => {
 		});
 	});
 
-	it('never throws — converts a mutation exception into a failed outcome', async () => {
-		mockDeleteFile.mockRejectedValueOnce(new Error('DB exploded'));
+	it('never throws — converts a mutation exception into a failed outcome, without the exception text', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		mockDeleteFile.mockRejectedValueOnce(new Error('DB exploded SENTINEL-param-1'));
 		const out = await executeDeskToolCall(ctx(), 'desk_delete_file', { file_id: 'fil_abc' }, fileTarget());
-		expect(out).toEqual({ ok: false, kind: 'failed', output: null, errorMessage: 'DB exploded' });
+		expect(out).toEqual({ ok: false, kind: 'failed', output: null, errorMessage: 'Tool execution failed.' });
+		expect(JSON.stringify(error.mock.calls)).not.toContain('SENTINEL');
+		error.mockRestore();
 	});
 });
 

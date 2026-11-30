@@ -8,6 +8,7 @@
 
 import { listAssets, listPosts } from '#lib/server/blog/queries.ts';
 import { listFiles, listFolders } from '#lib/server/db/desk/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { DeskFileType } from '#lib/types/db-enums.ts';
 
 export interface FileTreeNode {
@@ -31,11 +32,14 @@ export async function getFileTree(userId: string): Promise<FileTreeNode[]> {
 	const posts = postsResult.status === 'fulfilled' ? postsResult.value.items : [];
 	const assets = assetsResult.status === 'fulfilled' ? assetsResult.value.items : [];
 
-	if (filesResult.status === 'rejected') console.warn('[file-tree] Failed to fetch desk files:', filesResult.reason);
+	if (filesResult.status === 'rejected')
+		console.warn(`[file-tree] Failed to fetch desk files ${describeFailure(filesResult.reason)}`);
 	if (foldersResult.status === 'rejected')
-		console.warn('[file-tree] Failed to fetch desk folders:', foldersResult.reason);
-	if (postsResult.status === 'rejected') console.warn('[file-tree] Failed to fetch blog posts:', postsResult.reason);
-	if (assetsResult.status === 'rejected') console.warn('[file-tree] Failed to fetch blog assets:', assetsResult.reason);
+		console.warn(`[file-tree] Failed to fetch desk folders ${describeFailure(foldersResult.reason)}`);
+	if (postsResult.status === 'rejected')
+		console.warn(`[file-tree] Failed to fetch blog posts ${describeFailure(postsResult.reason)}`);
+	if (assetsResult.status === 'rejected')
+		console.warn(`[file-tree] Failed to fetch blog assets ${describeFailure(assetsResult.reason)}`);
 
 	const roots: FileTreeNode[] = [];
 

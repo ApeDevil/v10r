@@ -18,6 +18,7 @@
 import { jsonSchema, tool } from 'ai';
 import type { Locale } from '#lib/i18n/index.ts';
 import type { SearchResult } from '#lib/search/types.ts';
+import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import { CATEGORIES, PATTERNS, type PatternRecord, REGISTRY } from '#lib/server/patterns/index.ts';
 import { maturityText } from '#patterns/evidence/evidence-text.ts';
 import { needsSummary } from '#patterns/infrastructure-needs.ts';
@@ -172,7 +173,7 @@ export function createSearchPatternLibraryTool(locale: Locale, sink?: CatalogSin
 					);
 					return { results: scored.map((hit) => patternLibraryRow(byId.get(hit.id) as PatternRecord, hit)) };
 				} catch (err) {
-					console.error('[ai:tool:search_pattern_library] failed:', err instanceof Error ? err.message : err);
+					console.error(`[ai:tool:search_pattern_library] failed ${describeAiFailure(err)}`);
 					return { results: [], error: 'Pattern search failed.' };
 				}
 			},

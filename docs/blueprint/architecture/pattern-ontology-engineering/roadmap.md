@@ -141,6 +141,9 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   different terms.
 - **Checkpoint:** inventory and proposed changes before any schema change; live database changes only on
   ApeDevil's word.
+- **Status (2026-11-30):** investigation built ([slice-8.md](./slice-8.md)): inventories, correspondence matrix,
+  target ontology and reconciliation plan, plus the authorized P0 logging correction and attribution corrections.
+  At the inventory and target-architecture checkpoint; no remediation workstream started.
 
 ## Order and dependencies
 

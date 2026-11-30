@@ -14,8 +14,10 @@
  * The result always goes to a person — `ok: true` means "a recipe that runs", and the check
  * it carries says how much is left for them.
  */
+
 import { toJsonSchema } from '@valibot/to-json-schema';
 import { generateText, type JSONSchema7, jsonSchema, type LanguageModel, type ModelMessage, Output } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { escapeXmlText } from '#lib/utils/xml.ts';
 import { ProductDataError } from './errors';
 import type { ProductSheet } from './product-sheet';
@@ -134,8 +136,8 @@ export async function proposeRecipe(input: RecipeProposalInput): Promise<RecipeP
 			output = result.output;
 		} catch (err) {
 			if (best) break;
-			const message = err instanceof Error ? err.message : 'The model call failed.';
-			return { ok: false, reason: 'error', message, rounds, usage };
+			console.error(`[pim] recipe model call failed ${describeFailure(err)}`);
+			return { ok: false, reason: 'error', message: 'The model call failed.', rounds, usage };
 		}
 		messages.push({ role: 'assistant', content: JSON.stringify(output) });
 

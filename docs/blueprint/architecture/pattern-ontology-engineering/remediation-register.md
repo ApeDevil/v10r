@@ -31,9 +31,9 @@ What would go wrong if the claim were false, most harmful first (from the record
 | per-user quotas and limiters | 8 | 2 |
 | tenant isolation | 2 | 0 |
 | external tool approval | 19 | 3 |
-| security decisions on stale state | 0 | 0 |
+| security decisions on stale state | 1 | 0 |
 | concurrent durable execution | 20 | 2 |
-| — | 187 | 17 |
+| — | 186 | 17 |
 
 ## By priority
 
@@ -45,9 +45,9 @@ attribution error or worse · P4 the rest. Slice 6 ranked by risk domain first; 
 |---|---|---|---|
 | P0 | 1 | 1 P0 | 1 |
 | P1 | 6 | 3 P1, 3 P2 | 0 |
-| P2 | 57 | 35 P2, 22 P3 | 0 |
+| P2 | 58 | 36 P2, 22 P3 | 0 |
 | P3 | 33 | 6 P1, 27 P2 | 5 |
-| P4 | 154 | 88 P2, 66 P3 | 0 |
+| P4 | 153 | 87 P2, 66 P3 | 0 |
 
 Fixed on the branch is not released: a fix counts once it is on `main` and deployed (release checklist).
 
@@ -56,6 +56,7 @@ Fixed on the branch is not released: a fix counts once it is on `main` and deplo
 | Finding | Status | What was done |
 |---|---|---|
 | `untrusted-content-boundary#0` | fixed | A mandatory security gate (egress backstop) returned early for every module once one tool declared external reach. Intended contract: a tool module that can reach out implements external (approval-gated) tools only. Rewritten per module with a positive and a non-empty control; it revealed no ungated egress module (only delegate-review.ts reaches out, and it implements only delegate_architecture_review, which is external and approval-gated). |
+| `slice8:provider-error-logging` | fixed on the branch, not released | P0 release blocker (ApeDevil, 2026-11-30): unsafe logging with potential credential disclosure; not evidence of a leak. Failures are logged, traced, persisted and answered from a diagnostic built of permitted fields only (`errorDiagnostic`, `aiDiagnostic`); `AiError`, `DbError` and `CacheError` keep a safe message and a closed-shape code; chatbot and Desk orchestration, tool error records, proposal steps, job and delivery rows, retrieval events and the platform error hook converted; sentinel regression tests in `errors/diagnostic.test.ts`, `ai/errors.test.ts` and `chat-orchestrator.test.ts`. |
 
 A fixed blocker stays listed until the fix is on `main`: the branch is not production.
 
@@ -99,7 +100,7 @@ A fixed blocker stays listed until the fix is on `main`: the branch is not produ
 - `mcp-protocol-evolution#2` (P4, missing verification) The conformance-baseline rule and the capability-adoption rule are process invariants with no listed test.
 - `name-check#2` (P4, missing verification) RDAP source, report rendering (src/lib/name-check/report.ts) and the public endpoint have no listed test.
 - `external-service-runtime#4` (P4, unavailable execution environment) Most service-side evidence (log.rs via cargo, smoke.sh, verify.ts, bench.sh, audit.sh, the Playwright spec) is outside bun run validate, so it does not run on the gate; contract-freshness only proves the Rust sources passed check.sh when it last ran.
-- Slice 7 observation (not one of the 251): `chat-orchestrator.ts` logs the raw provider error object (`[ai:chat] Stream error`). An upstream error that echoes a credential is written to the server log verbatim; the AG-UI deskbot test (`server.test.ts`, its `SECRET` fixture) shows it in the log while the client answer stays generic. Needs a ruling on severity before a fix.
+- Slice 7 observation, ruled a P0 release blocker in Slice 8 and corrected on the branch (see Release blockers): the chat orchestrator logged the raw provider error object; nearby paths persisted or showed raw provider, driver or peer text.
 
 ### W3 Per-user quotas and limiters
 
@@ -245,6 +246,7 @@ A fixed blocker stays listed until the fix is on `main`: the branch is not produ
 | P2 | P2 | `mcp-client#3` | external tool approval | security and privacy | unavailable execution environment | review | open | The strongest end-to-end evidence (python-peer.pglite.test.ts) is skipped whenever python3 with mcp==2.3.0 is missing, so it can silently not run. |
 | P2 | P2 | `mcp-client#4` | external tool approval | security and privacy | unavailable execution environment | review | open | The approved-execution DNS-rebinding test is describe.skipIf(!tls) and can silently skip where a self-signed certificate cannot be produced. |
 | P2 | P3 | `agent-to-agent#1` | external tool approval | cross-platform contract | unavailable execution environment | review | open | The TLS pinning and rebinding cases in delegate.test.ts and peer-egress.test.ts are skipIf no self-signed certificate can be generated, so they can pass by not running. |
+| P2 | P2 | `stale-while-revalidate#0` | security decisions on stale state | data integrity | missing verification | wording | open | "A stale value is never mistaken for authoritative security state" has no assertion at all. |
 | P2 | P2 | `durable-step-execution#3` | concurrent durable execution | data integrity | partial verification | wording | open | No test calls executeProposal again on an already-executed proposal to assert that a repeat never re-executes; terminal repeats are only shown through proposalOutcome. |
 | P2 | P2 | `durable-step-execution#4` | concurrent durable execution | data integrity | partial verification | wording | open | Invariant 6's 'each implementation says which' (at-least-once vs idempotency key) has no assertion; outbox sends are not shown to be at-least-once and the dbops key is the only idempotency path tested. |
 | P2 | P3 | `job-scheduling#1` | concurrent durable execution | frequently reused | partial verification | wording | open | Sweep execution order is asserted only on jobsDueOn's return value; the due route that runs it is untested. |
@@ -385,7 +387,6 @@ A fixed blocker stays listed until the fix is on `main`: the branch is not produ
 | P4 | P2 | `pim-sheet-transform#0` | — | data integrity | missing verification | wording | open | 'A run never overwrites an earlier one; each output folder carries the recipe and target' has no listed test; scripts/pim/sheet.ts dated output folders are unverified. |
 | P4 | P2 | `query-budget#1` | — | data integrity | missing verification | wording | open | The sequential-scan-before-milliseconds reporting (scripts/perf/db-explain.ts) has no listed test; invariant 6 is unverified. |
 | P4 | P2 | `singleflight#2` | — | data integrity | missing verification | wording | open | The "no unbounded waiting" invariant has no assertion: no test shows a cold caller losing a claim still computes rather than waiting. |
-| P4 | P2 | `stale-while-revalidate#0` | — | data integrity | missing verification | wording | open | "A stale value is never mistaken for authoritative security state" has no assertion at all. |
 | P4 | P2 | `stale-while-revalidate#1` | — | data integrity | missing verification | wording | open | The failing-refresh test shows the deferred work itself rethrows (runDeferred rejects); it relies on deferAfterResponse to catch, which is mocked out here. |
 | P4 | P2 | `virtualized-rendering#0` | — | data integrity | missing verification | wording | open | Keyboard navigation and aria-activedescendant have no test; VirtualList.svelte is not rendered by any listed test. |
 | P4 | P2 | `virtualized-rendering#1` | — | data integrity | missing verification | wording | open | All coverage is of the pure arithmetic module; no browser test checks DOM node count or scroll behaviour. |

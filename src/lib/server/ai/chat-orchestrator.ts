@@ -24,6 +24,7 @@ import {
 	aiErrorFrameText,
 	aiErrorToStatus,
 	classifyAiError,
+	describeAiFailure,
 	safeAiMessage,
 } from '#lib/server/ai/errors.ts';
 import {
@@ -52,6 +53,7 @@ import { DbError, safeDbMessage } from '#lib/server/db/errors.ts';
 import { observedQueryCount } from '#lib/server/db/query-census.ts';
 import { deskCorpusState } from '#lib/server/db/retrieval/queries.ts';
 import type { StoredMessagePart } from '#lib/server/db/schema/ai/conversation.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { externalOperationCard, externalOperationRecord } from '#lib/server/external-operations/index.ts';
 import { type Cancellation, startCancellation } from '#lib/server/http/cancellation.ts';
 import type { Deadline } from '#lib/server/http/deadline.ts';
@@ -294,9 +296,13 @@ function buildTurnAttempts(
 	return attempts;
 }
 
-/** A failed tool execution's message as the trace records it. */
+/**
+ * A failed tool execution as the trace and the stored message part record it: the same
+ * `[kind] user-safe message` the live stream showed (`redactToolErrors`), never the error's own
+ * text — a tool's error can carry a provider's or a peer's prose, persisted and replayed on reload.
+ */
 function toolErrorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return aiErrorFrameText(error);
 }
 
 /**
@@ -485,7 +491,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	 *  the streaming helper's `onAttemptFailure`, which sees every failed attempt exactly once.) */
 	function classifyStreamError(error: unknown): string {
 		const aiErr = classifyAiError(error);
-		console.error(`[ai:chat] Stream error [${aiErr.kind}]:`, error);
+		console.error(`[ai:chat] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`);
 		coolProvider(currentProviderId, aiErr.kind);
 		return `[${aiErr.kind}] ${safeAiMessage(aiErr.kind)}`;
 	}
@@ -651,11 +657,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 									warnings: step.warnings?.map((w) => ('message' in w ? String(w.message) : w.type)),
 								});
 							},
-							// The one place the raw provider error is logged. The trace never carries it:
-							// the streaming helper reports the attempt through `onAttemptFailure`, which
-							// records the classified kind.
+							// The provider error is logged as its safe diagnostic only (never the raw object:
+							// its message, body, headers and URL can echo a credential). The trace never
+							// carries it: `onAttemptFailure` records the classified kind.
 							onError: ({ error }) => {
-								console.error('[ai:chat:chatbot] Stream error:', error);
+								console.error(
+									`[ai:chat:chatbot] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`,
+								);
 							},
 						});
 						return pumpableTextResult(result, toolOpts.tools);
@@ -743,7 +751,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 								: Promise.resolve(),
 						]);
 						for (const outcome of outcomes) {
-							if (outcome.status === 'rejected') console.error('[ai:chat:chatbot] Failed to finalize:', outcome.reason);
+							if (outcome.status === 'rejected')
+								console.error(`[ai:chat:chatbot] finalize failed ${describeFailure(outcome.reason, { requestId })}`);
 						}
 					};
 					// Current-turn provider rotation: primary first, then every configured fallback that
@@ -967,7 +976,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							}
 							recorder.outcome('awaiting_decision');
 						} catch (err) {
-							console.error('[ai:chat] Failed to persist proposal:', err);
+							console.error(`[ai:chat] proposal persistence failed ${describeFailure(err, { requestId })}`);
 							// No card without a row: a card the approve route cannot find would be
 							// a promise nobody keeps. The tool records below carry the failure too.
 							harnessMetadata.proposalError = {
@@ -1089,7 +1098,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						tokens > 0 ? chargeTokens(userId, tokens) : Promise.resolve(),
 					]);
 					for (const outcome of [...persisted, ...outcomes]) {
-						if (outcome.status === 'rejected') console.error('[ai:chat:desk] Failed to finalize:', outcome.reason);
+						if (outcome.status === 'rejected')
+							console.error(`[ai:chat:desk] finalize failed ${describeFailure(outcome.reason, { requestId })}`);
 					}
 					// The last metadata frame precedes the `finish` the helper writes next.
 					flushNow();
@@ -1153,7 +1163,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		// which then cooled a perfectly healthy provider and burned a fallback turn on an outage
 		// no model can fix. Surface it honestly instead — no cooldown, no fallback.
 		if (err instanceof DbError) {
-			console.error('[ai:chat] DB failure surfaced through orchestrator:', err);
+			console.error(`[ai:chat] database failure before the stream ${describeFailure(err, { requestId })}`);
 			return Response.json({ error: { code: err.kind, message: safeDbMessage(err.kind) } }, { status: err.toStatus() });
 		}
 

@@ -1,6 +1,14 @@
 import { APICallError, NoOutputGeneratedError } from 'ai';
 import { describe, expect, it } from 'vitest';
-import { AiError, aiErrorFrameText, aiErrorToStatus, classifyAiError, safeAiMessage } from './errors';
+import {
+	AiError,
+	aiDiagnostic,
+	aiErrorFrameText,
+	aiErrorToStatus,
+	classifyAiError,
+	describeAiFailure,
+	safeAiMessage,
+} from './errors';
 
 /**
  * The provider-error classifier.
@@ -98,18 +106,17 @@ describe('classifyAiError', () => {
 	});
 
 	it('degrades non-Error values to unknown rather than throwing', () => {
-		expect(classifyAiError('string error')).toMatchObject({ kind: 'unknown', message: 'Unknown AI error' });
+		expect(classifyAiError('string error')).toMatchObject({ kind: 'unknown', message: safeAiMessage('unknown') });
 		expect(classifyAiError(null).kind).toBe('unknown');
 		expect(classifyAiError(undefined).kind).toBe('unknown');
 	});
 
-	it('preserves the original message and any caller code', () => {
-		expect(classifyAiError(new Error('connect ECONNREFUSED 10.0.0.1:443')).message).toBe(
-			'connect ECONNREFUSED 10.0.0.1:443',
-		);
+	it('keeps the kind and drops the provider prose and any foreign code', () => {
+		const classified = classifyAiError(new Error('connect ECONNREFUSED 10.0.0.1:443'));
+		expect(classified).toMatchObject({ kind: 'unavailable', code: 'NETWORK', message: safeAiMessage('unavailable') });
 		expect(classifyAiError({ message: 'weird', code: 'CUSTOM_CODE' })).toMatchObject({
 			kind: 'unknown',
-			code: 'CUSTOM_CODE',
+			code: undefined,
 		});
 	});
 });
@@ -151,5 +158,62 @@ describe('aiErrorToStatus', () => {
 	it('covers every kind safeAiMessage knows about', () => {
 		// Guards the two tables above from drifting apart when a kind is added.
 		for (const kind of KINDS) expect(typeof aiErrorToStatus(kind)).toBe('number');
+	});
+});
+
+describe('provider error hygiene (release blocker row 26)', () => {
+	const SENTINEL = 'SENTINEL-AIzaSy-5d1e';
+	const leaky = (statusCode: number) =>
+		new APICallError({
+			message: `API key not valid: ${SENTINEL}`,
+			url: `https://generativelanguage.example/v1beta/models/x:generate?key=${SENTINEL}`,
+			requestBodyValues: { contents: SENTINEL },
+			statusCode,
+			responseHeaders: { 'x-goog-api-key': SENTINEL },
+			responseBody: `{"error":{"message":"${SENTINEL}"}}`,
+			cause: new Error(`socket ${SENTINEL}`),
+			isRetryable: statusCode === 429,
+		});
+
+	it('the SDK error carries the sentinel in message, URL, body, headers and cause', () => {
+		const error = leaky(401);
+		for (const field of [
+			error.message,
+			error.url,
+			error.responseBody,
+			JSON.stringify(error.responseHeaders),
+			String(error.cause),
+		])
+			expect(field).toContain(SENTINEL);
+	});
+
+	it('the classification, its toJSON, the frame and the diagnostic carry none of it', () => {
+		for (const status of [401, 429, 500, 400]) {
+			const error = leaky(status);
+			const classified = classifyAiError(error);
+			expect(JSON.stringify(classified.toJSON())).not.toContain(SENTINEL);
+			expect(classified.message).toBe(safeAiMessage(classified.kind));
+			expect(aiErrorFrameText(error)).not.toContain(SENTINEL);
+			expect(JSON.stringify(aiDiagnostic(error))).not.toContain(SENTINEL);
+			expect(describeAiFailure(error, { provider: 'google' })).not.toContain(SENTINEL);
+		}
+	});
+
+	it('keeps what an operator needs: SDK type, status, classified kind, retry judgement', () => {
+		expect(aiDiagnostic(leaky(429))).toEqual({
+			type: 'AI_APICallError',
+			status: 429,
+			causes: ['Error'],
+			aiKind: 'rate_limit',
+			retryable: true,
+		});
+		expect(describeAiFailure(leaky(401), { provider: 'google', requestId: 'r-1' })).toBe(
+			'provider=google requestId=r-1 aiKind=authentication retryable=false type=AI_APICallError status=401 causes=Error',
+		);
+	});
+
+	it('an error dressed as an SDK error by name alone is not believed', () => {
+		const fake = Object.assign(new Error(SENTINEL), { name: 'AI_APICallError' });
+		expect(aiDiagnostic(fake).type).toBe('Error');
 	});
 });

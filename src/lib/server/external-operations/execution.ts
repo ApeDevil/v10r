@@ -33,6 +33,7 @@
  * back. Nothing here claims a remote effect happened exactly once — only that v10r sent it at
  * most once.
  */
+
 import { createHash, randomUUID } from 'node:crypto';
 import {
 	claimExternalOperation,
@@ -46,6 +47,7 @@ import {
 } from '#lib/server/db/ai/external-operations.ts';
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import { approveProposal, EXECUTION_LEASE_MS, getProposalWithExpiry } from '#lib/server/db/ai/proposals.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ExternalOperationCard, ExternalOperationReceiptView } from '#lib/types/ai-proposal.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type {
@@ -238,7 +240,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			return saved === 'not_saved' ? null : { id, text };
 		} catch (err) {
 			// The row already holds the truth; the next read of the proposal writes the message.
-			console.error('[external-operations] Failed to persist the receipt message:', err);
+			console.error(`[external-operations] Failed to persist the receipt message ${describeFailure(err)}`);
 			return null;
 		}
 	}

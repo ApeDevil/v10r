@@ -15,10 +15,12 @@
  * the tool set → the step budget. Everything it decides lands on the caller's
  * `TurnRecorder`, and `verify()` runs the capabilities' verifiers over the answer.
  */
+
 import type { ToolSet } from 'ai';
 import type { GenerativeSurfaceGraph } from '#lib/generative-ui/index.ts';
 import type { Locale } from '#lib/i18n/index.ts';
 import type { SearchResult } from '#lib/search/types.ts';
+import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import type { DeskCorpusState } from '#lib/server/db/retrieval/queries.ts';
 import type { PreparedExternalOperation } from '#lib/server/external-operations/index.ts';
 import { generateEmbedding, type RankedChunk } from '#lib/server/retrieval/index.ts';
@@ -508,7 +510,7 @@ export async function composeTurn(
 					recorder?.grounding(source);
 				}
 			} catch (err) {
-				console.error(`[ai:profile] ${capability.id} verification failed:`, err);
+				console.error(`[ai:profile] ${capability.id} verification failed ${describeAiFailure(err)}`);
 			} finally {
 				stages[capability.id] = Math.round(performance.now() - from);
 			}

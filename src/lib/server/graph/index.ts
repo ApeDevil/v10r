@@ -72,7 +72,8 @@ export async function cypher<T = Record<string, unknown>>(
 		if (err instanceof DOMException && err.name === 'TimeoutError') {
 			throw new Neo4jError('timeout', `Query timed out after ${timeoutMs}ms`);
 		}
-		throw new Neo4jError('unavailable', err instanceof Error ? err.message : 'Failed to reach Neo4j');
+		// The driver's text is not kept: it can name the endpoint and its parameters.
+		throw new Neo4jError('unavailable', 'Failed to reach Neo4j');
 	}
 
 	if (response.status === 401 || response.status === 403) {

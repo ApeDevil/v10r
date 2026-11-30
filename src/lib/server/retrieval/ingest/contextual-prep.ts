@@ -2,7 +2,9 @@
  * Contextual preparation: generate context prefix for each chunk.
  * Uses Anthropic's approach of prepending a context sentence before embedding.
  */
+
 import { generateText, type LanguageModel } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RawChunk } from '../types';
 
 const CONTEXT_PROMPT = `You are a technical writing assistant. Given a document title and a text chunk from that document, write a single brief sentence (under 30 words) that situates this chunk within the broader document context.
@@ -36,7 +38,7 @@ async function generateContextPrefix(
 
 		return result.text.trim() || `From "${documentTitle}":`;
 	} catch (err) {
-		console.error('[retrieval:contextual-prep] Context generation failed:', err instanceof Error ? err.message : err);
+		console.error(`[retrieval:contextual-prep] Context generation failed ${describeFailure(err)}`);
 		return `From "${documentTitle}":`;
 	}
 }

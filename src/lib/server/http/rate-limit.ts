@@ -1,5 +1,6 @@
 import { type Duration, Ratelimit } from '@upstash/ratelimit';
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 
 export interface Limiter {
@@ -125,10 +126,7 @@ export function createLimiter(
 
 				return { success: raced.success, reset: raced.reset };
 			} catch (err) {
-				console.error(
-					`[rate-limit] runtime Redis failure for ${prefix} — failing ${onError}:`,
-					err instanceof Error ? err.message : err,
-				);
+				console.error(`[rate-limit] runtime Redis failure for ${prefix} — failing ${onError} ${describeFailure(err)}`);
 				return onError === 'closed' ? { success: false, reset: Date.now() + 60_000 } : { success: true, reset: 0 };
 			}
 		},
@@ -148,10 +146,7 @@ export function createLimiter(
 				}
 				return { remaining: result.remaining, reset: result.reset };
 			} catch (err) {
-				console.error(
-					`[rate-limit] runtime Redis failure for ${prefix} — failing ${onError}:`,
-					err instanceof Error ? err.message : err,
-				);
+				console.error(`[rate-limit] runtime Redis failure for ${prefix} — failing ${onError} ${describeFailure(err)}`);
 				return onError === 'closed' ? { remaining: 0, reset: Date.now() + 60_000 } : { remaining: max, reset: 0 };
 			}
 		},
