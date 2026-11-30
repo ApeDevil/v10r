@@ -16,7 +16,7 @@
  * remote operation is claimed to have happened exactly once — only to have been SENT at most once.
  */
 import { sql } from 'drizzle-orm';
-import { foreignKey, index, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { aiSchema } from './conversation';
 import { agentProposal } from './proposal';
 
@@ -89,5 +89,21 @@ export const agentExternalOperation = aiSchema.table(
 			columns: [table.proposalId, table.userId],
 			foreignColumns: [agentProposal.id, agentProposal.userId],
 		}).onDelete('cascade'),
+		// Claim coherence (P-17): the claim, dispatch and settlement facts match the status.
+		check(
+			'agent_external_operation_claim_coherent',
+			sql`((${table.claimToken} IS NULL) = (${table.claimedAt} IS NULL))
+				AND (${table.claimedAt} IS NOT NULL OR ${table.status} IN ('pending', 'refused'))
+				AND (${table.status} <> 'pending' OR ${table.claimedAt} IS NULL)
+				AND (${table.dispatchedAt} IS NULL OR ${table.claimedAt} IS NOT NULL)
+				AND (${table.status} <> 'dispatched' OR ${table.dispatchedAt} IS NOT NULL)`,
+		),
+		check(
+			'agent_external_operation_settlement_coherent',
+			sql`((${table.settledAt} IS NOT NULL) = (${table.status} IN ('succeeded', 'failed', 'unknown', 'refused')))
+				AND ((${table.delivery} IS NOT NULL) = (${table.status} IN ('succeeded', 'failed', 'unknown', 'refused')))
+				AND (${table.status} <> 'succeeded' OR (${table.dispatchedAt} IS NOT NULL AND ${table.delivery} = 'sent'))
+				AND (${table.status} <> 'refused' OR ${table.delivery} = 'not_sent')`,
+		),
 	],
 );

@@ -47,7 +47,7 @@ const row = {
 			},
 		},
 	],
-	grantedScopes: ['desk:read', 'desk:write'],
+	consentScopes: ['desk:read', 'desk:write'],
 	failureMessage: null,
 	expiresAt: new Date('2026-09-12T10:15:00.000Z'),
 	approvedAt: new Date('2026-09-12T10:01:00.000Z'),
@@ -95,7 +95,7 @@ describe('resolveTurnProposal', () => {
 					target: { fileId: 'fil_1', fileType: 'markdown', name: 'todo.md', version: 4 },
 				},
 			],
-			grantedScopes: ['desk:read', 'desk:write'],
+			consentScopes: ['desk:read', 'desk:write'],
 			receipts: [
 				{ stepIndex: 0, toolName: 'desk_update_markdown', kind: 'ok', output: { version: 5 }, errorMessage: null },
 			],

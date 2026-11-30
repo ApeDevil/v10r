@@ -226,7 +226,7 @@ export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions)
 					peer.auth.kind === 'bearer' ? { kind: 'operator_secret', ref: peer.auth.secretRef } : { kind: 'none' },
 				mutates: false,
 				reversibility: peer.reversibility ?? 'unknown',
-				grant: 'once',
+				approvalSpan: 'once',
 				// What `delegate.ts` adds to the message beside the model, shown with the arguments.
 				envelope: [
 					{ field: 'metadata.skill', value: request.operation },

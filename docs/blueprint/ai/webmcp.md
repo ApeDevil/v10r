@@ -14,7 +14,7 @@ validation, a handler that reads the interface back, a bounded honest result.
 ## Decision
 
 Publish existing contracts; add nothing. `exposeClientActionsToWebMcp(runner, contracts, {
-consent, descriptions, risks?, grantedScopes?, shareObserved? })`
+consent, descriptions, risks?, consentScopes?, shareObserved? })`
 (`src/lib/client-actions/webmcp.ts`) registers each contract whose effective risk is `read`
 or `view`, with its valibot schema converted to JSON Schema, and `execute` = `runner.run()`.
 
@@ -23,7 +23,7 @@ or `view`, with its valibot schema converted to JSON Schema, and `execute` = `ru
 | Consent | Nothing is published unless the user switched it on for this page (`consent`); switching off disposes every registration (`no_consent`) |
 | Risk precedence | `TOOL_MANIFEST` decides a catalogued action's risk (`webMcpRiskOf`). A page-local `risks` entry may restate or raise it; a lower one refuses the action (`risk_conflicts_with_catalogue`). Only actions the catalogue does not know take their risk from the page |
 | Which actions | Only `read`/`view`; unknown risk or no description → refused (fail closed) |
-| Scope | A catalogued action's `scope` must be in `grantedScopes` (`scope_not_granted`) — the same scopes the in-app assistant needs |
+| Scope | A catalogued action's `scope` must be in `consentScopes` (`scope_not_granted`) — the same scopes the in-app assistant needs |
 | Disclosure | The agent gets a result's `status`, `code` and `message`; its `observed` facts (what the screen shows) only for actions listed in `shareObserved` |
 | Validation, timeout, read-back | The runner's — identical to the in-app agent |
 | Annotations | `readOnlyHint` only for `read`; `untrustedContentHint: true` (results describe the user's screen); `consequentialHint: false` |

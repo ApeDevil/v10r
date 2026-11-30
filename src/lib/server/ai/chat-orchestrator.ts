@@ -378,7 +378,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		return aiRequestRefusal('ai_unavailable', 503, 'No AI provider is connected.');
 	}
 
-	const grantedScopes = toolScopes ?? [];
+	const consentScopes = toolScopes ?? [];
 	const lastRawMsg = windowedMessages[windowedMessages.length - 1];
 	const userMsgText = lastRawMsg?.role === 'user' ? getMessageText(lastRawMsg) : '';
 
@@ -395,13 +395,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	// The desk corpus's state decides whether `desk_search_knowledge` is mounted at all; read
 	// once per desk turn, alongside the provider and conversation resolution below.
 	const deskCorpus =
-		surface === 'deskbot' && grantedScopes.includes('desk:ask') ? deskCorpusState(userId) : Promise.resolve(undefined);
+		surface === 'deskbot' && consentScopes.includes('desk:ask') ? deskCorpusState(userId) : Promise.resolve(undefined);
 
 	// Use the tool-capable provider when the profile mounts tools, fall back to the chat model
 	// without them. The chatbot brings its retrieval tools on every turn, so it routes to the
 	// tool-capable model too — otherwise grounding tool calls run on the chat model and
 	// silently fail to fire.
-	const wantsTools = profile.wantsTools({ scopes: grantedScopes });
+	const wantsTools = profile.wantsTools({ scopes: consentScopes });
 	const availableToolProvider = wantsTools
 		? await resolveAvailableToolProvider(resolvedToolProvider, configuredProviders)
 		: null;
@@ -454,7 +454,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		// instead of reading and decrypting the provider rows again.
 		embeddingConnection: registry.embeddingConnection(),
 		pageContext: pageContext ?? null,
-		scopes: grantedScopes,
+		scopes: consentScopes,
 		deskCorpus: await deskCorpus,
 		panelContext,
 		deskLayout,
@@ -928,7 +928,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 								messageId: assistantMsgId,
 								// Freeze the grant the plan was proposed under. The approve route
 								// replays these, never scopes sent with the approval request.
-								grantedScopes,
+								consentScopes,
 								riskTier: prepared ? (prepared.disclosure.mutates ? 'high' : 'medium') : riskTierOf(approval.steps),
 								payload: approval.steps,
 								rationale: goal,

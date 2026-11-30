@@ -382,7 +382,7 @@ export interface TurnProposal {
 	goal: string;
 	steps: ProposalCardStep[];
 	/** The scopes granted when the plan was proposed — what the approval replays under. */
-	grantedScopes: string[];
+	consentScopes: string[];
 	/** One per executed step, in execution order; a planned step without one never ran. */
 	receipts: ProposalStepReceipt[];
 	failureMessage: string | null;

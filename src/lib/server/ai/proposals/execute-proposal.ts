@@ -79,7 +79,7 @@ export function receiptText(
  * client renders; never throws for a step's failure — that is a receipt, not an error.
  */
 export async function executeProposal(proposal: ProposalRow, userId: string): Promise<ProposalOutcome> {
-	const scopes = (proposal.grantedScopes ?? []) as DeskToolScope[];
+	const scopes = (proposal.consentScopes ?? []) as DeskToolScope[];
 	const steps: ProposalStepReceipt[] = (await listProposalSteps(proposal.id)).map(toStepReceipt);
 	let failure: string | null = null;
 

@@ -29,7 +29,7 @@ const disclosure: ExternalDisclosureDraft = {
 	credential: { kind: 'none' },
 	mutates: false,
 	reversibility: 'unknown',
-	grant: 'once',
+	approvalSpan: 'once',
 };
 const MODEL = { format: 1 };
 const binding = (args: unknown): ExternalOperationBinding => ({

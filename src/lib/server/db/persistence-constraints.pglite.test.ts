@@ -225,7 +225,7 @@ describe('P-6 / P-7 — denormalized owners equal the parent’s owner', () => {
 		],
 		[
 			'a proposal approved by someone other than its owner',
-			`INSERT INTO ai.agent_proposal (id, conversation_id, user_id, message_id, payload, expires_at, status, approved_by) VALUES ('x', 'c1', 'u_a', 'm1', '[]', now(), 'approved', 'u_b')`,
+			`INSERT INTO ai.agent_proposal (id, conversation_id, user_id, message_id, payload, expires_at, status, approved_by, approved_at) VALUES ('x', 'c1', 'u_a', 'm1', '[]', now(), 'approved', 'u_b', now())`,
 			'agent_proposal_owner_acts',
 		],
 	])('refuses %s', async (_label, statement, constraint) => {
@@ -251,6 +251,177 @@ describe('P-6 / P-7 — denormalized owners equal the parent’s owner', () => {
 			`INSERT INTO retrieval.chunk (id, document_id, user_id, level, position, content, token_count, content_hash) VALUES ('k', 'd1', 'u_a', 'paragraph', 0, 'c', 1, 'h')`,
 		);
 		expect(await refused(`UPDATE retrieval.chunk SET user_id = 'u_b' WHERE id = 'k'`)).toBe('chunk_document_owner_fk');
+	});
+});
+
+describe('P-17 — a proposal and its external operation carry only the facts their state implies', () => {
+	const proposal = (columns: string, values: string) =>
+		`INSERT INTO ai.agent_proposal (id, conversation_id, user_id, message_id, payload, expires_at${columns}) VALUES ('x', 'c1', 'u_a', 'm1', '[]', now()${values})`;
+	const operation = (columns: string, values: string) =>
+		`INSERT INTO ai.agent_external_operation (proposal_id, user_id, protocol, peer_id, operation, tool_name, endpoint, contract_digest, policy_digest, arguments_digest, arguments, disclosure, expires_at${columns}) VALUES ('prp', 'u_a', 'mcp', 'peer', 'op', 't', 'e', 'c', 'p', 'a', '{}', '{}', now()${values})`;
+
+	beforeEach(async () => {
+		await ok(`
+			INSERT INTO ai.conversation (id, user_id, title) VALUES ('c1', 'u_a', 't');
+			INSERT INTO ai.message (id, conversation_id, role, content) VALUES ('m1', 'c1', 'assistant', 'x');
+			INSERT INTO ai.agent_proposal (id, conversation_id, user_id, message_id, payload, expires_at) VALUES ('prp', 'c1', 'u_a', 'm1', '[]', now());
+		`);
+	});
+
+	it.each([
+		['pending', '', ''],
+		['approved', ', status, approved_at, approved_by', ", 'approved', now(), 'u_a'"],
+		['approved, approver erased', ', status, approved_at', ", 'approved', now()"],
+		['executing', ', status, approved_at', ", 'executing', now()"],
+		['executed', ', status, approved_at, executed_at', ", 'executed', now(), now()"],
+		['failed', ', status, approved_at, failure_message', ", 'failed', now(), 'interrupted'"],
+		['rejected', ', status, rejected_reason', ", 'rejected', 'user_rejected'"],
+		['expired', ', status', ", 'expired'"],
+		[
+			'reverting',
+			', status, approved_at, executed_at, revert_status, reverted_by',
+			", 'executed', now(), now(), 'reverting', 'u_a'",
+		],
+		[
+			'reverted',
+			', status, approved_at, failure_message, revert_status, reverted_at',
+			", 'failed', now(), 'x', 'reverted', now()",
+		],
+	])('accepts a coherent %s proposal', async (_label, columns, values) => {
+		await ok(proposal(columns, values));
+	});
+
+	it.each([
+		['an approved proposal with no approval time', ', status', ", 'approved'", 'agent_proposal_approval_coherent'],
+		['a pending proposal carrying an approval time', ', approved_at', ', now()', 'agent_proposal_approval_coherent'],
+		[
+			'an expired proposal that was approved',
+			', status, approved_at',
+			", 'expired', now()",
+			'agent_proposal_approval_coherent',
+		],
+		[
+			'an executed proposal with no execution time',
+			', status, approved_at',
+			", 'executed', now()",
+			'agent_proposal_execution_coherent',
+		],
+		[
+			'a failed proposal with no reason',
+			', status, approved_at',
+			", 'failed', now()",
+			'agent_proposal_failure_coherent',
+		],
+		[
+			'a failure reason on an executed proposal',
+			', status, approved_at, executed_at, failure_message',
+			", 'executed', now(), now(), 'x'",
+			'agent_proposal_failure_coherent',
+		],
+		[
+			'a denial reason on an expired proposal',
+			', status, rejected_reason',
+			", 'expired', 'x'",
+			'agent_proposal_rejection_coherent',
+		],
+		['a revert of a plan that never ran', ', revert_status', ", 'reverting'", 'agent_proposal_revert_coherent'],
+		[
+			'a finished revert with no time',
+			', status, approved_at, executed_at, revert_status',
+			", 'executed', now(), now(), 'reverted'",
+			'agent_proposal_revert_coherent',
+		],
+		[
+			'a revert time with no revert',
+			', status, approved_at, executed_at, reverted_at',
+			", 'executed', now(), now(), now()",
+			'agent_proposal_revert_coherent',
+		],
+	])('refuses %s', async (_label, columns, values, constraint) => {
+		expect(await refused(proposal(columns, values))).toBe(constraint);
+	});
+
+	it.each([
+		['pending', '', ''],
+		['claimed', ', status, claim_token, claimed_at', ", 'claimed', 't', now()"],
+		['dispatched', ', status, claim_token, claimed_at, dispatched_at', ", 'dispatched', 't', now(), now()"],
+		[
+			'succeeded',
+			', status, claim_token, claimed_at, dispatched_at, settled_at, delivery',
+			", 'succeeded', 't', now(), now(), now(), 'sent'",
+		],
+		[
+			'unknown',
+			', status, claim_token, claimed_at, dispatched_at, settled_at, delivery',
+			", 'unknown', 't', now(), now(), now(), 'possibly_sent'",
+		],
+		[
+			'failed before dispatch',
+			', status, claim_token, claimed_at, settled_at, delivery',
+			", 'failed', 't', now(), now(), 'not_sent'",
+		],
+		['refused while pending', ', status, settled_at, delivery', ", 'refused', now(), 'not_sent'"],
+		[
+			'refused after its claim',
+			', status, claim_token, claimed_at, settled_at, delivery',
+			", 'refused', 't', now(), now(), 'not_sent'",
+		],
+	])('accepts a coherent %s operation', async (_label, columns, values) => {
+		await ok(operation(columns, values));
+	});
+
+	it.each([
+		['a claim with no token', ', status, claimed_at', ", 'claimed', now()", 'agent_external_operation_claim_coherent'],
+		[
+			'a pending operation carrying a claim',
+			', claim_token, claimed_at',
+			", 't', now()",
+			'agent_external_operation_claim_coherent',
+		],
+		[
+			'a dispatch with no claim',
+			', status, dispatched_at',
+			", 'dispatched', now()",
+			'agent_external_operation_claim_coherent',
+		],
+		[
+			'a dispatched operation with no dispatch time',
+			', status, claim_token, claimed_at',
+			", 'dispatched', 't', now()",
+			'agent_external_operation_claim_coherent',
+		],
+		[
+			'an unsettled terminal operation',
+			', status, claim_token, claimed_at, delivery',
+			", 'failed', 't', now(), 'not_sent'",
+			'agent_external_operation_settlement_coherent',
+		],
+		[
+			'a settled operation with no delivery',
+			', status, settled_at',
+			", 'refused', now()",
+			'agent_external_operation_settlement_coherent',
+		],
+		[
+			'a success that was never dispatched',
+			', status, claim_token, claimed_at, settled_at, delivery',
+			", 'succeeded', 't', now(), now(), 'sent'",
+			'agent_external_operation_settlement_coherent',
+		],
+		[
+			'a success that was not sent',
+			', status, claim_token, claimed_at, dispatched_at, settled_at, delivery',
+			", 'succeeded', 't', now(), now(), now(), 'possibly_sent'",
+			'agent_external_operation_settlement_coherent',
+		],
+		[
+			'a refusal that was sent',
+			', status, settled_at, delivery',
+			", 'refused', now(), 'sent'",
+			'agent_external_operation_settlement_coherent',
+		],
+	])('refuses %s', async (_label, columns, values, constraint) => {
+		expect(await refused(operation(columns, values))).toBe(constraint);
 	});
 });
 

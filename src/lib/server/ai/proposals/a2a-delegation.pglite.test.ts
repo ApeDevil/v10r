@@ -97,7 +97,11 @@ describe('A2A delegation — tool → proposal → persistent claim → one send
 		expect(peer.seen).toEqual(['GET /.well-known/agent-card.json']);
 		const prepared = stash.get('call-1');
 		if (!prepared) throw new Error('nothing prepared');
-		expect(prepared.disclosure).toMatchObject({ protocol: 'a2a', contentClass: 'arguments_only', grant: 'once' });
+		expect(prepared.disclosure).toMatchObject({
+			protocol: 'a2a',
+			contentClass: 'arguments_only',
+			approvalSpan: 'once',
+		});
 
 		const proposal = await createProposal({
 			conversationId,

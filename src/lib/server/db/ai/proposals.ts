@@ -58,7 +58,7 @@ export interface CreateProposalInput {
 	 * Scopes in force when the plan was proposed. Frozen here so approval cannot
 	 * be replayed under a wider grant than the user reviewed.
 	 */
-	grantedScopes?: string[];
+	consentScopes?: string[];
 	/** Override the default 15-minute expiry. */
 	expiresInMs?: number;
 	/**
@@ -86,7 +86,7 @@ export async function createProposal(input: CreateProposalInput) {
 				status: 'pending',
 				riskTier: input.riskTier ?? 'medium',
 				payload: input.payload,
-				grantedScopes: input.grantedScopes ?? [],
+				consentScopes: input.consentScopes ?? [],
 				rationale: input.rationale ?? '',
 				expiresAt,
 			})
@@ -143,7 +143,7 @@ export async function getProposalWithExpiry(id: string) {
 export async function markExpiredIfPending(id: string) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'expired', updatedAt: new Date() })
+		.set({ status: 'expired', updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending'), sql`${agentProposal.expiresAt} <= now()`))
 		.returning();
 	return row ?? null;
@@ -164,8 +164,8 @@ export async function approveProposal(id: string, approvedByUserId: string) {
 		.set({
 			status: 'approved',
 			approvedBy: approvedByUserId,
-			approvedAt: new Date(),
-			updatedAt: new Date(),
+			approvedAt: sql`now()`,
+			updatedAt: sql`now()`,
 		})
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending'), notExpired()))
 		.returning();
@@ -179,7 +179,7 @@ export async function rejectProposal(id: string, reason?: string) {
 		.set({
 			status: 'rejected',
 			rejectedReason: reason ?? null,
-			updatedAt: new Date(),
+			updatedAt: sql`now()`,
 		})
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending')))
 		.returning();
@@ -213,10 +213,9 @@ export async function markExecuting(id: string) {
 
 /** Transition `executing → executed`. The per-step record is already in `agent_proposal_step`. */
 export async function markExecuted(id: string) {
-	const now = new Date();
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'executed', executedAt: now, updatedAt: now })
+		.set({ status: 'executed', executedAt: sql`now()`, updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'executing')))
 		.returning();
 	return row ?? null;
@@ -230,7 +229,7 @@ export async function markExecuted(id: string) {
 export async function markFailed(id: string, message: string) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'failed', failureMessage: message, updatedAt: new Date() })
+		.set({ status: 'failed', failureMessage: message, updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'executing')))
 		.returning();
 	return row ?? null;
@@ -273,7 +272,7 @@ export async function lockExecuting(handle: DbHandle, id: string): Promise<boole
 export async function markInterruptedIfStale(id: string, leaseMs = EXECUTION_LEASE_MS) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'failed', failureMessage: 'interrupted', updatedAt: new Date() })
+		.set({ status: 'failed', failureMessage: 'interrupted', updatedAt: sql`now()` })
 		.where(
 			and(
 				eq(agentProposal.id, id),

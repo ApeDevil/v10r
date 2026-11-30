@@ -92,7 +92,7 @@ export interface ExternalOperationCard {
 	credential: { kind: 'none' } | { kind: 'operator_secret'; ref: string };
 	mutates: boolean;
 	reversibility: 'reversible' | 'compensatable' | 'irreversible' | 'unknown';
-	grant: 'once';
+	approvalSpan: 'once';
 	/** `quotes_read_content` needs its own authorization on top of the approval. */
 	contentClass: 'arguments_only' | 'quotes_read_content';
 	quotedFrom: string[];

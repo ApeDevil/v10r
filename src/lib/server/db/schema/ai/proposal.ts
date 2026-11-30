@@ -101,7 +101,7 @@ export const agentProposal = aiSchema.table(
 		 * user reviewed the plan. Freezing it here binds the approval to the
 		 * permissions the plan was actually shown under.
 		 */
-		grantedScopes: jsonb('granted_scopes').notNull().default([]).$type<string[]>(),
+		consentScopes: jsonb('consent_scopes').notNull().default([]).$type<string[]>(),
 		/** Model's explanation of the plan — shown in the PlanCard UI. */
 		rationale: text('rationale').notNull().default(''),
 		/** Who approved the proposal, if approved. */
@@ -147,6 +147,21 @@ export const agentProposal = aiSchema.table(
 		check(
 			'agent_proposal_owner_acts',
 			sql`(${table.approvedBy} IS NULL OR ${table.approvedBy} = ${table.userId}) AND (${table.revertedBy} IS NULL OR ${table.revertedBy} = ${table.userId})`,
+		),
+		// Lifecycle coherence (P-17): each lifecycle fact exists exactly in the states that imply it.
+		// The transitions live in `ai/proposals/lifecycle.ts`; these refuse a row no transition makes.
+		check(
+			'agent_proposal_approval_coherent',
+			sql`(${table.approvedAt} IS NOT NULL) = (${table.status} IN ('approved', 'executing', 'executed', 'failed'))`,
+		),
+		check('agent_proposal_execution_coherent', sql`(${table.executedAt} IS NOT NULL) = (${table.status} = 'executed')`),
+		check('agent_proposal_failure_coherent', sql`(${table.failureMessage} IS NOT NULL) = (${table.status} = 'failed')`),
+		check('agent_proposal_rejection_coherent', sql`${table.rejectedReason} IS NULL OR ${table.status} = 'rejected'`),
+		check(
+			'agent_proposal_revert_coherent',
+			sql`(${table.revertStatus} IS NULL OR ${table.status} IN ('executed', 'failed'))
+				AND (${table.revertedBy} IS NULL OR ${table.revertStatus} IS NOT NULL)
+				AND ((${table.revertedAt} IS NOT NULL) = COALESCE(${table.revertStatus} IN ('reverted', 'revert_failed'), false))`,
 		),
 	],
 );

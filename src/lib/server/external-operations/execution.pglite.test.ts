@@ -97,7 +97,7 @@ function fakeAdapter(result: ExternalExecutionResult = { outcome: 'succeeded', d
 					credential: { kind: 'operator_secret', ref: 'MCP_PEER_SECRET_FAKE' },
 					mutates: true,
 					reversibility: 'unknown',
-					grant: 'once',
+					approvalSpan: 'once',
 				},
 				binding: {
 					protocol: 'mcp',

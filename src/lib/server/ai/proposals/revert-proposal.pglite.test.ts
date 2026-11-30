@@ -53,7 +53,7 @@ async function ran(payload: Payload) {
 		conversationId,
 		messageId,
 		payload,
-		grantedScopes: ['desk:read', 'desk:write', 'desk:create', 'desk:delete'],
+		consentScopes: ['desk:read', 'desk:write', 'desk:create', 'desk:delete'],
 	});
 	await approveProposal(proposal.id, USER.id);
 	const claimed = await markExecuting(proposal.id);
@@ -210,7 +210,10 @@ describe('revertProposal', () => {
 	// A plan that ran before recovery points were recorded would "succeed" while undoing nothing.
 	it('refuses a plan whose steps recorded no recovery point', async () => {
 		const proposal = await createProposal({ conversationId, messageId, payload: [] });
-		await db.update(agentProposal).set({ status: 'executed' }).where(eq(agentProposal.id, proposal.id));
+		await db
+			.update(agentProposal)
+			.set({ status: 'executed', approvedAt: new Date(), executedAt: new Date() })
+			.where(eq(agentProposal.id, proposal.id));
 		await recordProposalStep(db, {
 			proposalId: proposal.id,
 			stepIndex: 0,
@@ -240,7 +243,10 @@ describe('revertProposal', () => {
 		const renamed = await renameFile(sheet.id, USER.id, 'Twice renamed');
 		if (!renamed) throw new Error('rename failed');
 		const proposal = await createProposal({ conversationId, messageId, payload: [] });
-		await db.update(agentProposal).set({ status: 'executed' }).where(eq(agentProposal.id, proposal.id));
+		await db
+			.update(agentProposal)
+			.set({ status: 'executed', approvedAt: new Date(), executedAt: new Date() })
+			.where(eq(agentProposal.id, proposal.id));
 		await recordProposalStep(db, {
 			proposalId: proposal.id,
 			stepIndex: 0,

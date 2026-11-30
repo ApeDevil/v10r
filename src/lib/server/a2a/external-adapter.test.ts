@@ -150,7 +150,7 @@ describe('A2A delegation adapter — the approved path', () => {
 			credential: { kind: 'none' },
 			mutates: false,
 			reversibility: 'unknown',
-			grant: 'once',
+			approvalSpan: 'once',
 		});
 		expect(proposed.disclosure.fields).toContain('model');
 		expect(proposed.disclosure.preview).toMatch(/4 nodes, 3 connections/);

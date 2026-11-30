@@ -250,7 +250,7 @@ describe.skipIf(!PYTHON_READY)('external operations against the official Python 
 			credential: { kind: 'none' },
 			mutates: true,
 			reversibility: 'compensatable',
-			grant: 'once',
+			approvalSpan: 'once',
 			contentClass: 'arguments_only',
 		});
 

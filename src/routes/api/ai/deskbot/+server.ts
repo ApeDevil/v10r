@@ -62,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		 * intersecting with "everything an authenticated user may do" would be a
 		 * no-op dressed up as a check. The place it genuinely matters — approval
 		 * replay — is closed instead: proposals freeze their grant at creation
-		 * (`grantedScopes`) and `executeDeskToolCall` enforces it.
+		 * (`consentScopes`) and `executeDeskToolCall` enforces it.
 		 */
 		toolScopes: parsed.output.toolScopes,
 		deskLayout: parsed.output.deskLayout,

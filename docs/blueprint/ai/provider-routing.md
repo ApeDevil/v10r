@@ -79,7 +79,7 @@ enabled, decrypts, and has the capability the turn needs; otherwise it falls thr
 ## `wantsTools` — what triggers the tool provider
 
 ```typescript
-const wantsTools = profile.wantsTools({ scopes: grantedScopes });
+const wantsTools = profile.wantsTools({ scopes: consentScopes });
 // chatbot: () => true · deskbot: (turn) => turn.scopes.length > 0
 ```
 

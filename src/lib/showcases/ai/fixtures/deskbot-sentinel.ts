@@ -644,7 +644,7 @@ export const deskbotSentinel: InspectedTurn = {
 					},
 				},
 			],
-			grantedScopes: ['desk:read', 'desk:write'],
+			consentScopes: ['desk:read', 'desk:write'],
 			receipts: [],
 			failureMessage: null,
 			expiresAt: '2026-09-12T08:29:10.000Z',

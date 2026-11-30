@@ -134,7 +134,7 @@ export function createMcpOperationAdapter(options: McpOperationAdapterOptions): 
 							: { kind: 'none' },
 					mutates: peerToolMutates(entry.peer, request.operation),
 					reversibility: peerToolReversibility(entry.peer, request.operation),
-					grant: 'once',
+					approvalSpan: 'once',
 				},
 				binding: {
 					protocol: 'mcp',

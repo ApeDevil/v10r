@@ -2891,7 +2891,7 @@
 	"showcase_ai_replay_second_stack": "The approval replay is a separate HTTP request — possibly minutes later. It gets its own stack; the shared proposal id is the only link.",
 	"showcase_ai_approval_ttl": "The 15-minute consent window lives in the SQL predicate, not in JS — no time-of-check gap.",
 	"showcase_ai_approval_norollback": "First failing step short-circuits and keeps partial results — there is no rollback; recovery is the pre-image file revision.",
-	"showcase_ai_approval_frozen": "The replay runs under grantedScopes frozen at proposal time — approval cannot widen the grant that was reviewed.",
+	"showcase_ai_approval_frozen": "The replay runs under consentScopes frozen at proposal time — approval cannot widen the consent that was reviewed.",
 	"showcase_ai_verify_chips": "Matches become the citation chips on the answer: path (surfaced and named), unsurfaced (named, nothing backed it — known when the catalog has the path).",
 	"showcase_ai_sec_orchestration": "Turn inspector",
 	"showcase_ai_claim_orchestration_chatbot": "One turn, opened up: what was available, what entered each model call, which tools ran and what the answer cited — read from its recorded trace, never from a second run.",

@@ -105,7 +105,11 @@ export const TOOL_RECOVERY: Record<DeskExecutableTool, ProposalStepRecovery> = {
 
 export interface DeskExecContext {
 	userId: string;
-	/** Scopes actually granted for this execution — server-derived, never client-supplied. */
+	/**
+	 * The client's consent scopes in force for this execution (the proposal's frozen `consentScopes`
+	 * on replay). Consent, not privilege: the client chose them, and they can only narrow what the
+	 * session's identity and the tool policy already allow (A-2).
+	 */
 	scopes: DeskToolScope[];
 	/**
 	 * The transaction the caller already holds, when the mutation must commit together

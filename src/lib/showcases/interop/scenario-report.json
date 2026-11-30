@@ -86,7 +86,7 @@
 				],
 				"credential": "none",
 				"mutates": false,
-				"grant": "once",
+				"approvalSpan": "once",
 				"sentBeforeApproval": 0,
 				"approval": "harness (verify + execute called directly; see a2a-delegation.pglite.test.ts)",
 				"sends": 1

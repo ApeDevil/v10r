@@ -103,7 +103,7 @@ export function externalOperationCard(
 		credential: disclosure.credential,
 		mutates: disclosure.mutates,
 		reversibility: disclosure.reversibility,
-		grant: 'once',
+		approvalSpan: 'once',
 		contentClass: disclosure.contentClass,
 		quotedFrom: [...disclosure.quotedFrom],
 		outgoing: {

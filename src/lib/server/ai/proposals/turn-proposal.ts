@@ -46,7 +46,7 @@ export async function resolveTurnProposal(trace: TurnTrace): Promise<TurnTrace> 
 		riskTier: row.riskTier,
 		goal: row.rationale,
 		steps: toCardSteps(row.payload),
-		grantedScopes: row.grantedScopes,
+		consentScopes: row.consentScopes,
 		receipts,
 		failureMessage: row.failureMessage,
 		expiresAt: row.expiresAt.toISOString(),

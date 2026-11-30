@@ -327,7 +327,7 @@ const resultInto = (toolCallId: string) =>
 			{@render fact('id', node.proposal.id)}
 			{@render fact('riskTier', node.proposal.riskTier)}
 			{@render fact('steps', node.proposal.steps.length)}
-			{@render fact('grantedScopes', node.proposal.grantedScopes.join(', ') || '—')}
+			{@render fact('consentScopes', node.proposal.consentScopes.join(', ') || '—')}
 			{@render fact('receipts', node.proposal.receipts.length)}
 			{@render fact('failureMessage', node.proposal.failureMessage)}
 			{@render fact('expiresAt', node.proposal.expiresAt)}

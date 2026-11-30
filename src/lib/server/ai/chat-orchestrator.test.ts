@@ -1122,7 +1122,7 @@ describe('desk turn streaming', () => {
 		const proposals = await import('#lib/server/db/ai/proposals.ts');
 		expect(proposals.createProposal).toHaveBeenCalledWith(
 			expect.objectContaining({
-				grantedScopes: ['desk:read', 'desk:write'],
+				consentScopes: ['desk:read', 'desk:write'],
 				riskTier: 'medium',
 				payload: [
 					expect.objectContaining({ toolName: 'desk_update_cells', target, action: 'Update 1 cell in "Budget"' }),

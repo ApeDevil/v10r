@@ -58,7 +58,7 @@ export interface ExternalDisclosure {
 	mutates: boolean;
 	reversibility: ExternalReversibility;
 	/** Approvals are for one operation; nothing is remembered as a standing grant. */
-	grant: 'once';
+	approvalSpan: 'once';
 	/** Set by the domain's content screen, never by an adapter. */
 	contentClass: ExternalContentClass;
 	/** The tools whose results the arguments quote (empty for `arguments_only`). */

@@ -2891,7 +2891,7 @@
 	"showcase_ai_replay_second_stack": "Das Freigabe-Replay ist ein separater HTTP-Request — womöglich Minuten später. Es bekommt einen eigenen Stack; die geteilte Proposal-ID ist die einzige Verbindung.",
 	"showcase_ai_approval_ttl": "Das 15-Minuten-Zustimmungsfenster lebt im SQL-Prädikat, nicht in JS — keine Time-of-Check-Lücke.",
 	"showcase_ai_approval_norollback": "Der erste fehlschlagende Step bricht ab und behält Teilergebnisse — es gibt kein Rollback; Recovery ist die Pre-Image-Dateirevision.",
-	"showcase_ai_approval_frozen": "Das Replay läuft unter grantedScopes, eingefroren zum Proposal-Zeitpunkt — die Freigabe kann den geprüften Grant nicht erweitern.",
+	"showcase_ai_approval_frozen": "Das Replay läuft unter consentScopes, eingefroren zum Proposal-Zeitpunkt — die Freigabe kann den geprüften Grant nicht erweitern.",
 	"showcase_ai_verify_chips": "Treffer werden zu den Zitat-Chips an der Antwort: path (hervorgebracht und genannt), unsurfaced (genannt, von nichts gedeckt — known, wenn der Katalog den Pfad kennt).",
 	"showcase_ai_sec_orchestration": "Turn-Inspektor",
 	"showcase_ai_claim_orchestration_chatbot": "Ein Turn, aufgeklappt: was verfügbar war, was in jeden Modellaufruf einging, welche Tools liefen und was die Antwort zitierte — aus dem aufgezeichneten Trace gelesen, nie aus einem zweiten Lauf.",
