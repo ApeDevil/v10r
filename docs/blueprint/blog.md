@@ -409,7 +409,7 @@ All tables in `pgSchema('blog')`, following the existing pattern.
 |--------|------|-------------|-------|
 | `id` | text | PK | `pst_` prefix |
 | `slug` | text | NOT NULL, UNIQUE, CHECK `^[a-z0-9]([a-z0-9-]*[a-z0-9])?$` | URL-friendly identifier |
-| `author_id` | text | NOT NULL, FK -> auth.user(id) ON DELETE RESTRICT | RESTRICT: force explicit reassignment before user deletion |
+| `author_id` | text | nullable, FK -> auth.user(id) ON DELETE RESTRICT, with `author_attribution` | RESTRICT: erasure must set it NULL with attribution `erased` explicitly; never reassigned |
 | `status` | enum | NOT NULL, DEFAULT 'draft' | `draft`, `published`, `archived` |
 | `published_at` | timestamptz | nullable | Set when first published |
 | `deleted_at` | timestamptz | nullable | Soft delete |
@@ -539,19 +539,19 @@ RESTRICT on asset deletion — don't delete assets that posts reference.
 
 | FK | ON DELETE | Rationale |
 |----|-----------|-----------|
-| `post.author_id` -> user | RESTRICT | Force explicit reassignment before user deletion |
-| `post.folder_id` -> post_folder | SET NULL | Deleting a folder orphans posts to root, not data loss |
-| `asset.folder_id` -> asset_folder | SET NULL | Deleting a folder orphans assets to root, not data loss |
+| `post.author_id` -> user | RESTRICT | Erasure erases the byline explicitly (NULL + `erased`); never reassigned |
+| `(post.folder_id, author_id)` -> post_folder `(id, user_id)` | NO ACTION | A post sits in its author's own folder; folder deletion moves posts to root first |
+| `(asset.folder_id, uploader_id)` -> asset_folder `(id, user_id)` | NO ACTION | An asset sits in its uploader's own folder; folder deletion moves assets to root first |
 | `revision.post_id` -> post | CASCADE | Revisions are owned by the post |
-| `revision.author_id` -> user | SET NULL | Immutable history must survive user deletion |
+| `revision.author_id` -> user | RESTRICT | Append-only history: erasure may only set it NULL with `erased` (trigger + CHECK) |
 | `published_revision.post_id` -> post | CASCADE | Publish pointers die with the post |
-| `published_revision.revision_id` -> revision | RESTRICT | Cannot delete a revision that is currently published |
+| `(published_revision.revision_id, post_id, locale)` -> revision | RESTRICT | A published revision is a revision of that post and locale, and cannot be deleted while published |
 | `post_tag.post_id` -> post | CASCADE | Tag associations die with the post |
 | `post_tag.tag_id` -> tag | CASCADE | Removing a tag removes all associations |
 | `post_asset.post_id` -> post | CASCADE | Asset associations die with the post |
 | `post_asset.asset_id` -> asset | RESTRICT | Cannot delete an asset still linked to posts |
 | `asset.uploader_id` -> user | SET NULL | Assets survive user deletion |
-| `comment.author_id` -> user | RESTRICT | Don't orphan comments; reassign before user deletion |
+| `comment.author_id` -> user | RESTRICT | A comment is its author's own speech: erasure hard-deletes it explicitly |
 | `comment.hidden_by` -> user | SET NULL | Moderation record survives admin deletion |
 
 #### `blog.comment` — Reader Comments (v1)

@@ -598,10 +598,10 @@ Role-based authorization (`user.role === 'author'`) was replaced by a capability
 |--------|-------|
 | `user_id` | FK → `auth.user(id)` CASCADE |
 | `kind` | Capability string. v1: `'blog-author'` |
-| `granted_by` | Admin actor ID (no FK, survives deletion) |
+| `granted_by` | Grantor: nullable FK → `auth.user(id)` RESTRICT, with `granted_by_attribution` (`known` · `erased` · `unknown`; actor attribution, `schema/auth/actor-attribution.ts`). Erasure sets it NULL + `erased`; it is never reassigned |
 | `granted_at` | When granted |
 | `revoked_at` | nullable. Partial UNIQUE: `(user_id, kind) WHERE revoked_at IS NULL` enforces at-most-one active grant per kind |
-| `revoked_by` | nullable, admin actor ID |
+| `revoked_by` | Administrator: nullable FK RESTRICT, with `revoked_by_attribution` (NULL while the grant is active) |
 | `notified_at` | nullable. NULL until the grant notification Toast was shown on a real `/showcases/desk` visit; stamped by the client's acknowledgement (`POST /api/grant-notifications/acknowledge`) |
 
 **`auth.grant_request`** — user-initiated access requests.
@@ -614,9 +614,9 @@ Role-based authorization (`user.role === 'author'`) was replaced by a capability
 | `message` | Optional note from requester |
 | `requested_at` | |
 | `resolved_at` | nullable |
-| `resolved_by` | nullable, admin actor ID |
+| `resolved_by` | Administrator: nullable FK RESTRICT, with `resolved_by_attribution` (NULL while pending; `system` exactly for `expired`) |
 
-Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending request per kind. Pending requests auto-expire after 14 days via the `grant-request-expiry` scheduled job.
+Partial UNIQUE on `(user_id, kind) WHERE status = 'pending'` — one pending request per kind. Pending requests auto-expire after 14 days via the `grant-request-expiry` scheduled job, which sets `expired` with attribution `system` (CHECK `auth_grant_request_resolution`).
 
 ### Domain Modules
 

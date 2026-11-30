@@ -51,7 +51,7 @@ export const EXECUTION_LEASE_MS = 120_000;
 export interface CreateProposalInput {
 	conversationId: string;
 	messageId: string;
-	riskTier?: 'low' | 'medium' | 'high';
+	riskTier?: 'medium' | 'high';
 	payload: ProposedToolCall[];
 	rationale?: string;
 	/**
@@ -78,6 +78,9 @@ export async function createProposal(input: CreateProposalInput) {
 			.values({
 				id: createId.agentProposal(),
 				conversationId: input.conversationId,
+				// The owner is the conversation's user (P-7). Read in the insert itself; the composite
+				// FK (conversation_id, user_id) holds it equal, so no caller can name another owner.
+				userId: sql`(SELECT ${conversation.userId} FROM ${conversation} WHERE ${conversation.id} = ${input.conversationId})`,
 				messageId: input.messageId,
 				status: 'pending',
 				riskTier: input.riskTier ?? 'medium',
@@ -182,9 +185,10 @@ export async function rejectProposal(id: string, reason?: string) {
 /**
  * Transition `approved → executing`.
  *
- * Protected by the partial unique index on `agent_proposal` — a
- * concurrent call finds the existing `executing` / `executed` row and
- * this UPDATE matches zero rows. Callers detect the zero-row result,
+ * Exactly-once comes from this conditional UPDATE (`status = 'approved'`): a
+ * concurrent call finds the row already `executing` / `executed` and
+ * matches zero rows. (No index is involved: the partial unique index once
+ * cited here was redundant with the primary key and is dropped, P-8.) Callers detect the zero-row result,
  * read the existing row, and return its cached state.
  *
  * Returns the updated row on success, or `null` if the transition was

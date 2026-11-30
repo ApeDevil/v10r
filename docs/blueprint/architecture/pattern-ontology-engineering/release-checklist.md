@@ -45,8 +45,13 @@ checklist is what ApeDevil reviews before saying "ship it". Nothing here runs wi
 | 28 | Retrieval graph orphans (Slice 8 → Stage 8A, R-1, **P0**) | Deleted, unpinned, replaced or erased documents left `:Chunk`/`:Entity` text in Neo4j; only the REST route deleted the graph side. **Fixed on the branch** ([stage-8a.md](./stage-8a.md) §2): one retirement door with a durable obligation (`graph_mirror`), provenance-exact removal, retired content excluded from every graph read, fail-closed erasure | Residual private text in production until swept | **Yes — release blocker.** Production orphan count: **unknown** until an authorized read-only inventory ([neo4j-reconciliation.md](./neo4j-reconciliation.md)); the destructive sweep needs a separate explicit authorization of the reviewed digest |
 | 29 | Slice 8 inventory (Slice 8) | Docs only; no schema, Neo4j or UI change | None | No |
 | 30 | Pattern pages in the docs corpus (Stage 8A, R-3) | Production's docs corpus holds embedded `docs/pattern-library/*` pages that cannot follow the registry digest | Obsolete pattern text competes with the live registry tool | **Yes — release blocker.** Fixed on the branch: the ingest leaves them out and the read path refuses them ([stage-8a.md](./stage-8a.md) §5). After the deploy, the step-3 ingest retires the old rows (delete-not-seen); verify read-only that no live `system-docs` document has a `/docs/pattern-library/` source |
-| 31 | `retrieval.document.graph_mirror` (Stage 8A, schema change) | New enum `document_graph_mirror` and nullable column + partial index; additive, no backfill ([stage-8a.md](./stage-8a.md) §3). Rehearsed on PGlite only | The code writes the column: deploying before the push fails ingestion and retirement | **Yes — order.** Push the schema (authorized `db:push`) **before** the deploy, then the ingest |
+| 31 | `retrieval.document.graph_mirror` (Stage 8A, schema change) | Enum `document_graph_mirror`, nullable `graph_mirror`, `graph_write_lease_until`, `graph_generation`, partial index, two CHECKs; additive, no backfill. Applied by **M1** ([migration-manifest.md](./migration-manifest.md)), rehearsed on populated Postgres 16 | The code writes the columns: deploying before M1 fails ingestion and retirement | **Yes — order.** M1 **before** the deploy (procedure step 2), then the ingest |
 | 32 | Approval requests by issue (Stage 8A, A-1) | Proposals are minted only from server-issued requests ([stage-8a.md](./stage-8a.md) §7) | Until shipped, production recognises approval requests by shape (latent: no wired tool relays foreign JSON) | **Yes**, fixed by the deploy; verify after it that a desk delete proposal still shows its card (one manual turn) |
+| 33 | Actor attribution (Stage 8B, P-1, P-18; **M2**) | Historical actors become nullable RESTRICT references with `known` · `system` · `erased` · `unknown`; legacy NULLs become `unknown`; grant-request expiry becomes `expired` / `system` ([stage-8b.md](./stage-8b.md) §3) | The old application reassigns and soft-denies, which the new CHECKs refuse | **Yes — order.** M2 in the window, deploy immediately after. A preflight `violation_*` above 0 stops the release for a decision |
+| 34 | Composite ownership (Stage 8B, P-4–P-7, P-19; **M3**, **M4**) | 9 keys, 19 composite FKs, `agent_proposal.user_id` backfilled from its conversation | Owner anomalies in production would fail VALIDATE | **Yes — release blocker if the M4 preflight reports any anomaly.** An anomaly is investigated and decided row by row; it is never converted or accepted silently |
+| 35 | Vocabulary and identity (Stage 8B, P-11, P-21, R-10; **M5**) | Outcome CHECKs on turns and model calls; `image.metadata.deleted_at` dropped; `mcp.call_log.registry_version` renamed `registry_digest` (history kept) | The old application's MCP call logging fails after the rename | **Yes — order.** M5 in the window with the deploy |
+| 36 | Enum member removal (Stage 8B, P-15; **M6**) | `delivery_status` skipped/retrying, `mcp_call_outcome` tool_error, `agent_proposal_risk_tier` low removed by type swap; three members kept with reasons | None if skipped: the code never writes them | **No, and separately authorized.** "No production enum migration is authorized yet." It runs only on its own approval, after a zero-row preflight; until then the database keeps the labels and the schema drift is reported, not pushed |
+| 37 | Append-only provenance (Stage 8B, P-23; **M7**) | `admin.enforce_append_only()` triggers on audit, job, receipt and revision tables (`src/lib/server/db/supplements.sql`) | The old erasure's reassignment of revision authors is refused | **Yes — order.** M7 after M2, in the window with the deploy |
 
 ## What each surface is (Slice 4)
 
@@ -94,3 +99,40 @@ authorization at that time; steps 1 and 4 are read-only.
 
 All of the above. The cloud session has no database, no Neo4j and no production access, so the
 inventory counts are **unknown**, not zero.
+
+## Stage 8 release procedure (8A + 8B, after "ship it" and each step's own approval)
+
+Supersedes the 8E step list in [stage-8a.md](./stage-8a.md) §13 and extends the reconciliation
+procedure above. **A blocker does not prohibit deploying its verified fix**: rows 20, 26, 28, 30 and
+32 are fixed *by* the deploy, so they are reasons to deploy, not to wait. What they block is the
+**closure** (step 7). Every step that writes needs ApeDevil's explicit approval at that time; steps
+1 and 6 are read-only.
+
+1. **Read-only preflight** against production (no write, `default_transaction_read_only=on`):
+   - every `scripts/db/changes/poe-stage-8/*.preflight.sql` (M1, M2, M4, M5, M6): totals and every
+     `violation_*` count, recorded in the release report;
+   - the R-1 Neo4j inventory ([neo4j-reconciliation.md](./neo4j-reconciliation.md), row 28);
+   - the row 2 / R-3 docs-corpus query (row 30).
+   Any `violation_*` above 0, a legacy graph fact or an owner anomaly is **decided on before step 2**
+   (keep, correct or delete, row by row, in writing). Nothing is accepted silently.
+2. **Approved migrations**, in manifest order ([migration-manifest.md](./migration-manifest.md)):
+   M1 → M2 → M3 → M4 → M5 → M7 in one short window, each followed by its `.verify.sql`. M3's
+   CONCURRENTLY builds may run ahead of the window. M6 only with its own approval (row 36).
+   **Schema ordering:** M1 before any 8A code runs; M2–M7 immediately before the deploy (the old
+   application is incompatible with M2, M4, M5, M7).
+3. **Deploy the corrected application** (the `ship` skill: squash into `main`, Vercel production).
+   This closes rows 20, 26 (P0 provider-error logging), 30 (R-3 read path), 32 and the application
+   side of 28 (R-1 lifecycle).
+4. **Approved derived-data reconciliation**: the R-1 graph sweep, only of the reviewed dry-run
+   digest from step 1's inventory, re-inventoried after apply (row 28). Legacy graph facts without
+   provenance stay invisible to reads (D-36) until their reviewed purge or rebuild.
+5. **Docs corpus regeneration**: `bun run db:ingest-docs` against production (rows 2, 3, 13, 24, 30):
+   retires obsolete pattern pages, re-derives changed pages, rebuilds the corpus map.
+6. **Production verification** (read-only): rows 10, 21, 23, 25, 27 (host acceptance), 28 (graph
+   re-inventory: zero orphans in scope), 30 (no live `/docs/pattern-library/` document), 32 (one
+   proposal card), 33–37 (each `.verify.sql` re-run: zero; `pg_constraint` shows every 8B constraint
+   validated), and row 26 (a provider error in production logs shows only permitted fields — read by
+   ApeDevil; no agent reads production logs).
+7. **Final closure**: every row is *done* with evidence or *accepted as is* by ApeDevil in writing;
+   rows 26 (P0), 28 (R-1, P0) and 30 (R-3) are closed only by evidence from step 6, never by the deploy
+   status. Only then is the release complete.

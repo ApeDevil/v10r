@@ -69,7 +69,7 @@ function gapRow(clientKey: string, queryText: string) {
 		queryText,
 		clientFamily: 'claude-code',
 		clientKey,
-		registryVersion: '1.0.0',
+		registryDigest: '1.0.0',
 		totalMs: 10,
 		gateMs: 8,
 		dispatchMs: 1,
@@ -187,7 +187,7 @@ describe('the private lane', () => {
 			workspace: 'densho',
 			clientFamily: 'claude-code',
 			clientKey: 'm_operator',
-			registryVersion: '1.0.0',
+			registryDigest: '1.0.0',
 			totalMs: 10,
 			gateMs: 8,
 			dispatchMs: 1,
@@ -323,7 +323,7 @@ describe('the private producer satisfies the constraints', () => {
 		// A real MCP client UA and the workspace header — the shape densho actually sends.
 		headers: new Headers({ 'user-agent': 'claude-code/2.1.89 (cli)', 'x-v10r-workspace': 'densho' }),
 		gateMs: 12,
-		registryVersion: '1.0.0',
+		registryDigest: '1.0.0',
 		knownTool: (name: string) => name === 'search_patterns',
 		body: undefined,
 	};

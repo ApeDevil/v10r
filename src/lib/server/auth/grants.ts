@@ -68,8 +68,10 @@ export async function grantCapability(params: GrantParams): Promise<void> {
 				.set({
 					grantedAt: new Date(),
 					grantedBy: actor.id,
+					grantedByAttribution: 'known',
 					revokedAt: null,
 					revokedBy: null,
+					revokedByAttribution: null,
 					notifiedAt: null,
 				})
 				.where(eq(grant.id, existing[0].id));
@@ -113,7 +115,7 @@ export async function revokeCapability(params: RevokeParams): Promise<void> {
 
 	const updated = await db
 		.update(grant)
-		.set({ revokedAt: new Date(), revokedBy: actor.id })
+		.set({ revokedAt: new Date(), revokedBy: actor.id, revokedByAttribution: 'known' })
 		.where(and(eq(grant.userId, userId), eq(grant.kind, kind), isNull(grant.revokedAt)))
 		.returning({ id: grant.id });
 

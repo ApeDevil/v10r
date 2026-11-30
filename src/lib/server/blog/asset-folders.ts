@@ -10,7 +10,7 @@
  * on user deletion. Orphaned assets (after uploader delete) lose their
  * `folder_id` via the asset.folder_id `SET NULL` FK.
  */
-import { and, count, eq, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, sql } from 'drizzle-orm';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
 import { asset, assetFolder } from '#lib/server/db/schema/blog/index.ts';
@@ -162,6 +162,8 @@ export async function deleteAssetFolder(
 			const total = (sub?.n ?? 0) + (assets?.n ?? 0);
 			if (total > 0) throw new FolderNotEmptyError(id, total);
 
+			// What is left (nothing live) moves to root: the placement FK is NO ACTION.
+			await tx.update(asset).set({ folderId: null }).where(eq(asset.folderId, id));
 			const [row] = await tx
 				.delete(assetFolder)
 				.where(and(eq(assetFolder.id, id), eq(assetFolder.userId, userId)))
@@ -172,6 +174,10 @@ export async function deleteAssetFolder(
 
 		const deletedIds = await collectSubtreeIds(tx, assetFolder, id, userId);
 
+		// The subtree's assets move to root before the subtree goes: the placement FK is
+		// NO ACTION, and the composite FK keeps every placement inside its owner's tree.
+		if (deletedIds.length > 0)
+			await tx.update(asset).set({ folderId: null }).where(inArray(asset.folderId, deletedIds));
 		const [row] = await tx
 			.delete(assetFolder)
 			.where(and(eq(assetFolder.id, id), eq(assetFolder.userId, userId)))

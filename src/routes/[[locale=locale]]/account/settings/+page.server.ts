@@ -6,7 +6,7 @@ import { userSettingsSchema } from '#lib/schemas/app/settings.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getOrCreatePreferences, updatePreferences } from '#lib/server/db/preferences/mutations.ts';
 import { updateDisplayName } from '#lib/server/db/user/index.ts';
-import { deleteUserData, ErasureIncompleteError, SoleAdminBlockedError } from '#lib/server/privacy/index.ts';
+import { deleteUserData, ErasureIncompleteError } from '#lib/server/privacy/index.ts';
 import { AVATAR_ERROR_MESSAGES, removeAvatar, uploadAvatar, validateAvatar } from '#lib/server/store/avatar.ts';
 import type { Theme } from '#lib/types/db-enums.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -117,8 +117,6 @@ export const actions: Actions = {
 		try {
 			await deleteUserData(locals.user.id);
 		} catch (err) {
-			// Refusal, not failure — the account is intact and the message says how to unblock it.
-			if (err instanceof SoleAdminBlockedError) return fail(409, { error: err.message });
 			if (err instanceof ErasureIncompleteError) return fail(503, { error: err.message });
 			throw err;
 		}

@@ -151,11 +151,8 @@ export const mcpCallOutcomeEnum = mcpSchema.enum('mcp_call_outcome', [
 	'conflict', //     optimistic-concurrency loss on the admin demo CAS — NOT a client bug
 	'unknown_tool',
 	'threw',
-	// Inert since 2026-09-19: the classifier cannot produce it (a diag-less isError is always the
-	// transport's, i.e. unknown_tool/threw). It stays in the TYPE only because drizzle-kit cannot
-	// recreate an enum behind the `mcp_call_stage_outcome` CHECK (the text swap fails to validate
-	// the constraint), and a push-only repo does not hand-run ALTER TYPE. No row carries it.
-	'tool_error',
+	// (`tool_error` was removed by an explicit migration, Stage 8B P-15: the classifier cannot
+	// produce it — a diag-less isError is always the transport's, i.e. unknown_tool/threw.)
 	// stage: protocol
 	'unknown_method', // resources/list, prompts/list, ... — client interop probes worth reading
 	// stage: envelope
@@ -332,11 +329,12 @@ export const mcpCallLog = mcpSchema.table(
 		clientKey: text('client_key'),
 
 		/**
-		 * REGISTRY.version at the time of the call. This is the column that turns a log into a
-		 * feedback loop: "did the miss rate for 'background jobs' drop after registry v1.3?" is a
-		 * GROUP BY away. Without it you can see failures but never whether a fix worked.
+		 * The registry digest (`registryDigest(REGISTRY)`, the content identity) that answered the
+		 * call. This is the column that turns a log into a feedback loop: "did the miss rate for
+		 * 'background jobs' drop after that registry change?" is a GROUP BY away. Renamed from
+		 * `registry_version` in Stage 8B (R-10): it always held the digest; history is kept.
 		 */
-		registryVersion: text('registry_version').notNull(),
+		registryDigest: text('registry_digest').notNull(),
 
 		/**
 		 * How many real occurrences this row stands for. Normally 1.
@@ -415,7 +413,7 @@ export const mcpCallLog = mcpSchema.table(
 				WHEN 'gate'     THEN ${table.outcome} IN ('rate_limited','unauthorized','unconfigured','internal_error')
 				WHEN 'envelope' THEN ${table.outcome} IN ('forbidden_origin','unsupported_version','parse_error','bad_envelope','internal_error')
 				WHEN 'protocol' THEN ${table.outcome} IN ('ok','unknown_method','internal_error')
-				WHEN 'tool'     THEN ${table.outcome} IN ('ok','empty','invalid_args','not_found','snapshot_miss','conflict','unknown_tool','threw','tool_error','internal_error')
+				WHEN 'tool'     THEN ${table.outcome} IN ('ok','empty','invalid_args','not_found','snapshot_miss','conflict','unknown_tool','threw','internal_error')
 			END`,
 		),
 
@@ -509,7 +507,7 @@ export const mcpCallLog = mcpSchema.table(
 			 AND (${table.clientVersion} IS NULL OR char_length(${table.clientVersion}) <= 32)
 			 AND (${table.clientKey} IS NULL OR char_length(${table.clientKey}) <= 72)
 			 AND (${table.workspace} IS NULL OR char_length(${table.workspace}) <= 32)
-			 AND char_length(${table.registryVersion}) <= 32`,
+			 AND char_length(${table.registryDigest}) <= 32`,
 		),
 	],
 );

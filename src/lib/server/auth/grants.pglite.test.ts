@@ -207,7 +207,7 @@ describe('grant requests', () => {
 describe('expireOldRequests', () => {
 	const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
-	it('soft-denies only requests older than the expiry window', async () => {
+	it('expires only requests older than the expiry window, attributed to the system', async () => {
 		const { id: old } = await requests.createGrantRequest({ userId: USER.id, kind: 'blog-author' });
 		const { id: fresh } = await requests.createGrantRequest({ userId: OTHER.id, kind: 'blog-author' });
 		await db
@@ -219,9 +219,10 @@ describe('expireOldRequests', () => {
 
 		const [expired] = await db.select().from(grantRequest).where(eq(grantRequest.id, old));
 		const [kept] = await db.select().from(grantRequest).where(eq(grantRequest.id, fresh));
-		expect(expired.status).toBe('denied');
-		// resolvedBy NULL is the system sentinel — an expiry was nobody's decision.
+		// An expiry is nobody's decision and not a denial.
+		expect(expired.status).toBe('expired');
 		expect(expired.resolvedBy).toBeNull();
+		expect(expired.resolvedByAttribution).toBe('system');
 		expect(kept.status).toBe('pending');
 	});
 

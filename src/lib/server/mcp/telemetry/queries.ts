@@ -59,7 +59,7 @@ export async function getCapabilityGaps(since: Date, limit = 20) {
 			toolName: mcpCallLog.toolName,
 			distinctClients: countDistinct(mcpCallLog.clientKey),
 			lastSeen: max(mcpCallLog.startedAt),
-			registryVersion: max(mcpCallLog.registryVersion),
+			registryDigest: max(mcpCallLog.registryDigest),
 		})
 		.from(mcpCallLog)
 		.where(and(externalOnly(since), eq(mcpCallLog.outcome, 'empty'), isNotNull(mcpCallLog.queryText)))
@@ -304,7 +304,7 @@ export async function getPrivateGaps(since: Date, limit = 20) {
 			toolName: mcpCallLog.toolName,
 			calls: sql<number>`sum(${mcpCallLog.observedCount})::int`,
 			lastSeen: max(mcpCallLog.startedAt),
-			registryVersion: max(mcpCallLog.registryVersion),
+			registryDigest: max(mcpCallLog.registryDigest),
 		})
 		.from(mcpCallLog)
 		.where(and(privateOnly(since), eq(mcpCallLog.outcome, 'empty'), isNotNull(mcpCallLog.queryText)))

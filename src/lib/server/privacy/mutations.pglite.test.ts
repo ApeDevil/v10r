@@ -1,9 +1,9 @@
 /**
- * Art 17 erasure against the THREE foreign keys that do NOT cascade.
+ * Art 17 erasure against the foreign keys that do NOT cascade.
  *
- * A bare `DELETE FROM auth.user` raises 23503 for any user who ever wrote a post,
- * issued a grant or commented — i.e. for every admin and most real users. These tests pin the reassign-then-delete transaction that
- * makes erasure actually complete, and the one case where it must REFUSE instead.
+ * A bare `DELETE FROM auth.user` raises 23503 for any user who ever wrote a post, issued or
+ * resolved a grant, or commented. These tests pin the transaction that makes erasure complete:
+ * historical actors become `erased` (never another admin), comments go, folders empty first.
  *
  * Real PGlite (not mocks) so the actual RESTRICT/CASCADE evaluation order is exercised —
  * mocked FKs would prove nothing here. Only the two out-of-band sweeps (R2, Neo4j) are
@@ -14,10 +14,16 @@ import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { grant } from '#lib/server/db/schema/auth/grant.ts';
+import { grantRequest } from '#lib/server/db/schema/auth/grant-request.ts';
+import { asset } from '#lib/server/db/schema/blog/asset.ts';
+import { assetFolder } from '#lib/server/db/schema/blog/asset-folder.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
 import { post } from '#lib/server/db/schema/blog/post.ts';
+import { postFolder } from '#lib/server/db/schema/blog/post-folder.ts';
 import { publishedRevision } from '#lib/server/db/schema/blog/published-revision.ts';
 import { revision } from '#lib/server/db/schema/blog/revision.ts';
+import { file as deskFile } from '#lib/server/db/schema/desk/file.ts';
+import { folder as deskFolder } from '#lib/server/db/schema/desk/folder.ts';
 import { chunk } from '#lib/server/db/schema/retrieval/chunk.ts';
 import { collection } from '#lib/server/db/schema/retrieval/collection.ts';
 import { corpusMap } from '#lib/server/db/schema/retrieval/corpus-map.ts';
@@ -40,7 +46,7 @@ vi.mock('#lib/server/store/index.ts', () => ({ s3: null, BUCKET: '' }));
 vi.mock('#lib/server/store/image.ts', () => ({ deleteImagemetaObject: async () => {} }));
 
 const { db } = await import('#lib/server/db/index.ts');
-const { deleteUserData, SoleAdminBlockedError } = await import('./mutations');
+const { deleteUserData } = await import('./mutations');
 
 afterAll(async () => {
 	await testClient?.close();
@@ -56,6 +62,12 @@ async function wipe() {
 	await db.delete(publishedRevision);
 	await db.delete(revision);
 	await db.delete(post);
+	await db.delete(postFolder);
+	await db.delete(asset);
+	await db.delete(assetFolder);
+	await db.delete(deskFile);
+	await db.delete(deskFolder);
+	await db.delete(grantRequest);
 	await db.delete(grant);
 	await db.delete(corpusMap);
 	await db.delete(collection);
@@ -75,6 +87,7 @@ async function seedPost(postId: string, authorId: string, slug: string) {
 	await db.insert(revision).values({
 		id: `rev_${postId}`,
 		postId,
+		authorId,
 		revisionNumber: 1,
 		title: 'T',
 		markdown: '# body',
@@ -93,13 +106,33 @@ afterEach(() => {
 	vi.unstubAllEnvs();
 });
 
-// the ordinary case: an author with all three RESTRICT references
+// the ordinary case: an author with every non-cascading reference
 
-describe('deleteUserData — reassigns what survives, deletes what does not', () => {
-	it('erases a user who authored a post, issued a grant, and commented', async () => {
+describe('deleteUserData — erases historical actors, deletes what is theirs alone', () => {
+	it('erases a user who authored a post, issued and revoked grants, resolved a request, and commented', async () => {
 		await seedUsers([ADMIN_1, ADMIN_2, AUTHOR]);
 		await seedPost('pst_1', AUTHOR, 'my-post');
-		await db.insert(grant).values({ id: 'grt_1', userId: ADMIN_2, kind: 'blog-author', grantedBy: AUTHOR });
+		await db.insert(grant).values([
+			{ id: 'grt_1', userId: ADMIN_2, kind: 'blog-author', grantedBy: AUTHOR },
+			{
+				id: 'grt_2',
+				userId: ADMIN_1,
+				kind: 'blog-author',
+				grantedBy: ADMIN_2,
+				revokedAt: new Date(),
+				revokedBy: AUTHOR,
+				revokedByAttribution: 'known',
+			},
+		]);
+		await db.insert(grantRequest).values({
+			id: 'grq_1',
+			userId: ADMIN_2,
+			kind: 'blog-author',
+			status: 'approved',
+			resolvedAt: new Date(),
+			resolvedBy: AUTHOR,
+			resolvedByAttribution: 'known',
+		});
 		await db.insert(comment).values({
 			id: 'cmt_1',
 			postId: 'pst_1',
@@ -111,53 +144,67 @@ describe('deleteUserData — reassigns what survives, deletes what does not', ()
 
 		await expect(deleteUserData(AUTHOR)).resolves.toBeUndefined();
 
-		// The article survives under a new owner — it is not the erasing user's data alone.
+		// The article survives with an erased byline. No admin is named as its author.
 		const [postRow] = await db.select().from(post).where(eq(post.id, 'pst_1'));
-		expect(postRow.authorId).toBe(ADMIN_1);
+		expect(postRow).toMatchObject({ authorId: null, authorAttribution: 'erased' });
+		const [revisionRow] = await db.select().from(revision).where(eq(revision.id, 'rev_pst_1'));
+		expect(revisionRow).toMatchObject({ authorId: null, authorAttribution: 'erased' });
 
-		// The grant is a record of an act on ADMIN_2's account; it must not vanish with the actor.
-		const [grantRow] = await db.select().from(grant).where(eq(grant.id, 'grt_1'));
-		expect(grantRow.grantedBy).toBe(ADMIN_1);
-		expect(grantRow.userId).toBe(ADMIN_2); // the beneficiary is untouched
+		// The grants are acts on other accounts: they survive, their actor reads as erased.
+		const [granted] = await db.select().from(grant).where(eq(grant.id, 'grt_1'));
+		expect(granted).toMatchObject({ userId: ADMIN_2, grantedBy: null, grantedByAttribution: 'erased' });
+		const [revoked] = await db.select().from(grant).where(eq(grant.id, 'grt_2'));
+		expect(revoked).toMatchObject({ grantedBy: ADMIN_2, revokedBy: null, revokedByAttribution: 'erased' });
+		const [request] = await db.select().from(grantRequest).where(eq(grantRequest.id, 'grq_1'));
+		expect(request).toMatchObject({ status: 'approved', resolvedBy: null, resolvedByAttribution: 'erased' });
 
 		// The comment is the user's own speech — Art 17 takes it.
 		expect(await db.select().from(comment)).toHaveLength(0);
 		expect(await db.select().from(user).where(eq(user.id, AUTHOR))).toHaveLength(0);
 	});
 
-	it('an admin erasing themselves hands their post to the OTHER admin, never back to themselves', async () => {
-		await seedUsers([ADMIN_1, ADMIN_2]);
-		await seedPost('pst_2', ADMIN_1, 'admin-post');
-
-		await deleteUserData(ADMIN_1);
-
-		const [postRow] = await db.select().from(post).where(eq(post.id, 'pst_2'));
-		expect(postRow.authorId).toBe(ADMIN_2);
-		expect(await db.select().from(user).where(eq(user.id, ADMIN_1))).toHaveLength(0);
-	});
-});
-
-// the refusal: nobody left to inherit
-
-describe('deleteUserData — sole configured admin', () => {
-	it('refuses with SoleAdminBlockedError and rolls back, leaving the account intact', async () => {
+	it('never hands anything to another admin, and erases the only configured admin', async () => {
 		vi.stubEnv('ADMIN_USER_ID', 'usr_only');
-		await seedUsers(['usr_only']);
+		await seedUsers(['usr_only', ADMIN_2]);
 		await seedPost('pst_3', 'usr_only', 'only-post');
-
-		await expect(deleteUserData('usr_only')).rejects.toBeInstanceOf(SoleAdminBlockedError);
-
-		// A 500 with a half-erased account would be the real failure mode — assert the rollback.
-		expect(await db.select().from(user).where(eq(user.id, 'usr_only'))).toHaveLength(1);
-		expect(await db.select().from(post)).toHaveLength(1);
-	});
-
-	it('still erases a sole admin who has nothing to reassign', async () => {
-		vi.stubEnv('ADMIN_USER_ID', 'usr_only');
-		await seedUsers(['usr_only']);
+		await db.insert(grant).values({ id: 'grt_3', userId: ADMIN_2, kind: 'blog-author', grantedBy: 'usr_only' });
 
 		await expect(deleteUserData('usr_only')).resolves.toBeUndefined();
-		expect(await db.select().from(user)).toHaveLength(0);
+
+		const [postRow] = await db.select().from(post).where(eq(post.id, 'pst_3'));
+		expect(postRow).toMatchObject({ authorId: null, authorAttribution: 'erased' });
+		const [grantRow] = await db.select().from(grant).where(eq(grant.id, 'grt_3'));
+		expect(grantRow).toMatchObject({ grantedBy: null, grantedByAttribution: 'erased' });
+		expect(await db.select().from(user).where(eq(user.id, 'usr_only'))).toHaveLength(0);
+	});
+
+	it('empties every folder before the folders cascade away', async () => {
+		await seedUsers([AUTHOR]);
+		await db.insert(deskFolder).values({ id: 'fld_1', userId: AUTHOR, name: 'f' });
+		await db.insert(deskFile).values([
+			{ id: 'fil_1', userId: AUTHOR, type: 'markdown', folderId: 'fld_1' },
+			{ id: 'fil_2', userId: AUTHOR, type: 'markdown', folderId: 'fld_1', deletedAt: new Date() },
+		]);
+		await db.insert(postFolder).values({ id: 'pfd_1', userId: AUTHOR, name: 'p' });
+		await db.insert(post).values({ id: 'pst_4', slug: 'in-folder', authorId: AUTHOR, folderId: 'pfd_1' });
+		await db.insert(assetFolder).values({ id: 'afd_1', userId: AUTHOR, name: 'a' });
+		await db.insert(asset).values({
+			id: 'ast_1',
+			uploaderId: AUTHOR,
+			fileName: 'a.png',
+			mimeType: 'image/png',
+			fileSize: 1,
+			storageKey: 'k1',
+			folderId: 'afd_1',
+		});
+
+		await expect(deleteUserData(AUTHOR)).resolves.toBeUndefined();
+
+		expect(await db.select().from(deskFile)).toHaveLength(0);
+		const [postRow] = await db.select().from(post).where(eq(post.id, 'pst_4'));
+		expect(postRow).toMatchObject({ authorId: null, folderId: null, authorAttribution: 'erased' });
+		const [assetRow] = await db.select().from(asset).where(eq(asset.id, 'ast_1'));
+		expect(assetRow).toMatchObject({ uploaderId: null, folderId: null });
 	});
 });
 

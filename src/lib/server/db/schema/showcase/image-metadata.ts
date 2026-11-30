@@ -95,7 +95,6 @@ export const imageMetadata = imageSchema.table(
 		fieldProvenance: jsonb('field_provenance').$type<FieldProvenance>().notNull(),
 		approvedBy: text('approved_by').references(() => user.id, { onDelete: 'set null' }),
 		approvedAt: timestamp('approved_at', { withTimezone: true }),
-		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},

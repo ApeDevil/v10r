@@ -436,16 +436,14 @@ export async function collectUserData(
 						.select({ value: count() })
 						.from(imageMetadata)
 						.innerJoin(imageAsset, eq(imageMetadata.imageId, imageAsset.id))
-						.where(and(eq(imageAsset.userId, userId), isNull(imageMetadata.deletedAt))),
+						.where(eq(imageAsset.userId, userId)),
 				),
 				countWhere(() =>
 					db
 						.select({ value: count() })
 						.from(imageMetadata)
 						.innerJoin(imageAsset, eq(imageMetadata.imageId, imageAsset.id))
-						.where(
-							and(eq(imageAsset.userId, userId), isNull(imageMetadata.deletedAt), isNotNull(imageMetadata.gpsLat)),
-						),
+						.where(and(eq(imageAsset.userId, userId), isNotNull(imageMetadata.gpsLat))),
 				),
 			]);
 			return { imageCount, metadataCount, withGpsCount };

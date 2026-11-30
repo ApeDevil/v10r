@@ -65,6 +65,12 @@ export async function updatePostMetadata(
 	if (ownerId && data.folderId !== undefined) {
 		await assertOwnedDestination(db, postFolder, data.folderId, ownerId);
 	}
+	if (data.folderId) {
+		// A post is filed only in its author's own tree (composite FK). An admin editing another
+		// author's post gets the same "not found" as for a missing folder, not a constraint error.
+		const [target] = await db.select({ authorId: post.authorId }).from(post).where(eq(post.id, postId)).limit(1);
+		if (target) await assertOwnedDestination(db, postFolder, data.folderId, target.authorId ?? '');
+	}
 	const [row] = await db
 		.update(post)
 		.set({ ...data, updatedAt: new Date() })
@@ -322,6 +328,15 @@ export async function updateAssetMetadata(
 ): Promise<BlogAsset | null> {
 	if (ownerId && data.folderId !== undefined) {
 		await assertOwnedDestination(db, assetFolder, data.folderId, ownerId);
+	}
+	if (data.folderId) {
+		// An asset is filed only in its uploader's own tree (composite FK); see updatePostMetadata.
+		const [target] = await db
+			.select({ uploaderId: asset.uploaderId })
+			.from(asset)
+			.where(eq(asset.id, assetId))
+			.limit(1);
+		if (target) await assertOwnedDestination(db, assetFolder, data.folderId, target.uploaderId ?? '');
 	}
 	const [row] = await db.update(asset).set(data).where(eq(asset.id, assetId)).returning();
 	return row ?? null;

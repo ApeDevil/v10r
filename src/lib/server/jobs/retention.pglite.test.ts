@@ -323,7 +323,7 @@ describe('mcpTelemetryRetention — minimises by column before minimising by row
 			queryText: 'kubernetes operator',
 			traceId: '0af7651916cd43dd8448eb211c80319c',
 			clientFamily: 'claude-code',
-			registryVersion: '1.0.0',
+			registryDigest: '1.0.0',
 			totalMs: 10,
 			gateMs: 8,
 			dispatchMs: 1,
@@ -343,7 +343,7 @@ describe('mcpTelemetryRetention — minimises by column before minimising by row
 		// ...while everything that makes "did the miss rate drop after v1.3?" answerable survives.
 		expect(row.outcome).toBe('empty');
 		expect(row.toolName).toBe('search_patterns');
-		expect(row.registryVersion).toBe('1.0.0');
+		expect(row.registryDigest).toBe('1.0.0');
 		expect(row.gateMs).toBe(8);
 	});
 

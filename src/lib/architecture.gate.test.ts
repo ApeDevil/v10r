@@ -479,7 +479,6 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/jobs/notification-delivery.ts -> notifications/render-message',
 	'src/lib/server/jobs/notification-digest.ts -> notifications/digest',
 	'src/lib/server/mcp/demo/state.ts -> admin/audit',
-	'src/lib/server/privacy/mutations.ts -> auth/admin-ids',
 	'src/lib/server/privacy/mutations.ts -> store/image',
 	'src/lib/server/retrieval/embed.ts -> ai/provider-usage',
 	'src/lib/server/search/adapters/docs.ts -> docs/manifest',

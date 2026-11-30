@@ -4,12 +4,11 @@
  */
 
 import { sql } from 'drizzle-orm';
-import { check, index, integer, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, index, integer, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { user } from '../auth/_better-auth';
 import { retrievalSchema } from './embedding-model';
 
-// 'catalog' = a project surface (showcase/doc/blog) projected from the quick-search
-// catalog; sourceUri carries its stable SearchRecord id for the soft-pointer linkage.
+// 'upload' / 'web' / 'text' / 'api' = a user's own content, the graph corpora (GRAPH_CORPORA).
 // 'docs' = a project documentation file (docs/**/*.md) ingested into the retrieval corpus;
 // sourceUri carries the canonical /docs path. Owned by SYSTEM_DOCS_USER_ID.
 // 'desk' = a user's own desk file (markdown/spreadsheet) opted into AI context; sourceUri
@@ -82,6 +81,8 @@ export const document = retrievalSchema.table(
 	},
 	(table) => [
 		index('document_user_idx').on(table.userId),
+		// Target of chunk's composite owner FK: a chunk's owner is its document's owner.
+		unique('document_id_owner_key').on(table.id, table.userId),
 		index('document_status_idx').on(table.status),
 		index('document_content_hash_idx').on(table.contentHash),
 		index('document_active_idx').on(table.createdAt).where(sql`deleted_at IS NULL`),

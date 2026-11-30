@@ -121,7 +121,7 @@ Summaries only — the detail lives in code and in the roadmap.
 | Area | Decision |
 |------|----------|
 | **Embedding dimension** | `1536` is DDL-bound (`vector(N)` literal) → stays a **TS constant** (SSOT in `retrieval-shared/embed-config.ts`, re-exported by `config.ts`). The `retrieval.embedding_model` row becomes the live **model-identity** registry (provider/task/active) with a `CHECK` guarding agreement. Dimension and identity are split: one is structural, one is data. |
-| **Owner-aware corpus map** | `getCorpusMap(ownerIds: string[], collectionId)` via `inArray` (the precedent `graph/rag/queries.ts` already uses) so a read can span the system owner and the viewer. One row per collection (`collection_id` unique). |
+| **Owner-aware corpus map** | `getCorpusMap(ownerIds: string[], collectionId)` via `inArray` (the precedent `graph/retrieval/queries.ts` already uses) so a read can span the system owner and the viewer. One row per collection (`collection_id` unique). |
 | **Eval store** | New `eval` pgSchema cluster: `golden_item`, `golden_expected_source`, `eval_run`, `eval_result` — one numeric column per RAGAS-style metric. |
 | **Graph `:DEPENDS_ON`** | The catalog graph has only `PART_OF` (containment) → can't answer "what depends on Drizzle?". Earns its keep only with a `:DEPENDS_ON` edge + an `:Entity-[:ABOUT]->:Resource` bridge. `:Entity` and `:Resource` stay separate. |
 | **Per-surface request schemas** | **DONE (2026-08).** `ChatbotRequestSchema` / `DeskRequestSchema` are split per surface; the retrieval knobs (`useRetrieval`/`retrievalTiers`/`fusion`/`useLlmwiki`/`dryRun`) were deleted with the rag-demo surface, so no showcase knob can leak into the product chatbot. |

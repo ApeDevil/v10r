@@ -6,18 +6,21 @@
  * actually ran — so queries like "what did the user approve at 3:42pm" or
  * "how many proposals were rejected last week" stay answerable.
  *
- * Exactly-once execution is enforced via the `status` state machine + a
- * partial unique index on `proposal_id` where `status IN ('executing',
- * 'executed')`. A retried approval finds the existing "executed" row and
- * returns the step receipts (`agent_proposal_step`) instead of re-running
- * the payload. The per-step record lives in its own table, written inside
+ * Exactly-once execution comes from the `status` state machine: `markExecuting`'s
+ * conditional UPDATE moves a row out of `approved` once. A retried approval finds the
+ * existing "executed" row and returns the step receipts (`agent_proposal_step`) instead
+ * of re-running the payload.
+ *
+ * Ownership is explicit (P-7): `user_id` is the conversation's owner, held equal by the
+ * composite FK `(conversation_id, user_id)`; the message is one of that conversation's
+ * (composite FK `(message_id, conversation_id)`); and only the owner approves or reverts. The per-step record lives in its own table, written inside
  * the same transaction as the step's desk mutation — see `proposal-step.ts`.
  *
  * See `docs/blueprint/ai/harness-lens.md` for the broader context.
  */
 
 import { sql } from 'drizzle-orm';
-import { index, jsonb, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, jsonb, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import type { DeskFileType } from '#lib/types/db-enums.ts';
 import { user } from '../auth/_better-auth';
 import { aiSchema, conversation, message } from './conversation';
@@ -32,7 +35,9 @@ export const proposalStatusEnum = aiSchema.enum('agent_proposal_status', [
 	'expired',
 ]);
 
-export const proposalRiskTierEnum = aiSchema.enum('agent_proposal_risk_tier', ['low', 'medium', 'high']);
+// `low` was never assigned (riskTierOf answers medium or high) and was removed by an explicit
+// migration (Stage 8B, P-15).
+export const proposalRiskTierEnum = aiSchema.enum('agent_proposal_risk_tier', ['medium', 'high']);
 
 /**
  * The undo of an executed plan. Null until claimed; one revert per proposal, so the
@@ -79,13 +84,11 @@ export const agentProposal = aiSchema.table(
 	{
 		/** Prefixed `prp_`. */
 		id: text('id').primaryKey(),
-		conversationId: text('conversation_id')
-			.notNull()
-			.references(() => conversation.id, { onDelete: 'cascade' }),
-		/** The assistant message that generated this proposal. */
-		messageId: text('message_id')
-			.notNull()
-			.references(() => message.id, { onDelete: 'cascade' }),
+		conversationId: text('conversation_id').notNull(),
+		/** The owner: the conversation's user. The authorization subject of every transition. */
+		userId: text('user_id').notNull(),
+		/** The assistant message that generated this proposal (of the same conversation). */
+		messageId: text('message_id').notNull(),
 		status: proposalStatusEnum('status').notNull().default('pending'),
 		riskTier: proposalRiskTierEnum('risk_tier').notNull().default('medium'),
 		/** Proposed tool calls, in execution order. */
@@ -127,9 +130,23 @@ export const agentProposal = aiSchema.table(
 		index('agent_proposal_conv_status_idx').on(table.conversationId, table.status),
 		// Partial index — only track unresolved proposals for the expiry sweep.
 		index('agent_proposal_pending_expiry_idx').on(table.expiresAt).where(sql`${table.status} = 'pending'`),
-		// Redundant with the primary key (a unique index on `id` cannot collide with
-		// anything); exactly-once comes from `markExecuting`'s conditional UPDATE. Kept
-		// until a deliberate (non-additive) `db:push` drops it.
-		uniqueIndex('agent_proposal_exec_unique_idx').on(table.id).where(sql`${table.status} IN ('executing', 'executed')`),
+		index('agent_proposal_user_idx').on(table.userId),
+		index('agent_proposal_message_idx').on(table.messageId),
+		foreignKey({
+			name: 'agent_proposal_conversation_owner_fk',
+			columns: [table.conversationId, table.userId],
+			foreignColumns: [conversation.id, conversation.userId],
+		}).onDelete('cascade'),
+		foreignKey({
+			name: 'agent_proposal_message_conversation_fk',
+			columns: [table.messageId, table.conversationId],
+			foreignColumns: [message.id, message.conversationId],
+		}).onDelete('cascade'),
+		// Target of agent_external_operation's composite owner FK.
+		unique('agent_proposal_id_owner_key').on(table.id, table.userId),
+		check(
+			'agent_proposal_owner_acts',
+			sql`(${table.approvedBy} IS NULL OR ${table.approvedBy} = ${table.userId}) AND (${table.revertedBy} IS NULL OR ${table.revertedBy} = ${table.userId})`,
+		),
 	],
 );

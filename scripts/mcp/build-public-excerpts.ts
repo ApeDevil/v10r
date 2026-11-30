@@ -14,6 +14,7 @@
  */
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { registryDigest } from '../../pattern-library/registry-digest.ts';
 import { deriveExcerptAllowlist, MAX_FILE_BYTES } from '../../src/lib/server/mcp/patterns/allowlist.ts';
 import { REGISTRY } from '../../src/lib/server/patterns/registry.ts';
 
@@ -64,7 +65,7 @@ function build(): string {
 		for (const problem of problems) console.error(`  - ${problem}`);
 		process.exit(1);
 	}
-	return `${JSON.stringify({ registryVersion: REGISTRY.version, files }, null, 2)}\n`;
+	return `${JSON.stringify({ registryDigest: registryDigest(REGISTRY), files }, null, 2)}\n`;
 }
 
 const generated = build();

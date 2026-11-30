@@ -1,4 +1,5 @@
 export * from './_better-auth';
+export * from './actor-attribution';
 export * from './grant';
 export * from './grant-request';
 export * from './oauth-provider';

@@ -75,7 +75,7 @@ Two server domains. `neon/` reads and mutates the control plane; `dbops/` orches
 admin/db routes ──▶ dbops/ (orchestrate) ──▶ neon/ (Neon Management API)
                        │
                        ▼
-                  dbops.run (Postgres ledger)
+                  dbops.operation (Postgres ledger)
 ```
 
 ### `#lib/server/neon/`
@@ -102,7 +102,7 @@ There is no background worker holding the run open. The poll *is* the executor.
 
 **Concurrency and recovery.** A DB partial-unique index allows only one in-flight refresh at a time. Each run holds a lease; the reaper job sweeps runs whose lease expired (a crash mid-restore) and marks them failed.
 
-### `dbops.run` table
+### `dbops.operation` table
 
 One row per refresh. Mutable `status` (`queued | running | succeeded | failed | canceled`); id prefix `dbr_`. Registered in `drizzle.config.ts` `schemaFilter`.
 

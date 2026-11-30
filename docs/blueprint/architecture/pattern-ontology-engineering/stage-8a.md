@@ -446,6 +446,9 @@ a live system without its own authorization.
 
 ### 8B — Persistence and identity
 
+*Built: [stage-8b.md](./stage-8b.md). The production step order below (8E) is superseded by the Stage 8 release
+procedure in [release-checklist.md](./release-checklist.md).*
+
 1. **Persistence ontology (P-1, P-7, P-14, P-30).**
    - *Scope:* name the six roles (owner, author, acting principal, grantor, administrator,
      authorization subject) in naming.md. Map every owner-like column to one role. Erasure keeps

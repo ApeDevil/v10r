@@ -370,7 +370,7 @@ export type TurnOutcome = 'ok' | 'error' | 'cancelled' | 'awaiting_decision';
 export interface TurnProposal {
 	id: string;
 	status: ProposalStatus;
-	riskTier: 'low' | 'medium' | 'high';
+	riskTier: 'medium' | 'high';
 	goal: string;
 	steps: ProposalCardStep[];
 	/** The scopes granted when the plan was proposed — what the approval replays under. */

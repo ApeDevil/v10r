@@ -1,0 +1,222 @@
+# Stage 8 migration manifest (8A + 8B)
+
+One plan for every production schema change of Stage 8. Each migration is a hand-written SQL file in
+`scripts/db/changes/poe-stage-8/` with a read-only `.preflight.sql` and a `.verify.sql` beside it.
+The Drizzle schema in the tree is the target. The rehearsal proves that `origin/main` (the
+production schema) plus M1–M7 equals that target, fact for fact.
+
+**Authorization.** Nothing here has been applied to a live database. Every step that writes needs
+ApeDevil's explicit operational approval at the time it runs. "No production enum migration is
+authorized yet" (M6). The preflights are read-only and can run before that approval (the release
+checklist, step 1).
+
+**Why hand-written.** Stage 8 cannot use `db:push` for production:
+- drizzle-kit cannot add a NOT VALID constraint;
+- it cannot convert existing rows (M2, M4);
+- it cannot remove an enum label (M6);
+- it cannot rename a column without an interactive prompt (M5);
+- it does not manage triggers (M7).
+
+`db:push` stays the tool for development and PGlite. The migrated database must equal what
+`db:push` + `db:supplements` builds, and the rehearsal checks this.
+
+## Order and dependencies
+
+| # | File | Stage | Finding | Depends on | Transaction | Old app on the new schema |
+|---|---|---|---|---|---|---|
+| M1 | `01-retrieval-graph-mirror.sql` | 8A | R-1 | — | one, then VALIDATE | Works (additive) |
+| M2 | `02-actor-attribution.sql` | 8B | P-1, P-14 | — | ADD VALUE, then one, then VALIDATE | **Breaks:** erasure reassignment and request expiry violate the new CHECKs |
+| M3 | `03-ownership-keys.sql` | 8B | P-4–P-7 | — | none (CONCURRENTLY) | Works (additive) |
+| M4 | `04-composite-ownership.sql` | 8B | P-4–P-7, P-19 | M3, M2 | one, then VALIDATE | **Breaks:** proposal inserts (`user_id` NOT NULL); deleting a non-empty folder is refused |
+| M5 | `05-vocabulary.sql` | 8B | P-11, P-21, R-10 | — | one, then VALIDATE | **Breaks:** MCP call logging (column renamed) |
+| M6 | `06-enum-removal.sql` | 8B | P-15 | — | one | Works (the old code never writes the removed members) |
+| M7 | `07-append-only.sql` | 8B | P-23 | M2 | per statement, idempotent | **Breaks:** the old erasure reassigns `revision.author_id`, which the trigger refuses |
+
+**Release order.** M1 goes before the 8A application, as it did in 8A. M2–M7 go in one maintenance
+window, followed **immediately** by the deploy of the corrected application, because the old
+application is incompatible with M2, M4, M5 and M7. In the window, the old application can fail:
+- grant-request expiry;
+- proposal creation;
+- MCP call logging;
+- the deletion of a non-empty folder;
+- an account erasure.
+
+None of these failures corrupts data, because each one is refused by a constraint. Keep the window
+short: apply M2–M7 (about 0.5 s in the rehearsal), then promote the deploy.
+
+## M1 — retrieval graph mirror (8A, R-1)
+
+- **Delta:**
+  - enum `retrieval.document_graph_mirror`;
+  - columns `graph_mirror` (nullable), `graph_write_lease_until` and `graph_generation` (default 0);
+  - partial index `document_graph_pending_idx`;
+  - CHECKs `document_graph_mirror_lifecycle` and `document_graph_write_lease`.
+- **Prerequisites:** none.
+- **Preflight:** `already_applied`, the document count by state and source.
+- **Effects:** catalog changes. The CHECKs are added NOT VALID and then validated.
+- **Conversion:** none. Existing rows stay NULL (legacy, "possibly mirrored", never "nothing").
+- **Locks:** a brief ACCESS EXCLUSIVE for ADD COLUMN. VALIDATE takes SHARE UPDATE EXCLUSIVE.
+- **Failure and recovery:** all-or-nothing. A rerun after success stops at the existing type.
+- **Verify:** `rows_not_legacy = 0`, `constraints_not_validated = 0`.
+
+## M2 — actor attribution (8B, P-1, P-14)
+
+- **Delta:**
+  - enum `auth.actor_attribution` (`known`, `system`, `erased`, `unknown`), and `grant_request_status` + `expired`;
+  - attribution columns `grant.granted_by_attribution` (NOT NULL, default `known`), `grant.revoked_by_attribution`, `grant_request.resolved_by_attribution`, `post.author_attribution` (NOT NULL, default `known`) and `revision.author_attribution` (NOT NULL, default `known`);
+  - `grant.granted_by` and `post.author_id` become nullable;
+  - `granted_by` and `post.author_id` keep their RESTRICT FKs; `revoked_by`, `resolved_by` and `revision.author_id` change from SET NULL to `ON DELETE RESTRICT`, re-added NOT VALID, then validated;
+  - CHECKs tie each reference to its attribution, plus `blog_post_folder_needs_author`;
+  - indexes on `granted_by`, `revoked_by` and `resolved_by`.
+- **Prerequisites:** none.
+- **Preflight:** totals; revoked with and without a revoker; requests by status; resolved without a resolver; revisions without an author. Any `violation_*` other than 0 stops the release.
+- **Conversion rules** (recorded facts only):
+  - a revocation without a revoker becomes `unknown`;
+  - a resolved request without a resolver becomes `unknown`, and its status is unchanged (an expiry and an erased admin are indistinguishable in history);
+  - a revision without an author becomes `unknown`;
+  - every present reference becomes `known`.
+  - Nothing becomes `system` or `erased` retroactively, because neither was recorded.
+- **Effects:** small UPDATEs on admin-sized tables (grants, grant requests, posts, revisions).
+- **Locks:**
+  - `ALTER TYPE … ADD VALUE` commits first, on its own.
+  - ADD COLUMN with a constant default is catalog-only.
+  - Each FK swap takes SHARE ROW EXCLUSIVE on both tables for a moment.
+  - VALIDATE runs after the commit.
+- **Failure and recovery:** the DO block raises on any violation before anything is written. The transaction is all-or-nothing; `expired` remains as an unused label.
+- **Verify:** no grant outside its attribution rule; no request attributed to `system` (history has none); every post `known`; all constraints validated.
+
+## M3 — ownership keys (8B)
+
+- **Delta:** nine UNIQUE `(id, owner)` or `(id, parent)` keys that the composite FKs reference:
+  - `conversation_id_owner_key`
+  - `message_id_conversation_key`
+  - `document_id_owner_key`
+  - `collection_id_owner_key`
+  - the `id_owner_key` of the desk folder, desk workspace, post folder and asset folder
+  - `blog_revision_post_locale_key`
+
+  Plus three supporting indexes for the new FKs.
+- **Prerequisites:** none.
+- **Preflight:** none. Each key is a superset of a primary key, so it cannot fail on data.
+- **Effects:** index builds. `retrieval.document` and `ai.message` are the largest.
+- **Locks:** `CREATE UNIQUE INDEX CONCURRENTLY` takes no write lock and cannot run inside a transaction. `ADD CONSTRAINT … USING INDEX` is a brief catalog lock.
+- **Failure and recovery:** an interrupted CONCURRENTLY build leaves an INVALID index. Drop it and rerun the statement. Each statement has an `IF NOT EXISTS` guard where Postgres allows one.
+- **Verify:** `invalid_indexes = 0`, `keys_missing = 0`.
+
+## M4 — composite ownership (8B, P-4 to P-7, P-19)
+
+- **Delta:**
+  - new column `ai.agent_proposal.user_id`, backfilled from the proposal's conversation;
+  - unique key `agent_proposal_id_owner_key` and indexes;
+  - drop of the redundant `agent_proposal_exec_unique_idx`;
+  - CHECKs `agent_proposal_owner_acts` (an approver or reverter is the owner) and `blog_asset_folder_needs_uploader`.
+  - Nineteen single-column FKs are replaced by composites:
+
+| Relation | Composite FK | On delete |
+|---|---|---|
+| desk folder parent, post folder parent, asset folder parent | `(parent_id, user_id)` → folder `(id, user_id)` | cascade |
+| desk file, blog post, blog asset → folder | `(folder_id, owner)` → folder `(id, user_id)` | NO ACTION (the app moves rows to root first) |
+| active workspace | `(workspace_id, user_id)` → workspace | cascade |
+| proposal → conversation, → message | `(conversation_id, user_id)`, `(message_id, conversation_id)` | cascade |
+| external operation → proposal | `(proposal_id, user_id)` | cascade |
+| turn → message, → conversation owner | `(message_id, conversation_id)`, `(conversation_id, user_id)` | cascade |
+| model call → message | `(message_id, conversation_id)` | cascade |
+| chunk → document owner | `(document_id, user_id)` | cascade |
+| corpus map → collection owner | `(collection_id, user_id)` | cascade |
+| published revision → revision of that post and locale | `(revision_id, post_id, locale)` | restrict |
+
+- **Prerequisites:** M3 for the keys, and M2 for `blog_post_folder_needs_author`.
+- **Preflight:** one `violation_*` count per relation: the stored owner or parent disagrees with the referent, or an asset in a folder has no uploader. Totals for proposals and chunks.
+- **Conversion:** only the proposal `user_id` backfill, which records the conversation's owner. **An owner anomaly is never converted.** VALIDATE fails, and the release stops for a decision ("Do not silently accept … owner anomalies").
+- **Effects:** an UPDATE of every proposal row (a small table). FK swaps.
+- **Locks:**
+  - ADD CONSTRAINT NOT VALID takes SHARE ROW EXCLUSIVE on both tables, with no scan.
+  - VALIDATE takes SHARE UPDATE EXCLUSIVE. The longest is `chunk`: it scans the chunk table against the document key; reads and writes continue.
+- **Window:** after the COMMIT, new writes are already checked by the composites.
+- **Failure and recovery:** the transaction is all-or-nothing. A failed VALIDATE leaves that FK NOT VALID: it is enforced for new rows, and the existing anomaly is listed. Decide on the row, then rerun the VALIDATE statements.
+- **Negative rehearsal:** a post filed in another user's folder. The preflight reported `violation_post_foreign_folder = 1` and VALIDATE refused the row.
+- **Verify:** `proposals_without_owner = 0`, `constraints_not_validated = 0`, `single_column_fks_left = 0`.
+
+## M5 — vocabularies and identities (8B, P-11, P-21, R-10)
+
+- **Delta:**
+  - CHECKs `turn_outcome_known` (`ok`, `error`, `cancelled`, `awaiting_decision`) and `model_call_outcome_known` (`ok`, `error`, `cancelled`);
+  - drop `image.metadata.deleted_at`, which no code writes or reads;
+  - rename `mcp.call_log.registry_version` → `registry_digest`.
+- **Prerequisites:** none.
+- **Preflight:** the distinct outcomes with counts; `violation_turn_outcome_unknown`, `violation_model_call_outcome_unknown` and `violation_image_metadata_deleted`; the call-log row count.
+- **Conversion:** none. The rename keeps every historical row: the column always held the digest, as the R-10 identity in [stage-8b.md](./stage-8b.md) §6 explains. An unknown outcome is not rewritten; VALIDATE fails and lists it for a decision.
+- **Locks:** CHECK NOT VALID then VALIDATE. DROP and RENAME COLUMN are brief catalog locks with no rewrite.
+- **Failure and recovery:** the DO block refuses if any `deleted_at` holds a value. The transaction is all-or-nothing.
+- **Verify:** `constraints_not_validated = 0`, `registry_digest_missing = 0`.
+
+## M6 — enum member removal (8B, P-15)
+
+**Not authorized for production yet.** Rehearsed only.
+
+**Inventory and disposition.** The preflight counts each member first.
+
+| Enum | Member | Disposition | Why |
+|---|---|---|---|
+| `notifications.delivery_status` | `skipped`, `retrying` | **Removed** | No producer: a retry is `pending` with `next_attempt_at` |
+| `mcp.mcp_call_outcome` | `tool_error` | **Removed** (and from the `mcp_call_stage_outcome` CHECK) | The classifier cannot produce it |
+| `ai.agent_proposal_risk_tier` | `low` | **Removed** | `riskTierOf` answers `medium` or `high` only |
+| `retrieval.chunk_level` | `sentence` | **Kept** | A type swap rewrites `chunk` and its HNSW index. About 180 MB of rewrite would exceed the 512 MB Neon cap with both copies alive. Marked in the schema |
+| `ai.message_role` | `system`, `tool` | **Kept** | The message writer accepts them (AI SDK roles) |
+| `notifications.notification_type` | `mention`, `comment`, `follow` | **Kept** | The showcase produces them |
+
+- **Delta:** for each removed member, swap the type:
+  - rename the old type to `*_retired`;
+  - create the new type;
+  - `ALTER COLUMN … TYPE … USING col::text::new`;
+  - restore the default;
+  - drop the old type.
+
+  Partial indexes and CHECKs that compare the column with a literal are dropped first and recreated after. These are five delivery indexes, plus `mcp_call_stage_outcome` and `mcp_call_query_scope`.
+- **Prerequisites:** none. The preflight must show `violation_removed_members_in_use = 0`.
+- **Conversion:** none. A row that still carries a removed member aborts the swap; it is never mapped to another member.
+- **Effects and locks:** `ALTER COLUMN TYPE` **rewrites** the table under ACCESS EXCLUSIVE:
+  - `notification_deliveries` (7–30 day retention);
+  - `mcp.call_log` (90 day retention);
+  - `agent_proposal` (small).
+
+  Reads and writes on those tables wait during the rewrite.
+- **Failure and recovery:** one transaction, so a failure leaves every type as it was.
+- **Negative rehearsal:** one `skipped` delivery. The preflight reported `violation_removed_members_in_use = 1` and the migration raised.
+- **Verify:** `retired_types_left = 0`, `removed_labels_left = 0`.
+
+## M7 — append-only provenance (8B, P-23)
+
+- **Delta:** runs `src/lib/server/db/supplements.sql` (`\ir`), the same file every database gets:
+  - function `admin.enforce_append_only()`;
+  - BEFORE UPDATE triggers on `admin.audit_log`, `jobs.job_execution`, `ai.agent_proposal_step`, `ai.agent_proposal_revert_step` and `blog.revision`.
+  - `blog.revision` exempts `search_vector` and `author_attribution`, and allows `author_id` only to become NULL (erasure).
+  - DELETE stays allowed, because retention and erasure delete rows.
+- **Prerequisites:** M2 (the revision trigger names `author_attribution`).
+- **Preflight:** none. The file only creates the function and triggers.
+- **Effects:** none on data.
+- **Locks:** CREATE TRIGGER takes SHARE ROW EXCLUSIVE on each table for a moment.
+- **Failure and recovery:** idempotent (`CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`), so a rerun is safe. To withdraw, `DROP TRIGGER …` and `DROP FUNCTION admin.enforce_append_only()`.
+- **Verify:** `triggers_missing = 0`.
+
+## Rehearsal record (2026-11-30)
+
+The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable, loopback Postgres 16. Inputs:
+- `from` = `origin/main` (the production schema);
+- seed = `rehearsal-seed.sql`, which holds production-shaped synthetic rows. That means 20,000 documents and about 30,900 chunks, plus grants, requests, posts, revisions, folders, desk files, workspaces, conversations, turns, model calls, proposals, deliveries, call log and image metadata. It includes the legacy shapes: revoked without a revoker, resolved without a resolver, revisions without an author, and an asset without an uploader.
+
+| Run | Result |
+|---|---|
+| M1–M7 on the populated seed | Every preflight printed, every verify 0. Apply times: 45, 60, 110, 120, 52, 75 and 38 ms. **The migrated database equals the target schema** (columns, constraints, indexes, enum labels in order, triggers, function bodies) |
+| M1–M7 on `rehearsal-seed-anomalies.sql` | Stops at M4: `violation_post_foreign_folder = 1`, and VALIDATE refuses `blog_post_folder_owner_fk` |
+| M6 alone on the anomaly seed | `violation_removed_members_in_use = 1`, raises `M6: a member to be removed is still in use` |
+
+To reproduce:
+
+```bash
+V10R_REHEARSAL_ADMIN_URL=postgres://postgres@127.0.0.1:55432/postgres \
+  bash scripts/db/rehearse-changes.sh origin/main scripts/db/changes/poe-stage-8/rehearsal-seed.sql \
+  $(ls scripts/db/changes/poe-stage-8/0*.sql | grep -vE 'preflight|verify')
+```
+
+**What the rehearsal does not prove.** The rehearsal does not show production's real row counts, the anomalies production actually holds, or the lock durations at production size. The read-only preflights in step 1 of the release checklist measure these. Neon-specific behavior (connection pooler, branch storage) is not rehearsed.

@@ -12,7 +12,9 @@
  * generator already excludes binary/oversize files, so only vetted text reaches this reader.
  */
 
+import { REGISTRY } from '#lib/server/patterns/index.ts';
 import { type ExcerptRequest, renderExcerpt, splitFragment } from '#patterns/excerpt.ts';
+import { registryDigest } from '#patterns/registry-digest.ts';
 import snapshotJson from '../../../../../mcp/public-excerpts.snapshot.json';
 import type { NextAction, ToolDiag } from '../types';
 import { EXCERPT_ALLOWLIST, isAllowlisted } from './allowlist';
@@ -20,12 +22,20 @@ import { EXCERPT_ALLOWLIST, isAllowlisted } from './allowlist';
 export { EXCERPT_ALLOWLIST, isAllowlisted };
 
 interface ExcerptSnapshot {
-	registryVersion: string;
+	/** `registryDigest(REGISTRY)` of the registry the snapshot was built from (R-10). */
+	registryDigest: string;
 	files: Record<string, string>;
 }
 
 const SNAPSHOT = snapshotJson as unknown as ExcerptSnapshot;
 const SNAPSHOT_FILES: Record<string, string> = SNAPSHOT.files ?? {};
+
+/**
+ * Whether the bundled snapshot was built from the registry this deployment serves. A snapshot of
+ * another registry may excerpt files the cards no longer cite, or miss ones they now do: it
+ * answers nothing (`snapshot_miss`) rather than answer from the wrong knowledge.
+ */
+export const SNAPSHOT_MATCHES_REGISTRY = SNAPSHOT.registryDigest === registryDigest(REGISTRY);
 
 /** Paths actually present in the bundled snapshot (allowlisted files that were captured). */
 export const SNAPSHOT_PATHS: ReadonlySet<string> = new Set(Object.keys(SNAPSHOT_FILES));
@@ -70,7 +80,7 @@ export function readAllowlistedExcerpt(requested: string, request: ExcerptReques
 			],
 		};
 	}
-	const content = SNAPSHOT_FILES[path];
+	const content = SNAPSHOT_MATCHES_REGISTRY ? SNAPSHOT_FILES[path] : undefined;
 	if (content === undefined) {
 		// OPERATOR alarm, not a caller error: the registry references this file but the build-time
 		// snapshot does not carry it, so `mcp:excerpts:build` drifted. A non-zero count of these in

@@ -69,8 +69,10 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Slice 8 checkpoint</div>
+  <div class="brand">POE · Stage 8B checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#stage8b">Stage 8B result</a>
+  <a href="#stage8a">Stage 8A result</a>
   <a href="#slice8">Slice 8 result</a>
   <a href="#slice7">Slice 7 result</a>
   <a href="#slice6">Slice 6 result</a>
@@ -93,6 +95,121 @@ ol.steps li.opt{color:var(--muted)}
 </nav>
 <main id="main"></main>
 </div>
+
+<template id="t-stage8b"><section>
+  <div class="eyebrow">Stage 8B · persistence and identity · at the Stage 8B checkpoint</div>
+  <h2>Who acted stays true after erasure, and the database refuses a row that crosses an owner.</h2>
+  <p>Stage 8A's integrity corrections landed first (<code>5ea3c32</code>): graph reads admit only facts of live documents of the fact's own owner, a write fence keeps a cleanup observation from closing over a newer write, and erasure fails closed. Stage 8B then made the persistence layer say what it means.</p>
+  <ul>
+    <li><b>No fabricated history.</b> Erasure no longer hands posts and grant provenance to another admin. The reference becomes NULL with attribution <code>erased</code>; legacy NULLs become <code>unknown</code>; an expiry is <code>expired</code> by <code>system</code>. No synthetic user.</li>
+    <li><b>Ownership in the database.</b> 19 single-column foreign keys became composites on <code>(id, owner)</code> and <code>(id, parent)</code> keys: placements, folder trees, proposals, turns, chunks, published revisions.</li>
+    <li><b>Provenance is append-only</b>, by a trigger, not a comment. Erasure is the one permitted rewrite, and it can only clear.</li>
+  </ul>
+  <p><b>Nothing live was touched.</b> The seven migrations are written and rehearsed on a populated disposable Postgres, not applied. "No production enum migration is authorized yet": M6 needs its own approval.</p>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M7</b><span>one migration plan for 8A and 8B, each with read-only preflight and verify</span></div>
+    <div class="panel stat"><b>= target</b><span>migrated <code>origin/main</code> equals the tree's schema, fact for fact</span></div>
+    <div class="panel stat"><b>19</b><span>single-column FKs replaced by composite ownership FKs</span></div>
+    <div class="panel stat"><b>40</b><span>constraint tests: invalid inserts and updates refused</span></div>
+    <div class="panel stat"><b>51 · 28</b><span>soft references and table endings, each gated</span></div>
+    <div class="panel stat"><b>3 removed · 3 kept</b><span>inert enum members, each with a disposition</span></div>
+  </div>
+  <h3>Actor attribution</h3>
+  <div class="panel scroll"><table><thead><tr><th>Value</th><th>Reference</th><th>Means</th></tr></thead><tbody>
+  <tr><td><code>known</code></td><td>present</td><td>the actor is recorded</td></tr>
+  <tr><td><code>system</code></td><td>NULL</td><td>no person acted (grant-request expiry only)</td></tr>
+  <tr><td><code>erased</code></td><td>NULL</td><td>a person acted, and their account was erased</td></tr>
+  <tr><td><code>unknown</code></td><td>NULL</td><td>history never recorded who (legacy rows, set by M2)</td></tr>
+  </tbody></table></div>
+  <p class="panel">The sole-admin block is gone: it existed only because reassignment needed another admin. Admin authority is the <code>ADMIN_USER_ID</code> list, not a column.</p>
+  <h3>The migration plan</h3>
+  <div class="panel scroll"><table><thead><tr><th>#</th><th>Change</th><th>Old app afterwards</th></tr></thead><tbody>
+  <tr><td>M1</td><td>graph mirror, write lease, generation (8A)</td><td>works</td></tr>
+  <tr><td>M2</td><td>actor attribution, <code>expired</code>, RESTRICT actor FKs</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M3</td><td>9 ownership keys, built CONCURRENTLY</td><td>works</td></tr>
+  <tr><td>M4</td><td>composite FKs, proposal owner backfilled</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M5</td><td>outcome CHECKs, dead column dropped, <code>registry_digest</code> rename</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M6</td><td>enum member removal by type swap</td><td>works · <b>separately authorized</b></td></tr>
+  <tr><td>M7</td><td>append-only triggers</td><td>breaks: deploy right after</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>An anomaly stops the release; it is never converted.</b> The negative rehearsal put a post into another user's folder: M4's preflight counted it and VALIDATE refused it. A delivery in a removed status made M6 raise.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run check</td><td><b>passed</b>: 0 errors (app 13,727 files; service worker 278)</td></tr>
+  <tr><td>bun run validate</td><td><b>passed</b>: 442 test files, 6,036 of 6,036 tests; evidence recorded from that run, every gate re-run clean. Two 8B gate failures were caught and fixed first</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b>: 5 ratchets within ceilings (route JS 526.7 / 530 KB)</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M7 verify 0; migrated <code>origin/main</code> = target schema; negative runs refuse as designed</td></tr>
+  <tr><td>Constraint suite</td><td><b>40 of 40</b>: invalid inserts and updates refused</td></tr>
+  <tr><td>test:neo4j (real engine, local shim)</td><td><b>21 of 21</b>; no Cypher changed in 8B</td></tr>
+  <tr><td>MCP conformance · mcp:bench</td><td><b>passed</b> · tools/list 2,653 tokens (ceiling 2,695)</td></tr>
+  <tr><td>Claude Code compat · browser lane</td><td>not re-run: stdio bundle byte-identical to 8A's; no client code changed</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Release procedure:</b> 7 steps in <code>release-checklist.md</code>, from read-only preflight to final closure. Rows 26, 28 and 30 close only on production evidence.</li>
+    <li><b>Decisions D-41 to D-48</b>, including the P-27 deferral (D-46) and the R-5 identity model (D-47; its implementation is 8C's).</li>
+    <li><b>Not done here:</b> proposal lifecycle CHECKs (P-17, with 8C's state machine), R-5's corpus and citation change, P-27.</li>
+    <li><b>Not run:</b> live Postgres and Neo4j, production preflights, the Aura transport, the RAG ingest, paid evaluation.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-stage8a"><section>
+  <div class="eyebrow">Stage 8A · security and privacy · corrected (5ea3c32)</div>
+  <h2>Retired content stops influencing retrieval the moment it is retired, and a log line says only what we own.</h2>
+  <p>R-1 is fixed on the branch.</p>
+  <ul>
+    <li>Every retirement path goes through one door, from REST, Desk unpin and Desk delete to account erasure.</li>
+    <li>The document and its chunks leave Postgres in one transaction, and the cleanup it owes Neo4j is recorded on the same row.</li>
+    <li>Graph reads exclude retired contributions until the cleanup is verified by read-back.</li>
+    <li>Removal is provenance-exact: a fact other documents also support stays, in the survivor's words.</li>
+  </ul>
+  <p>Row 26 now checks values as well as fields, and an AST gate holds the server tree with an empty allowance. R-3, A-1, S-4 and S-5 are fixed. <b>Nothing live was touched.</b> The production orphan count is <b>unknown</b> until you authorize a read-only inventory.</p>
+  <div class="grid">
+    <div class="panel stat"><b>9 of 9</b><span>retirement entry points through <code>retireDocuments</code></span></div>
+    <div class="panel stat"><b>10 / 10</b><span>real-Cypher rehearsal tests on a disposable local Neo4j 5.26</span></div>
+    <div class="panel stat"><b>52 → 0</b><span>raw error log sites; the gate's allowance is empty</span></div>
+    <div class="panel stat"><b>43</b><span>AI SDK error names listed (no regex), checked against the installed SDK</span></div>
+    <div class="panel stat"><b>4 → 1</b><span>credential lists, and constant-time compares</span></div>
+    <div class="panel stat"><b>82 + 3</b><span>Slice 8 findings and frontend debts, each with a disposition; 8B–8E planned, not started</span></div>
+  </div>
+  <h3>The retirement lifecycle</h3>
+  <div class="panel"><ol class="steps">
+    <li><b>Logical retirement</b>: one Postgres transaction tombstones the document, deletes its chunks and sets <code>graph_mirror = pending_removal</code>. From here, retrieval ignores it, even if Neo4j is down.</li>
+    <li><b>Durable obligation</b>: the open row, indexed. Retention keeps it while it is open.</li>
+    <li><b>Physical deletion</b>: four idempotent statements strip this document's contributions and rebuild shared facts.</li>
+    <li><b>Verified completion</b>: the read-back must be zero before the row reads <code>removed</code>.</li>
+    <li><b>Retry</b>: the daily <code>retrieval-graph-cleanup</code> job. A late graph write reopens the obligation.</li>
+  </ol></div>
+  <h3>What changed, by finding</h3>
+  <div class="panel scroll"><table><thead><tr><th>Finding</th><th>Was</th><th>Now</th><th>State</th></tr></thead><tbody>
+  <tr><td>R-1</td><td>only REST deleted the graph side</td><td>one door, durable obligation, provenance-exact removal, fail-closed erasure</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>R-3</td><td>pattern pages embedded with no registry digest</td><td>out of the docs corpus, refused at read time</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>Row 26</td><td>a code "of a closed shape", a context of word characters, frame-shaped lines</td><td>recognized codes, listed SDK types, owned identifiers, trusted frames, <code>toJSON</code> without message</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>A-1</td><td>any <code>{requiresApproval:true}</code> output proposed</td><td>only a server-issued request whose tool, call, actor and policy agree</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>S-4</td><td>4 compares, 3 with a length branch</td><td><code>secretsEqual</code>: digest first, no branch</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>S-5</td><td>4 credential lists; one cut "de[REDACTED]"</td><td>one list, two tiers</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>R-7</td><td>tier 3 ignored the corpus</td><td>seeds and chunk fetch scoped by source and liveness</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>P-4 to P-6</td><td>app-enforced ownership</td><td>reviewed: no untrusted writer, not critical</td><td><span class="pill low">scheduled 8B</span></td></tr>
+  </tbody></table></div>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run check (svelte-check, two gates)</td><td><b>passed</b>: 0 errors (app 13,719 files; service worker 278)</td></tr>
+  <tr><td>bun run validate</td><td><b>passed</b> (exit 0): 437 test files, 5,946 of 5,946 tests; registry, i18n, content and quality checks clean; evidence failing 0</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b> (exit 0): all 5 ratchets within ceilings (route JS 526.7 / 530 KB, total client JS 2,568.3 / 2,600 KB)</td></tr>
+  <tr><td>MCP conformance (dev server on :5173)</td><td><b>passed</b>: every protocol revision matches its baseline</td></tr>
+  <tr><td>mcp:bench / patterns:bench</td><td><b>passed</b>: tools/list 2,653 tokens (ceiling 2,695); patterns:bench all scenarios ok, recall 100</td></tr>
+  <tr><td>Claude Code compat kit</td><td><b>connected and called</b> in all 3 modes (connectivity only, no paid evaluation)</td></tr>
+  <tr><td>Browser lane (browser-interop-lab)</td><td><b>passed</b> (interop-lab.spec.ts, 1 of 1)</td></tr>
+  <tr><td>test:neo4j (disposable local Neo4j 5.26)</td><td><b>10 of 10 passed</b></td></tr>
+  <tr><td>Reconciliation rehearsal (local)</td><td>dry run, stale-digest refusal, apply, verify, idempotent re-run, interrupted resume</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>A mock is not Cypher.</b> The 16 PGlite tests of retirement and ingestion use a Neo4j fake: they prove the orchestration, meaning what is asked, recorded and retried. The Cypher ran on a real Neo4j 5.26 engine behind a local Query API shim. Aura's own endpoint, authentication and transport are unrehearsed until the first authorized inventory.</p>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Schema change:</b> enum <code>document_graph_mirror</code>, nullable <code>retrieval.document.graph_mirror</code> and a partial index. Additive, no backfill, rehearsed on PGlite only. It must be pushed before the deploy.</li>
+    <li><b>Production inventory:</b> <code>neo4j-reconcile.ts</code> dry run (read-only), then a sweep of the reviewed digest. Each needs its own authorization.</li>
+    <li><b>Stages 8B–8E:</b> the backlog, with scope, acceptance and what each needs, is in <code>stage-8a.md</code> §13.</li>
+    <li><b>Not run:</b> live Postgres and Neo4j, the Aura transport, the RAG ingest, the MCP Apps host, paid evaluation.</li>
+  </ul></div>
+</section></template>
 
 <template id="t-slice8"><section>
   <div class="eyebrow">Slice 8 · platform-wide semantic integrity · at the inventory and target-architecture checkpoint</div>
@@ -378,7 +495,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 is built and stopped at the inventory and target-architecture checkpoint; see <a href="#slice8">Slice 8 result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 is accepted, and Stage 8A is built and stopped at its checkpoint; see <a href="#stage8a">Stage 8A result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -588,7 +705,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

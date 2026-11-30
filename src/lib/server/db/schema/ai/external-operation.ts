@@ -16,8 +16,7 @@
  * remote operation is claimed to have happened exactly once — only to have been SENT at most once.
  */
 import { sql } from 'drizzle-orm';
-import { index, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
-import { user } from '../auth/_better-auth';
+import { foreignKey, index, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import { aiSchema } from './conversation';
 import { agentProposal } from './proposal';
 
@@ -46,13 +45,12 @@ export type ExternalOperationResultRecord = {
 export const agentExternalOperation = aiSchema.table(
 	'agent_external_operation',
 	{
-		proposalId: text('proposal_id')
-			.primaryKey()
-			.references(() => agentProposal.id, { onDelete: 'cascade' }),
-		/** The user who proposed it; only they may execute it. */
-		userId: text('user_id')
-			.notNull()
-			.references(() => user.id, { onDelete: 'cascade' }),
+		proposalId: text('proposal_id').primaryKey(),
+		/**
+		 * The user who proposed it; only they may execute it. The proposal's owner, held equal
+		 * by the composite FK `(proposal_id, user_id)` (P-6).
+		 */
+		userId: text('user_id').notNull(),
 		protocol: externalProtocolEnum('protocol').notNull(),
 		peerId: text('peer_id').notNull(),
 		/** The remote operation: MCP tool name, or A2A skill id. */
@@ -86,5 +84,10 @@ export const agentExternalOperation = aiSchema.table(
 			.on(table.claimedAt)
 			.where(sql`${table.status} IN ('claimed', 'dispatched')`),
 		index('agent_external_operation_user_idx').on(table.userId),
+		foreignKey({
+			name: 'agent_external_operation_proposal_owner_fk',
+			columns: [table.proposalId, table.userId],
+			foreignColumns: [agentProposal.id, agentProposal.userId],
+		}).onDelete('cascade'),
 	],
 );

@@ -65,7 +65,7 @@ export interface ProposalCardData {
 	id: string;
 	goal: string;
 	steps: ProposalCardStep[];
-	riskTier: 'low' | 'medium' | 'high';
+	riskTier: 'medium' | 'high';
 	status: ProposalStatus;
 	/** Present when the proposal approves one external operation instead of a desk plan. */
 	external?: ExternalOperationCard;

@@ -70,7 +70,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		ip,
 		headers: request.headers,
 		gateMs,
-		registryVersion: publicBuildInfo().patternRegistry,
+		registryDigest: publicBuildInfo().patternRegistry,
 		knownTool: (name) => EXPLORER_SURFACE_TOOL_NAMES.includes(name),
 		body: undefined,
 	});

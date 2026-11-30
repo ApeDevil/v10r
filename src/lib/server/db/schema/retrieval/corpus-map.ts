@@ -8,7 +8,7 @@
  * quota exhausted. `scripts/db/ingest-docs.ts` is its writer.
  */
 
-import { index, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { foreignKey, index, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth/_better-auth';
 import { collection } from './collection';
 import { retrievalSchema } from './embedding-model';
@@ -22,12 +22,19 @@ export const corpusMap = retrievalSchema.table(
 		userId: text('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
-		collectionId: text('collection_id')
-			.notNull()
-			.references(() => collection.id, { onDelete: 'cascade' }),
+		/** The owner's own collection: composite FK `(collection_id, user_id)`. */
+		collectionId: text('collection_id').notNull(),
 		title: text('title').notNull(),
 		body: text('body').notNull(),
 		builtAt: timestamp('built_at', { withTimezone: true }).notNull().defaultNow(),
 	},
-	(t) => [uniqueIndex('corpus_map_collection_uq').on(t.collectionId), index('corpus_map_user_idx').on(t.userId)],
+	(t) => [
+		uniqueIndex('corpus_map_collection_uq').on(t.collectionId),
+		index('corpus_map_user_idx').on(t.userId),
+		foreignKey({
+			name: 'corpus_map_collection_owner_fk',
+			columns: [t.collectionId, t.userId],
+			foreignColumns: [collection.id, collection.userId],
+		}).onDelete('cascade'),
+	],
 );

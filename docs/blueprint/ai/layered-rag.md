@@ -239,7 +239,7 @@ Every RAG graph read in `src/lib/server/graph/retrieval/queries.ts` is scoped `W
 
 ### Erasure (GDPR)
 
-| Function (`graph/rag/mutations.ts`) | Scope |
+| Function (`graph/retrieval/mutations.ts`) | Scope |
 |-------------------------------------|-------|
 | `deleteDocumentGraph(documentId, ownerId)` | One document's nodes, owner-scoped. |
 | `deleteUserGraph(ownerId)` | All of a user's nodes. |

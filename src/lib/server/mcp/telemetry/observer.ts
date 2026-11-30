@@ -74,7 +74,7 @@ export interface McpObserverContext {
 	/** Time spent in rate limiting + auth. `> 1000` means the limiter FAIL-OPENED. */
 	gateMs: number;
 	/** Version of the pattern registry that answered — the feedback-loop dimension. */
-	registryVersion: string;
+	registryDigest: string;
 	/** Registry membership test, for distinguishing the transport's two bare error results. */
 	knownTool: (name: string) => boolean;
 	/** The parsed JSON-RPC body, for reading `_meta.traceparent`. */
@@ -143,7 +143,7 @@ export function buildCallLogRow(
 		clientVersion: cap(observation.clientVersion, 32),
 		traceId: resolveTraceId(context.body, context.headers),
 		clientKey,
-		registryVersion: cap(context.registryVersion, 32) ?? 'unknown',
+		registryDigest: cap(context.registryDigest, 32) ?? 'unknown',
 		totalMs: Math.max(0, context.gateMs + observation.handleMs),
 		gateMs: Math.max(0, context.gateMs),
 		dispatchMs: stage === 'tool' ? Math.max(0, observation.handleMs) : null,
@@ -225,7 +225,7 @@ export function recordMcpGateRejection(context: McpObserverContext, reason: McpG
 			traceId: resolveTraceId(context.body, context.headers),
 			// No caller identifier on a rejection row — see the schema's key-scope CHECK.
 			clientKey: null,
-			registryVersion: cap(context.registryVersion, 32) ?? 'unknown',
+			registryDigest: cap(context.registryDigest, 32) ?? 'unknown',
 			totalMs: Math.max(0, context.gateMs),
 			gateMs: Math.max(0, context.gateMs),
 			dispatchMs: null,

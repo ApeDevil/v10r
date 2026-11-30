@@ -5,18 +5,21 @@
  * table references it with onDelete: 'cascade' (sessions, accounts, preferences,
  * conversations, desk, notification links, palettes, retrieval documents+chunks). Idempotent.
  *
- * FOUR tables do NOT cascade, and each is handled explicitly inside one transaction
- * before the user row goes — a bare DELETE raises 23503 → 500 for any user who ever
- * wrote a post, issued a grant, or commented:
+ * Some references do NOT cascade, and each is handled explicitly inside the final transaction
+ * before the user row goes (a bare DELETE would raise 23503):
  *
- * - `blog.post.author_id` (RESTRICT) → REASSIGNED to another configured admin.
- *   Published writing is not the erasing user's personal data alone; the article
- *   survives with a new owner.
- * - `auth.grant.granted_by` (RESTRICT) → REASSIGNED likewise. The grant is a record
- *   of an administrative act on a THIRD party's account; erasing it would revoke
- *   someone else's capability.
- * - `blog.comment.author_id` (RESTRICT — it does NOT cascade) → HARD-DELETED. A
- *   comment is the user's own speech under their own name, so Art 17 takes it.
+ * - **Historical actors are erased, never replaced** (Stage 8B, `actor-attribution.ts`). The
+ *   reference becomes NULL and its attribution `erased`: `blog.post.author_id`,
+ *   `blog.revision.author_id`, `auth.grant.granted_by` / `revoked_by`,
+ *   `auth.grant_request.resolved_by`. The FKs are RESTRICT, so a path that forgets one fails
+ *   instead of silently dropping who acted. No row is handed to another admin: that would
+ *   fabricate authorship and grant provenance. The post and the grant survive (a grant is an
+ *   act on a third party's account; published writing outlives its byline).
+ * - **Folder placements** whose folder is about to cascade away are moved to root first
+ *   (`desk.file`, `blog.asset`, and the erased author's posts). Each placement FK is a
+ *   composite `(folder_id, owner)` with NO ACTION, so a folder that still holds rows cannot go.
+ * - `blog.comment.author_id` (RESTRICT) → HARD-DELETED. A comment is the user's own speech
+ *   under their own name, so Art 17 takes it.
  *
  * Feedback splits by status (`eraseSubmitterFeedback`, docs/blueprint/feedback/
  *   request-driven-development.md §R.1): a row that never held engineering state CASCADES
@@ -27,10 +30,9 @@
  * Everything under `retrieval.*` (documents, chunks, collections, corpus maps) cascades
  * from the user row; a RESTRICT junction that once needed a pre-delete here is gone.
  *
- * Reassignment needs a destination. When the erasing user is the ONLY configured
- * admin there is nobody to hand the rows to, and silently deleting a third party's
- * grant is not an option — the erasure is refused with SoleAdminBlockedError
- * (surfaced as 409, not 500) until another admin is configured.
+ * No admin is needed for any of this, so erasing the only configured admin is allowed. Admin
+ * authority is the `ADMIN_USER_ID` list, not a column: erasing that account removes no data
+ * the others depend on, and the operator updates the list.
  *
  * Analytics splits across the two lanes, and they erase differently:
  * - `analytics.user_events` IS erased, automatically. Its `user_id` FK cascades,
@@ -58,7 +60,7 @@
  * 4. **Relational erasure** (one transaction, user row locked so no new document can reference
  *    it): a document that is or may become mirrored, or a write lease taken since the fence,
  *    means data could have reached the graph after the sweep, so the transaction aborts and the
- *    erasure is retried. Otherwise the reassignments and deletes below run and the user row goes.
+ *    erasure is retried. Otherwise the actor erasures and deletes below run and the user row goes.
  *
  * A stop after stage 1 is reported honestly (`ErasureIncompleteError`): the account still
  * exists, and documents, graph data or objects may already be gone. Retrying resumes safely.
@@ -66,12 +68,15 @@
 
 import { DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { eq } from 'drizzle-orm';
-import { getAdminUserIds } from '#lib/server/auth/admin-ids.ts';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { grant } from '#lib/server/db/schema/auth/grant.ts';
+import { grantRequest } from '#lib/server/db/schema/auth/grant-request.ts';
+import { asset } from '#lib/server/db/schema/blog/asset.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
 import { post } from '#lib/server/db/schema/blog/post.ts';
+import { revision } from '#lib/server/db/schema/blog/revision.ts';
+import { file as deskFile } from '#lib/server/db/schema/desk/file.ts';
 import { imageAsset } from '#lib/server/db/schema/showcase/image-metadata.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { eraseSubmitterFeedback } from '#lib/server/feedback/index.ts';
@@ -80,11 +85,6 @@ import { ownerGraphFootprintState, withdrawOwnerDocuments } from '#lib/server/re
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
 import { BUCKET, s3 } from '#lib/server/store/index.ts';
 
-/**
- * Erasure refused: the user is the only configured admin AND owns rows that must be
- * reassigned rather than destroyed. Thrown from inside the transaction, so nothing is
- * deleted. Call sites map this to 409 — it is a resolvable configuration state, not a bug.
- */
 /**
  * Erasure stopped before the account row was deleted: the graph could not be swept (or its
  * absence could not be established), an object delete failed, or a write may have landed after
@@ -101,17 +101,6 @@ export class ErasureIncompleteError extends Error {
 	) {
 		super(message);
 		this.name = 'ErasureIncompleteError';
-	}
-}
-
-export class SoleAdminBlockedError extends Error {
-	readonly code = 'sole_admin_blocked';
-
-	constructor(
-		message = 'Cannot erase the last configured admin while blog posts or grants reference them. Add another admin to ADMIN_USER_ID first.',
-	) {
-		super(message);
-		this.name = 'SoleAdminBlockedError';
 	}
 }
 
@@ -163,20 +152,7 @@ async function sweepUserObjects(userId: string): Promise<number> {
 	return failed;
 }
 
-/** Whether a post or a grant still names the user (two cheap existence probes). */
-async function referencesNeedingReassignment(conn: Pick<typeof db, 'select'>, userId: string): Promise<boolean> {
-	const [blockingPost] = await conn.select({ id: post.id }).from(post).where(eq(post.authorId, userId)).limit(1);
-	const [blockingGrant] = await conn.select({ id: grant.id }).from(grant).where(eq(grant.grantedBy, userId)).limit(1);
-	return Boolean(blockingPost || blockingGrant);
-}
-
 export async function deleteUserData(userId: string): Promise<void> {
-	// Never hand the rows to the user being erased — that would re-create the FK we are
-	// clearing. `find` also gives us the first-listed admin, the canonical system author.
-	const reassignTo = getAdminUserIds().find((id) => id !== userId) ?? null;
-	// Refuse before anything is touched; the transaction below checks again under lock.
-	if (!reassignTo && (await referencesNeedingReassignment(db, userId))) throw new SoleAdminBlockedError();
-
 	// 1. Withdrawal fence.
 	await withdrawOwnerDocuments(userId);
 
@@ -206,13 +182,22 @@ export async function deleteUserData(userId: string): Promise<void> {
 		const since = await ownerGraphFootprintState(userId, tx);
 		if (since.liveMirrored > 0 || since.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
 
-		if (reassignTo) {
-			await tx.update(post).set({ authorId: reassignTo }).where(eq(post.authorId, userId));
-			await tx.update(grant).set({ grantedBy: reassignTo }).where(eq(grant.grantedBy, userId));
-		} else {
-			// Sole (or unconfigured) admin: erasure is only legal if nothing references them.
-			if (await referencesNeedingReassignment(tx, userId)) throw new SoleAdminBlockedError();
-		}
+		// Historical actors: erased, never reassigned (no fabricated authorship or provenance).
+		await tx
+			.update(post)
+			.set({ authorId: null, authorAttribution: 'erased', folderId: null })
+			.where(eq(post.authorId, userId));
+		await tx.update(revision).set({ authorId: null, authorAttribution: 'erased' }).where(eq(revision.authorId, userId));
+		await tx.update(grant).set({ grantedBy: null, grantedByAttribution: 'erased' }).where(eq(grant.grantedBy, userId));
+		await tx.update(grant).set({ revokedBy: null, revokedByAttribution: 'erased' }).where(eq(grant.revokedBy, userId));
+		await tx
+			.update(grantRequest)
+			.set({ resolvedBy: null, resolvedByAttribution: 'erased' })
+			.where(eq(grantRequest.resolvedBy, userId));
+
+		// Placements in folders that are about to cascade away move to root (NO ACTION FKs).
+		await tx.update(asset).set({ folderId: null }).where(eq(asset.uploaderId, userId));
+		await tx.update(deskFile).set({ folderId: null }).where(eq(deskFile.userId, userId));
 
 		// Feedback first: in-development rows become shells that survive the cascade below.
 		await eraseSubmitterFeedback(tx, userId);

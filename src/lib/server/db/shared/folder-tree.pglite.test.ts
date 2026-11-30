@@ -16,7 +16,7 @@
  * real Postgres, and is unverified here.
  */
 import type { PGlite } from '@electric-sql/pglite';
-import { type SQL, sql } from 'drizzle-orm';
+import { eq, type SQL, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { rowsOf } from '#lib/server/db/rows.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
@@ -61,9 +61,9 @@ beforeEach(async () => {
 		{ id: 'f_grand', userId: USER_A, parentId: 'f_child', name: 'grand' },
 		{ id: 'f_sibling', userId: USER_A, parentId: null, name: 'sibling' },
 	]);
-	// B's folder parented under A's chain — the cross-tenant state the guards
-	// exist to contain (raw insert simulates the pre-guard bug).
-	await db.insert(postFolder).values([{ id: 'f_foreign', userId: USER_B, parentId: 'f_child', name: 'foreign' }]);
+	// B's own folder. Parenting it under A's chain was once representable (the guards contained
+	// it); the composite FK (parent_id, user_id) now refuses it at the database.
+	await db.insert(postFolder).values([{ id: 'f_foreign', userId: USER_B, parentId: null, name: 'foreign' }]);
 });
 
 describe('isCycleMove', () => {
@@ -88,10 +88,15 @@ describe('collectSubtreeIds', () => {
 		expect(ids.sort()).toEqual(['f_child', 'f_grand', 'f_root']);
 	});
 
-	it('never crosses tenants — a foreign folder parented inside the tree stays out', async () => {
+	it('never crosses tenants — the database refuses a foreign folder inside the tree', async () => {
+		await expect(
+			db.insert(postFolder).values({ id: 'f_intruder', userId: USER_B, parentId: 'f_child', name: 'intruder' }),
+		).rejects.toThrow();
+		await expect(
+			db.update(postFolder).set({ parentId: 'f_child' }).where(eq(postFolder.id, 'f_foreign')),
+		).rejects.toThrow();
 		const ids = await collectSubtreeIds(db, postFolder, 'f_child', USER_A);
 		expect(ids.sort()).toEqual(['f_child', 'f_grand']);
-		expect(ids).not.toContain('f_foreign');
 	});
 
 	it('returns empty for a folder the caller does not own', async () => {

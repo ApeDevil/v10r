@@ -6,30 +6,29 @@
  */
 
 import { type SQL, sql } from 'drizzle-orm';
-import { type AnyPgColumn, index, integer, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, foreignKey, index, integer, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { tsvector, vector } from './_custom-types';
 import { document } from './document';
 import { embeddingModel, retrievalSchema } from './embedding-model';
 
-// `sentence` is inert: `plan.ts` emits paragraph/section only and no row carries it. It stays in
-// the TYPE because drizzle-kit recreates an enum by rewriting the column as text — a full rewrite
-// of the 180 MB chunk table plus its HNSW index, which the Neon project's 512 MB cap refused
-// (push attempt 4, 2026-09-19). Dropping it is an ALTER TYPE for a day the table is small again.
+// `sentence` is inert: `plan.ts` emits paragraph/section only and no row carries it. It is KEPT
+// on purpose (Stage 8B, P-15 disposition): Postgres cannot drop an enum label in place, and any
+// type swap rewrites the 180 MB chunk table plus its HNSW index, which the Neon project's 512 MB
+// cap refused (push attempt 4, 2026-09-19). Revisit when the table is rebuilt anyway.
 export const chunkLevelEnum = retrievalSchema.enum('chunk_level', ['sentence', 'paragraph', 'section']);
 
 export const chunk = retrievalSchema.table(
 	'chunk',
 	{
 		id: text('id').primaryKey(),
-		documentId: text('document_id')
-			.notNull()
-			.references(() => document.id, { onDelete: 'cascade' }),
+		documentId: text('document_id').notNull(),
 		/**
 		 * Denormalized owner (copied from document.user_id at ingest). Lets vector
 		 * + full-text retrieval filter the chunk row DIRECTLY instead of JOINing to
 		 * document — which is what keeps the HNSW index usable (a join-side filter
 		 * forces a seq scan + sort). Invariant: deleted/errored docs have no chunks
 		 * (hard-deleted), so ownership is the only per-chunk gate retrieval needs.
+		 * Held equal to the document's owner by the composite FK `(document_id, user_id)`.
 		 */
 		userId: text('user_id').notNull(),
 		parentId: text('parent_id').references((): AnyPgColumn => chunk.id, { onDelete: 'cascade' }),
@@ -53,6 +52,11 @@ export const chunk = retrievalSchema.table(
 	},
 	(table) => [
 		index('chunk_document_idx').on(table.documentId),
+		foreignKey({
+			name: 'chunk_document_owner_fk',
+			columns: [table.documentId, table.userId],
+			foreignColumns: [document.id, document.userId],
+		}).onDelete('cascade'),
 		index('chunk_user_idx').on(table.userId),
 		index('chunk_parent_idx').on(table.parentId),
 		index('chunk_doc_level_pos_idx').on(table.documentId, table.level, table.position),

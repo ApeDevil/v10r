@@ -62,6 +62,8 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [slice-4-plans.md](./slice-4-plans.md) | Slice 4: before and after plans for every benchmark scenario, and the fresh plans (generated from the result files) |
 | [stage-8a.md](./stage-8a.md) | Stage 8A: R-1 lifecycle, schema change for review, R-3, row 26 value checks and gate, A-1, S-4/S-5, P-4–P-6 review, verification, dispositions of every Slice 8 finding, the 8B–8E backlog |
 | [neo4j-reconciliation.md](./neo4j-reconciliation.md) | Stage 8A: the R-1 retrieval graph reconciliation procedure (inventory, dry run, digest-bound apply, verification, recovery) and its local rehearsal |
+| [stage-8b.md](./stage-8b.md) | Stage 8B: 8A corrections, persistence ontology map, erased actors and actor attribution, composite constraints, vocabularies, retention coverage, append-only, P-15, P-27, R-5/R-10 identity, validation, limits |
+| [migration-manifest.md](./migration-manifest.md) | Stage 8A + 8B: one migration plan (M1–M7) with deltas, preflights, conversions, locks, recovery, release order and the rehearsal record |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |
 | [presentation.html](./presentation.html) | H. Interactive review presentation (self-contained) |
 

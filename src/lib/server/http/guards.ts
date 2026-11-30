@@ -110,7 +110,7 @@ export function guardApiAdmin(locals: App.Locals): ApiGuardResult {
 // confirm the row exists to someone who cannot see it.
 
 /** Verify the authenticated user owns the post (or is admin). */
-export function guardPostOwnership<T extends { authorId: string }>(
+export function guardPostOwnership<T extends { authorId: string | null }>(
 	post: T | null | undefined,
 	user: { id: string; email: string },
 ): { error: Response } | { post: T } {
