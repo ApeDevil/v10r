@@ -31,6 +31,9 @@ const fake = {
 	duringSweep: null as null | (() => Promise<void>),
 	sweeps: 0,
 	objectFails: false,
+	/** Runs inside the object sweep: an upload committing meanwhile. */
+	duringObjectDelete: null as null | (() => Promise<void>),
+	deletedKeys: [] as string[],
 };
 vi.mock('#lib/server/graph/index.ts', async (importOriginal) => ({
 	...(await importOriginal<typeof import('#lib/server/graph/index.ts')>()),
@@ -43,8 +46,12 @@ vi.mock('#lib/server/graph/index.ts', async (importOriginal) => ({
 }));
 vi.mock('#lib/server/store/index.ts', () => ({ s3: null, BUCKET: '' }));
 vi.mock('#lib/server/store/image.ts', () => ({
-	deleteImagemetaObject: async () => {
+	deleteImagemetaObject: async (key: string) => {
 		if (fake.objectFails) throw new Error('R2 down');
+		fake.deletedKeys.push(key);
+		const during = fake.duringObjectDelete;
+		fake.duringObjectDelete = null;
+		await during?.();
 	},
 }));
 
@@ -74,7 +81,15 @@ const liveDocs = async () =>
 beforeEach(async () => {
 	await db.delete(user);
 	await db.insert(user).values({ id: ERASED, name: 'Erased', email: 'erased@example.com' });
-	Object.assign(fake, { configured: true, graphDown: false, duringSweep: null, sweeps: 0, objectFails: false });
+	Object.assign(fake, {
+		configured: true,
+		graphDown: false,
+		duringSweep: null,
+		sweeps: 0,
+		objectFails: false,
+		duringObjectDelete: null,
+		deletedKeys: [],
+	});
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
 
@@ -131,6 +146,42 @@ describe('every stop is honest and retryable', () => {
 		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'write_in_flight' });
 		expect(fake.sweeps).toBe(0);
 		expect(await accountExists()).toBe(true);
+	});
+
+	it('an expired lease is not proof the write stopped: within the settle margin the erasure waits', async () => {
+		// The lease ended a minute ago; the remote statement may still commit (8C, R-1 review).
+		await seedDoc('doc_x', { graphMirror: 'writing', graphWriteLeaseUntil: new Date(Date.now() - 60_000) });
+		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'write_in_flight' });
+		expect(fake.sweeps).toBe(0);
+		expect(await accountExists()).toBe(true);
+	});
+
+	it('a lease that ended beyond the settle margin no longer holds the erasure', async () => {
+		const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
+		await seedDoc('doc_old', {
+			graphMirror: 'writing',
+			graphWriteLeaseUntil: new Date(Date.now() - GRAPH_WRITE_SETTLE_MS - 60_000),
+		});
+		await deleteUserData(ERASED);
+		expect(fake.sweeps).toBe(1);
+		expect(await accountExists()).toBe(false);
+	});
+
+	it('an object stored after the sweep aborts the final transaction; the retry deletes it', async () => {
+		await db
+			.insert(imageAsset)
+			.values({ userId: ERASED, storageKey: 'images/k1', mimeType: 'image/webp', fileSize: 1 });
+		fake.duringObjectDelete = async () => {
+			await db
+				.insert(imageAsset)
+				.values({ userId: ERASED, storageKey: 'images/k2', mimeType: 'image/webp', fileSize: 1 });
+		};
+		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'objects' });
+		expect(await accountExists()).toBe(true);
+		expect((await db.select().from(imageAsset)).map((r) => r.storageKey).sort()).toEqual(['images/k1', 'images/k2']);
+		await deleteUserData(ERASED);
+		expect(fake.deletedKeys).toContain('images/k2');
+		expect(await accountExists()).toBe(false);
 	});
 
 	it('a document that arrives after the fence aborts the final transaction; the retry fences it too', async () => {

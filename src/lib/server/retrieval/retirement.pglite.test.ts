@@ -292,22 +292,30 @@ describe('the write fence: no observation settles a write it did not see', () =>
 		graph.down = true;
 		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
 		graph.down = false;
-		const [observed] = await listPendingGraphCleanups(10);
+		const [observed] = await listPendingGraphCleanups(10, 0);
 		expect(observed).toMatchObject({ id: 'doc_a', writeLeased: false });
 		// A write outcome lands between this worker's observation and its close.
 		await recordGraphMirror('doc_a', 'written');
-		expect(await closeGraphCleanup('doc_a', observed?.generation ?? -1)).toBe(false);
+		expect(await closeGraphCleanup('doc_a', observed?.generation ?? -1, 0)).toBe(false);
 		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
 	});
 
-	it('a crashed writer’s lease expires, and only then can the obligation close', async () => {
+	it('a crashed writer’s lease expires and its settle margin passes, and only then can the obligation close', async () => {
+		const { GRAPH_WRITE_SETTLE_MS } = await import('#lib/server/retrieval-shared/graph-write-config.ts');
 		await seed('doc_a', { graphMirror: 'writing' });
 		await claimGraphWrite('doc_a', 60_000);
 		await retireDocuments({ ownerId: OWNER, documentId: 'doc_a' });
 		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		// Expired, but its last statement may still commit: not settled yet.
 		await db
 			.update(document)
 			.set({ graphWriteLeaseUntil: new Date(Date.now() - 1000) })
+			.where(eq(document.id, 'doc_a'));
+		await settleGraphCleanups();
+		expect((await row('doc_a'))?.graphMirror).toBe('pending_removal');
+		await db
+			.update(document)
+			.set({ graphWriteLeaseUntil: new Date(Date.now() - GRAPH_WRITE_SETTLE_MS - 1000) })
 			.where(eq(document.id, 'doc_a'));
 		expect(await settleGraphCleanups()).toBe(1);
 		expect((await row('doc_a'))?.graphMirror).toBe('removed');

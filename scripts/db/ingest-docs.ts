@@ -53,7 +53,6 @@ import {
 } from '../../src/lib/server/docs/doc-filter';
 import { buildOverviewBody } from '../../src/lib/server/docs/overview-body';
 import { chunkingInput, planChunks } from '../../src/lib/server/retrieval/plan';
-import { PROJECT_DOCS_COLLECTION_ID, SYSTEM_DOCS_USER_ID } from '../../src/lib/server/retrieval-shared/corpus-identity';
 import {
 	CHUNK_OVERLAP,
 	EMBEDDING_DIMENSIONS,
@@ -63,6 +62,7 @@ import {
 	PARAGRAPH_CHUNK_TARGET,
 	SECTION_CHUNK_TARGET,
 } from '../../src/lib/server/retrieval-shared/embed-config';
+import { PROJECT_DOCS_COLLECTION_ID, SYSTEM_DOCS_USER_ID } from '../../src/lib/server/retrieval-shared/index';
 import { tryParseKeyRing } from '../../src/lib/server/security/aes-gcm';
 
 neonConfig.poolQueryViaFetch = true;

@@ -15,7 +15,7 @@ export {
 	PATTERN_PAGES_DOCS_PATH,
 	PROJECT_DOCS_COLLECTION_ID,
 	SYSTEM_DOCS_USER_ID,
-} from '../retrieval-shared/corpus-identity';
+} from '../retrieval-shared/index';
 
 /**
  * Corpora mirrored into Neo4j. A graph representation needs a consumer: tier 3 and the graph
@@ -28,9 +28,10 @@ export const GRAPH_CORPORA = ['upload', 'web', 'text', 'api'] as const satisfies
 
 /**
  * How long a claimed graph write may run (the write lease, `graph_write_lease_until`). Longer
- * than any one write phase can take (each Neo4j statement times out at 30 s, a phase runs a
- * handful) and than a serverless function may live, so a writer that still holds its lease is
- * the only one that can still write. A cleanup never closes an obligation under a live lease.
+ * than any one write phase can take (each Neo4j request is abandoned by the client at 30 s, a
+ * phase runs a handful) and than a serverless function may live. Its end is not proof the write
+ * stopped: the client abandons a request, the server's transaction runs on, so every "no writer
+ * can still write" decision also waits out `GRAPH_WRITE_SETTLE_MS` (`db/retrieval/mutations.ts`).
  */
 export const GRAPH_WRITE_LEASE_MS = 10 * 60_000;
 

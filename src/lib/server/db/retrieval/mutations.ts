@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { chunk, document } from '../schema/retrieval';
 
@@ -97,6 +97,14 @@ export async function liveDocumentOwner(documentId: string): Promise<{ ownerId: 
 }
 
 /**
+ * True while a document's graph write may still land: its lease, plus the settle margin the
+ * caller names (`GRAPH_WRITE_SETTLE_MS`, `retrieval-shared/graph-write.ts`) — a lease's end is
+ * not proof the remote statement stopped.
+ */
+export const graphWriteMayLand = (settleMs: number) =>
+	sql<boolean>`coalesce(${document.graphWriteLeaseUntil} + make_interval(secs => ${settleMs / 1000}) >= now(), false)`;
+
+/**
  * Claim the right to write a document's graph for one write phase: only a LIVE document in
  * `writing` can be claimed. The claim takes the write lease and bumps the generation. Returns
  * false when the document was retired meanwhile: the writer then writes nothing more.
@@ -164,7 +172,7 @@ export async function recordGraphMirror(documentId: string, outcome: 'written' |
  * anything moved since the observation (a write landed, a claim was taken, another worker
  * settled it): the obligation then stays as it is and a later cleanup observes it afresh.
  */
-export async function closeGraphCleanup(documentId: string, generation: number): Promise<boolean> {
+export async function closeGraphCleanup(documentId: string, generation: number, settleMs: number): Promise<boolean> {
 	const rows = await db
 		.update(document)
 		// An expired lease (a crashed writer) is cleared with it: a closed obligation has no writer.
@@ -174,24 +182,27 @@ export async function closeGraphCleanup(documentId: string, generation: number):
 				eq(document.id, documentId),
 				eq(document.graphMirror, 'pending_removal'),
 				eq(document.graphGeneration, generation),
-				or(isNull(document.graphWriteLeaseUntil), lt(document.graphWriteLeaseUntil, sql`now()`)),
+				sql`NOT ${graphWriteMayLand(settleMs)}`,
 			),
 		)
 		.returning({ id: document.id });
 	return rows.length > 0;
 }
 
-const obligationFields = {
+const obligationFields = (settleMs: number) => ({
 	id: document.id,
 	ownerId: document.userId,
 	generation: document.graphGeneration,
-	writeLeased: sql<boolean>`coalesce(${document.graphWriteLeaseUntil} >= now(), false)`,
-};
+	writeLeased: graphWriteMayLand(settleMs),
+});
 
 /** One document's open obligation as observed now, or null when none is open. */
-export async function observeGraphCleanup(documentId: string): Promise<GraphCleanupObligation | null> {
+export async function observeGraphCleanup(
+	documentId: string,
+	settleMs: number,
+): Promise<GraphCleanupObligation | null> {
 	const [row] = await db
-		.select(obligationFields)
+		.select(obligationFields(settleMs))
 		.from(document)
 		.where(and(eq(document.id, documentId), eq(document.graphMirror, 'pending_removal')))
 		.limit(1);
@@ -199,9 +210,9 @@ export async function observeGraphCleanup(documentId: string): Promise<GraphClea
 }
 
 /** Open graph cleanup obligations, oldest retirement first, as observed now. */
-export async function listPendingGraphCleanups(limit: number): Promise<GraphCleanupObligation[]> {
+export async function listPendingGraphCleanups(limit: number, settleMs: number): Promise<GraphCleanupObligation[]> {
 	return db
-		.select(obligationFields)
+		.select(obligationFields(settleMs))
 		.from(document)
 		.where(eq(document.graphMirror, 'pending_removal'))
 		.orderBy(document.deletedAt)

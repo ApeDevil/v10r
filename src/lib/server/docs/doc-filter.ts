@@ -39,7 +39,7 @@ export function isBlocked(sourcePath: string, extra?: ReadonlySet<string>): bool
 }
 
 /** The public docs sections, in `/docs/<section>/…` order. */
-export const DOCS_SECTIONS: readonly DocSection[] = ['foundation', 'blueprint', 'stack', 'pattern-library'];
+const PUBLIC_SECTIONS: readonly DocSection[] = ['foundation', 'blueprint', 'stack', 'pattern-library'];
 
 /**
  * Sections generated from another authority. They render at /docs but never enter the
@@ -56,7 +56,7 @@ export const GENERATED_DOCS_SECTIONS: ReadonlySet<DocSection> = new Set(['patter
 export function docsRoute(sourcePath: string): { section: DocSection; slug: string; path: string } | null {
 	const parts = sourcePath.split('/');
 	if (parts[0] !== 'docs') return null;
-	const section = DOCS_SECTIONS.find((s) => s === parts[1]);
+	const section = PUBLIC_SECTIONS.find((s) => s === parts[1]);
 	if (!section) return null;
 	const fileBase = parts[parts.length - 1].replace(/\.md$/, '');
 	// Blueprint keeps its folder structure; every other section is flat.

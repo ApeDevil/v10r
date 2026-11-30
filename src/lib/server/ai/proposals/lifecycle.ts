@@ -35,8 +35,7 @@ import {
 	rejectProposal,
 } from '#lib/server/db/ai/proposals.ts';
 import type { ApproveExternalOptions, ExternalOperationActor } from '#lib/server/external-operations/index.ts';
-import type { ProposalOutcome } from '#lib/types/ai-proposal.ts';
-import type { ProposalStatus } from '#lib/types/db-enums.ts';
+import type { ProposalAnswer, ProposalRefusal } from '#lib/types/ai-proposal.ts';
 import { executeProposal } from './execute-proposal';
 import {
 	type ApproveExternalProposalDeps,
@@ -45,27 +44,6 @@ import {
 } from './external-approval';
 import { proposalOutcome } from './proposal-outcome';
 import { revertProposal } from './revert-proposal';
-
-/** Why a lifecycle request was refused. Adapters translate; nothing else decides. */
-export type ProposalRefusal =
-	/** No such proposal, or not the caller's (indistinguishable on purpose). */
-	| { reason: 'not_found' }
-	/** The consent window closed before approval or before the execution claim. */
-	| { reason: 'expired' }
-	/** The proposal moved on while the request ran; reload. */
-	| { reason: 'state_changed' }
-	/** Already terminal: it cannot run (or be denied) now. */
-	| { reason: 'terminal'; status: ProposalStatus }
-	/** An external disclosure quotes read content and the request did not authorize it. */
-	| { reason: 'quoted_content_unauthorized' }
-	/** The plan ran before undo was recorded: reverting it would claim success and undo nothing. */
-	| { reason: 'revert_unavailable' };
-
-export type ProposalAnswer =
-	| { kind: 'outcome'; outcome: ProposalOutcome }
-	/** Another request holds the execution claim; the receipts so far are in the outcome. */
-	| { kind: 'in_flight'; outcome?: ProposalOutcome }
-	| ({ kind: 'refused' } & ProposalRefusal);
 
 const refused = (refusal: ProposalRefusal): ProposalAnswer => ({ kind: 'refused', ...refusal });
 

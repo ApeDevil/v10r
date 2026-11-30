@@ -1,6 +1,7 @@
 import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { corpusMap, document } from '../schema/retrieval';
+import { graphWriteMayLand } from './mutations';
 
 /** List documents for a user (active only, newest first). */
 export async function listDocuments(userId: string, offset = 0, limit = 50) {
@@ -193,18 +194,20 @@ export async function countCorpusMaps(ownerIds: string[], collectionId: string):
  * What Postgres knows about one owner's graph data, for account erasure:
  * - `mayHaveGraphData`: a document whose mirror is not `skipped` or `removed` (legacy null
  *   included: unknown is not none);
- * - `writesInFlight`: documents whose graph write lease has not expired;
+ * - `writesInFlight`: documents whose graph write may still land (lease plus `settleMs`);
  * - `liveMirrored`: live documents that are, or may become, mirrored.
  */
-export async function ownerGraphFootprintState(
+export async function graphFootprintStateWithin(
 	ownerId: string,
+	/** How long after its lease a write may still land (`GRAPH_WRITE_SETTLE_MS`). */
+	settleMs: number,
 	/** A transaction to read in (erasure's final check runs under the account lock). */
 	conn: Pick<typeof db, 'select'> = db,
 ): Promise<{ mayHaveGraphData: boolean; writesInFlight: number; liveMirrored: number }> {
 	const [row] = await conn
 		.select({
 			mayHaveGraphData: sql<boolean>`coalesce(bool_or(${document.graphMirror} IS NULL OR ${document.graphMirror} NOT IN ('skipped', 'removed')), false)`,
-			writesInFlight: sql<number>`count(*) FILTER (WHERE ${document.graphWriteLeaseUntil} >= now())`.mapWith(Number),
+			writesInFlight: sql<number>`count(*) FILTER (WHERE ${graphWriteMayLand(settleMs)})`.mapWith(Number),
 			liveMirrored:
 				sql<number>`count(*) FILTER (WHERE ${document.deletedAt} IS NULL AND (${document.graphMirror} IS NULL OR ${document.graphMirror} <> 'skipped'))`.mapWith(
 					Number,

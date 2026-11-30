@@ -429,7 +429,7 @@ const KNOWN_ENV_IMPORTS: readonly string[] = [
 ];
 
 /**
- * Four domains still have no `index.ts` at all — `docs`, `mcp`, `retrieval-shared`, `test` — so for those the rule is not merely broken but unfollowable, and giving them a
+ * Three domains still have no `index.ts` at all — `docs`, `mcp`, `test` — so for those the rule is not merely broken but unfollowable, and giving them a
  * public surface is the next step. Four of the original nine are done: `schemas` and `style`
  * gained barrels, `branding` was absorbed into `style`, and `security` gained one when the
  * pairing cookie became its fourth caller — which retired four entries from this list.
@@ -453,7 +453,6 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/auth/grant-requests.ts -> admin/audit',
 	'src/lib/server/auth/grants.ts -> admin/audit',
 	'src/lib/server/blog/comments/mutations.ts -> admin/audit',
-	'src/lib/server/cache/admin/mutations.ts -> admin/announcements',
 	'src/lib/server/cache/admin/queries.ts -> admin/announcements',
 	'src/lib/server/cache/admin/queries.ts -> monitoring/upstash',
 	'src/lib/server/content/push.ts -> auth/admin-ids',

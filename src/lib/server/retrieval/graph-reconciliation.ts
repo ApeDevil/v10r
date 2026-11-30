@@ -17,6 +17,7 @@
  * reports what it finds per category. The digest binds the reviewed plan; it does not make the
  * two stores one atomic snapshot.
  */
+import { GRAPH_WRITE_SETTLE_MS } from '../retrieval-shared/graph-write-config';
 
 /** One Postgres document, metadata only (no title, no content). */
 export interface PostgresDocument {
@@ -27,7 +28,7 @@ export interface PostgresDocument {
 	status: string;
 	/** NULL: a legacy row, or a schema before M1 — unknown, treated as possibly mirrored. */
 	graphMirror: string | null;
-	/** A graph write lease that has not expired. NULL: the schema predates leases (pre-M1), unknown. */
+	/** A graph write that may still land (its lease plus the settle margin). NULL: pre-M1, unknown. */
 	writeLeased: boolean | null;
 	totalTokens: number;
 }
@@ -404,7 +405,7 @@ export function inventorySchema(columns: number): InventorySchema {
 export const POSTGRES_INVENTORY_STATEMENTS: Record<InventorySchema, string> = {
 	m1: `SELECT id, user_id AS "ownerId", source::text AS source,
 	(deleted_at IS NULL) AS live, status::text AS status, graph_mirror::text AS "graphMirror",
-	coalesce(graph_write_lease_until >= now(), false) AS "writeLeased", total_tokens AS "totalTokens"
+	coalesce(graph_write_lease_until + make_interval(secs => ${GRAPH_WRITE_SETTLE_MS / 1000}) >= now(), false) AS "writeLeased", total_tokens AS "totalTokens"
 	FROM retrieval.document`,
 	// Before M1: the same metadata; mirror state and write lease do not exist, so both are unknown.
 	'pre-m1': `SELECT id, user_id AS "ownerId", source::text AS source,

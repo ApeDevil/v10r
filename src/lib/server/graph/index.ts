@@ -115,4 +115,5 @@ export { Neo4jError } from './errors';
 // The retrieval graph's statements, reached by other domains only through this barrel.
 export * from './retrieval/mutations';
 export * from './retrieval/queries';
+export * from './schema';
 export * from './types';

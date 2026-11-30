@@ -27,6 +27,7 @@
  * withdrawal fence of account erasure (`privacy/mutations.ts`), which then sweeps the owner's
  * whole graph.
  */
+
 import {
 	closeGraphCleanup,
 	type GraphCleanupObligation,
@@ -37,8 +38,10 @@ import {
 	type RetirementTarget,
 	retireDocumentRows,
 } from '#lib/server/db/retrieval/mutations.ts';
+import { graphFootprintStateWithin } from '#lib/server/db/retrieval/queries.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { deleteDocumentGraph, documentGraphRemains } from '#lib/server/graph/index.ts';
+import { GRAPH_WRITE_SETTLE_MS } from '../retrieval-shared/graph-write-config';
 
 export type { RetirementTarget } from '#lib/server/db/retrieval/mutations.ts';
 
@@ -70,8 +73,9 @@ export async function withdrawOwnerDocuments(ownerId: string): Promise<number> {
 	return (await retireDocumentRows({ ownerId, everything: true })).length;
 }
 
-/** What Postgres knows about the owner's graph data (erasure preflight and final check). */
-export { ownerGraphFootprintState } from '#lib/server/db/retrieval/queries.ts';
+/** What Postgres knows about one owner's graph data, with the settle margin applied (erasure preflight and final check). */
+export const ownerGraphFootprintState = (ownerId: string, conn?: Parameters<typeof graphFootprintStateWithin>[2]) =>
+	graphFootprintStateWithin(ownerId, GRAPH_WRITE_SETTLE_MS, conn);
 
 /** The admin door: retire one live document of any owner. Returns its title, or null. */
 export async function retireDocumentAsAdmin(documentId: string): Promise<{ title: string } | null> {
@@ -95,7 +99,7 @@ async function settleRetired(rows: readonly RetiredRow[]): Promise<void> {
 export async function settleGraphCleanup(documentId: string): Promise<GraphCleanupOutcome> {
 	let observed: GraphCleanupObligation | null;
 	try {
-		observed = await observeGraphCleanup(documentId);
+		observed = await observeGraphCleanup(documentId, GRAPH_WRITE_SETTLE_MS);
 	} catch (err) {
 		console.warn(`[retrieval:retire] graph cleanup deferred ${describeFailure(err, { documentId })}`);
 		return 'pending';
@@ -118,7 +122,7 @@ async function settleObserved(observed: GraphCleanupObligation): Promise<GraphCl
 			);
 			return 'pending';
 		}
-		return (await closeGraphCleanup(documentId, observed.generation)) ? 'removed' : 'pending';
+		return (await closeGraphCleanup(documentId, observed.generation, GRAPH_WRITE_SETTLE_MS)) ? 'removed' : 'pending';
 	} catch (err) {
 		console.warn(`[retrieval:retire] graph cleanup deferred ${describeFailure(err, { documentId })}`);
 		return 'pending';
@@ -131,7 +135,7 @@ async function settleObserved(observed: GraphCleanupObligation): Promise<GraphCl
  */
 export async function settleGraphCleanups(limit = 200): Promise<number> {
 	let closed = 0;
-	for (const observed of await listPendingGraphCleanups(limit)) {
+	for (const observed of await listPendingGraphCleanups(limit, GRAPH_WRITE_SETTLE_MS)) {
 		if ((await settleObserved(observed)) === 'removed') closed++;
 	}
 	return closed;

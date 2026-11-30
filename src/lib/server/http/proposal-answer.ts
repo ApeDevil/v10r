@@ -3,8 +3,7 @@
  * table per door, so a refusal reads the same wherever it is raised and no route decides a
  * transition. Codes are the client contract (`proposal_<status>`, `proposal_expired`, …).
  */
-import type { ProposalAnswer } from '#lib/server/ai/proposals/lifecycle.ts';
-import type { ProposalOutcome } from '#lib/types/ai-proposal.ts';
+import type { ProposalAnswer, ProposalOutcome } from '#lib/types/ai-proposal.ts';
 import { apiError, apiOk } from './response';
 
 export type ProposalDoor = 'approve' | 'reject' | 'revert' | 'read';

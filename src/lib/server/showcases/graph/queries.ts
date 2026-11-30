@@ -1,6 +1,5 @@
 import type { Neo4jNodeRecord, Neo4jRelRecord } from '#lib/server/graph/index.ts';
-import { cypher, toKnowledgeData } from '#lib/server/graph/index.ts';
-import { graphLabels } from '#lib/server/graph/schema.ts';
+import { cypher, graphLabels, toKnowledgeData } from '#lib/server/graph/index.ts';
 import type { KnowledgeData } from '#lib/types/knowledge.ts';
 
 // This Neo4j instance is SHARED: alongside the public "Tech Stack" demo graph it

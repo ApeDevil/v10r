@@ -111,14 +111,17 @@ export class ErasureIncompleteError extends Error {
  * the rows are gone the storage keys are unrecoverable and every object is
  * orphaned in the bucket forever — erasure that leaves the actual images behind.
  *
- * Returns how many deletes failed. Erasure stops on any failure (the keys live only in the rows
- * the final step deletes), so a retry can still find and delete them.
+ * Returns how many deletes failed and which image keys were deleted. Erasure stops on any
+ * failure (the keys live only in the rows the final step deletes), so a retry can still find and
+ * delete them; and the final step refuses to delete a row whose object this sweep did not
+ * delete (an upload that committed after the sweep), so its key is never lost either.
  *
  * Blog assets are deliberately NOT swept — `blog.asset.uploader_id` is
  * `SET NULL`, so those rows outlive the uploader by design.
  */
-async function sweepUserObjects(userId: string): Promise<number> {
+async function sweepUserObjects(userId: string): Promise<{ failed: number; swept: Set<string> }> {
 	let failed = 0;
+	const swept = new Set<string>();
 	try {
 		const rows = await db
 			.select({ storageKey: imageAsset.storageKey })
@@ -128,6 +131,7 @@ async function sweepUserObjects(userId: string): Promise<number> {
 		for (const { storageKey } of rows) {
 			try {
 				await deleteImagemetaObject(storageKey);
+				swept.add(storageKey);
 			} catch (err) {
 				failed++;
 				console.error(`[privacy] R2 image delete failed ${describeFailure(err, { storageKey })}`);
@@ -149,7 +153,7 @@ async function sweepUserObjects(userId: string): Promise<number> {
 		failed++;
 		console.error(`[privacy] R2 avatar delete failed ${describeFailure(err)}`);
 	}
-	return failed;
+	return { failed, swept };
 }
 
 export async function deleteUserData(userId: string): Promise<void> {
@@ -172,7 +176,8 @@ export async function deleteUserData(userId: string): Promise<void> {
 	}
 
 	// 3. Object sweep. Order matters: object keys live in rows that the cascade is about to erase.
-	if ((await sweepUserObjects(userId)) > 0) throw new ErasureIncompleteError('objects');
+	const objects = await sweepUserObjects(userId);
+	if (objects.failed > 0) throw new ErasureIncompleteError('objects');
 
 	// 4. Relational erasure.
 	await db.transaction(async (tx) => {
@@ -181,6 +186,12 @@ export async function deleteUserData(userId: string): Promise<void> {
 		await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
 		const since = await ownerGraphFootprintState(userId, tx);
 		if (since.liveMirrored > 0 || since.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
+		// An object stored after the sweep: its row would cascade away below and its key with it.
+		const stored = await tx
+			.select({ storageKey: imageAsset.storageKey })
+			.from(imageAsset)
+			.where(eq(imageAsset.userId, userId));
+		if (stored.some(({ storageKey }) => !objects.swept.has(storageKey))) throw new ErasureIncompleteError('objects');
 
 		// Historical actors: erased, never reassigned (no fabricated authorship or provenance).
 		await tx

@@ -1,5 +1,4 @@
-import { cypher } from '#lib/server/graph/index.ts';
-import { graphLabels } from '#lib/server/graph/schema.ts';
+import { cypher, graphLabels } from '#lib/server/graph/index.ts';
 import { ensureConstraints } from './constraints';
 
 /**
