@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { reportServerError } from './error-report';
 
 const event = (routeId: string | null, pathname = '/x') =>
-	({ route: { id: routeId }, url: new URL(`https://v10r.test${pathname}`) }) as unknown as RequestEvent;
+	({
+		route: { id: routeId },
+		url: new URL(`https://v10r.test${pathname}`),
+		locals: { requestId: 'req-1' },
+	}) as unknown as RequestEvent;
 
 describe('reportServerError', () => {
 	const log = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -18,7 +22,12 @@ describe('reportServerError', () => {
 		const raw = String(log.mock.calls[0]?.[0]);
 		expect(raw).not.toContain(sentinel);
 		const line = JSON.parse(raw);
-		expect(line).toMatchObject({ status: 500, route: '/blog', error: { type: 'Error', causes: ['Error'] } });
+		expect(line).toMatchObject({
+			status: 500,
+			requestId: 'req-1',
+			route: '/blog',
+			error: { type: 'Error', causes: ['Error'] },
+		});
 		expect(line.stack).toMatch(/^\s+at /);
 		expect(line.errorId).toBe((result as { errorId: string }).errorId);
 	});

@@ -153,6 +153,8 @@ export interface ChatInput {
 	locale?: Locale;
 	/** Auth ceiling for catalog visibility (server-derived via `isAdmin()` — never a DB column). */
 	authCeiling?: ActorRole | null;
+	/** The request's id from the hook (`locals.requestId`, S-11); minted here only outside a request. */
+	requestId?: string;
 	/**
 	 * Site-awareness (chatbot only): the page the user is asking from, ALREADY resolved
 	 * server-side at the route boundary (`resolvePageContext`) to trusted catalog metadata.
@@ -429,7 +431,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	// The assistant row's id is minted here so the same id opens the client message (`start`
 	// frame), keys the persisted row and keys the turn trace every `model_call` points at.
 	const assistantMsgId = crypto.randomUUID();
-	const requestId = crypto.randomUUID();
+	const requestId = input.requestId ?? crypto.randomUUID();
 
 	// The turn's one trace author. Every branch below reports to it; the client receives its
 	// snapshot on each metadata frame and the owner reads the persisted trace back by message id.

@@ -61,6 +61,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		activeWorkspace: desk.activeWorkspace,
 		locale: locals.locale,
 		authCeiling: actorRole(locals),
+		requestId: locals.requestId,
 	});
 
 	return serveAgUiRun(orchestrated, { run: input.run, userId: guard.user.id, signal: request.signal });

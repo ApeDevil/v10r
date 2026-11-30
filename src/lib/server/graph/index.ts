@@ -1,6 +1,6 @@
 import { NEO4J_DATABASE, NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME } from '$app/env/private';
 import { TIMEOUT_MS } from './config';
-import { classifyError, Neo4jError } from './errors';
+import { classifyGraphError, Neo4jError } from './errors';
 
 /** Whether a Neo4j instance is configured at all (no instance: nothing can be mirrored). */
 export function graphConfigured(): boolean {
@@ -94,7 +94,7 @@ export async function cypher<T = Record<string, unknown>>(
 
 	if (result.errors && result.errors.length > 0) {
 		const err = result.errors[0];
-		throw new Neo4jError(classifyError(err.code), err.message, err.code);
+		throw new Neo4jError(classifyGraphError(err.code), err.message, err.code);
 	}
 
 	// No data means a write-only query (CREATE, DELETE, etc.)

@@ -19,6 +19,10 @@ export type CustomPaletteRow = typeof customPalettes.$inferSelect;
  * still costs one query per distinct id per TTL — format validation narrows the input,
  * it cannot make guessing free.
  *
+ * Local tier only, by decision (S-6): a palette is immutable per id, so the only staleness is
+ * an update or delete made on another instance, visible here for at most
+ * `PALETTE_CACHE_TTL_MS` (the writing instance invalidates its own entry at once).
+ *
  * Least-recently-used eviction at the cap. The previous `clear()` let a burst of bogus
  * ids flush every real visitor's palette along with them.
  */

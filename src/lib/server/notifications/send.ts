@@ -15,14 +15,13 @@ import type { NotificationParams } from '#lib/server/db/schema/notifications/not
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 import { getChannel } from './channels';
 import { createDeliveries } from './outbox';
 import { isQuietNow } from './quiet-hours';
 import { renderNotification } from './render-message';
 import { channelsForSettings } from './router';
 import { notifyUser } from './stream';
-
-type NotificationType = 'mention' | 'comment' | 'system' | 'success' | 'security' | 'follow';
 
 interface SendInput {
 	userId: string;

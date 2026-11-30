@@ -19,7 +19,12 @@ export function backoffMs(attempts: number): number {
 	return Math.min(DELIVERY_RETRY_BASE_MS * DELIVERY_RETRY_FACTOR ** (n - 1), DELIVERY_RETRY_MAX_MS);
 }
 
-/** Spread simultaneous failures. `rand` is injected so tests are deterministic. */
+/**
+ * Spread simultaneous failures, keeping a floor (`ms − span`): a durable retry minutes later
+ * must not collapse to an immediate one against a provider that just failed. The in-request
+ * counterpart (`resilience/retry.ts`) uses full jitter for the opposite window; the rationale is
+ * stated there. `rand` is injected so tests are deterministic.
+ */
 export function jitter(ms: number, rand: () => number = Math.random): number {
 	const span = ms * DELIVERY_RETRY_JITTER;
 	return Math.max(0, Math.round(ms - span + rand() * span * 2));

@@ -170,6 +170,8 @@ const TWO_FACTOR_VERIFY_PATHS = new Set([
 const requestTiming: Handle = async ({ event, resolve }) => {
 	const timing = startRequestTiming();
 	event.locals.timing = timing;
+	// The one request id (S-11). Minted here, never per domain; read from locals downstream.
+	event.locals.requestId = crypto.randomUUID();
 
 	const response = await resolve(event);
 

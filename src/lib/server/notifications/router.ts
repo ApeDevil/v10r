@@ -3,7 +3,7 @@
  * based on user settings and notification type.
  */
 
-type NotificationType = 'mention' | 'comment' | 'system' | 'success' | 'security' | 'follow';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 
 const emailSettingsMap: Record<NotificationType, string> = {
 	mention: 'emailMention',

@@ -67,7 +67,7 @@ export function safeGraphMessage(kind: Neo4jErrorKind): string {
 }
 
 /** Classify a Neo4j error code into a kind */
-export function classifyError(code: string): Neo4jErrorKind {
+export function classifyGraphError(code: string): Neo4jErrorKind {
 	if (code.startsWith('Neo.ClientError.Security')) return 'authentication';
 	if (code.startsWith('Neo.ClientError.Statement')) return 'syntax';
 	if (code.startsWith('Neo.ClientError.Schema.ConstraintValidationFailed')) return 'constraint';

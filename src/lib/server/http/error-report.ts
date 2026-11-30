@@ -39,6 +39,7 @@ function logged(
 	console.error(
 		JSON.stringify({
 			errorId,
+			requestId: event.locals.requestId,
 			status,
 			path: event.url.pathname,
 			route: event.route.id,

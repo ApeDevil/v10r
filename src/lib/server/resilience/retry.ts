@@ -15,10 +15,13 @@
  *   the whole operation, so attempts and the waits between them draw it down together
  *   and the request's bound is what it was before retrying was added.
  *
- *   Backoff carries FULL jitter — `random() * capped_delay`, not `capped_delay` and
- *   not `capped_delay ± a bit`. Clients that failed together retry together unless
- *   something spreads them, and a fixed backoff spreads nothing: it reproduces the
- *   synchronised burst one delay later. Jitter is the part that does the work.
+ *   Backoff carries FULL jitter — `random() * capped_delay`, not `capped_delay`. Clients
+ *   that failed together retry together unless something spreads them, and a fixed
+ *   backoff spreads nothing: it reproduces the synchronised burst one delay later.
+ *   Inside one request the waits are short and the burst is the risk, so the spread
+ *   takes the whole window. (One jitter rationale, two windows: the durable outbox,
+ *   `notifications/backoff.ts`, keeps a floor of `delay − span` because its waits are
+ *   minutes against a provider that just failed, where a near-zero retry is the risk.)
  *
  * ## Only for idempotent work
  *
