@@ -7872,7 +7872,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/state/chatbot-session.svelte.ts",
+					"reason": "renamed to src/lib/state/chatbot-conversation.svelte.ts in POE Stage 8D (F-8: 'session' is the auth session only); still a code ref of chatbot-session"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-chatbot-session",
@@ -9045,7 +9051,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "tests",
+					"value": "src/lib/components/composites/generative-surface/surface-session.svelte.test.ts",
+					"reason": "renamed to rendered-surface.state.svelte.test.ts in POE Stage 8D (F-7/F-8), with the file it tests; still evidence of generative-ui"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-generative-ui",

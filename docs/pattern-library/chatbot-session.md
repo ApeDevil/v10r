@@ -30,7 +30,7 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 ## Code
 
-- `src/lib/state/chatbot-session.svelte.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-session.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-session.svelte.ts))
+- `src/lib/state/chatbot-conversation.svelte.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.ts))
 
 ## Proof
 

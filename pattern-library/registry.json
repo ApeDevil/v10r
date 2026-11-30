@@ -2678,7 +2678,7 @@
 					"note": "explore_architecture and check_architecture for both MCP transports"
 				},
 				{
-					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.svelte.ts",
+					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.ts",
 					"note": "Studio state: undo/redo with coalescing, working copy, drafts, variants"
 				},
 				{
@@ -2910,7 +2910,7 @@
 				{
 					"id": "studio-state",
 					"kind": "unit-test",
-					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.svelte.test.ts",
+					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/_state/architecture-studio.state.svelte.test.ts",
 					"covers": [
 						{
 							"invariant": "layout-apart-from-model",
@@ -8403,7 +8403,7 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/state/chatbot-session.svelte.ts"
+					"path": "src/lib/state/chatbot-conversation.svelte.ts"
 				}
 			],
 			"invariants": [],
@@ -10721,7 +10721,7 @@
 				{
 					"id": "editor-state",
 					"kind": "unit-test",
-					"path": "src/lib/components/3d/composition/composition-editor.svelte.test.ts",
+					"path": "src/lib/components/3d/composition/composition-editor.state.svelte.test.ts",
 					"covers": [],
 					"claims": [
 						{
@@ -17531,7 +17531,7 @@
 				{
 					"id": "editor-state",
 					"kind": "unit-test",
-					"path": "src/lib/components/composites/attributes/attribute-editor.svelte.test.ts",
+					"path": "src/lib/components/composites/attributes/attribute-editor.state.svelte.test.ts",
 					"covers": [],
 					"claims": [
 						{
@@ -20038,7 +20038,7 @@
 				{
 					"id": "session-policy",
 					"kind": "unit-test",
-					"path": "src/lib/components/composites/generative-surface/surface-session.svelte.test.ts",
+					"path": "src/lib/components/composites/generative-surface/rendered-surface.state.svelte.test.ts",
 					"tests": ["generative surface session", "generative surface session — atomic batches"],
 					"covers": [
 						{
@@ -20057,7 +20057,7 @@
 				{
 					"id": "session-lifecycle",
 					"kind": "unit-test",
-					"path": "src/lib/components/composites/generative-surface/surface-session.svelte.test.ts",
+					"path": "src/lib/components/composites/generative-surface/rendered-surface.state.svelte.test.ts",
 					"tests": [
 						"web_core message processing (why the session rebuilds on error)",
 						"generative surface session — delete, recreate, restore"
