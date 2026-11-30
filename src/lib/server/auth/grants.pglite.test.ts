@@ -94,17 +94,21 @@ describe('grantCapability', () => {
 		expect(await grants.listActiveGrantKinds(USER.id)).toEqual(['blog-author']);
 	});
 
-	it('re-grants a revoked row in place, clearing the revocation', async () => {
+	it('re-grants as a new grant row, keeping the revoked one as history', async () => {
 		await grants.grantCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
 		await grants.revokeCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
 		expect(await grants.hasGrant(USER.id, 'blog-author')).toBe(false);
 
 		await grants.grantCapability({ userId: USER.id, kind: 'blog-author', actor: ACTOR });
 
-		const rows = await db.select().from(grant);
-		expect(rows).toHaveLength(1);
-		expect(rows[0].revokedAt).toBeNull();
-		expect(rows[0].revokedBy).toBeNull();
+		const rows = await db.select().from(grant).orderBy(grant.grantedAt);
+		expect(rows).toHaveLength(2);
+		const [past, current] = rows;
+		expect(past.revokedAt).not.toBeNull();
+		expect(past.revokedBy).toBe(ACTOR.id);
+		expect(past.revokedByAttribution).toBe('known');
+		expect(current.revokedAt).toBeNull();
+		expect(current.grantedBy).toBe(ACTOR.id);
 		expect(await grants.hasGrant(USER.id, 'blog-author')).toBe(true);
 	});
 

@@ -25,9 +25,10 @@ export interface PostgresDocument {
 	source: string;
 	live: boolean;
 	status: string;
+	/** NULL: a legacy row, or a schema before M1 — unknown, treated as possibly mirrored. */
 	graphMirror: string | null;
-	/** A graph write lease that has not expired. */
-	writeLeased: boolean;
+	/** A graph write lease that has not expired. NULL: the schema predates leases (pre-M1), unknown. */
+	writeLeased: boolean | null;
 	totalTokens: number;
 }
 
@@ -72,11 +73,20 @@ export interface ReconciliationScope {
 	/** SHA-256 of the Neo4j host (the URL itself is not printed). */
 	neo4jHostDigest: string;
 	postgres: 'prod' | 'rehearsal';
+	/**
+	 * The Postgres schema the inventory read (`detectInventorySchema`). Before M1 there is no
+	 * mirror state and no write lease: every document's graph state is unknown, the plan is an
+	 * inventory only, and `--apply` refuses it.
+	 */
+	schema: InventorySchema;
 	/** The corpora whose documents may hold graph data (`GRAPH_CORPORA`). */
 	graphCorpora: readonly string[];
 	/** Also delete every fact without provenance, for the owners that have any. */
 	purgeLegacy: boolean;
 }
+
+/** `m1`: the Stage 8A columns exist. `pre-m1`: production before migration M1. */
+export type InventorySchema = 'pre-m1' | 'm1';
 
 export type RemovalReason = 'retired_or_absent' | 'ineligible';
 
@@ -96,6 +106,11 @@ export interface ReconciliationPlan {
 	unowned: number;
 	/** Live documents whose graph write never finished (`writing`, lease expired or absent). */
 	stalledWrites: string[];
+	/**
+	 * Documents whose graph state nothing recorded (NULL mirror: written before M1, or a pre-M1
+	 * schema). Unknown — possibly mirrored — never counted as clean.
+	 */
+	unknownMirrorState: { live: number; retired: number };
 	/**
 	 * Live graph documents with no attributable graph facts (legacy or never written): their
 	 * graph would need a re-extraction. Reported with its input size; never run by this script.
@@ -179,7 +194,7 @@ export function postgresDocuments(rows: unknown): PostgresDocument[] {
 			typeof row?.live === 'boolean' &&
 			isId(row?.status) &&
 			(row?.graphMirror === null || isId(row?.graphMirror)) &&
-			typeof row?.writeLeased === 'boolean' &&
+			(row?.writeLeased === null || typeof row?.writeLeased === 'boolean') &&
 			isCount(row?.totalTokens);
 		if (!ok) throw new InventoryShapeError('postgres');
 		return row as unknown as PostgresDocument;
@@ -247,6 +262,11 @@ export async function planGraphReconciliation(input: {
 		totalTokens: rebuild.reduce((n, d) => n + d.totalTokens, 0),
 	};
 
+	const unknownMirrorState = {
+		live: input.postgres.filter((d) => d.live && d.graphMirror === null).length,
+		retired: input.postgres.filter((d) => !d.live && d.graphMirror === null).length,
+	};
+
 	const touched = new Set(removals.map((r) => r.ownerId));
 	const expected = {
 		documents: removals.length,
@@ -268,6 +288,12 @@ export async function planGraphReconciliation(input: {
 		...(input.unowned > 0 ? ['unowned_nodes'] : []),
 		...(stalledWrites.length > 0 ? ['stalled_writes'] : []),
 		...(rebuildCandidates.documents > 0 ? ['rebuild_candidates'] : []),
+		// Before M1 nothing records whether a document was mirrored or is being written: that is
+		// unknown, never "clean". A pre-M1 plan is an inventory; `--apply` refuses it.
+		...(scope.schema === 'pre-m1' || unknownMirrorState.live + unknownMirrorState.retired > 0
+			? ['mirror_state_unknown']
+			: []),
+		...(input.postgres.some((d) => d.live && d.writeLeased === null) ? ['write_state_unknown'] : []),
 	];
 
 	const bound = {
@@ -279,6 +305,7 @@ export async function planGraphReconciliation(input: {
 		malformed,
 		unowned: input.unowned,
 		stalledWrites,
+		unknownMirrorState,
 		rebuildCandidates,
 	};
 	const digest = await sha256(JSON.stringify(bound));
@@ -359,11 +386,32 @@ export const LEGACY_PURGE_STATEMENTS: readonly string[] = [
 	`MATCH (n:Entity {ownerId: $ownerId}) WHERE n.sourceDocumentIds IS NULL DETACH DELETE n`,
 ];
 
-/** The Postgres inventory: metadata only, read in a READ ONLY transaction. */
-export const POSTGRES_INVENTORY_STATEMENT = `SELECT id, user_id AS "ownerId", source::text AS source,
+/**
+ * Which schema the inventory reads: the number of Stage 8A columns on `retrieval.document`
+ * (3 after M1, 0 before; anything else is a partial migration and stops the run). Catalog only.
+ */
+export const INVENTORY_SCHEMA_PROBE = `SELECT count(*)::int AS count FROM information_schema.columns
+	WHERE table_schema = 'retrieval' AND table_name = 'document'
+	AND column_name IN ('graph_mirror', 'graph_write_lease_until', 'graph_generation')`;
+
+export function inventorySchema(columns: number): InventorySchema {
+	if (columns === 3) return 'm1';
+	if (columns === 0) return 'pre-m1';
+	throw new InventoryShapeError('schema (a partially applied M1)');
+}
+
+/** The Postgres inventory: metadata only (ids, owner, source, state, size), read READ ONLY. */
+export const POSTGRES_INVENTORY_STATEMENTS: Record<InventorySchema, string> = {
+	m1: `SELECT id, user_id AS "ownerId", source::text AS source,
 	(deleted_at IS NULL) AS live, status::text AS status, graph_mirror::text AS "graphMirror",
 	coalesce(graph_write_lease_until >= now(), false) AS "writeLeased", total_tokens AS "totalTokens"
-	FROM retrieval.document`;
+	FROM retrieval.document`,
+	// Before M1: the same metadata; mirror state and write lease do not exist, so both are unknown.
+	'pre-m1': `SELECT id, user_id AS "ownerId", source::text AS source,
+	(deleted_at IS NULL) AS live, status::text AS status, NULL::text AS "graphMirror",
+	NULL::boolean AS "writeLeased", total_tokens AS "totalTokens"
+	FROM retrieval.document`,
+};
 
 export async function sha256(text: string): Promise<string> {
 	const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

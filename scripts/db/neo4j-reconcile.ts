@@ -21,16 +21,24 @@
  * only when nothing it was asked to remove remains; it never reports privacy reconciliation as
  * complete while any category is unresolved. Each statement is idempotent: an interrupted run is
  * resumed by a new dry run and an apply of its digest. Catalog and demo labels are never touched.
+ *
+ * Schema-aware: the Postgres read first probes which schema it inspects (`INVENTORY_SCHEMA_PROBE`).
+ * Before migration M1 there is no mirror state or write lease: the inventory still runs, reports
+ * every document's graph state as UNKNOWN (`mirror_state_unknown`, `write_state_unknown`), never
+ * as clean, and `--apply` refuses a pre-M1 plan. A partially applied M1 stops the run.
  */
 import { DOCUMENT_REMOVAL_STATEMENTS } from '../../src/lib/server/graph/retrieval/statements';
 import { GRAPH_CORPORA } from '../../src/lib/server/retrieval/config';
 import {
 	documentCounts,
+	INVENTORY_SCHEMA_PROBE,
 	INVENTORY_STATEMENTS,
+	type InventorySchema,
+	inventorySchema,
 	LEGACY_PURGE_STATEMENTS,
 	mergeFootprints,
 	ownerCounts,
-	POSTGRES_INVENTORY_STATEMENT,
+	POSTGRES_INVENTORY_STATEMENTS,
 	planGraphReconciliation,
 	postgresDocuments,
 	type ReconciliationPlan,
@@ -91,17 +99,27 @@ async function cypher(
 	return values.map((row) => Object.fromEntries((fields as string[]).map((f, i) => [f, (row as unknown[])[i]])));
 }
 
-async function postgresInventory(): Promise<unknown> {
+/**
+ * Read Postgres in ONE read-only transaction: the schema probe, then that schema's inventory.
+ * The probe and the read see the same snapshot, so a migration landing between them cannot mix
+ * two schemas. Returns metadata only (ids, owner, source, state, size).
+ */
+async function postgresRead(expected?: InventorySchema): Promise<{ schema: InventorySchema; rows: unknown }> {
+	const read = async (run: (statement: string) => Promise<unknown[]>) => {
+		const probe = (await run(INVENTORY_SCHEMA_PROBE)) as Array<{ count: number }>;
+		const schema = inventorySchema(Number(probe[0]?.count));
+		if (expected && schema !== expected) fail(`the Postgres schema changed during the run (${expected} → ${schema})`);
+		return { schema, rows: await run(POSTGRES_INVENTORY_STATEMENTS[schema]) };
+	};
 	if (postgresTarget === 'rehearsal') {
 		const url = process.env.V10R_REHEARSAL_DATABASE_URL ?? '';
 		if (!LOOPBACK.test(url)) fail('--postgres=rehearsal needs a loopback V10R_REHEARSAL_DATABASE_URL');
 		const { SQL } = await import('bun');
 		const sql = new SQL(url);
 		try {
-			return await sql.begin(async (tx) => {
-				await tx.unsafe('SET TRANSACTION READ ONLY');
-				return [...(await tx.unsafe(POSTGRES_INVENTORY_STATEMENT))];
-			});
+			return await sql.begin('ISOLATION LEVEL REPEATABLE READ READ ONLY', async (tx) =>
+				read(async (statement) => [...(await tx.unsafe(statement))]),
+			);
 		} finally {
 			await sql.close();
 		}
@@ -110,9 +128,23 @@ async function postgresInventory(): Promise<unknown> {
 	if (!url) fail('NEON_DATABASE_URL_PROD is not set');
 	const { neon } = await import('@neondatabase/serverless');
 	const sql = neon(url);
-	const [rows] = await sql.transaction([sql.query(POSTGRES_INVENTORY_STATEMENT)], { readOnly: true });
-	return rows;
+	// The serverless driver runs a transaction as one batch: probe both statements' schemas up
+	// front, then run probe + the matching inventory together, read-only and repeatable-read.
+	const [probe] = await sql.transaction([sql.query(INVENTORY_SCHEMA_PROBE)], { readOnly: true });
+	const schema = inventorySchema(Number((probe as Array<{ count: number }>)[0]?.count));
+	if (expected && schema !== expected) fail(`the Postgres schema changed during the run (${expected} → ${schema})`);
+	const [again, rows] = await sql.transaction(
+		[sql.query(INVENTORY_SCHEMA_PROBE), sql.query(POSTGRES_INVENTORY_STATEMENTS[schema])],
+		{ readOnly: true, isolationLevel: 'RepeatableRead' },
+	);
+	if (inventorySchema(Number((again as Array<{ count: number }>)[0]?.count)) !== schema)
+		fail('the Postgres schema changed during the run');
+	return { schema, rows };
 }
+
+const initial = await postgresRead().catch((err) =>
+	fail(err instanceof Error && err.name === 'InventoryShapeError' ? err.message : 'Postgres schema probe failed'),
+);
 
 const scope: ReconciliationScope = {
 	neo4jDatabase: database,
@@ -120,6 +152,7 @@ const scope: ReconciliationScope = {
 	postgres: postgresTarget,
 	graphCorpora: GRAPH_CORPORA,
 	purgeLegacy: args.get('purge-legacy') === 'true',
+	schema: initial.schema,
 };
 
 /** Neo4j first, then Postgres (the safety model in graph-reconciliation.ts). */
@@ -133,7 +166,7 @@ async function inventory(): Promise<ReconciliationPlan> {
 		read(INVENTORY_STATEMENTS.malformed),
 		read(INVENTORY_STATEMENTS.unowned),
 	]);
-	const postgres = postgresDocuments(await postgresInventory());
+	const postgres = postgresDocuments((await postgresRead(scope.schema)).rows);
 	return planGraphReconciliation({
 		postgres,
 		footprints: mergeFootprints(
@@ -181,6 +214,12 @@ if (args.get('apply') !== 'true') {
 			` To apply this plan: --apply --expect=${before.digest}${scope.purgeLegacy ? ' --purge-legacy' : ''}`,
 	);
 	process.exit(0);
+}
+
+if (scope.schema === 'pre-m1') {
+	fail(
+		'the Postgres schema predates M1: graph state is unknown, so this plan is an inventory only and cannot be applied',
+	);
 }
 
 if (args.get('expect') !== before.digest) {

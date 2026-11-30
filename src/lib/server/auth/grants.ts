@@ -42,47 +42,28 @@ interface GrantParams {
 }
 
 /**
- * Grant a capability to a user. If a revoked row exists, clears revokedAt
- * (re-grant). If an active row exists, no-op (idempotent). Force-revokes
- * the user's sessions so the new grant takes effect on the next sign-in.
+ * Grant a capability to a user. If an active grant exists, no-op (idempotent). Otherwise a NEW
+ * grant row is written: a revoked grant is history (who granted it, who revoked it) and is never
+ * rewritten — re-granting is a new act by a new grantor (Stage 8C, actor attribution).
+ * Force-revokes the user's sessions so the new grant takes effect on the next sign-in.
  */
 export async function grantCapability(params: GrantParams): Promise<void> {
 	const { userId, kind, actor, ipAddress } = params;
 
 	await db.transaction(async (tx) => {
-		// Look for any existing row (active or revoked)
-		const existing = await tx
-			.select({ id: grant.id, revokedAt: grant.revokedAt })
+		const active = await tx
+			.select({ id: grant.id })
 			.from(grant)
-			.where(and(eq(grant.userId, userId), eq(grant.kind, kind)))
+			.where(and(eq(grant.userId, userId), eq(grant.kind, kind), isNull(grant.revokedAt)))
 			.limit(1);
+		if (active[0]) return; // Already active — no-op
 
-		if (existing[0]) {
-			if (existing[0].revokedAt === null) {
-				// Already active — no-op
-				return;
-			}
-			// Re-grant: clear revoked fields, reset grantedBy and grantedAt
-			await tx
-				.update(grant)
-				.set({
-					grantedAt: new Date(),
-					grantedBy: actor.id,
-					grantedByAttribution: 'known',
-					revokedAt: null,
-					revokedBy: null,
-					revokedByAttribution: null,
-					notifiedAt: null,
-				})
-				.where(eq(grant.id, existing[0].id));
-		} else {
-			await tx.insert(grant).values({
-				id: createId.grant(),
-				userId,
-				kind,
-				grantedBy: actor.id,
-			});
-		}
+		await tx.insert(grant).values({
+			id: createId.grant(),
+			userId,
+			kind,
+			grantedBy: actor.id,
+		});
 	});
 
 	await recordAuditEvent({

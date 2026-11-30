@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
 	documentCounts,
+	INVENTORY_SCHEMA_PROBE,
 	InventoryShapeError,
+	inventorySchema,
 	mergeFootprints,
 	ownerCounts,
+	POSTGRES_INVENTORY_STATEMENTS,
 	type PostgresDocument,
 	planGraphReconciliation,
 	postgresDocuments,
@@ -37,6 +40,7 @@ const SCOPE: ReconciliationScope = {
 	postgres: 'rehearsal',
 	graphCorpora: ['upload', 'web', 'text', 'api'],
 	purgeLegacy: false,
+	schema: 'm1',
 };
 
 const plan = (input: Partial<Parameters<typeof planGraphReconciliation>[0]>) =>
@@ -117,6 +121,7 @@ describe('zero removals is not privacy reconciliation', () => {
 			'unowned_nodes',
 			'stalled_writes',
 			'rebuild_candidates',
+			'mirror_state_unknown',
 		]);
 		expect(p.stalledWrites).toEqual(['doc_stalled']);
 		// The re-extraction cost is reported, not run: two live graph documents have no attributable facts.
@@ -188,5 +193,56 @@ describe('mergeFootprints', () => {
 			[{ ownerId: 'u1', documentId: 'd', count: 3 }],
 		);
 		expect(merged).toEqual([fp('u1', 'd', 2, 4, 3), fp('u2', 'd', 0, 1, 0)]);
+	});
+});
+
+describe('schema-aware inventory (production preflight before M1)', () => {
+	it('names the schema from the Stage 8A column count, and stops on a partial M1', () => {
+		expect(inventorySchema(3)).toBe('m1');
+		expect(inventorySchema(0)).toBe('pre-m1');
+		expect(() => inventorySchema(1)).toThrow(InventoryShapeError);
+		expect(INVENTORY_SCHEMA_PROBE).toMatch(/information_schema\.columns/);
+	});
+
+	it('the pre-M1 read names no Stage 8A column, and neither read selects content', () => {
+		expect(POSTGRES_INVENTORY_STATEMENTS['pre-m1']).not.toMatch(
+			/graph_mirror|graph_write_lease_until|graph_generation/,
+		);
+		for (const statement of Object.values(POSTGRES_INVENTORY_STATEMENTS)) {
+			expect(statement).not.toMatch(/\b(title|content|content_hash|source_uri|metadata|embedding)\b/);
+		}
+	});
+
+	it('accepts unknown write state from a pre-M1 read and reports it as unknown, never clean', async () => {
+		const rows = postgresDocuments([
+			{
+				id: 'd1',
+				ownerId: 'u1',
+				source: 'upload',
+				live: true,
+				status: 'ready',
+				graphMirror: null,
+				writeLeased: null,
+				totalTokens: 5,
+			},
+		]);
+		const p = await plan({ postgres: rows, footprints: [fp('u1', 'd1')], scope: { ...SCOPE, schema: 'pre-m1' } });
+		expect(p.unresolved).toEqual(expect.arrayContaining(['mirror_state_unknown', 'write_state_unknown']));
+		expect(p.stalledWrites).toEqual([]);
+		expect(p.unknownMirrorState).toEqual({ live: 1, retired: 0 });
+	});
+
+	it('after M1, a legacy row (NULL mirror) is still unknown, never clean', async () => {
+		const p = await plan({ postgres: [doc('d1', 'u1', { graphMirror: null }), doc('d2', 'u1')] });
+		expect(p.unresolved).toContain('mirror_state_unknown');
+		expect(p.unknownMirrorState).toEqual({ live: 1, retired: 0 });
+		const clean = await plan({ postgres: [doc('d2', 'u1')] });
+		expect(clean.unresolved).not.toContain('mirror_state_unknown');
+	});
+
+	it('binds the plan digest to the schema it read', async () => {
+		const a = await plan({ scope: SCOPE });
+		const b = await plan({ scope: { ...SCOPE, schema: 'pre-m1' } });
+		expect(a.digest).not.toBe(b.digest);
 	});
 });

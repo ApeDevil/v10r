@@ -31,6 +31,15 @@ async function refused(statement: string): Promise<string | null> {
 	}
 }
 
+/**
+ * The same, with user triggers off (`session_replication_role = replica`): the CHECK constraints
+ * alone. The attribution trigger refuses most of these shapes first; this proves the CHECK is a
+ * rule of its own, not an accident of trigger order. FK triggers are off too: use only for CHECKs.
+ */
+async function refusedByCheck(statement: string): Promise<string | null> {
+	return refused(`SET LOCAL session_replication_role = replica; ${statement}`);
+}
+
 async function ok(statement: string) {
 	await client.exec(statement);
 }
@@ -94,7 +103,7 @@ describe('P-4 — placements stay inside their owner’s tree', () => {
 			'blog_post_folder_needs_author',
 		],
 	])('refuses an insert: %s', async (_label, statement, constraint) => {
-		expect(await refused(statement)).toBe(constraint);
+		expect(await (constraint.endsWith('_needs_author') ? refusedByCheck : refused)(statement)).toBe(constraint);
 	});
 
 	it('refuses the same placements as updates, and accepts the owner’s own', async () => {
@@ -307,23 +316,112 @@ describe('Actor attribution — NULL never means two things', () => {
 			'blog_revision_author_attribution',
 		],
 	])('refuses %s', async (_label, statement, constraint) => {
-		expect(await refused(statement)).toBe(constraint);
+		expect(await refusedByCheck(statement)).toBe(constraint);
 	});
 
 	it('accepts every legal shape: known, erased, system expiry, unknown legacy', async () => {
-		await ok(`
+		await ok(`SET session_replication_role = replica;
+			
 			INSERT INTO auth."grant" (id, user_id, kind, granted_by) VALUES ('g1', 'u_a', 'blog-author', 'u_b');
 			UPDATE auth."grant" SET granted_by = NULL, granted_by_attribution = 'erased' WHERE id = 'g1';
 			INSERT INTO auth.grant_request (id, user_id, kind, status, resolved_at, resolved_by_attribution) VALUES
 				('q1', 'u_a', 'blog-author', 'expired', now(), 'system'),
 				('q2', 'u_b', 'blog-author', 'denied', now(), 'unknown');
 			UPDATE blog.post SET author_id = NULL, author_attribution = 'erased' WHERE id = 'p1';
+			SET session_replication_role = origin;
 		`);
 	});
 
 	it('an actor reference is RESTRICT: deleting the user without erasing the attribution fails', async () => {
 		await ok(`INSERT INTO auth."grant" (id, user_id, kind, granted_by) VALUES ('g1', 'u_a', 'blog-author', 'u_b')`);
 		expect(await refused(`DELETE FROM auth."user" WHERE id = 'u_b'`)).toMatch(/grant_granted_by/);
+	});
+});
+
+describe('Actor attribution transitions (schema supplements) — recorded once, erased after, never rewritten', () => {
+	beforeEach(async () => {
+		await ok(`
+			INSERT INTO auth."user" (id, name, email) VALUES ('u_c', 'C', 'c@example.com');
+			INSERT INTO auth."grant" (id, user_id, kind, granted_by) VALUES ('g1', 'u_a', 'blog-author', 'u_b');
+			INSERT INTO auth.grant_request (id, user_id, kind) VALUES ('q1', 'u_a', 'blog-author'), ('q2', 'u_c', 'blog-author');
+			INSERT INTO blog.post (id, slug, author_id) VALUES ('p1', 'p1', 'u_a');
+			INSERT INTO blog.revision (id, post_id, revision_number, title, markdown, content_hash, author_id) VALUES ('r1', 'p1', 1, 't', 'm', 'h', 'u_a');
+		`);
+	});
+
+	it('permits the legitimate acts: creation, revocation, resolution, expiry, erasure', async () => {
+		await ok(`
+			UPDATE auth."grant" SET revoked_at = now(), revoked_by = 'u_c', revoked_by_attribution = 'known' WHERE id = 'g1';
+			UPDATE auth.grant_request SET status = 'approved', resolved_at = now(), resolved_by = 'u_b', resolved_by_attribution = 'known' WHERE id = 'q1';
+			UPDATE auth.grant_request SET status = 'expired', resolved_at = now(), resolved_by_attribution = 'system' WHERE id = 'q2';
+			UPDATE auth."grant" SET granted_by = NULL, granted_by_attribution = 'erased' WHERE id = 'g1';
+			UPDATE auth."grant" SET revoked_by = NULL, revoked_by_attribution = 'erased' WHERE id = 'g1';
+			UPDATE blog.post SET author_id = NULL, author_attribution = 'erased' WHERE id = 'p1';
+			UPDATE blog.revision SET author_id = NULL, author_attribution = 'erased' WHERE id = 'r1';
+			UPDATE blog.post SET slug = 'p1-renamed' WHERE id = 'p1';
+		`);
+	});
+
+	it.each([
+		['reassigning a grantor', `UPDATE auth."grant" SET granted_by = 'u_c' WHERE id = 'g1'`],
+		['reassigning a post author', `UPDATE blog.post SET author_id = 'u_b' WHERE id = 'p1'`],
+		['reassigning a revision author', `UPDATE blog.revision SET author_id = 'u_b' WHERE id = 'r1'`],
+		[
+			'un-recording a revocation (back to active)',
+			`UPDATE auth."grant" SET revoked_at = now(), revoked_by = 'u_c', revoked_by_attribution = 'known' WHERE id = 'g1';
+			 UPDATE auth."grant" SET revoked_at = NULL, revoked_by = NULL, revoked_by_attribution = NULL WHERE id = 'g1'`,
+		],
+		[
+			'reopening a resolved request',
+			`UPDATE auth.grant_request SET status = 'denied', resolved_at = now(), resolved_by = 'u_b', resolved_by_attribution = 'known' WHERE id = 'q1';
+			 UPDATE auth.grant_request SET status = 'pending', resolved_at = NULL, resolved_by = NULL, resolved_by_attribution = NULL WHERE id = 'q1'`,
+		],
+		[
+			'turning an erased actor into unknown',
+			`UPDATE blog.post SET author_id = NULL, author_attribution = 'erased' WHERE id = 'p1';
+			 UPDATE blog.post SET author_attribution = 'unknown' WHERE id = 'p1'`,
+		],
+		[
+			'turning an erased resolver into the system',
+			`UPDATE auth.grant_request SET status = 'denied', resolved_at = now(), resolved_by = 'u_b', resolved_by_attribution = 'known' WHERE id = 'q1';
+			 UPDATE auth.grant_request SET resolved_by = NULL, resolved_by_attribution = 'erased' WHERE id = 'q1';
+			 UPDATE auth.grant_request SET status = 'expired', resolved_by_attribution = 'system' WHERE id = 'q1'`,
+		],
+		[
+			'turning a system expiry into an unknown denial',
+			`UPDATE auth.grant_request SET status = 'expired', resolved_at = now(), resolved_by_attribution = 'system' WHERE id = 'q2';
+			 UPDATE auth.grant_request SET status = 'denied', resolved_by_attribution = 'unknown' WHERE id = 'q2'`,
+		],
+		[
+			'attributing a system expiry to a person afterwards',
+			`UPDATE auth.grant_request SET status = 'expired', resolved_at = now(), resolved_by_attribution = 'system' WHERE id = 'q2';
+			 UPDATE auth.grant_request SET status = 'denied', resolved_by = 'u_b', resolved_by_attribution = 'known' WHERE id = 'q2'`,
+		],
+		[
+			'restoring an erased author',
+			`UPDATE blog.post SET author_id = NULL, author_attribution = 'erased' WHERE id = 'p1';
+			 UPDATE blog.post SET author_id = 'u_a', author_attribution = 'known' WHERE id = 'p1'`,
+		],
+		[
+			'erasing straight from unrecorded (no act happened)',
+			`UPDATE auth."grant" SET revoked_at = now(), revoked_by_attribution = 'erased' WHERE id = 'g1'`,
+		],
+	])('refuses %s', async (_label, statement) => {
+		expect(await refused(statement)).toMatch(/may not change/);
+	});
+
+	it.each([
+		['erased', `INSERT INTO blog.post (id, slug, author_id, author_attribution) VALUES ('x', 'x', NULL, 'erased')`],
+		[
+			'unknown',
+			`INSERT INTO blog.revision (id, post_id, revision_number, title, markdown, content_hash, author_id, author_attribution) VALUES ('x', 'p1', 2, 't', 'm', 'h', NULL, 'unknown')`,
+		],
+		[
+			'system',
+			`INSERT INTO auth.grant_request (id, user_id, kind, status, resolved_at, resolved_by_attribution) VALUES ('x', 'u_b', 'blog-author', 'expired', now(), 'system')`,
+		],
+	])('refuses a new row that claims history (%s)', async (_label, statement) => {
+		expect(await refused(statement)).toMatch(/cannot be recorded/);
 	});
 });
 
@@ -372,7 +470,7 @@ describe('Append-only provenance (schema supplements)', () => {
 			INSERT INTO blog.revision (id, post_id, revision_number, title, markdown, content_hash, author_id) VALUES ('r1', 'p1', 1, 't', 'm', 'h', 'u_a');
 		`);
 		expect(await refused(`UPDATE blog.revision SET markdown = 'rewritten'`)).toMatch(/append-only/);
-		expect(await refused(`UPDATE blog.revision SET author_id = 'u_b'`)).toMatch(/only be erased/);
+		expect(await refused(`UPDATE blog.revision SET author_id = 'u_b'`)).toMatch(/only be erased|may not change/);
 		await ok(`UPDATE blog.revision SET search_vector = to_tsvector('simple', 'm')`);
 		await ok(`UPDATE blog.revision SET author_id = NULL, author_attribution = 'erased'`);
 	});

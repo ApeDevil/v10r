@@ -36,7 +36,7 @@ export async function seedBlogRevisions(db: SeedDb) {
 		postId = existing[0].id;
 		await db
 			.update(post)
-			.set({ authorId, domainId, status: 'published', publishedAt: sql`now()`, updatedAt: sql`now()` })
+			.set({ domainId, status: 'published', publishedAt: sql`now()`, updatedAt: sql`now()` })
 			.where(eq(post.id, postId));
 	} else {
 		postId = SEED_POST_ID;
