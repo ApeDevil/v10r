@@ -40,6 +40,7 @@ export * from './pagination';
 export * from './patterns-shown';
 export * from './reorderable-panes';
 export * from './selection-bar';
+export * from './split-button';
 export * from './showcase-docs';
 export * from './showcase-layout';
 export * from './step-up-dialog';

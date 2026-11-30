@@ -38,8 +38,8 @@ let { variant, size, class: className, children, href, ...rest }: Props = $props
 		text-decoration: none;
 	}
 
-	/* Universal hover: lift */
-	:where(button, a):hover:not(:disabled) {
+	/* Universal hover: lift (not for text-like link actions) */
+	:where(button, a):not(:global(.button-link)):hover:not(:disabled) {
 		translate: 0 -2px;
 	}
 

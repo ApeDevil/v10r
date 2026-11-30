@@ -16,12 +16,16 @@ export const buttonVariants = cva(
 				outline: 'border border-border bg-transparent text-fg',
 				ghost: 'text-fg',
 				destructive: 'border-error bg-transparent text-fg',
+				/** An action that reads as inline text ("Clear", "Show all"): no surface, no lift. */
+				link: 'button-link bg-transparent text-primary underline-offset-4 hover:underline',
 			},
 			size: {
 				sm: 'h-8 px-3 text-sm',
 				md: 'h-10 px-4',
 				lg: 'h-12 px-6 text-lg',
 				icon: 'h-10 w-10',
+				/** Sized by its text: for `link` actions that sit inside a sentence or a row. */
+				inline: 'h-auto p-0',
 			},
 		},
 		defaultVariants: {
