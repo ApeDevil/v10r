@@ -10,6 +10,7 @@
  * argument-field allowlist are the operator's words, carried into the policy digest so changing
  * any of them invalidates the approvals pending for that tool.
  */
+
 import {
 	getMcpPeer,
 	listLiveMcpPeers,
@@ -18,6 +19,7 @@ import {
 	recordMcpPeerTest,
 	saveMcpPeer,
 } from '#lib/server/db/ai/mcp-peers.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { McpPeerAudience } from '#lib/types/db-enums.ts';
 import { type McpPeer, type PeerConfigProblem, type PeerToolRule, peerConfigProblems } from './peer';
 import {
@@ -68,7 +70,7 @@ export function directoryPeerOf(record: McpPeerRecord): DirectoryPeer {
 }
 
 /** Whether a user with `role` may call a peer serving `audience`. */
-export function audienceAdmits(audience: McpPeerAudience, role: 'admin' | 'user'): boolean {
+export function audienceAdmits(audience: McpPeerAudience, role: ActorRole): boolean {
 	return audience === 'user' || role === 'admin';
 }
 
@@ -80,7 +82,7 @@ export async function loadDirectoryPeer(peerId: string): Promise<DirectoryPeer |
 }
 
 /** The peers a turn may mount for `role`: live, admitting the role, with at least one activated tool. */
-export async function loadMountablePeers(role: 'admin' | 'user'): Promise<DirectoryPeer[]> {
+export async function loadMountablePeers(role: ActorRole): Promise<DirectoryPeer[]> {
 	return (await listLiveMcpPeers())
 		.map(directoryPeerOf)
 		.filter((entry) => audienceAdmits(entry.audience, role) && entry.peer.policy.allowTools.length > 0);

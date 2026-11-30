@@ -130,6 +130,7 @@ vi.mock('#lib/server/ai/errors.ts', async (importOriginal) => ({
 		message: err instanceof Error ? err.message : 'Unknown error',
 	})),
 	aiErrorToStatus: vi.fn(() => 500),
+	aiRequestRefusal: (await importOriginal<typeof import('#lib/server/ai/errors.ts')>()).aiRequestRefusal,
 	safeAiMessage: vi.fn((kind: string) => `Error: ${kind}`),
 	aiErrorFrameText: vi.fn((err: unknown) => `[${(err as { kind?: string })?.kind ?? 'unknown'}] frame`),
 	// The REAL diagnostic: the sentinel tests below check what a log line may carry.
@@ -321,6 +322,25 @@ describe('orchestrateChat', () => {
 		expect(response.status).toBe(503);
 		const body = await response.json();
 		expect(body.error.code).toBe('ai_unavailable');
+	});
+
+	it('the route decides the surface: a chatbot request without a fresh user message is refused, never run as the deskbot (A-8)', async () => {
+		getActiveProvider.mockReturnValue({ getInstance: () => ({}) } as never);
+		const response = await orchestrateChat({
+			...baseInput,
+			surface: 'chatbot',
+			messages: [{ id: 'a1', role: 'assistant' as const, parts: [{ type: 'text' as const, text: 'Hi' }] }],
+		} as never);
+		expect(response.status).toBe(400);
+		expect(response.headers.get('X-AI-Error-Kind')).toBe('not_a_user_turn');
+		expect((await response.json()).error.code).toBe('not_a_user_turn');
+		expect(createConversation).not.toHaveBeenCalled();
+	});
+
+	it('a pre-turn refusal names its declared kind in the header too (S-2)', async () => {
+		getActiveProvider.mockReturnValue(null);
+		const response = await orchestrateChat(baseInput);
+		expect(response.headers.get('X-AI-Error-Kind')).toBe('ai_unavailable');
 	});
 
 	it('returns 404 when an existing conversationId is not found', async () => {

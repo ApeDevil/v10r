@@ -48,6 +48,7 @@ import {
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import { approveProposal, EXECUTION_LEASE_MS, getProposalWithExpiry } from '#lib/server/db/ai/proposals.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { ExternalOperationCard, ExternalOperationReceiptView } from '#lib/types/ai-proposal.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type {
@@ -131,7 +132,7 @@ export function externalReceiptView(row: ExternalOperationRow): ExternalOperatio
 /** Who is executing, as the approve request's session says NOW (not as it was at proposal time). */
 export interface ExternalOperationActor {
 	userId: string;
-	role: 'admin' | 'user';
+	role: ActorRole;
 }
 
 /** Why the approve door refused without claiming anything (nothing recorded, nothing sent). */

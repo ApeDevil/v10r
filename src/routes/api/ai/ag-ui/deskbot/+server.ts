@@ -19,7 +19,7 @@ import { orchestrateChat } from '#lib/server/ai/chat-orchestrator.ts';
 import { guardAiRequest } from '#lib/server/ai/guard.ts';
 import { MAX_AI_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
-import { isAdmin } from '#lib/server/http/guards.ts';
+import { actorRole } from '#lib/server/http/guards.ts';
 import { apiError } from '#lib/server/http/response.ts';
 import type { RequestHandler } from './$types';
 
@@ -60,7 +60,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		clientActions: desk.clientActions,
 		activeWorkspace: desk.activeWorkspace,
 		locale: locals.locale,
-		authCeiling: isAdmin(locals.user) ? 'admin' : locals.user ? 'user' : null,
+		authCeiling: actorRole(locals),
 	});
 
 	return serveAgUiRun(orchestrated, { run: input.run, userId: guard.user.id, signal: request.signal });

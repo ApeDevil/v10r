@@ -16,6 +16,7 @@
  *    the pin, the audience — equals the one the approval holds.
  * A peer's annotations never enter any of it.
  */
+
 import { createHash } from 'node:crypto';
 import {
 	type ExternalExecutionResult,
@@ -25,6 +26,7 @@ import {
 	type ExternalPreparation,
 	previewExternalArguments,
 } from '#lib/server/external-operations/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { executeApprovedPeerCall, type PeerCallReceiptStore } from './approved-execution';
 import { createPeerCallApproval, type PeerCallApproval, peerPermissionDigest } from './call-approval';
@@ -36,7 +38,7 @@ import { peerToolName, projectPeerTools } from './projection';
 
 export interface McpOperationAdapterOptions {
 	/** Who is proposing or executing, as the request's session says now. */
-	actor: { userId: string; role: 'admin' | 'user' };
+	actor: { userId: string; role: ActorRole };
 	/** The operator's directory; default the database. */
 	loadPeer?: (peerId: string) => Promise<DirectoryPeer | null>;
 	/** How a directory peer is connected; default `connectDirectoryPeer`. */

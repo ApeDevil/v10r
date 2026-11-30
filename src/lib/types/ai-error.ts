@@ -1,8 +1,9 @@
 /**
  * The failure classes an AI turn can end in — one vocabulary for the server classifier
  * (`#lib/server/ai/errors.ts`), the `[kind] message` text of a stream's `error` frame, the
- * `X-AI-Error-Kind` header of a pre-stream refusal, and the `turnError` a partial answer
- * carries. Framework-free so the chat components can read it without crossing the
+ * `X-AI-Error-Kind` header of a turn that failed before streaming, and the `turnError` a partial
+ * answer carries. A request the door refuses before any turn runs names an `AiRequestRefusal`
+ * in the same header instead (S-2): the two vocabularies are declared, never free strings. Framework-free so the chat components can read it without crossing the
  * server boundary.
  */
 export const AI_ERROR_KINDS = [
@@ -16,6 +17,22 @@ export const AI_ERROR_KINDS = [
 ] as const;
 
 export type AiErrorKind = (typeof AI_ERROR_KINDS)[number];
+
+/**
+ * Why the door refused a request before any turn ran: the conversation is not the caller's, the
+ * caller is at their conversation limit, no provider is connected, a surface press was refused,
+ * or a chatbot request carried no fresh user message. Body `error.code` and the
+ * `X-AI-Error-Kind` header both name it.
+ */
+export const AI_REQUEST_REFUSALS = [
+	'not_found',
+	'limit_exceeded',
+	'ai_unavailable',
+	'surface_action_rejected',
+	'not_a_user_turn',
+] as const;
+
+export type AiRequestRefusal = (typeof AI_REQUEST_REFUSALS)[number];
 
 /**
  * Why an answer stopped short. Streamed as `message-metadata.turnError` when the failure

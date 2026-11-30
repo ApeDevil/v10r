@@ -23,6 +23,7 @@ import {
 	type AiErrorKind,
 	aiErrorFrameText,
 	aiErrorToStatus,
+	aiRequestRefusal,
 	classifyAiError,
 	describeAiFailure,
 	safeAiMessage,
@@ -59,6 +60,8 @@ import { type Cancellation, startCancellation } from '#lib/server/http/cancellat
 import type { Deadline } from '#lib/server/http/deadline.ts';
 import { holdOpenUntil } from '#lib/server/platform/index.ts';
 import type { PageContext } from '#lib/server/search/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
+import type { AiRequestRefusal } from '#lib/types/ai-error.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
 import type { ToolExecutionRecord, TurnAwareness, TurnTimings } from '#lib/types/turn-trace.ts';
 import {
@@ -92,11 +95,6 @@ import { boundHistoryToolResults } from './untrusted-content';
  * - `chatbot`  — the v10r expert: read-only, grounded, citation-faithful Q&A.
  * - `deskbot`  — the in-desk operator: agentic, mutating, plan-gated UI parity.
  */
-
-/** The catalog visibility ceiling as the trace records it — never a free string. */
-function awarenessCeiling(authCeiling: string | null | undefined): TurnAwareness['authCeiling'] {
-	return authCeiling === 'admin' ? 'admin' : authCeiling === 'user' ? 'user' : null;
-}
 
 /**
  * The assistant message's parts as a reloaded thread renders them: the tool calls the answer
@@ -154,7 +152,7 @@ export interface ChatInput {
 	/** Resolved request locale (server-derived from `event.locals.locale`). Used by `search_catalog`. */
 	locale?: Locale;
 	/** Auth ceiling for catalog visibility (server-derived via `isAdmin()` — never a DB column). */
-	authCeiling?: string | null;
+	authCeiling?: ActorRole | null;
 	/**
 	 * Site-awareness (chatbot only): the page the user is asking from, ALREADY resolved
 	 * server-side at the route boundary (`resolvePageContext`) to trusted catalog metadata.
@@ -173,7 +171,7 @@ export interface ChatInput {
 interface ChatError {
 	type: 'error';
 	status: number;
-	code: string;
+	code: AiRequestRefusal;
 	message: string;
 }
 
@@ -377,23 +375,22 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	const configuredProviders = registry.entries.filter((p) => p.configured);
 
 	if (!resolvedChatModel) {
-		return Response.json(
-			{ error: { code: 'ai_unavailable', message: 'No AI provider is connected.' } },
-			{ status: 503 },
-		);
+		return aiRequestRefusal('ai_unavailable', 503, 'No AI provider is connected.');
 	}
 
 	const grantedScopes = toolScopes ?? [];
 	const lastRawMsg = windowedMessages[windowedMessages.length - 1];
 	const userMsgText = lastRawMsg?.role === 'user' ? getMessageText(lastRawMsg) : '';
 
-	// One named dispatch decision. The routes set `input.surface` explicitly; the chatbot
-	// (retrieval) branch additionally requires a fresh user turn — any other turn takes the
-	// plain deskbot streaming path. Computed BEFORE conversation resolution so it can be
-	// stamped on the conversation at creation. The surface's profile is what the turn is
-	// composed from: its identity, its capabilities, its tools.
+	// The surface is the route's (A-8): the door that received the request decides which
+	// profile composes the turn and which surface a new conversation is stamped with — never the
+	// shape of the last message. The chatbot answers a fresh user message only; anything else
+	// at its door is refused rather than run under another surface's identity.
 	const isFreshUserTurn = lastRawMsg?.role === 'user' && !!userMsgText;
-	const surface: AiSurface = isFreshUserTurn && input.surface === 'chatbot' ? 'chatbot' : 'deskbot';
+	const surface: AiSurface = input.surface;
+	if (surface === 'chatbot' && !isFreshUserTurn) {
+		return aiRequestRefusal('not_a_user_turn', 400, 'The chatbot answers a user message.');
+	}
 	const profile = PROFILES[surface];
 	// The desk corpus's state decides whether `desk_search_knowledge` is mounted at all; read
 	// once per desk turn, alongside the provider and conversation resolution below.
@@ -424,10 +421,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		const convResult = await resolveConversation(userId, existingConvId, windowedMessages, surface, storedConversation);
 		if ('type' in convResult) {
 			const err = convResult as ChatError;
-			return Response.json(
-				{ error: { code: err.code, message: err.message } },
-				{ status: err.status, headers: { 'X-AI-Error-Kind': err.code } },
-			);
+			return aiRequestRefusal(err.code, err.status, err.message);
 		}
 		conversationId = convResult.conversationId;
 	}
@@ -452,7 +446,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		userId,
 		userMsgText,
 		locale: catalogLocale,
-		authCeiling: awarenessCeiling(authCeiling),
+		authCeiling: authCeiling ?? null,
 		hasTools,
 		toolsCooled: wantsTools && !availableToolProvider,
 		// The Google connection the guard's registry already opened: every embed of this turn
@@ -470,7 +464,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		surfaceGraphs: surface === 'chatbot' ? surfaceGraphsFromHistory(windowedMessages) : undefined,
 		// Deskbot, signed in, persisted conversation: the operator's A2A peers, if any.
 		delegation:
-			surface === 'deskbot' && hasTools && awarenessCeiling(authCeiling) && conversationId
+			surface === 'deskbot' && hasTools && (authCeiling ?? null) && conversationId
 				? await delegationTurnContext(conversationId)
 				: undefined,
 		onCompacted: (name, compaction) => recorder.compacted(name, compaction),
@@ -516,10 +510,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 			// The same submission won the claim first (two identical presses raced past the door):
 			// no second turn, nothing streamed, nothing else inserted.
 			if (saved === 'claim_taken') {
-				return Response.json(
-					{ error: { code: 'surface_action_rejected', message: 'duplicate_submission' } },
-					{ status: 409 },
-				);
+				return aiRequestRefusal('surface_action_rejected', 409, 'duplicate_submission');
 			}
 		}
 

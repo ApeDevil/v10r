@@ -19,6 +19,7 @@
  * server recorder all import the same shape.
  */
 
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { AiErrorKind } from './ai-error';
 import type {
 	ExternalOperationCard,
@@ -203,7 +204,7 @@ export interface AwarenessPanel {
 /** What the assistant was told about the user's situation this turn. */
 export interface TurnAwareness {
 	locale: string;
-	authCeiling: 'admin' | 'user' | null;
+	authCeiling: ActorRole | null;
 	/** Chatbot: the resolved, allowlisted public page the question was asked from. */
 	page?: { path: string; title: string; surface: string } | null;
 	/** Deskbot: the consent scopes the user switched on. */

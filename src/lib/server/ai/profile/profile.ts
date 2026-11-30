@@ -26,6 +26,7 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import type { PreparedExternalOperation } from '#lib/server/external-operations/index.ts';
 import { generateEmbedding, type RankedChunk } from '#lib/server/retrieval/index.ts';
 import type { PageContext } from '#lib/server/search/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { CapabilityId, GroundingSourceId } from '#lib/types/assistant-profile.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
 import type {
@@ -63,7 +64,7 @@ export interface TurnInput {
 	/** Text of the fresh user turn ('' on a desk turn that is not a fresh user message). */
 	userMsgText: string;
 	locale: Locale;
-	authCeiling: 'admin' | 'user' | null;
+	authCeiling: ActorRole | null;
 	/** A tool-capable provider serves this turn and the profile mounts tools. */
 	hasTools: boolean;
 	/** The profile wanted tools, but every tool-capable provider is cooled. */

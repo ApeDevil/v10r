@@ -26,6 +26,7 @@ import { match, toResult } from '#lib/search/match.ts';
 import type { SearchResult, SearchSurface } from '#lib/search/types.ts';
 import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import { buildSearchIndex, searchContent } from '#lib/server/search/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 
 // Tool metadata (name → risk) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
 
@@ -62,7 +63,7 @@ function isBrowseIntent(q: string): boolean {
 
 /** Auth scopes a given role may see. Today every record is `public`, so this is a
  * structural no-op gate — but it keeps the bot honest if user/admin surfaces appear. */
-function allowedScopes(authCeiling: string | null): Set<SearchRecordScope> {
+function allowedScopes(authCeiling: ActorRole | null): Set<SearchRecordScope> {
 	if (authCeiling === 'admin') return new Set(['public', 'user', 'admin']);
 	if (authCeiling) return new Set(['public', 'user']);
 	return new Set(['public']);
@@ -84,7 +85,7 @@ function scopeFor(surface: SearchSurface | null | undefined): 'all' | 'docs' | '
 
 export interface CatalogSearchOptions {
 	locale: Locale;
-	authCeiling: string | null;
+	authCeiling: ActorRole | null;
 	/** Restrict to one surface; `null` searches all of them. */
 	surface: SearchSurface | null;
 	/** Result cap; browse mode clamps it to `BROWSE_LIMIT`. */
@@ -158,7 +159,7 @@ function toToolResult(r: SearchResult) {
 	};
 }
 
-export function createSearchCatalogTool(locale: Locale, authCeiling: string | null, sink?: CatalogSink) {
+export function createSearchCatalogTool(locale: Locale, authCeiling: ActorRole | null, sink?: CatalogSink) {
 	return {
 		search_catalog: tool({
 			description:

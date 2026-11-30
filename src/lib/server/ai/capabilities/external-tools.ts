@@ -20,6 +20,7 @@ import type { ModelMessage, ToolSet } from 'ai';
 import { jsonSchema, tool } from 'ai';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { type ExternalReadContent, prepareExternalOperation } from '#lib/server/external-operations/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import {
 	createMcpOperationAdapter,
 	type DirectoryPeer,
@@ -40,8 +41,6 @@ export interface MountedPeerTool {
 	projected: ProjectedPeerTool;
 }
 
-const roleOf = (turn: TurnInput): 'admin' | 'user' | null => turn.authCeiling;
-
 /** Text the turn's tool results put in front of the model, and the open panels — the content screen's input. */
 export function readContentOf(messages: readonly ModelMessage[], turn?: Pick<TurnInput, 'panelContext'>) {
 	const read: ExternalReadContent[] = [];
@@ -59,7 +58,7 @@ export function readContentOf(messages: readonly ModelMessage[], turn?: Pick<Tur
 }
 
 /** Lists and projects every mountable peer under its pins; a peer that cannot be reached mounts nothing. */
-async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
+async function mountPeers(role: ActorRole): Promise<MountedPeerTool[]> {
 	const mounted: MountedPeerTool[] = [];
 	for (const entry of await loadMountablePeers(role)) {
 		let connection: Awaited<ReturnType<typeof connectDirectoryPeer>> | undefined;
@@ -78,7 +77,7 @@ async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
 
 /** The gated tools for the mounted peer tools; each prepares, stashes and answers the sentinel. */
 export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
-	const role = roleOf(turn);
+	const role = turn.authCeiling;
 	if (!role) return {};
 	const set: ToolSet = {};
 	for (const { entry, projected } of state.externalTools) {
@@ -133,11 +132,11 @@ export const externalTools: AssistantCapability = {
 	activates: (turn) =>
 		!turn.hasTools
 			? { active: false, reason: 'no_tools' }
-			: roleOf(turn)
+			: turn.authCeiling
 				? { active: true }
 				: { active: false, reason: 'signed_out' },
 	grounding: async (turn, state) => {
-		const role = roleOf(turn);
+		const role = turn.authCeiling;
 		state.externalTools = role ? await mountPeers(role) : [];
 		return state.externalTools.length > 0
 			? { blocks: [] }

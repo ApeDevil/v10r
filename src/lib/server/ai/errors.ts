@@ -6,7 +6,7 @@ import {
 	formatDiagnostic,
 	ServerError,
 } from '#lib/server/errors/index.ts';
-import type { AiErrorKind } from '#lib/types/ai-error.ts';
+import type { AiErrorKind, AiRequestRefusal } from '#lib/types/ai-error.ts';
 
 export type { AiErrorKind };
 
@@ -212,4 +212,12 @@ export function aiErrorToStatus(kind: AiErrorKind): number {
 		default:
 			return 500;
 	}
+}
+
+/**
+ * A pre-turn refusal as the door answers it: the declared refusal in the body and in the
+ * `X-AI-Error-Kind` header, so the client reads one vocabulary whichever way it looks.
+ */
+export function aiRequestRefusal(refusal: AiRequestRefusal, status: number, message: string): Response {
+	return Response.json({ error: { code: refusal, message } }, { status, headers: { 'X-AI-Error-Kind': refusal } });
 }

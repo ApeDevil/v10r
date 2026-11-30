@@ -379,7 +379,15 @@ describe('docs candidates in the trace', () => {
 	it('records each chunk’s place — parent, level, position, hash, path, retriever — as the kernel returned it', async () => {
 		retrieve.mockResolvedValue({
 			chunks: [
-				{ ...chunk(0), parentId: 'p0', level: 'paragraph', position: 3, contentHash: 'h0', sourceUri: '/docs/a' },
+				{
+					...chunk(0),
+					parentId: 'p0',
+					level: 'paragraph',
+					position: 3,
+					contentHash: 'h0',
+					sourceUri: '/docs/a',
+					resourceKey: 'doc:/docs/a',
+				},
 				{ ...chunk(1), parentId: null, level: 'section', position: 0, contentHash: 'h1', sourceUri: 'desk_file_1' },
 				chunk(2),
 			],
@@ -396,9 +404,10 @@ describe('docs candidates in the trace', () => {
 			position: 3,
 			contentHash: 'h0',
 			path: '/docs/a',
+			resourceKey: 'doc:/docs/a',
 			retriever: 'tier-1',
 		});
-		// A root chunk has no parent; a non-path source uri is not a citable path.
+		// A root chunk has no parent; a chunk of no public resource (a desk file) has no citable path.
 		expect(items[1]).toMatchObject({ level: 'section', position: 0, contentHash: 'h1', retriever: 'tier-1' });
 		expect(items[1]).not.toHaveProperty('parentId');
 		expect(items[1]).not.toHaveProperty('path');

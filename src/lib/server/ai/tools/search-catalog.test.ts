@@ -107,7 +107,7 @@ describe('search_catalog tool', () => {
 			rec({ surface: 'doc', path: '/docs/x', title: 'Button Doc' }),
 		]);
 
-		const { results } = await exec(createSearchCatalogTool('en', 'public'), { query: 'button', surface: 'doc' });
+		const { results } = await exec(createSearchCatalogTool('en', 'user'), { query: 'button', surface: 'doc' });
 
 		expect(results.every((r) => r.surface === 'doc')).toBe(true);
 		expect(mocks.searchContent).toHaveBeenCalledWith('button', expect.objectContaining({ scope: 'docs' }));
@@ -116,7 +116,7 @@ describe('search_catalog tool', () => {
 	it('skips the server lane for page/showcase/section facets', async () => {
 		mocks.buildSearchIndex.mockReturnValue([rec({ surface: 'showcase', path: '/showcases/button', title: 'Button' })]);
 
-		await exec(createSearchCatalogTool('en', 'public'), { query: 'button', surface: 'showcase' });
+		await exec(createSearchCatalogTool('en', 'user'), { query: 'button', surface: 'showcase' });
 
 		expect(mocks.searchContent).not.toHaveBeenCalled();
 	});
@@ -132,7 +132,7 @@ describe('search_catalog tool', () => {
 			},
 		};
 
-		await exec(createSearchCatalogTool('en', 'public', sink), { query: 'button' }, { toolCallId: 'call_1' });
+		await exec(createSearchCatalogTool('en', 'user', sink), { query: 'button' }, { toolCallId: 'call_1' });
 
 		expect(captured.map((r) => r.path)).toContain('/showcases/button');
 		expect(calls).toEqual(['call_1']);
@@ -142,7 +142,7 @@ describe('search_catalog tool', () => {
 		mocks.buildSearchIndex.mockReturnValue([rec({ surface: 'doc', path: '/docs/x', title: 'Button Doc' })]);
 		mocks.searchContent.mockRejectedValue(new Error('neon down'));
 
-		const out = await exec(createSearchCatalogTool('en', 'public'), { query: 'button' });
+		const out = await exec(createSearchCatalogTool('en', 'user'), { query: 'button' });
 
 		expect(out.results).toEqual([]);
 		expect(out.error).toBeTruthy();
@@ -150,7 +150,7 @@ describe('search_catalog tool', () => {
 
 	it('browses the static index for a blank query, bypassing the FTS server lane', async () => {
 		mocks.buildSearchIndex.mockReturnValue([rec({ surface: 'showcase', path: '/showcases/button', title: 'Button' })]);
-		const out = await exec(createSearchCatalogTool('en', 'public'), { query: '   ' });
+		const out = await exec(createSearchCatalogTool('en', 'user'), { query: '   ' });
 		expect(out.results.map((r) => r.path)).toEqual(['/showcases/button']);
 		expect(mocks.searchContent).not.toHaveBeenCalled();
 	});
@@ -161,7 +161,7 @@ describe('search_catalog tool', () => {
 			rec({ surface: 'showcase', path: '/showcases/switch', title: 'Switch' }),
 			rec({ surface: 'doc', path: '/docs/x', title: 'Doc X' }),
 		]);
-		const out = await exec(createSearchCatalogTool('en', 'public'), { query: '*', surface: 'showcase' });
+		const out = await exec(createSearchCatalogTool('en', 'user'), { query: '*', surface: 'showcase' });
 		expect(out.results.map((r) => r.path)).toEqual(['/showcases/button', '/showcases/switch']);
 		expect(out.results.every((r) => r.surface === 'showcase')).toBe(true);
 		expect(mocks.searchContent).not.toHaveBeenCalled();
