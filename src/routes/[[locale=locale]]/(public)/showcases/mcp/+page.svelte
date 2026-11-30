@@ -13,10 +13,10 @@ import {
 } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
+import { VizDemoCard } from '#lib/components/showcases/viz-demo/index.ts';
 import { DagGraph, FlowDiagram, StateDiagram } from '#lib/components/viz/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { HANDSHAKE_STEPS, TOOL_CARDS } from '#lib/showcases/mcp/tool-cards.ts';
-import VizDemoCard from './_components/VizDemoCard.svelte';
 
 // Registry data arrives projected from +page.server.ts — the registry JSON
 // itself must never enter the client module graph (dev-server fs.allow 403).

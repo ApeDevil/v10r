@@ -7,7 +7,7 @@ import {
 	stringifyComposition,
 } from '#lib/product-composition/index.ts';
 import { HEATING_COMPOSITION, HEATING_STANDARDS } from '#lib/showcases/3d/compose/heating.ts';
-import { CompositionEditor } from './composition-editor.svelte';
+import { CompositionEditor } from './composition-editor.state.svelte';
 
 const registry = createPortStandardRegistry(HEATING_STANDARDS);
 const editor = () => new CompositionEditor(HEATING_COMPOSITION, registry);

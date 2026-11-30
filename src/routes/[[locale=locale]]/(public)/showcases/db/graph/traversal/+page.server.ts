@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { Neo4jError } from '#lib/server/graph/errors.ts';
 import { cypher } from '#lib/server/graph/index.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { isAdmin } from '#lib/server/http/guards.ts';
 import {
 	findDemoShortestPath,
@@ -30,11 +31,18 @@ export const load: PageServerLoad = async ({ locals }) => {
 	}
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	browse: async ({ request }) => {
 		const formData = await request.formData();
-		const elementId = formData.get('elementId') as string;
-		if (!elementId) return fail(400, { message: 'No node selected.' });
+		const command = commandFields(formData, ['elementId']);
+		if (!command.ok) return fail(400, { message: 'No node selected.' });
+		const { elementId } = command.fields;
 
 		try {
 			const node = await getNodeWithConnections(elementId);
@@ -47,9 +55,9 @@ export const actions: Actions = {
 
 	shortestPath: async ({ request }) => {
 		const formData = await request.formData();
-		const fromId = formData.get('fromId') as string;
-		const toId = formData.get('toId') as string;
-		if (!fromId || !toId) return fail(400, { message: 'Select both nodes.' });
+		const command = commandFields(formData, ['fromId', 'toId']);
+		if (!command.ok) return fail(400, { message: 'Select both nodes.' });
+		const { fromId, toId } = command.fields;
 		if (fromId === toId) return fail(400, { message: 'Select two different nodes.' });
 
 		try {
@@ -64,8 +72,9 @@ export const actions: Actions = {
 
 	recommend: async ({ request }) => {
 		const formData = await request.formData();
-		const nodeId = formData.get('nodeId') as string;
-		if (!nodeId) return fail(400, { message: 'No node selected.' });
+		const command = commandFields(formData, ['nodeId']);
+		if (!command.ok) return fail(400, { message: 'No node selected.' });
+		const { nodeId } = command.fields;
 
 		try {
 			const recommendations = await getRecommendations(nodeId);
@@ -83,7 +92,7 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
-		const query = (formData.get('query') as string)?.trim();
+		const query = formText(formData, 'query').trim();
 		if (!query) return fail(400, { message: 'Enter a Cypher query.' });
 
 		if (WRITE_PATTERN.test(query)) {

@@ -50,7 +50,7 @@ $effect(() => {
 <Dialog.Root bind:open>
 	<Dialog.Portal>
 		<Dialog.Overlay
-			class="fixed inset-0 z-overlay bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out"
+			class="fixed inset-0 z-overlay bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out"
 		/>
 		<Dialog.Content
 			{...s.attrs}

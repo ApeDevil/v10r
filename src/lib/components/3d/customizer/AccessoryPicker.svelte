@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { AttachmentPoint } from '#lib/3d/customization.ts';
+import { Switch } from '#lib/components/primitives/switch/index.ts';
 
 interface Props {
 	points: AttachmentPoint[];
@@ -18,20 +19,17 @@ let { points, enabled, disabledIds, ontoggle }: Props = $props();
 			{#each point.accessories as acc (acc.id)}
 				{@const isActive = enabled[acc.id] ?? false}
 				{@const isDisabled = disabledIds?.has(acc.id) ?? false}
-				<label class="accessory-toggle" class:disabled={isDisabled}>
-					<input
-						type="checkbox"
+				<div class="accessory-toggle" class:disabled={isDisabled}>
+					<Switch
+						size="sm"
+						label={acc.label}
 						checked={isActive}
 						disabled={isDisabled}
-						onchange={(e) => ontoggle(acc.id, (e.currentTarget as HTMLInputElement).checked)}
-						class="sr-only"
+						onCheckedChange={(checked) => ontoggle(acc.id, checked)}
+						class="flex-1"
 					/>
-					<span class="toggle-track" class:active={isActive}>
-						<span class="toggle-thumb"></span>
-					</span>
-					<span class="accessory-label">{acc.label}</span>
-					<span class="accessory-swatch" style:background-color={acc.color}></span>
-				</label>
+					<span class="accessory-swatch" style:background-color={acc.color} aria-hidden="true"></span>
+				</div>
 			{/each}
 		</div>
 	</fieldset>
@@ -61,48 +59,12 @@ let { points, enabled, disabledIds, ontoggle }: Props = $props();
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-2);
-		cursor: pointer;
 		padding: var(--spacing-1) 0;
 	}
 
-	.accessory-toggle.disabled {
+	/* The Switch dims itself when disabled; the swatch follows. */
+	.accessory-toggle.disabled .accessory-swatch {
 		opacity: 0.4;
-		cursor: not-allowed;
-	}
-
-	.toggle-track {
-		position: relative;
-		width: 36px;
-		height: 20px;
-		border-radius: var(--radius-full);
-		background: color-mix(in srgb, var(--color-fg) 20%, transparent);
-		transition: background var(--duration-fast);
-		flex-shrink: 0;
-	}
-
-	.toggle-track.active {
-		background: var(--color-primary);
-	}
-
-	.toggle-thumb {
-		position: absolute;
-		top: 2px;
-		left: 2px;
-		width: 16px;
-		height: 16px;
-		border-radius: var(--radius-full);
-		background: white;
-		transition: transform var(--duration-fast);
-	}
-
-	.toggle-track.active .toggle-thumb {
-		transform: translateX(16px);
-	}
-
-	.accessory-label {
-		font-size: var(--text-fluid-sm);
-		color: var(--color-fg);
-		flex: 1;
 	}
 
 	.accessory-swatch {

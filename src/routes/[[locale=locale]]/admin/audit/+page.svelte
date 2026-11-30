@@ -69,12 +69,15 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 		<form method="GET" class="filter-bar">
 			<div class="filter-field">
 				<label class="filter-label" for="filter-action">{m.admin_audit_filter_action_label()}</label>
-				<select name="action" id="filter-action" class="filter-select">
-					<option value="">{m.admin_audit_filter_all_actions()}</option>
-					{#each data.distinctActions as action}
-						<option value={action} selected={data.filters.action === action}>{action}</option>
-					{/each}
-				</select>
+				<Select
+					name="action"
+					id="filter-action"
+					value={data.filters.action ?? ''}
+					options={[
+						{ value: '', label: m.admin_audit_filter_all_actions() },
+						...data.distinctActions.map((action) => ({ value: action, label: action })),
+					]}
+				/>
 			</div>
 			<div class="filter-field">
 				<label class="filter-label" for="filter-actor">{m.admin_audit_filter_actor_label()}</label>
@@ -82,11 +85,11 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 			</div>
 			<div class="filter-field">
 				<label class="filter-label" for="filter-from">{m.admin_audit_filter_from_label()}</label>
-				<input type="date" name="from" id="filter-from" value={data.filters.dateFrom} class="filter-date" />
+				<Input type="date" name="from" id="filter-from" value={data.filters.dateFrom} />
 			</div>
 			<div class="filter-field">
 				<label class="filter-label" for="filter-to">{m.admin_audit_filter_to_label()}</label>
-				<input type="date" name="to" id="filter-to" value={data.filters.dateTo} class="filter-date" />
+				<Input type="date" name="to" id="filter-to" value={data.filters.dateTo} />
 			</div>
 			<div class="filter-actions">
 				<Button type="submit" variant="outline" size="sm">{m.admin_action_filter()}</Button>
@@ -143,12 +146,14 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 								</td>
 								<td data-label={m.admin_audit_col_detail()}>
 									{#if entry.detail}
-										<button
-											class="detail-toggle"
+										<Button
+											variant="link"
+											size="inline"
+											class="detail-toggle text-fluid-xs"
 											onclick={() => { expandedId = expandedId === entry.id ? null : entry.id; }}
 										>
 											{expandedId === entry.id ? m.admin_audit_detail_hide() : m.admin_audit_detail_show()}
-										</button>
+										</Button>
 									{:else}
 										<span class="text-muted">—</span>
 									{/if}
@@ -205,16 +210,6 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 		font-size: var(--text-fluid-xs);
 		font-weight: 500;
 		color: var(--color-muted);
-	}
-
-	.filter-select,
-	.filter-date {
-		padding: var(--spacing-1) var(--spacing-2);
-		border: 1px solid var(--color-input-border);
-		border-radius: var(--radius-sm);
-		font-size: var(--text-fluid-sm);
-		background: var(--color-bg);
-		color: var(--color-fg);
 	}
 
 	.filter-actions {
@@ -275,19 +270,6 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 		color: var(--color-muted);
 	}
 
-	.detail-toggle {
-		background: none;
-		border: none;
-		color: var(--color-primary);
-		cursor: pointer;
-		font-size: var(--text-fluid-xs);
-		padding: 0;
-	}
-
-	.detail-toggle:hover {
-		text-decoration: underline;
-	}
-
 	.detail-row td {
 		padding: 0 var(--spacing-3) var(--spacing-3);
 		white-space: normal;
@@ -339,7 +321,7 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 		.audit-table td[data-label]::before { content: attr(data-label); min-width: 96px; flex-shrink: 0; font-weight: 600; font-size: var(--text-fluid-xs); color: var(--color-muted); }
 
 		.page-link,
-		.detail-toggle {
+		.audit-table :global(.detail-toggle) {
 			padding: var(--spacing-3) var(--spacing-2);
 		}
 	}

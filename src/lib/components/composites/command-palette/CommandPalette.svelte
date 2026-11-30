@@ -1,6 +1,8 @@
 <script lang="ts">
 import { Command as CommandPrimitive, Dialog } from 'bits-ui';
 import { trackCommand } from '#lib/analytics/telemetry.ts';
+import { Button } from '#lib/components/primitives/button/index.ts';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
 import { localizeHref } from '#lib/i18n/runtime.ts';
 import { followHref } from '#lib/nav/follow.ts';
@@ -212,11 +214,11 @@ $effect(() => {
 					{/if}
 
 					{#if mode === 'search' && hasQuery}
-						<button class="cp-more" onclick={goToSearchPage}>
+						<Button variant="link" size="inline" class="cp-more" onclick={goToSearchPage}>
 							<span class="i-lucide-search h-4 w-4 shrink-0" aria-hidden="true"></span>
 							<span>Search everything for “{query.trim()}”</span>
 							<span class={commandShortcutVariants()}>↵</span>
-						</button>
+						</Button>
 					{/if}
 				</CommandPrimitive.List>
 			</CommandPrimitive.Root>
@@ -257,17 +259,19 @@ $effect(() => {
 			{/if}
 		</CommandPrimitive.Item>
 		{#if item.secondary}
-			<button
+			<IconButton
+				variant="subtle"
+				size="xs"
 				class="cp-secondary-btn"
+				icon={cn(item.secondary.icon, 'h-3.5 w-3.5')}
+				label={item.secondary.label}
 				tabindex={-1}
 				title={item.secondary.label}
 				onclick={(e: MouseEvent) => {
 					e.stopPropagation();
 					handleSecondary(item);
 				}}
-			>
-				<span class={cn(item.secondary.icon, 'h-3.5 w-3.5')} ></span>
-			</button>
+			/>
 		{/if}
 	</div>
 {/snippet}
@@ -312,26 +316,30 @@ $effect(() => {
 		background-color: color-mix(in srgb, var(--color-muted) 18%, transparent);
 	}
 
-	.cp-more {
+	/* A command-row action: the link Button keeps its semantics, the row keeps its look. */
+	:global(.cp-more.button-link) {
 		display: flex;
 		align-items: center;
+		justify-content: flex-start;
 		gap: 0.5rem;
 		width: 100%;
 		padding: 0.5rem 0.75rem;
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
+		font-weight: inherit;
 		color: var(--color-muted);
 		background: transparent;
 		cursor: pointer;
 		text-align: left;
 	}
 
-	.cp-more:hover {
+	:global(.cp-more.button-link:hover) {
 		color: var(--color-fg);
 		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+		text-decoration: none;
 	}
 
-	.cp-more span:nth-child(2) {
+	:global(.cp-more) span:nth-child(2) {
 		flex: 1;
 		min-width: 0;
 		overflow: hidden;
@@ -354,35 +362,28 @@ $effect(() => {
 	}
 
 	/* Secondary action button */
-	.cp-secondary-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	.cp-item-row :global(.cp-secondary-btn) {
 		width: 28px;
 		height: 28px;
 		border-radius: var(--radius-sm);
-		color: var(--color-muted);
-		background: transparent;
-		cursor: pointer;
 		opacity: 0;
-		flex-shrink: 0;
 		margin-right: 4px;
 	}
 
-	.cp-secondary-btn:hover {
+	.cp-item-row :global(.cp-secondary-btn:hover:not(:disabled)) {
 		color: var(--color-fg);
 		background: color-mix(in srgb, var(--color-muted) 15%, transparent);
 	}
 
-	.cp-secondary-btn:focus-visible {
+	.cp-item-row :global(.cp-secondary-btn:focus-visible) {
 		opacity: 1;
 		outline: 2px solid var(--color-primary);
 		outline-offset: -2px;
 	}
 
-	.cp-item-row:hover .cp-secondary-btn,
-	:global(.cp-item-row:has([data-highlighted])) .cp-secondary-btn,
-	.cp-item-row:focus-within .cp-secondary-btn {
+	.cp-item-row:hover :global(.cp-secondary-btn),
+	:global(.cp-item-row:has([data-highlighted]) .cp-secondary-btn),
+	.cp-item-row:focus-within :global(.cp-secondary-btn) {
 		opacity: 1;
 	}
 </style>

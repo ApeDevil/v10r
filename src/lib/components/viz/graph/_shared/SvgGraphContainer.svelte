@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onDestroy, onMount, type Snippet } from 'svelte';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
@@ -181,36 +182,42 @@ function handleKeydown(event: KeyboardEvent) {
 	<!-- Zoom controls -->
 	{#if ready}
 		<div class="zoom-controls" aria-label="Zoom controls">
-			<button
+			<IconButton
+				variant="subtle"
+				size="md"
 				class="zoom-btn"
-				onclick={handleZoomIn}
-				aria-label="Zoom in"
+				label="Zoom in"
 				title="Zoom in (+)"
+				onclick={handleZoomIn}
 			>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
 				</svg>
-			</button>
-			<button
+			</IconButton>
+			<IconButton
+				variant="subtle"
+				size="md"
 				class="zoom-btn"
-				onclick={handleZoomOut}
-				aria-label="Zoom out"
+				label="Zoom out"
 				title="Zoom out (-)"
+				onclick={handleZoomOut}
 			>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<line x1="5" y1="12" x2="19" y2="12" />
 				</svg>
-			</button>
-			<button
+			</IconButton>
+			<IconButton
+				variant="subtle"
+				size="md"
 				class="zoom-btn"
-				onclick={handleFitToView}
-				aria-label="Fit to view"
+				label="Fit to view"
 				title="Fit to view (0)"
+				onclick={handleFitToView}
 			>
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
 				</svg>
-			</button>
+			</IconButton>
 		</div>
 
 		{#if showZoomIndicator && Math.abs(zoomLevel - 1) > 0.01}
@@ -278,23 +285,19 @@ function handleKeydown(event: KeyboardEvent) {
 		padding: var(--spacing-1);
 	}
 
-	.zoom-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	.zoom-controls :global(.zoom-btn) {
 		width: 44px;
 		height: 44px;
 		border-radius: var(--radius-sm);
-		color: var(--color-muted);
 		transition: color var(--duration-fast), background var(--duration-fast);
 	}
 
-	.zoom-btn:hover {
+	.zoom-controls :global(.zoom-btn:hover:not(:disabled)) {
 		color: var(--color-fg);
 		background: var(--color-subtle);
 	}
 
-	.zoom-btn:focus-visible {
+	.zoom-controls :global(.zoom-btn:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: -2px;
 	}

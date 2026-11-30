@@ -367,7 +367,7 @@ $effect(() => {
 		border-radius: var(--radius-sm);
 		white-space: nowrap;
 		pointer-events: none;
-		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+		box-shadow: var(--shadow-md);
 		z-index: var(--z-tooltip);
 	}
 

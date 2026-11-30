@@ -4209,5 +4209,9 @@
 	"admin_feedback_dev_blocker_not_recommended": "der Agent empfiehlt, nicht freizugeben",
 	"admin_feedback_dev_handoff_withdrawn": "Die Release-Freigabe für {sha} wurde zurückgezogen. Jede Kopie ihrer Übergabe ist nicht mehr autorisiert: nicht danach ausliefern. Diese Seite kann bereits kopierten Text nicht zurückrufen.",
 	"admin_feedback_dev_previous_attempts": "Frühere Entwicklungsversuche dieses Eintrags wurden zur Analyse zurückgegeben. Ihre Briefings, Berichte und Übergaben sind nicht mehr autorisiert. Die Freigabe startet Versuch {next} auf einem neuen Branch mit der Endung -a{next}.",
-	"admin_feedback_refusal_not_releasable": "Der Bericht schließt eine Freigabe aus. Fordere Nacharbeit an oder gib ihn zur Analyse zurück."
+	"admin_feedback_refusal_not_releasable": "Der Bericht schließt eine Freigabe aus. Fordere Nacharbeit an oder gib ihn zur Analyse zurück.",
+	"showcase_viz_demo_chart": "Diagramm",
+	"showcase_viz_demo_data": "Daten",
+	"showcase_viz_demo_code": "Code",
+	"showcase_viz_demo_views": "Ansichten"
 }

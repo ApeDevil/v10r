@@ -1,10 +1,11 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
 import { apiFetch } from '#lib/api.ts';
+import { Button, IconButton, SelectableCard } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { isSiteAwareRoute, resolveRouteLabel, siteAwareRouteKey } from '#lib/search/route-id.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { layerStack } from '#lib/state/layer-stack.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
@@ -21,7 +22,7 @@ interface Conversation {
 // The live thread lives in the module singleton (survives minimize + cross-group
 // AppShell remount). This component is the DOCK around it — header, history, composer;
 // the conversation itself is `ChatThread`, shared with the chatbot showcase's example.
-const session = chatbotSession;
+const session = chatbotConversation;
 
 // Relative elevation — the docked assistant panel sits one rung above the page plane.
 const s = useSurface();
@@ -167,38 +168,34 @@ function submitMessage() {
 			<span class="font-semibold">Vely</span> <span class="font-light text-muted">{m.ai_disclosure_badge()}</span>
 		</p>
 		<div class="flex items-center gap-1">
-			<button
-				type="button"
-				class="chatbot-icon-btn flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
-				aria-label="Toggle history"
+			<IconButton
+				variant="subtle"
+				class="chatbot-icon-btn"
+				icon="i-lucide-history h-4 w-4"
+				label="Toggle history"
 				onclick={() => (showSidebar = !showSidebar)}
-			>
-				<span class="i-lucide-history h-4 w-4"></span>
-			</button>
-			<button
-				type="button"
-				class="chatbot-icon-btn flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
-				aria-label="New chat"
+			/>
+			<IconButton
+				variant="subtle"
+				class="chatbot-icon-btn"
+				icon="i-lucide-plus h-4 w-4"
+				label="New chat"
 				onclick={() => session.newChat()}
-			>
-				<span class="i-lucide-plus h-4 w-4"></span>
-			</button>
-			<button
-				type="button"
-				class="chatbot-icon-btn flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
-				aria-label="Minimize"
+			/>
+			<IconButton
+				variant="subtle"
+				class="chatbot-icon-btn"
+				icon="i-lucide-minus h-4 w-4"
+				label="Minimize"
 				onclick={() => session.minimize()}
-			>
-				<span class="i-lucide-minus h-4 w-4"></span>
-			</button>
-			<button
-				type="button"
-				class="chatbot-icon-btn flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-fg"
-				aria-label="Close"
+			/>
+			<IconButton
+				variant="subtle"
+				class="chatbot-icon-btn"
+				icon="i-lucide-x h-4 w-4"
+				label="Close"
 				onclick={() => session.close()}
-			>
-				<span class="i-lucide-x h-4 w-4"></span>
-			</button>
+			/>
 		</div>
 	</div>
 
@@ -214,40 +211,43 @@ function submitMessage() {
 					{:else}
 						{#each conversations as conv (conv.id)}
 							<div class="chatbot-conv-item flex items-center gap-1 px-2 py-2">
-								<button
-									type="button"
+								<SelectableCard
+									look="plain"
 									class={cn(
-										'flex-1 truncate text-left text-fluid-xs',
-										conv.id === session.conversationId
-											? 'font-semibold text-fg'
-											: 'text-muted hover:text-fg'
+										'flex-1 truncate text-fluid-xs',
+										conv.id === session.conversationId ? 'font-semibold text-fg' : 'text-muted hover:text-fg'
 									)}
+									selected={conv.id === session.conversationId}
 									onclick={() => loadConversation(conv)}
 								>
-									{conv.title}
-								</button>
+									<span class="truncate">{conv.title}</span>
+								</SelectableCard>
 								{#if pendingDeleteId === conv.id}
-									<button
+									<Button
+										variant="link"
+										size="inline"
 										type="button"
-										class="shrink-0 text-fluid-xs font-medium text-error-fg"
+										class="chatbot-confirm-yes shrink-0 text-fluid-xs"
 										onclick={() => deleteConversation(conv.id)}
 										aria-label="Confirm delete conversation"
-									>Yes</button>
-									<button
+									>Yes</Button>
+									<Button
+										variant="link"
+										size="inline"
 										type="button"
-										class="shrink-0 text-fluid-xs text-muted"
+										class="chatbot-confirm-no shrink-0 text-fluid-xs"
 										onclick={() => (pendingDeleteId = null)}
 										aria-label="Cancel delete"
-									>No</button>
+									>No</Button>
 								{:else}
-									<button
-										type="button"
-										class="chatbot-delete-btn shrink-0 text-muted hover:text-error-fg"
-										aria-label="Delete conversation"
+									<IconButton
+										variant="subtle"
+										size="xs"
+										class="chatbot-delete-btn"
+										icon="i-lucide-trash-2 h-3 w-3"
+										label="Delete conversation"
 										onclick={() => (pendingDeleteId = conv.id)}
-									>
-										<span class="i-lucide-trash-2 h-3 w-3"></span>
-									</button>
+									/>
 								{/if}
 							</div>
 						{/each}
@@ -304,7 +304,7 @@ function submitMessage() {
 </aside>
 
 <style>
-	.chatbot-icon-btn:hover {
+	aside :global(.chatbot-icon-btn:hover:not(:disabled)) {
 		background-color: color-mix(in srgb, var(--color-muted) 15%, transparent);
 	}
 
@@ -312,15 +312,29 @@ function submitMessage() {
 		background-color: color-mix(in srgb, var(--color-muted) 5%, transparent);
 	}
 
-	.chatbot-conv-item:hover .chatbot-delete-btn {
+	/* Inline confirm: "Yes" reads as the destructive answer, "No" as the quiet one. */
+	aside :global(.chatbot-confirm-yes.button-link) {
+		color: var(--color-error-fg);
+	}
+
+	aside :global(.chatbot-confirm-no.button-link) {
+		color: var(--color-muted);
+		font-weight: inherit;
+	}
+
+	.chatbot-conv-item:hover :global(.chatbot-delete-btn) {
 		opacity: 1;
 	}
 
-	.chatbot-delete-btn {
+	aside :global(.chatbot-delete-btn) {
 		opacity: 0.3;
 	}
 
-	.chatbot-delete-btn:focus-visible {
+	aside :global(.chatbot-delete-btn:hover:not(:disabled)) {
+		color: var(--color-error-fg);
+	}
+
+	aside :global(.chatbot-delete-btn:focus-visible) {
 		opacity: 1;
 	}
 </style>

@@ -37,12 +37,12 @@ import { readSignal } from './signal-reader.svelte.ts';
 /** A batch of messages, or a stream that yields messages or batches as they arrive. */
 export type GenerativeSurfaceInput = readonly unknown[] | AsyncIterable<unknown>;
 
-export interface GenerativeSurfaceSessionOptions {
+export interface RenderedSurfaceOptions {
 	onaction?: (action: GenerativeSurfaceAction) => void;
 	onrefusal?: (refusals: readonly GenerativeSurfaceRefusal[]) => void;
 }
 
-export interface GenerativeSurfaceSession {
+export interface RenderedSurface {
 	/** The root component node, once a surface with a root exists. */
 	readonly root: ComponentNode | undefined;
 	readonly surfaceId: string | null;
@@ -120,9 +120,7 @@ function toCreateMessage(surface: AcceptedSurface, dataModel: unknown): Generati
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
-export function createGenerativeSurfaceSession(
-	options: GenerativeSurfaceSessionOptions = {},
-): GenerativeSurfaceSession {
+export function createRenderedSurface(options: RenderedSurfaceOptions = {}): RenderedSurface {
 	const catalog = loadGenerativeUiCatalog();
 	let graph: GenerativeSurfaceGraph = EMPTY_GENERATIVE_SURFACE_GRAPH;
 	let accepted: AcceptedSurface | null = null;

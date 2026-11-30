@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { Button } from '#lib/components/primitives/index.ts';
 import { AdminSidebar, AppShell } from '#lib/components/shell/index.ts';
 import { deLocalizeHref } from '#lib/i18n/index.ts';
 import { adminNavGroups } from '#lib/nav/admin.ts';
@@ -35,8 +36,9 @@ $effect(() => {
 
 	<!-- Mobile nav -->
 	<div class="admin-mobile-nav">
-		<button
+		<Button
 			type="button"
+			variant="outline"
 			class="mobile-nav-trigger"
 			onclick={() => (mobileNavOpen = !mobileNavOpen)}
 			aria-expanded={mobileNavOpen}
@@ -45,7 +47,7 @@ $effect(() => {
 			<span class="{currentPage.icon} mobile-trigger-icon" aria-hidden="true"></span>
 			<span>{currentPage.label()}</span>
 			<span class="i-lucide-chevron-down mobile-chevron" class:open={mobileNavOpen} aria-hidden="true"></span>
-		</button>
+		</Button>
 
 		{#if mobileNavOpen}
 			<div id="admin-mobile-menu" class="mobile-menu">
@@ -81,7 +83,7 @@ $effect(() => {
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.mobile-nav-trigger {
+	.admin-mobile-nav :global(.mobile-nav-trigger) {
 		display: flex;
 		align-items: center;
 		gap: var(--spacing-2);
@@ -97,7 +99,7 @@ $effect(() => {
 		cursor: pointer;
 	}
 
-	.mobile-nav-trigger:focus-visible {
+	.admin-mobile-nav :global(.mobile-nav-trigger:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}

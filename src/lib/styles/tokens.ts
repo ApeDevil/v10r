@@ -131,6 +131,11 @@ export const colors = {
 		container: 'var(--color-primary-container)',
 		dim: 'var(--color-primary-dim)',
 	},
+	/** Chrome over content (`app.css`): palette-independent scrims, media chrome and slider knobs. */
+	scrim: { DEFAULT: 'var(--color-scrim)', strong: 'var(--color-scrim-strong)' },
+	'on-media': 'var(--color-on-media)',
+	thumb: 'var(--color-thumb)',
+	'scan-surface': 'var(--color-scan-surface)',
 	'on-primary': {
 		DEFAULT: 'var(--color-on-primary)',
 		container: 'var(--color-on-primary-container)',
@@ -151,11 +156,13 @@ export const colors = {
 	success: {
 		DEFAULT: 'var(--color-success)',
 		light: 'var(--color-success-light)',
+		fg: 'var(--color-success-fg)',
 	},
 	warning: {
 		DEFAULT: 'var(--color-warning)',
 		hover: 'var(--color-warning-hover)',
 		light: 'var(--color-warning-light)',
+		fg: 'var(--color-warning-fg)',
 	},
 	error: {
 		DEFAULT: 'var(--color-error)',

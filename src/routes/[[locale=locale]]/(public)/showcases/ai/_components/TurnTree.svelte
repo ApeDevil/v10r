@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { SvelteSet } from 'svelte/reactivity';
-import { Badge } from '#lib/components/primitives/index.ts';
+import { Badge, IconButton } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type InspectorNode, visibleNodes } from '#lib/showcases/ai/inspector.ts';
 import { BLOCK_TAGS, GROUP_LABELS, STATE_LABELS } from '#lib/showcases/ai/labels.ts';
@@ -215,20 +215,21 @@ const fmt = (n: number) => n.toLocaleString();
 			onclick={() => onselect(row.node.id)}
 		>
 			{#if row.expandable}
-				<!-- Component-First exception (custom interactive region): a mouse-only caret inside
-				     the treeitem; the keyboard path is the row's own Left/Right. -->
-				<button
-					type="button"
+				<!-- A mouse-only caret inside the treeitem (hidden from assistive technology, out of
+				     the tab order); the keyboard path is the row's own Left/Right. -->
+				<IconButton
+					icon={open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'}
+					label={open ? m.showcase_shell_sidebar_btn_collapse() : m.showcase_shell_sidebar_btn_expand()}
+					variant="subtle"
+					size="xs"
 					class="caret"
-					tabindex="-1"
+					tabindex={-1}
 					aria-hidden="true"
-					onclick={(e) => {
+					onclick={(e: MouseEvent) => {
 						e.stopPropagation();
 						ontoggle(row.node.id);
 					}}
-				>
-					<span class={open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'}></span>
-				</button>
+				/>
 			{:else}
 				<span class="caret caret-leaf" aria-hidden="true"></span>
 			{/if}
@@ -278,7 +279,8 @@ const fmt = (n: number) => n.toLocaleString();
 		font-weight: 600;
 	}
 
-	.caret {
+	.caret,
+	.tree :global(.caret) {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -292,7 +294,7 @@ const fmt = (n: number) => n.toLocaleString();
 		cursor: pointer;
 	}
 
-	.caret span {
+	.tree :global(.caret > span) {
 		width: 0.9rem;
 		height: 0.9rem;
 	}

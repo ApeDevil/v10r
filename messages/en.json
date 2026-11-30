@@ -4209,5 +4209,9 @@
 	"admin_feedback_dev_blocker_not_recommended": "the agent recommends not releasing",
 	"admin_feedback_dev_handoff_withdrawn": "The release approval for {sha} was withdrawn. Any copy of its handoff is no longer authorized: do not ship from it. This page cannot recall text you already copied.",
 	"admin_feedback_dev_previous_attempts": "Earlier development attempts of this item were returned for analysis. Their briefs, reports and handoffs are no longer authorized. Approving starts attempt {next}, on a new branch ending in -a{next}.",
-	"admin_feedback_refusal_not_releasable": "The report rules out a release. Request rework, or return it for analysis."
+	"admin_feedback_refusal_not_releasable": "The report rules out a release. Request rework, or return it for analysis.",
+	"showcase_viz_demo_chart": "Chart",
+	"showcase_viz_demo_data": "Data",
+	"showcase_viz_demo_code": "Code",
+	"showcase_viz_demo_views": "View options"
 }

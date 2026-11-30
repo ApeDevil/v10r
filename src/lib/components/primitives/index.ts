@@ -37,13 +37,14 @@ export { IconButton, type IconButtonVariants, iconButtonVariants } from './icon-
 export { default as Input } from './input/Input.svelte';
 export { Kbd } from './kbd';
 export { LogoFooter, LogoHero } from './logo';
-export { default as ModeChip } from './ModeChip.svelte';
+export { ModeChip } from './mode-chip';
 export { Pane, PaneGroup, PaneResizer } from './pane';
 export { Popover } from './popover';
 export { Progress } from './progress';
 export { RadioGroup } from './radio-group';
 export { ScrollArea } from './scroll-area';
 export { default as Select } from './select/Select.svelte';
+export { SelectableCard } from './selectable-card';
 export * from './skeleton';
 export { Slider } from './slider';
 export { Spinner } from './spinner';

@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { MorphTargetGroup } from '#lib/3d/customization.ts';
+import { Slider } from '#lib/components/primitives/slider/index.ts';
 
 interface Props {
 	groups: MorphTargetGroup[];
@@ -17,19 +18,19 @@ let { groups, values, onchange }: Props = $props();
 			{#each group.targets as target (target.name)}
 				{@const key = `${group.meshName}.${target.name}`}
 				{@const value = values[key] ?? target.default}
-				<label class="slider-row">
-					<span class="slider-label">{target.label}</span>
-					<input
-						type="range"
+				<div class="slider-row">
+					<span class="slider-label" aria-hidden="true">{target.label}</span>
+					<Slider
 						min={target.min}
 						max={target.max}
 						step={0.01}
-						{value}
-						class="slider"
-						oninput={(e) => onchange(key, Number(e.currentTarget.value))}
+						size="sm"
+						label={target.label}
+						class="flex-1"
+						bind:value={() => [value], (next) => onchange(key, next[0])}
 					/>
 					<span class="slider-value">{value.toFixed(2)}</span>
-				</label>
+				</div>
 			{/each}
 		</div>
 	</fieldset>
@@ -66,13 +67,6 @@ let { groups, values, onchange }: Props = $props();
 		color: var(--color-fg);
 		min-width: 5em;
 		flex-shrink: 0;
-	}
-
-	.slider {
-		flex: 1;
-		height: 4px;
-		accent-color: var(--color-primary);
-		cursor: pointer;
 	}
 
 	.slider-value {

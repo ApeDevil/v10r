@@ -3,9 +3,9 @@ import { onMount } from 'svelte';
 import {
 	AttributeEditor,
 	acceptsAttributeRecord,
-	createRecordSession,
+	createOpenRecord,
+	type OpenRecord,
 	RecordSaveStatus,
-	type RecordSession,
 } from '#lib/components/composites/attributes/index.ts';
 import { Card } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
@@ -61,8 +61,8 @@ const LOCALES = ['en', 'de'] as const;
 interface Product {
 	id: string;
 	name: string;
-	session: RecordSession;
-	snapshot: RecordSession['autosave']['snapshot'];
+	session: OpenRecord;
+	snapshot: OpenRecord['autosave']['snapshot'];
 }
 
 let dictionary = $state.raw<AttributeDictionary | null>(null);
@@ -92,7 +92,7 @@ onMount(() => {
 	dictionary = loaded;
 	pins = loadPins(localStorage, latestRevision(loaded).revision);
 	const opened = PRODUCTS.map((product): Product => {
-		const session = createRecordSession({
+		const session = createOpenRecord({
 			engine,
 			store: createProductStore(() => localStorage, product.id),
 			drafts: createDocumentDrafts(() => localStorage, {

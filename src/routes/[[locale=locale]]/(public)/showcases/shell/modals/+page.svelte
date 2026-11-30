@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Button, Kbd } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 
 const modals = getModals();
@@ -20,7 +20,7 @@ const modals = getModals();
 		<Button variant="secondary" onclick={() => modals.open('quickSearch')}>
 			{m.showcase_shell_modals_btn_search()}
 		</Button>
-		<Button variant="secondary" onclick={() => chatbotSession.open()}>
+		<Button variant="secondary" onclick={() => chatbotConversation.open()}>
 			{m.showcase_shell_modals_btn_ai()}
 		</Button>
 		<Button variant="secondary" onclick={() => modals.open('shortcuts')}>

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Alert, Card, NavSection } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, Progress, Spinner, Typography } from '#lib/components/primitives/index.ts';
+import { Badge, Button, Input, Progress, Spinner, Typography } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { enhance } from '$app/forms';
@@ -318,26 +318,26 @@ $effect(() => {
 					<div class="range-controls">
 						<div class="range-field">
 							<label for="range-start" class="field-label">Start byte</label>
-							<input
+							<Input
 								id="range-start"
 								name="start"
 								type="number"
 								class="range-input"
 								min={0}
 								max={1048575}
-								bind:value={rangeStart}
+								bind:value={() => String(rangeStart), (v) => (rangeStart = Number(v))}
 							/>
 						</div>
 						<div class="range-field">
 							<label for="range-end" class="field-label">End byte</label>
-							<input
+							<Input
 								id="range-end"
 								name="end"
 								type="number"
 								class="range-input"
 								min={0}
 								max={1048575}
-								bind:value={rangeEnd}
+								bind:value={() => String(rangeEnd), (v) => (rangeEnd = Number(v))}
 							/>
 						</div>
 						<div class="range-field range-size">
@@ -588,12 +588,7 @@ fetch(url, &#123;
 		color: var(--color-muted);
 	}
 
-	.range-input {
-		padding: var(--spacing-2) var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
+	.range-controls :global(.range-input) {
 		font-family: ui-monospace, monospace;
 		font-size: var(--text-fluid-sm);
 		width: 140px;

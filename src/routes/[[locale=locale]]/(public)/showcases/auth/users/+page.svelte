@@ -255,8 +255,8 @@ const sections = $derived([
 		gap: var(--spacing-3);
 		padding: var(--spacing-3) var(--spacing-4);
 		margin-bottom: var(--spacing-4);
-		background: color-mix(in srgb, var(--color-warning, orange) 18%, transparent);
-		border: 1px solid var(--color-warning, orange);
+		background: color-mix(in srgb, var(--color-warning) 18%, transparent);
+		border: 1px solid var(--color-warning);
 		border-radius: var(--radius-md);
 		color: var(--color-fg);
 		font-size: var(--text-fluid-sm);

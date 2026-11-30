@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { approveRequest, denyRequest, listPendingRequests } from '#lib/server/auth/grant-requests.ts';
+import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,9 +13,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
 	approve: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
-		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		if (!id) return fail(400, { error: 'id required' });
+		const command = await readCommandFields(request, ['id']);
+		if (!command.ok) return fail(400, { error: 'id required' });
+		const { id } = command.fields;
 		try {
 			await approveRequest({
 				requestId: id,
@@ -29,9 +30,11 @@ export const actions: Actions = {
 	deny: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
 		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		const reason = String(fd.get('reason') ?? '') || undefined;
-		if (!id) return fail(400, { error: 'id required' });
+		const command = commandFields(fd, ['id']);
+		if (!command.ok) return fail(400, { error: 'id required' });
+		const { id } = command.fields;
+		const reasonValue = fd.get('reason');
+		const reason = typeof reasonValue === 'string' && reasonValue ? reasonValue : undefined;
 		try {
 			await denyRequest({
 				requestId: id,

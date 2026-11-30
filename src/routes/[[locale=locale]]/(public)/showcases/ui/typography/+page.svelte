@@ -1,4 +1,5 @@
 <script lang="ts">
+import { ToggleGroup } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { createUrlState } from '#lib/state/url-state.svelte.ts';
 import { urlParam } from '#lib/state/url-state.ts';
@@ -159,25 +160,14 @@ if (mode === 'pairing') {
 		</aside>
 
 		<section class="preview-area">
-			<div class="view-toggle" role="tablist">
-				<button
-					role="tab"
-					aria-selected={viewMode === 'scale'}
-					class="view-tab"
-					class:active={viewMode === 'scale'}
-					onclick={() => handleViewChange('scale')}
-				>
-					{m.showcase_ui_typography_tab_scale()}
-				</button>
-				<button
-					role="tab"
-					aria-selected={viewMode === 'prose'}
-					class="view-tab"
-					class:active={viewMode === 'prose'}
-					onclick={() => handleViewChange('prose')}
-				>
-					{m.showcase_ui_typography_tab_prose()}
-				</button>
+			<div class="view-toggle">
+				<ToggleGroup
+					items={[
+						{ value: 'scale', label: m.showcase_ui_typography_tab_scale() },
+						{ value: 'prose', label: m.showcase_ui_typography_tab_prose() },
+					]}
+					bind:value={() => viewMode, (v) => { if (v === 'scale' || v === 'prose') handleViewChange(v); }}
+				/>
 			</div>
 
 			{#if viewMode === 'scale'}
@@ -231,23 +221,25 @@ if (mode === 'pairing') {
 		width: fit-content;
 	}
 
-	.view-tab {
+	/* ToggleGroup restyled as the borderless segments inside the framed view switch. */
+	.preview-area .view-toggle :global(.toggle-group-item) {
+		height: auto;
 		padding: var(--spacing-2) var(--spacing-5);
 		border: none;
+		border-radius: 0;
 		background: none;
-		cursor: pointer;
 		font-size: var(--text-fluid-sm);
 		font-weight: 500;
 		color: var(--color-muted);
 		transition: color var(--duration-fast), background-color var(--duration-fast);
 	}
 
-	.view-tab:hover {
+	.preview-area .view-toggle :global(.toggle-group-item[data-state='off']:hover) {
 		color: var(--color-fg);
 		background: var(--color-subtle);
 	}
 
-	.view-tab.active {
+	.preview-area .view-toggle :global(.toggle-group-item[data-state='on']) {
 		color: var(--color-fg);
 		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		font-weight: 600;

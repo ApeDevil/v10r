@@ -1,4 +1,5 @@
 <script lang="ts">
+import { IconButton, SelectableCard } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { BLOCK_TAGS, COLUMN_LABELS, EDGE_KIND_LABELS, KIND_LABELS } from '#lib/showcases/ai/labels.ts';
 import {
@@ -80,10 +81,10 @@ const dimmedOf = (node: TurnGraphNode): boolean =>
 							<TurnGraphCard {node} />
 						{:else}
 							<div class="row-head">
-								<button
-									type="button"
+								<SelectableCard
+									look="plain"
 									class="card-button"
-									aria-pressed={selectedId === node.id}
+									selected={selectedId === node.id}
 									onclick={() => onselect(selectedId === node.id ? null : node.id)}
 								>
 									<TurnGraphCard
@@ -93,19 +94,19 @@ const dimmedOf = (node: TurnGraphNode): boolean =>
 										dimmed={dimmedOf(node)}
 										expanded={expanded.has(node.id)}
 									/>
-								</button>
+								</SelectableCard>
 								{#if node.expandable}
-									<button
-										type="button"
-										class="expand"
-										aria-expanded={expanded.has(node.id)}
-										aria-label={expanded.has(node.id)
+									<IconButton
+										icon={expanded.has(node.id) ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'}
+										label={expanded.has(node.id)
 											? m.showcase_ai_graph_collapse()
 											: m.showcase_ai_graph_expand({ n: fmt(node.count ?? 0) })}
+										expanded={expanded.has(node.id)}
+										variant="outline"
+										size="md"
+										class="expand"
 										onclick={() => ontoggle(node.id)}
-									>
-										<span class={expanded.has(node.id) ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'} aria-hidden="true"></span>
-									</button>
+									/>
 								{/if}
 							</div>
 							{#if relations.length > 0}
@@ -163,35 +164,19 @@ const dimmedOf = (node: TurnGraphNode): boolean =>
 		gap: var(--spacing-1);
 	}
 
-	.card-button {
+	.row-head :global(.card-button) {
 		flex: 1;
-		min-width: 0;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		cursor: pointer;
-		text-align: left;
 		border-radius: var(--radius-md);
 	}
 
-	.card-button:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 2px var(--color-primary);
-	}
-
-	.expand {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.5rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
+	/* The expand control stretches to the card's height on a raised surface. */
+	.row-head :global(.expand) {
+		height: auto;
 		background: var(--surface-2);
 		color: var(--color-muted);
-		cursor: pointer;
 	}
 
-	.expand:focus-visible {
+	.row-head :global(.expand:focus-visible) {
 		outline: none;
 		box-shadow: 0 0 0 2px var(--color-primary);
 	}

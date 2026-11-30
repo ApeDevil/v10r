@@ -6,36 +6,44 @@
  * it is cheap to have present everywhere. Hidden at md+ (desktop restores via the
  * sidebar trigger). Stacks above the 56px mobile menu FAB.
  */
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 </script>
 
-{#if chatbotSession.phase === 'minimized' && !chatbotSession.embedded}
-	<button
-		type="button"
-		class="vely-bubble fab-keyboard-hide fixed right-[var(--fab-right-1)] z-fab h-[var(--fab-size)] w-[var(--fab-size)] rounded-full border border-border bg-surface-3 text-fg shadow-lg"
-		aria-label={chatbotSession.answerReady ? 'Resume Vely — new reply' : 'Resume Vely conversation'}
-		onclick={() => chatbotSession.restore()}
+{#if chatbotConversation.phase === 'minimized' && !chatbotConversation.embedded}
+	<IconButton
+		class="vely-bubble fab-keyboard-hide fixed right-[var(--fab-right-1)] z-fab text-fg shadow-lg"
+		label={chatbotConversation.answerReady ? 'Resume Vely — new reply' : 'Resume Vely conversation'}
+		onclick={() => chatbotConversation.restore()}
 	>
 		<span class="i-lucide-bot text-icon-lg"></span>
-		<span class={cn('vely-bubble-dot', chatbotSession.answerReady && 'vely-bubble-dot-ready')} aria-hidden="true">
-			{#if chatbotSession.answerReady}<span class="vely-bubble-ping"></span>{/if}
+		<span class={cn('vely-bubble-dot', chatbotConversation.answerReady && 'vely-bubble-dot-ready')} aria-hidden="true">
+			{#if chatbotConversation.answerReady}<span class="vely-bubble-ping"></span>{/if}
 		</span>
-	</button>
+	</IconButton>
 {/if}
 
 <style>
-	.vely-bubble {
-		/* display owned here (not a utility) so the md+ hide can't lose a specificity race */
+	/* The FAB look over the IconButton: display owned here (not a utility) so the md+ hide
+	   can't lose a specificity race. */
+	:global(.vely-bubble.icon-button) {
 		display: flex;
-		align-items: center;
-		justify-content: center;
+		width: var(--fab-size);
+		height: var(--fab-size);
+		border: 1px solid var(--color-border);
+		border-radius: 9999px;
+		background-color: var(--surface-3);
 		/* Slot row 2 of the shared --fab-* ladder — clears the corner FAB below. */
 		bottom: var(--fab-bottom-2);
 	}
 
+	:global(.vely-bubble.icon-button:hover:not(:disabled)) {
+		background-color: var(--surface-3);
+	}
+
 	@media (min-width: 768px) {
-		.vely-bubble {
+		:global(.vely-bubble.icon-button) {
 			display: none;
 		}
 	}

@@ -4209,5 +4209,9 @@
 	"admin_feedback_dev_blocker_not_recommended": "агент рекомендует не выпускать",
 	"admin_feedback_dev_handoff_withdrawn": "Одобрение релиза для {sha} отозвано. Любая копия его передачи больше не действительна: не выпускайте по ней. Эта страница не может отозвать уже скопированный текст.",
 	"admin_feedback_dev_previous_attempts": "Прежние попытки разработки этого элемента были возвращены на анализ. Их брифы, отчёты и передачи больше не действительны. Одобрение начнёт попытку {next} в новой ветке с окончанием -a{next}.",
-	"admin_feedback_refusal_not_releasable": "Отчёт исключает релиз. Запросите доработку или верните на анализ."
+	"admin_feedback_refusal_not_releasable": "Отчёт исключает релиз. Запросите доработку или верните на анализ.",
+	"showcase_viz_demo_chart": "График",
+	"showcase_viz_demo_data": "Данные",
+	"showcase_viz_demo_code": "Код",
+	"showcase_viz_demo_views": "Варианты просмотра"
 }

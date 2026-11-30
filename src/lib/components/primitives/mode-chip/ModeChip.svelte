@@ -46,15 +46,15 @@ const meta = $derived(META[mode]);
 	}
 
 	.mc-live {
-		background: color-mix(in srgb, var(--color-success, green) 14%, transparent);
-		color: var(--color-success, green);
-		border-color: color-mix(in srgb, var(--color-success, green) 35%, transparent);
+		background: color-mix(in srgb, var(--color-success) 14%, transparent);
+		color: var(--color-success);
+		border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
 	}
 
 	.mc-sandbox {
-		background: color-mix(in srgb, var(--color-warning, orange) 16%, transparent);
-		color: var(--color-warning, orange);
-		border-color: color-mix(in srgb, var(--color-warning, orange) 38%, transparent);
+		background: color-mix(in srgb, var(--color-warning) 16%, transparent);
+		color: var(--color-warning);
+		border-color: color-mix(in srgb, var(--color-warning) 38%, transparent);
 	}
 
 	.mc-recorded {

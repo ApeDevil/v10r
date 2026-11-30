@@ -12,6 +12,7 @@ import {
 	Select,
 	Spinner,
 	Table,
+	Textarea,
 	Typography,
 } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -299,14 +300,15 @@ function formatValue(val: unknown): string {
 						}}
 					>
 						<div class="repl-input">
-							<textarea
+							<Textarea
 								name="query"
 								bind:value={replQuery}
-								rows="3"
-								class="repl-textarea"
+								rows={3}
+								class="font-mono text-fluid-sm min-h-0"
+								aria-label="Cypher query"
 								placeholder="MATCH (n) RETURN n LIMIT 10"
 								spellcheck="false"
-							></textarea>
+							/>
 							<Button type="submit" variant="outline" size="sm" disabled={!replQuery.trim() || replLoading}>
 								{#if replLoading}<Spinner size="xs" class="mr-1" />{/if}
 								<span class="i-lucide-play h-4 w-4 mr-1" ></span>
@@ -579,23 +581,7 @@ WHERE a.id &lt;&gt; b.id;</code></pre>
 		align-items: flex-start;
 	}
 
-	.repl-textarea {
-		width: 100%;
-		font-family: ui-monospace, monospace;
-		font-size: var(--text-fluid-sm);
-		padding: var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-subtle);
-		color: var(--color-fg);
-		resize: vertical;
-		box-sizing: border-box;
-	}
 
-	.repl-textarea:focus {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-	}
 
 	.repl-value {
 		font-family: ui-monospace, monospace;

@@ -8,42 +8,13 @@ import {
 	HeaderCell as TableHeaderCell,
 	Row as TableRow,
 } from '#lib/components/index.ts';
-import { Button } from '#lib/components/primitives/index.ts';
+import { Button, Checkbox } from '#lib/components/primitives/index.ts';
+import { createSelection } from '#lib/state/selection.svelte.ts';
 import { EMPLOYEES, type Status } from '../_data/mock-data';
 
-let selected = $state<Set<string>>(new Set());
-let headerCheckbox = $state<HTMLInputElement | null>(null);
-
-let allSelected = $derived(selected.size === EMPLOYEES.length && EMPLOYEES.length > 0);
-let someSelected = $derived(selected.size > 0 && !allSelected);
-
-$effect(() => {
-	if (headerCheckbox) {
-		headerCheckbox.indeterminate = someSelected;
-	}
-});
-
-function toggleAll() {
-	if (allSelected || someSelected) {
-		selected = new Set();
-	} else {
-		selected = new Set(EMPLOYEES.map((e) => e.id));
-	}
-}
-
-function toggleRow(id: string) {
-	const next = new Set(selected);
-	if (next.has(id)) {
-		next.delete(id);
-	} else {
-		next.add(id);
-	}
-	selected = next;
-}
-
-function clearSelection() {
-	selected = new Set();
-}
+// F-12: the selection authority for this table (feature-owned, keys only).
+const selection = createSelection<string>();
+const ids = EMPLOYEES.map((e) => e.id);
 
 function statusVariant(status: Status) {
 	if (status === 'active') return 'success' as const;
@@ -58,10 +29,10 @@ function statusVariant(status: Status) {
 
 	<div class="demos">
 		<div class="specimen-frame">
-			{#if selected.size > 0}
+			{#if selection.size > 0}
 				<div class="selection-toolbar">
-					<span class="selection-count">{selected.size} selected</span>
-					<Button variant="ghost" size="sm" onclick={clearSelection}>Clear selection</Button>
+					<span class="selection-count">{selection.size} selected</span>
+					<Button variant="ghost" size="sm" onclick={() => selection.clear()}>Clear selection</Button>
 				</div>
 			{/if}
 
@@ -70,14 +41,11 @@ function statusVariant(status: Status) {
 					<TableHeader>
 						<TableRow hoverable={false}>
 							<TableHeaderCell class="w-12">
-								<input
-									type="checkbox"
-									bind:this={headerCheckbox}
-									checked={allSelected}
-									aria-checked={someSelected ? 'mixed' : allSelected}
+								<Checkbox
+									checked={selection.allOf(ids)}
+									indeterminate={selection.someOf(ids)}
 									aria-label="Select all"
-									onchange={toggleAll}
-									class="row-checkbox"
+									onchange={() => selection.toggleAll(ids)}
 								/>
 							</TableHeaderCell>
 							<TableHeaderCell>Name</TableHeaderCell>
@@ -89,14 +57,12 @@ function statusVariant(status: Status) {
 					</TableHeader>
 					<TableBody>
 						{#each EMPLOYEES as emp (emp.id)}
-							<TableRow class={selected.has(emp.id) ? 'row-selected' : ''}>
+							<TableRow class={selection.has(emp.id) ? 'row-selected' : ''}>
 								<TableCell>
-									<input
-										type="checkbox"
-										checked={selected.has(emp.id)}
+									<Checkbox
+										checked={selection.has(emp.id)}
 										aria-label="Select {emp.name}"
-										onchange={() => toggleRow(emp.id)}
-										class="row-checkbox"
+										onchange={() => selection.toggle(emp.id)}
 									/>
 								</TableCell>
 								<TableCell class="font-medium">{emp.name}</TableCell>
@@ -179,13 +145,6 @@ function statusVariant(status: Status) {
 	.table-container {
 		width: 100%;
 		overflow-x: auto;
-	}
-
-	.row-checkbox {
-		width: 1rem;
-		height: 1rem;
-		cursor: pointer;
-		accent-color: var(--color-primary);
 	}
 
 	:global(.row-selected) {

@@ -1,16 +1,15 @@
 <script lang="ts">
 import { ConfirmDialog } from '#lib/components/composites/index.ts';
-import { Button } from '#lib/components/index.ts';
+import { Button, FileInput } from '#lib/components/index.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { baseLocale, extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
 import { page } from '$app/state';
-import { useArchitectureStudio } from '../_state/architecture-studio.svelte.ts';
+import { useArchitectureStudio } from '../_state/architecture-studio.state.svelte.ts';
 
 const studio = useArchitectureStudio();
 
 const locale = $derived(extractLocaleFromUrl(page.url.href) ?? baseLocale);
-let importInput: HTMLInputElement | undefined = $state();
 let pendingDelete = $state<string | null>(null);
 
 function exportFile() {
@@ -31,7 +30,7 @@ async function importFile(event: Event) {
 }
 </script>
 
-<section class="panel" aria-labelledby="drafts-title">
+<section class="draft-list" aria-labelledby="drafts-title">
 	<h3 id="drafts-title">{m.studio_drafts_title()}</h3>
 	<p class="hint">{m.studio_drafts_local_only()}</p>
 	<div class="row">
@@ -46,19 +45,7 @@ async function importFile(event: Event) {
 		<Button size="sm" variant="outline" onclick={exportFile}>
 			<span class="i-lucide-download mr-2" aria-hidden="true"></span>{m.studio_drafts_export()}
 		</Button>
-		<Button size="sm" variant="outline" onclick={() => importInput?.click()}>
-			<span class="i-lucide-upload mr-2" aria-hidden="true"></span>{m.studio_drafts_import()}
-		</Button>
-		<!-- Hidden: the Button above opens it (the compose showcase's pattern; there is no file-input component). -->
-		<input
-			bind:this={importInput}
-			type="file"
-			accept="application/json,.json"
-			class="sr-only"
-			tabindex="-1"
-			aria-hidden="true"
-			onchange={importFile}
-		/>
+		<FileInput size="sm" variant="outline" label={m.studio_drafts_import()} accept="application/json,.json" onchange={importFile} />
 	</div>
 
 	{#if studio.hydrated && studio.drafts.length > 0}
@@ -103,7 +90,7 @@ async function importFile(event: Event) {
 />
 
 <style>
-	.panel {
+	.draft-list {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--spacing-4);

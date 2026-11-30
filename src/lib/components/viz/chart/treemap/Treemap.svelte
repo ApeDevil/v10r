@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { HierarchyRectangularNode } from 'd3-hierarchy';
 import { onDestroy, onMount } from 'svelte';
+import { Breadcrumb } from '#lib/components/primitives/breadcrumb/index.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { beforeNavigate } from '$app/navigation';
 import { type ChartContainerVariants, chartContainerVariants } from '../../_shared/chart-container';
@@ -147,21 +148,14 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 
 	<!-- Breadcrumb navigation -->
 	{#if zoomStack.length > 0}
-		<nav class="breadcrumb" aria-label="Treemap zoom navigation">
-			<button class="breadcrumb-item" onclick={() => zoomTo(-1)}>
-				{data.label || 'Root'}
-			</button>
-			{#each zoomStack as crumb, i}
-				<span class="breadcrumb-sep" aria-hidden="true">/</span>
-				{#if i === zoomStack.length - 1}
-					<span class="breadcrumb-current">{crumb.label || crumb.id}</span>
-				{:else}
-					<button class="breadcrumb-item" onclick={() => zoomTo(i)}>
-						{crumb.label || crumb.id}
-					</button>
-				{/if}
-			{/each}
-		</nav>
+		<Breadcrumb
+			class="treemap-breadcrumb"
+			aria-label="Treemap zoom navigation"
+			crumbs={[
+				{ label: data.label || 'Root', onselect: () => zoomTo(-1) },
+				...zoomStack.map((crumb, i) => ({ label: crumb.label || crumb.id, onselect: () => zoomTo(i) })),
+			]}
+		/>
 	{/if}
 
 	{#if !ready}
@@ -261,39 +255,13 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 </figure>
 
 <style>
-	.breadcrumb {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-1);
-		padding: var(--spacing-2) var(--spacing-1);
-		font-size: 13px;
+	/* The drill-up path floats over the chart's top-left corner. */
+	figure :global(.treemap-breadcrumb) {
 		position: absolute;
 		top: 0;
 		left: 0;
 		z-index: 1;
-	}
-
-	.breadcrumb-item {
-		color: var(--color-primary);
-		font-weight: 500;
-		cursor: pointer;
-		background: none;
-		border: none;
-		padding: 0;
-		font-size: inherit;
-	}
-
-	.breadcrumb-item:hover {
-		text-decoration: underline;
-	}
-
-	.breadcrumb-sep {
-		color: var(--color-muted);
-	}
-
-	.breadcrumb-current {
-		color: var(--color-fg);
-		font-weight: 600;
+		padding: var(--spacing-2) var(--spacing-1);
 	}
 
 	.skeleton {
@@ -363,7 +331,7 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 	.cell-label {
 		font-size: 11px;
 		font-weight: 600;
-		fill: white;
+		fill: var(--chart-label-on-fill);
 		pointer-events: none;
 		user-select: none;
 	}
@@ -371,7 +339,7 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 	.cell-value {
 		font-size: 10px;
 		font-weight: 400;
-		fill: rgba(255, 255, 255, 0.8);
+		fill: color-mix(in srgb, var(--chart-label-on-fill) 80%, transparent);
 		pointer-events: none;
 		user-select: none;
 	}

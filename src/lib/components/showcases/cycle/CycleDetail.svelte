@@ -3,7 +3,7 @@
   Shows Code Path (default, always populated), Timing, and Payload tabs.
 -->
 <script lang="ts">
-import { Button } from '#lib/components/primitives/index.ts';
+import { Button, Tabs } from '#lib/components/primitives/index.ts';
 import type { CycleStageState } from '#lib/showcases/cycle/types.ts';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 
 let { stage, totalDurationMs, onclose }: Props = $props();
 
-let activeTab = $state<'code' | 'timing' | 'payload'>('code');
+let activeTab = $state('code');
 
 /** Code paths for each stage — shows where this stage runs in the codebase. */
 const codePaths: Record<string, string> = {
@@ -55,47 +55,49 @@ const pct = $derived(
 		</Button>
 	</div>
 
-	<div class="tab-bar">
-		<button
-			class="tab"
-			class:tab-active={activeTab === 'code'}
-			onclick={() => (activeTab = 'code')}
-		>Code Path</button>
-		<button
-			class="tab"
-			class:tab-active={activeTab === 'timing'}
-			onclick={() => (activeTab = 'timing')}
-		>Timing</button>
-		<button
-			class="tab"
-			class:tab-active={activeTab === 'payload'}
-			onclick={() => (activeTab = 'payload')}
-		>Payload</button>
-	</div>
+	<Tabs
+		class="cycle-tabs"
+		bind:value={activeTab}
+		tabs={[
+			{ value: 'code', label: 'Code Path', content: codeTab },
+			{ value: 'timing', label: 'Timing', content: timingTab },
+			{ value: 'payload', label: 'Payload', content: payloadTab },
+		]}
+	/>
+</div>
 
+{#snippet codeTab()}
 	<div class="tab-content">
-		{#if activeTab === 'code'}
-			<code class="code-path">{codePaths[stage.id] ?? 'Unknown stage'}</code>
-		{:else if activeTab === 'timing'}
-			<div class="timing-grid">
-				<div class="timing-row">
-					<span class="timing-label">Start offset</span>
-					<span class="timing-value">{stage.startOffset ?? 0}ms</span>
-				</div>
-				<div class="timing-row">
-					<span class="timing-label">Duration</span>
-					<span class="timing-value">{stage.durationMs ?? '—'}ms</span>
-				</div>
-				<div class="timing-row">
-					<span class="timing-label">% of total</span>
-					<span class="timing-value">{pct}%</span>
-				</div>
-				<div class="timing-row">
-					<span class="timing-label">Status</span>
-					<span class="timing-value status-{stage.status}">{stage.status}</span>
-				</div>
+		<code class="code-path">{codePaths[stage.id] ?? 'Unknown stage'}</code>
+	</div>
+{/snippet}
+
+{#snippet timingTab()}
+	<div class="tab-content">
+		<div class="timing-grid">
+			<div class="timing-row">
+				<span class="timing-label">Start offset</span>
+				<span class="timing-value">{stage.startOffset ?? 0}ms</span>
 			</div>
-		{:else if stage.detail}
+			<div class="timing-row">
+				<span class="timing-label">Duration</span>
+				<span class="timing-value">{stage.durationMs ?? '—'}ms</span>
+			</div>
+			<div class="timing-row">
+				<span class="timing-label">% of total</span>
+				<span class="timing-value">{pct}%</span>
+			</div>
+			<div class="timing-row">
+				<span class="timing-label">Status</span>
+				<span class="timing-value status-{stage.status}">{stage.status}</span>
+			</div>
+		</div>
+	</div>
+{/snippet}
+
+{#snippet payloadTab()}
+	<div class="tab-content">
+		{#if stage.detail}
 			<pre class="json-display"><code>{JSON.stringify(stage.detail, null, 2)}</code></pre>
 		{:else if stage.error}
 			<div class="error-message">{stage.error}</div>
@@ -103,7 +105,7 @@ const pct = $derived(
 			<p class="empty-text">No payload captured for this stage.</p>
 		{/if}
 	</div>
-</div>
+{/snippet}
 
 <style>
 	.detail-panel {
@@ -157,28 +159,24 @@ const pct = $derived(
 		font-weight: 500;
 	}
 
-	.tab-bar {
-		display: flex;
-		border-bottom: 1px solid var(--color-border);
+	/* Compact tabs for the detail panel: Tabs keeps the roles and arrow keys. */
+	.detail-panel :global(.cycle-tabs) {
+		gap: 0;
 	}
 
-	.tab {
+	.detail-panel :global(.tabs-wrapper .tabs-list) {
+		display: flex;
+		border-bottom-color: var(--color-border);
+	}
+
+	.detail-panel :global(.tabs-wrapper .tab-trigger) {
 		padding: 0.375rem 0.75rem;
 		font-size: 11px;
-		color: var(--color-muted);
-		background: none;
-		border: none;
-		border-bottom: 2px solid transparent;
-		cursor: pointer;
+		font-weight: inherit;
 	}
 
-	.tab:hover {
+	.detail-panel :global(.tabs-wrapper .tab-trigger[data-state='active']) {
 		color: var(--color-fg);
-	}
-
-	.tab-active {
-		color: var(--color-fg);
-		border-bottom-color: var(--color-primary);
 	}
 
 	.tab-content {

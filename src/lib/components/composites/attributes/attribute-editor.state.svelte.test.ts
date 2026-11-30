@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { coreAttributeKinds, createAttributeEngine, emptyAttributeRecord } from '#lib/dynamic-attributes/index.ts';
-import { createAttributeEditor } from './attribute-editor.svelte.ts';
+import { createAttributeEditor } from './attribute-editor.state.svelte.ts';
 
 function setup() {
 	let n = 0;

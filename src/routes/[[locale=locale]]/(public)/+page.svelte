@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Divider, DropdownMenu } from '#lib/components/index.ts';
+import { Divider, DropdownMenu, SplitButton } from '#lib/components/index.ts';
 import { LogoHero } from '#lib/components/primitives/index.ts';
 import { cookieMaxAge, cookieName, type Locale, locales, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -10,7 +10,7 @@ import { setCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import { fadeIn } from './_components/fadeIn';
-import InstancesSection from './_components/InstancesSection.svelte';
+import InstancesSection from './_sections/InstancesSection.svelte';
 
 const style = getStyle();
 const theme = getTheme();
@@ -162,25 +162,20 @@ v          10            r</pre>
 
 			<div class="roll-block">
 				<p class="roll-label">{style.paletteName} · {style.typographyName}</p>
-				<div class="split-btn" class:split-btn-disabled={style.rolling}>
-					<button
-						class="split-main focus-ring"
-						onclick={() => style.roll()}
-						disabled={style.rolling}
-						aria-label={m.home_hero_roll_aria()}
-					>
-						<span class="roll-icon i-lucide-dices"></span>
-						<span>{style.rollCount === 0 ? m.home_hero_roll_first() : m.home_hero_roll_again()}</span>
-					</button>
-					<span class="split-divider" aria-hidden="true"></span>
-					<button
-						class="split-aux focus-ring"
-						onclick={cycleTheme}
-						aria-label={m.home_hero_theme_aria({ label: themeLabels[displayMode]() })}
-					>
-						<span class="roll-icon {themeIcons[displayMode]}"></span>
-					</button>
-				</div>
+				<SplitButton
+					class="hero-split"
+					onclick={() => style.roll()}
+					disabled={style.rolling}
+					aria-label={m.home_hero_roll_aria()}
+					companion={{
+						icon: themeIcons[displayMode],
+						label: m.home_hero_theme_aria({ label: themeLabels[displayMode]() }),
+						onclick: cycleTheme,
+					}}
+				>
+					<span class="roll-icon i-lucide-dices" aria-hidden="true"></span>
+					<span>{style.rollCount === 0 ? m.home_hero_roll_first() : m.home_hero_roll_again()}</span>
+				</SplitButton>
 				<DropdownMenu items={localeItems} align="center">
 					{#snippet trigger({ props })}
 						<button
@@ -473,57 +468,53 @@ v          10            r</pre>
 		flex-shrink: 0;
 	}
 
-	/* Split button: roll (primary) + theme toggle (aux), fused under one shared border */
-	.split-btn {
-		display: inline-flex;
-		align-items: stretch;
+	/* Split button: roll (primary) + theme toggle (aux), fused under one shared border. The
+	   SplitButton composite is restyled to the hero's outlined monospace pill. */
+	.roll-block :global(.split-button.hero-split) {
 		min-height: 44px;
 		border: 1px solid var(--color-primary);
-		border-radius: var(--radius-md);
 		background: transparent;
-		overflow: hidden;
+		color: var(--color-fg);
 		transition: border-color var(--duration-fast) ease-out;
 	}
 
-	.split-btn-disabled {
+	.roll-block :global(.split-button.hero-split.split-button-disabled) {
 		opacity: 0.5;
 	}
 
-	.split-main,
-	.split-aux {
-		display: inline-flex;
-		align-items: center;
+	.roll-block :global(.split-button.hero-split .split-button-main),
+	.roll-block :global(.split-button.hero-split .split-button-aux) {
+		height: auto;
 		gap: var(--spacing-3);
 		padding: var(--spacing-3) var(--spacing-5);
-		border: 0;
-		background: transparent;
 		font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 		font-size: var(--text-fluid-sm);
-		color: var(--color-fg);
-		cursor: pointer;
+		font-weight: 400;
 		transition: background-color var(--duration-fast) ease-out, color var(--duration-fast) ease-out;
 	}
 
-	.split-aux {
+	.roll-block :global(.split-button.hero-split .split-button-aux) {
+		width: auto;
 		color: var(--color-muted);
 		padding-inline: var(--spacing-4);
 	}
 
-	.split-main:hover:not(:disabled),
-	.split-aux:hover {
-		background: var(--color-fg-alpha);
+	.roll-block :global(.split-button.hero-split .split-button-aux > span) {
+		width: 1.25rem;
+		height: 1.25rem;
 	}
 
-	.split-aux:hover {
+	.roll-block :global(.split-button.hero-split .split-button-main:hover:not(:disabled)),
+	.roll-block :global(.split-button.hero-split .split-button-aux:hover:not(:disabled)) {
+		background: var(--color-fg-alpha);
 		color: var(--color-fg);
 	}
 
-	.split-main:disabled {
+	.roll-block :global(.split-button.hero-split .split-button-main:disabled) {
 		cursor: not-allowed;
 	}
 
-	.split-divider {
-		width: 1px;
+	.roll-block :global(.split-button.hero-split .split-button-divider) {
 		background: var(--color-primary);
 		opacity: 0.5;
 		flex-shrink: 0;

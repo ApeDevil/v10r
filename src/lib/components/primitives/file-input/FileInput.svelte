@@ -13,6 +13,7 @@ import type { HTMLInputAttributes } from 'svelte/elements';
 import * as m from '#lib/paraglide/messages.js';
 import { cn } from '#lib/utils/cn.ts';
 import { type ButtonVariants, buttonVariants } from '../button';
+import { Spinner } from '../spinner';
 
 type Props = Omit<HTMLInputAttributes, 'type' | 'class' | 'value' | 'files' | 'size'> & {
 	/** The button text. */
@@ -23,6 +24,8 @@ type Props = Omit<HTMLInputAttributes, 'type' | 'class' | 'value' | 'files' | 's
 	size?: ButtonVariants['size'];
 	/** The selected files (bindable). */
 	files?: FileList | null;
+	/** Busy with the chosen file: shows a spinner and blocks another choice. */
+	loading?: boolean;
 	/** Show the chosen file names after the button. */
 	showSelection?: boolean;
 	class?: string;
@@ -37,6 +40,7 @@ let {
 	size = 'md',
 	files = $bindable(null),
 	showSelection = false,
+	loading = false,
 	class: className,
 	ref = $bindable(null),
 	id,
@@ -50,12 +54,12 @@ const chosen = $derived(files ? Array.from(files, (f) => f.name).join(', ') : ''
 </script>
 
 <span class={cn('file-input inline-flex items-center gap-3', className)}>
-	<input bind:this={ref} bind:files id={inputId} type="file" class="file-input-native sr-only" {disabled} {...rest} />
+	<input bind:this={ref} bind:files id={inputId} type="file" class="file-input-native sr-only" disabled={disabled || loading} aria-busy={loading || undefined} {...rest} />
 	<label
 		for={inputId}
-		class={cn(buttonVariants({ variant, size }), 'file-input-label cursor-pointer gap-2', disabled && 'pointer-events-none opacity-50')}
+		class={cn(buttonVariants({ variant, size }), 'file-input-label cursor-pointer gap-2', (disabled || loading) && 'pointer-events-none opacity-50')}
 	>
-		{#if icon}<span class={icon} aria-hidden="true"></span>{/if}
+		{#if loading}<Spinner size="sm" />{:else if icon}<span class={icon} aria-hidden="true"></span>{/if}
 		{label}
 	</label>
 	{#if showSelection}

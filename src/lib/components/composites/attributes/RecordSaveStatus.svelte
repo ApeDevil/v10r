@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { RecordSession } from './record-session.svelte.ts';
+import type { OpenRecord } from './open-record.state.svelte.ts';
 
 /**
  * Where a record's save stands, and the only ways out of a conflict: merge by attribute,
@@ -9,8 +9,8 @@ import type { RecordSession } from './record-session.svelte.ts';
  * stored work, and nothing discards local work without the user pressing a button.
  */
 interface Props {
-	session: RecordSession;
-	snapshot: RecordSession['autosave']['snapshot'];
+	session: OpenRecord;
+	snapshot: OpenRecord['autosave']['snapshot'];
 	/** File name stem for the downloaded copy. */
 	downloadName: string;
 }

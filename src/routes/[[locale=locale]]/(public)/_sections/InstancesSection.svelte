@@ -1,6 +1,6 @@
 <script lang="ts">
 import * as m from '#lib/paraglide/messages.js';
-import { fadeIn } from './fadeIn';
+import { fadeIn } from '../_components/fadeIn';
 
 const TOTAL_CAPABILITIES = 18;
 

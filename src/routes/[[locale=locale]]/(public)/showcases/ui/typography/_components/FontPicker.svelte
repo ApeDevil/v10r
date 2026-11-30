@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button, SelectableCard, ToggleGroup } from '#lib/components/index.ts';
 import {
 	categories,
 	type FontCategory,
@@ -51,20 +52,13 @@ function swapFonts() {
 <div class="font-picker">
 	<!-- Mode toggle -->
 	<div class="mode-toggle">
-		<button
-			class="mode-btn"
-			class:active={mode === 'single'}
-			onclick={() => onmodechange('single')}
-		>
-			Single Font
-		</button>
-		<button
-			class="mode-btn"
-			class:active={mode === 'pairing'}
-			onclick={() => onmodechange('pairing')}
-		>
-			Pairing
-		</button>
+		<ToggleGroup
+			items={[
+				{ value: 'single', label: 'Single Font' },
+				{ value: 'pairing', label: 'Pairing' },
+			]}
+			bind:value={() => mode, (v) => { if (v === 'single' || v === 'pairing') onmodechange(v); }}
+		/>
 	</div>
 
 	<!-- Category tabs -->
@@ -87,17 +81,17 @@ function swapFonts() {
 		<div class="font-list" role="tabpanel">
 			{#each fontsInCategory as font}
 				{@const isSelected = selected === font.family}
-				<button
+				<SelectableCard
+					look="plain"
 					class="font-option"
-					class:selected={isSelected}
+					selected={isSelected}
 					onclick={() => onselect(font.family)}
-					aria-pressed={isSelected}
 				>
 					<span class="font-name">{font.family}</span>
 					{#if font.variable}
 						<span class="badge">Variable</span>
 					{/if}
-				</button>
+				</SelectableCard>
 			{/each}
 		</div>
 
@@ -123,28 +117,28 @@ function swapFonts() {
 						<span class="meta-status error">Failed</span>
 					{/if}
 				</div>
-				<div class="font-list compact" role="listbox" aria-label="Heading font">
+				<div class="font-list compact" role="group" aria-label="Heading font">
 					{#each fontsInCategory as font}
 						{@const isSelected = headingFont === font.family}
-						<button
+						<SelectableCard
+							look="plain"
 							class="font-option"
-							class:selected={isSelected}
+							selected={isSelected}
 							onclick={() => onselectHeading(font.family)}
-							aria-pressed={isSelected}
 						>
 							<span class="font-name">{font.family}</span>
-						</button>
+						</SelectableCard>
 					{/each}
 				</div>
 			</div>
 
 			<div class="swap-row">
-				<button class="swap-btn" onclick={swapFonts} title="Swap heading and body fonts">
+				<Button variant="outline" size="sm" class="swap-btn" onclick={swapFonts} title="Swap heading and body fonts">
 					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 						<path d="M4 3v10M4 13l-2.5-2.5M4 13l2.5-2.5M12 13V3M12 3L9.5 5.5M12 3l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 					</svg>
 					Swap
-				</button>
+				</Button>
 			</div>
 
 			<div class="pairing-section">
@@ -156,17 +150,17 @@ function swapFonts() {
 						<span class="meta-status error">Failed</span>
 					{/if}
 				</div>
-				<div class="font-list compact" role="listbox" aria-label="Body font">
+				<div class="font-list compact" role="group" aria-label="Body font">
 					{#each fontsInCategory as font}
 						{@const isSelected = bodyFont === font.family}
-						<button
+						<SelectableCard
+							look="plain"
 							class="font-option"
-							class:selected={isSelected}
+							selected={isSelected}
 							onclick={() => onselectBody(font.family)}
-							aria-pressed={isSelected}
 						>
 							<span class="font-name">{font.family}</span>
-						</button>
+						</SelectableCard>
 					{/each}
 				</div>
 			</div>
@@ -178,9 +172,8 @@ function swapFonts() {
 			<div class="preset-list">
 				{#each fontPairings as pairing}
 					{@const isActive = headingFont === pairing.heading && bodyFont === pairing.body}
-					<button
-						class="preset-card"
-						class:active={isActive}
+					<SelectableCard
+						selected={isActive}
 						onclick={() => {
 							onselectHeading(pairing.heading);
 							onselectBody(pairing.body);
@@ -188,7 +181,7 @@ function swapFonts() {
 					>
 						<span class="preset-name">{pairing.name}</span>
 						<span class="preset-desc">{pairing.description}</span>
-					</button>
+					</SelectableCard>
 				{/each}
 			</div>
 		</div>
@@ -209,23 +202,31 @@ function swapFonts() {
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.mode-btn {
+	/* ToggleGroup restyled as the picker's full-width header bar. */
+	.mode-toggle :global(.toggle-group) {
+		display: flex;
+		width: 100%;
+	}
+
+	.font-picker .mode-toggle :global(.toggle-group-item) {
 		flex: 1;
+		height: auto;
 		padding: var(--spacing-3) var(--spacing-4);
 		border: none;
+		border-radius: 0;
 		background: none;
-		cursor: pointer;
 		font-size: var(--text-fluid-sm);
 		font-weight: 500;
 		color: var(--color-muted);
 		transition: color var(--duration-fast), background-color var(--duration-fast);
 	}
 
-	.mode-btn:hover {
+	.font-picker .mode-toggle :global(.toggle-group-item[data-state='off']:hover) {
 		color: var(--color-fg);
+		background: none;
 	}
 
-	.mode-btn.active {
+	.font-picker .mode-toggle :global(.toggle-group-item[data-state='on']) {
 		color: var(--color-fg);
 		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		font-weight: 600;
@@ -283,7 +284,8 @@ function swapFonts() {
 		max-height: 140px;
 	}
 
-	.font-option {
+	.font-list :global(.selectable-card.font-option) {
+		flex-direction: row;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -297,11 +299,11 @@ function swapFonts() {
 		transition: background-color var(--duration-fast);
 	}
 
-	.font-option:hover {
+	.font-list :global(.selectable-card.font-option:hover) {
 		background: var(--color-subtle);
 	}
 
-	.font-option.selected {
+	.font-list :global(.selectable-card.font-option.selected) {
 		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 		font-weight: 500;
 	}
@@ -394,21 +396,16 @@ function swapFonts() {
 		background: var(--color-subtle);
 	}
 
-	.swap-btn {
-		display: flex;
-		align-items: center;
+	.swap-row :global(.swap-btn) {
 		gap: var(--spacing-2);
-		padding: var(--spacing-1) var(--spacing-3);
-		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background: var(--surface-1);
 		color: var(--color-muted);
-		font-size: var(--text-fluid-sm);
-		cursor: pointer;
+		font-weight: 400;
 		transition: color var(--duration-fast), border-color var(--duration-fast);
 	}
 
-	.swap-btn:hover {
+	.swap-row :global(.swap-btn:hover) {
 		color: var(--color-fg);
 		border-color: var(--color-fg);
 	}
@@ -434,28 +431,6 @@ function swapFonts() {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-2);
-	}
-
-	.preset-card {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		padding: var(--spacing-2) var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		cursor: pointer;
-		text-align: left;
-		transition: border-color var(--duration-fast);
-	}
-
-	.preset-card:hover {
-		border-color: var(--color-primary);
-	}
-
-	.preset-card.active {
-		border-color: var(--color-primary);
-		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 	}
 
 	.preset-name {

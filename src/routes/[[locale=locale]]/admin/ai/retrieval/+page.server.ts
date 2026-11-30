@@ -11,6 +11,7 @@ import {
 	getRetrievalOverviewStats,
 } from '#lib/server/db/retrieval/admin-queries.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
@@ -66,10 +67,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 export const actions: Actions = {
 	deleteDocument: async (event) => {
 		requireAdmin(event.locals);
-		const formData = await event.request.formData();
-		const documentId = formData.get('documentId') as string;
-
-		if (!documentId) return fail(400, { message: 'Document ID required' });
+		const command = await readCommandFields(event.request, ['documentId']);
+		if (!command.ok) return fail(400, { message: 'Document ID required' });
+		const { documentId } = command.fields;
 
 		const doc = await retireDocumentAsAdmin(documentId);
 		if (!doc) return fail(404, { message: 'Document not found' });
@@ -88,10 +88,9 @@ export const actions: Actions = {
 
 	resetDocument: async (event) => {
 		requireAdmin(event.locals);
-		const formData = await event.request.formData();
-		const documentId = formData.get('documentId') as string;
-
-		if (!documentId) return fail(400, { message: 'Document ID required' });
+		const command = await readCommandFields(event.request, ['documentId']);
+		if (!command.ok) return fail(400, { message: 'Document ID required' });
+		const { documentId } = command.fields;
 
 		const doc = await adminResetDocument(documentId);
 		if (!doc) return fail(404, { message: 'Document not found' });

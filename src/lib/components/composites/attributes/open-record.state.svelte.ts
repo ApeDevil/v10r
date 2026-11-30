@@ -18,12 +18,12 @@ import {
 } from '#lib/dynamic-attributes/index.ts';
 import { createDocumentAutosave } from '#lib/state/document-autosave.ts';
 import type { DocumentDrafts } from '#lib/state/document-drafts.ts';
-import { createAttributeEditor } from './attribute-editor.svelte.ts';
+import { createAttributeEditor } from './attribute-editor.state.svelte.ts';
 
 /** The draft namespace of record documents: `v10r:record-draft:…`. */
 export const RECORD_DRAFT_NAMESPACE = 'record';
 
-export interface RecordSessionOptions {
+export interface OpenRecordOptions {
 	engine: AttributeEngine;
 	store: AttributeRecordStore;
 	drafts: DocumentDrafts<AttributeRecord>;
@@ -36,7 +36,7 @@ export function acceptsAttributeRecord(engine: AttributeEngine) {
 		parseAttributeRecord(content, { kinds: engine.kinds, limits: engine.limits }).ok;
 }
 
-export function createRecordSession(options: RecordSessionOptions) {
+export function createOpenRecord(options: OpenRecordOptions) {
 	const { engine, store } = options;
 	let mergeConflicts = $state.raw<AttributeMergeConflict[] | null>(null);
 
@@ -82,4 +82,4 @@ export function createRecordSession(options: RecordSessionOptions) {
 	};
 }
 
-export type RecordSession = ReturnType<typeof createRecordSession>;
+export type OpenRecord = ReturnType<typeof createOpenRecord>;

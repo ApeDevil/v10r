@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import { pillColorVariants, pillSizeVariants } from '../pill-variants';
+import { pillColorVariants, pillSizeVariants } from '../pill/index.ts';
 
 export const tagVariants = cva('inline-flex items-center font-medium cursor-default', {
 	variants: {

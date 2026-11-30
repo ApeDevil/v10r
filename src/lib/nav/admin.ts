@@ -1,5 +1,5 @@
 import * as m from '#lib/paraglide/messages.js';
-import type { LabelFn } from './types';
+import type { LabelFn, SectionTab } from './types';
 
 /**
  * Admin navigation registry — the single source of truth for the admin
@@ -84,5 +84,31 @@ export const adminNavGroups: AdminNavGroup[] = [
 	},
 ];
 
-/** The AI section's tab strip — same entries as the sidebar's AI group. */
-export const adminAiTabs: AdminNavItem[] = adminNavGroups.find((g) => g.label === m.admin_nav_group_ai)?.items ?? [];
+const groupItems = (label: LabelFn): AdminNavItem[] => adminNavGroups.find((g) => g.label === label)?.items ?? [];
+const item = (href: string): AdminNavItem => {
+	const found = adminNavGroups.flatMap((g) => g.items).find((i) => i.href === href);
+	if (!found) throw new Error(`admin nav: no item ${href}`);
+	return found;
+};
+
+/**
+ * Each admin section's tab strip, keyed by the section's root. A section whose pages are sidebar
+ * items (AI, access, MCP) takes its tabs from those items, so the two cannot drift; a section that
+ * is ONE sidebar item with views inside it (database, analytics) declares its views here. Layouts
+ * render these; none keeps its own list.
+ */
+export const adminSectionTabs = {
+	'/admin/ai': groupItems(m.admin_nav_group_ai),
+	'/admin/access': groupItems(m.admin_nav_group_access),
+	// The demo view lives at the section root, so its tab is exact (`/admin/mcp` is a prefix of usage).
+	'/admin/mcp': [{ ...item('/admin/mcp'), exact: true }, item('/admin/mcp/usage')],
+	'/admin/db': [
+		{ href: '/admin/db/observe', label: m.admin_db_tab_observe },
+		{ href: '/admin/db/mirror', label: m.admin_db_tab_mirror },
+		{ href: '/admin/db/runs', label: m.admin_db_tab_runs },
+	],
+	'/admin/analytics': [
+		{ href: '/admin/analytics/human', label: m.admin_analytics_tab_human },
+		{ href: '/admin/analytics/bots', label: m.admin_analytics_tab_bots },
+	],
+} satisfies Record<string, SectionTab[]>;

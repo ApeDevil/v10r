@@ -8,13 +8,12 @@ import * as m from '#lib/paraglide/messages.js';
 import { chatbotGrounded } from '#lib/showcases/ai/fixtures/chatbot-grounded.ts';
 import { guardPassed, spineOf } from '#lib/showcases/ai/inspector.ts';
 import { toolCounts } from '#lib/showcases/ai/topology.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import AwarenessPair from '../_components/AwarenessPair.svelte';
 import ChatbotExample from '../_components/ChatbotExample.svelte';
 import GuardChain from '../_components/GuardChain.svelte';
 import PromptTape from '../_components/PromptTape.svelte';
 import ProvenanceBadge from '../_components/ProvenanceBadge.svelte';
-import ReferenceSection from '../_components/ReferenceSection.svelte';
 import RetrievalProfile from '../_components/RetrievalProfile.svelte';
 import StreamAttempts from '../_components/StreamAttempts.svelte';
 import SurfaceFlow from '../_components/SurfaceFlow.svelte';
@@ -23,6 +22,7 @@ import TurnInspector from '../_components/TurnInspector.svelte';
 import TurnSourcePicker from '../_components/TurnSourcePicker.svelte';
 import { TurnInspectorState } from '../_components/turn-inspector.state.svelte';
 import VerifyChain from '../_components/VerifyChain.svelte';
+import ReferenceSection from '../_sections/ReferenceSection.svelte';
 
 let { data } = $props();
 const signedIn = $derived(!!data.session);
@@ -39,11 +39,11 @@ const guard = guardPassed();
 // The thread's last message, reported on every change (a streamed frame replaces the
 // message's metadata, so this re-runs per frame); the state decides what to do with it.
 $effect(() => {
-	const messages = chatbotSession.chat?.messages ?? [];
+	const messages = chatbotConversation.chat?.messages ?? [];
 	const last = messages.at(-1);
 	const before = messages.at(-2);
 	const trace = traceOf(last);
-	const conversationId = chatbotSession.conversationId;
+	const conversationId = chatbotConversation.conversationId;
 	untrack(() =>
 		inspector.observeThread({
 			conversationId,

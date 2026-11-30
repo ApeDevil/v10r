@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Dialog as DialogPrimitive } from 'bits-ui';
 import type { PartPhoto } from '#lib/3d/parts.ts';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { creditLine } from '#lib/credits/asset-rights.ts';
 
 interface Props {
@@ -54,7 +55,7 @@ function handleKeydown(e: KeyboardEvent) {
 >
 	<DialogPrimitive.Portal>
 		<DialogPrimitive.Overlay
-			class="fixed inset-0 z-modal bg-black/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out"
+			class="fixed inset-0 z-modal bg-scrim-strong backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out"
 		/>
 		<DialogPrimitive.Content
 			data-part-lightbox
@@ -73,12 +74,8 @@ function handleKeydown(e: KeyboardEvent) {
 				</figure>
 
 				{#if photos.length > 1}
-					<button type="button" class="nav prev" onclick={() => step(-1)} aria-label="Previous photo">
-						<span class="i-lucide-chevron-left h-6 w-6" aria-hidden="true"></span>
-					</button>
-					<button type="button" class="nav next" onclick={() => step(1)} aria-label="Next photo">
-						<span class="i-lucide-chevron-right h-6 w-6" aria-hidden="true"></span>
-					</button>
+					<IconButton class="nav prev" icon="i-lucide-chevron-left h-6 w-6" label="Previous photo" onclick={() => step(-1)} />
+					<IconButton class="nav next" icon="i-lucide-chevron-right h-6 w-6" label="Next photo" onclick={() => step(1)} />
 					<span class="counter" aria-live="polite">{(lightboxIndex ?? 0) + 1} / {photos.length}</span>
 				{/if}
 
@@ -162,17 +159,17 @@ function handleKeydown(e: KeyboardEvent) {
 	}
 
 	.caption {
-		color: white;
+		color: var(--color-on-media);
 		font-size: var(--text-fluid-sm);
 		font-weight: 500;
 	}
 
 	.credit {
-		color: rgb(255 255 255 / 0.6);
+		color: color-mix(in srgb, var(--color-on-media) 60%, transparent);
 		font-size: var(--text-fluid-xs);
 	}
 
-	.nav,
+	:global(.lightbox .nav),
 	:global(.lightbox .close) {
 		position: absolute;
 		display: flex;
@@ -180,32 +177,33 @@ function handleKeydown(e: KeyboardEvent) {
 		justify-content: center;
 		width: 2.75rem;
 		height: 2.75rem;
-		border: 1px solid rgb(255 255 255 / 0.2);
+		border: 1px solid color-mix(in srgb, var(--color-on-media) 20%, transparent);
 		border-radius: var(--radius-full);
-		background: rgb(0 0 0 / 0.5);
-		color: white;
+		background: var(--color-scrim);
+		color: var(--color-on-media);
 		cursor: pointer;
 		transition: background var(--duration-fast);
 	}
 
-	.nav:hover,
+	:global(.lightbox .nav:hover:not(:disabled)),
 	:global(.lightbox .close:hover) {
-		background: rgb(0 0 0 / 0.8);
+		background: var(--color-scrim-strong);
+		color: var(--color-on-media);
 	}
 
-	.nav:focus-visible,
+	:global(.lightbox .nav:focus-visible),
 	:global(.lightbox .close:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
 
-	.nav.prev {
+	:global(.lightbox .nav.prev) {
 		left: var(--spacing-4);
 		top: 50%;
 		transform: translateY(-50%);
 	}
 
-	.nav.next {
+	:global(.lightbox .nav.next) {
 		right: var(--spacing-4);
 		top: 50%;
 		transform: translateY(-50%);
@@ -221,7 +219,7 @@ function handleKeydown(e: KeyboardEvent) {
 		bottom: var(--spacing-4);
 		left: 50%;
 		transform: translateX(-50%);
-		color: rgb(255 255 255 / 0.7);
+		color: color-mix(in srgb, var(--color-on-media) 70%, transparent);
 		font-size: var(--text-fluid-xs);
 		font-variant-numeric: tabular-nums;
 	}

@@ -5,7 +5,7 @@
  * on every page) tears the sessions down on logout through this module, so the shell
  * bundle must not pay for `ai` and `@ai-sdk/svelte` — those load with the desk route,
  * where `components/desk/panels/bot/desk-bot-session.svelte.ts` creates the sessions and
- * registers them here. Sibling of `chatbot-session.svelte.ts` for the same reason.
+ * registers them here. Sibling of `chatbot-conversation.svelte.ts` for the same reason.
  */
 interface LiveSession {
 	destroy(): void;

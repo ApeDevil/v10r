@@ -23,7 +23,7 @@ vi.mock('./chat-client', () => ({
 	DefaultChatTransport: class {},
 }));
 
-const { chatbotSession } = await import('./chatbot-session.svelte');
+const { chatbotConversation } = await import('./chatbot-conversation.svelte');
 
 beforeEach(() => {
 	vi.stubGlobal('sessionStorage', {
@@ -32,47 +32,47 @@ beforeEach(() => {
 		removeItem: () => undefined,
 	});
 	vi.stubGlobal('fetch', vi.fn());
-	chatbotSession.setUser('user_1');
+	chatbotConversation.setUser('user_1');
 });
 
 afterEach(() => {
-	chatbotSession.reset();
-	chatbotSession.embedded = false;
+	chatbotConversation.reset();
+	chatbotConversation.embedded = false;
 	sendMessage.mockClear();
 	vi.unstubAllGlobals();
 });
 
 describe('embedded host', () => {
 	it('readies the thread on open() without docking it while a host is attached', async () => {
-		const release = chatbotSession.attachEmbeddedHost();
-		expect(chatbotSession.embedded).toBe(true);
+		const release = chatbotConversation.attachEmbeddedHost();
+		expect(chatbotConversation.embedded).toBe(true);
 
-		await chatbotSession.open();
-		expect(chatbotSession.chat).not.toBeNull();
-		expect(chatbotSession.phase).toBe('closed');
+		await chatbotConversation.open();
+		expect(chatbotConversation.chat).not.toBeNull();
+		expect(chatbotConversation.phase).toBe('closed');
 
 		release();
-		expect(chatbotSession.embedded).toBe(false);
-		await chatbotSession.open();
-		expect(chatbotSession.phase).toBe('open');
+		expect(chatbotConversation.embedded).toBe(false);
+		await chatbotConversation.open();
+		expect(chatbotConversation.phase).toBe('open');
 	});
 
 	it('parks a thread the page started, so the visitor finds it after leaving', async () => {
-		chatbotSession.attachEmbeddedHost();
-		await chatbotSession.submit('How does grounding work?');
+		chatbotConversation.attachEmbeddedHost();
+		await chatbotConversation.submit('How does grounding work?');
 		expect(sendMessage).toHaveBeenCalledTimes(1);
-		expect(chatbotSession.phase).toBe('minimized');
+		expect(chatbotConversation.phase).toBe('minimized');
 	});
 
 	it('never minimizes an open dock from Ctrl+J while a host is attached, and reset() keeps the host', async () => {
-		await chatbotSession.open();
-		expect(chatbotSession.phase).toBe('open');
-		const release = chatbotSession.attachEmbeddedHost();
-		chatbotSession.toggle();
-		expect(chatbotSession.phase).toBe('open');
+		await chatbotConversation.open();
+		expect(chatbotConversation.phase).toBe('open');
+		const release = chatbotConversation.attachEmbeddedHost();
+		chatbotConversation.toggle();
+		expect(chatbotConversation.phase).toBe('open');
 
-		chatbotSession.reset();
-		expect(chatbotSession.embedded).toBe(true);
+		chatbotConversation.reset();
+		expect(chatbotConversation.embedded).toBe(true);
 		release();
 	});
 });

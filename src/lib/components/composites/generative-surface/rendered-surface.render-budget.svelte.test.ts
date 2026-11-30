@@ -5,7 +5,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { diamondComponents } from '#lib/generative-ui/fixtures/adversarial.ts';
 import { GENERATIVE_UI_CATALOG_ID as CATALOG } from '#lib/generative-ui/index.ts';
-import { createGenerativeSurfaceSession } from './surface-session.svelte.ts';
+import { createRenderedSurface } from './rendered-surface.state.svelte.ts';
 
 vi.mock('#lib/generative-ui/index.ts', async (importOriginal) => {
 	const original = await importOriginal<typeof import('#lib/generative-ui/index.ts')>();
@@ -23,7 +23,7 @@ const update = (components: unknown[]) => ({ version: '1.0', updateComponents: {
 
 describe('generative surface session — rendered-node budget behind the policy', () => {
 	it('drops a tree the resolver built past the budget and restores the previous one', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		expect(
 			session.apply([
 				{ version: '1.0', createSurface: { surfaceId: 'probe', catalogId: CATALOG } },

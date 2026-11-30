@@ -7,7 +7,7 @@ import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { isSiteAwareRoute, resolveRouteLabel } from '#lib/search/route-id.ts';
 import type { InspectedTurn } from '#lib/showcases/ai/inspector.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { page } from '$app/state';
 
 // The working chatbot, first on the page — the SAME Vely thread the dock shows, rendered in
@@ -18,7 +18,7 @@ import { page } from '$app/state';
 // so its prose gets more leading and paragraph room than the dock's.
 let { signedIn, fixture }: { signedIn: boolean; fixture: InspectedTurn } = $props();
 
-const session = chatbotSession;
+const session = chatbotConversation;
 let inputValue = $state('');
 /** A signed-out visitor pressed a question: show the thread (its gate) instead of the example. */
 let tried = $state(false);

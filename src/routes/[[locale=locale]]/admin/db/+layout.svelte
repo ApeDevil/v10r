@@ -2,20 +2,18 @@
 import type { Snippet } from 'svelte';
 import { Typography } from '#lib/components/primitives/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
+import { adminSectionTabs } from '#lib/nav/admin.ts';
+import { sectionTabActive } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { afterNavigate } from '$app/navigation';
 import { page } from '$app/state';
 
 let { children }: { children: Snippet } = $props();
 
-const tabs = [
-	{ href: '/admin/db/observe', label: m.admin_db_tab_observe() },
-	{ href: '/admin/db/mirror', label: m.admin_db_tab_mirror() },
-	{ href: '/admin/db/runs', label: m.admin_db_tab_runs() },
-];
+const tabs = adminSectionTabs['/admin/db'];
 
-const isActive = (href: string) => deLocalizeHref(page.url.pathname).startsWith(href);
-const activeTab = $derived(tabs.find((t) => isActive(t.href)));
+const isActive = (tab: (typeof tabs)[number]) => sectionTabActive(deLocalizeHref(page.url.pathname), tab);
+const activeTab = $derived(tabs.find((t) => isActive(t)));
 
 // Move focus on real tab changes (not initial hydration) for keyboard/SR users.
 let contentEl = $state<HTMLDivElement>();
@@ -31,9 +29,9 @@ afterNavigate(({ type, shallow }) => {
 			{#each tabs as t (t.href)}
 				<a
 					href={localizeHref(t.href)}
-					class:active={isActive(t.href)}
-					aria-current={isActive(t.href) ? 'page' : undefined}
-				>{t.label}</a>
+					class:active={isActive(t)}
+					aria-current={isActive(t) ? 'page' : undefined}
+				>{t.label()}</a>
 			{/each}
 		</nav>
 	</header>
@@ -42,7 +40,7 @@ afterNavigate(({ type, shallow }) => {
 		class="db-content"
 		tabindex="-1"
 		bind:this={contentEl}
-		aria-label={activeTab ? `${activeTab.label} panel` : 'Database panel'}
+		aria-label={m.admin_nav_panel_aria({ name: (activeTab ?? tabs[0]).label() })}
 	>
 		{@render children()}
 	</div>

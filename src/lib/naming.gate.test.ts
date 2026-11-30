@@ -484,3 +484,101 @@ describe('test lane naming', () => {
 		expect(FILES.filter((f) => f.endsWith('.pglite.test.ts')).length).toBeGreaterThan(10);
 	});
 });
+
+/**
+ * Frontend state files (Stage 8D, F-7). A `.svelte.ts` module under `src/lib/components/` or
+ * `src/routes/` is feature-owned state and says so with `.state.svelte.ts`, or it is a reactive
+ * adapter (a rune wrapper around a browser or render API) listed here with its reason. The Desk
+ * keeps its names until its refactor (D-14). `docs/blueprint/state.md`, "State conventions".
+ */
+const REACTIVE_ADAPTERS: Readonly<Record<string, string>> = {
+	'src/lib/components/3d/composition/theme-colors.svelte.ts': 'reads resolved theme colours for three.js materials',
+	'src/lib/components/composites/generative-surface/signal-reader.svelte.ts': 'wraps a surface signal as a rune',
+};
+
+describe('frontend state file naming', () => {
+	const walk = (dir: string): string[] =>
+		readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+			e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+		);
+	const stateFiles = ['src/lib/components', 'src/routes']
+		.flatMap(walk)
+		.filter((f) => f.endsWith('.svelte.ts') && !f.endsWith('.test.ts') && !f.includes('/desk/'));
+
+	it('finds component and route state files (guards against a scan that matches nothing)', () => {
+		expect(stateFiles.length).toBeGreaterThan(5);
+	});
+
+	it('every component or route .svelte.ts is *.state.svelte.ts or a listed reactive adapter', () => {
+		const loose = stateFiles.filter((f) => !f.endsWith('.state.svelte.ts') && !(f in REACTIVE_ADAPTERS));
+		expect(loose, 'rename to <concept>.state.svelte.ts, or list it as a reactive adapter with its reason').toEqual([]);
+	});
+
+	it('no stale adapter entries', () => {
+		expect(Object.keys(REACTIVE_ADAPTERS).filter((f) => !stateFiles.includes(f))).toEqual([]);
+	});
+
+	it('client state is not named "session" outside the auth session and the Desk', () => {
+		const named = [...stateFiles, ...walk('src/lib/state')].filter(
+			(f) => /session/i.test(f.split('/').pop() ?? '') && !f.includes('/desk/'),
+		);
+		// The auth session store, and the Desk's two registries that live in state/ (D-14: they move with the refactor).
+		expect(
+			named.filter((f) => !/state\/session\.svelte|desk-bot-session-registry|document-sessions|\.test\.ts$/.test(f)),
+		).toEqual([]);
+	});
+});
+
+/**
+ * Frontend vocabulary and placement (Stage 8D, F-1, F-15, F-16). `panel` is a Desk dock leaf,
+ * `View` is the MCP Apps View, and a route directory holds only SvelteKit `+*` files and
+ * `_`-prefixed folders (`_components/`, `_sections/`, `_state/`). `docs/naming.md`, "Frontend
+ * vocabulary"; `docs/codebase-organization.md`, "Routes".
+ */
+const MCP_APP_VIEW_COMPONENTS: Readonly<Record<string, string>> = {
+	// None today: MCP App Views are built HTML under `#lib/server/mcp/apps/`, not Svelte components.
+};
+
+describe('frontend vocabulary and placement', () => {
+	const svelteFiles = FILES.filter((f) => f.endsWith('.svelte'));
+	const basename = (f: string) => f.split('/').pop() ?? '';
+	const isDesk = (f: string) => f.startsWith('src/lib/components/desk/');
+
+	it('finds Svelte components and route files (guards against a scan that matches nothing)', () => {
+		expect(svelteFiles.length).toBeGreaterThan(100);
+		expect(svelteFiles.filter((f) => f.startsWith('src/routes/')).length).toBeGreaterThan(50);
+		expect(svelteFiles.filter((f) => isDesk(f) && basename(f).endsWith('Panel.svelte')).length).toBeGreaterThan(0);
+	});
+
+	it('no *Panel.svelte outside the Desk (name it for what it shows)', () => {
+		const offenders = svelteFiles.filter((f) => basename(f).endsWith('Panel.svelte') && !isDesk(f));
+		expect(
+			offenders,
+			'`panel` is the Desk dock leaf; rename by role (Summary, Details, Controls, List, Section)',
+		).toEqual([]);
+	});
+
+	it('no *View.svelte outside the Desk unless it is an MCP App View', () => {
+		const offenders = svelteFiles.filter(
+			(f) => basename(f).endsWith('View.svelte') && !isDesk(f) && !(f in MCP_APP_VIEW_COMPONENTS),
+		);
+		expect(offenders, '`View` is the MCP Apps View; a page body is an Editor, a page or a section').toEqual([]);
+	});
+
+	it('no stale MCP App View entries', () => {
+		expect(Object.keys(MCP_APP_VIEW_COMPONENTS).filter((f) => !svelteFiles.includes(f))).toEqual([]);
+	});
+
+	it('no .svelte file sits loose in a route directory', () => {
+		const loose = svelteFiles.filter(
+			(f) =>
+				f.startsWith('src/routes/') &&
+				!basename(f).startsWith('+') &&
+				!f
+					.split('/')
+					.slice(0, -1)
+					.some((segment) => segment.startsWith('_')),
+		);
+		expect(loose, "move into the route's `_components/` (parts) or `_sections/` (page sections)").toEqual([]);
+	});
+});

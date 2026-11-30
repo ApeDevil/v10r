@@ -1,6 +1,6 @@
 import {
 	acceptsAttributeRecord,
-	createRecordSession,
+	createOpenRecord,
 	RECORD_DRAFT_NAMESPACE,
 } from '#lib/components/composites/attributes/index.ts';
 import { coreAttributeKinds, createAttributeEngine } from '#lib/dynamic-attributes/index.ts';
@@ -17,7 +17,7 @@ if (RECORD_SESSION_NAMESPACE !== RECORD_DRAFT_NAMESPACE) throw new Error('Record
 export function getDeskRecordSession(userId: string, fileId: string) {
 	return openRecordSession(userId, fileId, () => {
 		const engine = createAttributeEngine(coreAttributeKinds);
-		return createRecordSession({
+		return createOpenRecord({
 			engine,
 			store: createDeskRecordStore(fileId, { kinds: engine.kinds, limits: engine.limits }),
 			drafts: createDocumentDrafts(() => localStorage, {

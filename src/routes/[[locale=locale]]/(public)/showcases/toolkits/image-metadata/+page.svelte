@@ -9,7 +9,17 @@ import { valibotClient } from 'sveltekit-superforms/adapters';
 import { apiFetch } from '#lib/api.ts';
 import { Alert, Card, FormField, TagInput } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, Input, Select, Spinner, Switch, Textarea, Tooltip } from '#lib/components/primitives/index.ts';
+import {
+	Badge,
+	Button,
+	FileInput,
+	Input,
+	Select,
+	Spinner,
+	Switch,
+	Textarea,
+	Tooltip,
+} from '#lib/components/primitives/index.ts';
 import {
 	type AnalyzeUsage,
 	type ConfidenceTier,
@@ -373,15 +383,7 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 			}}
 		>
 			<Stack gap="4">
-				<label class="file-row">
-					<!-- type=file has no project component; native input is required here. -->
-					<input
-						type="file"
-						name="image"
-						accept="image/png,image/jpeg,image/webp"
-						class="file-control"
-					/>
-				</label>
+				<FileInput label="Choose image" icon="i-lucide-image" name="image" accept="image/png,image/jpeg,image/webp" showSelection />
 				<Cluster gap="3">
 					<Button type="submit" variant="primary" disabled={uploading}>
 						{#if uploading}<Spinner size="sm" class="mr-2" />{/if}
@@ -701,21 +703,14 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 
 {#snippet conflictChip(field: MetadataFieldKey)}
 	{#if conflicts[field]}
-		<button type="button" class="conflict-chip" onclick={() => acceptConflict(field)}>
+		<Button type="button" variant="ghost" size="inline" class="conflict-chip" onclick={() => acceptConflict(field)}>
 			<span class="i-lucide-sparkles text-icon-sm" aria-hidden="true"></span>
 			<span>AI suggested: <strong>{conflicts[field]}</strong> — click to accept</span>
-		</button>
+		</Button>
 	{/if}
 {/snippet}
 
 <style>
-	.file-control {
-		display: block;
-		width: 100%;
-		font-size: var(--text-fluid-sm);
-		color: var(--color-fg);
-	}
-
 	.preview {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
@@ -759,7 +754,8 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 		background: color-mix(in srgb, var(--color-success) 8%, transparent);
 	}
 
-	.conflict-chip {
+	/* button.* outranks the Button utilities this chip restyles. */
+	:global(button.conflict-chip) {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--spacing-2);
@@ -769,12 +765,13 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 		background: color-mix(in srgb, var(--color-primary) 6%, transparent);
 		color: var(--color-fg);
 		font-size: var(--text-fluid-xs);
+		font-weight: 400;
 		cursor: pointer;
 		text-align: left;
 		width: fit-content;
 	}
 
-	.conflict-chip:hover {
+	:global(button.conflict-chip:hover) {
 		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
 	}
 

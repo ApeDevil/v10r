@@ -1,5 +1,5 @@
 <script lang="ts">
-import QuotaPanel from '#lib/components/admin/ai/QuotaPanel.svelte';
+import QuotaSummary from '#lib/components/admin/ai/QuotaSummary.svelte';
 import { Alert, Card, ConfirmDialog, FormField } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input, Select, Spinner, Switch } from '#lib/components/primitives/index.ts';
@@ -439,7 +439,7 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 	</Card>
 
 	<!-- Resources & limits -->
-	<QuotaPanel resources={data.resources} />
+	<QuotaSummary resources={data.resources} />
 
 	<!-- Resolvers -->
 	<Card>

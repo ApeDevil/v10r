@@ -381,7 +381,7 @@ let announcement = $derived.by(() => {
 		text-anchor: middle;
 		dominant-baseline: central;
 		font-size: 11px;
-		fill: white;
+		fill: var(--chart-label-on-fill);
 		pointer-events: none;
 		user-select: none;
 		font-weight: 500;

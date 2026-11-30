@@ -49,14 +49,14 @@ function resetSession() {
 		</Button>
 		<Button
 			variant="default"
-			class="bg-warning text-white session-btn-warning"
+			class="bg-warning text-warning-fg session-btn-warning"
 			onclick={simulateExpiry}
 		>
 			{m.showcase_shell_session_btn_expiry()}
 		</Button>
 		<Button
 			variant="default"
-			class="bg-success text-white session-btn-success"
+			class="bg-success text-success-fg session-btn-success"
 			onclick={resetSession}
 		>
 			{m.showcase_shell_session_btn_reset()}

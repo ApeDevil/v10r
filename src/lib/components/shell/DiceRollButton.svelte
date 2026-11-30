@@ -2,13 +2,14 @@
 /**
  * Dice roll button for shuffling the site's style.
  * Dual-mode: icon-only in rail, labeled when expanded.
- * Follows SidebarTriggers.svelte pattern.
+ * Renders through SidebarAction, the sidebar's one action button.
  */
 
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { getStyle } from '#lib/state/style.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
+import SidebarAction from './SidebarAction.svelte';
 
 interface Props {
 	forceExpanded?: boolean;
@@ -25,26 +26,13 @@ const isExpanded = $derived(forceExpanded || sidebar.expanded);
 </script>
 
 <div class={cn('flex flex-col gap-1 px-2', className)}>
-	<button
-		type="button"
-		style:height="var(--sidebar-item-size)"
-		class={cn(
-			'flex items-center whitespace-nowrap cursor-pointer border overflow-hidden transition-colors duration-fast motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed',
-			'focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2',
-			isExpanded
-				? 'gap-2 px-2 bg-transparent border-transparent rounded-md text-sm text-left w-full text-muted hover:bg-fg-alpha hover:text-fg'
-				: 'justify-center border-transparent bg-transparent rounded-full opacity-60 hover:opacity-100 hover:bg-fg-alpha hover:text-fg rail-item'
-		)}
-		onclick={() => style.roll(toast)}
+	<SidebarAction
+		expanded={isExpanded}
+		label="Shuffle Style (Ctrl+Shift+R)"
+		text="Shuffle"
+		tooltip="Shuffle Style"
+		icon={cn('i-lucide-dices', style.rolling && 'animate-spin')}
 		disabled={style.rolling}
-		aria-label={isExpanded ? undefined : 'Shuffle Style (Ctrl+Shift+R)'}
-		title={isExpanded ? undefined : 'Shuffle Style'}
-	>
-		<span
-			class={cn('i-lucide-dices text-icon-md shrink-0', style.rolling && 'animate-spin')}
-		></span>
-		{#if isExpanded}
-			<span class="flex-1">Shuffle</span>
-		{/if}
-	</button>
+		onclick={() => style.roll(toast)}
+	/>
 </div>

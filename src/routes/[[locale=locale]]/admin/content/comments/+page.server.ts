@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { hideComment, listForModeration, removeComment, unhideComment } from '#lib/server/blog/comments/index.ts';
+import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { CommentStatus } from '#lib/types/db-enums.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -22,26 +23,30 @@ export const actions: Actions = {
 	hide: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
 		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		const reason = String(fd.get('reason') ?? '') || undefined;
-		if (!id) return fail(400, { error: 'id required' });
+		const command = commandFields(fd, ['id']);
+		if (!command.ok) return fail(400, { error: 'id required' });
+		const { id } = command.fields;
+		const reasonValue = fd.get('reason');
+		const reason = typeof reasonValue === 'string' && reasonValue ? reasonValue : undefined;
 		await hideComment({ commentId: id, actor: { id: user.id, email: user.email }, reason, ipAddress: locals.clientIp });
 		return { hidden: true };
 	},
 	unhide: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
-		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		if (!id) return fail(400, { error: 'id required' });
+		const command = await readCommandFields(request, ['id']);
+		if (!command.ok) return fail(400, { error: 'id required' });
+		const { id } = command.fields;
 		await unhideComment({ commentId: id, actor: { id: user.id, email: user.email }, ipAddress: locals.clientIp });
 		return { restored: true };
 	},
 	remove: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
 		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		const reason = String(fd.get('reason') ?? '') || undefined;
-		if (!id) return fail(400, { error: 'id required' });
+		const command = commandFields(fd, ['id']);
+		if (!command.ok) return fail(400, { error: 'id required' });
+		const { id } = command.fields;
+		const reasonValue = fd.get('reason');
+		const reason = typeof reasonValue === 'string' && reasonValue ? reasonValue : undefined;
 		await removeComment({
 			commentId: id,
 			actor: { id: user.id, email: user.email },

@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { CustomizationConfig, CustomizationPreset, CustomizationState } from '#lib/3d/customization.ts';
 import { checkConflicts } from '#lib/3d/customization.ts';
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import AccessoryPicker from './AccessoryPicker.svelte';
 import MaterialPicker from './MaterialPicker.svelte';
 import MorphTargetSliders from './MorphTargetSliders.svelte';
@@ -43,29 +44,33 @@ const hasContent = $derived(
 );
 </script>
 
-<div class="panel" class:collapsed>
-	<button class="panel-toggle" onclick={() => (collapsed = !collapsed)} aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}>
-		<span class={collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-right-open'} aria-hidden="true"></span>
-	</button>
+<div class="controls" class:collapsed>
+	<IconButton
+		variant="outline"
+		class="controls-toggle"
+		icon={collapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-right-open'}
+		label={collapsed ? 'Expand controls' : 'Collapse controls'}
+		onclick={() => (collapsed = !collapsed)}
+	/>
 
 	{#if !collapsed && hasContent}
-		<div class="panel-scroll">
-			<div class="panel-header">
-				<h2 class="panel-title">Customize</h2>
-				<button class="reset-btn" onclick={onreset}>
+		<div class="controls-scroll">
+			<div class="controls-header">
+				<h2 class="controls-title">Customize</h2>
+				<Button variant="ghost" size="sm" class="reset-btn" onclick={onreset}>
 					<span class="i-lucide-rotate-ccw" aria-hidden="true"></span>
 					Reset
-				</button>
+				</Button>
 			</div>
 
 			{#if config.presets?.length}
-				<section class="panel-section">
+				<section class="controls-section">
 					<PresetBar presets={config.presets} activeId={activePresetId} onselect={onpresetselect} />
 				</section>
 			{/if}
 
 			{#if config.materialGroups?.length}
-				<section class="panel-section">
+				<section class="controls-section">
 					{#each config.materialGroups as group (group.id)}
 						<MaterialPicker
 							{group}
@@ -78,7 +83,7 @@ const hasContent = $derived(
 			{/if}
 
 			{#if config.toggleableParts?.length}
-				<section class="panel-section">
+				<section class="controls-section">
 					<PartToggleList
 						parts={config.toggleableParts}
 						visibility={currentState.partVisibility}
@@ -88,7 +93,7 @@ const hasContent = $derived(
 			{/if}
 
 			{#if config.morphTargetGroups?.length}
-				<section class="panel-section">
+				<section class="controls-section">
 					<MorphTargetSliders
 						groups={config.morphTargetGroups}
 						values={currentState.morphValues}
@@ -98,7 +103,7 @@ const hasContent = $derived(
 			{/if}
 
 			{#if config.attachmentPoints?.length}
-				<section class="panel-section">
+				<section class="controls-section">
 					<AccessoryPicker
 						points={config.attachmentPoints}
 						enabled={currentState.accessories}
@@ -112,7 +117,7 @@ const hasContent = $derived(
 </div>
 
 <style>
-	.panel {
+	.controls {
 		position: relative;
 		width: 280px;
 		background: color-mix(in srgb, var(--color-bg) 95%, transparent);
@@ -125,30 +130,27 @@ const hasContent = $derived(
 		flex-shrink: 0;
 	}
 
-	.panel.collapsed {
+	.controls.collapsed {
 		width: auto;
 	}
 
-	.panel-toggle {
+	/* The frosted tab hanging off the controls' leading edge. */
+	.controls :global(.controls-toggle) {
 		position: absolute;
 		top: var(--spacing-3);
 		left: calc(-1 * var(--spacing-1));
 		transform: translateX(-100%);
-		padding: var(--spacing-2);
 		background: color-mix(in srgb, var(--color-bg) 90%, transparent);
 		backdrop-filter: blur(12px);
-		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		color: var(--color-fg);
-		cursor: pointer;
 		z-index: 2;
 	}
 
-	.panel-toggle:hover {
+	.controls :global(.controls-toggle:hover:not(:disabled)) {
 		background: color-mix(in srgb, var(--color-fg) 8%, transparent);
 	}
 
-	.panel-scroll {
+	.controls-scroll {
 		flex: 1;
 		overflow-y: auto;
 		padding: var(--spacing-4);
@@ -158,38 +160,30 @@ const hasContent = $derived(
 		scrollbar-width: thin;
 	}
 
-	.panel-header {
+	.controls-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 	}
 
-	.panel-title {
+	.controls-title {
 		font-size: var(--text-fluid-base);
 		font-weight: 600;
 		color: var(--color-fg);
 		margin: 0;
 	}
 
-	.reset-btn {
-		display: flex;
-		align-items: center;
+	.controls-header :global(.reset-btn) {
 		gap: var(--spacing-1);
+		height: auto;
 		padding: var(--spacing-1) var(--spacing-2);
-		border: none;
 		border-radius: var(--radius-sm);
-		background: none;
 		color: var(--color-muted);
 		font-size: var(--text-fluid-xs);
-		cursor: pointer;
+		font-weight: inherit;
 	}
 
-	.reset-btn:hover {
-		color: var(--color-fg);
-		background: color-mix(in srgb, var(--color-fg) 8%, transparent);
-	}
-
-	.panel-section {
+	.controls-section {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-3);
@@ -197,13 +191,13 @@ const hasContent = $derived(
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.panel-section:last-child {
+	.controls-section:last-child {
 		border-bottom: none;
 		padding-bottom: 0;
 	}
 
 	@media (max-width: 768px) {
-		.panel {
+		.controls {
 			position: fixed;
 			bottom: 0;
 			left: 0;
@@ -216,19 +210,19 @@ const hasContent = $derived(
 			z-index: 10;
 		}
 
-		.panel.collapsed {
+		.controls.collapsed {
 			max-height: 0;
 			border-top: none;
 		}
 
-		.panel-toggle {
+		.controls :global(.controls-toggle) {
 			top: auto;
 			bottom: calc(100% + var(--spacing-2));
 			left: 50%;
 			transform: translateX(-50%);
 		}
 
-		.panel.collapsed .panel-toggle {
+		.controls.collapsed :global(.controls-toggle) {
 			bottom: var(--spacing-3);
 		}
 	}

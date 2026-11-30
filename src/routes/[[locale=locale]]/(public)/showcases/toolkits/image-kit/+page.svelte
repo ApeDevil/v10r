@@ -6,7 +6,7 @@
 
 import { Alert, Card, FormField, NavSection, TagInput } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, Input, Select, Spinner, Textarea } from '#lib/components/primitives/index.ts';
+import { Badge, Button, FileInput, Input, Select, Spinner, Textarea } from '#lib/components/primitives/index.ts';
 import {
 	type AnalyzeUsage,
 	type ConfidenceTier,
@@ -304,10 +304,7 @@ async function finishKit() {
 			}}
 		>
 			<Stack gap="4">
-				<label class="file-row">
-					<!-- type=file has no project component; native input is required here. -->
-					<input type="file" name="image" accept="image/png,image/jpeg,image/webp" class="file-control" />
-				</label>
+				<FileInput label="Choose image" icon="i-lucide-image" name="image" accept="image/png,image/jpeg,image/webp" showSelection />
 				<Cluster gap="3">
 					<Button type="submit" variant="primary" disabled={uploading}>
 						{#if uploading}<Spinner size="sm" class="mr-2" />{/if}
@@ -563,13 +560,6 @@ async function finishKit() {
 {/snippet}
 
 <style>
-	.file-control {
-		display: block;
-		width: 100%;
-		font-size: var(--text-fluid-sm);
-		color: var(--color-fg);
-	}
-
 	.preview {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);

@@ -1,9 +1,9 @@
 <script lang="ts">
 import { Canvas } from '@threlte/core';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
-import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
+import { BackLink, PageHeader, ShowcaseDocs, ToggleGroup } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import Scene from './Scene.svelte';
+import Scene from './_components/Scene.svelte';
 
 let currentAnimation = $state('Survey');
 const animationNames = ['Survey', 'Walk', 'Run'];
@@ -24,11 +24,10 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 </div>
 
 <div class="controls">
-	{#each animationNames as anim}
-		<button class:active={currentAnimation === anim} onclick={() => (currentAnimation = anim)}>
-			{anim}
-		</button>
-	{/each}
+	<ToggleGroup
+		items={animationNames.map((anim) => ({ value: anim }))}
+		bind:value={() => currentAnimation, (v) => { if (v) currentAnimation = v; }}
+	/>
 </div>
 
 <svelte:boundary>
@@ -70,15 +69,21 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 		display: flex;
 		gap: var(--spacing-2);
 	}
-	button {
+	/* ToggleGroup restyled as separate pills floating over the canvas. */
+	.controls :global(.toggle-group) {
+		gap: var(--spacing-2);
+	}
+	.controls :global(.toggle-group .toggle-group-item) {
+		height: auto;
 		padding: var(--spacing-2) var(--spacing-4);
 		background: var(--color-subtle);
 		color: var(--color-fg);
 		border: none;
 		border-radius: var(--radius-sm);
+		font-weight: 400;
 		cursor: pointer;
 	}
-	button.active {
+	.controls :global(.toggle-group .toggle-group-item[data-state='on']) {
 		background: var(--color-primary);
 		color: var(--color-bg);
 	}

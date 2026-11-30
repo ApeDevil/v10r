@@ -8,7 +8,7 @@ import {
 	type GizmoHandlers,
 	type RoomLayout,
 } from '#lib/components/3d/composition/index.ts';
-import { Button, Select, ToggleGroup } from '#lib/components/primitives/index.ts';
+import { Button, FileInput, Select, ToggleGroup } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import {
 	type CompositionDiagnostic,
@@ -45,7 +45,6 @@ let { editor, standards, room, conduitSurfaces }: Props = $props();
 
 const registry = $derived(editor.registry);
 let frameRequest = $state(0);
-let importInput = $state<HTMLInputElement>();
 let inspectorHeading = $state<HTMLHeadingElement>();
 
 const NUDGE = 0.05;
@@ -370,19 +369,7 @@ const otherEnd = (coupling: { a: PortRef; b: PortRef }, own: string) =>
 		<Button size="sm" variant="outline" onclick={exportFile}>
 			<span class="i-lucide-download mr-2" aria-hidden="true"></span>{m.showcase_3d_compose_export()}
 		</Button>
-		<Button size="sm" variant="outline" onclick={() => importInput?.click()}>
-			<span class="i-lucide-upload mr-2" aria-hidden="true"></span>{m.showcase_3d_compose_import()}
-		</Button>
-		<!-- Hidden: the Button above opens it (the desk explorer's pattern; there is no file-input component). -->
-		<input
-			bind:this={importInput}
-			type="file"
-			accept="application/json,.json"
-			class="sr-only"
-			tabindex="-1"
-			aria-hidden="true"
-			onchange={importFile}
-		/>
+		<FileInput size="sm" variant="outline" label={m.showcase_3d_compose_import()} accept="application/json,.json" onchange={importFile} />
 	</div>
 
 	<p class="notice" role="status" data-testid="composition-notice">{message}</p>

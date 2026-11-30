@@ -3,9 +3,9 @@ import { onMount } from 'svelte';
 import {
 	AttributeEditor,
 	acceptsAttributeRecord,
-	createRecordSession,
+	createOpenRecord,
+	type OpenRecord,
 	RecordSaveStatus,
-	type RecordSession,
 } from '#lib/components/composites/attributes/index.ts';
 import { Card, NavSection, ShowcaseLayout } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
@@ -41,8 +41,8 @@ const card = getShowcaseCard('/showcases/dynamic-attributes');
  * overlapping saves into a conflict instead of a lost update.
  */
 interface Writer {
-	session: RecordSession;
-	snapshot: RecordSession['autosave']['snapshot'];
+	session: OpenRecord;
+	snapshot: OpenRecord['autosave']['snapshot'];
 }
 
 /** Raw: a session is an object with its own reactivity, never something to deep-proxy. */
@@ -52,7 +52,7 @@ let failed = $state(false);
 
 function openWriter(name: string): Writer {
 	const engine = createShowcaseEngine();
-	const session = createRecordSession({
+	const session = createOpenRecord({
 		engine,
 		store: createShowcaseStore(
 			() => localStorage,

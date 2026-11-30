@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/svelte';
+import { IconButton } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { TurnGraphNode } from '#lib/showcases/ai/turn-graph.ts';
 import { GROUP_HEADER } from '#lib/showcases/ai/turn-graph-layout.ts';
@@ -38,18 +39,18 @@ const handleStyle = `top: ${GROUP_HEADER / 2}px`;
 		<TurnGraphCard node={data.node} variant="header" expanded={data.expanded} />
 	</div>
 	{#if data.node.expandable}
-		<button
-			type="button"
+		<IconButton
+			size="xs"
+			variant="subtle"
 			class="expand nodrag nopan"
-			aria-expanded={data.expanded}
-			aria-label={data.expanded ? m.showcase_ai_graph_collapse() : m.showcase_ai_graph_expand({ n: fmt(data.node.count ?? 0) })}
+			icon={data.expanded ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'}
+			expanded={data.expanded}
+			label={data.expanded ? m.showcase_ai_graph_collapse() : m.showcase_ai_graph_expand({ n: fmt(data.node.count ?? 0) })}
 			onclick={(e) => {
 				e.stopPropagation();
 				data.ontoggle(data.node.id);
 			}}
-		>
-			<span class={data.expanded ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'} aria-hidden="true"></span>
-		</button>
+		/>
 	{/if}
 </div>
 
@@ -112,7 +113,7 @@ const handleStyle = `top: ${GROUP_HEADER / 2}px`;
 		opacity: 0.45;
 	}
 
-	.expand {
+	.group :global(.expand) {
 		position: absolute;
 		top: 3px;
 		right: 3px;
@@ -128,14 +129,14 @@ const handleStyle = `top: ${GROUP_HEADER / 2}px`;
 		cursor: pointer;
 	}
 
-	.expand:hover,
-	.expand:focus-visible {
+	.group :global(.expand:hover),
+	.group :global(.expand:focus-visible) {
 		color: var(--color-fg);
 		border-color: var(--color-border);
 		outline: none;
 	}
 
-	.expand:focus-visible {
+	.group :global(.expand:focus-visible) {
 		box-shadow: 0 0 0 2px var(--color-primary);
 	}
 

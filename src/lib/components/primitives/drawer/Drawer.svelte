@@ -56,7 +56,7 @@ const sideClasses = {
 
 <DialogPrimitive.Root bind:open>
 	<DialogPrimitive.Portal>
-		<DialogPrimitive.Overlay class="drawer-scrim fixed inset-0 z-overlay bg-black/50" />
+		<DialogPrimitive.Overlay class="drawer-scrim fixed inset-0 z-overlay bg-scrim" />
 		<DialogPrimitive.Content
 			{...s.attrs}
 			data-side={side}

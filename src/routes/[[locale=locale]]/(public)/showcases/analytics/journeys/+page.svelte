@@ -4,8 +4,8 @@ import { getFormattingLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { baseLocale, extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
 import { page } from '$app/state';
-import ChartSection from '../_components/ChartSection.svelte';
 import QueryTime from '../_components/QueryTime.svelte';
+import ChartSection from '../_sections/ChartSection.svelte';
 
 let { data } = $props();
 

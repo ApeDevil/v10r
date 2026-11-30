@@ -8,31 +8,3 @@ export const selectionBarVariants = cva([
 ]);
 
 export const selectionBarCountVariants = cva(['text-fluid-sm font-medium text-primary whitespace-nowrap']);
-
-export const selectionBarActionVariants = cva(
-	[
-		'flex items-center gap-2',
-		'rounded-md px-3 py-1',
-		'text-fluid-sm font-medium',
-		'outline-none cursor-pointer',
-		'transition-colors duration-fast',
-	],
-	{
-		variants: {
-			variant: {
-				default: ['text-fg'],
-				destructive: ['text-error-fg'],
-			},
-		},
-		defaultVariants: {
-			variant: 'default',
-		},
-	},
-);
-
-export const selectionBarDismissVariants = cva([
-	'flex items-center justify-center',
-	'rounded-full w-6 h-6',
-	'text-muted cursor-pointer',
-	'outline-none',
-]);

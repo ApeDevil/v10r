@@ -1,13 +1,14 @@
 <script lang="ts">
 import type { PartDef } from '#lib/3d/parts.ts';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import PartPhotoGallery from './PartPhotoGallery.svelte';
 
 interface Props {
-	/** The selected part shown in the panel */
+	/** The selected part shown here */
 	part: PartDef;
 	/** Link to the customizer page (shown when the part hints at customization) */
 	customizeHref?: string;
-	/** Close the panel (deselects the part) */
+	/** Close the details (deselects the part) */
 	onclose: () => void;
 }
 
@@ -15,16 +16,14 @@ let { part, customizeHref, onclose }: Props = $props();
 </script>
 
 <!-- Non-modal on purpose: the 3D scene stays orbitable and other parts stay
-     clickable while the panel is open (a modal drawer would scrim the canvas). -->
-<aside class="panel" aria-label="{part.label} details">
-	<div class="panel-header">
+     clickable while the details are open (a modal drawer would scrim the canvas). -->
+<aside class="part-details" aria-label="{part.label} details">
+	<div class="details-header">
 		<h2>{part.label}</h2>
-		<button type="button" class="close-btn" onclick={onclose} aria-label="Close part details">
-			<span class="i-lucide-x h-4 w-4" aria-hidden="true"></span>
-		</button>
+		<IconButton size="xs" class="close-btn" icon="i-lucide-x h-4 w-4" label="Close part details" onclick={onclose} />
 	</div>
 
-	<div class="panel-body" aria-live="polite">
+	<div class="details-body" aria-live="polite">
 		<p>{part.description}</p>
 
 		{#if part.photos?.length}
@@ -41,7 +40,7 @@ let { part, customizeHref, onclose }: Props = $props();
 </aside>
 
 <style>
-	.panel {
+	.part-details {
 		position: absolute;
 		top: var(--spacing-5);
 		right: var(--spacing-5);
@@ -56,10 +55,10 @@ let { part, customizeHref, onclose }: Props = $props();
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		pointer-events: auto;
-		animation: panel-in var(--duration-normal) ease-out;
+		animation: details-in var(--duration-normal) ease-out;
 	}
 
-	@keyframes panel-in {
+	@keyframes details-in {
 		from {
 			opacity: 0;
 			transform: translateX(var(--spacing-4));
@@ -71,12 +70,12 @@ let { part, customizeHref, onclose }: Props = $props();
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.panel {
+		.part-details {
 			animation: none;
 		}
 	}
 
-	.panel-header {
+	.details-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -85,37 +84,31 @@ let { part, customizeHref, onclose }: Props = $props();
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.panel-header h2 {
+	.details-header h2 {
 		margin: 0;
 		font-size: var(--text-fluid-lg);
 		font-weight: 600;
 		color: var(--color-fg);
 	}
 
-	.close-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: var(--spacing-1);
-		border: none;
+	/* Over the frosted card: no tint, dimmed until hovered. */
+	.details-header :global(.close-btn) {
 		border-radius: var(--radius-sm);
-		background: none;
-		color: var(--color-fg);
 		opacity: 0.7;
-		cursor: pointer;
 		transition: opacity var(--duration-fast);
 	}
 
-	.close-btn:hover {
+	.details-header :global(.close-btn:hover:not(:disabled)) {
 		opacity: 1;
+		background: none;
 	}
 
-	.close-btn:focus-visible {
+	.details-header :global(.close-btn:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
 
-	.panel-body {
+	.details-body {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-4);
@@ -126,7 +119,7 @@ let { part, customizeHref, onclose }: Props = $props();
 		line-height: 1.6;
 	}
 
-	.panel-body p {
+	.details-body p {
 		margin: 0;
 	}
 
@@ -146,7 +139,7 @@ let { part, customizeHref, onclose }: Props = $props();
 
 	/* Bottom sheet on small viewports */
 	@media (max-width: 767px) {
-		.panel {
+		.part-details {
 			top: auto;
 			left: var(--spacing-3);
 			right: var(--spacing-3);
@@ -155,7 +148,7 @@ let { part, customizeHref, onclose }: Props = $props();
 			max-height: 55svh;
 		}
 
-		@keyframes panel-in {
+		@keyframes details-in {
 			from {
 				opacity: 0;
 				transform: translateY(var(--spacing-4));

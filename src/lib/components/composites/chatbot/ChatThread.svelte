@@ -2,7 +2,7 @@
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { type AiErrorKind, parseAiErrorKind, type TurnError } from '#lib/types/ai-error.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { page } from '$app/state';
@@ -24,7 +24,7 @@ interface Props {
 
 let { visible = true, onfollowlink, class: className }: Props = $props();
 
-const session = chatbotSession;
+const session = chatbotConversation;
 
 let scrollContainer: HTMLDivElement | undefined = $state();
 

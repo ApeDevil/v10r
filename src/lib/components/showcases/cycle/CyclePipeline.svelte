@@ -434,7 +434,7 @@ function stageDescription(id: string): string {
 
 	.badge-x {
 		fill: none;
-		stroke: white;
+		stroke: var(--color-error-light);
 		stroke-width: 1.5;
 		stroke-linecap: round;
 	}

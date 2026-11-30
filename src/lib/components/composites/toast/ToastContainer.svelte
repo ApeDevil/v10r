@@ -7,6 +7,7 @@
 
 import { fly } from 'svelte/transition';
 import { Button } from '#lib/components/primitives/button/index.ts';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
@@ -54,13 +55,13 @@ const iconClasses: Record<string, string> = {
 						{t.action.label}
 					</Button>
 				{/if}
-				<button
+				<IconButton
+					size="md"
 					class="toast-close"
+					icon="i-lucide-x toast-close-icon"
+					label={m.composites_toast_dismiss()}
 					onclick={() => toast.remove(t.id)}
-					aria-label={m.composites_toast_dismiss()}
-				>
-					<span class="i-lucide-x toast-close-icon"></span>
-				</button>
+				/>
 			</div>
 		{/each}
 	</div>
@@ -98,9 +99,7 @@ const iconClasses: Record<string, string> = {
 		border: 1px solid;
 		pointer-events: auto;
 		min-height: 3.5rem;
-		box-shadow:
-			0 4px 6px -1px rgb(0 0 0 / 0.1),
-			0 2px 4px -2px rgb(0 0 0 / 0.1);
+		box-shadow: var(--shadow-md);
 	}
 
 	.toast-icon {
@@ -115,32 +114,27 @@ const iconClasses: Record<string, string> = {
 		line-height: 1.4;
 	}
 
-	.toast-close {
-		flex-shrink: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	/* 44px target on the toast's own colours: no tint, dimmed until hovered. */
+	.toast :global(.toast-close) {
 		width: 2.75rem;
 		height: 2.75rem;
-		border: none;
-		background: none;
 		color: inherit;
 		opacity: 0.7;
-		cursor: pointer;
 		border-radius: var(--radius-sm);
-		padding: 0;
 	}
 
-	.toast-close:hover {
+	.toast :global(.toast-close:hover:not(:disabled)) {
 		opacity: 1;
+		color: inherit;
+		background: none;
 	}
 
-	.toast-close:focus-visible {
+	.toast :global(.toast-close:focus-visible) {
 		outline: none;
 		box-shadow: 0 0 0 2px currentColor;
 	}
 
-	.toast-close-icon {
+	.toast :global(.toast-close-icon) {
 		width: 1rem;
 		height: 1rem;
 		display: block;

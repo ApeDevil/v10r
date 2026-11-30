@@ -6,68 +6,53 @@ import { getContext, setContext } from 'svelte';
 import { apiFetch } from '#lib/api.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { browser } from '$app/env';
+import { clampSidebarWidth, SIDEBAR_WIDTH, sidebarGeometry } from './sidebar-width';
 
 interface SidebarState {
-	expanded: boolean; // Rail vs full sidebar (desktop)
-	pinned: boolean; // Stay expanded vs collapse on blur
-	mobileOpen: boolean; // Drawer open (mobile)
-	expandedWidth: number; // Configurable sidebar width (200–320px)
+	expanded: boolean; // Rail vs full sidebar (desktop) — persisted preference, this device
+	pinned: boolean; // Stay expanded vs collapse on blur — persisted preference, this device
+	mobileOpen: boolean; // Drawer open (mobile) — transient interaction, never persisted
+	expandedWidth: number; // Derived from the width cookie (`sidebar-width.ts` owns it)
 }
 
 const STORAGE_KEY = 'sidebar-state';
 const SIDEBAR_CTX = Symbol('sidebar');
 const BROADCAST_CHANNEL = 'sidebar-width';
 
-/** Padding constants — explicit design decisions */
-/** Icon padding scales with icon size: 12px at narrow, 16px at wide */
-function iconPadding(expandedWidth: number): number {
-	return Math.round(sidebarIconSize(expandedWidth) * 0.67);
-}
-const RAIL_PADDING = 16; // item → rail (8px each side, matches p-2)
-
-/** Icon size from expanded width, floored at 18px. ALSO MIRRORED in app.html inline script. */
-export function sidebarIconSize(expandedWidth: number): number {
-	return Math.max(18, Math.round(18 + (expandedWidth - 160) * (6 / 160)));
-}
-
-/** Item = icon + padding (always square). ALSO MIRRORED in app.html inline script. */
-export function itemSize(expandedWidth: number): number {
-	return sidebarIconSize(expandedWidth) + iconPadding(expandedWidth);
-}
-
-/** Rail = item + padding. ALSO MIRRORED in app.html inline script. */
-export function railWidth(expandedWidth: number): number {
-	return itemSize(expandedWidth) + RAIL_PADDING;
+/** The persisted rail/pin preference, or none when absent or unreadable. */
+function storedLayout(): { expanded?: boolean; pinned?: boolean } | null {
+	if (!browser) return null;
+	try {
+		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+	} catch {
+		return null;
+	}
 }
 
 /**
  * Create sidebar state instance.
- * Use via context to ensure SSR safety.
+ * Use via context to ensure SSR safety. `initialWidth` is the server's read of the width cookie,
+ * the one width authority, so SSR, the pre-hydration script and the hydrated state agree.
  */
-export function createSidebarState(initialWidth = 240) {
-	// Load from localStorage (client-side only)
-	const stored = browser ? localStorage.getItem(STORAGE_KEY) : null;
-	const parsed = stored ? JSON.parse(stored) : null;
+export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default) {
+	const parsed = storedLayout();
 	const initial: SidebarState = {
 		expanded: parsed?.expanded ?? false,
 		pinned: parsed?.pinned ?? false,
 		mobileOpen: false,
-		expandedWidth: parsed?.expandedWidth ?? initialWidth,
+		expandedWidth: initialWidth,
 	};
 
 	const state = $state<SidebarState>(initial);
 
-	// Persist on change (excluding mobileOpen which is ephemeral)
+	// Persist the rail/pin preference (the width has its own owner; mobileOpen is transient)
 	$effect(() => {
 		if (browser) {
-			localStorage.setItem(
-				STORAGE_KEY,
-				JSON.stringify({
-					expanded: state.expanded,
-					pinned: state.pinned,
-					expandedWidth: state.expandedWidth,
-				}),
-			);
+			try {
+				localStorage.setItem(STORAGE_KEY, JSON.stringify({ expanded: state.expanded, pinned: state.pinned }));
+			} catch {
+				// Storage unavailable (private mode): the preference lasts this page only.
+			}
 		}
 	});
 
@@ -75,10 +60,11 @@ export function createSidebarState(initialWidth = 240) {
 	$effect(() => {
 		if (browser) {
 			const el = document.documentElement;
+			const { icon, item, rail } = sidebarGeometry(state.expandedWidth);
 			el.style.setProperty('--sidebar-expanded-width', `${state.expandedWidth}px`);
-			el.style.setProperty('--sidebar-rail-width', `${railWidth(state.expandedWidth)}px`);
-			el.style.setProperty('--sidebar-item-size', `${itemSize(state.expandedWidth)}px`);
-			el.style.setProperty('--sidebar-icon-size', `${sidebarIconSize(state.expandedWidth)}px`);
+			el.style.setProperty('--sidebar-rail-width', `${rail}px`);
+			el.style.setProperty('--sidebar-item-size', `${item}px`);
+			el.style.setProperty('--sidebar-icon-size', `${icon}px`);
 		}
 	});
 
@@ -88,7 +74,7 @@ export function createSidebarState(initialWidth = 240) {
 		const bc = new BroadcastChannel(BROADCAST_CHANNEL);
 		bc.onmessage = (e) => {
 			const width = Number(e.data);
-			if (width >= 160 && width <= 320) {
+			if (width >= SIDEBAR_WIDTH.min && width <= SIDEBAR_WIDTH.max) {
 				state.expandedWidth = width;
 			}
 		};
@@ -133,19 +119,19 @@ export function createSidebarState(initialWidth = 240) {
 		},
 
 		setWidth(px: number) {
-			const clamped = Math.max(160, Math.min(320, px));
+			const clamped = clampSidebarWidth(px);
 			state.expandedWidth = clamped;
 
 			if (browser) {
-				// Cookie for SSR flash prevention
-				setCookie('sidebar-width', String(clamped), { maxAge: 31536000 });
+				// The owner: the width cookie (read by the server and by app.html before hydration)
+				setCookie(SIDEBAR_WIDTH.cookie, String(clamped), { maxAge: 31536000 });
 
 				// Broadcast to other tabs
 				const bc = new BroadcastChannel(BROADCAST_CHANNEL);
 				bc.postMessage(clamped);
 				bc.close();
 
-				// Fire-and-forget DB persistence
+				// Write-through to the account's copy (fire-and-forget)
 				apiFetch('/api/preferences', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },

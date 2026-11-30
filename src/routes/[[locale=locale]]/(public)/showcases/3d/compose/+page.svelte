@@ -12,7 +12,7 @@ import {
 	HEATING_STANDARDS,
 } from '#lib/showcases/3d/compose/heating.ts';
 import { SHELVING_COMPOSITION, SHELVING_ROOM, SHELVING_STANDARDS } from '#lib/showcases/3d/compose/shelving.ts';
-import ComposeView from './_components/ComposeView.svelte';
+import ComposeEditor from './_components/ComposeEditor.svelte';
 
 /** One editor per catalogue, kept for the page's life: switching back finds the work and its undo intact. */
 const FIXTURES = {
@@ -68,7 +68,7 @@ let fixture = $state<keyof typeof FIXTURES>('heating');
 
 	<!-- Each catalogue keeps its editor; the view remounts so the camera frames the new scene. -->
 	{#key fixture}
-		<ComposeView {...FIXTURES[fixture]} />
+		<ComposeEditor {...FIXTURES[fixture]} />
 	{/key}
 
 	<BackLink href="/showcases/3d" label={m.showcase_3d_breadcrumb()} />

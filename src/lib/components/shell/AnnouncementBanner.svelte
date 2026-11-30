@@ -1,4 +1,5 @@
 <script lang="ts">
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import type { ResolvedAnnouncement } from '#lib/server/admin/announcements.ts';
 import { invalidate } from '$app/navigation';
 
@@ -78,14 +79,15 @@ const severityConfig = {
 					<span class="banner-body">{announcement.body}</span>
 				</div>
 				{#if announcement.severity !== 'critical'}
-					<button
+					<IconButton
+						variant="subtle"
+						size="xs"
 						class="banner-dismiss"
-						aria-label="Dismiss: {announcement.title}"
+						icon="i-lucide-x dismiss-icon"
+						label="Dismiss: {announcement.title}"
 						onclick={() => dismiss(announcement.id)}
 						disabled={dismissing === announcement.id}
-					>
-						<span class="i-lucide-x dismiss-icon" aria-hidden="true"></span>
-					</button>
+					/>
 				{/if}
 			</div>
 		{/each}
@@ -160,32 +162,11 @@ const severityConfig = {
 		color: var(--color-muted);
 	}
 
-	.banner-dismiss {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 24px;
-		height: 24px;
-		border: none;
-		background: none;
-		cursor: pointer;
-		color: var(--color-muted);
+	.announcement-banner :global(.banner-dismiss) {
 		border-radius: var(--radius-sm);
-		flex-shrink: 0;
-		padding: 0;
 	}
 
-	.banner-dismiss:hover {
-		background: color-mix(in srgb, var(--color-fg) 10%, transparent);
-		color: var(--color-fg);
-	}
-
-	.banner-dismiss:disabled {
-		opacity: 0.5;
-		cursor: default;
-	}
-
-	.dismiss-icon {
+	.announcement-banner :global(.dismiss-icon) {
 		width: 14px;
 		height: 14px;
 	}

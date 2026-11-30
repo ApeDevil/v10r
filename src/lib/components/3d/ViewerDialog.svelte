@@ -9,7 +9,7 @@ import { PART_EXPLORERS_BY_MODEL } from '#lib/3d/parts.ts';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import { createUrlState } from '#lib/state/url-state.svelte.ts';
 import { urlParam } from '#lib/state/url-state.ts';
-import PartInfoPanel from './PartInfoPanel.svelte';
+import PartDetails from './PartDetails.svelte';
 import ViewerOverlay from './ViewerOverlay.svelte';
 import ViewerScene from './ViewerScene.svelte';
 
@@ -107,7 +107,7 @@ function handleOpenChange(isOpen: boolean) {
 
 {#snippet partPanel()}
 	{#if selectedPart}
-		<PartInfoPanel part={selectedPart} {customizeHref} onclose={() => selectPart(null)} />
+		<PartDetails part={selectedPart} {customizeHref} onclose={() => selectPart(null)} />
 	{/if}
 {/snippet}
 
@@ -140,7 +140,7 @@ function handleOpenChange(isOpen: boolean) {
 	<DialogPrimitive.Root {open} onOpenChange={handleOpenChange}>
 		<DialogPrimitive.Portal>
 			<DialogPrimitive.Overlay
-				class="fixed inset-0 z-overlay bg-black data-[state=open]:animate-in data-[state=closed]:animate-out"
+				class="fixed inset-0 z-overlay bg-scrim-strong data-[state=open]:animate-in data-[state=closed]:animate-out"
 			/>
 			<DialogPrimitive.Content class="viewer-content fixed inset-0 z-modal">
 				<DialogPrimitive.Title class="sr-only">

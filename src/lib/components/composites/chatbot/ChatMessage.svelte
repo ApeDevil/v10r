@@ -120,7 +120,7 @@ function turnErrorCopy(error: TurnError): string {
 	<div
 		class={cn(
 			'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-			isUser ? 'bg-primary text-white' : 'chat-avatar-assistant'
+			isUser ? 'bg-primary text-on-primary' : 'chat-avatar-assistant'
 		)}
 	>
 		<span class={cn(isUser ? 'i-lucide-user' : 'i-lucide-bot', 'h-4 w-4')}></span>
@@ -134,7 +134,7 @@ function turnErrorCopy(error: TurnError): string {
 					<div
 						class={cn(
 							'chat-bubble rounded-lg px-4 py-2 text-fluid-sm',
-							isUser ? 'chat-bubble-user text-white' : 'chat-bubble-assistant text-fg'
+							isUser ? 'chat-bubble-user text-on-primary' : 'chat-bubble-assistant text-fg'
 						)}
 					>
 						{#if isUser}
@@ -148,7 +148,7 @@ function turnErrorCopy(error: TurnError): string {
 				{@const press = ownSurfaceActionRecordOf(part)}
 				<!-- A Button press, recorded as data: the user sees one line, never the
 				     untrusted-content prompt the model reads (rebuilt server-side per turn). -->
-				<div class="chat-bubble chat-bubble-user rounded-lg px-4 py-2 text-fluid-sm text-white" data-surface-action-line>
+				<div class="chat-bubble chat-bubble-user rounded-lg px-4 py-2 text-fluid-sm text-on-primary" data-surface-action-line>
 					<p class="whitespace-pre-wrap">{m.ai_chat_surface_action_sent({ event: press?.action.name ?? '' })}</p>
 				</div>
 			{:else if part.type === RENDER_SURFACE_PART && isToolPart(part) && surfaceViews?.has(part.toolCallId)}

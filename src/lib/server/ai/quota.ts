@@ -8,7 +8,7 @@ import { getCooldownResumeAt } from './providers';
  * Single source of truth for the admin "Provider Resources & Limits" board.
  *
  * Reconciles three inputs into one serializable shape for the admin AI layout
- * `load()` (`QuotaPanel` + the Overview headroom strip):
+ * `load()` (`QuotaSummary` + the Overview headroom strip):
  *   - documented ceilings      → static `PROVIDER_LIMITS` (rots; carries verifiedOn)
  *   - observed requests         → SQL over `model_call` (today, UTC; lower bound)
  *   - 429s + embedding calls    → Redis counters (signals the SQL aggregate can't see)

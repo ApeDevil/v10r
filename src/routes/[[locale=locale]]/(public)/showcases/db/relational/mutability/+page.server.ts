@@ -20,6 +20,7 @@ import {
 	updateWithHistory,
 } from '#lib/server/db/showcase/mutations.ts';
 import { reseedShowcase } from '#lib/server/db/showcase/seed.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { checkRowLimit } from '#lib/server/showcases/row-limit.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -90,8 +91,9 @@ export const actions: Actions = {
 
 	updateSpecimen: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		const label = formData.get('label');
 		const rating = formData.get('rating');
@@ -115,8 +117,9 @@ export const actions: Actions = {
 
 	deleteSpecimen: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		try {
 			await deleteSpecimen(Number(id));
@@ -130,8 +133,9 @@ export const actions: Actions = {
 
 	updateWithHistory: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		const label = formData.get('label');
 		const rating = formData.get('rating');
@@ -156,11 +160,12 @@ export const actions: Actions = {
 
 	softDelete: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing document ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing document ID.' });
+		const { id } = command.fields;
 
 		try {
-			await softDeleteDocument(String(id));
+			await softDeleteDocument(id);
 			return { success: true, message: 'Document soft-deleted.' };
 		} catch {
 			return fail(400, {
@@ -171,11 +176,12 @@ export const actions: Actions = {
 
 	restore: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing document ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing document ID.' });
+		const { id } = command.fields;
 
 		try {
-			await restoreDocument(String(id));
+			await restoreDocument(id);
 			return { success: true, message: 'Document restored.' };
 		} catch {
 			return fail(400, {

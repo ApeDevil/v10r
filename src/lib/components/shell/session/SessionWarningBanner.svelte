@@ -4,6 +4,7 @@
  * Shows when <5 minutes remain, allows extension or sign out
  */
 
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 type Props = {
@@ -47,7 +48,7 @@ async function handleExtend() {
 		</div>
 
 		<div class="banner-actions">
-			<button
+			<Button
 				type="button"
 				class="btn-extend"
 				onclick={handleExtend}
@@ -55,9 +56,9 @@ async function handleExtend() {
 				aria-label={m.session_warning_extend()}
 			>
 				{extending ? m.session_warning_extending() : m.session_warning_extend()}
-			</button>
+			</Button>
 
-			<button
+			<Button
 				type="button"
 				class="btn-signout"
 				onclick={onSignOut}
@@ -65,17 +66,15 @@ async function handleExtend() {
 				aria-label={m.shell_sign_out()}
 			>
 				{m.shell_sign_out()}
-			</button>
+			</Button>
 
-			<button
-				type="button"
+			<IconButton
 				class="btn-dismiss"
+				icon="i-lucide-x"
+				label={m.session_warning_dismiss()}
 				onclick={onDismiss}
 				disabled={extending}
-				aria-label={m.session_warning_dismiss()}
-			>
-				<span class="i-lucide-x"></span>
-			</button>
+			/>
 		</div>
 	</div>
 </div>
@@ -88,7 +87,7 @@ async function handleExtend() {
 		right: 0;
 		z-index: calc(var(--z-modal) - 1);
 		background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning-hover) 100%);
-		color: white;
+		color: var(--color-warning-fg);
 		box-shadow: var(--shadow-glow-warning);
 		animation: slideDown var(--duration-normal) var(--ease-out);
 	}
@@ -127,72 +126,60 @@ async function handleExtend() {
 		gap: var(--spacing-2);
 	}
 
-	.btn-extend {
+	/* The banner's own buttons on the warning gradient: Button and IconButton keep their
+	   semantics and focus ring, the banner keeps its high-contrast on-warning look. */
+	.banner-actions :global(.btn-extend),
+	.banner-actions :global(.btn-signout) {
+		height: auto;
 		padding: var(--spacing-2) var(--spacing-4);
-		border: none;
 		border-radius: var(--radius-md);
 		font-size: 0.875rem;
 		font-weight: 500;
-		cursor: pointer;
-		transition: all var(--duration-fast);
 		white-space: nowrap;
-		background: white;
+	}
+
+	.banner-actions :global(.btn-extend) {
+		background: var(--surface-1);
 		color: var(--color-warning-hover);
 	}
 
-	.btn-extend:hover:not(:disabled) {
+	.banner-actions :global(.btn-extend:hover:not(:disabled)) {
 		background: var(--color-warning-light);
-		transform: translateY(-1px);
+		color: var(--color-warning-hover);
+		box-shadow: none;
+		translate: 0 -1px;
 	}
 
-	.btn-extend:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
-	}
-
-	.btn-signout {
-		padding: var(--spacing-2) var(--spacing-4);
-		border: none;
-		border-radius: var(--radius-md);
-		font-size: 0.875rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: all var(--duration-fast);
-		white-space: nowrap;
-		background: rgb(255 255 255 / 0.2);
-		color: white;
+	.banner-actions :global(.btn-signout) {
+		background: color-mix(in srgb, var(--color-warning-fg) 20%, transparent);
+		color: var(--color-warning-fg);
 		backdrop-filter: blur(4px);
 	}
 
-	.btn-signout:hover:not(:disabled) {
-		background: rgb(255 255 255 / 0.3);
+	.banner-actions :global(.btn-signout:hover:not(:disabled)) {
+		background: color-mix(in srgb, var(--color-warning-fg) 30%, transparent);
+		color: var(--color-warning-fg);
+		box-shadow: none;
+		translate: none;
 	}
 
-	.btn-signout:disabled {
+	.banner-actions :global(.btn-extend:disabled),
+	.banner-actions :global(.btn-signout:disabled),
+	.banner-actions :global(.btn-dismiss:disabled) {
 		opacity: 0.6;
 		cursor: not-allowed;
 	}
 
-	.btn-dismiss {
-		padding: var(--spacing-2);
-		border: none;
-		border-radius: var(--radius-md);
+	.banner-actions :global(.btn-dismiss) {
 		font-size: 1.25rem;
-		cursor: pointer;
-		transition: all var(--duration-fast);
-		background: transparent;
-		color: white;
+		color: var(--color-warning-fg);
 		opacity: 0.8;
 	}
 
-	.btn-dismiss:hover:not(:disabled) {
+	.banner-actions :global(.btn-dismiss:hover:not(:disabled)) {
 		opacity: 1;
-		background: rgb(255 255 255 / 0.15);
-	}
-
-	.btn-dismiss:disabled {
-		opacity: 0.6;
-		cursor: not-allowed;
+		color: var(--color-warning-fg);
+		background: color-mix(in srgb, var(--color-warning-fg) 15%, transparent);
 	}
 
 	@keyframes slideDown {
@@ -219,20 +206,20 @@ async function handleExtend() {
 			justify-content: space-between;
 		}
 
-		.btn-extend,
-		.btn-signout {
+		.banner-actions :global(.btn-extend),
+		.banner-actions :global(.btn-signout) {
 			flex: 1;
 			padding: var(--spacing-2) var(--spacing-3);
 		}
 
-		.btn-dismiss {
+		.banner-actions :global(.btn-dismiss) {
 			flex: 0;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.btn-extend:hover:not(:disabled) {
-			transform: none;
+		.banner-actions :global(.btn-extend:hover:not(:disabled)) {
+			translate: none;
 		}
 	}
 </style>

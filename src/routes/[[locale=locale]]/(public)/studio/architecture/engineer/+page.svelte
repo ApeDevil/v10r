@@ -14,7 +14,7 @@ import {
 import { goto } from '$app/navigation';
 import { humanize } from '../_components/humanize.ts';
 import PatternLinks from '../_components/PatternLinks.svelte';
-import { useArchitectureStudio } from '../_state/architecture-studio.svelte.ts';
+import { useArchitectureStudio } from '../_state/architecture-studio.state.svelte.ts';
 
 const studio = useArchitectureStudio();
 

@@ -93,11 +93,11 @@ let {
 <style>
 	:global([data-selected] [data-bits-day]) {
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-primary);
 	}
 	:global([data-selected] [data-bits-day]:hover) {
 		background: var(--color-primary-hover);
-		color: white;
+		color: var(--color-on-primary);
 	}
 	:global([data-today] [data-bits-day]) {
 		background: var(--color-subtle);

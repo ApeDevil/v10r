@@ -19,6 +19,7 @@ import {
 	PROTECTED_MCP_SERVICES,
 	serviceForResource,
 } from '#lib/server/auth/protected-mcp-services.ts';
+import { readCommandFields } from '#lib/server/http/command-form.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, setHeaders }) => {
@@ -50,9 +51,9 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 export const actions: Actions = {
 	revoke: async ({ request, locals }) => {
 		if (!locals.user) redirect(303, localizeHref('/auth/login'));
-		const form = await request.formData();
-		const id = form.get('authorizationId');
-		if (typeof id !== 'string' || !id) return fail(400, { message: 'Missing authorization.' });
+		const command = await readCommandFields(request, ['authorizationId']);
+		if (!command.ok) return fail(400, { message: 'Missing authorization.' });
+		const { authorizationId: id } = command.fields;
 		const revoked = await revokeApplicationAuthorization(locals.user.id, id);
 		if (!revoked) return fail(404, { message: 'That authorization no longer exists.' });
 		return { revoked: true };

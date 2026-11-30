@@ -448,4 +448,4 @@ class ChatbotSession {
 
 /** The one Vely chat for this tab. Safe to import anywhere — the heavy AI SDK is
  * only loaded when `ensureChat()` runs (first open), never at module top level. */
-export const chatbotSession = new ChatbotSession();
+export const chatbotConversation = new ChatbotSession();

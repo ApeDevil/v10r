@@ -1,5 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { classifyCacheError } from '#lib/server/cache/errors.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import {
 	addToSortedSet,
 	decrementCounter,
@@ -29,11 +30,18 @@ export const load: PageServerLoad = async () => {
 	}
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	inspect: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		if (!key) return fail(400, { message: 'No key specified.' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'No key specified.' });
+		const { key } = command.fields;
 
 		try {
 			const detail = await getEntryDetail(key);
@@ -46,9 +54,9 @@ export const actions: Actions = {
 
 	setString: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const value = formData.get('value') as string;
-		const ttlStr = formData.get('ttl') as string;
+		const key = formText(formData, 'key');
+		const value = formText(formData, 'value');
+		const ttlStr = formText(formData, 'ttl');
 		if (!key || !value) return fail(400, { message: 'Key and value are required.' });
 
 		try {
@@ -63,9 +71,10 @@ export const actions: Actions = {
 
 	increment: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const amount = parseInt(formData.get('amount') as string, 10) || 1;
-		if (!key) return fail(400, { message: 'No key specified.' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'No key specified.' });
+		const { key } = command.fields;
+		const amount = parseInt(formText(formData, 'amount'), 10) || 1;
 
 		try {
 			await incrementCounter(key, amount);
@@ -78,9 +87,10 @@ export const actions: Actions = {
 
 	decrement: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const amount = parseInt(formData.get('amount') as string, 10) || 1;
-		if (!key) return fail(400, { message: 'No key specified.' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'No key specified.' });
+		const { key } = command.fields;
+		const amount = parseInt(formText(formData, 'amount'), 10) || 1;
 
 		try {
 			await decrementCounter(key, amount);
@@ -93,9 +103,9 @@ export const actions: Actions = {
 
 	setField: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const field = formData.get('field') as string;
-		const value = formData.get('value') as string;
+		const key = formText(formData, 'key');
+		const field = formText(formData, 'field');
+		const value = formText(formData, 'value');
 		if (!key || !field || !value) return fail(400, { message: 'Key, field, and value are required.' });
 
 		try {
@@ -109,9 +119,9 @@ export const actions: Actions = {
 
 	deleteField: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const field = formData.get('field') as string;
-		if (!key || !field) return fail(400, { message: 'Key and field are required.' });
+		const command = commandFields(formData, ['key', 'field']);
+		if (!command.ok) return fail(400, { message: 'Key and field are required.' });
+		const { key, field } = command.fields;
 
 		try {
 			await deleteHashField(key, field);
@@ -124,9 +134,9 @@ export const actions: Actions = {
 
 	addMember: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const member = formData.get('member') as string;
-		const score = parseFloat(formData.get('score') as string);
+		const key = formText(formData, 'key');
+		const member = formText(formData, 'member');
+		const score = parseFloat(formText(formData, 'score'));
 		if (!key || !member || Number.isNaN(score)) return fail(400, { message: 'Key, member, and score are required.' });
 
 		try {
@@ -140,9 +150,9 @@ export const actions: Actions = {
 
 	removeMember: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const member = formData.get('member') as string;
-		if (!key || !member) return fail(400, { message: 'Key and member are required.' });
+		const command = commandFields(formData, ['key', 'member']);
+		if (!command.ok) return fail(400, { message: 'Key and member are required.' });
+		const { key, member } = command.fields;
 
 		try {
 			await removeFromSortedSet(key, member);
@@ -155,8 +165,8 @@ export const actions: Actions = {
 
 	pushItem: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-		const value = formData.get('value') as string;
+		const key = formText(formData, 'key');
+		const value = formText(formData, 'value');
 		const side = (formData.get('side') as 'left' | 'right') || 'right';
 		if (!key || !value) return fail(400, { message: 'Key and value are required.' });
 
@@ -171,9 +181,10 @@ export const actions: Actions = {
 
 	popItem: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'Key is required.' });
+		const { key } = command.fields;
 		const side = (formData.get('side') as 'left' | 'right') || 'left';
-		if (!key) return fail(400, { message: 'Key is required.' });
 
 		try {
 			const value = await popFromList(key, side);

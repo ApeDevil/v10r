@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createArchitectureModel, stringifyArchitectureFile } from '#patterns/architecture-engineering/index.ts';
 import { createArchitectureDraftStore } from './architecture-drafts.ts';
-import { createArchitectureStudio } from './architecture-studio.svelte.ts';
+import { createArchitectureStudio } from './architecture-studio.state.svelte.ts';
 
 function memoryStorage(): Storage {
 	const map = new Map<string, string>();

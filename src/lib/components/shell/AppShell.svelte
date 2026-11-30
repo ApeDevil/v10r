@@ -8,7 +8,7 @@ import { localizeHref } from '#lib/i18n/runtime.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { SearchResult } from '#lib/search/types.ts';
 import type { ResolvedAnnouncement } from '#lib/server/admin/announcements.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { createSearchEngine } from '#lib/state/search.svelte.ts';
 import { type Session, setSessionContext } from '#lib/state/session.svelte.ts';
@@ -56,7 +56,7 @@ const theme = getTheme();
 let ChatbotComponent: typeof import('#lib/components/composites/chatbot/index.ts').Chatbot | null = $state(null);
 
 $effect(() => {
-	if (chatbotSession.phase !== 'closed' && !ChatbotComponent) {
+	if (chatbotConversation.phase !== 'closed' && !ChatbotComponent) {
 		import('#lib/components/composites/chatbot/index.ts').then((m) => {
 			ChatbotComponent = m.Chatbot;
 		});
@@ -66,14 +66,14 @@ $effect(() => {
 // The chatbot is docked as a right-hand column on desktop while open; reflow main so
 // the panel never overlaps content. Mobile uses a bottom sheet (no horizontal reflow).
 // A page that embeds the thread (the chatbot showcase) takes the dock's place.
-const chatDocked = $derived(chatbotSession.phase === 'open' && !chatbotSession.embedded);
+const chatDocked = $derived(chatbotConversation.phase === 'open' && !chatbotConversation.embedded);
 
 // Hand the singleton the live user id (resume pointer + cross-user guard + sign-in
 // gate). Reactive, not onMount-only: client-side logout (signOutAndFlush →
 // refreshAll → goto) updates the session prop WITHOUT remounting this shell, and
 // the gate must flip to 'auth_required' right then.
 $effect(() => {
-	chatbotSession.setUser(session?.user?.id);
+	chatbotConversation.setUser(session?.user?.id);
 });
 
 // If this tab had a live thread before a reload, surface the minimized indicator
@@ -82,9 +82,9 @@ $effect(() => {
 // auth was abandoned — the panel just shows the gate again, which is honest continuity.
 onMount(() => {
 	if (session?.user?.id) {
-		chatbotSession.hydratePointer();
+		chatbotConversation.hydratePointer();
 	}
-	if (chatbotSession.consumeReopenIntent()) void chatbotSession.open();
+	if (chatbotConversation.consumeReopenIntent()) void chatbotConversation.open();
 });
 
 // The command palette is closed on almost every page view, and it carries bits-ui's
@@ -197,7 +197,7 @@ const searchItems = $derived<CommandPaletteItem[]>([
 		type: 'action' as const,
 		label: m.shell_ai_assistant(),
 		icon: 'i-lucide-bot',
-		action: () => chatbotSession.open(),
+		action: () => chatbotConversation.open(),
 	},
 ]);
 </script>
@@ -206,7 +206,7 @@ const searchItems = $derived<CommandPaletteItem[]>([
 <NavigationProgress />
 
 <!-- Skip link for accessibility -->
-<a href="#main-content" class="absolute -top-full left-0 py-2 px-4 bg-primary text-white z-modal no-underline focus:top-0">{m.shell_skip_to_main()}</a>
+<a href="#main-content" class="absolute -top-full left-0 py-2 px-4 bg-primary text-on-primary z-modal no-underline focus:top-0">{m.shell_skip_to_main()}</a>
 
 <!-- 100svh, not 100vh/min-h-screen: vh is the LARGE viewport, so with mobile
 	browser chrome expanded the bottom of a 100vh box sits below the fold. -->
@@ -257,7 +257,7 @@ const searchItems = $derived<CommandPaletteItem[]>([
 <!-- AI assistant chatbot: persistent, minimizable, non-modal. Stays mounted while the
 	thread is alive (open|minimized) and no page shows it in place; the live Chat lives in
 	the chatbot-session singleton. -->
-{#if ChatbotComponent && chatbotSession.phase !== 'closed' && !chatbotSession.embedded}
+{#if ChatbotComponent && chatbotConversation.phase !== 'closed' && !chatbotConversation.embedded}
 	<svelte:component this={ChatbotComponent} />
 {/if}
 

@@ -600,7 +600,7 @@ function formatPasskeyDate(iso: string | null): string {
 		width: 200px;
 		height: 200px;
 		padding: var(--spacing-2);
-		background: white;
+		background: var(--color-scan-surface);
 		border-radius: var(--radius-md);
 	}
 

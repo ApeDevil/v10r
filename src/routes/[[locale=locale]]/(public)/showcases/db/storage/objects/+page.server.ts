@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { generateDownloadUrl, getObjectDetail, listShowcaseObjects } from '#lib/server/showcases/store/queries.ts';
 import { classifyS3Error } from '#lib/server/store/errors.ts';
 import { formatBytes } from '#lib/server/store/types.ts';
@@ -25,9 +26,9 @@ export const load: PageServerLoad = async () => {
 export const actions: Actions = {
 	inspect: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-
-		if (!key) return fail(400, { message: 'No key provided' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'No key provided' });
+		const { key } = command.fields;
 
 		try {
 			const detail = await getObjectDetail(key);
@@ -46,10 +47,10 @@ export const actions: Actions = {
 
 	presign: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'No key provided' });
+		const { key } = command.fields;
 		const expiresIn = Number(formData.get('expiresIn') || 300);
-
-		if (!key) return fail(400, { message: 'No key provided' });
 
 		try {
 			const result = await generateDownloadUrl(key, expiresIn);

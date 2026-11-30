@@ -8,4 +8,4 @@
 export { default as LazyGenerativeSurface } from './LazyGenerativeSurface.svelte';
 export { DEFAULT_GENERATIVE_SURFACE_LABELS, type GenerativeSurfaceLabels } from './labels.ts';
 export { localizedGenerativeSurfaceLabels } from './localized-labels.ts';
-export type { GenerativeSurfaceInput } from './surface-session.svelte.ts';
+export type { GenerativeSurfaceInput } from './rendered-surface.state.svelte.ts';

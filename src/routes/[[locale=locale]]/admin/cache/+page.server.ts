@@ -12,6 +12,7 @@ import {
 	getInProcessCacheStatus,
 	getKeyDetail,
 } from '#lib/server/cache/admin/queries.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -53,13 +54,19 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	};
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	deleteKey: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const key = formData.get('key') as string;
-
-		if (!key) return fail(400, { message: 'Key required' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'Key required' });
+		const { key } = command.fields;
 
 		const deleted = await adminDeleteKey(key);
 		if (!deleted) return fail(404, { message: 'Key not found' });
@@ -78,7 +85,7 @@ export const actions: Actions = {
 	flushPrefix: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const prefix = formData.get('prefix') as string;
+		const prefix = formText(formData, 'prefix');
 
 		if (!prefix || !ALLOWED_FLUSH_PREFIXES.includes(prefix)) {
 			return fail(400, { message: `Invalid prefix. Allowed: ${ALLOWED_FLUSH_PREFIXES.join(', ')}` });
@@ -117,9 +124,9 @@ export const actions: Actions = {
 	inspectKey: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const key = formData.get('key') as string;
-
-		if (!key) return fail(400, { message: 'Key required' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'Key required' });
+		const { key } = command.fields;
 
 		const detail = await getKeyDetail(key);
 		if (!detail) return fail(404, { message: 'Key not found' });

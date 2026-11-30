@@ -1,7 +1,7 @@
 /**
  * The AI SDK's chat client — `Chat` and its default transport — behind one module.
  *
- * Both chat sessions (`chatbot-session.svelte.ts`, lazily; the desk `desk-bot-session.svelte.ts`,
+ * Both chats (`chatbot-conversation.svelte.ts`, lazily; the desk `desk-bot-session.svelte.ts`,
  * statically) take them from here and never `import('ai')` themselves: a dynamic import of a
  * package entry has to preserve every export of that package, so the WHOLE `ai` client index —
  * 283 KB raw, 75 KB gzipped — shipped for one class. A dynamic import of this module keeps the

@@ -5,7 +5,7 @@ import { ADVERSARIAL_SURFACES, GENERATIVE_SURFACE_SCENARIOS } from '#lib/generat
 import { GENERATIVE_UI_CATALOG_ID as CATALOG, type GenerativeSurfaceAction } from '#lib/generative-ui/index.ts';
 import { loadGenerativeUiCatalog } from '#lib/generative-ui/load-catalog.ts';
 import { setterOf } from './node-props.ts';
-import { createGenerativeSurfaceSession } from './surface-session.svelte.ts';
+import { createRenderedSurface } from './rendered-surface.state.svelte.ts';
 
 const scenario = (id: string) => {
 	const found = GENERATIVE_SURFACE_SCENARIOS.find((s) => s.id === id);
@@ -31,14 +31,14 @@ function find(node: ComponentNode | undefined, componentId: string): ComponentNo
 
 const props = (node: ComponentNode | undefined) => (node ? (getValue(node.props) as Record<string, unknown>) : {});
 
-function press(session: ReturnType<typeof createGenerativeSurfaceSession>, buttonId: string) {
+function press(session: ReturnType<typeof createRenderedSurface>, buttonId: string) {
 	const action = props(find(session.root, buttonId)).action as () => Promise<void>;
 	return action();
 }
 
 describe('generative surface session', () => {
 	it('renders a scenario into a resolved tree of catalog components', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		expect(session.apply(scenario('requirements-form').messages)).toBe(true);
 		expect(session.root?.type).toBe('Card');
 		expect(find(session.root, 'name')?.type).toBe('TextField');
@@ -48,7 +48,7 @@ describe('generative surface session', () => {
 
 	it('binds an input two ways: an edit writes the data model and the action carries it', async () => {
 		const actions: GenerativeSurfaceAction[] = [];
-		const session = createGenerativeSurfaceSession({ onaction: (a) => actions.push(a) });
+		const session = createRenderedSurface({ onaction: (a) => actions.push(a) });
 		session.apply(scenario('requirements-form').messages);
 
 		setterOf<string>(props(find(session.root, 'name')).value)('Atlas');
@@ -72,7 +72,7 @@ describe('generative surface session', () => {
 		const onaction = vi.fn();
 		const fixture = scenario('architecture-selection');
 		const snapshot = structuredClone(fixture.messages);
-		const session = createGenerativeSurfaceSession({ onaction });
+		const session = createRenderedSurface({ onaction });
 		session.apply(fixture.messages);
 		setterOf<string[]>(props(find(session.root, 'choice')).value)(['services']);
 		await press(session, 'explain');
@@ -87,7 +87,7 @@ describe('generative surface session', () => {
 
 	it('applies a follow-up batch to the rendered surface incrementally', () => {
 		const fixture = scenario('dynamic-update');
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		session.apply(fixture.messages);
 		const statusNode = find(session.root, 'status');
 		expect(textValue(statusNode)).toBe('Estimating…');
@@ -112,7 +112,7 @@ describe('generative surface session', () => {
 			version: '1.0',
 			updateComponents: { surfaceId: 'comparison', components: list },
 		});
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		let release: () => void = () => {};
 		const gate = new Promise<void>((resolve) => {
 			release = resolve;
@@ -135,7 +135,7 @@ describe('generative surface session', () => {
 
 	it('refuses an adversarial batch, keeps the surface as it was and reports why', () => {
 		const onrefusal = vi.fn();
-		const session = createGenerativeSurfaceSession({ onrefusal });
+		const session = createRenderedSurface({ onrefusal });
 		session.apply(scenario('technology-comparison').messages);
 		const update = (components: unknown[]) => ({
 			version: '1.0',
@@ -150,7 +150,7 @@ describe('generative surface session', () => {
 
 	it('refuses every adversarial fixture except the inert ones, which it renders', () => {
 		for (const fixture of ADVERSARIAL_SURFACES) {
-			const session = createGenerativeSurfaceSession();
+			const session = createRenderedSurface();
 			const applied = session.apply(fixture.messages);
 			if (fixture.id === 'missing-root') {
 				// A stream may deliver root later, so the renderer accepts the batch — and shows
@@ -164,7 +164,7 @@ describe('generative surface session', () => {
 	});
 
 	it('falls back for a component the resolver cannot render', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		// A cycle that arrives in two batches — the policy refuses the second, so the renderer
 		// only ever holds the acyclic part.
 		session.apply([
@@ -205,7 +205,7 @@ const schemaViolation = { id: 'intro', component: 'Text', text: 'hi', onClick: '
 
 /** The requirements form with one user edit: the project name typed as "Atlas". */
 function requirements() {
-	const session = createGenerativeSurfaceSession();
+	const session = createRenderedSurface();
 	session.apply(scenario('requirements-form').messages);
 	setterOf<string>(props(find(session.root, 'name')).value)('Atlas');
 	return session;
@@ -275,7 +275,7 @@ describe('generative surface session — atomic batches', () => {
 
 	it('keeps the previous interface usable after a refusal: inputs bind and actions fire', async () => {
 		const onaction = vi.fn();
-		const session = createGenerativeSurfaceSession({ onaction });
+		const session = createRenderedSurface({ onaction });
 		session.apply(scenario('requirements-form').messages);
 		session.apply(message('updateComponents', { components: [schemaViolation] }));
 		setterOf<string>(props(find(session.root, 'name')).value)('Borealis');
@@ -321,7 +321,7 @@ describe('generative surface session — atomic batches', () => {
 	});
 
 	it('recovers from a refused createSurface: no half-created surface blocks the next one', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		const broken = createFor('s', { dataModel: { a: 1 }, components: [{ ...schemaViolation, id: 'root' }] });
 		expect(session.apply(broken)).toBe(false);
 		expect(session.surfaceId).toBeNull();
@@ -333,7 +333,7 @@ describe('generative surface session — atomic batches', () => {
 	});
 
 	it('refuses an amplifying update quickly and keeps the rendered tree', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		session.apply([
 			createFor('probe'),
 			message('updateComponents', { components: [{ id: 'root', component: 'Text', text: 'kept' }] }, 'probe'),
@@ -347,7 +347,7 @@ describe('generative surface session — atomic batches', () => {
 	});
 
 	it('renders one node per reference, exactly as the policy counts them', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		const root = { id: 'root', component: 'Column', children: [...Array.from({ length: 34 }, () => 'row'), 'rule'] };
 		const row = { id: 'row', component: 'Row', children: Array.from({ length: 6 }, () => 'rule') };
 		expect(
@@ -362,7 +362,7 @@ describe('generative surface session — atomic batches', () => {
 
 describe('generative surface session — delete, recreate, restore', () => {
 	it('deletes a surface, then recreates it under the same id with new content', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		session.apply(scenario('requirements-form').messages);
 		expect(session.apply(message('deleteSurface', {}))).toBe(true);
 		expect(session.root).toBeUndefined();
@@ -374,7 +374,7 @@ describe('generative surface session — delete, recreate, restore', () => {
 	});
 
 	it('follows a delete and a recreate in one batch to the new surface model', () => {
-		const session = createGenerativeSurfaceSession();
+		const session = createRenderedSurface();
 		session.apply(scenario('requirements-form').messages);
 		expect(
 			session.apply([
@@ -388,20 +388,20 @@ describe('generative surface session — delete, recreate, restore', () => {
 
 	it('restores a surface into a fresh session from its snapshot, user edits included', () => {
 		const fixture = scenario('dynamic-update');
-		const original = createGenerativeSurfaceSession();
+		const original = createRenderedSurface();
 		original.apply(fixture.messages);
 		original.apply(fixture.followUp?.messages);
 		const snapshot = original.snapshot();
 		expect(snapshot).toHaveLength(1);
 
-		const restored = createGenerativeSurfaceSession();
+		const restored = createRenderedSurface();
 		expect(restored.apply(structuredClone(snapshot))).toBe(true);
 		expect(restored.read('/')).toEqual(original.read('/'));
 		expect(countNodes(restored.root)).toBe(countNodes(original.root));
 		expect(find(restored.root, 'breakdown')?.type).toBe('Table');
 
 		const form = requirements();
-		const back = createGenerativeSurfaceSession();
+		const back = createRenderedSurface();
 		expect(back.apply(form.snapshot())).toBe(true);
 		expect(back.read('/requirements/name')).toBe('Atlas');
 		expect(textValue(find(back.root, 'name'))).toBe('Atlas');
@@ -414,9 +414,9 @@ describe('generative surface session — delete, recreate, restore', () => {
 			[message('updateDataModel', { path: '/requirements/users', value: 120 })],
 			[message('updateComponents', { components: diamondComponents(30) })],
 		];
-		const outcomes = (session: ReturnType<typeof createGenerativeSurfaceSession>) => log.map((b) => session.apply(b));
-		const live = createGenerativeSurfaceSession();
-		const replayed = createGenerativeSurfaceSession();
+		const outcomes = (session: ReturnType<typeof createRenderedSurface>) => log.map((b) => session.apply(b));
+		const live = createRenderedSurface();
+		const replayed = createRenderedSurface();
 		expect(outcomes(live)).toEqual([true, false, true, false]);
 		expect(outcomes(replayed)).toEqual([true, false, true, false]);
 		expect(replayed.read('/')).toEqual(live.read('/'));
@@ -426,7 +426,7 @@ describe('generative surface session — delete, recreate, restore', () => {
 	it('refuses a snapshot that no longer passes the policy, like any other input', () => {
 		const form = requirements();
 		setterOf<string>(props(find(form.root, 'summary')).value)('x'.repeat(2000));
-		const back = createGenerativeSurfaceSession();
+		const back = createRenderedSurface();
 		expect(back.apply(form.snapshot())).toBe(false);
 		expect(back.refusals.map((r) => r.code)).toContain('string_too_long');
 	});

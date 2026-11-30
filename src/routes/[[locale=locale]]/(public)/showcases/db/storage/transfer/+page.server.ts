@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { confirmUpload, generateUploadUrl } from '#lib/server/showcases/store/mutations.ts';
 import { getObjectRange } from '#lib/server/showcases/store/queries.ts';
 import { classifyS3Error } from '#lib/server/store/errors.ts';
@@ -9,11 +10,17 @@ export const load: PageServerLoad = async () => {
 	return { title: 'Transfer - Storage - Showcases' };
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	requestUploadUrl: async ({ request }) => {
 		const formData = await request.formData();
-		const fileName = formData.get('fileName') as string;
-		const mimeType = formData.get('mimeType') as string;
+		const fileName = formText(formData, 'fileName');
+		const mimeType = formText(formData, 'mimeType');
 		const fileSize = Number(formData.get('fileSize') || 0);
 
 		if (!fileName || !mimeType) {
@@ -31,9 +38,9 @@ export const actions: Actions = {
 
 	confirmUpload: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
-
-		if (!key) return fail(400, { message: 'Missing key' });
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'Missing key' });
+		const { key } = command.fields;
 
 		try {
 			const result = await confirmUpload(key);
@@ -51,11 +58,11 @@ export const actions: Actions = {
 
 	fetchRange: async ({ request }) => {
 		const formData = await request.formData();
-		const key = formData.get('key') as string;
+		const command = commandFields(formData, ['key']);
+		if (!command.ok) return fail(400, { message: 'Missing key' });
+		const { key } = command.fields;
 		const start = Number(formData.get('start') || 0);
 		const end = Number(formData.get('end') || 63);
-
-		if (!key) return fail(400, { message: 'Missing key' });
 
 		// Limit range to 1024 bytes
 		if (end - start > 1024) {

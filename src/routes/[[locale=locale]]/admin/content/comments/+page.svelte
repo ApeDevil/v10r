@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Stack } from '#lib/components/layout/index.ts';
-import { Button, Input, Typography } from '#lib/components/primitives/index.ts';
+import { Button, Input, Select, Typography } from '#lib/components/primitives/index.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { enhance } from '$app/forms';
 
@@ -26,13 +26,9 @@ $effect(() => {
 	<Typography variant="h1">Comment moderation</Typography>
 
 	<form method="GET" class="filters">
-		<label>
+		<label class="flex items-center gap-2">
 			Status
-			<select name="status" value={data.filters.status}>
-				{#each statusOptions as opt (opt.value)}
-					<option value={opt.value}>{opt.label}</option>
-				{/each}
-			</select>
+			<Select name="status" value={data.filters.status} options={statusOptions} class="w-36" />
 		</label>
 		<Input name="postId" value={data.filters.postId} placeholder="Post ID" />
 		<Input name="q" value={data.filters.q} placeholder="Search body" />

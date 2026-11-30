@@ -3,7 +3,7 @@ import { superForm } from 'sveltekit-superforms';
 import { valibotClient } from 'sveltekit-superforms/adapters';
 import { Alert, Card, FormField } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
-import { Button, Checkbox, Input, Spinner, Textarea } from '#lib/components/primitives/index.ts';
+import { Button, Checkbox, Input, Slider, Spinner, Textarea } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { feedbackFormSchema } from '#lib/schemas/showcase/advanced.ts';
 import type { PageProps } from './$types';
@@ -44,17 +44,15 @@ const ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
 			<FormField label={m.showcase_forms_field_rating()} error={$errors.rating?.[0]} required>
 				{#snippet children({ fieldId, describedBy })}
 					<div class="rating-group">
-						<input
+						<Slider
 							id={fieldId}
 							name="rating"
-							type="range"
-							min="1"
-							max="5"
-							bind:value={$form.rating}
-							aria-valuetext="{$form.rating}/5 — {ratingLabels[$form.rating] ?? 'Slide to rate'}"
+							min={1}
+							max={5}
+							bind:value={() => [$form.rating], (v) => ($form.rating = v[0])}
+							valueText="{$form.rating}/5 — {ratingLabels[$form.rating] ?? m.showcase_forms_reset_slide_to_rate()}"
 							aria-describedby={describedBy}
-							class="rating-input"
-						/>
+													/>
 						<span class="rating-label">
 							{#if $form.rating >= 1 && $form.rating <= 5}
 								{$form.rating}/5 — {ratingLabels[$form.rating]}
@@ -105,12 +103,6 @@ const ratingLabels = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'];
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-2);
-	}
-
-	.rating-input {
-		width: 100%;
-		accent-color: var(--color-primary);
-		cursor: pointer;
 	}
 
 	.rating-label {

@@ -2,7 +2,7 @@
 import { Alert } from '#lib/components/composites/index.ts';
 import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import ProduceView from './_components/ProduceView.svelte';
+import ProduceEditor from './_components/ProduceEditor.svelte';
 </script>
 
 <div class="page">
@@ -21,7 +21,7 @@ import ProduceView from './_components/ProduceView.svelte';
 
 	<Alert variant="info" title={m.showcase_3d_produce_scope_title()} description={m.showcase_3d_produce_scope_body()} />
 
-	<ProduceView />
+	<ProduceEditor />
 
 	<BackLink href="/showcases/3d" label={m.showcase_3d_breadcrumb()} />
 </div>

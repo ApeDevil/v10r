@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
 	Pagination,
+	Select,
 	Table,
 	Body as TableBody,
 	Cell as TableCell,
@@ -11,6 +12,7 @@ import {
 import { EMPLOYEES, formatSalary, type SortDirection, type SortKey, type Status } from '../_data/mock-data';
 
 let currentPage = $state(1);
+const PAGE_SIZES = [4, 6, 8, 12];
 let pageSize = $state(6);
 let sortKey = $state<SortKey>('name');
 let sortDir = $state<SortDirection>('asc');
@@ -73,23 +75,11 @@ const columns: { key: SortKey; label: string; align?: 'right'; mono?: boolean }[
 					<TableHeader>
 						<TableRow hoverable={false}>
 							{#each columns as col}
-								<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}>
-									<button
-										class="sort-btn"
-										class:active={sortKey === col.key}
-										onclick={() => toggleSort(col.key)}
-									>
-										{col.label}
-										{#if sortKey === col.key}
-											{#if sortDir === 'asc'}
-												<span class="i-lucide-chevron-up sort-icon" ></span>
-											{:else}
-												<span class="i-lucide-chevron-down sort-icon" ></span>
-											{/if}
-										{:else}
-											<span class="i-lucide-chevrons-up-down sort-icon idle" ></span>
-										{/if}
-									</button>
+								<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}
+									sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+									onsort={() => toggleSort(col.key)}
+								>
+									{col.label}
 								</TableHeaderCell>
 							{/each}
 						</TableRow>
@@ -127,16 +117,12 @@ const columns: { key: SortKey; label: string; align?: 'right'; mono?: boolean }[
 					maxPages={5}
 				/>
 
-				<select
-					class="page-size-select"
-					bind:value={pageSize}
+				<Select
+					class="w-auto min-w-32"
+					options={PAGE_SIZES.map((n) => ({ value: String(n), label: `${n} / page` }))}
+					bind:value={() => String(pageSize), (v) => (pageSize = Number(v))}
 					aria-label="Rows per page"
-				>
-					<option value={4}>4 / page</option>
-					<option value={6}>6 / page</option>
-					<option value={8}>8 / page</option>
-					<option value={12}>12 / page</option>
-				</select>
+				/>
 			</div>
 		</div>
 	</div>
@@ -191,44 +177,6 @@ const columns: { key: SortKey; label: string; align?: 'right'; mono?: boolean }[
 		overflow-x: auto;
 	}
 
-	.sort-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.sort-btn:hover {
-		color: var(--color-primary);
-	}
-
-	.sort-btn:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	.sort-icon {
-		width: 0.875rem;
-		height: 0.875rem;
-		flex-shrink: 0;
-	}
-
-	.sort-icon.idle {
-		opacity: 0.4;
-	}
-
-	.sort-btn.active {
-		color: var(--color-primary);
-	}
-
 	.status-dot {
 		display: inline-flex;
 		align-items: center;
@@ -262,17 +210,4 @@ const columns: { key: SortKey; label: string; align?: 'right'; mono?: boolean }[
 		white-space: nowrap;
 	}
 
-	.page-size-select {
-		padding: var(--spacing-1) var(--spacing-2);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		font-size: var(--text-fluid-sm);
-	}
-
-	.page-size-select:focus {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -1px;
-	}
 </style>

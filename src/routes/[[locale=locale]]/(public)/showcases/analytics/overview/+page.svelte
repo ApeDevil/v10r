@@ -9,10 +9,10 @@ import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { formatDuration } from '#lib/utils/format-duration.ts';
 import { enhance } from '$app/forms';
-import ChartSection from '../_components/ChartSection.svelte';
 import DateRangePresets from '../_components/DateRangePresets.svelte';
 import MetricCard from '../_components/MetricCard.svelte';
 import QueryTime from '../_components/QueryTime.svelte';
+import ChartSection from '../_sections/ChartSection.svelte';
 
 let { data } = $props();
 const toast = getToast();
