@@ -98,12 +98,29 @@ FROM generate_series(1, 50) g;
 INSERT INTO ai.model_call (id, conversation_id, message_id, step_index, outcome)
 SELECT 'mc_' || g, 'cnv_' || g, 'msg_' || g || '_2', 0, (ARRAY['ok', 'error', 'cancelled'])[1 + g % 3]
 FROM generate_series(1, 50) g;
-INSERT INTO ai.agent_proposal (id, conversation_id, message_id, status, risk_tier, payload, approved_by, expires_at)
+-- Proposals as the transitions write them: an executed one carries its approval and execution time.
+INSERT INTO ai.agent_proposal (id, conversation_id, message_id, status, risk_tier, payload, approved_by, approved_at, executed_at, expires_at)
 SELECT 'prp_' || g, 'cnv_' || g, 'msg_' || g || '_2',
 	(ARRAY['pending', 'executed'])[1 + g % 2]::ai.agent_proposal_status,
 	(ARRAY['medium', 'high'])[1 + g % 2]::ai.agent_proposal_risk_tier, '{}',
-	CASE WHEN g % 2 = 1 THEN 'usr_' || g END, now() + interval '1 day'
+	CASE WHEN g % 2 = 1 THEN 'usr_' || g END,
+	CASE WHEN g % 2 = 1 THEN now() - interval '1 hour' END,
+	CASE WHEN g % 2 = 1 THEN now() - interval '59 minutes' END,
+	now() + interval '1 day'
 FROM generate_series(1, 20) g;
+-- External operations: a pending one, and a sent one settled under the old disclosure key `grant`.
+INSERT INTO ai.agent_external_operation (proposal_id, user_id, protocol, peer_id, operation, tool_name, endpoint, contract_digest,
+	policy_digest, arguments_digest, arguments, disclosure, status, delivery, claim_token, claimed_at, dispatched_at, settled_at, expires_at)
+SELECT 'prp_' || g, 'usr_' || g, 'mcp', 'peer', 'op', 'peer__op', 'https://peer.invalid/mcp', 'c', 'p', 'a', '{}',
+	'{"grant": "once"}',
+	(ARRAY['pending', 'succeeded'])[1 + g % 2]::ai.agent_external_operation_status,
+	CASE WHEN g % 2 = 1 THEN 'sent'::ai.agent_external_delivery END,
+	CASE WHEN g % 2 = 1 THEN 'tok_' || g END,
+	CASE WHEN g % 2 = 1 THEN now() - interval '59 minutes' END,
+	CASE WHEN g % 2 = 1 THEN now() - interval '59 minutes' END,
+	CASE WHEN g % 2 = 1 THEN now() - interval '58 minutes' END,
+	now() + interval '1 day'
+FROM generate_series(1, 4) g;
 
 -- Notifications and deliveries in every produced status.
 INSERT INTO notifications.notifications (id, user_id, type, message_key)
@@ -124,3 +141,8 @@ SELECT 'public', 'external', 'gate', 'rate_limited', 'unknown', 'digest_0', 1, 1
 INSERT INTO image.asset (id, user_id, storage_key, mime_type, file_size) SELECT 'img_' || g, 'usr_1', 'i' || g, 'image/png', 1 FROM generate_series(1, 10) g;
 INSERT INTO image.metadata (id, image_id, title, alt_text, category, field_provenance)
 SELECT 'imd_' || g, 'img_' || g, 'T', 'A', (enum_range(NULL::image.image_category))[1], '{}' FROM generate_series(1, 10) g;
+
+-- ── Stage 8C shapes ─────────────────────────────────────────────────────────────────────────
+-- A docs document indexing a workflow page (keyed `page:`); the corpus maps above predate keys.
+INSERT INTO retrieval.document (id, user_id, title, source, source_uri, status, total_chunks, total_tokens, content_hash)
+VALUES ('doc_workflow', 'system-docs', 'PIM Excel', 'docs', '/workflows/pim-excel', 'ready', 1, 100, 'hash_workflow');

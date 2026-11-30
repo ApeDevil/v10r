@@ -18,4 +18,8 @@ UNION ALL SELECT 'm5_registry_digest', (count(*) = 1)::text FROM information_sch
 UNION ALL SELECT 'm6_enum_swapped', (count(*) = 0)::text FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid
 	WHERE t.typname = 'delivery_status' AND e.enumlabel IN ('skipped', 'retrying')
 UNION ALL SELECT 'm7_triggers', (count(*) > 0)::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-	WHERE n.nspname = 'admin' AND p.proname = 'enforce_append_only';
+	WHERE n.nspname = 'admin' AND p.proname = 'enforce_append_only'
+UNION ALL SELECT 'm8_resource_key', (count(*) = 1)::text FROM information_schema.columns
+	WHERE table_schema = 'retrieval' AND table_name = 'document' AND column_name = 'resource_key'
+UNION ALL SELECT 'm9_consent_scopes', (count(*) = 1)::text FROM information_schema.columns
+	WHERE table_schema = 'ai' AND table_name = 'agent_proposal' AND column_name = 'consent_scopes';

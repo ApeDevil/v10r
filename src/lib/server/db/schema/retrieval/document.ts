@@ -106,11 +106,11 @@ export const document = retrievalSchema.table(
 		index('document_status_idx').on(table.status),
 		index('document_content_hash_idx').on(table.contentHash),
 		index('document_active_idx').on(table.createdAt).where(sql`deleted_at IS NULL`),
-		// The open cleanup obligations: small, and the retirement sweep reads nothing else.
 		// The docs corpus indexes public pages only, each under its resource key.
 		check('document_docs_resource_key', sql`${table.source} <> 'docs' OR ${table.resourceKey} IS NOT NULL`),
 		// An outcome describes a derivation that finished.
 		check('document_derivation_outcome_ready', sql`${table.derivationOutcome} IS NULL OR ${table.status} = 'ready'`),
+		// The open cleanup obligations: small, and the retirement sweep reads nothing else.
 		index('document_graph_pending_idx').on(table.id).where(sql`graph_mirror = 'pending_removal'`),
 		// The mirror state follows the document lifecycle: a live document can be written or
 		// waiting for a write, a retired one only skipped, awaiting cleanup or cleaned. Null is

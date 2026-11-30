@@ -24,7 +24,7 @@ echo "$version"
 applied() { grep -q "^$1 = true$" <<<"$version"; }
 grep -q '^m1_partial = true$' <<<"$version" && { echo "STOP: M1 is partially applied"; exit 3; }
 
-declare -A MARK=([01]=m1_graph_mirror [02]=m2_actor_attribution [04]=m4_proposal_owner [05]=m5_registry_digest [06]=m6_enum_swapped)
+declare -A MARK=([01]=m1_graph_mirror [02]=m2_actor_attribution [04]=m4_proposal_owner [05]=m5_registry_digest [06]=m6_enum_swapped [08]=m8_resource_key [09]=m9_consent_scopes)
 for f in "$DIR"/0*.preflight.sql; do
 	n=$(basename "$f" | cut -c1-2)
 	if applied "${MARK[$n]}"; then echo "== $(basename "$f"): migration already applied, skipped"; continue; fi
