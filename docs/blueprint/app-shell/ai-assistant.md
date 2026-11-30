@@ -8,7 +8,7 @@ This is the app-shell view. The lifecycle deep-dive (state machine, ownership, s
 
 ## Lifecycle
 
-Three states, owned by a **client-only module singleton** (`src/lib/state/chatbot-session.svelte.ts`, `chatbotSession`) — **not** the `modals` store. The singleton owns the live `@ai-sdk/svelte` `Chat`, so the thread outlives the panel unmounting (minimize, navigation, cross-group `AppShell` remount, locale switch).
+Three states, owned by a **client-only module singleton** (`src/lib/state/chatbot-conversation.svelte.ts`, `chatbotConversation`) — **not** the `modals` store. The singleton owns the live `@ai-sdk/svelte` `Chat`, so the thread outlives the panel unmounting (minimize, navigation, cross-group `AppShell` remount, locale switch).
 
 | State | Meaning |
 |-------|---------|
@@ -19,7 +19,7 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 - **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; following one of Vely's same-tab links; another modal opening.
 - **Destroy** (`closed`): the `×` button only.
 - **Restore**: the sidebar "Resume Vely" trigger (desktop), the `VelyMinimizedBubble` (mobile), or `Ctrl+J`.
-- **Teardown**: `SessionMonitor` calls `chatbotSession.reset()` on logout/expiry (aborts the stream, clears the resume pointer).
+- **Teardown**: `SessionMonitor` calls `chatbotConversation.reset()` on logout/expiry (aborts the stream, clears the resume pointer).
 
 ---
 
@@ -27,7 +27,7 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 
 | Location | Element | Behavior |
 |----------|---------|----------|
-| **Sidebar trigger** | `SidebarTriggers.svelte` "Ask / Resume Vely" | Open-or-restore (`chatbotSession.open()`); state-aware label + alive/answer-ready indicator |
+| **Sidebar trigger** | `SidebarTriggers.svelte` "Ask / Resume Vely" | Open-or-restore (`chatbotConversation.open()`); state-aware label + alive/answer-ready indicator |
 | **Mobile bubble** | `VelyMinimizedBubble.svelte` (root layout, `md:hidden`) | Restores a minimized thread where the sidebar is offscreen |
 | **Keyboard** | `⌘J` / `Ctrl+J` | Toggle from anywhere: closed→open, open→minimized, minimized→open |
 
@@ -92,10 +92,10 @@ The view is a **composite component** that projects the singleton; it owns no th
 ```
 src/lib/
 ├── state/
-│   └── chatbot-session.svelte.ts       # Live Chat instance + phase machine (singleton)
+│   └── chatbot-conversation.svelte.ts       # Live Chat instance + phase machine (singleton)
 └── components/
     ├── composites/chatbot/
-    │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotSession.chat
+    │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotConversation.chat
     │   ├── ChatMessage.svelte           # Message bubble
     │   ├── ChatInput.svelte             # Input + send button
     │   ├── PlanCard.svelte              # Plan/proposal card
@@ -106,7 +106,7 @@ src/lib/
         └── VelyMinimizedBubble.svelte   # Mobile restore bubble (root layout)
 ```
 
-`AppShell.svelte` mounts the panel only while `chatbotSession.phase !== 'closed'` (the heavy AI graph stays out of the initial payload). See [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md) for ownership and resume, and [../ai/README.md](../ai/README.md) for provider configuration.
+`AppShell.svelte` mounts the panel only while `chatbotConversation.phase !== 'closed'` (the heavy AI graph stays out of the initial payload). See [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md) for ownership and resume, and [../ai/README.md](../ai/README.md) for provider configuration.
 
 ---
 
@@ -142,7 +142,7 @@ running → done | failed), so a two-step turn reads as a sequence, not a pause.
 
 **The composer stays usable.** The textarea is never disabled by a turn (only by the sign-in
 gate), so the caret survives the answer and the next question can be typed while it streams.
-Send becomes **Stop** (`chatbotSession.stop()` → the SDK aborts the fetch; received tokens stay);
+Send becomes **Stop** (`chatbotConversation.stop()` → the SDK aborts the fetch; received tokens stay);
 Enter and a second Send are held until the turn ends — one turn in flight (`submit()` refuses
 while `isStreaming`).
 
@@ -171,7 +171,7 @@ and arrives in one of two shapes, decided by whether the answer had started:
 | **After content** (the stream cut mid-answer, the 30 s timeout) | the message closes normally: `message-metadata { turnError: { kind, message } }`, then `finish`; the partial text is persisted as received | the partial text stays; an inline "The answer stopped early." note under it |
 | **Refused before the stream** (guard: 401 / 429 / budget) | a JSON body `{ error: { code, message } }` on `chat.error` | the sign-in gate (401) or the error box, worded from the code |
 
-`chatbotSession.lastError` holds the frame text the SDK reports through `onError`; the panel
+`chatbotConversation.lastError` holds the frame text the SDK reports through `onError`; the panel
 reads it before `chat.error`, parses the `[kind]` prefix (`parseAiErrorKind`,
 `#lib/types/ai-error.ts`) and words the box itself — the user-safe server text is a fallback for
 other clients, not what Vely shows. Both are cleared by the next send and by a new chat.

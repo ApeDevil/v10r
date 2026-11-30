@@ -106,7 +106,7 @@ persisted shape number), **version** (the optimistic-concurrency counter of a st
   document-sessions.ts   per-tab session registry + unsaved work at sign-out
 
 #lib/components/composites/attributes/         Svelte 5 renderer
-  attribute-editor.svelte.ts   $state.raw record, undo/redo with coalescing, refusal, diagnostics
+  attribute-editor.state.svelte.ts   $state.raw record, undo/redo with coalescing, refusal, diagnostics
   record-session.svelte.ts     editor + document autosave over any AttributeRecordStore + merge
   AttributeEditor.svelte, AttributeRow.svelte, RecordSaveStatus.svelte
   controls.ts + controls/      one control per kind; the map is the extension point
@@ -213,7 +213,7 @@ enforces with `SELECT … FOR UPDATE` and a version check.
 - `createAttributeEditor({ engine, initial, onChange?, now? })` — the record as `$state.raw`,
   undo/redo (100 steps; keystrokes on one field within 800 ms are one step), the last refusal,
   derived diagnostics. `replace(record)` takes a record from outside without entering history.
-- `createRecordSession({ engine, store, drafts, delayMs? })` — the editor wired to
+- `createOpenRecord({ engine, store, drafts, delayMs? })` — the editor wired to
   `createDocumentAutosave` over any store, plus `merge()`, which rebases out of a conflict with
   `mergeAttributeRecords` and reports the clashes it settled.
 - `<AttributeEditor editor engine controls? readonly? label?>` and `<RecordSaveStatus session

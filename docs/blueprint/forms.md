@@ -33,6 +33,24 @@ Type-safe forms with real-time validation using Superforms and Valibot.
 
 See [auth.md](./auth.md#authentication-flows) for Better Auth form implementations.
 
+### Three responsibilities, one approach each
+
+| Responsibility | Approach | Failure |
+|----------------|----------|---------|
+| **Simple native** — convenience in the browser | Constraint validation (`required`, `type`, `maxlength`) | Shown by the browser; **never trusted** by the server |
+| **Structured validated** — anything a person types | Superforms + Valibot (`superValidate`) | Field errors returned with the form |
+| **Server-authoritative command** — a form that names its target (delete this row, approve that request, revoke one session) | `commandFields` / `readCommandFields` (`#lib/server/http/command-form.ts`) | `fail(400, …)` in the adapter, in the action's existing failure shape |
+
+A command target is never cast: `formData.get('id') as string` passes a missing field on as
+`null`, and `String(fd.get('id') ?? '')` hides it behind an empty string the action may not
+check. `commandFields` requires each target present, a non-blank string, at most 200 characters
+and free of control characters; it is framework-free, so the adapter decides the response.
+A free-text field outside those two reads as `typeof v === 'string' ? v : ''`.
+
+`src/lib/server/http/command-form.gate.test.ts` enforces the third: a textual scan of every
+`+page.server.ts` and `+server.ts` under `src/routes/` fails on either cast shape, with no
+exception list.
+
 ---
 
 ## Schema Location Strategy

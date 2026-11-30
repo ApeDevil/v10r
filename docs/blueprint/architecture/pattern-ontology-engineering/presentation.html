@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Stage 8C checkpoint</div>
+  <div class="brand">POE · Stage 8D checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#stage8d">Stage 8D result</a>
   <a href="#stage8c">Stage 8C result</a>
   <a href="#stage8b">Stage 8B result</a>
   <a href="#stage8a">Stage 8A result</a>
@@ -97,8 +98,58 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-stage8d"><section>
+  <div class="eyebrow">Stage 8D · frontend reconciliation and release preparation · at the Stage 8D checkpoint</div>
+  <h2>Every control is a component or has a reason, every colour is a token, and each piece of state, name and overlay has one owner.</h2>
+  <p>Stage 8C was accepted (<code>28403f8</code>). Stage 8D completed the approved frontend backlog with direct corrections and executable gates, and prepared the release window. Nothing live was touched.</p>
+  <ul>
+    <li><b>Components.</b> A syntax-aware component-first gate with stable ids; <code>IconButton</code>, <code>Select</code> with <code>name</code>, <code>SelectableCard</code>, <code>SidebarAction</code>, <code>FileInput</code>, a mixed <code>Checkbox</code>, sortable headers and a composer <code>Textarea</code> replaced the hand-rolled controls.</li>
+    <li><b>Colours.</b> A colour-token gate: every presentation colour is a token; colour data is listed with its kind and reason.</li>
+    <li><b>Concepts.</b> One navigation model; six state kinds with <code>*.state.svelte.ts</code>; <code>panel</code> only in the Desk, <code>View</code> only for MCP App Views; one selection authority; one form approach per responsibility; the layer stack owns overlay dismissal.</li>
+    <li><b>Release.</b> The Neo4j timeout is a mandatory release condition; A2A is admin-only by default; an uncertain graph write keeps its lease (M10); the write fence is enforced by the database.</li>
+  </ul>
+  <div class="grid">
+    <div class="panel stat"><b>164 → 0</b><span>control debt (reuse or missing component); IconButton alone was 46</span></div>
+    <div class="panel stat"><b>≈118 → 0</b><span>presentation colours outside tokens (Desk aside)</span></div>
+    <div class="panel stat"><b>56 + 4</b><span>Desk controls and colours recorded for the Desk refactor (D-14)</span></div>
+    <div class="panel stat"><b>D-61–D-71</b><span>eleven decisions</span></div>
+    <div class="panel stat"><b>21 / 21</b><span>browser specs, including six new frontend contracts</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens (ceiling 2,695)</span></div>
+  </div>
+  <h3>Frontend findings</h3>
+  <div class="panel scroll"><table><thead><tr><th>Finding</th><th>Disposition</th></tr></thead><tbody>
+  <tr><td>F-1 panel · F-15 View · F-16 placement</td><td>fixed; naming-gate checks</td></tr>
+  <tr><td>F-3 navigation · F-6 sidebar width · F-7 state files</td><td>fixed; one owner each</td></tr>
+  <tr><td>F-8 session · F-9 drafts · F-2 workspace</td><td>fixed outside the Desk; vocabulary in naming.md</td></tr>
+  <tr><td>F-10 forms · F-11 overlays · F-12 selection · F-13 VizDemoCard</td><td>fixed; command-form gate, browser-verified overlays</td></tr>
+  <tr><td>F-4, F-5, F-14</td><td>Desk (D-14): recorded, not changed</td></tr>
+  </tbody></table></div>
+  <h3>Icon CSS per route: tried, measured, not kept</h3>
+  <div class="panel scroll"><table><thead><tr><th>Variant</th><th>route</th><th>baseline</th><th>median</th></tr></thead><tbody>
+  <tr><td>Control (all icons global)</td><td>529.0</td><td>98.1</td><td>243.2</td></tr>
+  <tr><td>Per chunk, shared icons at the root</td><td>531.9</td><td>96.5</td><td>244.6</td></tr>
+  <tr><td>Threshold 10 icons</td><td>530.9</td><td>100.0</td><td>245.1</td></tr>
+  </tbody></table></div>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td><b>passed</b>: 6,228 of 6,228 tests; typecheck 0 errors; ledger re-recorded from that run</td></tr>
+  <tr><td>bun run validate:build</td><td><b>red on one ratchet</b>: baseline_js_kb 98.1 / 98 (HEAD 97.7); the other four pass</td></tr>
+  <tr><td>Browser lane</td><td><b>21 of 21</b>; screenshots light and dark</td></tr>
+  <tr><td>test:neo4j (local engine)</td><td><b>21 of 21</b></td></tr>
+  <tr><td>MCP conformance · benches</td><td>every revision matches its baseline · composition benches ok</td></tr>
+  <tr><td>Interop</td><td>MCP client 19/19, A2A 24/24 (Python SDK peers)</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M10 pass; write fence opened, verified (write refused) and closed</td></tr>
+  <tr><td>Not run</td><td>production preflight, migrations, M6, ingest, sweep; paid evaluation</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your decision</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>baseline_js_kb ceiling</b> 98 → 99: the +0.4 KB is route preload lists naming the new shared primitives; three shrink attempts measured worse.</li>
+    <li><b>--color-on-warning</b>: add a dedicated token, or keep <code>warning-fg</code>.</li>
+    <li><b>Row 42</b>: the Neo4j transaction timeout must be set to ≤ 5 minutes on Aura before release.</li>
+  </ul></div>
+</section></template>
+
 <template id="t-stage8c"><section>
-  <div class="eyebrow">Stage 8C · identity, lifecycle and authority · at the Stage 8C checkpoint</div>
+  <div class="eyebrow">Stage 8C · identity, lifecycle and authority · accepted (28403f8)</div>
   <h2>One door decides each lifecycle, an identity means one thing everywhere, and the past keeps what it recorded.</h2>
   <p>Stage 8B was accepted (<code>2a95429</code>). Stage 8C finished the reconciliation with direct corrections: no compatibility layer was added, and the MCP approval layer that remained was removed.</p>
   <ul>
@@ -552,7 +603,7 @@ ol.steps li.opt{color:var(--muted)}
 <template id="t-overview"><section>
   <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
   <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 and Stages 8A and 8B are accepted, and Stage 8C is built and stopped at its checkpoint; see <a href="#stage8c">Stage 8C result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 and Stages 8A, 8B and 8C are accepted, and Stage 8D is built and stopped at its checkpoint; see <a href="#stage8d">Stage 8D result</a>. The figures below are the review baseline, measured before Slice 1.</p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -762,7 +813,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","stage8d","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

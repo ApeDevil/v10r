@@ -149,7 +149,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Release → contract digest, append-only | **contract release record** (`services/runtime-lab/contract-releases.json`, `releaseRecordProblems`) | `changelog`, `version history`, `lockfile` |
 | How a running service's contract relates to the app's | **contract skew** (`ContractSkew` = `none` · `service_ahead` · `service_behind` · `breaking` · `unknown`; `contractSkew()`) — a diagnosis, never a gate | `compatibility check`, `version mismatch`, `drift` (that is the build-time mirror check, `contractDrift()`) |
 | The service credential being rotated out, still accepted | `SERVICE_TOKEN_PREVIOUS` — the key ring's `_PREVIOUS` convention | `SERVICE_TOKEN_NEXT`, `OLD_TOKEN` |
-| The top-level workspace for engineering a system before building it | **Studio** (`/studio`, `#lib/studio/catalog.ts`); its sections are **Studio areas** (`StudioArea`), each with **modes** (`StudioMode`) | `tools`, `lab` (that is a measured experiment), `workbench` |
+| The top-level area for engineering a system before building it | **Studio** (`/studio`, `#lib/studio/catalog.ts`); its sections are **Studio areas** (`StudioArea`), each with **modes** (`StudioMode`) | `tools`, `lab` (that is a measured experiment), `workbench` |
 | The first Studio area: the decision discipline for where work runs, how parts talk, where data lives and how it ships | **Architecture Engineering** (`pattern-library/architecture-engineering/`, `/studio/architecture`, registry `architecture-engineering`) | `architecture advisor`, `architecture AI` |
 | One versioned architectural decision with its alternatives, ordered rules and evidence | **decision record** (`ArchitectureDecision`, catalogue `decisions.json`, `DECISION_CATALOG`) — after ADR/MADR | `ADR` in code, `policy`, `strategy` |
 | The facts a recommendation is computed from | **workload profile** (`WorkloadProfile`, factors `WORKLOAD_FACTORS`, value `unknown` = not known); a named one is a **workload example** (`WORKLOAD_EXAMPLES`) | `scenario` (that is `perf/scenarios.ts`), `preset` (the runtime lab's request bodies), `requirements` |
@@ -213,7 +213,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What an edge of the turn graph stands for | `TurnGraphEdgeKind`: `containment` (where a record sits) vs. the data-flow kinds `inclusion` · `request` · `execution` · `result` · `citation` | `link`, `relation` on its own, `invocation` |
 | A turn-graph node drawn with its visible members inside it | `group` (`TurnGraphLayout.groups`, `TurnGraphGroupNode`; a card's `variant`: `card` · `header` · `row`) | `frame` (a stream frame), `container`, `cluster` |
 | Where a turn-graph edge travels so it crosses no card | `gutter` (the space between two columns), `track` (one vertical run in a gutter), `rail` (a column's shared line for its own edges), `detour` (the run beneath the columns) — `routeEdges`, `EdgeRoute` | `lane` (retrieval and analytics own it), `channel`, `bus` in code |
-| A page that shows the Vely thread in place of the dock | `embedded host` (`chatbotSession.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
+| A page that shows the Vely thread in place of the dock | `embedded host` (`chatbotConversation.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
 | The conversation projection the dock and the embedded host share | `ChatThread` (`composites/chatbot/ChatThread.svelte`) — the dock around it stays `Chatbot` | `ChatView`, `MessageList` |
 | The inspector tracking the thread's newest turn | `follow` (`TurnInspectorState.follow`, `followLatest()`, `observeThread()`) | `auto-select`, `live mode`, `sync` |
 | Where the live turn stands on the inspector | `InspectorStatus`: `recorded` · `idle` · `streaming` · `loading` · `ready` · `error` | `state` (the rune), `phase` (the panel's) |
@@ -376,6 +376,36 @@ Two of these deserve their reasoning spelled out, because the losing name looked
   third concept: content revealed by journey stage. It was the same idea stretched along time,
   held under a second name for a feature nobody built. One concept, one name: it is now the
   journey axis of `foundation/explosive-discovery.md`, and the gate catches the old word.
+
+## Frontend vocabulary
+
+Stage 8D (F-7, F-8, F-9, F-15, F-16). The frontend says what it is through these words; the
+state conventions behind them are in `docs/blueprint/state.md` ("State conventions").
+
+| Concept | Canonical name | Retired / not this |
+|---|---|---|
+| The frame every page renders inside: sidebar, navigation, user menu, global banners | **application shell** (`components/shell/`, `AppShell`) | `layout` (that is a SvelteKit `+layout` or `components/layout/`), `chrome`, `frame` |
+| One route's content | **page** (`+page.svelte`) | `view`, `screen` |
+| A titled part of a page, reachable by an anchor | **section** (`_sections/`, `NavSection`) | `block`, `panel` |
+| The HTML an MCP Apps host renders for a tool's results | **View** (`AppView`) — the only `view` | a page, a perspective, a Desk panel |
+| A Desk dock leaf | **panel** (`components/desk/panels/`) | any non-Desk component named `*Panel` in new code (name it for what it shows: `PartDetails`, `CustomizerControls`) |
+| One styled control or atom; the only layer that renders a native control | **primitive** (`components/primitives/`) | `atom`, `ui` |
+| Primitives composed into a reusable interaction with no feature knowledge | **composite** (`components/composites/`) | `molecule`, `widget` |
+| A component that knows one feature's data and rules | **feature component** (`3d/`, `viz/`, `style/`, route `_components/`) | `smart component`, `container` |
+| A user's authenticated login | `Session` — the only `session` in client code | a feature's live state |
+| The live Vely conversation (thread, phase, embedded host) | **chatbot conversation** (`chatbotConversation`, `state/chatbot-conversation.svelte.ts`). The pattern record keeps its id `chatbot-session` (registry ids cannot move) | `chatbotSession`, `chatbot-session.svelte.ts` |
+| The record an attribute editor has open, with its draft values | **open record** (`createOpenRecord`, `OpenRecord`, `composites/attributes/open-record.state.svelte.ts`) | `createRecordSession`, `RecordSession` (the Desk's own `record-session` file waits for D-14) |
+| One generative surface being rendered: its parsed tree, budget and actions | **rendered surface** (`createRenderedSurface`, `RenderedSurface`, `generative-surface/rendered-surface.state.svelte.ts`) | `createGenerativeSurfaceSession`, `GenerativeSurfaceSession` |
+| What a person typed into a form, kept in the browser until they submit | **form draft** (`createFormDraft`) | `unsaved work` |
+| Work kept only on this device that a sign-out would erase | **unsaved work** (`UnsavedWork`) | `draft` |
+| A device copy of a versioned document waiting to be saved | **document draft** (`document-drafts.ts`) | `unsaved work` (that is the sign-out view of it) |
+| The Studio model being edited, autosaved in this browser | **working copy** (`ArchitectureStudio`) | `draft` |
+| A named Studio model saved in this browser | **architecture draft** (`ArchitectureDraftEntry`, `architecture-drafts.ts`); exported to disk it is an `ArchitectureFile` | `saved model`, `project`, `workspace` |
+| The records an action applies to | **selection** (`createSelection`, `KeySelection`, `state/selection.svelte.ts`) — feature-owned, keys only | a global selection store |
+| The one record whose details are shown | **active item** (a single key the feature owns: `StudioSelection`, `activeIndex`) | `selected` for a single detail target |
+| Where the keyboard is | **focus** — the DOM owns it | `active` |
+| A section-level tab set that navigates | **section tabs** (`SectionTab`, `sectionTabActive`, `adminSectionTabs`, `accountSections` in `#lib/nav/`) | page-local tab arrays |
+| A generic container word | — | `workspace` outside the Desk (`desk` → `dock` → `workspace` → `panel`) |
 
 ## Words that carry a metaphor
 
@@ -606,6 +636,8 @@ Exemptions outside this file: **4**.
 | `PROMPT_BLOCKS` | a turn's recorded blocks (TurnTrace.blocks) | `docs/blueprint/ai/turn-trace.md` | the design record says what replaced the mirror |
 | `liveTurnTrace` | TurnInspectorState.inspect | — | — |
 | `llmwiki` | corpus map (retrieval.corpus_map, the project-map capability) | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
+| `chatbotSession` | chatbotConversation | — | — |
+| `createGenerativeSurfaceSession` | createRenderedSurface | — | — |
 
 
 ## Before you add a name

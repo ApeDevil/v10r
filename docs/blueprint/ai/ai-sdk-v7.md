@@ -38,7 +38,7 @@ moved too — the repo keeps no compat layer.
 | `usage` on the result is now the **sum of all steps** (`totalUsage` deprecated) | the budget charge and the trace's token rows | See *Usage semantics* |
 | A model stream that ends with **no output and no `finish` part** rejects with `NoOutputGeneratedError` (v6 recorded an empty step) | `classifyAiError` puts that error in `unknown`, which never rotates | The helper maps it, when nothing was pumped, to the same `EMPTY_ANSWER` (`unavailable`) a clean empty stop gets — so it still rotates to the next provider. Test: *a stream that ends with no output and no finish rotates* |
 | Renames: `system` → `instructions`, `stepCountIs` → `isStepCount`, `onStepFinish` → `onStepEnd`, `experimental_onStepStart` → `onStepStart`, `totalUsage` → `usage`, `result.providerMetadata` → `result.finalStep.providerMetadata`, `createGoogleGenerativeAI` → `createGoogle`, `GoogleGenerativeAIProviderOptions` → `GoogleLanguageModelOptions`, `MockLanguageModelV3` → `MockLanguageModelV4` | orchestrator, `imagemeta/extract.ts`, `image-kit/vision.ts`, `pim/recipe-proposal.ts`, `cycle/ai-handlers.ts`, `connections.ts`, `config.ts`, embed modules, ingest scripts, tests, two showcase labels | Renamed |
-| `@ai-sdk/svelte` 5 and `ai` 7 share one `UIMessage` type | `chatbot-session.svelte.ts`, `desk-bot-session.svelte.ts` cast the transport and `addToolOutput` across the two copies | Casts removed |
+| `@ai-sdk/svelte` 5 and `ai` 7 share one `UIMessage` type | `chatbot-conversation.svelte.ts`, `desk-bot-session.svelte.ts` cast the transport and `addToolOutput` across the two copies | Casts removed |
 
 Checked and unchanged for v10r:
 

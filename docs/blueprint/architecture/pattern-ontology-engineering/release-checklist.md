@@ -56,8 +56,8 @@ checklist is what ApeDevil reviews before saying "ship it". Nothing here runs wi
 | 39 | Lifecycle coherence and consent scopes (Stage 8C, P-17, A-2, S-7; **M9**) | Seven coherence CHECKs, `granted_scopes` → `consent_scopes`, `jobs.job_claim` | The old application cannot create proposals after the rename | **Yes — order.** Drain the approval doors (preflight `in_flight_* = 0`), M9 in the window, deploy immediately. A `violation_*` above 0 leaves that CHECK NOT VALID and goes to ApeDevil; no timestamp is invented |
 | 40 | Stored disclosures (Stage 8C, A-3) | `agent_external_operation.disclosure` rows keep `grant: 'once'` (now `approvalSpan`) | None: nothing reads the key | No. **Accepted as history**: a disclosure records the card the user saw; not rewritten |
 | 41 | Retired Neo4j names (Stage 8C, R-4, R-6) | Production may hold `:Resource` nodes, `HAS_CHILD` / `NEXT_CHUNK` / `PART_OF` relationships and the `entity_search`, `entity_type`, `resource_id` schema objects (`RETIRED_GRAPH_NAMES`) | None for reads: no query names them. They occupy storage | No for the deploy. Their removal is a **separately authorized graph operation** after a read-only count; no deploy and no setup run deletes them |
-| 42 | Neo4j transaction timeout (Stage 8C, settle margin) | Cleanup waits `GRAPH_WRITE_SETTLE_MS` (5 min) past a writer's lease before it believes no write can still land | If the server lets a transaction run longer than the margin, a late write could follow a verified cleanup | **Yes — verify** read-only before closing row 28: the instance's `db.transaction.timeout` is ≤ 5 min (Aura setting or `SHOW SETTINGS`); unknown until read |
-| 43 | A2A delegation audience (Stage 8C, A-4) | A delegation peer now admits `admin` only unless its entry says `"audience": "user"` (`A2A_DELEGATION_PEERS`) | Non-admin users lose delegation if production lists peers and relied on the old open default | **Decide before the deploy:** whether production lists A2A peers at all is unknown here (configuration is not read by agents); if it does, ApeDevil sets the audience per peer |
+| 42 | Neo4j transaction timeout (Stage 8C, settle margin; **mandatory release condition**, 8D) | Cleanup waits `GRAPH_WRITE_SETTLE_MS` (5 min) past a writer's lease before it believes no write can still land. The Query API (`/db/<db>/query/v2`) runs each statement in an implicit server transaction; the client's abort (`timeoutMs`, never past the write window) does not stop it, so only the server's `db.transaction.timeout` bounds a late write | If the server lets a transaction run longer than the margin, a late write could follow a verified cleanup | **Yes — release condition, read-only.** Passes only when the instance's `db.transaction.timeout` is **finite, at most 5 minutes, and not overridden or disabled** (Aura console setting or `SHOW SETTINGS YIELD name, value WHERE name = 'db.transaction.timeout'`). **Unknown is not a pass.** If it cannot be established: (a) ApeDevil sets it to ≤ 5 min in the Aura console, a production configuration change with its own approval, never an agent's; or (b) if it is finite but longer, `GRAPH_WRITE_SETTLE_MS` is raised above it in a reviewed code change before the deploy; until (a) or (b), row 28's sweep and closure stay blocked (verified deletion waits; read exclusion still holds) |
+| 43 | A2A delegation audience (Stage 8C, A-4; ruled 8D) | **Approved: admin-only by default.** A peer without `"audience"` admits `admin` only; `"audience": "user"` is a deliberate operator choice per peer in `A2A_DELEGATION_PEERS`. MCP and A2A share one audience rule (`audienceAdmits`, `#lib/types/actor-role.ts`). Audience decides who may *ask*; tool policy, consent, approval and execution authorization still apply to every call. No compatibility path for the old open default | Non-admin users lose delegation if production lists peers and relied on the old open default | Review the production peer configuration only during the separately authorized preflight (step 2); whether production lists A2A peers at all is unknown here |
 | 44 | Job claim (Stage 8C, S-7; corrected 8D) | A run first claims its job slug (`jobs.job_claim`). An overlapping start runs nothing and answers `skipped`: the cron routes return it in their result, the admin "run now" refuses with 409, the persistent scheduler logs it to the console. **No `job_execution` row is written for a skipped start.** Exclusivity is bounded by the 15-minute lease and the holder's execution ceiling: serverless runs end at their route's `maxDuration` (60 s), a persistent-platform run renews its lease every 5 minutes while alive | None: the table starts empty | No. Verify after the deploy that one scheduled job ran (a `job_execution` row with `success` or `failure`); a missing row for an overlapping start is expected, not a fault |
 | 45 | One request id (Stage 8C, S-11) | The pipeline mints one `requestId` per request; error reports and AI turns carry it | None | No |
 
@@ -111,7 +111,7 @@ authorization at that time; steps 1 and 4 are read-only.
 All of the above. The cloud session has no database, no Neo4j and no production access, so the
 inventory counts are **unknown**, not zero.
 
-## Stage 8 release procedure (8A + 8B + 8C, after "ship it" and each step's own approval)
+## Stage 8 release procedure (8A–8D, after "ship it" and each step's own approval)
 
 Supersedes the 8E step list in [stage-8a.md](./stage-8a.md) §13 and the reconciliation procedure
 above. **A blocker does not prohibit deploying its verified fix**: rows 20, 26, 28, 30 and 32 are
@@ -133,7 +133,7 @@ build.
 2. **Read-only production preflight** (approval for that run; `production-preflight.sh`):
    read-only transactions with a statement timeout; catalog facts, identifiers-free aggregates and
    violation counts only. It is schema-aware — it reads which migrations the database carries
-   (`schema-version.preflight.sql`, M1–M9 markers) and runs only the preflights of migrations not
+   (`schema-version.preflight.sql`, M1–M10 markers) and runs only the preflights of migrations not
    yet applied; before M1 the graph state is reported **unknown** (`neo4j-reconcile.ts` dry run,
    row 28). Plus the row 30 docs-corpus query, the row 42 Neo4j timeout and the storage headroom.
    Any `violation_*` above 0, a legacy graph fact or an owner anomaly is **decided on, in writing,
@@ -145,15 +145,24 @@ build.
      or manual job trigger runs; background writers (`after-response` work, notification delivery)
      are allowed to finish — the job claim and the outbox leases make a resumed run safe;
    - **in-flight requests drained:** the approval doors show no `executing` proposal and no
-     `claimed`/`dispatched` external operation (M9 preflight `in_flight_* = 0`); the site shows the
-     maintenance announcement, or the window is timed for no traffic;
-   - **old instances and URLs:** old serverless instances keep serving until promotion, and
-     previous deployment URLs stay reachable; both run the old application, which the new schema
-     refuses (proposal creation, MCP call logging, docs ingest, erasure). Each refusal is a failed
-     request, never corrupt data — keep the window short and do not let the old URLs act as a
-     second production during it.
-4. **Approved migrations**, in manifest order, each followed by its `.verify.sql`:
-   M1 (if not yet applied) → M2 → M3 → M4 → M5 → M7 → M8 → M9. M3's CONCURRENTLY builds may run ahead
+     `claimed`/`dispatched` external operation (M9 preflight `in_flight_* = 0`);
+   - **the write fence (Stage 8D), enforced by the database, not by an announcement:**
+     `write-fence.open.sql` (as the owner) sets `default_transaction_read_only = on` for the
+     database and terminates every other session, so every application connection, pooled
+     connections, old serverless instances and previous deployment URLs included, reconnects
+     read-only. An application write then fails with SQLSTATE 25006, a failed request and never a
+     partial write. The graph is fenced by the same switch: every Neo4j write first claims its
+     document's lease in Postgres (R-1), and a refused claim dispatches nothing. Then
+     `write-fence.verify.sql` in a fresh session must print `fence_open = t` and
+     `write_refused = true`. The maintenance announcement still tells people why their save fails;
+     it is not the fence. Rehearsed on PostgreSQL 16 (a pre-existing session is terminated, a new
+     one cannot INSERT, the migration opt-out can ALTER and INSERT, the close restores writes);
+   - **old instances and URLs:** they keep serving reads until promotion and run the old
+     application; behind the fence they cannot write either. Keep the window short.
+4. **Approved migrations**, in manifest order, each followed by its `.verify.sql`, each run with
+   the fence's per-connection opt-out (`PGOPTIONS='-c default_transaction_read_only=off'`); the
+   `.verify.sql` and preflight files run without it:
+   M1 (if not yet applied) → M2 → M3 → M4 → M5 → M7 → M8 → M9 → M10. M3's CONCURRENTLY builds may run ahead
    of the window. **M6 only with its own approval** under row 36's four conditions.
    - **A failed migration** rolls back its own transaction (the schema is as before that file);
      stop, keep the window open, decide: fix forward or restore.
@@ -165,7 +174,10 @@ build.
    - **A failed promotion** leaves the old deployment serving a schema it cannot fully use: either
      retry the promotion of the same candidate, or **restore the step-3 restore point and keep the
      previous deployment** — both together, never the Vercel rollback alone.
-6. **Resume writers:** re-enable cron and the scheduler; confirm one job run completed (row 44).
+6. **Close the fence, then resume writers:** `write-fence.close.sql` with the opt-out (it resets
+   the database default and ends the read-only sessions), `write-fence.verify.sql` prints
+   `fence_open = f` and `write_refused = false`; then re-enable cron and the scheduler and confirm
+   one job run completed (row 44).
 7. **Approved derived-data reconciliation**, each separately authorized:
    - the R-1 graph sweep, only of the reviewed dry-run digest from step 2's inventory, re-inventoried
      after apply (row 28); legacy graph facts without provenance stay invisible (D-36) until their
@@ -178,7 +190,21 @@ build.
      count of documents that will be re-embedded, and its cost, is reported **before** the run and
      approved with it. The corpus map is rebuilt only because its contributing set changed;
    - the retired Neo4j names (row 41), only after a read-only count and their own approval.
-8. **Production verification** (read-only):
+8. **Production verification.** Classified (Stage 8D): **read-only** checks read and never cause
+   a write; **writing acceptance** checks exercise the product and leave rows behind, so they run
+   only after step 6 and only with the step's approval.
+
+   | Check | Class | What it leaves behind |
+   |---|---|---|
+   | rows 10, 21 (`curl -I` of pages) | read-only | nothing (anonymous GET; analytics beacons are client-side) |
+   | row 28 graph re-inventory, row 42 timeout, rows 33–39 `.verify.sql`, `pg_constraint` | read-only | nothing (read-only transactions) |
+   | row 30 database query (no `/docs/pattern-library/` source) | read-only | nothing |
+   | row 44 (one job run) | read-only for the check | reads the `job_execution` row the resumed scheduler wrote |
+   | row 30 `search_project_docs` and `tools/list` on the hosted MCP endpoint | writing acceptance | an `mcp.call_log` row per call, and the AI usage of a retrieval |
+   | row 32 (one proposal card), rows 23, 25, 27 (host acceptance) | writing acceptance | a conversation, a proposal and its receipts; host acceptance its call log rows |
+   | row 26 (provider error log fields) | read by ApeDevil | nothing from an agent |
+
+   The list:
    - rows 10, 21, 23, 25, 27 (host acceptance), 32 (one proposal card), 44 (one job run);
    - row 28: graph re-inventory, zero orphans in scope; row 42: timeout ≤ margin;
    - **R-3 final verification (row 30):** no live `system-docs` document has a

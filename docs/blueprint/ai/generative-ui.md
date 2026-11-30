@@ -166,7 +166,7 @@ leaves the surface created and its data model set, without components. Within on
 `updateComponents` web_core validates every component before mutating, so a single message
 is atomic; a batch is not.
 
-The session (`surface-session.svelte.ts`) therefore:
+The session (`rendered-surface.state.svelte.ts`) therefore:
 
 1. runs the policy over the merged graph — most refusals never reach web_core;
 2. snapshots the data model (user edits included) before handing web_core the batch;
@@ -237,7 +237,7 @@ by changing the pins and re-running the bench. web_core is 0.x and breaks often 
 | Updates | The orchestrator replays the thread's `render_surface` parts (`generative-ui/surface-history.ts`) into `turn.surfaceGraphs`, so a call that reuses a `surfaceId` is checked as an update of what the user sees |
 | Rendering | `ChatThread` maps each render to a view (`surface-views.ts`): only a surface's latest render shows it, with every batch of that surface, so a reload rebuilds the same view; a superseded render shows nothing; a refused one keeps its status row |
 | Persistence | No schema change: the tool part is persisted with the assistant message like every tool call, and an admitted press is persisted as the user row's `data-surface-action` part (below). Restoring a conversation restores its surfaces and its presses; nothing replays on restore — an action exists only when the user presses a Button |
-| Actions | `chatbotSession.submitSurfaceAction` sends a **surface action record** `{ action, renderId, eventId }` as the message's only part and as `body.surfaceAction`; `POST /api/ai/chatbot` admits it through the surface action door |
+| Actions | `chatbotConversation.submitSurfaceAction` sends a **surface action record** `{ action, renderId, eventId }` as the message's only part and as `body.surfaceAction`; `POST /api/ai/chatbot` admits it through the surface action door |
 
 ### The surface action door
 

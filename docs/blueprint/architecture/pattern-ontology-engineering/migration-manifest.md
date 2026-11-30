@@ -1,9 +1,9 @@
-# Stage 8 migration manifest (8A + 8B + 8C)
+# Stage 8 migration manifest (8A–8D)
 
 One plan for every production schema change of Stage 8. Each migration is a hand-written SQL file in
 `scripts/db/changes/poe-stage-8/` with a read-only `.preflight.sql` and a `.verify.sql` beside it.
 The Drizzle schema in the tree is the target. The rehearsal proves that `origin/main` (the
-production schema) plus M1–M9 equals that target, fact for fact.
+production schema) plus M1–M10 equals that target, fact for fact.
 
 **Authorization.** Nothing here has been applied to a live database. Every step that writes needs
 ApeDevil's explicit operational approval at the time it runs. "No production enum migration is
@@ -33,8 +33,9 @@ checklist, step 1).
 | M7 | `07-append-only.sql` | 8B | P-23 | M2 | per statement, idempotent | **Breaks:** the old erasure reassigns `revision.author_id`, which the trigger refuses |
 | M8 | `08-retrieval-identity.sql` | 8C | R-5, R-2, R-8, R-12 | M1 | one, then VALIDATE | **Breaks:** an old docs ingest (it writes no `resource_key`); everything else works (nullable additions) |
 | M9 | `09-lifecycle-coherence.sql` | 8C | P-17, A-2, S-7 | M4 | one, then VALIDATE | **Breaks:** proposal creation (column renamed `consent_scopes`) |
+| M10 | `10-uncertain-graph-write.sql` | 8D | R-1 | M1 | one, then VALIDATE | Works (widening only: the old application never leaves a lease on `failed`) |
 
-**Release order.** M1 goes before the 8A application, as it did in 8A. M2–M5, M7, M8 and M9 go in one maintenance
+**Release order.** M1 goes before the 8A application, as it did in 8A. M2–M5, M7, M8, M9 and M10 go in one maintenance
 window (M6 only on its own approval), followed **immediately** by the deploy of the corrected application, because the old
 application is incompatible with M2, M4, M5, M7, M8 and M9. In the window, the old application can fail:
 - grant-request expiry;
@@ -45,7 +46,7 @@ application is incompatible with M2, M4, M5, M7, M8 and M9. In the window, the o
 - a docs ingest (no resource key).
 
 None of these failures corrupts data, because each one is refused by a constraint. Keep the window
-short: apply M2–M9 without M6 (about 0.7 s in the rehearsal), then promote the deploy. The window's
+short: apply M2–M10 without M6 (about 0.7 s in the rehearsal), then promote the deploy. The window's
 procedure — draining, failures, recovery — is the release checklist's step 3.
 
 ## M1 — retrieval graph mirror (8A, R-1)
@@ -245,6 +246,16 @@ procedure — draining, failures, recovery — is the release checklist's step 3
 - **Failure and recovery:** one transaction; the reverse rename restores the old application.
 - **Verify:** `constraints_not_validated = 0`, `consent_scopes_missing = 0`, `job_claims = 0`.
 
+## M10 — an uncertain graph write keeps its lease (8D, R-1)
+
+`10-uncertain-graph-write.sql` widens M1's `document_graph_write_lease` CHECK from `writing`,
+`pending_removal` to `writing`, `failed`, `pending_removal`: a write whose answer was lost (timeout,
+transport failure, 5xx) is recorded `failed` and keeps its lease, so cleanup, erasure and a retry
+still wait the settle margin (D-61). Widening only, so every existing row passes; no value is
+written. Locks: brief ACCESS EXCLUSIVE for DROP/ADD, VALIDATE under SHARE UPDATE EXCLUSIVE.
+Recovery: the transaction is all-or-nothing; the reverse is M1's CHECK once no `failed` row holds a
+lease. The schema-version preflight reports it as `m10_uncertain_lease`.
+
 ## Rehearsal record (2026-11-30)
 
 The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable, loopback Postgres 16. Inputs:
@@ -258,6 +269,7 @@ The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable,
 | M6 alone on the anomaly seed | `violation_removed_members_in_use = 1`, raises `M6: a member to be removed is still in use` |
 | M1–M9 on the populated seed (8C) | Every preflight printed, every verify 0. Apply times 56, 73, 139, 121, 54, 105, 61, 145 and 62 ms. **The migrated database equals the target schema.** The seed gained the 8C shapes: executed proposals with their approval and execution times (as the transitions write them), external operations pending and settled under the old `grant` disclosure key, and a workflow docs row |
 | M1–M9 on `rehearsal-seed-anomalies-8c.sql` | Stops at M8: `violation_docs_without_derivable_key = 1`, raises `M8: a docs document has no derivable resource key` |
+| M1–M10 on the populated seed (8D) | Every preflight printed, every verify 0; **the migrated database equals the target schema** (2026-11-30, from `origin/main`) |
 | M1–M7 and M9 on the same seed | Stops at M9's VALIDATE: `violation_execution = 1`, `agent_proposal_execution_coherent` refused |
 
 To reproduce:

@@ -20,7 +20,7 @@ development mode, so nothing here is merged or deployed.
 ## Verification
 
 - Unit and contract tests: `codec.test.ts`, `operations.test.ts`, `merge.test.ts`,
-  `stores.test.ts`, `attribute-editor.svelte.test.ts`, `document-autosave.test.ts` (with
+  `stores.test.ts`, `attribute-editor.state.svelte.test.ts`, `document-autosave.test.ts` (with
   three rebase cases), `spreadsheet-drafts.test.ts`, `record-mutations.pglite.test.ts`,
   `api/desk/files/[id]/server.test.ts` (record cases).
 - Browser (cloud dev server, Playwright, 2026-11-05): a fresh record opens with one empty

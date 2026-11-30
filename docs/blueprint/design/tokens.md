@@ -25,6 +25,23 @@ No hardcoded values in components. Change a token once, updates everywhere.
 
 ---
 
+### Chrome colours and the colour-token gate
+
+Stage 8D. Five colours are deliberately the same in every palette and theme, because what they
+sit on is not the palette: `--color-scrim` and `--color-scrim-strong` (`bg-scrim`,
+`bg-scrim-strong`: the dimmer behind a dialog, drawer or lightbox), `--color-on-media` (text and
+icons on photos and media chrome), `--color-thumb` (the knob of a slider, switch or colour input)
+and `--color-scan-surface` (the light ground a QR code needs). `--chart-label-on-fill` is the
+label on a series-coloured viz shape. Text on a filled status or primary surface uses that
+surface's pair (`text-on-primary`, `text-warning-fg`), never `text-white`.
+
+`src/lib/color-token.gate.test.ts` holds it: every colour literal in `src/` (CSS, markup and
+script literals, found by parsers, so comments and prose never count) fails unless its file is a
+listed **colour data source** (palette definitions, 3D materials, sample content, the email theme
+in `src/lib/server/notifications/email-theme-config.ts`) or the occurrence is a listed exception
+with a kind (`3d-material`, `measurement`, `manifest`, `domain-value`, `data`, `desk`) in
+`src/lib/color-token.exceptions.ts`. A listed entry that no longer occurs fails as stale.
+
 ## Token File
 
 ```typescript
