@@ -28,7 +28,7 @@ import type {
 	ProposalStepReceipt,
 } from './ai-proposal';
 import type { CapabilityId, GroundingSourceId } from './assistant-profile';
-import type { AiSurface, ProposalStatus } from './db-enums';
+import type { AiSurface, CHUNK_LEVELS, ProposalStatus } from './db-enums';
 import type { RetrieverId } from './retrieval-trace';
 
 /**
@@ -40,8 +40,11 @@ import type { RetrieverId } from './retrieval-trace';
  */
 export type TurnItemState = 'available' | 'considered' | 'included' | 'executed' | 'cited';
 
-/** A chunk's rung in its document's hierarchy, as `retrieval.chunk.level` records it. */
-export type ChunkLevel = 'paragraph' | 'section';
+/**
+ * A chunk's rung in its document's hierarchy, as `retrieval.chunk.level` records it: the
+ * levels a chunker produces (`sentence` is a retained, unwritten database label, D-45).
+ */
+export type ChunkLevel = Exclude<(typeof CHUNK_LEVELS)[number], 'sentence'>;
 
 /**
  * The system-prompt blocks either surface assembles. A capability's guidance block is

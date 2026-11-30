@@ -64,7 +64,7 @@ export const document = retrievalSchema.table(
 	{
 		id: text('id').primaryKey(),
 		// Owner is mandatory so every document is tenant-scoped and CASCADE-erasable.
-		// System-generated corpora (docs/catalog) are owned by SYSTEM_DOCS_USER_ID.
+		// The project docs corpus is owned by SYSTEM_DOCS_USER_ID.
 		userId: text('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
