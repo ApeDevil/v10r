@@ -80,8 +80,8 @@ const never = () => new Promise<never>(() => {});
 describe('delegateArchitectureReview — the happy path is a claim', () => {
 	it('returns the peer findings as an unverified claim, streamed, with the remote ids', async () => {
 		const outcome = await delegate(await serve(v10rReviewAgent));
-		expect(outcome.status).toBe('claimed');
-		if (outcome.status !== 'claimed') return;
+		expect(outcome.status).toBe('reported');
+		if (outcome.status !== 'reported') return;
 		expect(outcome.verified).toBe(false);
 		expect(outcome.agent).toEqual({ name: 'v10r architecture review agent', version: '1.0.0' });
 		expect(outcome.findings.map((entry) => entry.code)).toEqual(
@@ -224,7 +224,7 @@ describe('delegateArchitectureReview — the peer policy', () => {
 			return v10rReviewAgent(request, origin);
 		});
 		const sent = await delegate(peer, { bearerSecret: () => 'peer-secret' });
-		expect(sent.status).toBe('claimed');
+		expect(sent.status).toBe('reported');
 		expect(authorization).toBe('Bearer peer-secret');
 		const unset = await delegate(peer, { bearerSecret: () => undefined });
 		expect(unset).toMatchObject({ status: 'refused', code: 'missing_secret', delivery: 'not_sent' });
@@ -237,7 +237,7 @@ describe('delegateArchitectureReview — pinned, over TLS, against rebinding', (
 	it.skipIf(!tls)('reaches https://peer.test by its pinned address, the certificate checked for the name', async () => {
 		const peer = await serve(v10rReviewAgent, tls ? { ...tls, hostname: 'peer.test' } : undefined);
 		const outcome = await delegate(peer, { resolveHost: async () => ['127.0.0.1'], tlsCa: tls?.cert });
-		expect(outcome).toMatchObject({ status: 'claimed', verified: false });
+		expect(outcome).toMatchObject({ status: 'reported', verified: false });
 	});
 
 	it.skipIf(!tls)('a pinned address that cannot present the name’s certificate is refused, nothing sent', async () => {
@@ -352,8 +352,8 @@ describe('delegateArchitectureReview — bounds, timeouts and cancellation', () 
 			null,
 		];
 		const outcome = await delegate(await serve(scripted(() => completedTask({ format: 1, findings }))));
-		expect(outcome.status).toBe('claimed');
-		if (outcome.status !== 'claimed') return;
+		expect(outcome.status).toBe('reported');
+		if (outcome.status !== 'reported') return;
 		expect(outcome.dropped).toBe(6);
 		expect(outcome.findings).toEqual([{ ...valid, category: 'performance' }]);
 		expect(outcome.verified).toBe(false);
@@ -380,7 +380,7 @@ describe('delegateArchitectureReview — bounds, timeouts and cancellation', () 
 		const card = buildArchitectureReviewCard(peer.origin);
 		const approved = peerCardDigest(card, 'architecture-review');
 		const same = await delegate(peer, { skill: 'architecture-review', cardDigest: approved });
-		expect(same.status).toBe('claimed');
+		expect(same.status).toBe('reported');
 		const changed = await delegate(peer, { skill: 'architecture-review', cardDigest: 'f'.repeat(64) });
 		expect(changed).toMatchObject({ status: 'refused', code: 'card_changed', delivery: 'not_sent' });
 		const gone = await delegate(peer, { skill: 'retired-skill', cardDigest: approved });

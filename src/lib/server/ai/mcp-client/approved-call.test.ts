@@ -142,7 +142,7 @@ const run = (
 ) => callApprovedPeerTool(approved.terms, { ...context, arguments: context.arguments ?? approved.arguments });
 
 describe('callApprovedPeerTool — the happy path', () => {
-	it('runs the approved call once and settles it as a claim', async () => {
+	it('runs the approved call once and settles it as a report', async () => {
 		await connected(async (connection, peer) => {
 			const approved = await approve(connection, peer, 'transfer');
 			expect(approved.disclosure).toEqual({

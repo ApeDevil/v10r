@@ -15,7 +15,7 @@
  *
  * The delegation itself runs only after approval, through the external-operations domain's
  * execution claim calling the adapter's `verify` and `execute` once. Its result is a remote
- * claim (`verified: false`), wrapped as untrusted content.
+ * report (`verified: false`), wrapped as untrusted content.
  */
 import { jsonSchema, tool } from 'ai';
 import { createDelegationBudget, type DelegationBudget } from '#lib/server/a2a/index.ts';

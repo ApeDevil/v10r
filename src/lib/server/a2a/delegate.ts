@@ -35,8 +35,8 @@ import { cut, type PeerAgentIdentity, peerAgentIdentity, peerCardDigest } from '
 import type { PeerPolicy } from './peer-policy.ts';
 import { type RemoteFinding, readRemoteFindings } from './remote-findings.ts';
 
-export interface RemoteReviewClaim {
-	status: 'claimed';
+export interface RemoteReviewReport {
+	status: 'reported';
 	/** Never true: a peer's findings are its assertion, not evidence. */
 	verified: false;
 	peer: string;
@@ -92,7 +92,7 @@ export interface DelegationRefused {
 	cancellation?: DelegationCancellation;
 }
 
-export type DelegationOutcome = RemoteReviewClaim | DelegationDeclined | DelegationRefused;
+export type DelegationOutcome = RemoteReviewReport | DelegationDeclined | DelegationRefused;
 
 export interface DelegationOptions extends A2aTransportOptions {
 	policy: PeerPolicy;
@@ -312,7 +312,7 @@ export async function delegateArchitectureReview(
 		if (!read.ok) return { ...refused('invalid_answer', read.message, 'sent'), correlation };
 		const summary = textOf(artifact.parts);
 		return {
-			status: 'claimed',
+			status: 'reported',
 			verified: false,
 			peer,
 			agent,

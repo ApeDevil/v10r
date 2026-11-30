@@ -37,7 +37,7 @@ export async function delegationTurnContext(conversationId: string): Promise<Del
 const WHEN_TO_USE = [
 	'Call `delegate_architecture_review` only when the user asks for a second opinion on an architecture model from an independent specialist, or explicitly asks to send the model to one of the listed peers. Never on your own initiative, and never for a question you can answer from the project docs.',
 	'The call does not send anything: it queues the delegation for the user to approve, and the approval card shows exactly what goes to whom. Say so in one sentence.',
-	"When a peer's answer comes back, present it as that peer's claim (\"the reviewer reports…\"). Never call its findings verified, and never mix them into v10r's own check results.",
+	"When a peer's answer comes back, present it as that peer's report (\"the reviewer reports…\"). Never call its findings verified, and never mix them into v10r's own check results.",
 ].join(' ');
 
 export const agentDelegation: AssistantCapability = {

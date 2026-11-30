@@ -17,8 +17,8 @@
  * advertised contract, not behaviour**: the name, description, schemas and annotations are the
  * ones the user saw; what the peer's code does with the arguments is the peer's to keep.
  *
- * The settlement's `outcome` is one of four words, each a claim of a different strength:
- *  - `succeeded` — the peer ANSWERED and reported success (a claim; v10r did not observe it);
+ * The settlement's `outcome` is one of four words, each a report of a different strength:
+ *  - `succeeded` — the peer ANSWERED and reported success (a report; v10r did not observe it);
  *  - `failed` — the peer answered with an error, or provably nothing was sent;
  *  - `unknown` — the request may have reached the peer and no reliable answer came back;
  *  - `refused` — a pre-call check failed; nothing was sent.

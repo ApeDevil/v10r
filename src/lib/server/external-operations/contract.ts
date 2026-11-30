@@ -12,7 +12,7 @@
  * Authority never comes from the protocol. A peer's tool annotations, an agent card's skill
  * list or a remote result grant nothing: the operator's peer policy sets the risk, the user's
  * approval authorizes one exact operation, and every remote answer is untrusted content and a
- * claim, not a verified fact.
+ * report, not a verified fact.
  *
  * This file is the contract (Phase III, 2026-11-24): types that the MCP and A2A work implement
  * against. Persistence lives in `#lib/server/db/schema/ai/external-operation.ts`, the execution
@@ -151,7 +151,10 @@ export type ExternalPreparation =
 	| { ok: true; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding; risk: ExternalOperationRisk }
 	| { ok: false; reason: string };
 
-/** The four outcomes, each a claim of different strength (see `mcp-client/approved-execution.ts`). */
+/**
+ * The four outcomes, each a reported outcome of different strength (`mcp-client/approved-call.ts`).
+ * `claim` is reserved for taking work (the execution claim); what a peer says is a report (A-11).
+ */
 export type ExternalOutcome = 'succeeded' | 'failed' | 'unknown' | 'refused';
 export type ExternalDelivery = 'not_sent' | 'sent' | 'possibly_sent';
 

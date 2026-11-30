@@ -14,7 +14,7 @@
  *    proposal's, closed on the database clock by the domain's claim; no adapter mints one.
  *  - `execute` (once per approval, never retried): the arguments must digest as approved; the
  *    delegation runs with that card digest bound, so a card swapped between `verify` and the
- *    send refuses instead of sending. The answer is a claim (`verified: false`): `succeeded`
+ *    send refuses instead of sending. The answer is a report (`verified: false`): `succeeded`
  *    means the peer SAYS it completed a review, its findings are its assertion, and the result
  *    text is wrapped as untrusted content by `wrapResult` (the assistant layer's boundary).
  *
@@ -60,7 +60,7 @@ export interface A2aDelegationAdapterOptions extends A2aTransportOptions {
 /** What the tool and the approval card call this operation. */
 export const DELEGATION_RESULT_SOURCE = 'delegate_architecture_review';
 
-/** Characters of the claim text one result may carry. */
+/** Characters of the reported text one result may carry. */
 const MAX_RESULT_CHARS = 24_000;
 
 /** Pre-send refusals that mean "a check failed", not "the peer failed". */
@@ -111,13 +111,13 @@ function modelPreview(model: ArchitectureModel): string {
 	);
 }
 
-function claimText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string {
+function reportText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string {
 	const base = { peer: peer.label, verified: false as const };
-	if (outcome.status === 'claimed') {
+	if (outcome.status === 'reported') {
 		return cut(
 			JSON.stringify({
 				...base,
-				status: 'claimed',
+				status: 'reported',
 				agent: outcome.agent,
 				summary: outcome.summary,
 				findings: outcome.findings,
@@ -139,8 +139,8 @@ function claimText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string 
 
 function settle(outcome: DelegationOutcome, peer: A2aDelegationPeer, wrap: A2aDelegationAdapterOptions['wrapResult']) {
 	const remoteTask = { ...outcome.correlation };
-	const result = wrap(DELEGATION_RESULT_SOURCE, claimText(outcome, peer));
-	if (outcome.status === 'claimed') {
+	const result = wrap(DELEGATION_RESULT_SOURCE, reportText(outcome, peer));
+	if (outcome.status === 'reported') {
 		return { outcome: 'succeeded', delivery: 'sent', result, remoteTask } satisfies ExternalExecutionResult;
 	}
 	if (outcome.status === 'declined') {

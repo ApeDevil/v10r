@@ -57,7 +57,7 @@ function fakeExternalOperations(adapter: ExternalOperationAdapter) {
 		{ request: ExternalOperationRequest; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding }
 	>();
 	const approved = new Set<string>();
-	const receipts = new Map<string, ExternalExecutionResult | 'claimed'>();
+	const receipts = new Map<string, ExternalExecutionResult | 'reported'>();
 	let executions = 0;
 	return {
 		get executions() {
@@ -84,9 +84,9 @@ function fakeExternalOperations(adapter: ExternalOperationAdapter) {
 			if (!proposal || !approved.has(id)) return { outcome: 'refused', delivery: 'not_sent', reason: 'not_approved' };
 			if (proposal.binding.userId !== userId) return { outcome: 'refused', delivery: 'not_sent', reason: 'not_owner' };
 			const prior = receipts.get(id);
-			if (prior === 'claimed') return { outcome: 'unknown', delivery: 'possibly_sent', reason: 'claimed' };
+			if (prior === 'reported') return { outcome: 'unknown', delivery: 'possibly_sent', reason: 'reported' };
 			if (prior) return prior;
-			receipts.set(id, 'claimed');
+			receipts.set(id, 'reported');
 			const verified = await adapter.verify(proposal.binding, { userId, role: 'user' });
 			if (!verified.ok) {
 				const receipt: ExternalExecutionResult = { outcome: 'refused', delivery: 'not_sent', reason: verified.reason };
@@ -167,7 +167,7 @@ describe('A2A delegation adapter — the approved path', () => {
 		expect(receipt).toMatchObject({ outcome: 'succeeded', delivery: 'sent' });
 		expect(receipt.result).toMatch(/^<untrusted-content source="delegate_architecture_review">/);
 		expect(receipt.result).toContain('"verified":false');
-		expect(receipt.result).toContain('"status":"claimed"');
+		expect(receipt.result).toContain('"status":"reported"');
 		expect(receipt.remoteTask?.taskId).toMatch(/\S/);
 		expect(receipt.remoteTask?.contextId).toMatch(/\S/);
 
@@ -327,7 +327,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 		expect(receipt.remoteTask).toEqual({ taskId: 't', contextId: 'c' });
 	});
 
-	it('an invalid result is a failed, sent operation — never a claim', async () => {
+	it('an invalid result is a failed, sent operation — never a report', async () => {
 		const receipt = await approvedRun(
 			scripted(() => ({
 				task: {
@@ -339,7 +339,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 			})),
 		);
 		expect(receipt).toMatchObject({ outcome: 'failed', delivery: 'sent', reason: 'invalid_answer' });
-		expect(receipt.result).not.toContain('"status":"claimed"');
+		expect(receipt.result).not.toContain('"status":"reported"');
 	});
 
 	it('a timeout after the send is unknown and possibly sent — never retried', async () => {
