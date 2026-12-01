@@ -20,7 +20,7 @@ const CODE = /\.(ts|js|mjs|cjs|svelte|sql|sh)$/;
 /** The fence itself, its rehearsals and the harness that runs preflights read-only. */
 const ALLOWED = [
 	/^scripts\/db\/changes\/poe-stage-8\/write-fence\.[a-z.-]+\.(sql|ts)$/,
-	/^scripts\/db\/changes\/poe-stage-8\/production-preflight\.sh$/,
+	/^scripts\/db\/changes\/poe-stage-8\/(production-preflight\.sh|release\.preflight\.sql)$/,
 	/^scripts\/db\/changes\/poe-stage-8\/reconcile-rehearsal\.sh$/,
 	/^scripts\/db\/rehearse-(changes|write-fence)\.sh$/,
 ];

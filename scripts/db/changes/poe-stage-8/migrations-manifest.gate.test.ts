@@ -28,6 +28,7 @@ const NOT_A_MIGRATION: [kind: string, pattern: RegExp][] = [
 	['preflight', /\.preflight\.sql$/],
 	['verify', /\.verify\.sql$/],
 	['rehearsal fixture', /^rehearsal-seed(-[a-z0-9-]+)?\.sql$/],
+	['read-only preflight script', /\.preflight\.ts$/],
 	['declared rehearsal drift', /\.deferred-drift\.txt$/],
 	['write fence (maintenance)', /^write-fence\.[a-z-]+\.sql$/],
 	['maintenance script', /^(production-preflight|reconcile-rehearsal|sequence)\.sh$/],
