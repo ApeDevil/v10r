@@ -302,16 +302,38 @@ try {
 	await settle(reset.operations);
 	const previewOwner: Conn = { host: previewEndpoint.host, user: OWNER_ROLE, password: reset.role.password };
 	must('preview', 'production owner password still works after the preview reset', sql(prodOwner, 'SELECT 1').out, '1');
-	const tableSet = (conn: Conn) =>
-		sql(
+	// The reset password reaches the endpoint after the operation settles, not always at once:
+	// wait (bounded) until the preview owner can log in, and report a failure as its error line.
+	let previewLogin = sql(previewOwner, 'SELECT 1');
+	for (let attempt = 0; attempt < 12 && previewLogin.out !== '1'; attempt++) {
+		await new Promise((r) => setTimeout(r, 5000));
+		previewLogin = sql(previewOwner, 'SELECT 1');
+	}
+	must(
+		'preview',
+		'preview owner logs in with its new password',
+		previewLogin.out === '1' ? '1' : (previewLogin.errors[0] ?? 'no output'),
+		'1',
+	);
+	// One row per table, compared as sets: a mismatch names the tables (names only, no data).
+	const tables = (conn: Conn) => {
+		const r = sql(
 			conn,
-			"SELECT md5(string_agg(schemaname || '.' || tablename, ',' ORDER BY 1)) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')",
-		).out;
+			"SELECT schemaname || '.' || tablename FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') ORDER BY schemaname, tablename",
+		);
+		if (r.status !== 0) throw new Error(`table list failed: ${r.errors[0] ?? 'no output'}`);
+		return r.out.split('\n').filter(Boolean);
+	};
+	const previewTables = tables(previewOwner);
+	const prodTables = tables(prodOwner);
+	const onlyPreview = previewTables.filter((t) => !prodTables.includes(t));
+	const onlyProd = prodTables.filter((t) => !previewTables.includes(t));
+	note('preview', `tables: preview ${previewTables.length}, production ${prodTables.length}`);
 	must(
 		'preview',
 		'same tables as production (schema copied from production)',
-		tableSet(previewOwner) === tableSet(prodOwner),
-		true,
+		`only preview: ${onlyPreview.join(' ') || '-'}; only production: ${onlyProd.join(' ') || '-'}`,
+		'only preview: -; only production: -',
 	);
 	must(
 		'preview',
