@@ -188,21 +188,25 @@ try {
 		user: OWNER_ROLE,
 		password: decodeURIComponent(owner.password),
 	};
-	const { branches } = await neon<{ branches: { id: string; name: string; default: boolean }[] }>(
-		'GET',
-		`/projects/${PROJECT}/branches`,
-	);
+	const { branches } = await neon<{
+		branches: { id: string; name: string; default: boolean; parent_id?: string; init_source?: string }[];
+	}>('GET', `/projects/${PROJECT}/branches`);
 	must(
 		'identity',
 		'production branch is the project default',
 		branches.find((b) => b.id === PRODUCTION)?.default,
 		true,
 	);
-	must(
+	// A preview branch left by an earlier run that stopped right after creating it is adopted only
+	// if it is exactly that: schema-only, a child of production, not the default (its emptiness is
+	// proven again below). Anything else stops the run.
+	const leftover = branches.filter((b) => b.name === PREVIEW_BRANCH_NAME);
+	must('identity', `at most one branch named ${PREVIEW_BRANCH_NAME}`, leftover.length <= 1, true);
+	note(
 		'identity',
-		`no branch named ${PREVIEW_BRANCH_NAME} yet`,
-		branches.some((b) => b.name === PREVIEW_BRANCH_NAME),
-		false,
+		leftover.length
+			? `existing ${PREVIEW_BRANCH_NAME} ${leftover[0].id} will be adopted if schema-only`
+			: `no ${PREVIEW_BRANCH_NAME} yet`,
 	);
 	const { endpoints: prodEndpoints } = await neon<{ endpoints: { id: string; host: string }[] }>(
 		'GET',
@@ -246,31 +250,55 @@ try {
 	}
 
 	// ── 1. preview database: schema-only, synthetic, its own credentials ──
-	const created = await neon<{
-		branch: { id: string; parent_id: string; default: boolean; init_source?: string };
-		endpoints: { id: string; host: string; branch_id: string }[];
-		operations: { id: string }[];
-	}>('POST', `/projects/${PROJECT}/branches`, {
-		branch: { parent_id: PRODUCTION, name: PREVIEW_BRANCH_NAME, init_source: 'schema-only' },
-		endpoints: [{ type: 'read_write' }],
-	});
-	await settle(created.operations);
-	const previewId = created.branch.id;
-	note('preview', `branch ${previewId}, endpoint ${created.endpoints[0].id}`);
-	must('preview', 'branch is schema-only', created.branch.init_source, 'schema-only');
+	type PreviewBranch = { id: string; parent_id: string; default: boolean; init_source?: string };
+	let previewBranch: PreviewBranch;
+	let previewEndpoint: { id: string; host: string; branch_id: string };
+	if (leftover.length) {
+		previewBranch = (await neon<{ branch: PreviewBranch }>('GET', `/projects/${PROJECT}/branches/${leftover[0].id}`))
+			.branch;
+		const { endpoints } = await neon<{ endpoints: { id: string; host: string; branch_id: string }[] }>(
+			'GET',
+			`/projects/${PROJECT}/branches/${previewBranch.id}/endpoints`,
+		);
+		must('preview', 'adopted branch has exactly one endpoint', endpoints.length, 1);
+		previewEndpoint = endpoints[0];
+	} else {
+		const created = await neon<{
+			branch: PreviewBranch;
+			endpoints: { id: string; host: string; branch_id: string }[];
+			operations: { id: string }[];
+		}>('POST', `/projects/${PROJECT}/branches`, {
+			branch: { parent_id: PRODUCTION, name: PREVIEW_BRANCH_NAME, init_source: 'schema-only' },
+			endpoints: [{ type: 'read_write' }],
+		});
+		await settle(created.operations);
+		previewBranch = created.branch;
+		previewEndpoint = created.endpoints[0];
+	}
+	const previewId = previewBranch.id;
+	note('preview', `branch ${previewId}, endpoint ${previewEndpoint.id}`);
+	// Neon accepts `schema-only` and reports it as `parent-schema` (a full copy reads `parent-data`).
+	must('preview', 'branch is schema-only', previewBranch.init_source, 'parent-schema');
+	must('preview', 'branch is a child of production', previewBranch.parent_id, PRODUCTION);
 	must(
 		'preview',
 		'branch is not production and not the default',
-		previewId !== PRODUCTION && !created.branch.default,
+		previewId !== PRODUCTION && !previewBranch.default,
 		true,
 	);
-	must('preview', 'endpoint belongs to the preview branch', created.endpoints[0].branch_id, previewId);
+	must('preview', 'endpoint belongs to the preview branch', previewEndpoint.branch_id, previewId);
+	must(
+		'preview',
+		'endpoint is not a production endpoint',
+		prodEndpoints.some((e) => e.id === previewEndpoint.id),
+		false,
+	);
 	const reset = await neon<{ role: { password: string }; operations: { id: string }[] }>(
 		'POST',
 		`/projects/${PROJECT}/branches/${previewId}/roles/${OWNER_ROLE}/reset_password`,
 	);
 	await settle(reset.operations);
-	const previewOwner: Conn = { host: created.endpoints[0].host, user: OWNER_ROLE, password: reset.role.password };
+	const previewOwner: Conn = { host: previewEndpoint.host, user: OWNER_ROLE, password: reset.role.password };
 	must('preview', 'production owner password still works after the preview reset', sql(prodOwner, 'SELECT 1').out, '1');
 	must(
 		'preview',
