@@ -46,14 +46,30 @@ import { SQL } from 'bun';
 /**
  * A terminated session is the point of the fence and rotation checks: a pg-compatible client
  * emits 'error' when its backend ends, and an unhandled 'error' event would end this process.
- * Every pool and checked-out client listens; the outcome is read from the query that failed.
+ * The pool listens for 'error' only (any other listener, e.g. 'connect', makes the driver send
+ * `pool.query` over WebSocket instead of HTTP), and every checked-out client listens itself.
  */
 function serverlessPool(connectionString: string) {
 	const pool = new Pool({ connectionString });
 	pool.on('error', () => {});
-	pool.on('connect', (client) => client.on('error', () => {}));
+	const connect = pool.connect.bind(pool) as () => Promise<import('@neondatabase/serverless').PoolClient>;
+	Object.assign(pool, {
+		connect: async () => {
+			const client = await connect();
+			client.on('error', () => {});
+			return client;
+		},
+	});
 	return pool;
 }
+
+/** Counts the driver's HTTP calls (`https://<host>/sql`), so an "HTTP" check proves its transport. */
+let httpCalls = 0;
+const realFetch = globalThis.fetch;
+globalThis.fetch = Object.assign((input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+	if (/\/sql\b/.test(String(input instanceof Request ? input.url : input))) httpCalls++;
+	return realFetch(input, init);
+}, realFetch);
 
 const args = new Map(
 	process.argv.slice(2).map((a) => {
@@ -129,9 +145,18 @@ function outcome(e: unknown): Outcome {
 	if (state === '42501' || /permission denied/.test(msg)) return 'denied';
 	if (state === '25006' || /read-only transaction/.test(msg)) return 'read-only';
 	if (state === '28P01' || /password authentication failed|SASL|authentication/i.test(msg)) return 'auth-failed';
-	if (state === '57P01' || /terminat|connection (closed|ended)|Connection terminated|socket|closed/i.test(msg))
+	if (
+		state === '57P01' ||
+		/terminat|connection (closed|ended)|Connection terminated|socket|closed|not queryable/i.test(msg)
+	)
 		return 'terminated';
 	return `error:${state || msg.slice(0, 80)}`;
+}
+/** `attempt`, and the call must have gone over the driver's HTTP transport. */
+async function overHttp(run: () => Promise<unknown>): Promise<Outcome> {
+	const before = httpCalls;
+	const result = await attempt(run);
+	return httpCalls > before ? result : 'error:not sent over HTTP';
 }
 async function attempt(run: () => Promise<unknown>): Promise<Outcome> {
 	try {
@@ -377,10 +402,14 @@ try {
 		check(
 			'paths',
 			`${label}: HTTP single query role`,
-			(await pool.query('SELECT current_user AS u')).rows[0].u,
+			await (async () => {
+				const before = httpCalls;
+				const u = (await pool.query('SELECT current_user AS u')).rows[0].u;
+				return httpCalls > before ? u : 'not sent over HTTP';
+			})(),
 			RUNTIME_ROLE,
 		);
-		check('paths', `${label}: HTTP write`, await attempt(() => pool.query(claim(`op-${label}`))), 'written');
+		check('paths', `${label}: HTTP write`, await overHttp(() => pool.query(claim(`op-${label}`))), 'written');
 		const client = await pool.connect();
 		const lifecycle = await attempt(async () => {
 			const id = `op-${label.replace(/\W/g, '')}`;
@@ -492,7 +521,7 @@ try {
 	}
 	for (const [label, open] of Object.entries(serverless)) {
 		const pool = open();
-		check('fence', `${label}, HTTP: write`, await attempt(() => pool.query(claim(`op-http-${label}`))), 'denied');
+		check('fence', `${label}, HTTP: write`, await overHttp(() => pool.query(claim(`op-http-${label}`))), 'denied');
 		const client = await pool.connect();
 		check(
 			'fence',
@@ -611,7 +640,7 @@ try {
 	check(
 		'rotation',
 		'old password, HTTP (serverless)',
-		await attempt(async () => {
+		await overHttp(async () => {
 			const p = serverlessPool(url(OWNER_ROLE, oldPassword, POOLED));
 			try {
 				await p.query('SELECT 1');
@@ -701,7 +730,7 @@ try {
 	check(
 		'restart',
 		'same old serverless pool: HTTP query with the retired password',
-		await attempt(() => ownerBefore.ws.query(claim('op-r-http'))),
+		await overHttp(() => ownerBefore.ws.query(claim('op-r-http'))),
 		'auth-failed',
 	);
 	// new connections with the retired password
@@ -726,7 +755,7 @@ try {
 		check(
 			'restart',
 			`new ${label} host serverless HTTP, retired password: owner write`,
-			await attempt(async () => {
+			await overHttp(async () => {
 				const p = serverlessPool(retired(host));
 				try {
 					await p.query(claim(`op-nh-${label}`));
