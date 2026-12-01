@@ -12,6 +12,8 @@ logs or secrets, or `main`. No production preflight ran. M10 is written and rehe
 M6 is approved in design only and not run. No unwired external surface was activated. No paid
 evaluation ran. Stage 8E has not started.
 
+**Accepted** by ApeDevil on 2026-12-01 (`3d4de2c`) subject to the corrections recorded in §7.
+
 ## 1. Outcome
 
 | Requirement | Result | Where |
@@ -111,16 +113,26 @@ first variant, at the cost of the heaviest route crossing its ceiling. Removed; 
 
 ## 6. Limits and open items
 
-- **`baseline_js_kb` 98.1 against the 98 ceiling.** HEAD (`48f840c`) measures 97.7. The +0.4 KB is
-  `app.js`'s per-route preload lists, which now name the shared primitives the routes use
-  (IconButton alone in 79 routes, +860 references). Two further attempts (IconButton styles in the
-  root sheet; as utilities) each measured 98.2. Raising the ceiling is ApeDevil's decision.
-- **`--color-on-warning`.** Text on a filled warning surface uses `warning-fg`; whether a dedicated
-  `--color-on-warning` token is wanted is open.
+- **`baseline_js_kb` 98.1 against the 98 ceiling: ruled (D-72).** HEAD (`48f840c`) measured 97.7.
+  The +0.4 KB is `app.js`'s per-route preload lists, which now name the shared primitives the
+  routes use (IconButton alone in 79 routes, +860 references). Two further attempts (IconButton
+  styles in the root sheet; as utilities) each measured 98.2. ApeDevil approved 98 → 99 on
+  2026-12-01; every other ceiling and the method are unchanged.
+- **`--color-on-warning`: ruled (D-73).** Added in the Stage 8D corrections, distinct from
+  `warning-fg`, with a two-theme contrast test.
 - **Desk (D-14).** 56 controls, 4 colour literals, F-4, F-5, F-14 and the Desk parts of F-2, F-8
   and F-12 are recorded for the Desk refactor (owner ApeDevil).
 - **Visible changes.** In dark mode, text on primary is dark (the palette's `on-primary`); the
-  switch thumb is white; the session warning banner uses `warning-fg`. Screenshots in light and
+  switch thumb is white; the session warning banner uses `on-warning` on a solid warning fill (Stage 8D corrections). Screenshots in light and
   dark were checked (attached to the 8D report).
 - **Cold dev server.** The compose 3D specs can time out on the very first compile of the route in
   the dev server; warm, they pass.
+
+## 7. Corrections after acceptance (made in Stage 8E)
+
+| Ruling | Change | Verification |
+|---|---|---|
+| D-72 baseline ceiling | `budgets.json` `baseline_js_kb` 98 → 99, dated entry naming 98 / 97.7 / 98.1 / 99, the cause and the rejected alternatives | `validate:build` on the release candidate ([stage-8e.md](./stage-8e.md)) |
+| D-73 `--color-on-warning` | New token (light `oklch(0.15 0.03 55)`, dark `oklch(0.18 0.04 55)`), `text-on-warning`; the session banner fill is solid warning, its primary action inverts the pair, its secondary action is outlined; filled warning button and demo slide use it; `tokens.md` documents both tokens | `on-warning-contrast.test.ts` (8 checks, both themes); browser screenshots |
+
+The icon CSS experiment stays recorded in §4 as engineering evidence; its code was not kept.

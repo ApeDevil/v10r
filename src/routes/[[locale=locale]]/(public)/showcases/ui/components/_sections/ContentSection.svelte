@@ -235,7 +235,7 @@ let confirmResult = $state<boolean | null>(null);
 
 	.slide-1 { background: var(--color-primary); color: var(--color-on-primary); }
 	.slide-2 { background: var(--color-info); color: var(--color-info-fg); }
-	.slide-3 { background: var(--color-warning); color: var(--color-warning-fg); }
+	.slide-3 { background: var(--color-warning); color: var(--color-on-warning); }
 	.slide-4 { background: var(--color-success); color: var(--color-success-fg); }
 
 	.pagination-demo {

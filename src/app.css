@@ -31,6 +31,8 @@
 	--color-warning-bg: oklch(0.85 0.12 85);
 	--color-warning-fg: oklch(0.22 0.05 55);
 	--color-warning-light: oklch(0.93 0.06 85);
+	/* Content on a filled warning surface (like on-primary): may equal warning-fg in a theme, a different concept. */
+	--color-on-warning: oklch(0.15 0.03 55);
 	--color-error: oklch(0.53 0.21 25);
 	--color-error-bg: oklch(0.7 0.15 20);
 	--color-error-fg: oklch(0.2 0.06 20);
@@ -299,6 +301,7 @@
 	--color-warning-bg: oklch(0.22 0.05 55);
 	--color-warning-fg: oklch(0.93 0.06 85);
 	--color-warning-light: oklch(0.3 0.05 55);
+	--color-on-warning: oklch(0.18 0.04 55);
 	--color-error: oklch(0.6 0.2 25);
 	--color-error-bg: oklch(0.28 0.06 20);
 	--color-error-fg: oklch(0.92 0.04 15);

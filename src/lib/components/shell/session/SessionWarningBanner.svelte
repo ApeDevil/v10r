@@ -86,8 +86,9 @@ async function handleExtend() {
 		left: 0;
 		right: 0;
 		z-index: calc(var(--z-modal) - 1);
-		background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning-hover) 100%);
-		color: var(--color-warning-fg);
+		/* Solid, not a gradient to warning-hover: on-warning holds AA on warning in both themes, not on warning-hover in light. */
+		background: var(--color-warning);
+		color: var(--color-on-warning);
 		box-shadow: var(--shadow-glow-warning);
 		animation: slideDown var(--duration-normal) var(--ease-out);
 	}
@@ -126,7 +127,7 @@ async function handleExtend() {
 		gap: var(--spacing-2);
 	}
 
-	/* The banner's own buttons on the warning gradient: Button and IconButton keep their
+	/* The banner's own buttons on the warning fill: Button and IconButton keep their
 	   semantics and focus ring, the banner keeps its high-contrast on-warning look. */
 	.banner-actions :global(.btn-extend),
 	.banner-actions :global(.btn-signout) {
@@ -138,27 +139,31 @@ async function handleExtend() {
 		white-space: nowrap;
 	}
 
+	/* Contrast (Stage 8E): text on the warning fill is on-warning (AA in both themes). A tint of
+	   on-warning under text would drop the light theme below AA, so the primary action inverts
+	   the pair and the secondary one is outlined, marking hover with an underline, not a tint. */
 	.banner-actions :global(.btn-extend) {
-		background: var(--surface-1);
-		color: var(--color-warning-hover);
+		background: var(--color-on-warning);
+		color: var(--color-warning);
 	}
 
 	.banner-actions :global(.btn-extend:hover:not(:disabled)) {
-		background: var(--color-warning-light);
-		color: var(--color-warning-hover);
+		background: var(--color-on-warning);
+		color: var(--color-warning);
 		box-shadow: none;
 		translate: 0 -1px;
 	}
 
 	.banner-actions :global(.btn-signout) {
-		background: color-mix(in srgb, var(--color-warning-fg) 20%, transparent);
-		color: var(--color-warning-fg);
-		backdrop-filter: blur(4px);
+		background: transparent;
+		color: var(--color-on-warning);
+		border: 1px solid var(--color-on-warning);
 	}
 
 	.banner-actions :global(.btn-signout:hover:not(:disabled)) {
-		background: color-mix(in srgb, var(--color-warning-fg) 30%, transparent);
-		color: var(--color-warning-fg);
+		background: transparent;
+		color: var(--color-on-warning);
+		text-decoration: underline;
 		box-shadow: none;
 		translate: none;
 	}
@@ -172,14 +177,14 @@ async function handleExtend() {
 
 	.banner-actions :global(.btn-dismiss) {
 		font-size: 1.25rem;
-		color: var(--color-warning-fg);
+		color: var(--color-on-warning);
 		opacity: 0.8;
 	}
 
 	.banner-actions :global(.btn-dismiss:hover:not(:disabled)) {
 		opacity: 1;
-		color: var(--color-warning-fg);
-		background: color-mix(in srgb, var(--color-warning-fg) 15%, transparent);
+		color: var(--color-on-warning);
+		background: color-mix(in srgb, var(--color-on-warning) 15%, transparent);
 	}
 
 	@keyframes slideDown {

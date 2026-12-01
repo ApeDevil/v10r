@@ -105,6 +105,7 @@ const colorGroups = [
 			{ name: 'warning-bg', var: '--color-warning-bg' },
 			{ name: 'warning-fg', var: '--color-warning-fg' },
 			{ name: 'warning-light', var: '--color-warning-light' },
+			{ name: 'on-warning', var: '--color-on-warning' },
 		],
 	},
 	{

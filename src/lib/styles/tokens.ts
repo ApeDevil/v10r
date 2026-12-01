@@ -136,6 +136,7 @@ export const colors = {
 	'on-media': 'var(--color-on-media)',
 	thumb: 'var(--color-thumb)',
 	'scan-surface': 'var(--color-scan-surface)',
+	'on-warning': 'var(--color-on-warning)',
 	'on-primary': {
 		DEFAULT: 'var(--color-on-primary)',
 		container: 'var(--color-on-primary-container)',
