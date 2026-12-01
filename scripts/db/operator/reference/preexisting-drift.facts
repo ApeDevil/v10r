@@ -1,0 +1,33 @@
+< column drizzle.__drizzle_migrations.created_at bigint pg_catalog.int8 null=YES default= generated=
+< column drizzle.__drizzle_migrations.hash text pg_catalog.text null=NO default= generated=
+< column drizzle.__drizzle_migrations.id integer pg_catalog.int4 null=NO default=nextval('drizzle.__drizzle_migrations_id_seq'::regclass) generated=
+< column email.settings.active_provider USER-DEFINED email.email_provider null=NO default='resend'::email.email_provider generated=
+< column email.settings.id text pg_catalog.text null=NO default='singleton'::text generated=
+< column email.settings.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+< column email.settings.updated_by text pg_catalog.text null=YES default= generated=
+< column email.settings.version integer pg_catalog.int4 null=NO default=1 generated=
+< constraint ai.model_call.conversation_step_pkey PRIMARY KEY (id)
+> constraint ai.model_call.model_call_pkey PRIMARY KEY (id)
+> constraint dbops.operation.operation_pkey PRIMARY KEY (id)
+< constraint dbops.operation.run_pkey PRIMARY KEY (id)
+< constraint drizzle.__drizzle_migrations.__drizzle_migrations_pkey PRIMARY KEY (id)
+< constraint email.settings.settings_pkey PRIMARY KEY (id)
+> constraint retrieval.corpus_map.corpus_map_pkey PRIMARY KEY (id)
+< constraint retrieval.corpus_map.llmwiki_page_pkey PRIMARY KEY (id)
+< enum email.email_provider resend,mailersend
+< index ai.conversation_step_pkey CREATE UNIQUE INDEX conversation_step_pkey ON ai.model_call USING btree (id)
+> index ai.model_call_pkey CREATE UNIQUE INDEX model_call_pkey ON ai.model_call USING btree (id)
+> index dbops.operation_pkey CREATE UNIQUE INDEX operation_pkey ON dbops.operation USING btree (id)
+< index dbops.run_pkey CREATE UNIQUE INDEX run_pkey ON dbops.operation USING btree (id)
+> index desk.desk_file_ai_context_idx CREATE INDEX desk_file_ai_context_idx ON desk.file USING btree (user_id) WHERE ((ai_context = true) AND (deleted_at IS NULL))
+< index desk.desk_file_ai_context_idx CREATE INDEX desk_file_ai_context_idx ON desk.file USING btree (user_id) WHERE (ai_context = true)
+< index desk.desk_file_user_folder_idx CREATE INDEX desk_file_user_folder_idx ON desk.file USING btree (user_id, folder_id)
+> index desk.desk_file_user_folder_idx CREATE INDEX desk_file_user_folder_idx ON desk.file USING btree (user_id, folder_id) WHERE (deleted_at IS NULL)
+< index desk.desk_file_user_type_idx CREATE INDEX desk_file_user_type_idx ON desk.file USING btree (user_id, type)
+> index desk.desk_file_user_type_idx CREATE INDEX desk_file_user_type_idx ON desk.file USING btree (user_id, type) WHERE (deleted_at IS NULL)
+< index desk.desk_file_user_updated_idx CREATE INDEX desk_file_user_updated_idx ON desk.file USING btree (user_id, updated_at)
+> index desk.desk_file_user_updated_idx CREATE INDEX desk_file_user_updated_idx ON desk.file USING btree (user_id, updated_at) WHERE (deleted_at IS NULL)
+< index drizzle.__drizzle_migrations_pkey CREATE UNIQUE INDEX __drizzle_migrations_pkey ON drizzle.__drizzle_migrations USING btree (id)
+< index email.settings_pkey CREATE UNIQUE INDEX settings_pkey ON email.settings USING btree (id)
+> index retrieval.corpus_map_pkey CREATE UNIQUE INDEX corpus_map_pkey ON retrieval.corpus_map USING btree (id)
+< index retrieval.llmwiki_page_pkey CREATE UNIQUE INDEX llmwiki_page_pkey ON retrieval.corpus_map USING btree (id)

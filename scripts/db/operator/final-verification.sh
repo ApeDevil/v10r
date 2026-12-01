@@ -19,6 +19,12 @@
 #   --step1-plan   production-step1.ts read-only plan (runbook phase 4 step 1).
 #   --step1-apply  production-step1.ts --apply: PRODUCTION role, preview database, Vercel env split.
 #                  Needs its own authorization; also VERCEL_TOKEN.
+#   --window [--from=<stage>]   production-window.ts --part=open: runbook phase 4 steps 2–12 on
+#                  PRODUCTION (freeze, credential retirement, endpoint restart, Aura, fence, drain,
+#                  recovery point, Variant B migrations). Needs its own authorization;
+#                  NEON_API_KEY = the NEW operator key, NEON_API_KEY_RETIRED = the previous one.
+#   --window-close --ship=<sha> production-window.ts --part=close: after the deploy, fence close,
+#                  compatibility checks, then the read-only graph inventory.
 # Output: one log per part under ~/v10r-operator-logs/ (or V10R_OPERATOR_LOG_DIR); the logs hold
 # check names, counts and codes only.
 set -euo pipefail
@@ -32,7 +38,7 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 # Locally (CLAUDE.md) everything runs in the v10r image: a THROWAWAY container (`podman run --rm`)
 # with the repo and its node_modules volume, never the running dev container. Names exported in
 # this shell are passed BY NAME (`-e NAME`); Bun reads the rest from the mounted `.env`.
-NAMES=(NEON_API_KEY VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE NEON_DATABASE_URL_PROD)
+NAMES=(NEON_API_KEY NEON_API_KEY_RETIRED VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE NEON_DATABASE_URL_PROD)
 if command -v podman >/dev/null 2>&1 && podman image exists v10r 2>/dev/null; then
 	envs=()
 	for name in "${NAMES[@]}"; do [ -n "${!name:-}" ] && envs+=(-e "$name"); done
@@ -62,7 +68,14 @@ need() {
 	done
 }
 
-parts=("$@")
+parts=()
+options=()
+for arg in "$@"; do
+	case "$arg" in
+	--from=* | --ship=*) options+=("$arg") ;;
+	*) parts+=("$arg") ;;
+	esac
+done
 [ ${#parts[@]} -eq 0 ] && parts=(--neon --aura)
 status=0
 for part in "${parts[@]}"; do
@@ -85,6 +98,14 @@ for part in "${parts[@]}"; do
 		echo "== production step 1 (${part#--step1-}) (log: $LOGS/step1-$stamp.log)"
 		run --psql bun run scripts/db/operator/production-step1.ts $([ "$part" = --step1-apply ] && echo --apply) 2>&1 |
 			tee -a "$LOGS/step1-$stamp.log" || status=1
+		;;
+	--window | --window-close)
+		need NEON_API_KEY NEON_API_KEY_RETIRED NEON_DATABASE_URL_PROD VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD
+		window_part=open
+		[ "$part" = --window-close ] && window_part=close
+		echo "== production window ($window_part) (log: $LOGS/window-$window_part-$stamp.log)"
+		run --psql bun run scripts/db/operator/production-window.ts --part=$window_part ${options[@]+"${options[@]}"} 2>&1 |
+			tee -a "$LOGS/window-$window_part-$stamp.log" || status=1
 		;;
 	--inventory)
 		need NEON_DATABASE_URL_PROD NEO4J_URI

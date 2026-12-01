@@ -1,0 +1,1737 @@
+column admin.announcement_dismissals.acknowledged_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column admin.announcement_dismissals.announcement_id text pg_catalog.text null=NO default= generated=
+column admin.announcement_dismissals.dismissed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column admin.announcement_dismissals.user_id text pg_catalog.text null=NO default= generated=
+column admin.announcements.active boolean pg_catalog.bool null=NO default=true generated=
+column admin.announcements.body text pg_catalog.text null=NO default= generated=
+column admin.announcements.body_i18n jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column admin.announcements.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column admin.announcements.created_by text pg_catalog.text null=NO default= generated=
+column admin.announcements.ends_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column admin.announcements.id text pg_catalog.text null=NO default= generated=
+column admin.announcements.severity USER-DEFINED admin.announcement_severity null=NO default= generated=
+column admin.announcements.starts_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column admin.announcements.title text pg_catalog.text null=NO default= generated=
+column admin.announcements.title_i18n jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column admin.announcements.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column admin.audit_log.action text pg_catalog.text null=NO default= generated=
+column admin.audit_log.actor_email text pg_catalog.text null=NO default= generated=
+column admin.audit_log.actor_id text pg_catalog.text null=NO default= generated=
+column admin.audit_log.detail jsonb pg_catalog.jsonb null=YES default= generated=
+column admin.audit_log.id integer pg_catalog.int4 null=NO default= generated=
+column admin.audit_log.ip_address text pg_catalog.text null=YES default= generated=
+column admin.audit_log.occurred_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column admin.audit_log.target_id text pg_catalog.text null=YES default= generated=
+column admin.audit_log.target_type text pg_catalog.text null=YES default= generated=
+column ai.agent_external_operation.arguments jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.agent_external_operation.arguments_digest text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.claim_token text pg_catalog.text null=YES default= generated=
+column ai.agent_external_operation.claimed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_external_operation.contract_digest text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.agent_external_operation.delivery USER-DEFINED ai.agent_external_delivery null=YES default= generated=
+column ai.agent_external_operation.disclosure jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.agent_external_operation.dispatched_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_external_operation.endpoint text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.expires_at timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column ai.agent_external_operation.operation text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.peer_id text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.policy_digest text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.proposal_id text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.protocol USER-DEFINED ai.agent_external_protocol null=NO default= generated=
+column ai.agent_external_operation.reason text pg_catalog.text null=YES default= generated=
+column ai.agent_external_operation.result jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.agent_external_operation.settled_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_external_operation.status USER-DEFINED ai.agent_external_operation_status null=NO default='pending'::ai.agent_external_operation_status generated=
+column ai.agent_external_operation.tool_name text pg_catalog.text null=NO default= generated=
+column ai.agent_external_operation.user_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal.approved_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_proposal.approved_by text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal.consent_scopes jsonb pg_catalog.jsonb null=NO default='[]'::jsonb generated=
+column ai.agent_proposal.conversation_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.agent_proposal.executed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_proposal.expires_at timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column ai.agent_proposal.failure_message text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal.id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal.message_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal.payload jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.agent_proposal.rationale text pg_catalog.text null=NO default=''::text generated=
+column ai.agent_proposal.rejected_reason text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal.revert_status USER-DEFINED ai.agent_proposal_revert_status null=YES default= generated=
+column ai.agent_proposal.reverted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.agent_proposal.reverted_by text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal.risk_tier USER-DEFINED ai.agent_proposal_risk_tier null=NO default='medium'::ai.agent_proposal_risk_tier generated=
+column ai.agent_proposal.status USER-DEFINED ai.agent_proposal_status null=NO default='pending'::ai.agent_proposal_status generated=
+column ai.agent_proposal.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.agent_proposal.user_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal_revert_step.error_message text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal_revert_step.kind USER-DEFINED ai.agent_proposal_step_kind null=NO default= generated=
+column ai.agent_proposal_revert_step.proposal_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal_revert_step.reverted_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.agent_proposal_revert_step.step_index integer pg_catalog.int4 null=NO default= generated=
+column ai.agent_proposal_step.created_file_id text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal_step.error_message text pg_catalog.text null=YES default= generated=
+column ai.agent_proposal_step.executed_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.agent_proposal_step.kind USER-DEFINED ai.agent_proposal_step_kind null=NO default= generated=
+column ai.agent_proposal_step.output jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.agent_proposal_step.proposal_id text pg_catalog.text null=NO default= generated=
+column ai.agent_proposal_step.recovery jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.agent_proposal_step.step_index integer pg_catalog.int4 null=NO default= generated=
+column ai.agent_proposal_step.tool_name text pg_catalog.text null=NO default= generated=
+column ai.conversation.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.conversation.id text pg_catalog.text null=NO default= generated=
+column ai.conversation.surface USER-DEFINED ai.ai_surface null=YES default= generated=
+column ai.conversation.title text pg_catalog.text null=NO default='New conversation'::text generated=
+column ai.conversation.total_input_tokens integer pg_catalog.int4 null=NO default=0 generated=
+column ai.conversation.total_output_tokens integer pg_catalog.int4 null=NO default=0 generated=
+column ai.conversation.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.conversation.user_id text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer.audience USER-DEFINED ai.mcp_peer_audience null=NO default='admin'::ai.mcp_peer_audience generated=
+column ai.mcp_peer.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.mcp_peer.id text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer.label text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer.last_test_outcome text pg_catalog.text null=YES default= generated=
+column ai.mcp_peer.last_tested_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.mcp_peer.max_argument_bytes integer pg_catalog.int4 null=YES default= generated=
+column ai.mcp_peer.private_destinations jsonb pg_catalog.jsonb null=NO default='[]'::jsonb generated=
+column ai.mcp_peer.revoked_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.mcp_peer.secret_ref text pg_catalog.text null=YES default= generated=
+column ai.mcp_peer.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.mcp_peer.updated_by text pg_catalog.text null=YES default= generated=
+column ai.mcp_peer.url text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer_tool.activated_fingerprint text pg_catalog.text null=YES default= generated=
+column ai.mcp_peer_tool.argument_fields jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.mcp_peer_tool.description text pg_catalog.text null=NO default=''::text generated=
+column ai.mcp_peer_tool.discovered_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.mcp_peer_tool.discovered_fingerprint text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer_tool.hints jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column ai.mcp_peer_tool.input_schema jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.mcp_peer_tool.mutates boolean pg_catalog.bool null=NO default=true generated=
+column ai.mcp_peer_tool.peer_id text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer_tool.remote_name text pg_catalog.text null=NO default= generated=
+column ai.mcp_peer_tool.reversibility USER-DEFINED ai.external_reversibility null=NO default='unknown'::ai.external_reversibility generated=
+column ai.mcp_peer_tool.reviewed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.mcp_peer_tool.reviewed_by text pg_catalog.text null=YES default= generated=
+column ai.message.content text pg_catalog.text null=NO default= generated=
+column ai.message.conversation_id text pg_catalog.text null=NO default= generated=
+column ai.message.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.message.id text pg_catalog.text null=NO default= generated=
+column ai.message.parts jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.message.role USER-DEFINED ai.message_role null=NO default= generated=
+column ai.message.route text pg_catalog.text null=YES default= generated=
+column ai.model_call.attempt_index integer pg_catalog.int4 null=NO default=0 generated=
+column ai.model_call.conversation_id text pg_catalog.text null=NO default= generated=
+column ai.model_call.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.model_call.duration_ms integer pg_catalog.int4 null=YES default= generated=
+column ai.model_call.id text pg_catalog.text null=NO default= generated=
+column ai.model_call.input_tokens integer pg_catalog.int4 null=NO default=0 generated=
+column ai.model_call.message_id text pg_catalog.text null=NO default= generated=
+column ai.model_call.model_id text pg_catalog.text null=YES default= generated=
+column ai.model_call.outcome text pg_catalog.text null=NO default='ok'::text generated=
+column ai.model_call.output_tokens integer pg_catalog.int4 null=NO default=0 generated=
+column ai.model_call.provider_id text pg_catalog.text null=YES default= generated=
+column ai.model_call.request jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.model_call.response jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.model_call.start_offset_ms integer pg_catalog.int4 null=YES default= generated=
+column ai.model_call.step_index integer pg_catalog.int4 null=NO default= generated=
+column ai.model_call.surface USER-DEFINED ai.ai_surface null=YES default= generated=
+column ai.provider_connection.api_key_ciphertext text pg_catalog.text null=YES default= generated=
+column ai.provider_connection.enabled boolean pg_catalog.bool null=NO default=false generated=
+column ai.provider_connection.is_default boolean pg_catalog.bool null=NO default=false generated=
+column ai.provider_connection.model_id text pg_catalog.text null=NO default= generated=
+column ai.provider_connection.provider USER-DEFINED ai.ai_provider null=NO default= generated=
+column ai.provider_connection.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.provider_connection.updated_by text pg_catalog.text null=YES default= generated=
+column ai.provider_connection.version integer pg_catalog.int4 null=NO default=1 generated=
+column ai.tool_call.args jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.tool_call.compaction jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.tool_call.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.tool_call.duration_ms integer pg_catalog.int4 null=YES default= generated=
+column ai.tool_call.error_message text pg_catalog.text null=YES default= generated=
+column ai.tool_call.id text pg_catalog.text null=NO default= generated=
+column ai.tool_call.message_id text pg_catalog.text null=NO default= generated=
+column ai.tool_call.model_call_id text pg_catalog.text null=YES default= generated=
+column ai.tool_call.ordinal integer pg_catalog.int4 null=NO default=0 generated=
+column ai.tool_call.result jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.tool_call.start_offset_ms integer pg_catalog.int4 null=YES default= generated=
+column ai.tool_call.status USER-DEFINED ai.tool_call_status null=NO default= generated=
+column ai.tool_call.tool_call_id text pg_catalog.text null=NO default= generated=
+column ai.tool_call.tool_name text pg_catalog.text null=NO default= generated=
+column ai.turn.activations jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.attempts jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.awareness jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.blocks jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.turn.citations jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.conversation_id text pg_catalog.text null=NO default= generated=
+column ai.turn.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column ai.turn.error_kind text pg_catalog.text null=YES default= generated=
+column ai.turn.grounding jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.history jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.turn.message_id text pg_catalog.text null=NO default= generated=
+column ai.turn.outcome text pg_catalog.text null=NO default= generated=
+column ai.turn.profile_version text pg_catalog.text null=NO default= generated=
+column ai.turn.proposal_id text pg_catalog.text null=YES default= generated=
+column ai.turn.redacted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column ai.turn.request_id text pg_catalog.text null=NO default= generated=
+column ai.turn.surface USER-DEFINED ai.ai_surface null=NO default= generated=
+column ai.turn.timings jsonb pg_catalog.jsonb null=NO default= generated=
+column ai.turn.toolset jsonb pg_catalog.jsonb null=YES default= generated=
+column ai.turn.user_id text pg_catalog.text null=NO default= generated=
+column analytics.bot_hits.agent_surface boolean pg_catalog.bool null=NO default=false generated=
+column analytics.bot_hits.category USER-DEFINED analytics.bot_category null=NO default= generated=
+column analytics.bot_hits.family text pg_catalog.text null=NO default= generated=
+column analytics.bot_hits.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.bot_hits.path text pg_catalog.text null=YES default= generated=
+column analytics.bot_hits.route text pg_catalog.text null=YES default= generated=
+column analytics.bot_hits.status integer pg_catalog.int4 null=NO default= generated=
+column analytics.bot_hits.timestamp timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.bot_hits.verification USER-DEFINED analytics.bot_verification null=NO default= generated=
+column analytics.bot_ip_ranges.fetched_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.bot_ip_ranges.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.bot_ip_ranges.prefix text pg_catalog.text null=NO default= generated=
+column analytics.bot_ip_ranges.source USER-DEFINED analytics.bot_range_source null=NO default= generated=
+column analytics.consent_events.action USER-DEFINED analytics.consent_action null=NO default= generated=
+column analytics.consent_events.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.consent_events.tier_after USER-DEFINED analytics.consent_tier null=NO default= generated=
+column analytics.consent_events.tier_before USER-DEFINED analytics.consent_tier null=YES default= generated=
+column analytics.consent_events.timestamp timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.consent_events.ua_hash text pg_catalog.text null=YES default= generated=
+column analytics.consent_events.visitor_id text pg_catalog.text null=NO default= generated=
+column analytics.daily_page_stats.avg_duration_ms integer pg_catalog.int4 null=YES default= generated=
+column analytics.daily_page_stats.bounce_rate integer pg_catalog.int4 null=YES default= generated=
+column analytics.daily_page_stats.date date pg_catalog.date null=NO default= generated=
+column analytics.daily_page_stats.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.daily_page_stats.pageviews integer pg_catalog.int4 null=NO default=0 generated=
+column analytics.daily_page_stats.path text pg_catalog.text null=NO default= generated=
+column analytics.daily_page_stats.unconfirmed_pageviews integer pg_catalog.int4 null=NO default=0 generated=
+column analytics.daily_page_stats.unique_visitors integer pg_catalog.int4 null=NO default=0 generated=
+column analytics.datacenter_ip_ranges.fetched_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.datacenter_ip_ranges.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.datacenter_ip_ranges.prefix text pg_catalog.text null=NO default= generated=
+column analytics.datacenter_ip_ranges.source USER-DEFINED analytics.dc_range_source null=NO default= generated=
+column analytics.events.consent_tier USER-DEFINED analytics.consent_tier null=NO default='necessary'::analytics.consent_tier generated=
+column analytics.events.debug_owner_id text pg_catalog.text null=YES default= generated=
+column analytics.events.event_id text pg_catalog.text null=YES default= generated=
+column analytics.events.event_type USER-DEFINED analytics.event_type null=NO default= generated=
+column analytics.events.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.events.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column analytics.events.path text pg_catalog.text null=NO default= generated=
+column analytics.events.referrer text pg_catalog.text null=YES default= generated=
+column analytics.events.route text pg_catalog.text null=YES default= generated=
+column analytics.events.session_id text pg_catalog.text null=NO default= generated=
+column analytics.events.timestamp timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.events.visitor_id text pg_catalog.text null=NO default= generated=
+column analytics.pairing_codes.admin_user_id text pg_catalog.text null=NO default= generated=
+column analytics.pairing_codes.attempt_count integer pg_catalog.int4 null=NO default=0 generated=
+column analytics.pairing_codes.code text pg_catalog.text null=NO default= generated=
+column analytics.pairing_codes.consumed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column analytics.pairing_codes.consumed_by_session_id text pg_catalog.text null=YES default= generated=
+column analytics.pairing_codes.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.pairing_codes.expires_at timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column analytics.sessions.browser text pg_catalog.text null=YES default= generated=
+column analytics.sessions.consent_tier USER-DEFINED analytics.consent_tier null=NO default='necessary'::analytics.consent_tier generated=
+column analytics.sessions.country character pg_catalog.bpchar null=YES default= generated=
+column analytics.sessions.debug_owner_id text pg_catalog.text null=YES default= generated=
+column analytics.sessions.device text pg_catalog.text null=YES default= generated=
+column analytics.sessions.ended_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column analytics.sessions.entry_path text pg_catalog.text null=NO default= generated=
+column analytics.sessions.exit_path text pg_catalog.text null=YES default= generated=
+column analytics.sessions.human_confirmed_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column analytics.sessions.id text pg_catalog.text null=NO default= generated=
+column analytics.sessions.ip_class USER-DEFINED analytics.ip_class null=YES default= generated=
+column analytics.sessions.page_count integer pg_catalog.int4 null=NO default=0 generated=
+column analytics.sessions.paired_admin_user_id text pg_catalog.text null=YES default= generated=
+column analytics.sessions.paired_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column analytics.sessions.started_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.sessions.visitor_id text pg_catalog.text null=NO default= generated=
+column analytics.user_events.event_id text pg_catalog.text null=YES default= generated=
+column analytics.user_events.event_type USER-DEFINED analytics.event_type null=NO default= generated=
+column analytics.user_events.id integer pg_catalog.int4 null=NO default= generated=
+column analytics.user_events.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column analytics.user_events.path text pg_catalog.text null=NO default= generated=
+column analytics.user_events.route text pg_catalog.text null=NO default= generated=
+column analytics.user_events.surface USER-DEFINED analytics.user_surface null=NO default= generated=
+column analytics.user_events.timestamp timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column analytics.user_events.user_id text pg_catalog.text null=NO default= generated=
+column auth.account.access_token text pg_catalog.text null=YES default= generated=
+column auth.account.access_token_expires_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.account.account_id text pg_catalog.text null=NO default= generated=
+column auth.account.created_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.account.id text pg_catalog.text null=NO default= generated=
+column auth.account.id_token text pg_catalog.text null=YES default= generated=
+column auth.account.password text pg_catalog.text null=YES default= generated=
+column auth.account.provider_id text pg_catalog.text null=NO default= generated=
+column auth.account.refresh_token text pg_catalog.text null=YES default= generated=
+column auth.account.refresh_token_expires_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.account.scope text pg_catalog.text null=YES default= generated=
+column auth.account.updated_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.account.user_id text pg_catalog.text null=NO default= generated=
+column auth.grant.granted_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column auth.grant.granted_by text pg_catalog.text null=YES default= generated=
+column auth.grant.granted_by_attribution USER-DEFINED auth.actor_attribution null=NO default='known'::auth.actor_attribution generated=
+column auth.grant.id text pg_catalog.text null=NO default= generated=
+column auth.grant.kind USER-DEFINED auth.grant_kind null=NO default= generated=
+column auth.grant.notified_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column auth.grant.revoked_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column auth.grant.revoked_by text pg_catalog.text null=YES default= generated=
+column auth.grant.revoked_by_attribution USER-DEFINED auth.actor_attribution null=YES default= generated=
+column auth.grant.user_id text pg_catalog.text null=NO default= generated=
+column auth.grant_request.id text pg_catalog.text null=NO default= generated=
+column auth.grant_request.kind USER-DEFINED auth.grant_kind null=NO default= generated=
+column auth.grant_request.message text pg_catalog.text null=YES default= generated=
+column auth.grant_request.requested_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column auth.grant_request.resolved_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column auth.grant_request.resolved_by text pg_catalog.text null=YES default= generated=
+column auth.grant_request.resolved_by_attribution USER-DEFINED auth.actor_attribution null=YES default= generated=
+column auth.grant_request.status USER-DEFINED auth.grant_request_status null=NO default='pending'::auth.grant_request_status generated=
+column auth.grant_request.user_id text pg_catalog.text null=NO default= generated=
+column auth.jwks.alg text pg_catalog.text null=YES default= generated=
+column auth.jwks.created_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.jwks.crv text pg_catalog.text null=YES default= generated=
+column auth.jwks.expires_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.jwks.id text pg_catalog.text null=NO default= generated=
+column auth.jwks.private_key text pg_catalog.text null=NO default= generated=
+column auth.jwks.public_key text pg_catalog.text null=NO default= generated=
+column auth.oauth_access_token.authorization_code_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_access_token.client_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_access_token.confirmation jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_access_token.created_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_access_token.expires_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_access_token.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_access_token.reference_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_access_token.refresh_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_access_token.requested_user_info_claims ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_access_token.resources ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_access_token.revoked timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_access_token.scopes ARRAY pg_catalog._text null=NO default= generated=
+column auth.oauth_access_token.session_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_access_token.token text pg_catalog.text null=NO default= generated=
+column auth.oauth_access_token.user_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.application_type text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.backchannel_logout_session_required boolean pg_catalog.bool null=YES default= generated=
+column auth.oauth_client.backchannel_logout_uri text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.client_credentials_scopes ARRAY pg_catalog._text null=YES default='{}'::text[] generated=
+column auth.oauth_client.client_discovery_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.client_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_client.client_secret text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.contacts ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_client.created_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_client.disabled boolean pg_catalog.bool null=YES default=false generated=
+column auth.oauth_client.dpop_bound_access_tokens boolean pg_catalog.bool null=YES default=false generated=
+column auth.oauth_client.enable_end_session boolean pg_catalog.bool null=YES default= generated=
+column auth.oauth_client.grant_types ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_client.icon text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_client.jwks text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.jwks_uri text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_client.name text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.policy text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.post_logout_redirect_uris ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_client.redirect_uris ARRAY pg_catalog._text null=NO default= generated=
+column auth.oauth_client.reference_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.require_pkce boolean pg_catalog.bool null=YES default= generated=
+column auth.oauth_client.response_types ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_client.scopes ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_client.skip_consent boolean pg_catalog.bool null=YES default= generated=
+column auth.oauth_client.software_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.software_statement text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.software_version text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.subject_type text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.token_endpoint_auth_method text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.tos text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.updated_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_client.uri text pg_catalog.text null=YES default= generated=
+column auth.oauth_client.user_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_client_assertion.expires_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_client_assertion.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_client_resource.client_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_client_resource.created_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_client_resource.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_client_resource.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_client_resource.resource_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_consent.client_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_consent.created_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_consent.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_consent.reference_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_consent.requested_user_info_claims ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_consent.resources ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_consent.scopes ARRAY pg_catalog._text null=NO default= generated=
+column auth.oauth_consent.updated_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_consent.user_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_refresh_token.auth_time timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_refresh_token.authorization_code_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_refresh_token.client_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_refresh_token.confirmation jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_refresh_token.created_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_refresh_token.expires_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.oauth_refresh_token.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_refresh_token.reference_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_refresh_token.requested_user_info_claims ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_refresh_token.resources ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_refresh_token.revoked timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_refresh_token.rotated_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_refresh_token.rotation_replay_expires_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_refresh_token.rotation_replay_response text pg_catalog.text null=YES default= generated=
+column auth.oauth_refresh_token.scopes ARRAY pg_catalog._text null=NO default= generated=
+column auth.oauth_refresh_token.session_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_refresh_token.token text pg_catalog.text null=NO default= generated=
+column auth.oauth_refresh_token.user_id text pg_catalog.text null=NO default= generated=
+column auth.oauth_resource.access_token_ttl integer pg_catalog.int4 null=YES default= generated=
+column auth.oauth_resource.allowed_scopes ARRAY pg_catalog._text null=YES default= generated=
+column auth.oauth_resource.created_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.oauth_resource.custom_claims jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_resource.disabled boolean pg_catalog.bool null=YES default=false generated=
+column auth.oauth_resource.dpop_bound_access_tokens_required boolean pg_catalog.bool null=YES default=false generated=
+column auth.oauth_resource.id text pg_catalog.text null=NO default= generated=
+column auth.oauth_resource.identifier text pg_catalog.text null=NO default= generated=
+column auth.oauth_resource.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column auth.oauth_resource.name text pg_catalog.text null=NO default= generated=
+column auth.oauth_resource.policy_version integer pg_catalog.int4 null=YES default=1 generated=
+column auth.oauth_resource.refresh_token_ttl integer pg_catalog.int4 null=YES default= generated=
+column auth.oauth_resource.signing_algorithm text pg_catalog.text null=YES default= generated=
+column auth.oauth_resource.signing_key_id text pg_catalog.text null=YES default= generated=
+column auth.oauth_resource.updated_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.passkey.aaguid text pg_catalog.text null=YES default= generated=
+column auth.passkey.backed_up boolean pg_catalog.bool null=NO default= generated=
+column auth.passkey.counter integer pg_catalog.int4 null=NO default= generated=
+column auth.passkey.created_at timestamp without time zone pg_catalog.timestamp null=YES default=now() generated=
+column auth.passkey.credential_id text pg_catalog.text null=NO default= generated=
+column auth.passkey.device_type text pg_catalog.text null=NO default= generated=
+column auth.passkey.id text pg_catalog.text null=NO default= generated=
+column auth.passkey.last_used_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column auth.passkey.name text pg_catalog.text null=YES default= generated=
+column auth.passkey.public_key text pg_catalog.text null=NO default= generated=
+column auth.passkey.transports text pg_catalog.text null=YES default= generated=
+column auth.passkey.user_id text pg_catalog.text null=NO default= generated=
+column auth.session.created_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.session.expires_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.session.id text pg_catalog.text null=NO default= generated=
+column auth.session.ip_address text pg_catalog.text null=YES default= generated=
+column auth.session.token text pg_catalog.text null=NO default= generated=
+column auth.session.updated_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.session.user_agent text pg_catalog.text null=YES default= generated=
+column auth.session.user_id text pg_catalog.text null=NO default= generated=
+column auth.two_factor.backup_codes text pg_catalog.text null=NO default= generated=
+column auth.two_factor.failed_verification_count integer pg_catalog.int4 null=YES default=0 generated=
+column auth.two_factor.id text pg_catalog.text null=NO default= generated=
+column auth.two_factor.locked_until timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.two_factor.secret text pg_catalog.text null=NO default= generated=
+column auth.two_factor.user_id text pg_catalog.text null=NO default= generated=
+column auth.two_factor.verified boolean pg_catalog.bool null=NO default=false generated=
+column auth.user.ban_reason text pg_catalog.text null=YES default= generated=
+column auth.user.banned boolean pg_catalog.bool null=YES default=false generated=
+column auth.user.banned_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.user.created_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.user.email text pg_catalog.text null=NO default= generated=
+column auth.user.email_verified boolean pg_catalog.bool null=NO default=false generated=
+column auth.user.id text pg_catalog.text null=NO default= generated=
+column auth.user.image text pg_catalog.text null=YES default= generated=
+column auth.user.name text pg_catalog.text null=NO default= generated=
+column auth.user.two_factor_enabled boolean pg_catalog.bool null=YES default=false generated=
+column auth.user.updated_at timestamp without time zone pg_catalog.timestamp null=NO default=now() generated=
+column auth.verification.created_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.verification.expires_at timestamp without time zone pg_catalog.timestamp null=NO default= generated=
+column auth.verification.id text pg_catalog.text null=NO default= generated=
+column auth.verification.identifier text pg_catalog.text null=NO default= generated=
+column auth.verification.updated_at timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column auth.verification.value text pg_catalog.text null=NO default= generated=
+column blog.asset.alt_text text pg_catalog.text null=YES default= generated=
+column blog.asset.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.asset.file_name text pg_catalog.text null=NO default= generated=
+column blog.asset.file_size integer pg_catalog.int4 null=NO default= generated=
+column blog.asset.folder_id text pg_catalog.text null=YES default= generated=
+column blog.asset.height integer pg_catalog.int4 null=YES default= generated=
+column blog.asset.id text pg_catalog.text null=NO default= generated=
+column blog.asset.mime_type text pg_catalog.text null=NO default= generated=
+column blog.asset.storage_key text pg_catalog.text null=NO default= generated=
+column blog.asset.uploader_id text pg_catalog.text null=YES default= generated=
+column blog.asset.width integer pg_catalog.int4 null=YES default= generated=
+column blog.asset_folder.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.asset_folder.id text pg_catalog.text null=NO default= generated=
+column blog.asset_folder.name text pg_catalog.text null=NO default='New Folder'::text generated=
+column blog.asset_folder.parent_id text pg_catalog.text null=YES default= generated=
+column blog.asset_folder.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.asset_folder.user_id text pg_catalog.text null=NO default= generated=
+column blog.comment.author_id text pg_catalog.text null=NO default= generated=
+column blog.comment.body text pg_catalog.text null=NO default= generated=
+column blog.comment.client_nonce text pg_catalog.text null=NO default= generated=
+column blog.comment.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.comment.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column blog.comment.edited_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column blog.comment.hidden_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column blog.comment.hidden_by text pg_catalog.text null=YES default= generated=
+column blog.comment.hidden_reason text pg_catalog.text null=YES default= generated=
+column blog.comment.id text pg_catalog.text null=NO default= generated=
+column blog.comment.locale text pg_catalog.text null=NO default= generated=
+column blog.comment.post_id text pg_catalog.text null=NO default= generated=
+column blog.comment.status USER-DEFINED blog.comment_status null=NO default='visible'::blog.comment_status generated=
+column blog.domain.color integer pg_catalog.int4 null=YES default= generated=
+column blog.domain.description text pg_catalog.text null=YES default= generated=
+column blog.domain.description_i18n jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column blog.domain.icon text pg_catalog.text null=YES default= generated=
+column blog.domain.id text pg_catalog.text null=NO default= generated=
+column blog.domain.name text pg_catalog.text null=NO default= generated=
+column blog.domain.name_i18n jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column blog.domain.slug text pg_catalog.text null=NO default= generated=
+column blog.post.author_attribution USER-DEFINED auth.actor_attribution null=NO default='known'::auth.actor_attribution generated=
+column blog.post.author_id text pg_catalog.text null=YES default= generated=
+column blog.post.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.post.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column blog.post.domain_id text pg_catalog.text null=YES default= generated=
+column blog.post.folder_id text pg_catalog.text null=YES default= generated=
+column blog.post.id text pg_catalog.text null=NO default= generated=
+column blog.post.published_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column blog.post.slug text pg_catalog.text null=NO default= generated=
+column blog.post.source_path text pg_catalog.text null=YES default= generated=
+column blog.post.status USER-DEFINED blog.post_status null=NO default='draft'::blog.post_status generated=
+column blog.post.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.post_asset.asset_id text pg_catalog.text null=NO default= generated=
+column blog.post_asset.post_id text pg_catalog.text null=NO default= generated=
+column blog.post_folder.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.post_folder.id text pg_catalog.text null=NO default= generated=
+column blog.post_folder.name text pg_catalog.text null=NO default='New Folder'::text generated=
+column blog.post_folder.parent_id text pg_catalog.text null=YES default= generated=
+column blog.post_folder.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.post_folder.user_id text pg_catalog.text null=NO default= generated=
+column blog.post_tag.post_id text pg_catalog.text null=NO default= generated=
+column blog.post_tag.tag_id text pg_catalog.text null=NO default= generated=
+column blog.published_revision.locale text pg_catalog.text null=NO default= generated=
+column blog.published_revision.post_id text pg_catalog.text null=NO default= generated=
+column blog.published_revision.revision_id text pg_catalog.text null=NO default= generated=
+column blog.revision.author_attribution USER-DEFINED auth.actor_attribution null=NO default='known'::auth.actor_attribution generated=
+column blog.revision.author_id text pg_catalog.text null=YES default= generated=
+column blog.revision.content_hash text pg_catalog.text null=NO default= generated=
+column blog.revision.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column blog.revision.embed_descriptors jsonb pg_catalog.jsonb null=YES default= generated=
+column blog.revision.id text pg_catalog.text null=NO default= generated=
+column blog.revision.locale text pg_catalog.text null=NO default='en'::text generated=
+column blog.revision.markdown text pg_catalog.text null=NO default= generated=
+column blog.revision.post_id text pg_catalog.text null=NO default= generated=
+column blog.revision.rendered_html text pg_catalog.text null=YES default= generated=
+column blog.revision.revision_number integer pg_catalog.int4 null=NO default= generated=
+column blog.revision.search_vector tsvector pg_catalog.tsvector null=YES default= generated=
+column blog.revision.source_content_hash text pg_catalog.text null=YES default= generated=
+column blog.revision.summary text pg_catalog.text null=YES default= generated=
+column blog.revision.title text pg_catalog.text null=NO default= generated=
+column blog.revision.translated_by text pg_catalog.text null=YES default= generated=
+column blog.tag.color integer pg_catalog.int4 null=YES default= generated=
+column blog.tag.glyph text pg_catalog.text null=YES default= generated=
+column blog.tag.icon text pg_catalog.text null=YES default= generated=
+column blog.tag.id text pg_catalog.text null=NO default= generated=
+column blog.tag.name text pg_catalog.text null=NO default= generated=
+column blog.tag.name_i18n jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column blog.tag.slug text pg_catalog.text null=NO default= generated=
+column dbops.operation.actor_email text pg_catalog.text null=NO default= generated=
+column dbops.operation.actor_id text pg_catalog.text null=NO default= generated=
+column dbops.operation.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column dbops.operation.dev_branch_id text pg_catalog.text null=NO default= generated=
+column dbops.operation.error jsonb pg_catalog.jsonb null=YES default= generated=
+column dbops.operation.finished_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column dbops.operation.id text pg_catalog.text null=NO default= generated=
+column dbops.operation.idempotency_key text pg_catalog.text null=YES default= generated=
+column dbops.operation.kind USER-DEFINED dbops.dbops_operation_kind null=NO default='reset_from_parent'::dbops.dbops_operation_kind generated=
+column dbops.operation.lease_expires_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column dbops.operation.neon_op_statuses jsonb pg_catalog.jsonb null=YES default= generated=
+column dbops.operation.neon_operation_ids ARRAY pg_catalog._text null=NO default='{}'::text[] generated=
+column dbops.operation.parent_branch_id text pg_catalog.text null=NO default= generated=
+column dbops.operation.status USER-DEFINED dbops.dbops_operation_status null=NO default='running'::dbops.dbops_operation_status generated=
+column dbops.operation.trigger USER-DEFINED dbops.dbops_operation_trigger null=NO default= generated=
+column dbops.operation.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.file.ai_context boolean pg_catalog.bool null=NO default=false generated=
+column desk.file.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.file.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column desk.file.folder_id text pg_catalog.text null=YES default= generated=
+column desk.file.id text pg_catalog.text null=NO default= generated=
+column desk.file.name text pg_catalog.text null=NO default='Untitled'::text generated=
+column desk.file.origin_tool_call_id text pg_catalog.text null=YES default= generated=
+column desk.file.type USER-DEFINED desk.file_type null=NO default= generated=
+column desk.file.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.file.user_id text pg_catalog.text null=NO default= generated=
+column desk.file_revision.cells jsonb pg_catalog.jsonb null=YES default= generated=
+column desk.file_revision.column_meta jsonb pg_catalog.jsonb null=YES default= generated=
+column desk.file_revision.content text pg_catalog.text null=YES default= generated=
+column desk.file_revision.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.file_revision.document jsonb pg_catalog.jsonb null=YES default= generated=
+column desk.file_revision.file_id text pg_catalog.text null=NO default= generated=
+column desk.file_revision.file_type USER-DEFINED desk.file_type null=NO default= generated=
+column desk.file_revision.id text pg_catalog.text null=NO default= generated=
+column desk.file_revision.reason USER-DEFINED desk.revision_reason null=NO default= generated=
+column desk.file_revision.source USER-DEFINED desk.revision_source null=NO default='user'::desk.revision_source generated=
+column desk.file_revision.user_id text pg_catalog.text null=NO default= generated=
+column desk.folder.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.folder.id text pg_catalog.text null=NO default= generated=
+column desk.folder.name text pg_catalog.text null=NO default='New Folder'::text generated=
+column desk.folder.parent_id text pg_catalog.text null=YES default= generated=
+column desk.folder.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.folder.user_id text pg_catalog.text null=NO default= generated=
+column desk.markdown.content text pg_catalog.text null=NO default=''::text generated=
+column desk.markdown.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.markdown.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column desk.markdown.file_id text pg_catalog.text null=NO default= generated=
+column desk.markdown.id text pg_catalog.text null=NO default= generated=
+column desk.markdown.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.markdown.user_id text pg_catalog.text null=NO default= generated=
+column desk.markdown.version integer pg_catalog.int4 null=NO default=0 generated=
+column desk.record.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.record.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column desk.record.document jsonb pg_catalog.jsonb null=NO default= generated=
+column desk.record.file_id text pg_catalog.text null=NO default= generated=
+column desk.record.id text pg_catalog.text null=NO default= generated=
+column desk.record.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.record.user_id text pg_catalog.text null=NO default= generated=
+column desk.record.version integer pg_catalog.int4 null=NO default=0 generated=
+column desk.spreadsheet.cells jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column desk.spreadsheet.column_meta jsonb pg_catalog.jsonb null=YES default= generated=
+column desk.spreadsheet.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.spreadsheet.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column desk.spreadsheet.file_id text pg_catalog.text null=NO default= generated=
+column desk.spreadsheet.id text pg_catalog.text null=NO default= generated=
+column desk.spreadsheet.name text pg_catalog.text null=NO default='Untitled'::text generated=
+column desk.spreadsheet.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.spreadsheet.user_id text pg_catalog.text null=NO default= generated=
+column desk.spreadsheet.version integer pg_catalog.int4 null=NO default=0 generated=
+column desk.theme.active_preset_id text pg_catalog.text null=YES default= generated=
+column desk.theme.type_styles jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column desk.theme.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.theme.user_id text pg_catalog.text null=NO default= generated=
+column desk.theme.workspace jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column desk.theme_preset.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.theme_preset.id text pg_catalog.text null=NO default= generated=
+column desk.theme_preset.name text pg_catalog.text null=NO default= generated=
+column desk.theme_preset.type_styles jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column desk.theme_preset.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.theme_preset.user_id text pg_catalog.text null=NO default= generated=
+column desk.theme_preset.workspace jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column desk.workspace.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.workspace.id text pg_catalog.text null=NO default= generated=
+column desk.workspace.layout jsonb pg_catalog.jsonb null=NO default= generated=
+column desk.workspace.name text pg_catalog.text null=NO default= generated=
+column desk.workspace.sort_order smallint pg_catalog.int2 null=NO default= generated=
+column desk.workspace.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.workspace.user_id text pg_catalog.text null=NO default= generated=
+column desk.workspace_active.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column desk.workspace_active.user_id text pg_catalog.text null=NO default= generated=
+column desk.workspace_active.workspace_id text pg_catalog.text null=NO default= generated=
+column feedback.development.approved_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column feedback.development.approved_by text pg_catalog.text null=NO default= generated=
+column feedback.development.attempt integer pg_catalog.int4 null=NO default= generated=
+column feedback.development.branch text pg_catalog.text null=NO default= generated=
+column feedback.development.feedback_id text pg_catalog.text null=NO default= generated=
+column feedback.development.include_submitter_text boolean pg_catalog.bool null=NO default=false generated=
+column feedback.development.receipt jsonb pg_catalog.jsonb null=YES default= generated=
+column feedback.development.release_approved_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column feedback.development.release_approved_by text pg_catalog.text null=YES default= generated=
+column feedback.development.release_approved_sha text pg_catalog.text null=YES default= generated=
+column feedback.development.release_verification USER-DEFINED feedback.feedback_release_verification null=YES default= generated=
+column feedback.development.released_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column feedback.development.released_sha text pg_catalog.text null=YES default= generated=
+column feedback.development.report jsonb pg_catalog.jsonb null=YES default= generated=
+column feedback.development.report_revision integer pg_catalog.int4 null=NO default=0 generated=
+column feedback.development.reported_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column feedback.development.reported_sha text pg_catalog.text null=YES default= generated=
+column feedback.development.running_sha_at_release text pg_catalog.text null=YES default= generated=
+column feedback.development.scope text pg_catalog.text null=NO default= generated=
+column feedback.development.withdrawn_release_sha text pg_catalog.text null=YES default= generated=
+column feedback.feedback.app_version text pg_catalog.text null=YES default= generated=
+column feedback.feedback.body text pg_catalog.text null=NO default= generated=
+column feedback.feedback.category USER-DEFINED feedback.feedback_category null=NO default='general'::feedback.feedback_category generated=
+column feedback.feedback.close_reason USER-DEFINED feedback.feedback_close_reason null=YES default= generated=
+column feedback.feedback.contact_email text pg_catalog.text null=YES default= generated=
+column feedback.feedback.development_attempts integer pg_catalog.int4 null=NO default=0 generated=
+column feedback.feedback.duplicate_of text pg_catalog.text null=YES default= generated=
+column feedback.feedback.erased_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column feedback.feedback.error_id text pg_catalog.text null=YES default= generated=
+column feedback.feedback.id text pg_catalog.text null=NO default= generated=
+column feedback.feedback.nonce text pg_catalog.text null=NO default= generated=
+column feedback.feedback.page_of_origin text pg_catalog.text null=NO default=''::text generated=
+column feedback.feedback.rating smallint pg_catalog.int2 null=YES default= generated=
+column feedback.feedback.route_id text pg_catalog.text null=YES default= generated=
+column feedback.feedback.session_id text pg_catalog.text null=YES default= generated=
+column feedback.feedback.status USER-DEFINED feedback.feedback_status null=NO default='received'::feedback.feedback_status generated=
+column feedback.feedback.status_changed_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column feedback.feedback.subject text pg_catalog.text null=NO default= generated=
+column feedback.feedback.submitted_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column feedback.feedback.triage_note text pg_catalog.text null=YES default= generated=
+column feedback.feedback.user_id text pg_catalog.text null=YES default= generated=
+column image.ai_proposal.confidence jsonb pg_catalog.jsonb null=NO default= generated=
+column image.ai_proposal.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column image.ai_proposal.duration_ms integer pg_catalog.int4 null=YES default= generated=
+column image.ai_proposal.id text pg_catalog.text null=NO default= generated=
+column image.ai_proposal.image_id text pg_catalog.text null=NO default= generated=
+column image.ai_proposal.input_tokens integer pg_catalog.int4 null=YES default= generated=
+column image.ai_proposal.model_id text pg_catalog.text null=NO default= generated=
+column image.ai_proposal.output_tokens integer pg_catalog.int4 null=YES default= generated=
+column image.ai_proposal.provider_id text pg_catalog.text null=NO default= generated=
+column image.ai_proposal.raw_proposal jsonb pg_catalog.jsonb null=NO default= generated=
+column image.ai_proposal.reasoning_tokens integer pg_catalog.int4 null=YES default= generated=
+column image.asset.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column image.asset.file_size integer pg_catalog.int4 null=NO default= generated=
+column image.asset.height integer pg_catalog.int4 null=YES default= generated=
+column image.asset.id text pg_catalog.text null=NO default= generated=
+column image.asset.mime_type text pg_catalog.text null=NO default= generated=
+column image.asset.storage_key text pg_catalog.text null=NO default= generated=
+column image.asset.user_id text pg_catalog.text null=NO default= generated=
+column image.asset.width integer pg_catalog.int4 null=YES default= generated=
+column image.metadata.alt_text text pg_catalog.text null=NO default= generated=
+column image.metadata.approved_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column image.metadata.approved_by text pg_catalog.text null=YES default= generated=
+column image.metadata.caption text pg_catalog.text null=NO default=''::text generated=
+column image.metadata.category USER-DEFINED image.image_category null=NO default= generated=
+column image.metadata.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column image.metadata.field_provenance jsonb pg_catalog.jsonb null=NO default= generated=
+column image.metadata.gps_lat double precision pg_catalog.float8 null=YES default= generated=
+column image.metadata.gps_lng double precision pg_catalog.float8 null=YES default= generated=
+column image.metadata.id text pg_catalog.text null=NO default= generated=
+column image.metadata.image_id text pg_catalog.text null=NO default= generated=
+column image.metadata.title text pg_catalog.text null=NO default= generated=
+column image.metadata.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column image.metadata_tag.metadata_id text pg_catalog.text null=NO default= generated=
+column image.metadata_tag.tag_id text pg_catalog.text null=NO default= generated=
+column image.tag.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column image.tag.id text pg_catalog.text null=NO default= generated=
+column image.tag.label text pg_catalog.text null=NO default= generated=
+column jobs.job_claim.claim_token text pg_catalog.text null=NO default= generated=
+column jobs.job_claim.claimed_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column jobs.job_claim.job_slug text pg_catalog.text null=NO default= generated=
+column jobs.job_claim.lease_until timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column jobs.job_execution.duration_ms integer pg_catalog.int4 null=NO default= generated=
+column jobs.job_execution.error_message text pg_catalog.text null=YES default= generated=
+column jobs.job_execution.finished_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column jobs.job_execution.id integer pg_catalog.int4 null=NO default= generated=
+column jobs.job_execution.job_slug text pg_catalog.text null=NO default= generated=
+column jobs.job_execution.result_count integer pg_catalog.int4 null=YES default= generated=
+column jobs.job_execution.started_at timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column jobs.job_execution.status USER-DEFINED jobs.job_execution_status null=NO default= generated=
+column jobs.job_execution.trigger USER-DEFINED jobs.job_trigger null=NO default= generated=
+column mcp.call_log.client_family text pg_catalog.text null=NO default= generated=
+column mcp.call_log.client_key text pg_catalog.text null=YES default= generated=
+column mcp.call_log.client_name text pg_catalog.text null=YES default= generated=
+column mcp.call_log.client_version text pg_catalog.text null=YES default= generated=
+column mcp.call_log.dispatch_ms integer pg_catalog.int4 null=YES default= generated=
+column mcp.call_log.gate_ms integer pg_catalog.int4 null=NO default= generated=
+column mcp.call_log.id integer pg_catalog.int4 null=NO default= generated=
+column mcp.call_log.method USER-DEFINED mcp.mcp_method null=YES default= generated=
+column mcp.call_log.observed_count integer pg_catalog.int4 null=NO default=1 generated=
+column mcp.call_log.outcome USER-DEFINED mcp.mcp_call_outcome null=NO default= generated=
+column mcp.call_log.query_text text pg_catalog.text null=YES default= generated=
+column mcp.call_log.rc_headers boolean pg_catalog.bool null=NO default=false generated=
+column mcp.call_log.registry_digest text pg_catalog.text null=NO default= generated=
+column mcp.call_log.requested_protocol_version text pg_catalog.text null=YES default= generated=
+column mcp.call_log.response_text text pg_catalog.text null=YES default= generated=
+column mcp.call_log.served_protocol_version text pg_catalog.text null=YES default= generated=
+column mcp.call_log.stage USER-DEFINED mcp.mcp_call_stage null=NO default= generated=
+column mcp.call_log.started_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column mcp.call_log.subject text pg_catalog.text null=YES default= generated=
+column mcp.call_log.surface USER-DEFINED mcp.mcp_surface null=NO default= generated=
+column mcp.call_log.tool_name text pg_catalog.text null=YES default= generated=
+column mcp.call_log.total_ms integer pg_catalog.int4 null=NO default= generated=
+column mcp.call_log.trace_id text pg_catalog.text null=YES default= generated=
+column mcp.call_log.traffic USER-DEFINED mcp.mcp_traffic null=NO default= generated=
+column mcp.call_log.workspace text pg_catalog.text null=YES default= generated=
+column mcp.demo_state.color text pg_catalog.text null=NO default='blue'::text generated=
+column mcp.demo_state.id text pg_catalog.text null=NO default='singleton'::text generated=
+column mcp.demo_state.message text pg_catalog.text null=NO default='Hello, Velociraptor.'::text generated=
+column mcp.demo_state.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column mcp.demo_state.updated_by text pg_catalog.text null=YES default= generated=
+column mcp.demo_state.version integer pg_catalog.int4 null=NO default=1 generated=
+column name_check.source_connection.api_base text pg_catalog.text null=YES default= generated=
+column name_check.source_connection.client_id text pg_catalog.text null=YES default= generated=
+column name_check.source_connection.enabled boolean pg_catalog.bool null=NO default=false generated=
+column name_check.source_connection.secret_ciphertext text pg_catalog.text null=YES default= generated=
+column name_check.source_connection.token_url text pg_catalog.text null=YES default= generated=
+column name_check.source_connection.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column name_check.source_connection.updated_by text pg_catalog.text null=YES default= generated=
+column name_check.source_connection.vendor USER-DEFINED name_check.name_source_vendor null=NO default= generated=
+column name_check.source_connection.version integer pg_catalog.int4 null=NO default=1 generated=
+column notifications.notification_deliveries.attempted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notification_deliveries.attempts integer pg_catalog.int4 null=NO default=0 generated=
+column notifications.notification_deliveries.body_override text pg_catalog.text null=YES default= generated=
+column notifications.notification_deliveries.channel USER-DEFINED notifications.notification_channel null=NO default= generated=
+column notifications.notification_deliveries.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.notification_deliveries.error_code text pg_catalog.text null=YES default= generated=
+column notifications.notification_deliveries.error_message text pg_catalog.text null=YES default= generated=
+column notifications.notification_deliveries.id text pg_catalog.text null=NO default= generated=
+column notifications.notification_deliveries.next_attempt_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.notification_deliveries.notification_id text pg_catalog.text null=NO default= generated=
+column notifications.notification_deliveries.provider_message_id text pg_catalog.text null=YES default= generated=
+column notifications.notification_deliveries.sent_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notification_deliveries.status USER-DEFINED notifications.delivery_status null=NO default='pending'::notifications.delivery_status generated=
+column notifications.notification_settings.digest_frequency USER-DEFINED notifications.digest_frequency null=NO default='instant'::notifications.digest_frequency generated=
+column notifications.notification_settings.discord_comment boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.discord_mention boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.discord_security boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.discord_system boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.email_comment boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.email_follow boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.email_mention boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.email_security boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.email_success boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.email_system boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.last_digest_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notification_settings.muted_until timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notification_settings.push_comment boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.push_mention boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.push_security boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.push_system boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.quiet_end text pg_catalog.text null=YES default= generated=
+column notifications.notification_settings.quiet_start text pg_catalog.text null=YES default= generated=
+column notifications.notification_settings.telegram_comment boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.telegram_mention boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.telegram_security boolean pg_catalog.bool null=NO default=true generated=
+column notifications.notification_settings.telegram_system boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notification_settings.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.notification_settings.user_id text pg_catalog.text null=NO default= generated=
+column notifications.notifications.action_url text pg_catalog.text null=YES default= generated=
+column notifications.notifications.actor_id text pg_catalog.text null=YES default= generated=
+column notifications.notifications.archived_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notifications.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.notifications.id text pg_catalog.text null=NO default= generated=
+column notifications.notifications.is_read boolean pg_catalog.bool null=NO default=false generated=
+column notifications.notifications.message_key text pg_catalog.text null=NO default= generated=
+column notifications.notifications.message_params jsonb pg_catalog.jsonb null=NO default='{}'::jsonb generated=
+column notifications.notifications.read_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.notifications.type USER-DEFINED notifications.notification_type null=NO default= generated=
+column notifications.notifications.user_id text pg_catalog.text null=NO default= generated=
+column notifications.push_subscriptions.auth text pg_catalog.text null=NO default= generated=
+column notifications.push_subscriptions.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.push_subscriptions.endpoint text pg_catalog.text null=NO default= generated=
+column notifications.push_subscriptions.id text pg_catalog.text null=NO default= generated=
+column notifications.push_subscriptions.last_used_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.push_subscriptions.p256dh text pg_catalog.text null=NO default= generated=
+column notifications.push_subscriptions.user_agent text pg_catalog.text null=YES default= generated=
+column notifications.push_subscriptions.user_id text pg_catalog.text null=NO default= generated=
+column notifications.telegram_verification_tokens.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.telegram_verification_tokens.expires_at timestamp with time zone pg_catalog.timestamptz null=NO default= generated=
+column notifications.telegram_verification_tokens.id text pg_catalog.text null=NO default= generated=
+column notifications.telegram_verification_tokens.token text pg_catalog.text null=NO default= generated=
+column notifications.telegram_verification_tokens.used_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column notifications.telegram_verification_tokens.user_id text pg_catalog.text null=NO default= generated=
+column notifications.user_discord_accounts.discord_user_id text pg_catalog.text null=NO default= generated=
+column notifications.user_discord_accounts.discord_username text pg_catalog.text null=YES default= generated=
+column notifications.user_discord_accounts.id text pg_catalog.text null=NO default= generated=
+column notifications.user_discord_accounts.is_active boolean pg_catalog.bool null=NO default=true generated=
+column notifications.user_discord_accounts.linked_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.user_discord_accounts.user_id text pg_catalog.text null=NO default= generated=
+column notifications.user_telegram_accounts.id text pg_catalog.text null=NO default= generated=
+column notifications.user_telegram_accounts.is_active boolean pg_catalog.bool null=NO default=true generated=
+column notifications.user_telegram_accounts.linked_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column notifications.user_telegram_accounts.telegram_chat_id text pg_catalog.text null=NO default= generated=
+column notifications.user_telegram_accounts.telegram_username text pg_catalog.text null=YES default= generated=
+column notifications.user_telegram_accounts.user_id text pg_catalog.text null=NO default= generated=
+column personalization.custom_palettes.accent_offset integer pg_catalog.int4 null=NO default=0 generated=
+column personalization.custom_palettes.base_palette_id text pg_catalog.text null=NO default= generated=
+column personalization.custom_palettes.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column personalization.custom_palettes.created_by text pg_catalog.text null=NO default= generated=
+column personalization.custom_palettes.dark_colors jsonb pg_catalog.jsonb null=NO default= generated=
+column personalization.custom_palettes.description text pg_catalog.text null=NO default=''::text generated=
+column personalization.custom_palettes.id text pg_catalog.text null=NO default= generated=
+column personalization.custom_palettes.light_colors jsonb pg_catalog.jsonb null=NO default= generated=
+column personalization.custom_palettes.name text pg_catalog.text null=NO default= generated=
+column personalization.custom_palettes.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column personalization.user_preferences.date_format USER-DEFINED personalization.date_format null=NO default='relative'::personalization.date_format generated=
+column personalization.user_preferences.display_density USER-DEFINED personalization.display_density null=NO default='comfortable'::personalization.display_density generated=
+column personalization.user_preferences.locale text pg_catalog.text null=NO default='en'::text generated=
+column personalization.user_preferences.palette_id text pg_catalog.text null=YES default= generated=
+column personalization.user_preferences.radius_id text pg_catalog.text null=YES default= generated=
+column personalization.user_preferences.reduce_motion boolean pg_catalog.bool null=NO default=false generated=
+column personalization.user_preferences.sidebar_width smallint pg_catalog.int2 null=NO default=240 generated=
+column personalization.user_preferences.theme USER-DEFINED personalization.theme null=NO default='system'::personalization.theme generated=
+column personalization.user_preferences.timezone text pg_catalog.text null=NO default='UTC'::text generated=
+column personalization.user_preferences.transparency_seen_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column personalization.user_preferences.typography_id text pg_catalog.text null=YES default= generated=
+column personalization.user_preferences.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column personalization.user_preferences.user_id text pg_catalog.text null=NO default= generated=
+column retrieval.chunk.content text pg_catalog.text null=NO default= generated=
+column retrieval.chunk.content_hash text pg_catalog.text null=NO default= generated=
+column retrieval.chunk.context_prefix text pg_catalog.text null=YES default= generated=
+column retrieval.chunk.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.chunk.document_id text pg_catalog.text null=NO default= generated=
+column retrieval.chunk.embedding USER-DEFINED public.vector null=YES default= generated=
+column retrieval.chunk.embedding_model_id text pg_catalog.text null=YES default= generated=
+column retrieval.chunk.id text pg_catalog.text null=NO default= generated=
+column retrieval.chunk.level USER-DEFINED retrieval.chunk_level null=NO default= generated=
+column retrieval.chunk.parent_id text pg_catalog.text null=YES default= generated=
+column retrieval.chunk.position integer pg_catalog.int4 null=NO default= generated=
+column retrieval.chunk.search_vector tsvector pg_catalog.tsvector null=YES default= generated=to_tsvector('english'::regconfig, ((COALESCE(context_prefix, ''::text) || ' '::text) || content))
+column retrieval.chunk.token_count integer pg_catalog.int4 null=NO default= generated=
+column retrieval.chunk.user_id text pg_catalog.text null=NO default= generated=
+column retrieval.collection.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.collection.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column retrieval.collection.description text pg_catalog.text null=YES default= generated=
+column retrieval.collection.id text pg_catalog.text null=NO default= generated=
+column retrieval.collection.name text pg_catalog.text null=NO default= generated=
+column retrieval.collection.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.collection.user_id text pg_catalog.text null=NO default= generated=
+column retrieval.corpus_map.body text pg_catalog.text null=NO default= generated=
+column retrieval.corpus_map.built_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.corpus_map.collection_id text pg_catalog.text null=NO default= generated=
+column retrieval.corpus_map.derivation_key text pg_catalog.text null=YES default= generated=
+column retrieval.corpus_map.id text pg_catalog.text null=NO default= generated=
+column retrieval.corpus_map.title text pg_catalog.text null=NO default= generated=
+column retrieval.corpus_map.user_id text pg_catalog.text null=NO default= generated=
+column retrieval.document.content_hash text pg_catalog.text null=NO default= generated=
+column retrieval.document.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.document.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column retrieval.document.derivation_key text pg_catalog.text null=YES default= generated=
+column retrieval.document.derivation_outcome USER-DEFINED retrieval.document_derivation_outcome null=YES default= generated=
+column retrieval.document.error_message text pg_catalog.text null=YES default= generated=
+column retrieval.document.graph_generation integer pg_catalog.int4 null=NO default=0 generated=
+column retrieval.document.graph_mirror USER-DEFINED retrieval.document_graph_mirror null=YES default= generated=
+column retrieval.document.graph_write_lease_until timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column retrieval.document.id text pg_catalog.text null=NO default= generated=
+column retrieval.document.locale text pg_catalog.text null=YES default= generated=
+column retrieval.document.mime_type text pg_catalog.text null=YES default= generated=
+column retrieval.document.resource_key text pg_catalog.text null=YES default= generated=
+column retrieval.document.source USER-DEFINED retrieval.document_source null=NO default= generated=
+column retrieval.document.source_uri text pg_catalog.text null=YES default= generated=
+column retrieval.document.status USER-DEFINED retrieval.document_status null=NO default='pending'::retrieval.document_status generated=
+column retrieval.document.title text pg_catalog.text null=NO default= generated=
+column retrieval.document.total_chunks integer pg_catalog.int4 null=NO default=0 generated=
+column retrieval.document.total_tokens integer pg_catalog.int4 null=NO default=0 generated=
+column retrieval.document.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.document.user_id text pg_catalog.text null=NO default= generated=
+column retrieval.embedding_model.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column retrieval.embedding_model.dimensions integer pg_catalog.int4 null=NO default= generated=
+column retrieval.embedding_model.id text pg_catalog.text null=NO default= generated=
+column retrieval.embedding_model.is_default boolean pg_catalog.bool null=NO default=false generated=
+column retrieval.embedding_model.max_tokens integer pg_catalog.int4 null=YES default= generated=
+column retrieval.embedding_model.model_name text pg_catalog.text null=NO default= generated=
+column retrieval.embedding_model.provider text pg_catalog.text null=NO default= generated=
+column showcase.audit_log.action USER-DEFINED showcase.audit_action null=NO default= generated=
+column showcase.audit_log.actor_id text pg_catalog.text null=NO default='system'::text generated=
+column showcase.audit_log.correlation_id uuid pg_catalog.uuid null=YES default=gen_random_uuid() generated=
+column showcase.audit_log.description text pg_catalog.text null=NO default= generated=
+column showcase.audit_log.id integer pg_catalog.int4 null=NO default=nextval('showcase.audit_log_id_seq'::regclass) generated=
+column showcase.audit_log.occurred_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.audit_log.sequence_num bigint pg_catalog.int8 null=NO default=nextval('showcase.audit_log_sequence_num_seq'::regclass) generated=
+column showcase.audit_log.severity USER-DEFINED showcase.audit_severity null=NO default='info'::showcase.audit_severity generated=
+column showcase.audit_log.specimen_id integer pg_catalog.int4 null=YES default= generated=
+column showcase.collection_shelf.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.collection_shelf.id integer pg_catalog.int4 null=NO default=nextval('showcase.collection_shelf_id_seq'::regclass) generated=
+column showcase.collection_shelf.name text pg_catalog.text null=NO default= generated=
+column showcase.collection_shelf.scores ARRAY pg_catalog._int4 null=YES default= generated=
+column showcase.collection_shelf.steps ARRAY pg_catalog._jsonb null=YES default= generated=
+column showcase.collection_shelf.tags ARRAY pg_catalog._text null=YES default=ARRAY[]::text[] generated=
+column showcase.cycle_run.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.cycle_run.error_message text pg_catalog.text null=YES default= generated=
+column showcase.cycle_run.error_stage text pg_catalog.text null=YES default= generated=
+column showcase.cycle_run.id integer pg_catalog.int4 null=NO default=nextval('showcase.cycle_run_id_seq'::regclass) generated=
+column showcase.cycle_run.input_payload jsonb pg_catalog.jsonb null=NO default= generated=
+column showcase.cycle_run.output_payload jsonb pg_catalog.jsonb null=YES default= generated=
+column showcase.cycle_run.spans jsonb pg_catalog.jsonb null=YES default= generated=
+column showcase.cycle_run.status text pg_catalog.text null=NO default= generated=
+column showcase.cycle_run.total_duration_ms integer pg_catalog.int4 null=YES default= generated=
+column showcase.cycle_run.trigger text pg_catalog.text null=NO default= generated=
+column showcase.document_vault.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.document_vault.deleted_at timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column showcase.document_vault.id uuid pg_catalog.uuid null=NO default=gen_random_uuid() generated=
+column showcase.document_vault.metadata jsonb pg_catalog.jsonb null=YES default= generated=
+column showcase.document_vault.raw_json json pg_catalog.json null=YES default= generated=
+column showcase.document_vault.settings jsonb pg_catalog.jsonb null=YES default= generated=
+column showcase.document_vault.title text pg_catalog.text null=NO default= generated=
+column showcase.document_vault.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.network_registry.device_name text pg_catalog.text null=NO default= generated=
+column showcase.network_registry.id integer pg_catalog.int4 null=NO default=nextval('showcase.network_registry_id_seq'::regclass) generated=
+column showcase.network_registry.ip_address inet pg_catalog.inet null=NO default= generated=
+column showcase.network_registry.location point pg_catalog.point null=YES default= generated=
+column showcase.network_registry.mac_address macaddr pg_catalog.macaddr null=YES default= generated=
+column showcase.network_registry.network_block cidr pg_catalog.cidr null=YES default= generated=
+column showcase.network_registry.registered_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.range_booking.booking_period tstzrange pg_catalog.tstzrange null=YES default= generated=
+column showcase.range_booking.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.range_booking.floor_range int4range pg_catalog.int4range null=YES default= generated=
+column showcase.range_booking.id integer pg_catalog.int4 null=NO default=nextval('showcase.range_booking_id_seq'::regclass) generated=
+column showcase.range_booking.priority integer pg_catalog.int4 null=NO default=5 generated=
+column showcase.range_booking.reservation_dates daterange pg_catalog.daterange null=YES default= generated=
+column showcase.range_booking.resource_name text pg_catalog.text null=NO default= generated=
+column showcase.temporal_record.description text pg_catalog.text null=NO default= generated=
+column showcase.temporal_record.duration interval pg_catalog.interval null=YES default= generated=
+column showcase.temporal_record.event_date date pg_catalog.date null=YES default= generated=
+column showcase.temporal_record.event_time time without time zone pg_catalog.time null=YES default= generated=
+column showcase.temporal_record.id integer pg_catalog.int4 null=NO default=nextval('showcase.temporal_record_id_seq'::regclass) generated=
+column showcase.temporal_record.local_timestamp timestamp without time zone pg_catalog.timestamp null=YES default= generated=
+column showcase.temporal_record.recorded_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.temporal_record.utc_timestamp timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column showcase.temporal_record.valid_from timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.temporal_record.valid_to timestamp with time zone pg_catalog.timestamptz null=YES default= generated=
+column showcase.type_specimen.code character varying pg_catalog.varchar null=NO default= generated=
+column showcase.type_specimen.country_code character pg_catalog.bpchar null=YES default= generated=
+column showcase.type_specimen.created_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.type_specimen.external_id uuid pg_catalog.uuid null=NO default=gen_random_uuid() generated=
+column showcase.type_specimen.id integer pg_catalog.int4 null=NO default=nextval('showcase.type_specimen_id_seq'::regclass) generated=
+column showcase.type_specimen.is_active boolean pg_catalog.bool null=NO default=true generated=
+column showcase.type_specimen.label text pg_catalog.text null=NO default= generated=
+column showcase.type_specimen.latitude double precision pg_catalog.float8 null=YES default= generated=
+column showcase.type_specimen.longitude double precision pg_catalog.float8 null=YES default= generated=
+column showcase.type_specimen.price numeric pg_catalog.numeric null=YES default= generated=
+column showcase.type_specimen.quantity integer pg_catalog.int4 null=NO default=0 generated=
+column showcase.type_specimen.rating smallint pg_catalog.int2 null=YES default= generated=
+column showcase.type_specimen.temperature real pg_catalog.float4 null=YES default= generated=
+column showcase.type_specimen.updated_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.type_specimen.view_count bigint pg_catalog.int8 null=NO default=0 generated=
+column showcase.type_specimen_history.change_type text pg_catalog.text null=NO default= generated=
+column showcase.type_specimen_history.changed_at timestamp with time zone pg_catalog.timestamptz null=NO default=now() generated=
+column showcase.type_specimen_history.changed_by text pg_catalog.text null=NO default='system'::text generated=
+column showcase.type_specimen_history.code character varying pg_catalog.varchar null=NO default= generated=
+column showcase.type_specimen_history.history_id integer pg_catalog.int4 null=NO default=nextval('showcase.type_specimen_history_history_id_seq'::regclass) generated=
+column showcase.type_specimen_history.is_active boolean pg_catalog.bool null=NO default= generated=
+column showcase.type_specimen_history.label text pg_catalog.text null=NO default= generated=
+column showcase.type_specimen_history.price numeric pg_catalog.numeric null=YES default= generated=
+column showcase.type_specimen_history.quantity integer pg_catalog.int4 null=NO default= generated=
+column showcase.type_specimen_history.rating smallint pg_catalog.int2 null=YES default= generated=
+column showcase.type_specimen_history.specimen_id integer pg_catalog.int4 null=NO default= generated=
+column showcase.type_specimen_history.version integer pg_catalog.int4 null=NO default= generated=
+constraint admin.announcement_dismissals.announcement_dismissals_announcement_id_announcements_id_fk FOREIGN KEY (announcement_id) REFERENCES admin.announcements(id) ON DELETE CASCADE
+constraint admin.announcement_dismissals.announcement_dismissals_announcement_id_user_id_pk PRIMARY KEY (announcement_id, user_id)
+constraint admin.announcement_dismissals.announcement_dismissals_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint admin.announcements.announcements_pkey PRIMARY KEY (id)
+constraint admin.audit_log.audit_log_pkey PRIMARY KEY (id)
+constraint ai.agent_external_operation.agent_external_operation_claim_coherent CHECK ((((claim_token IS NULL) = (claimed_at IS NULL)) AND ((claimed_at IS NOT NULL) OR (status = ANY (ARRAY['pending'::ai.agent_external_operation_status, 'refused'::ai.agent_external_operation_status]))) AND ((status <> 'pending'::ai.agent_external_operation_status) OR (claimed_at IS NULL)) AND ((dispatched_at IS NULL) OR (claimed_at IS NOT NULL)) AND ((status <> 'dispatched'::ai.agent_external_operation_status) OR (dispatched_at IS NOT NULL))))
+constraint ai.agent_external_operation.agent_external_operation_pkey PRIMARY KEY (proposal_id)
+constraint ai.agent_external_operation.agent_external_operation_proposal_owner_fk FOREIGN KEY (proposal_id, user_id) REFERENCES ai.agent_proposal(id, user_id) ON DELETE CASCADE
+constraint ai.agent_external_operation.agent_external_operation_settlement_coherent CHECK ((((settled_at IS NOT NULL) = (status = ANY (ARRAY['succeeded'::ai.agent_external_operation_status, 'failed'::ai.agent_external_operation_status, 'unknown'::ai.agent_external_operation_status, 'refused'::ai.agent_external_operation_status]))) AND ((delivery IS NOT NULL) = (status = ANY (ARRAY['succeeded'::ai.agent_external_operation_status, 'failed'::ai.agent_external_operation_status, 'unknown'::ai.agent_external_operation_status, 'refused'::ai.agent_external_operation_status]))) AND ((status <> 'succeeded'::ai.agent_external_operation_status) OR ((dispatched_at IS NOT NULL) AND (delivery = 'sent'::ai.agent_external_delivery))) AND ((status <> 'refused'::ai.agent_external_operation_status) OR (delivery = 'not_sent'::ai.agent_external_delivery))))
+constraint ai.agent_proposal.agent_proposal_approval_coherent CHECK (((approved_at IS NOT NULL) = (status = ANY (ARRAY['approved'::ai.agent_proposal_status, 'executing'::ai.agent_proposal_status, 'executed'::ai.agent_proposal_status, 'failed'::ai.agent_proposal_status]))))
+constraint ai.agent_proposal.agent_proposal_approved_by_user_id_fk FOREIGN KEY (approved_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint ai.agent_proposal.agent_proposal_conversation_owner_fk FOREIGN KEY (conversation_id, user_id) REFERENCES ai.conversation(id, user_id) ON DELETE CASCADE
+constraint ai.agent_proposal.agent_proposal_execution_coherent CHECK (((executed_at IS NOT NULL) = (status = 'executed'::ai.agent_proposal_status)))
+constraint ai.agent_proposal.agent_proposal_failure_coherent CHECK (((failure_message IS NOT NULL) = (status = 'failed'::ai.agent_proposal_status)))
+constraint ai.agent_proposal.agent_proposal_id_owner_key UNIQUE (id, user_id)
+constraint ai.agent_proposal.agent_proposal_message_conversation_fk FOREIGN KEY (message_id, conversation_id) REFERENCES ai.message(id, conversation_id) ON DELETE CASCADE
+constraint ai.agent_proposal.agent_proposal_owner_acts CHECK ((((approved_by IS NULL) OR (approved_by = user_id)) AND ((reverted_by IS NULL) OR (reverted_by = user_id))))
+constraint ai.agent_proposal.agent_proposal_pkey PRIMARY KEY (id)
+constraint ai.agent_proposal.agent_proposal_rejection_coherent CHECK (((rejected_reason IS NULL) OR (status = 'rejected'::ai.agent_proposal_status)))
+constraint ai.agent_proposal.agent_proposal_revert_coherent CHECK ((((revert_status IS NULL) OR (status = ANY (ARRAY['executed'::ai.agent_proposal_status, 'failed'::ai.agent_proposal_status]))) AND ((reverted_by IS NULL) OR (revert_status IS NOT NULL)) AND ((reverted_at IS NOT NULL) = COALESCE((revert_status = ANY (ARRAY['reverted'::ai.agent_proposal_revert_status, 'revert_failed'::ai.agent_proposal_revert_status])), false))))
+constraint ai.agent_proposal.agent_proposal_reverted_by_user_id_fk FOREIGN KEY (reverted_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint ai.agent_proposal_revert_step.agent_proposal_revert_step_forward_fk FOREIGN KEY (proposal_id, step_index) REFERENCES ai.agent_proposal_step(proposal_id, step_index) ON DELETE CASCADE
+constraint ai.agent_proposal_revert_step.agent_proposal_revert_step_proposal_id_step_index_pk PRIMARY KEY (proposal_id, step_index)
+constraint ai.agent_proposal_step.agent_proposal_step_proposal_id_agent_proposal_id_fk FOREIGN KEY (proposal_id) REFERENCES ai.agent_proposal(id) ON DELETE CASCADE
+constraint ai.agent_proposal_step.agent_proposal_step_proposal_id_step_index_pk PRIMARY KEY (proposal_id, step_index)
+constraint ai.conversation.conversation_id_owner_key UNIQUE (id, user_id)
+constraint ai.conversation.conversation_pkey PRIMARY KEY (id)
+constraint ai.conversation.conversation_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint ai.mcp_peer.mcp_peer_id_shape CHECK ((id ~ '^[a-z][a-z0-9]{0,23}$'::text))
+constraint ai.mcp_peer.mcp_peer_label_len CHECK (((char_length(label) >= 1) AND (char_length(label) <= 80)))
+constraint ai.mcp_peer.mcp_peer_pkey PRIMARY KEY (id)
+constraint ai.mcp_peer.mcp_peer_secret_ref_shape CHECK (((secret_ref IS NULL) OR (secret_ref ~ '^MCP_PEER_SECRET_[A-Z0-9][A-Z0-9_]{0,46}$'::text)))
+constraint ai.mcp_peer.mcp_peer_updated_by_user_id_fk FOREIGN KEY (updated_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint ai.mcp_peer_tool.mcp_peer_tool_peer_id_mcp_peer_id_fk FOREIGN KEY (peer_id) REFERENCES ai.mcp_peer(id) ON DELETE CASCADE
+constraint ai.mcp_peer_tool.mcp_peer_tool_peer_id_remote_name_pk PRIMARY KEY (peer_id, remote_name)
+constraint ai.mcp_peer_tool.mcp_peer_tool_reviewed_by_user_id_fk FOREIGN KEY (reviewed_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint ai.message.message_conversation_id_conversation_id_fk FOREIGN KEY (conversation_id) REFERENCES ai.conversation(id) ON DELETE CASCADE
+constraint ai.message.message_id_conversation_key UNIQUE (id, conversation_id)
+constraint ai.message.message_pkey PRIMARY KEY (id)
+constraint ai.model_call.model_call_message_conversation_fk FOREIGN KEY (message_id, conversation_id) REFERENCES ai.message(id, conversation_id) ON DELETE CASCADE
+constraint ai.model_call.model_call_outcome_known CHECK ((outcome = ANY (ARRAY['ok'::text, 'error'::text, 'cancelled'::text])))
+constraint ai.model_call.model_call_pkey PRIMARY KEY (id)
+constraint ai.provider_connection.provider_connection_default_usable CHECK (((NOT is_default) OR (enabled AND (api_key_ciphertext IS NOT NULL))))
+constraint ai.provider_connection.provider_connection_model_id_len CHECK (((char_length(model_id) >= 1) AND (char_length(model_id) <= 120)))
+constraint ai.provider_connection.provider_connection_pkey PRIMARY KEY (provider)
+constraint ai.provider_connection.provider_connection_updated_by_user_id_fk FOREIGN KEY (updated_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint ai.tool_call.tool_call_message_id_message_id_fk FOREIGN KEY (message_id) REFERENCES ai.message(id) ON DELETE CASCADE
+constraint ai.tool_call.tool_call_model_call_id_model_call_id_fk FOREIGN KEY (model_call_id) REFERENCES ai.model_call(id) ON DELETE SET NULL
+constraint ai.tool_call.tool_call_pkey PRIMARY KEY (id)
+constraint ai.turn.turn_conversation_owner_fk FOREIGN KEY (conversation_id, user_id) REFERENCES ai.conversation(id, user_id) ON DELETE CASCADE
+constraint ai.turn.turn_message_conversation_fk FOREIGN KEY (message_id, conversation_id) REFERENCES ai.message(id, conversation_id) ON DELETE CASCADE
+constraint ai.turn.turn_outcome_known CHECK ((outcome = ANY (ARRAY['ok'::text, 'error'::text, 'cancelled'::text, 'awaiting_decision'::text])))
+constraint ai.turn.turn_pkey PRIMARY KEY (message_id)
+constraint ai.turn.turn_proposal_id_agent_proposal_id_fk FOREIGN KEY (proposal_id) REFERENCES ai.agent_proposal(id) ON DELETE SET NULL
+constraint analytics.bot_hits.bot_hit_family_len CHECK ((char_length(family) <= 32))
+constraint analytics.bot_hits.bot_hit_path_len CHECK (((path IS NULL) OR (char_length(path) <= 128)))
+constraint analytics.bot_hits.bot_hit_path_scope CHECK (((path IS NULL) OR (agent_surface = true) OR (status >= 400)))
+constraint analytics.bot_hits.bot_hit_status CHECK (((status >= 100) AND (status <= 599)))
+constraint analytics.bot_hits.bot_hits_pkey PRIMARY KEY (id)
+constraint analytics.bot_ip_ranges.bot_ip_ranges_pkey PRIMARY KEY (id)
+constraint analytics.bot_ip_ranges.bot_ip_ranges_source_prefix_uniq UNIQUE (source, prefix)
+constraint analytics.consent_events.consent_events_pkey PRIMARY KEY (id)
+constraint analytics.daily_page_stats.daily_page_stats_date_path_uniq UNIQUE (date, path)
+constraint analytics.daily_page_stats.daily_page_stats_pkey PRIMARY KEY (id)
+constraint analytics.datacenter_ip_ranges.datacenter_ip_ranges_pkey PRIMARY KEY (id)
+constraint analytics.datacenter_ip_ranges.dc_ip_ranges_source_prefix_uniq UNIQUE (source, prefix)
+constraint analytics.events.events_debug_owner_id_user_id_fk FOREIGN KEY (debug_owner_id) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint analytics.events.events_pkey PRIMARY KEY (id)
+constraint analytics.pairing_codes.pairing_attempt_cap CHECK ((attempt_count <= 5))
+constraint analytics.pairing_codes.pairing_code_format CHECK ((code ~ '^[2-9]{6}$'::text))
+constraint analytics.pairing_codes.pairing_codes_admin_user_id_user_id_fk FOREIGN KEY (admin_user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint analytics.pairing_codes.pairing_codes_consumed_by_session_id_sessions_id_fk FOREIGN KEY (consumed_by_session_id) REFERENCES analytics.sessions(id) ON DELETE SET NULL
+constraint analytics.pairing_codes.pairing_codes_pkey PRIMARY KEY (code)
+constraint analytics.sessions.sessions_debug_owner_id_user_id_fk FOREIGN KEY (debug_owner_id) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint analytics.sessions.sessions_paired_admin_user_id_user_id_fk FOREIGN KEY (paired_admin_user_id) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint analytics.sessions.sessions_pkey PRIMARY KEY (id)
+constraint analytics.user_events.user_events_pkey PRIMARY KEY (id)
+constraint analytics.user_events.user_events_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.account.account_pkey PRIMARY KEY (id)
+constraint auth.account.account_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.grant.auth_grant_granted_by_attribution CHECK ((((granted_by IS NOT NULL) = (granted_by_attribution = 'known'::auth.actor_attribution)) AND (granted_by_attribution <> 'system'::auth.actor_attribution)))
+constraint auth.grant.auth_grant_revoked_by_attribution CHECK ((((revoked_at IS NULL) = (revoked_by_attribution IS NULL)) AND ((revoked_by IS NOT NULL) = (NOT (revoked_by_attribution IS DISTINCT FROM 'known'::auth.actor_attribution))) AND (revoked_by_attribution IS DISTINCT FROM 'system'::auth.actor_attribution)))
+constraint auth.grant.grant_granted_by_user_id_fk FOREIGN KEY (granted_by) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint auth.grant.grant_pkey PRIMARY KEY (id)
+constraint auth.grant.grant_revoked_by_user_id_fk FOREIGN KEY (revoked_by) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint auth.grant.grant_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.grant_request.auth_grant_request_resolution CHECK ((((status = 'pending'::auth.grant_request_status) = (resolved_at IS NULL)) AND ((resolved_at IS NULL) = (resolved_by_attribution IS NULL)) AND ((resolved_by IS NOT NULL) = (NOT (resolved_by_attribution IS DISTINCT FROM 'known'::auth.actor_attribution))) AND ((status = 'expired'::auth.grant_request_status) = (NOT (resolved_by_attribution IS DISTINCT FROM 'system'::auth.actor_attribution)))))
+constraint auth.grant_request.grant_request_pkey PRIMARY KEY (id)
+constraint auth.grant_request.grant_request_resolved_by_user_id_fk FOREIGN KEY (resolved_by) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint auth.grant_request.grant_request_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.jwks.jwks_pkey PRIMARY KEY (id)
+constraint auth.oauth_access_token.oauth_access_token_client_id_oauth_client_client_id_fk FOREIGN KEY (client_id) REFERENCES auth.oauth_client(client_id) ON DELETE CASCADE
+constraint auth.oauth_access_token.oauth_access_token_pkey PRIMARY KEY (id)
+constraint auth.oauth_access_token.oauth_access_token_refresh_id_oauth_refresh_token_id_fk FOREIGN KEY (refresh_id) REFERENCES auth.oauth_refresh_token(id) ON DELETE CASCADE
+constraint auth.oauth_access_token.oauth_access_token_session_id_session_id_fk FOREIGN KEY (session_id) REFERENCES auth.session(id) ON DELETE SET NULL
+constraint auth.oauth_access_token.oauth_access_token_token_unique UNIQUE (token)
+constraint auth.oauth_access_token.oauth_access_token_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.oauth_client.oauth_client_client_id_unique UNIQUE (client_id)
+constraint auth.oauth_client.oauth_client_pkey PRIMARY KEY (id)
+constraint auth.oauth_client.oauth_client_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.oauth_client_assertion.oauth_client_assertion_pkey PRIMARY KEY (id)
+constraint auth.oauth_client_resource.oauth_client_resource_client_id_oauth_client_client_id_fk FOREIGN KEY (client_id) REFERENCES auth.oauth_client(client_id) ON DELETE CASCADE
+constraint auth.oauth_client_resource.oauth_client_resource_pkey PRIMARY KEY (id)
+constraint auth.oauth_client_resource.oauth_client_resource_resource_id_oauth_resource_identifier_fk FOREIGN KEY (resource_id) REFERENCES auth.oauth_resource(identifier) ON DELETE CASCADE
+constraint auth.oauth_consent.oauth_consent_client_id_oauth_client_client_id_fk FOREIGN KEY (client_id) REFERENCES auth.oauth_client(client_id) ON DELETE CASCADE
+constraint auth.oauth_consent.oauth_consent_pkey PRIMARY KEY (id)
+constraint auth.oauth_consent.oauth_consent_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.oauth_refresh_token.oauth_refresh_token_client_id_oauth_client_client_id_fk FOREIGN KEY (client_id) REFERENCES auth.oauth_client(client_id) ON DELETE CASCADE
+constraint auth.oauth_refresh_token.oauth_refresh_token_pkey PRIMARY KEY (id)
+constraint auth.oauth_refresh_token.oauth_refresh_token_session_id_session_id_fk FOREIGN KEY (session_id) REFERENCES auth.session(id) ON DELETE SET NULL
+constraint auth.oauth_refresh_token.oauth_refresh_token_token_unique UNIQUE (token)
+constraint auth.oauth_refresh_token.oauth_refresh_token_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.oauth_resource.oauth_resource_identifier_unique UNIQUE (identifier)
+constraint auth.oauth_resource.oauth_resource_pkey PRIMARY KEY (id)
+constraint auth.passkey.passkey_pkey PRIMARY KEY (id)
+constraint auth.passkey.passkey_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.session.session_pkey PRIMARY KEY (id)
+constraint auth.session.session_token_unique UNIQUE (token)
+constraint auth.session.session_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.two_factor.two_factor_pkey PRIMARY KEY (id)
+constraint auth.two_factor.two_factor_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint auth.user.user_email_unique UNIQUE (email)
+constraint auth.user.user_pkey PRIMARY KEY (id)
+constraint auth.verification.verification_pkey PRIMARY KEY (id)
+constraint blog.asset.asset_pkey PRIMARY KEY (id)
+constraint blog.asset.asset_uploader_id_user_id_fk FOREIGN KEY (uploader_id) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint blog.asset.blog_asset_folder_needs_uploader CHECK (((folder_id IS NULL) OR (uploader_id IS NOT NULL)))
+constraint blog.asset.blog_asset_folder_owner_fk FOREIGN KEY (folder_id, uploader_id) REFERENCES blog.asset_folder(id, user_id)
+constraint blog.asset.file_size_positive CHECK ((file_size > 0))
+constraint blog.asset_folder.asset_folder_pkey PRIMARY KEY (id)
+constraint blog.asset_folder.asset_folder_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint blog.asset_folder.blog_asset_folder_id_owner_key UNIQUE (id, user_id)
+constraint blog.asset_folder.blog_asset_folder_parent_owner_fk FOREIGN KEY (parent_id, user_id) REFERENCES blog.asset_folder(id, user_id) ON DELETE CASCADE
+constraint blog.asset_folder.blog_asset_folder_user_parent_name_key UNIQUE NULLS NOT DISTINCT (user_id, parent_id, name)
+constraint blog.comment.blog_comment_body_len CHECK (((char_length(body) >= 1) AND (char_length(body) <= 4000)))
+constraint blog.comment.blog_comment_locale_format CHECK ((locale ~ '^[a-z]{2}(-[A-Z]{2})?$'::text))
+constraint blog.comment.blog_comment_published_revision_fk FOREIGN KEY (post_id, locale) REFERENCES blog.published_revision(post_id, locale) ON DELETE RESTRICT
+constraint blog.comment.comment_author_id_user_id_fk FOREIGN KEY (author_id) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint blog.comment.comment_hidden_by_user_id_fk FOREIGN KEY (hidden_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint blog.comment.comment_pkey PRIMARY KEY (id)
+constraint blog.domain.domain_color_range CHECK (((color IS NULL) OR ((color >= 1) AND (color <= 8))))
+constraint blog.domain.domain_pkey PRIMARY KEY (id)
+constraint blog.domain.domain_slug_format CHECK ((slug ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'::text))
+constraint blog.post.blog_post_author_attribution CHECK (((author_id IS NOT NULL) = (author_attribution = 'known'::auth.actor_attribution)))
+constraint blog.post.blog_post_folder_needs_author CHECK (((folder_id IS NULL) OR (author_id IS NOT NULL)))
+constraint blog.post.blog_post_folder_owner_fk FOREIGN KEY (folder_id, author_id) REFERENCES blog.post_folder(id, user_id)
+constraint blog.post.post_author_id_user_id_fk FOREIGN KEY (author_id) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint blog.post.post_domain_id_domain_id_fk FOREIGN KEY (domain_id) REFERENCES blog.domain(id) ON DELETE SET NULL
+constraint blog.post.post_pkey PRIMARY KEY (id)
+constraint blog.post.slug_format CHECK ((slug ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'::text))
+constraint blog.post_asset.post_asset_asset_id_asset_id_fk FOREIGN KEY (asset_id) REFERENCES blog.asset(id) ON DELETE RESTRICT
+constraint blog.post_asset.post_asset_post_id_asset_id_pk PRIMARY KEY (post_id, asset_id)
+constraint blog.post_asset.post_asset_post_id_post_id_fk FOREIGN KEY (post_id) REFERENCES blog.post(id) ON DELETE CASCADE
+constraint blog.post_folder.blog_post_folder_id_owner_key UNIQUE (id, user_id)
+constraint blog.post_folder.blog_post_folder_parent_owner_fk FOREIGN KEY (parent_id, user_id) REFERENCES blog.post_folder(id, user_id) ON DELETE CASCADE
+constraint blog.post_folder.blog_post_folder_user_parent_name_key UNIQUE NULLS NOT DISTINCT (user_id, parent_id, name)
+constraint blog.post_folder.post_folder_pkey PRIMARY KEY (id)
+constraint blog.post_folder.post_folder_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint blog.post_tag.post_tag_post_id_post_id_fk FOREIGN KEY (post_id) REFERENCES blog.post(id) ON DELETE CASCADE
+constraint blog.post_tag.post_tag_post_id_tag_id_pk PRIMARY KEY (post_id, tag_id)
+constraint blog.post_tag.post_tag_tag_id_tag_id_fk FOREIGN KEY (tag_id) REFERENCES blog.tag(id) ON DELETE CASCADE
+constraint blog.published_revision.blog_published_revision_revision_fk FOREIGN KEY (revision_id, post_id, locale) REFERENCES blog.revision(id, post_id, locale) ON DELETE RESTRICT
+constraint blog.published_revision.published_revision_post_id_locale_pk PRIMARY KEY (post_id, locale)
+constraint blog.published_revision.published_revision_post_id_post_id_fk FOREIGN KEY (post_id) REFERENCES blog.post(id) ON DELETE CASCADE
+constraint blog.revision.blog_revision_author_attribution CHECK (((author_id IS NOT NULL) = (author_attribution = 'known'::auth.actor_attribution)))
+constraint blog.revision.blog_revision_post_locale_key UNIQUE (id, post_id, locale)
+constraint blog.revision.locale_format CHECK ((locale ~ '^[a-z]{2}(-[A-Z]{2})?$'::text))
+constraint blog.revision.revision_author_id_user_id_fk FOREIGN KEY (author_id) REFERENCES auth."user"(id) ON DELETE RESTRICT
+constraint blog.revision.revision_pkey PRIMARY KEY (id)
+constraint blog.revision.revision_post_id_post_id_fk FOREIGN KEY (post_id) REFERENCES blog.post(id) ON DELETE CASCADE
+constraint blog.tag.tag_color_range CHECK (((color IS NULL) OR ((color >= 1) AND (color <= 8))))
+constraint blog.tag.tag_pkey PRIMARY KEY (id)
+constraint blog.tag.tag_slug_format CHECK ((slug ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'::text))
+constraint dbops.operation.operation_pkey PRIMARY KEY (id)
+constraint desk.file.desk_file_folder_owner_fk FOREIGN KEY (folder_id, user_id) REFERENCES desk.folder(id, user_id)
+constraint desk.file.file_pkey PRIMARY KEY (id)
+constraint desk.file.file_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.file_revision.file_revision_pkey PRIMARY KEY (id)
+constraint desk.file_revision.file_revision_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.folder.desk_folder_id_owner_key UNIQUE (id, user_id)
+constraint desk.folder.desk_folder_parent_owner_fk FOREIGN KEY (parent_id, user_id) REFERENCES desk.folder(id, user_id) ON DELETE CASCADE
+constraint desk.folder.desk_folder_user_parent_name_key UNIQUE NULLS NOT DISTINCT (user_id, parent_id, name)
+constraint desk.folder.folder_pkey PRIMARY KEY (id)
+constraint desk.folder.folder_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.markdown.markdown_file_id_file_id_fk FOREIGN KEY (file_id) REFERENCES desk.file(id) ON DELETE CASCADE
+constraint desk.markdown.markdown_pkey PRIMARY KEY (id)
+constraint desk.markdown.markdown_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.record.record_file_id_file_id_fk FOREIGN KEY (file_id) REFERENCES desk.file(id) ON DELETE CASCADE
+constraint desk.record.record_pkey PRIMARY KEY (id)
+constraint desk.record.record_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.spreadsheet.spreadsheet_file_id_file_id_fk FOREIGN KEY (file_id) REFERENCES desk.file(id) ON DELETE CASCADE
+constraint desk.spreadsheet.spreadsheet_pkey PRIMARY KEY (id)
+constraint desk.spreadsheet.spreadsheet_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.theme.theme_pkey PRIMARY KEY (user_id)
+constraint desk.theme.theme_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.theme_preset.theme_preset_pkey PRIMARY KEY (id)
+constraint desk.theme_preset.theme_preset_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.workspace.desk_workspace_id_owner_key UNIQUE (id, user_id)
+constraint desk.workspace.desk_workspace_sort_range CHECK (((sort_order >= 0) AND (sort_order <= 8)))
+constraint desk.workspace.workspace_pkey PRIMARY KEY (id)
+constraint desk.workspace.workspace_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint desk.workspace_active.desk_workspace_active_workspace_owner_fk FOREIGN KEY (workspace_id, user_id) REFERENCES desk.workspace(id, user_id) ON DELETE CASCADE
+constraint desk.workspace_active.workspace_active_pkey PRIMARY KEY (user_id)
+constraint desk.workspace_active.workspace_active_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint feedback.development.development_attempt_range CHECK ((attempt >= 1))
+constraint feedback.development.development_branch_shape CHECK ((branch ~ '^[a-z]+/[a-z]+/[a-z0-9][a-z0-9-]{0,79}$'::text))
+constraint feedback.development.development_feedback_id_feedback_id_fk FOREIGN KEY (feedback_id) REFERENCES feedback.feedback(id) ON DELETE CASCADE
+constraint feedback.development.development_pkey PRIMARY KEY (feedback_id)
+constraint feedback.development.development_receipt_size CHECK ((octet_length((receipt)::text) <= 4000))
+constraint feedback.development.development_release_binds_report CHECK (((release_approved_sha IS NULL) OR ((reported_sha IS NOT NULL) AND (release_approved_sha = reported_sha))))
+constraint feedback.development.development_release_sha_shape CHECK ((release_approved_sha ~ '^[0-9a-f]{40}$'::text))
+constraint feedback.development.development_released_after_approval CHECK (((released_sha IS NULL) OR (release_approved_sha IS NOT NULL)))
+constraint feedback.development.development_released_sha_shape CHECK ((released_sha ~ '^[0-9a-f]{40}$'::text))
+constraint feedback.development.development_report_complete CHECK ((((reported_sha IS NULL) = (report IS NULL)) AND ((report IS NULL) = (reported_at IS NULL))))
+constraint feedback.development.development_report_revision_range CHECK ((report_revision >= 0))
+constraint feedback.development.development_report_size CHECK ((octet_length((report)::text) <= 32000))
+constraint feedback.development.development_reported_sha_shape CHECK ((reported_sha ~ '^[0-9a-f]{40}$'::text))
+constraint feedback.development.development_scope_len CHECK (((char_length(scope) >= 1) AND (char_length(scope) <= 8000)))
+constraint feedback.development.development_withdrawn_sha_shape CHECK ((withdrawn_release_sha ~ '^[0-9a-f]{40}$'::text))
+constraint feedback.feedback.feedback_body_len CHECK ((char_length(body) <= 4000))
+constraint feedback.feedback.feedback_close_reason_iff_closed CHECK (((status = 'closed'::feedback.feedback_status) = (close_reason IS NOT NULL)))
+constraint feedback.feedback.feedback_development_attempts_range CHECK ((development_attempts >= 0))
+constraint feedback.feedback.feedback_duplicate_of_feedback_id_fk FOREIGN KEY (duplicate_of) REFERENCES feedback.feedback(id) ON DELETE SET NULL
+constraint feedback.feedback.feedback_duplicate_target_reason CHECK (((duplicate_of IS NULL) OR (close_reason = 'duplicate'::feedback.feedback_close_reason)))
+constraint feedback.feedback.feedback_error_id_shape CHECK ((error_id ~ '^[A-Za-z0-9_-]{1,64}$'::text))
+constraint feedback.feedback.feedback_not_own_duplicate CHECK (((duplicate_of IS NULL) OR (duplicate_of <> id)))
+constraint feedback.feedback.feedback_note_len CHECK ((char_length(triage_note) <= 2000))
+constraint feedback.feedback.feedback_pkey PRIMARY KEY (id)
+constraint feedback.feedback.feedback_rating_range CHECK (((rating IS NULL) OR ((rating >= 1) AND (rating <= 5))))
+constraint feedback.feedback.feedback_route_len CHECK ((char_length(route_id) <= 200))
+constraint feedback.feedback.feedback_source_len CHECK ((char_length(page_of_origin) <= 512))
+constraint feedback.feedback.feedback_subject_len CHECK ((char_length(subject) <= 120))
+constraint feedback.feedback.feedback_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint feedback.feedback.feedback_version_len CHECK ((char_length(app_version) <= 64))
+constraint image.ai_proposal.ai_proposal_image_id_asset_id_fk FOREIGN KEY (image_id) REFERENCES image.asset(id) ON DELETE CASCADE
+constraint image.ai_proposal.ai_proposal_pkey PRIMARY KEY (id)
+constraint image.asset.asset_pkey PRIMARY KEY (id)
+constraint image.asset.asset_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint image.asset.image_asset_size_positive CHECK ((file_size > 0))
+constraint image.metadata.image_metadata_gps_pair CHECK (((gps_lat IS NULL) = (gps_lng IS NULL)))
+constraint image.metadata.image_metadata_gps_range CHECK ((((gps_lat IS NULL) OR ((gps_lat >= ('-90'::integer)::double precision) AND (gps_lat <= (90)::double precision))) AND ((gps_lng IS NULL) OR ((gps_lng >= ('-180'::integer)::double precision) AND (gps_lng <= (180)::double precision)))))
+constraint image.metadata.metadata_approved_by_user_id_fk FOREIGN KEY (approved_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint image.metadata.metadata_image_id_asset_id_fk FOREIGN KEY (image_id) REFERENCES image.asset(id) ON DELETE CASCADE
+constraint image.metadata.metadata_pkey PRIMARY KEY (id)
+constraint image.metadata_tag.metadata_tag_metadata_id_metadata_id_fk FOREIGN KEY (metadata_id) REFERENCES image.metadata(id) ON DELETE CASCADE
+constraint image.metadata_tag.metadata_tag_metadata_id_tag_id_pk PRIMARY KEY (metadata_id, tag_id)
+constraint image.metadata_tag.metadata_tag_tag_id_tag_id_fk FOREIGN KEY (tag_id) REFERENCES image.tag(id) ON DELETE CASCADE
+constraint image.tag.tag_pkey PRIMARY KEY (id)
+constraint jobs.job_claim.job_claim_pkey PRIMARY KEY (job_slug)
+constraint jobs.job_execution.duration_positive CHECK ((duration_ms >= 0))
+constraint jobs.job_execution.job_execution_pkey PRIMARY KEY (id)
+constraint jobs.job_execution.result_count_positive CHECK (((result_count IS NULL) OR (result_count >= 0)))
+constraint mcp.call_log.call_log_pkey PRIMARY KEY (id)
+constraint mcp.call_log.mcp_call_admin_no_text CHECK (((surface <> 'admin'::mcp.mcp_surface) OR (query_text IS NULL)))
+constraint mcp.call_log.mcp_call_admin_not_external CHECK (((surface <> 'admin'::mcp.mcp_surface) OR (traffic <> 'external'::mcp.mcp_traffic)))
+constraint mcp.call_log.mcp_call_dispatch_scope CHECK (((dispatch_ms IS NULL) OR (stage = 'tool'::mcp.mcp_call_stage)))
+constraint mcp.call_log.mcp_call_durations CHECK (((total_ms >= 0) AND (gate_ms >= 0) AND ((dispatch_ms IS NULL) OR (dispatch_ms >= 0))))
+constraint mcp.call_log.mcp_call_key_scope CHECK (((client_key IS NULL) OR (stage = ANY (ARRAY['protocol'::mcp.mcp_call_stage, 'tool'::mcp.mcp_call_stage]))))
+constraint mcp.call_log.mcp_call_observed CHECK ((observed_count >= 1))
+constraint mcp.call_log.mcp_call_private_not_external CHECK (((surface <> 'private'::mcp.mcp_surface) OR (traffic <> 'external'::mcp.mcp_traffic)))
+constraint mcp.call_log.mcp_call_query_len CHECK (((query_text IS NULL) OR (char_length(query_text) <= 200)))
+constraint mcp.call_log.mcp_call_query_scope CHECK (((query_text IS NULL) OR (outcome = 'empty'::mcp.mcp_call_outcome) OR (surface = 'private'::mcp.mcp_surface)))
+constraint mcp.call_log.mcp_call_response_len CHECK (((response_text IS NULL) OR (char_length(response_text) <= 4000)))
+constraint mcp.call_log.mcp_call_response_scope CHECK (((response_text IS NULL) OR ((surface = 'private'::mcp.mcp_surface) AND (stage = 'tool'::mcp.mcp_call_stage))))
+constraint mcp.call_log.mcp_call_stage_outcome CHECK (\nCASE stage\n    WHEN 'gate'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['rate_limited'::mcp.mcp_call_outcome, 'unauthorized'::mcp.mcp_call_outcome, 'unconfigured'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))\n    WHEN 'envelope'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['forbidden_origin'::mcp.mcp_call_outcome, 'unsupported_version'::mcp.mcp_call_outcome, 'parse_error'::mcp.mcp_call_outcome, 'bad_envelope'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))\n    WHEN 'protocol'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['ok'::mcp.mcp_call_outcome, 'unknown_method'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))\n    WHEN 'tool'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['ok'::mcp.mcp_call_outcome, 'empty'::mcp.mcp_call_outcome, 'invalid_args'::mcp.mcp_call_outcome, 'not_found'::mcp.mcp_call_outcome, 'snapshot_miss'::mcp.mcp_call_outcome, 'conflict'::mcp.mcp_call_outcome, 'unknown_tool'::mcp.mcp_call_outcome, 'threw'::mcp.mcp_call_outcome, 'tool_error'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))\n    ELSE NULL::boolean\nEND)
+constraint mcp.call_log.mcp_call_text_len CHECK ((((tool_name IS NULL) OR (char_length(tool_name) <= 64)) AND ((subject IS NULL) OR (char_length(subject) <= 128)) AND ((requested_protocol_version IS NULL) OR (char_length(requested_protocol_version) <= 32)) AND ((served_protocol_version IS NULL) OR (char_length(served_protocol_version) <= 32)) AND (char_length(client_family) <= 32) AND ((client_name IS NULL) OR (char_length(client_name) <= 64)) AND ((client_version IS NULL) OR (char_length(client_version) <= 32)) AND ((client_key IS NULL) OR (char_length(client_key) <= 72)) AND ((workspace IS NULL) OR (char_length(workspace) <= 32)) AND (char_length(registry_digest) <= 32)))
+constraint mcp.call_log.mcp_call_tool_scope CHECK ((((tool_name IS NULL) AND (method IS DISTINCT FROM 'tools/call'::mcp.mcp_method)) OR ((tool_name IS NOT NULL) AND (method = 'tools/call'::mcp.mcp_method))))
+constraint mcp.call_log.mcp_call_trace_format CHECK (((trace_id IS NULL) OR ((trace_id ~ '^[0-9a-f]{32}$'::text) AND (trace_id <> repeat('0'::text, 32)))))
+constraint mcp.call_log.mcp_call_workspace_format CHECK (((workspace IS NULL) OR (workspace ~ '^[a-z0-9][a-z0-9-]{0,31}$'::text)))
+constraint mcp.call_log.mcp_call_workspace_scope CHECK (((workspace IS NULL) OR (surface = 'private'::mcp.mcp_surface)))
+constraint mcp.demo_state.demo_state_pkey PRIMARY KEY (id)
+constraint mcp.demo_state.mcp_demo_color_allowed CHECK ((color = ANY (ARRAY['blue'::text, 'red'::text, 'green'::text, 'yellow'::text, 'orange'::text, 'purple'::text])))
+constraint mcp.demo_state.mcp_demo_message_len CHECK ((char_length(message) <= 500))
+constraint mcp.demo_state.mcp_demo_state_singleton CHECK ((id = 'singleton'::text))
+constraint name_check.source_connection.source_connection_euipo_fields CHECK (((vendor = 'euipo'::name_check.name_source_vendor) OR ((client_id IS NULL) AND (api_base IS NULL) AND (token_url IS NULL))))
+constraint name_check.source_connection.source_connection_field_len CHECK (((char_length(COALESCE(client_id, ''::text)) <= 200) AND (char_length(COALESCE(api_base, ''::text)) <= 300) AND (char_length(COALESCE(token_url, ''::text)) <= 300)))
+constraint name_check.source_connection.source_connection_https CHECK ((((api_base IS NULL) OR (api_base ~~ 'https://%'::text)) AND ((token_url IS NULL) OR (token_url ~~ 'https://%'::text))))
+constraint name_check.source_connection.source_connection_pkey PRIMARY KEY (vendor)
+constraint name_check.source_connection.source_connection_updated_by_user_id_fk FOREIGN KEY (updated_by) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint notifications.notification_deliveries.notification_deliveries_notification_id_notifications_id_fk FOREIGN KEY (notification_id) REFERENCES notifications.notifications(id) ON DELETE CASCADE
+constraint notifications.notification_deliveries.notification_deliveries_pkey PRIMARY KEY (id)
+constraint notifications.notification_settings.notification_settings_pkey PRIMARY KEY (user_id)
+constraint notifications.notification_settings.notification_settings_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint notifications.notifications.notifications_actor_id_user_id_fk FOREIGN KEY (actor_id) REFERENCES auth."user"(id) ON DELETE SET NULL
+constraint notifications.notifications.notifications_pkey PRIMARY KEY (id)
+constraint notifications.notifications.notifications_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint notifications.push_subscriptions.push_subscriptions_endpoint_unique UNIQUE (endpoint)
+constraint notifications.push_subscriptions.push_subscriptions_pkey PRIMARY KEY (id)
+constraint notifications.push_subscriptions.push_subscriptions_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint notifications.telegram_verification_tokens.telegram_verification_tokens_pkey PRIMARY KEY (id)
+constraint notifications.telegram_verification_tokens.telegram_verification_tokens_token_unique UNIQUE (token)
+constraint notifications.telegram_verification_tokens.telegram_verification_tokens_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint notifications.user_discord_accounts.user_discord_accounts_discord_user_id_unique UNIQUE (discord_user_id)
+constraint notifications.user_discord_accounts.user_discord_accounts_pkey PRIMARY KEY (id)
+constraint notifications.user_discord_accounts.user_discord_accounts_user_id_unique UNIQUE (user_id)
+constraint notifications.user_discord_accounts.user_discord_accounts_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint notifications.user_telegram_accounts.user_telegram_accounts_pkey PRIMARY KEY (id)
+constraint notifications.user_telegram_accounts.user_telegram_accounts_telegram_chat_id_unique UNIQUE (telegram_chat_id)
+constraint notifications.user_telegram_accounts.user_telegram_accounts_user_id_unique UNIQUE (user_id)
+constraint notifications.user_telegram_accounts.user_telegram_accounts_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint personalization.custom_palettes.custom_palettes_created_by_user_id_fk FOREIGN KEY (created_by) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint personalization.custom_palettes.custom_palettes_pkey PRIMARY KEY (id)
+constraint personalization.user_preferences.user_preferences_pkey PRIMARY KEY (user_id)
+constraint personalization.user_preferences.user_preferences_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint retrieval.chunk.chunk_document_owner_fk FOREIGN KEY (document_id, user_id) REFERENCES retrieval.document(id, user_id) ON DELETE CASCADE
+constraint retrieval.chunk.chunk_embedding_model_id_embedding_model_id_fk FOREIGN KEY (embedding_model_id) REFERENCES retrieval.embedding_model(id) ON DELETE RESTRICT
+constraint retrieval.chunk.chunk_parent_id_chunk_id_fk FOREIGN KEY (parent_id) REFERENCES retrieval.chunk(id) ON DELETE CASCADE
+constraint retrieval.chunk.chunk_pkey PRIMARY KEY (id)
+constraint retrieval.collection.collection_id_owner_key UNIQUE (id, user_id)
+constraint retrieval.collection.collection_pkey PRIMARY KEY (id)
+constraint retrieval.collection.collection_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint retrieval.corpus_map.corpus_map_collection_owner_fk FOREIGN KEY (collection_id, user_id) REFERENCES retrieval.collection(id, user_id) ON DELETE CASCADE
+constraint retrieval.corpus_map.corpus_map_pkey PRIMARY KEY (id)
+constraint retrieval.corpus_map.corpus_map_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint retrieval.document.document_derivation_outcome_ready CHECK (((derivation_outcome IS NULL) OR (status = 'ready'::retrieval.document_status)))
+constraint retrieval.document.document_docs_resource_key CHECK (((source <> 'docs'::retrieval.document_source) OR (resource_key IS NOT NULL)))
+constraint retrieval.document.document_graph_mirror_lifecycle CHECK (((graph_mirror IS NULL) OR ((deleted_at IS NULL) AND (graph_mirror = ANY (ARRAY['skipped'::retrieval.document_graph_mirror, 'writing'::retrieval.document_graph_mirror, 'written'::retrieval.document_graph_mirror, 'failed'::retrieval.document_graph_mirror]))) OR ((deleted_at IS NOT NULL) AND (graph_mirror = ANY (ARRAY['skipped'::retrieval.document_graph_mirror, 'pending_removal'::retrieval.document_graph_mirror, 'removed'::retrieval.document_graph_mirror])))))
+constraint retrieval.document.document_graph_write_lease CHECK (((graph_write_lease_until IS NULL) OR (graph_mirror = ANY (ARRAY['writing'::retrieval.document_graph_mirror, 'failed'::retrieval.document_graph_mirror, 'pending_removal'::retrieval.document_graph_mirror]))))
+constraint retrieval.document.document_id_owner_key UNIQUE (id, user_id)
+constraint retrieval.document.document_pkey PRIMARY KEY (id)
+constraint retrieval.document.document_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES auth."user"(id) ON DELETE CASCADE
+constraint retrieval.embedding_model.embedding_model_pkey PRIMARY KEY (id)
+constraint retrieval.embedding_model.embedding_model_provider_name_uniq UNIQUE (provider, model_name)
+constraint showcase.audit_log.audit_log_pkey PRIMARY KEY (id)
+constraint showcase.audit_log.audit_log_sequence_num_unique UNIQUE (sequence_num)
+constraint showcase.audit_log.audit_log_specimen_id_type_specimen_id_fk FOREIGN KEY (specimen_id) REFERENCES showcase.type_specimen(id) ON DELETE SET NULL
+constraint showcase.collection_shelf.collection_shelf_pkey PRIMARY KEY (id)
+constraint showcase.cycle_run.cycle_run_pkey PRIMARY KEY (id)
+constraint showcase.document_vault.document_vault_pkey PRIMARY KEY (id)
+constraint showcase.network_registry.network_registry_pkey PRIMARY KEY (id)
+constraint showcase.range_booking.priority_valid CHECK (((priority >= 1) AND (priority <= 10)))
+constraint showcase.range_booking.range_booking_pkey PRIMARY KEY (id)
+constraint showcase.temporal_record.temporal_record_pkey PRIMARY KEY (id)
+constraint showcase.temporal_record.valid_range_check CHECK (((valid_to IS NULL) OR (valid_from < valid_to)))
+constraint showcase.type_specimen.quantity_positive CHECK ((quantity >= 0))
+constraint showcase.type_specimen.rating_range CHECK (((rating >= 1) AND (rating <= 5)))
+constraint showcase.type_specimen.type_specimen_code_unique UNIQUE (code)
+constraint showcase.type_specimen.type_specimen_external_id_unique UNIQUE (external_id)
+constraint showcase.type_specimen.type_specimen_pkey PRIMARY KEY (id)
+constraint showcase.type_specimen_history.type_specimen_history_pkey PRIMARY KEY (history_id)
+constraint showcase.type_specimen_history.type_specimen_history_specimen_id_type_specimen_id_fk FOREIGN KEY (specimen_id) REFERENCES showcase.type_specimen(id) ON DELETE CASCADE
+enum admin.announcement_severity info,warning,critical
+enum ai.agent_external_delivery not_sent,sent,possibly_sent
+enum ai.agent_external_operation_status pending,claimed,dispatched,succeeded,failed,unknown,refused
+enum ai.agent_external_protocol mcp,a2a
+enum ai.agent_proposal_revert_status reverting,reverted,revert_failed
+enum ai.agent_proposal_risk_tier low,medium,high
+enum ai.agent_proposal_status pending,approved,rejected,executing,executed,failed,expired
+enum ai.agent_proposal_step_kind ok,failed,conflict
+enum ai.ai_provider groq,openai,google
+enum ai.ai_surface chatbot,deskbot
+enum ai.external_reversibility reversible,compensatable,irreversible,unknown
+enum ai.mcp_peer_audience admin,user
+enum ai.message_role user,assistant,system,tool
+enum ai.tool_call_status success,error,requires_approval
+enum analytics.bot_category ai_training,ai_search,ai_agent,search,seo,social,monitor,scanner,tool,unclassified
+enum analytics.bot_range_source openai,anthropic,google,bing,perplexity
+enum analytics.bot_verification verified,spoofed,unpublished,unchecked
+enum analytics.consent_action grant,change
+enum analytics.consent_tier necessary,analytics
+enum analytics.dc_range_source aws,gcp,oracle,digitalocean,cloudflare,icloud_relay
+enum analytics.event_type pageview,action,error,timing
+enum analytics.ip_class datacenter,icloud_relay,unknown
+enum analytics.user_surface account,desk
+enum auth.actor_attribution known,system,erased,unknown
+enum auth.grant_kind blog-author
+enum auth.grant_request_status pending,approved,denied,expired
+enum blog.comment_status visible,hidden,removed
+enum blog.post_status draft,published,archived
+enum dbops.dbops_operation_kind reset_from_parent
+enum dbops.dbops_operation_status queued,running,succeeded,failed,canceled
+enum dbops.dbops_operation_trigger manual,scheduled
+enum desk.file_type spreadsheet,markdown,record
+enum desk.revision_reason overwrite,delete
+enum desk.revision_source ai,user
+enum feedback.feedback_category feature,bug,improvement,general
+enum feedback.feedback_close_reason rejected,duplicate,archived
+enum feedback.feedback_release_verification live_version,maintainer
+enum feedback.feedback_status received,deferred,accepted,in_development,ready_for_review,release_approved,released,closed
+enum image.image_category photo,illustration,screenshot,diagram,document,other
+enum jobs.job_execution_status success,failure
+enum jobs.job_trigger cron,scheduler,manual
+enum mcp.mcp_call_outcome ok,empty,invalid_args,not_found,snapshot_miss,conflict,unknown_tool,threw,tool_error,unknown_method,bad_envelope,parse_error,unsupported_version,forbidden_origin,rate_limited,unauthorized,unconfigured,internal_error
+enum mcp.mcp_call_stage gate,envelope,protocol,tool
+enum mcp.mcp_method initialize,ping,tools/list,tools/call,notification,server/discover,subscriptions/listen,other
+enum mcp.mcp_surface public,admin,private
+enum mcp.mcp_traffic external,self,preview,test
+enum name_check.name_source_vendor euipo,tavily,brave
+enum notifications.delivery_status pending,processing,sent,failed,skipped,retrying,dead
+enum notifications.digest_frequency instant,daily,weekly,never
+enum notifications.notification_channel email,telegram,discord,push
+enum notifications.notification_type mention,comment,system,success,security,follow
+enum personalization.date_format relative,absolute,iso
+enum personalization.display_density compact,comfortable,spacious
+enum personalization.theme light,dark,system
+enum retrieval.chunk_level sentence,paragraph,section
+enum retrieval.document_derivation_outcome complete,degraded
+enum retrieval.document_graph_mirror skipped,writing,written,failed,pending_removal,removed
+enum retrieval.document_source upload,web,text,api,docs,desk
+enum retrieval.document_status pending,processing,ready,error
+enum showcase.audit_action create,update,delete,restore,export,import,login,logout
+enum showcase.audit_severity debug,info,warning,error,critical
+function admin.enforce_actor_attribution 9a87784603eb7cdecf35bc09d5002abc
+function admin.enforce_append_only c22b4f966284ad9ac69e8f016ec356c2
+index admin.admin_audit_action_idx CREATE INDEX admin_audit_action_idx ON admin.audit_log USING btree (action)
+index admin.admin_audit_actor_idx CREATE INDEX admin_audit_actor_idx ON admin.audit_log USING btree (actor_id, occurred_at DESC NULLS LAST)
+index admin.admin_audit_occurred_idx CREATE INDEX admin_audit_occurred_idx ON admin.audit_log USING btree (occurred_at DESC NULLS LAST)
+index admin.admin_audit_target_idx CREATE INDEX admin_audit_target_idx ON admin.audit_log USING btree (target_type, target_id, occurred_at DESC NULLS LAST)
+index admin.announcement_dismissals_announcement_id_user_id_pk CREATE UNIQUE INDEX announcement_dismissals_announcement_id_user_id_pk ON admin.announcement_dismissals USING btree (announcement_id, user_id)
+index admin.announcements_active_idx CREATE INDEX announcements_active_idx ON admin.announcements USING btree (starts_at, ends_at) WHERE (active = true)
+index admin.announcements_created_desc_idx CREATE INDEX announcements_created_desc_idx ON admin.announcements USING btree (created_at DESC NULLS LAST) WHERE (active = true)
+index admin.announcements_pkey CREATE UNIQUE INDEX announcements_pkey ON admin.announcements USING btree (id)
+index admin.audit_log_pkey CREATE UNIQUE INDEX audit_log_pkey ON admin.audit_log USING btree (id)
+index admin.dismissals_user_idx CREATE INDEX dismissals_user_idx ON admin.announcement_dismissals USING btree (user_id)
+index ai.agent_external_operation_pkey CREATE UNIQUE INDEX agent_external_operation_pkey ON ai.agent_external_operation USING btree (proposal_id)
+index ai.agent_external_operation_unsettled_idx CREATE INDEX agent_external_operation_unsettled_idx ON ai.agent_external_operation USING btree (claimed_at) WHERE (status = ANY (ARRAY['claimed'::ai.agent_external_operation_status, 'dispatched'::ai.agent_external_operation_status]))
+index ai.agent_external_operation_user_idx CREATE INDEX agent_external_operation_user_idx ON ai.agent_external_operation USING btree (user_id)
+index ai.agent_proposal_conv_status_idx CREATE INDEX agent_proposal_conv_status_idx ON ai.agent_proposal USING btree (conversation_id, status)
+index ai.agent_proposal_id_owner_key CREATE UNIQUE INDEX agent_proposal_id_owner_key ON ai.agent_proposal USING btree (id, user_id)
+index ai.agent_proposal_message_idx CREATE INDEX agent_proposal_message_idx ON ai.agent_proposal USING btree (message_id)
+index ai.agent_proposal_pending_expiry_idx CREATE INDEX agent_proposal_pending_expiry_idx ON ai.agent_proposal USING btree (expires_at) WHERE (status = 'pending'::ai.agent_proposal_status)
+index ai.agent_proposal_pkey CREATE UNIQUE INDEX agent_proposal_pkey ON ai.agent_proposal USING btree (id)
+index ai.agent_proposal_revert_step_proposal_id_step_index_pk CREATE UNIQUE INDEX agent_proposal_revert_step_proposal_id_step_index_pk ON ai.agent_proposal_revert_step USING btree (proposal_id, step_index)
+index ai.agent_proposal_step_proposal_id_step_index_pk CREATE UNIQUE INDEX agent_proposal_step_proposal_id_step_index_pk ON ai.agent_proposal_step USING btree (proposal_id, step_index)
+index ai.agent_proposal_user_idx CREATE INDEX agent_proposal_user_idx ON ai.agent_proposal USING btree (user_id)
+index ai.conversation_id_owner_key CREATE UNIQUE INDEX conversation_id_owner_key ON ai.conversation USING btree (id, user_id)
+index ai.conversation_pkey CREATE UNIQUE INDEX conversation_pkey ON ai.conversation USING btree (id)
+index ai.conversation_user_updated_idx CREATE INDEX conversation_user_updated_idx ON ai.conversation USING btree (user_id, updated_at)
+index ai.mcp_peer_pkey CREATE UNIQUE INDEX mcp_peer_pkey ON ai.mcp_peer USING btree (id)
+index ai.mcp_peer_tool_peer_id_remote_name_pk CREATE UNIQUE INDEX mcp_peer_tool_peer_id_remote_name_pk ON ai.mcp_peer_tool USING btree (peer_id, remote_name)
+index ai.message_conv_created_idx CREATE INDEX message_conv_created_idx ON ai.message USING btree (conversation_id, created_at)
+index ai.message_id_conversation_key CREATE UNIQUE INDEX message_id_conversation_key ON ai.message USING btree (id, conversation_id)
+index ai.message_pkey CREATE UNIQUE INDEX message_pkey ON ai.message USING btree (id)
+index ai.model_call_conv_msg_idx CREATE INDEX model_call_conv_msg_idx ON ai.model_call USING btree (conversation_id, message_id)
+index ai.model_call_message_idx CREATE INDEX model_call_message_idx ON ai.model_call USING btree (message_id)
+index ai.model_call_model_idx CREATE INDEX model_call_model_idx ON ai.model_call USING btree (model_id, created_at)
+index ai.model_call_pkey CREATE UNIQUE INDEX model_call_pkey ON ai.model_call USING btree (id)
+index ai.model_call_provider_idx CREATE INDEX model_call_provider_idx ON ai.model_call USING btree (provider_id, created_at)
+index ai.model_call_surface_idx CREATE INDEX model_call_surface_idx ON ai.model_call USING btree (surface, created_at)
+index ai.provider_connection_default_uniq CREATE UNIQUE INDEX provider_connection_default_uniq ON ai.provider_connection USING btree (is_default) WHERE (is_default = true)
+index ai.provider_connection_pkey CREATE UNIQUE INDEX provider_connection_pkey ON ai.provider_connection USING btree (provider)
+index ai.tool_call_message_idx CREATE INDEX tool_call_message_idx ON ai.tool_call USING btree (message_id)
+index ai.tool_call_model_call_idx CREATE INDEX tool_call_model_call_idx ON ai.tool_call USING btree (model_call_id)
+index ai.tool_call_pkey CREATE UNIQUE INDEX tool_call_pkey ON ai.tool_call USING btree (id)
+index ai.turn_conversation_created_idx CREATE INDEX turn_conversation_created_idx ON ai.turn USING btree (conversation_id, created_at)
+index ai.turn_pkey CREATE UNIQUE INDEX turn_pkey ON ai.turn USING btree (message_id)
+index ai.turn_user_created_idx CREATE INDEX turn_user_created_idx ON ai.turn USING btree (user_id, created_at)
+index analytics.bot_hits_agent_surface_idx CREATE INDEX bot_hits_agent_surface_idx ON analytics.bot_hits USING btree ("timestamp" DESC NULLS LAST) WHERE (agent_surface = true)
+index analytics.bot_hits_category_timestamp_idx CREATE INDEX bot_hits_category_timestamp_idx ON analytics.bot_hits USING btree (category, "timestamp" DESC NULLS LAST)
+index analytics.bot_hits_family_timestamp_idx CREATE INDEX bot_hits_family_timestamp_idx ON analytics.bot_hits USING btree (family, "timestamp" DESC NULLS LAST)
+index analytics.bot_hits_pkey CREATE UNIQUE INDEX bot_hits_pkey ON analytics.bot_hits USING btree (id)
+index analytics.bot_hits_timestamp_idx CREATE INDEX bot_hits_timestamp_idx ON analytics.bot_hits USING btree ("timestamp" DESC NULLS LAST)
+index analytics.bot_ip_ranges_pkey CREATE UNIQUE INDEX bot_ip_ranges_pkey ON analytics.bot_ip_ranges USING btree (id)
+index analytics.bot_ip_ranges_source_idx CREATE INDEX bot_ip_ranges_source_idx ON analytics.bot_ip_ranges USING btree (source)
+index analytics.bot_ip_ranges_source_prefix_uniq CREATE UNIQUE INDEX bot_ip_ranges_source_prefix_uniq ON analytics.bot_ip_ranges USING btree (source, prefix)
+index analytics.consent_events_pkey CREATE UNIQUE INDEX consent_events_pkey ON analytics.consent_events USING btree (id)
+index analytics.consent_events_timestamp_idx CREATE INDEX consent_events_timestamp_idx ON analytics.consent_events USING btree ("timestamp")
+index analytics.consent_events_visitor_idx CREATE INDEX consent_events_visitor_idx ON analytics.consent_events USING btree (visitor_id)
+index analytics.daily_page_stats_date_idx CREATE INDEX daily_page_stats_date_idx ON analytics.daily_page_stats USING btree (date)
+index analytics.daily_page_stats_date_path_uniq CREATE UNIQUE INDEX daily_page_stats_date_path_uniq ON analytics.daily_page_stats USING btree (date, path)
+index analytics.daily_page_stats_pkey CREATE UNIQUE INDEX daily_page_stats_pkey ON analytics.daily_page_stats USING btree (id)
+index analytics.datacenter_ip_ranges_pkey CREATE UNIQUE INDEX datacenter_ip_ranges_pkey ON analytics.datacenter_ip_ranges USING btree (id)
+index analytics.dc_ip_ranges_prefix_gist_idx CREATE INDEX dc_ip_ranges_prefix_gist_idx ON analytics.datacenter_ip_ranges USING gist (((prefix)::cidr) inet_ops)
+index analytics.dc_ip_ranges_source_prefix_uniq CREATE UNIQUE INDEX dc_ip_ranges_source_prefix_uniq ON analytics.datacenter_ip_ranges USING btree (source, prefix)
+index analytics.events_debug_owner_idx CREATE INDEX events_debug_owner_idx ON analytics.events USING btree (debug_owner_id, id) WHERE (debug_owner_id IS NOT NULL)
+index analytics.events_event_id_idx CREATE UNIQUE INDEX events_event_id_idx ON analytics.events USING btree (event_id)
+index analytics.events_path_timestamp_idx CREATE INDEX events_path_timestamp_idx ON analytics.events USING btree (path, "timestamp")
+index analytics.events_pkey CREATE UNIQUE INDEX events_pkey ON analytics.events USING btree (id)
+index analytics.events_route_timestamp_idx CREATE INDEX events_route_timestamp_idx ON analytics.events USING btree (route, "timestamp")
+index analytics.events_session_timestamp_idx CREATE INDEX events_session_timestamp_idx ON analytics.events USING btree (session_id, "timestamp")
+index analytics.events_timestamp_idx CREATE INDEX events_timestamp_idx ON analytics.events USING btree ("timestamp")
+index analytics.events_type_timestamp_idx CREATE INDEX events_type_timestamp_idx ON analytics.events USING btree (event_type, "timestamp")
+index analytics.pairing_codes_admin_idx CREATE INDEX pairing_codes_admin_idx ON analytics.pairing_codes USING btree (admin_user_id, created_at)
+index analytics.pairing_codes_expires_idx CREATE INDEX pairing_codes_expires_idx ON analytics.pairing_codes USING btree (expires_at) WHERE (consumed_at IS NULL)
+index analytics.pairing_codes_pkey CREATE UNIQUE INDEX pairing_codes_pkey ON analytics.pairing_codes USING btree (code)
+index analytics.sessions_confirmed_idx CREATE INDEX sessions_confirmed_idx ON analytics.sessions USING btree (started_at DESC NULLS LAST) WHERE (human_confirmed_at IS NOT NULL)
+index analytics.sessions_debug_owner_idx CREATE INDEX sessions_debug_owner_idx ON analytics.sessions USING btree (debug_owner_id) WHERE (debug_owner_id IS NOT NULL)
+index analytics.sessions_paired_admin_idx CREATE INDEX sessions_paired_admin_idx ON analytics.sessions USING btree (paired_admin_user_id, ended_at DESC NULLS LAST) WHERE (paired_admin_user_id IS NOT NULL)
+index analytics.sessions_pkey CREATE UNIQUE INDEX sessions_pkey ON analytics.sessions USING btree (id)
+index analytics.sessions_started_desc_idx CREATE INDEX sessions_started_desc_idx ON analytics.sessions USING btree (started_at DESC NULLS LAST)
+index analytics.sessions_visitor_idx CREATE INDEX sessions_visitor_idx ON analytics.sessions USING btree (visitor_id)
+index analytics.user_events_event_id_idx CREATE UNIQUE INDEX user_events_event_id_idx ON analytics.user_events USING btree (event_id)
+index analytics.user_events_pkey CREATE UNIQUE INDEX user_events_pkey ON analytics.user_events USING btree (id)
+index analytics.user_events_route_ts_idx CREATE INDEX user_events_route_ts_idx ON analytics.user_events USING btree (route, "timestamp")
+index analytics.user_events_ts_idx CREATE INDEX user_events_ts_idx ON analytics.user_events USING btree ("timestamp")
+index analytics.user_events_user_ts_idx CREATE INDEX user_events_user_ts_idx ON analytics.user_events USING btree (user_id, "timestamp")
+index auth.account_pkey CREATE UNIQUE INDEX account_pkey ON auth.account USING btree (id)
+index auth.account_user_id_idx CREATE INDEX account_user_id_idx ON auth.account USING btree (user_id)
+index auth.auth_grant_active_uniq CREATE UNIQUE INDEX auth_grant_active_uniq ON auth."grant" USING btree (user_id, kind) WHERE (revoked_at IS NULL)
+index auth.auth_grant_granted_by_idx CREATE INDEX auth_grant_granted_by_idx ON auth."grant" USING btree (granted_by)
+index auth.auth_grant_kind_active_idx CREATE INDEX auth_grant_kind_active_idx ON auth."grant" USING btree (kind) WHERE (revoked_at IS NULL)
+index auth.auth_grant_request_pending_uniq CREATE UNIQUE INDEX auth_grant_request_pending_uniq ON auth.grant_request USING btree (user_id, kind) WHERE (status = 'pending'::auth.grant_request_status)
+index auth.auth_grant_request_queue_idx CREATE INDEX auth_grant_request_queue_idx ON auth.grant_request USING btree (requested_at) WHERE (status = 'pending'::auth.grant_request_status)
+index auth.auth_grant_request_resolved_by_idx CREATE INDEX auth_grant_request_resolved_by_idx ON auth.grant_request USING btree (resolved_by)
+index auth.auth_grant_request_user_idx CREATE INDEX auth_grant_request_user_idx ON auth.grant_request USING btree (user_id)
+index auth.auth_grant_revoked_by_idx CREATE INDEX auth_grant_revoked_by_idx ON auth."grant" USING btree (revoked_by)
+index auth.auth_grant_user_idx CREATE INDEX auth_grant_user_idx ON auth."grant" USING btree (user_id)
+index auth.auth_oauth_access_token_client_idx CREATE INDEX auth_oauth_access_token_client_idx ON auth.oauth_access_token USING btree (client_id)
+index auth.auth_oauth_access_token_code_idx CREATE INDEX auth_oauth_access_token_code_idx ON auth.oauth_access_token USING btree (authorization_code_id)
+index auth.auth_oauth_access_token_refresh_idx CREATE INDEX auth_oauth_access_token_refresh_idx ON auth.oauth_access_token USING btree (refresh_id)
+index auth.auth_oauth_access_token_session_idx CREATE INDEX auth_oauth_access_token_session_idx ON auth.oauth_access_token USING btree (session_id)
+index auth.auth_oauth_access_token_user_idx CREATE INDEX auth_oauth_access_token_user_idx ON auth.oauth_access_token USING btree (user_id)
+index auth.auth_oauth_client_resource_client_idx CREATE INDEX auth_oauth_client_resource_client_idx ON auth.oauth_client_resource USING btree (client_id)
+index auth.auth_oauth_client_resource_resource_idx CREATE INDEX auth_oauth_client_resource_resource_idx ON auth.oauth_client_resource USING btree (resource_id)
+index auth.auth_oauth_client_resource_uniq CREATE UNIQUE INDEX auth_oauth_client_resource_uniq ON auth.oauth_client_resource USING btree (client_id, resource_id)
+index auth.auth_oauth_client_user_idx CREATE INDEX auth_oauth_client_user_idx ON auth.oauth_client USING btree (user_id)
+index auth.auth_oauth_consent_client_idx CREATE INDEX auth_oauth_consent_client_idx ON auth.oauth_consent USING btree (client_id)
+index auth.auth_oauth_consent_user_idx CREATE INDEX auth_oauth_consent_user_idx ON auth.oauth_consent USING btree (user_id)
+index auth.auth_oauth_refresh_token_client_idx CREATE INDEX auth_oauth_refresh_token_client_idx ON auth.oauth_refresh_token USING btree (client_id)
+index auth.auth_oauth_refresh_token_code_idx CREATE INDEX auth_oauth_refresh_token_code_idx ON auth.oauth_refresh_token USING btree (authorization_code_id)
+index auth.auth_oauth_refresh_token_session_idx CREATE INDEX auth_oauth_refresh_token_session_idx ON auth.oauth_refresh_token USING btree (session_id)
+index auth.auth_oauth_refresh_token_user_idx CREATE INDEX auth_oauth_refresh_token_user_idx ON auth.oauth_refresh_token USING btree (user_id)
+index auth.auth_passkey_credential_id_uniq CREATE UNIQUE INDEX auth_passkey_credential_id_uniq ON auth.passkey USING btree (credential_id)
+index auth.auth_passkey_user_idx CREATE INDEX auth_passkey_user_idx ON auth.passkey USING btree (user_id)
+index auth.auth_two_factor_user_idx CREATE INDEX auth_two_factor_user_idx ON auth.two_factor USING btree (user_id)
+index auth.grant_pkey CREATE UNIQUE INDEX grant_pkey ON auth."grant" USING btree (id)
+index auth.grant_request_pkey CREATE UNIQUE INDEX grant_request_pkey ON auth.grant_request USING btree (id)
+index auth.jwks_pkey CREATE UNIQUE INDEX jwks_pkey ON auth.jwks USING btree (id)
+index auth.oauth_access_token_pkey CREATE UNIQUE INDEX oauth_access_token_pkey ON auth.oauth_access_token USING btree (id)
+index auth.oauth_access_token_token_unique CREATE UNIQUE INDEX oauth_access_token_token_unique ON auth.oauth_access_token USING btree (token)
+index auth.oauth_client_assertion_pkey CREATE UNIQUE INDEX oauth_client_assertion_pkey ON auth.oauth_client_assertion USING btree (id)
+index auth.oauth_client_client_id_unique CREATE UNIQUE INDEX oauth_client_client_id_unique ON auth.oauth_client USING btree (client_id)
+index auth.oauth_client_pkey CREATE UNIQUE INDEX oauth_client_pkey ON auth.oauth_client USING btree (id)
+index auth.oauth_client_resource_pkey CREATE UNIQUE INDEX oauth_client_resource_pkey ON auth.oauth_client_resource USING btree (id)
+index auth.oauth_consent_pkey CREATE UNIQUE INDEX oauth_consent_pkey ON auth.oauth_consent USING btree (id)
+index auth.oauth_refresh_token_pkey CREATE UNIQUE INDEX oauth_refresh_token_pkey ON auth.oauth_refresh_token USING btree (id)
+index auth.oauth_refresh_token_token_unique CREATE UNIQUE INDEX oauth_refresh_token_token_unique ON auth.oauth_refresh_token USING btree (token)
+index auth.oauth_resource_identifier_unique CREATE UNIQUE INDEX oauth_resource_identifier_unique ON auth.oauth_resource USING btree (identifier)
+index auth.oauth_resource_pkey CREATE UNIQUE INDEX oauth_resource_pkey ON auth.oauth_resource USING btree (id)
+index auth.passkey_pkey CREATE UNIQUE INDEX passkey_pkey ON auth.passkey USING btree (id)
+index auth.session_expires_at_idx CREATE INDEX session_expires_at_idx ON auth.session USING btree (expires_at)
+index auth.session_pkey CREATE UNIQUE INDEX session_pkey ON auth.session USING btree (id)
+index auth.session_token_unique CREATE UNIQUE INDEX session_token_unique ON auth.session USING btree (token)
+index auth.session_user_id_idx CREATE INDEX session_user_id_idx ON auth.session USING btree (user_id)
+index auth.two_factor_pkey CREATE UNIQUE INDEX two_factor_pkey ON auth.two_factor USING btree (id)
+index auth.user_email_unique CREATE UNIQUE INDEX user_email_unique ON auth."user" USING btree (email)
+index auth.user_pkey CREATE UNIQUE INDEX user_pkey ON auth."user" USING btree (id)
+index auth.verification_pkey CREATE UNIQUE INDEX verification_pkey ON auth.verification USING btree (id)
+index blog.asset_folder_pkey CREATE UNIQUE INDEX asset_folder_pkey ON blog.asset_folder USING btree (id)
+index blog.asset_pkey CREATE UNIQUE INDEX asset_pkey ON blog.asset USING btree (id)
+index blog.blog_asset_folder_id_owner_key CREATE UNIQUE INDEX blog_asset_folder_id_owner_key ON blog.asset_folder USING btree (id, user_id)
+index blog.blog_asset_folder_idx CREATE INDEX blog_asset_folder_idx ON blog.asset USING btree (folder_id)
+index blog.blog_asset_folder_user_idx CREATE INDEX blog_asset_folder_user_idx ON blog.asset_folder USING btree (user_id)
+index blog.blog_asset_folder_user_parent_name_key CREATE UNIQUE INDEX blog_asset_folder_user_parent_name_key ON blog.asset_folder USING btree (user_id, parent_id, name) NULLS NOT DISTINCT
+index blog.blog_asset_storage_key_idx CREATE UNIQUE INDEX blog_asset_storage_key_idx ON blog.asset USING btree (storage_key)
+index blog.blog_asset_uploader_folder_idx CREATE INDEX blog_asset_uploader_folder_idx ON blog.asset USING btree (uploader_id, folder_id)
+index blog.blog_asset_uploader_idx CREATE INDEX blog_asset_uploader_idx ON blog.asset USING btree (uploader_id)
+index blog.blog_comment_author_idx CREATE INDEX blog_comment_author_idx ON blog.comment USING btree (author_id, created_at DESC NULLS LAST)
+index blog.blog_comment_feed_idx CREATE INDEX blog_comment_feed_idx ON blog.comment USING btree (post_id, locale, created_at DESC NULLS LAST, id DESC NULLS LAST)
+index blog.blog_comment_moderation_idx CREATE INDEX blog_comment_moderation_idx ON blog.comment USING btree (status, created_at DESC NULLS LAST) WHERE (status = ANY (ARRAY['hidden'::blog.comment_status, 'removed'::blog.comment_status]))
+index blog.blog_comment_nonce_uniq CREATE UNIQUE INDEX blog_comment_nonce_uniq ON blog.comment USING btree (author_id, post_id, client_nonce)
+index blog.blog_domain_slug_idx CREATE UNIQUE INDEX blog_domain_slug_idx ON blog.domain USING btree (slug)
+index blog.blog_post_active_idx CREATE INDEX blog_post_active_idx ON blog.post USING btree (created_at) WHERE (deleted_at IS NULL)
+index blog.blog_post_asset_asset_idx CREATE INDEX blog_post_asset_asset_idx ON blog.post_asset USING btree (asset_id)
+index blog.blog_post_author_folder_idx CREATE INDEX blog_post_author_folder_idx ON blog.post USING btree (author_id, folder_id)
+index blog.blog_post_author_idx CREATE INDEX blog_post_author_idx ON blog.post USING btree (author_id)
+index blog.blog_post_domain_idx CREATE INDEX blog_post_domain_idx ON blog.post USING btree (domain_id)
+index blog.blog_post_folder_id_owner_key CREATE UNIQUE INDEX blog_post_folder_id_owner_key ON blog.post_folder USING btree (id, user_id)
+index blog.blog_post_folder_idx CREATE INDEX blog_post_folder_idx ON blog.post USING btree (folder_id)
+index blog.blog_post_folder_user_idx CREATE INDEX blog_post_folder_user_idx ON blog.post_folder USING btree (user_id)
+index blog.blog_post_folder_user_parent_name_key CREATE UNIQUE INDEX blog_post_folder_user_parent_name_key ON blog.post_folder USING btree (user_id, parent_id, name) NULLS NOT DISTINCT
+index blog.blog_post_slug_idx CREATE UNIQUE INDEX blog_post_slug_idx ON blog.post USING btree (slug) WHERE (deleted_at IS NULL)
+index blog.blog_post_source_path_idx CREATE UNIQUE INDEX blog_post_source_path_idx ON blog.post USING btree (source_path) WHERE (source_path IS NOT NULL)
+index blog.blog_post_status_published_idx CREATE INDEX blog_post_status_published_idx ON blog.post USING btree (status, published_at DESC NULLS LAST)
+index blog.blog_post_tag_tag_idx CREATE INDEX blog_post_tag_tag_idx ON blog.post_tag USING btree (tag_id)
+index blog.blog_published_revision_idx CREATE INDEX blog_published_revision_idx ON blog.published_revision USING btree (revision_id)
+index blog.blog_revision_author_idx CREATE INDEX blog_revision_author_idx ON blog.revision USING btree (author_id)
+index blog.blog_revision_post_created_idx CREATE INDEX blog_revision_post_created_idx ON blog.revision USING btree (post_id, created_at DESC NULLS LAST)
+index blog.blog_revision_post_locale_created_idx CREATE INDEX blog_revision_post_locale_created_idx ON blog.revision USING btree (post_id, locale, created_at DESC NULLS LAST)
+index blog.blog_revision_post_locale_key CREATE UNIQUE INDEX blog_revision_post_locale_key ON blog.revision USING btree (id, post_id, locale)
+index blog.blog_revision_post_locale_number_idx CREATE UNIQUE INDEX blog_revision_post_locale_number_idx ON blog.revision USING btree (post_id, locale, revision_number)
+index blog.blog_revision_search_vector_idx CREATE INDEX blog_revision_search_vector_idx ON blog.revision USING gin (search_vector)
+index blog.blog_tag_slug_idx CREATE UNIQUE INDEX blog_tag_slug_idx ON blog.tag USING btree (slug)
+index blog.comment_pkey CREATE UNIQUE INDEX comment_pkey ON blog.comment USING btree (id)
+index blog.domain_pkey CREATE UNIQUE INDEX domain_pkey ON blog.domain USING btree (id)
+index blog.post_asset_post_id_asset_id_pk CREATE UNIQUE INDEX post_asset_post_id_asset_id_pk ON blog.post_asset USING btree (post_id, asset_id)
+index blog.post_folder_pkey CREATE UNIQUE INDEX post_folder_pkey ON blog.post_folder USING btree (id)
+index blog.post_pkey CREATE UNIQUE INDEX post_pkey ON blog.post USING btree (id)
+index blog.post_tag_post_id_tag_id_pk CREATE UNIQUE INDEX post_tag_post_id_tag_id_pk ON blog.post_tag USING btree (post_id, tag_id)
+index blog.published_revision_post_id_locale_pk CREATE UNIQUE INDEX published_revision_post_id_locale_pk ON blog.published_revision USING btree (post_id, locale)
+index blog.revision_pkey CREATE UNIQUE INDEX revision_pkey ON blog.revision USING btree (id)
+index blog.tag_pkey CREATE UNIQUE INDEX tag_pkey ON blog.tag USING btree (id)
+index dbops.dbops_operation_active_unique_idx CREATE UNIQUE INDEX dbops_operation_active_unique_idx ON dbops.operation USING btree (kind) WHERE (status = ANY (ARRAY['queued'::dbops.dbops_operation_status, 'running'::dbops.dbops_operation_status]))
+index dbops.dbops_operation_created_idx CREATE INDEX dbops_operation_created_idx ON dbops.operation USING btree (created_at DESC NULLS LAST)
+index dbops.dbops_operation_idem_unique_idx CREATE UNIQUE INDEX dbops_operation_idem_unique_idx ON dbops.operation USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL)
+index dbops.dbops_operation_lease_idx CREATE INDEX dbops_operation_lease_idx ON dbops.operation USING btree (lease_expires_at) WHERE (status = 'running'::dbops.dbops_operation_status)
+index dbops.dbops_operation_status_idx CREATE INDEX dbops_operation_status_idx ON dbops.operation USING btree (status, created_at DESC NULLS LAST)
+index dbops.operation_pkey CREATE UNIQUE INDEX operation_pkey ON dbops.operation USING btree (id)
+index desk.desk_file_ai_context_idx CREATE INDEX desk_file_ai_context_idx ON desk.file USING btree (user_id) WHERE ((ai_context = true) AND (deleted_at IS NULL))
+index desk.desk_file_folder_idx CREATE INDEX desk_file_folder_idx ON desk.file USING btree (folder_id)
+index desk.desk_file_revision_file_idx CREATE INDEX desk_file_revision_file_idx ON desk.file_revision USING btree (file_id, created_at)
+index desk.desk_file_revision_user_idx CREATE INDEX desk_file_revision_user_idx ON desk.file_revision USING btree (user_id, created_at)
+index desk.desk_file_user_folder_idx CREATE INDEX desk_file_user_folder_idx ON desk.file USING btree (user_id, folder_id) WHERE (deleted_at IS NULL)
+index desk.desk_file_user_type_idx CREATE INDEX desk_file_user_type_idx ON desk.file USING btree (user_id, type) WHERE (deleted_at IS NULL)
+index desk.desk_file_user_updated_idx CREATE INDEX desk_file_user_updated_idx ON desk.file USING btree (user_id, updated_at) WHERE (deleted_at IS NULL)
+index desk.desk_folder_id_owner_key CREATE UNIQUE INDEX desk_folder_id_owner_key ON desk.folder USING btree (id, user_id)
+index desk.desk_folder_user_idx CREATE INDEX desk_folder_user_idx ON desk.folder USING btree (user_id)
+index desk.desk_folder_user_parent_name_key CREATE UNIQUE INDEX desk_folder_user_parent_name_key ON desk.folder USING btree (user_id, parent_id, name) NULLS NOT DISTINCT
+index desk.desk_theme_preset_user_idx CREATE INDEX desk_theme_preset_user_idx ON desk.theme_preset USING btree (user_id)
+index desk.desk_workspace_active_workspace_idx CREATE INDEX desk_workspace_active_workspace_idx ON desk.workspace_active USING btree (workspace_id)
+index desk.desk_workspace_id_owner_key CREATE UNIQUE INDEX desk_workspace_id_owner_key ON desk.workspace USING btree (id, user_id)
+index desk.desk_workspace_user_idx CREATE INDEX desk_workspace_user_idx ON desk.workspace USING btree (user_id)
+index desk.desk_workspace_user_sort_idx CREATE UNIQUE INDEX desk_workspace_user_sort_idx ON desk.workspace USING btree (user_id, sort_order)
+index desk.file_pkey CREATE UNIQUE INDEX file_pkey ON desk.file USING btree (id)
+index desk.file_revision_pkey CREATE UNIQUE INDEX file_revision_pkey ON desk.file_revision USING btree (id)
+index desk.folder_pkey CREATE UNIQUE INDEX folder_pkey ON desk.folder USING btree (id)
+index desk.markdown_file_idx CREATE INDEX markdown_file_idx ON desk.markdown USING btree (file_id)
+index desk.markdown_pkey CREATE UNIQUE INDEX markdown_pkey ON desk.markdown USING btree (id)
+index desk.markdown_user_updated_idx CREATE INDEX markdown_user_updated_idx ON desk.markdown USING btree (user_id, updated_at)
+index desk.record_file_idx CREATE INDEX record_file_idx ON desk.record USING btree (file_id)
+index desk.record_pkey CREATE UNIQUE INDEX record_pkey ON desk.record USING btree (id)
+index desk.record_user_updated_idx CREATE INDEX record_user_updated_idx ON desk.record USING btree (user_id, updated_at)
+index desk.spreadsheet_file_id_idx CREATE INDEX spreadsheet_file_id_idx ON desk.spreadsheet USING btree (file_id)
+index desk.spreadsheet_pkey CREATE UNIQUE INDEX spreadsheet_pkey ON desk.spreadsheet USING btree (id)
+index desk.spreadsheet_user_updated_idx CREATE INDEX spreadsheet_user_updated_idx ON desk.spreadsheet USING btree (user_id, updated_at)
+index desk.theme_pkey CREATE UNIQUE INDEX theme_pkey ON desk.theme USING btree (user_id)
+index desk.theme_preset_pkey CREATE UNIQUE INDEX theme_preset_pkey ON desk.theme_preset USING btree (id)
+index desk.workspace_active_pkey CREATE UNIQUE INDEX workspace_active_pkey ON desk.workspace_active USING btree (user_id)
+index desk.workspace_pkey CREATE UNIQUE INDEX workspace_pkey ON desk.workspace USING btree (id)
+index feedback.development_branch_idx CREATE UNIQUE INDEX development_branch_idx ON feedback.development USING btree (branch)
+index feedback.development_pkey CREATE UNIQUE INDEX development_pkey ON feedback.development USING btree (feedback_id)
+index feedback.feedback_duplicate_of_idx CREATE INDEX feedback_duplicate_of_idx ON feedback.feedback USING btree (duplicate_of)
+index feedback.feedback_nonce_idx CREATE UNIQUE INDEX feedback_nonce_idx ON feedback.feedback USING btree (nonce)
+index feedback.feedback_one_active_development_idx CREATE UNIQUE INDEX feedback_one_active_development_idx ON feedback.feedback USING btree ((true)) WHERE (status = ANY (ARRAY['in_development'::feedback.feedback_status, 'ready_for_review'::feedback.feedback_status, 'release_approved'::feedback.feedback_status]))
+index feedback.feedback_pkey CREATE UNIQUE INDEX feedback_pkey ON feedback.feedback USING btree (id)
+index feedback.feedback_status_submitted_idx CREATE INDEX feedback_status_submitted_idx ON feedback.feedback USING btree (status, submitted_at)
+index feedback.feedback_submitted_idx CREATE INDEX feedback_submitted_idx ON feedback.feedback USING btree (submitted_at)
+index feedback.feedback_user_submitted_idx CREATE INDEX feedback_user_submitted_idx ON feedback.feedback USING btree (user_id, submitted_at)
+index image.ai_proposal_pkey CREATE UNIQUE INDEX ai_proposal_pkey ON image.ai_proposal USING btree (id)
+index image.asset_pkey CREATE UNIQUE INDEX asset_pkey ON image.asset USING btree (id)
+index image.image_ai_proposal_created_model_idx CREATE INDEX image_ai_proposal_created_model_idx ON image.ai_proposal USING btree (created_at DESC NULLS LAST, model_id)
+index image.image_ai_proposal_image_idx CREATE INDEX image_ai_proposal_image_idx ON image.ai_proposal USING btree (image_id, created_at DESC NULLS LAST)
+index image.image_asset_storage_key_idx CREATE UNIQUE INDEX image_asset_storage_key_idx ON image.asset USING btree (storage_key)
+index image.image_asset_user_idx CREATE INDEX image_asset_user_idx ON image.asset USING btree (user_id)
+index image.image_metadata_image_idx CREATE UNIQUE INDEX image_metadata_image_idx ON image.metadata USING btree (image_id)
+index image.image_metadata_tag_tag_idx CREATE INDEX image_metadata_tag_tag_idx ON image.metadata_tag USING btree (tag_id)
+index image.image_tag_label_idx CREATE UNIQUE INDEX image_tag_label_idx ON image.tag USING btree (label)
+index image.metadata_pkey CREATE UNIQUE INDEX metadata_pkey ON image.metadata USING btree (id)
+index image.metadata_tag_metadata_id_tag_id_pk CREATE UNIQUE INDEX metadata_tag_metadata_id_tag_id_pk ON image.metadata_tag USING btree (metadata_id, tag_id)
+index image.tag_pkey CREATE UNIQUE INDEX tag_pkey ON image.tag USING btree (id)
+index jobs.job_claim_pkey CREATE UNIQUE INDEX job_claim_pkey ON jobs.job_claim USING btree (job_slug)
+index jobs.job_exec_slug_started_idx CREATE INDEX job_exec_slug_started_idx ON jobs.job_execution USING btree (job_slug, started_at DESC NULLS LAST)
+index jobs.job_exec_started_idx CREATE INDEX job_exec_started_idx ON jobs.job_execution USING btree (started_at)
+index jobs.job_exec_status_started_idx CREATE INDEX job_exec_status_started_idx ON jobs.job_execution USING btree (status, started_at DESC NULLS LAST)
+index jobs.job_execution_pkey CREATE UNIQUE INDEX job_execution_pkey ON jobs.job_execution USING btree (id)
+index mcp.call_log_pkey CREATE UNIQUE INDEX call_log_pkey ON mcp.call_log USING btree (id)
+index mcp.demo_state_pkey CREATE UNIQUE INDEX demo_state_pkey ON mcp.demo_state USING btree (id)
+index mcp.mcp_call_miss_idx CREATE INDEX mcp_call_miss_idx ON mcp.call_log USING btree (started_at DESC NULLS LAST) WHERE (query_text IS NOT NULL)
+index mcp.mcp_call_started_idx CREATE INDEX mcp_call_started_idx ON mcp.call_log USING btree (started_at DESC NULLS LAST)
+index mcp.mcp_call_subject_idx CREATE INDEX mcp_call_subject_idx ON mcp.call_log USING btree (subject, started_at DESC NULLS LAST) WHERE (subject IS NOT NULL)
+index mcp.mcp_call_tool_idx CREATE INDEX mcp_call_tool_idx ON mcp.call_log USING btree (tool_name, started_at DESC NULLS LAST) WHERE (tool_name IS NOT NULL)
+index mcp.mcp_call_trace_idx CREATE INDEX mcp_call_trace_idx ON mcp.call_log USING btree (trace_id) WHERE (trace_id IS NOT NULL)
+index mcp.mcp_call_workspace_idx CREATE INDEX mcp_call_workspace_idx ON mcp.call_log USING btree (workspace, started_at DESC NULLS LAST) WHERE (workspace IS NOT NULL)
+index name_check.source_connection_pkey CREATE UNIQUE INDEX source_connection_pkey ON name_check.source_connection USING btree (vendor)
+index notifications.delivery_channel_recent_idx CREATE INDEX delivery_channel_recent_idx ON notifications.notification_deliveries USING btree (channel, created_at DESC NULLS LAST) WHERE (status = ANY (ARRAY['sent'::notifications.delivery_status, 'failed'::notifications.delivery_status, 'dead'::notifications.delivery_status]))
+index notifications.delivery_dead_idx CREATE INDEX delivery_dead_idx ON notifications.notification_deliveries USING btree (channel, created_at DESC NULLS LAST) WHERE (status = 'dead'::notifications.delivery_status)
+index notifications.delivery_failed_idx CREATE INDEX delivery_failed_idx ON notifications.notification_deliveries USING btree (created_at) WHERE (status = 'failed'::notifications.delivery_status)
+index notifications.delivery_notification_idx CREATE INDEX delivery_notification_idx ON notifications.notification_deliveries USING btree (notification_id)
+index notifications.delivery_pending_idx CREATE INDEX delivery_pending_idx ON notifications.notification_deliveries USING btree (next_attempt_at, created_at) WHERE (status = 'pending'::notifications.delivery_status)
+index notifications.delivery_processing_idx CREATE INDEX delivery_processing_idx ON notifications.notification_deliveries USING btree (attempted_at) WHERE (status = 'processing'::notifications.delivery_status)
+index notifications.discord_user_idx CREATE INDEX discord_user_idx ON notifications.user_discord_accounts USING btree (user_id)
+index notifications.notification_deliveries_pkey CREATE UNIQUE INDEX notification_deliveries_pkey ON notifications.notification_deliveries USING btree (id)
+index notifications.notification_settings_pkey CREATE UNIQUE INDEX notification_settings_pkey ON notifications.notification_settings USING btree (user_id)
+index notifications.notification_user_created_idx CREATE INDEX notification_user_created_idx ON notifications.notifications USING btree (user_id, created_at DESC NULLS LAST)
+index notifications.notification_user_unread_idx CREATE INDEX notification_user_unread_idx ON notifications.notifications USING btree (user_id, created_at DESC NULLS LAST) WHERE (is_read = false)
+index notifications.notifications_pkey CREATE UNIQUE INDEX notifications_pkey ON notifications.notifications USING btree (id)
+index notifications.push_subscription_user_idx CREATE INDEX push_subscription_user_idx ON notifications.push_subscriptions USING btree (user_id)
+index notifications.push_subscriptions_endpoint_unique CREATE UNIQUE INDEX push_subscriptions_endpoint_unique ON notifications.push_subscriptions USING btree (endpoint)
+index notifications.push_subscriptions_pkey CREATE UNIQUE INDEX push_subscriptions_pkey ON notifications.push_subscriptions USING btree (id)
+index notifications.telegram_token_cleanup_idx CREATE INDEX telegram_token_cleanup_idx ON notifications.telegram_verification_tokens USING btree (expires_at) WHERE (used_at IS NULL)
+index notifications.telegram_user_idx CREATE INDEX telegram_user_idx ON notifications.user_telegram_accounts USING btree (user_id)
+index notifications.telegram_verification_tokens_pkey CREATE UNIQUE INDEX telegram_verification_tokens_pkey ON notifications.telegram_verification_tokens USING btree (id)
+index notifications.telegram_verification_tokens_token_unique CREATE UNIQUE INDEX telegram_verification_tokens_token_unique ON notifications.telegram_verification_tokens USING btree (token)
+index notifications.user_discord_accounts_discord_user_id_unique CREATE UNIQUE INDEX user_discord_accounts_discord_user_id_unique ON notifications.user_discord_accounts USING btree (discord_user_id)
+index notifications.user_discord_accounts_pkey CREATE UNIQUE INDEX user_discord_accounts_pkey ON notifications.user_discord_accounts USING btree (id)
+index notifications.user_discord_accounts_user_id_unique CREATE UNIQUE INDEX user_discord_accounts_user_id_unique ON notifications.user_discord_accounts USING btree (user_id)
+index notifications.user_telegram_accounts_pkey CREATE UNIQUE INDEX user_telegram_accounts_pkey ON notifications.user_telegram_accounts USING btree (id)
+index notifications.user_telegram_accounts_telegram_chat_id_unique CREATE UNIQUE INDEX user_telegram_accounts_telegram_chat_id_unique ON notifications.user_telegram_accounts USING btree (telegram_chat_id)
+index notifications.user_telegram_accounts_user_id_unique CREATE UNIQUE INDEX user_telegram_accounts_user_id_unique ON notifications.user_telegram_accounts USING btree (user_id)
+index personalization.custom_palettes_created_by_idx CREATE INDEX custom_palettes_created_by_idx ON personalization.custom_palettes USING btree (created_by)
+index personalization.custom_palettes_pkey CREATE UNIQUE INDEX custom_palettes_pkey ON personalization.custom_palettes USING btree (id)
+index personalization.user_preferences_pkey CREATE UNIQUE INDEX user_preferences_pkey ON personalization.user_preferences USING btree (user_id)
+index retrieval.chunk_children_idx CREATE INDEX chunk_children_idx ON retrieval.chunk USING btree (parent_id, "position") WHERE (parent_id IS NOT NULL)
+index retrieval.chunk_doc_hash_level_idx CREATE UNIQUE INDEX chunk_doc_hash_level_idx ON retrieval.chunk USING btree (document_id, content_hash, level)
+index retrieval.chunk_doc_level_pos_idx CREATE INDEX chunk_doc_level_pos_idx ON retrieval.chunk USING btree (document_id, level, "position")
+index retrieval.chunk_document_idx CREATE INDEX chunk_document_idx ON retrieval.chunk USING btree (document_id)
+index retrieval.chunk_embedding_hnsw_idx CREATE INDEX chunk_embedding_hnsw_idx ON retrieval.chunk USING hnsw (embedding vector_cosine_ops)
+index retrieval.chunk_embedding_model_idx CREATE INDEX chunk_embedding_model_idx ON retrieval.chunk USING btree (embedding_model_id)
+index retrieval.chunk_parent_idx CREATE INDEX chunk_parent_idx ON retrieval.chunk USING btree (parent_id)
+index retrieval.chunk_pkey CREATE UNIQUE INDEX chunk_pkey ON retrieval.chunk USING btree (id)
+index retrieval.chunk_search_vector_idx CREATE INDEX chunk_search_vector_idx ON retrieval.chunk USING gin (search_vector)
+index retrieval.chunk_user_idx CREATE INDEX chunk_user_idx ON retrieval.chunk USING btree (user_id)
+index retrieval.collection_active_idx CREATE INDEX collection_active_idx ON retrieval.collection USING btree (user_id, name) WHERE (deleted_at IS NULL)
+index retrieval.collection_id_owner_key CREATE UNIQUE INDEX collection_id_owner_key ON retrieval.collection USING btree (id, user_id)
+index retrieval.collection_pkey CREATE UNIQUE INDEX collection_pkey ON retrieval.collection USING btree (id)
+index retrieval.collection_user_idx CREATE INDEX collection_user_idx ON retrieval.collection USING btree (user_id)
+index retrieval.corpus_map_collection_uq CREATE UNIQUE INDEX corpus_map_collection_uq ON retrieval.corpus_map USING btree (collection_id)
+index retrieval.corpus_map_pkey CREATE UNIQUE INDEX corpus_map_pkey ON retrieval.corpus_map USING btree (id)
+index retrieval.corpus_map_user_idx CREATE INDEX corpus_map_user_idx ON retrieval.corpus_map USING btree (user_id)
+index retrieval.document_active_idx CREATE INDEX document_active_idx ON retrieval.document USING btree (created_at) WHERE (deleted_at IS NULL)
+index retrieval.document_content_hash_idx CREATE INDEX document_content_hash_idx ON retrieval.document USING btree (content_hash)
+index retrieval.document_graph_pending_idx CREATE INDEX document_graph_pending_idx ON retrieval.document USING btree (id) WHERE (graph_mirror = 'pending_removal'::retrieval.document_graph_mirror)
+index retrieval.document_id_owner_key CREATE UNIQUE INDEX document_id_owner_key ON retrieval.document USING btree (id, user_id)
+index retrieval.document_pkey CREATE UNIQUE INDEX document_pkey ON retrieval.document USING btree (id)
+index retrieval.document_status_idx CREATE INDEX document_status_idx ON retrieval.document USING btree (status)
+index retrieval.document_user_idx CREATE INDEX document_user_idx ON retrieval.document USING btree (user_id)
+index retrieval.embedding_model_is_default_uniq CREATE UNIQUE INDEX embedding_model_is_default_uniq ON retrieval.embedding_model USING btree (is_default) WHERE (is_default = true)
+index retrieval.embedding_model_pkey CREATE UNIQUE INDEX embedding_model_pkey ON retrieval.embedding_model USING btree (id)
+index retrieval.embedding_model_provider_name_uniq CREATE UNIQUE INDEX embedding_model_provider_name_uniq ON retrieval.embedding_model USING btree (provider, model_name)
+index showcase.audit_action_idx CREATE INDEX audit_action_idx ON showcase.audit_log USING btree (action)
+index showcase.audit_actor_id_idx CREATE INDEX audit_actor_id_idx ON showcase.audit_log USING btree (actor_id)
+index showcase.audit_log_pkey CREATE UNIQUE INDEX audit_log_pkey ON showcase.audit_log USING btree (id)
+index showcase.audit_log_sequence_num_unique CREATE UNIQUE INDEX audit_log_sequence_num_unique ON showcase.audit_log USING btree (sequence_num)
+index showcase.audit_occurred_at_idx CREATE INDEX audit_occurred_at_idx ON showcase.audit_log USING btree (occurred_at DESC NULLS LAST)
+index showcase.audit_specimen_id_idx CREATE INDEX audit_specimen_id_idx ON showcase.audit_log USING btree (specimen_id)
+index showcase.booking_period_gist_idx CREATE INDEX booking_period_gist_idx ON showcase.range_booking USING gist (booking_period)
+index showcase.booking_reservation_gist_idx CREATE INDEX booking_reservation_gist_idx ON showcase.range_booking USING gist (reservation_dates)
+index showcase.booking_resource_name_idx CREATE INDEX booking_resource_name_idx ON showcase.range_booking USING btree (resource_name)
+index showcase.collection_shelf_pkey CREATE UNIQUE INDEX collection_shelf_pkey ON showcase.collection_shelf USING btree (id)
+index showcase.cycle_run_created_idx CREATE INDEX cycle_run_created_idx ON showcase.cycle_run USING btree (created_at DESC NULLS LAST)
+index showcase.cycle_run_pkey CREATE UNIQUE INDEX cycle_run_pkey ON showcase.cycle_run USING btree (id)
+index showcase.document_vault_pkey CREATE UNIQUE INDEX document_vault_pkey ON showcase.document_vault USING btree (id)
+index showcase.history_specimen_id_idx CREATE INDEX history_specimen_id_idx ON showcase.type_specimen_history USING btree (specimen_id)
+index showcase.history_specimen_version_idx CREATE INDEX history_specimen_version_idx ON showcase.type_specimen_history USING btree (specimen_id, version)
+index showcase.network_registry_pkey CREATE UNIQUE INDEX network_registry_pkey ON showcase.network_registry USING btree (id)
+index showcase.range_booking_pkey CREATE UNIQUE INDEX range_booking_pkey ON showcase.range_booking USING btree (id)
+index showcase.registry_device_name_idx CREATE INDEX registry_device_name_idx ON showcase.network_registry USING btree (device_name)
+index showcase.registry_registered_at_idx CREATE INDEX registry_registered_at_idx ON showcase.network_registry USING btree (registered_at)
+index showcase.shelf_scores_gin_idx CREATE INDEX shelf_scores_gin_idx ON showcase.collection_shelf USING gin (scores)
+index showcase.shelf_tags_gin_idx CREATE INDEX shelf_tags_gin_idx ON showcase.collection_shelf USING gin (tags)
+index showcase.specimen_label_idx CREATE INDEX specimen_label_idx ON showcase.type_specimen USING btree (label)
+index showcase.temporal_record_pkey CREATE UNIQUE INDEX temporal_record_pkey ON showcase.temporal_record USING btree (id)
+index showcase.temporal_valid_range_idx CREATE INDEX temporal_valid_range_idx ON showcase.temporal_record USING btree (valid_from, valid_to)
+index showcase.type_specimen_code_unique CREATE UNIQUE INDEX type_specimen_code_unique ON showcase.type_specimen USING btree (code)
+index showcase.type_specimen_external_id_unique CREATE UNIQUE INDEX type_specimen_external_id_unique ON showcase.type_specimen USING btree (external_id)
+index showcase.type_specimen_history_pkey CREATE UNIQUE INDEX type_specimen_history_pkey ON showcase.type_specimen_history USING btree (history_id)
+index showcase.type_specimen_pkey CREATE UNIQUE INDEX type_specimen_pkey ON showcase.type_specimen USING btree (id)
+index showcase.vault_active_title_idx CREATE INDEX vault_active_title_idx ON showcase.document_vault USING btree (title) WHERE (deleted_at IS NULL)
+index showcase.vault_metadata_gin_idx CREATE INDEX vault_metadata_gin_idx ON showcase.document_vault USING gin (metadata)
+trigger admin.audit_log.audit_log_append_only BEFORE UPDATE EXECUTE FUNCTION admin.enforce_append_only()
+trigger ai.agent_proposal_revert_step.agent_proposal_revert_step_append_only BEFORE UPDATE EXECUTE FUNCTION admin.enforce_append_only()
+trigger ai.agent_proposal_step.agent_proposal_step_append_only BEFORE UPDATE EXECUTE FUNCTION admin.enforce_append_only()
+trigger auth.grant.grant_actor_attribution BEFORE INSERT EXECUTE FUNCTION admin.enforce_actor_attribution('granted_by:granted_by_attribution', 'revoked_by:revoked_by_attribution')
+trigger auth.grant.grant_actor_attribution BEFORE UPDATE EXECUTE FUNCTION admin.enforce_actor_attribution('granted_by:granted_by_attribution', 'revoked_by:revoked_by_attribution')
+trigger auth.grant_request.grant_request_actor_attribution BEFORE INSERT EXECUTE FUNCTION admin.enforce_actor_attribution('resolved_by:resolved_by_attribution')
+trigger auth.grant_request.grant_request_actor_attribution BEFORE UPDATE EXECUTE FUNCTION admin.enforce_actor_attribution('resolved_by:resolved_by_attribution')
+trigger blog.post.post_actor_attribution BEFORE INSERT EXECUTE FUNCTION admin.enforce_actor_attribution('author_id:author_attribution')
+trigger blog.post.post_actor_attribution BEFORE UPDATE EXECUTE FUNCTION admin.enforce_actor_attribution('author_id:author_attribution')
+trigger blog.revision.revision_actor_attribution BEFORE INSERT EXECUTE FUNCTION admin.enforce_actor_attribution('author_id:author_attribution')
+trigger blog.revision.revision_actor_attribution BEFORE UPDATE EXECUTE FUNCTION admin.enforce_actor_attribution('author_id:author_attribution')
+trigger blog.revision.revision_append_only BEFORE UPDATE EXECUTE FUNCTION admin.enforce_append_only('author_id:erase', 'author_attribution', 'search_vector')
+trigger jobs.job_execution.job_execution_append_only BEFORE UPDATE EXECUTE FUNCTION admin.enforce_append_only()
