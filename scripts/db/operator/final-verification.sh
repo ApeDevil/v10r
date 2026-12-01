@@ -16,6 +16,9 @@
 #   --aura       neo4j-release-check.ts against production Aura, read-only: row 42 probe,
 #                SHOW TRANSACTIONS aggregates, constraints and catalog label counts.
 #   --inventory  neo4j-reconcile.ts dry run (read-only; also needs NEON_DATABASE_URL_PROD).
+#   --step1-plan   production-step1.ts read-only plan (runbook phase 4 step 1).
+#   --step1-apply  production-step1.ts --apply: PRODUCTION role, preview database, Vercel env split.
+#                  Needs its own authorization; also VERCEL_TOKEN.
 # Output: one log per part under ~/v10r-operator-logs/ (or V10R_OPERATOR_LOG_DIR); the logs hold
 # check names, counts and codes only.
 set -euo pipefail
@@ -29,7 +32,7 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 # Locally (CLAUDE.md) everything runs in the v10r image: a THROWAWAY container (`podman run --rm`)
 # with the repo and its node_modules volume, never the running dev container. Names exported in
 # this shell are passed BY NAME (`-e NAME`); Bun reads the rest from the mounted `.env`.
-NAMES=(NEON_API_KEY NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE NEON_DATABASE_URL_PROD)
+NAMES=(NEON_API_KEY VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD NEO4J_DATABASE NEON_DATABASE_URL_PROD)
 if command -v podman >/dev/null 2>&1 && podman image exists v10r 2>/dev/null; then
 	envs=()
 	for name in "${NAMES[@]}"; do [ -n "${!name:-}" ] && envs+=(-e "$name"); done
@@ -75,6 +78,13 @@ for part in "${parts[@]}"; do
 		need NEO4J_URI NEO4J_USERNAME NEO4J_PASSWORD
 		echo "== aura: read-only release check (log: $LOGS/aura-$stamp.log)"
 		run bun run scripts/db/neo4j-release-check.ts 2>&1 | tee "$LOGS/aura-$stamp.log" || status=1
+		;;
+	--step1-plan | --step1-apply)
+		need NEON_API_KEY NEON_DATABASE_URL_PROD
+		[ "$part" = --step1-apply ] && need VERCEL_TOKEN
+		echo "== production step 1 (${part#--step1-}) (log: $LOGS/step1-$stamp.log)"
+		run --psql bun run scripts/db/operator/production-step1.ts $([ "$part" = --step1-apply ] && echo --apply) 2>&1 |
+			tee -a "$LOGS/step1-$stamp.log" || status=1
 		;;
 	--inventory)
 		need NEON_DATABASE_URL_PROD NEO4J_URI
