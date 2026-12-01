@@ -27,7 +27,14 @@
  *                 Neon API, then: whether those sessions survived; the OLD password refused on
  *                 the direct and the pooled host and over HTTP; owner-sessions.terminate.sql
  *                 ends what survived; the NEW password works direct and pooled.
+ *   6a. restart   with the old owner clients still open (and a runtime-role control client), the
+ *                 fence opened, the DISPOSABLE endpoint restarted (identity re-checked first), then
+ *                 through the SAME old handles: no owner write, reconnects with the retired
+ *                 password refused; new direct, pooled, HTTP and WebSocket connections with it
+ *                 refused; the new owner password, data, grants, fence state and the runtime role
+ *                 intact; the close restores exactly the manifest.
  *   7. cleanup    deletes exactly the branch it created (id re-checked), unless --keep.
+ * Before every control-plane mutation the branch and endpoint identity is re-checked.
  * Exit 0 only when every check passed.
  */
 import { spawnSync } from 'node:child_process';
@@ -235,8 +242,33 @@ try {
 	note('identity', `branch ${branchId}, endpoint ${endpoint.id}`);
 	const DIRECT = directHost(endpoint.host);
 	const POOLED = pooledHost(endpoint.host);
+	const productionEndpoints = (
+		await api<{ endpoints: { id: string }[] }>('GET', `/projects/${PROJECT}/branches/${PRODUCTION}/endpoints`)
+	).endpoints.map((e) => e.id);
+	/** Re-proves, before every control-plane mutation, that the target is this run's disposable branch and endpoint. */
+	const assertDisposable = async (mutation: string) => {
+		const { branch: b } = await api<{ branch: { id: string; name: string; parent_id: string; default: boolean } }>(
+			'GET',
+			`/projects/${PROJECT}/branches/${branchId}`,
+		);
+		const { endpoint: e } = await api<{ endpoint: { id: string; branch_id: string } }>(
+			'GET',
+			`/projects/${PROJECT}/endpoints/${endpoint.id}`,
+		);
+		const ok =
+			b.id === branchId &&
+			b.id !== PRODUCTION &&
+			!b.default &&
+			b.parent_id === PRODUCTION &&
+			b.name === name &&
+			e.branch_id === branchId &&
+			!productionEndpoints.includes(e.id);
+		check('identity', `${mutation}: target is the disposable branch and endpoint`, ok, true);
+		if (!ok) throw new Error(`identity re-check failed before ${mutation}: refusing`);
+	};
 
 	// ── 1. owner credential (branch-scoped) and guard ──
+	await assertDisposable('owner password reset');
 	const reset = await api<{ role: { password: string }; operations: Operation[] }>(
 		'POST',
 		`/projects/${PROJECT}/branches/${branchId}/roles/${OWNER_ROLE}/reset_password`,
@@ -529,6 +561,9 @@ try {
 	await ownerBefore.pooled.unsafe('SELECT 1');
 	const ownerWs = await ownerBefore.ws.connect();
 	await ownerWs.query('SELECT 1');
+	const runtimeControl = tcp(runtimeUrl(POOLED)); // a restricted client kept open across rotation and restart
+	await runtimeControl.unsafe('SELECT 1');
+	await assertDisposable('owner password rotation');
 	const rotated = await api<{ role: { password: string }; operations: Operation[] }>(
 		'POST',
 		`/projects/${PROJECT}/branches/${branchId}/roles/${OWNER_ROLE}/reset_password`,
@@ -602,16 +637,198 @@ try {
 		'rotation',
 		`old pooled client after termination: ${await alive(() => ownerBefore.pooled.unsafe('SELECT 1'))} (a pooler may re-establish its server side; the client stays authenticated to the pooler)`,
 	);
-	ownerWs.release();
-	await Promise.allSettled([ownerBefore.direct.close(), ownerBefore.pooled.close(), ownerBefore.ws.end()]);
-	check('rotation', 'new password, direct', psqlCommand('SELECT 1', ownerPassword, DIRECT).out, '1');
-	check('rotation', 'new password, pooled', psqlCommand('SELECT 1', ownerPassword, POOLED).out, '1');
+	const ownerBackends = () =>
+		psqlCommand(
+			`SELECT count(*) FROM pg_stat_activity WHERE usename = '${OWNER_ROLE}' AND backend_type = 'client backend' AND pid <> pg_backend_pid() AND backend_start < '${rotatedAt}'::timestamptz`,
+			ownerPassword,
+			DIRECT,
+		).out;
+	note('rotation', `owner backends from before the rotation, after termination: ${ownerBackends()} (server side)`);
+	const pooledWrite = await attempt(() => ownerBefore.pooled.unsafe(claim('op-old-pooled-write')));
+	const wsWrite = await attempt(() => ownerWs.query(claim('op-old-ws-write')));
+	note('rotation', `old pooled TCP client, owner write after termination: ${pooledWrite} (client side)`);
+	note('rotation', `old pooled WebSocket client, owner write after termination: ${wsWrite} (client side)`);
+
+	// ── 6a. endpoint restart (disposable endpoint only) ──
+	const marker = psqlCommand(
+		"SELECT count(*) FROM jobs.job_claim WHERE job_slug LIKE 'op-%'",
+		ownerPassword,
+		DIRECT,
+	).out;
+	const fenceOpen = psql(resolve(DIR, 'privilege-fence.open.sql'), ownerPassword, DIRECT);
+	check('restart', 'fence opened before the restart', fenceOpen.out.split('\n').includes('fenced|0'), true);
+	await assertDisposable('endpoint restart');
+	const restarted = await api<{ operations: Operation[] }>(
+		'POST',
+		`/projects/${PROJECT}/endpoints/${endpoint.id}/restart`,
+	);
+	await settle(restarted.operations);
+	for (let i = 0; i < 60 && psqlCommand('SELECT 1', ownerPassword, DIRECT).out !== '1'; i++) await Bun.sleep(1000);
+	note('restart', 'restart operation finished; the endpoint answers the NEW owner password directly');
+	await Bun.sleep(2000);
+	// the SAME client handles established before the rotation (no new client substituted). A handle
+	// may fail its first statement as `terminated` and then reconnect on its own with the retired
+	// password; both attempts must be refused, the second (reconnect) by authentication or closure.
+	const refused = (o: Outcome) => o === 'terminated' || o === 'auth-failed';
+	const sameHandle = async (label: string, run: (slug: string) => Promise<unknown>) => {
+		const first = await attempt(() => run(`op-r-${label}-1`));
+		const second = await attempt(() => run(`op-r-${label}-2`));
+		check('restart', `same old ${label} handle: owner write refused (${first})`, refused(first), true);
+		check(
+			'restart',
+			`same old ${label} handle: reconnect with the retired password refused (${second})`,
+			refused(second),
+			true,
+		);
+	};
+	await sameHandle('pooled-tcp', (slug) => ownerBefore.pooled.unsafe(claim(slug)));
+	await sameHandle('direct-tcp', (slug) => ownerBefore.direct.unsafe(claim(slug)));
+	await sameHandle('websocket-client', (slug) => ownerWs.query(claim(slug)));
+	ownerWs.release(true as never);
 	check(
-		'rotation',
-		'runtime role unaffected',
+		'restart',
+		'same old serverless pool: WebSocket reconnect with the retired password',
+		await attempt(async () => {
+			const c = await ownerBefore.ws.connect();
+			try {
+				await c.query(claim('op-r-ws2'));
+			} finally {
+				c.release();
+			}
+		}),
+		'auth-failed',
+	);
+	check(
+		'restart',
+		'same old serverless pool: HTTP query with the retired password',
+		await attempt(() => ownerBefore.ws.query(claim('op-r-http'))),
+		'auth-failed',
+	);
+	// new connections with the retired password
+	const retired = (host: string) => url(OWNER_ROLE, oldPassword, host);
+	for (const [label, host] of [
+		['direct', DIRECT],
+		['pooled', POOLED],
+	] as const) {
+		check(
+			'restart',
+			`new ${label} TCP, retired password: owner write`,
+			await attempt(async () => {
+				const d = tcp(retired(host));
+				try {
+					await d.unsafe(claim(`op-n-${label}`));
+				} finally {
+					await d.close().catch(() => {});
+				}
+			}),
+			'auth-failed',
+		);
+		check(
+			'restart',
+			`new ${label} host serverless HTTP, retired password: owner write`,
+			await attempt(async () => {
+				const p = serverlessPool(retired(host));
+				try {
+					await p.query(claim(`op-nh-${label}`));
+				} finally {
+					await p.end().catch(() => {});
+				}
+			}),
+			'auth-failed',
+		);
+		check(
+			'restart',
+			`new ${label} host serverless WebSocket, retired password: owner write`,
+			await attempt(async () => {
+				const p = serverlessPool(retired(host));
+				try {
+					const c = await p.connect();
+					try {
+						await c.query(claim(`op-nw-${label}`));
+					} finally {
+						c.release();
+					}
+				} finally {
+					await p.end().catch(() => {});
+				}
+			}),
+			'auth-failed',
+		);
+	}
+	check(
+		'restart',
+		'no owner write through any retired path landed',
+		psqlCommand(
+			"SELECT count(*) FROM jobs.job_claim WHERE job_slug LIKE 'op-r-%' OR job_slug LIKE 'op-n%'",
+			ownerPassword,
+			DIRECT,
+		).out,
+		'0',
+	);
+	note(
+		'restart',
+		`owner writes after termination and before the restart (for the record): ${psqlCommand("SELECT count(*) FROM jobs.job_claim WHERE job_slug IN ('op-old-pooled-write', 'op-old-ws-write')", ownerPassword, DIRECT).out}`,
+	);
+	// administrative recovery access, state, grants, fence
+	check('restart', 'new owner password, direct', psqlCommand('SELECT 1', ownerPassword, DIRECT).out, '1');
+	check('restart', 'new owner password, pooled', psqlCommand('SELECT 1', ownerPassword, POOLED).out, '1');
+	check(
+		'restart',
+		'database state preserved (rows written before the restart)',
+		psqlCommand(
+			"SELECT count(*) FROM jobs.job_claim WHERE job_slug LIKE 'op-%' AND job_slug NOT LIKE 'op-r-%' AND job_slug NOT LIKE 'op-n%'",
+			ownerPassword,
+			DIRECT,
+		).out,
+		marker,
+	);
+	const fencedAfter = psql(resolve(DIR, 'runtime-role.verify.sql'), ownerPassword, DIRECT, { expect: 'fenced' });
+	check(
+		'restart',
+		'fence state preserved (runtime role still fenced, 0 differences)',
+		fencedAfter.out.split('\n').includes('fenced|0'),
+		true,
+	);
+	check(
+		'restart',
+		'same runtime control handle: reads while fenced',
+		await attempt(() => runtimeControl.unsafe('SELECT count(*) FROM retrieval.document')).then((o) =>
+			o === 'terminated' ? attempt(() => runtimeControl.unsafe('SELECT count(*) FROM retrieval.document')) : o,
+		),
+		'written',
+	);
+	check(
+		'restart',
+		'same runtime control handle: write refused while fenced',
+		await attempt(() => runtimeControl.unsafe(claim('op-rt-fenced'))),
+		'denied',
+	);
+	const closedAgain = psql(resolve(DIR, 'privilege-fence.close.sql'), ownerPassword, DIRECT);
+	check('restart', 'close restores exactly the manifest', closedAgain.out.split('\n').includes('granted|0'), true);
+	check(
+		'restart',
+		'same runtime control handle: writes after the close',
+		await attempt(() => runtimeControl.unsafe(claim('op-rt-after'))),
+		'written',
+	);
+	check(
+		'restart',
+		'runtime role: hnsw.iterative_scan kept',
+		(await runtimeControl.unsafe('SHOW hnsw.iterative_scan'))[0]['hnsw.iterative_scan'],
+		'relaxed_order',
+	);
+	check(
+		'restart',
+		'new runtime session, direct: write',
 		psqlCommand(claim('op-final'), runtimePassword, DIRECT, RUNTIME_ROLE).status,
 		0,
 	);
+	await Promise.allSettled([
+		ownerBefore.direct.close(),
+		ownerBefore.pooled.close(),
+		ownerBefore.ws.end(),
+		runtimeControl.close(),
+	]);
 } catch (e) {
 	failures++;
 	console.log(`  FAIL [run] stopped: ${(e as Error).message}`);
