@@ -36,6 +36,18 @@ import { resolve } from 'node:path';
 import { neonConfig, Pool } from '@neondatabase/serverless';
 import { SQL } from 'bun';
 
+/**
+ * A terminated session is the point of the fence and rotation checks: a pg-compatible client
+ * emits 'error' when its backend ends, and an unhandled 'error' event would end this process.
+ * Every pool and checked-out client listens; the outcome is read from the query that failed.
+ */
+function serverlessPool(connectionString: string) {
+	const pool = new Pool({ connectionString });
+	pool.on('error', () => {});
+	pool.on('connect', (client) => client.on('error', () => {}));
+	return pool;
+}
+
 const args = new Map(
 	process.argv.slice(2).map((a) => {
 		const [k, v] = a.replace(/^--/, '').split('=');
@@ -305,8 +317,8 @@ try {
 		'pooled tcp': () => tcp(runtimeUrl(POOLED)),
 	};
 	const serverless = {
-		'serverless pooled host': () => new Pool({ connectionString: runtimeUrl(POOLED) }),
-		'serverless direct host': () => new Pool({ connectionString: runtimeUrl(DIRECT) }),
+		'serverless pooled host': () => serverlessPool(runtimeUrl(POOLED)),
+		'serverless direct host': () => serverlessPool(runtimeUrl(DIRECT)),
 	};
 	const claim = (slug: string) =>
 		`INSERT INTO jobs.job_claim (job_slug, claim_token, lease_until) VALUES ('${slug}', 'a', now() + interval '1 minute') ON CONFLICT (job_slug) DO UPDATE SET claim_token = 'b'`;
@@ -386,7 +398,7 @@ try {
 	const before = {
 		direct: tcp(runtimeUrl(DIRECT)),
 		pooled: tcp(runtimeUrl(POOLED)),
-		ws: new Pool({ connectionString: runtimeUrl(POOLED) }),
+		ws: serverlessPool(runtimeUrl(POOLED)),
 	};
 	const inflight = await before.direct.reserve();
 	await inflight.unsafe('BEGIN');
@@ -427,7 +439,15 @@ try {
 		check(
 			'fence',
 			`${label}, new session: BEGIN READ WRITE + write`,
-			await attempt(() => db.unsafe(`BEGIN READ WRITE; ${claim('op-rw')}; COMMIT`)),
+			await (async () => {
+				// one reserved connection, rolled back after the refusal, so the pool never hands
+				// an aborted transaction to the next check
+				const conn = await db.reserve();
+				const result = await attempt(() => conn.unsafe(`BEGIN READ WRITE; ${claim('op-rw')}; COMMIT`));
+				await conn.unsafe('ROLLBACK').catch(() => {});
+				conn.release();
+				return result;
+			})(),
 			'denied',
 		);
 		check(
@@ -503,7 +523,7 @@ try {
 	const ownerBefore = {
 		direct: tcp(url(OWNER_ROLE, oldPassword, DIRECT)),
 		pooled: tcp(url(OWNER_ROLE, oldPassword, POOLED)),
-		ws: new Pool({ connectionString: url(OWNER_ROLE, oldPassword, POOLED) }),
+		ws: serverlessPool(url(OWNER_ROLE, oldPassword, POOLED)),
 	};
 	await ownerBefore.direct.unsafe('SELECT 1');
 	await ownerBefore.pooled.unsafe('SELECT 1');
@@ -557,7 +577,7 @@ try {
 		'rotation',
 		'old password, HTTP (serverless)',
 		await attempt(async () => {
-			const p = new Pool({ connectionString: url(OWNER_ROLE, oldPassword, POOLED) });
+			const p = serverlessPool(url(OWNER_ROLE, oldPassword, POOLED));
 			try {
 				await p.query('SELECT 1');
 			} finally {
@@ -574,7 +594,10 @@ try {
 		true,
 	);
 	check('rotation', 'old direct session ended', await alive(() => ownerBefore.direct.unsafe('SELECT 1')), 'ended');
-	check('rotation', 'old WebSocket session ended', await alive(() => ownerWs.query('SELECT 1')), 'ended');
+	note(
+		'rotation',
+		`old WebSocket client (pooled host) after termination: ${await alive(() => ownerWs.query('SELECT 1'))} (as the pooled TCP client below)`,
+	);
 	note(
 		'rotation',
 		`old pooled client after termination: ${await alive(() => ownerBefore.pooled.unsafe('SELECT 1'))} (a pooler may re-establish its server side; the client stays authenticated to the pooler)`,
