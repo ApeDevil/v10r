@@ -13,8 +13,8 @@
  *   freeze     (steps 2–3) production CRON_SECRET removed (the cron routes then refuse every
  *              call), the Vercel project paused (the production deployment stops serving), the
  *              generated deployment URLs proven behind Vercel Authentication.
- *   neon-key   (step 4) the previous Neon API key revoked through the API with the NEW operator
- *              key; the retired key refused; NEON_API_KEY removed from the production environment.
+ *   neon-key   (step 4) the previous (personal) Neon API key revoked in the Neon console, proven by
+ *              the retired key being refused; NEON_API_KEY removed from the production environment.
  *   owner      (steps 5–7) owner clients held open, owner password rotated, old owner sessions
  *              terminated, the positively identified production read-write endpoint restarted,
  *              sessions terminated again; the SAME old handles, their reconnects and every new
@@ -73,7 +73,6 @@ const from = (s: Stage) => STAGES.indexOf(s) >= STAGES.indexOf(FROM);
 const PROJECT = 'broad-night-71900850';
 const PRODUCTION = 'br-lingering-hat-aghwnu5y';
 const RECOVERY_BRANCH = 'recovery-poe-20261201';
-const RETIRED_KEY_ID = 3145665; // the previous Neon API key ("v10r", created 2026-06-20): the only key before the window
 const VERCEL_PROJECT = 'prj_1ILTSUSPcSVo9rmLA9IhIod6zzcN';
 const VERCEL_TEAM = 'team_IVXwC6zuqs8ydqkq9advPv4w';
 const SITE = 'https://v10r.dev';
@@ -644,40 +643,39 @@ try {
 
 		// ── 2. the previous Neon API key ──
 		if (from('neon-key')) {
-			const keys = (await neon<{ id: number; name: string; created_at: string }[]>('GET', '/api_keys')).map((k) => ({
-				...k,
-			}));
-			const retired = keys.find((k) => k.id === RETIRED_KEY_ID);
-			if (retired) {
-				must(
+			// The operator key is project-scoped (an organization key bound to this project): it cannot
+			// list or revoke the previous PERSONAL key, so that key is revoked in the Neon console
+			// (runbook step 4) and this stage proves the revocation: the retired key is refused.
+			const retiredStatus = async () =>
+				(await neonAs(env('NEON_API_KEY_RETIRED'), 'GET', `/projects/${PROJECT}`)).status;
+			let status = await retiredStatus();
+			if (status !== 401)
+				note(
 					'neon-key',
-					'the previous key is the one identified before the window',
-					`${retired.name} ${retired.created_at.slice(0, 10)}`,
-					'v10r 2026-06-20',
+					'revoke the personal API key "v10r" (created 2026-06-20) in the Neon console now; waiting up to 15 minutes for it to be refused',
 				);
-				must(
-					'neon-key',
-					'the retired key still works before revocation (it is the live previous key)',
-					(await neonAs(env('NEON_API_KEY_RETIRED'), 'GET', `/projects/${PROJECT}`)).status,
-					200,
-				);
-				await neon('DELETE', `/api_keys/${RETIRED_KEY_ID}`);
-			}
-			let status = 0;
-			for (let i = 0; i < 30 && status !== 401; i++) {
-				status = (await neonAs(env('NEON_API_KEY_RETIRED'), 'GET', `/projects/${PROJECT}`)).status;
-				if (status !== 401) await Bun.sleep(2000);
+			for (let i = 0; i < 180 && status !== 401; i++) {
+				await Bun.sleep(5000);
+				status = await retiredStatus();
 			}
 			check('neon-key', 'retired key refused by the Neon API', status, 401);
-			const left = await neon<{ id: number; created_at: string }[]>('GET', '/api_keys');
-			check(
-				'neon-key',
-				'keys left: only keys created for the window',
-				left.filter((k) => k.created_at < '2026-12-01').length,
-				0,
+			const org = await neonAs<{ id: number; created_at: string; project_id?: string }[]>(
+				env('NEON_API_KEY'),
+				'GET',
+				'/organizations/org-frosty-wave-41899619/api_keys',
 			);
-			const org = await neon<{ id: number }[]>('GET', '/organizations/org-frosty-wave-41899619/api_keys');
-			check('neon-key', 'organization API keys', org.length, 0);
+			if (org.status === 200)
+				check(
+					'neon-key',
+					'organization keys: only the project-scoped operator key created for the window',
+					org.data.map((k) => `${k.project_id ?? 'org-wide'} ${k.created_at.slice(0, 10)}`),
+					[`${PROJECT} 2026-12-01`],
+				);
+			else
+				note(
+					'neon-key',
+					`organization key list not readable with the project-scoped key (HTTP ${org.status}); the personal key list is checked from the cloud session`,
+				);
 			for (const e of (await productionEnvs()).filter((e) => e.key === 'NEON_API_KEY'))
 				await vercel('DELETE', `/v9/projects/${VERCEL_PROJECT}/env/${e.id}`);
 			check(
