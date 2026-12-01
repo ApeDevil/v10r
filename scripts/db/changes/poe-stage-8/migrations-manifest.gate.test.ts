@@ -30,11 +30,11 @@ const NOT_A_MIGRATION: [kind: string, pattern: RegExp][] = [
 	['rehearsal fixture', /^rehearsal-seed(-[a-z0-9-]+)?\.sql$/],
 	['read-only preflight script', /\.preflight\.ts$/],
 	['declared rehearsal drift', /\.deferred-drift\.txt$/],
-	['write fence (maintenance)', /^write-fence\.[a-z-]+\.sql$/],
+	['privilege fence and runtime role (maintenance)', /^(privilege-fence|runtime-role|owner-sessions)\.[a-z-]+\.sql$/],
 	['maintenance script', /^(production-preflight|reconcile-rehearsal|release-candidate|sequence)\.sh$/],
 	[
 		'the manifest and the gates',
-		/^(migrations\.manifest|migrations-manifest\.gate\.test\.ts|write-fence\.gate\.test\.ts)$/,
+		/^(migrations\.manifest|migrations-manifest\.gate\.test\.ts|privilege-fence\.gate\.test\.ts)$/,
 	],
 ];
 const MIGRATION = /^(\d{2})-[a-z0-9-]+\.sql$/;

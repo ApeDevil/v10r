@@ -20,9 +20,9 @@
 #   2 anomaly and violation counts        each NOT-yet-applied migration's preflight, manifest order
 #     (includes M6's obsolete enum values: violation_removed_members_in_use and per-member counts)
 #   3 storage headroom                    storage.preflight.sql
-#   4 in-flight work                      write-fence.drain.sql
+#   4 in-flight work                      privilege-fence.drain.sql
 #   5 fence, role switch, stale pattern pages, historical pattern identities   release.preflight.sql
-#   6 graph transaction timeout (row 42)  scripts/db/neo4j-transaction-timeout.ts
+#   6 graph execution bound (row 42)     scripts/db/neo4j-release-check.ts
 #   7 graph inventory and unresolved categories (row 28)   scripts/db/neo4j-reconcile.ts (dry run)
 #   8 A2A peer audience (row 43)          a2a-audience.preflight.ts
 set -uo pipefail
@@ -55,7 +55,7 @@ echo "== 3. storage headroom"
 q -f "$DIR/storage.preflight.sql" || exit 2
 
 echo "== 4. in-flight work"
-q -f "$DIR/write-fence.drain.sql" | tr '|' '=' || exit 2
+q -f "$DIR/privilege-fence.drain.sql" | tr '|' '=' || exit 2
 
 echo "== 5. fence and role-switch prerequisites, stale pattern pages, historical pattern identities"
 retired=$(cd "$ROOT" && bun -e "
@@ -65,12 +65,12 @@ retired=$(cd "$ROOT" && bun -e "
 ") || { echo "STOP: the retired pattern ids could not be read"; exit 2; }
 q -v retired_ids="$retired" -f "$DIR/release.preflight.sql" || exit 2
 
-echo "== 6. graph transaction timeout (row 42)"
+echo "== 6. graph execution bound (row 42), transactions, constraints"
 if [ -n "${NEO4J_URI:-}" ]; then
-	(cd "$ROOT" && bun run scripts/db/neo4j-transaction-timeout.ts); rc=$?
-	[ $rc = 0 ] || unknowns+=("row 42 graph timeout: exit $rc (1 fail, 3 unknown: read it in the Aura console)")
+	(cd "$ROOT" && bun run scripts/db/neo4j-release-check.ts); rc=$?
+	[ $rc = 0 ] || unknowns+=("row 42 graph execution bound: exit $rc (1 fail, 3 unknown, 2 error)")
 else
-	echo "graph_transaction_timeout = unknown (NEO4J_URI not supplied)"; unknowns+=("row 42 graph timeout")
+	echo "graph_execution_bound = unknown (NEO4J_URI not supplied)"; unknowns+=("row 42 graph execution bound")
 fi
 
 echo "== 7. graph inventory and unresolved categories (row 28; dry run, read-only)"

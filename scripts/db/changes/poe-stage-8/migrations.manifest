@@ -3,7 +3,7 @@
 # `deferrable` marks the one migration the release may hold back on its own authorization (M6,
 # release checklist row 36); every other line is mandatory. Preflight (`*.preflight.sql`),
 # verification (`*.verify.sql`), rehearsal fixtures (`rehearsal-seed*.sql`) and maintenance scripts
-# (`write-fence.*`, `*.preflight.sql`, `production-preflight.sh`) are never listed here.
+# (`privilege-fence.*`, `runtime-role.*`, `owner-sessions.*`, `*.preflight.sql`, `production-preflight.sh`) are never listed here.
 # Read by `sequence.sh`; `migrations-manifest.gate.test.ts` holds it equal to the directory.
 M1 01-retrieval-graph-mirror.sql
 M2 02-actor-attribution.sql

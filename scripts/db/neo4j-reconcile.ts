@@ -79,7 +79,8 @@ async function cypher(
 		res = await fetch(`${host}/db/${database}/query/v2`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth },
-			body: JSON.stringify({ statement, parameters, accessMode: mode }),
+			// The server ends the statement at 60 s (row 42); the client abort alone would not.
+			body: JSON.stringify({ statement, parameters, accessMode: mode, maxExecutionTime: 60 }),
 			signal: AbortSignal.timeout(60_000),
 		});
 	} catch {

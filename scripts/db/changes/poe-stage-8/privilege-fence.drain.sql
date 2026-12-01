@@ -1,5 +1,5 @@
--- Maintenance write fence: DRAIN (runbook phase 4). Read-only: run it as the application would
--- connect, with `PGOPTIONS='-c default_transaction_read_only=on'`. Counts only, no identifiers.
+-- Maintenance fence: DRAIN (runbook step 10). Read-only: run it as the database owner in a
+-- read-only session (`PGOPTIONS='-c default_transaction_read_only=on'`). Counts only, no identifiers.
 --
 -- The fence refuses NEW writes; it cancels nothing already outside the database. Run this before
 -- opening the fence (repeat until every in-flight count is 0, with crons paused and no ingest

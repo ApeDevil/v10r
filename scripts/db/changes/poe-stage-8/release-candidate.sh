@@ -21,7 +21,7 @@ echo "migration_manifest = $(git -C "$ROOT" rev-parse "$REF:$D/migrations.manife
 git -C "$ROOT" show "$REF:$D/migrations.manifest" | awk '!/^#/ && NF {print $1, $2}' | while read -r id file; do
 	echo "migration $id $file = $(git -C "$ROOT" rev-parse "$REF:$D/$file")"
 done
-for f in $(git -C "$ROOT" ls-tree --name-only "$REF" "$D/" | grep -E '\.(preflight|verify)\.sql$|write-fence\.|deferred-drift|production-preflight\.sh$|release\.preflight\.sql$' | sort); do
+for f in $(git -C "$ROOT" ls-tree --name-only "$REF" "$D/" | grep -E '\.(preflight|verify)\.sql$|privilege-fence\.|runtime-role\.|owner-sessions\.|deferred-drift|production-preflight\.sh$|release\.preflight\.sql$' | sort); do
 	echo "release_file $(basename "$f") = $(git -C "$ROOT" rev-parse "$REF:$f")"
 done
 # Registry and its generated evidence projection: the projection names the digest it was built from.

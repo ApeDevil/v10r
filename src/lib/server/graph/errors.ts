@@ -84,5 +84,7 @@ export function classifyGraphError(code: string): Neo4jErrorKind {
 	if (code.startsWith('Neo.ClientError.Statement')) return 'syntax';
 	if (code.startsWith('Neo.ClientError.Schema.ConstraintValidationFailed')) return 'constraint';
 	if (code.startsWith('Neo.TransientError')) return 'unavailable';
+	// The server ended the transaction at its execution bound and rolled it back.
+	if (code.startsWith('Neo.ClientError.Transaction.TransactionTimedOut')) return 'timeout';
 	return 'unknown';
 }

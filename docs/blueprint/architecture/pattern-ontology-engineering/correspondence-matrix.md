@@ -21,7 +21,7 @@ what Stage 8E ran. "Accepted difference" means two things that look alike on pur
 | Retrieval identities and citations | D-51 identity model; `retrieval-shared` | ingest, M8 backfill, citations, corpus map | M8 verify 0 on the rehearsal; retrieval tests (in `validate`) | `RetrievalCorpusId` vs `GroundingSourceId` are different concepts (R-9) |
 | Neo4j provenance | `graph/schema.ts` (D-53), per-document contributions (D-36) | the graph, the reconciliation inventory | `test:neo4j` 21/21 on Neo4j 5.26 embedded; row 42 verdict checked on the same engine | the three Enterprise-only constraints stay unverified (Community engine) |
 | Frontend | tokens in `app.css`, primitives in `#lib/components/`, nav in `#lib/nav/`, state kinds (D-67) | every route outside the Desk | component-first, colour-token, naming gates; `on-warning-contrast.test.ts`; browser lane; light and dark screenshots of the warning surfaces | the Desk keeps 56 controls and 4 colour literals (D-14), listed, not resolved |
-| Naming and enforcement | `docs/naming.md` | code, schema, docs | `naming.gate.test.ts`, `write-fence.gate.test.ts`, `migrations-manifest.gate.test.ts` | — |
+| Naming and enforcement | `docs/naming.md` | code, schema, docs | `naming.gate.test.ts`, `privilege-fence.gate.test.ts`, `migrations-manifest.gate.test.ts` | — |
 
 One defect the 8E checks found on a surface and fixed: the session showcase's filled warning
 button rendered with the default variant's colours because a scoped Button rule outranked the

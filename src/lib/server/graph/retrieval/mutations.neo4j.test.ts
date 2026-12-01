@@ -1,6 +1,6 @@
 /**
  * Real-Cypher rehearsal of document retirement in the retrieval graph. Runs only in the
- * `neo4j` lane (`bun run test:neo4j`) against a DISPOSABLE local Neo4j 5 that speaks the HTTP
+ * `neo4j` lane (`bun run test:neo4j`) against a DISPOSABLE local Neo4j server that speaks the HTTP
  * Query API; it refuses any non-local `NEO4J_URI`, so it can never reach a real instance.
  *
  * It verifies what the mocks elsewhere cannot: that the statements in `mutations.ts` and
@@ -10,7 +10,8 @@
  * (before cleanup, after cleanup, and after a delayed write), fail-closed legacy facts, guarded
  * traversal, idempotency and owner isolation.
  *
- * The engine is real (Neo4j 5); the transport is a local Query API shim, not Aura's endpoint.
+ * The engine and the Query API are real (a local Neo4j 2026.x Community server, which also
+ * honours the `maxExecutionTime` every statement carries); the endpoint is not Aura's.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 

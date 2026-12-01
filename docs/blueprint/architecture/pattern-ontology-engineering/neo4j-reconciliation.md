@@ -158,8 +158,9 @@ explicit approval.
   | `NEO4J_DATABASE` | default `neo4j` |
   | `NEON_DATABASE_URL_PROD` | ideally a role with `SELECT` on `retrieval.document` only |
 
-- **Unrehearsed:** the Aura transport, the `accessMode: Read` parameter and authentication. The local
-  shim accepts but does not enforce `accessMode`.
+- **Unrehearsed on Aura:** the transport, `accessMode: Read` and authentication. Since 2026-12-01 the
+  local lane runs a real Neo4j 2026.10 Query API (no shim), and the script sends a server bound
+  (`maxExecutionTime: 60`) like every application write (D-80).
 - **What it delivers:** the counts per category and the digest. These decide whether a sweep, a legacy
   purge or a rebuild is worth authorizing.
 

@@ -42,6 +42,21 @@ interface Neo4jHttpResponse {
 }
 
 /**
+ * The server-side execution bound sent with every statement: `maxExecutionTime`, in whole
+ * seconds, never below 1. The Query API reads 0, a negative number or a fraction below 1 as "no
+ * bound" (it falls back to the server's `db.transaction.timeout`, which defaults to none), so a
+ * sub-second client timeout rounds UP to one second rather than down to nothing. A positive
+ * value replaces the server's setting for that transaction, in either direction (checked on
+ * Neo4j 2026.10.2, `release-checklist.md` row 42).
+ */
+export function serverExecutionBoundSeconds(timeoutMs: number): number {
+	if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+		throw new Neo4jError('write_window_closed', 'No time is left to bound the statement', undefined, true);
+	}
+	return Math.max(1, Math.ceil(timeoutMs / 1000));
+}
+
+/**
  * Execute a Cypher statement via the Neo4j HTTP Query API.
  *
  * Returns an array of records mapped from columnar {fields, values} format.
@@ -56,7 +71,10 @@ export async function cypher<T = Record<string, unknown>>(
 	const url = `${host}/db/${getDatabase()}/query/v2`;
 	const timeoutMs = options?.timeoutMs ?? TIMEOUT_MS;
 
-	const body: Record<string, unknown> = { statement };
+	// The client's abort ends the HTTP request, not the server transaction (R-1): the server
+	// bound is what stops a statement whose answer was lost. A server that does not know the
+	// field refuses the request (400 `Neo.ClientError.Request.Invalid`): never resent without it.
+	const body: Record<string, unknown> = { statement, maxExecutionTime: serverExecutionBoundSeconds(timeoutMs) };
 	if (parameters && Object.keys(parameters).length > 0) {
 		body.parameters = parameters;
 	}
@@ -88,9 +106,13 @@ export async function cypher<T = Record<string, unknown>>(
 
 	if (!response.ok) {
 		const text = await response.text().catch(() => 'No response body');
-		// A 4xx is the server refusing the request; a 5xx may come from a gateway in front of a
-		// statement that is still running, so its outcome stays unknown.
-		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`, undefined, response.status < 500);
+		// A 4xx is the server refusing the request (a write that hit its execution bound answers
+		// 400 with the timeout code); a 5xx may come from a gateway in front of a statement that
+		// is still running, so its outcome stays unknown.
+		const answered = response.status < 500;
+		const code = answered ? errorCodeOf(text) : undefined;
+		if (code) throw new Neo4jError(classifyGraphError(code), `HTTP ${response.status}: ${code}`, code, true);
+		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`, undefined, answered);
 	}
 
 	const result: Neo4jHttpResponse = await response.json().catch(() => {
@@ -113,6 +135,17 @@ export async function cypher<T = Record<string, unknown>>(
 		}
 		return record as T;
 	}) as T[];
+}
+
+/** The first Neo4j error code in a JSON error body, if there is one. */
+function errorCodeOf(text: string): string | undefined {
+	try {
+		const parsed = JSON.parse(text) as Neo4jHttpResponse;
+		const code = parsed.errors?.[0]?.code;
+		return typeof code === 'string' ? code : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 // Public surface — see the note in `store/index.ts`; same shape, same reason.
