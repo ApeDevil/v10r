@@ -382,7 +382,7 @@ async function cypher(
 }
 const graphAccepts = async (password: string) => {
 	const r = await cypher(password, 'RETURN 1 AS one');
-	return r.status === 200 && !r.code
+	return r.status >= 200 && r.status < 300 && !r.code
 		? 'accepted'
 		: /Unauthorized|Security/.test(r.code ?? '') || r.status === 401
 			? 'refused'
@@ -863,7 +863,7 @@ try {
 					'system',
 					'Write',
 				);
-				if (changed.status !== 200 || changed.code) {
+				if (changed.status < 200 || changed.status >= 300 || changed.code) {
 					note(
 						'aura',
 						`ALTER CURRENT USER refused: HTTP ${changed.status} ${changed.code}. Reset the password in the Aura console, put the new one into the production NEO4J_PASSWORD record (Vercel), keep the old one in .env, then rerun with --from=aura`,
