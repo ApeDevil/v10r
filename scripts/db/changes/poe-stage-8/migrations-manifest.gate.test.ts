@@ -31,7 +31,7 @@ const NOT_A_MIGRATION: [kind: string, pattern: RegExp][] = [
 	['read-only preflight script', /\.preflight\.ts$/],
 	['declared rehearsal drift', /\.deferred-drift\.txt$/],
 	['write fence (maintenance)', /^write-fence\.[a-z-]+\.sql$/],
-	['maintenance script', /^(production-preflight|reconcile-rehearsal|sequence)\.sh$/],
+	['maintenance script', /^(production-preflight|reconcile-rehearsal|release-candidate|sequence)\.sh$/],
 	[
 		'the manifest and the gates',
 		/^(migrations\.manifest|migrations-manifest\.gate\.test\.ts|write-fence\.gate\.test\.ts)$/,
