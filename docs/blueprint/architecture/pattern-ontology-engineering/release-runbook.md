@@ -87,8 +87,17 @@ runtime role by **privilege**, never by a database default (D-81, D-82). Every s
    the owner with the new password. Rotation alone ends nothing: sessions opened before it,
    PgBouncer server connections included, keep working until terminated (rehearsed on Neon and
    locally).
-7. **Verify the old owner password is refused** (R): direct **and** pooled, from the operator
-   machine (`neon-fence-rehearsal.ts` performs exactly this on a disposable branch).
+   **Pooled clients survive both** (observed on Neon 2026-12-01): a client already authenticated
+   to the pooler, TCP or the serverless driver's WebSocket on the `-pooler` host, keeps running
+   statements as the owner after the rotation **and** after its backends are terminated; the
+   pooler opens new server connections for it. Only direct sessions end. So:
+   6a. **Restart the compute endpoint** (C) to end the pooler's client connections (Neon console
+   or the operator's API session), then re-run step 6. *Unverified*: rehearse on a disposable
+   branch before production; until then, step 3 must keep old deployments from holding pooled
+   connections, and the window cannot rely on rotation alone.
+7. **Verify the old owner password is refused** (R): direct **and** pooled **and** over HTTP, from
+   the operator machine (`neon-fence-rehearsal.ts` does this on a disposable branch: all three
+   refused, 2026-12-01).
 8. **Retire the old graph credentials and verify** (C): rotate the Aura password the previous
    deployments carry; a request with the old password is refused (R).
 9. **Fence the runtime role** (C): `privilege-fence.open.sql` verifies the granted state (refuses
