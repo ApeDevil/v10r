@@ -1,4 +1,4 @@
-<title>Pattern Ontology Review</title>
+<title>Pattern Ontology Engineering</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
 <style>
@@ -69,8 +69,9 @@ ol.steps li.opt{color:var(--muted)}
 
 <div class="wrap">
 <nav aria-label="Sections">
-  <div class="brand">POE · Stage 8D checkpoint</div>
+  <div class="brand">POE · Stage 8E (final) checkpoint</div>
   <a href="#overview">Overview</a>
+  <a href="#stage8e">Stage 8E result</a>
   <a href="#stage8d">Stage 8D result</a>
   <a href="#stage8c">Stage 8C result</a>
   <a href="#stage8b">Stage 8B result</a>
@@ -98,8 +99,60 @@ ol.steps li.opt{color:var(--muted)}
 <main id="main"></main>
 </div>
 
+<template id="t-stage8e"><section>
+  <div class="eyebrow">Stage 8E · integration, verification and release preparation · final POE stage · checkpoint</div>
+  <h2>The implementation is complete. The release is prepared, not run.</h2>
+  <p>Stage 8D was accepted (<code>3d4de2c</code>) with corrections, applied here. Stage 8E integrated the work, verified it on every lane available in the cloud, and wrote down exactly how the release runs and who authorizes each step. Nothing touched production.</p>
+  <ul>
+    <li><b>Migrations.</b> The 8D reproduce glob <code>0*.sql</code> missed M10 (E-1). The sequence is now declared in <code>migrations.manifest</code>, printed by <code>sequence.sh</code> and held by a gate. Variant A (with M6) reaches the target; variant B (M6 deferred) differs by exactly the declared 8 lines.</li>
+    <li><b>Write fence.</b> A database default, not a boundary (D-74). Redesigned and rehearsed with direct, pooled and existing sessions, the runner's opt-out, both previous settings and both restore points (39 checks). The rehearsal found three defects (E-2, E-3, E-5), all fixed. The previous login is retired at promotion (D-75).</li>
+    <li><b>Row 42.</b> A three-valued verdict (pass, fail, unknown) for the Neo4j transaction timeout, checked on Neo4j 5.26: 5 minutes passes, the default (none) and 10 minutes fail. Unknown is not a pass.</li>
+    <li><b>Release.</b> One read-only production preflight (prepared, not run), a ten-phase runbook with a class and an authorization per operation, a disposition register of 248 items and a correspondence matrix with no contradiction.</li>
+  </ul>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M10</b><span>declared sequence; M6 the only deferrable</span></div>
+    <div class="panel stat"><b>39 / 39</b><span>write-fence rehearsal checks</span></div>
+    <div class="panel stat"><b>3</b><span>fence defects found by rehearsal, fixed</span></div>
+    <div class="panel stat"><b>248</b><span>items, one disposition each</span></div>
+    <div class="panel stat"><b>10</b><span>runbook phases</span></div>
+    <div class="panel stat"><b>D-72–D-79</b><span>eight decisions</span></div>
+  </div>
+  <h3>Disposition register</h3>
+  <div class="panel scroll"><table><thead><tr><th>Disposition</th><th>Items</th></tr></thead><tbody>
+  <tr><td>Resolved and verified</td><td>142</td></tr>
+  <tr><td>Resolved, verification pending production</td><td>55</td></tr>
+  <tr><td>Accepted distinction</td><td>25</td></tr>
+  <tr><td>Deferred to a named initiative (Desk D-14, D-46 …)</td><td>18</td></tr>
+  <tr><td>Unresolved release blocker (blocks closure, not the deploy)</td><td>8</td></tr>
+  </tbody></table></div>
+  <p>The 251 evidence-remediation findings are a separate workstream and stay open. Evidence grades are unchanged.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td>passed: 456 test files, 6,268 tests; typecheck 0 errors; failed only at <code>patterns:evidence --check</code> before recording (expected); evidence recorded from that run</td></tr>
+  <tr><td>Post-recording checks</td><td>evidence, remediation (251), bundle, app views (rebuilt: the token change), registry, pages, skills, excerpts, i18n, content, opacity, biome, naming and link gates, <code>scripts/db/</code> gates: all pass</td></tr>
+  <tr><td>bun run validate:build</td><td>passed: route 529.1 / 530, baseline 98.1 / 99, median 243.3 / 245, total 2,574.5 / 2,600, doc HTML 3.9 / 5</td></tr>
+  <tr><td>Browser lane</td><td>21 of 21; on-warning surfaces screenshotted light and dark</td></tr>
+  <tr><td>test:neo4j (Neo4j 5.26 embedded)</td><td>21 of 21; row 42 verdict: PT5M pass, default and PT10M fail</td></tr>
+  <tr><td>Migration rehearsal (PostgreSQL 16)</td><td>variant A equals target; variant B equals target plus declared drift; old glob fails; anomaly fixtures stop at M4, M8, M6</td></tr>
+  <tr><td>Write-fence rehearsal (PG 16 + PgBouncer)</td><td>39 of 39 checks</td></tr>
+  <tr><td>Consolidated preflight</td><td>rehearsed on the previous schema and the migrated variant-B database; unknowns listed</td></tr>
+  <tr><td>MCP conformance</td><td>both revisions match their baselines</td></tr>
+  <tr><td>Claude Code compat kit, call mode</td><td>10 of 10 cases connected, tools=9, called=yes, era 2026-07-28</td></tr>
+  <tr><td>Interop</td><td>Python MCP client 19/19, A2A 24/24</td></tr>
+  <tr><td>Benches</td><td>composition dev + holdout 20 scenarios at 100/100/100; fresh 92.3 precision, 54.5 recall; token bench ran (exit 0); tools/list 2,653 / 2,695</td></tr>
+  <tr><td>Not run</td><td>production preflight, Aura row 42 check, migrations, M6, ingest, graph sweep, deploy; B1 local run; paid evaluation</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your decision (each its own approval)</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Ship the branch</b> to <code>main</code> (runbook phase 6); not authorized by this stage.</li>
+    <li><b>Run the read-only production preflight</b> (phase 2), and the Aura row 42 check; any Aura change needs its own authorization.</li>
+    <li><b>Release variant:</b> B (M6 deferred, the default) or A, only if the preflight shows the M6 members unused.</li>
+    <li><b>Candidate login role</b> for promotion, so the previous login can be retired (D-75).</li>
+    <li><b>Graph sweep</b> after the fresh post-deploy digest (phase 7).</li>
+  </ul></div>
+</section></template>
+
 <template id="t-stage8d"><section>
-  <div class="eyebrow">Stage 8D · frontend reconciliation and release preparation · at the Stage 8D checkpoint</div>
+  <div class="eyebrow">Stage 8D · frontend reconciliation and release preparation · accepted 2026-12-01 (<code>3d4de2c</code>) with corrections</div>
   <h2>Every control is a component or has a reason, every colour is a token, and each piece of state, name and overlay has one owner.</h2>
   <p>Stage 8C was accepted (<code>28403f8</code>). Stage 8D completed the approved frontend backlog with direct corrections and executable gates, and prepared the release window. Nothing live was touched.</p>
   <ul>
@@ -141,10 +194,10 @@ ol.steps li.opt{color:var(--muted)}
   <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M10 pass; write fence opened, verified (write refused) and closed</td></tr>
   <tr><td>Not run</td><td>production preflight, migrations, M6, ingest, sweep; paid evaluation</td></tr>
   </tbody></table></div>
-  <div class="panel"><h3>For your decision</h3><ul style="margin:6px 0 0;padding-left:20px">
-    <li><b>baseline_js_kb ceiling</b> 98 → 99: the +0.4 KB is route preload lists naming the new shared primitives; three shrink attempts measured worse.</li>
-    <li><b>--color-on-warning</b>: add a dedicated token, or keep <code>warning-fg</code>.</li>
-    <li><b>Row 42</b>: the Neo4j transaction timeout must be set to ≤ 5 minutes on Aura before release.</li>
+  <div class="panel"><h3>Ruled on acceptance</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>baseline_js_kb</b> 98 → 99 approved (D-72); recorded with the cause and the rejected alternatives.</li>
+    <li><b>--color-on-warning</b> added, distinct from <code>warning-fg</code> (D-73), contrast tested in both themes.</li>
+    <li><b>Row 42</b> stays a mandatory release condition; its read-only check is built in Stage 8E.</li>
   </ul></div>
 </section></template>
 
@@ -601,9 +654,27 @@ ol.steps li.opt{color:var(--muted)}
 </section></template>
 
 <template id="t-overview"><section>
-  <div class="eyebrow">Pattern Ontology Engineering · review accepted 2026-11-28 · Slices 1–4.1 accepted · Slice 5 full migration at its checkpoint</div>
-  <h1>The registry is sound. Its relationships are not typed.</h1>
-  <p class="panel" style="margin-bottom:12px"><b>Status:</b> ApeDevil accepted the review and ruled on all 14 decisions. Slices 1 to 4.1 are accepted (4.1 with its documented limits; the single-call recall target was revised and is not met). Slices 5, 6 and 7 are accepted; Slice 8 and Stages 8A, 8B and 8C are accepted, and Stage 8D is built and stopped at its checkpoint; see <a href="#stage8d">Stage 8D result</a>. The figures below are the review baseline, measured before Slice 1.</p>
+  <div class="eyebrow">Pattern Ontology Engineering · Slices 0–8 and Stages 8A–8D accepted · Stage 8E (final) built and stopped at its checkpoint</div>
+  <h1>Pattern knowledge is typed, derived and gated. The release is prepared, not run.</h1>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> the registry now carries typed relationships, kinds, capability-level needs and derived maturity, and every surface reads one projection of it. Stage 8E completed the <b>implementation</b> and prepared the <b>release</b>: a declared migration sequence, a rehearsed write fence, one read-only production preflight and a ten-phase runbook. Nothing has run against production; the release is complete only when the runbook's closure phase is. See <a href="#stage8e">Stage 8E result</a>.</p>
+  <h3>Initial and final architecture</h3>
+  <div class="panel scroll"><table><thead><tr><th>Measure</th><th>Initial (review baseline)</th><th>Final (8E candidate)</th></tr></thead><tbody>
+  <tr><td>Relationships</td><td>one untyped <code>depends_on</code>, five meanings; 29 of 88 edges real prerequisites</td><td><code>builds_on</code>, <code>composes</code>, <code>specializes</code>, <code>references</code>; acyclic; one graph module</td></tr>
+  <tr><td>Composition benchmark</td><td>precision 48–50, recall 56–76 (8 and 18 scenarios)</td><td>20 scenarios: precision 100, recall 100, need recall 100</td></tr>
+  <tr><td>Unseen scenarios</td><td>stored run: precision 61.5, recall 36.4</td><td>precision 92.3, recall 54.5 (still the weakest lane)</td></tr>
+  <tr><td>Maturity</td><td>124 of 173 "proven" from one bulk stamp</td><td>derived from a recorded ledger; 0 hand-set</td></tr>
+  <tr><td>Controls outside primitives</td><td>164 debt</td><td>0 outside the Desk, gated</td></tr>
+  <tr><td>Persistence rules</td><td>in application code</td><td>composite FKs, coherence CHECKs, append-only triggers (migrations rehearsed, not applied)</td></tr>
+  <tr><td>Graph lifecycle</td><td>orphans after deletion</td><td>leased, provenance-tracked writes; digest-reviewed reconciliation (production sweep pending)</td></tr>
+  </tbody></table></div>
+  <div class="grid">
+    <div class="panel stat"><b>Implementation</b><span>complete: Slices 0–8, Stages 8A–8E</span></div>
+    <div class="panel stat"><b>Release</b><span>not started: every production step needs its own approval</span></div>
+    <div class="panel stat"><b>248</b><span>findings and decisions, one disposition each</span></div>
+    <div class="panel stat"><b>8</b><span>unresolved release blockers (closure, not deploy)</span></div>
+  </div>
+  <h3>Historical baseline: the Slice 0 review (2026-11-28)</h3>
+  <p class="panel" style="margin-bottom:12px">Kept as recorded. These figures describe the registry <b>before</b> Slice 1, not the current one. The review's headline was: <i>"The registry is sound. Its relationships are not typed."</i></p>
   <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
   <div class="grid">
     <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
@@ -813,7 +884,7 @@ const setup={
  roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
  decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
 };
-const VIEWS=["overview","stage8d","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+const VIEWS=["overview","stage8e","stage8d","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
 function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
 addEventListener("hashchange",show);show();
 </script>

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale · 1 unverified-showcase) · 0/6 invariants verified, 6 partial · **Risk:** medium — fresh 0.x core that breaks often; pinned exactly and gated
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · 0/6 invariants verified, 6 partial · **Risk:** medium — fresh 0.x core that breaks often; pinned exactly and gated
 
 The model composes interfaces as A2UI v1.0 data from a closed catalog the application defines; a policy and the official validator refuse anything outside it; a lazy Svelte 5 adapter over the lit-free core of @a2ui/web_core renders it with the app's own components and tokens, binds inputs locally and emits bounded view-risk actions. The catalog has a general section (layout, text, notices, disclosure, form fields with bound errors, a data-table bar chart, progress) and a domain section a derived app replaces. Each press carries an event id and a submission key, and is admitted once against the persisted conversation by a claimed row id, so a retry or double click starts no second turn. The human-facing record stays separate from the model prompt. A2UI Express is the model-output language (about 40 % fewer tokens than A2UI JSON, measured).
 
@@ -54,7 +54,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/server/ai/generative-ui/surface-action-door.test.ts` (1 selected test group) — partially verifies (passed, current) · covers press-admitted-once (partly), human-record-model-view (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/generative-ui/surface-action-door.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/generative-ui/surface-action-door.test.ts))
 - unit-test `src/lib/server/ai/generative-ui/surface-action-door.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers human-record-model-view (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/generative-ui/surface-action-door.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/generative-ui/surface-action-door.test.ts))
 - unit-test `src/lib/server/ai/generative-ui/surface-conversation.test.ts` — partially verifies (passed, current) · covers press-admitted-once (partly) · claims: A scripted thread tracks several surfaces independently, refuses crafted presses, recovers from invalid model output on the same surface, and a restored conversation enforces the same presses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/generative-ui/surface-conversation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/generative-ui/surface-conversation.test.ts))
-- browser-test `tests/browser/interop-lab.spec.ts` — stale · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
+- browser-test `tests/browser/interop-lab.spec.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/interop-lab.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/interop-lab.spec.ts))
 
 ## Proof
 

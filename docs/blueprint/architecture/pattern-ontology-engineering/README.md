@@ -66,6 +66,10 @@ a typed relationship graph inside the existing registry (direction B), no databa
 | [stage-8c.md](./stage-8c.md) | Stage 8C: attribution transitions, append-only boundary, retrieval identity and derivation outcome, settle margin, Neo4j vocabulary, citations, proposal lifecycle, consent and authority, server foundations, M8/M9, every finding's disposition, validation, limits |
 | [stage-8d.md](./stage-8d.md) | Stage 8D: rows 42–44, R-1 uncertain writes, component-first and colour-token gates, new primitives, navigation, state, vocabulary, forms, overlays, selection, the icon CSS experiment, write fence, every frontend finding's disposition, validation, limits |
 | [stage-8d-inventory/](./stage-8d-inventory/README.md) | Stage 8D: native control and colour inventories before and after, every listed occurrence with its disposition |
+| [stage-8e.md](./stage-8e.md) | Stage 8E (final): integration, verification report, release candidate pin, initial vs final architecture, limitations; implementation complete, release not |
+| [release-runbook.md](./release-runbook.md) | The release, in ten phases: operation class and authorization per step, write fence, drain, role switch, migrations, graph sweep ordering, acceptance, recovery, release-blocking checklist, M6 conditions |
+| [disposition-register.md](./disposition-register.md) | Final register: every finding and decision of Slices 0–8 and Stages 8A–8E with one disposition |
+| [correspondence-matrix.md](./correspondence-matrix.md) | Final cross-platform correspondence: authority, held projections, 8E verification, accepted differences |
 | [migration-manifest.md](./migration-manifest.md) | Stage 8A + 8B: one migration plan (M1–M7) with deltas, preflights, conversions, locks, recovery, release order and the rehearsal record |
 | [release-checklist.md](./release-checklist.md) | Release-blocking checklist: persisted pattern ids, RAG documents and chunks, Neo4j, caches, clients; the reconciliation procedure after the ship |
 | [presentation.html](./presentation.html) | H. Interactive review presentation (self-contained) |

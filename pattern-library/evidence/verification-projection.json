@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 4,
+			"stale": 3,
 			"unscoped": 14,
 			"unverified-showcase": 176
 		},
@@ -11528,14 +11528,9 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
-					"evidence": "generative-ui/browser-interop-lab",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "generative-ui/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check generative-ui/browser-interop-lab has no applicable passing result"
+					"detail": "its check generative-ui/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
 				}
 			],
 			"evidence": [
@@ -11749,12 +11744,15 @@
 				{
 					"evidence": "generative-ui/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -11765,7 +11763,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "generative-ui/browser-interop-lab",
-						"decision": "stale"
+						"decision": "unscoped"
 					},
 					"verifies": [],
 					"partial": [],
