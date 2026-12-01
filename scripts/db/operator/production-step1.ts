@@ -279,7 +279,9 @@ try {
 	note('preview', `branch ${previewId}, endpoint ${previewEndpoint.id}`);
 	// Neon accepts `schema-only` and reports it as `parent-schema` (a full copy reads `parent-data`).
 	must('preview', 'branch is schema-only', previewBranch.init_source, 'parent-schema');
-	must('preview', 'branch is a child of production', previewBranch.parent_id, PRODUCTION);
+	// A schema-only branch is a root branch: Neon records no parent for it (observed). Its origin is
+	// proven by its schema instead, after the owner reset below: the same tables as production.
+	must('preview', 'branch has no data parent (schema-only root)', previewBranch.parent_id ?? null, null);
 	must(
 		'preview',
 		'branch is not production and not the default',
@@ -300,6 +302,17 @@ try {
 	await settle(reset.operations);
 	const previewOwner: Conn = { host: previewEndpoint.host, user: OWNER_ROLE, password: reset.role.password };
 	must('preview', 'production owner password still works after the preview reset', sql(prodOwner, 'SELECT 1').out, '1');
+	const tableSet = (conn: Conn) =>
+		sql(
+			conn,
+			"SELECT md5(string_agg(schemaname || '.' || tablename, ',' ORDER BY 1)) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')",
+		).out;
+	must(
+		'preview',
+		'same tables as production (schema copied from production)',
+		tableSet(previewOwner) === tableSet(prodOwner),
+		true,
+	);
 	must(
 		'preview',
 		'no production rows (every application table empty)',
