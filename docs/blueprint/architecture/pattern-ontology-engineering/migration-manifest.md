@@ -272,12 +272,62 @@ The rehearsal used the harness `scripts/db/rehearse-changes.sh` on a disposable,
 | M1–M10 on the populated seed (8D) | Every preflight printed, every verify 0; **the migrated database equals the target schema** (2026-11-30, from `origin/main`) |
 | M1–M7 and M9 on the same seed | Stops at M9's VALIDATE: `violation_execution = 1`, `agent_proposal_execution_coherent` refused |
 
-To reproduce:
+### Stage 8E: the declared sequence and both release variants (2026-12-01)
+
+The 8D reproduce command selected the migrations with the glob `0*.sql`, which does not match
+`10-uncertain-graph-write.sql`: anyone rerunning it rehearsed M1–M9 and missed M10. (The 8D run
+itself passed the files explicitly, so its record above stands; the documented command was wrong.)
+The sequence is now declared, never discovered by a name pattern:
+
+- `scripts/db/changes/poe-stage-8/migrations.manifest` lists `M1`…`M10` in release order with their
+  files; M6 alone carries `deferrable`.
+- `sequence.sh` prints that list (`--defer M6` holds M6 back; deferring any other id is refused).
+- `migrations-manifest.gate.test.ts` holds the manifest equal to the directory (every `NN-*.sql`
+  once, in number order, id = number), classifies every other file (preflight, verify, fixture,
+  declared drift, write fence, maintenance script) and fails on an unknown one, and forbids a
+  filename glob in this document and the release checklist.
+- The harness takes `REHEARSAL_EXPECTED_DRIFT=<file>`: the run passes only if the schema difference
+  from the target is exactly the declared one, line for line. Without it, any difference fails.
+
+| Run (from `origin/main`) | Result |
+|---|---|
+| Variant A: M1–M10 with M6, populated seed | Every preflight printed, every verify 0; **the migrated database equals the target schema** |
+| Variant B: M1–M10 with M6 deferred, populated seed, `REHEARSAL_EXPECTED_DRIFT=06-enum-removal.deferred-drift.txt` | Every verify 0; **the schema differs from the target exactly as declared** (8 lines, below) and in nothing else |
+| Negative control: variant B without M10 (what the old glob selected) | Fails: the schema differs (M10's widened lease CHECK is missing) |
+| M1–M10 on `rehearsal-seed-anomalies.sql` | Stops at M4: `violation_post_foreign_folder = 1`, VALIDATE refuses `blog_post_folder_owner_fk` |
+| M1–M10 on `rehearsal-seed-anomalies-8c.sql` | Stops at M8: `violation_docs_without_derivable_key = 1` |
+| M6 alone on the anomaly seed | `violation_removed_members_in_use = 1`; raises `M6: a member to be removed is still in use` |
+
+**Variant B is not schema equality.** With M6 deferred the database keeps, on purpose:
+
+| Object | Kept in the database | The target (and the application's types) |
+|---|---|---|
+| `notifications.delivery_status` | `pending, processing, sent, failed, skipped, retrying, dead` | without `skipped`, `retrying` |
+| `mcp.mcp_call_outcome` | … `threw, tool_error, unknown_method` … | without `tool_error` |
+| `ai.agent_proposal_risk_tier` | `low, medium, high` | `medium, high` |
+| CHECK `mcp_call_stage_outcome` (tool stage) | admits `tool_error` | does not |
+
+Compatibility: the database accepts a superset of what the application writes. No code path
+produces a removed member (P-15 inventory; the classifier, `riskTierOf` and the delivery worker
+are the only producers), so the extra labels are unreachable from the application; a row that
+held one would be read as a value outside the TypeScript union, which is why M6's preflight
+`violation_removed_members_in_use` must read 0 before and after the release. Drizzle's `db:push` would try to
+reconcile the enums itself: it must not be run against a variant-B database (it never is in
+production; the release applies the manifest). M6 applied later closes the drift to equality.
+
+To reproduce (loopback Postgres only):
 
 ```bash
-V10R_REHEARSAL_ADMIN_URL=postgres://postgres@127.0.0.1:55432/postgres \
-  bash scripts/db/rehearse-changes.sh origin/main scripts/db/changes/poe-stage-8/rehearsal-seed.sql \
-  $(ls scripts/db/changes/poe-stage-8/0*.sql | grep -vE 'preflight|verify')
+export V10R_REHEARSAL_ADMIN_URL=postgres://postgres@127.0.0.1:55432/postgres
+D=scripts/db/changes/poe-stage-8
+# Variant A: M1–M10 with M6
+bash scripts/db/rehearse-changes.sh origin/main $D/rehearsal-seed.sql $(bash $D/sequence.sh)
+# Variant B: M6 deferred, the drift declared
+REHEARSAL_EXPECTED_DRIFT=$D/06-enum-removal.deferred-drift.txt \
+  bash scripts/db/rehearse-changes.sh origin/main $D/rehearsal-seed.sql $(bash $D/sequence.sh --defer M6)
+# Negative fixtures: each must STOP at the change named above
+bash scripts/db/rehearse-changes.sh origin/main $D/rehearsal-seed-anomalies.sql $(bash $D/sequence.sh)
+bash scripts/db/rehearse-changes.sh origin/main $D/rehearsal-seed-anomalies-8c.sql $(bash $D/sequence.sh)
 ```
 
 **What the rehearsal does not prove.** The rehearsal does not show production's real row counts, the anomalies production actually holds, or the lock durations at production size. The read-only preflights in step 1 of the release checklist measure these. Neon-specific behavior (connection pooler, branch storage) is not rehearsed.

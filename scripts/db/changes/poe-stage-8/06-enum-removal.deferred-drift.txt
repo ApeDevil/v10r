@@ -1,0 +1,8 @@
+<     WHEN 'tool'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['ok'::mcp.mcp_call_outcome, 'empty'::mcp.mcp_call_outcome, 'invalid_args'::mcp.mcp_call_outcome, 'not_found'::mcp.mcp_call_outcome, 'snapshot_miss'::mcp.mcp_call_outcome, 'conflict'::mcp.mcp_call_outcome, 'unknown_tool'::mcp.mcp_call_outcome, 'threw'::mcp.mcp_call_outcome, 'tool_error'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))
+>     WHEN 'tool'::mcp.mcp_call_stage THEN (outcome = ANY (ARRAY['ok'::mcp.mcp_call_outcome, 'empty'::mcp.mcp_call_outcome, 'invalid_args'::mcp.mcp_call_outcome, 'not_found'::mcp.mcp_call_outcome, 'snapshot_miss'::mcp.mcp_call_outcome, 'conflict'::mcp.mcp_call_outcome, 'unknown_tool'::mcp.mcp_call_outcome, 'threw'::mcp.mcp_call_outcome, 'internal_error'::mcp.mcp_call_outcome]))
+< enum ai.agent_proposal_risk_tier low,medium,high
+> enum ai.agent_proposal_risk_tier medium,high
+< enum mcp.mcp_call_outcome ok,empty,invalid_args,not_found,snapshot_miss,conflict,unknown_tool,threw,tool_error,unknown_method,bad_envelope,parse_error,unsupported_version,forbidden_origin,rate_limited,unauthorized,unconfigured,internal_error
+> enum mcp.mcp_call_outcome ok,empty,invalid_args,not_found,snapshot_miss,conflict,unknown_tool,threw,unknown_method,bad_envelope,parse_error,unsupported_version,forbidden_origin,rate_limited,unauthorized,unconfigured,internal_error
+< enum notifications.delivery_status pending,processing,sent,failed,skipped,retrying,dead
+> enum notifications.delivery_status pending,processing,sent,failed,dead

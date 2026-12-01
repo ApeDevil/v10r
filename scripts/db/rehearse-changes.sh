@@ -10,8 +10,14 @@
 #    (ON_ERROR_STOP), then its `.verify.sql` (every value must read 0 or true/false as stated).
 # 3. "target": a fresh database at the working tree's Drizzle schema plus its schema supplements
 #    (`src/lib/server/db/supplements.sql`: the triggers Drizzle cannot declare).
-# 4. The migrated "before" and the "target" must have the same schema (pg_dump --schema-only,
-#    normalized). A difference is printed and fails the run.
+# 4. The migrated "before" and the "target" must have the same schema (a sorted set of schema
+#    facts). A difference is printed and fails the run, unless it is DECLARED:
+#    REHEARSAL_EXPECTED_DRIFT=<file> names the exact diff a variant intends (e.g. the enum labels
+#    a deferred M6 leaves in place); the run then passes only if the diff equals that file,
+#    line for line. Anything more or anything less fails.
+#
+# The change list comes from the release's ordered manifest, never a filename glob:
+#   bash scripts/db/rehearse-changes.sh origin/main <seed> $(bash scripts/db/changes/poe-stage-8/sequence.sh)
 #
 # Loopback only: the admin URL must point at 127.0.0.1/localhost. The databases are created
 # with a unique suffix and dropped on exit. Nothing in the repo is written.
@@ -118,11 +124,22 @@ FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname NOT IN ('pg_catalog', 'information_schema', 'public');
 SQL
 }
-if diff <(dump "$BEFORE") <(dump "$TARGET") >"$WORK/schema.diff"; then
-	echo "== schema: the migrated database equals the target schema"
-else
+diff <(dump "$BEFORE") <(dump "$TARGET") >"$WORK/schema.diff" || true
+# The drift as position-free lines: `< ` only in the migrated database, `> ` only in the target.
+grep -E '^[<>] ' "$WORK/schema.diff" >"$WORK/drift.txt" || true
+if [ -n "${REHEARSAL_EXPECTED_DRIFT:-}" ]; then
+	if diff -u "$REHEARSAL_EXPECTED_DRIFT" "$WORK/drift.txt" >"$WORK/drift.diff"; then
+		echo "== schema: differs from the target exactly as declared in $(basename "$REHEARSAL_EXPECTED_DRIFT") ($(wc -l <"$WORK/drift.txt") lines)"
+	else
+		echo "== schema: the drift is NOT the declared one (- declared, + observed)"
+		cat "$WORK/drift.diff"
+		failed=1
+	fi
+elif [ -s "$WORK/drift.txt" ]; then
 	echo "== schema: DIFFERENT (< migrated, > target)"
-	cat "$WORK/schema.diff"
+	cat "$WORK/drift.txt"
 	failed=1
+else
+	echo "== schema: the migrated database equals the target schema"
 fi
 [ "$failed" = 0 ] && echo "== rehearsal passed" || { echo "== rehearsal FAILED"; exit 1; }
