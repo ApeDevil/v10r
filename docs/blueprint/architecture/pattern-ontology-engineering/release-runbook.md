@@ -90,14 +90,19 @@ runtime role by **privilege**, never by a database default (D-81, D-82). Every s
    **Pooled clients survive both** (observed on Neon 2026-12-01): a client already authenticated
    to the pooler, TCP or the serverless driver's WebSocket on the `-pooler` host, keeps running
    statements as the owner after the rotation **and** after its backends are terminated; the
-   pooler opens new server connections for it. Only direct sessions end. So:
-   6a. **Restart the compute endpoint** (C) to end the pooler's client connections (Neon console
-   or the operator's API session), then re-run step 6. *Unverified*: rehearse on a disposable
-   branch before production; until then, step 3 must keep old deployments from holding pooled
-   connections, and the window cannot rely on rotation alone.
-7. **Verify the old owner password is refused** (R): direct **and** pooled **and** over HTTP, from
-   the operator machine (`neon-fence-rehearsal.ts` does this on a disposable branch: all three
-   refused, 2026-12-01).
+   pooler opens new server connections for it. Only direct sessions end. So the boundary is 6a,
+   not step 3 (blocking old deployments is defence in depth, never the boundary):
+   6a. **Restart the compute endpoint** (C): the production branch's read-write endpoint (Neon
+   console or the operator's API session, identity checked first), then re-run step 6. Rehearsed
+   on a disposable branch 2026-12-01 (`neon-fence-rehearsal.ts`, step 6a): after the restart the
+   **same** previously authenticated handles (pooled TCP, direct TCP, serverless WebSocket on the
+   pooler) were refused, their automatic reconnects with the retired password were refused, new
+   direct, pooled, HTTP and WebSocket connections with it were refused, and no owner write landed;
+   the new owner password, the data, the grants, the fence state and the runtime role were intact.
+   A successful restart response is not the proof: step 7 is.
+7. **Verify the old owner password is refused** (R), after 6a: new connections direct, pooled,
+   HTTP and WebSocket, and no write through a connection opened before the rotation. From the
+   operator machine; rehearsed on a disposable branch 2026-12-01 (all refused).
 8. **Retire the old graph credentials and verify** (C): rotate the Aura password the previous
    deployments carry; a request with the old password is refused (R).
 9. **Fence the runtime role** (C): `privilege-fence.open.sql` verifies the granted state (refuses
