@@ -3,31 +3,32 @@
 -- a role created in SQL gets no `neon_superuser` membership, unlike one made through the Neon
 -- API). The privileges come from runtime-role.grant.sql, run after the migrations.
 --
---   V10R_RUNTIME_PASSWORD_VERIFIER=<SCRAM-SHA-256 verifier> \
+--   V10R_RUNTIME_PASSWORD=<generated password> \
 --     psql … -v ON_ERROR_STOP=1 [-v runtime_role=…] -f runtime-role.create.sql
 --
--- The password reaches the server only as a SCRAM verifier (scripts/db/scram-verifier.ts makes
--- one from a password in the environment), so no plaintext password is ever in a statement,
--- the server log or psql's history. The verifier is read with \getenv, never typed.
+-- The password is read with \getenv, never typed, so it is in no shell history or psql history.
+-- It is sent in plaintext on the (TLS) connection: Neon refuses a SCRAM verifier ("Neon only
+-- supports being given plaintext passwords", observed 2026-12-01) and its control plane keeps the
+-- password, so anyone holding the project's Neon API key can read it back (runbook phase 4 step 4).
 \set ON_ERROR_STOP on
 \ir runtime-role.manifest.sql
-\getenv runtime_verifier V10R_RUNTIME_PASSWORD_VERIFIER
-\if :{?runtime_verifier}
+\getenv runtime_password V10R_RUNTIME_PASSWORD
+\if :{?runtime_password}
 \else
-DO $$ BEGIN RAISE EXCEPTION 'runtime-role: set V10R_RUNTIME_PASSWORD_VERIFIER (a SCRAM-SHA-256 verifier)'; END $$;
+DO $$ BEGIN RAISE EXCEPTION 'runtime-role: set V10R_RUNTIME_PASSWORD'; END $$;
 \endif
-SELECT :'runtime_verifier' LIKE 'SCRAM-SHA-256$%' AS verifier_ok,
+SELECT length(:'runtime_password') >= 32 AS password_ok,
 	EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'runtime_role') AS role_exists \gset
-\if :verifier_ok
+\if :password_ok
 \else
-DO $$ BEGIN RAISE EXCEPTION 'runtime-role: the verifier is not a SCRAM-SHA-256 verifier'; END $$;
+DO $$ BEGIN RAISE EXCEPTION 'runtime-role: the password must be at least 32 characters (generated)'; END $$;
 \endif
 \if :role_exists
 DO $$ BEGIN RAISE EXCEPTION 'runtime-role: % already exists; never re-create it in place', current_setting('v10r.runtime_role'); END $$;
 \endif
 
 CREATE ROLE :"runtime_role" LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS
-	PASSWORD :'runtime_verifier';
+	PASSWORD :'runtime_password';
 
 -- Database: CONNECT for the runtime role only; nothing for PUBLIC (any later role would
 -- otherwise inherit CONNECT and TEMPORARY from it).

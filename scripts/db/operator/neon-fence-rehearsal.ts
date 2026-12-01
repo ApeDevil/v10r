@@ -13,7 +13,7 @@
  *                 Refuses on any ambiguity, before any mutation. Production is never connected to.
  *   1. owner      resets the NEW branch's owner password (branch-scoped), adds a guard marker.
  *   2. migrate    Variant B (M1–M5, M7–M10; M6 held back) with every preflight and verify.
- *   3. runtime    creates the runtime role from a SCRAM verifier, grants the manifest, verifies.
+ *   3. runtime    creates the runtime role (password via \\getenv), grants the manifest, verifies.
  *   4. paths      as the runtime role, through: direct TCP, pooled TCP (PgBouncer), the app's
  *                 `@neondatabase/serverless` Pool (HTTP fetch for single queries, as the app
  *                 configures it, and a WebSocket client for transactions), on the direct and
@@ -35,7 +35,6 @@ import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 import { neonConfig, Pool } from '@neondatabase/serverless';
 import { SQL } from 'bun';
-import { scramVerifier } from '../scram-verifier';
 
 const args = new Map(
 	process.argv.slice(2).map((a) => {
@@ -158,6 +157,14 @@ function psql(
 	);
 	return { status: result.status ?? 1, out: `${result.stdout}${result.stderr}` };
 }
+/** The ERROR/FATAL lines of a psql run (server messages and the script's own RAISE; psql never echoes a password). */
+const psqlErrors = (out: string) =>
+	out
+		.split('\n')
+		.filter((l) => /\b(ERROR|FATAL)\b/.test(l))
+		.slice(0, 5)
+		.map((l) => `       ${l.trim()}`)
+		.join('\n');
 function psqlCommand(sql: string, password: string, host: string, user = OWNER_ROLE, options = '') {
 	const result = spawnSync('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-c', sql], {
 		encoding: 'utf8',
@@ -274,11 +281,12 @@ try {
 		DIRECT,
 		{},
 		{
-			V10R_RUNTIME_PASSWORD_VERIFIER: scramVerifier(runtimePassword),
+			V10R_RUNTIME_PASSWORD: runtimePassword,
 		},
 	);
-	check('runtime', 'created', create.status, 0);
-	check('runtime', 'manifest granted', psql(resolve(DIR, 'runtime-role.grant.sql'), ownerPassword, DIRECT).status, 0);
+	if (!check('runtime', 'created', create.status, 0)) console.log(psqlErrors(create.out));
+	const grant = psql(resolve(DIR, 'runtime-role.grant.sql'), ownerPassword, DIRECT);
+	if (!check('runtime', 'manifest granted', grant.status, 0)) console.log(psqlErrors(grant.out));
 	const verify = psql(resolve(DIR, 'runtime-role.verify.sql'), ownerPassword, DIRECT, { expect: 'granted' });
 	check('runtime', 'verify granted', verify.out.split('\n').includes('granted|0'), true);
 	if (!verify.out.includes('granted|0'))
@@ -600,7 +608,7 @@ try {
 				const { branches } = await api<{ branches: { id: string }[] }>('GET', `/projects/${PROJECT}/branches`);
 				check(
 					'cleanup',
-					'disposable branch deleted',
+					'disposable branch still listed',
 					branches.some((b) => b.id === branchId),
 					false,
 				);

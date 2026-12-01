@@ -9,7 +9,7 @@
 #
 # Shaped like Neon: a non-superuser database owner with CREATEROLE, pg_signal_backend and
 # pg_read_all_stats (neondb_owner through neon_superuser) owns every application object; the
-# runtime role is created by runtime-role.create.sql from a SCRAM verifier; a PgBouncer in
+# runtime role is created by runtime-role.create.sql (password read with \getenv); a PgBouncer in
 # transaction mode authenticates through auth_query, as Neon's pooler does.
 # Needs a pg_hba line that makes the fence_ roles authenticate by password (the script checks a
 # wrong password is refused, so a trust rule cannot pass it silently):
@@ -28,7 +28,6 @@ WORK=$(mktemp -d); chmod 755 "$WORK"
 DB=fence_$$; POOL_PORT=$((PORT + 1000)); COPY_PORT=$((PORT + 1)); H=127.0.0.1
 RT=fence_runtime_$$
 pw() { head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
-verifier() { (cd "$ROOT" && V10R_RUNTIME_PASSWORD=$1 bun run scripts/db/scram-verifier.ts); }
 OWNER_PW=$(pw); RT_PW=$(pw); NEW_OWNER_PW=$(pw)
 q() { psql -X -q -At -v ON_ERROR_STOP=1 "$@"; }
 dbadmin() { q "$(echo "$ADMIN" | sed "s#/[^/]*\$#/$DB#")" "$@"; }
@@ -54,7 +53,7 @@ cleanup() {
 trap cleanup EXIT
 
 echo "== setup: a Neon-shaped owner, a copy of the migrated schema it owns, a pooler"
-q "$ADMIN" -c "CREATE ROLE fence_dbowner LOGIN CREATEROLE PASSWORD '$(verifier "$OWNER_PW")'" \
+q "$ADMIN" -c "CREATE ROLE fence_dbowner LOGIN CREATEROLE PASSWORD '$OWNER_PW'" \
 	-c "GRANT pg_signal_backend, pg_read_all_stats TO fence_dbowner" \
 	-c "CREATE DATABASE $DB TEMPLATE $TEMPLATE OWNER fence_dbowner"
 dbadmin <<'SQL'
@@ -101,14 +100,14 @@ printf '"postgres" ""\n' >"$WORK/users.txt"
 chown -R postgres "$WORK"
 su postgres -c "pgbouncer -d $WORK/pgbouncer.ini"; sleep 1
 
-echo "== 1. create the runtime role from a SCRAM verifier, grant the manifest, verify"
+echo "== 1. create the runtime role, grant the manifest, verify"
 # pgvector before 0.8 has no hnsw.iterative_scan (Neon runs 0.8+): skip that one setting here, by name.
 SKIP_HNSW=$(dbadmin -c "SELECT '[1]'::vector IS NOT NULL; SELECT CASE WHEN current_setting('hnsw.iterative_scan', true) IS NULL THEN 1 END" | tail -1)
 [ -n "$SKIP_HNSW" ] && echo "  note: this pgvector has no hnsw.iterative_scan; that check is skipped (verified on Neon)"
-export V10R_RUNTIME_PASSWORD_VERIFIER; V10R_RUNTIME_PASSWORD_VERIFIER=$(verifier "$RT_PW")
+export V10R_RUNTIME_PASSWORD="$RT_PW"
 out=$(owner -f "$D/runtime-role.create.sql" 2>&1) || true; echo "$out" | sed 's/^/  | /'
 check "role created" "$(q "$ADMIN" -c "SELECT rolcanlogin AND NOT rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolbypassrls AND NOT rolsuper FROM pg_roles WHERE rolname = '$RT'")" t
-check "plaintext never sent (stored verifier is SCRAM)" "$(q "$ADMIN" -c "SELECT rolpassword LIKE 'SCRAM-SHA-256\$%' FROM pg_authid WHERE rolname = '$RT'")" t
+check "stored password is a SCRAM hash" "$(q "$ADMIN" -c "SELECT rolpassword LIKE 'SCRAM-SHA-256\$%' FROM pg_authid WHERE rolname = '$RT'")" t
 check "re-create refuses" "$(owner -f "$D/runtime-role.create.sql" 2>&1 | grep -c 'already exists')" 1
 check "verify before the grants finds differences" "$(owner -v expect=granted -f "$D/runtime-role.verify.sql" 2>&1 | grep -c 'difference(s) from the manifest')" 1
 owner -f "$D/runtime-role.grant.sql" >/dev/null
@@ -203,7 +202,7 @@ echo "== 7. owner credential rotation: sessions survive it until ended; the old 
 	PGPASSWORD=$OWNER_PW psql -X -At -h $H -p "$PORT" -U fence_dbowner -d $DB >"$WORK/o1.out" 2>&1 &
 PGPASSWORD=$OWNER_PW psql -X -At -h $H -p "$POOL_PORT" -U fence_dbowner -d $DB -c 'SELECT 1' >/dev/null   # a pooled server connection
 sleep 1
-q "$ADMIN" -c "ALTER ROLE fence_dbowner PASSWORD '$(verifier "$NEW_OWNER_PW")'"   # what the Neon API reset does
+q "$ADMIN" -c "ALTER ROLE fence_dbowner PASSWORD '$NEW_OWNER_PW'"   # what the Neon API reset does
 ROTATED_AT=$(q "$ADMIN" -c "SELECT clock_timestamp()")
 check "old password, direct" "$(PGPASSWORD=$OWNER_PW psql -X -At -h $H -p "$PORT" -U fence_dbowner -d $DB -c 'SELECT 1' 2>&1 | grep -c 'password authentication failed')" 1
 check "old password, pooled" "$(PGPASSWORD=$OWNER_PW psql -X -At -h $H -p "$POOL_PORT" -U fence_dbowner -d $DB -c 'SELECT 1' 2>&1 | grep -c 'password authentication failed\|SASL authentication failed')" 1
