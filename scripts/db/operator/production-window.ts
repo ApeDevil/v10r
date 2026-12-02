@@ -76,6 +76,8 @@ const RECOVERY_BRANCH = 'recovery-poe-20261201';
 const VERCEL_PROJECT = 'prj_1ILTSUSPcSVo9rmLA9IhIod6zzcN';
 const VERCEL_TEAM = 'team_IVXwC6zuqs8ydqkq9advPv4w';
 const SITE = 'https://v10r.dev';
+// The apex answers 308 to the canonical host; the close checks read the canonical host.
+const LIVE = 'https://www.v10r.dev';
 const PIN = '62ceb2030b13b310ba1b7256eef9aff28bafa60d';
 const PIN_TREE = 'a0cb6a80ed3a8846811300632b069951eb05b857';
 const REGISTRY_DIGEST = '92539222b57eeedf';
@@ -1182,10 +1184,17 @@ try {
 			shipTree,
 			PIN_TREE,
 		);
-		const site = await get(`${SITE}/`);
-		check('deploy', 'v10r.dev serves', site.status, 200);
-		check('deploy', 'v10r.dev serves the shipped commit', site.text.includes(SHIP as string), true);
-		const explorer = await get(`${SITE}/docs/pattern-library/explorer`);
+		const apex = await get(`${SITE}/`);
+		check(
+			'deploy',
+			'v10r.dev redirects to the canonical host',
+			`${apex.status} ${apex.location.replace(/\/$/, '')}`,
+			`308 ${LIVE}`,
+		);
+		const site = await get(`${LIVE}/`);
+		check('deploy', 'www.v10r.dev serves', site.status, 200);
+		check('deploy', 'www.v10r.dev serves the shipped commit', site.text.includes(SHIP as string), true);
+		const explorer = await get(`${LIVE}/docs/pattern-library/explorer`);
 		check(
 			'deploy',
 			'pattern explorer names the pinned registry digest',
@@ -1213,7 +1222,7 @@ try {
 			await graphAccepts(env('NEO4J_PASSWORD')),
 			'refused',
 		);
-		check('deploy', 'cron route refuses (no secret configured)', (await get(`${SITE}/api/cron/due`)).status, 401);
+		check('deploy', 'cron route refuses (no secret configured)', (await get(`${LIVE}/api/cron/due`)).status, 401);
 		check(
 			'deploy',
 			'still fenced and migrated before the close (strict)',
@@ -1288,7 +1297,7 @@ try {
 		).out;
 		note('compatibility', `database sessions by role: ${sessionsByRole || 'none'}`);
 		for (const path of ['/', '/docs/pattern-library', '/docs/pattern-library/explorer', '/showcases', '/blog']) {
-			const r = await get(`${SITE}${path}`);
+			const r = await get(`${LIVE}${path}`);
 			check('compatibility', `GET ${path}`, r.status === 200 || (r.status >= 300 && r.status < 400), true);
 		}
 		gate('compatibility');
