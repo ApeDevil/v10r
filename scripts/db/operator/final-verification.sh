@@ -25,6 +25,8 @@
 #                  NEON_API_KEY = the NEW operator key, NEON_API_KEY_RETIRED = the previous one.
 #   --window-close --ship=<sha> production-window.ts --part=close: after the deploy, fence close,
 #                  compatibility checks, then the read-only graph inventory.
+#   --graph-unowned  graph-unowned.ts: read-only classification of the unowned graph nodes
+#                  (label sets, property names, relationships, document ids; never values).
 # Output: one log per part under ~/v10r-operator-logs/ (or V10R_OPERATOR_LOG_DIR); the logs hold
 # check names, counts and codes only.
 set -euo pipefail
@@ -106,6 +108,11 @@ for part in "${parts[@]}"; do
 		echo "== production window ($window_part) (log: $LOGS/window-$window_part-$stamp.log)"
 		run --psql bun run scripts/db/operator/production-window.ts --part=$window_part ${options[@]+"${options[@]}"} 2>&1 |
 			tee -a "$LOGS/window-$window_part-$stamp.log" || status=1
+		;;
+	--graph-unowned)
+		need VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME
+		echo "== graph-unowned: read-only classification (log: $LOGS/graph-unowned-$stamp.log)"
+		run bun run scripts/db/operator/graph-unowned.ts 2>&1 | tee "$LOGS/graph-unowned-$stamp.log" || status=1
 		;;
 	--inventory)
 		need NEON_DATABASE_URL_PROD NEO4J_URI
