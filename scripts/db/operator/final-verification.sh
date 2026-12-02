@@ -27,6 +27,13 @@
 #                  compatibility checks, then the read-only graph inventory.
 #   --graph-unowned  graph-unowned.ts: read-only classification of the unowned graph nodes
 #                  (label sets, property names, relationships, document ids; never values).
+#   --final-reconcile [--from=<step>]  final-reconciliation.ts --stage=reconcile: the authorized
+#                  final closure (graph backup, orphan sweep, legacy subgraph removal, rebuild of
+#                  the six text documents, docs regeneration, mirror states, final inventory).
+#                  Writes a scoped graph recovery copy to ~/v10r-operator-recovery (mode 600).
+#   --final-writers  final-reconciliation.ts --stage=writers: new CRON_SECRET, redeploy of the
+#                  same source, one authorized job.
+#   --final-acceptance [--proposal=<id>]  final-reconciliation.ts --stage=acceptance (phase 9).
 # Output: one log per part under ~/v10r-operator-logs/ (or V10R_OPERATOR_LOG_DIR); the logs hold
 # check names, counts and codes only.
 set -euo pipefail
@@ -36,6 +43,7 @@ PRODUCTION_BRANCH=${V10R_NEON_PRODUCTION_BRANCH:-br-lingering-hat-aghwnu5y}
 LOGS=${V10R_OPERATOR_LOG_DIR:-$HOME/v10r-operator-logs}
 mkdir -p "$LOGS"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
+RECOVERY=${V10R_RECOVERY_DIR:-$HOME/v10r-operator-recovery}
 
 # Locally (CLAUDE.md) everything runs in the v10r image: a THROWAWAY container (`podman run --rm`)
 # with the repo and its node_modules volume, never the running dev container. Names exported in
@@ -52,7 +60,8 @@ if command -v podman >/dev/null 2>&1 && podman image exists v10r 2>/dev/null; th
 			setup='apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends postgresql-client >/dev/null'
 			shift
 		fi
-		podman run --rm "${envs[@]}" -v "$PWD:/app" -v "$modules:/app/node_modules" -w /app v10r \
+		mkdir -p -m 700 "$RECOVERY"
+		podman run --rm "${envs[@]}" -v "$PWD:/app" -v "$modules:/app/node_modules" -v "$RECOVERY:/recovery" -w /app v10r \
 			sh -c "$setup && exec \"\$@\"" sh "$@"
 	}
 	# has <NAME>: set and non-empty inside that container (the value is never printed).
@@ -61,7 +70,11 @@ if command -v podman >/dev/null 2>&1 && podman image exists v10r 2>/dev/null; th
 			bun -e "process.exit(process.env['$1'] ? 0 : 1)"
 	}
 else
-	run() { [ "$1" = --psql ] && shift; "$@"; }
+	run() {
+		[ "$1" = --psql ] && shift
+		mkdir -p -m 700 "$RECOVERY"
+		V10R_RECOVERY_DIR="$RECOVERY" "$@"
+	}
 	has() { bun -e "process.exit(process.env['$1'] ? 0 : 1)"; }
 fi
 need() {
@@ -74,7 +87,7 @@ parts=()
 options=()
 for arg in "$@"; do
 	case "$arg" in
-	--from=* | --ship=*) options+=("$arg") ;;
+	--from=* | --ship=* | --proposal=*) options+=("$arg") ;;
 	*) parts+=("$arg") ;;
 	esac
 done
@@ -113,6 +126,22 @@ for part in "${parts[@]}"; do
 		need VERCEL_TOKEN NEO4J_URI NEO4J_USERNAME
 		echo "== graph-unowned: read-only classification (log: $LOGS/graph-unowned-$stamp.log)"
 		run bun run scripts/db/operator/graph-unowned.ts 2>&1 | tee "$LOGS/graph-unowned-$stamp.log" || status=1
+		;;
+	--final-reconcile | --final-writers | --final-acceptance)
+		need NEON_API_KEY VERCEL_TOKEN
+		# The checkout must carry the deployed application tree (only the operator scripts differ).
+		ship=283e3621b1f4c89466b451002d49828c0f91beb8
+		git cat-file -e "$ship^{commit}" 2>/dev/null || git fetch -q origin main
+		if ! git diff --quiet "$ship" -- . ':(exclude)scripts/db/operator'; then
+			echo "this checkout differs from the shipped tree $ship outside scripts/db/operator: stop" >&2
+			git diff --stat "$ship" -- . ':(exclude)scripts/db/operator' | tail -5 >&2
+			exit 2
+		fi
+		stage=${part#--final-}
+		[ "$stage" = reconcile ] || [ "$stage" = writers ] || stage=acceptance
+		echo "== final $stage (log: $LOGS/final-$stage-$stamp.log)"
+		run --psql bun run scripts/db/operator/final-reconciliation.ts --stage=$stage ${options[@]+"${options[@]}"} 2>&1 |
+			tee -a "$LOGS/final-$stage-$stamp.log" || status=1
 		;;
 	--inventory)
 		need NEON_DATABASE_URL_PROD NEO4J_URI
