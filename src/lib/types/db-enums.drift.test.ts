@@ -27,9 +27,11 @@ import {
 	displayDensityEnum,
 	themeEnum,
 } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { chunkLevelEnum } from '#lib/server/db/schema/retrieval/chunk.ts';
 import {
 	AI_PROVIDER_IDS,
 	AI_SURFACES,
+	CHUNK_LEVELS,
 	COMMENT_STATUSES,
 	CONSENT_TIERS,
 	DATE_FORMATS,
@@ -52,6 +54,7 @@ import {
 
 const MIRRORS: ReadonlyArray<[string, readonly string[], readonly string[]]> = [
 	['blog.post_status', POST_STATUSES, postStatusEnum.enumValues],
+	['retrieval.chunk_level', CHUNK_LEVELS, chunkLevelEnum.enumValues],
 	['blog.comment_status', COMMENT_STATUSES, commentStatusEnum.enumValues],
 	['app.theme', THEMES, themeEnum.enumValues],
 	['app.display_density', DISPLAY_DENSITIES, displayDensityEnum.enumValues],

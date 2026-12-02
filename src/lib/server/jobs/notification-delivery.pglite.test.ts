@@ -155,7 +155,8 @@ describe('notificationDelivery worker', () => {
 
 		const failed = a.status === 'pending' ? a : b;
 		expect(failed.errorCode).toBe('WORKER_ERROR');
-		expect(failed.errorMessage).toContain('provider exploded');
+		// The persisted failure is the safe diagnostic, never the provider's text.
+		expect(failed.errorMessage).toBe('type=Error');
 	});
 
 	it('deactivates a telegram account on 403', async () => {

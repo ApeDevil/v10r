@@ -10,27 +10,31 @@
  *    which credential; the binding pins the card (`peerCardDigest`), the operator's policy for
  *    the peer and the exact arguments.
  *  - `verify` (after approval, inside the domain's claim): the peer is still listed under the
- *    same policy, the approval has not expired, and the card it serves now digests the same.
+ *    same policy and the card it serves now digests the same. The consent window is the
+ *    proposal's, closed on the database clock by the domain's claim; no adapter mints one.
  *  - `execute` (once per approval, never retried): the arguments must digest as approved; the
  *    delegation runs with that card digest bound, so a card swapped between `verify` and the
- *    send refuses instead of sending. The answer is a claim (`verified: false`): `succeeded`
+ *    send refuses instead of sending. The answer is a report (`verified: false`): `succeeded`
  *    means the peer SAYS it completed a review, its findings are its assertion, and the result
  *    text is wrapped as untrusted content by `wrapResult` (the assistant layer's boundary).
  *
  * Remote task and context ids ride on every result (`remoteTask`) for trace correlation.
  */
+
 import { createHash } from 'node:crypto';
 import type {
 	ExternalDisclosureDraft,
 	ExternalExecutionResult,
+	ExternalOperationActor,
 	ExternalOperationAdapter,
 	ExternalOperationBinding,
 	ExternalOperationRequest,
 	ExternalPreparation,
 } from '#lib/server/external-operations/index.ts';
+import { audienceAdmits } from '#lib/types/actor-role.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { type ArchitectureModel, parseArchitectureModel } from '#patterns/architecture-engineering/index.ts';
-import { A2A_CLIENT_LIMITS, A2A_DELEGATION_DEPTH_KEY, A2A_DELEGATION_LIMITS } from './config.ts';
+import { A2A_CLIENT_LIMITS, A2A_DELEGATION_DEPTH_KEY } from './config.ts';
 import { type DelegationOutcome, type DelegationRefusalCode, delegateArchitectureReview } from './delegate.ts';
 import {
 	type A2aDelegationPeer,
@@ -51,15 +55,13 @@ export interface A2aDelegationAdapterOptions extends A2aTransportOptions {
 	resolveSecret: A2aSecretResolver;
 	/** Wraps a peer's text as untrusted content (the assistant layer's `wrapUntrusted`). */
 	wrapResult: (source: string, text: string) => string;
-	now?: () => Date;
-	approvalTtlMs?: number;
 	timeoutMs?: number;
 }
 
 /** What the tool and the approval card call this operation. */
 export const DELEGATION_RESULT_SOURCE = 'delegate_architecture_review';
 
-/** Characters of the claim text one result may carry. */
+/** Characters of the reported text one result may carry. */
 const MAX_RESULT_CHARS = 24_000;
 
 /** Pre-send refusals that mean "a check failed", not "the peer failed". */
@@ -88,6 +90,7 @@ export function delegationPolicyDigest(peer: A2aDelegationPeer): string {
 			auth: peer.auth,
 			privateDestinations: peer.privateDestinations ?? [],
 			reversibility: peer.reversibility ?? 'unknown',
+			audience: peer.audience ?? 'admin',
 		}),
 	);
 }
@@ -109,13 +112,13 @@ function modelPreview(model: ArchitectureModel): string {
 	);
 }
 
-function claimText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string {
+function reportText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string {
 	const base = { peer: peer.label, verified: false as const };
-	if (outcome.status === 'claimed') {
+	if (outcome.status === 'reported') {
 		return cut(
 			JSON.stringify({
 				...base,
-				status: 'claimed',
+				status: 'reported',
 				agent: outcome.agent,
 				summary: outcome.summary,
 				findings: outcome.findings,
@@ -137,8 +140,8 @@ function claimText(outcome: DelegationOutcome, peer: A2aDelegationPeer): string 
 
 function settle(outcome: DelegationOutcome, peer: A2aDelegationPeer, wrap: A2aDelegationAdapterOptions['wrapResult']) {
 	const remoteTask = { ...outcome.correlation };
-	const result = wrap(DELEGATION_RESULT_SOURCE, claimText(outcome, peer));
-	if (outcome.status === 'claimed') {
+	const result = wrap(DELEGATION_RESULT_SOURCE, reportText(outcome, peer));
+	if (outcome.status === 'reported') {
 		return { outcome: 'succeeded', delivery: 'sent', result, remoteTask } satisfies ExternalExecutionResult;
 	}
 	if (outcome.status === 'declined') {
@@ -178,7 +181,6 @@ function settle(outcome: DelegationOutcome, peer: A2aDelegationPeer, wrap: A2aDe
 }
 
 export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions): ExternalOperationAdapter {
-	const now = options.now ?? (() => new Date());
 	const usable = (id: string) => {
 		const peer = options.peers.find((entry) => entry.id === id);
 		return peer && delegationPeerProblems(peer).length === 0 ? peer : null;
@@ -202,6 +204,7 @@ export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions)
 			if (request.protocol !== 'a2a') return { ok: false, reason: 'wrong_protocol' };
 			const peer = usable(request.peerId);
 			if (!peer) return { ok: false, reason: 'unknown_peer' };
+			if (!audienceAdmits(peer.audience ?? 'admin', request.actor.role)) return { ok: false, reason: 'not_permitted' };
 			if (!peer.skills.includes(request.operation)) return { ok: false, reason: 'skill_not_allowed' };
 			const args = readArguments(request.arguments);
 			if (!args.ok) return { ok: false, reason: args.reason };
@@ -228,7 +231,7 @@ export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions)
 					peer.auth.kind === 'bearer' ? { kind: 'operator_secret', ref: peer.auth.secretRef } : { kind: 'none' },
 				mutates: false,
 				reversibility: peer.reversibility ?? 'unknown',
-				grant: 'once',
+				approvalSpan: 'once',
 				// What `delegate.ts` adds to the message beside the model, shown with the arguments.
 				envelope: [
 					{ field: 'metadata.skill', value: request.operation },
@@ -243,19 +246,18 @@ export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions)
 				contractDigest: peerCardDigest(read.card, request.operation),
 				policyDigest: delegationPolicyDigest(peer),
 				argumentsDigest: delegationArgumentsDigest({ model: args.model }),
-				userId: request.userId,
-				expiresAt: new Date(
-					now().getTime() + (options.approvalTtlMs ?? A2A_DELEGATION_LIMITS.approvalTtlMs),
-				).toISOString(),
+				userId: request.actor.userId,
 			};
-			return { ok: true, disclosure, binding };
+			// A delegation sends the model out and changes nothing of v10r's: an approved write.
+			return { ok: true, disclosure, binding, risk: 'write' };
 		},
 
-		async verify(binding: ExternalOperationBinding) {
+		async verify(binding: ExternalOperationBinding, actor: ExternalOperationActor) {
 			if (binding.protocol !== 'a2a') return { ok: false, reason: 'wrong_protocol' };
-			if (Date.parse(binding.expiresAt) <= now().getTime()) return { ok: false, reason: 'expired' };
+			if (actor.userId !== binding.userId) return { ok: false, reason: 'user_mismatch' };
 			const peer = usable(binding.peerId);
 			if (!peer) return { ok: false, reason: 'unknown_peer' };
+			if (!audienceAdmits(peer.audience ?? 'admin', actor.role)) return { ok: false, reason: 'not_permitted' };
 			if (delegationPolicyDigest(peer) !== binding.policyDigest) return { ok: false, reason: 'policy_changed' };
 			if (!peer.skills.includes(binding.operation)) return { ok: false, reason: 'skill_not_allowed' };
 			const read = await readPeerCard(peer.origin, { ...transport(peer), timeoutMs: options.timeoutMs });
@@ -272,7 +274,7 @@ export function createA2aDelegationAdapter(options: A2aDelegationAdapterOptions)
 				delivery: 'not_sent',
 				reason,
 			});
-			if (request.userId !== binding.userId) return refused('not_approver');
+			if (request.actor.userId !== binding.userId) return refused('not_approver');
 			if (request.peerId !== binding.peerId || request.operation !== binding.operation)
 				return refused('binding_mismatch');
 			const peer = usable(binding.peerId);

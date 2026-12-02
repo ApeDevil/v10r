@@ -1,0 +1,60 @@
+---
+title: "Service-worker caching contract"
+description: "The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as…"
+category: "PWA"
+---
+
+# Service-worker caching contract
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — touches deploy config and can affect every installed client if misconfigured
+
+The custom service worker precaches only the icons and the offline page's own assets (parsed from its HTML), fills the rest of the hashed build cache-first as it is used, serves HTML and __data.json network-only, never intercepts /api/* or SSE, and ships a kill switch that force-wipes caches and unregisters on a bad deploy.
+
+**When to use:** Use when you need an installable offline shell without caching personalized HTML, plus a documented recovery path for a broken worker.
+
+**Capabilities:** service worker · offline fallback
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=service-worker-caching)
+
+**Needs:** required service-worker
+
+## Avoid when
+
+- Unvisited routes must work fully offline — precaching only the offline shell leaves them to the offline page
+
+## Docs
+
+- [docs/blueprint/pwa.md](/docs/blueprint/pwa) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/pwa.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/pwa.md))
+
+## Code
+
+- `src/service-worker/index.ts` — built on $app/manifest, $app/service-worker and $app/env (SvelteKit 3); its own tsconfig carries the WebWorker types ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/service-worker/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/service-worker/index.ts))
+- `src/lib/pwa/sw-policy.ts` — offlineShellAssets: what install precaches ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/pwa/sw-policy.test.ts` — supports claims only (passed, current; covers no invariant) · claims: shouldHandle handles same-origin GET pages and refuses non-GET methods, every /api/ path and any text/event-stream request. isImmutableAsset accepts hashed /_app/immutable/ assets only without a query string, and mayCache accepts only basic 2xx responses without no-store/private or Set-Cookie. offlineShellAssets returns only the build assets the offline HTML references, de-duplicated, and manifestPathname maps base-relative manifest paths to request pathnames, keeping a base path. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/sw-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/sw-policy.test.ts))
+
+## Proof
+
+- [`/showcases/pwa`](/showcases/pwa)
+
+## Relationships
+
+**Built on by**
+
+- [Update flow](/docs/pattern-library/pwa-update-flow)
+- [Web push channel](/docs/pattern-library/web-push)
+
+
+---
+
+_Machine-readable record: `service-worker-caching` in `pattern-library/registry.json`._

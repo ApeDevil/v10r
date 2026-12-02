@@ -1,20 +1,28 @@
 ---
-title: "Temporal data modeling (how much time to store)"
+title: "Temporal data modeling"
 description: "A four-rung ladder — last write, transaction time (revision rows), valid time (periods, non-overlap by exclusion constraint), bitemporal — climbed only as far…"
 category: "Databases & Storage"
 ---
 
-# Temporal data modeling (how much time to store)
+# Temporal data modeling
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
 _Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
 
-**Category:** Databases & Storage · **Tier:** light · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — documentation over existing tables
+**Kind:** pattern — build it in the target project
+
+**Category:** Databases & Storage · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — documentation over existing tables
 
 A four-rung ladder — last write, transaction time (revision rows), valid time (periods, non-overlap by exclusion constraint), bitemporal — climbed only as far as a question someone actually asks; bitemporal only for auditable retroactive corrections.
 
 **When to use:** Use when deciding whether a table needs history, an effective period, or both.
+
+**Capabilities:** valid time · transaction time · bitemporal · as-of query · range non-overlap
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=temporal-data-modeling)
+
+**Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Avoid when
 
@@ -33,6 +41,13 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 ## Proof
 
 - [`/showcases/db/relational/mutability`](/showcases/db/relational/mutability) — #temporal — query what was valid on a date
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

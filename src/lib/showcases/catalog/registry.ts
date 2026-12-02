@@ -9,9 +9,8 @@
  * All human-visible copy (titles, descriptions, sublink labels) is stored as
  * Paraglide message-function references (`LabelFn`, the `nav.ts` convention) —
  * consumers call `card.title()` at render time to pick up the current locale.
- * Imports are RELATIVE (not `#lib`) so the module stays resolvable under bare
- * Bun scripts (`catalog-projection.ts` → `scripts/db/catalog-sync.ts`), where
- * Paraglide falls back to the base locale (English).
+ * Imports are relative (not `#lib`); no Bun script reads this module since the
+ * write-only Neo4j catalog projection was removed (POE Stage 8C, R-4).
  */
 import type { LabelFn } from '../../nav/types';
 import * as m from '../../paraglide/messages.js';

@@ -1,7 +1,7 @@
-import { timingSafeEqual } from 'node:crypto';
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
 import { linkTelegramAccount, sendTelegramMessage } from '#lib/server/notifications/telegram-linking.ts';
+import { secretsEqual } from '#lib/server/security/index.ts';
 import { TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
@@ -16,13 +16,6 @@ type TelegramUpdate = {
 		from?: { username?: string | null };
 	};
 };
-
-function safeEqual(a: string, b: string): boolean {
-	const bufA = Buffer.from(a);
-	const bufB = Buffer.from(b);
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
-}
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	// Limit BEFORE the secret compare, matching /api/mcp/admin and the cron
@@ -42,7 +35,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return Response.json({ ok: false }, { status: 503 });
 	}
 	const secretHeader = request.headers.get('x-telegram-bot-api-secret-token');
-	if (!secretHeader || !safeEqual(secretHeader, webhookSecret)) {
+	if (!secretHeader || !secretsEqual(secretHeader, webhookSecret)) {
 		return Response.json({ ok: false }, { status: 401 });
 	}
 

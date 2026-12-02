@@ -1,3 +1,4 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { getDemoState } from '#lib/server/mcp/demo/state.ts';
 import type { PageServerLoad } from './$types';
@@ -21,7 +22,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		};
 	} catch (cause) {
 		// Log the real cause server-side; never surface raw DB/SQL text to the page.
-		console.error('[admin/mcp] demo state unavailable:', cause);
+		console.error('[admin/mcp] demo state unavailable:', describeFailure(cause));
 		return {
 			title: 'MCP Test',
 			state: null,

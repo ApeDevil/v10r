@@ -2,6 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { parseAdminIds } from '#lib/server/auth/admin-ids.ts';
 import { apiError } from '#lib/server/http/response.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import { ADMIN_USER_ID } from '$app/env/private';
 
 /**
@@ -13,6 +14,12 @@ export function isAdmin(user: { id: string } | null | undefined): boolean {
 	if (!user) return false;
 	// IDs are case-sensitive opaque tokens — compare exactly (parseAdminIds trims only).
 	return parseAdminIds(ADMIN_USER_ID).includes(user.id);
+}
+
+/** The session's role: `admin` for an operator-listed user, `user` for any other session, null without one. */
+export function actorRole(locals: Pick<App.Locals, 'user'>): ActorRole | null {
+	if (!locals.user) return null;
+	return isAdmin(locals.user) ? 'admin' : 'user';
 }
 
 export function requireAuth(locals: App.Locals, returnTo?: string) {
@@ -110,7 +117,7 @@ export function guardApiAdmin(locals: App.Locals): ApiGuardResult {
 // confirm the row exists to someone who cannot see it.
 
 /** Verify the authenticated user owns the post (or is admin). */
-export function guardPostOwnership<T extends { authorId: string }>(
+export function guardPostOwnership<T extends { authorId: string | null }>(
 	post: T | null | undefined,
 	user: { id: string; email: string },
 ): { error: Response } | { post: T } {

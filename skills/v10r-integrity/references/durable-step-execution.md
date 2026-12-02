@@ -1,14 +1,20 @@
-# Durable step execution (claim, lease, fence, receipts)
+# Durable step execution
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Durable Execution · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** medium — leases without fences and app-clock leases are the classic failures; both are checked here
+**Kind:** pattern — build it in the target project
+
+**Category:** Durable Execution · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** medium — leases without fences and app-clock leases are the classic failures; both are checked here
 
 Multi-step work that can be killed halfway survives without a workflow engine: a conditional status machine, one claim, a database-clock lease with a reaper, a fence so a stale owner cannot write, and per-step receipts committed with each step's effect.
 
 **When to use:** Use for short, few-step work that outlives a request or can be interrupted — outbox delivery, replaying an approved AI plan, driving an external long-running operation.
 
-**Requires:** postgres
+**Capabilities:** durable execution · lease and reaper · fencing token · idempotent claim · step receipts · exactly-once database effects · crash recovery
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=durable-step-execution)
+
+**Needs:** required relational-db
 
 ## Avoid when
 
@@ -31,21 +37,23 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 - `src/lib/server/ai/proposals/execute-proposal.ts` — Receipt per step in the step's own transaction; fence checked first ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.ts))
 - `src/lib/server/dbops/operations.ts` — Idempotency key, one-in-flight, status-guarded transitions, poll-only external effect ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/notifications/outbox.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
-- `src/lib/server/db/ai/proposals.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts))
-- `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` — Includes the fence: a healed run commits no further step ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
-- `src/lib/server/dbops/operations.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly) · claims: A failed delivery is requeued with a backoff inside +/-15% of backoffMs, dead-lettered once the attempt budget is spent, and marked failed when the channel says it is not retryable. claimDeliveries honours the batch size, orders by most overdue, returns nothing for a non-positive size, and returns the joined notification fields under camelCase aliases. reclaimStaleDeliveries requeues a lapsed claim with CLAIM_EXPIRED and a future next attempt, leaves a row inside its lease and rows in any other status alone, and does not bump attempts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
+- db-test `src/lib/server/db/ai/proposals.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: approveProposal refuses an expired proposal without stamping an approver, markExecuting refuses a proposal that expired after approval, and getProposalWithExpiry reports expiry from the database clock. A source-shape assertion pins that both granting statements bound expiry with sql`now()` through one notExpired() helper and never with new Date(). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/ai/proposals.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` — partially verifies (passed, current) · covers receipt-same-transaction (partly), lease-paired-fence (partly), stable-step-identity (partly), terminal-answers-from-receipts (partly) · claims: executeProposal runs every step, writes one receipt per step with indexes [0, 1], marks the proposal executed and saves a deterministic receipt message in the conversation. The plan stops at the first step that is not ok, keeps the earlier step's effect, names a version conflict as 'conflict', and reports later steps as not run. receiptText renders a failed plan deterministically from the receipts, including 'nothing was rolled back' and 'not run' lines. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
+- db-test `src/lib/server/dbops/operations.pglite.test.ts` — partially verifies (passed, current) · covers conditional-transitions (partly), external-effects-declared (partly) · claims: The partial-unique index blocks a second in-flight refresh with ConflictError and leaves exactly one row, and the lock is freed once the prior operation is terminal. A failed Neon operation marks the dbops operation failed with an error message. The public operation projection exposes a neonOpCount and omits devBranchId, parentBranchId, neonOperationIds and neonOpStatuses. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/dbops/operations.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/dbops/operations.pglite.test.ts))
 
 ## Invariants
 
-- Every transition is conditional on the state it leaves; matching no row is a lost race, not an error.
-- A lease is always paired with a fence — without one a stalled owner commits behind a terminal status.
-- A step's receipt commits in the same transaction as its database effect.
-- Step identity is stable across retries (a position in a frozen payload or a row id), never a count of calls made.
-- A terminal run answers repeats from its receipts and never re-executes.
-- External effects are at-least-once unless the API takes an idempotency key — each implementation says which.
+- `conditional-transitions` [partially verified] Every transition is conditional on the state it leaves; matching no row is a lost race, not an error.
+- `lease-paired-fence` [partially verified] A lease is always paired with a fence — without one a stalled owner commits behind a terminal status.
+- `receipt-same-transaction` [partially verified] A step's receipt commits in the same transaction as its database effect.
+- `stable-step-identity` [partially verified] Step identity is stable across retries (a position in a frozen payload or a row id), never a count of calls made.
+- `terminal-answers-from-receipts` [partially verified] A terminal run answers repeats from its receipts and never re-executes.
+- `external-effects-declared` [partially verified] External effects are at-least-once unless the API takes an idempotency key — each implementation says which.
 
 ## Emulation notes
 
@@ -53,6 +61,17 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 - Put the fence in the data, not in the platform: Vercel's maxDuration happens to kill a stalled run, a persistent host does not — lock the run row inside each step's transaction and refuse unless it is still yours.
 - Never re-issue an external call you cannot key idempotently; poll the operation you started instead (dbops), or accept duplicates explicitly (notifications).
 - Heal lazily on read where nothing else needs the slot — a dead run discovered on the next status request needs no extra cron.
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [Deskbot approval gate](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/deskbot-approval-gate.md) (required)
+
 
 ---
 

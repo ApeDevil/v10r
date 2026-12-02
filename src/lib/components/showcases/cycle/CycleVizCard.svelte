@@ -7,7 +7,7 @@
 import { Dialog as DialogPrimitive } from 'bits-ui';
 import type { Snippet } from 'svelte';
 import { Card } from '#lib/components/composites/index.ts';
-import { Kbd } from '#lib/components/primitives/index.ts';
+import { IconButton, Kbd } from '#lib/components/primitives/index.ts';
 
 interface Props {
 	title: string;
@@ -21,22 +21,21 @@ let expanded = $state(false);
 
 <Card>
 	{#snippet header()}
-		<div class="flex items-center justify-between gap-3">
+		<div class="viz-card-head flex items-center justify-between gap-3">
 			<div class="flex items-baseline gap-3 min-w-0">
 				<h3 class="text-fluid-sm font-semibold truncate">{title}</h3>
 				{#if subtitle}
 					<span class="text-fluid-xs text-muted truncate">{subtitle}</span>
 				{/if}
 			</div>
-			<button
-				type="button"
-				onclick={() => (expanded = true)}
+			<IconButton
+				variant="subtle"
 				class="expand-btn"
-				aria-label="Expand {title} to fullscreen"
+				icon="i-lucide-maximize-2 h-4 w-4"
+				label="Expand {title} to fullscreen"
 				title="Expand"
-			>
-				<span class="i-lucide-maximize-2 h-4 w-4" aria-hidden="true"></span>
-			</button>
+				onclick={() => (expanded = true)}
+			/>
 		</div>
 	{/snippet}
 	{@render children()}
@@ -45,7 +44,7 @@ let expanded = $state(false);
 <DialogPrimitive.Root bind:open={expanded}>
 	<DialogPrimitive.Portal>
 		<DialogPrimitive.Overlay
-			class="fixed inset-0 z-overlay bg-black/85 backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out"
+			class="fixed inset-0 z-overlay bg-scrim-strong backdrop-blur-md data-[state=open]:animate-in data-[state=closed]:animate-out"
 		/>
 		<DialogPrimitive.Content class="viz-dialog-content">
 			<header class="viz-dialog-header">
@@ -69,28 +68,21 @@ let expanded = $state(false);
 </DialogPrimitive.Root>
 
 <style>
-	.expand-btn {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
+	.viz-card-head :global(.expand-btn) {
 		width: 1.75rem;
 		height: 1.75rem;
 		border-radius: 0.375rem;
-		color: var(--color-muted);
-		background: transparent;
 		border: 1px solid transparent;
-		cursor: pointer;
 		transition: color 150ms, background 150ms, border-color 150ms;
-		flex-shrink: 0;
 	}
 
-	.expand-btn:hover {
+	.viz-card-head :global(.expand-btn:hover:not(:disabled)) {
 		color: var(--color-fg);
 		background: color-mix(in srgb, var(--color-muted) 10%, transparent);
 		border-color: var(--color-border);
 	}
 
-	.expand-btn:focus-visible {
+	.viz-card-head :global(.expand-btn:focus-visible) {
 		outline: none;
 		box-shadow: 0 0 0 2px var(--color-primary);
 	}
@@ -110,7 +102,7 @@ let expanded = $state(false);
 		background: var(--color-bg);
 		border: 1px solid var(--color-border);
 		border-radius: 0.75rem;
-		box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+		box-shadow: var(--shadow-modal);
 		overflow: hidden;
 	}
 

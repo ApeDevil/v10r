@@ -1,7 +1,7 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { EmptyState } from '#lib/components/composites/index.ts';
-import { Switch } from '#lib/components/primitives/index.ts';
+import { Button, Input, Switch } from '#lib/components/primitives/index.ts';
 import type { LiveEvent } from '#lib/types/analytics-live.ts';
 import FeedRow from './FeedRow.svelte';
 import PairingDialog from './PairingDialog.svelte';
@@ -130,15 +130,17 @@ onMount(() => {
 		<div class="title-row">
 			<h2 class="title">Live Activity</h2>
 			<div class="indicator-cluster">
-				<button
+				<Button
+					variant="outline"
+					size="sm"
 					type="button"
-					class="pair-button"
+					class="pair-button gap-1"
 					onclick={() => (dialogOpen = true)}
 					aria-label="Pair a device"
 				>
 					<span class="i-lucide-smartphone" aria-hidden="true"></span>
 					<span>Pair a device</span>
-				</button>
+				</Button>
 
 				<div class="connection" data-mode={connectionMode}>
 					<span class="dot" aria-hidden="true"></span>
@@ -166,7 +168,7 @@ onMount(() => {
 		</div>
 
 		<div class="filter-row">
-			<input
+			<Input
 				type="search"
 				class="path-input"
 				placeholder="Filter by path…"
@@ -248,21 +250,8 @@ onMount(() => {
 		align-items: center;
 		gap: var(--spacing-3);
 	}
-	.pair-button {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-1);
-		padding: var(--spacing-1) var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--surface-1);
-		font: inherit;
+	.indicator-cluster :global(.pair-button) {
 		font-size: var(--text-fluid-xs);
-		color: var(--color-fg);
-		cursor: pointer;
-	}
-	.pair-button:hover {
-		background: color-mix(in srgb, var(--color-primary) 8%, var(--surface-1));
 	}
 	.connection {
 		display: inline-flex;
@@ -316,16 +305,13 @@ onMount(() => {
 		align-items: center;
 		gap: var(--spacing-3);
 	}
-	.path-input {
+	/* A compact filter field: the Input's look at the header's dense size. */
+	.filter-row :global(.path-input) {
 		flex: 1;
 		min-width: 0;
+		height: auto;
 		padding: var(--spacing-1) var(--spacing-2);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		font: inherit;
 		font-size: var(--text-fluid-xs);
-		color: var(--color-fg);
 	}
 	.paired-toggle {
 		display: inline-flex;

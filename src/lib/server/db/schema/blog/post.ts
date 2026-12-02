@@ -9,9 +9,10 @@
  * inline without the post ↔ folder import cycle re-forming.
  */
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, integer, jsonb, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { TranslationMap } from '#lib/i18n/translate.ts';
 import { user } from '../auth/_better-auth';
+import { actorAttributionEnum } from '../auth/actor-attribution';
 import { postFolder } from './post-folder';
 import { blogSchema } from './schema';
 
@@ -41,12 +42,20 @@ export const post = blogSchema.table(
 	{
 		id: text('id').primaryKey(),
 		slug: text('slug').notNull(),
-		authorId: text('author_id')
-			.notNull()
-			.references(() => user.id, { onDelete: 'restrict' }),
+		/**
+		 * The author: the byline AND the authorization owner (an author edits their own posts;
+		 * admins edit any). A historical actor (`actor-attribution.ts`): erasure sets it NULL
+		 * with `author_attribution = 'erased'`; the post keeps no false byline.
+		 */
+		authorId: text('author_id').references(() => user.id, { onDelete: 'restrict' }),
+		authorAttribution: actorAttributionEnum('author_attribution').notNull().default('known'),
 		domainId: text('domain_id').references(() => domain.id, { onDelete: 'set null' }),
-		/** Parent folder (nullable = root level under virtual:blog). Deleting a folder orphans posts to root (SET NULL). */
-		folderId: text('folder_id').references(() => postFolder.id, { onDelete: 'set null' }),
+		/**
+		 * Parent folder (nullable = root level under virtual:blog). The folder must be the
+		 * author's own: composite FK `(folder_id, author_id)`. NO ACTION: a folder still holding
+		 * posts cannot be deleted, so `deletePostFolder` moves them to root first.
+		 */
+		folderId: text('folder_id'),
 		status: postStatusEnum('status').notNull().default('draft'),
 		publishedAt: timestamp('published_at', { withTimezone: true }),
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
@@ -68,7 +77,18 @@ export const post = blogSchema.table(
 		check('slug_format', sql`${table.slug} ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'`),
 		index('blog_post_domain_idx').on(table.domainId),
 		index('blog_post_author_folder_idx').on(table.authorId, table.folderId),
-		// Single-column FK index backs the ON DELETE SET NULL scan (folder delete).
+		// Backs the folder FK's check when a folder is deleted.
 		index('blog_post_folder_idx').on(table.folderId),
+		foreignKey({
+			name: 'blog_post_folder_owner_fk',
+			columns: [table.folderId, table.authorId],
+			foreignColumns: [postFolder.id, postFolder.userId],
+		}),
+		check(
+			'blog_post_author_attribution',
+			sql`(${table.authorId} IS NOT NULL) = (${table.authorAttribution} = 'known')`,
+		),
+		// An erased author's post has no folder: the composite FK would not be checked.
+		check('blog_post_folder_needs_author', sql`${table.folderId} IS NULL OR ${table.authorId} IS NOT NULL`),
 	],
 );

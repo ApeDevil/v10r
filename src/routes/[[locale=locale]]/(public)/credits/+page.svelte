@@ -137,7 +137,7 @@ const groupedCredits = creditGroups.map((group) => ({
 	}
 
 	.credit-card:hover {
-		box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+		box-shadow: var(--shadow-md);
 		transform: translateY(-2px);
 	}
 

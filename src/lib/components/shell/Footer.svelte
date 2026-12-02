@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from '#lib/components/primitives/button/index.ts';
 import { LogoFooter } from '#lib/components/primitives/logo/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -23,7 +24,7 @@ const consent = getConsent();
 			     The privacy policy is translated, so its label is too. -->
 			<a href={localizeHref('/impressum')} class="text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">Impressum</a>
 			<a href={localizeHref('/privacy')} class="text-muted text-sm no-underline transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">{m.footer_privacy_policy()}</a>
-			<button onclick={() => consent.reopenBanner()} class="text-muted text-sm cursor-pointer bg-transparent border-none p-0 transition-colors duration-fast hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:rounded-sm">Cookie preferences</button>
+			<Button variant="link" size="inline" class="footer-action text-sm" onclick={() => consent.reopenBanner()}>Cookie preferences</Button>
 			<span class="hidden md:inline-block w-px h-4 bg-border" aria-hidden="true"></span>
 			<a
 				href="https://github.com/ApeDevil/v10r"
@@ -48,3 +49,16 @@ const consent = getConsent();
 		</nav>
 	</div>
 </footer>
+
+<style>
+	/* The cookie action reads like its sibling footer links: muted, primary on hover. */
+	footer :global(.footer-action.button-link) {
+		color: var(--color-muted);
+		font-weight: inherit;
+	}
+
+	footer :global(.footer-action.button-link:hover) {
+		color: var(--color-primary);
+		text-decoration: none;
+	}
+</style>

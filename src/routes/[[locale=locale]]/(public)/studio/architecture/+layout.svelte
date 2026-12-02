@@ -7,7 +7,7 @@ import * as m from '#lib/paraglide/messages.js';
 import { findStudioArea, studioAreaHref, studioModeHref } from '#lib/studio/catalog.ts';
 import { noticeText } from './_components/notice-text.ts';
 import { browserStorage, createArchitectureDraftStore } from './_state/architecture-drafts.ts';
-import { createArchitectureStudio, provideArchitectureStudio } from './_state/architecture-studio.svelte.ts';
+import { createArchitectureStudio, provideArchitectureStudio } from './_state/architecture-studio.state.svelte.ts';
 
 let { children }: { children: Snippet } = $props();
 

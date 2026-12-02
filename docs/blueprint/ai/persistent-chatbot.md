@@ -94,7 +94,7 @@ The decisive decision (sys initially wanted to hoist the *mount* to the root lay
 svey + aiy argued to hoist the *instance* into a module singleton — **singleton won**,
 sys conceded):
 
-`src/lib/state/chatbot-session.svelte.ts` (NEW) owns:
+`src/lib/state/chatbot-conversation.svelte.ts` (NEW) owns:
 
 | Field | Notes |
 |-------|-------|
@@ -272,7 +272,7 @@ relying on it; add the userId-stamped pointer guard in `ensureChat` as defense i
 
 | File | Change |
 |---|---|
-| `src/lib/state/chatbot-session.svelte.ts` | **NEW** singleton — `phase`, `chat`, `conversationId`, transport, `answerReady`, `ensureChat/open/minimize/restore/toggle/close/newChat/submit/adoptConversation/reset`, `hydratePointer` (all browser-gated) |
+| `src/lib/state/chatbot-conversation.svelte.ts` | **NEW** singleton — `phase`, `chat`, `conversationId`, transport, `answerReady`, `ensureChat/open/minimize/restore/toggle/close/newChat/submit/adoptConversation/reset`, `hydratePointer` (all browser-gated) |
 | `src/lib/components/composites/chatbot/Chatbot.svelte` | stop `new Chat()` → bind to singleton; non-modal (drop overlay + focus trap → `role="complementary"`); add **—** button; delegated link-click → `minimize()` on the scroll container; desktop dock-as-column |
 | `src/lib/components/shell/AppShell.svelte` | gate the view on `phase !== 'closed'` (not `aiAssistantOpen`); `onMount` → `setUser` + `hydratePointer`; main `md:pr-[28rem]` while open; `SessionMonitor` wires `reset` |
 | `src/lib/components/shell/SidebarTriggers.svelte` | state-aware: open-or-restore + alive/answer-ready indicator |

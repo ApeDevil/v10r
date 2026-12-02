@@ -6,6 +6,7 @@ import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Avatar,
 	Button,
+	FileInput,
 	Input,
 	Select,
 	Slider,
@@ -96,7 +97,7 @@ let avatarUrl = $state(data.avatarUrl);
 let avatarError = $state('');
 let avatarUploading = $state(false);
 
-let fileInput: HTMLInputElement;
+let fileInput: HTMLInputElement | null = $state(null);
 
 const themeItems = $derived([
 	{ value: 'light', label: m.account_settings_appearance_theme_light() },
@@ -203,15 +204,16 @@ async function handleAvatarRemove() {
 				<Avatar src={avatarUrl} alt={m.account_settings_avatar_alt()} fallback={$form.displayName || '?'} size="lg" />
 				<Stack gap="2">
 					<Cluster gap="2">
-						<Button
+						<FileInput
+							bind:ref={fileInput}
 							variant="outline"
 							size="sm"
-							disabled={avatarUploading}
-							onclick={() => fileInput?.click()}
-						>
-							{#if avatarUploading}<Spinner size="sm" class="mr-2" />{/if}
-							{m.account_settings_avatar_change()}
-						</Button>
+							icon=""
+							label={m.account_settings_avatar_change()}
+							accept="image/png,image/jpeg,image/gif,image/webp"
+							loading={avatarUploading}
+							onchange={handleAvatarUpload}
+						/>
 						{#if avatarUrl}
 							<Button
 								variant="ghost"
@@ -228,13 +230,6 @@ async function handleAvatarRemove() {
 					{/if}
 				</Stack>
 			</Cluster>
-			<input
-				bind:this={fileInput}
-				type="file"
-				accept="image/png,image/jpeg,image/gif,image/webp"
-				class="hidden"
-				onchange={handleAvatarUpload}
-			/>
 		{/snippet}
 	</Card>
 

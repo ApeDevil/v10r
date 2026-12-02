@@ -1,12 +1,20 @@
-# Stale-while-revalidate (and stale-if-error)
+# Stale-while-revalidate
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
+**Kind:** pattern — build it in the target project
+
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** medium — the staleness window is a correctness decision, not a tuning knob
 
 A value past its TTL but inside its stale window is returned immediately and refreshed behind the response; a failing refresh leaves the stale value in place rather than turning a slow dependency into a 500.
 
 **When to use:** Use when slightly stale is better than waiting: dashboards, feeds, metadata, public content, aggregate counts. Never for authorization, security state or balances requiring strong consistency.
+
+**Capabilities:** stale-while-revalidate · stale-if-error · background refresh · bounded staleness
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=stale-while-revalidate)
+
+**Needs:** conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)
 
 ## Avoid when
 
@@ -26,9 +34,11 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 - `src/lib/server/cache/swr.ts` — readThrough: fresh / stale / miss / stale-if-error ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/cache/swr.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/cache/swr.test.ts` (1 selected test group) — verifies (passed, current) · covers explicit-stale-window (partly), revalidation-never-blocks (partly), cold-miss-throws · claims: A cold read computes and reports tier origin; a second read is served from the local tier without recomputing. 50 concurrent cold readers trigger one compute. A failing background refresh leaves the stale value servable on the next read. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/swr.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/swr.test.ts))
 
 ## Proof
 
@@ -36,20 +46,31 @@ A value past its TTL but inside its stale window is returned immediately and ref
 
 ## Invariants
 
-- The staleness window is explicit per policy — a value with no declared window is never served stale.
-- Revalidation never blocks the stale response.
-- A stale value is never mistaken for authoritative security state.
-- A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
+- `explicit-stale-window` [partially verified] The staleness window is explicit per policy — a value with no declared window is never served stale.
+- `revalidation-never-blocks` [partially verified] Revalidation never blocks the stale response.
+- `stale-not-security-state` [not verified] A stale value is never mistaken for authoritative security state.
+- `cold-miss-throws` [verified] A cold miss with a failing origin throws: there is no stale value to fall back to, so the error is the only honest answer.
 
 ## Emulation notes
 
 - Send the background refresh through the platform's after-response mechanism, not a dangling promise: on a serverless host the instance can be frozen the moment the response returns, and a refresh killed halfway leaves the value stale forever with clean logs.
 - Only one instance should refresh a shared stale key — combine this with a refresh claim, and note that losing the claim means 'keep serving stale', never 'wait'.
 
-## Depends on
+## Relationships
 
-- [Hierarchical cache (local → shared → origin, with key scope enforced)](hierarchical-cache.md)
-- [Critical path / deferred tail](critical-path-deferred-tail.md)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Hierarchical cache](hierarchical-cache.md) — Staleness windows are declared by the cache policy; SWR is the read behaviour of a cache layer that already exists.
+- [Critical path / deferred tail](critical-path-deferred-tail.md) — The refresh runs after the response through the deferred tail; any after-response mechanism with the survival rule satisfies it.
+
+**Composes (constituents of its solution)**
+
+- [Singleflight stampede protection](singleflight.md) — conditional when concurrent readers or several instances can revalidate the same stale key: Stale reads refresh behind a cross-instance refresh claim and cold misses are coalesced (src/lib/server/cache/swr.ts imports claimRefresh and coalesce); without it N readers of one stale key start N refreshes.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

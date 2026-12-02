@@ -4,7 +4,7 @@
  * typed errors so error handling, audit trails, and client error mapping stay
  * consistent across all three nestable domains.
  */
-import { and, count, eq, isNull, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
 import { post, postFolder } from '#lib/server/db/schema/blog/index.ts';
@@ -174,6 +174,8 @@ export async function deletePostFolder(
 			const total = (sub?.n ?? 0) + (posts?.n ?? 0);
 			if (total > 0) throw new FolderNotEmptyError(id, total);
 
+			// What is left (nothing live) moves to root: the placement FK is NO ACTION.
+			await tx.update(post).set({ folderId: null }).where(eq(post.folderId, id));
 			const [row] = await tx
 				.delete(postFolder)
 				.where(and(eq(postFolder.id, id), eq(postFolder.userId, userId)))
@@ -184,6 +186,9 @@ export async function deletePostFolder(
 
 		const deletedIds = await collectSubtreeIds(tx, postFolder, id, userId);
 
+		// The subtree's posts (trashed ones included) move to root before the subtree goes: the placement FK is
+		// NO ACTION, and the composite FK keeps every placement inside its owner's tree.
+		if (deletedIds.length > 0) await tx.update(post).set({ folderId: null }).where(inArray(post.folderId, deletedIds));
 		const [row] = await tx
 			.delete(postFolder)
 			.where(and(eq(postFolder.id, id), eq(postFolder.userId, userId)))

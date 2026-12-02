@@ -1,12 +1,18 @@
-# URL state (one typed spec for search params, navigate vs shallow writes)
+# URL state
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity:** proven (verified 2026-10-23 @ 1a5496b-dirty) · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
+**Kind:** pattern — build it in the target project
+
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 1/4 invariants verified, 2 partial · **Risk:** low — a wrong mode shows up as a load that never re-runs (shallow for data) or charts that restart on every pick (navigate for view state)
 
 Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing, defaults never reach the URL, foreign params survive — and every write picks navigate (goto, the load re-runs) or shallow (replaceState from $app/navigation, no load, no navigation hooks), never raw history.
 
 **When to use:** Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.
+
+**Capabilities:** url state · search params · shareable list state · shallow routing · typed query params
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=url-search-state)
 
 ## Avoid when
 
@@ -28,10 +34,12 @@ Search params are read and written through one typed spec shared by loads and co
 - `src/lib/state/url-state.svelte.ts` — createUrlState: navigate vs shallow, debounce ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.ts))
 - `src/routes/[[locale=locale]]/admin/users/list-params.ts` — A route-local spec the load and the page share ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/admin/users/list-params.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/admin/users/list-params.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/state/url-state.test.ts` — Fallbacks on hostile input, clamping, canonical URLs, foreign params, round trip ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.test.ts))
-- `src/lib/state/url-state.svelte.test.ts` — navigate writes via goto, shallow via replaceState with page.state, debounce ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/url-state.test.ts` — verifies (passed, current) · covers reading-never-throws (partly), fallbacks-not-written · claims: writeUrlState applies a patch over the URL's current state, canonicalises invalid values already in the URL to nothing, round-trips through readUrlState, and urlStateHref renders a same-origin path+query. Integers are clamped into their min/max bounds. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.test.ts))
+- unit-test `src/lib/state/url-state.svelte.test.ts` — partially verifies (passed, current) · covers no-direct-history (partly), fallbacks-not-written (partly) · claims: A debounced navigate write shows the new value at once and navigates once for a burst; shallow writes build on the address bar and, after Back, seed from it rather than page.url. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/url-state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/url-state.svelte.test.ts))
 
 ## Proof
 
@@ -40,10 +48,10 @@ Search params are read and written through one typed spec shared by loads and co
 
 ## Invariants
 
-- Every search param a page uses is parsed and written through one spec shared by its load and its component.
-- Reading never throws; an invalid value is the param's fallback.
-- A param equal to its fallback is never written, and params outside the spec are preserved.
-- No code writes history directly; view state uses shallow replaceState, load-driving state uses goto.
+- `one-shared-spec` [not verified] Every search param a page uses is parsed and written through one spec shared by its load and its component.
+- `reading-never-throws` [partially verified] Reading never throws; an invalid value is the param's fallback.
+- `fallbacks-not-written` [verified] A param equal to its fallback is never written, and params outside the spec are preserved.
+- `no-direct-history` [partially verified] No code writes history directly; view state uses shallow replaceState, load-driving state uses goto.
 
 ## Emulation notes
 
@@ -51,9 +59,12 @@ Search params are read and written through one typed spec shared by loads and co
 - Under shallow writes page.url stays at the loaded URL; read the values from the state object.
 - Give the component the same fallback the load parses with, or a param dropped from the URL means two different things.
 
-## Depends on
+## Relationships
 
-- [State management (Svelte 5 runes)](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/architecture-state-management.md)
+**Specializes (its invariants hold here; it is never built twice)**
+
+- [State management](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/state-management.md) — URL search params are shared page state read and written through one typed spec.
+
 
 ---
 

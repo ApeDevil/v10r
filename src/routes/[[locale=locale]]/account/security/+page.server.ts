@@ -4,6 +4,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
+import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { maskIp } from '#lib/server/privacy/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -62,10 +63,9 @@ export const actions: Actions = {
 			return fail(403, { stepUpRequired: true });
 		}
 
-		const formData = await request.formData();
-		const sessionId = formData.get('sessionId') as string;
-
-		if (!sessionId) return fail(400, { error: 'Missing session ID' });
+		const command = await readCommandFields(request, ['sessionId']);
+		if (!command.ok) return fail(400, { error: 'Missing session ID' });
+		const { sessionId } = command.fields;
 
 		// Only allow revoking own sessions (not the current one)
 		await revokeSession(sessionId, locals.user.id, locals.session?.id ?? '');

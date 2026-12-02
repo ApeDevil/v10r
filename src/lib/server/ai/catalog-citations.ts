@@ -12,6 +12,8 @@
  * the only thing that catches a fabricated path in the answer text.
  */
 
+import { stripLocalePrefix } from '#lib/analytics/collect-policy.ts';
+
 export type CatalogCitationStatus = 'exists' | 'drifted' | 'none';
 
 export interface CatalogVerdict {
@@ -38,7 +40,7 @@ const ROUTE_RE = /(?<![\w/])\/(?!\/)[a-z0-9][a-z0-9\-/]*(?:#[a-z0-9-]+)?/gi;
 /** Locale-bare, anchor-stripped, trailing-slash-free — so paths compare canonically. */
 export function normalizeCatalogPath(raw: string): string {
 	let p = raw.replace(/#.*$/, '');
-	p = p.replace(/^\/(?:de|ru)(?=\/|$)/, '');
+	p = stripLocalePrefix(p);
 	if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
 	return p;
 }

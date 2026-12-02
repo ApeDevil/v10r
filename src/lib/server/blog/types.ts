@@ -13,7 +13,8 @@ export interface PostListItem {
 	id: string;
 	slug: string;
 	status: PostStatus;
-	authorId: string;
+	/** NULL when the author was erased (`authorAttribution`). */
+	authorId: string | null;
 	authorName: string | null;
 	folderId: string | null;
 	publishedAt: Date | null;

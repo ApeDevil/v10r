@@ -19,6 +19,7 @@
  */
 import { type AgentCard, type Artifact, type Message, type Part, Role, type Task, TaskState } from '@a2a-js/sdk';
 import { type Client, ClientFactory, DefaultAgentCardResolver, JsonRpcTransportFactory } from '@a2a-js/sdk/client';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ExternalDelivery, ExternalRemoteTask } from '#lib/server/external-operations/index.ts';
 import { provablyNotSent } from '#lib/server/http/pinned-fetch.ts';
 import type { ArchitectureModel } from '#patterns/architecture-engineering/index.ts';
@@ -34,8 +35,8 @@ import { cut, type PeerAgentIdentity, peerAgentIdentity, peerCardDigest } from '
 import type { PeerPolicy } from './peer-policy.ts';
 import { type RemoteFinding, readRemoteFindings } from './remote-findings.ts';
 
-export interface RemoteReviewClaim {
-	status: 'claimed';
+export interface RemoteReviewReport {
+	status: 'reported';
 	/** Never true: a peer's findings are its assertion, not evidence. */
 	verified: false;
 	peer: string;
@@ -91,7 +92,7 @@ export interface DelegationRefused {
 	cancellation?: DelegationCancellation;
 }
 
-export type DelegationOutcome = RemoteReviewClaim | DelegationDeclined | DelegationRefused;
+export type DelegationOutcome = RemoteReviewReport | DelegationDeclined | DelegationRefused;
 
 export interface DelegationOptions extends A2aTransportOptions {
 	policy: PeerPolicy;
@@ -283,7 +284,7 @@ export async function delegateArchitectureReview(
 				? refused('timeout', 'the peer did not answer within the deadline', delivery, cancellation)
 				: refused('aborted', 'the delegation was aborted', delivery, cancellation);
 		}
-		return refused('transport', error instanceof Error ? error.message : String(error), delivery);
+		return refused('transport', describeFailure(error), delivery);
 	}
 
 	if (!isTask(result)) return refused('invalid_answer', 'the peer answered with a message, not a task', 'sent');
@@ -311,7 +312,7 @@ export async function delegateArchitectureReview(
 		if (!read.ok) return { ...refused('invalid_answer', read.message, 'sent'), correlation };
 		const summary = textOf(artifact.parts);
 		return {
-			status: 'claimed',
+			status: 'reported',
 			verified: false,
 			peer,
 			agent,

@@ -3,6 +3,7 @@
  * Used by the admin notifications page for real-time health status.
  */
 
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { DISCORD_BOT_TOKEN, TELEGRAM_BOT_TOKEN } from '$app/env/private';
 
 export interface ProbeResult {
@@ -30,7 +31,7 @@ async function probeWithTimeout(fn: (signal: AbortSignal) => Promise<ProbeResult
 		return {
 			status: 'error',
 			latencyMs: 0,
-			message: err instanceof Error ? err.message : 'Unknown error',
+			message: describeFailure(err),
 		};
 	} finally {
 		clearTimeout(timer);

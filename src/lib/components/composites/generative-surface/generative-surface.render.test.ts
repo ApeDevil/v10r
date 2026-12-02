@@ -1,7 +1,7 @@
 /**
  * The renderer as markup: server-renders `GenerativeSurface` over the committed fixtures and
  * reads the HTML. (The repo's unit lane runs in Node, so this is the component-level check;
- * interaction is covered on the session in `surface-session.svelte.test.ts`.)
+ * interaction is covered on the session in `rendered-surface.state.svelte.test.ts`.)
  */
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';

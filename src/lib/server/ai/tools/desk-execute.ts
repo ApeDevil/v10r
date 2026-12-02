@@ -38,6 +38,7 @@ import { getMarkdownByFileId, getSpreadsheetByFileId } from '#lib/server/db/desk
 import { type DbHandle, db } from '#lib/server/db/index.ts';
 import type { ProposedTarget } from '#lib/server/db/schema/ai/proposal.ts';
 import type { StepRecoveryPoint } from '#lib/server/db/schema/ai/proposal-step.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ProposalStepRecovery } from '#lib/types/ai-proposal.ts';
 import { DESK_READ_MAX_CHARS } from '../config';
 import { followAiContextChange } from '../deskbot-retrieval';
@@ -104,7 +105,11 @@ export const TOOL_RECOVERY: Record<DeskExecutableTool, ProposalStepRecovery> = {
 
 export interface DeskExecContext {
 	userId: string;
-	/** Scopes actually granted for this execution — server-derived, never client-supplied. */
+	/**
+	 * The client's consent scopes in force for this execution (the proposal's frozen `consentScopes`
+	 * on replay). Consent, not privilege: the client chose them, and they can only narrow what the
+	 * session's identity and the tool policy already allow (A-2).
+	 */
 	scopes: DeskToolScope[];
 	/**
 	 * The transaction the caller already holds, when the mutation must commit together
@@ -352,7 +357,9 @@ export async function executeDeskToolCall(
 				return failed(`Unknown tool "${toolName}" in proposal payload.`);
 		}
 	} catch (err) {
-		return failed(err instanceof Error ? err.message : 'Tool execution failed.');
+		// The receipt is read by the user and the model: never the driver's or a library's own text.
+		console.error(`[ai:desk-execute] ${toolName} failed ${describeFailure(err)}`);
+		return failed('Tool execution failed.');
 	}
 }
 

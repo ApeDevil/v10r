@@ -1,20 +1,26 @@
 ---
-title: "AI tool manifest & harness split (tool defs, risk metadata, registry)"
+title: "AI tool manifest and harness split"
 description: "Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns (agent loop, compaction…"
 category: "AI"
 ---
 
-# AI tool manifest & harness split (tool defs, risk metadata, registry)
+# AI tool manifest and harness split
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** high — governs what an LLM is allowed to execute
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 1 partial · **Risk:** high — governs what an LLM is allowed to execute
 
 Tool definitions are thin wrappers whose risk-tier metadata and per-surface membership live in a registry, with harness concerns (agent loop, compaction, policy) factored out separately.
 
 **When to use:** Use as soon as an LLM gets tools: the manifest/harness split is what keeps tool permissions auditable and surfaces honest.
 
-**Requires:** ai-provider
+**Capabilities:** ai tools · tool calling · tool registry · tool risk metadata · agent loop · tool manifest
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-tool-harness)
+
+**Needs:** required llm-provider
 
 ## Avoid when
 
@@ -39,27 +45,44 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 - `src/lib/server/ai/tool-leak-guard.ts` — Guard against tool/surface leakage ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.ts))
 - `src/lib/server/ai/loop/compact.ts` — Loop compaction (harness side) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/ai/tools/index.test.ts` — Drift-guards the replay map against the live tool set ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
-- `src/lib/server/ai/policy/governor.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
-- `src/lib/server/ai/tool-leak-guard.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
-- `src/lib/server/ai/loop/compact.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/tools/index.test.ts` — supports claims only (passed, current; covers no invariant) · claims: chatbotToolMeta and deskbotToolMeta hold exactly their surface's manifest tools; every deskbot entry carries a scope and no chatbot entry has one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/index.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/index.test.ts))
+- unit-test `src/lib/server/ai/policy/governor.test.ts` — partially verifies (passed, current) · covers risk-tier-approval (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
+- unit-test `src/lib/server/ai/tool-leak-guard.test.ts` — supports claims only (passed, current; covers no invariant) · claims: stripTextualToolCall and the stream guard remove textual tool-call leaks while leaving legitimate prose and non-text parts untouched. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tool-leak-guard.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tool-leak-guard.test.ts))
+- unit-test `src/lib/server/ai/loop/compact.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Oversized tool results become ref projections within a compaction context, resolvable by resolveRef, scoped to the top-level run. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/loop/compact.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/loop/compact.test.ts))
 
 ## Invariants
 
-- Risk-tiered approval gates, not per-tool needsApproval flags — approval fatigue is reproducible; the tier rule is the working pattern.
-- executeDeskToolCall is the single door for mutating tool execution (one SSOT).
-- The profile's stepBudget caps agent steps per scope (read-only including desk:ask = 3, mutation = 5).
+- `risk-tier-approval` [partially verified] Risk-tiered approval gates, not per-tool needsApproval flags — approval fatigue is reproducible; the tier rule is the working pattern.
+- `single-mutation-door` [not verified] executeDeskToolCall is the single door for mutating tool execution (one SSOT).
+- `profile-step-budget` [not verified] The profile's stepBudget caps agent steps per scope (read-only including desk:ask = 3, mutation = 5).
 
 ## Emulation notes
 
 - The manifest is not a single file: meta maps in tools/index.ts + risk vocab in tools/_types.ts + the approval rule in policy/governor.ts together form it.
 - Write the drift-guard test early — it is what keeps the manifest honest as tools accumulate.
 
-## Depends on
+## Relationships
 
-- [Multi-client core (hexagonal domain modules)](/docs/pattern-library/multi-client-core)
+**Applies (principles to review the work against)**
+
+- [Agent-harness audit lens](/docs/pattern-library/agent-harness-lens) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Built on by**
+
+- [AI surfaces](/docs/pattern-library/ai-surfaces)
+- [Deskbot approval gate](/docs/pattern-library/deskbot-approval-gate)
+- [Untrusted-content boundary](/docs/pattern-library/untrusted-content-boundary)
+- [Agent actions](/docs/pattern-library/agent-actions)
+- [MCP client](/docs/pattern-library/mcp-client)
+
 
 ---
 

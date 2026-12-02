@@ -8,7 +8,7 @@
  * What happened while an assistant message was produced — the turn trace — lives in
  * `./turn.ts` (`ai.turn` → `ai.model_call` → `ai.tool_call`), keyed by the message.
  */
-import { index, integer, jsonb, pgSchema, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, integer, jsonb, pgSchema, text, timestamp, unique } from 'drizzle-orm/pg-core';
 import { user } from '../auth/_better-auth';
 
 export const aiSchema = pgSchema('ai');
@@ -47,7 +47,11 @@ export const conversation = aiSchema.table(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},
-	(table) => [index('conversation_user_updated_idx').on(table.userId, table.updatedAt)],
+	(table) => [
+		index('conversation_user_updated_idx').on(table.userId, table.updatedAt),
+		// Target of the composite owner FKs (proposal, turn): a child's owner is the conversation's.
+		unique('conversation_id_owner_key').on(table.id, table.userId),
+	],
 );
 
 export const message = aiSchema.table(
@@ -79,5 +83,9 @@ export const message = aiSchema.table(
 		route: text('route'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	},
-	(table) => [index('message_conv_created_idx').on(table.conversationId, table.createdAt)],
+	(table) => [
+		index('message_conv_created_idx').on(table.conversationId, table.createdAt),
+		// Target of the composite FKs that tie a message reference to its conversation (P-5).
+		unique('message_id_conversation_key').on(table.id, table.conversationId),
+	],
 );

@@ -327,7 +327,7 @@ const resultInto = (toolCallId: string) =>
 			{@render fact('id', node.proposal.id)}
 			{@render fact('riskTier', node.proposal.riskTier)}
 			{@render fact('steps', node.proposal.steps.length)}
-			{@render fact('grantedScopes', node.proposal.grantedScopes.join(', ') || '—')}
+			{@render fact('consentScopes', node.proposal.consentScopes.join(', ') || '—')}
 			{@render fact('receipts', node.proposal.receipts.length)}
 			{@render fact('failureMessage', node.proposal.failureMessage)}
 			{@render fact('expiresAt', node.proposal.expiresAt)}
@@ -408,13 +408,11 @@ const resultInto = (toolCallId: string) =>
 			{@render fact('source', node.citation.source)}
 			{@render fact('itemId', node.citation.itemId)}
 			{@render fact('path', node.citation.path)}
+			{@render fact('resourceKey', node.citation.resourceKey)}
 			{@render fact('answerStart', node.citation.answerStart)}
 			{@render fact('answerEnd', node.citation.answerEnd)}
 			{@render fact('known', node.citation.known === undefined ? null : node.citation.known ? m.showcase_ai_orch_known_yes() : m.showcase_ai_orch_known_no())}
 		</dl>
-		{#if node.citation.quote}
-			{@render body(node.citation.quote, 'quote')}
-		{/if}
 	{/if}
 </div>
 

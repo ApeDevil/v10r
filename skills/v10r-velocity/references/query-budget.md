@@ -1,14 +1,20 @@
-# Query budget and N+1 proof (counting is not proving)
+# Query budget and N+1 proof
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
+**Kind:** pattern — build it in the target project
+
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 4 partial · **Risk:** low — measurement and gating only; the runtime census changes no behaviour
 
 Database round trips counted per request by the driver's own logger, and per operation by a gate that runs each one over two data sizes — because N+1 is a claim about how cost SCALES, which no single request can settle.
 
 **When to use:** Use on any user-facing path that touches a datastore, and on every list endpoint without exception.
 
-**Requires:** postgres
+**Capabilities:** query budget · N+1 detection · round-trip counting · EXPLAIN · index verification
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=query-budget)
+
+**Needs:** required relational-db
 
 ## Avoid when
 
@@ -30,19 +36,21 @@ Database round trips counted per request by the driver's own logger, and per ope
 - `src/lib/server/db/query-budget.ts` — The registered operations and their measured round-trip budgets ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.ts))
 - `scripts/perf/db-explain.ts` — EXPLAIN ANALYZE over the hot queries; scores vector_query_ms from the executor's own timing ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/db-explain.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/db-explain.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/db/query-budget.gate.pglite.test.ts` — Two data sizes per operation, plus a deliberately N+1 control ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
-- `src/lib/server/db/query-census.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/db/query-budget.gate.pglite.test.ts` — partially verifies (passed, current) · covers n-plus-one-is-scaling (partly), flat-round-trips (partly), budget-is-measured (partly) · claims: The gate drives exactly the set of registered budgeted operations, through the same census logger the production db wires up. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-budget.gate.pglite.test.ts))
+- unit-test `src/lib/server/db/query-census.test.ts` — partially verifies (passed, current) · covers census-free-outside-scope (partly), n-plus-one-is-scaling (partly) · claims: The census counts every statement in its scope at any async depth, including through queryCensusLogger.logQuery, reports the most repeated shape, and keeps counting after it stops recording shapes at MAX_OBSERVED_SHAPES. queryShape normalises whitespace, literals and numbers, keeps different statements apart and bounds the shape to 300 characters. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/query-census.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/query-census.test.ts))
 
 ## Invariants
 
-- N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
-- A declared budget is the number that was measured on the day it was accepted, never an estimate.
-- A registered operation costs the same number of round trips at any row count.
-- Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
-- The absence of an operation from the registry means nobody measured it, never that it is fine.
-- A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
+- `n-plus-one-is-scaling` [partially verified] N+1 is defined by SCALING, not by repetition: the same statement twice may be two legitimate lookups, and only a second data size can tell them apart.
+- `budget-is-measured` [partially verified] A declared budget is the number that was measured on the day it was accepted, never an estimate.
+- `flat-round-trips` [partially verified] A registered operation costs the same number of round trips at any row count.
+- `census-free-outside-scope` [partially verified] Instrumentation is free when nobody is counting — outside a census scope the observer is one context lookup and a return.
+- `unregistered-means-unmeasured` [not verified] The absence of an operation from the registry means nobody measured it, never that it is fine.
+- `seqscan-reported-first` [not verified] A vector query that fell back to a sequential scan is reported as an unused index, ahead of its milliseconds — the two have different fixes.
 
 ## Emulation notes
 
@@ -53,9 +61,16 @@ Database round trips counted per request by the driver's own logger, and per ope
 - Wrap the counter ABOVE authentication in the middleware chain. Auth is the request's least visible query, and a counter that starts below it reports every request as cheaper than it was.
 - Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved.
 
-## Depends on
+## Relationships
 
-- [Performance budget and ratchet (targets aspire, ceilings hold)](performance-budget-ratchet.md)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Performance budget and ratchet](performance-budget-ratchet.md) — The measured round-trip budgets are ceilings held by a ratchet; any ratchet the target runs satisfies it.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

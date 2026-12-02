@@ -5,12 +5,13 @@
  * always resolves to a `DependencyResult<T>` envelope, degrading to `unavailable`
  * when the Management API is not configured (same as `monitoring/upstash.ts`).
  */
+
+import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	computePercentage,
 	computeThreshold,
 	type DependencyResult,
 	FREE_TIER_LIMITS,
-	sanitizeError,
 } from '#lib/server/monitoring/index.ts';
 import { resolveTargets } from './branches';
 import { listBranches, neonConfigured } from './client';
@@ -69,7 +70,7 @@ export async function fetchBranchStatus(): Promise<DependencyResult<NeonBranchSt
 		return {
 			status: 'unavailable',
 			data: null,
-			error: sanitizeError(err),
+			error: describeFailure(err),
 			measuredAt: new Date().toISOString(),
 			latencyMs,
 		};

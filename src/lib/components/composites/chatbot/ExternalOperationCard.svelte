@@ -14,7 +14,7 @@
  * When the arguments quote content the assistant read this turn, approving alone is not enough:
  * the user ticks a separate authorization (`authorizeQuotedContent`), which the approve door
  * requires. Once the operation settled, the receipt says what happened in the strength the
- * server claims it — a reported success is the peer's claim, an unknown outcome is never re-sent
+ * server claims it — a reported success is the peer's report, an unknown outcome is never re-sent
  * — and the peer's answer is shown as untrusted text.
  */
 import { Checkbox } from '#lib/components/primitives/index.ts';

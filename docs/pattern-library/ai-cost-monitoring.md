@@ -10,11 +10,17 @@ category: "AI"
 
 _Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
 
-**Category:** AI · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — read-only admin reporting over existing telemetry
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** low — read-only admin reporting over existing telemetry
 
 Chat and image telemetry are merged into one admin table that derives a reference token cost at read time from a hand-maintained price table, without charging or faking a real bill.
 
 **When to use:** Use when multiple AI surfaces need a single cross-surface view of token usage and reference spend.
+
+**Capabilities:** cost monitoring · usage telemetry
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-cost-monitoring)
 
 ## Docs
 
@@ -28,6 +34,13 @@ Chat and image telemetry are merged into one admin table that derives a referenc
 ## Proof
 
 - [`/admin/ai`](/admin/ai) (app route, no showcase)
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

@@ -3,19 +3,14 @@ import type { Snippet } from 'svelte';
 import { NavTab, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { AppShell } from '#lib/components/shell/index.ts';
+import { accountSections } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { LayoutData } from './$types';
 
 let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
-const tabs = [
-	{ label: m.nav_dashboard(), href: '/account/dashboard', icon: 'i-lucide-layout-dashboard' },
-	{ label: m.nav_settings(), href: '/account/settings', icon: 'i-lucide-settings' },
-	{ label: m.nav_notifications(), href: '/account/notifications', icon: 'i-lucide-bell' },
-	{ label: m.nav_my_feedback(), href: '/account/feedback', icon: 'i-lucide-message-square' },
-	{ label: m.nav_security(), href: '/account/security', icon: 'i-lucide-shield-check' },
-	{ label: m.nav_connections(), href: '/account/connections', icon: 'i-lucide-plug' },
-];
+// The account sections come from the nav registry (`#lib/nav/account.ts`), labels resolved per render.
+const tabs = $derived(accountSections.map((s) => ({ ...s, label: s.label() })));
 </script>
 
 <AppShell session={data.session} isAdmin={data.isAdmin} announcements={data.announcements}>

@@ -2,30 +2,19 @@
 import type { Snippet } from 'svelte';
 import { Typography } from '#lib/components/primitives/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
+import { adminSectionTabs } from '#lib/nav/admin.ts';
+import { sectionTabActive } from '#lib/nav/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { afterNavigate } from '$app/navigation';
 import { page } from '$app/state';
 
 let { children }: { children: Snippet } = $props();
 
-const tabs = [
-	{ href: '/admin/mcp', label: 'Demo' },
-	{ href: '/admin/mcp/usage', label: 'Usage' },
-];
+const tabs = adminSectionTabs['/admin/mcp'];
 
-/**
- * The Demo tab needs an EXACT match, not a prefix match.
- *
- * `/admin/mcp` is a prefix of `/admin/mcp/usage`, so the usual `startsWith` form — correct in every
- * other admin section, where no tab href is a prefix of another — would light up BOTH tabs on the
- * usage page and emit two `aria-current="page"`. That is the direct cost of keeping the demo view
- * at the section root instead of redirecting it to a child, which is worth it: `/admin/mcp` is
- * named in four strings that ship to clients on the admin MCP wire.
- */
-const isActive = (href: string) => {
-	const path = deLocalizeHref(page.url.pathname);
-	return href === '/admin/mcp' ? path === '/admin/mcp' : path.startsWith(href);
-};
-const activeTab = $derived(tabs.find((t) => isActive(t.href)));
+// The demo tab is exact (`adminSectionTabs`): `/admin/mcp` is a prefix of the usage page.
+const isActive = (tab: (typeof tabs)[number]) => sectionTabActive(deLocalizeHref(page.url.pathname), tab);
+const activeTab = $derived(tabs.find((t) => isActive(t)));
 
 // Move focus on real tab changes (not initial hydration) for keyboard/SR users.
 let contentEl = $state<HTMLDivElement>();
@@ -41,8 +30,8 @@ afterNavigate(({ type, shallow }) => {
 			{#each tabs as t (t.href)}
 				<a
 					href={localizeHref(t.href)}
-					class:active={isActive(t.href)}
-					aria-current={isActive(t.href) ? 'page' : undefined}>{t.label}</a
+					class:active={isActive(t)}
+					aria-current={isActive(t) ? 'page' : undefined}>{t.label()}</a
 				>
 			{/each}
 		</nav>
@@ -52,7 +41,7 @@ afterNavigate(({ type, shallow }) => {
 		class="mcp-content"
 		tabindex="-1"
 		bind:this={contentEl}
-		aria-label={activeTab ? `${activeTab.label} panel` : 'MCP panel'}
+		aria-label={m.admin_nav_panel_aria({ name: (activeTab ?? tabs[0]).label() })}
 	>
 		{@render children()}
 	</div>

@@ -2,6 +2,7 @@
 import type { Snippet } from 'svelte';
 import { NavTab, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { IconButton } from '#lib/components/primitives/index.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { getShowcaseCard, getShowcaseTabs, showcaseBreadcrumbs } from '../showcases';
 
@@ -33,21 +34,18 @@ const tabs = getShowcaseTabs('/showcases/ui');
 </PageContainer>
 
 <!-- Fixed theme toggle FAB -->
-<button
-	class="theme-toggle"
+<IconButton
+	variant="solid"
+	class="showcase-theme-fab"
+	icon={theme.isDark ? 'i-lucide-sun' : 'i-lucide-moon'}
+	label="Toggle theme"
+	tooltip
+	tooltipSide="left"
 	onclick={toggleTheme}
-	aria-label="Toggle theme"
-	title="Toggle theme"
->
-	{#if theme.isDark}
-		<span class="i-lucide-sun text-icon-lg" ></span>
-	{:else}
-		<span class="i-lucide-moon text-icon-lg" ></span>
-	{/if}
-</button>
+/>
 
 <style>
-	.theme-toggle {
+	:global(.showcase-theme-fab) {
 		position: fixed;
 		bottom: var(--spacing-8);
 		left: var(--spacing-4);
@@ -66,22 +64,22 @@ const tabs = getShowcaseTabs('/showcases/ui');
 		transition: all var(--duration-fast);
 	}
 
-	.theme-toggle:hover {
+	:global(.showcase-theme-fab:hover) {
 		transform: scale(1.1);
 		box-shadow: var(--shadow-xl);
 	}
 
-	.theme-toggle:active {
+	:global(.showcase-theme-fab:active) {
 		transform: scale(0.95);
 	}
 
-	.theme-toggle:focus-visible {
+	:global(.showcase-theme-fab:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
 
 	@media (min-width: 768px) {
-		.theme-toggle {
+		:global(.showcase-theme-fab) {
 			top: var(--spacing-7);
 			right: var(--spacing-7);
 			bottom: auto;

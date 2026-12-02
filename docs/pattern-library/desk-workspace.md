@@ -1,18 +1,26 @@
 ---
-title: "Desk workspace (dock layout, focus architecture, mobile projection)"
+title: "Desk workspace"
 description: "A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub…"
 category: "Desk Workspace"
 ---
 
-# Desk workspace (dock layout, focus architecture, mobile projection)
+# Desk workspace
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Desk Workspace · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — persists workspace layout locally and via the file registry; no cross-user surface
+**Kind:** pattern — build it in the target project
+
+**Category:** Desk Workspace · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/6 invariants verified, 3 partial · **Risk:** medium — persists workspace layout locally and via the file registry; no cross-user surface
 
 A full-page multi-panel workspace on a binary split-tree dock: resizable panes, drag-and-drop tabs, a panel-type registry, typed cross-panel pub/sub (DeskBus), one persisted desktop tree with total focus derivation, and a mobile chrome that is a projection over the same state — never a second layout.
 
 **When to use:** Use for IDE-like authoring surfaces where several content types (editor, explorer, spreadsheet, AI bot) must coexist, communicate, and stay AI-drivable — and where the same workspace must work on phones without forking its state model.
+
+**Capabilities:** dock layout panels · workspace persistence · panel focus model · cross-panel pub/sub · mobile workspace projection · panel registry
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-workspace)
+
+**Needs:** required relational-db
 
 ## Avoid when
 
@@ -39,10 +47,14 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 - `src/lib/components/desk/desk-bus.svelte.ts` — Typed pub/sub channels between panels (context-scoped factory, not module state) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/desk-bus.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/desk-bus.svelte.ts))
 - `src/lib/server/desk/` — File registry domain module + DockLayoutState valibot schemas ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/desk) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/desk))
 
-## Tests
+## Evidence
 
-- `src/lib/components/desk/dock.state.svelte.test.ts` — Tree-op purity ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
-- `src/lib/server/desk/schemas.parity.test.ts` — Gates DockLayoutState ↔ valibot schema key parity ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/desk/schemas.parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/desk/schemas.parity.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers one-focused-panel (partly) · claims: createDockState derives a single focusedLeafId/focusedPanelId: first non-empty leaf by default, a restored persisted leaf, a fallback when the stored leaf leaves the tree, and null only when no panel is open. addPanel and ensurePanelType move focus to the inserted or existing panel; focusPanel activates and focuses idempotently and reports presence; openOrCycle cycles instances and creates one when absent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (1 selected test group) — partially verifies (passed, current) · covers effect-leaves-visible (partly) · claims: focusSeq increments on every setFocusedLeaf call, repeats included. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` (15 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The dock operations find, replace, split, add and remove tabs in the binary split tree, promote a sibling on removal, compute depth and drop zones (20% edges), and cycle panels of a type. The dock reducer activates, closes, moves (center = tab, edge = split, MAX_DEPTH falls back to tab), reorders and drags panels; the unsaved-close guard holds unsaved panels behind one confirm per batch; onPanelClosed fires on every close path; duplicatePanel mints a twin naming the same file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/server/desk/schemas.parity.test.ts` — partially verifies (passed, current) · covers schema-field-parity (partly) · claims: CreateWorkspaceSchema keeps every top-level key of a Required<DockLayoutState> literal, SyncWorkspaceSchema preserves focusedLeafId, and focusedLeafId stays optional. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/desk/schemas.parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/desk/schemas.parity.test.ts))
 
 ## Proof
 
@@ -51,12 +63,12 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 
 ## Invariants
 
-- The persisted DockLayoutState is always the desktop tree; mobile is a projection over it — mobile paths may focus, open, or close panels, never split or resize.
-- Exactly one focused panel per dock instance on every surface. Menus, AI page context, and the mobile visible panel all derive from it; every activation path writes through focusPanel().
-- Every DockLayoutState field must exist in DockLayoutStateSchema in the same commit — valibot strips unknown keys silently, so a missed field diverges the DB lane without an error.
-- No module-level $state for per-dock-instance concerns (panel menus, mobile surfaces) — context-scope them so two dock instances on one page cannot cross-talk. Singleton-ness follows the resource: per-tab resources like the visual viewport may be module singletons.
-- Desktop panel kebab and mobile commands sheet render the same composePanelMenus() array — a difference between them is a bug.
-- A desk effect that surfaces a panel leaves it visible without further interaction — overlay auto-close (focusSeq) is part of the effect, not a courtesy.
+- `desktop-tree-persisted` [not verified] The persisted DockLayoutState is always the desktop tree; mobile is a projection over it — mobile paths may focus, open, or close panels, never split or resize.
+- `one-focused-panel` [partially verified] Exactly one focused panel per dock instance on every surface. Menus, AI page context, and the mobile visible panel all derive from it; every activation path writes through focusPanel().
+- `schema-field-parity` [partially verified] Every DockLayoutState field must exist in DockLayoutStateSchema in the same commit — valibot strips unknown keys silently, so a missed field diverges the DB lane without an error.
+- `no-module-state` [not verified] No module-level $state for per-dock-instance concerns (panel menus, mobile surfaces) — context-scope them so two dock instances on one page cannot cross-talk. Singleton-ness follows the resource: per-tab resources like the visual viewport may be module singletons.
+- `same-menu-array` [not verified] Desktop panel kebab and mobile commands sheet render the same composePanelMenus() array — a difference between them is a bug.
+- `effect-leaves-visible` [partially verified] A desk effect that surfaces a panel leaves it visible without further interaction — overlay auto-close (focusSeq) is part of the effect, not a courtesy.
 
 ## Emulation notes
 
@@ -66,9 +78,25 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 - Bump a monotonic focusSeq on every focus write, repeats included — overlays close by watching it, which makes 'AI focused the already-visible panel' still dismiss the drawer.
 - Keep closed panels in the panels registry (only the tree entry is removed) — that is what makes close-undo a cheap re-attach instead of a state reconstruction.
 
-## Depends on
+## Relationships
 
-- [Multi-client core (hexagonal domain modules)](/docs/pattern-library/multi-client-core)
+**Applies (principles to review the work against)**
+
+- [Design philosophy & three-tier theming](/docs/pattern-library/design-philosophy) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+
+**Built on by**
+
+- [Spreadsheet panel](/docs/pattern-library/desk-spreadsheet-panel)
+- [Desk mobile chrome](/docs/pattern-library/desk-mobile-chrome)
+- [Composed panel menus](/docs/pattern-library/desk-panel-menus)
+- [AI desk effects](/docs/pattern-library/desk-ai-effects)
+- [Explorer panel](/docs/pattern-library/desk-explorer)
+
 
 ---
 

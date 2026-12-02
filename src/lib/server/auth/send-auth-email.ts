@@ -1,4 +1,5 @@
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
+import { EMAIL_THEME } from '../notifications/email-theme-config';
 
 interface AuthEmailParams {
 	to: string;
@@ -33,11 +34,11 @@ export function magicLinkTemplate(url: string): string {
 	return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign in</title></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: ${EMAIL_THEME.heading};">
   <h2 style="margin: 0 0 8px;">Sign in to Velociraptor</h2>
-  <p style="color: #666; line-height: 1.5; margin: 0 0 24px;">Click the button below to sign in. This link expires in 5 minutes.</p>
-  <a href="${url}" style="display: inline-block; background: #18181b; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 500;">Sign in</a>
-  <p style="color: #999; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you didn't request this, you can safely ignore this email.</p>
+  <p style="color: ${EMAIL_THEME.muted}; line-height: 1.5; margin: 0 0 24px;">Click the button below to sign in. This link expires in 5 minutes.</p>
+  <a href="${url}" style="display: inline-block; background: ${EMAIL_THEME.action}; color: ${EMAIL_THEME.onAction}; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 500;">Sign in</a>
+  <p style="color: ${EMAIL_THEME.faint}; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you didn't request this, you can safely ignore this email.</p>
 </body>
 </html>`;
 }
@@ -46,11 +47,11 @@ export function factorChangeTemplate(actionLabel: string): string {
 	return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Security change</title></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: ${EMAIL_THEME.heading};">
   <h2 style="margin: 0 0 8px;">Security change on your account</h2>
-  <p style="color: #666; line-height: 1.5; margin: 0 0 24px;">${actionLabel}</p>
-  <p style="color: #666; line-height: 1.5; margin: 0 0 24px;">If this was you, no action is needed.</p>
-  <p style="color: #999; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you did not make this change, sign in immediately and review the security settings of your account.</p>
+  <p style="color: ${EMAIL_THEME.muted}; line-height: 1.5; margin: 0 0 24px;">${actionLabel}</p>
+  <p style="color: ${EMAIL_THEME.muted}; line-height: 1.5; margin: 0 0 24px;">If this was you, no action is needed.</p>
+  <p style="color: ${EMAIL_THEME.faint}; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you did not make this change, sign in immediately and review the security settings of your account.</p>
 </body>
 </html>`;
 }
@@ -59,11 +60,11 @@ export function otpTemplate(otp: string): string {
 	return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Verification code</title></head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: #1a1a1a;">
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px; color: ${EMAIL_THEME.heading};">
   <h2 style="margin: 0 0 8px;">Your verification code</h2>
-  <p style="color: #666; line-height: 1.5; margin: 0 0 24px;">Enter this code to sign in. It expires in 5 minutes.</p>
-  <div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; background: #f4f4f5; padding: 16px 24px; border-radius: 8px; display: inline-block; font-family: monospace;">${otp}</div>
-  <p style="color: #999; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you didn't request this, you can safely ignore this email.</p>
+  <p style="color: ${EMAIL_THEME.muted}; line-height: 1.5; margin: 0 0 24px;">Enter this code to sign in. It expires in 5 minutes.</p>
+  <div style="font-size: 32px; font-weight: 700; letter-spacing: 6px; background: ${EMAIL_THEME.codeBackground}; padding: 16px 24px; border-radius: 8px; display: inline-block; font-family: monospace;">${otp}</div>
+  <p style="color: ${EMAIL_THEME.faint}; font-size: 13px; margin-top: 32px; line-height: 1.5;">If you didn't request this, you can safely ignore this email.</p>
 </body>
 </html>`;
 }

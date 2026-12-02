@@ -24,6 +24,7 @@
  * `id:` + `Last-Event-ID` is not built.
  */
 import { redis } from '#lib/server/cache/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { platform } from '#lib/server/platform/index.ts';
 import { SSE_MAX_PER_USER } from './config';
 
@@ -105,7 +106,7 @@ export async function notifyUser(userId: string, data: Record<string, unknown>):
 	try {
 		await redis?.publish(channelFor(userId), data);
 	} catch (err) {
-		console.error('[sse:notifications] publish failed, falling back to local enqueue:', err);
+		console.error('[sse:notifications] publish failed, falling back to local enqueue:', describeFailure(err));
 		enqueueLocal(userId, encodeEvent(data));
 	}
 }
@@ -125,11 +126,11 @@ export function subscribeUser(userId: string, onEvent: (data: Record<string, unk
 		try {
 			onEvent(message);
 		} catch (err) {
-			console.error('[sse:notifications] subscriber handler threw:', err);
+			console.error('[sse:notifications] subscriber handler threw:', describeFailure(err));
 		}
 	});
 	sub.on('error', (err) => {
-		console.error('[sse:notifications] subscription error:', err);
+		console.error('[sse:notifications] subscription error:', describeFailure(err));
 	});
 
 	return () => {

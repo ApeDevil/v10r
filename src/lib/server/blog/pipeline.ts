@@ -19,6 +19,7 @@ import { type Processor, unified } from 'unified';
 import type { Node } from 'unist';
 import { visit } from 'unist-util-visit';
 import { remarkDirectiveHandlers } from '#lib/content-syntax/remark-adapter.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { getHighlighter } from '#lib/server/shiki.ts';
 import { rehypeRewriteR2 } from './rehype-rewrite-r2';
 import { blogSanitizeSchema, rehypeSanitizeStyles } from './sanitize-schema';
@@ -96,7 +97,7 @@ export async function renderBlogPost(markdown: string): Promise<RenderResult> {
 			toc: (result.data.toc as TocEntry[]) ?? [],
 		};
 	} catch (error) {
-		console.warn('[blog/pipeline] Render failed:', error);
+		console.warn('[blog/pipeline] Render failed:', describeFailure(error));
 		return {
 			html: '<p class="render-error">Failed to render content.</p>',
 			embeds: [],

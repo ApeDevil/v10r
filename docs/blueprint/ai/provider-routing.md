@@ -79,7 +79,7 @@ enabled, decrypts, and has the capability the turn needs; otherwise it falls thr
 ## `wantsTools` — what triggers the tool provider
 
 ```typescript
-const wantsTools = profile.wantsTools({ scopes: grantedScopes });
+const wantsTools = profile.wantsTools({ scopes: consentScopes });
 // chatbot: () => true · deskbot: (turn) => turn.scopes.length > 0
 ```
 
@@ -146,7 +146,7 @@ Three inputs, served by `buildProviderQuota(registry)` in `quota.ts` (single sou
 
 **Ceilings are per model.** `PROVIDER_LIMITS` records which model ids its numbers were read for (`verifiedModels`); when the administrator points a connection at another model the board withholds the ceilings (`limitsVerified: false`) rather than letting a new model inherit an old one's quota as if checked. Unknown models likewise show unknown pricing in the cost views.
 
-Assembled by `buildProviderQuota()` in the admin AI layout load (never makes a real generation call). Surfaced as `QuotaPanel.svelte` on the admin Models tab plus a headroom strip on Overview.
+Assembled by `buildProviderQuota()` in the admin AI layout load (never makes a real generation call). Surfaced as `QuotaSummary.svelte` on the admin Models tab plus a headroom strip on Overview.
 
 ---
 

@@ -25,6 +25,39 @@ No hardcoded values in components. Change a token once, updates everywhere.
 
 ---
 
+### Chrome colours and the colour-token gate
+
+Stage 8D. Five colours are deliberately the same in every palette and theme, because what they
+sit on is not the palette: `--color-scrim` and `--color-scrim-strong` (`bg-scrim`,
+`bg-scrim-strong`: the dimmer behind a dialog, drawer or lightbox), `--color-on-media` (text and
+icons on photos and media chrome), `--color-thumb` (the knob of a slider, switch or colour input)
+and `--color-scan-surface` (the light ground a QR code needs). `--chart-label-on-fill` is the
+label on a series-coloured viz shape. Text on a filled status or primary surface uses that
+surface's pair (`text-on-primary`, `text-on-warning`), never `text-white`.
+
+### Warning: `warning-fg` and `on-warning`
+
+Stage 8E. Two concepts, two tokens, as `primary` and `on-primary`:
+
+| Token | Use | Surfaces |
+|---|---|---|
+| `--color-warning-fg` (`text-warning-fg`) | warning text and icons on a neutral or tinted surface | `warning-bg`, `warning-light`: Alert, Toast, attribute rows, MCP App views |
+| `--color-on-warning` (`text-on-warning`) | content (text, icons, controls) on a **filled** warning surface | `bg-warning`: the session expiry banner, filled warning buttons, demo slides |
+
+They may resolve to the same value in a theme and still name different things. Contrast is held
+by `src/lib/styles/on-warning-contrast.test.ts` in both themes: on-warning on warning and the
+inverted pair at AA text (4.5:1), an icon at 80 % opacity at 3:1, warning-fg on both tints at
+AA. A tint of on-warning under text (a hover wash) drops the light theme below AA, so controls on
+the fill invert the pair or are outlined instead. A hover shade (`warning-hover`) carries no text
+in the light theme.
+
+`src/lib/color-token.gate.test.ts` holds it: every colour literal in `src/` (CSS, markup and
+script literals, found by parsers, so comments and prose never count) fails unless its file is a
+listed **colour data source** (palette definitions, 3D materials, sample content, the email theme
+in `src/lib/server/notifications/email-theme-config.ts`) or the occurrence is a listed exception
+with a kind (`3d-material`, `measurement`, `manifest`, `domain-value`, `data`, `desk`) in
+`src/lib/color-token.exceptions.ts`. A listed entry that no longer occurs fails as stale.
+
 ## Token File
 
 ```typescript
@@ -184,7 +217,9 @@ export const colors = {
     DEFAULT: 'var(--color-warning)',
     hover: 'var(--color-warning-hover)',
     light: 'var(--color-warning-light)',
+    fg: 'var(--color-warning-fg)',
   },
+  'on-warning': 'var(--color-on-warning)',
   error: {
     DEFAULT: 'var(--color-error)',
     light: 'var(--color-error-light)',

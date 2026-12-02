@@ -29,7 +29,7 @@ const {
 	getRecommendations,
 } = await import('./queries');
 
-const DEMO_LABELS = ['Layer', 'Technology', 'Concept', 'Showcase'];
+const DEMO_LABELS = ['Layer', 'Technology', 'Concept', 'Showcase']; // the demo labels graph/schema.ts declares
 
 beforeEach(() => {
 	cypherMock.mockReset();

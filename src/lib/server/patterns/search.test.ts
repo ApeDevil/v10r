@@ -52,7 +52,7 @@ describe('ranking', () => {
 	});
 
 	it('treats an exact id as a lookup, ranked first whatever the scores', () => {
-		// Before: "layered-rag" returned ai-graph-rag first — its title repeats "rag" louder.
+		// Before: "layered-rag" returned graph-rag first — its title repeats "rag" louder.
 		expect(top('layered-rag')?.pattern.id).toBe('layered-rag');
 		expect(top('layered-rag')?.strength).toBe('strong');
 	});
@@ -145,7 +145,8 @@ describe('relevance floors', () => {
 
 /**
  * Plan precision over the dev plans: every required step present and nothing unrequested — a
- * partial runner-up per capability used to drag its own dependency chain into the plan.
+ * partial runner-up per capability used to drag its own dependency chain into the plan. Platform
+ * assumptions are named on the plan's Assumes line, never as steps.
  */
 describe('plan precision', () => {
 	it('builds every dev plan from exactly its required patterns', async () => {
@@ -153,8 +154,11 @@ describe('plan precision', () => {
 		const { REGISTRY } = await import('#lib/server/patterns/index.ts');
 		for (const plan of devQueries.plans) {
 			const outcome = recommendPlan(REGISTRY, { capabilities: plan.capabilities });
-			const steps = [...outcome.text.matchAll(/^### Step \d+: .*\(`([a-z0-9-]+)`\)/gm)].map((match) => match[1]);
+			const steps = [...outcome.text.matchAll(/^### \d+\. \w+[^:]*: .*\(`([a-z0-9-]+)`\)/gm)].map((match) => match[1]);
 			expect(new Set(steps), plan.id).toEqual(new Set(plan.required));
+			// A platform assumption is named, never a step (D-05).
+			const assumes = outcome.text.split('## Assumes (platform conventions')[1]?.split('\n## ')[0] ?? '';
+			for (const id of plan.assumed) expect(assumes, `${plan.id}: ${id}`).toContain(id);
 		}
 	});
 });

@@ -18,7 +18,9 @@
  * telemetry-only window the usage columns used to have. The contract these columns serialize
  * is `#lib/types/turn-trace.ts`.
  */
-import { index, integer, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
+
+import { sql } from 'drizzle-orm';
+import { check, foreignKey, index, integer, jsonb, text, timestamp } from 'drizzle-orm/pg-core';
 import type {
 	Activation,
 	AttemptRecord,
@@ -34,7 +36,6 @@ import type {
 	TurnOutcome,
 	TurnTimings,
 } from '#lib/types/turn-trace.ts';
-import { user } from '../auth/_better-auth';
 import { aiSchema, aiSurfaceEnum, conversation, message } from './conversation';
 import { agentProposal } from './proposal';
 
@@ -44,16 +45,14 @@ export const turn = aiSchema.table(
 	'turn',
 	{
 		/** The assistant message the turn produced — 1:1, so the message id is the turn's key. */
-		messageId: text('message_id')
-			.primaryKey()
-			.references(() => message.id, { onDelete: 'cascade' }),
-		conversationId: text('conversation_id')
-			.notNull()
-			.references(() => conversation.id, { onDelete: 'cascade' }),
-		/** Denormalized owner: the read route checks one column, never a join. */
-		userId: text('user_id')
-			.notNull()
-			.references(() => user.id, { onDelete: 'cascade' }),
+		messageId: text('message_id').primaryKey(),
+		/** The message's conversation (composite FK `(message_id, conversation_id)`). */
+		conversationId: text('conversation_id').notNull(),
+		/**
+		 * Denormalized owner: the read route checks one column, never a join. Held equal to the
+		 * conversation's owner by the composite FK `(conversation_id, user_id)` (P-6).
+		 */
+		userId: text('user_id').notNull(),
 		surface: aiSurfaceEnum('surface').notNull(),
 		requestId: text('request_id').notNull(),
 		/** Hash of identity + guidance + tool definitions — prefix stability across turns. */
@@ -82,6 +81,18 @@ export const turn = aiSchema.table(
 	(table) => [
 		index('turn_conversation_created_idx').on(table.conversationId, table.createdAt),
 		index('turn_user_created_idx').on(table.userId, table.createdAt),
+		foreignKey({
+			name: 'turn_message_conversation_fk',
+			columns: [table.messageId, table.conversationId],
+			foreignColumns: [message.id, message.conversationId],
+		}).onDelete('cascade'),
+		foreignKey({
+			name: 'turn_conversation_owner_fk',
+			columns: [table.conversationId, table.userId],
+			foreignColumns: [conversation.id, conversation.userId],
+		}).onDelete('cascade'),
+		// The closed set is `TurnOutcome` (#lib/types/turn-trace.ts); the drift test keeps them equal.
+		check('turn_outcome_known', sql`${table.outcome} IN ('ok', 'error', 'cancelled', 'awaiting_decision')`),
 	],
 );
 
@@ -93,13 +104,9 @@ export const modelCall = aiSchema.table(
 	'model_call',
 	{
 		id: text('id').primaryKey(),
-		conversationId: text('conversation_id')
-			.notNull()
-			.references(() => conversation.id, { onDelete: 'cascade' }),
-		/** The assistant message the call streamed into (the turn's key). */
-		messageId: text('message_id')
-			.notNull()
-			.references(() => message.id, { onDelete: 'cascade' }),
+		conversationId: text('conversation_id').notNull(),
+		/** The assistant message the call streamed into (the turn's key), of the same conversation. */
+		messageId: text('message_id').notNull(),
 		/** Which provider attempt of the turn's rotation (0-based). */
 		attemptIndex: integer('attempt_index').notNull().default(0),
 		/** Step within the attempt (0-based); a tool round trip starts a new step. */
@@ -128,6 +135,14 @@ export const modelCall = aiSchema.table(
 		index('model_call_model_idx').on(table.modelId, table.createdAt),
 		index('model_call_provider_idx').on(table.providerId, table.createdAt),
 		index('model_call_surface_idx').on(table.surface, table.createdAt),
+		foreignKey({
+			name: 'model_call_message_conversation_fk',
+			columns: [table.messageId, table.conversationId],
+			foreignColumns: [message.id, message.conversationId],
+		}).onDelete('cascade'),
+		index('model_call_message_idx').on(table.messageId),
+		// The closed set is `ModelCallOutcome` (#lib/types/turn-trace.ts).
+		check('model_call_outcome_known', sql`${table.outcome} IN ('ok', 'error', 'cancelled')`),
 	],
 );
 

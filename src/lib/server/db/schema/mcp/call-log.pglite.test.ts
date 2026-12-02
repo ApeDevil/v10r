@@ -36,7 +36,7 @@ function validRow(over: Partial<typeof mcpCallLog.$inferInsert> = {}): typeof mc
 		method: 'tools/call',
 		toolName: 'search_patterns',
 		clientFamily: 'claude-code',
-		registryVersion: '1.0.0',
+		registryDigest: '1.0.0',
 		totalMs: 12,
 		gateMs: 8,
 		dispatchMs: 1,

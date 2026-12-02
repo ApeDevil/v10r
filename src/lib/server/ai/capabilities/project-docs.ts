@@ -11,6 +11,7 @@
  * same question again is answered without a second embedding.
  */
 
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
 import {
 	contextChunkCut,
@@ -19,13 +20,7 @@ import {
 	retrieve,
 } from '#lib/server/retrieval/index.ts';
 import type { GroundingItem } from '#lib/types/turn-trace.ts';
-import {
-	type AssistantCapability,
-	catalogSink,
-	describeError,
-	type TurnInput,
-	type TurnState,
-} from '../profile/profile';
+import { type AssistantCapability, catalogSink, type TurnInput, type TurnState } from '../profile/profile';
 import { createSearchDocsTool } from '../tools/search-docs';
 import { chunkPlace } from './chunk-place';
 import { pageSeededQuery } from './site-awareness';
@@ -63,7 +58,7 @@ export function docsQueryOf(turn: TurnInput, state: TurnState): string {
 export const projectDocs: AssistantCapability = {
 	id: 'project-docs',
 	when: 'always for the chatbot; the prefetch runs when the message is a real question, not a greeting or an acknowledgement',
-	guidance: `Passages retrieved from the project's OWN documentation for the user's question arrive in a <retrieval-context> block — treat them as authoritative for how and why v10r is built. When that block is present, the documentation was already searched for this question: call \`search_project_docs\` only for a different topic. When you cite a /docs path or link, surface it via \`search_catalog\` first (never invent paths).`,
+	guidance: `Passages retrieved from the project's OWN documentation for the user's question arrive in a <retrieval-context> block — treat them as authoritative for how and why v10r is built. When that block is present, the documentation was already searched for this question: call \`search_project_docs\` only for a different topic. Each passage names the page it comes from in parentheses; cite that path, or one a tool returned this turn — never invent one.`,
 	sources: ['project-docs'],
 	// The tool mounts on every tool-bearing turn; only a tool-less trivial turn has nothing here.
 	activates: (turn) =>
@@ -91,7 +86,7 @@ export const projectDocs: AssistantCapability = {
 					: await retrieve(query, { ...options, embeddingConnection: turn.embeddingConnection });
 		} catch (err) {
 			return {
-				source: { id: 'project-docs', ran: false, error: describeError(err), pool, cutoff, items: [] },
+				source: { id: 'project-docs', ran: false, error: describeFailure(err), pool, cutoff, items: [] },
 				blocks: [],
 			};
 		}

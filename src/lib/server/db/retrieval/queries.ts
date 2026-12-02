@@ -1,6 +1,7 @@
 import { and, count, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { corpusMap, document } from '../schema/retrieval';
+import { graphWriteMayLand } from './mutations';
 
 /** List documents for a user (active only, newest first). */
 export async function listDocuments(userId: string, offset = 0, limit = 50) {
@@ -37,6 +38,8 @@ export async function getDocumentBySourcePath(sourceUri: string, userId: string)
 			updatedAt: document.updatedAt,
 			contentHash: document.contentHash,
 			derivationKey: document.derivationKey,
+			derivationOutcome: document.derivationOutcome,
+			graphMirror: document.graphMirror,
 			status: document.status,
 		})
 		.from(document)
@@ -55,6 +58,31 @@ export async function listDocumentOrigins(ids: string[], userId: string) {
 		.select({ id: document.id, sourceUri: document.sourceUri, updatedAt: document.updatedAt })
 		.from(document)
 		.where(and(inArray(document.id, ids), eq(document.userId, userId)));
+}
+
+/**
+ * The documents whose graph facts these owners may see: live, published and of a graph corpus.
+ * Every graph read admits a fact only while one of these supports it, so authorization follows
+ * Postgres and never the graph's own state: a retired document, a document of a corpus with no
+ * graph consumer, and a fact with no recorded provenance are all invisible, whether or not the
+ * graph still holds them.
+ */
+export async function listGraphLiveDocuments(
+	ownerIds: readonly string[],
+	sources: ReadonlyArray<(typeof document.$inferSelect)['source']>,
+): Promise<Array<{ id: string; ownerId: string }>> {
+	if (ownerIds.length === 0 || sources.length === 0) return [];
+	return db
+		.select({ id: document.id, ownerId: document.userId })
+		.from(document)
+		.where(
+			and(
+				inArray(document.userId, [...ownerIds]),
+				inArray(document.source, [...sources]),
+				isNull(document.deletedAt),
+				eq(document.status, 'ready'),
+			),
+		);
 }
 
 /** List all active `source = 'desk'` documents (the deskbot corpus) for sync reconciliation. */
@@ -112,7 +140,7 @@ export async function deskCorpusState(userId: string): Promise<DeskCorpusState> 
 
 export async function countCorpus(
 	userId: string,
-	source?: 'upload' | 'web' | 'text' | 'api' | 'docs' | 'desk',
+	source?: (typeof document.source.enumValues)[number],
 ): Promise<{ documents: number; chunks: number }> {
 	const [row] = await db
 		.select({
@@ -160,4 +188,32 @@ export async function countCorpusMaps(ownerIds: string[], collectionId: string):
 		.from(corpusMap)
 		.where(and(inArray(corpusMap.userId, ownerIds), eq(corpusMap.collectionId, collectionId)));
 	return row?.total ?? 0;
+}
+
+/**
+ * What Postgres knows about one owner's graph data, for account erasure:
+ * - `mayHaveGraphData`: a document whose mirror is not `skipped` or `removed` (legacy null
+ *   included: unknown is not none);
+ * - `writesInFlight`: documents whose graph write may still land (lease plus `settleMs`);
+ * - `liveMirrored`: live documents that are, or may become, mirrored.
+ */
+export async function graphFootprintStateWithin(
+	ownerId: string,
+	/** How long after its lease a write may still land (`GRAPH_WRITE_SETTLE_MS`). */
+	settleMs: number,
+	/** A transaction to read in (erasure's final check runs under the account lock). */
+	conn: Pick<typeof db, 'select'> = db,
+): Promise<{ mayHaveGraphData: boolean; writesInFlight: number; liveMirrored: number }> {
+	const [row] = await conn
+		.select({
+			mayHaveGraphData: sql<boolean>`coalesce(bool_or(${document.graphMirror} IS NULL OR ${document.graphMirror} NOT IN ('skipped', 'removed')), false)`,
+			writesInFlight: sql<number>`count(*) FILTER (WHERE ${graphWriteMayLand(settleMs)})`.mapWith(Number),
+			liveMirrored:
+				sql<number>`count(*) FILTER (WHERE ${document.deletedAt} IS NULL AND (${document.graphMirror} IS NULL OR ${document.graphMirror} <> 'skipped'))`.mapWith(
+					Number,
+				),
+		})
+		.from(document)
+		.where(eq(document.userId, ownerId));
+	return row ?? { mayHaveGraphData: false, writesInFlight: 0, liveMirrored: 0 };
 }

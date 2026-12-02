@@ -7,13 +7,14 @@ function textOf(result: { content: { text: string }[] }): string {
 }
 
 describe('PATTERN_TOOLS definitions', () => {
-	it('declares exactly the eight read-only tools', () => {
+	it('declares exactly the nine read-only tools', () => {
 		expect(PATTERN_TOOLS.map((t) => t.name)).toEqual([
 			'search_patterns',
 			'get_pattern',
 			'get_file_excerpt',
 			'trace_capability',
 			'recommend_emulation_plan',
+			'explore_patterns',
 			'explore_architecture',
 			'check_architecture',
 			'validate_snippet',
@@ -64,22 +65,22 @@ describe('publicPatternRegistry.dispatch', () => {
 			capabilities: ['layered rag', 'background jobs'],
 		}) as { content: { text: string }[] };
 		expect(textOf(result)).toMatch(/Emulation plan/);
-		expect(textOf(result)).toMatch(/Step 1/);
+		expect(textOf(result)).toMatch(/^### 1\. Implement: /m);
 	});
 
-	// "Dependency-ordered" is the tool's whole promise, and the title above asserted only
+	// "Foundations first" is the tool's whole promise, and the title above asserted only
 	// that a Step 1 exists. The velocity family is the first set of records with real
-	// depends_on chains, so it is the first case where a wrong order is visible: an agent
+	// builds-on chains, so it is the first case where a wrong order is visible: an agent
 	// told to build singleflight before the cache tier it locks against would follow it.
 	it('recommend_emulation_plan puts a dependency before the pattern that needs it', () => {
 		const result = publicPatternRegistry.dispatch('recommend_emulation_plan', {
 			capabilities: ['caching', 'singleflight', 'stale-while-revalidate', 'query budget', 'scenario testing'],
 		}) as { content: { text: string }[] };
-		const text = textOf(result);
+		const order = [...textOf(result).matchAll(/^### \d+\. \w+: .*\(`([a-z0-9-]+)`\)/gm)].map((match) => match[1]);
 		const precedes = (first: string, second: string) => {
-			expect(text).toContain(first);
-			expect(text).toContain(second);
-			expect(text.indexOf(first)).toBeLessThan(text.indexOf(second));
+			expect(order).toContain(first);
+			expect(order).toContain(second);
+			expect(order.indexOf(first)).toBeLessThan(order.indexOf(second));
 		};
 		precedes('hierarchical-cache', 'singleflight');
 		precedes('hierarchical-cache', 'stale-while-revalidate');
@@ -130,9 +131,10 @@ describe('progressive disclosure — search_patterns', () => {
 		expect(sizes[1]).toBeLessThan(sizes[2]);
 	});
 
-	it('puts the rule-out facts on the row: dependencies, requirements, headline contraindication', () => {
+	it('puts the rule-out facts on the row: relationships, needs by level, headline contraindication', () => {
 		const text = textOf(call('search_patterns', { query: 'layered rag', detail: 'compact', limit: 1 }));
-		expect(text).toContain('requires postgres, pgvector, ai-provider');
+		expect(text).toContain('needs required llm-provider, relational-db, vector-search · conditional graph-db');
+		expect(text).toContain('composes graph-rag (optional: when multi-hop relationship questions matter)');
 		expect(text).toContain('avoid when: ');
 	});
 
@@ -147,13 +149,13 @@ describe('progressive disclosure — search_patterns', () => {
 			call('search_patterns', { query: '*', category: 'velocity-data', tier: 'deep', detail: 'ids' }),
 		);
 		expect(text).toContain('`singleflight`');
-		expect(text).not.toContain('`velocity-screen-read-model`'); // light
-		expect(text).not.toContain('`jobs-scheduler`'); // other category
+		expect(text).not.toContain('`screen-read-model`'); // light
+		expect(text).not.toContain('`job-scheduling`'); // other category
 	});
 
 	it('filters a ranked search by tier and maturity', () => {
 		const text = textOf(call('search_patterns', { query: 'cache', tier: 'light', detail: 'ids', limit: 20 }));
-		expect(text).toContain('`databases-cache`');
+		expect(text).toContain('`service-worker-caching`');
 		expect(text).not.toContain('`hierarchical-cache`');
 	});
 
@@ -178,10 +180,13 @@ describe('progressive disclosure — get_pattern', () => {
 		expect(text).toContain('MUST hold when emulating');
 	});
 
-	it('always keeps the header: dependencies and required infrastructure are never filtered away', () => {
+	it('always keeps the header: relationships and infrastructure needs are never filtered away', () => {
 		const text = textOf(call('get_pattern', { id: 'layered-rag', sections: ['invariants'] }));
-		expect(text).toContain('**Depends on:** multi-client-core');
-		expect(text).toContain('**Requires:** postgres, pgvector, ai-provider');
+		expect(text).toContain('**Composes:** graph-rag (optional: when multi-hop relationship questions matter)');
+		expect(text).toContain('**Assumes:** multi-client-core (platform convention)');
+		expect(text).toContain(
+			'**Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions)',
+		);
 	});
 
 	it('a full card announces nothing withheld', () => {
@@ -241,40 +246,71 @@ describe('evidence navigation — get_file_excerpt', () => {
 });
 
 describe('applicability — what adopting a pattern really takes', () => {
-	it('carries requirements through dependencies, naming where they come from', () => {
-		// singleflight requires nothing itself; its dependency hierarchical-cache requires Redis.
-		const card = textOf(call('get_pattern', { id: 'singleflight', sections: ['overview'] }));
-		expect(card).toContain('**Requires:** redis (via hierarchical-cache)');
-		const row = textOf(call('search_patterns', { query: 'cache stampede protection', detail: 'compact', limit: 1 }));
-		expect(row).toContain('requires redis (via hierarchical-cache)');
+	it('carries required needs through dependencies, naming where they come from', () => {
+		// The MCP App provider declares nothing itself; the hosted MCP it builds on carries the
+		// production rate-limiting contract, whose limiter needs a shared store.
+		const card = textOf(call('get_pattern', { id: 'mcp-app-provider', sections: ['overview'] }));
+		expect(card).toContain('**Needs:** required key-value-store (via rate-limiting)');
+		// The hosted MCP's Postgres is v10r's implementation choice: never inherited by what builds on it.
+		expect(card).not.toContain('relational-db');
+		const row = textOf(call('search_patterns', { query: 'mcp app provider', detail: 'compact', limit: 1 }));
+		expect(row).toContain('needs required key-value-store (via rate-limiting)');
 	});
 
-	it('marks plan steps against a declared target, keeping unknown and missing apart', () => {
+	it('keeps the strictest level when a need arrives twice', () => {
+		// Its own email need is implementation-level; the passwordless sign-in it builds on requires it.
+		const card = textOf(call('get_pattern', { id: 'mcp-authorization', sections: ['overview'] }));
+		expect(card).toContain('email-delivery (via passwordless-auth)');
+		expect(card).not.toContain("v10r's implementation uses email-delivery");
+	});
+
+	it('says what v10r merely happens to use, apart from what a pattern needs', () => {
+		const card = textOf(call('get_pattern', { id: 'hosted-mcp', sections: ['overview'] }));
+		expect(card).toContain(
+			"**Needs:** required key-value-store (via rate-limiting) · v10r's implementation uses relational-db",
+		);
+		const plan = textOf(call('recommend_emulation_plan', { capabilities: ['hosted mcp'] }));
+		expect(plan).toMatch(/- Required: [^\n]*key-value-store/);
+		expect(plan).toMatch(/- Implementation-specific \(v10r's choice, not needed to emulate\): relational-db/);
+	});
+
+	it('marks plan needs against a declared target, keeping provided, lacking and unknown apart', () => {
 		const capabilities = ['background jobs', 'layered RAG'];
 		const unknown = textOf(call('recommend_emulation_plan', { capabilities }));
-		expect(unknown).not.toContain('Fits the target');
-		expect(unknown).not.toContain('Target lacks');
-		const declared = textOf(call('recommend_emulation_plan', { capabilities, target_infra: ['postgres'] }));
-		expect(declared).toContain('**Target lacks pgvector, ai-provider — drop or replace this step');
-		expect(declared).toContain('Fits the target.');
-		expect(declared).toContain('The target lacks pgvector, ai-provider');
-		const complete = textOf(
-			call('recommend_emulation_plan', { capabilities, target_infra: ['postgres', 'pgvector', 'ai-provider'] }),
+		expect(unknown).toContain('target not described: every need is unknown for it');
+		expect(unknown).not.toContain('Blocked');
+		// A technology word implies its capability: postgres satisfies relational-db.
+		const declared = textOf(call('recommend_emulation_plan', { capabilities, target_infra: ['postgres', 'cron'] }));
+		expect(declared).toMatch(/relational-db \([^)]*the target provides it\)/);
+		// Not listed is unknown, not absent: nothing is blocked on a guess.
+		expect(declared).toMatch(/llm-provider \([^)]*unknown for the target — check\)/);
+		expect(declared).not.toContain('Blocked');
+		// A conditional need is a question to settle, never a silent requirement or a silent pass.
+		expect(declared).toMatch(
+			/Conditional \(needed only when its condition holds; settle each\): graph-db \(when the graph tier answers/,
 		);
-		expect(complete).toContain('the target has all of it');
+		const lacking = textOf(
+			call('recommend_emulation_plan', {
+				capabilities,
+				target_infra: ['postgres', 'cron'],
+				target_lacks: ['llm-provider'],
+			}),
+		);
+		expect(lacking).toMatch(/## Blocked\n- `layered-rag` needs [^\n]*llm-provider/);
 	});
 
 	it('refuses a target_infra word outside the vocabulary', () => {
-		const result = call('recommend_emulation_plan', { capabilities: ['jobs'], target_infra: ['mysql'] });
+		const result = call('recommend_emulation_plan', { capabilities: ['jobs'], target_infra: ['oracle-rac'] });
 		expect(result.diag).toBe('invalid_args');
-		expect(textOf(result)).toContain('postgres, pgvector');
+		expect(textOf(result)).toContain('relational-db, vector-search');
 	});
 
-	it('outlines a plan without dropping the count of what it withholds', () => {
-		const outline = textOf(call('recommend_emulation_plan', { capabilities: ['background jobs'], detail: 'outline' }));
-		expect(outline).not.toContain('Invariants:\n');
-		expect(outline).toMatch(/Not shown: \d+ invariant\(s\) that MUST hold/);
-		expect(outline).toContain('Next: get_pattern with ids');
+	it('is compact by default and names what it withholds', () => {
+		const compact = textOf(call('recommend_emulation_plan', { capabilities: ['background jobs'] }));
+		expect(compact).not.toContain('Invariants (must hold):');
+		expect(compact).toContain('per-step invariants, docs, code and tests are withheld');
+		const full = textOf(call('recommend_emulation_plan', { capabilities: ['background jobs'], detail: 'full' }));
+		expect(full).toContain('Invariants (must hold):');
 	});
 });
 
@@ -301,6 +337,13 @@ describe('bounded output', () => {
 				capabilities: PATTERNS.filter((pattern) => pattern.tier === 'deep')
 					.slice(0, 20)
 					.map((pattern) => pattern.title),
+				detail: 'full',
+			}),
+			call('recommend_emulation_plan', {
+				ids: PATTERNS.filter((pattern) => pattern.tier === 'deep')
+					.slice(0, 20)
+					.map((pattern) => pattern.id),
+				detail: 'full',
 			}),
 		];
 		for (const result of worst) expect(textOf(result).length).toBeLessThan(WARNING_CHARS);
@@ -312,9 +355,10 @@ describe('bounded output', () => {
 				capabilities: PATTERNS.filter((pattern) => pattern.tier === 'deep')
 					.slice(0, 20)
 					.map((pattern) => pattern.title),
+				detail: 'full',
 			}),
 		);
-		expect(text).toMatch(/— outlined: full detail would be ≈\d+k tokens/);
-		expect(text).toMatch(/Not shown: \d+ invariant\(s\) that MUST hold/);
+		expect(text).toMatch(/Compact: full detail would be ≈\d+k tokens/);
+		expect(text).toContain('Nothing decision-critical is withheld');
 	});
 });

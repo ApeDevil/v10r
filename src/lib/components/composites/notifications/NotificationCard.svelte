@@ -1,4 +1,5 @@
 <script lang="ts">
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { cn } from '#lib/utils/cn.ts';
 
@@ -57,13 +58,13 @@ function timeAgo(dateStr: string): string {
 	</div>
 
 	{#if !isRead && onMarkRead}
-		<button
+		<IconButton
+			variant="subtle"
 			class="mark-read-btn"
+			icon="i-lucide-check"
+			label={m.composites_notification_mark_read()}
 			onclick={() => onMarkRead(id)}
-			aria-label={m.composites_notification_mark_read()}
-		>
-			<span class="i-lucide-check"></span>
-		</button>
+		/>
 	{/if}
 </article>
 
@@ -118,17 +119,11 @@ function timeAgo(dateStr: string): string {
 		opacity: 0.7;
 	}
 
-	.mark-read-btn {
-		flex-shrink: 0;
-		padding: var(--spacing-2);
-		border: none;
-		background: none;
-		color: var(--color-muted);
-		cursor: pointer;
+	.notification-card :global(.mark-read-btn) {
 		border-radius: var(--radius-sm);
 	}
 
-	.mark-read-btn:hover {
+	.notification-card :global(.mark-read-btn:hover:not(:disabled)) {
 		color: var(--color-primary);
 		background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}

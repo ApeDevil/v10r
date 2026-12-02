@@ -11,6 +11,7 @@ import { streamText } from 'ai';
 import { getActiveProvider, getActiveProviderInfo, loadProviderRegistry } from '#lib/server/ai/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { cycleRun } from '#lib/server/db/schema/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { formatContextForPrompt, retrieve } from '#lib/server/retrieval/index.ts';
 import { checkRowLimit } from '#lib/server/showcases/row-limit.ts';
 import type { CycleSpan, CycleStageId, CycleTrace, SimulateAiError } from '#lib/showcases/cycle/types.ts';
@@ -114,7 +115,8 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	} catch (err) {
 		// Real pipeline unavailable — fall back to a simulated trace so the showcase always works.
 		await simulatePipelineGaps(trace, traceStart, spansByStage);
-		const reason = err instanceof Error ? err.message : 'retrieval unavailable';
+		// Shown on the showcase: a fixed reason plus the safe diagnostic, never the provider's text.
+		const reason = `retrieval unavailable (${describeFailure(err)})`;
 		const embedSpan = spansByStage.get('embed');
 		if (embedSpan && embedSpan.status === 'active') {
 			embedSpan.detail = { ...embedSpan.detail, note: `simulated — ${reason}` };
@@ -180,8 +182,8 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 		} catch (err) {
 			// LLM call failed — still complete the showcase with a simulated generate span.
 			await delay(600);
-			answer = `(simulated — ${err instanceof Error ? err.message : 'LLM unavailable'})`;
-			generateDetail = { simulated: true, reason: err instanceof Error ? err.message : 'LLM error' };
+			answer = '(simulated — LLM unavailable)';
+			generateDetail = { simulated: true, reason: `LLM unavailable (${describeFailure(err)})` };
 		}
 	} else {
 		await delay(randomBetween(700, 1200));

@@ -10,9 +10,11 @@ import {
 	Dialog,
 	Header,
 	HeaderCell,
+	IconButton,
 	Input,
 	Row,
 	Spinner,
+	SwatchPicker,
 	Table,
 	Textarea,
 } from '#lib/components/primitives/index.ts';
@@ -75,6 +77,12 @@ const COLOR_NAMES: Record<number, string> = {
 	7: 'Yellow',
 	8: 'Pink',
 };
+
+const COLOR_SWATCHES = COLOR_OPTIONS.map((c) => ({
+	value: String(c),
+	label: m.admin_tags_color_aria({ colorName: COLOR_NAMES[c], colorNum: String(c) }),
+	color: `var(--chart-${c})`,
+}));
 
 const filteredIcons = $derived(
 	iconFilter ? ICON_OPTIONS.filter((i) => i.name.includes(iconFilter.toLowerCase())) : ICON_OPTIONS,
@@ -415,27 +423,20 @@ function handleDeleteDomainEnhance() {
 				<input type="hidden" name="icon" value={editDomainIcon ?? ''} />
 				<Input placeholder={m.admin_tags_filter_icons_placeholder()} bind:value={iconFilter} />
 				<div class="icon-grid">
-					<button
-						type="button"
-						class="icon-btn"
-						class:selected={editDomainIcon === null}
+					<IconButton
+						label={m.admin_tags_icon_clear_aria()}
+						pressed={editDomainIcon === null}
 						onclick={() => { editDomainIcon = null; }}
-						aria-label={m.admin_tags_icon_clear_aria()}
-						aria-pressed={editDomainIcon === null}
 					>
-						<span class="i-lucide-x h-4 w-4 op-40"></span>
-					</button>
+						<span class="i-lucide-x h-4 w-4 op-40" aria-hidden="true"></span>
+					</IconButton>
 					{#each filteredIcons as icon}
-						<button
-							type="button"
-							class="icon-btn"
-							class:selected={editDomainIcon === icon.class}
+						<IconButton
+							icon="{icon.class} h-4 w-4 inline-block"
+							label={icon.name}
+							pressed={editDomainIcon === icon.class}
 							onclick={() => { editDomainIcon = icon.class; }}
-							aria-label={icon.name}
-							aria-pressed={editDomainIcon === icon.class}
-						>
-							<span class="{icon.class} h-4 w-4 inline-block"></span>
-						</button>
+						/>
 					{/each}
 				</div>
 			</fieldset>
@@ -443,30 +444,13 @@ function handleDeleteDomainEnhance() {
 			<!-- Color Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_color()}</legend>
-				<input type="hidden" name="color" value={editDomainColor ?? ''} />
-				<div class="color-row">
-					<button
-						type="button"
-						class="color-swatch none"
-						class:selected={editDomainColor === null}
-						onclick={() => { editDomainColor = null; }}
-						aria-label={m.admin_tags_color_clear_aria()}
-						aria-pressed={editDomainColor === null}
-					>
-						<span class="i-lucide-x h-3 w-3 op-40"></span>
-					</button>
-					{#each COLOR_OPTIONS as c}
-						<button
-							type="button"
-							class="color-swatch"
-							class:selected={editDomainColor === c}
-							style="--swatch-color: var(--chart-{c})"
-							onclick={() => { editDomainColor = c; }}
-							aria-label={m.admin_tags_color_aria({ colorName: COLOR_NAMES[c], colorNum: String(c) })}
-							aria-pressed={editDomainColor === c}
-						></button>
-					{/each}
-				</div>
+				<SwatchPicker
+					name="color"
+					swatches={COLOR_SWATCHES}
+					none={m.admin_tags_color_clear_aria()}
+					aria-label={m.admin_tags_legend_color()}
+					bind:value={() => (editDomainColor === null ? '' : String(editDomainColor)), (v) => { editDomainColor = v ? Number(v) : null; }}
+				/>
 			</fieldset>
 
 			<FormField label={m.admin_tags_field_desc_label()} id="domain-desc">
@@ -566,27 +550,20 @@ function handleDeleteDomainEnhance() {
 				<input type="hidden" name="icon" value={editTagIcon ?? ''} />
 				<Input placeholder={m.admin_tags_filter_icons_placeholder()} bind:value={tagIconFilter} />
 				<div class="icon-grid">
-					<button
-						type="button"
-						class="icon-btn"
-						class:selected={editTagIcon === null}
+					<IconButton
+						label={m.admin_tags_icon_clear_aria()}
+						pressed={editTagIcon === null}
 						onclick={() => { editTagIcon = null; }}
-						aria-label={m.admin_tags_icon_clear_aria()}
-						aria-pressed={editTagIcon === null}
 					>
-						<span class="i-lucide-x h-4 w-4 op-40"></span>
-					</button>
+						<span class="i-lucide-x h-4 w-4 op-40" aria-hidden="true"></span>
+					</IconButton>
 					{#each filteredTagIcons as icon}
-						<button
-							type="button"
-							class="icon-btn"
-							class:selected={editTagIcon === icon.class}
+						<IconButton
+							icon="{icon.class} h-4 w-4 inline-block"
+							label={icon.name}
+							pressed={editTagIcon === icon.class}
 							onclick={() => { editTagIcon = icon.class; }}
-							aria-label={icon.name}
-							aria-pressed={editTagIcon === icon.class}
-						>
-							<span class="{icon.class} h-4 w-4 inline-block"></span>
-						</button>
+						/>
 					{/each}
 				</div>
 			</fieldset>
@@ -594,30 +571,13 @@ function handleDeleteDomainEnhance() {
 			<!-- Color Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_color()}</legend>
-				<input type="hidden" name="color" value={editTagColor ?? ''} />
-				<div class="color-row">
-					<button
-						type="button"
-						class="color-swatch none"
-						class:selected={editTagColor === null}
-						onclick={() => { editTagColor = null; }}
-						aria-label={m.admin_tags_color_clear_aria()}
-						aria-pressed={editTagColor === null}
-					>
-						<span class="i-lucide-x h-3 w-3 op-40"></span>
-					</button>
-					{#each COLOR_OPTIONS as c}
-						<button
-							type="button"
-							class="color-swatch"
-							class:selected={editTagColor === c}
-							style="--swatch-color: var(--chart-{c})"
-							onclick={() => { editTagColor = c; }}
-							aria-label={m.admin_tags_color_aria({ colorName: COLOR_NAMES[c], colorNum: String(c) })}
-							aria-pressed={editTagColor === c}
-						></button>
-					{/each}
-				</div>
+				<SwatchPicker
+					name="color"
+					swatches={COLOR_SWATCHES}
+					none={m.admin_tags_color_clear_aria()}
+					aria-label={m.admin_tags_legend_color()}
+					bind:value={() => (editTagColor === null ? '' : String(editTagColor)), (v) => { editTagColor = v ? Number(v) : null; }}
+				/>
 			</fieldset>
 		</div>
 
@@ -724,55 +684,17 @@ function handleDeleteDomainEnhance() {
 		-webkit-mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
 	}
 
-	.icon-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	/* 36 px cells and a bordered selection, as before the IconButton swap. */
+	.icon-grid :global(.icon-button) {
 		width: 36px;
 		height: 36px;
 		border: 1px solid transparent;
 		border-radius: var(--spacing-1);
-		background: transparent;
-		color: var(--color-fg);
-		cursor: pointer;
 	}
 
-	.icon-btn:hover {
-		background: var(--color-subtle);
-	}
-
-	.icon-btn.selected {
+	.icon-grid :global(.icon-button[aria-pressed='true']) {
 		border-color: var(--color-primary);
 		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-	}
-
-	/* Color picker swatches */
-	.color-row {
-		display: flex;
-		gap: var(--spacing-2);
-		align-items: center;
-		flex-wrap: wrap;
-	}
-
-	.color-swatch {
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		border: 2px solid transparent;
-		background: var(--swatch-color);
-		cursor: pointer;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	.color-swatch.none {
-		background: var(--color-subtle);
-		border-color: var(--color-border);
-	}
-
-	.color-swatch.selected {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
+		color: var(--color-fg);
 	}
 </style>

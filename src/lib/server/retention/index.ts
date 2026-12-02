@@ -1,3 +1,4 @@
+export { type TableEnding, tableEndings } from './coverage';
 export {
 	type RetentionAction,
 	type RetentionRule,

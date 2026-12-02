@@ -13,10 +13,12 @@
  * orchestrator's adapter lines and nothing here. Everything recorded comes from the
  * actual execution — the recorder never runs anything itself.
  */
+
 import type { LanguageModelUsage, ModelMessage, ToolSet } from 'ai';
 import { hashSystemPrompt } from '#lib/server/ai/context/history.ts';
 import { saveTurnTrace } from '#lib/server/db/ai/mutations.ts';
 import { createId } from '#lib/server/db/id.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { AiErrorKind } from '#lib/types/ai-error.ts';
 import type { CapabilityId } from '#lib/types/assistant-profile.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
@@ -539,7 +541,7 @@ export function createTurnRecorder(init: TurnRecorderInit): TurnRecorder {
 		persist() {
 			if (!persisted) {
 				persisted = saveTurnTrace(trace(), init.userId).catch((err) => {
-					console.error('[ai:trace] Failed to persist turn trace:', err instanceof Error ? err.message : err);
+					console.error(`[ai:trace] Failed to persist turn trace ${describeFailure(err)}`);
 				});
 			}
 			return persisted;

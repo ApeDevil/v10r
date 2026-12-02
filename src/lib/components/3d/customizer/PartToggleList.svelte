@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { ToggleablePart } from '#lib/3d/customization.ts';
+import { Toggle } from '#lib/components/primitives/toggle/index.ts';
 
 interface Props {
 	parts: ToggleablePart[];
@@ -15,18 +16,13 @@ let { parts, visibility, ontoggle }: Props = $props();
 	<div class="toggle-items">
 		{#each parts as part (part.id)}
 			{@const visible = visibility[part.id] ?? part.defaultVisible}
-			<button
-				class="toggle-item"
-				class:active={visible}
-				aria-pressed={visible}
-				onclick={() => ontoggle(part.id, !visible)}
-			>
+			<Toggle class="toggle-item" bind:pressed={() => visible, (pressed) => ontoggle(part.id, pressed)}>
 				<span
 					class={visible ? 'i-lucide-eye' : 'i-lucide-eye-off'}
 					aria-hidden="true"
 				></span>
 				<span>{part.label}</span>
-			</button>
+			</Toggle>
 		{/each}
 	</div>
 </fieldset>
@@ -51,29 +47,30 @@ let { parts, visibility, ontoggle }: Props = $props();
 		gap: var(--spacing-1);
 	}
 
-	.toggle-item {
-		display: flex;
-		align-items: center;
+	/* A part row: soft surface, muted while hidden, full colour while shown. */
+	.toggle-items :global(.toggle-item[data-state]) {
+		justify-content: flex-start;
 		gap: var(--spacing-2);
+		height: auto;
 		padding: var(--spacing-2) var(--spacing-3);
-		border: none;
 		border-radius: var(--radius-sm);
 		background: color-mix(in srgb, var(--color-fg) 5%, transparent);
 		color: var(--color-muted);
 		font-size: var(--text-fluid-sm);
-		cursor: pointer;
+		font-weight: inherit;
 		transition: background var(--duration-fast), color var(--duration-fast);
 	}
 
-	.toggle-item:hover {
+	.toggle-items :global(.toggle-item[data-state]:hover) {
 		background: color-mix(in srgb, var(--color-fg) 10%, transparent);
 	}
 
-	.toggle-item.active {
+	.toggle-items :global(.toggle-item[data-state='on']) {
 		color: var(--color-fg);
 	}
 
-	.toggle-item:focus-visible {
+	.toggle-items :global(.toggle-item[data-state]:focus-visible) {
+		box-shadow: none;
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}

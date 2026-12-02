@@ -1,4 +1,5 @@
 <script lang="ts">
+import { ToggleGroup } from '#lib/components/primitives/index.ts';
 import { createUrlState } from '#lib/state/url-state.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { rangeParams } from '../range-params';
@@ -22,32 +23,34 @@ const presets = [
 const rangeUrl = createUrlState(rangeParams(defaultRange), { write: 'navigate' });
 const activeRange = $derived(rangeUrl.values.range);
 
-function selectRange(value: (typeof presets)[number]['value']) {
+type Preset = (typeof presets)[number]['value'];
+
+function isPreset(value: string): value is Preset {
+	return presets.some((preset) => preset.value === value);
+}
+
+function selectRange(value: Preset) {
 	rangeUrl.set({ range: value });
 }
 </script>
 
-<div class={cn('range-presets', className)} role="radiogroup" aria-label="Date range">
-	{#each presets as preset}
-		<button
-			role="radio"
-			aria-checked={activeRange === preset.value}
-			class="range-chip"
-			class:active={activeRange === preset.value}
-			onclick={() => selectRange(preset.value)}
-		>
-			{preset.label}
-		</button>
-	{/each}
+<!-- The ToggleGroup items are single-choice radios (role=radio, aria-checked, arrow keys); the
+     wrapper names the set. -->
+<div class={cn('range-presets', className)} role="group" aria-label="Date range">
+	<ToggleGroup
+		items={presets.map((preset) => ({ value: preset.value, label: preset.label }))}
+		bind:value={() => activeRange, (v) => { if (isPreset(v)) selectRange(v); }}
+	/>
 </div>
 
 <style>
-	.range-presets {
-		display: flex;
+	/* ToggleGroup restyled as separate rounded chips. */
+	.range-presets :global(.toggle-group) {
 		gap: var(--spacing-2);
 	}
 
-	.range-chip {
+	.range-presets :global(.toggle-group .toggle-group-item) {
+		height: auto;
 		padding: var(--spacing-1) var(--spacing-4);
 		font-size: var(--text-fluid-sm);
 		font-weight: 500;
@@ -60,19 +63,21 @@ function selectRange(value: (typeof presets)[number]['value']) {
 			border-color var(--duration-fast);
 	}
 
-	.range-chip:hover {
+	.range-presets :global(.toggle-group .toggle-group-item[data-state='off']:hover) {
 		color: var(--color-fg);
 		border-color: var(--color-fg);
+		background: transparent;
 	}
 
-	.range-chip.active {
+	.range-presets :global(.toggle-group .toggle-group-item[data-state='on']) {
 		color: var(--color-on-primary-container);
 		background: var(--color-primary);
 		border-color: var(--color-primary);
 	}
 
-	.range-chip:focus-visible {
+	.range-presets :global(.toggle-group .toggle-group-item:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
+		box-shadow: none;
 	}
 </style>

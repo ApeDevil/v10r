@@ -4,6 +4,7 @@ import { grantCapability, listGrantedUsers, revokeCapability } from '#lib/server
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { post } from '#lib/server/db/schema/blog/post.ts';
+import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -45,9 +46,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 export const actions: Actions = {
 	grant: async ({ request, locals }) => {
 		const { user: admin } = requireAdmin(locals);
-		const fd = await request.formData();
-		const userId = String(fd.get('userId') ?? '');
-		if (!userId) return fail(400, { error: 'userId required' });
+		const command = await readCommandFields(request, ['userId']);
+		if (!command.ok) return fail(400, { error: 'userId required' });
+		const { userId } = command.fields;
 
 		await grantCapability({
 			userId,
@@ -60,9 +61,10 @@ export const actions: Actions = {
 	revoke: async ({ request, locals }) => {
 		const { user: admin } = requireAdmin(locals);
 		const fd = await request.formData();
-		const userId = String(fd.get('userId') ?? '');
+		const command = commandFields(fd, ['userId']);
+		if (!command.ok) return fail(400, { error: 'userId required' });
+		const { userId } = command.fields;
 		const confirmed = fd.get('confirmed') === 'true';
-		if (!userId) return fail(400, { error: 'userId required' });
 
 		// Count drafts owned by this user
 		const drafts = await db

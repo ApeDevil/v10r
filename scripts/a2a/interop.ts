@@ -121,8 +121,8 @@ async function jsClientLeg(origin: string, model: ArchitectureModel): Promise<vo
 	record(
 		JS_LEG,
 		'delegate: completed task → claim with validated findings',
-		claim.status === 'claimed' && claim.findings.length > 0 && claim.dropped === 0 && claim.verified === false,
-		claim.status === 'claimed'
+		claim.status === 'reported' && claim.findings.length > 0 && claim.dropped === 0 && claim.verified === false,
+		claim.status === 'reported'
 			? `findings=${claim.findings.length} dropped=${claim.dropped} codes=${[...new Set(claim.findings.map((f) => f.code))].sort().join(',')}`
 			: `${claim.status}: ${'message' in claim ? claim.message : claim.reason}`,
 	);
@@ -134,8 +134,8 @@ async function jsClientLeg(origin: string, model: ArchitectureModel): Promise<vo
 	record(
 		JS_LEG,
 		'adversarial: malformed findings are dropped and counted',
-		adversarial.status === 'claimed' && adversarial.findings.length === 1 && adversarial.dropped === 4,
-		adversarial.status === 'claimed'
+		adversarial.status === 'reported' && adversarial.findings.length === 1 && adversarial.dropped === 4,
+		adversarial.status === 'reported'
 			? `kept=${adversarial.findings.length} dropped=${adversarial.dropped}`
 			: adversarial.status,
 	);
@@ -249,12 +249,12 @@ async function delegationLeg(origin: string, model: ArchitectureModel): Promise<
 			peerId: peer.id,
 			operation,
 			arguments: { model },
-			userId: 'interop',
-			conversationId: null,
+			// The harness acts as the operator: an admin, which the default peer audience admits.
+			actor: { userId: 'interop', role: 'admin' },
 		};
 		const prepared = await adapter.prepare(request);
 		if (!prepared.ok) return { prepared: prepared.reason };
-		const verified = await adapter.verify(prepared.binding);
+		const verified = await adapter.verify(prepared.binding, request.actor);
 		if (!verified.ok) return { prepared: `verify:${verified.reason}` };
 		return adapter.execute(request, prepared.binding, signal);
 	};
@@ -295,7 +295,7 @@ async function delegationLeg(origin: string, model: ArchitectureModel): Promise<
 		DELEGATION_LEG,
 		'invalid result: a wrong report envelope → failed, sent, invalid_answer (no claim)',
 		settled(invalid, { outcome: 'failed', delivery: 'sent', reason: 'invalid_answer' }) &&
-			!invalid.result?.includes('"status":"claimed"'),
+			!invalid.result?.includes('"status":"reported"'),
 		describeRun(invalid),
 	);
 

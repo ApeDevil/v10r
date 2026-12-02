@@ -11,7 +11,7 @@ import type { Group } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { AssetDiagnostic } from '#lib/asset-production/diagnostics.ts';
 import { Alert, Card, DiagGrid, DiagRow } from '#lib/components/composites/index.ts';
-import { Badge, Button, Input, Spinner } from '#lib/components/primitives/index.ts';
+import { Badge, Button, FileInput, Input, Spinner } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { ParametricModel } from '#lib/schemas/parametric-model.ts';
 import type { ModelEvaluation } from '#lib/workers/model-evaluation.ts';
@@ -39,7 +39,7 @@ let grid = $state(true);
 let frameKey = $state(0);
 let draft = $state<Record<string, string>>({});
 let evaluator: ModelEvaluator | undefined;
-let fileInput = $state<HTMLInputElement>();
+let fileInput = $state<HTMLInputElement | null>(null);
 let urls: { glb?: string; stl?: string; json?: string } = $state({});
 let lastMs = $state<number>();
 let kernelMs = $state<number>();
@@ -230,9 +230,15 @@ onMount(() => () => {
 					{m.showcase_3d_viewer_copy_definition()}
 				</Button>
 			{/if}
-			<Button variant="outline" size="sm" onclick={() => fileInput?.click()}>{m.showcase_3d_viewer_import()}</Button>
-			<!-- type=file has no project component; the native input is hidden behind the button above. -->
-			<input bind:this={fileInput} type="file" accept="application/json,.json" class="file-control" onchange={importFile} />
+			<FileInput
+				bind:ref={fileInput}
+				label={m.showcase_3d_viewer_import()}
+				icon=""
+				variant="outline"
+				size="sm"
+				accept="application/json,.json"
+				onchange={importFile}
+			/>
 		</div>
 		{#if urls.glb && summary}
 			<div class="actions">
@@ -400,9 +406,6 @@ onMount(() => () => {
 		gap: var(--spacing-2);
 	}
 
-	.file-control {
-		display: none;
-	}
 
 	.panels {
 		display: grid;

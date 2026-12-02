@@ -6,6 +6,7 @@ import {
 	getBotMisses,
 	getBotRangeStatus,
 } from '#lib/server/db/analytics/bot-queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { PageServerLoad } from './$types';
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	// Hits buffer in Redis and reach Postgres once a day; a human looking at this page
 	// is the other moment worth a write. Best-effort — a Redis hiccup must not 500 the
 	// dashboard, it just shows the last flushed state.
-	await flushBotHits().catch((err) => console.error('[analytics] bot-hit flush on view failed:', err));
+	await flushBotHits().catch((err) => console.error('[analytics] bot-hit flush on view failed:', describeFailure(err)));
 
 	// Eager: the two panels that answer the page's reason for existing — who is
 	// crawling, and is the verification data itself current. Everything else

@@ -1,10 +1,15 @@
 import { NEO4J_DATABASE, NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME } from '$app/env/private';
 import { TIMEOUT_MS } from './config';
-import { classifyError, Neo4jError } from './errors';
+import { classifyGraphError, Neo4jError } from './errors';
+
+/** Whether a Neo4j instance is configured at all (no instance: nothing can be mirrored). */
+export function graphConfigured(): boolean {
+	return !!NEO4J_URI;
+}
 
 /** Derive HTTPS host from NEO4J_URI (neo4j+s://xxx → https://xxx) */
 function getHttpHost(): string {
-	if (!NEO4J_URI) throw new Neo4jError('unavailable', 'NEO4J_URI is not set');
+	if (!NEO4J_URI) throw new Neo4jError('unavailable', 'NEO4J_URI is not set', undefined, true);
 	return NEO4J_URI.replace(/^neo4j(\+s)?:\/\//, 'https://');
 }
 
@@ -18,7 +23,7 @@ let cachedAuthHeader: string | undefined;
 function getAuthHeader(): string {
 	if (cachedAuthHeader) return cachedAuthHeader;
 	if (!NEO4J_USERNAME || !NEO4J_PASSWORD) {
-		throw new Neo4jError('authentication', 'NEO4J_USERNAME or NEO4J_PASSWORD is not set');
+		throw new Neo4jError('authentication', 'NEO4J_USERNAME or NEO4J_PASSWORD is not set', undefined, true);
 	}
 	cachedAuthHeader = `Basic ${btoa(`${NEO4J_USERNAME}:${NEO4J_PASSWORD}`)}`;
 	return cachedAuthHeader;
@@ -37,6 +42,21 @@ interface Neo4jHttpResponse {
 }
 
 /**
+ * The server-side execution bound sent with every statement: `maxExecutionTime`, in whole
+ * seconds, never below 1. The Query API reads 0, a negative number or a fraction below 1 as "no
+ * bound" (it falls back to the server's `db.transaction.timeout`, which defaults to none), so a
+ * sub-second client timeout rounds UP to one second rather than down to nothing. A positive
+ * value replaces the server's setting for that transaction, in either direction (checked on
+ * Neo4j 2026.10.2, `release-checklist.md` row 42).
+ */
+export function serverExecutionBoundSeconds(timeoutMs: number): number {
+	if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+		throw new Neo4jError('write_window_closed', 'No time is left to bound the statement', undefined, true);
+	}
+	return Math.max(1, Math.ceil(timeoutMs / 1000));
+}
+
+/**
  * Execute a Cypher statement via the Neo4j HTTP Query API.
  *
  * Returns an array of records mapped from columnar {fields, values} format.
@@ -51,7 +71,10 @@ export async function cypher<T = Record<string, unknown>>(
 	const url = `${host}/db/${getDatabase()}/query/v2`;
 	const timeoutMs = options?.timeoutMs ?? TIMEOUT_MS;
 
-	const body: Record<string, unknown> = { statement };
+	// The client's abort ends the HTTP request, not the server transaction (R-1): the server
+	// bound is what stops a statement whose answer was lost. A server that does not know the
+	// field refuses the request (400 `Neo.ClientError.Request.Invalid`): never resent without it.
+	const body: Record<string, unknown> = { statement, maxExecutionTime: serverExecutionBoundSeconds(timeoutMs) };
 	if (parameters && Object.keys(parameters).length > 0) {
 		body.parameters = parameters;
 	}
@@ -72,23 +95,33 @@ export async function cypher<T = Record<string, unknown>>(
 		if (err instanceof DOMException && err.name === 'TimeoutError') {
 			throw new Neo4jError('timeout', `Query timed out after ${timeoutMs}ms`);
 		}
-		throw new Neo4jError('unavailable', err instanceof Error ? err.message : 'Failed to reach Neo4j');
+		// The driver's text is not kept: it can name the endpoint and its parameters. The request
+		// may have reached the server before the connection failed: the outcome is unknown.
+		throw new Neo4jError('unavailable', 'Failed to reach Neo4j');
 	}
 
 	if (response.status === 401 || response.status === 403) {
-		throw new Neo4jError('authentication', 'Invalid Neo4j credentials');
+		throw new Neo4jError('authentication', 'Invalid Neo4j credentials', undefined, true);
 	}
 
 	if (!response.ok) {
 		const text = await response.text().catch(() => 'No response body');
-		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`);
+		// A 4xx is the server refusing the request (a write that hit its execution bound answers
+		// 400 with the timeout code); a 5xx may come from a gateway in front of a statement that
+		// is still running, so its outcome stays unknown.
+		const answered = response.status < 500;
+		const code = answered ? errorCodeOf(text) : undefined;
+		if (code) throw new Neo4jError(classifyGraphError(code), `HTTP ${response.status}: ${code}`, code, true);
+		throw new Neo4jError('http', `HTTP ${response.status}: ${text}`, undefined, answered);
 	}
 
-	const result: Neo4jHttpResponse = await response.json();
+	const result: Neo4jHttpResponse = await response.json().catch(() => {
+		throw new Neo4jError('malformed', 'Neo4j returned a response that is not JSON', undefined, true);
+	});
 
 	if (result.errors && result.errors.length > 0) {
 		const err = result.errors[0];
-		throw new Neo4jError(classifyError(err.code), err.message, err.code);
+		throw new Neo4jError(classifyGraphError(err.code), err.message, err.code, true);
 	}
 
 	// No data means a write-only query (CREATE, DELETE, etc.)
@@ -104,6 +137,21 @@ export async function cypher<T = Record<string, unknown>>(
 	}) as T[];
 }
 
+/** The first Neo4j error code in a JSON error body, if there is one. */
+function errorCodeOf(text: string): string | undefined {
+	try {
+		const parsed = JSON.parse(text) as Neo4jHttpResponse;
+		const code = parsed.errors?.[0]?.code;
+		return typeof code === 'string' ? code : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 // Public surface — see the note in `store/index.ts`; same shape, same reason.
 export { Neo4jError } from './errors';
+// The retrieval graph's statements, reached by other domains only through this barrel.
+export * from './retrieval/mutations';
+export * from './retrieval/queries';
+export * from './schema';
 export * from './types';

@@ -39,7 +39,7 @@ What actually runs today, what is schema-backed scaffolding, and what is designe
 | retrieval tier-1 (contextual hybrid vector + BM25) | **BUILT** | The live grounding path — and **the only tier the chatbot reaches** (it requests `tiers:[1]`). |
 | retrieval tier-2 (parent-child) | **BUILT (engine) / not reached by chatbot** | Engine works. The unified ingest door (Phase C step 1) now writes hierarchical parents+children, so tier-2 is *eligible* for converted docs — but the chatbot requests `tiers:[1]` only, so tier-2 stays unexercised until a tier-2 surface (reranker) lands. |
 | Unified ingest door (hierarchical docs chunks) | **BUILT 2026-06-25 / partial corpus** | `ingest-docs.ts` reuses the app's pure `planChunks()` → section-parents + paragraph-children. **Groundwork: does not change chatbot answers today** (the chatbot is tier-1-only; flat and hierarchical paragraph-children read identically through tier-1). Conversion partial — 36 of 93 docs as of 2026-06-25 (quota-gated, multi-day; see corpus model below). |
-| retrieval tier-3 (Neo4j graph) | **BUILT (engine) / DORMANT for docs** | Engine works; the docs corpus seeds no entities, so tier-3 returns `[]`. The catalog `:Resource` graph exists but is never queried by retrieval. |
+| retrieval tier-3 (Neo4j graph) | **BUILT (engine) / DORMANT for docs** | Engine works; the docs corpus seeds no entities, so tier-3 returns `[]`. The never-queried catalog `:Resource` projection was retired in Stage 8C. |
 | RRF fusion (k=60) | **BUILT** | Live, but cross-tier RRF rarely fires for docs because tiers 2/3 are empty. |
 | **llmwiki pointer layer** | **RETIRED 2026-09-12** | Engine worked, but no pages ever existed for a normal user — `compile/` and `lint/` were never built; a hand-seed script was the only writer. Deleted outright (domain, capability, drill tools, tables); its one live piece became the ingest-built corpus map (below). Decision D2, `docs/ai-ref-plan.md`. |
 | Relevance-gated system-docs prefetch | **BUILT** | The chatbot's actual safety net today — a parallel tier-1 `retrieve()` over the system-docs corpus. See [layered-rag.md](./layered-rag.md#read-path-chat-hot-path). |
@@ -121,9 +121,9 @@ Summaries only — the detail lives in code and in the roadmap.
 | Area | Decision |
 |------|----------|
 | **Embedding dimension** | `1536` is DDL-bound (`vector(N)` literal) → stays a **TS constant** (SSOT in `retrieval-shared/embed-config.ts`, re-exported by `config.ts`). The `retrieval.embedding_model` row becomes the live **model-identity** registry (provider/task/active) with a `CHECK` guarding agreement. Dimension and identity are split: one is structural, one is data. |
-| **Owner-aware corpus map** | `getCorpusMap(ownerIds: string[], collectionId)` via `inArray` (the precedent `graph/rag/queries.ts` already uses) so a read can span the system owner and the viewer. One row per collection (`collection_id` unique). |
+| **Owner-aware corpus map** | `getCorpusMap(ownerIds: string[], collectionId)` via `inArray` (the precedent `graph/retrieval/queries.ts` already uses) so a read can span the system owner and the viewer. One row per collection (`collection_id` unique). |
 | **Eval store** | New `eval` pgSchema cluster: `golden_item`, `golden_expected_source`, `eval_run`, `eval_result` — one numeric column per RAGAS-style metric. |
-| **Graph `:DEPENDS_ON`** | The catalog graph has only `PART_OF` (containment) → can't answer "what depends on Drizzle?". Earns its keep only with a `:DEPENDS_ON` edge + an `:Entity-[:ABOUT]->:Resource` bridge. `:Entity` and `:Resource` stay separate. |
+| **Graph `:DEPENDS_ON`** | The retrieval graph has only `MENTIONS` and `RELATED_TO` (the containment-only catalog projection was retired in Stage 8C) → can't answer "what depends on Drizzle?". Earns its keep only with a `:DEPENDS_ON` edge + an `:Entity-[:ABOUT]->:Resource` bridge. `:Entity` and `:Resource` stay separate. |
 | **Per-surface request schemas** | **DONE (2026-08).** `ChatbotRequestSchema` / `DeskRequestSchema` are split per surface; the retrieval knobs (`useRetrieval`/`retrievalTiers`/`fusion`/`useLlmwiki`/`dryRun`) were deleted with the rag-demo surface, so no showcase knob can leak into the product chatbot. |
 | **`/admin/ai/rag/health`** | New endpoint = the wired-vs-scaffold board (above) made live + per-tier contribution telemetry. Surfaces the `*_SCAFFOLD` sentinels the UI and these docs both cite. |
 | **Per-locale tsvector** | The BM25 `tsvector` is English-only across a tri-locale (en/de/ru) app → a `CASE`-on-`locale` generated column keyed off `document.locale` / `chunk.locale`. |
@@ -183,5 +183,5 @@ The three quick-wins, independently the right foundation. Steps 2 + 3 share one 
 
 - [layered-rag.md](./layered-rag.md) — one kernel, two profiles, the corpus map, read path, tool contracts, catalog grounding, graph tenancy. **The primary RAG doc.**
 - [surfaces.md](./surfaces.md) — chatbot vs deskbot; the one-kernel/two-profiles model.
-- [graph-rag.md](./graph-rag.md) — retrieval internals; the catalog `:Resource` seed; the hybrid pipeline.
+- [graph-rag.md](./graph-rag.md) — retrieval internals; the hybrid pipeline.
 - [README.md](./README.md) — AI blueprint nav hub.

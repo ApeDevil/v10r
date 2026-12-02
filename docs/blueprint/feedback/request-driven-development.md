@@ -353,7 +353,7 @@ Where the implementation settled something the plan left open, or differs from i
   regression test, which now runs Slice 1 then Slice 2 against the pre-Slice-1 table) until
   Slice 2 and the first real feedback-driven task are verified. The lifecycle file is already
   applied to production and must not run again; the down file is destructive.
-- **Bundle.** The development panel and its messages load only on the admin feedback detail
+- **Bundle.** The development section (`DevelopmentSection`) and its messages load only on the admin feedback detail
   route (that node: 6.9 → 18.1 KB gzip, mostly the 86 messages in three languages). Compared
   file by file with a production build of `main`, no other client chunk changed beyond the
   router's 31-byte route table.

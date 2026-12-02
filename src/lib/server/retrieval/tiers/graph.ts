@@ -6,15 +6,18 @@
 import { sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { USER_TIMEOUT_MS } from '#lib/server/graph/config.ts';
-import { expandViaGraph, getEntitiesForChunks } from '#lib/server/graph/retrieval/queries.ts';
+import { expandViaGraph, getEntitiesForChunks } from '#lib/server/graph/index.ts';
+import { liveGraphDocuments } from '../graph-views';
 import { fetchChunksByIds } from '../queries';
-import type { RankedChunk, RetrievedEntity } from '../types';
+import type { DocumentSource, RankedChunk, RetrievedEntity } from '../types';
+import { sourceScope } from './source-scope';
 
 /** Vector search for seed chunks (top 3 for graph seeding). */
 async function getSeeds(
 	queryEmbedding: number[],
-	seedCount: number = 3,
+	seedCount: number,
 	userId: string,
+	source: DocumentSource | undefined,
 ): Promise<Array<{ chunkId: string; score: number }>> {
 	const embeddingStr = `[${queryEmbedding.join(',')}]`;
 
@@ -25,6 +28,7 @@ async function getSeeds(
 		FROM retrieval.chunk c
 		WHERE c.user_id = ${userId}
 		  AND c.embedding IS NOT NULL
+		  ${sourceScope(userId, source)}
 		ORDER BY c.embedding <=> ${embeddingStr}::vector
 		LIMIT ${seedCount}
 	`);
@@ -35,15 +39,20 @@ async function getSeeds(
 	}));
 }
 
-/** Tier 3: Graph-expanded retrieval — seeds + entity traversal. */
+/**
+ * Tier 3: Graph-expanded retrieval — seeds + entity traversal. The corpus boundary (`source`)
+ * applies to the seeds and to every chunk the graph discovers, exactly as in tiers 1–2, and the
+ * traversal admits only facts the owner's live graph documents support (`liveGraphDocuments`).
+ */
 export async function searchGraph(
 	queryEmbedding: number[],
 	limit: number,
-	maxHops: number = 2,
+	maxHops: number,
 	userId: string,
+	source?: DocumentSource,
 ): Promise<RankedChunk[]> {
 	// Step 1: Get seed chunks via vector search
-	const seeds = await getSeeds(queryEmbedding, 3, userId);
+	const seeds = await getSeeds(queryEmbedding, 3, userId, source);
 	if (seeds.length === 0) return [];
 
 	const seedIds = seeds.map((s) => s.chunkId);
@@ -53,7 +62,8 @@ export async function searchGraph(
 	// re-scope in fetchChunksByIds below.
 	let graphResults: Array<{ pgId: string; entityName: string; entityType: string; relType: string }> = [];
 	try {
-		graphResults = await expandViaGraph(seedIds, [userId], Math.min(maxHops, 2), USER_TIMEOUT_MS);
+		const live = await liveGraphDocuments([userId]);
+		graphResults = await expandViaGraph(seedIds, [userId], live, Math.min(maxHops, 2), USER_TIMEOUT_MS);
 	} catch {
 		// Graph unavailable — graceful degradation to seeds only
 	}
@@ -61,7 +71,7 @@ export async function searchGraph(
 	// Step 3: Fetch content for graph-discovered chunks
 	const graphChunkIds = graphResults.map((r) => r.pgId);
 	const allChunkIds = [...new Set([...seedIds, ...graphChunkIds])];
-	const chunkContent = await fetchChunksByIds(allChunkIds, userId);
+	const chunkContent = await fetchChunksByIds(allChunkIds, userId, source);
 
 	// Step 4: Build ranked results
 	const results: RankedChunk[] = [];
@@ -107,7 +117,12 @@ export async function searchGraph(
 export async function getGraphEntities(chunkIds: string[], ownerIds: string[]): Promise<RetrievedEntity[]> {
 	if (chunkIds.length === 0) return [];
 	try {
-		const entities = await getEntitiesForChunks(chunkIds, ownerIds, USER_TIMEOUT_MS);
+		const entities = await getEntitiesForChunks(
+			chunkIds,
+			ownerIds,
+			await liveGraphDocuments(ownerIds),
+			USER_TIMEOUT_MS,
+		);
 		return entities.map((e) => ({
 			elementId: e.elementId,
 			name: e.name,

@@ -1,18 +1,24 @@
 ---
-title: "Docs navigation hubs (README-per-directory convention)"
+title: "Docs navigation hubs"
 description: "An AI-optimized docs tree where every directory's README.md is a navigation hub with topic tables, so agents read index → target file, never everything."
 category: "Docs & Agent Experience"
 ---
 
-# Docs navigation hubs (README-per-directory convention)
+# Docs navigation hubs
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — documentation convention only
+**Kind:** pattern — build it in the target project
+
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** planned · 0/2 invariants verified · **Risk:** low — documentation convention only
 
 An AI-optimized docs tree where every directory's README.md is a navigation hub with topic tables, so agents read index → target file, never everything.
 
 **When to use:** Adopt in any repo meant to be read by AI agents: it turns documentation from a pile of files into an addressable index.
+
+**Capabilities:** docs navigation · ai-readable docs · documentation structure · docs index
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=docs-nav-hubs)
 
 ## Avoid when
 
@@ -30,20 +36,29 @@ An AI-optimized docs tree where every directory's README.md is a navigation hub 
 - `docs/blueprint/README.md` — Example directory hub with topic tables ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/README.md))
 - `docs/blueprint/ai/README.md` — Second example hub (AI subsystem) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/README.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/README.md))
 
-## Tests
+## Evidence
 
-- `src/lib/server/docs/markdown-urls.test.ts` — Pins every hub URL and H1-title round-trip ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/markdown-urls.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/markdown-urls.test.ts))
-- `src/lib/showcases/catalog/docs-mapping.gate.test.ts` — Every showcase docs button must resolve to a published hub entry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/docs/markdown-urls.test.ts` — supports claims only (passed, current; covers no invariant) · claims: resolveMarkdownRequest round-trips the first manifest entry of each section (including a slashed blueprint slug) and the root architecture docs, and returns null for blocked docs, every README.md tried, traversal and malformed paths. ROOT_DOCS titles match their files' H1s, markdownBodyFor keeps the H1, and toMarkdownPath maps only clean published URLs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/markdown-urls.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/markdown-urls.test.ts))
+- unit-test `src/lib/showcases/catalog/docs-mapping.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Every showcase docs href starts with /docs/ and resolves to a published manifest entry, labels are 1-3 words, and every leaf showcase route resolves at least one doc link. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/catalog/docs-mapping.gate.test.ts))
 
 ## Invariants
 
-- Each documentation directory has a README.md acting as a navigation hub: a 2-3 sentence intro plus a topic table showing which file covers what.
-- Navigation rule: start at docs/README.md and drill down through directory READMEs — read index, then target file, never everything.
+- `readme-hub-per-dir` [not verified] Each documentation directory has a README.md acting as a navigation hub: a 2-3 sentence intro plus a topic table showing which file covers what.
+- `drill-down-navigation` [not verified] Navigation rule: start at docs/README.md and drill down through directory READMEs — read index, then target file, never everything.
 
 ## Emulation notes
 
 - This is a convention, not code — emulate by writing the hubs, not by copying files.
 - Keep hub intros to 2-3 sentences; the topic table is the payload.
+
+## Relationships
+
+**Referenced by**
+
+- [Agent experience surfaces](/docs/pattern-library/agent-experience)
+
 
 ---
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button, Checkbox, Input } from '#lib/components/primitives/index.ts';
 import type { KnowledgeData } from './knowledge-types';
 
 interface Props {
@@ -95,7 +96,7 @@ let hasActiveFilters = $derived(
 	<!-- Search -->
 	<div class="filter-section">
 		<label class="filter-label" for="kg-search">Search</label>
-		<input
+		<Input
 			id="kg-search"
 			type="text"
 			class="search-input"
@@ -110,14 +111,12 @@ let hasActiveFilters = $derived(
 		<legend class="filter-label">Entity types</legend>
 		<div class="checkbox-group">
 			{#each data.entityTypes as type}
-				<label class="checkbox-item">
-					<input
-						type="checkbox"
-						checked={localEntityTypes.has(type)}
-						onchange={() => toggleEntityType(type)}
-					/>
-					<span class="checkbox-label">{type}</span>
-				</label>
+				<Checkbox
+					class="checkbox-item"
+					label={type}
+					checked={localEntityTypes.has(type)}
+					onchange={() => toggleEntityType(type)}
+				/>
 			{/each}
 		</div>
 	</fieldset>
@@ -127,22 +126,20 @@ let hasActiveFilters = $derived(
 		<legend class="filter-label">Relationships</legend>
 		<div class="checkbox-group">
 			{#each data.relationshipTypes as type}
-				<label class="checkbox-item">
-					<input
-						type="checkbox"
-						checked={localRelTypes.has(type)}
-						onchange={() => toggleRelType(type)}
-					/>
-					<span class="checkbox-label">{type}</span>
-				</label>
+				<Checkbox
+					class="checkbox-item"
+					label={type}
+					checked={localRelTypes.has(type)}
+					onchange={() => toggleRelType(type)}
+				/>
 			{/each}
 		</div>
 	</fieldset>
 
 	{#if hasActiveFilters}
-		<button type="button" class="clear-btn" onclick={clearFilters}>
+		<Button variant="link" size="inline" type="button" class="clear-btn" onclick={clearFilters}>
 			Clear filters
-		</button>
+		</Button>
 	{/if}
 </div>
 
@@ -176,20 +173,11 @@ let hasActiveFilters = $derived(
 		padding: 0;
 	}
 
-	.search-input {
-		width: 100%;
+	/* A dense search field sized for the filter rail. */
+	.filter-section :global(.search-input) {
+		height: auto;
 		padding: var(--spacing-2) var(--spacing-3);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--surface-1);
-		color: var(--color-fg);
 		font-size: 13px;
-		outline: none;
-	}
-
-	.search-input:focus {
-		border-color: var(--color-primary);
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 20%, transparent);
 	}
 
 	.checkbox-group {
@@ -198,34 +186,17 @@ let hasActiveFilters = $derived(
 		gap: var(--spacing-1);
 	}
 
-	.checkbox-item {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2);
-		cursor: pointer;
+	.checkbox-group :global(.checkbox-item) {
 		padding: var(--spacing-1) 0;
 	}
 
-	.checkbox-label {
-		font-size: 13px;
-		color: var(--color-fg);
-	}
-
-	.clear-btn {
+	.knowledge-filters :global(.clear-btn.button-link) {
 		font-size: 12px;
-		color: var(--color-primary);
-		cursor: pointer;
 		padding: var(--spacing-2);
 		border-radius: var(--radius-sm);
-		text-align: center;
 	}
 
-	.clear-btn:hover {
+	.knowledge-filters :global(.clear-btn.button-link:hover) {
 		background: var(--color-subtle);
-	}
-
-	.clear-btn:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
 	}
 </style>

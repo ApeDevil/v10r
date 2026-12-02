@@ -12,7 +12,7 @@
  * workspace panel).
  *
  * Module singleton — portaled layers live outside any component subtree, so
- * context would not reach them (precedent: chatbot-session.svelte.ts).
+ * context would not reach them (precedent: chatbot-conversation.svelte.ts).
  *
  * Layers also carry their OWNER CHAIN — the ids of the layers they were opened
  * from, outermost first, collected through Svelte context (`setLayerScope` /

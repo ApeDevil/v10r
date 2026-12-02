@@ -11,6 +11,7 @@ import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { getChannel } from '#lib/server/notifications/channels/index.ts';
 import type { DeliveryPayload } from '#lib/server/notifications/channels/types.ts';
 import { DELIVERY_BATCH_SIZE } from '#lib/server/notifications/config.ts';
@@ -171,8 +172,9 @@ async function processDeliveryBatch(): Promise<number> {
 			// A throw here would otherwise abort the loop and strand every remaining
 			// CLAIMED row in 'processing' until the reaper. renderNotification calls a
 			// Paraglide fn with arbitrary params, and the email/push channels can throw.
-			const message = err instanceof Error ? err.message : String(err);
-			console.error(`[notification-delivery] ${claim.id} (${claim.channel}):`, message);
+			// Logged and persisted as the safe diagnostic: a channel provider's text never is.
+			const message = describeFailure(err);
+			console.error(`[notification-delivery] ${claim.id} (${claim.channel}) ${message}`);
 			await markFailed(claim, 'WORKER_ERROR', message, true);
 		}
 		processed++;

@@ -1,5 +1,5 @@
 import type { Neo4jNodeRecord, Neo4jRelRecord } from '#lib/server/graph/index.ts';
-import { cypher, toKnowledgeData } from '#lib/server/graph/index.ts';
+import { cypher, graphLabels, toKnowledgeData } from '#lib/server/graph/index.ts';
 import type { KnowledgeData } from '#lib/types/knowledge.ts';
 
 // This Neo4j instance is SHARED: alongside the public "Tech Stack" demo graph it
@@ -9,7 +9,7 @@ import type { KnowledgeData } from '#lib/types/knowledge.ts';
 // unauthenticated showcase can NEVER read another user's private graph data.
 // The arbitrary-Cypher REPL (which can't be label-constrained) is admin-gated at the
 // route. See docs/stack/data/neo4j.md.
-const DEMO_LABELS = ['Layer', 'Technology', 'Concept', 'Showcase'];
+const DEMO_LABELS = graphLabels('demo');
 
 /** Strip non-alphanumeric characters to prevent Cypher injection via label/type names.
  *  Current queries use db.labels()/db.relationshipTypes() within Cypher's own WITH

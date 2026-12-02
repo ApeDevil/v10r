@@ -7,6 +7,9 @@
  * A reintroduction fails here, naming the replacement, rather than surviving review because
  * the old word still looked plausible in its neighbourhood.
  *
+ * The retired terms are read from `docs/naming.md` ("Retired terms the gate enforces"), the one
+ * authority; this file owns the matching, not the list.
+ *
  * Scope is deliberately narrow. This gate owns RETIRED terms, not style: it cannot tell you
  * whether a new name is good, only that an old one came back. Words the repo keeps on
  * purpose — `lane` for the analytics two-lane model, `provider` for AI vendors, `RAG` as the
@@ -24,152 +27,47 @@ interface RetiredTerm {
 	term: string;
 	/** What to use instead — printed in the failure so the fix needs no lookup. */
 	use: string;
-	/** Files allowed to keep it, repo-relative. Each needs a reason in `why`. */
-	allow?: string[];
-	/** Why those files are exempt. Required whenever `allow` is non-empty. */
-	why?: string;
+	/** Files besides `docs/naming.md` allowed to keep it, repo-relative, each with the reason in `why`. */
+	allow: string[];
+	why: string;
 }
 
-const RETIRED: RetiredTerm[] = [
-	{
-		term: 'CLOUDFLARE_ACCOUNT_ID',
-		use: 'R2_ACCOUNT_ID',
-		allow: ['docs/naming.md'],
-		why: 'the vocabulary doc quotes retired terms by definition',
-	},
-	{
-		term: 'rag-shared',
-		use: 'retrieval-shared',
-		allow: ['docs/naming.md'],
-		why: 'the vocabulary doc quotes retired terms by definition',
-	},
-	{
-		term: 'nRAG',
-		use: 'retrieval',
-		allow: ['docs/naming.md', 'docs/blueprint/ai/knowledge-base.md'],
-		why: 'naming.md quotes it; knowledge-base.md is the retirement record',
-	},
-	{ term: 'RetrieverLane', use: 'RetrieverId', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{ term: 'TelemetryLane', use: 'TelemetryOrigin', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{ term: 'ProbeLane', use: 'ProbeCorpus', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{ term: 'RetrievalLayer', use: 'RetrievalCorpus', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{ term: 'PIPELINE_REGISTRY', use: 'RetrievalStepId', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{ term: 'NotificationProvider', use: 'DeliveryChannel', allow: ['docs/naming.md'], why: 'quoted as retired' },
-	{
-		term: 'Progressive Revelation',
-		use: 'Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis)',
-		allow: ['docs/naming.md'],
-		why: 'quoted as retired',
-	},
-	{
-		term: 'ProgRev',
-		use: 'Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis)',
-		allow: ['docs/naming.md'],
-		why: 'quoted as retired',
-	},
-	{
-		term: 'progressive-revelation',
-		use: 'explosive-discovery (the foundation doc and its slug)',
-		allow: ['docs/naming.md'],
-		why: 'quoted as retired',
-	},
-	{
-		term: 'NotificationService',
-		use: 'sendNotification',
-		allow: ['docs/naming.md', 'docs/blueprint/architecture/multi-client-core.md'],
-		why: 'naming.md quotes retired terms; multi-client-core.md keeps `INotificationService` as a named anti-pattern',
-	},
-	{
-		term: 'workbench',
-		use: 'dock',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms',
-	},
-	{
-		term: 'conversation_step',
-		use: 'model_call',
-		allow: ['docs/naming.md', 'docs/blueprint/ai/turn-trace.md'],
-		why: 'naming.md quotes retired terms; the trace doc records the rename',
-	},
-	{
-		term: 'conversationStep',
-		use: 'modelCall',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the rename',
-	},
-	// The profile refactor (Phase 2 of docs/ai-ref-plan.md): a turn is composed from its
-	// surface's profile; the old assemblers and factories have one successor.
-	{
-		term: 'assembleChatbotContext',
-		use: 'composeTurn',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'buildSystemPrompt',
-		use: 'composeTurn',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'createDeskTools',
-		use: "the deskbot capabilities' tools()",
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'buildRetrievalTools',
-		use: "the chatbot capabilities' tools()",
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'stepsForScopes',
-		use: 'profile.stepBudget',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'DESK_SYSTEM_PROMPT',
-		use: 'DESKBOT_PROFILE.identity',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	// The showcase's second-run "context orchestration" probe: the turn inspector opens
-	// persisted turns instead.
-	{
-		term: 'ContextProbeRequestSchema',
-		use: 'the turn inspector over GET /api/ai/conversations/[id]/turns/[messageId]',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'ProbeReport',
-		use: 'InspectedTurn',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	{
-		term: 'PROMPT_BLOCKS',
-		use: "a turn's recorded blocks (TurnTrace.blocks)",
-		allow: ['docs/naming.md', 'docs/blueprint/ai/turn-trace.md', 'docs/blueprint/ai/profiles.md'],
-		why: 'naming.md quotes retired terms; the plan and the two design records say what replaced the mirror',
-	},
-	{
-		term: 'liveTurnTrace',
-		use: 'TurnInspectorState.inspect',
-		allow: ['docs/naming.md'],
-		why: 'naming.md quotes retired terms; the plan records the refactor',
-	},
-	// The llmwiki pointer layer (Phase 4 of docs/ai-ref-plan.md, decision D2): it had no
-	// writer, and the one row it served is the corpus map.
-	{
-		term: 'llmwiki',
-		use: 'corpus map (retrieval.corpus_map, the project-map capability)',
-		allow: ['docs/naming.md', 'docs/blueprint/ai/knowledge-base.md'],
-		why: 'naming.md quotes retired terms; knowledge-base.md is the retirement record',
-	},
-];
+/**
+ * The retired terms, read from the canonical authority: the "Retired terms the gate enforces" table
+ * of `docs/naming.md` (POE Slice 7; this file used to keep its own copy, and the doc claimed it
+ * enforced the doc). A section that is missing, or a row that does not parse, is a FAILED read and
+ * throws; it never reads as an empty list.
+ */
+const AUTHORITY = 'docs/naming.md';
+const SECTION = '## Retired terms the gate enforces';
+
+function parseRetiredTerms(markdown: string): { terms: RetiredTerm[]; declaredExemptions: number } {
+	const start = markdown.indexOf(`\n${SECTION}\n`);
+	if (start < 0) throw new Error(`${AUTHORITY}: no "${SECTION}" section`);
+	const next = markdown.indexOf('\n## ', start + SECTION.length + 2);
+	const body = markdown.slice(start, next < 0 ? undefined : next);
+	const count = /Exemptions outside this file: \*\*(\d+)\*\*\./.exec(body);
+	if (!count) throw new Error(`${AUTHORITY}: the section does not state "Exemptions outside this file: **N**."`);
+	const lines = body.split('\n').filter((line) => line.startsWith('|'));
+	if (lines[0]?.replace(/\s/g, '') !== '|Retiredterm|Useinstead|Mayalsoappearin|Why|')
+		throw new Error(`${AUTHORITY}: the table header must be | Retired term | Use instead | May also appear in | Why |`);
+	const terms = lines.slice(2).map((line, index) => {
+		const cells = line
+			.slice(1, -1)
+			.split(/(?<!\\)\|/)
+			.map((cell) => cell.trim().replace(/\\\|/g, '|'));
+		const term = /^`([^`]+)`$/.exec(cells[0] ?? '')?.[1];
+		if (cells.length !== 4 || !term || !cells[1])
+			throw new Error(`${AUTHORITY}: retired-term row ${index + 1} does not parse: ${line}`);
+		const allow = cells[2] === '—' ? [] : [...cells[2].matchAll(/`([^`]+)`/g)].map((match) => match[1]);
+		return { term, use: cells[1], allow, why: cells[3] === '—' ? '' : cells[3] };
+	});
+	return { terms, declaredExemptions: Number(count[1]) };
+}
+
+const { terms: RETIRED, declaredExemptions: DECLARED_EXEMPTIONS } = parseRetiredTerms(
+	readFileSync(join(ROOT, AUTHORITY), 'utf8'),
+);
 
 /**
  * Exported type names allowed to be declared in more than one file, with the reason. Every
@@ -359,33 +257,76 @@ describe('naming gate', () => {
 		expect(FILES.length).toBeGreaterThan(1000);
 	});
 
-	for (const { term, use, allow = [] } of RETIRED) {
+	it('reads the retired terms from the naming authority (a vanished table is a failure, not a pass)', () => {
+		expect(RETIRED.length).toBeGreaterThan(20);
+		expect(new Set(RETIRED.map((r) => r.term)).size, 'a term listed twice').toBe(RETIRED.length);
+	});
+
+	for (const { term, use, allow } of RETIRED) {
 		it(`does not reintroduce "${term}" (use ${use})`, () => {
 			const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
 			const offenders = FILES.filter(
-				(file) => !allow.includes(file) && pattern.test(readFileSync(join(ROOT, file), 'utf8')),
+				(file) => file !== AUTHORITY && !allow.includes(file) && pattern.test(readFileSync(join(ROOT, file), 'utf8')),
 			);
-			expect(offenders, `${term} → ${use}`).toEqual([]);
+			expect(offenders, `${term} → ${use} (or list the file with its reason in ${AUTHORITY})`).toEqual([]);
 		});
 	}
 
-	it('every allowance names files that still exist', () => {
+	it('every exemption is still needed: the file exists and still contains the term', () => {
 		const stale: string[] = [];
-		for (const { term, allow = [] } of RETIRED) {
+		for (const { term, allow } of RETIRED) {
+			const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
 			for (const file of allow) {
+				let text = '';
 				try {
-					readFileSync(join(ROOT, file), 'utf8');
+					text = readFileSync(join(ROOT, file), 'utf8');
 				} catch {
-					stale.push(`${term}: ${file}`);
+					stale.push(`${term}: ${file} is gone`);
+					continue;
 				}
+				if (!pattern.test(text)) stale.push(`${term}: ${file} no longer uses it`);
 			}
 		}
-		expect(stale, 'drop allowances for files that are gone').toEqual([]);
+		expect(stale, `drop these exemptions from ${AUTHORITY}`).toEqual([]);
 	});
 
-	it('every allowance carries a reason', () => {
-		const unexplained = RETIRED.filter((r) => (r.allow?.length ?? 0) > 0 && !r.why).map((r) => r.term);
+	it('every exemption carries a reason, and the count stated in the authority is the count listed', () => {
+		const unexplained = RETIRED.filter((r) => r.allow.length > 0 && !r.why).map((r) => r.term);
 		expect(unexplained).toEqual([]);
+		const listed = RETIRED.reduce((total, r) => total + r.allow.length, 0);
+		expect(listed, `${AUTHORITY} states ${DECLARED_EXEMPTIONS} exemptions; adding one means stating it`).toBe(
+			DECLARED_EXEMPTIONS,
+		);
+	});
+
+	describe('the authority parser refuses what it cannot read', () => {
+		const table = (rows: string, count = 0) =>
+			`# x\n\n${SECTION}\n\nExemptions outside this file: **${count}**.\n\n| Retired term | Use instead | May also appear in | Why |\n|---|---|---|---|\n${rows}\n\n## Next\n`;
+		it('a missing section, header or count throws', () => {
+			expect(() => parseRetiredTerms('# nothing here')).toThrow(/no "## Retired terms/);
+			expect(() => parseRetiredTerms(`\n${SECTION}\n\n| a | b |\n`)).toThrow(/Exemptions outside/);
+			expect(() => parseRetiredTerms(table('').replace('Use instead', 'Instead'))).toThrow(/header/);
+		});
+		it('a row without a backticked term or a replacement throws', () => {
+			expect(() => parseRetiredTerms(table('| old | new | — | — |'))).toThrow(/row 1 does not parse/);
+			expect(() => parseRetiredTerms(table('| `old` |  | — | — |'))).toThrow(/row 1 does not parse/);
+		});
+		it('the matcher catches a planted term and spares a longer identifier', () => {
+			const planted = RETIRED.find((r) => r.term === 'NotificationService');
+			expect(planted).toBeDefined();
+			const pattern = new RegExp(`\\b${planted?.term}\\b`);
+			expect(pattern.test('const x: NotificationService = make();')).toBe(true);
+			expect(pattern.test('interface INotificationService {}')).toBe(false);
+		});
+		it('reads terms, exemptions and escaped pipes', () => {
+			const { terms, declaredExemptions } = parseRetiredTerms(
+				table('| `old` | new \\| newer | `docs/a.md`, `docs/b.md` | they record it |', 2),
+			);
+			expect(declaredExemptions).toBe(2);
+			expect(terms).toEqual([
+				{ term: 'old', use: 'new | newer', allow: ['docs/a.md', 'docs/b.md'], why: 'they record it' },
+			]);
+		});
 	});
 
 	/**
@@ -541,5 +482,103 @@ describe('test lane naming', () => {
 
 	it('finds the pglite suites (guards against a scan that matches nothing)', () => {
 		expect(FILES.filter((f) => f.endsWith('.pglite.test.ts')).length).toBeGreaterThan(10);
+	});
+});
+
+/**
+ * Frontend state files (Stage 8D, F-7). A `.svelte.ts` module under `src/lib/components/` or
+ * `src/routes/` is feature-owned state and says so with `.state.svelte.ts`, or it is a reactive
+ * adapter (a rune wrapper around a browser or render API) listed here with its reason. The Desk
+ * keeps its names until its refactor (D-14). `docs/blueprint/state.md`, "State conventions".
+ */
+const REACTIVE_ADAPTERS: Readonly<Record<string, string>> = {
+	'src/lib/components/3d/composition/theme-colors.svelte.ts': 'reads resolved theme colours for three.js materials',
+	'src/lib/components/composites/generative-surface/signal-reader.svelte.ts': 'wraps a surface signal as a rune',
+};
+
+describe('frontend state file naming', () => {
+	const walk = (dir: string): string[] =>
+		readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
+			e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+		);
+	const stateFiles = ['src/lib/components', 'src/routes']
+		.flatMap(walk)
+		.filter((f) => f.endsWith('.svelte.ts') && !f.endsWith('.test.ts') && !f.includes('/desk/'));
+
+	it('finds component and route state files (guards against a scan that matches nothing)', () => {
+		expect(stateFiles.length).toBeGreaterThan(5);
+	});
+
+	it('every component or route .svelte.ts is *.state.svelte.ts or a listed reactive adapter', () => {
+		const loose = stateFiles.filter((f) => !f.endsWith('.state.svelte.ts') && !(f in REACTIVE_ADAPTERS));
+		expect(loose, 'rename to <concept>.state.svelte.ts, or list it as a reactive adapter with its reason').toEqual([]);
+	});
+
+	it('no stale adapter entries', () => {
+		expect(Object.keys(REACTIVE_ADAPTERS).filter((f) => !stateFiles.includes(f))).toEqual([]);
+	});
+
+	it('client state is not named "session" outside the auth session and the Desk', () => {
+		const named = [...stateFiles, ...walk('src/lib/state')].filter(
+			(f) => /session/i.test(f.split('/').pop() ?? '') && !f.includes('/desk/'),
+		);
+		// The auth session store, and the Desk's two registries that live in state/ (D-14: they move with the refactor).
+		expect(
+			named.filter((f) => !/state\/session\.svelte|desk-bot-session-registry|document-sessions|\.test\.ts$/.test(f)),
+		).toEqual([]);
+	});
+});
+
+/**
+ * Frontend vocabulary and placement (Stage 8D, F-1, F-15, F-16). `panel` is a Desk dock leaf,
+ * `View` is the MCP Apps View, and a route directory holds only SvelteKit `+*` files and
+ * `_`-prefixed folders (`_components/`, `_sections/`, `_state/`). `docs/naming.md`, "Frontend
+ * vocabulary"; `docs/codebase-organization.md`, "Routes".
+ */
+const MCP_APP_VIEW_COMPONENTS: Readonly<Record<string, string>> = {
+	// None today: MCP App Views are built HTML under `#lib/server/mcp/apps/`, not Svelte components.
+};
+
+describe('frontend vocabulary and placement', () => {
+	const svelteFiles = FILES.filter((f) => f.endsWith('.svelte'));
+	const basename = (f: string) => f.split('/').pop() ?? '';
+	const isDesk = (f: string) => f.startsWith('src/lib/components/desk/');
+
+	it('finds Svelte components and route files (guards against a scan that matches nothing)', () => {
+		expect(svelteFiles.length).toBeGreaterThan(100);
+		expect(svelteFiles.filter((f) => f.startsWith('src/routes/')).length).toBeGreaterThan(50);
+		expect(svelteFiles.filter((f) => isDesk(f) && basename(f).endsWith('Panel.svelte')).length).toBeGreaterThan(0);
+	});
+
+	it('no *Panel.svelte outside the Desk (name it for what it shows)', () => {
+		const offenders = svelteFiles.filter((f) => basename(f).endsWith('Panel.svelte') && !isDesk(f));
+		expect(
+			offenders,
+			'`panel` is the Desk dock leaf; rename by role (Summary, Details, Controls, List, Section)',
+		).toEqual([]);
+	});
+
+	it('no *View.svelte outside the Desk unless it is an MCP App View', () => {
+		const offenders = svelteFiles.filter(
+			(f) => basename(f).endsWith('View.svelte') && !isDesk(f) && !(f in MCP_APP_VIEW_COMPONENTS),
+		);
+		expect(offenders, '`View` is the MCP Apps View; a page body is an Editor, a page or a section').toEqual([]);
+	});
+
+	it('no stale MCP App View entries', () => {
+		expect(Object.keys(MCP_APP_VIEW_COMPONENTS).filter((f) => !svelteFiles.includes(f))).toEqual([]);
+	});
+
+	it('no .svelte file sits loose in a route directory', () => {
+		const loose = svelteFiles.filter(
+			(f) =>
+				f.startsWith('src/routes/') &&
+				!basename(f).startsWith('+') &&
+				!f
+					.split('/')
+					.slice(0, -1)
+					.some((segment) => segment.startsWith('_')),
+		);
+		expect(loose, "move into the route's `_components/` (parts) or `_sections/` (page sections)").toEqual([]);
 	});
 });

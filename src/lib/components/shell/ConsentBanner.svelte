@@ -65,14 +65,16 @@ const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen))
 			</div>
 
 			<div class="consent-meta">
-				<button
+				<Button
+					variant="link"
+					size="inline"
 					type="button"
 					class="customize-toggle"
 					aria-expanded={showCustomize}
 					onclick={() => (showCustomize = !showCustomize)}
 				>
 					{showCustomize ? m.consent_banner_hide_options() : m.consent_banner_customize()}
-				</button>
+				</Button>
 				<span class="meta-sep" aria-hidden="true">·</span>
 				<a class="meta-link" href="/showcases/privacy/cookies">{m.consent_banner_learn_more()}</a>
 			</div>
@@ -188,20 +190,16 @@ const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen))
 		font-size: var(--text-fluid-xs);
 	}
 
-	.customize-toggle {
-		appearance: none;
-		background: transparent;
-		border: none;
-		padding: 0;
+	/* Underlined and muted like its sibling "learn more" link. */
+	.consent-meta :global(.customize-toggle.button-link) {
 		font: inherit;
 		font-size: var(--text-fluid-xs);
 		color: var(--color-muted);
 		text-decoration: underline;
-		cursor: pointer;
 	}
 
-	.customize-toggle:hover,
-	.customize-toggle:focus-visible {
+	.consent-meta :global(.customize-toggle.button-link:hover),
+	.consent-meta :global(.customize-toggle.button-link:focus-visible) {
 		color: var(--color-fg);
 	}
 

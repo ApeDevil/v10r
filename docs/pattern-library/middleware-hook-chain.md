@@ -1,0 +1,49 @@
+---
+title: "Middleware hook chain"
+description: "Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of…"
+category: "Architecture & Request Pipeline"
+---
+
+# Middleware hook chain
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
+
+Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security headers, i18n, auth, CSRF, session, consent, and guards — as the single source of truth for request interception.
+
+**When to use:** Reach for it when adding or reordering cross-cutting request handling such as auth, CSRF, or security headers.
+
+**Capabilities:** request interception · cross-cutting concerns
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=middleware-hook-chain)
+
+## Docs
+
+- [docs/blueprint/middleware.md](/docs/blueprint/middleware) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/middleware.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/middleware.md))
+
+## Code
+
+- `src/hooks.server.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/hooks.server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/hooks.server.ts))
+- `src/lib/server/security/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/security) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/security))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The sequence() call in src/hooks.server.ts lists exactly the eighteen reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+
+---
+
+_Machine-readable record: `middleware-hook-chain` in `pattern-library/registry.json`._

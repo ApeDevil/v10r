@@ -26,6 +26,8 @@
  * The lock always carries an expiry, so a leader that dies mid-refresh blocks the
  * next refresh for at most `RECLAIMABLE_AFTER_SECONDS` rather than forever.
  */
+
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { redis } from './client';
 
 /** How long a refresh claim is held before another instance may take it. */
@@ -73,7 +75,7 @@ export async function claimRefresh(key: string, holdSeconds = RECLAIMABLE_AFTER_
 	} catch (err) {
 		// A Redis failure must not stop the refresh — the value would go on ageing with
 		// nobody allowed to renew it.
-		console.error(`[singleflight] claim failed for ${key}:`, err);
+		console.error(`[singleflight] claim failed for ${key}:`, describeFailure(err));
 		return true;
 	}
 }

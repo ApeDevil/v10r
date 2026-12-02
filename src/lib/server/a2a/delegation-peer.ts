@@ -12,6 +12,7 @@
 
 import type { ExternalReversibility } from '#lib/server/external-operations/index.ts';
 import { type PrivateDestination, privateDestinationProblems } from '#lib/server/http/egress-address.ts';
+import type { ExternalPeerAudience } from '#lib/types/actor-role.ts';
 import type { PeerPolicy } from './peer-policy.ts';
 
 export type A2aPeerAuth = { kind: 'none' } | { kind: 'bearer'; secretRef: string };
@@ -29,6 +30,8 @@ export interface A2aDelegationPeer {
 	privateDestinations?: readonly PrivateDestination[];
 	/** The operator's word on undoing a delegation; `unknown` unless stated. */
 	reversibility?: ExternalReversibility;
+	/** Who may delegate to this peer; `admin` unless the operator says `user` (A-4, as MCP peers). */
+	audience?: ExternalPeerAudience;
 }
 
 /** Looks a secret up by its reference; the deployment decides where secrets live. */
@@ -53,7 +56,8 @@ export type DelegationPeerProblem =
 	| 'empty_skills'
 	| 'invalid_skill'
 	| 'invalid_secret_ref'
-	| 'invalid_private_destination';
+	| 'invalid_private_destination'
+	| 'invalid_audience';
 
 /** Problems with one peer entry, empty when it can be used. */
 export function delegationPeerProblems(peer: A2aDelegationPeer): DelegationPeerProblem[] {
@@ -70,6 +74,9 @@ export function delegationPeerProblems(peer: A2aDelegationPeer): DelegationPeerP
 	if (peer.auth.kind === 'bearer' && !isA2aPeerSecretRef(peer.auth.secretRef)) problems.push('invalid_secret_ref');
 	if ((peer.privateDestinations ?? []).some((d) => privateDestinationProblems(d).length > 0)) {
 		problems.push('invalid_private_destination');
+	}
+	if (peer.audience !== undefined && peer.audience !== 'admin' && peer.audience !== 'user') {
+		problems.push('invalid_audience');
 	}
 	return problems;
 }

@@ -1,4 +1,6 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
+import { EMAIL_THEME } from '../email-theme-config';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
 /**
@@ -26,19 +28,19 @@ function buildHtml(subject: string, body: string): string {
 	const lines = body.split('\n').filter((l) => l.trim() !== '');
 	const content =
 		lines.length > 1
-			? `<ul style="color: #333; line-height: 1.6; padding-left: 20px;">${lines
+			? `<ul style="color: ${EMAIL_THEME.text}; line-height: 1.6; padding-left: 20px;">${lines
 					.map((l) => `<li style="margin-bottom: 8px;">${escapeHtml(l)}</li>`)
 					.join('')}</ul>`
-			: `<p style="color: #333; line-height: 1.6;">${escapeHtml(body)}</p>`;
+			: `<p style="color: ${EMAIL_THEME.text}; line-height: 1.6;">${escapeHtml(body)}</p>`;
 
 	return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-  <h2 style="color: #1a1a1a; margin-bottom: 16px;">${escapeHtml(subject)}</h2>
+  <h2 style="color: ${EMAIL_THEME.heading}; margin-bottom: 16px;">${escapeHtml(subject)}</h2>
   ${content}
-  <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0;">
-  <p style="color: #999; font-size: 12px;">This is an automated notification. You can manage your preferences in notification settings.</p>
+  <hr style="border: none; border-top: 1px solid ${EMAIL_THEME.rule}; margin: 24px 0;">
+  <p style="color: ${EMAIL_THEME.faint}; font-size: 12px;">This is an automated notification. You can manage your preferences in notification settings.</p>
 </body>
 </html>`;
 }
@@ -90,7 +92,7 @@ export class EmailChannel implements DeliveryChannel {
 			return {
 				success: false,
 				errorCode: 'NETWORK',
-				errorMessage: err instanceof Error ? err.message : 'Network error',
+				errorMessage: `Network error (${describeFailure(err)})`,
 				retryable: true,
 			};
 		}

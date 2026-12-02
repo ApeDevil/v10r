@@ -9,7 +9,8 @@ import {
 	HeaderCell as TableHeaderCell,
 	Row as TableRow,
 } from '#lib/components/index.ts';
-import { Input, Select } from '#lib/components/primitives/index.ts';
+import { Checkbox, Input, Select } from '#lib/components/primitives/index.ts';
+import { createSelection } from '#lib/state/selection.svelte.ts';
 import {
 	DEPARTMENTS,
 	type Department,
@@ -26,9 +27,10 @@ let departmentFilter = $state<Department | ''>('');
 let sortKey = $state<SortKey>('name');
 let sortDir = $state<SortDirection>('asc');
 let currentPage = $state(1);
+const PAGE_SIZES = [4, 6, 8, 12];
 let pageSize = $state(6);
-let selected = $state<Set<string>>(new Set());
-let headerCheckbox = $state<HTMLInputElement | null>(null);
+// F-12: the selection authority for this table; the header speaks for the visible page.
+const selection = createSelection<string>();
 
 // Filter → Sort → Paginate pipeline
 let filtered = $derived.by(() => {
@@ -72,33 +74,7 @@ $effect(() => {
 	currentPage = 1;
 });
 
-// Selection scoped to current page
-let pageIds = $derived(new Set(paginated.map((e) => e.id)));
-let allPageSelected = $derived(paginated.length > 0 && paginated.every((e) => selected.has(e.id)));
-let somePageSelected = $derived(paginated.some((e) => selected.has(e.id)) && !allPageSelected);
-
-$effect(() => {
-	if (headerCheckbox) {
-		headerCheckbox.indeterminate = somePageSelected;
-	}
-});
-
-function toggleAll() {
-	const next = new Set(selected);
-	if (allPageSelected || somePageSelected) {
-		for (const id of pageIds) next.delete(id);
-	} else {
-		for (const id of pageIds) next.add(id);
-	}
-	selected = next;
-}
-
-function toggleRow(id: string) {
-	const next = new Set(selected);
-	if (next.has(id)) next.delete(id);
-	else next.add(id);
-	selected = next;
-}
+let pageIds = $derived(paginated.map((e) => e.id));
 
 function toggleSort(key: SortKey) {
 	if (sortKey === key) {
@@ -147,8 +123,8 @@ const columns: { key: SortKey; label: string; align?: 'right' }[] = [
 						bind:value={departmentFilter}
 						placeholder="All departments"
 					/>
-					{#if selected.size > 0}
-						<span class="carto-selection-count">{selected.size} selected</span>
+					{#if selection.size > 0}
+						<span class="carto-selection-count">{selection.size} selected</span>
 					{/if}
 				</div>
 
@@ -157,48 +133,31 @@ const columns: { key: SortKey; label: string; align?: 'right' }[] = [
 						<TableHeader>
 							<TableRow hoverable={false}>
 								<TableHeaderCell class="w-12">
-									<input
-										type="checkbox"
-										bind:this={headerCheckbox}
-										checked={allPageSelected}
-										aria-checked={somePageSelected ? 'mixed' : allPageSelected}
+									<Checkbox
+										checked={selection.allOf(pageIds)}
+										indeterminate={selection.someOf(pageIds)}
 										aria-label="Select all on this page"
-										onchange={toggleAll}
-										class="row-checkbox"
+										onchange={() => selection.toggleAll(pageIds)}
 									/>
 								</TableHeaderCell>
 								{#each columns as col}
-									<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}>
-										<button
-											class="sort-btn"
-											class:active={sortKey === col.key}
-											onclick={() => toggleSort(col.key)}
-										>
-											{col.label}
-											{#if sortKey === col.key}
-												{#if sortDir === 'asc'}
-													<span class="i-lucide-chevron-up sort-icon" ></span>
-												{:else}
-													<span class="i-lucide-chevron-down sort-icon" ></span>
-												{/if}
-											{:else}
-												<span class="i-lucide-chevrons-up-down sort-icon idle" ></span>
-											{/if}
-										</button>
+									<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}
+										sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+										onsort={() => toggleSort(col.key)}
+									>
+										{col.label}
 									</TableHeaderCell>
 								{/each}
 							</TableRow>
 						</TableHeader>
 						<TableBody>
 							{#each paginated as emp (emp.id)}
-								<TableRow class={selected.has(emp.id) ? 'row-selected' : ''}>
+								<TableRow class={selection.has(emp.id) ? 'row-selected' : ''}>
 									<TableCell>
-										<input
-											type="checkbox"
-											checked={selected.has(emp.id)}
+										<Checkbox
+											checked={selection.has(emp.id)}
 											aria-label="Select {emp.name}"
-											onchange={() => toggleRow(emp.id)}
-											class="row-checkbox"
+											onchange={() => selection.toggle(emp.id)}
 										/>
 									</TableCell>
 									<TableCell class="font-medium">{emp.name}</TableCell>
@@ -238,16 +197,12 @@ const columns: { key: SortKey; label: string; align?: 'right' }[] = [
 						maxPages={5}
 					/>
 
-					<select
-						class="page-size-select"
-						bind:value={pageSize}
+					<Select
+						class="w-auto min-w-32"
+						options={PAGE_SIZES.map((n) => ({ value: String(n), label: `${n} / page` }))}
+						bind:value={() => String(pageSize), (v) => (pageSize = Number(v))}
 						aria-label="Rows per page"
-					>
-						<option value={4}>4 / page</option>
-						<option value={6}>6 / page</option>
-						<option value={8}>8 / page</option>
-						<option value={12}>12 / page</option>
-					</select>
+					/>
 				</div>
 		</div>
 	</div>
@@ -311,51 +266,6 @@ const columns: { key: SortKey; label: string; align?: 'right' }[] = [
 		overflow-x: auto;
 	}
 
-	.sort-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.sort-btn:hover {
-		color: var(--color-primary);
-	}
-
-	.sort-btn:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	.sort-icon {
-		width: 0.875rem;
-		height: 0.875rem;
-		flex-shrink: 0;
-	}
-
-	.sort-icon.idle {
-		opacity: 0.4;
-	}
-
-	.sort-btn.active {
-		color: var(--color-primary);
-	}
-
-	.row-checkbox {
-		width: 1rem;
-		height: 1rem;
-		cursor: pointer;
-		accent-color: var(--color-primary);
-	}
-
 	:global(.row-selected) {
 		background-color: color-mix(in srgb, var(--color-primary) 8%, transparent) !important;
 	}
@@ -382,17 +292,4 @@ const columns: { key: SortKey; label: string; align?: 'right' }[] = [
 		white-space: nowrap;
 	}
 
-	.page-size-select {
-		padding: var(--spacing-1) var(--spacing-2);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		font-size: var(--text-fluid-sm);
-	}
-
-	.page-size-select:focus {
-		outline: 2px solid var(--color-primary);
-		outline-offset: -1px;
-	}
 </style>

@@ -8,11 +8,11 @@
  * the Neon operations and flips the operation to a terminal state. Lazy lease-expiry
  * in `advanceOperation` plus `reapExpiredOperations` recover crashed/abandoned operations.
  */
-import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
 import { type DbopsOperation, dbopsOperation } from '#lib/server/db/schema/dbops/operation.ts';
-import { sanitizeError } from '#lib/server/monitoring/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	getOperation,
 	hasChildren,
@@ -53,8 +53,9 @@ function isUniqueViolation(err: unknown): boolean {
 	return e?.code === '23505' || e?.cause?.code === '23505';
 }
 
-function leaseUntil(): Date {
-	return new Date(Date.now() + LEASE_MS);
+/** The lease's end on the database clock (S-7): the clock every lease predicate reads. */
+function leaseUntil() {
+	return sql<Date>`now() + make_interval(secs => ${LEASE_MS / 1000})`;
 }
 
 export async function startOperation(
@@ -118,7 +119,7 @@ export async function startOperation(
 			.update(dbopsOperation)
 			.set({
 				status: 'failed',
-				error: { message: sanitizeError(err), at: new Date().toISOString() },
+				error: { message: describeFailure(err), at: new Date().toISOString() },
 				finishedAt: new Date(),
 				leaseExpiresAt: null,
 				updatedAt: new Date(),
@@ -135,20 +136,26 @@ export async function advanceOperation(runId: string): Promise<PublicBranchOpera
 	if (!row) return null;
 	if (row.status !== 'running' && row.status !== 'queued') return toPublicOperation(row);
 
-	// Lease lapsed → presumed crashed.
-	if (row.leaseExpiresAt && row.leaseExpiresAt.getTime() < Date.now()) {
+	// Lease lapsed → presumed crashed. Read on the database clock, in the statement that acts on it.
+	if (row.leaseExpiresAt) {
 		const [failed] = await db
 			.update(dbopsOperation)
 			.set({
 				status: 'failed',
 				error: { message: 'operation lease expired', at: new Date().toISOString() },
-				finishedAt: new Date(),
+				finishedAt: sql`now()`,
 				leaseExpiresAt: null,
-				updatedAt: new Date(),
+				updatedAt: sql`now()`,
 			})
-			.where(and(eq(dbopsOperation.id, runId), eq(dbopsOperation.status, 'running')))
+			.where(
+				and(
+					eq(dbopsOperation.id, runId),
+					eq(dbopsOperation.status, 'running'),
+					lt(dbopsOperation.leaseExpiresAt, sql`now()`),
+				),
+			)
 			.returning();
-		return toPublicOperation(failed ?? row);
+		if (failed) return toPublicOperation(failed);
 	}
 
 	if (row.neonOperationIds.length === 0) return toPublicOperation(row);
@@ -252,7 +259,7 @@ export async function reapExpiredOperations(): Promise<number> {
 			leaseExpiresAt: null,
 			updatedAt: new Date(),
 		})
-		.where(and(eq(dbopsOperation.status, 'running'), lt(dbopsOperation.leaseExpiresAt, new Date())))
+		.where(and(eq(dbopsOperation.status, 'running'), lt(dbopsOperation.leaseExpiresAt, sql`now()`)))
 		.returning({ id: dbopsOperation.id });
 	return reaped.length;
 }

@@ -12,13 +12,16 @@
  * Authority never comes from the protocol. A peer's tool annotations, an agent card's skill
  * list or a remote result grant nothing: the operator's peer policy sets the risk, the user's
  * approval authorizes one exact operation, and every remote answer is untrusted content and a
- * claim, not a verified fact.
+ * report, not a verified fact.
  *
  * This file is the contract (Phase III, 2026-11-24): types that the MCP and A2A work implement
  * against. Persistence lives in `#lib/server/db/schema/ai/external-operation.ts`, the execution
  * in `execution.ts`, the disclosure rule in `content-screen.ts`. An adapter is registered by
  * passing it in `ExternalOperationAdapters` — the domain imports no protocol.
  */
+
+import type { ActorRole } from '#lib/types/actor-role.ts';
+import type { ToolRisk } from '#lib/types/ai-tools.ts';
 
 export type ExternalProtocol = 'mcp' | 'a2a';
 
@@ -58,7 +61,7 @@ export interface ExternalDisclosure {
 	mutates: boolean;
 	reversibility: ExternalReversibility;
 	/** Approvals are for one operation; nothing is remembered as a standing grant. */
-	grant: 'once';
+	approvalSpan: 'once';
 	/** Set by the domain's content screen, never by an adapter. */
 	contentClass: ExternalContentClass;
 	/** The tools whose results the arguments quote (empty for `arguments_only`). */
@@ -100,25 +103,47 @@ export interface ExternalOperationBinding {
 	/** Digest of the canonical JSON of the exact arguments. */
 	argumentsDigest: string;
 	userId: string;
-	expiresAt: string;
 }
 
+/**
+ * Who asks for an external operation, as the request's session says NOW. Built by the door that
+ * receives the request (the turn proposing it, the approval executing it) — never read from a
+ * stored row, so a role lost since the proposal is lost for the execution too (A-4).
+ */
+export interface ExternalOperationActor {
+	userId: string;
+	role: ActorRole;
+}
+
+/**
+ * One external operation request. Its identity is the proposal that carries it (and through it
+ * the conversation); the request itself names only who asks and what (A-12).
+ */
 export interface ExternalOperationRequest {
 	protocol: ExternalProtocol;
 	peerId: string;
 	operation: string;
 	arguments: unknown;
-	userId: string;
-	conversationId: string | null;
+	actor: ExternalOperationActor;
 	/** What the turn read before proposing (content screen input); never sent anywhere. */
 	readContent?: readonly ExternalReadContent[];
 }
 
+/**
+ * v10r's risk for one external operation (A-5): the operator's policy, raised (never lowered) by
+ * what the peer declares about itself. The approval card's step risk and the proposal's
+ * `riskTier` both read it, through `stepRisk` (`ai/proposals/approval-boundary.ts`).
+ */
+export type ExternalOperationRisk = Extract<ToolRisk, 'read' | 'write' | 'destructive'>;
+
 export type ExternalPreparation =
-	| { ok: true; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding }
+	| { ok: true; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding; risk: ExternalOperationRisk }
 	| { ok: false; reason: string };
 
-/** The four outcomes, each a claim of different strength (see `mcp-client/approved-execution.ts`). */
+/**
+ * The four outcomes, each a reported outcome of different strength (`mcp-client/approved-call.ts`).
+ * `claim` is reserved for taking work (the execution claim); what a peer says is a report (A-11).
+ */
 export type ExternalOutcome = 'succeeded' | 'failed' | 'unknown' | 'refused';
 export type ExternalDelivery = 'not_sent' | 'sent' | 'possibly_sent';
 
@@ -150,7 +175,11 @@ export interface ExternalRemoteTask {
 export interface ExternalOperationAdapter {
 	protocol: ExternalProtocol;
 	prepare(request: ExternalOperationRequest): Promise<ExternalPreparation>;
-	verify(binding: ExternalOperationBinding): Promise<{ ok: true } | { ok: false; reason: string }>;
+	/** Revalidate the approval against the current policy, for the actor the executor names now. */
+	verify(
+		binding: ExternalOperationBinding,
+		actor: ExternalOperationActor,
+	): Promise<{ ok: true } | { ok: false; reason: string }>;
 	execute(
 		request: ExternalOperationRequest,
 		binding: ExternalOperationBinding,

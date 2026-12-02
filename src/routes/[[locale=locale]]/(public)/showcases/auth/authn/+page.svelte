@@ -257,7 +257,7 @@ const sections = $derived([
 		background: var(--color-subtle);
 	}
 	.handlers li.auth {
-		background: color-mix(in srgb, var(--color-success, green) 9%, transparent);
+		background: color-mix(in srgb, var(--color-success) 9%, transparent);
 	}
 	.step-n,
 	.h-n {

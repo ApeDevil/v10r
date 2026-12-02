@@ -17,6 +17,7 @@
 import { tool } from 'ai';
 import { getMarkdownByFileId } from '#lib/server/db/desk/queries.ts';
 import { DESK_READ_MAX_CHARS } from '../config';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 import { cancelledBefore } from './cancelled';
 import { DESK_MUTATION_INPUTS, toolInputSchema } from './desk-mutation-inputs';
 import { applyMarkdownEdits } from './markdown-edits';
@@ -32,7 +33,7 @@ export function createWriteTools(userId: string) {
 				'only the specified cells are changed. Other cells remain untouched. ' +
 				'The change is queued for the user to approve before it is saved.',
 			inputSchema: toolInputSchema(DESK_MUTATION_INPUTS.desk_update_cells),
-			execute: async ({ file_id, updates }, { abortSignal }) => {
+			execute: async ({ file_id, updates }, { abortSignal, toolCallId }) => {
 				const gone = cancelledBefore(abortSignal);
 				if (gone) return gone;
 				try {
@@ -42,11 +43,14 @@ export function createWriteTools(userId: string) {
 
 					// HARD GATE: do not merge/write here. The approve-route replay merges against
 					// the live cell map and persists (with a pre-image revision snapshot).
-					return {
-						requiresApproval: true,
-						action: `Update ${updates.length} cell${updates.length === 1 ? '' : 's'} in "${target.name}"`,
-						target,
-					};
+					return issueApprovalRequest(
+						{
+							requiresApproval: true,
+							action: `Update ${updates.length} cell${updates.length === 1 ? '' : 's'} in "${target.name}"`,
+							target,
+						},
+						{ policy: 'desk', toolName: 'desk_update_cells', toolCallId, actorId: userId },
+					);
 				} catch {
 					return { error: 'Failed to prepare cell update.' };
 				}
@@ -56,18 +60,21 @@ export function createWriteTools(userId: string) {
 		desk_rename_file: tool({
 			description: "Rename a file on the user's desk. The rename is queued for the user to approve first.",
 			inputSchema: toolInputSchema(DESK_MUTATION_INPUTS.desk_rename_file),
-			execute: async ({ file_id, name }, { abortSignal }) => {
+			execute: async ({ file_id, name }, { abortSignal, toolCallId }) => {
 				const gone = cancelledBefore(abortSignal);
 				if (gone) return gone;
 				try {
 					const target = await readProposedTarget(userId, file_id);
 					if (!target) return { error: 'File not found or not accessible.' };
 
-					return {
-						requiresApproval: true,
-						action: `Rename "${target.name}" → "${name}"`,
-						target,
-					};
+					return issueApprovalRequest(
+						{
+							requiresApproval: true,
+							action: `Rename "${target.name}" → "${name}"`,
+							target,
+						},
+						{ policy: 'desk', toolName: 'desk_rename_file', toolCallId, actorId: userId },
+					);
 				} catch {
 					return { error: 'Failed to prepare rename.' };
 				}
@@ -81,7 +88,7 @@ export function createWriteTools(userId: string) {
 				'For a longer document, or for a small change, use desk_edit_markdown. ' +
 				'The overwrite is queued for the user to approve before it is saved.',
 			inputSchema: toolInputSchema(DESK_MUTATION_INPUTS.desk_update_markdown),
-			execute: async ({ file_id, content }, { abortSignal }) => {
+			execute: async ({ file_id, content }, { abortSignal, toolCallId }) => {
 				const gone = cancelledBefore(abortSignal);
 				if (gone) return gone;
 				try {
@@ -98,11 +105,14 @@ export function createWriteTools(userId: string) {
 
 					// HARD GATE: do not overwrite here. The approve-route replay overwrites and
 					// captures a pre-image revision so the old content stays recoverable.
-					return {
-						requiresApproval: true,
-						action: `Overwrite "${target.name}" (${content.length} chars)`,
-						target,
-					};
+					return issueApprovalRequest(
+						{
+							requiresApproval: true,
+							action: `Overwrite "${target.name}" (${content.length} chars)`,
+							target,
+						},
+						{ policy: 'desk', toolName: 'desk_update_markdown', toolCallId, actorId: userId },
+					);
 				} catch {
 					return { error: 'Failed to prepare markdown update.' };
 				}
@@ -116,7 +126,7 @@ export function createWriteTools(userId: string) {
 				'documents of any length and leaves everything else untouched. Read the passage with desk_read_file ' +
 				'first. The edits are queued for the user to approve before they are saved.',
 			inputSchema: toolInputSchema(DESK_MUTATION_INPUTS.desk_edit_markdown),
-			execute: async ({ file_id, edits }, { abortSignal }) => {
+			execute: async ({ file_id, edits }, { abortSignal, toolCallId }) => {
 				const gone = cancelledBefore(abortSignal);
 				if (gone) return gone;
 				try {
@@ -132,11 +142,14 @@ export function createWriteTools(userId: string) {
 
 					// HARD GATE: do not write here. The approve-route replay applies the edits against
 					// the reviewed version and captures a pre-image revision.
-					return {
-						requiresApproval: true,
-						action: `Edit ${edits.length} passage${edits.length === 1 ? '' : 's'} in "${target.name}"`,
-						target,
-					};
+					return issueApprovalRequest(
+						{
+							requiresApproval: true,
+							action: `Edit ${edits.length} passage${edits.length === 1 ? '' : 's'} in "${target.name}"`,
+							target,
+						},
+						{ policy: 'desk', toolName: 'desk_edit_markdown', toolCallId, actorId: userId },
+					);
 				} catch {
 					return { error: 'Failed to prepare markdown edit.' };
 				}

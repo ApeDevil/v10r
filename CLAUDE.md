@@ -6,7 +6,7 @@ routes to it. Do not add summaries here — a summary is a second source of trut
 
 **ApeDevil is your human development partner** — this project's solo developer and the only human in the loop.
 
-**Velociraptor (v10r)** is a full-stack SvelteKit **pattern library**: proven patterns an AI
+**Velociraptor (v10r)** is a full-stack SvelteKit **pattern library**: tested patterns an AI
 agent reads and adapts to a new project. Emulation, not cloning. What it is: `README.md`
 ("What v10r is"); goals: `docs/foundation/PRD.md`.
 
@@ -102,6 +102,7 @@ where to look after the docs.
 | Background jobs / cron | `docs/blueprint/architecture/jobs.md` | `src/lib/server/jobs/` |
 | Testing | `docs/blueprint/testing/strategy.md`, then `ai-testing-infrastructure.md` | co-located `*.test.ts` |
 | Patterns / MCP | `pattern-library/README.md`, `docs/blueprint/architecture/pattern-mcp.md`, `hosted-mcp.md` | `pattern-library/registry.json`, `mcp/`, `src/lib/server/mcp/` |
+| Changing a pattern record (add, relate, specialize, revise an invariant, evidence, rename, split, merge, retire) | `pattern-library/README.md` → Authoring (skill `pattern-authoring`) | `pattern-library/authoring.test.ts`, `bun run patterns:validate` |
 | Showcases | `src/lib/server/showcases/README.md` | `src/routes/[[locale=locale]]/(public)/showcases/` |
 | Security / abuse / privacy | `docs/blueprint/security/README.md`, `docs/blueprint/abuse/README.md`, `docs/stack/capabilities/gdpr.md` | `src/lib/server/security/`, `abuse/`, `privacy/` |
 | Any other feature area | `docs/blueprint/README.md` (analytics, desk, notifications, app-shell, …) | the like-named `src/lib/server/` domain |

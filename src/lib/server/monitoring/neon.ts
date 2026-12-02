@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import * as schema from '#lib/server/db/schema/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	computePercentage,
 	computeThreshold,
@@ -8,7 +9,6 @@ import {
 	FREE_TIER_LIMITS,
 	type NeonMetrics,
 	type NeonTableInfo,
-	sanitizeError,
 } from './index';
 
 /** The app's own namespaces — every `pgSchema()` the schema barrel exports, so this list cannot rot. */
@@ -81,7 +81,7 @@ export async function fetchNeonMetrics(): Promise<DependencyResult<NeonMetrics>>
 		return {
 			status: 'unavailable',
 			data: null,
-			error: sanitizeError(err),
+			error: describeFailure(err),
 			measuredAt: new Date().toISOString(),
 			latencyMs,
 		};

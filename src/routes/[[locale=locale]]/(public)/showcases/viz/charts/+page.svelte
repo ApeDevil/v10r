@@ -1,6 +1,7 @@
 <script lang="ts">
 import { BackLink, BoundaryFallback, NavSection, PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/table/index.ts';
+import { VizDemoCard } from '#lib/components/showcases/viz-demo/index.ts';
 import { getVizPalette, toRgba, vizColor } from '#lib/components/viz/_shared/theme-bridge.ts';
 import type { TreemapNode } from '#lib/components/viz/chart/treemap/types.ts';
 import {
@@ -18,7 +19,6 @@ import {
 import * as m from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import DataControls from '../_components/DataControls.svelte';
-import VizDemoCard from '../_components/VizDemoCard.svelte';
 
 const sections = [
 	{ id: 'simple-chart', label: 'Simple (SVG)' },

@@ -1,20 +1,26 @@
 ---
-title: "Provenance record (entity, activity, agent — PROV-DM core)"
+title: "Provenance record"
 description: "Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version…"
 category: "Derivation & Provenance"
 ---
 
-# Provenance record (entity, activity, agent — PROV-DM core)
+# Provenance record
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
+**Kind:** pattern — build it in the target project
+
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 2 partial · **Risk:** low — mostly columns you already have; the failure mode is pointing provenance at mutable ids
 
 Where a value came from is recorded with the W3C PROV-DM core only: the entity pinned to a revision or content hash, the activity with its transform version, and the agent (human, software or AI, on whose behalf) — with an explicit erasure decision per trail.
 
 **When to use:** Use when a reader must tell who or what produced a value — AI-drafted vs human-edited fields, published revisions, derived corpora, privileged actions, built binaries.
 
-**Requires:** postgres
+**Capabilities:** attribution · ai vs human authorship · revision pinning · derivation trail · audit trail · erasure policy for agent references
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provenance-record)
+
+**Needs:** required relational-db · v10r's implementation uses vector-search
 
 ## Avoid when
 
@@ -37,27 +43,40 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 - `src/lib/types/turn-trace.ts` — What a turn had, used and cited ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/types/turn-trace.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/types/turn-trace.ts))
 - `src/lib/server/db/schema/admin/audit-log.ts` — Insert-only; no FK on actor so the trail survives the account ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/schema/admin/audit-log.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/schema/admin/audit-log.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/schemas/image-metadata.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
-- `src/lib/server/ai/trace/recorder.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
-- `src/lib/server/admin/audit-csv.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/schemas/image-metadata.test.ts` — supports claims only (passed, current; covers no invariant) · claims: imageMetadataSaveSchema requires a title and alt text, rejects unknown categories, over 25 keywords and out-of-range GPS, and defaults caption and includeLocation; imageAnalysisSchema accepts null AI fields but requires a confidence bucket per field; analysisIsEmpty and emptyImageMetadata behave as named. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/schemas/image-metadata.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/schemas/image-metadata.test.ts))
+- unit-test `src/lib/server/ai/trace/recorder.test.ts` — partially verifies (passed, current) · covers revision-or-hash (partly), append-only (partly) · claims: The recorder snapshot carries every trace key while withholding block text, tool I/O and tool definitions; model calls join request and response per attempt; tool executions merge by call id with caps and compaction; citations mark grounded items; history outlines never quote text. persist writes the trace once with a profileVersion hashed from stable blocks only, and a write failure is logged without rejecting. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/trace/recorder.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/trace/recorder.test.ts))
+- db-test `src/lib/server/admin/audit-csv.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: streamAuditLogCsv prefixes formula-leading values (=, @) with a quote so no CSV field starts with =, + or @. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/admin/audit-csv.pglite.test.ts))
 
 ## Invariants
 
-- Provenance points at a revision or content hash, never only at a mutable id.
-- AI and human authorship are distinguished at the field or row where they differ.
-- Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key.
-- Provenance is append-only; a correction is a new record.
+- `revision-or-hash` [partially verified] Provenance points at a revision or content hash, never only at a mutable id.
+- `ai-human-distinguished` [not verified] AI and human authorship are distinguished at the field or row where they differ.
+- `erasure-decision-stated` [not verified] Each trail states its erasure decision in the schema — cascade, set null, or retained without a foreign key.
+- `append-only` [partially verified] Provenance is append-only; a correction is a new record.
 
 ## Emulation notes
 
 - Start with the three PROV relations (generated by, derived from, attributed to) as columns on the rows you already have; a separate provenance graph store is rarely worth it in an application.
 - Make the erasure decision per trail and write it into the foreign key: an audit trail and a draft history have different legal bases, and one blanket rule is wrong for one of them.
 
-## Depends on
+## Relationships
 
-- [Derivation key (freshness by input fingerprint)](/docs/pattern-library/derivation-key)
+**Composes (constituents of its solution)**
+
+- [Derivation key](/docs/pattern-library/derivation-key) — required: The recorded activity names its transform and inputs through the derivation key.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [Asset production pipeline](/docs/pattern-library/asset-production-pipeline) (required)
+
 
 ---
 

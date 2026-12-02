@@ -9,7 +9,8 @@ export const actions: Actions = {
 	run: async ({ request, locals }) => {
 		const userId = locals.user?.id ?? 'anonymous';
 		const data = await request.formData();
-		const query = String(data.get('query') ?? '').trim();
+		const queryValue = data.get('query');
+		const query = typeof queryValue === 'string' ? queryValue.trim() : '';
 		const simulateError = (data.get('simulateError') as SimulateAiError) || undefined;
 
 		if (!query) return fail(400, { error: 'Query is required' });

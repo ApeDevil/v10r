@@ -4,7 +4,7 @@
  * Thin fetch wrapper over https://console.neon.tech/api/v2. Mutating operations
  * (restore) return an `operations[]` array that must be polled to completion via
  * `getOperation`. Errors are thrown with status only (never the response body,
- * which can contain ids/tokens); callers run them through `sanitizeError`.
+ * which can contain ids/tokens); callers log them through `describeFailure`.
  */
 import { NEON_API_KEY, NEON_PROJECT_ID } from '$app/env/private';
 import type { NeonBranch, NeonOperation, NeonRestoreResult } from './types';

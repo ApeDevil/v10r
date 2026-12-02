@@ -7,17 +7,33 @@
  * values by relative path. Never re-declare them.
  */
 
+import type { DocumentSource } from './types';
+
 // Docs corpus (project documentation retrieval)
 
-/**
- * Reserved system user that owns every ingested project-documentation row. Each
- * The retrieval query hard-filters `user_id`, so docs must be owned by a real,
- * stable user id the orchestrator can substitute when querying the docs corpus.
- */
-export const SYSTEM_DOCS_USER_ID = 'system-docs';
+export {
+	PATTERN_PAGES_DOCS_PATH,
+	PROJECT_DOCS_COLLECTION_ID,
+	SYSTEM_DOCS_USER_ID,
+} from '../retrieval-shared/index';
 
-/** Reserved collection holding the project-documentation corpus (and its corpus map). */
-export const PROJECT_DOCS_COLLECTION_ID = 'project-docs';
+/**
+ * Corpora mirrored into Neo4j. A graph representation needs a consumer: tier 3 and the graph
+ * views read user uploads and the API/text corpora. The Desk profile retrieves with tiers 1–2
+ * only, and the docs corpus has no graph reader, so neither is mirrored (`graph_mirror =
+ * 'skipped'`). Graph reads admit only facts a live document of one of these corpora supports, so
+ * a document of any other source never shows in the graph, whatever an older ingest left there.
+ */
+export const GRAPH_CORPORA = ['upload', 'web', 'text', 'api'] as const satisfies readonly DocumentSource[];
+
+/**
+ * How long a claimed graph write may run (the write lease, `graph_write_lease_until`). Longer
+ * than any one write phase can take (each Neo4j request is abandoned by the client at 30 s, a
+ * phase runs a handful) and than a serverless function may live. Its end is not proof the write
+ * stopped: the client abandons a request, the server's transaction runs on, so every "no writer
+ * can still write" decision also waits out `GRAPH_WRITE_SETTLE_MS` (`db/retrieval/mutations.ts`).
+ */
+export const GRAPH_WRITE_LEASE_MS = 10 * 60_000;
 
 /** Maximum chunks injected into prompt context */
 export const MAX_CONTEXT_CHUNKS = 5;

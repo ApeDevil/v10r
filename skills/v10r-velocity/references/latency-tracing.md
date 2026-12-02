@@ -1,12 +1,20 @@
-# Latency tracing (a v10r span API, Server-Timing as one renderer)
+# Latency tracing
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — it sits on every request, and the header is client-readable
+**Kind:** pattern — build it in the target project
+
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — it sits on every request, and the header is client-readable
 
 Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for callers who already see internals, and `unattributed` reports the wall-clock time no span claimed.
 
 **When to use:** Use anywhere performance matters and a slow response needs to decompose — the request lifecycle, domain operations, databases, caches, external services.
+
+**Capabilities:** tracing · spans · server-timing · latency attribution · observability
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=latency-tracing)
+
+**Needs:** v10r's implementation uses relational-db
 
 ## Avoid when
 
@@ -28,10 +36,12 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 - `src/lib/server/http/request-timing.ts` — The span API domain code records into ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.ts))
 - `src/hooks.server.ts` — requestTiming, outermost so `total` is the whole request ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/hooks.server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/hooks.server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/http/request-timing.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
-- `src/lib/server/security/handle-chain.gate.test.ts` — Pins the tracer outermost and the IP stamp above everything that consumes it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/http/request-timing.test.ts` — partially verifies (passed, current) · covers span-cost-capped (partly), unattributed-is-floor (partly), detail-only-insiders (partly), span-names-sanitized (partly) · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
+- unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
 
 ## Proof
 
@@ -39,17 +49,28 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 ## Invariants
 
-- Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
-- `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
-- Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
-- Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
-- Coverage is stated, not implied: prerendered routes never reach the handler on a CDN-served deployment.
+- `span-cost-capped` [partially verified] Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
+- `unattributed-is-floor` [partially verified] `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
+- `detail-only-insiders` [partially verified] Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
+- `span-names-sanitized` [partially verified] Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
+- `coverage-stated` [not verified] Coverage is stated, not implied: prerendered routes never reach the handler on a CDN-served deployment.
 
 ## Emulation notes
 
 - Own the tracing API and put the vendor behind it. Domain code depends on the shape, so swapping `Server-Timing` for an OpenTelemetry exporter is one adapter, not a migration — and no dependency is needed to start.
 - The tracer must be the OUTERMOST middleware or `total` measures a subset, and every 'unattributed' figure derived from it is understated. Where a security handler must be first for its own reasons, prove the ordering in a gate rather than arguing it in a comment.
 - Round durations coarsely. Finer resolution is noise at request scale and a sharper clock is a sharper side channel.
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [External service runtime](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/external-service-runtime.md) (optional)
+
 
 ---
 

@@ -24,6 +24,7 @@ import { publishBotRanges } from '#lib/server/analytics/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { botIpRanges } from '#lib/server/db/schema/analytics/bot-hits.ts';
 import { datacenterIpRanges } from '#lib/server/db/schema/analytics/dc-ranges.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { type Deadline, startDeadline } from '#lib/server/http/deadline.ts';
 
 /** Generous but finite — these are small static documents on healthy CDNs. */
@@ -94,7 +95,7 @@ export async function botRangesRefresh(): Promise<number> {
 			// to care.
 			prefixes = [...new Set(lists.flat())];
 		} catch (err) {
-			failures.push(`${feed.source}: ${err instanceof Error ? err.message : String(err)}`);
+			failures.push(`${feed.source}: ${describeFailure(err)}`);
 			continue;
 		}
 
@@ -126,7 +127,7 @@ export async function botRangesRefresh(): Promise<number> {
 			const documents = await Promise.all(feed.urls.map((url) => fetchDcDocument(url, deadline)));
 			prefixes = [...new Set(documents.flatMap((doc) => feed.parse(doc)))];
 		} catch (err) {
-			failures.push(`${feed.source}: ${err instanceof Error ? err.message : String(err)}`);
+			failures.push(`${feed.source}: ${describeFailure(err)}`);
 			continue;
 		}
 

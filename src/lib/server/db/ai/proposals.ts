@@ -51,14 +51,14 @@ export const EXECUTION_LEASE_MS = 120_000;
 export interface CreateProposalInput {
 	conversationId: string;
 	messageId: string;
-	riskTier?: 'low' | 'medium' | 'high';
+	riskTier?: 'medium' | 'high';
 	payload: ProposedToolCall[];
 	rationale?: string;
 	/**
 	 * Scopes in force when the plan was proposed. Frozen here so approval cannot
 	 * be replayed under a wider grant than the user reviewed.
 	 */
-	grantedScopes?: string[];
+	consentScopes?: string[];
 	/** Override the default 15-minute expiry. */
 	expiresInMs?: number;
 	/**
@@ -70,25 +70,32 @@ export interface CreateProposalInput {
 
 /** Create a new `pending` proposal (and its external operation, when it carries one). */
 export async function createProposal(input: CreateProposalInput) {
-	const now = Date.now();
-	const expiresAt = new Date(now + (input.expiresInMs ?? DEFAULT_EXPIRY_MS));
+	// The consent window opens and closes on the database clock (A-7): the same clock every
+	// predicate that reads it uses. No app clock mints it.
+	const expiresAt = sql<Date>`now() + make_interval(secs => ${(input.expiresInMs ?? DEFAULT_EXPIRY_MS) / 1000})`;
 	return db.transaction(async (tx) => {
 		const [row] = await tx
 			.insert(agentProposal)
 			.values({
 				id: createId.agentProposal(),
 				conversationId: input.conversationId,
+				// The owner is the conversation's user (P-7). Read in the insert itself; the composite
+				// FK (conversation_id, user_id) holds it equal, so no caller can name another owner.
+				userId: sql`(SELECT ${conversation.userId} FROM ${conversation} WHERE ${conversation.id} = ${input.conversationId})`,
 				messageId: input.messageId,
 				status: 'pending',
 				riskTier: input.riskTier ?? 'medium',
 				payload: input.payload,
-				grantedScopes: input.grantedScopes ?? [],
+				consentScopes: input.consentScopes ?? [],
 				rationale: input.rationale ?? '',
 				expiresAt,
 			})
 			.returning();
 		if (input.externalOperation) {
-			await tx.insert(agentExternalOperation).values({ ...input.externalOperation, proposalId: row.id, expiresAt });
+			// The operation's window is the proposal's, copied from the row just written.
+			await tx
+				.insert(agentExternalOperation)
+				.values({ ...input.externalOperation, proposalId: row.id, expiresAt: row.expiresAt });
 		}
 		return row;
 	});
@@ -136,7 +143,7 @@ export async function getProposalWithExpiry(id: string) {
 export async function markExpiredIfPending(id: string) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'expired', updatedAt: new Date() })
+		.set({ status: 'expired', updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending'), sql`${agentProposal.expiresAt} <= now()`))
 		.returning();
 	return row ?? null;
@@ -157,8 +164,8 @@ export async function approveProposal(id: string, approvedByUserId: string) {
 		.set({
 			status: 'approved',
 			approvedBy: approvedByUserId,
-			approvedAt: new Date(),
-			updatedAt: new Date(),
+			approvedAt: sql`now()`,
+			updatedAt: sql`now()`,
 		})
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending'), notExpired()))
 		.returning();
@@ -172,7 +179,7 @@ export async function rejectProposal(id: string, reason?: string) {
 		.set({
 			status: 'rejected',
 			rejectedReason: reason ?? null,
-			updatedAt: new Date(),
+			updatedAt: sql`now()`,
 		})
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'pending')))
 		.returning();
@@ -182,9 +189,10 @@ export async function rejectProposal(id: string, reason?: string) {
 /**
  * Transition `approved → executing`.
  *
- * Protected by the partial unique index on `agent_proposal` — a
- * concurrent call finds the existing `executing` / `executed` row and
- * this UPDATE matches zero rows. Callers detect the zero-row result,
+ * Exactly-once comes from this conditional UPDATE (`status = 'approved'`): a
+ * concurrent call finds the row already `executing` / `executed` and
+ * matches zero rows. (No index is involved: the partial unique index once
+ * cited here was redundant with the primary key and is dropped, P-8.) Callers detect the zero-row result,
  * read the existing row, and return its cached state.
  *
  * Returns the updated row on success, or `null` if the transition was
@@ -205,10 +213,9 @@ export async function markExecuting(id: string) {
 
 /** Transition `executing → executed`. The per-step record is already in `agent_proposal_step`. */
 export async function markExecuted(id: string) {
-	const now = new Date();
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'executed', executedAt: now, updatedAt: now })
+		.set({ status: 'executed', executedAt: sql`now()`, updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'executing')))
 		.returning();
 	return row ?? null;
@@ -222,7 +229,7 @@ export async function markExecuted(id: string) {
 export async function markFailed(id: string, message: string) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'failed', failureMessage: message, updatedAt: new Date() })
+		.set({ status: 'failed', failureMessage: message, updatedAt: sql`now()` })
 		.where(and(eq(agentProposal.id, id), eq(agentProposal.status, 'executing')))
 		.returning();
 	return row ?? null;
@@ -265,7 +272,7 @@ export async function lockExecuting(handle: DbHandle, id: string): Promise<boole
 export async function markInterruptedIfStale(id: string, leaseMs = EXECUTION_LEASE_MS) {
 	const [row] = await db
 		.update(agentProposal)
-		.set({ status: 'failed', failureMessage: 'interrupted', updatedAt: new Date() })
+		.set({ status: 'failed', failureMessage: 'interrupted', updatedAt: sql`now()` })
 		.where(
 			and(
 				eq(agentProposal.id, id),

@@ -205,7 +205,7 @@ function statusTagVariant(status: FeedbackStatus) {
 
 	.filter-link.active {
 		background: var(--color-primary);
-		color: var(--color-on-primary, white);
+		color: var(--color-on-primary);
 		border-color: var(--color-primary);
 	}
 

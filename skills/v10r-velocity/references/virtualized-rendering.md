@@ -1,12 +1,18 @@
-# Virtualized rendering (windowing maths split from the component)
+# Virtualized rendering
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — presentational; the data contract is unchanged
+**Kind:** pattern — build it in the target project
+
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/4 invariants verified, 3 partial · **Risk:** low — presentational; the data contract is unchanged
 
 A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge cases are testable without a browser, while the component owns only the effects.
 
 **When to use:** Use above roughly 200 rows for tables, trees, explorer lists, timelines, feeds and logs. Below that, windowing adds more complexity than it removes.
+
+**Capabilities:** virtualization · windowing · long lists · large tables
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=virtualized-rendering)
 
 ## Avoid when
 
@@ -26,9 +32,11 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 - `src/lib/components/primitives/virtual-list/` — Pure `virtual-list.ts` plus the component over it ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/primitives/virtual-list) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/primitives/virtual-list))
 
-## Tests
+## Evidence
 
-- `src/lib/components/primitives/virtual-list/virtual-list.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/primitives/virtual-list/virtual-list.test.ts` — partially verifies (passed, current) · covers hidden-items-no-dom (partly), scroll-clamps-past-end (partly), spacer-full-height (partly) · claims: For every scroll position stepped through a 10,000-row list, the window contains all on-screen rows. Empty lists and an unmeasured (0px) viewport render no rows; offsetForIndex clamps out-of-range indices. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/primitives/virtual-list/virtual-list.test.ts))
 
 ## Proof
 
@@ -36,19 +44,26 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 ## Invariants
 
-- Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.
-- Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.
-- Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.
-- A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.
+- `hidden-items-no-dom` [partially verified] Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.
+- `keyboard-a11y-correct` [not verified] Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.
+- `scroll-clamps-past-end` [partially verified] Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.
+- `spacer-full-height` [partially verified] A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.
 
 ## Emulation notes
 
 - Uniform row height only, on purpose. Variable heights need measurement, a resize observer and a running offset table, and every one of those is a source of scroll jump. A list that needs them is a different pattern, not an option on this one.
 - Split the arithmetic from the component: the maths has the edge cases worth pinning and can be tested in a node environment, where the component's effects never run.
 
-## Depends on
+## Relationships
 
-- [Component-first UI system (primitives/composites/layout, CVA, tokens)](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ui-component-system.md)
+**Applies (principles to review the work against)**
+
+- [Design philosophy & three-tier theming](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/design-philosophy.md) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
+
+**Assumes (platform conventions in scope)**
+
+- [Component-first UI system](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+
 
 ---
 

@@ -9,7 +9,7 @@
  * through the proposal error, the user sees no card that could be approved by mistake.
  */
 import type { PreparedExternalOperation } from '#lib/server/external-operations/index.ts';
-import { isApprovalSentinel } from './approval-boundary';
+import { approvalRequestOf } from './approval-boundary';
 
 export type ExternalProposalDraft =
 	| { kind: 'none' }
@@ -20,10 +20,11 @@ export const EXTERNAL_PROPOSAL_ALONE =
 	'An external call must be approved on its own. Nothing was proposed or sent; ask again with just that call.';
 
 export function externalProposalOf(
-	toolResults: ReadonlyArray<{ toolCallId: string; output?: unknown }>,
+	toolResults: ReadonlyArray<{ toolName: string; toolCallId: string; output?: unknown }>,
 	prepared: ReadonlyMap<string, PreparedExternalOperation>,
+	actorId: string,
 ): ExternalProposalDraft {
-	const requests = toolResults.filter((tr) => isApprovalSentinel(tr.output));
+	const requests = toolResults.filter((tr) => approvalRequestOf(tr, actorId) !== null);
 	const external = requests.flatMap((tr) => {
 		const operation = prepared.get(tr.toolCallId);
 		return operation ? [{ operation, toolCallId: tr.toolCallId }] : [];

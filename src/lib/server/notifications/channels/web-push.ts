@@ -1,6 +1,7 @@
 import webpush from 'web-push';
 import { deletePushSubscriptionByEndpoint, touchPushSubscription } from '#lib/server/db/notifications/mutations.ts';
 import { getPushSubscriptions } from '#lib/server/db/notifications/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { BETTER_AUTH_URL, VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY, VAPID_SUBJECT } from '$app/env/private';
 import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
@@ -91,7 +92,7 @@ export class WebPushChannel implements DeliveryChannel {
 				lastError = {
 					success: false,
 					errorCode: statusCode ? String(statusCode) : 'NETWORK',
-					errorMessage: err instanceof Error ? err.message : 'Push send failed',
+					errorMessage: `Push send failed (${describeFailure(err)})`,
 					retryable: statusCode === 429 || statusCode >= 500 || statusCode === 0,
 				};
 			}

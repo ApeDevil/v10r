@@ -108,7 +108,7 @@ walks a monolith → background worker → Rust service → client compute.
 ## Studio
 
 `/studio/architecture` lists the principles, the decision records and the labs. Its three
-modes share one state (`_state/architecture-studio.svelte.ts`) under the area's layout, so
+modes share one state (`_state/architecture-studio.state.svelte.ts`) under the area's layout, so
 moving between them keeps every edit:
 
 - **Explore** — factor selects (unknown first), ten example workloads, the explained

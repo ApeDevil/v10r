@@ -31,6 +31,8 @@
 	--color-warning-bg: oklch(0.85 0.12 85);
 	--color-warning-fg: oklch(0.22 0.05 55);
 	--color-warning-light: oklch(0.93 0.06 85);
+	/* Content on a filled warning surface (like on-primary): may equal warning-fg in a theme, a different concept. */
+	--color-on-warning: oklch(0.15 0.03 55);
 	--color-error: oklch(0.53 0.21 25);
 	--color-error-bg: oklch(0.7 0.15 20);
 	--color-error-fg: oklch(0.2 0.06 20);
@@ -55,6 +57,17 @@
 	--shadow-modal: 0 20px 60px rgb(0 0 0 / 0.3);
 	--shadow-glow-primary: 0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
 	--shadow-glow-warning: 0 4px 12px rgb(245 158 11 / 0.3);
+
+	/*
+	 * Chrome over content, the same in every palette and mode on purpose: a scrim dims whatever
+	 * is behind an overlay, and media chrome sits on photos, 3D scenes and arbitrary colours that
+	 * no palette controls (Stage 8D colour reconciliation).
+	 */
+	--color-scrim: oklch(0 0 0 / 0.5); /* behind a modal dialog, drawer or palette */
+	--color-scrim-strong: oklch(0 0 0 / 0.85); /* behind a media lightbox or full-screen viewer */
+	--color-on-media: oklch(1 0 0); /* text and icons drawn over a photo, scene or colour swatch */
+	--color-thumb: oklch(1 0 0); /* the knob of a slider or colour channel, over any track colour */
+	--color-scan-surface: oklch(1 0 0); /* behind a QR code: scanners need a light quiet zone in every mode */
 
 	/* Layout - Sidebar */
 	--sidebar-rail-width: 56px;
@@ -204,6 +217,7 @@
 	/* Chart infrastructure */
 	--chart-grid: oklch(0.83 0.008 250);
 	--chart-axis: oklch(0.52 0.015 260);
+	--chart-label-on-fill: oklch(1 0 0); /* a label drawn on a series-filled shape (treemap cell, graph node) */
 	--chart-label: var(--color-muted);
 	--chart-bg: var(--surface-1);
 	--chart-tooltip-bg: var(--surface-3);
@@ -287,6 +301,7 @@
 	--color-warning-bg: oklch(0.22 0.05 55);
 	--color-warning-fg: oklch(0.93 0.06 85);
 	--color-warning-light: oklch(0.3 0.05 55);
+	--color-on-warning: oklch(0.18 0.04 55);
 	--color-error: oklch(0.6 0.2 25);
 	--color-error-bg: oklch(0.28 0.06 20);
 	--color-error-fg: oklch(0.92 0.04 15);
@@ -320,6 +335,7 @@
 
 	--chart-grid: oklch(0.32 0.015 250);
 	--chart-axis: oklch(0.68 0.01 260);
+	--chart-label-on-fill: oklch(1 0 0);
 	--chart-label: var(--color-muted);
 	--chart-bg: var(--surface-1);
 	--chart-tooltip-bg: var(--surface-3);

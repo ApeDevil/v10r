@@ -7,6 +7,7 @@
  * inspector's AVAILABLE node and the admin tool topology render from it. Signed-in only —
  * the desk inventory is the viewer's own.
  */
+
 import { asSchema, type Tool } from 'ai';
 import { DESK_ARRANGE_ACTION_NAMES } from '#lib/desk/arrange-actions.ts';
 import type { Locale } from '#lib/i18n/index.ts';
@@ -14,6 +15,7 @@ import { countCorpus, countCorpusMaps } from '#lib/server/db/retrieval/queries.t
 import { PATTERNS } from '#lib/server/patterns/index.ts';
 import { PROJECT_DOCS_COLLECTION_ID, SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
 import { buildSearchIndex } from '#lib/server/search/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import { DESK_TOOL_SCOPES } from '#lib/types/ai-tools.ts';
 import type {
 	AssistantProfileManifest,
@@ -28,7 +30,7 @@ import { type AssistantProfile, createTurnState, identityBlock, type TurnInput }
 export interface ManifestViewer {
 	userId: string;
 	locale: Locale;
-	authCeiling: 'admin' | 'user' | null;
+	authCeiling: ActorRole | null;
 }
 
 /** A turn on which every capability is in play: tools up, every scope granted, no page. */

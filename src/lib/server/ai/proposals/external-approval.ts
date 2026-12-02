@@ -35,9 +35,10 @@ export function delegationOperationAdapter() {
 	return createA2aDelegationAdapter({ peers, resolveSecret: a2aEnvironmentSecretResolver, wrapResult: wrapUntrusted });
 }
 
-export function externalOperationAdapters(actor: ExternalOperationActor): ExternalOperationAdapters {
+/** Both protocols' adapters. They hold no actor: the executor names it at every step (A-4). */
+export function externalOperationAdapters(): ExternalOperationAdapters {
 	const a2a = delegationOperationAdapter();
-	return { mcp: createMcpOperationAdapter({ actor }), ...(a2a ? { a2a } : {}) };
+	return { mcp: createMcpOperationAdapter(), ...(a2a ? { a2a } : {}) };
 }
 
 export type ExternalProposalAnswer =
@@ -59,7 +60,7 @@ export async function approveExternalProposal(
 	deps: ApproveExternalProposalDeps = {},
 ): Promise<ExternalProposalAnswer> {
 	const executor = createExternalOperationExecutor({
-		adapters: deps.adapters ?? externalOperationAdapters(actor),
+		adapters: deps.adapters ?? externalOperationAdapters(),
 		...(deps.leaseMs !== undefined ? { leaseMs: deps.leaseMs } : {}),
 	});
 	const result = await executor.approve(proposalId, actor, options);

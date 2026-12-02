@@ -56,7 +56,7 @@ let open = $derived(modals.isOpen('sessionExpiry'));
 		height: 3rem;
 		border-radius: var(--radius-full);
 		background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
-		color: white;
+		color: var(--color-on-primary);
 		display: flex;
 		align-items: center;
 		justify-content: center;

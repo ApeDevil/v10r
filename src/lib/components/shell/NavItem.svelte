@@ -6,6 +6,7 @@
  */
 
 import { untrack } from 'svelte';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { Tooltip } from '#lib/components/primitives/tooltip/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
 import type { LabelFn, NavChild } from '#lib/nav/index.ts';
@@ -102,20 +103,19 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 			{/if}
 
 			{#if hasDropdownChildren && forceExpanded}
-				<button
-					type="button"
+				<IconButton
+					size="md"
+					variant="subtle"
+					icon="i-lucide-chevron-right"
 					class={cn(
-						'absolute right-0 flex items-center justify-center w-10 h-10 p-0 bg-transparent border-none rounded-md cursor-pointer',
-						'transition-all duration-fast motion-reduce:transition-none',
+						'absolute right-0 text-icon-sm transition-all duration-fast motion-reduce:transition-none',
 						isDropdownOpen && 'rotate-90 motion-reduce:rotate-0',
-						isActive ? 'nav-active-chevron' : 'text-muted hover:bg-fg-alpha'
+						isActive && 'nav-active-chevron'
 					)}
 					onclick={toggleDropdown}
-					aria-label={isDropdownOpen ? 'Close submenu' : 'Open submenu'}
-					aria-expanded={isDropdownOpen}
-				>
-					<span class="i-lucide-chevron-right text-icon-sm" ></span>
-				</button>
+					label={isDropdownOpen ? 'Close submenu' : 'Open submenu'}
+					expanded={isDropdownOpen}
+				/>
 			{/if}
 		</div>
 
@@ -145,11 +145,11 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 	}
 
 	/* Chevron button on active parent */
-	button:global(.nav-active-chevron) {
+	:global(.icon-button.nav-active-chevron) {
 		color: var(--color-on-primary);
 	}
 
-	button:global(.nav-active-chevron):hover {
+	:global(.icon-button.nav-active-chevron:hover) {
 		background-color: color-mix(in srgb, var(--color-on-primary) 20%, transparent);
 	}
 </style>

@@ -25,6 +25,7 @@ import {
 	setTriageNote,
 	type TriageAction,
 } from '#lib/server/feedback/index.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { VERCEL_GIT_COMMIT_SHA } from '$app/env/private';
 import type { Actions, PageServerLoad } from './$types';
@@ -73,17 +74,23 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	};
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 /** The posted form → one triage action, or null when the form is malformed. */
 function readTriageAction(data: FormData): TriageAction | null {
-	const kind = String(data.get('kind') ?? '');
+	const kind = formText(data, 'kind');
 	if (kind === 'accept' || kind === 'defer' || kind === 'reopen') return { kind };
 	if (kind === 'close') {
-		const reason = String(data.get('reason') ?? '');
+		const reason = formText(data, 'reason');
 		return reason === 'rejected' || reason === 'archived' ? { kind, reason } : null;
 	}
 	if (kind === 'mark_duplicate') {
-		const duplicateOf = String(data.get('duplicateOf') ?? '').trim();
-		return duplicateOf ? { kind, duplicateOf } : null;
+		const target = commandFields(data, ['duplicateOf']);
+		return target.ok ? { kind, duplicateOf: target.fields.duplicateOf } : null;
 	}
 	return null;
 }
@@ -100,14 +107,14 @@ export const actions: Actions = {
 	approveDevelopment: async (event) => {
 		const { user } = requireAdmin(event.locals);
 		const data = await event.request.formData();
-		const agent = String(data.get('agent') ?? '');
+		const agent = formText(data, 'agent');
 		if (!isAgent(agent)) return fail(400, { refusal: 'invalid_branch' as const });
 		const result = await approveDevelopment(
 			event.params.id,
 			{
-				scope: String(data.get('scope') ?? ''),
+				scope: formText(data, 'scope'),
 				agent,
-				slug: String(data.get('slug') ?? '').trim(),
+				slug: formText(data, 'slug').trim(),
 				includeSubmitterText: data.get('includeSubmitterText') === 'on',
 			},
 			getAuditContext(user, event.getClientAddress()),
@@ -116,7 +123,7 @@ export const actions: Actions = {
 	},
 	recordReport: async (event) => {
 		const { user } = requireAdmin(event.locals);
-		const paste = String((await event.request.formData()).get('report') ?? '');
+		const paste = formText(await event.request.formData(), 'report');
 		const result = await recordImplementationReport(
 			event.params.id,
 			paste,
@@ -128,7 +135,7 @@ export const actions: Actions = {
 		const { user } = requireAdmin(event.locals);
 		const form = await event.request.formData();
 		const reviewed = {
-			sha: String(form.get('reviewedSha') ?? ''),
+			sha: formText(form, 'reviewedSha'),
 			revision: Number(form.get('reviewedRevision') ?? Number.NaN),
 		};
 		const result = await approveRelease(event.params.id, reviewed, getAuditContext(user, event.getClientAddress()));
@@ -150,7 +157,7 @@ export const actions: Actions = {
 		const result = await confirmRelease(
 			event.params.id,
 			{
-				receipt: String(data.get('receipt') ?? ''),
+				receipt: formText(data, 'receipt'),
 				// The deployment answering this request; absent off Vercel.
 				runningSha: VERCEL_GIT_COMMIT_SHA || null,
 				maintainerConfirmed: data.get('maintainerConfirmed') === 'on',
@@ -169,7 +176,7 @@ export const actions: Actions = {
 	},
 	note: async (event) => {
 		const { user } = requireAdmin(event.locals);
-		const note = String((await event.request.formData()).get('note') ?? '');
+		const note = formText(await event.request.formData(), 'note');
 		if (note.length > 2000) return fail(400, { refusal: 'note_too_long' as const });
 		const result = await setTriageNote(event.params.id, note, getAuditContext(user, event.getClientAddress()));
 		if (!result.ok) return fail(404, { refusal: result.refusal });

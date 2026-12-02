@@ -10,22 +10,10 @@
  *  - header missing / malformed → 401
  *  - token present but wrong     → 401 (constant-time compare)
  */
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { secretsEqual } from '#lib/server/security/index.ts';
 import { MCP_ADMIN_TOKEN, MCP_PRIVATE_TOKEN } from '$app/env/private';
 
 export type BearerCheck = { ok: true } | { ok: false; status: 401 | 503; code: string; message: string };
-
-/**
- * Constant-time equality with no length branch: both inputs are reduced to a fixed-length
- * SHA-256 digest first, so `timingSafeEqual` always compares equal-length buffers regardless of
- * the candidate/configured token lengths. This removes the early `length` return that leaked
- * whether the guess had the right size. The digests never leave this function.
- */
-function constantTimeEqual(a: string, b: string): boolean {
-	const digestA = createHash('sha256').update(a, 'utf8').digest();
-	const digestB = createHash('sha256').update(b, 'utf8').digest();
-	return timingSafeEqual(digestA, digestB);
-}
 
 /** Pull the token out of an `Authorization: Bearer <token>` header (scheme case-insensitive). */
 export function extractBearer(header: string | null): string | null {
@@ -67,7 +55,7 @@ export function verifyMcpBearer(request: Request, realm: McpBearerRealm): Bearer
 		);
 	}
 	const token = extractBearer(request.headers.get('authorization'));
-	if (!token || !constantTimeEqual(token, configured)) {
+	if (!token || !secretsEqual(token, configured)) {
 		return {
 			ok: false,
 			status: 401,

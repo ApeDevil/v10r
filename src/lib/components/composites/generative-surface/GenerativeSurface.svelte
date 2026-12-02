@@ -15,7 +15,7 @@ import type { GenerativeSurfaceAction, GenerativeSurfaceRefusal } from '#lib/gen
 import { cn } from '#lib/utils/cn.ts';
 import GenerativeSurfaceNode from './GenerativeSurfaceNode.svelte';
 import { DEFAULT_GENERATIVE_SURFACE_LABELS, type GenerativeSurfaceLabels } from './labels.ts';
-import { createGenerativeSurfaceSession, type GenerativeSurfaceInput } from './surface-session.svelte.ts';
+import { createRenderedSurface, type GenerativeSurfaceInput } from './rendered-surface.state.svelte.ts';
 
 interface Props {
 	messages: GenerativeSurfaceInput;
@@ -30,7 +30,7 @@ let { messages, onaction, onrefusal, labels: labelOverrides, class: className }:
 
 const labels = $derived({ ...DEFAULT_GENERATIVE_SURFACE_LABELS, ...labelOverrides });
 
-const session = createGenerativeSurfaceSession({
+const session = createRenderedSurface({
 	onaction: (action) => onaction?.(action),
 	onrefusal: (refusals) => onrefusal?.(refusals),
 });

@@ -24,10 +24,7 @@ export const switchRootVariants = cva(
 );
 
 export const switchThumbVariants = cva(
-	[
-		'pointer-events-none block rounded-full bg-white dark:bg-black shadow-sm ring-0',
-		'transition-transform duration-fast',
-	],
+	['pointer-events-none block rounded-full bg-thumb shadow-sm ring-0', 'transition-transform duration-fast'],
 	{
 		variants: {
 			size: {

@@ -65,7 +65,7 @@ export interface ProposalCardData {
 	id: string;
 	goal: string;
 	steps: ProposalCardStep[];
-	riskTier: 'low' | 'medium' | 'high';
+	riskTier: 'medium' | 'high';
 	status: ProposalStatus;
 	/** Present when the proposal approves one external operation instead of a desk plan. */
 	external?: ExternalOperationCard;
@@ -92,7 +92,7 @@ export interface ExternalOperationCard {
 	credential: { kind: 'none' } | { kind: 'operator_secret'; ref: string };
 	mutates: boolean;
 	reversibility: 'reversible' | 'compensatable' | 'irreversible' | 'unknown';
-	grant: 'once';
+	approvalSpan: 'once';
 	/** `quotes_read_content` needs its own authorization on top of the approval. */
 	contentClass: 'arguments_only' | 'quotes_read_content';
 	quotedFrom: string[];
@@ -188,3 +188,28 @@ export interface ProposalRun {
 	/** The external operation's receipt once the server answered for it. */
 	external?: ExternalOperationReceiptView;
 }
+
+/**
+ * Why a proposal lifecycle request was refused. `ai/proposals/lifecycle.ts` decides; adapters
+ * translate; nothing else decides.
+ */
+export type ProposalRefusal =
+	/** No such proposal, or not the caller's (indistinguishable on purpose). */
+	| { reason: 'not_found' }
+	/** The consent window closed before approval or before the execution claim. */
+	| { reason: 'expired' }
+	/** The proposal moved on while the request ran; reload. */
+	| { reason: 'state_changed' }
+	/** Already terminal: it cannot run (or be denied) now. */
+	| { reason: 'terminal'; status: ProposalStatus }
+	/** An external disclosure quotes read content and the request did not authorize it. */
+	| { reason: 'quoted_content_unauthorized' }
+	/** The plan ran before undo was recorded: reverting it would claim success and undo nothing. */
+	| { reason: 'revert_unavailable' };
+
+/** The lifecycle door's answer to one request, which `http/proposal-answer.ts` translates. */
+export type ProposalAnswer =
+	| { kind: 'outcome'; outcome: ProposalOutcome }
+	/** Another request holds the execution claim; the receipts so far are in the outcome. */
+	| { kind: 'in_flight'; outcome?: ProposalOutcome }
+	| ({ kind: 'refused' } & ProposalRefusal);

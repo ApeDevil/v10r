@@ -57,7 +57,18 @@ describe('classifyDbError', () => {
 	it('handles non-Error values', () => {
 		const err = classifyDbError('string error');
 		expect(err.kind).toBe('unknown');
-		expect(err.message).toBe('Unknown database error');
+		expect(err.message).toBe(safeDbMessage('unknown'));
+	});
+
+	it('keeps the driver message out: it can carry the query and its parameters', () => {
+		const sentinel = 'SENTINEL-db-param-7f3a';
+		const err = classifyDbError(
+			Object.assign(new Error(`Failed query: insert … params: ${sentinel}`), { code: '23505' }),
+		);
+		expect(err.kind).toBe('constraint');
+		expect(err.code).toBe('23505');
+		expect(JSON.stringify(err.toJSON())).not.toContain(sentinel);
+		expect(classifyDbError({ code: `X${sentinel}`, message: 'x' }).code).toBeUndefined();
 	});
 });
 

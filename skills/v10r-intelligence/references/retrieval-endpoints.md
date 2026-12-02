@@ -1,14 +1,20 @@
-# Retrieval ingest/search endpoints (one ingest door, /api/retrieval/*)
+# Retrieval ingest/search endpoints
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** medium — writes to the corpus store; provider quotas apply
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/3 invariants verified · **Risk:** medium — writes to the corpus store; provider quotas apply
 
 The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a unified ingest door: the app runtime and the Bun docs-ingest script share the same pure planChunks() core.
 
 **When to use:** Use when the corpus must be maintainable from more than one runtime (app UI and scripts) without forking chunking logic.
 
-**Requires:** postgres, pgvector, ai-provider
+**Capabilities:** rag ingest · corpus ingest · retrieval api · search endpoint · document ingestion
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=retrieval-endpoints)
+
+**Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when a corpus also has a graph consumer, so ingest mirrors it into a graph store and retirement must clean it there; or when the graph tier answers multi-hop relationship questions)
 
 ## Avoid when
 
@@ -30,9 +36,11 @@ The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a
 - `src/lib/server/retrieval/ingest/index.ts` — Runtime ingest module ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/ingest/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/ingest/index.ts))
 - `scripts/db/ingest-docs.ts` — Bun script sharing the same planChunks() door ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/db/ingest-docs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/db/ingest-docs.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/retrieval/embed.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embed.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embed.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/retrieval/embed.test.ts` — supports claims only (passed, current; covers no invariant) · claims: generateEmbedding calls the SDK with maxRetries 0, retries a 429 once within a two-attempt budget, fails fast on a non-quota error, and counts one usage increment per successful call. generateEmbedding refuses without an embed call when the Google connection has no key or a supplied connection is unavailable, and uses a supplied connection without reading the provider row. generateEmbeddings returns batch embeddings with one counted call and short-circuits an empty input without calling the SDK. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/embed.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/embed.test.ts))
 
 ## Proof
 
@@ -40,18 +48,25 @@ The RAG corpus is fed and queried through /api/retrieval/* HTTP endpoints plus a
 
 ## Invariants
 
-- One ingest door: the standalone script reuses the app's pure planChunks() so both runtimes share one chunking implementation.
-- Section-parent chunks are stored with embedding = NULL so tier-1 retrieval never surfaces them.
-- Re-ingest is resume-safe and idempotent.
+- `one-ingest-door` [not verified] One ingest door: the standalone script reuses the app's pure planChunks() so both runtimes share one chunking implementation.
+- `section-parents-unembedded` [not verified] Section-parent chunks are stored with embedding = NULL so tier-1 retrieval never surfaces them.
+- `reingest-idempotent` [not verified] Re-ingest is resume-safe and idempotent.
 
 ## Emulation notes
 
 - Keep the chunker pure (no I/O) — that is what makes the door shareable across runtimes.
 - Mind embedding-provider daily quotas when re-ingesting a whole corpus.
 
-## Depends on
+## Relationships
 
-- [Grounded retrieval with a corpus map](layered-rag.md)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Grounded retrieval with a corpus map](layered-rag.md) — The endpoints feed and query the retrieval kernel over HTTP; the kernel is the foundation they expose.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

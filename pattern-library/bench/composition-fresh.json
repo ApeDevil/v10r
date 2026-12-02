@@ -1,0 +1,169 @@
+{
+	"note": "Fresh independent evaluation written 2026-11-28 by a reviewer who did not see the planner, its benchmark or its results; frozen before scoring; never edited after scoring.",
+	"frozenAgainst": "4b6964e",
+	"scenarios": [
+		{
+			"id": "F1",
+			"set": "fresh",
+			"capabilities": [
+				"let people sign in with Face ID, Touch ID or a hardware security key",
+				"ask for a one-time authenticator code again before risky account changes"
+			],
+			"required": ["passkeys", "passwordless-auth"],
+			"optional": [],
+			"acceptable": ["auth-forms", "session-lifecycle-ui", "route-guards", "multi-client-core"],
+			"needs": { "required": ["relational-db", "email-delivery"], "conditional": ["key-value-store"] },
+			"note": "Passkeys are a Better Auth plugin on the same session layer as magic link/OTP (src/lib/server/auth/index.ts), so the email sign-in foundation is a step; the step-up freshness stamp lives in Redis (src/lib/server/auth/step-up.ts), needed only across instances."
+		},
+		{
+			"id": "F2",
+			"set": "fresh",
+			"capabilities": [
+				"flash a short message that fades away after a user saves or deletes something, with an undo button"
+			],
+			"required": ["toasts"],
+			"optional": [],
+			"acceptable": ["component-system", "design-philosophy", "notification-outbox"],
+			"needs": { "required": [], "conditional": [] },
+			"note": "Light-tier, client-only (src/lib/state/toast.svelte.ts); the persistent notification system is a different concept and only tolerated, not credited."
+		},
+		{
+			"id": "F3",
+			"set": "fresh",
+			"capabilities": ["throttle repeated requests coming from the same IP address or email within a time window"],
+			"required": ["rate-limiting"],
+			"optional": [],
+			"acceptable": ["bot-decision-audit", "multi-client-core", "middleware-hook-chain"],
+			"needs": { "required": ["key-value-store"], "conditional": [] },
+			"note": "Light-tier; the limiter is an Upstash sliding window and fails closed without Redis (src/lib/server/http/rate-limit.ts)."
+		},
+		{
+			"id": "F4",
+			"set": "fresh",
+			"capabilities": [
+				"publish articles written in markdown, with drafts and a version per language",
+				"let readers leave remarks under each article"
+			],
+			"required": ["blog-engine", "markdown-pipeline", "comments", "rate-limiting"],
+			"optional": [],
+			"acceptable": [
+				"markdown-editor",
+				"translated-database-content",
+				"locale-routing",
+				"file-uploads",
+				"object-storage-adapter",
+				"honeypot",
+				"multi-client-core"
+			],
+			"needs": { "required": ["relational-db", "key-value-store"], "conditional": ["object-storage"] },
+			"note": "Comments are requested, so blog-engine's optional comments constituent becomes a step and brings its rate-limiting foundation (and with it key-value-store); object storage only when posts carry uploaded images."
+		},
+		{
+			"id": "F5",
+			"set": "fresh",
+			"capabilities": ["let users upload a profile picture that the server resizes and keeps in a bucket"],
+			"required": ["file-uploads", "object-storage-adapter"],
+			"optional": [],
+			"acceptable": ["schema-validated-forms", "multi-client-core", "image-metadata-reader"],
+			"needs": { "required": ["object-storage"], "conditional": [] },
+			"note": "Light-tier upload handling persists through the S3-compatible adapter (src/lib/server/store/avatar.ts, image.ts); v10r's Postgres metadata rows are implementation-only."
+		},
+		{
+			"id": "F6",
+			"set": "fresh",
+			"capabilities": ["wipe stale user data automatically once it is older than N days"],
+			"required": ["data-retention", "job-scheduling"],
+			"optional": [],
+			"acceptable": ["analytics-rollups", "gdpr-data-rights", "audit-log", "multi-client-core"],
+			"needs": { "required": ["relational-db", "scheduler"], "conditional": ["object-storage"] },
+			"note": "Purges run as registered jobs, so the job registry/runner is the foundation; analytics-rollups also enforces retention but only for analytics tables, so it is tolerated, not credited."
+		},
+		{
+			"id": "F7",
+			"set": "fresh",
+			"capabilities": [
+				"let people add my web app to their phone's home screen",
+				"show a friendly page instead of the browser error when the connection drops"
+			],
+			"required": ["web-app-manifest", "service-worker-caching"],
+			"optional": [],
+			"acceptable": ["pwa-update-flow", "translated-messages", "locale-routing"],
+			"needs": { "required": ["service-worker"], "conditional": [] },
+			"note": "Two light-tier PWA records; the update flow is a sensible follow-up but was not asked for."
+		},
+		{
+			"id": "F8",
+			"set": "fresh",
+			"capabilities": [
+				"record which pages visitors view myself, without a third-party tracking script",
+				"see how many visitors make it through each step of the signup flow"
+			],
+			"required": ["pageview-collector", "funnels"],
+			"optional": [],
+			"acceptable": [
+				"consent-gated-sessions",
+				"consent-cookies",
+				"critical-path-deferred-tail",
+				"middleware-hook-chain",
+				"user-journeys",
+				"analytics-rollups",
+				"rate-limiting"
+			],
+			"needs": { "required": ["relational-db"], "conditional": [] },
+			"note": "The funnel query counts distinct human-confirmed sessions over pageview events written by the collector (src/lib/server/db/analytics/aggregations.ts getFunnelSteps); the collector itself defers writes and reads the consent tier (src/lib/server/analytics/collector.hook.ts), hence the tolerated neighbours."
+		},
+		{
+			"id": "F9",
+			"set": "fresh",
+			"capabilities": ["make my app feel faster"],
+			"expectAmbiguous": true,
+			"candidates": [
+				"optimistic-mutation",
+				"intent-preloading",
+				"critical-rendering-path",
+				"stale-while-revalidate",
+				"no-waterfall-loading",
+				"hierarchical-cache"
+			],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": { "required": [], "conditional": [] },
+			"note": "Perceived speed could mean interaction latency, navigation prefetch, first paint, cached reads or request fan-out; each is a different record and the request gives no signal which."
+		},
+		{
+			"id": "F10",
+			"set": "fresh",
+			"capabilities": ["keep bots from spamming my signup form"],
+			"expectAmbiguous": true,
+			"candidates": ["honeypot", "proof-of-work-captcha", "rate-limiting"],
+			"required": [],
+			"optional": [],
+			"acceptable": [],
+			"needs": { "required": [], "conditional": [] },
+			"note": "Hidden-field trap, self-hosted proof-of-work captcha and per-IP throttling are alternative (stackable) defences; which one depends on conversion vs. strength trade-offs the developer has not stated."
+		},
+		{
+			"id": "F11",
+			"set": "fresh",
+			"capabilities": [],
+			"ids": ["desk-spreadsheet-panel", "desk-explorer"],
+			"required": ["desk-spreadsheet-panel", "desk-explorer", "desk-workspace"],
+			"optional": [],
+			"acceptable": ["desk-panel-menus", "component-system", "multi-client-core"],
+			"needs": { "required": ["relational-db"], "conditional": [] },
+			"note": "Both are panel types of the shared workspace. Both panels also call getPanelMenus (src/lib/components/desk/panels/explorer/ExplorerPanel.svelte, panels/spreadsheet/SpreadsheetPanel.svelte), so desk-panel-menus is tolerated though neither record declares it."
+		},
+		{
+			"id": "F12",
+			"set": "fresh",
+			"capabilities": [],
+			"ids": ["stale-while-revalidate"],
+			"required": ["stale-while-revalidate", "hierarchical-cache", "critical-path-deferred-tail"],
+			"optional": ["singleflight"],
+			"acceptable": ["multi-client-core"],
+			"needs": { "required": [], "conditional": ["key-value-store"] },
+			"note": "src/lib/server/cache/swr.ts imports the tiered cache, deferAfterResponse and singleflight; singleflight is only needed when several readers/instances revalidate one key, a single process runs on the memory tier without Redis."
+		}
+	]
+}

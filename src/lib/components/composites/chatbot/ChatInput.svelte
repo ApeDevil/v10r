@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Button } from '#lib/components/primitives/button/index.ts';
+import { Textarea } from '#lib/components/primitives/textarea/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 interface Props {
@@ -30,8 +31,6 @@ let {
 	onopensettings,
 }: Props = $props();
 
-let textarea: HTMLTextAreaElement | undefined = $state();
-
 function handleKeydown(e: KeyboardEvent) {
 	if (e.key === 'Enter' && !e.shiftKey) {
 		e.preventDefault();
@@ -40,20 +39,6 @@ function handleKeydown(e: KeyboardEvent) {
 		}
 	}
 }
-
-/** Auto-resize textarea to fit content */
-function autoResize() {
-	if (!textarea) return;
-	textarea.style.height = 'auto';
-	textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
-}
-
-$effect(() => {
-	// Reset height when value is cleared
-	if (!value && textarea) {
-		textarea.style.height = 'auto';
-	}
-});
 </script>
 
 <!--
@@ -83,17 +68,17 @@ $effect(() => {
 		</Button>
 	{/if}
 
-	<textarea
-		bind:this={textarea}
+	<Textarea
 		bind:value
-		oninput={autoResize}
+		look="composer"
+		autosize={160}
 		onkeydown={handleKeydown}
 		placeholder="Type a message..."
 		disabled={signedOut}
 		aria-describedby={signedOut ? signedOutHintId : undefined}
 		rows={1}
-		class="chat-textarea flex-1 resize-none rounded-md border border-border px-3 py-2 text-fluid-base text-fg placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary"
-	></textarea>
+		class="flex-1"
+	/>
 	{#if loading && onstop}
 		<Button variant="primary" size="icon" onclick={onstop} class="shrink-0" aria-label={m.ai_chat_stop()}>
 			<span class="i-lucide-square h-4 w-4"></span>
@@ -134,13 +119,6 @@ $effect(() => {
 		color: color-mix(in srgb, var(--color-fg) 62%, transparent);
 	}
 
-	.chat-textarea {
-		background-color: color-mix(in srgb, var(--color-muted) 8%, transparent);
-	}
-
-	.chat-textarea:focus {
-		background-color: transparent;
-	}
 
 	:global(.settings-btn) {
 		position: relative;
@@ -164,7 +142,7 @@ $effect(() => {
 		line-height: 16px;
 		text-align: center;
 		background: var(--color-primary);
-		color: white;
+		color: var(--color-on-primary);
 	}
 
 </style>

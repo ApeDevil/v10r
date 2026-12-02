@@ -20,6 +20,7 @@ import {
 	updateWithHistory,
 } from '#lib/server/db/showcase/mutations.ts';
 import { reseedShowcase } from '#lib/server/db/showcase/seed.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { checkRowLimit } from '#lib/server/showcases/row-limit.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -45,7 +46,7 @@ export const load: PageServerLoad = async () => {
 			appendLog,
 			temporalRows,
 		};
-	} catch (err) {
+	} catch {
 		return {
 			mutableRows: [],
 			versionHistory: [],
@@ -53,7 +54,7 @@ export const load: PageServerLoad = async () => {
 			deletedDocuments: [],
 			appendLog: [],
 			temporalRows: [],
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
@@ -81,17 +82,18 @@ export const actions: Actions = {
 				quantity: quantity ? Number(quantity) : undefined,
 			});
 			return { success: true, message: 'Specimen created.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to create specimen.',
+				message: 'Failed to create specimen.',
 			});
 		}
 	},
 
 	updateSpecimen: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		const label = formData.get('label');
 		const rating = formData.get('rating');
@@ -106,32 +108,34 @@ export const actions: Actions = {
 				...(isActive !== null && { isActive: isActive === 'true' }),
 			});
 			return { success: true, message: 'Specimen updated.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to update specimen.',
+				message: 'Failed to update specimen.',
 			});
 		}
 	},
 
 	deleteSpecimen: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		try {
 			await deleteSpecimen(Number(id));
 			return { success: true, message: 'Specimen deleted.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to delete specimen.',
+				message: 'Failed to delete specimen.',
 			});
 		}
 	},
 
 	updateWithHistory: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing specimen ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing specimen ID.' });
+		const { id } = command.fields;
 
 		const label = formData.get('label');
 		const rating = formData.get('rating');
@@ -147,39 +151,41 @@ export const actions: Actions = {
 			});
 			if (!result) return fail(404, { message: 'Specimen not found.' });
 			return { success: true, message: `Updated to version ${result.version}.` };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to update specimen.',
+				message: 'Failed to update specimen.',
 			});
 		}
 	},
 
 	softDelete: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing document ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing document ID.' });
+		const { id } = command.fields;
 
 		try {
-			await softDeleteDocument(String(id));
+			await softDeleteDocument(id);
 			return { success: true, message: 'Document soft-deleted.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to soft-delete.',
+				message: 'Failed to soft-delete.',
 			});
 		}
 	},
 
 	restore: async ({ request }) => {
 		const formData = await request.formData();
-		const id = formData.get('id');
-		if (!id) return fail(400, { message: 'Missing document ID.' });
+		const command = commandFields(formData, ['id']);
+		if (!command.ok) return fail(400, { message: 'Missing document ID.' });
+		const { id } = command.fields;
 
 		try {
-			await restoreDocument(String(id));
+			await restoreDocument(id);
 			return { success: true, message: 'Document restored.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to restore.',
+				message: 'Failed to restore.',
 			});
 		}
 	},
@@ -206,9 +212,9 @@ export const actions: Actions = {
 				description: String(description),
 			});
 			return { success: true, message: 'Audit entry appended.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to append entry.',
+				message: 'Failed to append entry.',
 			});
 		}
 	},
@@ -233,9 +239,9 @@ export const actions: Actions = {
 				validTo: validTo ? String(validTo) : undefined,
 			});
 			return { success: true, message: 'Temporal record added.' };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to add temporal record.',
+				message: 'Failed to add temporal record.',
 			});
 		}
 	},
@@ -249,9 +255,9 @@ export const actions: Actions = {
 		try {
 			const results = await queryTemporalAt(String(date));
 			return { success: true, temporalResults: results, queryDate: String(date) };
-		} catch (err) {
+		} catch {
 			return fail(400, {
-				message: err instanceof Error ? err.message : 'Failed to query temporal records.',
+				message: 'Failed to query temporal records.',
 			});
 		}
 	},
@@ -260,9 +266,9 @@ export const actions: Actions = {
 		try {
 			await reseedShowcase(db);
 			return { success: true, message: 'Showcase data reset to seed values.' };
-		} catch (err) {
+		} catch {
 			return fail(500, {
-				message: err instanceof Error ? err.message : 'Failed to reseed.',
+				message: 'Failed to reseed.',
 			});
 		}
 	},

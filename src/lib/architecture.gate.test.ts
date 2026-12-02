@@ -429,7 +429,7 @@ const KNOWN_ENV_IMPORTS: readonly string[] = [
 ];
 
 /**
- * Four domains still have no `index.ts` at all — `docs`, `mcp`, `retrieval-shared`, `test` — so for those the rule is not merely broken but unfollowable, and giving them a
+ * Three domains still have no `index.ts` at all — `docs`, `mcp`, `test` — so for those the rule is not merely broken but unfollowable, and giving them a
  * public surface is the next step. Four of the original nine are done: `schemas` and `style`
  * gained barrels, `branding` was absorbed into `style`, and `security` gained one when the
  * pairing cookie became its fourth caller — which retired four entries from this list.
@@ -453,7 +453,6 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/auth/grant-requests.ts -> admin/audit',
 	'src/lib/server/auth/grants.ts -> admin/audit',
 	'src/lib/server/blog/comments/mutations.ts -> admin/audit',
-	'src/lib/server/cache/admin/mutations.ts -> admin/announcements',
 	'src/lib/server/cache/admin/queries.ts -> admin/announcements',
 	'src/lib/server/cache/admin/queries.ts -> monitoring/upstash',
 	'src/lib/server/content/push.ts -> auth/admin-ids',
@@ -461,7 +460,6 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/desk/file-tree.ts -> blog/queries',
 	'src/lib/server/docs/loader.ts -> blog/pipeline',
 	'src/lib/server/docs/loader.ts -> blog/types',
-	'src/lib/server/graph/catalog.ts -> search/catalog-projection',
 	'src/lib/server/http/guards.ts -> auth/admin-ids',
 	'src/lib/server/imagemeta/extract.ts -> ai/budget',
 	'src/lib/server/imagemeta/extract.ts -> ai/pricing',
@@ -479,12 +477,8 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 	'src/lib/server/jobs/notification-delivery.ts -> notifications/render-message',
 	'src/lib/server/jobs/notification-digest.ts -> notifications/digest',
 	'src/lib/server/mcp/demo/state.ts -> admin/audit',
-	'src/lib/server/privacy/mutations.ts -> auth/admin-ids',
-	'src/lib/server/privacy/mutations.ts -> graph/retrieval/mutations',
 	'src/lib/server/privacy/mutations.ts -> store/image',
 	'src/lib/server/retrieval/embed.ts -> ai/provider-usage',
-	'src/lib/server/retrieval/ingest/graph-store.ts -> graph/retrieval/mutations',
-	'src/lib/server/retrieval/tiers/graph.ts -> graph/retrieval/queries',
 	'src/lib/server/search/adapters/docs.ts -> docs/manifest',
 	'src/lib/server/showcases/image-kit/cost-estimate.ts -> ai/pricing',
 	'src/lib/server/showcases/image-kit/embed.ts -> ai/provider-usage',

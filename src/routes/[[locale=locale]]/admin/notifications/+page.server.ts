@@ -17,6 +17,7 @@ import {
 	getDeliveryLog,
 } from '#lib/server/db/notifications/admin-queries.ts';
 import { notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
+import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { probeChannels } from '#lib/server/notifications/health.ts';
@@ -79,16 +80,22 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	};
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	createAnnouncement: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
 
-		const title = formData.get('title') as string;
-		const body = formData.get('body') as string;
-		const severity = formData.get('severity') as string;
-		const startsAtRaw = formData.get('starts_at') as string;
-		const endsAtRaw = formData.get('ends_at') as string;
+		const title = formText(formData, 'title');
+		const body = formText(formData, 'body');
+		const severity = formText(formData, 'severity');
+		const startsAtRaw = formText(formData, 'starts_at');
+		const endsAtRaw = formText(formData, 'ends_at');
 
 		if (!title?.trim()) return fail(400, { message: 'Title is required' });
 		if (!body?.trim()) return fail(400, { message: 'Body is required' });
@@ -120,10 +127,9 @@ export const actions: Actions = {
 
 	deactivateAnnouncement: async (event) => {
 		requireAdmin(event.locals);
-		const formData = await event.request.formData();
-		const id = formData.get('id') as string;
-
-		if (!id) return fail(400, { message: 'Announcement ID required' });
+		const command = await readCommandFields(event.request, ['id']);
+		if (!command.ok) return fail(400, { message: 'Announcement ID required' });
+		const { id } = command.fields;
 
 		const ctx = getAuditContext(event.locals.user, event.getClientAddress());
 		await deactivateAnnouncement(id);
@@ -146,10 +152,9 @@ export const actions: Actions = {
 
 	retryDelivery: async (event) => {
 		requireAdmin(event.locals);
-		const formData = await event.request.formData();
-		const deliveryId = formData.get('delivery_id') as string;
-
-		if (!deliveryId) return fail(400, { message: 'Delivery ID required' });
+		const command = await readCommandFields(event.request, ['delivery_id']);
+		if (!command.ok) return fail(400, { message: 'Delivery ID required' });
+		const { delivery_id: deliveryId } = command.fields;
 
 		// Terminal states only: never yank a row out from under a live worker
 		// ('processing'), never double-queue one that is already scheduled ('pending').

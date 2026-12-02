@@ -4,8 +4,11 @@ One name, one concept. One concept, one name.
 
 CLAUDE.md makes naming load-bearing — the codebase is meant to explain the system by
 itself, which only works if a term means the same thing everywhere it appears. This file is
-the authority for that vocabulary. `src/lib/naming.gate.test.ts` enforces the retired-term
-column; everything else here is a decision record you read before inventing a name.
+the authority for that vocabulary. `src/lib/naming.gate.test.ts` enforces the terms listed under
+[Retired terms the gate enforces](#retired-terms-the-gate-enforces), read from this file; the
+"Retired" column of the tables is the decision record (it names words that are retired *for a
+concept* and may stay in use for others, so it is not matched). Everything else here is a
+decision record you read before inventing a name.
 
 For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 [`content/glossary.md`](../content/glossary.md) — a different file for a different job.
@@ -22,6 +25,26 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | An AI model vendor | `provider` | — |
 | An external notification transport | `channel` | `NotificationProvider`, `notifications/providers/` |
 | An infrastructure service we depend on | `dependency` | monitoring `ProviderStatus` / `ProviderResult` |
+| A capability a pattern needs the target project to run (relational database, key-value store, …) | **infrastructure need** (`InfrastructureNeed`, `INFRASTRUCTURE_NEEDS` in `pattern-library/schema.ts`; a record's `needs`) — named for the capability, never the product; v10r's product is the need's **binding** | `requires` / `PATTERN_REQUIREMENTS`, `requirement` (that word is retired for workload profiles too), product words as needs (`postgres`, `redis`, `cron`, `ai-provider`, `third-party-api`) |
+| How strictly a pattern needs one | **need level**: `required`, `conditional` (with `when`), `optional` (with `why`), `implementation` (v10r's reference uses it, the pattern does not; with `why`) | `soft`/`hard` requirement, "nice to have" |
+| A need that only one technology satisfies | a **pin** (`pinned`, with `why`) | `locked`, `hard dependency` |
+| A technology a target names instead of a capability (`postgres`, `redis`) | **technology** (`TECHNOLOGY_NEED`); `target_infra` accepts need ids and technologies | `vendor`, `provider` (that is an AI model vendor) |
+| What a registry record is, and what adopting it means | **entity kind** (`kind`, `ENTITY_KINDS`, `ADOPTION_SEMANTICS` in `pattern-library/schema.ts`): `pattern` (build it), `principle` (apply it), `workflow` (perform it) | `type`, `category` (that is navigation), "pattern" for a record that is a principle or workflow; implementation inventories, documentation views and showcases are not kinds — they are refs and evidence of a pattern |
+| How one registry record relates to another | a **relationship**, one of four types (`RELATIONSHIP_TYPES`, `RELATIONSHIP_SEMANTICS` in `pattern-library/pattern-graph.ts`), each `{id, why}`: **builds on** (`builds_on`: a foundation that must be available; the target's own equivalent satisfies it), **composes** (`composes`: a **constituent** of the solution), **specializes** (`specializes`: a narrower realization that inherits its **generalization**'s invariants and applicable knowledge, never a second step), **references** (`references`: planning-neutral context). Builds on, composes and specializes are the **adoption relationships** (`ADOPTION_RELATIONSHIPS`); their inverses — built on by, part of, specialized by, referenced by — are derived, never authored | `depends_on`, `dependency` for a pattern edge (that is an infrastructure service), `requires`, `related`, `uses` |
+| How necessary a constituent is | **constituent level**: `required` (always part of it), `conditional` (must be adopted when its `when` holds), `optional` (an enhancement that may be omitted even when its `when` holds); a condition's state is `satisfied`, `unsatisfied` or `unknown` and only the caller settles it | `soft`, `recommended`, `nice to have`; treating optional as conditional |
+| Which decision a condition is | a **condition id**, named for the declaration that states it: `<whole>/composes/<part>` (`compositionCondition`) or `<declarer>/needs/<need>` (`needCondition`) in `pattern-library/pattern-graph.ts`; decisions are keyed by it (`ConditionDecisions`). A condition's **state** (`satisfied`/`unsatisfied`/open) is apart from **selection** (`select`: the caller adopts an optional part) | keying a decision by the constituent id; `enabled`, `on`, `toggle`; treating "satisfied" as "selected" |
+| The three stages that turn a request into a plan | the **planner** (`pattern-library/planner.ts`): **discovery** (`discover`: candidates with **evidence** `name`/`capability`/`overlap`/`keyword`/`text`/`semantic`, ranked by `rankCandidates`), **selection** (`select`: `selected`, `ambiguous`, `insufficient` — candidates but no ownership evidence — or `unmatched`), **assembly** (`assemble`: the plan from the shared graph) | `matcher`, `resolver`, `ranker` for the whole; "retrieval" (that is the RAG pipeline) |
+| Phrases that name the same engineering concept, used to widen discovery | a **technical synonym** (group in `pattern-library/synonyms.json`; `synonymsOf` in `search.ts`) — discovery evidence, never ownership; a merely related term is a **keyword** (contextual term), not a synonym | `alias` (ids are never aliased), `thesaurus` |
+| Pattern discovery by meaning (embedding similarity) | the **semantic lane** (`pattern-library/semantic-index.ts`: a regenerable **semantic index** bound to a registry digest and a model) — evidence for candidates, never a second registry | `vector registry`, `semantic registry` |
+| What could show a registry record works, and what it covers (POE Slice 5) | **pattern evidence** (authored `evidence[]` per record as `RegEvidence`; `PatternEvidence` once its record is attached; `PATTERN_EVIDENCE_KINDS` in `pattern-library/evidence/evidence-model.ts`) with its **scope** (`covers`: invariant keys, fully or `partial`, and `claims`); the **invariant key** (`<record>#<key>`) is an invariant's stable id; a reviewed **combined** group (`invariants[].combined`) is the only way several checks together verify one invariant; a check's runner is its **lane** (`vitest`, `bun` for a unit test with `runner: "bun"`, `playwright`, `live`, `review`); a lane's **run report** (`RunReport`, `running` then `finished`, one run id) is what `patterns:evidence` records, bound to the **execution snapshot** taken before the run | `test reference` for the whole; `EvidenceKind`/`EVIDENCE_KINDS` (Architecture Engineering's, a different vocabulary) |
+| One investigation surface over one record, for humans and agents (POE Slice 6) | the **Pattern Explorer** (`pattern-library/pattern-explorer.ts` `explorePatterns`, the `explore_patterns` tool, its MCP App View, the route `/docs/pattern-library/explorer`); its five **perspectives** (`EXPLORER_PERSPECTIVES` in `explorer-vocabulary.ts`: taxonomy, composition, dependencies, evidence, adoption); a page's **patterns shown here** (`patternsShownAt`, derived from showcase evidence) | `dependency explorer`, `ontology browser`, `view` for a perspective in prose (the tool argument is `view`) |
+| The generated record of what a check run actually reported | the **verification ledger** (`VerificationLedger`, `pattern-library/evidence/verification-ledger.json`, written by `bun run patterns:evidence` from the validate run's report and by `bun run patterns:live`); each **observation** (`LedgerObservation`, one per evidence and lane) carries a **content identity** (hash of the bounded file set and package versions it ran against), the covered invariants' text digests and the **observed** environment; what every reader sees is the **verification projection** (`VerificationProjection`, `verification-projection.json`, attached as `Registry.verification`) | `attestation`, `verifiedSha`, `verification.json` |
+| A record's maturity computed from applicable evidence | **derived maturity** (`deriveMaturity`, `DERIVED_MATURITIES`: `planned`/`implemented`/`demonstrated`/`proven`); verification **health** (`HEALTH_STATES`: failed, incomplete, expected-failure, skipped, stale, not-run, unavailable, missing-file, invalid-observation, unverified-showcase, unscoped) is reported beside it, never folded in; an invariant's **status** is verified, partial, unverified or failing; what the derivation decided about one evidence is its **evidence decision** (`EvidenceDecision`, `EVIDENCE_DECISIONS`: `verifies`, `partially-verifies`, `supports-claims`, `demonstrates`, `unscoped`, or the health state that kept it from counting; worded by `EVIDENCE_DECISION_TEXT`), serialized by the projection, never reconstructed by a reader | `status`, `score`, a hand-set `maturity`; `applicable` as a reader's own reconstruction; a check "verified" (a check verifies, an invariant is verified) |
+| How a historical telemetry subject relates to today's registry | its **lineage** (`historicalLineage`, `attributeUsage` in `pattern-library/reconciliation/lineage.ts`): `current`, `renamed`, `merged`, `split` (ambiguous), `retired`, `not-a-pattern`, `unknown` — analytics only | `alias`, `redirect`, `compat map` (no tool resolves an id through it) |
+| A convention or principle that applies to records by scope instead of by edge | an **assumption** (`assumptions[]` on the registry root: `{id, applies_to: {ids?, categories?, code_under?}, why}`; `Assumes` for a platform convention, `Applies` for a principle) — never unconditional (D-05), never a step | `baseline`, a `depends_on` edge to the platform core, "always required" |
+| The graph view every reader asks | the **pattern graph** (`patternGraph`, `graphOf` in `pattern-library/pattern-graph.ts`); what adopting records takes is an **adoption** (`adopt()`: steps, reasons, open constituents, generalizations, assumptions, needs) | `walker`, `topoSort` per reader, `adoptionNeeds` |
+| A registry record's identifier | the concept's name in kebab-case — never the taxonomy location (no category prefix) or a product name; renamed without aliases, every change in `pattern-library/reconciliation/manifest.json` | `architecture-…`, `ui-…`, `databases-…` prefixes, old ids kept as redirects |
+| The registry's content identity | **registry digest** (`registryDigest`, `pattern-library/registry-digest.ts`); the schema shape is the registry **format** (`REGISTRY_FORMAT`) | registry `version` (a hand-bumped string that never moved with the content) |
 | The person who runs a deployment: Impressum provider, GDPR controller, DSA contact point | `siteOperator` (`#lib/server/legal`) | hard-coded identities on each legal page |
 | The placeholder controller the privacy showcase renders instead of a real identity | `templateController` (`#lib/showcases/privacy`) | — |
 | A job execution | `run` (owned by `jobs/`) | — |
@@ -30,7 +53,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Which corpus a chunk came from | `RetrievalCorpus` | `RetrievalLayer` |
 | Which build emitted a telemetry sample | `TelemetryOrigin` | `TelemetryLane` |
 | Anonymous vs authenticated analytics | `lane` | — |
-| A step-by-step pattern for real work, published as a tutorial at `/workflows/<slug>` | `workflow` (`WorkflowCard`, `#lib/workflows/catalog.ts`; tutorial bodies at `content/workflows/<category>/<slug>/<locale>.md`; i18n prefix `workflow_`), its downloadable example job folder `starter folder` (`buildStarterFolder`, `<slug>/starter/<locale>/`) and its hub section `workflow category` (`WorkflowCategoryId`: `office`, …) | a `showcase` (that is a live feature demo), `recipe` (that is the PIM transform recipe) |
+| A step-by-step pattern for real work, published as a tutorial at `/workflows/<slug>` | a **workflow page** (`WorkflowCard`, `#lib/workflows/catalog.ts`; tutorial bodies at `content/workflows/<category>/<slug>/<locale>.md`; i18n prefix `workflow_`), its downloadable example job folder `starter folder` (`buildStarterFolder`, `<slug>/starter/<locale>/`) and its hub section `workflow category` (`WorkflowCategoryId`: `office`, …). Not a registry record: a **workflow record** is a registry record of `kind: workflow` (a reusable procedure, e.g. `pim-sheet-transform`); bare `workflow` is fine where only one can be meant | a `showcase` (that is a live feature demo), `recipe` (that is the PIM transform recipe), calling a page a record or a record a page |
+| Which registry records a workflow page applies (POE Slice 7) | its **pattern references** (`WORKFLOW_PATTERNS` in `#lib/server/workflows/pattern-references.ts`), in the registry's relationship meanings (`builds_on` foundation, `composes` part of the procedure at a level, `references` context); the derived reverse is **applied by** (`workflowsApplying`, the explorer's `dependencies.appliedBy`, a pattern page's "Applied by workflows") | `uses`, `related patterns`, a hand-kept reverse map |
 | The brand-name pre-screen | `name check` (`server/name-check/`, `/showcases/name-check`, `/api/name-check`, `showcase_name_check_*`) | `clearance`, `brand search`, `viability` |
 | One upstream the name check asks | `NameSource` (`name-check/sources/*.ts`) | `adapter` (that is `*.adapter.ts`), bare `source` |
 | What a live name source's search reads that can change its answer — the result cache's key | `searchInputs` on `LiveNameSource` | `cacheIdentity` (`identity` is the assistant's), `fingerprint`, `derivation key` (that one is stored beside a derived output) |
@@ -56,7 +80,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Which recorded report Gate 2 approves | `report revision` (`report_revision`, bumped per report) | `version` (that is the app version) |
 | A report claim that rules a normal release out | `release blocker` (`releaseBlockers`, refusal `not_releasable`) | `gate failure` (the gate is the ship's) |
 | The submitter's opt-in diagnostics | `technical context` (`FeedbackTechnicalContext`, `includeContext`) | `metadata`, `telemetry`, `diagnostics` |
-| Which engine a retrieval step belongs to | `engine` (`RetrievalEngine`) | the step's `path` field |
+| Which retriever produced a retrieval step's results | `RetrieverId` (`tier-1` · `tier-2` · `tier-3`, `types/retrieval-trace.ts`) | `engine`, `RetrievalEngine` (named here, never built; R-10), the step's `path` field |
 | The panel workspace | `desk` → `dock` → `workspace` → `panel` | `workbench` |
 | Per-user personalization storage | pgSchema `personalization` | pgSchema `app` |
 | A Neon branch-operation row | `dbops.operation` | `dbops.run` |
@@ -114,7 +138,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Round trips one operation may make | `QueryBudget` (`db/query-budget.ts`) | `QueryLimit`, `QueryQuota` |
 | One adverse condition, measured | `scenario` (`perf/scenarios.ts`) | `benchmark`, `case`, `situation` |
 | Where each system runs | `LocalityRow` (`perf/locality.ts`) | `RegionMap`, `DeploymentMap` |
-| A separately deployed process the app calls over HTTP | `external service` — first-party or a vendor's; the reference is `services/runtime-lab`, shown at `/showcases/external-service`, recorded as `architecture-external-service` | `sidecar` (the JSONB i18n column), `microservice`, `upstream` as a type, `dependency` (infrastructure we run on) |
+| A separately deployed process the app calls over HTTP | `external service` — first-party or a vendor's; the reference is `services/runtime-lab`, shown at `/showcases/external-service`, recorded as `external-service-runtime` | `sidecar` (the JSONB i18n column), `microservice`, `upstream` as a type, `dependency` (infrastructure we run on) |
 | The deployed reference external service | `runtime lab` (`services/runtime-lab`, binary and compose service `runtime-lab`, Render `v10r-runtime-lab`) — named for its role, a second runtime v10r runs and measures; the domain it evaluates is order-lifecycle rules (`order.rs`). The *External Service Lab* is the showcase page that calls it | `order-rules` (that names the domain it evaluates, not the deployable), `sidecar` |
 | One named, server-configured place an external service is reached | `service target` (`ServiceTargetId` = `local` · `remote`; `ResolvedServiceTarget` with `setup` = `configured` · `unconfigured` · `misconfigured`) | `environment` (`$app/env`, GitHub environments), `endpoint`, `host` |
 | How one external-service call ended | `ServiceCallOutcome` = `ok` · a `ServiceFailureKind` · `unconfigured` · `misconfigured` (nothing sent) | `status` (that is the service's `/v1/status`), `health`, `error` |
@@ -125,7 +149,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Release → contract digest, append-only | **contract release record** (`services/runtime-lab/contract-releases.json`, `releaseRecordProblems`) | `changelog`, `version history`, `lockfile` |
 | How a running service's contract relates to the app's | **contract skew** (`ContractSkew` = `none` · `service_ahead` · `service_behind` · `breaking` · `unknown`; `contractSkew()`) — a diagnosis, never a gate | `compatibility check`, `version mismatch`, `drift` (that is the build-time mirror check, `contractDrift()`) |
 | The service credential being rotated out, still accepted | `SERVICE_TOKEN_PREVIOUS` — the key ring's `_PREVIOUS` convention | `SERVICE_TOKEN_NEXT`, `OLD_TOKEN` |
-| The top-level workspace for engineering a system before building it | **Studio** (`/studio`, `#lib/studio/catalog.ts`); its sections are **Studio areas** (`StudioArea`), each with **modes** (`StudioMode`) | `tools`, `lab` (that is a measured experiment), `workbench` |
+| The top-level area for engineering a system before building it | **Studio** (`/studio`, `#lib/studio/catalog.ts`); its sections are **Studio areas** (`StudioArea`), each with **modes** (`StudioMode`) | `tools`, `lab` (that is a measured experiment), `workbench` |
 | The first Studio area: the decision discipline for where work runs, how parts talk, where data lives and how it ships | **Architecture Engineering** (`pattern-library/architecture-engineering/`, `/studio/architecture`, registry `architecture-engineering`) | `architecture advisor`, `architecture AI` |
 | One versioned architectural decision with its alternatives, ordered rules and evidence | **decision record** (`ArchitectureDecision`, catalogue `decisions.json`, `DECISION_CATALOG`) — after ADR/MADR | `ADR` in code, `policy`, `strategy` |
 | The facts a recommendation is computed from | **workload profile** (`WorkloadProfile`, factors `WORKLOAD_FACTORS`, value `unknown` = not known); a named one is a **workload example** (`WORKLOAD_EXAMPLES`) | `scenario` (that is `perf/scenarios.ts`), `preset` (the runtime lab's request bodies), `requirements` |
@@ -189,15 +213,31 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What an edge of the turn graph stands for | `TurnGraphEdgeKind`: `containment` (where a record sits) vs. the data-flow kinds `inclusion` · `request` · `execution` · `result` · `citation` | `link`, `relation` on its own, `invocation` |
 | A turn-graph node drawn with its visible members inside it | `group` (`TurnGraphLayout.groups`, `TurnGraphGroupNode`; a card's `variant`: `card` · `header` · `row`) | `frame` (a stream frame), `container`, `cluster` |
 | Where a turn-graph edge travels so it crosses no card | `gutter` (the space between two columns), `track` (one vertical run in a gutter), `rail` (a column's shared line for its own edges), `detour` (the run beneath the columns) — `routeEdges`, `EdgeRoute` | `lane` (retrieval and analytics own it), `channel`, `bus` in code |
-| A page that shows the Vely thread in place of the dock | `embedded host` (`chatbotSession.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
+| A page that shows the Vely thread in place of the dock | `embedded host` (`chatbotConversation.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
 | The conversation projection the dock and the embedded host share | `ChatThread` (`composites/chatbot/ChatThread.svelte`) — the dock around it stays `Chatbot` | `ChatView`, `MessageList` |
 | The inspector tracking the thread's newest turn | `follow` (`TurnInspectorState.follow`, `followLatest()`, `observeThread()`) | `auto-select`, `live mode`, `sync` |
 | Where the live turn stands on the inspector | `InspectorStatus`: `recorded` · `idle` · `streaming` · `loading` · `ready` · `error` | `state` (the rune), `phase` (the panel's) |
 | The tool calls whose results a provider request carried | `toolResultIds` (`ModelCallRequest`) — absent means not recorded, empty means none | `historyCount` as a proxy, `toolResults` |
 | A chunk's place in its document, as a turn records it | `chunkPlace()` (`ai/capabilities/chunk-place.ts`): `parentId` · `level` (`ChunkLevel`) · `position` · `contentHash` · `path`; `retriever` (`RetrieverId`) per item, `retrievers` per source | `ancestry`, `depth` (a number), `tiers` on the source, `lineage` |
 | The deterministic, ingest-built map of one collection's corpus — what it covers, without loading it | `corpus map` (`retrieval.corpus_map`, `getCorpusMap` / `countCorpusMaps` in `db/retrieval/queries.ts`; the chatbot's is the `project-map` capability, injected as `<project-overview>`) | `llmwiki` (the LLM-compiled pointer layer, retired 2026-09-12 — it had no writer and every fresh user's wiki was empty), `llmwiki_page`, `overview page`, `LlmwikiPage`, `loadOverview`, `get_llmwiki_pages`, `get_source_chunks` |
-| Capability nested by meaning and revealed as intent becomes specific — on one page, and across a user's journey — plus the structure it recommends and the method that reviews for it | `Explosive Discovery` (the principle: `docs/foundation/explosive-discovery.md`; the review method: `docs/blueprint/design/explosive-discovery.md`, registry `ui-explosive-discovery`); `Nested Depth` (the structure: directions that narrow intent, detail on entry) | `Progressive Revelation`, `ProgRev`, `progressive-revelation` (the planned journey-stage feature — absorbed 2026-09-20 as the journey axis of Explosive Discovery; the blueprint with its unbuilt schema was deleted). `progressive disclosure` is not retired: it stays the design *intent*, principle 3 in `design/README.md` |
-| A card whose actions rest neutral and take their colour when the user engages it (hover, focus, touch tap), with depth opened only on purpose | `Latent Cards` (the pattern: `docs/blueprint/design/latent-cards.md`, registry `ui-latent-cards`); `LatentCard` (`composites/latent-card/`); the card is `engaged`, its actions `latent` at rest; a touch tap `pins` it (`data-pinned`, `nextPinned`); on touch the card nearest the screen's center is `centered` (`data-centered`, `pickCenteredCard`, `trackCenterEngagement`); levels: card · latent actions · `depth` | `hover card` (a preview popover, another component), `reveal`, `awake`, `active` (the selected-item word), `disabled` for a resting action |
+| Taking a retrieval document out of retrieval: tombstone, chunks deleted, graph cleanup owed — one door for every caller; terminal (a retired document never becomes live and its id is never reused) | `retire` (`retireDocuments`, `retireDocumentAsAdmin` in `retrieval/retirement.ts`; the row step is `retireDocumentRows`); for a whole account the `withdrawal fence` (`withdrawOwnerDocuments`, account erasure's first stage) | `deleteDocument` (it left the graph behind), `remove from index` as a function name |
+| What a retrieval document's Neo4j mirror is known to be | `graph mirror` (`retrieval.document.graph_mirror`: `skipped` · `writing` · `written` · `failed` · `pending_removal` · `removed`; null = legacy, recorded before the column: unknown, treated as possibly mirrored) | `graph status`, `sync state`, `outbox` (there is none: the obligation is this column) |
+| The right to write one document's graph for one write phase, held for a bounded time | `write lease` (`graph_write_lease_until`, taken by `claimGraphWrite`, only on a live document in `writing`) | `lock` (nothing is locked), `reservation` |
+| The counter that makes a cleanup observation stale once a write is claimed or recorded | `graph generation` (`graph_generation`; `closeGraphCleanup(id, generation)` closes only at the observed one) | `version` (the document's content revision is something else), `epoch` |
+| The documents whose graph facts a reader may see: live, published, of a graph corpus, each with its owner | `live graph documents` (`liveGraphDocuments` in `retrieval/graph-views.ts`, `LiveGraphDocuments`, the `$live` parameter of every graph read) | `retired` list (`listGraphRetiredDocumentIds`, retired in the Stage 8A corrections: a deny-list let facts without provenance, and writes landing after cleanup, through) |
+| Account erasure that stopped before the account row was deleted | `ErasureIncompleteError` (`privacy/mutations.ts`, `stage`: graph_unreachable · graph_unconfigured · write_in_flight · objects; 503) | `GraphErasureUnavailableError` (it claimed nothing was deleted, which a stop after the fence cannot promise) |
+| A gated tool's request for a human decision, made by server code | `approval request`, issued with `issueApprovalRequest` and read by `approvalRequestOf` (`ai/proposals/approval-issue.ts`, `approval-boundary.ts`) | recognising it by its `requiresApproval` shape (`isApprovalSentinel`, retired in Stage 8A) |
+| What a credential looks like, for redaction and refusal | `credential shapes` (`#lib/security/credential-shapes.ts`: `CREDENTIAL_SHAPES`, `OPAQUE_SECRET_RUN`, `containsCredential`, `redactCredentials`) | private per-module lists (`CREDENTIAL_RE`, `CREDENTIAL_PATTERNS`, `SECRET_PATTERNS`) |
+| Comparing a presented secret with a configured one | `secretsEqual` (`security/secret-compare.ts`) | `safeEqual`, `constantTimeEqual` (length-branching copies) |
+| What a user reference on a row means (Stage 8B persistence roles) | `owner` (`user_id`: whose row it is; cascades with the account) · `author` (`author_id`, `uploader_id`: who wrote or supplied it) · `acting principal` (`actor_id`: who performed a recorded act) · `grantor` (`granted_by`) · `administrator` (`revoked_by`, `resolved_by`, `approved_by`, `hidden_by`, `updated_by`, `reviewed_by`: who decided) · `authorization subject` (`auth.grant.user_id`: whom a grant is about). The map: `pattern-ontology-engineering/stage-8b.md` §2 | `user` for all six, `owner` for an author |
+| Who is answerable for a historical act when the reference may be gone | `actor attribution` (`auth.actor_attribution`: `known` · `system` · `erased` · `unknown`; a `<role>_attribution` column beside each nullable RESTRICT actor reference, tied to it by a CHECK; `actor-attribution.ts`) | `deleted user`, `ghost user`, a tombstone or synthetic principal, reassignment to an admin |
+| What Drizzle cannot declare but every database gets (triggers) | `schema supplements` (`src/lib/server/db/supplements.sql`, applied by `db:supplements`, the PGlite setup and migration M7) | `extra migrations`, `post-push SQL` |
+| A table whose rows are never rewritten once written | `append-only` (`admin.enforce_append_only()` trigger; per-table exemptions: a column that may change, or `col:erase`, which may only become NULL) | `immutable` as a column or table name, `audit` for non-audit tables |
+| A `*_id` column deliberately without a foreign key | `soft reference` (`softReferences` in `db/soft-references.ts`: `soft` · `discriminated` · `catalog` · `external` · `minted`; gated) | `loose FK`, `weak reference` |
+| How a table's rows end when they are not scheduled for retention | `table ending` (`tableEndings` in `retention/coverage.ts`: cascade-bound, kept by design, or owner-deleted; gated with the retention schedule) | `retention exception` |
+| The digest of the authored registry a snapshot or a call was served from | `registry digest` (`mcp.call_log.registry_digest`, `registryDigest` on the excerpt snapshot, `SNAPSHOT_MATCHES_REGISTRY`) | `registry_version`, `registryVersion` (renamed in Stage 8B, R-10; Desk's unrelated `registryVersion` counters keep their name) |
+| Capability nested by meaning and revealed as intent becomes specific — on one page, and across a user's journey — plus the structure it recommends and the method that reviews for it | `Explosive Discovery` (the principle: `docs/foundation/explosive-discovery.md`; the review method: `docs/blueprint/design/explosive-discovery.md`, registry `explosive-discovery`); `Nested Depth` (the structure: directions that narrow intent, detail on entry) | `Progressive Revelation`, `ProgRev`, `progressive-revelation` (the planned journey-stage feature — absorbed 2026-09-20 as the journey axis of Explosive Discovery; the blueprint with its unbuilt schema was deleted). `progressive disclosure` is not retired: it stays the design *intent*, principle 3 in `design/README.md` |
+| A card whose actions rest neutral and take their colour when the user engages it (hover, focus, touch tap), with depth opened only on purpose | `Latent Cards` (the pattern: `docs/blueprint/design/latent-cards.md`, registry `latent-cards`); `LatentCard` (`composites/latent-card/`); the card is `engaged`, its actions `latent` at rest; a touch tap `pins` it (`data-pinned`, `nextPinned`); on touch the card nearest the screen's center is `centered` (`data-centered`, `pickCenteredCard`, `trackCenterEngagement`); levels: card · latent actions · `depth` | `hover card` (a preview popover, another component), `reveal`, `awake`, `active` (the selected-item word), `disabled` for a resting action |
 | Work kept only on this device that a sign-out would erase (today: undelivered spreadsheet and record drafts) | `unsaved work` (`UnsavedWork`, `#lib/state/unsaved-work.ts`; drained → confirmed → discarded) | — |
 | A record whose labelled, typed facts its user defines at runtime, the definitions stored beside the values | `self-describing record` (`AttributeRecord`, `#lib/dynamic-attributes/`); the pattern is **Dynamic Attributes**; on the desk the file type `record` (`desk.record`, Drizzle `deskRecord`, ids `rcd_`) | `custom fields`, `properties`, `metadata`, `entity`, `record` for the Drizzle export (collides with TS `Record` and Valibot `v.record`) |
 | One labelled, typed value of a self-describing record | `attribute` (`Attribute`: `id` `att_…`, `label`, `kind`, `value`, `config`, `previous`); identity is the id, the label is display text | `field` (forms' and Drizzle's word), `property`, `key` |
@@ -226,7 +266,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Making a 3D asset programmatically from a structured request | `asset production` (`#lib/asset-production/`, `#lib/server/asset-production/`; i18n prefix `showcase_3d_produce_`) — always qualified | bare `production` (the deployed environment, and `NODE_ENV`), `fabrication` (physical manufacturing), `render` (drawing a frame) |
 | The one validated description of an object to produce | `AssetRequest` (`assetRequestSchema`, discriminated by `generator`) | `job` (that is the run's record), `spec`, `order`, `prompt` |
 | Code that turns bounded parameters into a mesh | `AssetGenerator` (`ASSET_GENERATORS`, `structuralRingGenerator`) | `builder` (`MeshBuilder` accumulates one primitive), `template`, `recipe` (the PIM transform recipe) |
-| What runs the stages of one request | `AssetProductionEngine` (`proceduralEngine`, id `procedural-ts`); its result is an `EngineRun` | bare `engine` (the retrieval step's `RetrievalEngine`), `pipeline` on its own, `exporter` |
+| What runs the stages of one request | `AssetProductionEngine` (`proceduralEngine`, id `procedural-ts`); its result is an `EngineRun` | bare `engine`, `pipeline` on its own, `exporter` |
 | Where an engine run executes | `AssetExecutionEnvironment` (`in-process`, `isolated-process`) — always qualified | bare `environment` (the image-based light of a scene; `.env`), `runner` (the job runner), `sandbox` |
 | One run of one request, with its status machine | `AssetJob` (`queued` → `running` → terminal; `moveAssetJob`) | `task`, `run` alone (a job execution in `jobs/`) |
 | What a job hands back and keeps beside its GLB | `AssetReport` (output, derivation, inspection, diagnostics, measurements, provenance) | `manifest` (the wasm build manifest), `result`, `metadata` alone |
@@ -253,8 +293,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The per-turn cap on external MCP calls | `PeerCallBudget` (`createPeerCallBudget`) | `QueryBudget` (operations), `budgets.json` (metrics) |
 | The model-facing identity of a peer tool, unique across all peers and the manifest | `peer tool name` (`peerToolName`, a pure function of peer id + remote name; `projectPeerCatalogue` withholds collisions as `name_collision` / `name_reserved`) | `alias`, `qualified name`, `toolId` |
 | What one external call sends out, and the check before it is sent | `disclosure` (`PeerCallDisclosure`, `preparePeerArguments`, `PeerDisclosurePolicy`; `sends: 'tool_arguments_only'`) | `egress` on its own (the address policy's word), `payload`, `context` |
-| A human's approval of exactly one external call (peer, endpoint, tool, fingerprint, arguments hash, user, permission digest, expiry) | `peer call approval` (`PeerCallApproval`, `createPeerCallApproval`); its execution-time check is `verifyApprovedPeerCall`, its refusal a `PeerCallRefusal` | `McpCallApproval` (`McpCallLog` is the server side's), `grant` (that is `auth.grant`), `consent` |
-| The durable outcome of one approved external call | `peer call receipt` (`PeerCallReceipt`: `outcome` `succeeded` · `failed` · `unknown` · `refused`, `delivery` `sent` · `not_sent` · `possibly_sent`; `executeApprovedPeerCall`, `PeerCallReceiptStore`) | `step receipt` (the desk proposal's), `result` (`PeerCallResult` is the wrapped answer inside it) |
+| The terms one approved external call must still meet at execution (peer, endpoint, tool, fingerprint, permission digest, arguments hash) | `peer call terms` (`PeerCallTerms`, drafted by `draftPeerCall`; re-checked by `callApprovedPeerTool`, its refusal a `PeerCallRefusal` with a `PeerCallReason`). Who approves and until when is the proposal's | `PeerCallApproval` (retired: approval is the proposal's, not the peer module's), `grant` (that is `auth.grant`), `consent` |
+| How one approved external call ended | `peer call settlement` (`PeerCallSettlement`: `outcome` `succeeded` · `failed` · `unknown` · `refused`, `delivery` `sent` · `not_sent` · `possibly_sent`); the durable record is the `agent_external_operation` row | `PeerCallReceipt`, `executeApprovedPeerCall` (retired with the in-memory receipt store), `step receipt` (the desk proposal's) |
 | Whether a peer tool's effect can be taken back, as the operator states it | `reversibility` (`PeerToolReversibility`: `reversible` · `compensatable` · `irreversible` · `unknown`, default `unknown`) | `recovery` (`ProposalStepRecovery` is the desk's undo mechanism), `undoable` |
 | An assistant action that leaves the deployment (an MCP peer tool call or an A2A delegation), approved once and executed at most once | `external operation` (`#lib/server/external-operations/`, `ExternalOperationRequest`, `ExternalOperationAdapter`, table `ai.agent_external_operation`); the per-protocol plug-in is its `adapter`, registered in `ExternalOperationAdapters` | `external call` as a type name, `remote action`, `integration` |
 | Taking an approved external operation for execution, and the mark written just before it may leave | `execution claim` (`claimExternalOperation`, `claim_token`) and `dispatch marker` (`markExternalDispatched`, status `dispatched`); a stale claim settled after the lease is `healed` (`healInterruptedExternalOperation`) | `lock`, `lease` as the row's name (the lease is the time bound), `retry` (there is none) |
@@ -273,7 +313,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The capability that mounts activated peer tools on a deskbot turn | `external-tools` (`externalTools`; one mounted tool is a `MountedPeerTool`) | `mcp-tools`, `peer-tools` (that is the MCP client module) |
 | An operator's exception for one private address + port | `private destination` (`PrivateDestination`, `isAllowedPrivateDestination`) | `trustedNetwork` (retired: a blanket bypass), `allowlist` alone |
 | Connecting to the address the egress check validated, keeping the name for TLS and `Host` | `pinned fetch` (`fetchPinned`, `resolvePinnedAddress`, `EgressRequestError.requestSent`) | `dispatcher`, `pinned agent` |
-| What a remote A2A agent's report is to v10r | `remote review claim` (`claimed` · `declined` · `refused`, always `verified: false`) with `RemoteFinding`s | `result`, `verdict`, `finding` alone (that is a local check's) |
+| What a remote A2A agent's report is to v10r | `remote review report` (`RemoteReviewReport`: `reported` · `declined` · `refused`, always `verified: false`) with `RemoteFinding`s | `result`, `verdict`, `finding` alone (that is a local check's) |
 | Refusing server-side requests to non-public addresses | `egress address policy` (`server/http/egress-address.ts`: `isNonPublicAddress`, `resolvePublicAddresses`) | per-domain `isBlockedAddress` copies |
 | The one secured outbound fetch to an operator-configured peer, shared by the MCP and A2A clients (admission by the protocol, header hygiene, pinned connect, no redirects, byte cap, abort) | `peer egress` (`server/http/peer-egress.ts`: `createPeerEgressFetch`, `PeerEgressProblem`; each protocol's wrapper keeps its name: `createMcpPeerFetch`, `createA2aPeerFetch`) | `secured transport` as a type name, `egress` alone (the address policy's word), `transport` (the SDKs own those) |
 | An operator-listed A2A peer the assistant may delegate to (id, label, origin, allowed A2A skills, credential by `A2A_PEER_SECRET_*`, private destinations, reversibility) | `A2A delegation peer` (`A2aDelegationPeer`, `delegationPeerProblems`, `delegationPeerPolicy`) | `remote agent`, `endpoint`, `integration` |
@@ -282,6 +322,15 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The ids a peer gave the remote work, kept beside the turn | `remote task` (`ExternalRemoteTask` on an external execution result; `RemoteTaskRecord` on `ToolExecutionRecord.remoteTask`) | `correlation id` as a type name, `trace id` (that is OTel's) |
 | The A2A external-operations adapter and the tool that proposes through it | `A2A delegation adapter` (`createA2aDelegationAdapter`), tool `delegate_architecture_review`, capability `agent-delegation`, its turn input `DelegationTurnContext` | `delegate tool`, `a2a tool` |
 | The page that shows every interop adapter with its evidence | `Agentic Interoperability Lab` (`/showcases/interop`, i18n `showcase_interop_*`); each section is `live` · `recorded` · `authored` | `playground`, `demo`, `sandbox` |
+| The locale-bare identity of a public thing (`doc:/docs/…`, `page:/workflows/…`, `pattern:<id>`) | `resource key` (`resourceKey`, `#lib/search/resource-key.ts`; column `retrieval.document.resource_key`). One locale's indexed copy is a `search record id`; where the source is read from is `source_uri` | `source_uri` as an identity, `doc id` for the key |
+| How a document's derivation actually went, apart from the inputs its key names | `derivation outcome` (`document_derivation_outcome`: `complete` · `degraded`; null = unknown) | `status` (that is the document lifecycle), `derived` for a degraded or failed run |
+| The scopes a user consented to when a plan was shown, frozen with the proposal | `consent scopes` (`consentScopes`, column `consent_scopes`) | `grantedScopes` (retired: a grant is `auth.grant`) |
+| How long one approval admits an external call | `approval span` (`approvalSpan: 'once'` on the disclosure) | `grant` (retired on the disclosure; stored disclosures keep the key they were shown under) |
+| Who a signed-in request acts as, for authority decisions | `actor role` (`ActorRole`: `admin` · `user`, `#lib/types/actor-role.ts`; derived once by `actorRole(locals)`) | `authCeiling` as a string, `audience` for the caller's role (that is the peer's admission rule) |
+| Why an AI request was refused before a model ran | `AI request refusal` (`AiRequestRefusal`) | `AiErrorKind` (that is how a turn that ran failed) |
+| The lifecycle door's answer to one proposal request, and why one was refused | `proposal answer` (`ProposalAnswer`), `proposal refusal` (`ProposalRefusal`), both in `#lib/types/ai-proposal.ts`; decided in `ai/proposals/lifecycle.ts` | `outcome` for a refusal (an outcome is what a run did) |
+| At most one run of a job at a time | `job claim` (`jobs.job_claim`, `claimJob`, `JOB_CLAIM_LEASE_MS`) | `lock`, `mutex` |
+| How long after its lease a Neo4j write may still land | `settle margin` (`GRAPH_WRITE_SETTLE_MS`, `retrieval-shared/graph-write-config.ts`; `graphWriteMayLand`) | `grace period`, treating an expired lease as proof no write remains |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 
@@ -328,6 +377,36 @@ Two of these deserve their reasoning spelled out, because the losing name looked
   held under a second name for a feature nobody built. One concept, one name: it is now the
   journey axis of `foundation/explosive-discovery.md`, and the gate catches the old word.
 
+## Frontend vocabulary
+
+Stage 8D (F-7, F-8, F-9, F-15, F-16). The frontend says what it is through these words; the
+state conventions behind them are in `docs/blueprint/state.md` ("State conventions").
+
+| Concept | Canonical name | Retired / not this |
+|---|---|---|
+| The frame every page renders inside: sidebar, navigation, user menu, global banners | **application shell** (`components/shell/`, `AppShell`) | `layout` (that is a SvelteKit `+layout` or `components/layout/`), `chrome`, `frame` |
+| One route's content | **page** (`+page.svelte`) | `view`, `screen` |
+| A titled part of a page, reachable by an anchor | **section** (`_sections/`, `NavSection`) | `block`, `panel` |
+| The HTML an MCP Apps host renders for a tool's results | **View** (`AppView`) — the only `view` | a page, a perspective, a Desk panel |
+| A Desk dock leaf | **panel** (`components/desk/panels/`) | any non-Desk component named `*Panel` in new code (name it for what it shows: `PartDetails`, `CustomizerControls`) |
+| One styled control or atom; the only layer that renders a native control | **primitive** (`components/primitives/`) | `atom`, `ui` |
+| Primitives composed into a reusable interaction with no feature knowledge | **composite** (`components/composites/`) | `molecule`, `widget` |
+| A component that knows one feature's data and rules | **feature component** (`3d/`, `viz/`, `style/`, route `_components/`) | `smart component`, `container` |
+| A user's authenticated login | `Session` — the only `session` in client code | a feature's live state |
+| The live Vely conversation (thread, phase, embedded host) | **chatbot conversation** (`chatbotConversation`, `state/chatbot-conversation.svelte.ts`). The pattern record keeps its id `chatbot-session` (registry ids cannot move) | `chatbotSession`, `chatbot-session.svelte.ts` |
+| The record an attribute editor has open, with its draft values | **open record** (`createOpenRecord`, `OpenRecord`, `composites/attributes/open-record.state.svelte.ts`) | `createRecordSession`, `RecordSession` (the Desk's own `record-session` file waits for D-14) |
+| One generative surface being rendered: its parsed tree, budget and actions | **rendered surface** (`createRenderedSurface`, `RenderedSurface`, `generative-surface/rendered-surface.state.svelte.ts`) | `createGenerativeSurfaceSession`, `GenerativeSurfaceSession` |
+| What a person typed into a form, kept in the browser until they submit | **form draft** (`createFormDraft`) | `unsaved work` |
+| Work kept only on this device that a sign-out would erase | **unsaved work** (`UnsavedWork`) | `draft` |
+| A device copy of a versioned document waiting to be saved | **document draft** (`document-drafts.ts`) | `unsaved work` (that is the sign-out view of it) |
+| The Studio model being edited, autosaved in this browser | **working copy** (`ArchitectureStudio`) | `draft` |
+| A named Studio model saved in this browser | **architecture draft** (`ArchitectureDraftEntry`, `architecture-drafts.ts`); exported to disk it is an `ArchitectureFile` | `saved model`, `project`, `workspace` |
+| The records an action applies to | **selection** (`createSelection`, `KeySelection`, `state/selection.svelte.ts`) — feature-owned, keys only | a global selection store |
+| The one record whose details are shown | **active item** (a single key the feature owns: `StudioSelection`, `activeIndex`) | `selected` for a single detail target |
+| Where the keyboard is | **focus** — the DOM owns it | `active` |
+| A section-level tab set that navigates | **section tabs** (`SectionTab`, `sectionTabActive`, `adminSectionTabs`, `accountSections` in `#lib/nav/`) | page-local tab arrays |
+| A generic container word | — | `workspace` outside the Desk (`desk` → `dock` → `workspace` → `panel`) |
+
 ## Words that carry a metaphor
 
 `lane`, `layer`, `surface`, `step`, `run` and `path` are cheap to reach for and expensive to
@@ -358,10 +437,13 @@ share. Each is spoken for:
   class.
 - **`tier`** — a rung in a graded scale: a pattern record's depth (`deep`/`light`) and a
   cache level (`local`/`shared`/`origin`). Not a synonym for layer, lane or surface.
-- **`capability`** — a shared word, one concept, three subjects, always qualified:
+- **`capability`** — a shared word, one concept, four subjects, always qualified:
   `ModelCapabilities` (what a **model** can do), the product capabilities under
-  `docs/stack/capabilities/`, and `AssistantCapability` (what an **assistant** can do — the
-  unit a profile is composed from, `ai/capabilities/`). A bare `Capability` is never right.
+  `docs/stack/capabilities/`, `AssistantCapability` (what an **assistant** can do — the
+  unit a profile is composed from, `ai/capabilities/`), and a pattern record's `capabilities`
+  (what a **pattern** enables — free discovery vocabulary, D-07). An **infrastructure need**
+  names a capability the *target* must run; it is the need, not a `capability` field. A bare
+  `Capability` is never right.
 - **`profile`** — the per-surface variant of a shared thing: an *assistant* profile
   (`AssistantProfile`, the top), the *retrieval* profile (which corpus and tiers a surface
   asks the shared kernel for) and the *location-awareness* profile (site- vs desk-awareness)
@@ -382,7 +464,7 @@ Three words, three jobs. The schema already follows this in most tables; new tab
 
 | Column | Means | Examples |
 |---|---|---|
-| `kind` | This row is a fundamentally different *shape* of thing | `auth.grant.kind`, `ai.agent_proposal_step.kind`, `dbops.operation.kind` |
+| `kind` | This row is a fundamentally different *shape* of thing | `auth.grant.kind`, `dbops.operation.kind` (not `ai.agent_proposal_step.kind`, which stores an outcome: ok · failed · conflict; a stored name that stays, P-9) |
 | `type` | A closed classification of an otherwise uniform row | `notifications.type`, `desk.file.type` |
 | `category` | Taxonomy or grouping, often user-visible | `analytics.bot_hits.category`, pattern-registry `category` |
 
@@ -509,6 +591,54 @@ Flagged by audit, examined, kept:
 - **Never name a Svelte prop `state`.** It collides with the `$state` rune and fails at
   compile time with `store_invalid_shape`. Use the thing's own name (`status`, `phase`,
   `layout`) — the collision is the only reason this generic word is off-limits.
+
+## Retired terms the gate enforces
+
+The one list `src/lib/naming.gate.test.ts` reads (Slice 7: it used to keep its own copy). Each
+term is matched case-sensitively on word boundaries in `src/`, `scripts/`, `mcp/`,
+`pattern-library/` and `docs/` (generated trees excepted); a match fails and prints the
+replacement. Add a row when a rename retires an identifier everywhere; a word retired only for one
+concept stays in its table's "Retired" column instead.
+
+This file names every term by definition, so it is the one standing exemption. Any other file
+that may keep a term is listed with its reason, and must still contain the term: an exemption for a
+file that no longer needs it fails as stale. The count below is checked too, so an exemption is
+never added in passing.
+
+Exemptions outside this file: **4**.
+
+| Retired term | Use instead | May also appear in | Why |
+|---|---|---|---|
+| `CLOUDFLARE_ACCOUNT_ID` | R2_ACCOUNT_ID | — | — |
+| `rag-shared` | retrieval-shared | — | — |
+| `nRAG` | retrieval | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
+| `RetrieverLane` | RetrieverId | — | — |
+| `TelemetryLane` | TelemetryOrigin | — | — |
+| `ProbeLane` | ProbeCorpus | — | — |
+| `RetrievalLayer` | RetrievalCorpus | — | — |
+| `PIPELINE_REGISTRY` | RetrievalStepId | — | — |
+| `NotificationProvider` | DeliveryChannel | — | — |
+| `Progressive Revelation` | Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis) | — | — |
+| `ProgRev` | Explosive Discovery (docs/foundation/explosive-discovery.md, journey axis) | — | — |
+| `progressive-revelation` | explosive-discovery (the foundation doc and its slug) | — | — |
+| `NotificationService` | sendNotification | — | — |
+| `workbench` | dock | — | — |
+| `conversation_step` | model_call | `docs/blueprint/ai/turn-trace.md` | the trace doc records the rename |
+| `conversationStep` | modelCall | — | — |
+| `assembleChatbotContext` | composeTurn | — | — |
+| `buildSystemPrompt` | composeTurn | — | — |
+| `createDeskTools` | the deskbot capabilities' tools() | — | — |
+| `buildRetrievalTools` | the chatbot capabilities' tools() | — | — |
+| `stepsForScopes` | profile.stepBudget | — | — |
+| `DESK_SYSTEM_PROMPT` | DESKBOT_PROFILE.identity | — | — |
+| `ContextProbeRequestSchema` | the turn inspector over GET /api/ai/conversations/[id]/turns/[messageId] | — | — |
+| `ProbeReport` | InspectedTurn | — | — |
+| `PROMPT_BLOCKS` | a turn's recorded blocks (TurnTrace.blocks) | `docs/blueprint/ai/turn-trace.md` | the design record says what replaced the mirror |
+| `liveTurnTrace` | TurnInspectorState.inspect | — | — |
+| `llmwiki` | corpus map (retrieval.corpus_map, the project-map capability) | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
+| `chatbotSession` | chatbotConversation | — | — |
+| `createGenerativeSurfaceSession` | createRenderedSurface | — | — |
+
 
 ## Before you add a name
 

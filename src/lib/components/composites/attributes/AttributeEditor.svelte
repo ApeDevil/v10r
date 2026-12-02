@@ -4,7 +4,7 @@ import { Button, Select } from '#lib/components/primitives/index.ts';
 import type { AttributeDiagnostic, AttributeEngine } from '#lib/dynamic-attributes/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import AttributeRow from './AttributeRow.svelte';
-import type { AttributeEditorState } from './attribute-editor.svelte.ts';
+import type { AttributeEditorState } from './attribute-editor.state.svelte.ts';
 import { type AttributeControls, coreAttributeControls } from './controls.ts';
 import { refusalMessage } from './presentation.ts';
 import { dropGap, gapToIndex } from './row-drop-target.ts';

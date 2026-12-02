@@ -133,7 +133,7 @@ code (`diagnostics.ts`):
 - `CompositionScene` — products, port markers (a larger invisible hit proxy for touch),
   conduit tubes (a `CurvePath` of straight runs with a quadratic fillet per corner, the old
   geometry disposed on rebuild), waypoint handles, and a translate-only `TransformControls`.
-- `CompositionEditor` (`composition-editor.svelte.ts`) — `$state.raw` document, selection,
+- `CompositionEditor` (`composition-editor.state.svelte.ts`) — `$state.raw` document, selection,
   an undo stack of snapshots (100, no redo), drag gestures that commit one undo step, dry-run
   coupling options, JSON import and export.
 

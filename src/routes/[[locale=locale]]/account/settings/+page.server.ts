@@ -6,12 +6,13 @@ import { userSettingsSchema } from '#lib/schemas/app/settings.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getOrCreatePreferences, updatePreferences } from '#lib/server/db/preferences/mutations.ts';
 import { updateDisplayName } from '#lib/server/db/user/index.ts';
-import { deleteUserData, SoleAdminBlockedError } from '#lib/server/privacy/index.ts';
+import { deleteUserData, ErasureIncompleteError } from '#lib/server/privacy/index.ts';
 import { AVATAR_ERROR_MESSAGES, removeAvatar, uploadAvatar, validateAvatar } from '#lib/server/store/avatar.ts';
+import { parseSidebarWidth, SIDEBAR_WIDTH } from '#lib/state/sidebar-width.ts';
 import type { Theme } from '#lib/types/db-enums.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, cookies }) => {
 	if (!locals.user) redirect(303, localizeHref('/auth/login'));
 
 	const prefs = await getOrCreatePreferences(locals.user.id);
@@ -24,7 +25,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			locale: prefs.locale as 'en' | 'es' | 'fr' | 'de' | 'ja',
 			timezone: prefs.timezone,
 			dateFormat: prefs.dateFormat as 'relative' | 'absolute' | 'iso',
-			sidebarWidth: prefs.sidebarWidth,
+			// What this device shows (the cookie owns the width); the account's copy only when unset.
+			sidebarWidth: parseSidebarWidth(cookies.get(SIDEBAR_WIDTH.cookie)) ?? prefs.sidebarWidth,
 			reduceMotion: prefs.reduceMotion,
 		},
 		valibot(userSettingsSchema),
@@ -62,7 +64,7 @@ export const actions: Actions = {
 		});
 
 		// Write sidebar width cookie for SSR flash prevention
-		cookies.set('sidebar-width', String(sidebarWidth), {
+		cookies.set(SIDEBAR_WIDTH.cookie, String(sidebarWidth), {
 			path: '/',
 			maxAge: 31536000,
 			sameSite: 'lax',
@@ -117,8 +119,7 @@ export const actions: Actions = {
 		try {
 			await deleteUserData(locals.user.id);
 		} catch (err) {
-			// Refusal, not failure — the account is intact and the message says how to unblock it.
-			if (err instanceof SoleAdminBlockedError) return fail(409, { error: err.message });
+			if (err instanceof ErasureIncompleteError) return fail(503, { error: err.message });
 			throw err;
 		}
 

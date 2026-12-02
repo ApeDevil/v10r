@@ -11,6 +11,17 @@
  * registry, checking doc publication, writing files — belongs to the script;
  * `RenderOpts.isPublishedDoc` injects the one predicate the renderers need.
  */
+
+import {
+	coverageSummary,
+	evidenceLines,
+	invariantLine,
+	maturityText,
+	PROVEN_MEANING,
+} from '#patterns/evidence/evidence-text.ts';
+import { needsSummary } from '#patterns/infrastructure-needs.ts';
+import { graphOf } from '#patterns/pattern-graph.ts';
+import { ADOPTION_SEMANTICS, maturityOf } from '#patterns/schema.ts';
 import { headingAnchors } from '../../docs/heading-anchors.server';
 import type { PatternRecord, Registry, RegRef } from './registry';
 
@@ -129,6 +140,17 @@ function readmeCodeCell(refs: RegRef[]): string {
 		.join(' · ');
 }
 
+/** Showcase evidence as the README index shows it: showcase routes, then app routes in parentheses. */
+function showcaseRefs(pattern: PatternRecord): RegRef[] {
+	return pattern.evidence
+		.filter((entry) => entry.kind === 'showcase')
+		.map((entry) => ({
+			path: entry.path,
+			kind: entry.appRoute ? 'approute' : 'route',
+			...(entry.note ? { note: entry.note } : {}),
+		}));
+}
+
 function readmeShowcaseCell(refs: RegRef[]): string {
 	const routes = refs.filter((ref) => ref.kind === 'route');
 	const approutes = refs.filter((ref) => ref.kind === 'approute');
@@ -140,17 +162,21 @@ function readmeShowcaseCell(refs: RegRef[]): string {
 	return '—';
 }
 
-function readmeRow(pattern: PatternRecord): string {
+function readmeRow(registry: Registry, pattern: PatternRecord): string {
 	const page = `${PATTERN_PAGES_DIR}/${pattern.id}.md`;
 	const title = pattern.tier === 'deep' ? `[**${pattern.title}**](${page})` : `[${pattern.title}](${page})`;
-	// Exception badge: only non-proven rows are marked, so the table stays quiet
-	// for the proven majority instead of growing a fifth column.
-	const badge = pattern.maturity === 'proven' ? '' : ` _(${pattern.maturity})_`;
+	// Exception badge: only non-pattern kinds and non-proven rows are marked, so the table stays
+	// quiet for the proven-pattern majority instead of growing a fifth column.
+	const marks = [
+		pattern.kind === 'pattern' ? '' : pattern.kind,
+		maturityOf(registry, pattern.id) === 'proven' ? '' : maturityOf(registry, pattern.id),
+	].filter((mark) => mark.length > 0);
+	const badge = marks.length > 0 ? ` _(${marks.join(', ')})_` : '';
 	// The index is the surface agents actually load (research: on-demand MCP lookups are
 	// rarely made), so the deep rows carry their headline contraindication inline.
 	const avoid =
 		pattern.tier === 'deep' && pattern.avoid_when.length > 0 ? `<br>_Avoid when:_ ${pattern.avoid_when[0]}` : '';
-	return `| ${title}${badge}${avoid} | ${readmeDocsCell(pattern.docs)} | ${readmeCodeCell(pattern.code)} | ${readmeShowcaseCell(pattern.showcases)} |`;
+	return `| ${title}${badge}${avoid} | ${readmeDocsCell(pattern.docs)} | ${readmeCodeCell(pattern.code)} | ${readmeShowcaseCell(showcaseRefs(pattern))} |`;
 }
 
 /** The full marker-delimited README region, markers included. */
@@ -161,8 +187,10 @@ export function renderReadmeIndex(registry: Registry): string {
 		'> rows pointing at docs, code, and proof. Showcase routes live on disk under',
 		'> `src/routes/[[locale=locale]]/(public)/showcases/` — append the route path shown. Routes in parentheses,',
 		'> like (`/admin/db`), mean there is no showcase; the pattern is live at that app route.',
-		'> Unmarked rows are **proven** (a linked test or showcase, verified at a recorded date); _(implemented)_',
-		'> means the code exists but no proof surface is linked yet, _(planned)_ that it is design-only.',
+		'> Every grade is **derived** from evidence, never hand-set (`pattern-library/evidence/verification-projection.json`):',
+		'> unmarked rows are **proven** — every declared invariant verified by applicable, current evidence (not mathematical',
+		'> proof); _(demonstrated)_ means current evidence shows it working without verifying every invariant; _(implemented)_',
+		'> that the code exists with no applicable evidence; _(planned)_ that it is design-only. Each page states its health.',
 		'> Each deep row ends with its headline *Avoid when* — the first reason not to adopt it; the page lists the rest.',
 		'',
 	);
@@ -178,7 +206,7 @@ export function renderReadmeIndex(registry: Registry): string {
 		if (patterns.length === 0) continue;
 		lines.push('', `### ${category.title}`, '', '| Pattern | Docs | Code | Showcase |', '|---|---|---|---|');
 		for (const pattern of patterns) {
-			lines.push(readmeRow(pattern));
+			lines.push(readmeRow(registry, pattern));
 		}
 	}
 	lines.push('', README_MARKER_END);
@@ -252,7 +280,12 @@ interface PatternLinkStyle {
 	docsLines(refs: RegRef[]): string;
 	proofLines(refs: RegRef[]): string;
 	dependencyHref(id: string): string;
+	/** The record in the Pattern Explorer (all five perspectives on the same registry). */
+	explorerHref(id: string): string;
 }
+
+/** The Pattern Explorer route, site-relative; `explorerHref` in `#lib/docs/repository-links` builds the same. */
+const EXPLORER_PATH = '/docs/pattern-library/explorer';
 
 /** The production site, where showcase routes are live for a reader outside the app. */
 const SITE_ORIGIN = 'https://www.v10r.dev';
@@ -278,6 +311,7 @@ export function renderPatternPage(pattern: PatternRecord, registry: Registry, op
 		docsLines: (refs) => pageDocsLines(refs, opts),
 		proofLines: pageProofLines,
 		dependencyHref: (id) => `/${PATTERN_PAGES_DIR}/${id}`,
+		explorerHref: (id) => `${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
 	};
 	return [
 		'---',
@@ -299,8 +333,8 @@ export function renderPatternPage(pattern: PatternRecord, registry: Registry, op
 /**
  * The same record as a portable reference file (an agent skill's `references/<id>.md`):
  * no docs frontmatter (it is not a docs page), source-host and production-site links only.
- * `dependencyHref` decides where a `depends_on` link goes — a sibling reference when the
- * dependency ships in the same agent skill, its GitHub page otherwise.
+ * `dependencyHref` decides where a relationship link goes — a sibling reference when the
+ * related record ships in the same agent skill, its GitHub page otherwise.
  */
 export function renderPatternReference(
 	pattern: PatternRecord,
@@ -308,13 +342,72 @@ export function renderPatternReference(
 	generatedNote: string,
 	dependencyHref: (id: string) => string,
 ): string {
-	const links: PatternLinkStyle = { docsLines: pageRefLines, proofLines: portableProofLines, dependencyHref };
+	const links: PatternLinkStyle = {
+		docsLines: pageRefLines,
+		proofLines: portableProofLines,
+		dependencyHref,
+		explorerHref: (id) => `${SITE_ORIGIN}${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
+	};
 	return [`# ${pattern.title}`, '', generatedNote, '', ...patternBody(pattern, registry, links)].join('\n');
+}
+
+/**
+ * A record's relationships with their rationale, then the derived inverses. Each label says what
+ * the relationship does to an adopter, so a reader never has to know the field names.
+ */
+function relationshipSections(
+	pattern: PatternRecord,
+	graph: ReturnType<typeof graphOf>,
+	link: (id: string) => string,
+): string[] {
+	const lines: string[] = [];
+	const block = (title: string, items: string[]) => {
+		if (items.length > 0) lines.push(`**${title}**`, '', items.join('\n'), '');
+	};
+	block(
+		'Builds on (must be available; the target’s own equivalent satisfies it)',
+		pattern.builds_on.map((entry) => `- ${link(entry.id)} — ${entry.why}`),
+	);
+	block(
+		'Composes (constituents of its solution)',
+		pattern.composes.map(
+			(entry) => `- ${link(entry.id)} — ${entry.level}${entry.when ? ` when ${entry.when}` : ''}: ${entry.why}`,
+		),
+	);
+	block(
+		'Specializes (its invariants hold here; it is never built twice)',
+		pattern.specializes ? [`- ${link(pattern.specializes.id)} — ${pattern.specializes.why}`] : [],
+	);
+	block(
+		'References (context only, never a step)',
+		pattern.references.map((entry) => `- ${link(entry.id)} — ${entry.why}`),
+	);
+	const assumptions = graph.assumptionsFor(pattern.id);
+	block(
+		'Applies (principles to review the work against)',
+		assumptions
+			.filter((entry) => graph.byId.get(entry.id)?.kind === 'principle')
+			.map((entry) => `- ${link(entry.id)} — ${entry.why}`),
+	);
+	block(
+		'Assumes (platform conventions in scope)',
+		assumptions
+			.filter((entry) => graph.byId.get(entry.id)?.kind !== 'principle')
+			.map((entry) => `- ${link(entry.id)} — ${entry.why}`),
+	);
+	const inverse = (type: 'builds_on' | 'composes' | 'specializes' | 'references') =>
+		graph.edgesTo(pattern.id, type).map((edge) => `- ${link(edge.from)}${edge.level ? ` (${edge.level})` : ''}`);
+	block('Part of', inverse('composes'));
+	block('Built on by', inverse('builds_on'));
+	block('Specialized by', inverse('specializes'));
+	block('Referenced by', inverse('references'));
+	return lines;
 }
 
 /** Light-tier notice through the record footer: every field the record carries, in page order. */
 function patternBody(pattern: PatternRecord, registry: Registry, links: PatternLinkStyle): string[] {
-	const byId = new Map(registry.patterns.map((entry) => [entry.id, entry]));
+	const graph = graphOf(registry);
+	const byId = graph.byId;
 	const sections: string[] = [];
 	if (pattern.tier === 'light') {
 		sections.push(
@@ -323,15 +416,26 @@ function patternBody(pattern: PatternRecord, registry: Registry, links: PatternL
 		);
 	}
 	sections.push(
-		`**Category:** ${categoryTitle(registry, pattern.category)} · **Tier:** ${pattern.tier} · **Maturity:** ${pattern.maturity}${pattern.verifiedAt ? ` (verified ${pattern.verifiedAt}${pattern.verifiedSha ? ` @ ${pattern.verifiedSha}` : ''})` : ''} · **Risk:** ${pattern.risk}`,
+		`**Kind:** ${pattern.kind} — ${ADOPTION_SEMANTICS[pattern.kind]}`,
+		'',
+		`**Category:** ${categoryTitle(registry, pattern.category)} · **Tier:** ${pattern.tier} · **Maturity (derived):** ${maturityText(registry, pattern.id)}${coverageSummary(registry, pattern) ? ` · ${coverageSummary(registry, pattern)}` : ''} · **Risk:** ${pattern.risk}`,
 		'',
 		pattern.summary,
 		'',
 		`**When to use:** ${pattern.when_to_use}`,
 		'',
 	);
-	if (pattern.requires.length > 0) {
-		sections.push(`**Requires:** ${pattern.requires.join(', ')}`, '');
+	if (pattern.capabilities.length > 0) {
+		sections.push(`**Capabilities:** ${pattern.capabilities.join(' · ')}`, '');
+	}
+	sections.push(
+		`[Explore its composition, dependencies, evidence and adoption plan](${links.explorerHref(pattern.id)})`,
+		'',
+	);
+	const link = (id: string) => `[${byId.get(id)?.title ?? id}](${links.dependencyHref(id)})`;
+	const needs = graph.needs(pattern.id);
+	if (needs.length > 0) {
+		sections.push(`**Needs:** ${needsSummary(needs, { condition: true })}`, '');
 	}
 	if (pattern.avoid_when.length > 0) {
 		sections.push('## Avoid when', '', bulletLines(pattern.avoid_when), '');
@@ -348,23 +452,43 @@ function patternBody(pattern: PatternRecord, registry: Registry, links: PatternL
 	if (pattern.code.length > 0) {
 		sections.push('', '## Code', '', pageRefLines(pattern.code));
 	}
-	if (pattern.tests.length > 0) {
-		sections.push('', '## Tests', '', pageRefLines(pattern.tests));
+	const checks = pattern.evidence.filter((entry) => entry.kind !== 'showcase');
+	if (checks.length > 0) {
+		sections.push(
+			'',
+			'## Evidence',
+			'',
+			`_What each check covers and its current result (generated ledger; ${PROVEN_MEANING})._`,
+			'',
+			evidenceLines(registry, { ...pattern, evidence: checks })
+				.map((line, index) => `${line} ${hostLinks(checks[index].path, false)}`)
+				.join('\n'),
+		);
 	}
-	if (pattern.showcases.length > 0) {
-		sections.push('', '## Proof', '', links.proofLines(pattern.showcases));
+	const showcases = showcaseRefs(pattern);
+	if (showcases.length > 0) {
+		sections.push('', '## Proof', '', links.proofLines(showcases));
+	}
+	const inherited = graph.inheritedInvariants(pattern.id);
+	if (pattern.tier === 'deep' || inherited.length > 0) {
+		sections.push('', '## Invariants', '');
+		if (pattern.invariants.length > 0) {
+			sections.push(pattern.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant)).join('\n'));
+		}
+		for (const entry of inherited) {
+			sections.push(
+				'',
+				`Inherited from ${link(entry.from)} (specializes); the status is this record's own verification:`,
+				'',
+				entry.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant, entry.from)).join('\n'),
+			);
+		}
 	}
 	if (pattern.tier === 'deep') {
-		sections.push('', '## Invariants', '', bulletLines(pattern.invariants));
 		sections.push('', '## Emulation notes', '', bulletLines(pattern.emulation_notes));
 	}
-	if (pattern.depends_on.length > 0) {
-		const deps = pattern.depends_on.map((dep) => {
-			const record = byId.get(dep);
-			return `- [${record?.title ?? dep}](${links.dependencyHref(dep)})`;
-		});
-		sections.push('', '## Depends on', '', deps.join('\n'));
-	}
+	const relationships = relationshipSections(pattern, graph, link);
+	if (relationships.length > 0) sections.push('', '## Relationships', '', ...relationships);
 	sections.push(
 		'',
 		'---',

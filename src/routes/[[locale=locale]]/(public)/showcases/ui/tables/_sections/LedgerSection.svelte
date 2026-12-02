@@ -63,23 +63,11 @@ let sorted = $derived.by(() => {
 						<TableHeader>
 							<TableRow hoverable={false}>
 								{#each columns as col}
-									<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}>
-										<button
-											class="sort-btn"
-											class:active={sortKey === col.key}
-											onclick={() => toggleSort(col.key)}
-										>
-											{col.label}
-											{#if sortKey === col.key}
-												{#if sortDir === 'asc'}
-													<span class="i-lucide-chevron-up sort-icon" ></span>
-												{:else}
-													<span class="i-lucide-chevron-down sort-icon" ></span>
-												{/if}
-											{:else}
-												<span class="i-lucide-chevrons-up-down sort-icon idle" ></span>
-											{/if}
-										</button>
+									<TableHeaderCell class={col.align === 'right' ? 'text-right' : ''}
+										sort={sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+										onsort={() => toggleSort(col.key)}
+									>
+										{col.label}
 									</TableHeaderCell>
 								{/each}
 							</TableRow>
@@ -138,45 +126,4 @@ let sorted = $derived.by(() => {
 		overflow-x: auto;
 	}
 
-	.sort-btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		background: none;
-		border: none;
-		padding: 0;
-		font: inherit;
-		color: inherit;
-		cursor: pointer;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.sort-btn:hover {
-		color: var(--color-primary);
-	}
-
-	.sort-btn:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-		border-radius: 2px;
-	}
-
-	.sort-icon {
-		width: 0.875rem;
-		height: 0.875rem;
-		flex-shrink: 0;
-	}
-
-	.sort-icon.idle {
-		opacity: 0.4;
-	}
-
-	.sort-btn:hover .sort-icon.idle {
-		opacity: 0.7;
-	}
-
-	.sort-btn.active {
-		color: var(--color-primary);
-	}
 </style>

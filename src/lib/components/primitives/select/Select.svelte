@@ -22,6 +22,12 @@ interface Props {
 	id?: string;
 	/** Accessible name when no visible label names the select. */
 	'aria-label'?: string;
+	/**
+	 * Form field name: the value is then submitted with its `<form>` like a native `<select>`
+	 * (bits-ui renders a hidden input), including GET filter forms.
+	 */
+	name?: string;
+	required?: boolean;
 }
 
 let {
@@ -34,6 +40,8 @@ let {
 	class: className,
 	id,
 	'aria-label': ariaLabel,
+	name,
+	required = false,
 }: Props = $props();
 
 let selectedLabel = $derived(options.find((opt) => opt.value === value)?.label ?? '');
@@ -43,7 +51,7 @@ let selectedLabel = $derived(options.find((opt) => opt.value === value)?.label ?
 const s = useSurface();
 </script>
 
-<SelectPrimitive.Root type="single" bind:value {disabled} onValueChange={(v) => onchange?.(v)}>
+<SelectPrimitive.Root type="single" bind:value {disabled} {name} {required} onValueChange={(v) => onchange?.(v)}>
 	<SelectPrimitive.Trigger
 		class={cn(
 			'select-trigger flex h-11 w-full items-center justify-between rounded-t-md px-4 py-2',

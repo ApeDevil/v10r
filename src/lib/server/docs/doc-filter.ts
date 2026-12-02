@@ -9,6 +9,7 @@
  * duplicates drift into stale blocklist entries pointing at moved files.
  */
 import { parse as parseYaml } from 'yaml';
+import type { DocSection } from '../../docs/types';
 
 /**
  * Docs hidden from BOTH the /docs routes and the retrieval corpus.
@@ -35,6 +36,32 @@ export function isBlocked(sourcePath: string, extra?: ReadonlySet<string>): bool
 	if (extra?.has(sourcePath)) return true;
 	if (sourcePath.endsWith('/README.md')) return true;
 	return BLOCKED_PREFIXES.some((p) => sourcePath.startsWith(p));
+}
+
+/** The public docs sections, in `/docs/<section>/…` order. */
+const PUBLIC_SECTIONS: readonly DocSection[] = ['foundation', 'blueprint', 'stack', 'pattern-library'];
+
+/**
+ * Sections generated from another authority. They render at /docs but never enter the
+ * retrieval corpus: an embedded copy cannot follow its source (R-3; the pattern pages are
+ * built from `pattern-library/registry.json`, served live by the pattern tools).
+ */
+export const GENERATED_DOCS_SECTIONS: ReadonlySet<DocSection> = new Set(['pattern-library']);
+
+/**
+ * Where a docs file renders: its section, slug and page path. One rule for the /docs
+ * manifest and the retrieval ingest, so the path a chunk cites is the page that renders it.
+ * Null for a file outside the public sections.
+ */
+export function docsRoute(sourcePath: string): { section: DocSection; slug: string; path: string } | null {
+	const parts = sourcePath.split('/');
+	if (parts[0] !== 'docs') return null;
+	const section = PUBLIC_SECTIONS.find((s) => s === parts[1]);
+	if (!section) return null;
+	const fileBase = parts[parts.length - 1].replace(/\.md$/, '');
+	// Blueprint keeps its folder structure; every other section is flat.
+	const slug = section === 'blueprint' ? parts.slice(2).join('/').replace(/\.md$/, '') : slugify(fileBase);
+	return { section, slug, path: `/docs/${section}/${slug}` };
 }
 
 export function slugify(s: string): string {

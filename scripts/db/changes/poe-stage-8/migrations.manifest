@@ -1,0 +1,17 @@
+# The Stage 8 migration sequence, in release order (migration-manifest.md). One line per migration:
+#   <id> <file> [deferrable]
+# `deferrable` marks the one migration the release may hold back on its own authorization (M6,
+# release checklist row 36); every other line is mandatory. Preflight (`*.preflight.sql`),
+# verification (`*.verify.sql`), rehearsal fixtures (`rehearsal-seed*.sql`) and maintenance scripts
+# (`privilege-fence.*`, `runtime-role.*`, `owner-sessions.*`, `*.preflight.sql`, `production-preflight.sh`) are never listed here.
+# Read by `sequence.sh`; `migrations-manifest.gate.test.ts` holds it equal to the directory.
+M1 01-retrieval-graph-mirror.sql
+M2 02-actor-attribution.sql
+M3 03-ownership-keys.sql
+M4 04-composite-ownership.sql
+M5 05-vocabulary.sql
+M6 06-enum-removal.sql deferrable
+M7 07-append-only.sql
+M8 08-retrieval-identity.sql
+M9 09-lifecycle-coherence.sql
+M10 10-uncertain-graph-write.sql

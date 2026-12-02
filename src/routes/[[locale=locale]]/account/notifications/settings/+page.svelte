@@ -3,7 +3,7 @@ import { superForm } from 'sveltekit-superforms';
 import { BackLink, Card } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { buttonVariants } from '#lib/components/primitives/button/index.ts';
-import { Badge, Button, Input, Switch } from '#lib/components/primitives/index.ts';
+import { Badge, Button, Input, RadioGroup, Switch } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getCurrentPushSubscription, pushSupported, subscribeToPush, unsubscribeFromPush } from '#lib/pwa/push.ts';
 import { getToast } from '#lib/state/index.ts';
@@ -65,7 +65,11 @@ async function disablePush() {
 	pushStatus = 'off';
 }
 
+// The settings are switches and a radio group bound to `$form`, none a named native field: the
+// whole form posts as JSON (Superforms `dataType: 'json'`), so every setting reaches the action.
+// Posted as form data it sent no field at all, and the action read every switch as off.
 const { form, enhance, submitting, message } = superForm(data.form, {
+	dataType: 'json',
 	onUpdated({ form }) {
 		if (form.message) toast.success(form.message);
 	},
@@ -249,24 +253,16 @@ async function connectTelegram() {
 					<h3 class="text-fluid-base font-semibold">{m.account_notifications_digest_heading()}</h3>
 				{/snippet}
 
-				<Stack gap="3">
-					{#each [
+				<RadioGroup
+					aria-label={m.account_notifications_digest_heading()}
+					options={[
 						{ value: 'instant', label: m.account_notifications_digest_instant() },
 						{ value: 'daily', label: m.account_notifications_digest_daily() },
 						{ value: 'weekly', label: m.account_notifications_digest_weekly() },
 						{ value: 'never', label: m.account_notifications_digest_never() },
-					] as { value, label }}
-						<label class="radio-row">
-							<input
-								type="radio"
-								value={value}
-								checked={$form.digestFrequency === value}
-								onchange={() => $form.digestFrequency = value as typeof $form.digestFrequency}
-							/>
-							<span>{label}</span>
-						</label>
-					{/each}
-				</Stack>
+					]}
+					bind:value={() => $form.digestFrequency, (v) => { $form.digestFrequency = v as typeof $form.digestFrequency; }}
+				/>
 			</Card>
 
 			<!-- Quiet Hours -->
@@ -300,14 +296,6 @@ async function connectTelegram() {
 </Stack>
 
 <style>
-	.radio-row {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-3);
-		font-size: var(--text-fluid-sm);
-		cursor: pointer;
-	}
-
 	.time-field {
 		display: flex;
 		flex-direction: column;

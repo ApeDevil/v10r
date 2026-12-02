@@ -1,6 +1,6 @@
 <script lang="ts">
 import { authClient } from '#lib/auth-client.ts';
-import { Button, Spinner } from '#lib/components/primitives/index.ts';
+import { Button, Input, Spinner } from '#lib/components/primitives/index.ts';
 import { continueAfterSignIn } from '#lib/continue-after-sign-in.ts';
 import { authErrorMessage } from '#lib/errors/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -110,10 +110,10 @@ async function handleResend() {
 			onsubmit={(e) => { e.preventDefault(); handleVerify(); }}
 		>
 			<div class="otp-inputs">
-				<input
+				<Input
 					type="text"
 					inputmode="numeric"
-					maxlength="6"
+					maxlength={6}
 					value={otp}
 					class="otp-code"
 					autocomplete="one-time-code"
@@ -138,8 +138,10 @@ async function handleResend() {
 		</form>
 
 		<div class="verify-footer">
-			<button
-				class="resend-link"
+			<Button
+				variant="link"
+				size="inline"
+				class="resend-link text-sm"
 				disabled={resendCooldown > 0 || resending}
 				onclick={handleResend}
 			>
@@ -150,7 +152,7 @@ async function handleResend() {
 				{:else}
 					{m.auth_verify_resend()}
 				{/if}
-			</button>
+			</Button>
 
 			<a href="/auth/login" class="text-sm text-muted underline">{m.auth_back_to_sign_in()}</a>
 		</div>
@@ -221,7 +223,8 @@ async function handleResend() {
 		color: var(--color-muted);
 	}
 
-	.otp-code {
+	/* Overrides the Input field look: one centred, wide-tracked code box. */
+	.otp-inputs :global(.otp-code) {
 		width: 100%;
 		max-width: 16rem;
 		height: 3.5rem;
@@ -242,12 +245,14 @@ async function handleResend() {
 		transition: border-color 0.15s;
 	}
 
-	.otp-code:focus {
-		border-color: var(--color-primary);
+	.otp-inputs :global(.otp-code:focus) {
+		outline: none;
+		border: 1px solid var(--color-primary);
+		border-radius: var(--radius-md);
 		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 25%, transparent);
 	}
 
-	.otp-code:disabled {
+	.otp-inputs :global(.otp-code:disabled) {
 		opacity: 0.5;
 	}
 
@@ -259,17 +264,13 @@ async function handleResend() {
 		margin-top: var(--spacing-6);
 	}
 
-	.resend-link {
-		background: none;
-		border: none;
-		color: var(--color-primary);
-		font-size: 0.875rem;
-		cursor: pointer;
-		padding: 0;
+	.verify-footer :global(.resend-link) {
+		font-weight: 400;
 	}
 
-	.resend-link:disabled {
+	.verify-footer :global(.resend-link:disabled) {
 		color: var(--color-muted);
+		opacity: 1;
 		cursor: default;
 	}
 </style>

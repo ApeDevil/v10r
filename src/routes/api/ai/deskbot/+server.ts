@@ -8,7 +8,7 @@ import { guardAiRequest } from '#lib/server/ai/guard.ts';
 import { DeskRequestSchema } from '#lib/server/ai/validation.ts';
 import { MAX_AI_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
-import { isAdmin } from '#lib/server/http/guards.ts';
+import { actorRole } from '#lib/server/http/guards.ts';
 import { apiError, apiValidationError } from '#lib/server/http/response.ts';
 import type { RequestHandler } from './$types';
 
@@ -62,7 +62,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		 * intersecting with "everything an authenticated user may do" would be a
 		 * no-op dressed up as a check. The place it genuinely matters — approval
 		 * replay — is closed instead: proposals freeze their grant at creation
-		 * (`grantedScopes`) and `executeDeskToolCall` enforces it.
+		 * (`consentScopes`) and `executeDeskToolCall` enforces it.
 		 */
 		toolScopes: parsed.output.toolScopes,
 		deskLayout: parsed.output.deskLayout,
@@ -72,6 +72,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		locale: locals.locale,
 		// Derived from the env admin list, never a DB column — `user.role` used to
 		// feed this, which quietly made catalog visibility a second privilege plane.
-		authCeiling: isAdmin(locals.user) ? 'admin' : locals.user ? 'user' : null,
+		authCeiling: actorRole(locals),
+		requestId: locals.requestId,
 	});
 };

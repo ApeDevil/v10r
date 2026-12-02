@@ -9,7 +9,7 @@ import {
 } from '#lib/3d/customization.ts';
 import { MODELS_BY_ID, resolveViewportConfig } from '#lib/3d/models.ts';
 import GltfCustomizer from '#lib/components/3d/customizer/GltfCustomizer.svelte';
-import { CustomizerPanel } from '#lib/components/3d/customizer/index.ts';
+import { CustomizerControls } from '#lib/components/3d/customizer/index.ts';
 import ViewerOverlay from '#lib/components/3d/ViewerOverlay.svelte';
 import ViewerScene from '#lib/components/3d/ViewerScene.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
@@ -140,7 +140,7 @@ $effect(() => {
 			</ViewerOverlay>
 		</div>
 
-		<CustomizerPanel
+		<CustomizerControls
 			config={customization}
 			currentState={custState}
 			{activePresetId}

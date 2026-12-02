@@ -134,7 +134,7 @@ const navSectionDoc: ComponentDoc = {
 		background: var(--color-bg);
 		/* Elevated "stuck" treatment */
 		border-bottom: 1px solid var(--color-border);
-		box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
+		box-shadow: var(--shadow-sm);
 		/* Right-edge fade evoking horizontal overflow */
 		mask-image: linear-gradient(to right, black calc(100% - 32px), transparent 100%);
 		-webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent 100%);

@@ -1,18 +1,26 @@
 ---
-title: "Performance scenario harness (adverse conditions, committed)"
+title: "Performance scenario harness"
 description: "Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal …"
 category: "Velocity Measurement"
 ---
 
-# Performance scenario harness (adverse conditions, committed)
+# Performance scenario harness
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — a measurement harness, not runtime code
+**Kind:** pattern — build it in the target project
+
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** low — a measurement harness, not runtime code
 
 Representative paths driven under one adverse condition at a time — cold cache, expiry burst, hanging dependency, failing dependency, concurrency, refusal — with the deterministic columns gated and the timings only reported. A system is not proven fast because localhost is fast.
 
 **When to use:** Use once the obvious latency work is done and the remaining risk is behaviour under failure and load rather than in the happy path.
+
+**Capabilities:** scenario testing · load behaviour · failure testing · resilience proof
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=scenario-harness)
+
+**Needs:** v10r's implementation uses key-value-store
 
 ## Avoid when
 
@@ -34,17 +42,19 @@ Representative paths driven under one adverse condition at a time — cold cache
 - `src/lib/server/perf/scenarios.ts` — Nine scenarios against the real mechanisms, plus the committed-run comparison ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.ts))
 - `scripts/perf/scenarios.ts` — The door: spawns the gate in write mode, because the harness needs Vite to resolve $app/env ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/perf/scenarios.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/perf/scenarios.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/perf/scenarios.gate.test.ts` — Asserts the deterministic columns against the committed results; also the writer ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/perf/scenarios.gate.test.ts` — partially verifies (passed, current) · covers deterministic-columns-asserted (partly), one-code-path (partly), no-shared-cache-tier (partly) · claims: Every declared scenario runs and has a committed result. The slow-dependency scenario ends deadline-exceeded in under 200ms. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/scenarios.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/scenarios.gate.test.ts))
 
 ## Invariants
 
-- Deterministic and reported columns are kept apart: origin counts and outcomes are asserted, latency never is.
-- A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
-- The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
-- The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
-- Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
+- `deterministic-columns-asserted` [partially verified] Deterministic and reported columns are kept apart: origin counts and outcomes are asserted, latency never is.
+- `unreproducible-only-reported` [not verified] A scenario that cannot be measured reproducibly is reported, not gated — the same stance that keeps cold-start time off the ratchet list.
+- `one-code-path` [partially verified] The recorded numbers and the asserted numbers come from one code path, so the committed file cannot describe a run nobody checked.
+- `no-shared-cache-tier` [partially verified] The harness runs without the shared cache tier, so a lab measurement never depends on whether a network service was reachable.
+- `uncovered-conditions-named` [not verified] Uncovered conditions are named rather than left blank — a grid with unstated gaps reads as full coverage.
 
 ## Emulation notes
 
@@ -54,10 +64,20 @@ Representative paths driven under one adverse condition at a time — cold cache
 - Give the patterns with no demonstrable UI their only proof here. Load shedding's success looks like nothing happening, so a scenario row is what an honest measurement of it actually is.
 - Drive the REAL mechanisms. A harness that reimplements the pattern proves the harness works; if the runtime cannot load the real modules, fix the runtime rather than the scope.
 
-## Depends on
+## Relationships
 
-- [Performance budget and ratchet (targets aspire, ceilings hold)](/docs/pattern-library/performance-budget-ratchet)
-- [Resilience policy (breaker, bulkhead, shedding, bounded retry)](/docs/pattern-library/resilience-policy)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Performance budget and ratchet](/docs/pattern-library/performance-budget-ratchet) — Deterministic columns are gated against committed ceilings.
+
+**References (context only, never a step)**
+
+- [Resilience policy](/docs/pattern-library/resilience-policy) — Its hanging- and failing-dependency scenarios exercise the resilience policy; that is evidence for the policy, not a prerequisite.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

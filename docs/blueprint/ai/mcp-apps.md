@@ -16,17 +16,20 @@ do not support MCP Apps?
 
 ## Decision
 
-One read-only App, **the pattern dependency explorer**, on the public and private hosted surfaces:
+One read-only App, **the Pattern Explorer** (the same projection as the docs route `/docs/pattern-library/explorer`), on the public and private hosted surfaces:
 
-- **Tool** `explore_patterns` (`{ id? }`): for a pattern, its maturity, tier, requirements (own and
+- **Tool** `explore_patterns` (`{ id?, view? }`): for a pattern, its maturity, tier, requirements (own and
   inherited), the first three invariants, every transitive prerequisite in adoption order, every
   pattern that builds on it, and a link to its docs page; without `id`, the patterns that sit in
-  the dependency graph by category, and its hubs.
+  the dependency graph by category, and its hubs. `view` (with `id`) adds one of the five explorer
+  perspectives (taxonomy, composition, dependencies, evidence, adoption); a plain answer carries none,
+  so an agent's context pays only for what it opened.
 - **View** `ui://v10r/pattern-explorer.html`: pick a pattern, see both directions, follow a chip to
-  re-focus, filter the list, open the docs page through the host.
+  re-focus, filter the list, open the docs page through the host; its perspective tabs ask the same
+  tool for `{ id, view }`, so it shows what the human explorer shows.
 
 Why this candidate over a Studio view: it reuses the registry the Pattern MCP already serves —
-`depends_on`, `maturity`, `invariants`, `requires` and `topoSort` from `pattern-library/schema.ts` —
+the relationships, `maturity`, `invariants` and resolved needs from `pattern-library/pattern-graph.ts` —
 and needs no input the host cannot type (the Studio architecture view needs a workload profile
 and model file). It is also something the existing text tools answer only piecemeal: no tool
 lists *dependents*.
@@ -44,7 +47,7 @@ lists *dependents*.
 
 | Part | Where | Role |
 |---|---|---|
-| Projection | `pattern-library/dependency-explorer.ts` | Pure, framework-free: `explorePatterns(registry, args, { siteOrigin })` → `{ text, exploration }` or a `QueryOutcome`-style failure with next actions |
+| Projection | `pattern-library/pattern-explorer.ts` | Pure, framework-free: `explorePatterns(registry, args, { siteOrigin })` → `{ text, exploration }` or a `QueryOutcome`-style failure with next actions |
 | SDK bridge | `mcp/tool-server.ts` | A registry may carry `views` (`AppView`). The view's tool is registered with `registerAppTool` (adds `_meta.ui.resourceUri` and the legacy `ui/resourceUri`), the View with `registerAppResource` (MIME `text/html;profile=mcp-app`, `_meta.ui` on both the list entry and the read content). Same dispatcher and error hygiene as every tool. `resources.listChanged: false` declared up front |
 | Surface composition | `src/lib/server/mcp/apps/pattern-explorer.ts` | `patternRegistryWithExplorer(siteOrigin)`: the untouched `publicPatternRegistry` plus one tool and its View. The public and private routes build it per request so docs links name the deployment that answered |
 | View source | `src/lib/server/mcp/apps/view/pattern-explorer.{ts,css}` | Vanilla TypeScript on `App` + `PostMessageTransport`. Under `server/` on purpose: SvelteKit refuses a client import of it, so it can never enter the app bundle |
@@ -54,8 +57,10 @@ lists *dependents*.
 **One tool, two readers.** The tool answers markdown *and* the same projection as
 `structuredContent`. The View renders the JSON; every other client reads the text. The JSON is
 complete on its own because Claude Code shows the model only `structuredContent` when both are
-present (mcp/README.md) — for this tool that costs readability, not information. The eight
-Pattern tools stay text-only; `outputSchema` is not declared (B1).
+present (mcp/README.md) — for this tool that costs readability, not information. The other
+eight Pattern tools stay text-only; `outputSchema` is not declared (B1). Since Slice 4 the tool's text
+answer lives in the shared query layer (`pattern-library/query.ts`), so the stdio server serves
+`explore_patterns` as text too; the hosted wrapper adds only the View and `structuredContent`.
 
 **The View computes nothing about the graph.** It renders the server's projection; picking a
 pattern calls `explore_patterns` again through `app.callServerTool`, and the first focus answer is

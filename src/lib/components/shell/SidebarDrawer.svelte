@@ -1,4 +1,5 @@
 <script lang="ts">
+import { IconButton } from '#lib/components/primitives/index.ts';
 import { layerStack, setLayerScope } from '#lib/state/layer-stack.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
@@ -68,8 +69,25 @@ afterNavigate(({ shallow }) => {
 // self-loop: closing pops our own id, the stack empties, ownsTop goes true.
 $effect(() => {
 	if (sidebar.mobileOpen && !layerStack.ownsTop('sidebar-drawer')) {
+		yielded = true;
 		sidebar.closeMobile();
 	}
+});
+
+// Focus hand-off (Stage 8D, F-11): the control that opened the foreign layer (Search, Vely)
+// lived in this drawer and left with it, so that layer's own focus return lands on nothing.
+// When the last layer closes, focus comes home to the menu button the drawer belongs to,
+// unless the closing layer already put it somewhere real.
+let yielded = false;
+$effect(() => {
+	const depth = layerStack.depth; // read first: the effect must track the stack while idle
+	if (!yielded || depth > 0) return;
+	yielded = false;
+	requestAnimationFrame(() => {
+		const active = document.activeElement;
+		if (active && active !== document.body && (active as HTMLElement).offsetParent !== null) return;
+		document.querySelector<HTMLElement>('button.sidebar-fab')?.focus();
+	});
 });
 
 // Close on Escape key — only when no layer (menu, modal) was stacked above us when
@@ -96,7 +114,7 @@ function handleOverlayClick() {
 	<!-- Overlay -->
 	<div
 		bind:this={overlayRef}
-		class="drawer-overlay fixed inset-0 bg-black/50 z-overlay motion-reduce:animate-none"
+		class="drawer-overlay fixed inset-0 bg-scrim z-overlay motion-reduce:animate-none"
 		onclick={handleOverlayClick}
 		role="presentation"
 	></div>
@@ -115,21 +133,7 @@ function handleOverlayClick() {
 	>
 		<div class="flex items-center justify-between gap-3 p-4 border-b border-border">
 			<SidebarLogo forceExpanded />
-			<button class="flex items-center justify-center w-[44px] h-[44px] border-none bg-transparent text-fg cursor-pointer rounded-md transition-colors duration-fast hover:bg-fg-alpha focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 motion-reduce:transition-none" onclick={() => sidebar.closeMobile()} aria-label="Close menu">
-				<svg
-					width="24"
-					height="24"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				>
-					<line x1="18" y1="6" x2="6" y2="18"></line>
-					<line x1="6" y1="6" x2="18" y2="18"></line>
-				</svg>
-			</button>
+			<IconButton icon="i-lucide-x" label="Close menu" size="md" class="min-w-[44px] min-h-[44px] text-2xl" onclick={() => sidebar.closeMobile()} />
 		</div>
 
 		<SidebarTriggers forceExpanded />

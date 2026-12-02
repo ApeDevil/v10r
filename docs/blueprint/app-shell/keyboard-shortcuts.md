@@ -299,7 +299,7 @@ function normalizeKey(event: KeyboardEvent): string {
       description: 'Toggle Vely chatbot',
       category: 'general',
       // Vely is a module singleton, not a modal — toggle = closed→open, open→minimized.
-      action: () => { chatbotSession.toggle(); },
+      action: () => { chatbotConversation.toggle(); },
     });
 
     registerShortcut({

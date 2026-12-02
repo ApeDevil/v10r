@@ -61,7 +61,7 @@ looked at and deliberately accepted.
   underneath, so asserting extra scopes lets a caller act on *their own* data
   without ticking the box. Making it a boundary needs a per-user permission
   store that does not exist. The place it mattered — approval replay — is closed
-  by freezing `grantedScopes` on the proposal.
+  by freezing `consentScopes` on the proposal.
 - **Failed email probes consume no quota.** Counting them would re-introduce the
   lockout DoS the peek-then-record design exists to prevent. The response is
   made uniform instead, so the cheap probe learns nothing.

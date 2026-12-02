@@ -7,6 +7,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { emailOTP, jwt, magicLink, twoFactor } from 'better-auth/plugins';
 import { eq } from 'drizzle-orm';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 import {
 	BETTER_AUTH_SECRET,
@@ -151,7 +152,7 @@ const afterHook = createAuthMiddleware(async (ctx) => {
 			const credentialID = (ctx.body as { response?: { id?: string } } | undefined)?.response?.id;
 			if (credentialID) {
 				touchPasskeyLastUsed(credentialID).catch((err) =>
-					console.error('[auth] passkey lastUsedAt update failed:', err),
+					console.error('[auth] passkey lastUsedAt update failed:', describeFailure(err)),
 				);
 			}
 			break;

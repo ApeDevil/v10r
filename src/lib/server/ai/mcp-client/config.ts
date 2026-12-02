@@ -51,6 +51,3 @@ export const DEFAULT_PEER_ARGUMENT_BYTES = 4 * 1024;
 
 /** The ceiling a peer's disclosure policy may raise the argument size to. */
 export const MAX_PEER_ARGUMENT_BYTES = 32 * 1024;
-
-/** How long an approved external call stays executable; a later replay is refused as `expired`. */
-export const PEER_APPROVAL_TTL_MS = 15 * 60_000;

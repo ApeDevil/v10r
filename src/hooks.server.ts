@@ -40,6 +40,7 @@ import { startQueryCensus } from '#lib/server/db/query-census.ts';
 // The agent-facing `.md` layer over /docs. Lives in its own
 // module so its tests never import this file's heavy graph (schedulers, auth).
 import { docsMarkdown } from '#lib/server/docs/markdown.hook.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { MAX_REQUEST_BYTES, payloadTooLargeResponse } from '#lib/server/http/body.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { reportServerError } from '#lib/server/http/error-report.ts';
@@ -169,6 +170,8 @@ const TWO_FACTOR_VERIFY_PATHS = new Set([
 const requestTiming: Handle = async ({ event, resolve }) => {
 	const timing = startRequestTiming();
 	event.locals.timing = timing;
+	// The one request id (S-11). Minted here, never per domain; read from locals downstream.
+	event.locals.requestId = crypto.randomUUID();
 
 	const response = await resolve(event);
 
@@ -298,7 +301,7 @@ export const securityHeaders: Handle = async ({ event, resolve }) => {
 			response.headers.set('Clear-Site-Data', '"cache", "cookies", "storage"');
 		}
 	} catch (err) {
-		console.error('[securityHeaders] immutable response headers — skipped:', err instanceof Error ? err.message : err);
+		console.error('[securityHeaders] immutable response headers — skipped:', describeFailure(err));
 	}
 
 	return response;
@@ -716,10 +719,7 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 	// five minutes every signed-in request paid the Postgres session lookup again.
 	const sessionData = await event.locals.timing.span('auth', () =>
 		readRequestSession(event).catch((err) => {
-			console.error(
-				'[auth] getSession failed — degrading request to anonymous:',
-				err instanceof Error ? err.message : err,
-			);
+			console.error('[auth] getSession failed — degrading request to anonymous:', describeFailure(err));
 			return null;
 		}),
 	);
@@ -746,10 +746,7 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 		// array avoids an async cascade across ~25 guard call sites.
 		needsGrants && su
 			? listActiveGrantKinds(su.id).catch((err) => {
-					console.error(
-						'[auth] grant lookup failed — treating as no grants:',
-						err instanceof Error ? err.message : err,
-					);
+					console.error('[auth] grant lookup failed — treating as no grants:', describeFailure(err));
 					return [] as Awaited<ReturnType<typeof listActiveGrantKinds>>;
 				})
 			: Promise.resolve([] as Awaited<ReturnType<typeof listActiveGrantKinds>>),

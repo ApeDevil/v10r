@@ -87,6 +87,7 @@ async function seed(size: number) {
 				postId: p.id,
 				revisionNumber: n + 1,
 				title: `Post ${i} revision ${n}`,
+				authorId: OWNER.id,
 				markdown: 'body',
 				contentHash: `hash-${i}-${n}`,
 				createdAt: new Date(2026, 0, 1 + n),

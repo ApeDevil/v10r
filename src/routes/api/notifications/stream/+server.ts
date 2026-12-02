@@ -1,4 +1,5 @@
 import { getUnreadCount } from '#lib/server/db/notifications/queries.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { SSE_HEARTBEAT_MS, SSE_RATE_LIMIT_MAX, SSE_RATE_LIMIT_WINDOW } from '#lib/server/notifications/config.ts';
@@ -79,7 +80,7 @@ export const GET: RequestHandler = async ({ locals }) => {
 				const count = await getUnreadCount(user.id);
 				controller.enqueue(encoder.encode(`event: init\ndata: ${JSON.stringify({ unreadCount: count })}\n\n`));
 			} catch (err) {
-				console.error('[sse:notifications] Failed to fetch initial count:', err);
+				console.error('[sse:notifications] Failed to fetch initial count:', describeFailure(err));
 				controller.enqueue(encoder.encode(`event: init\ndata: ${JSON.stringify({ unreadCount: 0 })}\n\n`));
 			}
 

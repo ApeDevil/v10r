@@ -193,7 +193,7 @@ function close() {
 		display: flex;
 		justify-content: center;
 		padding: var(--spacing-3);
-		background: white;
+		background: var(--color-scan-surface);
 		border-radius: var(--radius-md);
 	}
 	.qr :global(svg) {

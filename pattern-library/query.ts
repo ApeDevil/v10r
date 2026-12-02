@@ -17,56 +17,46 @@
  */
 
 import { ARCHITECTURE_QUERIES, ARCHITECTURE_TOOLS } from './architecture-queries.ts';
+import { DERIVED_MATURITIES } from './evidence/derive-maturity.ts';
+import {
+	coverageSummary,
+	evidenceLines,
+	healthSummary,
+	invariantLine,
+	maturityText,
+	PROVEN_MEANING,
+} from './evidence/evidence-text.ts';
 import { DEFAULT_LINES, type ExcerptRequest, MAX_LINES } from './excerpt.ts';
-import type { PatternRecord, PatternRequirement, Registry, RegRef } from './schema.ts';
-import { buildById, PATTERN_REQUIREMENTS, topoSort } from './schema.ts';
+import { needsSummary, TARGET_INFRA_WORDS } from './infrastructure-needs.ts';
+import { EXPLORE_PATTERNS_TOOL, explorePatterns } from './pattern-explorer.ts';
+import { type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
+import {
+	assemble,
+	type Candidate,
+	discover,
+	type NeedStatus,
+	type Plan,
+	type PlanStep,
+	type Selection,
+	type SemanticHits,
+	select as selectRecord,
+	stepReasonText,
+} from './planner.ts';
+import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
+import type { PatternRecord, Registry, RegRef } from './schema.ts';
+import { ADOPTION_SEMANTICS, maturityOf, type NEED_LEVELS, verificationOf } from './schema.ts';
 import { type Scored, scorePatterns } from './search.ts';
 
-/** MCP tools/list shape — name/description/inputSchema ONLY: `outputSchema`, `title` or
- *  `annotations` on any one tool made Claude Code silently drop the server's whole tool list. */
-export interface ToolDef {
-	name: string;
-	description: string;
-	inputSchema: Record<string, unknown>;
-}
-
-/**
- * A concrete next step handed to the caller on every error (the "self-reflective API" pattern:
- * agents recover measurably better from a named next call than from prose alone).
- *
- * `args` values are ALWAYS literals this module wrote — never caller text. The bounded-echo
- * discipline (get_pattern's id reflection) is the ceiling; this block adds no echo surface.
- */
-export interface NextAction {
-	tool: string;
-	args?: Record<string, string | number | boolean | readonly string[]>;
-	why: string;
-}
-
-export const NEXT_ACTIONS_HEADING = '## Next actions';
-export const MAX_NEXT_ACTIONS = 3;
-
-/**
- * Renders the trailer as TEXT inside the body — not a structured field: results are text-only
- * by hard-won convention (structuredContent makes Claude Code hide the text body), and a fixed
- * heading is exactly as machine-parsable while staying visible. Never throws; an empty array
- * returns the body unchanged.
- */
-export function withNextActions(body: string, actions: readonly NextAction[]): string {
-	if (actions.length === 0) return body;
-	const lines = actions.slice(0, MAX_NEXT_ACTIONS).map((action, index) => {
-		const args = action.args ? ` ${JSON.stringify(action.args)}` : '';
-		return `${index + 1}. \`${action.tool}\`${args} — ${action.why}`;
-	});
-	return `${body}\n\n${NEXT_ACTIONS_HEADING}\n${lines.join('\n')}`;
-}
-
-/** Why a query failed. A subset of the hosted `ToolDiag`, which carries it into telemetry. */
-export type QueryDiag = 'empty' | 'invalid_args' | 'not_found';
-
-export type QueryOutcome =
-	| { ok: true; text: string }
-	| { ok: false; text: string; diag: QueryDiag; next: readonly NextAction[] };
+export {
+	MAX_ARG_CHARS,
+	MAX_NEXT_ACTIONS,
+	NEXT_ACTIONS_HEADING,
+	type NextAction,
+	type QueryDiag,
+	type QueryOutcome,
+	type ToolDef,
+	withNextActions,
+} from './query-contract.ts';
 
 /**
  * Argument bounds. They appear in `inputSchema` so the contract is honest, but nothing in either
@@ -77,25 +67,29 @@ export type QueryOutcome =
  * per entry, so an unbounded array is a CPU amplifier reachable without credentials on the
  * hosted endpoint. 256 KB of one-character strings is still tens of thousands of entries.
  */
-export const MAX_ARG_CHARS = 512;
 export const MAX_CAPABILITIES = 20;
 /** Search hits per call. 50 covers any one category; `detail: "ids"` keeps that around 1k tokens. */
 const MAX_RESULTS = 50;
 /** Cards per get_pattern call: a deep card is ~850 tokens, so five stay under Claude Code's 10k warning. */
 const MAX_CARDS = 5;
+/** Several cards past this are shown header-only from the first that would cross it (≈9k tokens). */
+const CARDS_BUDGET_CHARS = 36_000;
 
 /**
- * What the TARGET project already runs, from the closed `PATTERN_REQUIREMENTS` vocabulary. Absent
- * means unknown — rows then state requirements without a verdict; present, every row and step
- * says whether the target has what the pattern needs, its dependencies' needs included.
+ * What the TARGET project already runs: infrastructure need ids or the technologies that provide
+ * them (`INFRASTRUCTURE_NEEDS`). Absent means unknown — rows then state needs without a verdict;
+ * present, every step says whether the target has what it needs, its dependencies' needs included.
  */
+// The vocabulary is listed once, in target_infra's description, not as an enum on both lists:
+// the handler validates every word and names the vocabulary when one is wrong (Slice 4.1 trim).
 const TARGET_INFRA_SCHEMA = {
 	type: 'array',
-	items: { type: 'string', enum: PATTERN_REQUIREMENTS },
-	description: 'What the target project HAS, e.g. ["postgres"] ([] = none); each result then says whether it fits.',
+	items: { type: 'string', maxLength: MAX_ARG_CHARS },
+	maxItems: TARGET_INFRA_WORDS.length,
+	description: `What the target HAS ([] = none); each step then says whether it fits. Words: ${TARGET_INFRA_WORDS.join(', ')}.`,
 };
 
-const PLAN_DETAILS = ['outline', 'full'] as const;
+const PLAN_DETAILS = ['compact', 'full'] as const;
 /** Above this a full plan is outlined instead (≈8k tokens, under Claude Code's 10k warning). */
 const PLAN_BUDGET_CHARS = 32_000;
 
@@ -107,16 +101,7 @@ const SEARCH_DETAILS = ['ids', 'compact', 'summary'] as const;
 type SearchDetail = (typeof SEARCH_DETAILS)[number];
 
 /** The parts of a card `get_pattern` can return selectively. The header is not one: it is always shown. */
-const CARD_SECTIONS = [
-	'overview',
-	'fitness',
-	'docs',
-	'code',
-	'tests',
-	'showcases',
-	'invariants',
-	'emulation_notes',
-] as const;
+const CARD_SECTIONS = ['overview', 'fitness', 'docs', 'code', 'evidence', 'invariants', 'emulation_notes'] as const;
 type CardSection = (typeof CARD_SECTIONS)[number];
 
 /** Reject rather than truncate: a silently shortened query returns confidently wrong results. */
@@ -139,7 +124,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'search_patterns',
 		description:
-			'Search the v10r pattern library by capability, feature, or concept — start here to find which proven pattern to emulate, then get_pattern. Hits are graded strong/partial/weak; weak-only means no pattern covers it. query "*" browses: the category map, or the patterns a filter selects.',
+			'Search the v10r pattern library by capability, feature or concept; start here, then get_pattern. Hits are graded strong/partial/weak; weak-only means no pattern covers it. query "*" browses the category map, or what a filter selects.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -148,7 +133,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
 					description:
-						'Natural-language or keyword query describing the capability you are looking for — e.g. "background jobs", "approval gate for AI tools", "grounded answers over a corpus".',
+						'The capability, feature or concept you need, in words — e.g. "background jobs", "approval gate for AI tools".',
 				},
 				limit: {
 					type: 'integer',
@@ -166,10 +151,14 @@ export const QUERY_TOOLS: ToolDef[] = [
 				category: {
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
-					description: 'Optional exact category filter — use a category value from any search result.',
+					description: 'Exact category, as a result prints it.',
 				},
 				tier: { type: 'string', enum: ['deep', 'light'], description: 'deep = full emulation cards.' },
-				maturity: { type: 'string', enum: ['proven', 'implemented', 'planned'] },
+				maturity: {
+					type: 'string',
+					enum: DERIVED_MATURITIES,
+					description: `Derived from evidence, never hand-set. ${PROVEN_MEANING}.`,
+				},
 			},
 			required: ['query'],
 		},
@@ -177,7 +166,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_pattern',
 		description:
-			"Fetch a pattern's curated card: when to use and when NOT to (contraindications, alternatives, required infrastructure), docs, code entry points, tests, showcase proof, invariants that MUST hold when emulating, emulation notes. ids = several cards; sections = part of each (omissions are listed).",
+			"A pattern's card: when to use and when NOT to (contraindications, alternatives, infrastructure), docs, code, evidence (what each check covers, its result), invariants that MUST hold with their verification status, emulation notes. ids = several cards; sections = parts of each (omissions listed).",
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -185,7 +174,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 				id: {
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
-					description: 'Exact pattern id from search_patterns results, e.g. "layered-rag" or "multi-client-core".',
+					description: 'Exact pattern id, e.g. "layered-rag".',
 				},
 				ids: {
 					type: 'array',
@@ -206,7 +195,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'get_file_excerpt',
 		description:
-			'Read a bounded, line-numbered excerpt of a reference file. Use the repo-relative paths returned by get_pattern or trace_capability; on the hosted endpoint only files referenced by deep pattern cards can be read.',
+			'A bounded, line-numbered excerpt of a file a get_pattern or trace_capability answer names (hosted: only files deep cards reference).',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -215,7 +204,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
 					description:
-						'Repo-relative path from a pattern card, e.g. "src/lib/server/ai/tools/index.ts" — a "#heading" suffix as cards print it reads that section. Absolute paths, ".." traversal and secret files (.env, *.pem, .git/, node_modules/) are rejected.',
+						'Repo-relative path from a pattern card, e.g. "src/lib/server/ai/tools/index.ts"; a "#heading" suffix reads that section. Absolute, ".." and secret paths are rejected.',
 				},
 				section: {
 					type: 'string',
@@ -223,13 +212,13 @@ export const QUERY_TOOLS: ToolDef[] = [
 					description:
 						'Read one block instead of a line range: a markdown heading (text or slug) or a code declaration name. Unknown names list the real ones.',
 				},
-				start_line: { type: 'integer', minimum: 1, default: 1, description: '1-based line to start from. Default 1.' },
+				start_line: { type: 'integer', minimum: 1, default: 1, description: '1-based first line.' },
 				line_count: {
 					type: 'integer',
 					minimum: 1,
 					maximum: MAX_LINES,
 					default: DEFAULT_LINES,
-					description: `Number of lines to return (1-${MAX_LINES}). Default ${DEFAULT_LINES}.`,
+					description: `Lines (1-${MAX_LINES}).`,
 				},
 			},
 			required: ['path'],
@@ -238,7 +227,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'trace_capability',
 		description:
-			'Trace a capability end-to-end through v10r: concept → docs → code → tests → showcase proof, with the invariants attached. Use it to understand how a capability is actually wired before emulating it.',
+			'Trace a capability end-to-end through v10r: concept → docs → code → evidence (each check, what it covers, its current result), with the invariants and their verification status attached.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -256,7 +245,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'recommend_emulation_plan',
 		description:
-			'Assemble a dependency-ordered emulation plan for desired capabilities — deterministic registry assembly, no inference: matching patterns plus prerequisites, topologically ordered, each step with its contraindications, required infrastructure and the invariants to preserve. Drop any step whose "Avoid when" describes the target.',
+			'Plan an emulation. A capability is selected only on a record\'s name or declared capability, else reported ambiguous or not enough evidence with candidates and a recovery call; nothing is guessed. "ids" skip selection. Deterministic: prerequisites, constituents, principles, infrastructure, pins, order, a reason per step. Conditional parts stay open until "conditions" settles them; optional ones need "select".',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -266,24 +255,71 @@ export const QUERY_TOOLS: ToolDef[] = [
 					items: { type: 'string', maxLength: MAX_ARG_CHARS },
 					minItems: 1,
 					maxItems: MAX_CAPABILITIES,
-					description: `Capabilities the target project needs (1-${MAX_CAPABILITIES}) — e.g. ["layered RAG", "background jobs", "design system"].`,
+					description: `What the target needs, in words (1-${MAX_CAPABILITIES}) — e.g. ["grounded answers"]. Each is selected separately, with its evidence.`,
 				},
-				include_dependencies: {
-					type: 'boolean',
-					default: true,
-					description: 'Expand the plan with prerequisite patterns via depends_on. Default true.',
+				ids: {
+					type: 'array',
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					minItems: 1,
+					maxItems: MAX_CAPABILITIES,
+					description:
+						'Canonical ids to plan exactly (with capabilities too: planned together, shared parts once). Unknown ids are reported, never aliased.',
+				},
+				conditions: {
+					type: 'array',
+					maxItems: MAX_RESULTS,
+					items: {
+						type: 'object',
+						additionalProperties: false,
+						properties: {
+							id: {
+								type: 'string',
+								maxLength: MAX_ARG_CHARS,
+								description: 'A condition id a plan printed, e.g. "layered-rag/composes/graph-rag".',
+							},
+							state: { type: 'string', enum: ['satisfied', 'unsatisfied'] },
+						},
+						required: ['id', 'state'],
+					},
+					description:
+						'Settled conditions, by the id a plan prints. Satisfied makes a conditional part or need required; it never adopts an optional one.',
+				},
+				select: {
+					type: 'array',
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					maxItems: MAX_CAPABILITIES,
+					description: 'Optional or conditional constituents to adopt, by id.',
+				},
+				exclude: {
+					type: 'array',
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					maxItems: MAX_CAPABILITIES,
+					description: 'Ids the target refuses; a step requiring one is reported as a conflict.',
 				},
 				target_infra: TARGET_INFRA_SCHEMA,
+				target_lacks: {
+					type: 'array',
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					maxItems: TARGET_INFRA_WORDS.length,
+					description:
+						'What the target is known NOT to have (target_infra words): steps needing it are reported blocked. A need in neither list is unknown.',
+				},
+				target_has: {
+					type: 'array',
+					items: { type: 'string', maxLength: MAX_ARG_CHARS },
+					maxItems: MAX_RESULTS,
+					description: 'Record ids the target already has an equivalent of: satisfied, never built again.',
+				},
 				detail: {
 					type: 'string',
 					enum: PLAN_DETAILS,
-					default: 'full',
-					description: 'full (default) = docs, code, tests, invariants per step; outline = steps and fitness only.',
+					default: 'compact',
+					description: 'full adds docs, code, tests and invariants per step.',
 				},
 			},
-			required: ['capabilities'],
 		},
 	},
+	EXPLORE_PATTERNS_TOOL,
 	...ARCHITECTURE_TOOLS,
 ];
 
@@ -293,14 +329,18 @@ export const QUERY_TOOLS: ToolDef[] = [
  * so this is the one place the progressive path is taught before any tool is called.
  */
 export const QUERY_WORKFLOW =
-	'Discover broadly, then narrow: search_patterns (query "*" maps the categories; detail "compact" adds each ' +
-	"pattern's requirements and headline contraindication; a weak-only result means no pattern covers it) or " +
-	'trace_capability; get_pattern for cards (ids for several, sections for part of one — invariants MUST hold when ' +
-	'emulating); get_file_excerpt for exact evidence (section = one heading or declaration; card paths with ' +
-	'#fragments resolve); recommend_emulation_plan for a dependency-ordered plan (target_infra marks steps the ' +
-	'target cannot support); validate_snippet to check code you wrote against v10r conventions (loop until clean); ' +
-	'explore_architecture for an explained architecture recommendation for a workload (unknown factors stay unknown; ' +
-	'include_model returns a starting model) and check_architecture to check a model for errors and risks.';
+	'Discover, select, assemble. Discover: search_patterns (query "*" maps the categories; detail "compact" adds ' +
+	"each record's requirements and headline contraindication; weak-only means no record covers it), trace_capability " +
+	'(owners of a capability first, then related records), explore_patterns (the relationship graph). Select: get_pattern ' +
+	'for cards (ids for several, sections for part of one; invariants MUST hold when emulating) and choose canonical ids. ' +
+	"For a natural-language request, split it into capabilities, search each, read the likely cards' fitness and choose " +
+	'ids yourself. Assemble: recommend_emulation_plan with "ids" for an exact, deterministic plan (or "capabilities" — ' +
+	'each selected only on name or declared-capability evidence, otherwise returned with candidates to read); settle open conditions with "conditions" by the ids it ' +
+	'prints, adopt optional parts with "select", describe the target with target_infra / target_lacks / target_has. ' +
+	'Patterns are implemented, workflows performed, principles applied (never steps). get_file_excerpt for exact evidence ' +
+	'(section = one heading or declaration); validate_snippet to check code you wrote (loop until clean); ' +
+	'explore_architecture for an explained architecture recommendation (unknown factors stay unknown) and ' +
+	'check_architecture to check a model.';
 
 /**
  * `validate_snippet`'s definition. Its ENGINE is per transport (the stdio one adds a Bun syntax
@@ -319,13 +359,12 @@ export function validateSnippetDef(maxSnippetChars: number): ToolDef {
 				snippet: {
 					type: 'string',
 					maxLength: maxSnippetChars,
-					description: `The code to validate (at most ${maxSnippetChars} characters — larger snippets are refused, never truncated).`,
+					description: `The code (at most ${maxSnippetChars} characters; longer is refused, never truncated).`,
 				},
 				language: {
 					type: 'string',
 					enum: ['svelte', 'ts'],
 					default: 'svelte',
-					description: "Snippet language. Default 'svelte'.",
 				},
 			},
 			required: ['snippet'],
@@ -375,34 +414,12 @@ export const LIST_EVERYTHING: NextAction = {
 	why: 'lists every category with its pattern counts.',
 };
 
-/** A requirement and, when it is inherited, the dependency it comes from. */
-interface Need {
-	need: PatternRequirement;
-	via?: string;
-}
-
 /** Per-registry derived lookups, computed once per registry object rather than per call. */
 interface RegistryView {
-	byId: Map<string, PatternRecord>;
-	order: string[];
-	/** Own requirements plus every dependency's, transitively — what adopting the pattern really takes. */
-	needs: Map<string, Need[]>;
-}
-
-function needsOf(pattern: PatternRecord, byId: Map<string, PatternRecord>): Need[] {
-	const needs: Need[] = pattern.requires.map((need) => ({ need }));
-	const seen = new Set([pattern.id]);
-	const queue = [...pattern.depends_on];
-	while (queue.length > 0) {
-		const id = queue.shift();
-		if (id === undefined || seen.has(id)) continue;
-		seen.add(id);
-		const dep = byId.get(id);
-		if (!dep) continue;
-		for (const need of dep.requires) if (!needs.some((known) => known.need === need)) needs.push({ need, via: id });
-		queue.push(...dep.depends_on);
-	}
-	return needs;
+	byId: ReadonlyMap<string, PatternRecord>;
+	graph: PatternGraph;
+	/** What adopting each record takes, resolved through its foundations, constituents and generalizations. */
+	needs: Map<string, ResolvedNeed[]>;
 }
 
 const views = new WeakMap<Registry, RegistryView>();
@@ -410,11 +427,11 @@ const views = new WeakMap<Registry, RegistryView>();
 function viewOf(registry: Registry): RegistryView {
 	let view = views.get(registry);
 	if (!view) {
-		const byId = buildById(registry);
+		const graph = patternGraph(registry);
 		view = {
-			byId,
-			order: registry.patterns.map((pattern) => pattern.id),
-			needs: new Map(registry.patterns.map((pattern) => [pattern.id, needsOf(pattern, byId)])),
+			byId: graph.byId,
+			graph,
+			needs: new Map(registry.patterns.map((pattern) => [pattern.id, graph.needs(pattern.id)])),
 		};
 		views.set(registry, view);
 	}
@@ -423,22 +440,25 @@ function viewOf(registry: Registry): RegistryView {
 
 const bullets = (items: string[]) => items.map((item) => `- ${item}`).join('\n');
 
+/** The test files a record's evidence names, in declaration order: what an emulation mirrors. */
+const testsToMirror = (pattern: PatternRecord) => [
+	...new Set(pattern.evidence.filter((entry) => entry.kind.endsWith('-test')).map((entry) => entry.path)),
+];
+
 function refLines(refs: RegRef[]): string {
 	if (refs.length === 0) return '- (none)';
 	return refs.map((ref) => `- ${ref.path}${ref.note ? ` — ${ref.note}` : ''}`).join('\n');
 }
 
-const needsText = (needs: Need[]) => needs.map(({ need, via }) => (via ? `${need} (via ${via})` : need)).join(', ');
-
 /** Parse `target_infra`: absent → unknown (`null`); otherwise only vocabulary words are accepted. */
 function targetOf(args: Record<string, unknown>): { ok: true; target: ReadonlySet<string> | null } | QueryOutcome {
 	if (args.target_infra === undefined) return { ok: true, target: null };
 	const values = Array.isArray(args.target_infra) ? args.target_infra : null;
-	if (values === null || values.some((value) => !(PATTERN_REQUIREMENTS as readonly unknown[]).includes(value))) {
-		return failure(`"target_infra" must be an array of: ${PATTERN_REQUIREMENTS.join(', ')}.`, 'invalid_args', [
+	if (values === null || values.some((value) => !(TARGET_INFRA_WORDS as readonly unknown[]).includes(value))) {
+		return failure(`"target_infra" must be an array of: ${TARGET_INFRA_WORDS.join(', ')}.`, 'invalid_args', [
 			{
 				tool: 'recommend_emulation_plan',
-				args: { capabilities: ['background jobs'], target_infra: ['postgres'] },
+				args: { capabilities: ['background jobs'], target_infra: ['relational-db'] },
 				why: 'a well-formed example call.',
 			},
 		]);
@@ -503,14 +523,82 @@ function noMatch(
 	);
 }
 
-/** The always-shown part of a card: identity, evidence grade, risk and what it stands on. */
-function cardHeader(pattern: PatternRecord, needs: Need[]): string {
+/** `a, b (conditional: when …), c (optional: when …)` — constituents with their promise. */
+function constituentList(pattern: PatternRecord): string {
+	return pattern.composes
+		.map((entry) => (entry.level === 'required' ? entry.id : `${entry.id} (${entry.level}: when ${entry.when})`))
+		.join(', ');
+}
+
+/** The record's relationships as card lines: what it stands on, contains, narrows, cites, and the derived inverses. */
+function relationshipLines(pattern: PatternRecord, graph: PatternGraph): string[] {
+	const inverse = (type: 'builds_on' | 'composes' | 'specializes' | 'references') =>
+		graph.edgesTo(pattern.id, type).map((edge) => edge.from);
+	const builtOnBy = inverse('builds_on');
+	// The inverse of a composition keeps its level: being an optional part of a whole is not being required by it.
+	const partOf = graph
+		.edgesTo(pattern.id, 'composes')
+		.map((edge) => (edge.level === 'required' ? edge.from : `${edge.from} (${edge.level})`));
+	const specializedBy = inverse('specializes');
+	const referencedBy = inverse('references');
+	const assumptions = graph.assumptionsFor(pattern.id);
+	const principles = assumptions.filter((entry) => graph.byId.get(entry.id)?.kind === 'principle');
+	const conventions = assumptions.filter((entry) => graph.byId.get(entry.id)?.kind !== 'principle');
+	return [
+		pattern.builds_on.length > 0 ? `**Builds on:** ${pattern.builds_on.map((entry) => entry.id).join(', ')}` : '',
+		pattern.composes.length > 0 ? `**Composes:** ${constituentList(pattern)}` : '',
+		pattern.specializes
+			? `**Specializes:** ${pattern.specializes.id} — its invariants hold here and its foundations and constituents apply; it is not a second step`
+			: '',
+		pattern.references.length > 0
+			? `**References:** ${pattern.references.map((entry) => entry.id).join(', ')} (context only, never a step)`
+			: '',
+		principles.length > 0 ? `**Applies:** ${principles.map((entry) => entry.id).join(', ')}` : '',
+		conventions.length > 0
+			? `**Assumes:** ${conventions.map((entry) => entry.id).join(', ')} (platform convention)`
+			: '',
+		partOf.length > 0 ? `**Part of:** ${partOf.join(', ')}` : '',
+		builtOnBy.length > 0 ? `**Built on by:** ${builtOnBy.join(', ')}` : '',
+		specializedBy.length > 0 ? `**Specialized by:** ${specializedBy.join(', ')}` : '',
+		referencedBy.length > 0 ? `**Referenced by:** ${referencedBy.join(', ')} (context only)` : '',
+	].filter((line) => line.length > 0);
+}
+
+/** The always-shown part of a card: identity, evidence grade, risk and how it relates. */
+function cardHeader(registry: Registry, pattern: PatternRecord, needs: ResolvedNeed[], graph: PatternGraph): string {
+	const coverage = coverageSummary(registry, pattern);
 	const facts = [
-		`**Category:** ${pattern.category} · **Tier:** ${pattern.tier} · **Maturity:** ${pattern.maturity}${pattern.verifiedAt ? ` (verified ${pattern.verifiedAt})` : ''} · **Risk:** ${pattern.risk}`,
-		pattern.depends_on.length > 0 ? `**Depends on:** ${pattern.depends_on.join(', ')}` : '',
-		needs.length > 0 ? `**Requires:** ${needsText(needs)}` : '',
+		`**Kind:** ${pattern.kind} — ${ADOPTION_SEMANTICS[pattern.kind]}`,
+		`**Category:** ${pattern.category} · **Tier:** ${pattern.tier} · **Maturity (derived):** ${maturityText(registry, pattern.id)}${coverage ? ` · ${coverage}` : ''} · **Risk:** ${pattern.risk}`,
+		...relationshipLines(pattern, graph),
+		needs.length > 0 ? `**Needs:** ${needsSummary(needs, { condition: true })}` : '',
 	].filter((line) => line.length > 0);
 	return `# ${pattern.title} (\`${pattern.id}\`)\n\n${facts.join('\n')}`;
+}
+
+/**
+ * Invariants that hold because the record specializes another, per generalization. A
+ * generalization whose own card, invariants included, is in the same response is pointed at
+ * instead of repeated: the invariants are stated once, and still named with their count.
+ */
+function inheritedInvariantLines(
+	registry: Registry,
+	pattern: PatternRecord,
+	graph: PatternGraph,
+	shownWithInvariants: ReadonlySet<string> = new Set(),
+): string {
+	return graph
+		.inheritedInvariants(pattern.id)
+		.map((entry) =>
+			shownWithInvariants.has(entry.from)
+				? `Inherited from \`${entry.from}\` (specializes): its ${entry.invariants.length} invariant(s), stated on its card in this response, hold here too; their verification HERE is this record's own (a generalization's evidence never verifies a specialization).`
+				: `Inherited from \`${entry.from}\` (specializes), status as verified for THIS record:\n${entry.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant, entry.from)).join('\n')}`,
+		)
+		.join('\n');
+}
+
+function ownInvariantLines(registry: Registry, pattern: PatternRecord): string {
+	return pattern.invariants.map((invariant) => invariantLine(registry, pattern.id, invariant)).join('\n');
 }
 
 /**
@@ -518,26 +606,39 @@ function cardHeader(pattern: PatternRecord, needs: Need[]): string {
  * rows: they carry no invariants or emulation notes by contract, so those render as nothing
  * rather than as empty headings.
  */
-function cardSection(pattern: PatternRecord, section: CardSection): string {
+function cardSection(
+	registry: Registry,
+	pattern: PatternRecord,
+	section: CardSection,
+	graph: PatternGraph,
+	shownWithInvariants?: ReadonlySet<string>,
+	/** The whole card was asked for: evidence is listed compactly (its claims on request). */
+	whole = false,
+): string {
 	const light = pattern.tier === 'light';
 	switch (section) {
 		case 'overview':
 			return `${pattern.summary}\n\n**When to use:** ${pattern.when_to_use}`;
 		case 'fitness':
-			// `requires` lives in the header, so a card filtered to one section never hides it.
+			// Needs live in the header, so a card filtered to one section never hides them.
 			return fitnessLines(pattern).join('\n');
 		case 'docs':
 			return `## Docs to read\n${refLines(pattern.docs)}`;
 		case 'code':
 			return light && pattern.code.length === 0 ? '' : `## Code entry points\n${refLines(pattern.code)}`;
-		case 'tests':
-			return light && pattern.tests.length === 0 ? '' : `## Tests that pin it\n${refLines(pattern.tests)}`;
-		case 'showcases':
-			return light && pattern.showcases.length === 0 ? '' : `## Showcase proof\n${refLines(pattern.showcases)}`;
-		case 'invariants':
-			return pattern.invariants.length > 0
-				? `## Invariants (must hold when emulating)\n${bullets(pattern.invariants)}`
+		case 'evidence': {
+			if (pattern.evidence.length === 0) return light ? '' : '## Evidence\n- (none declared)';
+			const health = verificationOf(registry, pattern.id)?.health ?? [];
+			const lines = evidenceLines(registry, pattern, { compact: whole }).join('\n');
+			const more = whole ? '\n_Claims and selected tests: request sections ["evidence"]._' : '';
+			return `## Evidence (what each check covers; results from the generated ledger)\n${lines}${health.length > 0 ? `\nHealth: ${healthSummary(verificationOf(registry, pattern.id))}.` : ''}${more}`;
+		}
+		case 'invariants': {
+			const inherited = inheritedInvariantLines(registry, pattern, graph, shownWithInvariants);
+			return pattern.invariants.length > 0 || inherited.length > 0
+				? `## Invariants (must hold when emulating; [status] = verified for this record by current evidence)\n${[ownInvariantLines(registry, pattern), inherited].filter((part) => part.length > 0).join('\n')}`
 				: '';
+		}
 		case 'emulation_notes':
 			return pattern.emulation_notes.length > 0 ? `## Emulation notes\n${bullets(pattern.emulation_notes)}` : '';
 	}
@@ -547,8 +648,20 @@ function cardSection(pattern: PatternRecord, section: CardSection): string {
  * A card, whole or in part. What a partial card leaves out is NAMED in a closing line, with
  * counts — selective disclosure must never read as "this pattern has no invariants".
  */
-function patternCard(pattern: PatternRecord, needs: Need[], sections: readonly CardSection[] = CARD_SECTIONS): string {
-	const shown = sections.map((section) => cardSection(pattern, section)).filter((text) => text.length > 0);
+function patternCard(
+	registry: Registry,
+	pattern: PatternRecord,
+	needs: ResolvedNeed[],
+	graph: PatternGraph,
+	sections: readonly CardSection[] = CARD_SECTIONS,
+	/** Other cards in the same response that show their invariants. */
+	shownWithInvariants?: ReadonlySet<string>,
+): string {
+	const shown = sections
+		.map((section) =>
+			cardSection(registry, pattern, section, graph, shownWithInvariants, sections.length === CARD_SECTIONS.length),
+		)
+		.filter((text) => text.length > 0);
 	const withheld = CARD_SECTIONS.filter((section) => !sections.includes(section))
 		.map((section) => ({ section, size: sectionSize(pattern, section) }))
 		.filter(({ size }) => size > 0);
@@ -558,7 +671,7 @@ function patternCard(pattern: PatternRecord, needs: Need[], sections: readonly C
 			: pattern.tier === 'light'
 				? '_Index record — the docs above are the canonical explanation; deep-tier cards carry invariants and emulation notes._'
 				: '';
-	return [cardHeader(pattern, needs), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
+	return [cardHeader(registry, pattern, needs, graph), ...shown, footer].filter((part) => part.length > 0).join('\n\n');
 }
 
 /** How many entries a section holds — the count a withheld section is announced with. */
@@ -580,17 +693,26 @@ function matchLine(hit: Scored): string {
 }
 
 /** One search row at the requested detail. `compact` is what ruling a pattern in or out needs. */
-function searchRow(pattern: PatternRecord, index: number, detail: SearchDetail, needs: Need[], hit?: Scored): string {
+function searchRow(
+	registry: Registry,
+	pattern: PatternRecord,
+	index: number,
+	detail: SearchDetail,
+	needs: ResolvedNeed[],
+	hit?: Scored,
+): string {
 	const strength = hit ? ` · ${hit.strength}` : '';
 	if (detail === 'ids') return `${index + 1}. \`${pattern.id}\` — ${pattern.title}${strength}`;
 	const fitness = [
 		// Transitive: what adopting it really takes, its dependencies' infrastructure included.
-		needs.length > 0 ? `requires ${needsText(needs)}` : '',
-		pattern.depends_on.length > 0 ? `depends on ${pattern.depends_on.join(', ')}` : '',
+		needs.length > 0 ? `needs ${needsSummary(needs)}` : '',
+		pattern.builds_on.length > 0 ? `builds on ${pattern.builds_on.map((entry) => entry.id).join(', ')}` : '',
+		pattern.composes.length > 0 ? `composes ${constituentList(pattern)}` : '',
+		pattern.specializes ? `specializes ${pattern.specializes.id}` : '',
 		pattern.avoid_when.length > 0 ? `avoid when: ${pattern.avoid_when[0]}` : '',
 	].filter((part) => part.length > 0);
 	const lines = [
-		`${index + 1}. **${pattern.title}** (\`${pattern.id}\`, ${pattern.category}, ${pattern.tier}, ${pattern.maturity})`,
+		`${index + 1}. **${pattern.title}** (\`${pattern.id}\`, ${pattern.kind === 'pattern' ? '' : `${pattern.kind}, `}${pattern.category}, ${pattern.tier}, ${maturityText(registry, pattern.id)})`,
 		detail === 'summary' ? `   ${pattern.summary}` : '',
 		fitness.length > 0 ? `   ${fitness.join(' · ')}` : '',
 		hit ? `   _${matchLine(hit)}_` : '',
@@ -635,13 +757,13 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 	}
 	const { needs } = viewOf(registry);
 	const tier = oneOf(args.tier, ['deep', 'light'] as const);
-	const maturity = oneOf(args.maturity, ['proven', 'implemented', 'planned'] as const);
+	const maturity = oneOf(args.maturity, DERIVED_MATURITIES);
 	const detail = oneOf(args.detail, SEARCH_DETAILS) ?? 'summary';
 	const filtered = Boolean(category || tier || maturity);
 	const keep = (pattern: PatternRecord) =>
 		(!category || pattern.category === category) &&
 		(!tier || pattern.tier === tier) &&
-		(!maturity || pattern.maturity === maturity);
+		(!maturity || maturityOf(registry, pattern.id) === maturity);
 	const browsing = query.trim() === BROWSE_QUERY;
 	const limit =
 		typeof args.limit === 'number'
@@ -655,7 +777,7 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		const members = registry.patterns.filter(keep);
 		const rows = members
 			.slice(0, limit)
-			.map((pattern, index) => searchRow(pattern, index, detail, needs.get(pattern.id) ?? []));
+			.map((pattern, index) => searchRow(registry, pattern, index, detail, needs.get(pattern.id) ?? []));
 		const more =
 			members.length > limit
 				? `\n\n${members.length - limit} more — raise limit (max ${MAX_RESULTS}) or narrow the filter.`
@@ -671,17 +793,26 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 		.slice(0, limit);
 	if (scored.length === 0 || scored[0].strength === 'weak') {
 		return noMatch(registry, `"${query}"`, scored, (hit, index) =>
-			searchRow(hit.pattern, index, detail === 'ids' ? 'ids' : 'compact', needs.get(hit.pattern.id) ?? [], hit),
+			searchRow(
+				registry,
+				hit.pattern,
+				index,
+				detail === 'ids' ? 'ids' : 'compact',
+				needs.get(hit.pattern.id) ?? [],
+				hit,
+			),
 		);
 	}
-	const lines = scored.map((hit, index) => searchRow(hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit));
+	const lines = scored.map((hit, index) =>
+		searchRow(registry, hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit),
+	);
 	return ok(
 		`Found ${scored.length} pattern(s) for "${query}":\n\n${lines.join('\n')}\n\nNext: get_pattern with an id (or ids, and sections) for the card.`,
 	);
 }
 
 /** The not-found answer: a capped id sample (reflecting all of them would be kilobytes) and search. */
-function unknownIds(registry: Registry, missing: string[]): QueryOutcome {
+function unknownIdsOutcome(registry: Registry, missing: string[]): QueryOutcome {
 	const all = registry.patterns;
 	const more = all.length > 20 ? `, … (${all.length} total — search_patterns finds the rest)` : '';
 	return failure(
@@ -731,16 +862,32 @@ export function getPattern(registry: Registry, args: Record<string, unknown>): Q
 	// Card order, not request order: a reader expects the same card shape whatever order was asked.
 	const picked: unknown[] | null = Array.isArray(args.sections) ? args.sections : null;
 	const sections = picked ? CARD_SECTIONS.filter((section) => picked.includes(section)) : CARD_SECTIONS;
-	const { byId, needs } = viewOf(registry);
+	const { byId, graph, needs } = viewOf(registry);
 	const patterns = (ids as string[]).map((id) => byId.get(id));
 	const missing = (ids as string[]).filter((_, index) => patterns[index] === undefined);
 	// A real-shaped id we do not have is a REGISTRY GAP, not a malformed request.
-	if (missing.length > 0) return unknownIds(registry, missing);
-	return ok(
-		(patterns as PatternRecord[])
-			.map((pattern) => patternCard(pattern, needs.get(pattern.id) ?? [], sections))
-			.join('\n\n---\n\n'),
-	);
+	if (missing.length > 0) return unknownIdsOutcome(registry, missing);
+	const shownWithInvariants = new Set(sections.includes('invariants') ? (ids as string[]) : []);
+	// Several long cards could pass a client's large-output warning together. A card that would
+	// cross the budget is shown as its header and says what it withholds — never cut mid-card.
+	const cards: string[] = [];
+	let size = 0;
+	for (const pattern of patterns as PatternRecord[]) {
+		const full = patternCard(registry, pattern, needs.get(pattern.id) ?? [], graph, sections, shownWithInvariants);
+		const card =
+			cards.length > 0 && size + full.length > CARDS_BUDGET_CHARS
+				? `${cardHeader(registry, pattern, needs.get(pattern.id) ?? [], graph)}\n\n_Withheld for size (this response is near the ${CARDS_BUDGET_CHARS / 4 / 1000}k-token budget): ${sections
+						.map((section) => ({ section, count: sectionSize(pattern, section) }))
+						.filter(({ count }) => count > 0)
+						.map(({ section, count }) => `${section} (${count})`)
+						.join(
+							', ',
+						)} — the invariants MUST hold when emulating. Request this card alone: get_pattern {"id":"${pattern.id}"}._`
+				: full;
+		cards.push(card);
+		size += card.length;
+	}
+	return ok(cards.join('\n\n---\n\n'));
 }
 
 export function traceCapability(registry: Registry, args: Record<string, unknown>): QueryOutcome {
@@ -754,198 +901,428 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 	}
 	const all = scorePatterns(capability, registry.patterns);
 	// A trace costs ~500 tokens per pattern, so weak overlaps are never traced.
-	const scored = all.filter((hit) => hit.strength !== 'weak').slice(0, 3);
+	const strong = new Set(all.filter((hit) => hit.strength !== 'weak').map((hit) => hit.pattern.id));
+	// Ownership is not relevance: a record that names or declares the capability owns it; one that
+	// only mentions it in a keyword or its description is context. Owners are traced first.
+	const candidates = discover(registry, capability, 10).filter((candidate) => strong.has(candidate.id));
+	const owns = (candidate: Candidate) =>
+		candidate.complete && (candidate.evidence === 'name' || candidate.evidence === 'capability');
+	const scored = [...candidates.filter(owns), ...candidates.filter((candidate) => !owns(candidate))].slice(0, 3);
 	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all);
-	const sections = scored.map((hit) => {
-		const pattern = hit.pattern;
+	const { byId } = viewOf(registry);
+	const sections = scored.map((candidate) => {
+		const pattern = byId.get(candidate.id) as PatternRecord;
 		return [
 			`## ${pattern.title} (\`${pattern.id}\`)`,
+			owns(candidate)
+				? `**Owns it:** ${candidate.evidence === 'name' ? 'its name is the capability' : `declares the capability "${candidate.matched[0]}"`}.`
+				: `**Relevant, does not own it:** matches only ${candidate.evidence === 'keyword' ? `its keyword "${candidate.matched[0]}"` : candidate.evidence === 'text' ? 'its description' : `part of its ${candidate.evidence} ("${candidate.matched[0]}")`}.`,
 			`**Concept:** ${pattern.summary} ${pattern.when_to_use}`,
 			`**Docs:**\n${refLines(pattern.docs)}`,
 			`**Code:**\n${refLines(pattern.code)}`,
-			`**Tests:**\n${refLines(pattern.tests)}`,
-			`**Proof:**\n${refLines(pattern.showcases)}`,
-			pattern.invariants.length > 0
-				? `**Invariants:**\n${pattern.invariants.map((rule) => `- ${rule}`).join('\n')}`
-				: '',
+			`**Evidence (${maturityText(registry, pattern.id)}):**\n${pattern.evidence.some((entry) => entry.kind !== 'showcase') ? evidenceLines(registry, { ...pattern, evidence: pattern.evidence.filter((entry) => entry.kind !== 'showcase') }, { compact: true }).join('\n') : '- (no executable check)'}`,
+			pattern.invariants.length > 0 ? `**Invariants:**\n${ownInvariantLines(registry, pattern)}` : '',
 		]
 			.filter((line) => line.length > 0)
 			.join('\n');
 	});
 	return ok(
-		`Trace for "${capability}" (${scored.length} matching pattern(s), concept → docs → code → tests → proof):\n\n${sections.join('\n\n')}`,
+		`Trace for "${capability}" (${scored.length} matching pattern(s), owners first; concept → docs → code → evidence):\n\n${sections.join('\n\n')}`,
 	);
 }
 
-export function recommendPlan(registry: Registry, args: Record<string, unknown>): QueryOutcome {
-	// Refuse rather than truncate — a plan silently built from the first 20 of 5000
-	// capabilities looks complete and is not.
-	if (Array.isArray(args.capabilities) && args.capabilities.length > MAX_CAPABILITIES) {
-		return failure(
-			`"capabilities" accepts at most ${MAX_CAPABILITIES} entries; got ${args.capabilities.length}. Split the request.`,
-			'invalid_args',
-			[
-				{
-					tool: 'recommend_emulation_plan',
-					args: { capabilities: ['layered RAG', 'background jobs'] },
-					why: 'retry with the first batch of at most 20 capabilities.',
-				},
-			],
+/** `"x"` → a selection's line in the Requested section. */
+function selectionLine(selection: Selection): string {
+	if (selection.status === 'selected') {
+		const { chosen } = selection;
+		return `"${selection.request}" → \`${chosen.id}\` (${chosen.kind}, ${chosen.tier}): ${selection.reason}.`;
+	}
+	if (selection.status === 'ambiguous') {
+		return `"${selection.request}" → **ambiguous**, nothing adopted for it: ${selection.reason}. Candidates: ${candidateList(selection.candidates)}. Recover: read them (get_pattern with ids, sections ["fitness"]) and call again with "ids" naming the one you mean.`;
+	}
+	if (selection.status === 'insufficient') {
+		return `"${selection.request}" → **not enough evidence**, nothing adopted for it: ${selection.reason}. Candidates: ${candidateList(selection.candidates)}. Recover: read the likely ones (get_pattern with ids, sections ["fitness"]), then call again with "ids"; or rephrase with the technical term.`;
+	}
+	return `"${selection.request}" → **unmatched**: ${selection.reason}. The registry may not cover it: build it without a pattern, or search with other terms.`;
+}
+
+/** Candidates with what each matched on: the evidence an agent decides with. */
+function candidateList(candidates: readonly Candidate[]): string {
+	return candidates
+		.map((candidate) => {
+			const evidence =
+				candidate.evidence === 'semantic'
+					? `meaning, similarity ${candidate.similarity?.toFixed(2)}`
+					: candidate.evidence === 'text'
+						? `description${candidate.similarity !== undefined ? `, similarity ${candidate.similarity.toFixed(2)}` : ''}`
+						: `${candidate.evidence}${candidate.matched.length > 0 ? `: ${candidate.matched.slice(0, 2).join(', ')}` : ''}`;
+			return `\`${candidate.id}\` (${evidence})`;
+		})
+		.join(', ');
+}
+
+const NEED_STATUS_TEXT: Record<NeedStatus, string> = {
+	provided: 'the target provides it',
+	lacking: 'the target LACKS it',
+	unknown: 'unknown for the target — check',
+	'pin-mismatch': 'the target has the capability but not the pinned technology',
+};
+
+/** A need with its pins, conditional pins under their conditions. */
+function needText(need: ResolvedNeed, status: NeedStatus | null): string {
+	const pins = need.pins.map((pin) =>
+		pin.conditional
+			? `pinned to ${pin.technology} only when ${pin.conditions.join('; or when ')}`
+			: `pinned to ${pin.technology}`,
+	);
+	const details = [
+		need.conflict
+			? `pins ${need.conflict.certain ? 'conflict' : 'may conflict'}: ${need.conflict.technologies.join(', ')}`
+			: '',
+		...(need.conflict ? [] : pins),
+		need.level === 'conditional' ? `when ${need.conditions.join('; or when ')}` : '',
+		need.level === 'optional' || need.level === 'implementation' ? (need.why ?? '') : '',
+		// Only the records that carry the need at its stated level: an open optional part's own needs
+		// (carried at optional level) must not read as a source of a required need.
+		`from ${[...new Set(need.sources.filter((source) => source.level === need.level).map((source) => source.origin))]
+			.sort()
+			.map((origin) => `\`${origin}\``)
+			.join(', ')}`,
+		status ? NEED_STATUS_TEXT[status] : '',
+	].filter((part) => part.length > 0);
+	return `${need.need} (${details.join('; ')})`;
+}
+
+function planInfrastructure(plan: Plan): string[] {
+	const at = (level: (typeof NEED_LEVELS)[number]) => plan.needs.filter((entry) => entry.need.level === level);
+	const lines = [
+		at('required').length === 0
+			? 'Required: none beyond the app runtime.'
+			: `Required: ${at('required')
+					.map((entry) => needText(entry.need, entry.status))
+					.join(', ')}.`,
+		at('conditional').length > 0
+			? `Conditional (needed only when its condition holds; settle each): ${at('conditional')
+					.map((entry) => needText(entry.need, entry.status))
+					.join(', ')}.`
+			: '',
+		at('optional').length > 0
+			? `Optional (never blocks): ${at('optional')
+					.map((entry) => needText(entry.need, null))
+					.join(', ')}.`
+			: '',
+		at('implementation').length > 0
+			? `Implementation-specific (v10r's choice, not needed to emulate): ${at('implementation')
+					.map((entry) => needText(entry.need, null))
+					.join(', ')}.`
+			: '',
+	];
+	return lines.filter((line) => line.length > 0);
+}
+
+/** Open constituents: what the plan does not adopt, and the question that would. */
+function openLines(plan: Plan): string[] {
+	const line = (entry: Plan['adoption']['open'][number]) =>
+		`\`${entry.id}\` — ${entry.proposedBy
+			.map(
+				(proposal) =>
+					`${proposal.level} part of \`${proposal.from}\` when ${proposal.condition.when} (\`${proposal.condition.id}\`: ${proposal.state === 'unknown' ? 'unknown' : proposal.state}${proposal.level === 'optional' && proposal.state === 'satisfied' ? ', applies but not selected' : ''})`,
+			)
+			.join('; ')}`;
+	const conditional = plan.adoption.open.filter(
+		(entry) => entry.level === 'conditional' && entry.proposedBy.some((proposal) => proposal.state !== 'unsatisfied'),
+	);
+	const optional = plan.adoption.open.filter(
+		(entry) => entry.level === 'optional' && entry.proposedBy.some((proposal) => proposal.state !== 'unsatisfied'),
+	);
+	const omitted = plan.adoption.open.filter((entry) =>
+		entry.proposedBy.every((proposal) => proposal.state === 'unsatisfied'),
+	);
+	return [
+		conditional.length > 0
+			? `**Open decisions** (conditional constituents — required when the condition holds; settle with "conditions", or adopt with "select"):\n${bullets(conditional.map(line))}`
+			: '',
+		optional.length > 0
+			? `**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n${bullets(optional.map(line))}`
+			: '',
+		omitted.length > 0 ? `**Omitted** (every condition unsatisfied):\n${bullets(omitted.map(line))}` : '',
+	].filter((part) => part.length > 0);
+}
+
+function renderStep(registry: Registry, step: PlanStep, index: number, graph: PatternGraph, full: boolean): string {
+	const pattern = graph.byId.get(step.id) as PatternRecord;
+	const verb = step.action === 'perform' ? 'Perform (a workflow, run against the project)' : 'Implement';
+	const lines = [
+		`### ${index + 1}. ${verb}: ${pattern.title} (\`${step.id}\`)${pattern.tier === 'light' ? ' — light record' : ''}`,
+		`Why: ${stepReasonText(step)}.`,
+		step.generalizations.length > 0
+			? `Specializes ${step.generalizations.map((id) => `\`${id}\``).join(' → ')}: its invariants hold here; it is not built separately.`
+			: '',
+		step.blockedBy.length > 0
+			? `**Blocked:** needs ${step.blockedBy.map((need) => needText(need, 'lacking')).join(', ')}.${step.affects.length > 0 ? ` Affects what stands on it: ${step.affects.map((id) => `\`${id}\``).join(', ')}.` : ''} Provide the need, replace this step, or drop it with what stands on it.`
+			: '',
+		step.needs.length > 0 ? `Needs: ${needsSummary(step.needs, { condition: true })}` : '',
+	];
+	if (full) {
+		lines.push(
+			`Risk: ${pattern.risk}`,
+			...fitnessLines(pattern),
+			`Read:\n${refLines(pattern.docs)}`,
+			pattern.code.length > 0 ? `Model on:\n${refLines(pattern.code)}` : '',
+			testsToMirror(pattern).length > 0
+				? `Mirror tests:\n${testsToMirror(pattern)
+						.map((path) => `- ${path}`)
+						.join('\n')}`
+				: '',
+		);
+		const invariants = [ownInvariantLines(registry, pattern), inheritedInvariantLines(registry, pattern, graph)].filter(
+			(part) => part.length > 0,
+		);
+		lines.push(
+			invariants.length > 0
+				? `Invariants (must hold):\n${invariants.join('\n')}`
+				: pattern.tier === 'light'
+					? 'Light record: no curated invariants — its docs are the canonical explanation.'
+					: '',
+		);
+	} else if (pattern.avoid_when.length > 0) {
+		lines.push(
+			`Avoid when: ${pattern.avoid_when[0]}${pattern.avoid_when.length > 1 ? ` (+${pattern.avoid_when.length - 1} more)` : ''}`,
 		);
 	}
-	const capabilities = Array.isArray(args.capabilities)
-		? args.capabilities.filter(
-				(item): item is string => typeof item === 'string' && item.trim().length > 0 && item.length <= MAX_ARG_CHARS,
-			)
-		: [];
-	if (capabilities.length === 0) {
+	return lines.filter((line) => line.length > 0).join('\n');
+}
+
+/** Strings from an array argument, bounded; null when the argument is malformed. */
+function stringList(value: unknown, max: number): string[] | null {
+	if (value === undefined) return [];
+	if (!Array.isArray(value) || value.length > max) return null;
+	const items = value.map((item) => boundedString(item));
+	return items.some((item) => item === null || item.trim().length === 0) ? null : (items as string[]);
+}
+
+const PLAN_EXAMPLE: NextAction = {
+	tool: 'recommend_emulation_plan',
+	args: { capabilities: ['grounded answers'], ids: ['graph-rag'] },
+	why: 'a well-formed example call.',
+};
+
+/**
+ * Optional discovery lanes a caller with more infrastructure can add (Slice 4.1). A semantic lane
+ * contributes candidates per request; it never authorizes adoption. The offline MCP passes none.
+ */
+export interface DiscoveryLanes {
+	semantic?: (request: string) => SemanticHits | undefined;
+}
+
+export function recommendPlan(
+	registry: Registry,
+	args: Record<string, unknown>,
+	lanes: DiscoveryLanes = {},
+): QueryOutcome {
+	const capabilities = stringList(args.capabilities, MAX_CAPABILITIES);
+	// Ids are a set: the plan is the same whatever order they are given in.
+	const listed = stringList(args.ids, MAX_CAPABILITIES);
+	const ids = listed === null ? null : [...new Set(listed)].sort();
+	const select = stringList(args.select, MAX_CAPABILITIES);
+	const exclude = stringList(args.exclude, MAX_CAPABILITIES);
+	const existing = stringList(args.target_has, MAX_RESULTS);
+	const lacks = stringList(args.target_lacks, TARGET_INFRA_WORDS.length);
+	if ([capabilities, ids, select, exclude, existing, lacks].some((list) => list === null)) {
 		return failure(
-			`recommend_emulation_plan needs "capabilities": a non-empty array of 1-${MAX_CAPABILITIES} strings, each at most ${MAX_ARG_CHARS} characters, e.g. ["layered RAG", "background jobs"].`,
+			`recommend_emulation_plan takes "capabilities" and/or "ids" (each 1-${MAX_CAPABILITIES} non-empty strings of at most ${MAX_ARG_CHARS} characters); "select", "exclude" and "target_has" are id arrays. Split a larger request; nothing is truncated.`,
 			'invalid_args',
-			[
-				{
-					tool: 'recommend_emulation_plan',
-					args: { capabilities: ['layered RAG', 'background jobs'] },
-					why: 'a well-formed example call.',
-				},
-			],
+			[PLAN_EXAMPLE],
 		);
+	}
+	if ((capabilities as string[]).length + (ids as string[]).length === 0) {
+		return failure(
+			'recommend_emulation_plan needs "capabilities" (what you want) or "ids" (canonical record ids), or both.',
+			'invalid_args',
+			[PLAN_EXAMPLE],
+		);
+	}
+	if ((lacks as string[]).some((word) => !TARGET_INFRA_WORDS.includes(word))) {
+		return failure(`"target_lacks" must be an array of: ${TARGET_INFRA_WORDS.join(', ')}.`, 'invalid_args', [
+			PLAN_EXAMPLE,
+		]);
+	}
+	const conditions = new Map<string, 'satisfied' | 'unsatisfied'>();
+	if (args.conditions !== undefined) {
+		const entries = Array.isArray(args.conditions) ? args.conditions : null;
+		const valid =
+			entries !== null &&
+			entries.length <= MAX_RESULTS &&
+			entries.every(
+				(entry) =>
+					typeof entry === 'object' &&
+					entry !== null &&
+					boundedString((entry as Record<string, unknown>).id) !== null &&
+					['satisfied', 'unsatisfied'].includes((entry as Record<string, unknown>).state as string),
+			);
+		if (!valid) {
+			return failure(
+				'"conditions" must be an array of {"id": "<condition id from a plan>", "state": "satisfied" | "unsatisfied"}; leave a condition out when it is unknown.',
+				'invalid_args',
+				[PLAN_EXAMPLE],
+			);
+		}
+		for (const entry of entries as { id: string; state: 'satisfied' | 'unsatisfied' }[])
+			conditions.set(entry.id, entry.state);
 	}
 	const parsedTarget = targetOf(args);
 	if (!('target' in parsedTarget)) return parsedTarget;
-	const { target } = parsedTarget;
-	const detail = oneOf(args.detail, PLAN_DETAILS) ?? 'full';
-	const includeDeps = args.include_dependencies !== false;
-	const { byId, order: registryOrder, needs } = viewOf(registry);
-	// Plan steps come from DEEP records only — a step without invariants is noise.
-	// Capabilities that only match light index rows are reported in a trailer so
-	// the gap is visible (and a promotion candidate) instead of silently dropped.
-	const satisfies = new Map<string, string[]>();
-	const lightOnly: string[] = [];
-	const unmatched: string[] = [];
-	for (const capability of capabilities) {
-		// A weak overlap never becomes a plan step: the capability is reported unmatched instead.
-		const all = scorePatterns(capability, registry.patterns);
-		const ranked = all.filter((hit) => hit.strength !== 'weak');
-		const deep = ranked.filter((hit) => hit.pattern.tier === 'deep');
-		// The best deep hit, plus a runner-up only when it is a STRONG match within half the
-		// best score: a partial runner-up is an adjacent pattern, and every step drags its own
-		// dependencies into the plan.
-		const best = deep.filter(
-			(hit, index) => index === 0 || (index === 1 && hit.strength === 'strong' && hit.score >= deep[0].score / 2),
+	const detail = oneOf(args.detail, PLAN_DETAILS) ?? 'compact';
+	const { byId, graph } = viewOf(registry);
+
+	// Ids are validated, never resolved: an unknown or retired id is reported, not aliased.
+	const unknownIds = (ids as string[]).filter((id) => !byId.has(id));
+	const selections = (capabilities as string[]).map((capability) =>
+		selectRecord(registry, capability, lanes.semantic?.(capability)),
+	);
+	const roots = new Map<string, string[]>();
+	for (const id of ids as string[]) if (byId.has(id)) roots.set(id, [...(roots.get(id) ?? []), 'id']);
+	for (const selection of selections) {
+		if (selection.status !== 'selected') continue;
+		const id = selection.chosen.id;
+		roots.set(id, [...(roots.get(id) ?? []), selection.request]);
+	}
+	if (roots.size === 0) {
+		if (unknownIds.length > 0 && selections.length === 0) return unknownIdsOutcome(registry, unknownIds);
+		const ambiguous = selections.filter(
+			(selection) => selection.status === 'ambiguous' || selection.status === 'insufficient',
 		);
-		if (best.length === 0) {
-			const lightHits = ranked.filter((hit) => hit.pattern.tier === 'light').slice(0, 2);
-			if (lightHits.length > 0) {
-				lightOnly.push(`"${capability}" → ${lightHits.map((hit) => `\`${hit.pattern.id}\``).join(', ')}`);
-			} else {
-				// Name the closest weak overlap: on a paraphrase it is often the right card.
-				unmatched.push(all[0] ? `${capability} (closest weak overlap: \`${all[0].pattern.id}\`)` : capability);
-			}
-			continue;
-		}
-		for (const hit of best) {
-			satisfies.set(hit.pattern.id, [...(satisfies.get(hit.pattern.id) ?? []), capability]);
-		}
-	}
-	if (satisfies.size === 0 && lightOnly.length === 0) {
-		return noMatch(registry, `capabilities [${capabilities.join(', ')}]`);
-	}
-	if (satisfies.size === 0) {
-		return ok(
-			`No deep pattern card matches these capabilities yet, but the index knows them.\n\n## Related index entries (no deep card yet)\n${lightOnly.map((line) => `- ${line}`).join('\n')}\n\nCall get_pattern on an id above for its docs/code pointers.`,
-		);
-	}
-	const selected = new Set(satisfies.keys());
-	if (includeDeps) {
-		const queue = [...selected];
-		while (queue.length > 0) {
-			const current = queue.pop();
-			if (current === undefined) break;
-			for (const dep of byId.get(current)?.depends_on ?? []) {
-				if (!selected.has(dep)) {
-					selected.add(dep);
-					queue.push(dep);
-				}
-			}
+		if (ambiguous.length === 0) {
+			const closest: string[] = [];
+			return failure(
+				[
+					`No record matches ${selections.map((selection) => `"${selection.request}"`).join(', ')}.`,
+					...selections.map(selectionLine),
+					...(unknownIds.length > 0 ? [`Unknown ids: ${unknownIds.join(', ')}.`] : []),
+				].join('\n'),
+				'empty',
+				[
+					...(closest[0]
+						? [
+								{
+									tool: 'get_pattern',
+									args: { id: closest[0] },
+									why: 'the closest candidate — confirm it or rule it out.',
+								},
+							]
+						: []),
+					LIST_EVERYTHING,
+				],
+			);
 		}
 	}
-	const { order, cyclic } = topoSort([...selected], byId, registryOrder);
-	const renderStep = (id: string, index: number, outlined: boolean) => {
-		const pattern = byId.get(id);
-		if (!pattern) return `${index + 1}. ${id}`;
-		const covers = satisfies.get(id);
-		const stepNeeds = needs.get(id) ?? [];
-		const lacking = target ? stepNeeds.filter(({ need }) => !target.has(need)) : [];
-		const requirement = [
-			stepNeeds.length > 0 ? `Requires: ${needsText(stepNeeds)}` : '',
-			target === null
-				? ''
-				: lacking.length > 0
-					? `**Target lacks ${needsText(lacking)} — drop or replace this step, and the steps that build on it.**`
-					: 'Fits the target.',
-		].filter((line) => line.length > 0);
-		const head = [
-			`### Step ${index + 1}: ${pattern.title} (\`${id}\`)`,
-			covers ? `Satisfies: ${covers.join(', ')}` : 'Included as prerequisite (depends_on).',
-			`Risk: ${pattern.risk}`,
-			...requirement,
-		];
-		if (outlined) {
-			return [
-				...head,
-				pattern.avoid_when.length > 0 ? `Avoid when: ${pattern.avoid_when[0]}` : '',
-				`Not shown: ${pattern.invariants.length} invariant(s) that MUST hold, ${pattern.code.length} code entry point(s), ${pattern.docs.length} doc(s).`,
-			]
-				.filter((line) => line.length > 0)
-				.join('\n');
-		}
-		return [
-			...head,
-			...fitnessLines(pattern),
-			`Read:\n${refLines(pattern.docs)}`,
-			`Model on:\n${refLines(pattern.code)}`,
-			pattern.tests.length > 0 ? `Mirror tests:\n${refLines(pattern.tests)}` : '',
-			`Invariants:\n${bullets(pattern.invariants)}`,
-		]
-			.filter((line) => line.length > 0)
-			.join('\n');
-	};
-	let steps = order.map((id, index) => renderStep(id, index, detail === 'outline'));
-	// A full plan past the budget would trip a client's large-output warning (Claude Code: 10k
-	// tokens). It is outlined instead — and says so — never cut off mid-step.
+	const plan = assemble(registry, {
+		roots,
+		conditions,
+		selected: new Set(select as string[]),
+		excluded: new Set(exclude as string[]),
+		target: {
+			provides: parsedTarget.target,
+			lacks: new Set(lacks as string[]),
+			existing: new Set(existing as string[]),
+		},
+	});
+	const requested = [
+		...(ids as string[]).map((id) =>
+			byId.has(id)
+				? `\`${id}\` by id (${byId.get(id)?.kind})${byId.get(id)?.kind === 'principle' ? ' — a principle: it constrains the work below, never a step' : ''}`
+				: `\`${id}\` — **unknown id**: no record has it (retired and renamed ids are not resolved; find the current one with search_patterns).`,
+		),
+		...selections.map(selectionLine),
+	];
+	const satisfied = plan.adoption.satisfied.map((id) => `\`${id}\` (${reasonTextOf(plan, id)})`);
+	const conflicts = [
+		...plan.adoption.excluded
+			.filter((entry) => entry.conflict)
+			.map(
+				(entry) =>
+					`\`${entry.id}\` is excluded but ${reasonTextOf(plan, entry.id)} — the plan cannot hold both; resolve it before building.`,
+			),
+		...plan.needs
+			.filter((entry) => entry.need.conflict)
+			.map(
+				(entry) =>
+					`${entry.need.need}: pins ${entry.need.conflict?.certain ? 'conflict' : 'may conflict'} (${entry.need.conflict?.technologies.join(', ')}) from ${entry.need.origins.join(', ')}.`,
+			),
+	];
+	const declined = plan.adoption.excluded.filter((entry) => !entry.conflict).map((entry) => `\`${entry.id}\``);
+	// A need condition is moot once the need is required anyway; the rest stay visible.
+	const requiredNeeds = new Set(
+		plan.needs.filter((entry) => entry.need.level === 'required').map((entry) => entry.need.need),
+	);
+	const unresolved = plan.unresolved.filter(
+		(condition) => condition.origin.kind === 'need' && !requiredNeeds.has(condition.origin.need),
+	);
+	const reported = [
+		...plan.unknownIds.map((id) => `"select"/"exclude"/"target_has" id \`${id}\` is not a record.`),
+		...plan.irrelevantConditions.map((id) => `Condition \`${id}\` is not met by this plan (ignored).`),
+	];
+	const render = (full: boolean) => plan.steps.map((step, index) => renderStep(registry, step, index, graph, full));
+	let steps = render(detail === 'full');
 	const fullSize = steps.join('\n\n').length;
 	const overBudget = detail === 'full' && fullSize > PLAN_BUDGET_CHARS;
-	if (overBudget) steps = order.map((id, index) => renderStep(id, index, true));
-	const outlined = detail === 'outline' || overBudget;
-	const planNeeds = [...new Set(order.flatMap((id) => (needs.get(id) ?? []).map(({ need }) => need)))];
-	const missing = target ? planNeeds.filter((need) => !target.has(need)) : [];
-	const requiresNote =
-		planNeeds.length === 0
-			? 'This plan requires no infrastructure beyond the app runtime.'
-			: target === null
-				? `This plan requires: ${planNeeds.join(', ')}. If the target project lacks one, drop or replace the step that needs it.`
-				: missing.length === 0
-					? `This plan requires: ${planNeeds.join(', ')} — the target has all of it.`
-					: `This plan requires: ${planNeeds.join(', ')}. The target lacks ${missing.join(', ')}: the steps marked above need it.`;
-	const notes = [
-		'Assembled deterministically from the registry — no inference. Adapt each pattern to the target project; emulate, do not clone.',
-		requiresNote,
-		lightOnly.length > 0 ? `Related index entries (no deep card yet): ${lightOnly.join('; ')}.` : '',
-		unmatched.length > 0
-			? `Unmatched capabilities (no registry entry yet — cover manually or search with different terms): ${unmatched.join(', ')}.`
+	if (overBudget) steps = render(false);
+	const implement = plan.steps.filter((step) => step.action === 'implement').length;
+	const perform = plan.steps.length - implement;
+	const sections = [
+		`# Emulation plan: ${implement} to implement${perform > 0 ? `, ${perform} to perform` : ''}${plan.adoption.satisfied.length > 0 ? `, ${plan.adoption.satisfied.length} already satisfied` : ''}${plan.blocked.length > 0 ? `, ${plan.blocked.length} blocked` : ''}`,
+		'Assembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.',
+		`## Requested\n${bullets(requested)}`,
+		plan.steps.length > 0
+			? `## Steps (foundations and constituents first)\n\n${steps.join('\n\n')}`
+			: '## Steps\nNone: nothing selected adopts a buildable record.',
+		satisfied.length > 0 ? `## Already satisfied by the target (not built again)\n${bullets(satisfied)}` : '',
+		conflicts.length > 0 ? `## Conflicts\n${bullets(conflicts)}` : '',
+		plan.blocked.length > 0
+			? `## Blocked\n${bullets(plan.blocked.map((step) => `\`${step.id}\` needs ${step.blockedBy.map((need) => need.need).join(', ')}, which the target lacks${step.affects.length > 0 ? `; affects ${step.affects.map((id) => `\`${id}\``).join(', ')}` : ''}.`))}`
 			: '',
-		cyclic ? 'Warning: dependency cycle detected; order is best-effort.' : '',
-		outlined
-			? `Next: get_pattern with ids (≤ ${MAX_CARDS} per call) and sections ["invariants", "code"] for the steps you keep.`
+		...openLines(plan),
+		declined.length > 0 ? `**Excluded by the caller** (nothing requires them): ${declined.join(', ')}.` : '',
+		plan.requestedPrinciples.length + plan.principles.length > 0
+			? `## Principles (constrain the work; never steps)\n${bullets([
+					...plan.requestedPrinciples.map((id) => `\`${id}\` — requested: review every step against it`),
+					...plan.principles.map(
+						(entry) => `\`${entry.id}\` — applies to ${entry.steps.map((id) => `\`${id}\``).join(', ')}: ${entry.why}`,
+					),
+				])}`
 			: '',
-	].filter((line) => line.length > 0);
-	const budgetNote = overBudget
-		? ` — outlined: full detail would be ≈${Math.round(fullSize / 4 / 1000)}k tokens, past the 10k a client warns at`
-		: '';
-	return ok(
-		`# Emulation plan (${order.length} pattern(s), dependency-ordered)${budgetNote}\n\n${steps.join('\n\n')}\n\n---\n${notes.map((note) => `- ${note}`).join('\n')}`,
-	);
+		plan.conventions.length > 0
+			? `## Assumes (platform conventions; build one only if the target lacks it)\n${bullets(plan.conventions.map((entry) => `\`${entry.id}\` for ${entry.steps.map((id) => `\`${id}\``).join(', ')}: ${entry.why}`))}`
+			: '',
+		`## Infrastructure${parsedTarget.target === null && (lacks as string[]).length === 0 ? ' (target not described: every need is unknown for it)' : ''}\n${bullets(planInfrastructure(plan))}`,
+		unresolved.length > 0
+			? `## Unresolved conditions on needs\n${bullets(unresolved.map((condition) => `\`${condition.id}\`: ${condition.when}`))}`
+			: '',
+		reported.length > 0 ? `## Reported\n${bullets(reported)}` : '',
+		plan.adoption.cyclic ? 'Warning: adoption cycle detected; order is best-effort.' : '',
+		overBudget
+			? `_Compact: full detail would be ≈${Math.round(fullSize / 4 / 1000)}k tokens, past the 10k a client warns at. Nothing decision-critical is withheld; read each step's invariants and code with get_pattern (ids, ≤ ${MAX_CARDS} per call)._`
+			: detail === 'compact'
+				? `_Compact: per-step invariants, docs, code and tests are withheld — detail "full", or get_pattern with ids (≤ ${MAX_CARDS} per call) and sections ["invariants", "code"]._`
+				: '',
+	];
+	return ok(sections.filter((section) => section.length > 0).join('\n\n'));
+}
+
+/** The reasons of a reached record that is not a step (satisfied or excluded), as text. */
+function reasonTextOf(plan: Plan, id: string): string {
+	return stepReasonText({
+		id,
+		kind: 'pattern',
+		tier: 'deep',
+		action: 'implement',
+		requestedAs: plan.roots.find((root) => root.id === id)?.requestedAs ?? [],
+		reasons: plan.adoption.reasons.get(id) ?? [],
+		generalizations: [],
+		needs: [],
+		blockedBy: [],
+		affects: [],
+	});
 }
 
 /** The four registry tools and the two Architecture Engineering tools by name — each
@@ -955,5 +1332,7 @@ export const REGISTRY_QUERIES: Record<string, (registry: Registry, args: Record<
 	get_pattern: getPattern,
 	trace_capability: traceCapability,
 	recommend_emulation_plan: recommendPlan,
+	// The text answer; the hosted MCP App adds its View and the same projection as structured content.
+	explore_patterns: (registry, args) => explorePatterns(registry, args),
 	...ARCHITECTURE_QUERIES,
 };

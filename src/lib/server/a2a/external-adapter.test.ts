@@ -35,6 +35,8 @@ async function serve(handler: A2aPeerHandler) {
 
 const wrap = (source: string, text: string) => `<untrusted-content source="${source}">\n${text}\n</untrusted-content>`;
 
+const USER_ACTOR = { userId: 'user-1', role: 'user' as const };
+
 function peerEntry(served: ServedA2aPeer, extra: Partial<A2aDelegationPeer> = {}): A2aDelegationPeer {
 	return {
 		id: 'reviewer',
@@ -43,6 +45,7 @@ function peerEntry(served: ServedA2aPeer, extra: Partial<A2aDelegationPeer> = {}
 		skills: ['architecture-review'],
 		auth: { kind: 'none' },
 		privateDestinations: served.destinations,
+		audience: 'user',
 		...extra,
 	};
 }
@@ -54,7 +57,7 @@ function fakeExternalOperations(adapter: ExternalOperationAdapter) {
 		{ request: ExternalOperationRequest; disclosure: ExternalDisclosureDraft; binding: ExternalOperationBinding }
 	>();
 	const approved = new Set<string>();
-	const receipts = new Map<string, ExternalExecutionResult | 'claimed'>();
+	const receipts = new Map<string, ExternalExecutionResult | 'reported'>();
 	let executions = 0;
 	return {
 		get executions() {
@@ -81,10 +84,10 @@ function fakeExternalOperations(adapter: ExternalOperationAdapter) {
 			if (!proposal || !approved.has(id)) return { outcome: 'refused', delivery: 'not_sent', reason: 'not_approved' };
 			if (proposal.binding.userId !== userId) return { outcome: 'refused', delivery: 'not_sent', reason: 'not_owner' };
 			const prior = receipts.get(id);
-			if (prior === 'claimed') return { outcome: 'unknown', delivery: 'possibly_sent', reason: 'claimed' };
+			if (prior === 'reported') return { outcome: 'unknown', delivery: 'possibly_sent', reason: 'reported' };
 			if (prior) return prior;
-			receipts.set(id, 'claimed');
-			const verified = await adapter.verify(proposal.binding);
+			receipts.set(id, 'reported');
+			const verified = await adapter.verify(proposal.binding, { userId, role: 'user' });
 			if (!verified.ok) {
 				const receipt: ExternalExecutionResult = { outcome: 'refused', delivery: 'not_sent', reason: verified.reason };
 				receipts.set(id, receipt);
@@ -105,8 +108,7 @@ function request(extra: Partial<ExternalOperationRequest> = {}): ExternalOperati
 		peerId: 'reviewer',
 		operation: 'architecture-review',
 		arguments: { model: sampleReviewModel() },
-		userId: 'user-1',
-		conversationId: 'conv-1',
+		actor: USER_ACTOR,
 		...extra,
 	};
 }
@@ -150,7 +152,7 @@ describe('A2A delegation adapter — the approved path', () => {
 			credential: { kind: 'none' },
 			mutates: false,
 			reversibility: 'unknown',
-			grant: 'once',
+			approvalSpan: 'once',
 		});
 		expect(proposed.disclosure.fields).toContain('model');
 		expect(proposed.disclosure.preview).toMatch(/4 nodes, 3 connections/);
@@ -165,7 +167,7 @@ describe('A2A delegation adapter — the approved path', () => {
 		expect(receipt).toMatchObject({ outcome: 'succeeded', delivery: 'sent' });
 		expect(receipt.result).toMatch(/^<untrusted-content source="delegate_architecture_review">/);
 		expect(receipt.result).toContain('"verified":false');
-		expect(receipt.result).toContain('"status":"claimed"');
+		expect(receipt.result).toContain('"status":"reported"');
 		expect(receipt.remoteTask?.taskId).toMatch(/\S/);
 		expect(receipt.remoteTask?.contextId).toMatch(/\S/);
 
@@ -260,7 +262,7 @@ describe('A2A delegation adapter — between approval and execution', () => {
 		expect(served.seen.filter((line) => line.startsWith('POST'))).toEqual([]);
 	});
 
-	it('a changed operator policy or an expired approval refuses at verify', async () => {
+	it('a changed operator policy refuses at verify', async () => {
 		const served = await serve(v10rReviewAgent);
 		const first = adapterFor([peerEntry(served)]);
 		const prepared = await first.prepare(request());
@@ -268,11 +270,23 @@ describe('A2A delegation adapter — between approval and execution', () => {
 		const widened = adapterFor([
 			peerEntry(served, { skills: ['architecture-review', 'architecture-security-review'] }),
 		]);
-		expect(await widened.verify(prepared.binding)).toEqual({ ok: false, reason: 'policy_changed' });
-		const later = adapterFor([peerEntry(served)], {
-			now: () => new Date(Date.now() + A2A_DELEGATION_LIMITS.approvalTtlMs + 1000),
+		expect(await widened.verify(prepared.binding, USER_ACTOR)).toEqual({ ok: false, reason: 'policy_changed' });
+	});
+
+	it('a peer left at the default audience admits admins only, at prepare and at verify (A-4)', async () => {
+		const served = await serve(v10rReviewAgent);
+		const adminOnly = adapterFor([peerEntry(served, { audience: undefined })]);
+		expect(await adminOnly.prepare(request())).toEqual({ ok: false, reason: 'not_permitted' });
+		const admin = { userId: 'user-1', role: 'admin' as const };
+		const prepared = await adminOnly.prepare(request({ actor: admin }));
+		if (!prepared.ok) throw new Error(prepared.reason);
+		expect(await adminOnly.verify(prepared.binding, admin)).toEqual({ ok: true });
+		// The role lost since the approval is lost for the execution too.
+		expect(await adminOnly.verify(prepared.binding, USER_ACTOR)).toEqual({ ok: false, reason: 'not_permitted' });
+		expect(await adminOnly.verify(prepared.binding, { userId: 'someone-else', role: 'admin' })).toEqual({
+			ok: false,
+			reason: 'user_mismatch',
 		});
-		expect(await later.verify(prepared.binding)).toEqual({ ok: false, reason: 'expired' });
 	});
 
 	it('arguments that differ from the approved ones are refused, not sent', async () => {
@@ -313,7 +327,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 		expect(receipt.remoteTask).toEqual({ taskId: 't', contextId: 'c' });
 	});
 
-	it('an invalid result is a failed, sent operation — never a claim', async () => {
+	it('an invalid result is a failed, sent operation — never a report', async () => {
 		const receipt = await approvedRun(
 			scripted(() => ({
 				task: {
@@ -325,7 +339,7 @@ describe('A2A delegation adapter — what the peer answers', () => {
 			})),
 		);
 		expect(receipt).toMatchObject({ outcome: 'failed', delivery: 'sent', reason: 'invalid_answer' });
-		expect(receipt.result).not.toContain('"status":"claimed"');
+		expect(receipt.result).not.toContain('"status":"reported"');
 	});
 
 	it('a timeout after the send is unknown and possibly sent — never retried', async () => {

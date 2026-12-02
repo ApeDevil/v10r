@@ -10,6 +10,7 @@
 import type { Locale } from '#lib/i18n/index.ts';
 import { navItems } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord } from '#lib/search/types.ts';
 import { REDIRECT_HREFS } from './_redirects';
 
@@ -25,7 +26,7 @@ export function pageRecords(locale: Locale): SearchRecord[] {
 		if (REDIRECT_HREFS.has(href) || seen.has(href) || !isPublic(href)) return;
 		seen.add(href);
 		out.push({
-			id: `page:${locale}:${href}`,
+			id: searchRecordId('page', locale, href),
 			surface: 'page',
 			locale,
 			localeFallback: false,

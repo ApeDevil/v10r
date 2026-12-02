@@ -15,9 +15,12 @@
  * Reads are not exempt: an external read discloses its arguments as much as a write does, so
  * no peer tool runs unattended here (the directory never lists a tool read-only).
  */
+
 import type { ModelMessage, ToolSet } from 'ai';
 import { jsonSchema, tool } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { type ExternalReadContent, prepareExternalOperation } from '#lib/server/external-operations/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import {
 	createMcpOperationAdapter,
 	type DirectoryPeer,
@@ -30,14 +33,13 @@ import { settledPeerCall } from '../mcp-client/peer-call';
 import { connectDirectoryPeer } from '../mcp-client/peer-directory';
 import type { AssistantCapability, TurnInput, TurnState } from '../profile/profile';
 import type { GatedToolSentinel } from '../proposals/approval-boundary';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 
 /** One mounted peer tool with the directory entry it came from. */
 export interface MountedPeerTool {
 	entry: DirectoryPeer;
 	projected: ProjectedPeerTool;
 }
-
-const roleOf = (turn: TurnInput): 'admin' | 'user' | null => turn.authCeiling;
 
 /** Text the turn's tool results put in front of the model, and the open panels — the content screen's input. */
 export function readContentOf(messages: readonly ModelMessage[], turn?: Pick<TurnInput, 'panelContext'>) {
@@ -56,7 +58,7 @@ export function readContentOf(messages: readonly ModelMessage[], turn?: Pick<Tur
 }
 
 /** Lists and projects every mountable peer under its pins; a peer that cannot be reached mounts nothing. */
-async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
+async function mountPeers(role: ActorRole): Promise<MountedPeerTool[]> {
 	const mounted: MountedPeerTool[] = [];
 	for (const entry of await loadMountablePeers(role)) {
 		let connection: Awaited<ReturnType<typeof connectDirectoryPeer>> | undefined;
@@ -65,7 +67,7 @@ async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
 			const projection = projectPeerTools(entry.peer, await listPeerTools(connection), entry.pins);
 			for (const projected of projection.tools) mounted.push({ entry, projected });
 		} catch (err) {
-			console.warn(`[ai:external-tools] peer ${entry.peer.id} not mounted:`, err instanceof Error ? err.message : err);
+			console.warn(`[ai:external-tools] peer ${entry.peer.id} not mounted ${describeFailure(err)}`);
 		} finally {
 			await connection?.close().catch(() => {});
 		}
@@ -75,7 +77,7 @@ async function mountPeers(role: 'admin' | 'user'): Promise<MountedPeerTool[]> {
 
 /** The gated tools for the mounted peer tools; each prepares, stashes and answers the sentinel. */
 export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
-	const role = roleOf(turn);
+	const role = turn.authCeiling;
 	if (!role) return {};
 	const set: ToolSet = {};
 	for (const { entry, projected } of state.externalTools) {
@@ -84,7 +86,7 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 			description: definition.description,
 			inputSchema: jsonSchema<Record<string, unknown>>(definition.inputSchema as Parameters<typeof jsonSchema>[0]),
 			execute: async (args, { toolCallId, messages }) => {
-				const adapter = createMcpOperationAdapter({ actor: { userId: turn.userId, role } });
+				const adapter = createMcpOperationAdapter();
 				const prepared = await prepareExternalOperation(
 					adapter,
 					{
@@ -92,8 +94,7 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 						peerId: descriptor.peerId,
 						operation: descriptor.remoteName,
 						arguments: args,
-						userId: turn.userId,
-						conversationId: null,
+						actor: { userId: turn.userId, role },
 						readContent: readContentOf(messages, turn),
 					},
 					{ toolName: definition.name },
@@ -110,7 +111,12 @@ export function externalToolSet(turn: TurnInput, state: TurnState): ToolSet {
 					requiresApproval: true,
 					action: `Call "${descriptor.remoteName}" on the external peer "${entry.label}"`,
 				};
-				return sentinel;
+				return issueApprovalRequest(sentinel, {
+					policy: 'external',
+					toolName: definition.name,
+					toolCallId,
+					actorId: turn.userId,
+				});
 			},
 		});
 	}
@@ -125,11 +131,11 @@ export const externalTools: AssistantCapability = {
 	activates: (turn) =>
 		!turn.hasTools
 			? { active: false, reason: 'no_tools' }
-			: roleOf(turn)
+			: turn.authCeiling
 				? { active: true }
 				: { active: false, reason: 'signed_out' },
 	grounding: async (turn, state) => {
-		const role = roleOf(turn);
+		const role = turn.authCeiling;
 		state.externalTools = role ? await mountPeers(role) : [];
 		return state.externalTools.length > 0
 			? { blocks: [] }

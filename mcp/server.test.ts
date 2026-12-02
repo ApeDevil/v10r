@@ -13,7 +13,7 @@ import { resolve } from 'node:path';
 import { InMemoryTransport, type JSONRPCMessage } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { loadRegistry } from '../pattern-library/load.ts';
-import { buildById, topoSort } from '../pattern-library/schema.ts';
+import { patternGraph } from '../pattern-library/pattern-graph.ts';
 import { scorePatterns, tokenizePatternQuery } from '../pattern-library/search.ts';
 import { readExcerpt, resolveSafe } from './security.ts';
 import { STDIO_IDENTITY, stdioRegistry } from './stdio-server.ts';
@@ -45,14 +45,12 @@ describe('registry', () => {
 		}
 	});
 
-	test('topoSort puts dependencies first, deterministically', () => {
-		const byId = buildById(registry);
-		const order = registry.patterns.map((p) => p.id);
-		const { order: sorted, cyclic } = topoSort(
-			['deskbot-approval-gate', 'ai-surfaces', 'ai-tool-harness'],
-			byId,
-			order,
-		);
+	test('the graph orders foundations first, deterministically', () => {
+		const { order: sorted, cyclic } = patternGraph(registry).order([
+			'deskbot-approval-gate',
+			'ai-surfaces',
+			'ai-tool-harness',
+		]);
 		expect(cyclic).toBe(false);
 		expect(sorted).toEqual(['ai-tool-harness', 'ai-surfaces', 'deskbot-approval-gate']);
 	});
@@ -64,10 +62,8 @@ describe('search', () => {
 	});
 
 	test('ranks the obvious pattern first', () => {
-		expect(scorePatterns('background jobs cron', registry.patterns)[0]?.pattern.id).toBe('jobs-scheduler');
-		expect(scorePatterns('design tokens component library', registry.patterns)[0]?.pattern.id).toBe(
-			'ui-component-system',
-		);
+		expect(scorePatterns('background jobs cron', registry.patterns)[0]?.pattern.id).toBe('job-scheduling');
+		expect(scorePatterns('design tokens component library', registry.patterns)[0]?.pattern.id).toBe('component-system');
 		expect(scorePatterns('grounded answers citations', registry.patterns)[0]?.pattern.id).toBe('layered-rag');
 	});
 
@@ -118,7 +114,7 @@ describe('tools', () => {
 		expect(bad.content[0]?.text).toContain('multi-client-core');
 	});
 
-	test('recommend_emulation_plan orders dependencies and reports unmatched', () => {
+	test('recommend_emulation_plan names the platform assumption without a step, and reports unmatched', () => {
 		const result = handleToolCall(
 			'recommend_emulation_plan',
 			{ capabilities: ['grounded answers', 'quantum teleport'] },
@@ -126,23 +122,29 @@ describe('tools', () => {
 		);
 		expect(result.isError).toBeUndefined();
 		const body = result.content[0]?.text ?? '';
-		expect(body.indexOf('multi-client-core')).toBeLessThan(body.indexOf('layered-rag'));
-		expect(body).toContain('Unmatched capabilities');
-		expect(body).toContain('quantum teleport');
+		expect(body).toContain('### 1. Implement: Grounded retrieval with a corpus map (`layered-rag`)');
+		expect(body).not.toMatch(/### \d+\. Implement: .*\(`multi-client-core`\)/);
+		expect(body).toMatch(/## Assumes \(platform conventions[^\n]*\n- `multi-client-core` for `layered-rag`/);
+		expect(body).toContain('"quantum teleport" → **unmatched**');
 	});
 
 	// The fitness block is how an agent rules a pattern OUT. A plan that lists steps without
 	// their contraindications, or without the infrastructure the whole plan needs, reads as
 	// an unconditional recommendation.
-	test("recommend_emulation_plan carries each step's contraindications and the requires union", () => {
+	test("recommend_emulation_plan carries each step's contraindications and the needs by level", () => {
 		const result = handleToolCall('recommend_emulation_plan', { capabilities: ['grounded answers', 'caching'] }, ctx);
 		const body = result.content[0]?.text ?? '';
-		expect(body).toContain('**Avoid when:**');
-		expect(body).toMatch(/This plan requires: [a-z-]+(, [a-z-]+)*\./);
-		const needs = /This plan requires: ([a-z, -]+)\./.exec(body)?.[1].split(', ') ?? [];
+		expect(body).toMatch(/\nAvoid when: .+/);
+		const line = /^- Required: (.+)\.$/m.exec(body)?.[1] ?? '';
+		const needs = [...line.matchAll(/(?:^|, )([a-z-]+) \(/g)].map((match) => match[1]);
 		expect(needs.length).toBe(new Set(needs).size);
-		expect(body).toContain('pgvector');
-		expect(body).toContain('redis');
+		expect(needs).toContain('vector-search');
+		// The shared cache tier is conditional, never stated as required.
+		expect(needs).not.toContain('key-value-store');
+		expect(body).toMatch(/^- Conditional \([^)]*\): .*key-value-store/m);
+		// A need is attributed only to the records that carry it at its stated level: the open
+		// optional graph tier is not a source of the required needs.
+		expect(line).not.toContain('`graph-rag`');
 	});
 
 	test('tool results are text-only — structuredContent hides text from Claude Code', () => {

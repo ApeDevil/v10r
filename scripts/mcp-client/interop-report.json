@@ -84,6 +84,12 @@
 					"hints": {}
 				},
 				{
+					"remoteName": "explore_patterns",
+					"name": "mcp_v10r_explore_patterns",
+					"risk": "read",
+					"hints": {}
+				},
+				{
 					"remoteName": "explore_architecture",
 					"name": "mcp_v10r_explore_architecture",
 					"risk": "read",
@@ -155,31 +161,25 @@
 		},
 		{
 			"peer": "python",
-			"check": "AI SDK tool set: a write-risk tool only proposes",
-			"pass": true,
-			"detail": "{\"requiresApproval\":true,\"action\":\"Call \\\"purge_index\\\" on the external MCP peer \\\"python\\\"\"}"
-		},
-		{
-			"peer": "python",
 			"check": "disclosure: arguments outside the tool schema are refused before sending",
 			"pass": true,
 			"detail": "\"disclosure_refused\""
 		},
 		{
 			"peer": "python",
-			"check": "approved execution: runs once, receipt is a claim, reversibility unknown",
+			"check": "approved call: sent once, settled as a claim",
 			"pass": true,
-			"detail": "[\"succeeded\",\"sent\",\"unknown\",\"tool_arguments_only\",[\"confirm\"]]"
+			"detail": "[\"succeeded\",\"sent\",\"tool_arguments_only\",[\"confirm\"]]"
 		},
 		{
 			"peer": "python",
-			"check": "approved execution: refused when the arguments differ from the approved ones",
+			"check": "approved call: refused when the arguments differ from the approved ones",
 			"pass": true,
 			"detail": "[\"refused\",\"arguments_mismatch\"]"
 		},
 		{
 			"peer": "python",
-			"check": "approved execution: refused when the peer endpoint changed",
+			"check": "approved call: refused when the peer endpoint changed",
 			"pass": true,
 			"detail": "[\"refused\",\"endpoint_changed\"]"
 		},
@@ -209,9 +209,9 @@
 		},
 		{
 			"peer": "v10r",
-			"check": "tools/list: the eight pattern tools",
+			"check": "tools/list: every pattern tool",
 			"pass": true,
-			"detail": "8"
+			"detail": "9"
 		},
 		{
 			"peer": "v10r",
@@ -223,9 +223,9 @@
 			"peer": "catalogue",
 			"check": "both peers: names unique across peers and the manifest, none withheld",
 			"pass": true,
-			"detail": "14 tools"
+			"detail": "15 tools"
 		}
 	],
-	"passed": 20,
+	"passed": 19,
 	"failed": 0
 }

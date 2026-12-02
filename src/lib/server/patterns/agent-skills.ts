@@ -24,7 +24,10 @@
  * Pure and deterministic (no timestamps, registry order throughout); the script
  * `scripts/agent-skills/build.ts` owns all I/O. Vite-free leaf like `render.ts`.
  */
-import { buildById, topoSort } from '#patterns/schema.ts';
+import { needsSummary, ownNeeds } from '#patterns/infrastructure-needs.ts';
+import { graphOf } from '#patterns/pattern-graph.ts';
+import { registryDigest } from '#patterns/registry-digest.ts';
+import { INFRASTRUCTURE_NEEDS, maturityOf } from '#patterns/schema.ts';
 import type { PatternRecord, RegGroup, Registry } from './registry';
 import { clipAtWord, patternPageSourceUrl, renderPatternReference } from './render';
 
@@ -89,7 +92,7 @@ function frontmatter(name: string, description: string, registry: Registry): str
 		`license: ${LICENSE}`,
 		'metadata:',
 		'  source: "v10r pattern-library registry"',
-		`  registry-version: ${JSON.stringify(registry.version)}`,
+		`  registry-digest: ${JSON.stringify(registryDigest(registry))}`,
 		'  generated: "true"',
 		'---',
 		'',
@@ -106,19 +109,23 @@ function groupDescription(registry: Registry, group: RegGroup): string {
 	return fitList(head, capabilities, tail, DESCRIPTION_MAX);
 }
 
-function maturityTag(pattern: PatternRecord): string {
-	return pattern.maturity === 'proven' ? 'proven' : `**${pattern.maturity}**`;
+/** Derived maturity (verification projection); the reference card states its health and evidence. */
+function maturityTag(registry: Registry, pattern: PatternRecord): string {
+	const derived = maturityOf(registry, pattern.id);
+	const maturity = derived === 'proven' ? 'proven' : `**${derived}**`;
+	return pattern.kind === 'pattern' ? maturity : `${pattern.kind}, ${maturity}`;
 }
 
-function indexRow(pattern: PatternRecord): string[] {
-	const requires = pattern.requires.length > 0 ? ` · requires ${pattern.requires.join(', ')}` : '';
+function indexRow(registry: Registry, pattern: PatternRecord): string[] {
+	const own = needsSummary(ownNeeds(pattern));
+	const needs = own.length > 0 ? ` · needs ${own}` : '';
 	if (pattern.tier === 'light') {
 		return [
-			`- ${pattern.title} (\`${pattern.id}\`, ${maturityTag(pattern)}) — ${clipAtWord(pattern.summary, LIGHT_SUMMARY_MAX)}`,
+			`- ${pattern.title} (\`${pattern.id}\`, ${maturityTag(registry, pattern)}) — ${clipAtWord(pattern.summary, LIGHT_SUMMARY_MAX)}`,
 		];
 	}
 	const rows = [
-		`- **[${pattern.title}](references/${pattern.id}.md)** (${maturityTag(pattern)}${requires}) — ${clipAtWord(pattern.summary, DEEP_LINE_MAX)}`,
+		`- **[${pattern.title}](references/${pattern.id}.md)** (${maturityTag(registry, pattern)}${needs}) — ${clipAtWord(pattern.summary, DEEP_LINE_MAX)}`,
 		`  - ${clipAtWord(pattern.when_to_use, DEEP_LINE_MAX)}`,
 	];
 	if (pattern.avoid_when.length > 0) rows.push(`  - Avoid when: ${clipAtWord(pattern.avoid_when[0], DEEP_LINE_MAX)}`);
@@ -145,7 +152,7 @@ function renderGroupSkill(registry: Registry, group: RegGroup): string {
 		'',
 		'1. Find the candidate in the index below. Bold, linked rows are deep cards; the rest are index rows.',
 		'2. Fitness first: read its *Avoid when* and *Alternatives*. If the target matches a contraindication, or a simpler alternative fits, stop here — the smallest thing that works wins.',
-		"3. Check *Requires* against the target project's infrastructure, and *Depends on* for prerequisites to build first.",
+		"3. Check *Needs* against the target project's infrastructure, and the reference's *Relationships*: what it *builds on* (build or map first), what it *composes* (required, conditional or optional constituents) and what it *specializes* (inherited invariants, never built twice).",
 		'4. Deep card: open `references/<id>.md`. Every *Invariant* MUST still hold after you adapt it; the *Emulation notes* say what to change for a new project. Read the linked docs and code on GitHub when you need the real implementation.',
 		`5. Index row (no reference file): its docs page is \`${patternPageSourceUrl('<id>')}\` — pointers to docs, code and proof, but no recorded invariants, so treat it as orientation, not a contract.`,
 		`6. When the v10r Pattern MCP is connected (\`${PATTERN_MCP_URL}\`, or the local stdio server), \`get_pattern {ids, sections}\` returns the live card and \`get_file_excerpt\` the cited code; prefer it over these generated copies.`,
@@ -158,7 +165,7 @@ function renderGroupSkill(registry: Registry, group: RegGroup): string {
 		const inCategory = patterns.filter((p) => p.category === category.id);
 		if (inCategory.length === 0) continue;
 		lines.push('', `### ${category.title}`, '');
-		for (const pattern of inCategory) lines.push(...indexRow(pattern));
+		for (const pattern of inCategory) lines.push(...indexRow(registry, pattern));
 	}
 	lines.push('');
 	return lines.join('\n');
@@ -168,7 +175,7 @@ function renderSelectionSkill(registry: Registry): string {
 	const description = fitList(
 		'Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (',
 		registry.groups.map((g) => g.title),
-		`), before reading any single pattern: it maps the ${registry.patterns.length} registry patterns to the v10r group agent skills, explains requires/depends_on, and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected.`,
+		`), before reading any single pattern: it maps the ${registry.patterns.length} registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected.`,
 		1024,
 	);
 	const lines: string[] = [
@@ -184,23 +191,24 @@ function renderSelectionSkill(registry: Registry): string {
 		'## Method',
 		'',
 		'1. **Name the capabilities** the project needs, in plain words ("background jobs", "layered RAG", "rate limiting").',
-		`2. **Name the target infrastructure** using the registry's closed vocabulary: ${unique(
-			registry.patterns.flatMap((p) => p.requires),
-		)
-			.sort()
-			.map((r) => `\`${r}\``)
-			.join(', ')}. Unknown is not the same as missing — ask rather than assume.`,
+		`2. **Name the target infrastructure** using the registry's closed vocabulary of capabilities: ${INFRASTRUCTURE_NEEDS.map(
+			(entry) => `\`${entry.id}\``,
+		).join(
+			', ',
+		)} (a technology such as \`postgres\` or \`redis\` also works). Unknown is not the same as missing — ask rather than assume. Each pattern states its needs by level: *required*, *conditional* (with the condition), *optional*, or *v10r's implementation uses* (not needed to emulate it).`,
 		'3. **With the v10r Pattern MCP connected** (hosted `' +
 			PATTERN_MCP_URL +
 			'`, or the local stdio server in `mcp/`):',
-		"   - `recommend_emulation_plan {capabilities, target_infra}` returns a dependency-ordered plan; each step carries its contraindications, required infrastructure (including what its dependencies need) and a fit verdict against `target_infra`. It never drops a step itself — you do, when a step's *Avoid when* describes the target.",
-		'   - `get_pattern {ids, sections: ["fitness", "invariants", "emulation_notes"]}` reads up to five cards at once; `search_patterns {query: "*"}` lists the category map.',
+		'   - **Discover**: `search_patterns` (`{query: "*"}` lists the category map), `trace_capability` (the records that *own* a capability first, then those only related to it) and `explore_patterns` (the relationship graph).',
+		'   - **Select**: read candidates with `get_pattern {ids, sections: ["fitness", "invariants", "emulation_notes"]}` (up to five cards) and choose canonical ids. A name or a declared capability is evidence; a keyword is only a related term.',
+		"   - **Assemble**: `recommend_emulation_plan {ids, target_infra, target_lacks, target_has}` returns one deterministic plan, foundations and constituents first; every step says why it is there, and patterns are *implemented*, workflows *performed*, principles *applied* (never steps). With `capabilities` instead of ids, each request is selected and explained, and an ambiguous one comes back with its candidates and a recovery call — never guessed. Conditional constituents are open decisions until you settle them with `conditions` (by the condition id the plan prints); optional ones are adopted only with `select` or an explicit request. A need the target lacks blocks its step and names what stands on it; an unlisted need is unknown, not absent. It never drops a step itself — you do, when a step's *Avoid when* describes the target.",
 		'4. **Without the MCP**, do the same by hand:',
 		'   - find candidates in the group agent skills below (each has a full pattern index);',
-		'   - expand every candidate through *depends on* — [references/dependency-graph.md](references/dependency-graph.md) lists every edge and a build order;',
-		"   - union the *requires* of the whole set, including the dependencies', and compare it with the target;",
+		'   - expand every candidate through what it *builds on* and its *required* constituents, and the foundations and constituents of what it *specializes* (the generalization itself is never a second step) — [references/relationship-graph.md](references/relationship-graph.md) lists every relationship and a build order;',
+		'   - decide each *conditional* constituent against the target (adopt it when its condition holds) and each *optional* one on its merits; never add or drop one silently;',
+		"   - union the *required* and *conditional* needs of the whole set, including those of foundations and constituents, and compare them with the target (an *optional* or *v10r's implementation uses* need never rules a pattern out);",
 		'   - drop any pattern whose *Avoid when* matches, and prefer a listed *Alternative* when its condition holds.',
-		"5. **Build in dependency order**, one pattern at a time, keeping each deep card's invariants.",
+		"5. **Build foundations and constituents first**, one pattern at a time, keeping each deep card's invariants (and those it inherits by specialization).",
 		'',
 		'Fewer patterns is the better plan: catalogs over-recommend, and every adopted pattern is code the project must own.',
 		'',
@@ -221,43 +229,47 @@ function renderSelectionSkill(registry: Registry): string {
 	return lines.join('\n');
 }
 
-function renderDependencyGraph(registry: Registry): string {
-	const byId = buildById(registry);
+function renderRelationshipGraph(registry: Registry): string {
+	const graph = graphOf(registry);
 	const connected = new Set<string>();
 	for (const pattern of registry.patterns) {
-		if (pattern.depends_on.length === 0) continue;
-		connected.add(pattern.id);
-		for (const dep of pattern.depends_on) connected.add(dep);
+		for (const edge of graph.edgesFrom(pattern.id)) {
+			if (edge.type === 'references') continue;
+			connected.add(pattern.id);
+			connected.add(edge.to);
+		}
 	}
-	// The Kahn toposort the MCP plan assembler and patterns:validate use, so a by-hand plan
-	// and a tool plan come out in the same order.
-	const { order } = topoSort(
-		[...connected],
-		byId,
-		registry.patterns.map((p) => p.id),
-	);
+	// The order the MCP plan assembler uses, so a by-hand plan and a tool plan agree.
+	const { order } = graph.order([...connected]);
 	const lines: string[] = [
-		'# v10r pattern dependency graph',
+		'# v10r pattern relationship graph',
 		'',
 		GENERATED_NOTE,
 		'',
-		"Every pattern that depends on another or is depended on, in a valid build order (prerequisites first, ties in registry order). `requires` is the pattern's own infrastructure; adopting it also takes everything its dependencies require.",
+		"Every pattern in an adoption relationship, in a valid build order (foundations and constituents first, ties in registry order). *Builds on*: must be available (the target's own equivalent satisfies it). *Composes*: constituents, each required, conditional (adopt when its condition holds) or optional (an enhancement). *Specializes*: a narrower realization; the generalization's invariants hold and its foundations and constituents apply, but it is never built twice. *Needs* are the pattern's own infrastructure needs by level; adopting it also takes the required and conditional needs of its foundations and required constituents.",
 		'',
-		'| # | Pattern | Agent skill | Depends on | Requires |',
-		'|---|---|---|---|---|',
+		'| # | Pattern | Agent skill | Builds on | Composes | Specializes | Needs |',
+		'|---|---|---|---|---|---|---|',
 	];
+	const ids = (list: string[]) => list.map((id) => `\`${id}\``).join(', ') || '—';
 	order.forEach((id, index) => {
-		const pattern = byId.get(id) as PatternRecord;
-		const deps = pattern.depends_on.map((dep) => `\`${dep}\``).join(', ') || '—';
-		const requires = pattern.requires.join(', ') || '—';
+		const pattern = graph.byId.get(id) as PatternRecord;
+		const composes =
+			pattern.composes
+				.map((entry) => `\`${entry.id}\`${entry.level === 'required' ? '' : ` (${entry.level})`}`)
+				.join(', ') || '—';
+		const needs = needsSummary(ownNeeds(pattern)) || '—';
 		lines.push(
-			`| ${index + 1} | \`${id}\` (${pattern.tier}) | \`${agentSkillNameFor(groupOf(registry, pattern))}\` | ${deps} | ${requires} |`,
+			`| ${index + 1} | \`${id}\` (${pattern.tier}) | \`${agentSkillNameFor(groupOf(registry, pattern))}\` | ${ids(pattern.builds_on.map((entry) => entry.id))} | ${composes} | ${pattern.specializes ? `\`${pattern.specializes.id}\`` : '—'} | ${needs} |`,
 		);
 	});
 	lines.push('', '## Infrastructure → patterns', '');
-	for (const requirement of unique(registry.patterns.flatMap((p) => p.requires)).sort()) {
-		const users = registry.patterns.filter((p) => p.requires.includes(requirement)).map((p) => `\`${p.id}\``);
-		lines.push(`- **${requirement}**: ${users.join(', ')}`);
+	for (const entry of INFRASTRUCTURE_NEEDS) {
+		const users = registry.patterns
+			.map((p) => ({ id: p.id, need: graph.needs(p.id).find((need) => need.need === entry.id) }))
+			.filter(({ need }) => need !== undefined && (need.level === 'required' || need.level === 'conditional'))
+			.map(({ id, need }) => `\`${id}\`${need?.level === 'conditional' ? ' (conditional)' : ''}`);
+		if (users.length > 0) lines.push(`- **${entry.id}** (${entry.title}; v10r: ${entry.binding}): ${users.join(', ')}`);
 	}
 	lines.push('');
 	return lines.join('\n');
@@ -303,7 +315,7 @@ export function renderAgentSkills(registry: Registry): Map<string, string> {
 	const files = new Map<string, string>();
 	files.set('README.md', renderHub(registry));
 	files.set(`${SELECTION_AGENT_SKILL}/SKILL.md`, renderSelectionSkill(registry));
-	files.set(`${SELECTION_AGENT_SKILL}/references/dependency-graph.md`, renderDependencyGraph(registry));
+	files.set(`${SELECTION_AGENT_SKILL}/references/relationship-graph.md`, renderRelationshipGraph(registry));
 	for (const group of registry.groups) {
 		const name = agentSkillNameFor(group.id);
 		const patterns = patternsInGroup(registry, group.id);

@@ -4,7 +4,7 @@
  *
  * Server leg: `buildArchitectureReviewCard` (served at `/.well-known/agent-card.json`) and
  * `respondToA2aPost` (the JSON-RPC binding at `/api/a2a`). Client leg:
- * `delegateArchitectureReview`, whose result is always a claim, never evidence. Assistant
+ * `delegateArchitectureReview`, whose result is always a report, never evidence. Assistant
  * leg: `createA2aDelegationAdapter`, the external-operations adapter behind
  * `delegate_architecture_review` (operator-listed peers, approval-bound, budgeted).
  */

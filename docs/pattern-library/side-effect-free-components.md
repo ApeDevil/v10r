@@ -1,18 +1,24 @@
 ---
-title: "Side-effect-free component tree (barrels that tree-shake)"
+title: "Side-effect-free component tree"
 description: "Compiled Svelte components run code at module scope, so the bundler keeps every component a barrel re-exports. Declaring the component directory side-effect…"
 category: "Runtime Velocity"
 ---
 
-# Side-effect-free component tree (barrels that tree-shake)
+# Side-effect-free component tree
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 149f43a7-dirty) · **Risk:** medium — a module that relied on a side-effect import breaks silently; the gate test is the guard
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated · 0/3 invariants verified, 1 partial · **Risk:** medium — a module that relied on a side-effect import breaks silently; the gate test is the guard
 
 Compiled Svelte components run code at module scope, so the bundler keeps every component a barrel re-exports. Declaring the component directory side-effect free in the bundler makes an unused export droppable — and an import made for side effects alone silently vanishes, which a gate forbids.
 
 **When to use:** Use when a Svelte component library is consumed through barrel files and the shared or per-route bundle carries components the page never renders.
+
+**Capabilities:** tree shaking · bundle size · barrel files · dead code elimination
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=side-effect-free-components)
 
 ## Avoid when
 
@@ -32,15 +38,17 @@ Compiled Svelte components run code at module scope, so the bundler keeps every 
 
 - `vite.config.ts` — build.rolldownOptions.treeshake.moduleSideEffects rules for src/lib/components/ and Paraglide's compiled messages ([GitHub](https://github.com/ApeDevil/v10r/blob/main/vite.config.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/vite.config.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/perf/snapshot.gate.test.ts` — losing the declaration pushes the median route past its ceiling ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers bundle-ratchet-holds (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 
 ## Invariants
 
-- Nothing imports a component module for its side effects alone — under the declaration such an import is dropped silently. `architecture.gate.test.ts` enforces it.
-- The declaration covers exactly the directory whose modules are pure; anything that registers at module scope lives outside it.
-- The effect is held by a bundle ratchet, so removing the declaration fails a build rather than going unnoticed.
+- `no-side-effect-imports` [not verified] Nothing imports a component module for its side effects alone — under the declaration such an import is dropped silently. `architecture.gate.test.ts` enforces it.
+- `declaration-covers-pure-dir` [not verified] The declaration covers exactly the directory whose modules are pure; anything that registers at module scope lives outside it.
+- `bundle-ratchet-holds` [partially verified] The effect is held by a bundle ratchet, so removing the declaration fails a build rather than going unnoticed.
 
 ## Emulation notes
 
@@ -49,9 +57,12 @@ Compiled Svelte components run code at module scope, so the bundler keeps every 
 - Rolldown assigns a module to a chunk by who imports it, not by which exports survive. Generated code reached through one barrel needs the same declaration: Paraglide's ~3,260 compiled message modules, re-exported by `messages.js`, all landed in one 215 KB (gz) chunk every route loaded until they were declared side-effect free (median route 420 -> 226 KB).
 - Measured (production build, gzip, full route chain): median route 296.7 -> 241.9 KB, heaviest 562.8 -> 521.5 KB. The shared baseline grew 3 KB because finer chunks lengthen the per-node preload lists in the generated app.js; that raise was reviewed and recorded, not absorbed.
 
-## Depends on
+## Relationships
 
-- [Performance budget and ratchet (targets aspire, ceilings hold)](/docs/pattern-library/performance-budget-ratchet)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Performance budget and ratchet](/docs/pattern-library/performance-budget-ratchet) — The effect is held by a bundle ratchet, so removing the declaration fails a build.
+
 
 ---
 

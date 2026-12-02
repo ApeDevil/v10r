@@ -52,7 +52,8 @@ interface Props {
 
 let { proposal, run, streamReady, busy, onapprove, onreject, onundo }: Props = $props();
 
-let runButton: HTMLButtonElement | undefined = $state();
+// The approval row; its Run button takes focus once the plan has streamed in.
+let runButton: HTMLButtonElement | HTMLAnchorElement | null = $state(null);
 
 const phase = $derived(run?.phase ?? proposal.status);
 const decided = $derived(phase !== 'pending');
@@ -61,7 +62,7 @@ $effect(() => {
 	// Only shift focus once the stream has closed. Doing it mid-stream
 	// would hijack the user's reading of pipeline events.
 	if (streamReady && runButton && !decided) {
-		runButton.focus();
+		runButton?.focus();
 	}
 });
 
@@ -251,23 +252,20 @@ const statusCopy = $derived.by(() => {
 		{/if}
 	{:else}
 		<div class="plan-card-actions">
-			<button
-				type="button"
-				class="plan-card-btn plan-card-btn-reject"
-				disabled={busy}
-				onclick={onreject}
-			>
+			<Button variant="outline" size="sm" type="button" class="plan-card-btn" disabled={busy} onclick={onreject}>
 				{m.ai_plan_cancel()}
-			</button>
-			<button
+			</Button>
+			<Button
+				variant="primary"
+				size="sm"
 				type="button"
-				class="plan-card-btn plan-card-btn-approve"
+				class="plan-card-btn"
+				bind:ref={runButton}
 				disabled={busy || needsQuotedAuthorization}
-				bind:this={runButton}
 				onclick={() => onapprove(proposal.external ? { authorizeQuotedContent } : {})}
 			>
 				{destructiveCount > 0 ? m.ai_plan_run_destructive() : m.ai_plan_run()}
-			</button>
+			</Button>
 		</div>
 	{/if}
 </section>
@@ -395,34 +393,6 @@ const statusCopy = $derived.by(() => {
 		gap: 0.5rem;
 		justify-content: flex-end;
 	}
-	.plan-card-btn {
-		padding: 0.375rem 0.75rem;
-		border-radius: 0.25rem;
-		font-size: 0.8rem;
-		font-weight: 500;
-		border: 1px solid var(--color-border);
-		cursor: pointer;
-	}
-	.plan-card-btn-reject {
-		background-color: transparent;
-		color: var(--color-muted);
-	}
-	.plan-card-btn-reject:hover:not(:disabled) {
-		color: var(--color-fg);
-	}
-	.plan-card-btn-approve {
-		background-color: var(--color-primary);
-		color: var(--color-primary-fg, white);
-		border-color: var(--color-primary);
-	}
-	.plan-card-btn-approve:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-	}
-	.plan-card-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
 	.plan-card-status {
 		padding: 0.375rem 0.5rem;
 		border-radius: 0.25rem;
@@ -453,7 +423,7 @@ const statusCopy = $derived.by(() => {
 			flex-direction: column-reverse;
 		}
 
-		.plan-card-btn {
+		.plan-card-actions :global(.plan-card-btn) {
 			width: 100%;
 			min-height: 44px;
 		}

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
 import { formatShortcut, getShortcutsByCategory } from '#lib/shortcuts/index.ts';
 import { layerStack } from '#lib/state/layer-stack.svelte.ts';
@@ -66,13 +67,15 @@ function handleKeydown(e: KeyboardEvent) {
 		>
 			<div class="flex items-center justify-between p-6 border-b border-border">
 				<h2 id="shortcuts-title" class="m-0 text-xl font-semibold text-fg">Keyboard Shortcuts</h2>
-				<button
-					class="bg-transparent border-none text-2xl leading-none cursor-pointer text-muted p-0 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-sm transition-all duration-normal hover:bg-fg-alpha hover:text-fg motion-reduce:transition-none"
+				<IconButton
+					variant="subtle"
+					size="md"
+					class="min-w-[44px] min-h-[44px] rounded-sm"
+					label="Close shortcuts dialog"
 					onclick={handleClose}
-					aria-label="Close shortcuts dialog"
 				>
-					&times;
-				</button>
+					<span class="text-2xl leading-none" aria-hidden="true">&times;</span>
+				</IconButton>
 			</div>
 
 			<div class="p-6 overflow-y-auto flex flex-col gap-4">
@@ -132,7 +135,7 @@ function handleKeydown(e: KeyboardEvent) {
 	.backdrop {
 		position: fixed;
 		inset: 0;
-		background: rgba(0, 0, 0, 0.5);
+		background: var(--color-scrim);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -144,7 +147,7 @@ function handleKeydown(e: KeyboardEvent) {
 	.modal {
 		background: var(--surface-3);
 		border-radius: var(--radius-lg);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+		box-shadow: var(--shadow-lg);
 		max-width: 600px;
 		width: 100%;
 		max-height: 80vh;

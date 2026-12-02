@@ -42,7 +42,7 @@ something, not a place to hide it.
 | Gate | Fails when |
 |---|---|
 | `src/lib/architecture.gate.test.ts` | a domain imports a framework; a `Date` crosses an adapter unserialized; `redirect`/`error`/`fail` leaves an adapter; a domain reaches sideways into another instead of down through a barrel |
-| `src/lib/naming.gate.test.ts` | a retired term returns; an acronym is shouted inside a mixed-case name; an i18n key has no namespace; a name is declared twice; a file is named for a bucket (`utils.ts`, `helpers.ts`, `service.ts`, …) |
+| `src/lib/naming.gate.test.ts` | a retired term returns (the list is read from `docs/naming.md`, and an exemption a file no longer needs fails); an acronym is shouted inside a mixed-case name; an i18n key has no namespace; a name is declared twice; a file is named for a bucket (`utils.ts`, `helpers.ts`, `service.ts`, …) |
 | `src/lib/server/db/schema-filter.gate.test.ts` | `drizzle.config.ts` lists a different set of schemas than the code declares — the one omission `db:push` would silently ignore |
 | `src/lib/types/db-enums.drift.test.ts` | the client mirror of a `pgEnum` differs from the schema in members or order |
 | `src/lib/server/retention/schedule.gate.test.ts` | a sweep job carries its own retention window instead of reading the schedule |

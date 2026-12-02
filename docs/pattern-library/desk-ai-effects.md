@@ -1,20 +1,28 @@
 ---
-title: "AI desk effects (tool results drive the workspace)"
+title: "AI desk effects"
 description: "AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify/scroll) through an EffectActions facade; the dispatcher returns…"
 category: "Desk Workspace"
 ---
 
-# AI desk effects (tool results drive the workspace)
+# AI desk effects
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
 _Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
 
-**Category:** Desk Workspace · **Tier:** light · **Maturity:** proven (verified 2026-08-20 @ 1a130d67) · **Risk:** low — effects are client-side; mutations sit behind the deskbot approval gate
+**Kind:** pattern — build it in the target project
+
+**Category:** Desk Workspace · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — effects are client-side; mutations sit behind the deskbot approval gate
 
 AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify/scroll) through an EffectActions facade; the dispatcher returns applied/failed per effect and failures surface in the I/O Log panel instead of being swallowed.
 
 **When to use:** Use when an AI assistant should manipulate a live UI workspace: effects go through the same single-writer actions as user input, so AI behavior stays consistent with direct manipulation.
+
+**Capabilities:** ai-driven ui effects · tool result dispatch
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-ai-effects)
+
+**Needs:** required llm-provider (via ai-deskbot), relational-db (via ai-deskbot, desk-workspace)
 
 ## Docs
 
@@ -25,18 +33,31 @@ AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify
 - `src/lib/components/desk/dispatch-desk-effect.ts` — Effect dispatcher over the EffectActions facade; boolean result per effect ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dispatch-desk-effect.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dispatch-desk-effect.ts))
 - `src/lib/components/desk/io-log.state.svelte.ts` — I/O Log state — where failed effects surface ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/io-log.state.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/io-log.state.svelte.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/components/desk/dispatch-desk-effect.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/components/desk/dispatch-desk-effect.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: desk:open_panel adds a panel with id <type>-<fileId> when no panel shows the file, and focuses the existing instance (whatever id it carries) instead of adding when one does. desk:refresh_file and desk:refresh_explorer publish ai:refresh_file / ai:refresh_explorer on the bus; desk:tab_indicator sets ai-modified for modified and clears it otherwise, and reports applied with no open panel. An unknown effect type, null or undefined returns false (not applied) without throwing or calling any action. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dispatch-desk-effect.test.ts))
 
 ## Proof
 
 - [`/showcases/desk`](/showcases/desk)
 
-## Depends on
+## Relationships
 
-- [Desk workspace (dock layout, focus architecture, mobile projection)](/docs/pattern-library/desk-workspace)
-- [Deskbot (AI in the desk workspace)](/docs/pattern-library/ai-deskbot)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Desk workspace](/docs/pattern-library/desk-workspace) — Effects open, focus and refresh panels of the workspace.
+- [Deskbot](/docs/pattern-library/ai-deskbot) — The effects are dispatched from the deskbot’s tool results.
+
+**Applies (principles to review the work against)**
+
+- [Design philosophy & three-tier theming](/docs/pattern-library/design-philosophy) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
+
+**Assumes (platform conventions in scope)**
+
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+
 
 ---
 

@@ -5,6 +5,8 @@ import { getAuditContext, recordAuditEvent } from '#lib/server/admin/index.ts';
 import { clearRevocation, stampRevocation } from '#lib/server/auth/revocation.ts';
 import { db } from '#lib/server/db/index.ts';
 import { session as sessionTable, user } from '#lib/server/db/schema/auth/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
+import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { readUrlState } from '#lib/state/url-state.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -72,12 +74,11 @@ export const actions: Actions = {
 	ban: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const userId = formData.get('userId');
-		const banReason = formData.get('banReason') as string | null;
-
-		if (typeof userId !== 'string' || !userId) {
-			return fail(400, { message: 'User ID required' });
-		}
+		const command = commandFields(formData, ['userId']);
+		if (!command.ok) return fail(400, { message: 'User ID required' });
+		const { userId } = command.fields;
+		const banReasonValue = formData.get('banReason');
+		const banReason = typeof banReasonValue === 'string' ? banReasonValue : null;
 
 		if (userId === event.locals.user?.id) {
 			return fail(400, { message: 'You cannot ban your own account.' });
@@ -108,19 +109,16 @@ export const actions: Actions = {
 
 			return { success: true, message: 'User banned.' };
 		} catch (e) {
-			console.error('[admin:users] ban failed:', e);
+			console.error('[admin:users] ban failed:', describeFailure(e));
 			return fail(500, { message: 'Failed to ban user.' });
 		}
 	},
 
 	unban: async (event) => {
 		requireAdmin(event.locals);
-		const formData = await event.request.formData();
-		const userId = formData.get('userId');
-
-		if (typeof userId !== 'string' || !userId) {
-			return fail(400, { message: 'User ID required' });
-		}
+		const command = await readCommandFields(event.request, ['userId']);
+		if (!command.ok) return fail(400, { message: 'User ID required' });
+		const { userId } = command.fields;
 
 		try {
 			await db.update(user).set({ banned: false, bannedAt: null, banReason: null }).where(eq(user.id, userId));
@@ -138,7 +136,7 @@ export const actions: Actions = {
 
 			return { success: true, message: 'User unbanned.' };
 		} catch (e) {
-			console.error('[admin:users] unban failed:', e);
+			console.error('[admin:users] unban failed:', describeFailure(e));
 			return fail(500, { message: 'Failed to unban user.' });
 		}
 	},

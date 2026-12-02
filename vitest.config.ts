@@ -13,6 +13,13 @@ import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
  * for why a snapshot rather than a rebuild, with the measurements.
  */
 const PGLITE = 'src/**/*.pglite.test.ts';
+/**
+ * `neo4j` rehearses real Cypher against a disposable local Neo4j (`bun run test:neo4j`, see
+ * `docs/blueprint/architecture/pattern-ontology-engineering/neo4j-reconciliation.md`). It is a
+ * lane of its own, never part of `validate`: it needs a running instance, and its tests refuse
+ * any non-local one.
+ */
+const NEO4J = 'src/**/*.neo4j.test.ts';
 
 const shared = {
 	environment: 'node' as const,
@@ -23,6 +30,9 @@ const shared = {
 
 export default defineConfig({
 	test: {
+		// The evidence reporter records what the runner knows (suite paths, `.fails`, module and hook
+		// errors, the lane) for the verification ledger, from this same run: the suite never runs twice.
+		reporters: ['default', './scripts/patterns/evidence-reporter.ts'],
 		projects: [
 			{
 				// The zod resolution the app build uses, so web_core is tested as it ships.
@@ -37,9 +47,10 @@ export default defineConfig({
 						'pattern-library/**/*.test.ts',
 						'scripts/agentic/**/*.test.ts',
 						'scripts/ship/**/*.test.ts',
+						'scripts/db/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.
-					exclude: [...configDefaults.exclude, PGLITE],
+					exclude: [...configDefaults.exclude, PGLITE, NEO4J],
 				},
 			},
 			{
@@ -57,6 +68,14 @@ export default defineConfig({
 					hookTimeout: 30_000,
 				},
 			},
+			...(process.env.V10R_NEO4J_LANE
+				? [
+						{
+							plugins: [sveltekit()],
+							test: { ...shared, name: 'neo4j', include: [NEO4J], testTimeout: 30_000, fileParallelism: false },
+						},
+					]
+				: []),
 		],
 	},
 });

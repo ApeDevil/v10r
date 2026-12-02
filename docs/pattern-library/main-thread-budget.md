@@ -1,20 +1,26 @@
 ---
-title: "Main-thread budget (worker → WASM, each step measured)"
+title: "Main-thread budget"
 description: "Expensive browser work moves off the main thread only where measurement justifies it: cheap stays inline, noticeable CPU work goes to a Web Worker, and WASM…"
 category: "Runtime Velocity"
 ---
 
-# Main-thread budget (worker → WASM, each step measured)
+# Main-thread budget
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — a worker boundary is a serialization contract
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 0/4 invariants verified, 1 partial · **Risk:** medium — a worker boundary is a serialization contract
 
 Expensive browser work moves off the main thread only where measurement justifies it: cheap stays inline, noticeable CPU work goes to a Web Worker, and WASM is reached for last — benchmarked against a line-for-line JS implementation including transfer cost.
 
 **When to use:** Use for large parsing, image processing, graph layout, data crunching or expensive editor operations — anything that would otherwise block input and rendering.
 
-**Requires:** web-worker
+**Capabilities:** web workers · wasm · compute isolation · main thread · responsiveness
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=main-thread-budget)
+
+**Needs:** required web-worker · optional wasm-toolchain
 
 ## Avoid when
 
@@ -38,9 +44,11 @@ Expensive browser work moves off the main thread only where measurement justifie
 - `src/lib/workers/` — Image analysis off the main thread ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/workers) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/workers))
 - `src/lib/wasm/` — Vendored Rust kernel, loaded via ?url with explicit init ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/wasm) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/wasm))
 
-## Tests
+## Evidence
 
-- `src/lib/wasm/kernel-parity.test.ts` — The WASM and JS implementations must agree before either is benchmarked ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/wasm/kernel-parity.test.ts` — partially verifies (passed, current) · covers parity-before-speed (partly) · claims: The vendored kernel_bg.wasm compiles from bytes and runs under Node. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/wasm/kernel-parity.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/wasm/kernel-parity.test.ts))
 
 ## Proof
 
@@ -49,10 +57,10 @@ Expensive browser work moves off the main thread only where measurement justifie
 
 ## Invariants
 
-- Heavy compute does not unnecessarily block user input.
-- Worker and WASM boundaries are justified by measurement, not by expectation.
-- Serialization and transfer costs are inside the benchmark — without them a WASM comparison measures two different problems.
-- Parity between the fast implementation and the reference one is proven before speed is claimed.
+- `compute-not-blocking-input` [not verified] Heavy compute does not unnecessarily block user input.
+- `boundaries-justified-measured` [not verified] Worker and WASM boundaries are justified by measurement, not by expectation.
+- `transfer-cost-benchmarked` [not verified] Serialization and transfer costs are inside the benchmark — without them a WASM comparison measures two different problems.
+- `parity-before-speed` [partially verified] Parity between the fast implementation and the reference one is proven before speed is claimed.
 
 ## Emulation notes
 

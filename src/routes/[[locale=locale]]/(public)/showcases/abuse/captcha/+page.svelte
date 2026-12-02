@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Altcha, Card, NavSection } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
-import { Badge } from '#lib/components/primitives/index.ts';
+import { Badge, Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
@@ -117,10 +117,10 @@ const sections = $derived([
 					<div class="payload-block">
 						<header class="payload-head">
 							<Badge variant="success">Verified</Badge>
-							<button type="button" class="payload-reset" onclick={reset}>
+							<Button type="button" variant="outline" size="sm" class="payload-reset" onclick={reset}>
 								<span class="i-lucide-rotate-cw" aria-hidden="true"></span>
 								Reset
-							</button>
+							</Button>
 						</header>
 						<pre class="payload-body">{payload}</pre>
 						<p class="payload-hint">
@@ -274,25 +274,22 @@ const sections = $derived([
 		justify-content: space-between;
 	}
 
-	.payload-reset {
-		display: inline-flex;
-		align-items: center;
+	/* Compact outline Button: keeps the demo's small reset chip. */
+	.payload-head :global(.payload-reset) {
+		height: auto;
 		gap: var(--spacing-2);
-		background: transparent;
-		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		padding: var(--spacing-1) var(--spacing-3);
 		font-size: var(--text-fluid-xs);
-		color: var(--color-fg);
-		cursor: pointer;
+		font-weight: 400;
 	}
 
-	.payload-reset span {
+	.payload-head :global(.payload-reset span) {
 		width: 0.875rem;
 		height: 0.875rem;
 	}
 
-	.payload-reset:hover {
+	.payload-head :global(.payload-reset:hover) {
 		border-color: var(--color-primary);
 	}
 

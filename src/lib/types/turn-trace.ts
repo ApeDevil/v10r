@@ -19,6 +19,7 @@
  * server recorder all import the same shape.
  */
 
+import type { ActorRole } from '#lib/types/actor-role.ts';
 import type { AiErrorKind } from './ai-error';
 import type {
 	ExternalOperationCard,
@@ -27,7 +28,7 @@ import type {
 	ProposalStepReceipt,
 } from './ai-proposal';
 import type { CapabilityId, GroundingSourceId } from './assistant-profile';
-import type { AiSurface, ProposalStatus } from './db-enums';
+import type { AiSurface, CHUNK_LEVELS, ProposalStatus } from './db-enums';
 import type { RetrieverId } from './retrieval-trace';
 
 /**
@@ -39,8 +40,11 @@ import type { RetrieverId } from './retrieval-trace';
  */
 export type TurnItemState = 'available' | 'considered' | 'included' | 'executed' | 'cited';
 
-/** A chunk's rung in its document's hierarchy, as `retrieval.chunk.level` records it. */
-export type ChunkLevel = 'paragraph' | 'section';
+/**
+ * A chunk's rung in its document's hierarchy, as `retrieval.chunk.level` records it: the
+ * levels a chunker produces (`sentence` is a retained, unwritten database label, D-45).
+ */
+export type ChunkLevel = Exclude<(typeof CHUNK_LEVELS)[number], 'sentence'>;
 
 /**
  * The system-prompt blocks either surface assembles. A capability's guidance block is
@@ -146,6 +150,11 @@ export interface GroundingItem {
 	toolCallId?: string;
 	/** Catalog rows, doc pages and doc chunks: the canonical path the answer would cite. */
 	path?: string;
+	/**
+	 * Chunks of a public corpus: the resource the chunk supports (`#lib/search/resource-key.ts`).
+	 * The item's `id` is the supporting fragment (the chunk), `documentId` the indexed copy.
+	 */
+	resourceKey?: string;
 	catalog?: CatalogItemView;
 	/** Read side only: the body, resolved by id for the turn's owner. */
 	body?: string;
@@ -198,7 +207,7 @@ export interface AwarenessPanel {
 /** What the assistant was told about the user's situation this turn. */
 export interface TurnAwareness {
 	locale: string;
-	authCeiling: 'admin' | 'user' | null;
+	authCeiling: ActorRole | null;
 	/** Chatbot: the resolved, allowlisted public page the question was asked from. */
 	page?: { path: string; title: string; surface: string } | null;
 	/** Deskbot: the consent scopes the user switched on. */
@@ -339,20 +348,22 @@ export interface AttemptRecord {
 }
 
 /**
- * How the answer refers to a source: names its path, quotes it verbatim, carries the
- * provider's own citation — or names a path nothing this turn produced (`unsurfaced`: the
- * answer's claim, not the turn's).
+ * How the answer refers to a source: names the path of an item this turn surfaced, or names a
+ * path nothing this turn produced (`unsurfaced`: the answer's claim, not the turn's). Only what
+ * a producer decides is declared; a provider's native citation format would be translated at
+ * its boundary into these, never stored in its own vocabulary.
  */
-export type CitationMatch = 'path' | 'quote' | 'provider_source' | 'unsurfaced';
+export type CitationMatch = 'path' | 'unsurfaced';
 
 /** A deterministic fact tying the answer to a grounding item, or to a path no item backs. */
 export interface CitationRecord {
-	/** The grounding item; for `unsurfaced`, the path itself. */
+	/** The grounding item (for a docs chunk, the supporting fragment); for `unsurfaced`, the path itself. */
 	itemId: string;
 	source: GroundingSourceId;
 	match: CitationMatch;
 	path?: string;
-	quote?: string;
+	/** The cited resource, when the item indexes one (a docs chunk's page). */
+	resourceKey?: string;
 	answerStart?: number;
 	answerEnd?: number;
 	/** `unsurfaced` only: the path does exist in the catalog (recalled, not grounded) vs. not at all. */
@@ -370,11 +381,11 @@ export type TurnOutcome = 'ok' | 'error' | 'cancelled' | 'awaiting_decision';
 export interface TurnProposal {
 	id: string;
 	status: ProposalStatus;
-	riskTier: 'low' | 'medium' | 'high';
+	riskTier: 'medium' | 'high';
 	goal: string;
 	steps: ProposalCardStep[];
 	/** The scopes granted when the plan was proposed — what the approval replays under. */
-	grantedScopes: string[];
+	consentScopes: string[];
 	/** One per executed step, in execution order; a planned step without one never ran. */
 	receipts: ProposalStepReceipt[];
 	failureMessage: string | null;

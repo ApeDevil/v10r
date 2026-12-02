@@ -3,6 +3,7 @@ import { getActiveAnnouncements } from '#lib/server/admin/announcements.ts';
 import { issueConfirmToken } from '#lib/server/analytics/confirm-token.ts';
 import { deriveVisitorId } from '#lib/server/analytics/visitor.ts';
 import { isAdmin } from '#lib/server/http/guards.ts';
+import { parseSidebarWidth, SIDEBAR_WIDTH } from '#lib/state/sidebar-width.ts';
 import type { Theme } from '#lib/types/db-enums.ts';
 import { building } from '$app/env';
 import type { LayoutServerLoad } from './$types';
@@ -26,8 +27,8 @@ export const load: LayoutServerLoad = async ({ cookies, locals, depends, request
 	const raw = cookies.get('theme');
 	const themeMode: Theme = raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system';
 
-	const rawWidth = Number(cookies.get('sidebar-width'));
-	const sidebarWidth = rawWidth >= 160 && rawWidth <= 320 ? rawWidth : 240;
+	// The width cookie is the one authority (`#lib/state/sidebar-width.ts`).
+	const sidebarWidth = parseSidebarWidth(cookies.get(SIDEBAR_WIDTH.cookie)) ?? SIDEBAR_WIDTH.default;
 
 	// Active announcements for shell banner (cached per user, 30s TTL).
 	// Resolve title/body via tc() at the load edge; cache stays locale-agnostic.

@@ -1,18 +1,24 @@
 ---
-title: "Optimistic mutation (fold-based rollback, idempotency keys)"
+title: "Optimistic mutation"
 description: "The confirmed value and the pending intents are stored separately and the UI reads the fold of one over the other, so a failed mutation rolls back exactly …"
 category: "Interaction Velocity"
 ---
 
-# Optimistic mutation (fold-based rollback, idempotency keys)
+# Optimistic mutation
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — client-side state; the server contract is unchanged
+**Kind:** pattern — build it in the target project
+
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified, 2 partial · **Risk:** low — client-side state; the server contract is unchanged
 
 The confirmed value and the pending intents are stored separately and the UI reads the fold of one over the other, so a failed mutation rolls back exactly — even with later mutations applied on top — and a repeated intent executes once.
 
 **When to use:** Use for reversible, predictable actions where failure is uncommon: rename, toggle, reorder, move, favourite. Never for payments, irreversible deletion, or permission changes.
+
+**Capabilities:** optimistic UI · instant interaction · rollback · idempotency · perceived latency
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=optimistic-mutation)
 
 ## Avoid when
 
@@ -32,9 +38,12 @@ The confirmed value and the pending intents are stored separately and the UI rea
 
 - `src/lib/state/optimistic.svelte.ts` — OptimisticValue: base + pending intents, folded on read ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/state/optimistic.svelte.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — verifies (passed, current) · covers confirmed-stored-separately (partly), rollback-removes-intent, apply-is-pure (partly), same-key-executes-once · claims: A failed commit sets status error, exposes the error message and returns { ok: false }. pendingKeys and isPending report in-flight keys, and a key can run again after it settles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
+- unit-test `src/lib/state/optimistic.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: temporaryId values are recognised by isTemporaryId and server-style ids are not. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/optimistic.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/optimistic.svelte.test.ts))
 
 ## Proof
 
@@ -42,11 +51,11 @@ The confirmed value and the pending intents are stored separately and the UI rea
 
 ## Invariants
 
-- Optimistic UI never silently diverges permanently from canonical state — the confirmed value is stored separately and is only ever replaced by the server's answer.
-- Rollback is the removal of one intent from the pending list, never an undo applied in place; later intents stay applied because they are re-folded over the unchanged base.
-- `apply` is re-run on every read and must be pure.
-- A retried or double-submitted mutation with the same key executes once — the second caller joins the first.
-- Security and authorization are never optimistic. The server stays the authority.
+- `confirmed-stored-separately` [partially verified] Optimistic UI never silently diverges permanently from canonical state — the confirmed value is stored separately and is only ever replaced by the server's answer.
+- `rollback-removes-intent` [verified] Rollback is the removal of one intent from the pending list, never an undo applied in place; later intents stay applied because they are re-folded over the unchanged base.
+- `apply-is-pure` [partially verified] `apply` is re-run on every read and must be pure.
+- `same-key-executes-once` [verified] A retried or double-submitted mutation with the same key executes once — the second caller joins the first.
+- `security-never-optimistic` [not verified] Security and authorization are never optimistic. The server stays the authority.
 
 ## Emulation notes
 

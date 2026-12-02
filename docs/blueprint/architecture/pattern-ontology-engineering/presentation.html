@@ -1,0 +1,890 @@
+<title>Pattern Ontology Engineering</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: a registry ledger — sticky section index on the left, one section at a time on the right */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#1b2230; --muted:#5b6474; --line:#dde1e8;
+  --accent:#2f5d9e; --accent-soft:#e6edf7; --warn:#a8641a; --warn-soft:#f7ecdf; --bad:#b03a3a; --bad-soft:#f6e3e3; --ok:#2e7a55; --ok-soft:#e2f1e9;
+  --f-display:"Fraunces",Georgia,serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161d; --panel:#1a2029; --fg:#e4e8ef; --muted:#9aa3b2; --line:#2c3441;
+  --accent:#86aee6; --accent-soft:#1f2d42; --warn:#e0a35c; --warn-soft:#36291a; --bad:#e58a8a; --bad-soft:#3a2222; --ok:#7cc8a0; --ok-soft:#1b3328; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161d; --panel:#1a2029; --fg:#e4e8ef; --muted:#9aa3b2; --line:#2c3441;
+  --accent:#86aee6; --accent-soft:#1f2d42; --warn:#e0a35c; --warn-soft:#36291a; --bad:#e58a8a; --bad-soft:#3a2222; --ok:#7cc8a0; --ok-soft:#1b3328; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);margin:0}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px}
+nav .brand{font:600 13px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+nav a{color:var(--fg);text-decoration:none;padding:6px 10px;border-radius:6px;font-size:14px}
+nav a:hover{background:var(--accent-soft)}
+nav a[aria-current="true"]{background:var(--accent);color:var(--panel)}
+main{min-width:0}
+section{display:flex;flex-direction:column;gap:18px}
+h1{font:600 clamp(26px,4vw,38px)/1.15 var(--f-display);margin:0;text-wrap:balance}
+h2{font:600 24px/1.2 var(--f-display);margin:0;text-wrap:balance}
+h3{font:600 16px/1.3 var(--f-body);margin:0}
+p{margin:0;max-width:68ch}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat b{font:600 28px var(--f-mono);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 12px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 11px var(--f-mono);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.high{background:var(--bad-soft);color:var(--bad)} .medium{background:var(--warn-soft);color:var(--warn)} .low{background:var(--accent-soft);color:var(--accent)} .good{background:var(--ok-soft);color:var(--ok)}
+.bar{display:grid;grid-template-columns:190px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--accent)}
+.bar i.x{background:var(--bad)} .bar i.b{background:var(--warn)} .bar i.o{background:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:5px 12px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tree{font:14px/1.7 var(--f-mono)}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--line)}
+.tree>ul{border:0;padding-left:0}
+.tree .t{font-size:11px;padding:1px 6px;border-radius:4px;margin-right:6px}
+.t.c{background:var(--accent-soft);color:var(--accent)} .t.r{background:var(--ok-soft);color:var(--ok)} .t.s{background:var(--warn-soft);color:var(--warn)} .t.o{background:var(--line);color:var(--muted)}
+.tree .need{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.before h3{color:var(--bad)} .after h3{color:var(--ok)}
+ol.steps{margin:0;padding-left:20px;font:13.5px/1.6 var(--f-mono)}
+ol.steps li.extra{color:var(--bad);text-decoration:line-through}
+ol.steps li.opt{color:var(--muted)}
+.slice{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding-top:12px}
+.slice .n{font:600 22px var(--f-mono);color:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;flex-direction:row;flex-wrap:wrap}nav .brand{width:100%}.bar{grid-template-columns:120px minmax(0,1fr) 32px}}
+@media (prefers-reduced-motion:no-preference){section{animation:fade .25s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}}
+</style>
+
+<div class="wrap">
+<nav aria-label="Sections">
+  <div class="brand">POE · Stage 8E (final) checkpoint</div>
+  <a href="#overview">Overview</a>
+  <a href="#stage8e">Stage 8E result</a>
+  <a href="#stage8d">Stage 8D result</a>
+  <a href="#stage8c">Stage 8C result</a>
+  <a href="#stage8b">Stage 8B result</a>
+  <a href="#stage8a">Stage 8A result</a>
+  <a href="#slice8">Slice 8 result</a>
+  <a href="#slice7">Slice 7 result</a>
+  <a href="#slice6">Slice 6 result</a>
+  <a href="#slice5">Slice 5 result</a>
+  <a href="#slice41">Slice 4.1 result</a>
+  <a href="#slice4">Slice 4 result</a>
+  <a href="#slice3">Slice 3 result</a>
+  <a href="#slice2">Slice 2 result</a>
+  <a href="#slice1">Slice 1 result</a>
+  <a href="#current">Current ontology</a>
+  <a href="#edges">What depends_on means</a>
+  <a href="#findings">Findings</a>
+  <a href="#proposed">Proposed ontology</a>
+  <a href="#composition">Recursive composition</a>
+  <a href="#plans">Dependency resolution</a>
+  <a href="#records">Pattern classification</a>
+  <a href="#alignment">Cross-platform alignment</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#decisions">Decisions</a>
+</nav>
+<main id="main"></main>
+</div>
+
+<template id="t-stage8e"><section>
+  <div class="eyebrow">Stage 8E · integration, verification and release preparation · final POE stage · checkpoint</div>
+  <h2>The implementation is complete. The release is prepared, not run.</h2>
+  <p>Stage 8D was accepted (<code>3d4de2c</code>) with corrections, applied here. Stage 8E integrated the work, verified it on every lane available in the cloud, and wrote down exactly how the release runs and who authorizes each step. Nothing touched production.</p>
+  <ul>
+    <li><b>Migrations.</b> The 8D reproduce glob <code>0*.sql</code> missed M10 (E-1). The sequence is now declared in <code>migrations.manifest</code>, printed by <code>sequence.sh</code> and held by a gate. Variant A (with M6) reaches the target; variant B (M6 deferred) differs by exactly the declared 8 lines.</li>
+    <li><b>Write fence.</b> A database default, not a boundary (D-74). Redesigned and rehearsed with direct, pooled and existing sessions, the runner's opt-out, both previous settings and both restore points (39 checks). The rehearsal found three defects (E-2, E-3, E-5), all fixed. The previous login is retired at promotion (D-75).</li>
+    <li><b>Row 42.</b> A three-valued verdict (pass, fail, unknown) for the Neo4j transaction timeout, checked on Neo4j 5.26: 5 minutes passes, the default (none) and 10 minutes fail. Unknown is not a pass.</li>
+    <li><b>Release.</b> One read-only production preflight (prepared, not run), a ten-phase runbook with a class and an authorization per operation, a disposition register of 248 items and a correspondence matrix with no contradiction.</li>
+  </ul>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M10</b><span>declared sequence; M6 the only deferrable</span></div>
+    <div class="panel stat"><b>39 / 39</b><span>write-fence rehearsal checks</span></div>
+    <div class="panel stat"><b>3</b><span>fence defects found by rehearsal, fixed</span></div>
+    <div class="panel stat"><b>248</b><span>items, one disposition each</span></div>
+    <div class="panel stat"><b>10</b><span>runbook phases</span></div>
+    <div class="panel stat"><b>D-72–D-79</b><span>eight decisions</span></div>
+  </div>
+  <h3>Disposition register</h3>
+  <div class="panel scroll"><table><thead><tr><th>Disposition</th><th>Items</th></tr></thead><tbody>
+  <tr><td>Resolved and verified</td><td>142</td></tr>
+  <tr><td>Resolved, verification pending production</td><td>55</td></tr>
+  <tr><td>Accepted distinction</td><td>25</td></tr>
+  <tr><td>Deferred to a named initiative (Desk D-14, D-46 …)</td><td>18</td></tr>
+  <tr><td>Unresolved release blocker (blocks closure, not the deploy)</td><td>8</td></tr>
+  </tbody></table></div>
+  <p>The 251 evidence-remediation findings are a separate workstream and stay open. Evidence grades are unchanged.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td>passed: 456 test files, 6,268 tests; typecheck 0 errors; failed only at <code>patterns:evidence --check</code> before recording (expected); evidence recorded from that run</td></tr>
+  <tr><td>Post-recording checks</td><td>evidence, remediation (251), bundle, app views (rebuilt: the token change), registry, pages, skills, excerpts, i18n, content, opacity, biome, naming and link gates, <code>scripts/db/</code> gates: all pass</td></tr>
+  <tr><td>bun run validate:build</td><td>passed: route 529.1 / 530, baseline 98.1 / 99, median 243.3 / 245, total 2,574.5 / 2,600, doc HTML 3.9 / 5</td></tr>
+  <tr><td>Browser lane</td><td>21 of 21; on-warning surfaces screenshotted light and dark</td></tr>
+  <tr><td>test:neo4j (Neo4j 5.26 embedded)</td><td>21 of 21; row 42 verdict: PT5M pass, default and PT10M fail</td></tr>
+  <tr><td>Migration rehearsal (PostgreSQL 16)</td><td>variant A equals target; variant B equals target plus declared drift; old glob fails; anomaly fixtures stop at M4, M8, M6</td></tr>
+  <tr><td>Write-fence rehearsal (PG 16 + PgBouncer)</td><td>39 of 39 checks</td></tr>
+  <tr><td>Consolidated preflight</td><td>rehearsed on the previous schema and the migrated variant-B database; unknowns listed</td></tr>
+  <tr><td>MCP conformance</td><td>both revisions match their baselines</td></tr>
+  <tr><td>Claude Code compat kit, call mode</td><td>10 of 10 cases connected, tools=9, called=yes, era 2026-07-28</td></tr>
+  <tr><td>Interop</td><td>Python MCP client 19/19, A2A 24/24</td></tr>
+  <tr><td>Benches</td><td>composition dev + holdout 20 scenarios at 100/100/100; fresh 92.3 precision, 54.5 recall; token bench ran (exit 0); tools/list 2,653 / 2,695</td></tr>
+  <tr><td>Not run</td><td>production preflight, Aura row 42 check, migrations, M6, ingest, graph sweep, deploy; B1 local run; paid evaluation</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your decision (each its own approval)</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Ship the branch</b> to <code>main</code> (runbook phase 6); not authorized by this stage.</li>
+    <li><b>Run the read-only production preflight</b> (phase 2), and the Aura row 42 check; any Aura change needs its own authorization.</li>
+    <li><b>Release variant:</b> B (M6 deferred, the default) or A, only if the preflight shows the M6 members unused.</li>
+    <li><b>Candidate login role</b> for promotion, so the previous login can be retired (D-75).</li>
+    <li><b>Graph sweep</b> after the fresh post-deploy digest (phase 7).</li>
+  </ul></div>
+</section></template>
+
+<template id="t-stage8d"><section>
+  <div class="eyebrow">Stage 8D · frontend reconciliation and release preparation · accepted 2026-12-01 (<code>3d4de2c</code>) with corrections</div>
+  <h2>Every control is a component or has a reason, every colour is a token, and each piece of state, name and overlay has one owner.</h2>
+  <p>Stage 8C was accepted (<code>28403f8</code>). Stage 8D completed the approved frontend backlog with direct corrections and executable gates, and prepared the release window. Nothing live was touched.</p>
+  <ul>
+    <li><b>Components.</b> A syntax-aware component-first gate with stable ids; <code>IconButton</code>, <code>Select</code> with <code>name</code>, <code>SelectableCard</code>, <code>SidebarAction</code>, <code>FileInput</code>, a mixed <code>Checkbox</code>, sortable headers and a composer <code>Textarea</code> replaced the hand-rolled controls.</li>
+    <li><b>Colours.</b> A colour-token gate: every presentation colour is a token; colour data is listed with its kind and reason.</li>
+    <li><b>Concepts.</b> One navigation model; six state kinds with <code>*.state.svelte.ts</code>; <code>panel</code> only in the Desk, <code>View</code> only for MCP App Views; one selection authority; one form approach per responsibility; the layer stack owns overlay dismissal.</li>
+    <li><b>Release.</b> The Neo4j timeout is a mandatory release condition; A2A is admin-only by default; an uncertain graph write keeps its lease (M10); the write fence is enforced by the database.</li>
+  </ul>
+  <div class="grid">
+    <div class="panel stat"><b>164 → 0</b><span>control debt (reuse or missing component); IconButton alone was 46</span></div>
+    <div class="panel stat"><b>≈118 → 0</b><span>presentation colours outside tokens (Desk aside)</span></div>
+    <div class="panel stat"><b>56 + 4</b><span>Desk controls and colours recorded for the Desk refactor (D-14)</span></div>
+    <div class="panel stat"><b>D-61–D-71</b><span>eleven decisions</span></div>
+    <div class="panel stat"><b>21 / 21</b><span>browser specs, including six new frontend contracts</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens (ceiling 2,695)</span></div>
+  </div>
+  <h3>Frontend findings</h3>
+  <div class="panel scroll"><table><thead><tr><th>Finding</th><th>Disposition</th></tr></thead><tbody>
+  <tr><td>F-1 panel · F-15 View · F-16 placement</td><td>fixed; naming-gate checks</td></tr>
+  <tr><td>F-3 navigation · F-6 sidebar width · F-7 state files</td><td>fixed; one owner each</td></tr>
+  <tr><td>F-8 session · F-9 drafts · F-2 workspace</td><td>fixed outside the Desk; vocabulary in naming.md</td></tr>
+  <tr><td>F-10 forms · F-11 overlays · F-12 selection · F-13 VizDemoCard</td><td>fixed; command-form gate, browser-verified overlays</td></tr>
+  <tr><td>F-4, F-5, F-14</td><td>Desk (D-14): recorded, not changed</td></tr>
+  </tbody></table></div>
+  <h3>Icon CSS per route: tried, measured, not kept</h3>
+  <div class="panel scroll"><table><thead><tr><th>Variant</th><th>route</th><th>baseline</th><th>median</th></tr></thead><tbody>
+  <tr><td>Control (all icons global)</td><td>529.0</td><td>98.1</td><td>243.2</td></tr>
+  <tr><td>Per chunk, shared icons at the root</td><td>531.9</td><td>96.5</td><td>244.6</td></tr>
+  <tr><td>Threshold 10 icons</td><td>530.9</td><td>100.0</td><td>245.1</td></tr>
+  </tbody></table></div>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td><b>passed</b>: 6,228 of 6,228 tests; typecheck 0 errors; ledger re-recorded from that run</td></tr>
+  <tr><td>bun run validate:build</td><td><b>red on one ratchet</b>: baseline_js_kb 98.1 / 98 (HEAD 97.7); the other four pass</td></tr>
+  <tr><td>Browser lane</td><td><b>21 of 21</b>; screenshots light and dark</td></tr>
+  <tr><td>test:neo4j (local engine)</td><td><b>21 of 21</b></td></tr>
+  <tr><td>MCP conformance · benches</td><td>every revision matches its baseline · composition benches ok</td></tr>
+  <tr><td>Interop</td><td>MCP client 19/19, A2A 24/24 (Python SDK peers)</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M10 pass; write fence opened, verified (write refused) and closed</td></tr>
+  <tr><td>Not run</td><td>production preflight, migrations, M6, ingest, sweep; paid evaluation</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Ruled on acceptance</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>baseline_js_kb</b> 98 → 99 approved (D-72); recorded with the cause and the rejected alternatives.</li>
+    <li><b>--color-on-warning</b> added, distinct from <code>warning-fg</code> (D-73), contrast tested in both themes.</li>
+    <li><b>Row 42</b> stays a mandatory release condition; its read-only check is built in Stage 8E.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-stage8c"><section>
+  <div class="eyebrow">Stage 8C · identity, lifecycle and authority · accepted (28403f8)</div>
+  <h2>One door decides each lifecycle, an identity means one thing everywhere, and the past keeps what it recorded.</h2>
+  <p>Stage 8B was accepted (<code>2a95429</code>). Stage 8C finished the reconciliation with direct corrections: no compatibility layer was added, and the MCP approval layer that remained was removed.</p>
+  <ul>
+    <li><b>Identity.</b> A resource key, a source location, a document, a chunk and a citation target are different things, mapped deterministically. The docs corpus stores its resource key and locale; pattern pages stay out of it, and the release ingest retires the embedded ones.</li>
+    <li><b>Lifecycle.</b> Proposals move through one door on the database clock; seven CHECKs refuse a row no transition makes. Jobs run at most once at a time by a claim row.</li>
+    <li><b>Authority.</b> Consent, identity, role, policy, risk and approval are separate. The executor names the actor; MCP and A2A peers share one audience rule; a peer can raise risk, never lower it; its answer is a report.</li>
+    <li><b>Lease end is not proof.</b> Cleanup waits a 5-minute settle margin past a writer's lease before it believes no Neo4j write can still land; erasure refuses while an object stored after its sweep remains.</li>
+  </ul>
+  <p><b>Nothing live was touched.</b> M8 and M9 are written and rehearsed after M1–M7, not applied. M6 is still not run.</p>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M9</b><span>one plan; migrated <code>origin/main</code> equals the target schema</span></div>
+    <div class="panel stat"><b>0</b><span>facts written that the past did not record: outcomes, map keys and timestamps stay unknown</span></div>
+    <div class="panel stat"><b>7</b><span>lifecycle coherence CHECKs on proposals and external operations</span></div>
+    <div class="panel stat"><b>D-49–D-60</b><span>twelve decisions, each traced to its ruling</span></div>
+    <div class="panel stat"><b>6,110</b><span>of 6,110 tests pass; build within all five perf ceilings</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens (ceiling 2,695)</span></div>
+  </div>
+  <h3>The two new migrations</h3>
+  <div class="panel scroll"><table><thead><tr><th>#</th><th>Change</th><th>Old app afterwards</th></tr></thead><tbody>
+  <tr><td>M8</td><td>resource key and locale for the docs corpus (from <code>source_uri</code>), derivation outcome, corpus-map key</td><td>breaks: old docs ingest refused</td></tr>
+  <tr><td>M9</td><td>coherence CHECKs, <code>consent_scopes</code>, <code>job_claim</code></td><td>breaks: deploy right after</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>Refused, never guessed.</b> A docs row with no derivable key stops M8; an executed proposal with no execution time stops M9's VALIDATE. Both were rehearsed.</p>
+  <h3>The release, as a controlled window</h3>
+  <ol class="steps">
+    <li>Release candidate built and ready to promote</li>
+    <li>Read-only, schema-aware preflight (approved run)</li>
+    <li>Window: restore point, writers paused, approval doors drained</li>
+    <li>Migrations M1–M9 without M6, each verified</li>
+    <li>Promotion</li>
+    <li>Writers resumed</li>
+    <li>Authorized reconciliation: graph sweep, docs ingest, retired graph names</li>
+    <li>Read-only verification, incl. the R-3 three-part check</li>
+    <li>Closure on evidence</li>
+  </ol>
+  <p class="panel"><b>A Vercel rollback alone is not a recovery</b> once the schema is incompatible: recovery is the restore point together with the previous deployment.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run validate</td><td><b>passed</b>: 6,110 of 6,110 tests; ledger re-recorded from that run</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b>: 5 ratchets within ceilings</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M9 verify 0; migrated = target; two 8C negative runs stop as designed</td></tr>
+  <tr><td>test:neo4j (local engine)</td><td><b>21 of 21</b>; schema statements idempotent; Enterprise-only existence constraints unavailable locally</td></tr>
+  <tr><td>MCP conformance · benches</td><td>both revisions match baseline · composition and retrieval benches ok</td></tr>
+  <tr><td>Interop · browser</td><td>MCP client 19/19, A2A 24/24 (Python SDK peers) · browser lane 15/15</td></tr>
+  <tr><td>Not run</td><td>production preflight, ingest, sweep; paid evaluation; Claude Code compat (no affected surface)</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Release checklist rows 38–45</b> and the rewritten procedure; rows 2, 3, 13–15 and 24 now say pattern pages are retired, not re-ingested.</li>
+    <li><b>A2A audience:</b> delegation peers now admit admins unless listed <code>"audience":"user"</code> (row 43).</li>
+    <li><b>Neo4j timeout</b> must be ≤ 5 minutes for the settle margin to hold (row 42).</li>
+    <li><b>Desk-coordinated findings</b> (S-9, A-6, A-13) wait for the Desk refactor; Stage 8D not started.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-stage8b"><section>
+  <div class="eyebrow">Stage 8B · persistence and identity · accepted</div>
+  <h2>Who acted stays true after erasure, and the database refuses a row that crosses an owner.</h2>
+  <p>Stage 8A's integrity corrections landed first (<code>5ea3c32</code>): graph reads admit only facts of live documents of the fact's own owner, a write fence keeps a cleanup observation from closing over a newer write, and erasure fails closed. Stage 8B then made the persistence layer say what it means.</p>
+  <ul>
+    <li><b>No fabricated history.</b> Erasure no longer hands posts and grant provenance to another admin. The reference becomes NULL with attribution <code>erased</code>; legacy NULLs become <code>unknown</code>; an expiry is <code>expired</code> by <code>system</code>. No synthetic user.</li>
+    <li><b>Ownership in the database.</b> 19 single-column foreign keys became composites on <code>(id, owner)</code> and <code>(id, parent)</code> keys: placements, folder trees, proposals, turns, chunks, published revisions.</li>
+    <li><b>Provenance is append-only</b>, by a trigger, not a comment. Erasure is the one permitted rewrite, and it can only clear.</li>
+  </ul>
+  <p><b>Nothing live was touched.</b> The seven migrations are written and rehearsed on a populated disposable Postgres, not applied. "No production enum migration is authorized yet": M6 needs its own approval.</p>
+  <div class="grid">
+    <div class="panel stat"><b>M1–M7</b><span>one migration plan for 8A and 8B, each with read-only preflight and verify</span></div>
+    <div class="panel stat"><b>= target</b><span>migrated <code>origin/main</code> equals the tree's schema, fact for fact</span></div>
+    <div class="panel stat"><b>19</b><span>single-column FKs replaced by composite ownership FKs</span></div>
+    <div class="panel stat"><b>40</b><span>constraint tests: invalid inserts and updates refused</span></div>
+    <div class="panel stat"><b>51 · 28</b><span>soft references and table endings, each gated</span></div>
+    <div class="panel stat"><b>3 removed · 3 kept</b><span>inert enum members, each with a disposition</span></div>
+  </div>
+  <h3>Actor attribution</h3>
+  <div class="panel scroll"><table><thead><tr><th>Value</th><th>Reference</th><th>Means</th></tr></thead><tbody>
+  <tr><td><code>known</code></td><td>present</td><td>the actor is recorded</td></tr>
+  <tr><td><code>system</code></td><td>NULL</td><td>no person acted (grant-request expiry only)</td></tr>
+  <tr><td><code>erased</code></td><td>NULL</td><td>a person acted, and their account was erased</td></tr>
+  <tr><td><code>unknown</code></td><td>NULL</td><td>history never recorded who (legacy rows, set by M2)</td></tr>
+  </tbody></table></div>
+  <p class="panel">The sole-admin block is gone: it existed only because reassignment needed another admin. Admin authority is the <code>ADMIN_USER_ID</code> list, not a column.</p>
+  <h3>The migration plan</h3>
+  <div class="panel scroll"><table><thead><tr><th>#</th><th>Change</th><th>Old app afterwards</th></tr></thead><tbody>
+  <tr><td>M1</td><td>graph mirror, write lease, generation (8A)</td><td>works</td></tr>
+  <tr><td>M2</td><td>actor attribution, <code>expired</code>, RESTRICT actor FKs</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M3</td><td>9 ownership keys, built CONCURRENTLY</td><td>works</td></tr>
+  <tr><td>M4</td><td>composite FKs, proposal owner backfilled</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M5</td><td>outcome CHECKs, dead column dropped, <code>registry_digest</code> rename</td><td>breaks: deploy right after</td></tr>
+  <tr><td>M6</td><td>enum member removal by type swap</td><td>works · <b>separately authorized</b></td></tr>
+  <tr><td>M7</td><td>append-only triggers</td><td>breaks: deploy right after</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>An anomaly stops the release; it is never converted.</b> The negative rehearsal put a post into another user's folder: M4's preflight counted it and VALIDATE refused it. A delivery in a removed status made M6 raise.</p>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run check</td><td><b>passed</b>: 0 errors (app 13,727 files; service worker 278)</td></tr>
+  <tr><td>bun run validate</td><td><b>passed</b>: 442 test files, 6,036 of 6,036 tests; evidence recorded from that run, every gate re-run clean. Two 8B gate failures were caught and fixed first</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b>: 5 ratchets within ceilings (route JS 526.7 / 530 KB)</td></tr>
+  <tr><td>Migration rehearsal (Postgres 16)</td><td>M1–M7 verify 0; migrated <code>origin/main</code> = target schema; negative runs refuse as designed</td></tr>
+  <tr><td>Constraint suite</td><td><b>40 of 40</b>: invalid inserts and updates refused</td></tr>
+  <tr><td>test:neo4j (real engine, local shim)</td><td><b>21 of 21</b>; no Cypher changed in 8B</td></tr>
+  <tr><td>MCP conformance · mcp:bench</td><td><b>passed</b> · tools/list 2,653 tokens (ceiling 2,695)</td></tr>
+  <tr><td>Claude Code compat · browser lane</td><td>not re-run: stdio bundle byte-identical to 8A's; no client code changed</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Release procedure:</b> 7 steps in <code>release-checklist.md</code>, from read-only preflight to final closure. Rows 26, 28 and 30 close only on production evidence.</li>
+    <li><b>Decisions D-41 to D-48</b>, including the P-27 deferral (D-46) and the R-5 identity model (D-47; its implementation is 8C's).</li>
+    <li><b>Not done here:</b> proposal lifecycle CHECKs (P-17, with 8C's state machine), R-5's corpus and citation change, P-27.</li>
+    <li><b>Not run:</b> live Postgres and Neo4j, production preflights, the Aura transport, the RAG ingest, paid evaluation.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-stage8a"><section>
+  <div class="eyebrow">Stage 8A · security and privacy · corrected (5ea3c32)</div>
+  <h2>Retired content stops influencing retrieval the moment it is retired, and a log line says only what we own.</h2>
+  <p>R-1 is fixed on the branch.</p>
+  <ul>
+    <li>Every retirement path goes through one door, from REST, Desk unpin and Desk delete to account erasure.</li>
+    <li>The document and its chunks leave Postgres in one transaction, and the cleanup it owes Neo4j is recorded on the same row.</li>
+    <li>Graph reads exclude retired contributions until the cleanup is verified by read-back.</li>
+    <li>Removal is provenance-exact: a fact other documents also support stays, in the survivor's words.</li>
+  </ul>
+  <p>Row 26 now checks values as well as fields, and an AST gate holds the server tree with an empty allowance. R-3, A-1, S-4 and S-5 are fixed. <b>Nothing live was touched.</b> The production orphan count is <b>unknown</b> until you authorize a read-only inventory.</p>
+  <div class="grid">
+    <div class="panel stat"><b>9 of 9</b><span>retirement entry points through <code>retireDocuments</code></span></div>
+    <div class="panel stat"><b>10 / 10</b><span>real-Cypher rehearsal tests on a disposable local Neo4j 5.26</span></div>
+    <div class="panel stat"><b>52 → 0</b><span>raw error log sites; the gate's allowance is empty</span></div>
+    <div class="panel stat"><b>43</b><span>AI SDK error names listed (no regex), checked against the installed SDK</span></div>
+    <div class="panel stat"><b>4 → 1</b><span>credential lists, and constant-time compares</span></div>
+    <div class="panel stat"><b>82 + 3</b><span>Slice 8 findings and frontend debts, each with a disposition; 8B–8E planned, not started</span></div>
+  </div>
+  <h3>The retirement lifecycle</h3>
+  <div class="panel"><ol class="steps">
+    <li><b>Logical retirement</b>: one Postgres transaction tombstones the document, deletes its chunks and sets <code>graph_mirror = pending_removal</code>. From here, retrieval ignores it, even if Neo4j is down.</li>
+    <li><b>Durable obligation</b>: the open row, indexed. Retention keeps it while it is open.</li>
+    <li><b>Physical deletion</b>: four idempotent statements strip this document's contributions and rebuild shared facts.</li>
+    <li><b>Verified completion</b>: the read-back must be zero before the row reads <code>removed</code>.</li>
+    <li><b>Retry</b>: the daily <code>retrieval-graph-cleanup</code> job. A late graph write reopens the obligation.</li>
+  </ol></div>
+  <h3>What changed, by finding</h3>
+  <div class="panel scroll"><table><thead><tr><th>Finding</th><th>Was</th><th>Now</th><th>State</th></tr></thead><tbody>
+  <tr><td>R-1</td><td>only REST deleted the graph side</td><td>one door, durable obligation, provenance-exact removal, fail-closed erasure</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>R-3</td><td>pattern pages embedded with no registry digest</td><td>out of the docs corpus, refused at read time</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>Row 26</td><td>a code "of a closed shape", a context of word characters, frame-shaped lines</td><td>recognized codes, listed SDK types, owned identifiers, trusted frames, <code>toJSON</code> without message</td><td><span class="pill medium">fixed on branch · blocker</span></td></tr>
+  <tr><td>A-1</td><td>any <code>{requiresApproval:true}</code> output proposed</td><td>only a server-issued request whose tool, call, actor and policy agree</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>S-4</td><td>4 compares, 3 with a length branch</td><td><code>secretsEqual</code>: digest first, no branch</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>S-5</td><td>4 credential lists; one cut "de[REDACTED]"</td><td>one list, two tiers</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>R-7</td><td>tier 3 ignored the corpus</td><td>seeds and chunk fetch scoped by source and liveness</td><td><span class="pill good">fixed</span></td></tr>
+  <tr><td>P-4 to P-6</td><td>app-enforced ownership</td><td>reviewed: no untrusted writer, not critical</td><td><span class="pill low">scheduled 8B</span></td></tr>
+  </tbody></table></div>
+  <h3>Verification</h3>
+  <div class="panel scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>
+  <tr><td>bun run check (svelte-check, two gates)</td><td><b>passed</b>: 0 errors (app 13,719 files; service worker 278)</td></tr>
+  <tr><td>bun run validate</td><td><b>passed</b> (exit 0): 437 test files, 5,946 of 5,946 tests; registry, i18n, content and quality checks clean; evidence failing 0</td></tr>
+  <tr><td>bun run validate:build</td><td><b>passed</b> (exit 0): all 5 ratchets within ceilings (route JS 526.7 / 530 KB, total client JS 2,568.3 / 2,600 KB)</td></tr>
+  <tr><td>MCP conformance (dev server on :5173)</td><td><b>passed</b>: every protocol revision matches its baseline</td></tr>
+  <tr><td>mcp:bench / patterns:bench</td><td><b>passed</b>: tools/list 2,653 tokens (ceiling 2,695); patterns:bench all scenarios ok, recall 100</td></tr>
+  <tr><td>Claude Code compat kit</td><td><b>connected and called</b> in all 3 modes (connectivity only, no paid evaluation)</td></tr>
+  <tr><td>Browser lane (browser-interop-lab)</td><td><b>passed</b> (interop-lab.spec.ts, 1 of 1)</td></tr>
+  <tr><td>test:neo4j (disposable local Neo4j 5.26)</td><td><b>10 of 10 passed</b></td></tr>
+  <tr><td>Reconciliation rehearsal (local)</td><td>dry run, stale-digest refusal, apply, verify, idempotent re-run, interrupted resume</td></tr>
+  </tbody></table></div>
+  <p class="panel"><b>A mock is not Cypher.</b> The 16 PGlite tests of retirement and ingestion use a Neo4j fake: they prove the orchestration, meaning what is asked, recorded and retried. The Cypher ran on a real Neo4j 5.26 engine behind a local Query API shim. Aura's own endpoint, authentication and transport are unrehearsed until the first authorized inventory.</p>
+  <div class="panel"><h3>For your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Schema change:</b> enum <code>document_graph_mirror</code>, nullable <code>retrieval.document.graph_mirror</code> and a partial index. Additive, no backfill, rehearsed on PGlite only. It must be pushed before the deploy.</li>
+    <li><b>Production inventory:</b> <code>neo4j-reconcile.ts</code> dry run (read-only), then a sweep of the reviewed digest. Each needs its own authorization.</li>
+    <li><b>Stages 8B–8E:</b> the backlog, with scope, acceptance and what each needs, is in <code>stage-8a.md</code> §13.</li>
+    <li><b>Not run:</b> live Postgres and Neo4j, the Aura transport, the RAG ingest, the MCP Apps host, paid evaluation.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice8"><section>
+  <div class="eyebrow">Slice 8 · platform-wide semantic integrity · at the inventory and target-architecture checkpoint</div>
+  <h2>The P0 logging defect is corrected on the branch, and the rest of the platform now has a map.</h2>
+  <p>Error diagnostics are now <b>built from permitted fields only</b>: a closed type name, kind, a code of a closed shape, status, cause type names, shape-checked context and message-free stack frames. The classifier reads the provider's text to pick a kind and never copies it. Users see <code>safeAiMessage(kind)</code>. Sentinel tests plant a credential in the message, body, headers, URL and a nested cause, and find it in no log, trace, persisted record or response. Cooldown and fallback still rotate. Row 26 stays a release blocker until this tree is shipped and verified. The rest of the slice is investigation: inventories of persistence, server, AI, retrieval and Neo4j, the frontend, controls and colors, plus a cross-layer matrix, a target ontology and a plan. None of it is implemented. Maturity after recording is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned; own invariants 19 verified, 197 partial (+2 from the attribution), 95 unverified.</p>
+  <div class="grid">
+    <div class="panel stat"><b>P0 fixed</b><span>provider-error logging, on the branch, not released; about 60 sites converted, 8 reviewed and left</span></div>
+    <div class="panel stat"><b>2</b><span>evidence attributions corrected (architecture gate, profile manifest), both partial; no scope widened</span></div>
+    <div class="panel stat"><b>96 tables</b><span>16 schemas, 58 enums; 30 persistence findings (P-1 provenance on erasure, P-2 desk 1:1)</span></div>
+    <div class="panel stat"><b>R-1</b><span>desk deletes leave Neo4j chunks and entities behind: confirmed, needs your ruling</span></div>
+    <div class="panel stat"><b>164 of 428</b><span>native controls are debt (65 reuse, 99 missing; IconButton alone covers 46)</span></div>
+    <div class="panel stat"><b>≈118 of 615</b><span>hardcoded colors should be tokens; the rest are data</span></div>
+  </div>
+  <h3>One concept, one owner (proposed)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Concept</th><th>Today</th><th>Target owner</th></tr></thead><tbody>
+  <tr><td>Owner / author / actor</td><td>six column spellings; erasure rewrites authorship</td><td>reassignable owner, plus an actor snapshot</td></tr>
+  <tr><td>Document identity</td><td>four id schemes; graph deletes only on one route</td><td><code>document.id</code>, plus one <code>retireDocument</code> door</td></tr>
+  <tr><td>Proposal lifecycle</td><td>two state machines; sentinel by shape</td><td>one <code>approveProposal</code> door; sentinels by tool identity</td></tr>
+  <tr><td>Consent vs grant</td><td><code>grantedScopes</code> holds client consent</td><td><code>consentScopes</code>; <code>grant</code> stays <code>auth.grant</code></td></tr>
+  <tr><td>Registry digest</td><td><code>registry_version</code> column</td><td><code>registry digest</code> (naming.md)</td></tr>
+  <tr><td>Desk focus</td><td>three <code>focusedPanelId</code> authorities</td><td>the dock's derived value (with D-14)</td></tr>
+  </tbody></table></div>
+  <h3>Baseline JS headroom (0.4 KB left)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Part</th><th>KB gzip</th><th>Avoidable</th></tr></thead><tbody>
+  <tr><td>Root stylesheet</td><td>31.4</td><td>partly</td></tr>
+  <tr><td>↳ icon CSS (274 icons on every page)</td><td>13.9</td><td><b>yes</b>: per-route icons, about −10 to −13</td></tr>
+  <tr><td>Svelte runtime</td><td>23.9</td><td>no</td></tr>
+  <tr><td>Route dictionary</td><td>18.9</td><td>no</td></tr>
+  <tr><td>SvelteKit router</td><td>16.0</td><td>no</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>R-1 severity:</b> the plan proposes P1 and a fix before the next release that touches retrieval. The sweep needs Neo4j authorization.</li>
+    <li><b>Gates:</b> component-first and color-token designs with counted exceptions and ratchets. Proposed, not built.</li>
+    <li><b>Reconciliation order:</b> 17 prioritized rows; the schema rows need explicit authorization.</li>
+    <li><b>Not run:</b> database, Neo4j, browser runtime of the Desk findings, MCP Apps host, RAG ingest, paid evaluation.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice7"><section>
+  <div class="eyebrow">Slice 7 · semantic integrity and the authoring path · accepted</div>
+  <h2>Each claim says what holds it, and the right change is the easy one.</h2>
+  <p>The derivation now decides every evidence once and the projection carries that decision as it is (format 3): no surface rebuilds applicability. A showcase never verifies, and it counts only through a check that itself counts; eight showcases had counted through checks that declare no scope, and no longer do. Relationships show where they come from: authored, inherited from a generalization, or overridden. Workflow pages declare the records they apply once, and both directions are derived. Retired terms are read from <code>naming.md</code>. Every architectural claim is classified by what holds it. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned.</p>
+  <div class="grid">
+    <div class="panel stat"><b>8</b><span>showcases stopped counting through unscoped checks; no claims added to win them back</span></div>
+    <div class="panel stat"><b>27</b><span>retired terms enforced from naming.md; 4 stated exemptions, 2 stale ones removed</span></div>
+    <div class="panel stat"><b>6 classes</b><span>enforcement inventory: gate, test, partial, advisory, judgment, unenforced</span></div>
+    <div class="panel stat"><b>0</b><span>near-duplicates in the advisory overlap report (closest pair 0.23); 16 capability collisions for review</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens, now a gate at 2,695; no ceiling raised</span></div>
+    <div class="panel stat"><b>1 P0</b><span>by consequence (P1 6, P2 57); the 251 findings and classes unchanged</span></div>
+  </div>
+  <h3>What each evidence decides</h3>
+  <div class="panel scroll"><table><thead><tr><th>Decision</th><th>Meaning</th></tr></thead><tbody>
+  <tr><td>verifies</td><td>a current, applicable check that verifies at least one invariant</td></tr>
+  <tr><td>partially verifies</td><td>it covers invariants that are not yet verified as a whole</td></tr>
+  <tr><td>supports claims only</td><td>it passed, but covers no invariant</td></tr>
+  <tr><td>demonstrates</td><td>a showcase, through a check that counts; never invariant verification</td></tr>
+  <tr><td>scope not established</td><td>it passed but declares no covers and no claims: counts for nothing</td></tr>
+  <tr><td>a health state</td><td>stale, not run, failing or not applicable: why it did not count</td></tr>
+  </tbody></table></div>
+  <h3>Gates that cannot pass on nothing</h3>
+  <div class="panel scroll"><table><thead><tr><th>Gate</th><th>Negative control</th></tr></thead><tbody>
+  <tr><td>naming</td><td>parser refusals, planted term, stale exemption, population sentinel</td></tr>
+  <tr><td>graph walker</td><td>a listed reader that stops reading fails; scan sentinel over 500 files</td></tr>
+  <tr><td>surface consistency</td><td>workflow associations, evidence wording; ids sentinel over 100</td></tr>
+  <tr><td>projection attach</td><td>seven malformed bodies under the right digest</td></tr>
+  <tr><td>workflow references</td><td>each refusal rule</td></tr>
+  <tr><td>authoring</td><td>each operation done right and done wrong, on a clone</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Secret logging (W2):</b> the chat orchestrator logs raw provider errors. Your ruling decides whether it blocks the ship.</li>
+    <li><b>Unenforced today:</b> component-first (178 raw buttons), hex colors outside the viz layer. Recommended gates, not built.</li>
+    <li><b>MCP Apps host acceptance</b> is a procedure; it needs a deployment to run.</li>
+    <li><b>Not run:</b> RAG re-ingest, CDN, live MCP.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice6"><section>
+  <div class="eyebrow">Slice 6 · evidence integrity, remediation register, one Pattern Explorer · accepted</div>
+  <h2>Humans now read the same model agents read, and a result is bound to what it ran against.</h2>
+  <p>A run's result is recorded only if the declaration, scope, files and covered invariant text it ran against still match; otherwise the earlier observation stays and goes stale. The projection is bound to the registry it was derived from and is refused for any other. One <b>Pattern Explorer</b> serves the docs route and the MCP App: five perspectives computed by the same graph, projection and planner, never a second ontology. A gate compares every surface record by record. Maturity is unchanged: <b>0 proven</b>, 88 demonstrated, 82 implemented, 2 planned. Nothing was weakened to win a grade.</p>
+  <div class="grid">
+    <div class="panel stat"><b>251</b><span>findings classified: 0 confirmed defects, 16 ineffective tests, 8 contradictions, 19 attribution errors, 70 partial, 125 missing, 13 unavailable</span></div>
+    <div class="panel stat"><b>1 P0 fixed</b><span>the untrusted-content egress backstop asserted nothing; rewritten per module, no ungated module found</span></div>
+    <div class="panel stat"><b>693</b><span>cross-surface consistency checks: catalog, explorers, pages, skills, get_pattern, Vely, showcase links</span></div>
+    <div class="panel stat"><b>15 / 15</b><span>browser tests pass in the new Playwright lane (7 new for the explorer)</span></div>
+    <div class="panel stat"><b>2,653</b><span>tools/list tokens, from 2,777 (budget 2,695), with a new <code>view</code> argument</span></div>
+    <div class="panel stat"><b>100</b><span>composition bench precision and recall, design and holdout; retrieval unchanged</span></div>
+  </div>
+  <h3>Five perspectives, one computation</h3>
+  <div class="panel scroll"><table><thead><tr><th>Perspective</th><th>Question</th><th>Computed by</th></tr></thead><tbody>
+  <tr><td>Taxonomy</td><td>What is it, where is it filed? Navigation only.</td><td>registry categories and groups</td></tr>
+  <tr><td>Composition</td><td>What is it made of, what contains it, what is it a kind of?</td><td><code>graphOf</code>, one node per record, no duplicates</td></tr>
+  <tr><td>Dependencies</td><td>What must exist first, and what only gives context?</td><td><code>graphOf</code>: prerequisites apart from references</td></tr>
+  <tr><td>Evidence</td><td>What has been shown, by which executed checks?</td><td>the verification projection; maturity and health apart; a gap is not a failure</td></tr>
+  <tr><td>Adoption</td><td>What would adopting it build, in which order?</td><td><code>assemble</code>, the planner behind recommend_emulation_plan</td></tr>
+  </tbody></table></div>
+  <h3>Evidence integrity, four contracts</h3>
+  <div class="panel scroll"><table><thead><tr><th>Mode</th><th>Contract</th></tr></thead><tbody>
+  <tr><td>record</td><td>needs a finished report; refuses running, interrupted or malformed ones and writes nothing; lists unbound results</td></tr>
+  <tr><td>--run</td><td>deletes old reports, runs the evidence files under fresh run ids, accepts only those</td></tr>
+  <tr><td>--check</td><td>needs every machine lane's finished, bindable report; writes nothing; a missing report never establishes success</td></tr>
+  <tr><td>--derive</td><td>projection only, from the committed ledger; never creates a result</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Workflows</b> have no derived link back: no registry record cites them, and a hand map would be a second source of truth.</li>
+    <li><b>Prepared, not started:</b> key persistence, secret logging, per-user quotas, external MCP trust, DB leases and outbox, multi-client core, retrieval endpoints, contradictory invariants.</li>
+    <li><b>Semantic search</b> is not needed for the human explorer now; no provider key in the cloud, so no provider-backed result exists. A proposal reuses the Slice 4.1 index.</li>
+    <li><b>Not run:</b> RAG re-ingest, CDN, live MCP, an MCP Apps host rendering the new tabs.</li>
+  </ul></div>
+</section></template>
+<template id="t-slice5"><section>
+  <div class="eyebrow">Slice 5 · evidence model and derived maturity · accepted</div>
+  <h2>Every grade is derived from what ran, against today's code. None is proven.</h2>
+  <p>The registry now holds keyed invariants and, per record, the evidence that could show it works, each with its scope: invariant keys, fully or <b>partially</b> with the gap named, or a stated claim. The validate run's own Vitest report becomes a <b>generated verification ledger</b>, so the suite never runs twice. Maturity, invariant status and health are derived into one projection that every surface reads: MCP hosted and offline, Vely, pages, skills, the explorer, the README index. <b>Proven</b> means every declared invariant is verified by applicable, current evidence. It is not mathematical proof.</p>
+  <div class="grid">
+    <div class="panel stat"><b>148 → 0</b><span>records proven: the hand-set stamps did not survive their own invariants</span></div>
+    <div class="panel stat"><b>88 · 82 · 2</b><span>demonstrated · implemented · planned, of 172 records</span></div>
+    <div class="panel stat"><b>19 / 194 / 97</b><span>of 310 invariants verified / partial / unverified; 0 failing</span></div>
+    <div class="panel stat"><b>5,055</b><span>tests pass; 310 ledger observations (306 vitest passed, 1 not-run, 3 live)</span></div>
+    <div class="panel stat"><b>251</b><span>authored findings, recorded with a remediation class, not fixed (migration is not remediation)</span></div>
+    <div class="panel stat"><b>+16%</b><span>deep card and trace tokens; retrieval accuracy unchanged (dev 100, holdout 88)</span></div>
+  </div>
+  <h3>Maturity, hand-set → derived</h3>
+  <div class="panel scroll"><table><thead><tr><th>Transition</th><th class="num">Records</th><th>Why</th></tr></thead><tbody>
+  <tr><td>proven → demonstrated</td><td class="num">75</td><td>current checks show it working; not every invariant is verified</td></tr>
+  <tr><td>proven → implemented</td><td class="num">71</td><td>code exists; no applicable evidence with a stated scope (most light records, and showcases with no executed check)</td></tr>
+  <tr><td>implemented → demonstrated</td><td class="num">13</td><td>the agentic and MCP records format 5 undersold</td></tr>
+  <tr><td>proven → planned</td><td class="num">2</td><td>a principle with no conformance evidence; a record with no code refs</td></tr>
+  <tr><td>implemented → implemented</td><td class="num">11</td><td>unchanged</td></tr>
+  </tbody></table></div>
+  <h3>What a result must be to count</h3>
+  <div class="panel scroll"><table><thead><tr><th>Rule</th><th>How it is enforced</th></tr></thead><tbody>
+  <tr><td>Expected failures never pass</td><td>runner metadata (<code>test.fails</code>): passes mixed with an expected failure → expected-failure; a <code>.fails</code> test that passed → failed</td></tr>
+  <tr><td>Unambiguous test identity</td><td>file &gt; suite &gt; title; a declared test that did not run → incomplete (caught the mis-placed TLS test on the first run)</td></tr>
+  <tr><td>Fresh and applicable</td><td>content identity of code, evidence file, dependsOn and listed package versions, captured before the run; a missing file is never applicable</td></tr>
+  <tr><td>Observed, not declared</td><td>environments come from the runner; a declared environment never observed leaves coverage partial</td></tr>
+  <tr><td>One lane, one writer</td><td>vitest from the validate report, live from read-only probes; a ledger validator refuses malformed, undeclared or conflicting observations</td></tr>
+  <tr><td>A deployment is not the branch</td><td>3 live probes of production passed (MCP 3D challenge, OAuth discovery, A2A card); shown as deployment results, never as current proof</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Coverage is authored judgement:</b> five reviewers read every test; each <code>covers</code> and <code>partial</code> gap is explicit per evidence, mechanically checked against the run.</li>
+    <li><b>Two invariant corrections:</b> the engine's framework-free core split from "runs everywhere"; MCP authorization's 401 split from the 403 the implementation and RFC 6750 require. Nothing weakened.</li>
+    <li><b>Most consequential gaps:</b> key ring "never persisted", the name-check limiter and logging, per-user quotas, the untrusted-content backstop that asserts nothing, multi-client-core and retrieval-endpoints untested, three invariants that contradict their tests.</li>
+    <li><b>Not run:</b> 12 browser specs and 179 showcases (no Playwright lane yet), workflow runs, <code>bun test</code>. They are shown as not-run or unverified, never as passed.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice41"><section>
+  <div class="eyebrow">Slice 4.1 · semantic discovery and selection · a new blind evaluation · accepted 2026-11-29 with documented limits</div>
+  <h2>The server decides only on evidence. The agent resolves the wording.</h2>
+  <p>Selection now adopts a record only on its name, a declared capability (literally or through a phrase-level <b>technical synonym</b>), a strong structured overlap or a dominant keyword. Description or semantic similarity never adopts: such a request comes back <b>not enough evidence</b> with ranked candidates and a recovery call. An optional <b>semantic lane</b> (a regenerable index bound to the registry digest and the model, refused when stale) ranks candidates; it is not wired to a production provider. For natural language, the measured path is <b>agent-assisted</b>: search, read fitness, plan by ids.</p>
+  <div class="grid">
+    <div class="panel stat"><b>97.1 / 100</b><span>agent-assisted root recall / precision on 40 blind scenarios</span></div>
+    <div class="panel stat"><b>90 / 26.5</b><span>single-call selection precision / recall: a gate, not a resolver</span></div>
+    <div class="panel stat"><b>91.2 → 97.1</b><span>discovery Recall@5, lexical → with a local semantic proxy</span></div>
+    <div class="panel stat"><b>7 / 7</b><span>ambiguous and unsupported requests: nothing adopted, either path</span></div>
+    <div class="panel stat"><b>100%</b><span>exact-id assembly; dev and holdout unchanged at 100</span></div>
+    <div class="panel stat"><b>3,156 → 2,693</b><span>tools/list tokens (+9.9% over Slice 3)</span></div>
+  </div>
+  <h3>Blind set by layer (frozen before scoring; never combined)</h3>
+  <div class="panel scroll"><table><thead><tr><th>Layer · metric</th><th class="num">Target</th><th class="num">Single call</th><th class="num">+ semantic proxy</th><th class="num">Agent-assisted</th></tr></thead><tbody>
+  <tr><td>Discovery Recall@5 %</td><td class="num">≥ 95</td><td class="num"><b style="color:var(--bad)">91.2</b></td><td class="num"><b style="color:var(--good)">97.1</b></td><td class="num">—</td></tr>
+  <tr><td>Selection precision %</td><td class="num">≥ 90</td><td class="num"><b style="color:var(--good)">90.0</b></td><td class="num">90.0</td><td class="num"><b style="color:var(--good)">100</b></td></tr>
+  <tr><td>Selection recall %</td><td class="num">≥ 80</td><td class="num"><b style="color:var(--bad)">26.5</b></td><td class="num">26.5</td><td class="num"><b style="color:var(--good)">97.1</b></td></tr>
+  <tr><td>Unresolvable handled</td><td class="num">all</td><td class="num">7/7</td><td class="num">7/7</td><td class="num">7/7</td></tr>
+  <tr><td>Plan precision / recall %</td><td class="num">—</td><td class="num">87.5 / 35.4</td><td class="num">87.5 / 35.4</td><td class="num">100 / 88.9</td></tr>
+  <tr><td>Required infrastructure recall %</td><td class="num">100</td><td class="num">33.3</td><td class="num">33.3</td><td class="num"><b style="color:var(--good)">100</b></td></tr>
+  <tr><td>Spurious needs in correctly selected plans</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+  <tr><td>Calls · cost per request</td><td class="num">—</td><td class="num">1 · ~14 ms</td><td class="num">1 · +6 ms embed</td><td class="num">median 5 · ≈ $0.43</td></tr>
+  </tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Ontology, code-verified:</b> funnels and user-journeys build on the pageview collector (a data contract); the collector's consent, deferral and fail-open rate limiting; rollups vs retention; passkeys split, <code>step-up-verification</code> keeps its fail-closed key-value store. User-journeys was found by the blind evaluator and applied after scoring.</li>
+    <li><b>The one wrong adoption:</b> <code>agentic-parametric-modeling</code> declares the generic capability "mcp server". Proposed: narrow it, and lint a generic capability equal to another record's title (D-07 stays free text).</li>
+    <li><b>Semantic in production:</b> proposed, not shipped — the embedding provider and its per-query cost on the public endpoint are your decision.</li>
+    <li><b>Limits:</b> no provider-backed run (blocked network, no key); one agent model, one run per scenario.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice4"><section>
+  <div class="eyebrow">Slice 4 · graph correctness, a three-stage planner, a fresh evaluation · checkpoint</div>
+  <h2>Exact plans are right. Natural-language selection does not yet generalize.</h2>
+  <p>Conditions are now keyed by the relationship that states them; a satisfied condition makes a conditional part required but never selects an optional one; references no longer suppress inherited edges; a specialization must keep every obligation of its generalization. The planner runs in three stages: <b>discovery</b> (evidence: name, capability, keyword, text), <b>selection</b> (one record or an explicit ambiguity, never a runner-up) and <b>assembly</b> (deterministic, through the one graph). Hosted MCP, offline MCP and Vely share one query layer, now including <code>explore_patterns</code>.</p>
+  <div class="grid">
+    <div class="panel stat"><b>100 / 100</b><span>dev and holdout precision / recall (targets met)</span></div>
+    <div class="panel stat"><b>61.5 / 36.4</b><span>fresh precision / recall: written after the freeze, scored once</span></div>
+    <div class="panel stat"><b>2 / 2</b><span>fresh exact-id plans fully correct</span></div>
+    <div class="panel stat"><b>−66%</b><span>plan size (≈2212 → 756 tokens); retrieval accuracy unchanged</span></div>
+    <div class="panel stat"><b>1 new record</b><span><code>asset-production-engine</code>: MCP 3D specialized a pipeline whose store and provenance it refuses</span></div>
+    <div class="panel stat"><b>0 rows changed</b><span>telemetry attributed at read time (rename, merge; split ambiguous; retire kept)</span></div>
+  </div>
+  <h3>Results, kept apart</h3>
+  <div class="panel scroll"><table><thead><tr><th>Metric</th><th class="num">Target</th><th class="num">Slice 3</th><th class="num">Dev</th><th class="num">Holdout</th><th class="num">Exposed (H5)</th><th class="num">Fresh</th></tr></thead><tbody><tr><td>Step precision %</td><td class="num">≥ 90</td><td class="num">63</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num"><b style="color:var(--bad)">61.5</b></td></tr><tr><td>Step recall %</td><td class="num">100</td><td class="num">77.3</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num"><b style="color:var(--bad)">36.4</b></td></tr><tr><td>Required infrastructure recall %</td><td class="num">100</td><td class="num">—</td><td class="num">100</td><td class="num">100</td><td class="num">n/a</td><td class="num"><b style="color:var(--bad)">36.4</b></td></tr><tr><td>Spurious required needs</td><td class="num">0</td><td class="num">4</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><b style="color:var(--bad)">1</b></td></tr><tr><td>Optional coverage %</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">100</td></tr><tr><td>Pin preservation %</td><td class="num">100</td><td class="num">0</td><td class="num">100</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td></tr><tr><td>Capability selection %</td><td class="num">—</td><td class="num">—</td><td class="num">100</td><td class="num">100</td><td class="num">100</td><td class="num">16.7</td></tr><tr><td>Largest plan ≈ tokens</td><td class="num">≤ 8k</td><td class="num">—</td><td class="num">998</td><td class="num">879</td><td class="num">1059</td><td class="num">1025</td></tr></tbody></table></div>
+  <p class="eyebrow">Dev and holdout measure the design: holdout capabilities were seen while designing selection, and H5 while reviewing stale-while-revalidate. Only the fresh set measures generalization.</p>
+  <h3>Fresh evaluation, per scenario</h3>
+  <div class="panel scroll"><table><thead><tr><th>Id</th><th>Request</th><th>Plan</th></tr></thead><tbody><tr><td class="mono">F1</td><td>sign in with Face ID / security key; re-ask an authenticator code</td><td><span class="pill high">unmatched / ambiguous (vocabulary gap)</span></td></tr><tr><td class="mono">F2</td><td>short message after save, with undo</td><td><span class="pill medium">unmatched — toasts was the closest overlap</span></td></tr><tr><td class="mono">F3</td><td>throttle repeated requests per IP or email</td><td><span class="pill good">rate-limiting ✓</span></td></tr><tr><td class="mono">F4</td><td>markdown articles with drafts and languages; reader remarks</td><td><span class="pill high">wrong record (provenance-record) + unmatched</span></td></tr><tr><td class="mono">F5</td><td>profile picture upload, resized, in a bucket</td><td><span class="pill medium">unmatched — file-uploads was the closest overlap</span></td></tr><tr><td class="mono">F6</td><td>wipe user data older than N days</td><td><span class="pill high">unmatched (vocabulary gap)</span></td></tr><tr><td class="mono">F7</td><td>add to home screen; friendly offline page</td><td><span class="pill high">wrong record (external-service-runtime) + unmatched</span></td></tr><tr><td class="mono">F8</td><td>first-party pageviews; signup-step conversion</td><td><span class="pill medium">pageview-collector ✓, funnels unmatched</span></td></tr><tr><td class="mono">F9</td><td>make my app feel faster (ambiguous)</td><td><span class="pill medium">nothing adopted, no candidates named</span></td></tr><tr><td class="mono">F10</td><td>keep bots from spamming signup (ambiguous)</td><td><span class="pill medium">nothing adopted, one candidate named</span></td></tr><tr><td class="mono">F11</td><td>ids: desk-spreadsheet-panel, desk-explorer</td><td><span class="pill good">3/3 ✓</span></td></tr><tr><td class="mono">F12</td><td>ids: stale-while-revalidate</td><td><span class="pill good">3/3 ✓</span></td></tr></tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Causes:</b> a vocabulary gap between users' words and records' words (shared by search_patterns); a conservative rule that refuses a correct but weak top candidate; description-only evidence that adopted two wrong records.</li>
+    <li><b>Proposed, not applied:</b> description-only matches never select alone; a paraphrase discovery lane; a new blind set. Tuning against this set is forbidden.</li>
+    <li><b>D-07:</b> keep capabilities free text — a controlled vocabulary would not have fixed one miss. One capability collision to lint.</li>
+    <li><b>Questioned relationships</b> (unverified): funnels → pageview-collector, desk panels → desk-panel-menus, pageview-collector's undeclared parts.</li>
+    <li><b>Release:</b> RAG, corpus map and cached pages must stop serving obsolete ids before the deployment counts as complete.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice3"><section>
+  <div class="eyebrow">Slice 3 · typed relationships, recursive composition, one graph module · checkpoint</div>
+  <h2>Every edge says what adopting it means. One module reads them all.</h2>
+  <p><code>depends_on</code> is gone. Each relationship is now <b>builds on</b> (a foundation; the target's own equivalent satisfies it), <b>composes</b> (a constituent: required, conditional or optional), <b>specializes</b> (inherits invariants and applicable knowledge, never a second step) or <b>references</b> (navigation only), each with its rationale. Platform conventions and principles apply through five scoped assumptions. Every former edge was migrated by its meaning, and <code>pattern-library/pattern-graph.ts</code> is the only code that walks them.</p>
+  <div class="grid">
+    <div class="panel stat"><b>122</b><span>relationships: 69 builds on · 36 composes · 4 specializes · 13 references</span></div>
+    <div class="panel stat"><b>90 → 138</b><span>former edges, each with one fate and a reason, plus 48 new ones</span></div>
+    <div class="panel stat"><b>11 / 11</b><span>former expected-fail need fixtures now pass unchanged</span></div>
+    <div class="panel stat"><b>52.9 → 62.8</b><span>design precision; holdout unchanged (no tuning)</span></div>
+    <div class="panel stat"><b>0 → 100%</b><span>optional constituents listed as optional, never made steps</span></div>
+    <div class="panel stat"><b>50%</b><span>holdout recall: selection is still Slice 4</span></div>
+  </div>
+  <div class="panel"><h3>Relationships and constituent levels</h3><div id="relbars"></div></div>
+  <h3>Worked composition examples</h3>
+  <div class="filters" id="exfilters" role="group" aria-label="Example"></div>
+  <div class="panel" id="exview"></div>
+  <h3>Benchmark, all columns under the same revised expectations</h3>
+  <div class="filters" id="b3filters" role="group" aria-label="Scenario set"></div>
+  <div class="panel scroll"><table><thead><tr><th>Metric</th><th class="num">Baseline rescored</th><th class="num">Slice 2</th><th class="num">Slice 3</th></tr></thead><tbody id="b3table"></tbody></table></div>
+  <p class="eyebrow">Ranking is unchanged (retrieval benchmark identical); every step gain comes from relationship semantics: decision-catalogue alternatives are no longer edges, optional constituents and generalizations are no longer steps, and the platform core is an assumption.</p>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>Not solved:</b> holdout recall 50%, pin preservation 0, wrong selection and unnecessary steps in 9 scenarios: Slice 4.</li>
+    <li><b>stale-while-revalidate</b> builds on the cache instead of specializing it, so holdout H5 keeps the cache as a step.</li>
+    <li><b>Release blockers outside the tree:</b> old ids in MCP telemetry rows, stale RAG documents and chunks, cached old pages. A checklist and procedure are written; nothing was changed.</li>
+    <li><b>99 records</b> have no relationship; nothing was guessed.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice2"><section>
+  <div class="eyebrow">Slice 2 · entity kinds, record reconciliation, identifiers · checkpoint</div>
+  <h2>Every record says what adopting it means, and every id names its concept.</h2>
+  <p>Slice 1's review items are fixed first: name check is split into the reusable aggregation mechanism and the protected public endpoint (whose fail-closed limiter keeps the key-value store required), hosted MCP keeps its four concerns apart, need merging has regression fixtures, and the benchmark scores need levels. Then 143 records were renamed, merged, retired or split under a manifest whose gate proves no knowledge was lost and no old id survives.</p>
+  <div class="grid">
+    <div class="panel stat"><b>199 → 170</b><span>records; 163 pattern, 4 workflow, 3 principle</span></div>
+    <div class="panel stat"><b>149 → 11</b><span>ids starting with a taxonomy prefix (rest are concept names or the deferred Desk)</span></div>
+    <div class="panel stat"><b>143</b><span>manifest entries, each checked for lost refs, invariants, contraindications, alternatives, needs, evidence</span></div>
+    <div class="panel stat"><b>71.4%</b><span>need level accuracy, 20 scenarios (baseline rescored 40%)</span></div>
+    <div class="panel stat"><b>100%</b><span>complete capability coverage against the current benchmark</span></div>
+    <div class="panel stat"><b>0</b><span>regressions; 4 downgrades all from unselected steps (Slice 4)</span></div>
+  </div>
+  <div class="panel"><h3>Kinds</h3><div id="kindbars2"></div></div>
+  <h3>Benchmark, all columns under the same revised expectations</h3>
+  <div class="filters" id="b2filters" role="group" aria-label="Scenario set"></div>
+  <div class="panel scroll"><table><thead><tr><th>Metric</th><th class="num">Baseline 45d883b</th><th class="num">Slice 1 742cf8b</th><th class="num">Slice 2</th></tr></thead><tbody id="b2table"></tbody></table></div>
+  <h3>Reconciliation manifest</h3>
+  <div class="filters" id="mfilters" role="group" aria-label="Filter by action"></div>
+  <div class="panel scroll"><table><thead><tr><th>Previous id</th><th>Now</th><th>Action</th><th>Kind</th><th>Reason</th></tr></thead><tbody id="mtable"></tbody></table></div>
+  <div class="panel"><h3>Open for your review</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>source-of-truth-gate stays a pattern</b>, against the proposal: adopting it means building a gate.</li>
+    <li><b>Need merging:</b> six known gaps, 11 expected-fail fixture tests, fixed in Slice 3.</li>
+    <li><b>Principles still receive an edge</b> (latent-cards → explosive-discovery) until Slice 3 types it.</li>
+    <li><b>Deferred:</b> Desk records unchanged; concept-named ids such as ai-surfaces or app-shell-layout kept.</li>
+    <li><b>Not checked:</b> old ids in database rows (no database in the cloud session).</li>
+  </ul></div>
+</section></template>
+
+<template id="t-slice1"><section>
+  <div class="eyebrow">Slice 1 · benchmark baseline and truthful infrastructure facts · checkpoint</div>
+  <h2>The facts are complete. Selection is next.</h2>
+  <p>Every record now states its infrastructure needs by level (required, conditional, optional, implementation), checked against the adapters its code imports. Given the right steps, the registry names every need the golden sets expect, in design and holdout alike. What still goes wrong is which steps the planner picks, which Slice 4 changes.</p>
+  <div class="grid">
+    <div class="panel stat"><b>76.7%</b><span>need recall, 18 scenarios (was 53.3%)</span></div>
+    <div class="panel stat"><b>100%</b><span>fact need recall: complete capability coverage against the current benchmark (was 43.3%)</span></div>
+    <div class="panel stat"><b>0</b><span>records importing an adapter they do not declare</span></div>
+    <div class="panel stat"><b>0</b><span>node-kind need contradictions (was 11)</span></div>
+    <div class="panel stat"><b>145</b><span>titles made canonical, 0 volatile numerals</span></div>
+    <div class="panel stat"><b>+9.8%</b><span>plan tokens (target ≤ +10%)</span></div>
+  </div>
+  <div class="filters" id="bfilters" role="group" aria-label="Scenario set"></div>
+  <div class="panel scroll"><table><thead><tr><th>Metric</th><th class="num">Baseline</th><th class="num">Slice 1</th><th>Reading</th></tr></thead><tbody id="btable"></tbody></table></div>
+  <div class="panel"><h3>Ruled 2026-11-28 (resolved in Slice 2)</h3><ul style="margin:6px 0 0;padding-left:20px">
+    <li><b>S3 golden correction:</b> hosted MCP authenticates with environment tokens, so <code>relational-db</code> is implementation level there. Recorded with its reason; confirm or overrule.</li>
+    <li><b>S8 levels:</b> <code>name-check</code> declares its database and key-value store as conditional; the golden set says required.</li>
+    <li><b>Spurious needs 5 → 8:</b> all from steps the planner should not have picked, now visible because their needs are truthful.</li>
+    <li><b>Maturity warnings:</b> 13 "promote to proven" warnings remain, the rule D-08 rejects; Slice 5 replaces it.</li>
+  </ul></div>
+</section></template>
+
+<template id="t-overview"><section>
+  <div class="eyebrow">Pattern Ontology Engineering · Slices 0–8 and Stages 8A–8D accepted · Stage 8E (final) built and stopped at its checkpoint</div>
+  <h1>Pattern knowledge is typed, derived and gated. The release is prepared, not run.</h1>
+  <p class="panel" style="margin-bottom:12px"><b>Status:</b> the registry now carries typed relationships, kinds, capability-level needs and derived maturity, and every surface reads one projection of it. Stage 8E completed the <b>implementation</b> and prepared the <b>release</b>: a declared migration sequence, a rehearsed write fence, one read-only production preflight and a ten-phase runbook. Nothing has run against production; the release is complete only when the runbook's closure phase is. See <a href="#stage8e">Stage 8E result</a>.</p>
+  <h3>Initial and final architecture</h3>
+  <div class="panel scroll"><table><thead><tr><th>Measure</th><th>Initial (review baseline)</th><th>Final (8E candidate)</th></tr></thead><tbody>
+  <tr><td>Relationships</td><td>one untyped <code>depends_on</code>, five meanings; 29 of 88 edges real prerequisites</td><td><code>builds_on</code>, <code>composes</code>, <code>specializes</code>, <code>references</code>; acyclic; one graph module</td></tr>
+  <tr><td>Composition benchmark</td><td>precision 48–50, recall 56–76 (8 and 18 scenarios)</td><td>20 scenarios: precision 100, recall 100, need recall 100</td></tr>
+  <tr><td>Unseen scenarios</td><td>stored run: precision 61.5, recall 36.4</td><td>precision 92.3, recall 54.5 (still the weakest lane)</td></tr>
+  <tr><td>Maturity</td><td>124 of 173 "proven" from one bulk stamp</td><td>derived from a recorded ledger; 0 hand-set</td></tr>
+  <tr><td>Controls outside primitives</td><td>164 debt</td><td>0 outside the Desk, gated</td></tr>
+  <tr><td>Persistence rules</td><td>in application code</td><td>composite FKs, coherence CHECKs, append-only triggers (migrations rehearsed, not applied)</td></tr>
+  <tr><td>Graph lifecycle</td><td>orphans after deletion</td><td>leased, provenance-tracked writes; digest-reviewed reconciliation (production sweep pending)</td></tr>
+  </tbody></table></div>
+  <div class="grid">
+    <div class="panel stat"><b>Implementation</b><span>complete: Slices 0–8, Stages 8A–8E</span></div>
+    <div class="panel stat"><b>Release</b><span>not started: every production step needs its own approval</span></div>
+    <div class="panel stat"><b>248</b><span>findings and decisions, one disposition each</span></div>
+    <div class="panel stat"><b>8</b><span>unresolved release blockers (closure, not deploy)</span></div>
+  </div>
+  <h3>Historical baseline: the Slice 0 review (2026-11-28)</h3>
+  <p class="panel" style="margin-bottom:12px">Kept as recorded. These figures describe the registry <b>before</b> Slice 1, not the current one. The review's headline was: <i>"The registry is sound. Its relationships are not typed."</i></p>
+  <p>One authority in git, deterministic tools, fail-closed gates and fitness before the how are worth keeping. But one untyped <code>depends_on</code> carries five meanings, every light record omits its infrastructure, documentation depth decides what a plan may contain, and most "proven" grades come from one bulk stamp. On eight emulation scenarios, plans were 48% precise and found 56% of the infrastructure they need.</p>
+  <div class="grid">
+    <div class="panel stat"><b>199</b><span>records · 63 deep · 136 light</span></div>
+    <div class="panel stat"><b>29 / 88</b><span>edges that are real prerequisites</span></div>
+    <div class="panel stat"><b>≥ 54</b><span>records missing infrastructure needs</span></div>
+    <div class="panel stat"><b>124 / 173</b><span>"proven" from one 2026-08-20 stamp</span></div>
+    <div class="panel stat"><b>48%</b><span>plan step precision (8 scenarios)</span></div>
+    <div class="panel stat"><b>56%</b><span>required infrastructure found</span></div>
+  </div>
+  <div class="panel"><h3>Recommendation</h3><p style="margin-top:6px">Keep the registry as the only authority and type it: <code>builds_on</code>, <code>composes</code> (optional with a condition), <code>specializes</code>; a closed <code>kind</code>; capability-level infrastructure needs; maturity derived from evidence; scoped platform assumptions. No database or graph-store projection. Eight slices, each ending at a review checkpoint.</p></div>
+</section></template>
+
+<template id="t-current"><section>
+  <div class="eyebrow">A · current state</div>
+  <h2>What the code expresses today</h2>
+  <div class="panel tree"><ul>
+    <li><b>Registry</b> <span class="need">version 2.2.0 (unchanged for 175, 188 and 199 records)</span>
+      <ul>
+        <li>Group (7) → Category (30) → Pattern <span class="need">navigation, single-valued</span></li>
+        <li><b>Pattern</b>
+          <ul>
+            <li>identity: id <span class="need">(150 embed their category)</span>, title <span class="need">(144 with a parenthetical summary)</span></li>
+            <li>fitness: summary, when_to_use, avoid_when, alternatives <span class="need">(free text)</span>, risk <span class="need">(free text)</span></li>
+            <li>requires: 13 words mixing products and capabilities <span class="need">(4 never used)</span></li>
+            <li>capabilities, keywords <span class="need">(627 unique capability strings, 21 shared)</span></li>
+            <li><b>depends_on</b> → Pattern <span class="need">(the only relationship)</span></li>
+            <li>docs · code · tests · showcases refs</li>
+            <li>tier deep | light <span class="need">(invariants + notes)</span></li>
+            <li>maturity + verifiedAt/verifiedSha <span class="need">(hand-set)</span></li>
+          </ul></li>
+      </ul></li>
+    <li><b>Architecture Engineering</b> <span class="need">a second, well-typed ontology</span>
+      <ul><li>Decision → Alternative → patterns[] · NodeKind → requires[], patterns[] · Placement, Protocol, EvidenceKind</li></ul></li>
+    <li><b>Derived</b>: Pattern Index, docs pages, 8 Agent Skills, MCP excerpts, retrieval chunks, explorer View, /showcases/mcp DAG</li>
+    <li><b>Not holding pattern data</b>: PostgreSQL (references only, 3 spellings), Neo4j (none)</li>
+  </ul></div>
+  <div class="panel"><h3>Implicit today</h3><p style="margin-top:6px">Composition, optional constituents, specialization, alternatives between registry patterns, record kind (principle, workflow, component list, showcase), the platform baseline, technologies, and the infrastructure of all 136 light records.</p></div>
+</section></template>
+
+<template id="t-edges"><section>
+  <div class="eyebrow">F01 · all 88 edges classified</div>
+  <h2>What <code>depends_on</code> actually means</h2>
+  <p>The plan builder treats every edge as a mandatory prerequisite. Read against both records' docs and code, a third of the edges are.</p>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px" id="edgebars"></div>
+  <div class="legend"><span>Examples:</span><span><code>ai-agent-to-agent → architecture-engineering</code> is a rationale link</span><span><code>scenario-harness → resilience-policy</code> is verification</span><span><code>asset-production-pipeline → 3d-threlte-integration</code> is an optional viewer</span></div>
+</section></template>
+
+<template id="t-findings"><section>
+  <div class="eyebrow">B · findings register</div>
+  <h2>30 findings</h2>
+  <div class="filters" id="ffilters" role="group" aria-label="Filter by severity"></div>
+  <div class="panel scroll"><table><thead><tr><th>ID</th><th>Finding</th><th>Layers</th><th>Severity</th></tr></thead><tbody id="ftable"></tbody></table></div>
+  <p class="eyebrow">Full detail with references, root cause and resolution: findings.md</p>
+</section></template>
+
+<template id="t-proposed"><section>
+  <div class="eyebrow">C · target ontology · direction B</div>
+  <h2>Three typed relationships, derived inverses</h2>
+  <div class="panel scroll"><table>
+    <thead><tr><th></th><th>builds_on</th><th>composes</th><th>specializes</th></tr></thead>
+    <tbody>
+      <tr><th>Meaning</th><td>A cannot work unless B (or the target's equivalent) is present</td><td>B is a constituent of A's solution</td><td>A is a narrower realization of B; B's invariants hold</td></tr>
+      <tr><th>Inverse</th><td>built on by</td><td>part of</td><td>specialized by</td></tr>
+      <tr><th>Cardinality</th><td>0..n</td><td>0..n, <code>{id, optional, when}</code></td><td>0..1</td></tr>
+      <tr><th>Cycles</th><td colspan="3">forbidden over the union of all three</td></tr>
+      <tr><th>In a plan</th><td>required step, ordered first, "required by A"</td><td>required constituents are steps; optional ones listed with their condition</td><td>inherited invariants listed</td></tr>
+      <tr><th>Edges today</th><td class="num">29</td><td class="num">26 + 8 optional</td><td class="num">4</td></tr>
+    </tbody></table></div>
+  <div class="two">
+    <div class="panel"><h3>Also proposed</h3><ul style="margin:8px 0 0;padding-left:18px">
+      <li><code>kind</code>: pattern · principle · workflow</li>
+      <li>Platform baseline <code>assumes</code>, printed once per plan</li>
+      <li>Infrastructure needs as capabilities with v10r bindings (relational-db → PostgreSQL)</li>
+      <li>Typed <code>evidence</code>; maturity derived: proven · demonstrated · implemented · planned</li>
+      <li>Titles are canonical names; counts never in titles</li>
+    </ul></div>
+    <div class="panel"><h3>Rejected, with reasons</h3><ul style="margin:8px 0 0;padding-left:18px">
+      <li><code>extends</code>: same plan consequence as builds_on</li>
+      <li><code>complements</code>: generic; it produced 12 wrong steps</li>
+      <li><code>conflicts_with</code>: no real case in 199 records</li>
+      <li>A Neo4j or Postgres projection: no consumer, breaks offline stdio</li>
+      <li>RDF, OWL, a reasoner: the gaps are types, not inference</li>
+    </ul></div>
+  </div>
+  <div class="panel scroll"><table><thead><tr><th>Direction</th><th>Clarity</th><th>Complexity</th><th>Offline</th><th>Duplication risk</th></tr></thead><tbody>
+    <tr><td>A · refine current model</td><td><span class="pill high">low</span></td><td><span class="pill good">small</span></td><td>yes</td><td>low</td></tr>
+    <tr><td><b>B · typed graph in the registry</b></td><td><span class="pill good">high</span></td><td><span class="pill medium">medium</span></td><td>yes</td><td>low</td></tr>
+    <tr><td>C · independent entities + DB projections</td><td><span class="pill good">high</span></td><td><span class="pill high">large</span></td><td>partial</td><td><span class="pill high">high</span></td></tr>
+  </tbody></table></div>
+</section></template>
+
+<template id="t-composition"><section>
+  <div class="eyebrow">C.7 · worked example</div>
+  <h2>MCP 3D as a composition tree</h2>
+  <p>Today: six flat, mandatory <code>depends_on</code>. Proposed: shared constituents appear once, optional ones carry their condition, needs propagate.</p>
+  <div class="legend"><span><span class="t s">specializes</span></span><span><span class="t c">composes</span></span><span><span class="t o">composes?</span> optional</span><span><span class="t r">builds_on</span></span></div>
+  <div class="panel tree scroll"><ul><li><b>agentic-parametric-modeling</b> <span class="need">needs relational-db, key-value-store, email-delivery</span>
+    <ul>
+      <li><span class="t s">specializes</span>asset-production-pipeline
+        <ul>
+          <li><span class="t c">composes</span>derivation-key <span class="need">relational-db</span></li>
+          <li><span class="t c">composes</span>provenance-record → <span class="t c">composes</span>derivation-key <span class="need">(shared)</span></li>
+          <li><span class="t c">composes</span>anti-abuse-rate-limiting <span class="need">key-value-store</span></li>
+          <li><span class="t o">composes?</span>architecture-hosted-mcp <span class="need">when agents call it over MCP</span></li>
+          <li><span class="t o">composes?</span>3d-threlte-integration <span class="need">when a native viewer is wanted</span></li>
+        </ul></li>
+      <li><span class="t c">composes</span>architecture-mcp-authorization
+        <ul>
+          <li><span class="t r">builds_on</span>identity-passwordless-auth <span class="need">replaceable · relational-db, email-delivery</span></li>
+          <li><span class="t r">builds_on</span>architecture-hosted-mcp</li>
+          <li><span class="t c">composes</span>anti-abuse-rate-limiting <span class="need">(shared)</span></li>
+        </ul></li>
+      <li><span class="t r">builds_on</span>architecture-hosted-mcp</li>
+      <li><span class="t o">composes?</span>ai-mcp-app-provider <span class="need">when the host supports MCP Apps</span></li>
+      <li><span class="t o">composes?</span>3d-threlte-integration <span class="need">viewer · web-worker</span></li>
+    </ul></li></ul></div>
+</section></template>
+
+<template id="t-plans"><section>
+  <div class="eyebrow">Dependency resolution · reproduced at 5720c96</div>
+  <h2>Plans before and after</h2>
+  <div class="filters" id="pfilters" role="group" aria-label="Scenario"></div>
+  <div class="two" id="pview"></div>
+  <div class="panel scroll"><table><thead><tr><th>Scenario</th><th class="num">Returned</th><th class="num">Correct</th><th class="num">Unnecessary</th><th>Needs found</th></tr></thead><tbody id="ptable"></tbody></table></div>
+</section></template>
+
+<template id="t-records"><section>
+  <div class="eyebrow">D · all 199 records reviewed</div>
+  <h2>Pattern classification</h2>
+  <div class="panel" style="display:flex;flex-direction:column;gap:10px" id="kindbars"></div>
+  <div class="two">
+    <div class="panel"><h3>Not patterns</h3><p style="margin-top:6px">Component inventories (<code>ui-tables</code>, <code>viz-charts</code>, <code>ui-primitives</code>), showcases (<code>architecture-request-cycle-visualizer</code>, <code>toolkits-image-kit</code>), documentation views (<code>architecture-codebase-map</code>). Their refs move to the pattern they implement or demonstrate.</p></div>
+    <div class="panel"><h3>Duplicates</h3><p style="margin-top:6px"><code>app-shell-style-randomizer</code> and <code>admin-privacy-style-picking</code> share code and showcase. <code>databases-cache</code> is the Redis binding of <code>hierarchical-cache</code>. Three Neo4j rows share one doc and one directory.</p></div>
+  </div>
+  <p class="eyebrow">Per-record table: reconciliation.md</p>
+</section></template>
+
+<template id="t-alignment"><section>
+  <div class="eyebrow">E · authority and derivation</div>
+  <h2>One authority, every other layer derived</h2>
+  <div class="panel scroll"><table><thead><tr><th>Concept</th><th>Registry</th><th>Postgres</th><th>Neo4j</th><th>MCP</th><th>Frontend</th><th>Vely</th><th>Arch. Eng.</th></tr></thead><tbody id="atable"></tbody></table></div>
+  <div class="legend"><span><span class="pill good">A</span> authority</span><span><span class="pill low">D</span> derived</span><span><span class="pill medium">R</span> reference only</span><span>— deliberately absent</span></div>
+</section></template>
+
+<template id="t-roadmap"><section>
+  <div class="eyebrow">F · reconciled with the rulings · each slice ends at a review checkpoint</div>
+  <h2>Roadmap</h2>
+  <div class="panel" id="slices" style="display:flex;flex-direction:column;gap:12px"></div>
+</section></template>
+
+<template id="t-decisions"><section>
+  <div class="eyebrow">G · ruled by ApeDevil 2026-11-28</div>
+  <h2>Decisions</h2>
+  <div class="panel scroll"><table><thead><tr><th>ID</th><th>Decision</th><th>Ruling</th><th>Basis</th></tr></thead><tbody id="dtable"></tbody></table></div>
+</section></template>
+
+<script>
+const EDGES=[["builds_on (prerequisite)",29,""],["composes (required)",26,""],["composes (optional)",8,"o"],["specializes",4,""],["platform baseline, not a step",9,"b"],["not a dependency",12,"x"]];
+const FINDINGS=[
+["F01","depends_on conflates five relationships","registry, MCP, UI","high"],["F02","Light records carry no infrastructure needs","registry, MCP","high"],["F03","Tier decides plan eligibility: the right pattern is unreachable","MCP","high"],["F04","Plans make optional constituents mandatory and drag in adjacent patterns","MCP","high"],["F05","Registry needs contradict Architecture Engineering node kinds (11 bindings)","registry, AE","high"],["F06","requires mixes technologies and capabilities","registry, MCP, AE","medium"],["F07","proven does not mean what it says","registry, docs, UI","high"],["F08","36 records are not patterns (implementation, docs, showcase, principle, workflow)","registry, UI, MCP","medium"],["F09","Duplicated and overlapping records","registry","medium"],["F10","Capabilities are free text (627 unique)","registry, MCP","medium"],["F11","Platform baseline implicit and inconsistently declared","registry, MCP","medium"],["F12","No inverse relations on most surfaces; stdio lacks the graph tool","MCP, UI","medium"],["F13","Two dependency graphs with different populations","UI, MCP","medium"],["F14","Explorer excludes 124 records and misdirects recovery","MCP App, UI","medium"],["F15","Three dependency walkers","query layer","low"],["F16","Vely's pattern tool reinterprets the model","AI","medium"],["F17","Volatile facts in titles and summaries (14 stages vs 18, 14 namespaces vs 16)","registry, docs","medium"],["F18","Registry version not bound to content; stale bench baselines","registry, bench","low"],["F19","Ids encode the category; documented convention false for 49","registry, docs","low"],["F20","Taxonomy mixes domain and quality-attribute axes","registry, UI","low"],["F21","Architecture Engineering duplicates fitness and evidence vocabulary","AE, registry, UI","medium"],["F22","Showcases, workflows and Studio do not link back","UI","medium"],["F23","Three spellings of a pattern reference in persisted data","DB, AI","low"],["F24","No canonical vocabulary for the central noun; homonyms","docs, code, UI","medium"],["F25","Gates enforce less than documented","gates, docs","medium"],["F26","Tool counts drift (six, eight, nine)","docs, UI, MCP","low"],["F27","The benchmark does not measure composition","bench","high"],["F28","Persistence vocabularies have no shared ontology","DB","low"],["F29","Neo4j holds two showcase identities; RELATED_TO collapses types","Neo4j","low"],["F30","Desk-bound edges and names in AI patterns","registry","low"]];
+const PLANS={
+ "rate limiting":{before:["ai-tool-harness","ai-surfaces","ai-turn-trace","performance-budget-ratchet","ai-eval-regression-suite"],bx:[0,1,2,3,4],bneeds:"ai-provider, postgres",after:["anti-abuse-rate-limiting"],opt:[],aneeds:"key-value-store",note:"Today the only record about rate limiting is light, so the best deep lexical hit wins: the AI eval suite."},
+ "mcp authorization":{before:["architecture-hosted-mcp","identity-passwordless-auth","anti-abuse-rate-limiting","architecture-mcp-authorization","ai-tool-harness","ai-surfaces","durable-step-execution","deskbot-approval-gate","ai-untrusted-content-boundary","ai-mcp-client"],bx:[4,5,6,7,8,9],bneeds:"ai-provider, postgres, third-party-api",after:["architecture-hosted-mcp","identity-passwordless-auth","anti-abuse-rate-limiting","architecture-mcp-authorization"],opt:[],aneeds:"relational-db, key-value-store, email-delivery",note:"The runner-up rule picks the MCP client, which drags in six AI patterns."},
+ "hosted mcp":{before:["architecture-hosted-mcp","identity-passwordless-auth","anti-abuse-rate-limiting","architecture-mcp-authorization","ai-mcp-app-provider"],bx:[1,3,4],bneeds:"none (\"no infrastructure beyond the app runtime\")",after:["anti-abuse-rate-limiting","architecture-hosted-mcp"],opt:[],aneeds:"relational-db, key-value-store",note:"Light records declare no needs, so the closure finds none."},
+ "agentic parametric modeling":{before:["architecture-hosted-mcp","identity-passwordless-auth","anti-abuse-rate-limiting","architecture-mcp-authorization","3d-threlte-integration","derivation-key","provenance-record","asset-production-pipeline","ai-mcp-app-provider","agentic-parametric-modeling"],bx:[],bneeds:"postgres, web-worker",after:["architecture-hosted-mcp","identity-passwordless-auth","anti-abuse-rate-limiting","architecture-mcp-authorization","derivation-key","provenance-record","asset-production-pipeline","agentic-parametric-modeling"],opt:["ai-mcp-app-provider (when the host supports MCP Apps)","3d-threlte-integration (when a native viewer is wanted)"],aneeds:"relational-db, key-value-store, email-delivery; web-worker when viewing",note:"Correct steps, but optional constituents are forced and two needs are missing."},
+ "architecture engineering":{before:["architecture-pattern-mcp","architecture-wasm-kernel","resilience-policy","deadline-propagation","latency-tracing","architecture-external-service","architecture-engineering"],bx:[0,1,2,3,4,5],bneeds:"container-host",after:["architecture-engineering"],opt:[],aneeds:"none",note:"Four rationale links became prerequisites, including a Rust service."},
+ "grounded answers + graph rag":{before:["ai-tool-harness","ai-surfaces","layered-rag"],bx:[0,1],bneeds:"ai-provider, postgres, pgvector",after:["layered-rag","ai-graph-rag"],opt:[],aneeds:"relational-db, vector-search, llm-provider, graph-db",note:"\"graph rag\" is satisfied by AI surfaces because the graph RAG record is light."}};
+const PSUM=[["S1 mcp authorization",10,4,6,"1/3"],["S2 rate limiting",5,0,5,"0/1"],["S3 hosted mcp",5,2,3,"0/2"],["S4 agentic parametric modeling",10,8,"0 (+2 forced)","1/3"],["S5 architecture engineering",7,1,6,"—"],["S6 grounded answers + graph rag",3,1,2,"3/4"],["S7 encryption key rotation",2,2,0,"2/2"],["S8 resilient multi-source lookup",4,4,0,"3/3"],["Total",46,22,22,"10/18 (56%)"]];
+const KINDS=[["pattern",163,""],["implementation (fold into a pattern)",23,"b"],["principle",4,"o"],["workflow",4,"o"],["showcase",3,"x"],["documentation view",2,"x"]];
+const ALIGN=[["Pattern identity","A","R","—","D","D","D","R"],["Relationships","A","—","—","D","D","D","—"],["Inverses, closures","—","—","—","D","D","D","—"],["Infrastructure needs","A","—","—","D","D","D","checked"],["Evidence, maturity","A / derived","—","—","D","D","D","shared vocabulary"],["Decisions","R","—","—","D","D","—","A"],["Showcases","R","—","R","R","A","R","R"]];
+const SLICES=[["0 ✓","Ratify the review","D-01 to D-14 ruled 2026-11-28; golden scenarios accepted; holdouts required."],["1 ✓","Benchmark baseline and truthful infrastructure facts","Composition benchmark with holdouts, baseline first; leveled needs on every record; import-scan, node-kind and title gates; content digest; Desk edge dropped. Accepted 2026-11-28."],["2 ✓","Kinds, reconciliation, identifiers","pattern / principle / workflow with adoption semantics; retire and merge with a preservation gate; identifier review and rename manifest, no aliases. Accepted 2026-11-28."],["3 ●","Typed relationships, scoped assumptions","builds_on / composes (required, conditional, optional) / specializes / references with defined semantics; five scoped assumptions; pattern-graph.ts is the only walker; need merging keeps levels, pins, conditions and origins. Implemented, at checkpoint."],["4","Ontology-aware planning","ids on the plan tool, light records eligible, kinds honoured, optional with tri-state conditions, a reason per step; MCP and Vely share it."],["5","Evidence model","Refs, results, scope, provenance, freshness, applicability; maturity derived; demonstrated defined; unreliable SHAs removed."],["6","Human surfaces","One Pattern Explorer on one projection; inverses, needs and maturity on pages; back-links."],["7","Integrity gates","Claims match enforcement; authoring path."],["8","Platform-wide semantic integrity (mandatory)","Persistence vocabularies, owners, corpora, Neo4j identities, cross-layer terms."]];
+const DECISIONS=[["D-01","Direction B: typed graph inside the registry","Approved; 8 golden + independent holdouts","evidence"],["D-02","No Postgres or Neo4j projection","Approved","evidence"],["D-03","kind: pattern | principle | workflow","Approved; earlier, with adoption semantics","both"],["D-04","Retire and merge records","Approved; preserve knowledge, count irrelevant","preference"],["D-05","Platform assumptions","Adjusted: scoped, four kinds, no silent baseline","evidence"],["D-06","Capability-level needs","Approved with levels: required, conditional, optional, implementation","evidence"],["D-07","Controlled capability vocabulary","Deferred; exact id selection required","evidence"],["D-08","Evidence-derived maturity","Adjusted: test existence never proves; six evidence facets","both"],["D-09","Titles are canonical names","Approved","preference"],["D-10","Identifiers","Adjusted: review all, fix wrong ones, no aliases, manifest","preference"],["D-11","Taxonomy","Navigation only","preference"],["D-12","Claims match enforcement","Approved","preference"],["D-13","Platform-wide vocabulary","Mandatory (Slice 8)","preference"],["D-14","Desk-bound edges","Drop now; renames with the Desk refactor","preference"]];
+const MANIFEST=[["name-check", "name-check + multi-source-aggregation", "split", "pattern", "Slice 1 review (ApeDevil, 2026-11-28): the reusable multi-source aggregation mechanism and the protected public name-check endpoint are adopted under different conditions and need different infrastructure. The mechanism (deadlines, breaker, bulkhead, quota and cache per source, coverage rows, sealed credentials) becomes multi-source-aggregation, where the key-value store and relational database are conditional; name-check keeps the feature (similarity, conflict signal, report contract) and the public endpoint, which builds on rate limiting, so the key-value store is required there."], ["architecture-runtime-layers", "multi-client-core", "retire", "pattern", "Describes v10r's layer hierarchy (a documentation view), not a reusable solution; its doc and anchor move to the architectural style it documents."], ["architecture-codebase-map", "multi-client-core", "retire", "pattern", "A where-does-X-live table: nothing to emulate. Its doc moves to the architectural style whose placement rules it maps."], ["architecture-request-cycle-visualizer", "multi-client-core", "retire", "pattern", "A didactic showcase of the form, API and AI request cycles — the three clients of the multi-client core — not a pattern; it becomes that pattern's showcase evidence."], ["app-shell-settings", "visitor-style-resolution", "retire", "pattern", "A settings page of v10r (theme cookie, language, privacy, accessibility), not a recurring solution; its theme and preference refs move to visitor style resolution."], ["app-shell-style-randomizer", "visitor-style-resolution", "merge", "pattern", "Same code (src/lib/server/style), same showcase (/showcases/shell/style) and the same concept as admin-privacy-style-picking: the randomizer is one input of visitor style resolution."], ["ui-decorative", "visitor-style-resolution", "retire", "pattern", "Decorative components that exist to give the style randomizer something to vary; an inventory of the style-resolution pattern."], ["ui-primitives", "component-system", "retire", "pattern", "The primitives layer of the component system (an inventory with a volatile count); the system is the pattern."], ["ui-composites", "component-system", "retire", "pattern", "The composites layer of the component system; the system is the pattern."], ["ui-layout-primitives", "component-system", "retire", "pattern", "The layout layer of the component system; the system is the pattern."], ["ui-tables", "component-system", "retire", "pattern", "One component family of the component system."], ["ui-menus", "component-system", "retire", "pattern", "One component family of the component system."], ["ui-split-panes", "component-system", "retire", "pattern", "One component family of the component system."], ["ui-typography", "design-tokens", "retire", "pattern", "Typography components that apply the token type scale; an inventory of the design tokens."], ["forms-basic-forms", "schema-validated-forms", "retire", "pattern", "Reference contact and settings forms: evidence of the schema-validated form stack, not a separate concept."], ["forms-advanced-patterns", "schema-validated-forms", "merge", "pattern", "Three variations of the same submit flow (confirm before submit, reset after submit, edit existing data) with no invariants of their own; they are tactics of schema-validated forms."], ["identity-user-management", "gdpr-data-rights", "retire", "pattern", "The account routes of v10r (profile, settings, security, data export); its data-access layer and pages back the data-rights surfaces."], ["admin-privacy-feedback", "honeypot", "retire", "pattern", "A feedback form whose only reusable part is the honeypot that protects it; it becomes the honeypot's implementation evidence."], ["ai-chat-assistant", "ai-surfaces", "retire", "pattern", "The chatbot half of AI surfaces, already covered there (chat-orchestrator.ts, the chatbot composite, the showcase)."], ["toolkits-image-kit", "image-metadata-reader", "retire", "pattern", "A showcase page chaining the metadata reader, a frame cropper and an embedder; it becomes evidence of the image metadata reader. Its category (toolkits) is removed."], ["analytics-live-feed", "notification-stream", "retire", "pattern", "A showcase demo over synthetic events, not production analytics; it demonstrates the SSE stream pattern."], ["analytics-my-data-transparency", "gdpr-data-rights", "merge", "pattern", "The same collectUserData report as the GDPR data-rights record, shown to the visitor; one concept."], ["notifications-schema-delivery-log", "notification-outbox", "retire", "pattern", "The schema of the notification outbox (connections, tokens, subscriptions, delivery log); part of that composite, not a separate concept."], ["jobs-platform-scheduling", "job-scheduling", "merge", "pattern", "The same scheduler: \"the platform owns only the clock\" is already job scheduling's first invariant."], ["jobs-registered-catalog", "job-scheduling", "retire", "pattern", "The list of v10r's concrete jobs; instances of the job-scheduling pattern."], ["databases-cache", "hierarchical-cache", "retire", "pattern", "The Redis client: the technology binding of the hierarchical cache's shared tier, not a separate pattern."], ["viz-plots", "data-visualization", "retire", "pattern", "A component family (scatter, heatmap) of the data-visualization pattern."], ["viz-diagrams", "data-visualization", "retire", "pattern", "A component family (flow and state diagrams) of the data-visualization pattern."], ["viz-maps", "data-visualization", "retire", "pattern", "A component family (MapLibre maps) of the data-visualization pattern."], ["viz-timelines", "data-visualization", "retire", "pattern", "A component family (timelines) of the data-visualization pattern."], ["3d-static-animated-scenes", "threlte-integration", "retire", "pattern", "The shared scene component of the Threlte integration (static or animated GLTF)."], ["architecture-middleware", "middleware-hook-chain", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-rest-api", "rest-api-conventions", "rename", "pattern", "Taxonomy prefix removed; \"patterns\" in a pattern title said nothing, the record is the API conventions (envelope, pagination, errors). Title: \"REST API patterns\" → \"REST API conventions\"."], ["architecture-error-handling", "error-handling", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-state-management", "state-management", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-deployment", "deployment-target", "rename", "pattern", "Taxonomy prefix removed; \"deployment\" alone named an activity, the record is the deployment target and adapter choice. Title: \"Deployment\" → \"Deployment target\"."], ["architecture-testing-infra", "testing-infrastructure", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-pattern-mcp", "pattern-mcp", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-hosted-mcp", "hosted-mcp", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-mcp-evolution", "mcp-protocol-evolution", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-mcp-authorization", "mcp-authorization", "rename", "pattern", "Taxonomy prefix removed; the title returns to the concept name the id and its document (mcp-authorization.md) use. Title: \"Authenticated MCP services\" → \"MCP authorization\"."], ["architecture-agentic-architecture", "agentic-architecture", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-wasm-kernel", "wasm-compute-kernel", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["architecture-external-service", "external-service-runtime", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-sidebar", "responsive-sidebar", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-navigation", "navigation-structure", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-keyboard-shortcuts", "keyboard-shortcuts", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-modals", "modal-layer-stack", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-toasts", "toasts", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-session-lifecycle", "session-lifecycle-ui", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-loading-states", "loading-states", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-empty-states", "empty-states", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-page-header", "page-header", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["app-shell-quick-search", "command-palette", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ui-component-system", "component-system", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ui-design-philosophy", "design-philosophy", "rename+reclassify", "principle", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: principle. A set of design rules applied to every UI decision; it builds nothing by itself."], ["ui-explosive-discovery", "explosive-discovery", "rename+reclassify", "principle", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: principle. A review heuristic (\"a review heuristic, not a rule\", its own docs) applied to dense pages and menus."], ["ui-latent-cards", "latent-cards", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ui-design-tokens", "design-tokens", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ui-tonal-elevation", "tonal-elevation", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ui-fluid-styling", "fluid-styling", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["forms-superforms-valibot", "schema-validated-forms", "rename", "pattern", "Taxonomy prefix and library names removed: the concept is schema-validated, progressively enhanced forms; Superforms and Valibot are v10r's implementation. Title: \"Superforms + Valibot foundation\" → \"Schema-validated forms\". Its summary and when-to-use were rewritten to cover the records merged into it."], ["forms-validation-timing", "validation-timing", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["forms-multi-step-dynamic", "multi-step-forms", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["forms-auth-forms", "auth-forms", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["forms-file-uploads", "file-uploads", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["i18n-locale-routing", "locale-routing", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["i18n-messages", "translated-messages", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["i18n-formatting", "locale-formatting", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["i18n-db-content", "translated-database-content", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-agent-skills", "agent-skills", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-postgres-connection", "postgres-connection", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-schema-type-inference", "schema-type-inference", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-queries-mutations-split", "queries-mutations-split", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-neo4j-connection", "neo4j-connection", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-graph-modeling", "graph-modeling", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-graph-traversal", "graph-traversal", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-polyglot-freshness", "polyglot-freshness", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["databases-object-storage", "object-storage-adapter", "rename", "pattern", "Taxonomy prefix removed; \"object-storage\" alone is the infrastructure need of the same name, the record is the adapter over it (one name, one concept). Title: \"Object storage\" → \"Object storage adapter\"."], ["db-ops-dev-prod-schema-workflow", "dev-to-prod-schema-workflow", "rename+reclassify", "workflow", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: workflow. A procedure performed on every schema change against an existing database."], ["db-ops-branch-refresh", "database-branch-refresh", "rename+reclassify", "workflow", "Taxonomy prefix removed; the title named the vendor (Neon) instead of the procedure, which is a database branch refresh pinned to Postgres. Title: \"Neon branch refresh from prod\" → \"Database branch refresh from production\". Kind: workflow. A procedure performed against an existing database host; nothing builds on it."], ["db-ops-bootstrap-seed", "database-bootstrap-seed", "rename+reclassify", "workflow", "Taxonomy prefix removed; \"DB\" abbreviation spelled out. Title: \"DB bootstrap & seed\" → \"Database bootstrap and seed\". Kind: workflow. A procedure performed to bring a database to a known state."], ["identity-passwordless-auth", "passwordless-auth", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["identity-oauth", "oauth-sign-in", "rename", "pattern", "Taxonomy prefix removed; \"oauth\" alone collides with the OAuth 2.1 authorization server of MCP authorization, the record is social sign-in. Title: \"OAuth\" → \"OAuth sign-in\"."], ["identity-route-guards", "route-guards", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["identity-capability-grants", "grant-requests", "rename", "pattern", "Taxonomy prefix removed; \"capability\" is already four concepts in this codebase (naming.md); the code calls these grants and grant requests (auth.grant, grant-requests.ts). Title: \"Capability grants\" → \"Grant requests\"."], ["identity-passkeys", "passkeys", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["anti-abuse-captcha", "proof-of-work-captcha", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["anti-abuse-honeypot", "honeypot", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["anti-abuse-rate-limiting", "rate-limiting", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["anti-abuse-ai-budget", "ai-token-budget", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["anti-abuse-bot-decision-audit", "bot-decision-audit", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["admin-privacy-admin-area", "admin-area", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["admin-privacy-gdpr", "gdpr-data-rights", "rename", "pattern", "Taxonomy prefix removed; the record is the data-subject rights (view, export, erase), now including the visitor \"my data\" page it duplicated. Title: \"GDPR data transparency\" → \"GDPR data rights\". Its summary and when-to-use were rewritten to cover the records merged into it."], ["admin-privacy-consent-cookies", "consent-cookies", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["admin-privacy-data-retention", "data-retention", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["admin-privacy-pairing", "debug-pairing", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["admin-privacy-style-picking", "visitor-style-resolution", "rename", "pattern", "Taxonomy prefix removed (it was misfiled under admin-privacy); merged with app-shell-style-randomizer, which is the same style-resolution system and showcase. Title: \"Style picking + custom palettes\" → \"Visitor style resolution\". Its summary and when-to-use were rewritten to cover the records merged into it."], ["admin-privacy-audit-log", "audit-log", "rename", "pattern", "Taxonomy prefix removed; announcements live in the same admin module but are a feature, not part of the audit-log pattern. Title: \"Audit log and announcements\" → \"Audit log\"."], ["ai-chatbot-session", "chatbot-session", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-provider-routing", "provider-routing", "rename", "pattern", "Taxonomy prefix removed; \"provider\" already means the AI model vendor in naming.md."], ["ai-site-awareness", "chatbot-site-awareness", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-graph-rag", "graph-rag", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-turn-trace", "turn-trace", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-image-metadata", "image-metadata-reader", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-toon-format", "toon-context-format", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-harness-lens", "agent-harness-lens", "rename+reclassify", "principle", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10). Kind: principle. \"A conceptual audit lens (not a module)\", its own summary: applied when reviewing an agent harness."], ["ai-untrusted-content-boundary", "untrusted-content-boundary", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-agent-actions", "agent-actions", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-mcp-client", "mcp-client", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-mcp-app-provider", "mcp-app-provider", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-agent-to-agent", "agent-to-agent", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-generative-ui", "generative-ui", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-webmcp", "webmcp", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-agent-user-interaction", "ag-ui-endpoint", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["ai-agent-observability", "agent-observability", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["analytics-pageview-hook", "pageview-collector", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["analytics-consent-sessions", "consent-gated-sessions", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["analytics-journeys", "user-journeys", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["analytics-funnels", "funnels", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["analytics-rollup-cleanup", "analytics-rollups", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["notifications-router-outbox", "notification-outbox", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["notifications-channels", "notification-channels", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["notifications-sse-stream", "notification-stream", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["notifications-settings-matrix", "notification-settings-matrix", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["jobs-scheduler", "job-scheduling", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["pwa-manifest", "web-app-manifest", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["pwa-service-worker", "service-worker-caching", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["pwa-web-push", "web-push", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["viz-graphs", "node-graph-layout", "rename", "pattern", "Taxonomy prefix removed; \"graphs\" collided with the graph database, the record is node-graph layout (D3 computes positions, Svelte renders)."], ["viz-charts", "data-visualization", "rename", "pattern", "Taxonomy prefix removed; becomes the one data-visualization pattern the five component inventories fold into. Title: \"Charts\" → \"Data visualization\". Its summary and when-to-use were rewritten to cover the records merged into it."], ["3d-threlte-integration", "threlte-integration", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["3d-model-viewer-customizer", "model-viewer-customizer", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["content-blog-engine", "blog-engine", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["content-comments", "comments", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["content-markdown-pipeline", "markdown-pipeline", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["content-markdown-editor", "markdown-editor", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["content-docs-site", "prerendered-docs-site", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["velocity-idle-work", "idle-work", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["velocity-screen-read-model", "screen-read-model", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["velocity-asset-delivery", "asset-delivery-pipeline", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["velocity-compute-locality", "compute-locality", "rename", "pattern", "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10)."], ["pim-sheet-transform-recipe", "pim-sheet-transform", "rename+reclassify", "workflow", "\"recipe\" is the artifact the workflow produces, not the workflow. Kind: workflow. An agent procedure performed per supplier file (propose, run, check, revise); its engine is the procedure's tooling."]];
+const BENCH2={"all": [["Step precision %", "45.6", "48.4", "54.8"], ["Step recall %", "70.5", "70.5", "77.3"], ["Unnecessary steps", "35", "31", "26"], ["Need recall % (historical)", "54.3", "74.3", "77.1"], ["Level accuracy %", "40", "68.6", "71.4"], ["Conditional promoted to required", "5", "0", "0"], ["Required downgraded", "0", "4", "4"], ["Pin preservation %", "0", "0", "0"], ["Optional coverage %", "0", "0", "0"], ["Spurious required needs", "7", "8", "6"], ["Capability coverage % (fact need recall)", "40", "94.3", "100"], ["Fact level accuracy %", "28.6", "85.7", "100"], ["Plan tokens", "10219", "10690", "10584"]], "design": [["Step precision %", "42.1", "45.3", "52.9"], ["Step recall %", "80", "80", "90"], ["Unnecessary steps", "31", "27", "22"], ["Need recall % (historical)", "60.9", "87", "91.3"], ["Level accuracy %", "43.5", "78.3", "82.6"], ["Conditional promoted to required", "4", "0", "0"], ["Required downgraded", "0", "3", "3"], ["Pin preservation %", "0", "0", "0"], ["Optional coverage %", "0", "0", "0"], ["Spurious required needs", "7", "8", "6"], ["Capability coverage % (fact need recall)", "47.8", "91.3", "100"], ["Fact level accuracy %", "34.8", "82.6", "100"], ["Plan tokens", "7788", "8027", "7852"]], "holdout": [["Step precision %", "63.6", "63.6", "63.6"], ["Step recall %", "50", "50", "50"], ["Unnecessary steps", "4", "4", "4"], ["Need recall % (historical)", "41.7", "50", "50"], ["Level accuracy %", "33.3", "50", "50"], ["Conditional promoted to required", "1", "0", "0"], ["Required downgraded", "0", "1", "1"], ["Pin preservation %", "n/a", "n/a", "n/a"], ["Optional coverage %", "n/a", "n/a", "n/a"], ["Spurious required needs", "0", "0", "0"], ["Capability coverage % (fact need recall)", "25", "100", "100"], ["Fact level accuracy %", "16.7", "91.7", "100"], ["Plan tokens", "2432", "2663", "2732"]]};
+const KINDS2=[["pattern",163,""],["workflow",4,"o"],["principle",3,"o"]];
+const BENCH={all:[["Step precision","50.0%","50.0%","unchanged by design: selection changes in Slice 4"],["Step recall","75.7%","75.7%","unchanged by design"],["Need recall","53.3%","76.7%","every miss belongs to a step the planner did not pick"],["Fact need recall","43.3%","100%","needs complete given the right steps"],["Spurious required needs","5","8","all from unnecessary steps"],["Plan tokens","8,453","9,278","+9.8%"]],design:[["Step precision","46.7%","46.7%",""],["Step recall","91.3%","91.3%",""],["Need recall","61.1%","94.4%",""],["Fact need recall","55.6%","100%",""],["Spurious required needs","5","8","S1, S2, S3, S5"],["Plan tokens","6,021","6,615",""]],holdout:[["Step precision","63.6%","63.6%",""],["Step recall","50.0%","50.0%","5 holdouts need light records the planner cannot reach yet"],["Need recall","41.7%","50.0%",""],["Fact need recall","25.0%","100%","holdouts fixed before any change"],["Spurious required needs","0","0",""],["Plan tokens","2,432","2,663",""]]};
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function bars(el,rows,max){el.innerHTML=rows.map(([l,v,c])=>`<div class="bar"><span>${esc(l)}</span><i class="${c}" style="width:${(v/max*100).toFixed(1)}%"></i><b class="mono">${v}</b></div>`).join("");}
+const REL3=[["builds on",69,""],["composes · required",17,""],["composes · conditional",7,"o"],["composes · optional",12,"o"],["specializes",4,""],["references",13,"x"],["scoped assumptions",5,"b"]];
+const EX3={"mcp-authorization":{"title":"MCP authorization","buildsOn":["hosted-mcp","passwordless-auth","rate-limiting"],"composes":[],"specializes":null,"inherited":[],"steps":[{"id":"passwordless-auth","why":"built on by mcp-authorization"},{"id":"rate-limiting","why":"built on by hosted-mcp; built on by mcp-authorization"},{"id":"hosted-mcp","why":"built on by mcp-authorization"},{"id":"mcp-authorization","why":"requested"}],"open":[],"applies":[],"assumes":["multi-client-core"],"references":["hosted-mcp → pattern-mcp"],"needs":["required email-delivery","required key-value-store","required relational-db"]},"agentic-parametric-modeling":{"title":"Agentic parametric modeling","buildsOn":["hosted-mcp"],"composes":[{"id":"mcp-authorization","level":"required","when":""},{"id":"mcp-app-provider","level":"optional","when":"the MCP host renders Views"},{"id":"threlte-integration","level":"optional","when":"the model is shown in the native viewer"}],"specializes":"asset-production-pipeline","inherited":["asset-production-pipeline: 7 invariants"],"steps":[{"id":"passwordless-auth","why":"built on by mcp-authorization"},{"id":"rate-limiting","why":"built on by agentic-parametric-modeling via asset-production-pipeline; built on by hosted-mcp; built on by mcp-authorization"},{"id":"hosted-mcp","why":"built on by agentic-parametric-modeling; built on by mcp-authorization"},{"id":"mcp-authorization","why":"part of agentic-parametric-modeling (required)"},{"id":"derivation-key","why":"part of agentic-parametric-modeling (required) via asset-production-pipeline; part of provenance-record (required)"},{"id":"provenance-record","why":"part of agentic-parametric-modeling (required) via asset-production-pipeline"},{"id":"agentic-parametric-modeling","why":"requested"}],"open":[{"id":"threlte-integration","level":"optional","state":"unknown","when":"the model is shown in the native viewer"},{"id":"mcp-app-provider","level":"optional","state":"unknown","when":"the MCP host renders Views"}],"applies":["design-philosophy"],"assumes":["multi-client-core","component-system"],"references":["hosted-mcp → pattern-mcp"],"needs":["required email-delivery","required key-value-store","required relational-db","conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)"]},"agentic-architecture":{"title":"Agentic architecture","buildsOn":[],"composes":[{"id":"agent-actions","level":"required","when":""},{"id":"untrusted-content-boundary","level":"required","when":""},{"id":"turn-trace","level":"required","when":""},{"id":"mcp-protocol-evolution","level":"conditional","when":"the application serves its tools to MCP clients"},{"id":"mcp-client","level":"conditional","when":"the assistant consumes tools from external MCP servers"},{"id":"agent-to-agent","level":"conditional","when":"the application serves a specialist agent or delegates to other agents over A2A"},{"id":"ag-ui-endpoint","level":"conditional","when":"AG-UI clients must drive the agent"},{"id":"generative-ui","level":"conditional","when":"the model composes interface as data"},{"id":"agent-skills","level":"conditional","when":"the application's knowledge must reach agent products that load Agent Skills"},{"id":"webmcp","level":"optional","when":"the visitor's browser offers its own agent"},{"id":"agent-observability","level":"optional","when":"turns should also appear in an OpenTelemetry backend"},{"id":"mcp-app-provider","level":"optional","when":"an MCP host should render an interactive View beside a tool answer"}],"specializes":null,"inherited":[],"steps":[{"id":"ai-tool-harness","why":"built on by agent-actions; built on by ai-surfaces; built on by deskbot-approval-gate; built on by untrusted-content-boundary"},{"id":"ai-surfaces","why":"built on by agent-actions; built on by deskbot-approval-gate; built on by turn-trace"},{"id":"turn-trace","why":"part of agentic-architecture (required)"},{"id":"durable-step-execution","why":"part of deskbot-approval-gate (required)"},{"id":"deskbot-approval-gate","why":"built on by agent-actions; built on by untrusted-content-boundary"},{"id":"untrusted-content-boundary","why":"built on by agent-actions; part of agentic-architecture (required)"},{"id":"agent-actions","why":"part of agentic-architecture (required)"},{"id":"agentic-architecture","why":"requested"}],"open":[{"id":"mcp-protocol-evolution","level":"conditional","state":"unknown","when":"the application serves its tools to MCP clients"},{"id":"agent-skills","level":"conditional","state":"unknown","when":"the application's knowledge must reach agent products that load Agent Skills"},{"id":"mcp-client","level":"conditional","state":"unknown","when":"the assistant consumes tools from external MCP servers"},{"id":"mcp-app-provider","level":"optional","state":"unknown","when":"an MCP host should render an interactive View beside a tool answer"},{"id":"agent-to-agent","level":"conditional","state":"unknown","when":"the application serves a specialist agent or delegates to other agents over A2A"},{"id":"generative-ui","level":"conditional","state":"unknown","when":"the model composes interface as data"},{"id":"webmcp","level":"optional","state":"unknown","when":"the visitor's browser offers its own agent"},{"id":"ag-ui-endpoint","level":"conditional","state":"unknown","when":"AG-UI clients must drive the agent"},{"id":"agent-observability","level":"optional","state":"unknown","when":"turns should also appear in an OpenTelemetry backend"}],"applies":["design-philosophy","agent-harness-lens"],"assumes":["multi-client-core","component-system"],"references":[],"needs":["required llm-provider","required relational-db","conditional external-api (when the application serves a specialist agent or delegates to other agents over A2A; or the assistant consumes tools from external MCP servers)","conditional key-value-store (when the application serves its tools to MCP clients)"]},"layered-rag":{"title":"Grounded retrieval with a corpus map","buildsOn":[],"composes":[{"id":"graph-rag","level":"optional","when":"multi-hop relationship questions matter"}],"specializes":null,"inherited":[],"steps":[{"id":"layered-rag","why":"requested"}],"open":[{"id":"graph-rag","level":"optional","state":"unknown","when":"multi-hop relationship questions matter"}],"applies":[],"assumes":["multi-client-core"],"references":[],"needs":["required llm-provider","required relational-db","required vector-search","conditional graph-db (when the graph tier answers multi-hop relationship questions)"]},"notification-outbox":{"title":"Notification router, outbox and delivery worker","buildsOn":[],"composes":[{"id":"notification-channels","level":"required","when":""},{"id":"notification-settings-matrix","level":"required","when":""},{"id":"notification-stream","level":"optional","when":"in-app notifications should arrive live"}],"specializes":null,"inherited":[],"steps":[{"id":"notification-channels","why":"part of notification-outbox (required)"},{"id":"notification-settings-matrix","why":"part of notification-outbox (required)"},{"id":"notification-outbox","why":"requested"}],"open":[{"id":"notification-stream","level":"optional","state":"unknown","when":"in-app notifications should arrive live"}],"applies":[],"assumes":["multi-client-core"],"references":[],"needs":["required relational-db","conditional email-delivery (when the email channel is enabled)","conditional external-api (when chat channels are enabled (Telegram bot API, Discord))","conditional scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox))","optional key-value-store"]},"app-shell-layout":{"title":"Shell layout","buildsOn":[],"composes":[{"id":"responsive-sidebar","level":"required","when":""},{"id":"page-header","level":"required","when":""},{"id":"navigation-structure","level":"optional","when":"sections have subpages worth revealing progressively"}],"specializes":null,"inherited":[],"steps":[{"id":"responsive-sidebar","why":"part of app-shell-layout (required)"},{"id":"page-header","why":"part of app-shell-layout (required)"},{"id":"app-shell-layout","why":"requested"}],"open":[{"id":"navigation-structure","level":"optional","state":"unknown","when":"sections have subpages worth revealing progressively"}],"applies":["design-philosophy"],"assumes":["component-system"],"references":[],"needs":[]},"name-check":{"title":"Name check","buildsOn":["multi-source-aggregation","rate-limiting"],"composes":[],"specializes":null,"inherited":[],"steps":[{"id":"rate-limiting","why":"built on by name-check"},{"id":"hierarchical-cache","why":"built on by multi-source-aggregation"},{"id":"resilience-policy","why":"built on by multi-source-aggregation"},{"id":"deadline-propagation","why":"built on by multi-source-aggregation"},{"id":"multi-source-aggregation","why":"built on by name-check"},{"id":"name-check","why":"requested"}],"open":[],"applies":[],"assumes":["multi-client-core"],"references":["deadline-propagation → resilience-policy"],"needs":["required external-api","required key-value-store","conditional relational-db (when paid sources need stored, encrypted API credentials)"]},"multi-source-aggregation":{"title":"Multi-source aggregation","buildsOn":["resilience-policy","deadline-propagation","hierarchical-cache"],"composes":[],"specializes":null,"inherited":[],"steps":[{"id":"hierarchical-cache","why":"built on by multi-source-aggregation"},{"id":"resilience-policy","why":"built on by multi-source-aggregation"},{"id":"deadline-propagation","why":"built on by multi-source-aggregation"},{"id":"multi-source-aggregation","why":"requested"}],"open":[],"applies":[],"assumes":["multi-client-core"],"references":["deadline-propagation → resilience-policy"],"needs":["required external-api","conditional key-value-store (when breaker state must be shared across instances; or daily per-source quotas and cached reports are shared across instances; or more than one instance serves and the shared tier is wanted; one process runs on the memory tier)","conditional relational-db (when paid sources need stored, encrypted API credentials)"]}};
+const BENCH3={"all":[["Step precision %","45.6","54.8","63"],["Step recall %","70.5","77.3","77.3"],["Unnecessary steps","35","26","20"],["Missing steps","13","10","10"],["Optional made required","2","2","0"],["Optional coverage %","0","0","100"],["Need recall % (historical)","54.3","77.1","77.1"],["Level accuracy %","40","71.4","71.4"],["Spurious required needs","7","6","4"],["Pin preservation %","0","0","0"],["Fact need recall %","40","100","100"]],"design":[["Step precision %","42.1","52.9","62.8"],["Step recall %","80","90","90"],["Unnecessary steps","31","22","16"],["Missing steps","6","3","3"],["Optional made required","2","2","0"],["Optional coverage %","0","0","100"],["Need recall % (historical)","60.9","91.3","91.3"],["Level accuracy %","43.5","82.6","82.6"],["Spurious required needs","7","6","4"],["Pin preservation %","0","0","0"],["Fact need recall %","47.8","100","100"]],"holdout":[["Step precision %","63.6","63.6","63.6"],["Step recall %","50","50","50"],["Unnecessary steps","4","4","4"],["Missing steps","7","7","7"],["Optional made required","0","0","0"],["Optional coverage %","n/a","n/a","n/a"],["Need recall % (historical)","41.7","50","50"],["Level accuracy %","33.3","50","50"],["Spurious required needs","0","0","0"],["Pin preservation %","n/a","n/a","n/a"],["Fact need recall %","25","100","100"]]};
+
+const setup={
+ slice3(){bars($("#relbars"),REL3,69);let k="all";const f=$("#b3filters");const draw=()=>{$("#b3table").innerHTML=BENCH3[k].map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td></tr>`).join("");f.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===k))})};
+  f.innerHTML=[["all","All 20"],["design","Design 10"],["holdout","Holdout 10"]].map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join("");f.addEventListener("click",e=>{const b=e.target.closest("button");if(b){k=b.dataset.v;draw()}});draw();
+  const ids=Object.keys(EX3);let x=ids[0];const ef=$("#exfilters");const list=(t,a)=>`<p style="margin-top:6px"><b>${t}:</b> ${a.length?a.map(esc).join(", "):"none"}</p>`;
+  const edraw=()=>{const e=EX3[x];$("#exview").innerHTML=`<h3>${esc(e.title)} <span class="mono">${esc(x)}</span></h3>`+list("Builds on",e.buildsOn)+list("Composes",e.composes.map(c=>`${c.id} (${c.level}${c.when?` when ${c.when}`:""})`))+list("Specializes",e.specializes?[e.specializes]:[])+list("Inherited",e.inherited)+`<h3 style="margin-top:10px">Steps, in adoption order</h3><ol class="steps">${e.steps.map(s=>`<li>${esc(s.id)} <span style="color:var(--muted)">— ${esc(s.why)}</span></li>`).join("")}</ol>`+list("Open (never adopted or dropped silently)",e.open.map(o=>`${o.id} [${o.level}, ${o.state}] when ${o.when}`))+list("Applies (principles)",e.applies)+list("Assumes (conventions)",e.assumes)+list("References",e.references)+list("Needs",e.needs);ef.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===x))})};
+  ef.innerHTML=ids.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join("");ef.addEventListener("click",e=>{const b=e.target.closest("button");if(b){x=b.dataset.v;edraw()}});edraw()},
+ slice2(){bars($("#kindbars2"),KINDS2,163);let k="all";const f=$("#b2filters");const draw=()=>{$("#b2table").innerHTML=BENCH2[k].map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td></tr>`).join("");f.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===k))})};
+  f.innerHTML=[["all","All 20"],["design","Design 10"],["holdout","Holdout 10"]].map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join("");f.addEventListener("click",e=>{const b=e.target.closest("button");if(b){k=b.dataset.v;draw()}});draw();
+  let a="all";const mf=$("#mfilters");const acts=["all",...new Set(MANIFEST.map(r=>r[2]))];const mdraw=()=>{$("#mtable").innerHTML=MANIFEST.filter(r=>a==="all"||r[2]===a).map(r=>`<tr><td class="mono">${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("");mf.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===a))})};
+  mf.innerHTML=acts.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)} (${v==="all"?MANIFEST.length:MANIFEST.filter(r=>r[2]===v).length})</button>`).join("");mf.addEventListener("click",e=>{const b=e.target.closest("button");if(b){a=b.dataset.v;mdraw()}});mdraw()},
+ slice1(){let k="all";const f=$("#bfilters");const draw=()=>{$("#btable").innerHTML=BENCH[k].map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");f.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===k))})};
+  f.innerHTML=[["all","All 18"],["design","Design 8"],["holdout","Holdout 10"]].map(([v,l])=>`<button type="button" data-v="${v}">${l}</button>`).join("");f.addEventListener("click",e=>{const b=e.target.closest("button");if(b){k=b.dataset.v;draw()}});draw()},
+ edges(){bars($("#edgebars"),EDGES,29)},
+ findings(){let sev="all";const f=$("#ffilters");const draw=()=>{$("#ftable").innerHTML=FINDINGS.filter(r=>sev==="all"||r[3]===sev).map(r=>`<tr><td class="mono">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="pill ${r[3]}">${r[3]}</span></td></tr>`).join("");f.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===sev))})};
+  f.innerHTML=["all","high","medium","low"].map(v=>`<button type="button" data-v="${v}">${v} (${v==="all"?FINDINGS.length:FINDINGS.filter(r=>r[3]===v).length})</button>`).join("");f.addEventListener("click",e=>{const b=e.target.closest("button");if(b){sev=b.dataset.v;draw()}});draw()},
+ plans(){const keys=Object.keys(PLANS);let k=keys[0];const f=$("#pfilters");const draw=()=>{const p=PLANS[k];
+  $("#pview").innerHTML=`<div class="panel before"><h3>Today: ${p.before.length} steps</h3><ol class="steps">${p.before.map((s,i)=>`<li class="${p.bx.includes(i)?"extra":""}">${esc(s)}</li>`).join("")}</ol><p style="margin-top:8px"><b>Needs:</b> ${esc(p.bneeds)}</p><p class="eyebrow" style="margin-top:6px">${esc(p.note)}</p></div><div class="panel after"><h3>Proposed: ${p.after.length} required</h3><ol class="steps">${p.after.map(s=>`<li>${esc(s)}</li>`).join("")}${p.opt.map(s=>`<li class="opt">optional · ${esc(s)}</li>`).join("")}</ol><p style="margin-top:8px"><b>Needs:</b> ${esc(p.aneeds)}</p></div>`;
+  f.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===k))})};
+  f.innerHTML=keys.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join("");f.addEventListener("click",e=>{const b=e.target.closest("button");if(b){k=b.dataset.v;draw()}});
+  $("#ptable").innerHTML=PSUM.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td>${r[4]}</td></tr>`).join("");draw()},
+ records(){bars($("#kindbars"),KINDS,163)},
+ alignment(){const cls={A:"good",D:"low",R:"medium"};$("#atable").innerHTML=ALIGN.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(c=>`<td>${cls[c]?`<span class="pill ${cls[c]}">${c}</span>`:esc(c)}</td>`).join("")}</tr>`).join("")},
+ roadmap(){$("#slices").innerHTML=SLICES.map(s=>`<div class="slice"><div class="n">S${s[0]}</div><div><h3>${esc(s[1])}</h3><p style="margin-top:4px">${esc(s[2])}</p></div></div>`).join("")},
+ decisions(){$("#dtable").innerHTML=DECISIONS.map(d=>`<tr><td class="mono">${d[0]}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td><span class="pill ${d[3]==="evidence"?"good":d[3]==="both"?"low":"medium"}">${d[3]}</span></td></tr>`).join("")}
+};
+const VIEWS=["overview","stage8e","stage8d","stage8c","stage8b","stage8a","slice8","slice7","slice6","slice5","slice41","slice4","slice3","slice2","slice1","current","edges","findings","proposed","composition","plans","records","alignment","roadmap","decisions"];
+function show(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"overview";$("#main").replaceChildren($(`#t-${v}`).content.cloneNode(true));setup[v]?.();document.querySelectorAll("nav a").forEach(a=>{a.setAttribute("aria-current",String(a.getAttribute("href")===`#${v}`))});}
+addEventListener("hashchange",show);show();
+</script>

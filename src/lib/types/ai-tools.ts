@@ -196,7 +196,7 @@ export const TOOL_MANIFEST: readonly ToolDescriptor[] = [
 	// ── deskbot: scope-gated UI-parity tools ──
 	// The one catalogued external tool: delegates a review to an operator-listed A2A peer.
 	// External reach makes it approval-gated (`write` risk: it creates a task on another
-	// organisation's agent and discloses the model); the peer's answer is a claim, so its result
+	// organisation's agent and discloses the model); the peer's answer is a report, so its result
 	// is `user` origin. Deskbot, because the deskbot owns the persisted approval door; mounted
 	// under `desk:read`, the least scope a turn that may read what it sends needs.
 	{

@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import { stripLocalePrefix } from '#lib/analytics/collect-policy.ts';
 import { prefersMarkdown } from './accept';
 
 /**
@@ -38,9 +39,9 @@ export const docsMarkdown: Handle = async ({ event, resolve }) => {
 	// /de/docs/x.md, /ru/docs/x.md → the one canonical markdown URL. Permanent is
 	// honest here: markdown carries no locale chrome, so there is exactly one.
 	// (/en/… is already stripped by stripBaseLocalePrefix.)
-	const localePrefixed = /^\/(?:de|ru)(\/docs\/.+\.md)$/.exec(pathname);
-	if (localePrefixed) {
-		return new Response(null, { status: 308, headers: { Location: localePrefixed[1] } });
+	const bare = stripLocalePrefix(pathname);
+	if (bare !== pathname && /^\/docs\/.+\.md$/.test(bare)) {
+		return new Response(null, { status: 308, headers: { Location: bare } });
 	}
 
 	if (!pathname.startsWith('/docs/')) return resolve(event);

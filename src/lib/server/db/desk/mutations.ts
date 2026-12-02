@@ -1,4 +1,4 @@
-import { and, eq, isNull, like, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, like, sql } from 'drizzle-orm';
 import { recalculateCells, type SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
 import {
 	type AttributeRecord,
@@ -336,7 +336,7 @@ export async function moveFolder(id: string, userId: string, parentId: string | 
  * throws `FolderNotEmptyError`. Pass `{ recursive: true }` to cascade.
  *
  * Recursive mode collects descendant IDs via CTE first (for audit log / Neo4j sync), then
- * deletes in a transaction. Files under deleted folders get `folderId = null` via existing FK.
+ * deletes in a transaction. Files under deleted folders (trashed included) move to root first.
  *
  * @throws FolderNotFoundError when the row doesn't exist.
  * @throws FolderNotEmptyError when non-empty and `recursive` is false.
@@ -374,6 +374,8 @@ export async function deleteFolder(
 			const total = (sub?.n ?? 0) + (files?.n ?? 0);
 			if (total > 0) throw new FolderNotEmptyError(id, total);
 
+			// What is left (nothing live) moves to root: the placement FK is NO ACTION.
+			await tx.update(file).set({ folderId: null }).where(eq(file.folderId, id));
 			const [row] = await tx
 				.delete(folder)
 				.where(and(eq(folder.id, id), eq(folder.userId, userId)))
@@ -386,6 +388,9 @@ export async function deleteFolder(
 		const deletedIds = await collectSubtreeIds(tx, folder, id, userId);
 
 		// One DELETE — the self-FK ON DELETE CASCADE handles the subtree atomically.
+		// The subtree's files (trashed ones included) move to root before the subtree goes: the placement FK is
+		// NO ACTION, and the composite FK keeps every placement inside its owner's tree.
+		if (deletedIds.length > 0) await tx.update(file).set({ folderId: null }).where(inArray(file.folderId, deletedIds));
 		const [row] = await tx
 			.delete(folder)
 			.where(and(eq(folder.id, id), eq(folder.userId, userId)))

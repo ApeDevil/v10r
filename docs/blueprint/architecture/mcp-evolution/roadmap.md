@@ -139,9 +139,9 @@ effect: a client honouring `ttlMs` skips `tools/list` on reconnect. Measure with
 
 ### C1 — Registry record for the evolution practice · S · with this branch's acceptance
 
-**Done** as a deep record directly, since A2/A3 exist: `architecture-mcp-evolution`.
+**Done** as a deep record directly, since A2/A3 exist: `mcp-protocol-evolution`.
 
-Add a **light** record `architecture-mcp-evolution` to `pattern-library/registry.json`
+Add a **light** record `mcp-protocol-evolution` to `pattern-library/registry.json`
 (category `architecture`, docs → this directory, code → `src/lib/server/mcp`, `mcp`), run
 `bun run patterns:validate` and `bun run patterns:build` to regenerate the README index and
 `docs/pattern-library/` page, then `mcp:excerpts:build`. Promote to deep (invariants: dual-era,
@@ -171,7 +171,7 @@ revisit trigger from D7. No code change needed beyond optional wording.
 | Server-side progressive discovery | Roadmap (experimental) | A spec'd method; a catalogue > 40 tools |
 | Tool result shape redesign | Roadmap | Unblocks C2 |
 | Annotations deprecation (SEP-2200) | Proposal | Decides whether B1 is worth keeping |
-| ETags for results | Roadmap | Would let `get_pattern` results be cached by registry version |
+| ETags for results | Roadmap | Would let `get_pattern` results be cached by registry digest |
 | Tasks extension → core | Extension / roadmap | Only if a long-running tool appears |
 | MCP Apps | Extension | A Studio result that a card cannot express |
 | DPoP, workload identity, CIMD | Roadmap / stable SHOULD | A second holder of an operator surface (D7) |

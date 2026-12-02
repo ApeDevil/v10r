@@ -53,7 +53,7 @@ function context(
 		ip: '203.0.113.7',
 		headers,
 		gateMs: 1,
-		registryVersion: '1.0.0',
+		registryDigest: '1.0.0',
 		knownTool,
 		body: undefined,
 	};

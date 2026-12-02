@@ -1,5 +1,6 @@
 /**
- * Consent audit trail — records every consent grant, change, and withdrawal.
+ * Consent audit trail — records every consent grant and change (a withdrawal is a `change` to a
+ * lower tier).
  */
 
 import { db } from '#lib/server/db/index.ts';

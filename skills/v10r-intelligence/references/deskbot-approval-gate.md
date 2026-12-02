@@ -1,14 +1,20 @@
-# Deskbot approval gate (proposal → approve, plan-gated mutation)
+# Deskbot approval gate
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** high — the safety boundary for AI mutation
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 5 partial · **Risk:** high — the safety boundary for AI mutation
 
 Write/destructive desk tools never mutate inside the agent loop; they return a requiresApproval sentinel that becomes a proposal (PlanCard), executed only via an approve-route replay that records the real approver and a receipt per step — and a plan that ran can be undone once, step by step, by compare-and-swap compensation.
 
 **When to use:** Mandatory companion to any mutating AI tool: it converts 'the model wants to write' into an auditable human decision.
 
-**Requires:** postgres, ai-provider
+**Capabilities:** approval gate · human in the loop · mutating ai tools · proposals · plan gating · ai safety · undo · compensating transaction · change set
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=deskbot-approval-gate)
+
+**Needs:** required llm-provider, relational-db
 
 ## Avoid when
 
@@ -35,24 +41,32 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 - `src/lib/server/ai/proposals/revert-proposal.ts` — Undo: chained compare-and-swap compensation with revert receipts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.ts))
 - `src/routes/api/ai/proposals/[id]/revert/+server.ts` — Undo route — one revert per proposal ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/ai/proposals/[id]/revert/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/ai/proposals/[id]/revert/+server.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/ai/tools/desk-gated.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
-- `src/lib/server/ai/tools/desk-execute.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.test.ts))
-- `src/lib/server/ai/policy/governor.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
-- `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
-- `src/lib/server/ai/proposals/revert-proposal.pglite.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts))
-- `src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (5 selected test groups) — partially verifies (passed, current) · covers tool-layer-sentinel (partly) · claims: Gated tools check ownership with the closure userId and return errors for missing or wrong-type targets. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
+- unit-test `src/lib/server/ai/tools/desk-gated.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: desk_get_open_panels maps the injected layout, a long-document rewrite is redirected to desk_edit_markdown, and desk_propose_plan steps require args and carry no risk field. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-gated.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-gated.test.ts))
+- unit-test `src/lib/server/ai/tools/desk-execute.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers approval-binds-execution (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.test.ts))
+- unit-test `src/lib/server/ai/tools/desk-execute.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: executeDeskToolCall normalises cell case, refuses unshowable addresses and empty args before the database, rejects unknown tools, and converts exceptions into failed outcomes. It derives the same desk effects from a live run and a persisted receipt, and every executable tool declares a scope and a recovery. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/tools/desk-execute.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/tools/desk-execute.test.ts))
+- unit-test `src/lib/server/ai/policy/governor.test.ts` — partially verifies (passed, current) · covers tool-layer-sentinel (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/policy/governor.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/policy/governor.test.ts))
+- db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers approval-binds-execution (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers interrupted-run-fenced (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/execute-proposal.pglite.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A step whose receipt write fails is rolled back, a step with an existing receipt is never rerun, and a settled outcome is rebuilt from its receipts. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/execute-proposal.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/revert-proposal.pglite.test.ts` (4 selected test groups) — partially verifies (passed, current) · covers undo-is-compensation (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts))
+- db-test `src/lib/server/ai/proposals/revert-proposal.pglite.test.ts` (5 selected test groups) — partially verifies (passed, current) · covers undo-owner-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/proposals/revert-proposal.pglite.test.ts))
+- unit-test `src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The client takes the status route as the verdict for approval and undo, appends the receipt and undo messages once, refreshes affected files, and refuses a second decision or undo while one is in flight. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts))
+- unit-test `src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The session does not auto-resend a turn that ended on a server tool returning requiresApproval. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/bot/desk-bot-session.svelte.test.ts))
 
 ## Invariants
 
-- The hard gate is at the tool layer — write/destructive tools return a requiresApproval sentinel; requiresApproval(risk) is the single rule.
-- Planning is soft guidance, not the gate — shouldRequirePlan only decides whether to instruct the model to plan.
-- Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline, and no model turn follows: the door writes a deterministic execution receipt message.
-- A run healed to failed('interrupted') is fenced: each step's transaction locks the proposal and refuses unless it is still executing, so a stalled executor cannot commit behind the terminal status.
-- Undo is compensation, not rollback: one compensating step per receipt, in reverse, each a compare-and-swap against the state the plan left (chained per file) — work the user did since is reported as a conflict, never overwritten.
-- Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest.
-- The one undo a plan has belongs to the owner of its conversation — checked in the claim itself, so no door can spend it for someone else; a plan whose steps recorded no recovery point is refused rather than 'undone' as a no-op.
+- `tool-layer-sentinel` [partially verified] The hard gate is at the tool layer — write/destructive tools return a requiresApproval sentinel; requiresApproval(risk) is the single rule.
+- `planning-is-soft` [not verified] Planning is soft guidance, not the gate — shouldRequirePlan only decides whether to instruct the model to plan.
+- `approval-binds-execution` [partially verified] Approval binds execution — the persisted args replay under the scopes frozen at proposal time, against the reviewed baseline, and no model turn follows: the door writes a deterministic execution receipt message.
+- `interrupted-run-fenced` [partially verified] A run healed to failed('interrupted') is fenced: each step's transaction locks the proposal and refuses unless it is still executing, so a stalled executor cannot commit behind the terminal status.
+- `undo-is-compensation` [partially verified] Undo is compensation, not rollback: one compensating step per receipt, in reverse, each a compare-and-swap against the state the plan left (chained per file) — work the user did since is reported as a conflict, never overwritten.
+- `undo-outside-tool-surface` [not verified] Undo never widens the model's surface: restores go to the desk domain directly as the asking user, outside executeDeskToolCall and the tool manifest.
+- `undo-owner-only` [partially verified] The one undo a plan has belongs to the owner of its conversation — checked in the claim itself, so no door can spend it for someone else; a plan whose steps recorded no recovery point is refused rather than 'undone' as a no-op.
 
 ## Emulation notes
 
@@ -61,11 +75,32 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 - Capture what an undo needs when the step runs (its recovery point, on the receipt, in the same transaction) — reconstructing it later from the current file is guessing.
 - Key the revert receipt by the forward step it undoes, with a foreign key onto that receipt: a revert of a step that never ran, or a second undo of one step, then cannot be written at all.
 
-## Depends on
+## Relationships
 
-- [AI tool manifest & harness split (tool defs, risk metadata, registry)](ai-tool-harness.md)
-- [AI surfaces (chatbot vs deskbot split over one guard)](ai-surfaces.md)
-- [Durable step execution (claim, lease, fence, receipts)](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/durable-step-execution.md)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [AI tool manifest and harness split](ai-tool-harness.md) — The gate lives at the tool layer: write tools return a sentinel instead of mutating inside the agent loop.
+- [AI surfaces](ai-surfaces.md) — Proposals belong to the mutating agent surface; the read-only chatbot never creates one.
+
+**Composes (constituents of its solution)**
+
+- [Durable step execution](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/durable-step-execution.md) — required: An approved plan executes step by step with a claim, a lease and a receipt per step, and can be compensated once.
+
+**Applies (principles to review the work against)**
+
+- [Agent-harness audit lens](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-harness-lens.md) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Built on by**
+
+- [Untrusted-content boundary](untrusted-content-boundary.md)
+- [Agent actions](agent-actions.md)
+- [MCP client](mcp-client.md)
+- [Agent to agent](agent-to-agent.md)
+
 
 ---
 

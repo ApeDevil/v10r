@@ -1,3 +1,6 @@
+import { resourcePath } from '#lib/search/resource-key.ts';
+import { redactCredentials } from '#lib/security/credential-shapes.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RetrievalStepEvent, StepDetail } from '#lib/types/retrieval-trace.ts';
 import { escapeXmlText } from '#lib/utils/xml.ts';
 import { EMBEDDING_DIMENSIONS, MAX_CONTEXT_CHUNKS, MAX_GRAPH_HOPS } from './config';
@@ -5,6 +8,17 @@ import { EMBEDDING_DIMENSIONS, MAX_CONTEXT_CHUNKS, MAX_GRAPH_HOPS } from './conf
 // The query embedding is the engine's own door for its consumers (the chatbot profile's
 // shared per-turn vector), so no consumer reaches into `embed.ts` by file.
 export { generateEmbedding } from './embed';
+// One retirement door for every caller (R-1): REST, Desk, jobs, admin, account erasure.
+export { RetrievalError } from './errors';
+export {
+	type GraphCleanupOutcome,
+	ownerGraphFootprintState,
+	type RetirementTarget,
+	retireDocumentAsAdmin,
+	retireDocuments,
+	settleGraphCleanups,
+	withdrawOwnerDocuments,
+} from './retirement';
 export type { RankedChunk, RetrievalResult } from './types';
 
 import { generateEmbedding } from './embed';
@@ -63,7 +77,8 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 		onEvent &&
 			emit(onEvent, 'embed', 'error', {
 				durationMs: Math.round(performance.now() - embedStart),
-				error: err instanceof Error ? err.message : 'Embedding failed',
+				// Streamed to the pipeline view: a provider's text never reaches the browser.
+				error: 'Embedding failed',
 			});
 		throw err;
 	}
@@ -84,7 +99,7 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 					chunks = await searchParentChild(queryEmbedding, opts.maxChunks, opts.userId, opts.source);
 					break;
 				case 3:
-					chunks = await searchGraph(queryEmbedding, opts.maxChunks, opts.graphDepth, opts.userId);
+					chunks = await searchGraph(queryEmbedding, opts.maxChunks, opts.graphDepth ?? 2, opts.userId, opts.source);
 					break;
 			}
 
@@ -103,10 +118,12 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 
 			return chunks;
 		} catch (err) {
+			// A tier degrades to no results; the operator still sees why, without the provider's text.
+			console.warn(`[retrieval] tier ${tier} failed ${describeFailure(err)}`);
 			onEvent &&
 				emit(onEvent, stepId, 'error', {
 					durationMs: Math.round(performance.now() - tierStart),
-					error: err instanceof Error ? err.message : `Tier ${tier} failed`,
+					error: `Tier ${tier} failed`,
 				});
 			return [] as RankedChunk[];
 		}
@@ -166,9 +183,6 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 	};
 }
 
-/** Redact credential patterns before injecting into LLM context. */
-const CREDENTIAL_RE = /(?:sk-|ghp_|gho_|glpat-|AKIA|Bearer\s)\S+/gi;
-
 /** Max characters for retrieval context injection (~4K tokens). */
 const MAX_CONTEXT_CHARS = 16_000;
 
@@ -207,11 +221,18 @@ export function contextChunkCut(result: RetrievalResult, maxChars = MAX_CONTEXT_
 	return result.chunks.length;
 }
 
+/**
+ * One passage of the prompt block: its title and, for a chunk of a public resource, the page it
+ * supports, so a path the answer names from the passage is a citation the turn can verify (R-11).
+ */
 function formatContextChunk(c: RetrievalResult['chunks'][number], index: number): string {
-	return `[${index + 1}] ${escapeXmlText(c.documentTitle)}\n${escapeXmlText(c.content)}`;
+	const path = c.resourceKey ? resourcePath(c.resourceKey) : null;
+	const head = path ? `${escapeXmlText(c.documentTitle)} (${escapeXmlText(path)})` : escapeXmlText(c.documentTitle);
+	return `[${index + 1}] ${head}\n${escapeXmlText(c.content)}`;
 }
 
 function formatContextChunks(chunks: RetrievalResult['chunks']): string {
 	if (chunks.length === 0) return '';
-	return chunks.map(formatContextChunk).join('\n\n---\n\n').replace(CREDENTIAL_RE, '[REDACTED]');
+	// Credentials a document happens to hold never enter the prompt.
+	return redactCredentials(chunks.map(formatContextChunk).join('\n\n---\n\n'));
 }

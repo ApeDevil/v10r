@@ -2,6 +2,7 @@ export { Accordion } from './accordion';
 export { default as Avatar } from './avatar/Avatar.svelte';
 
 export { default as Badge } from './badge/Badge.svelte';
+export { Breadcrumb } from './breadcrumb';
 export { Button, type ButtonVariants, buttonVariants } from './button';
 export { Calendar } from './calendar';
 export { Carousel, CarouselItem } from './carousel';
@@ -31,19 +32,24 @@ export {
 } from './decorative';
 export { default as Dialog } from './dialog/Dialog.svelte';
 export { default as Drawer } from './drawer/Drawer.svelte';
+export { FileInput } from './file-input';
+export { IconButton, type IconButtonVariants, iconButtonVariants } from './icon-button';
 export { default as Input } from './input/Input.svelte';
 export { Kbd } from './kbd';
 export { LogoFooter, LogoHero } from './logo';
-export { default as ModeChip } from './ModeChip.svelte';
+export { ModeChip } from './mode-chip';
 export { Pane, PaneGroup, PaneResizer } from './pane';
 export { Popover } from './popover';
 export { Progress } from './progress';
+export { RadioGroup } from './radio-group';
 export { ScrollArea } from './scroll-area';
 export { default as Select } from './select/Select.svelte';
+export { SelectableCard } from './selectable-card';
 export * from './skeleton';
 export { Slider } from './slider';
 export { Spinner } from './spinner';
 
+export { SwatchPicker } from './swatch-picker';
 export { Switch } from './switch';
 export { Body, Cell, Header, HeaderCell, Row, Table } from './table';
 export { default as Tabs } from './tabs/Tabs.svelte';

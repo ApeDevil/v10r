@@ -1,5 +1,6 @@
 <script lang="ts">
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
+import { sectionTabActive } from '#lib/nav/index.ts';
 import { browser } from '$app/env';
 import { page } from '$app/state';
 
@@ -24,11 +25,10 @@ let chipsEl: HTMLElement | undefined = $state();
 let canScrollRight = $state(false);
 let canScrollLeft = $state(false);
 
-function isActive(tab: Tab): boolean {
-	const path = deLocalizeHref(page.url.pathname);
-	const href = deLocalizeHref(tab.href);
-	return tab.exact ? path === href || path === `${href}/` : page.url.pathname.startsWith(deLocalizeHref(tab.href));
-}
+// One rule with every section tab strip (`sectionTabActive`); matched on the de-localized path,
+// so it holds under /de and /ru too.
+const isActive = (tab: Tab) =>
+	sectionTabActive(deLocalizeHref(page.url.pathname), { ...tab, href: deLocalizeHref(tab.href) });
 
 // Track horizontal scroll overflow for fade indicators
 $effect(() => {

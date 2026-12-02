@@ -1,6 +1,7 @@
 /**
  * CONSENT EVENTS — Append-only audit log for consent changes (GDPR Art 7(1)).
- * Records every grant, change, and withdrawal of consent.
+ * Records every grant and change of consent. There is no separate withdrawal action: a
+ * withdrawal is recorded as a `change` whose `tier_after` is lower than `tier_before`.
  */
 import { index, integer, text, timestamp } from 'drizzle-orm/pg-core';
 import { analyticsSchema, consentTierEnum } from './events';

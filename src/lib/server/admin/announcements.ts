@@ -57,6 +57,12 @@ export interface CreateAnnouncementInput {
 }
 
 // In-Process Cache
+//
+// Local tier only, by decision (S-6): no shared tier (`cache/tiered.ts`) because the read is one
+// indexed query and the data is small. The stated staleness: an announcement created, ended or
+// dismissed on another instance shows (or stays hidden) here for at most
+// `ANNOUNCEMENT_CACHE_TTL_MS`; `invalidateAnnouncementCache` clears only this instance. Nothing
+// authorizes from it: it is display data, keyed per user so one user's dismissals never leak.
 
 const cache = new Map<string, { data: ActiveAnnouncement[]; cachedAt: number }>();
 

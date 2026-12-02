@@ -68,7 +68,7 @@ export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 		ip,
 		headers: request.headers,
 		gateMs,
-		registryVersion: buildInfo().patternRegistry,
+		registryDigest: buildInfo().patternRegistry,
 		knownTool: (name: string) => ADMIN_STATE_TOOLS.some((tool) => tool.name === name),
 		body: undefined,
 	};

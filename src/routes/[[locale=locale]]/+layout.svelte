@@ -20,7 +20,7 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { initSessionRefresh } from '#lib/pwa/session-refresh.ts';
 import { initKeyboardHandler, registerShortcut } from '#lib/shortcuts/index.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { setConsentContext } from '#lib/state/consent.svelte.ts';
 import { setModalsContext } from '#lib/state/modals.svelte.ts';
 import { setSidebarContext } from '#lib/state/sidebar.svelte.ts';
@@ -109,7 +109,7 @@ $effect(() => {
 		keys: 'mod+j',
 		description: 'AI help',
 		category: 'global',
-		action: () => chatbotSession.toggle(),
+		action: () => chatbotConversation.toggle(),
 	});
 
 	const unregisterHelp = registerShortcut({

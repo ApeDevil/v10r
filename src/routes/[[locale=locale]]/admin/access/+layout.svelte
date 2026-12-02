@@ -2,28 +2,28 @@
 import type { Snippet } from 'svelte';
 import { Typography } from '#lib/components/primitives/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
+import { adminSectionTabs } from '#lib/nav/admin.ts';
+import { sectionTabActive } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { page } from '$app/state';
 import type { LayoutData } from './$types';
 
 let { children, data }: { children: Snippet; data: LayoutData } = $props();
 
-const tabs = $derived([
-	{ href: '/admin/access/authors', label: m.admin_nav_authors() },
-	{ href: '/admin/access/requests', label: `${m.admin_nav_requests()} (${data.pendingRequestsCount})` },
-]);
+const tabs = adminSectionTabs['/admin/access'];
+/** The display text of a tab: the requests tab carries the pending count. */
+const tabText = (t: (typeof tabs)[number]) =>
+	t.href === '/admin/access/requests' ? `${t.label()} (${data.pendingRequestsCount})` : t.label();
 
-// deLocalize before matching, localize before rendering — raw pathname
-// comparison broke this tab strip under /de and /ru.
-const isActive = (href: string) => deLocalizeHref(page.url.pathname).startsWith(href);
+const isActive = (tab: (typeof tabs)[number]) => sectionTabActive(deLocalizeHref(page.url.pathname), tab);
 </script>
 
 <div class="access">
 	<header>
 		<Typography variant="h1">{m.admin_nav_group_access()}</Typography>
-		<nav>
+		<nav aria-label={m.admin_nav_group_access()}>
 			{#each tabs as t (t.href)}
-				<a href={localizeHref(t.href)} class:active={isActive(t.href)}>{t.label}</a>
+				<a href={localizeHref(t.href)} class:active={isActive(t)} aria-current={isActive(t) ? 'page' : undefined}>{tabText(t)}</a>
 			{/each}
 		</nav>
 	</header>

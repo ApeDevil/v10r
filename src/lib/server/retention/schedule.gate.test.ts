@@ -51,17 +51,46 @@ describe('retention schedule', () => {
 	 */
 	it('no job hard-codes a retention window', () => {
 		const offenders: string[] = [];
+		const unreadable: string[] = [];
+		let scanned = 0;
 		for (const slug of Object.keys(jobs)) {
 			if (EXPIRY_DRIVEN_SWEEPS.includes(slug)) continue;
 			let source: string;
 			try {
 				source = readFileSync(join(JOBS_DIR, `${slug}.ts`), 'utf8');
 			} catch {
+				// A job the scan cannot read is a job it did not check: fail loudly (POE Slice 6).
+				unreadable.push(slug);
 				continue;
 			}
+			scanned++;
 			if (/RETENTION_DAYS|ARCHIVE_DAYS|DELETE_DAYS/.test(source)) offenders.push(slug);
 		}
+		expect(unreadable, 'jobs whose module is not <slug>.ts — the scan could not read them').toEqual([]);
+		expect(scanned, 'the scan read no job module').toBeGreaterThan(0);
 		expect(offenders, 'these jobs must read `retention/schedule.ts` instead').toEqual([]);
+	});
+
+	/**
+	 * The exemption list fails when an entry no longer applies: each exempt sweep must still exist,
+	 * must not be named by a retention rule (then it would be retention after all), and must still
+	 * collect by the row's own `expiresAt` deadline. Shrink-only: a stale entry is removed, never kept.
+	 */
+	it('every expiry-driven exemption still applies', () => {
+		expect(EXPIRY_DRIVEN_SWEEPS.length).toBeGreaterThan(0);
+		const ruled = new Set<string>(retentionSchedule.map((r) => r.job));
+		const stale = EXPIRY_DRIVEN_SWEEPS.flatMap((slug) => {
+			if (!Object.hasOwn(jobs, slug)) return [`${slug}: no such job`];
+			if (ruled.has(slug)) return [`${slug}: a retention rule names it, so it is not expiry-driven`];
+			let source = '';
+			try {
+				source = readFileSync(join(JOBS_DIR, `${slug}.ts`), 'utf8');
+			} catch {
+				return [`${slug}: its module cannot be read`];
+			}
+			return /\.expiresAt\b/.test(source) ? [] : [`${slug}: no longer sweeps by expiresAt`];
+		});
+		expect(stale, 'remove these from EXPIRY_DRIVEN_SWEEPS').toEqual([]);
 	});
 
 	/** Every job the schedule points at must actually consult it. */

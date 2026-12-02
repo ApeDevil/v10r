@@ -1,0 +1,69 @@
+---
+title: "Hosted MCP"
+description: "Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated…"
+category: "Architecture & Request Pipeline"
+---
+
+# Hosted MCP
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** implemented (health: 2 unverified-showcase) · **Risk:** low — structural pattern, no external services
+
+Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated private pattern endpoint and a bearer-gated admin endpoint, plus the protected admin page.
+
+**When to use:** Reach for it when exposing an MCP tool registry over HTTP with differing authentication and telemetry requirements per surface.
+
+**Capabilities:** hosted mcp · bearer auth · trust boundaries
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=hosted-mcp)
+
+**Needs:** required key-value-store (via rate-limiting) · v10r's implementation uses relational-db
+
+## Docs
+
+- [docs/blueprint/architecture/hosted-mcp.md](/docs/blueprint/architecture/hosted-mcp) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/architecture/hosted-mcp.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/architecture/hosted-mcp.md))
+
+## Code
+
+- `src/lib/server/mcp/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/mcp) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/mcp))
+- `src/routes/api/mcp/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api/mcp) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api/mcp))
+
+## Proof
+
+- [`/api/mcp/public`](/api/mcp/public) (app route, no showcase) — POST
+- [`/admin/mcp`](/admin/mcp) (app route, no showcase)
+
+## Relationships
+
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Rate limiting](/docs/pattern-library/rate-limiting) — The unauthenticated public endpoint runs a fail-closed limiter before any tool; the target's own fail-closed limiter satisfies it.
+
+**References (context only, never a step)**
+
+- [Pattern MCP](/docs/pattern-library/pattern-mcp) — The same registry tools served locally over stdio to a coding agent; neither surface needs the other.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [Asset production pipeline](/docs/pattern-library/asset-production-pipeline) (conditional)
+
+**Built on by**
+
+- [MCP protocol evolution](/docs/pattern-library/mcp-protocol-evolution)
+- [MCP authorization](/docs/pattern-library/mcp-authorization)
+- [Agentic parametric modeling](/docs/pattern-library/agentic-parametric-modeling)
+- [MCP App provider](/docs/pattern-library/mcp-app-provider)
+
+
+---
+
+_Machine-readable record: `hosted-mcp` in `pattern-library/registry.json`._

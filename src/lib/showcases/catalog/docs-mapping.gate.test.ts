@@ -186,7 +186,8 @@ describe('showcase → docs mapping gate', () => {
 				);
 				if (ancestors.length === 0) continue;
 				const nearest = ancestors.reduce((a, b) => (b.seg.length > a.seg.length ? b : a));
-				if (node.docsSeq === nearest.docsSeq) offenders.push(`${node.href} repeats ${nearest.href}`);
+				if (node.docsSeq.join('\n') === nearest.docsSeq.join('\n'))
+					offenders.push(`${node.href} repeats ${nearest.href}`);
 			}
 			expect(offenders).toEqual([]);
 		});

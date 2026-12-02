@@ -23,7 +23,7 @@ const card = (overrides: Partial<Card> = {}): Card => ({
 	credential: { kind: 'operator_secret', ref: 'MCP_PEER_SECRET_NOTES' },
 	mutates: true,
 	reversibility: 'irreversible',
-	grant: 'once',
+	approvalSpan: 'once',
 	contentClass: 'arguments_only',
 	quotedFrom: [],
 	outgoing: {

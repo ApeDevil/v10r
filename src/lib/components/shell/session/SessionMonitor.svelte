@@ -7,7 +7,7 @@
 
 import { onMount } from 'svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
-import { chatbotSession } from '#lib/state/chatbot-session.svelte.ts';
+import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { resetDeskBotSessions } from '#lib/state/desk-bot-session-registry.ts';
 import { getModals } from '#lib/state/index.ts';
 import type { Session } from '#lib/state/session.svelte.ts';
@@ -60,8 +60,8 @@ $effect(() => {
 	if (sessionState.status === 'revoked') {
 		// A live panel torn down by forced logout should come back after re-login —
 		// same one-shot intent flag the gate's own sign-in CTA writes.
-		if (chatbotSession.phase !== 'closed') chatbotSession.markReopenIntent();
-		chatbotSession.reset();
+		if (chatbotConversation.phase !== 'closed') chatbotConversation.markReopenIntent();
+		chatbotConversation.reset();
 		resetDeskBotSessions();
 		goto(`${localizeHref('/auth/login')}?reason=revoked`);
 	}

@@ -38,7 +38,7 @@ src/routes/[[locale=locale]]/(public)/showcases/3d/
   static-scene/+page.svelte       # GLTF helmet, OrbitControls
   animated-scene/
     +page.svelte
-    Scene.svelte                  # scene snippet (split for code-splitting)
+    _components/Scene.svelte      # scene snippet (split for code-splitting)
     +page.ts
   compose/+page.svelte            # product composition editor (product-composition.md)
   [model]/+page@.svelte           # generic model viewer (config-driven)
@@ -82,7 +82,7 @@ import { GLTF, OrbitControls } from '@threlte/extras';
 Animation + the `AnimationMixer` lifecycle uses `useTask` and a `$effect` that reacts to the loaded GLTF and the current clip:
 
 ```svelte
-<!-- Scene.svelte (trimmed) -->
+<!-- _components/Scene.svelte (trimmed) -->
 <script lang="ts">
 import { T, useTask } from '@threlte/core';
 import { useGltf } from '@threlte/extras';
@@ -127,14 +127,14 @@ Reusable 3D building blocks live in **`#lib/components/3d/`** (barrel: `#lib/com
 | `SceneContent` | Shared scene body |
 | `ViewerDialog` / `ViewerOverlay` | Full-screen viewer modal + controls overlay (overlay also hosts the part-selector toggle group) |
 | `PartHighlightLayer` | Selection visuals for the [part explorer](#part-explorer) — theme-accent outline + ghosting; interactive models only |
-| `PartInfoPanel` / `PartPhotoGallery` | Non-modal part info panel (label, description, photo thumbnails) + full-size photo lightbox |
+| `PartDetails` / `PartPhotoGallery` | Non-modal part details card (label, description, photo thumbnails) + full-size photo lightbox |
 | `customizer/` | GLTF customizer (`GltfCustomizer`, `CustomizerLayer`, material/part/accessory pickers, morph-target sliders, preset bar) |
 
 `viz/` and `3d/` are intentionally excluded from the default `#lib/components` barrel so Three.js / Chart.js don't get bundled into surfaces that don't use them. Import 3D components from `#lib/components/3d` directly.
 
 ## Part Explorer
 
-Opt-in click-to-inspect for a model's logical parts (the Glam Velvet Sofa is the only one wired today). Click/tap a part → it gets a theme-accent outline while every other part ghosts to low opacity, the camera flies to frame it, and a non-modal `PartInfoPanel` opens with the part's label, description, and three example photos — thumbnails open a full-size lightbox (the sofa body also cross-links to the customizer). The panel is deliberately NOT a modal `Drawer`: a scrim blocks orbiting and swallows part-switch clicks. Keyboard-accessible (an `aria-pressed` toggle-button group in the overlay), deep-linkable (`?part=legs`, standalone page only), and touch-friendly (click-driven — no hover dependency).
+Opt-in click-to-inspect for a model's logical parts (the Glam Velvet Sofa is the only one wired today). Click/tap a part → it gets a theme-accent outline while every other part ghosts to low opacity, the camera flies to frame it, and a non-modal `PartDetails` opens with the part's label, description, and three example photos — thumbnails open a full-size lightbox (the sofa body also cross-links to the customizer). The panel is deliberately NOT a modal `Drawer`: a scrim blocks orbiting and swallows part-switch clicks. Keyboard-accessible (an `aria-pressed` toggle-button group in the overlay), deep-linkable (`?part=legs`, standalone page only), and touch-friendly (click-driven — no hover dependency).
 
 **Opt-in and gated.** Interactivity turns on only when a part registry exists for the model. `ViewerScene` enables `interactivity()` + `CameraControls` (with `fitToBox` fly-to) when `parts?.length`; otherwise it renders the byte-identical `OrbitControls` path with no picking and no parts UI. Every model except the sofa is unchanged. Add a model by adding a `PART_EXPLORERS_BY_MODEL` entry in `parts.ts` — no component edits.
 

@@ -8,18 +8,11 @@
  * real traffic.
  */
 
-import { timingSafeEqual } from 'node:crypto';
+import { secretsEqual } from '#lib/server/security/index.ts';
 import { createLimiter, rateLimitResponse } from './rate-limit';
 import { apiError } from './response';
 
 const limiter = createLimiter('rl:cron', 20, '1 m');
-
-function safeEqual(a: string, b: string): boolean {
-	const bufA = Buffer.from(a);
-	const bufB = Buffer.from(b);
-	if (bufA.length !== bufB.length) return false;
-	return timingSafeEqual(bufA, bufB);
-}
 
 /**
  * Returns the response that ends the request (429 or 401), or null when the caller may
@@ -35,7 +28,7 @@ export async function guardCronRequest(
 	if (!success) return rateLimitResponse(reset);
 
 	const auth = request.headers.get('authorization');
-	if (!secret || !auth || !safeEqual(auth, `Bearer ${secret}`)) {
+	if (!secret || !auth || !secretsEqual(auth, `Bearer ${secret}`)) {
 		return apiError(401, 'unauthorized', 'Unauthorized');
 	}
 	return null;

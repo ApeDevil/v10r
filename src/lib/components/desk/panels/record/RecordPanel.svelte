@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount, untrack } from 'svelte';
-import { AttributeEditor, RecordSaveStatus, type RecordSession } from '#lib/components/composites/attributes/index.ts';
+import { AttributeEditor, type OpenRecord, RecordSaveStatus } from '#lib/components/composites/attributes/index.ts';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { fileIdOfPanel } from '#lib/components/desk/file-panel.ts';
 import {
@@ -33,8 +33,8 @@ const panelMenus = getPanelMenus();
 const bus = getDeskBus();
 const fileId = $derived(fileIdOfPanel(panelId));
 // Raw: the session carries its own reactivity, and its snapshot is replaced, never mutated.
-let session = $state.raw<RecordSession>();
-let save = $state.raw<RecordSession['autosave']['snapshot']>();
+let session = $state.raw<OpenRecord>();
+let save = $state.raw<OpenRecord['autosave']['snapshot']>();
 
 function flush() {
 	void session?.autosave.flush();

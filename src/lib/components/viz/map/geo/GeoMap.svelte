@@ -256,7 +256,7 @@ onMount(async () => {
 		color: var(--color-fg);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
-		box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+		box-shadow: var(--shadow-md);
 		padding: 8px 12px;
 		font-size: 13px;
 	}

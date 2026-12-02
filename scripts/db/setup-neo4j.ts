@@ -2,9 +2,11 @@
  * Neo4j retrieval-graph constraints and indexes setup.
  * Usage: bun run db:neo4j-setup
  *
- * Creates uniqueness constraints, property indexes, and fulltext index
- * for the retrieval graph model. All statements use IF NOT EXISTS — idempotent.
+ * Creates the retrieval graph's uniqueness constraints and indexes as
+ * `src/lib/server/graph/schema.ts` declares them. All statements use IF NOT EXISTS —
+ * idempotent; it never drops anything (retired names: `RETIRED_GRAPH_NAMES`).
  */
+import { GRAPH_SCHEMA_STATEMENTS } from '../../src/lib/server/graph/schema';
 
 const NEO4J_URI = process.env.NEO4J_URI;
 const NEO4J_USERNAME = process.env.NEO4J_USERNAME;
@@ -41,18 +43,7 @@ async function cypher(statement: string): Promise<void> {
 	}
 }
 
-const STATEMENTS = [
-	// Constraints — entities are per-tenant (keyed by {name, ownerId}): two tenants may
-	// share an entity name.
-	'CREATE CONSTRAINT entity_name_owner_unique IF NOT EXISTS FOR (e:Entity) REQUIRE (e.name, e.ownerId) IS UNIQUE',
-	'CREATE CONSTRAINT chunk_pgid_unique IF NOT EXISTS FOR (c:Chunk) REQUIRE c.pgId IS UNIQUE',
-	// Indexes
-	'CREATE INDEX entity_type IF NOT EXISTS FOR (e:Entity) ON (e.type)',
-	'CREATE INDEX entity_owner IF NOT EXISTS FOR (e:Entity) ON (e.ownerId)',
-	'CREATE INDEX chunk_document IF NOT EXISTS FOR (c:Chunk) ON (c.documentId)',
-	'CREATE INDEX chunk_owner IF NOT EXISTS FOR (c:Chunk) ON (c.ownerId)',
-	'CREATE FULLTEXT INDEX entity_search IF NOT EXISTS FOR (e:Entity) ON EACH [e.name, e.description]',
-];
+const STATEMENTS = GRAPH_SCHEMA_STATEMENTS.retrieval;
 
 async function main() {
 	for (const stmt of STATEMENTS) {

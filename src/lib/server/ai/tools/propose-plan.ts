@@ -22,6 +22,7 @@
  */
 import { tool } from 'ai';
 import * as v from 'valibot';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 import { MAX_PLAN_STEPS, validateProposedPlan } from '../proposals/plan-validation';
 import { toolInputSchema } from './desk-mutation-inputs';
 
@@ -73,10 +74,13 @@ export function createProposePlanTool(userId: string) {
 				'Do NOT call this for reads, for a single action (call that tool directly — it asks for approval itself), ' +
 				'or after a plan has already been proposed in this conversation turn. Nothing runs until the user approves.',
 			inputSchema: toolInputSchema(ProposedPlan),
-			execute: async (input) => {
+			execute: async (input, { toolCallId }) => {
 				const validation = await validateProposedPlan(input, userId);
 				if (!validation.ok) return { error: `The plan cannot run as written: ${validation.issues.join(' ')}` };
-				return { requiresApproval: true as const, goal: input.goal, steps: validation.steps };
+				return issueApprovalRequest(
+					{ requiresApproval: true as const, goal: input.goal, steps: validation.steps },
+					{ policy: 'plan', toolName: 'desk_propose_plan', toolCallId, actorId: userId },
+				);
 			},
 		}),
 	};

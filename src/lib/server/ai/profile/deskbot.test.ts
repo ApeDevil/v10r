@@ -328,11 +328,18 @@ describe('the prompt', () => {
 	it('redacts secrets in panel content and caps an entry', async () => {
 		const prompt = await text(['desk:read'], {
 			panelContext: [
-				{ panelType: 'markdown', label: 'n', content: `key sk-abc123 and ghp_xyz and ${'x'.repeat(9_000)}` },
+				{
+					panelType: 'markdown',
+					label: 'n',
+					content: `key sk-proj-abc123def456ghi789jk and ghp_abcdefghijklmnopqrstuvwxyz0123 in desk-awareness notes and ${'x'.repeat(9_000)}`,
+				},
 			],
 		});
 		expect(prompt).toContain('[REDACTED]');
-		expect(prompt).not.toContain('sk-abc123');
+		expect(prompt).not.toContain('sk-proj-abc123');
+		expect(prompt).not.toContain('ghp_abcdef');
+		// One shared list now (S-5): the old private regex had no word boundary and cut "de[REDACTED]".
+		expect(prompt).toContain('desk-awareness notes');
 		expect(prompt).not.toContain('x'.repeat(8_001));
 	});
 

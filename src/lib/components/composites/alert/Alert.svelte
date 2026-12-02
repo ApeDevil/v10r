@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
+import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { cn } from '#lib/utils/cn.ts';
 
@@ -54,13 +55,13 @@ function handleClose() {
 		</div>
 
 		{#if closable}
-			<button
+			<IconButton
 				onclick={handleClose}
+				size="xs"
 				class="alert-close"
-				aria-label={m.composites_alert_close()}
-			>
-				<span class="i-lucide-x alert-close-icon" ></span>
-			</button>
+				icon="i-lucide-x alert-close-icon"
+				label={m.composites_alert_close()}
+			/>
 		{/if}
 	</div>
 {/if}
@@ -103,27 +104,19 @@ function handleClose() {
 		padding-top: var(--spacing-1);
 	}
 
-	.alert-close {
-		flex-shrink: 0;
+	/* The close action takes the variant's text colour, dimmed until hovered. */
+	.alert :global(.alert-close) {
 		opacity: 0.7;
-		cursor: pointer;
-		border: none;
-		background: none;
 		color: inherit;
-		padding: 0;
 		border-radius: var(--radius-sm);
 	}
 
-	.alert-close:hover {
+	.alert :global(.alert-close:hover:not(:disabled)) {
 		opacity: 1;
+		color: inherit;
 	}
 
-	.alert-close:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 2px var(--color-primary);
-	}
-
-	.alert-close-icon {
+	.alert :global(.alert-close-icon) {
 		width: 1rem;
 		height: 1rem;
 		display: block;

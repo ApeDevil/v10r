@@ -11,7 +11,7 @@ import {
 	PROTOCOLS,
 	type Protocol,
 } from '#patterns/architecture-engineering/index.ts';
-import { useArchitectureStudio } from '../_state/architecture-studio.svelte.ts';
+import { useArchitectureStudio } from '../_state/architecture-studio.state.svelte.ts';
 import { humanize } from './humanize.ts';
 
 let { connection }: { connection: ArchitectureConnection } = $props();

@@ -132,6 +132,7 @@ it('carries one architecture request through every protocol under one trace id',
 					skills: ['architecture-review'],
 					auth: { kind: 'none' },
 					privateDestinations: peer.destinations,
+					audience: 'user',
 				},
 			],
 			resolveSecret: () => undefined,
@@ -145,8 +146,7 @@ it('carries one architecture request through every protocol under one trace id',
 				peerId: 'reviewer',
 				operation: 'architecture-review',
 				arguments: { model },
-				userId: USER,
-				conversationId: TRACE_ID,
+				actor: { userId: USER, role: 'user' },
 				readContent: [{ source: 'search_patterns', text: search.text }],
 			},
 			{ toolName: 'delegate_architecture_review', secrets: [] },
@@ -156,7 +156,7 @@ it('carries one architecture request through every protocol under one trace id',
 		const sentBeforeApproval = peer.seen.filter((line) => line.startsWith('POST ')).length;
 		// The harness stands in for the approve door here (no database, no human): verify, then
 		// execute once. The persisted claim with a real approval is the PGlite test's evidence.
-		const verified = await adapter.verify(binding);
+		const verified = await adapter.verify(binding, { userId: USER, role: 'user' });
 		const result = verified.ok
 			? await adapter.execute(prepared.prepared.request, binding, new AbortController().signal)
 			: null;
@@ -180,7 +180,7 @@ it('carries one architecture request through every protocol under one trace id',
 				fields: [...disclosure.fields],
 				credential: disclosure.credential.kind,
 				mutates: disclosure.mutates,
-				grant: disclosure.grant,
+				approvalSpan: disclosure.approvalSpan,
 				sentBeforeApproval,
 				approval: 'harness (verify + execute called directly; see a2a-delegation.pglite.test.ts)',
 				sends: peer.seen.filter((line) => line.startsWith('POST ')).length,
@@ -207,7 +207,7 @@ it('carries one architecture request through every protocol under one trace id',
 	}
 
 	// 7 ── MCP App visualization ──────────────────────────────────────────────────────────────
-	const focus = hitIds[0] ?? 'ai-agent-actions';
+	const focus = hitIds[0] ?? 'agent-actions';
 	const explored = await call('explore_patterns', { id: focus });
 	const view = registry.views?.find((v) => v.tool === 'explore_patterns');
 	steps.push({

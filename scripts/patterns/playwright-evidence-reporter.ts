@@ -1,0 +1,120 @@
+/**
+ * Playwright reporter for the verification ledger's `playwright` lane (POE Slice 6).
+ *
+ * Added to `playwright.config.ts` beside the list reporter, so the ledger reads the browser run that
+ * already happens (`bun run test:browser`). Same contract as the Vitest reporter
+ * (`evidence-reporter.ts`): when the run begins it captures the execution snapshot of every
+ * playwright-lane evidence and writes a `running` report under a fresh run identity, replacing any
+ * earlier one; only the end of the run writes `finished`. A crashed, killed or interrupted run is
+ * refused when recorded.
+ *
+ * Mapping. A test's path is its describe titles and title (the project and file are dropped). A
+ * `test.fail()` test is reported in Vitest's `.fails` convention: `fails: true`, and `passed` when
+ * it failed as expected. Environments are `browser` plus the project name (`chromium`).
+ *
+ * The browser lane is not part of `validate` (it needs a running app): `patterns:evidence` records
+ * a Playwright report when one exists and `--check` never requires one.
+ */
+import { randomUUID } from 'node:crypto';
+import { join, relative } from 'node:path';
+import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError } from '@playwright/test/reporter';
+import type { ReportedModule, ReportedTest } from '../../pattern-library/evidence/aggregate.ts';
+import { laneOf } from '../../pattern-library/evidence/evidence-model.ts';
+import { RUN_REPORT_FORMAT, type RunReport } from '../../pattern-library/evidence/run-report.ts';
+import { declaredEvidence, evidenceSnapshots } from './evidence-inputs.ts';
+import { writeReport } from './run-reports.ts';
+
+const ROOT = join(import.meta.dirname, '..', '..');
+
+const firstLine = (error: TestError) => (error.message ?? error.value ?? 'error').split('\n')[0];
+
+function reportedTest(test: TestCase): ReportedTest {
+	const last = test.results.at(-1);
+	const fails = test.expectedStatus === 'failed';
+	const outcome = test.outcome();
+	const skipped = outcome === 'skipped' || last === undefined;
+	// A flaky test (failed, then passed on retry) is a failure here: the config allows no retries anyway.
+	const state: ReportedTest['state'] = skipped ? 'skipped' : outcome === 'expected' ? 'passed' : 'failed';
+	const [, , , ...path] = test.titlePath();
+	return {
+		path,
+		state,
+		mode: test.expectedStatus === 'skipped' ? 'skip' : 'run',
+		fails,
+		errors: (last?.errors ?? []).map(firstLine),
+	};
+}
+
+export default class PlaywrightEvidenceReporter implements Reporter {
+	private report: RunReport | null = null;
+	private root: Suite | null = null;
+	private readonly errors: string[] = [];
+
+	onBegin(config: FullConfig, suite: Suite): void {
+		this.root = suite;
+		const report: RunReport = {
+			format: RUN_REPORT_FORMAT,
+			lane: 'playwright',
+			run: process.env.V10R_EVIDENCE_RUN_ID ?? randomUUID(),
+			status: 'running',
+			startedAt: new Date().toISOString(),
+			runner: `playwright ${config.version}`,
+			runtime: `node ${process.versions.node}${process.versions.bun ? ` · bun ${process.versions.bun}` : ''}`,
+			platform: `${process.platform}-${process.arch}`,
+			filtered:
+				Boolean(config.grep && String(config.grep) !== '/.*/') ||
+				process.argv.slice(2).some((arg) => !arg.startsWith('-') && arg !== 'test'),
+			unhandledErrors: [],
+			snapshot: {},
+			modules: [],
+		};
+		try {
+			report.snapshot = evidenceSnapshots(
+				ROOT,
+				declaredEvidence(ROOT).filter((entry) => laneOf(entry) === 'playwright'),
+			);
+		} catch (cause) {
+			report.problem = `the execution snapshot could not be captured before the run: ${String(cause)}`;
+		}
+		this.report = report;
+		writeReport(report);
+	}
+
+	onError(error: TestError): void {
+		this.errors.push(firstLine(error));
+	}
+
+	onEnd(result: FullResult): void {
+		if (!this.report || !this.root) return;
+		const modules = new Map<string, ReportedModule>();
+		for (const test of this.root.allTests()) {
+			const file = relative(ROOT, test.location.file);
+			const project = test.parent.project()?.name ?? 'chromium';
+			const module = modules.get(file) ?? {
+				file,
+				project,
+				environments: ['browser', project],
+				state: 'passed',
+				errors: [],
+				tests: [],
+			};
+			const reported = reportedTest(test);
+			module.tests.push(reported);
+			if (reported.state === 'failed') module.state = 'failed';
+			modules.set(file, module);
+		}
+		writeReport({
+			...this.report,
+			status: 'finished',
+			finishedAt: new Date().toISOString(),
+			// Playwright's end status: passed | failed | timedout | interrupted.
+			reason: result.status === 'timedout' ? 'interrupted' : result.status,
+			unhandledErrors: this.errors,
+			modules: [...modules.values()],
+		});
+	}
+
+	printsToStdio(): boolean {
+		return false;
+	}
+}

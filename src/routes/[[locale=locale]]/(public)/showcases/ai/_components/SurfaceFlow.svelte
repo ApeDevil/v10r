@@ -148,7 +148,7 @@ function loopCap(): string {
 				{/if}
 				<code class="chip">POST /api/ai/proposals/[id]/approve</code>
 			</li>
-			<li class="row"><code class="chip">grantedScopes</code> <span class="role">{m.showcase_ai_approval_frozen()}</span></li>
+			<li class="row"><code class="chip">consentScopes</code> <span class="role">{m.showcase_ai_approval_frozen()}</span></li>
 			<li class="row"><code class="chip">executeDeskToolCall(tool, args)</code></li>
 			<li class="row row-terminal">
 				<code class="chip">executed</code>

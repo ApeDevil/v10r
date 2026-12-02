@@ -132,7 +132,7 @@ describe('exposeClientActionsToWebMcp', () => {
 			consent: true,
 			descriptions: { desk_open_file: 'Open a file.' },
 			risks: { desk_open_file: 'read' },
-			grantedScopes: ['desk:arrange'],
+			consentScopes: ['desk:arrange'],
 			modelContext: fakeContext().context,
 		});
 		expect(lowered.refused).toEqual([{ name: 'desk_open_file', reason: 'risk_conflicts_with_catalogue' }]);
@@ -151,7 +151,7 @@ describe('exposeClientActionsToWebMcp', () => {
 		const exposure = exposeClientActionsToWebMcp(runner, [openFile], {
 			consent: true,
 			descriptions: { desk_open_file: 'Open a file.' },
-			grantedScopes: [],
+			consentScopes: [],
 			modelContext: context,
 		});
 		expect(tools).toHaveLength(0);

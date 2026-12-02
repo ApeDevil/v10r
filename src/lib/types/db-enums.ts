@@ -112,3 +112,9 @@ export type UserSurface = (typeof USER_SURFACES)[number];
 
 export const DESK_FILE_TYPES = ['spreadsheet', 'markdown', 'record'] as const;
 export type DeskFileType = (typeof DESK_FILE_TYPES)[number];
+
+/**
+ * `retrieval.chunk_level`. `sentence` stays in the database type (D-45: removing it would
+ * rewrite the chunk table) but no chunker writes it; `ChunkLevel` is the produced set.
+ */
+export const CHUNK_LEVELS = ['sentence', 'paragraph', 'section'] as const;

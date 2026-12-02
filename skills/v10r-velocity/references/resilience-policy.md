@@ -1,12 +1,20 @@
-# Resilience policy (breaker, bulkhead, shedding, bounded retry)
+# Resilience policy
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — fail-open and fail-closed are both wrong somewhere
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/6 invariants verified, 4 partial · **Risk:** medium — fail-open and fail-closed are both wrong somewhere
 
 Four separate decisions about an unhealthy dependency — should we call it, how much of the pool may it hold, is this work worth doing under pressure, and is this failure worth repeating — kept apart because none of them substitutes for another.
 
 **When to use:** Use around any dependency that can fail, throttle or slow down: AI providers, Redis, the database, external APIs, object storage.
+
+**Capabilities:** circuit breaker · bulkhead · load shedding · bounded retry · timeout policy · fail-open · fail-closed · graceful degradation
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=resilience-policy)
+
+**Needs:** conditional key-value-store (when breaker state must be shared across instances)
 
 ## Avoid when
 
@@ -31,10 +39,12 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 - `src/lib/server/resilience//` — shedding.ts (priority admission) and retry.ts (backoff drawn from the request's budget) ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/resilience/) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/resilience/))
 - `src/lib/server/ai/providers.ts` — The AI domain's use of the breaker — policy and vocabulary here, mechanism in resilience/ ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/resilience/breaker.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.test.ts))
-- `src/lib/server/resilience/retry.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/resilience/breaker.test.ts` — partially verifies (passed, current) · covers mechanisms-observable (partly) · claims: trip opens a breaker immediately, per subject and per breaker name, and it closes when the open window lapses with no half-open state. recordFailure opens at the threshold, forgets failures older than the window, a success resets the count but does not close an open breaker, and reset clears both. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/breaker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/breaker.test.ts))
+- unit-test `src/lib/server/resilience/retry.test.ts` — partially verifies (passed, current) · covers no-retry-storms (partly), refusal-not-failure (partly), retry-idempotent-only (partly) · claims: retryWithin returns the first success, retries up to the configured attempts, rethrows the last failure and passes the attempt index. Backoff caps double per attempt up to maxDelayMs, and attemptMaxMs bounds each attempt. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/resilience/retry.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/resilience/retry.test.ts))
 
 ## Proof
 
@@ -42,12 +52,12 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 
 ## Invariants
 
-- Retry storms are impossible: retries draw down the same deadline as the attempt they replace, and every backoff carries full jitter so clients that failed together do not return together.
-- Failure of one optional capability does not block unrelated capabilities — that is the bulkhead's only job, and it is why one shared pool is not one.
-- Resilience mechanisms are observable: every refusal names its kind, every shed decision returns its reason, and a breaker logs the count and window that opened it.
-- Fallback behaviour preserves domain safety. A fallback that widens a permission is not a fallback; degradation may only ever drop privileges.
-- A refusal is distinct from a failure. `ResilienceError` means the work never ran, so the caller knows a retry is pointless and a fallback is the only useful response.
-- Only idempotent work is retried. The library cannot check this; the call site can, which is why the judgement lives there.
+- `no-retry-storms` [partially verified] Retry storms are impossible: retries draw down the same deadline as the attempt they replace, and every backoff carries full jitter so clients that failed together do not return together.
+- `bulkhead-isolates-failure` [not verified] Failure of one optional capability does not block unrelated capabilities — that is the bulkhead's only job, and it is why one shared pool is not one.
+- `mechanisms-observable` [partially verified] Resilience mechanisms are observable: every refusal names its kind, every shed decision returns its reason, and a breaker logs the count and window that opened it.
+- `fallback-drops-privileges` [not verified] Fallback behaviour preserves domain safety. A fallback that widens a permission is not a fallback; degradation may only ever drop privileges.
+- `refusal-not-failure` [partially verified] A refusal is distinct from a failure. `ResilienceError` means the work never ran, so the caller knows a retry is pointless and a fallback is the only useful response.
+- `retry-idempotent-only` [partially verified] Only idempotent work is retried. The library cannot check this; the call site can, which is why the judgement lives there.
 
 ## Emulation notes
 
@@ -58,6 +68,27 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 - Size the queue as a burst absorber, not a backlog. An unbounded queue is latency the caller cannot see and a slower way to exhaust memory.
 - Shed by priority against pressure that rises BEFORE capacity is reached. Dropping optional work at half load is how the pool avoids being full for the work that is not optional; critical work is never shed for load alone.
 - Fail-open and fail-closed are both wrong somewhere, so make each call site declare which — `http/rate-limit.ts` splits 'slow' from 'down' for exactly this reason.
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [External service runtime](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/external-service-runtime.md) (required)
+
+**Built on by**
+
+- [Provider registry & routing](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/provider-routing.md)
+- [Multi-source aggregation](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-source-aggregation.md)
+
+**Referenced by**
+
+- [Deadline propagation](deadline-propagation.md)
+- [Performance scenario harness](scenario-harness.md)
+
 
 ---
 

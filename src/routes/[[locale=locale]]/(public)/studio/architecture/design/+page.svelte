@@ -4,10 +4,10 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { NODE_KIND_IDS, NODE_KINDS, type NodeKind, PROTOCOL_LABELS } from '#patterns/architecture-engineering/index.ts';
 import ArchitectureCanvas from '../_components/ArchitectureCanvas.svelte';
+import ArchitectureDraftList from '../_components/ArchitectureDraftList.svelte';
 import ConnectionInspector from '../_components/ConnectionInspector.svelte';
-import DraftsPanel from '../_components/DraftsPanel.svelte';
 import NodeInspector from '../_components/NodeInspector.svelte';
-import { useArchitectureStudio } from '../_state/architecture-studio.svelte.ts';
+import { useArchitectureStudio } from '../_state/architecture-studio.state.svelte.ts';
 
 const studio = useArchitectureStudio();
 
@@ -176,7 +176,7 @@ function onKeydown(event: KeyboardEvent) {
 					<p class="hint">{m.studio_design_inspector_empty()}</p>
 				{/if}
 			</section>
-			<DraftsPanel />
+			<ArchitectureDraftList />
 		</aside>
 	</div>
 </div>

@@ -9,6 +9,7 @@ import {
 	unpublishPost,
 	updatePostMetadata,
 } from '#lib/server/blog/index.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { readUrlState } from '#lib/state/url-state.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -47,9 +48,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 };
 
 function getPostId(formData: FormData): string {
-	const postId = formData.get('postId');
-	if (typeof postId !== 'string' || !postId) error(400, 'Post ID required');
-	return postId;
+	const command = commandFields(formData, ['postId']);
+	if (!command.ok) error(400, 'Post ID required');
+	return command.fields.postId;
 }
 
 export const actions: Actions = {

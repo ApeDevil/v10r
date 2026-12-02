@@ -11,6 +11,9 @@
  *
  * Copy is stored as Paraglide message-function references (`LabelFn`, the `nav.ts`
  * convention) so consumers resolve the current locale at render time.
+ *
+ * A card is a concrete workflow PAGE, not a registry record. The pattern records a page applies are
+ * declared once, server-side, in `#lib/server/workflows/pattern-references.ts`.
  */
 import type { LabelFn } from '#lib/nav/types.ts';
 import * as m from '#lib/paraglide/messages.js';

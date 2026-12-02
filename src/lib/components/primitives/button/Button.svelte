@@ -8,18 +8,20 @@ type Props = ButtonVariants & {
 	children: Snippet;
 	class?: string;
 	href?: string;
+	/** The element, for focus management by the owner. */
+	ref?: HTMLButtonElement | HTMLAnchorElement | null;
 } & Omit<HTMLButtonAttributes, 'class' | 'children'> &
 	Omit<HTMLAnchorAttributes, 'class' | 'children'>;
 
-let { variant, size, class: className, children, href, ...rest }: Props = $props();
+let { variant, size, class: className, children, href, ref = $bindable(null), ...rest }: Props = $props();
 </script>
 
 {#if href}
-	<a {href} class={cn(buttonVariants({ variant, size }), className)} {...rest}>
+	<a bind:this={ref} {href} class={cn(buttonVariants({ variant, size }), className)} {...rest}>
 		{@render children()}
 	</a>
 {:else}
-	<button class={cn(buttonVariants({ variant, size }), className)} {...rest}>
+	<button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {...rest}>
 		{@render children()}
 	</button>
 {/if}
@@ -38,8 +40,8 @@ let { variant, size, class: className, children, href, ...rest }: Props = $props
 		text-decoration: none;
 	}
 
-	/* Universal hover: lift */
-	:where(button, a):hover:not(:disabled) {
+	/* Universal hover: lift (not for text-like link actions) */
+	:where(button, a):not(:global(.button-link)):hover:not(:disabled) {
 		translate: 0 -2px;
 	}
 

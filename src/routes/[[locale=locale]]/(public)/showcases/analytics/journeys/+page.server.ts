@@ -25,14 +25,14 @@ export const load: PageServerLoad = async () => {
 			exitPages,
 			queryMs: Math.round((performance.now() - start) * 100) / 100,
 		};
-	} catch (err) {
+	} catch {
 		return {
 			sessions: [],
 			transitions: [],
 			entryPages: [],
 			exitPages: [],
 			queryMs: Math.round((performance.now() - start) * 100) / 100,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };

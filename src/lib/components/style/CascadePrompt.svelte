@@ -1,4 +1,6 @@
 <script lang="ts">
+import { Button } from '#lib/components/primitives/button/index.ts';
+
 interface Props {
 	visible: boolean;
 	ondismiss: () => void;
@@ -12,7 +14,7 @@ let { visible, ondismiss }: Props = $props();
 		<span class="i-lucide-wand-2 icon" aria-hidden="true"></span>
 		<p class="message">Primary changed — adjust hover, container, and dim colors below to match.</p>
 		<div class="actions">
-			<button type="button" class="btn-dismiss" onclick={ondismiss}>Got it</button>
+			<Button type="button" variant="outline" size="sm" class="btn-dismiss" onclick={ondismiss}>Got it</Button>
 		</div>
 	</div>
 {/if}
@@ -48,19 +50,17 @@ let { visible, ondismiss }: Props = $props();
 		flex-shrink: 0;
 	}
 
-	.btn-dismiss {
+	/* Sized and coloured for the primary-container banner. */
+	.actions :global(.btn-dismiss) {
+		height: auto;
 		padding: 0.25rem 0.75rem;
 		border-radius: var(--radius-sm);
 		font-size: var(--text-fluid-xs);
-		font-weight: 500;
-		cursor: pointer;
-		border: 1px solid var(--color-primary-dim);
-		background: transparent;
+		border-color: var(--color-primary-dim);
 		color: var(--color-on-primary-container);
-		transition: background-color var(--duration-fast) ease;
 	}
 
-	.btn-dismiss:hover {
+	.actions :global(.btn-dismiss:hover:not(:disabled)) {
 		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 </style>

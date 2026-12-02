@@ -49,7 +49,6 @@ src/lib/server/
   docs/overview-body.ts ← buildOverviewBody(): the map's body, Vite-free (shared with the ingest script)
   search/
     catalog-map.ts     ← formatCatalogMap(locale): path-free shape hint for system prompt
-    catalog-projection.ts ← deriveCatalogGraph(): pure catalog → Resource nodes + PART_OF edges
   ai/tools/
     search-catalog.ts      ← search_catalog tool: composes quick-search lanes, returns canonical paths
     search-docs.ts         ← search_project_docs tool: semantic retrieval over the ingested docs/ corpus
@@ -239,7 +238,7 @@ Every RAG graph read in `src/lib/server/graph/retrieval/queries.ts` is scoped `W
 
 ### Erasure (GDPR)
 
-| Function (`graph/rag/mutations.ts`) | Scope |
+| Function (`graph/retrieval/mutations.ts`) | Scope |
 |-------------------------------------|-------|
 | `deleteDocumentGraph(documentId, ownerId)` | One document's nodes, owner-scoped. |
 | `deleteUserGraph(ownerId)` | All of a user's nodes. |

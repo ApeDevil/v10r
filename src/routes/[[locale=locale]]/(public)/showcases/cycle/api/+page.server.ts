@@ -7,7 +7,8 @@ export const load: PageServerLoad = async () => ({});
 export const actions: Actions = {
 	run: async ({ request }) => {
 		const data = await request.formData();
-		const label = String(data.get('label') ?? 'API Call');
+		const labelValue = data.get('label');
+		const label = typeof labelValue === 'string' ? labelValue : 'API Call';
 		const simulateError = (data.get('simulateError') as SimulateError) || undefined;
 
 		const result = await executeCycle({ label, simulateError }, 'api');

@@ -1,12 +1,20 @@
-# Deadline propagation (one budget, divided)
+# Deadline propagation
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — a wrong deadline turns a slow success into a failure
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/5 invariants verified, 2 partial · **Risk:** medium — a wrong deadline turns a slow success into a failure
 
 A latency budget stamped once at the edge, from which every downstream operation takes what is LEFT rather than a fresh window of its own — so the request has a stated bound instead of the sum of independently-chosen timeouts.
 
 **When to use:** Use when a request or job calls external APIs, AI providers, distributed services, several databases in sequence, or anything that retries.
+
+**Capabilities:** deadline propagation · timeout budget · cancellation · bounded request latency
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=deadline-propagation)
+
+**Needs:** v10r's implementation uses relational-db
 
 ## Avoid when
 
@@ -27,9 +35,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 - `src/lib/server/http/deadline.ts` — startDeadline, child() clamping, run() with the pre-race catch ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.ts))
 - `src/lib/server/jobs/bot-ranges-refresh.ts` — Real adoption: ten feeds under one 50s budget instead of ten independent timeouts ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/bot-ranges-refresh.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/bot-ranges-refresh.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/http/deadline.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/http/deadline.test.ts` — verifies (passed, current) · covers every-timeout-bounded (partly), child-clamped-to-parent (partly), bounds-wait-not-work · claims: remainingMs only shrinks and floors at zero; an expired or zero budget refuses to start work. run() aborts the signal it handed the work with a DeadlineExceededError reason and mints AbortSignal.timeout with whole milliseconds. With timers firing 8ms early, run() does not reject before the deadline has expired. DeadlineExceededError maps to status 504. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/deadline.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/deadline.test.ts))
 
 ## Proof
 
@@ -37,11 +47,11 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 ## Invariants
 
-- Every timeout value is bounded — there is no operation whose wait is unstated.
-- A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
-- A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
-- Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
-- A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
+- `every-timeout-bounded` [partially verified] Every timeout value is bounded — there is no operation whose wait is unstated.
+- `child-clamped-to-parent` [partially verified] A child operation may not exceed its parent's deadline, whatever it asks for. The clamp is in one place so no call site can opt out of it.
+- `retry-shares-budget` [not verified] A retry consumes the same budget as the attempt it replaces. This is the rule that makes retry-plus-timeout composable instead of multiplicative.
+- `fallback-per-leaf` [not verified] Fallback behaviour is defined per leaf, not inherited. What to return when the budget runs out is domain knowledge.
+- `bounds-wait-not-work` [verified] A deadline bounds the WAIT, not the work: an operation that ignores its AbortSignal still runs to completion, so its promise must carry a catch before anything races it.
 
 ## Emulation notes
 
@@ -52,9 +62,24 @@ A latency budget stamped once at the edge, from which every downstream operation
 - Attach the catch to the abandoned work BEFORE racing it. Once the race rejects nothing is listening, and on Vercel an unhandled rejection can take the process down (SvelteKit #9785).
 - Adoption is per leaf and incremental. Stamping the budget is cheap; nothing is actually bounded until a leaf takes a child and honours it, so record which leaves have rather than implying coverage.
 
-## Depends on
+## Relationships
 
-- [Resilience policy (breaker, bulkhead, shedding, bounded retry)](resilience-policy.md)
+**References (context only, never a step)**
+
+- [Resilience policy](resilience-policy.md) — Retries and timeouts of the resilience policy spend the propagated budget; each works without the other.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [External service runtime](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/external-service-runtime.md) (required)
+
+**Built on by**
+
+- [Multi-source aggregation](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-source-aggregation.md)
+
 
 ---
 

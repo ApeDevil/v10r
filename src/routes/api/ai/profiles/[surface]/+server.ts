@@ -17,7 +17,7 @@ import {
 import { PROFILES } from '#lib/server/ai/profile/index.ts';
 import { profileManifest } from '#lib/server/ai/profile/manifest.ts';
 import { classifyDbError, safeDbMessage } from '#lib/server/db/errors.ts';
-import { guardApiUser, isAdmin } from '#lib/server/http/guards.ts';
+import { actorRole, guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
@@ -46,7 +46,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 			userId: user.id,
 			locale: locals.locale ?? 'en',
 			// The chatbot route's own ceiling rule: the env admin list, never a DB role.
-			authCeiling: isAdmin(locals.user) ? 'admin' : 'user',
+			authCeiling: actorRole(locals) ?? 'user',
 		});
 		return apiOk(manifest);
 	} catch (err) {

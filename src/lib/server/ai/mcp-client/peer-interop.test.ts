@@ -22,7 +22,6 @@ import {
 	type PeerConnection,
 	PeerEndpointError,
 	projectPeerTools,
-	toPeerToolSet,
 } from './index';
 import { servePeer } from './peer-fixture';
 
@@ -188,19 +187,6 @@ describe('benign peer', () => {
 			const first = fingerprintsOf(await listPeerTools(connection));
 			const second = fingerprintsOf(await listPeerTools(connection));
 			expect(detectToolDrift(first, second)).toEqual({ status: 'unchanged', added: [], removed: [], changed: [] });
-		});
-	});
-
-	it('the AI SDK tool set: a read tool executes against the peer; a write tool only proposes', async () => {
-		await withConnection(peer(), async (connection) => {
-			const listing = await listPeerTools(connection);
-			const projection = projectPeerTools(peer(), listing, fingerprintsOf(listing));
-			const set = toPeerToolSet(connection, projection, { budget: createPeerCallBudget(2) });
-			const ctx = { toolCallId: 'c', messages: [] } as never;
-			const read = await set.mcp_benign_echo?.execute?.({ text: 'via sdk' }, ctx);
-			expect(read).toMatchObject({ outcome: 'ok' });
-			const write = await set.mcp_benign_add?.execute?.({ a: 1, b: 1 }, ctx);
-			expect(write).toEqual({ requiresApproval: true, action: 'Call "add" on the external MCP peer "benign"' });
 		});
 	});
 

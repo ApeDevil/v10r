@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from '#lib/components/primitives/button/index.ts';
 import { cn } from '#lib/utils/cn.ts';
 import type { ChartContainerVariants } from '../../_shared/chart-container';
 import NetworkGraph from '../network/NetworkGraph.svelte';
@@ -95,8 +96,10 @@ function handleFilterChange(filters: {
 						? `No entities found for "${searchQuery}"`
 						: 'No results match your filters'}
 				</p>
-				<button
+				<Button
 					type="button"
+					variant="outline"
+					size="sm"
 					class="empty-action"
 					onclick={() => {
 						handleFilterChange({
@@ -107,7 +110,7 @@ function handleFilterChange(filters: {
 					}}
 				>
 					Clear filters
-				</button>
+				</Button>
 			</div>
 		{:else}
 			<NetworkGraph
@@ -157,20 +160,20 @@ function handleFilterChange(filters: {
 		text-align: center;
 	}
 
-	.empty-action {
+	.empty-state :global(.empty-action) {
+		height: auto;
 		font-size: 13px;
 		color: var(--color-primary);
-		cursor: pointer;
 		padding: var(--spacing-2) var(--spacing-4);
-		border: 1px solid var(--color-primary);
+		border-color: var(--color-primary);
 		border-radius: var(--radius-sm);
 	}
 
-	.empty-action:hover {
+	.empty-state :global(.empty-action:hover:not(:disabled)) {
 		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 
-	.empty-action:focus-visible {
+	.empty-state :global(.empty-action:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}

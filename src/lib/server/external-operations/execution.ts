@@ -33,6 +33,7 @@
  * back. Nothing here claims a remote effect happened exactly once — only that v10r sent it at
  * most once.
  */
+
 import { createHash, randomUUID } from 'node:crypto';
 import {
 	claimExternalOperation,
@@ -46,11 +47,13 @@ import {
 } from '#lib/server/db/ai/external-operations.ts';
 import { saveMessages } from '#lib/server/db/ai/mutations.ts';
 import { approveProposal, EXECUTION_LEASE_MS, getProposalWithExpiry } from '#lib/server/db/ai/proposals.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { ExternalOperationCard, ExternalOperationReceiptView } from '#lib/types/ai-proposal.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import type {
 	ExternalDisclosure,
 	ExternalExecutionResult,
+	ExternalOperationActor,
 	ExternalOperationAdapter,
 	ExternalOperationAdapters,
 	ExternalOperationBinding,
@@ -64,7 +67,7 @@ import { externalArgumentsDigest, type PreparedExternalOperation } from './prepa
 export function externalOperationRecord(prepared: PreparedExternalOperation) {
 	const { request, binding } = prepared;
 	return {
-		userId: request.userId,
+		userId: request.actor.userId,
 		protocol: request.protocol,
 		peerId: request.peerId,
 		operation: request.operation,
@@ -100,7 +103,7 @@ export function externalOperationCard(
 		credential: disclosure.credential,
 		mutates: disclosure.mutates,
 		reversibility: disclosure.reversibility,
-		grant: 'once',
+		approvalSpan: 'once',
 		contentClass: disclosure.contentClass,
 		quotedFrom: [...disclosure.quotedFrom],
 		outgoing: {
@@ -124,12 +127,6 @@ export function externalReceiptView(row: ExternalOperationRow): ExternalOperatio
 		result: row.result?.text || null,
 		settledAt: row.settledAt?.toISOString() ?? null,
 	};
-}
-
-/** Who is executing, as the approve request's session says NOW (not as it was at proposal time). */
-export interface ExternalOperationActor {
-	userId: string;
-	role: 'admin' | 'user';
 }
 
 /** Why the approve door refused without claiming anything (nothing recorded, nothing sent). */
@@ -238,7 +235,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			return saved === 'not_saved' ? null : { id, text };
 		} catch (err) {
 			// The row already holds the truth; the next read of the proposal writes the message.
-			console.error('[external-operations] Failed to persist the receipt message:', err);
+			console.error(`[external-operations] Failed to persist the receipt message ${describeFailure(err)}`);
 			return null;
 		}
 	}
@@ -254,6 +251,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 	async function run(
 		row: ExternalOperationRow,
 		claimToken: string,
+		actor: ExternalOperationActor,
 		adapter: ExternalOperationAdapter | undefined,
 		signal?: AbortSignal,
 	): Promise<ExternalOperationRow | null> {
@@ -271,11 +269,12 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			policyDigest: row.policyDigest,
 			argumentsDigest: row.argumentsDigest,
 			userId: row.userId,
-			expiresAt: row.expiresAt.toISOString(),
 		};
 		let verified: Awaited<ReturnType<ExternalOperationAdapter['verify']>>;
 		try {
-			verified = await adapter.verify(binding);
+			// The executor names the actor (its session's user and role NOW); the claim already
+			// held that user to the row's owner, the adapter holds the role to the peer's policy.
+			verified = await adapter.verify(binding, actor);
 		} catch {
 			verified = { ok: false, reason: 'verification_failed' };
 		}
@@ -290,8 +289,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 			peerId: row.peerId,
 			operation: row.operation,
 			arguments: row.arguments,
-			userId: row.userId,
-			conversationId: null,
+			actor,
 		};
 		let result: ExternalExecutionResult;
 		try {
@@ -351,7 +349,7 @@ export function createExternalOperationExecutor(options: ExternalOperationExecut
 				return answer(proposalId, row);
 			}
 
-			const settled = await run(claimed, claimToken, options.adapters[claimed.protocol], approveOptions.signal);
+			const settled = await run(claimed, claimToken, actor, options.adapters[claimed.protocol], approveOptions.signal);
 			if (!settled) return answer(proposalId, claimed);
 			const receiptMessage = await ensureReceiptMessage(current.proposal.conversationId, settled);
 			return { kind: 'receipt', row: settled, receiptMessage };

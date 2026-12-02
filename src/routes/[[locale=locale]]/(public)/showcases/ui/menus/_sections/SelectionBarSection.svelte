@@ -1,6 +1,8 @@
 <script lang="ts">
 import { SelectionBar } from '#lib/components/composites/index.ts';
 import type { SelectionBarAction } from '#lib/components/composites/selection-bar/types.ts';
+import { Checkbox } from '#lib/components/primitives/index.ts';
+import { createSelection } from '#lib/state/selection.svelte.ts';
 import { DemoCard } from '../../components/_components';
 
 interface ListItem {
@@ -17,31 +19,12 @@ const people: ListItem[] = [
 	{ id: '5', name: 'Linus Torvalds', email: 'linus@example.com' },
 ];
 
-let selected = $state<Set<string>>(new Set());
-
-let allSelected = $derived(selected.size === people.length && people.length > 0);
-let someSelected = $derived(selected.size > 0 && !allSelected);
-
-function toggleAll() {
-	if (allSelected || someSelected) {
-		selected = new Set();
-	} else {
-		selected = new Set(people.map((p) => p.id));
-	}
-}
-
-function toggleItem(id: string) {
-	const next = new Set(selected);
-	if (next.has(id)) {
-		next.delete(id);
-	} else {
-		next.add(id);
-	}
-	selected = next;
-}
+// F-12: the selection authority for this list (feature-owned, keys only).
+const selection = createSelection<string>();
+const ids = people.map((p) => p.id);
 
 function clearSelection() {
-	selected = new Set();
+	selection.clear();
 }
 
 const actions: SelectionBarAction[] = [
@@ -68,14 +51,6 @@ const actions: SelectionBarAction[] = [
 		},
 	},
 ];
-
-let headerCheckbox: HTMLInputElement | undefined = $state();
-
-$effect(() => {
-	if (headerCheckbox) {
-		headerCheckbox.indeterminate = someSelected;
-	}
-});
 </script>
 
 <section id="menu-selection-bar" class="section">
@@ -92,37 +67,34 @@ $effect(() => {
 		>
 			<div class="selection-list">
 				<div class="selection-header">
-					<label class="checkbox-label">
-						<input
-							type="checkbox"
-							checked={allSelected}
-							bind:this={headerCheckbox}
-							onchange={toggleAll}
-						/>
-						<span class="text-fluid-sm font-medium text-muted">Select All</span>
-					</label>
+					<Checkbox
+						label="Select All"
+						checked={selection.allOf(ids)}
+						indeterminate={selection.someOf(ids)}
+						onchange={() => selection.toggleAll(ids)}
+					/>
 				</div>
 
 				{#each people as person (person.id)}
-					{@const isSelected = selected.has(person.id)}
-					<label class="selection-row" class:row-selected={isSelected}>
-						<input
-							type="checkbox"
+					{@const isSelected = selection.has(person.id)}
+					<div class="selection-row" class:row-selected={isSelected}>
+						<Checkbox
 							checked={isSelected}
-							onchange={() => toggleItem(person.id)}
+							aria-label="Select {person.name}"
+							onchange={() => selection.toggle(person.id)}
 						/>
 						<div class="selection-row-content">
 							<span class="selection-row-name">{person.name}</span>
 							<span class="selection-row-email">{person.email}</span>
 						</div>
-					</label>
+					</div>
 				{/each}
 			</div>
 		</DemoCard>
 	</div>
 </section>
 
-<SelectionBar count={selected.size} {actions} onClear={clearSelection} />
+<SelectionBar count={selection.size} {actions} onClear={clearSelection} />
 
 <style>
 	.section {
@@ -162,13 +134,6 @@ $effect(() => {
 		padding: var(--spacing-2) var(--spacing-3);
 		background: var(--color-subtle);
 		border-bottom: 1px solid var(--color-border);
-	}
-
-	.checkbox-label {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-3);
-		cursor: pointer;
 	}
 
 	.selection-row {

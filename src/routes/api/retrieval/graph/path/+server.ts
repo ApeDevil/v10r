@@ -1,10 +1,11 @@
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { Neo4jError, safeGraphMessage } from '#lib/server/graph/errors.ts';
-import { findShortestPath } from '#lib/server/graph/retrieval/queries.ts';
 import { READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW } from '#lib/server/http/config.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
 import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
+import { readEntityPath } from '#lib/server/retrieval/graph-views.ts';
 import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:retrieval:graph:path', READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW);
@@ -32,7 +33,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	const maxHops = maxHopsParam ? Math.min(Math.max(parseInt(maxHopsParam, 10) || 4, 1), 6) : 4;
 
 	try {
-		const path = await findShortestPath(fromId, toId, [user.id, SYSTEM_DOCS_USER_ID], maxHops);
+		const path = await readEntityPath(fromId, toId, [user.id, SYSTEM_DOCS_USER_ID], maxHops);
 		if (!path) {
 			return apiError(404, 'path_not_found', `No path found within ${maxHops} hops.`);
 		}
@@ -43,7 +44,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 			// property names). Mirrors safeDbMessage() on the Postgres path.
 			return apiError(err.toStatus(), 'graph_error', safeGraphMessage(err.kind));
 		}
-		console.error('[api:retrieval:graph:path] Error:', err instanceof Error ? err.message : err);
+		console.error(`[api:retrieval:graph:path] failed ${describeFailure(err)}`);
 		return apiError(500, 'path_failed', 'Failed to find path.');
 	}
 };

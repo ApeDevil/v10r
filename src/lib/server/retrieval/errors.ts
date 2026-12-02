@@ -1,7 +1,11 @@
 import { ServerError } from '#lib/server/errors/index.ts';
 
-/** The two failures the pipeline raises: the embedding provider, and an ingest that cannot proceed. */
-export type RetrievalErrorKind = 'embedding' | 'ingestion';
+/**
+ * The failures the pipeline raises: the embedding provider, an ingest that cannot proceed, and
+ * an ingest overtaken by its own retirement (`withdrawn`: the source was withdrawn or the
+ * document retired mid-flight, so the copy was retired instead of published).
+ */
+export type RetrievalErrorKind = 'embedding' | 'ingestion' | 'withdrawn';
 
 export class RetrievalError extends ServerError {
 	constructor(
@@ -28,5 +32,7 @@ export function retrievalErrorToStatus(kind: RetrievalErrorKind): number {
 			return 502;
 		case 'ingestion':
 			return 422;
+		case 'withdrawn':
+			return 409;
 	}
 }

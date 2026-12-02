@@ -1,18 +1,24 @@
 ---
-title: "Critical rendering path (the LCP element paints from the document)"
+title: "Critical rendering path"
 description: "What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic…"
 category: "Runtime Velocity"
 ---
 
-# Critical rendering path (the LCP element paints from the document)
+# Critical rendering path
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** implemented · **Risk:** low — rendering only; the cost is document weight on one page
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented · 0/3 invariants verified · **Risk:** low — rendering only; the cost is document weight on one page
 
 What the first viewport needs paints from the server HTML and its render-blocking CSS: no hydration gate on visible content, and a late-discovered LCP graphic inlined server-side once, with a hashed CSS-mask fallback for client navigation.
 
 **When to use:** Use when lab or field data shows LCP landing with hydration or the load event — the LCP element is hidden until JavaScript runs, or is an image found only after CSS and layout.
+
+**Capabilities:** largest contentful paint · server-side rendering · progressive enhancement · resource discovery
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=critical-rendering-path)
 
 ## Avoid when
 
@@ -36,9 +42,9 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 ## Invariants
 
-- Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
-- A preload is a measurement, not a default; it ships only when the lab shows the resource finishing earlier and first paint not getting later.
-- An inlined asset ships once: a server-only value, never also in the client bundle.
+- `first-viewport-no-js` [not verified] Content in the first viewport is visible without JavaScript — an entrance animation runs as CSS from first paint, never behind a hydration $effect.
+- `preload-is-measured` [not verified] A preload is a measurement, not a default; it ships only when the lab shows the resource finishing earlier and first paint not getting later.
+- `inlined-asset-ships-once` [not verified] An inlined asset ships once: a server-only value, never also in the client bundle.
 
 ## Emulation notes
 
@@ -46,6 +52,17 @@ What the first viewport needs paints from the server HTML and its render-blockin
 - {@html} hydration decides the trick: for a non-empty client value that differs from the server's, Svelte keeps the server nodes (warning hydration_html_changed, suppressed in place); an EMPTY client value discards them. Give the client a one-element placeholder, never ''.
 - Inlining on both sides ships the string twice (+42 KB gz of JavaScript in v10r's case). Branch on import.meta.env.SSR so the client build tree-shakes the markup out.
 - Measured in the lab only (Slow 4G, 4x CPU, n=5): mobile home LCP 4,276 -> 1,624 ms, reproduced 4,344 -> 1,632; desktop at parity. The document grew 8 -> 50 KB, and doc_html_kb cannot see it because it measures prerendered pages only. Confirm in field data before calling it a win.
+
+## Relationships
+
+**Applies (principles to review the work against)**
+
+- [Design philosophy & three-tier theming](/docs/pattern-library/design-philosophy) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
+
+**Assumes (platform conventions in scope)**
+
+- [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
+
 
 ---
 

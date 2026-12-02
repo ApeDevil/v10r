@@ -1,5 +1,5 @@
 <script lang="ts">
-import { DropdownMenu } from '#lib/components/index.ts';
+import { DropdownMenu, SplitButton } from '#lib/components/index.ts';
 import { DemoCard } from '../../components/_components';
 
 function noop() {}
@@ -49,23 +49,16 @@ function noop() {}
 			description="Primary action with secondary dropdown. Use when: there is one primary action and several alternatives."
 		>
 			<div class="split-btn-group">
-				<button class="split-primary" onclick={noop}>
-					Save
-				</button>
-				<DropdownMenu
+				<SplitButton
+					onclick={noop}
 					items={[
 						{ label: 'Save as Draft', icon: 'i-lucide-file-edit' },
 						{ label: 'Save & Close', icon: 'i-lucide-check-circle' },
 						{ label: 'Save as Template', icon: 'i-lucide-layout-template' },
 					]}
-					align="end"
 				>
-					{#snippet trigger({ props })}
-						<button {...props} class="split-trigger">
-							<span class="i-lucide-chevron-down h-4 w-4" ></span>
-						</button>
-					{/snippet}
-				</DropdownMenu>
+					Save
+				</SplitButton>
 			</div>
 		</DemoCard>
 
@@ -187,39 +180,11 @@ function noop() {}
 		align-items: stretch;
 	}
 
-	.split-primary,
-	.split-trigger {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		border: none;
-		cursor: pointer;
-		font-weight: 500;
+	/* The demo keeps its primary-coloured surface over the composite's default. */
+	.demos .split-btn-group :global(.split-button) {
 		font-size: var(--text-fluid-sm);
 		color: var(--color-on-primary);
 		background: var(--color-primary);
-	}
-
-	.split-primary {
-		padding: var(--spacing-2) var(--spacing-4);
-		border-radius: var(--radius-md) 0 0 var(--radius-md);
-	}
-
-	.split-trigger {
-		padding: var(--spacing-2) var(--spacing-2);
-		border-radius: 0 var(--radius-md) var(--radius-md) 0;
-		border-left: 1px solid color-mix(in srgb, var(--color-on-primary-container) 20%, transparent);
-	}
-
-	.split-primary:hover,
-	.split-trigger:hover {
-		background: color-mix(in srgb, var(--color-primary) 85%, black);
-	}
-
-	.split-primary:focus-visible,
-	.split-trigger:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
 	}
 
 	/* Hover list */

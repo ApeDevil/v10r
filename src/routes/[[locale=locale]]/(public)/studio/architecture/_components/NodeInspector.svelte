@@ -8,7 +8,7 @@ import {
 	PLACEMENT_LABELS,
 	type Placement,
 } from '#patterns/architecture-engineering/index.ts';
-import { useArchitectureStudio } from '../_state/architecture-studio.svelte.ts';
+import { useArchitectureStudio } from '../_state/architecture-studio.state.svelte.ts';
 import { humanize } from './humanize.ts';
 import PatternLinks from './PatternLinks.svelte';
 

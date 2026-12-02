@@ -1,14 +1,20 @@
-# AI eval regression suite (golden set, deterministic graders over the turn trace, floor ratchet)
+# AI eval regression suite
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** AI · **Tier:** deep · **Maturity:** proven (verified 2026-10-23 @ cf85a2c-dirty) · **Risk:** low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 4 partial · **Risk:** low — the suite is advisory until the floor is raised; a flaky phrase check shows as a named failing fact, not a vague score
 
 A committed golden set of questions, each with the facts its recorded turn must show — citations surfaced not recalled, the right tool called, no forbidden tool, an approval stop, no invented command — graded by pure functions over the turn trace, with a pass-rate floor that only rises; live runs go through the app's own routes against a local dev server.
 
 **When to use:** Use when prompts, retrieval, tools or models change often and unit tests mock the model, so quality regressions would ship unnoticed.
 
-**Requires:** ai-provider, postgres
+**Capabilities:** ai evals · golden set · regression testing · deterministic grading · quality ratchet
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=ai-eval-regression-suite)
+
+**Needs:** required llm-provider, relational-db (via turn-trace)
 
 ## Avoid when
 
@@ -33,18 +39,22 @@ A committed golden set of questions, each with the facts its recorded turn must 
 - `src/lib/server/ai/eval/golden-cases.json` — The golden set ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/golden-cases.json) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/golden-cases.json))
 - `scripts/ai/eval.ts` — bun run ai:eval [--check] ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/ai/eval.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/ai/eval.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/ai/eval/graders.test.ts` — Graders over the committed turn fixtures and synthetic failures; scorecard and floor ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
-- `src/lib/server/ai/eval/golden-cases.test.ts` — Schema, unique ids, tools exist on the case's surface ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/golden-cases.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/golden-cases.test.ts))
-- `src/lib/server/ai/eval/run-eval.test.ts` — The runner against a stand-in HTTP server: cookie, CSRF header, envelopes, failed cases ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/eval/graders.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers deterministic-checks (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
+- unit-test `src/lib/server/ai/eval/graders.test.ts` (1 selected test group) — partially verifies (passed, current) · covers floor-never-lowers (partly), unobtainable-case-fails (partly), deterministic-checks (partly) · claims: A case passes only when every expectation passes, and the scorecard records provider/model pairs from the trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/graders.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/graders.test.ts))
+- unit-test `src/lib/server/ai/eval/golden-cases.test.ts` — partially verifies (passed, current) · covers tools-on-surface (partly), floor-never-lowers (partly) · claims: The golden set parses with unique ids, follow-ups appear only on chatbot cases, and repeat-press expectations require a resend. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/golden-cases.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/golden-cases.test.ts))
+- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — partially verifies (passed, current) · covers unobtainable-case-fails (partly) · claims: Against a stand-in HTTP server, the runner posts to the surface endpoint with the session cookie and CSRF header and grades the recorded trace. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
+- unit-test `src/lib/server/ai/eval/run-eval.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A scripted follow-up presses the Button the thread shows, grades each turn on its own, and resends the identical press body to grade the refusal. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/eval/run-eval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/eval/run-eval.test.ts))
 
 ## Invariants
 
-- Every expectation is a deterministic check over the recorded turn; no model grades a model.
-- A case names only tools that exist on its surface.
-- A run passes only at or above the committed floor, and the floor never moves down.
-- A case whose turn cannot be obtained fails with its reason and the run continues.
+- `deterministic-checks` [partially verified] Every expectation is a deterministic check over the recorded turn; no model grades a model.
+- `tools-on-surface` [partially verified] A case names only tools that exist on its surface.
+- `floor-never-lowers` [partially verified] A run passes only at or above the committed floor, and the floor never moves down.
+- `unobtainable-case-fails` [partially verified] A case whose turn cannot be obtained fails with its reason and the run continues.
 
 ## Emulation notes
 
@@ -52,10 +62,20 @@ A committed golden set of questions, each with the facts its recorded turn must 
 - Run evals through the app's real endpoints as a signed-in user, so the graded turn is exactly what a user's turn records.
 - Start the floor at the first honest run and log every raise; a floor set by hope fails the first time and gets ignored.
 
-## Depends on
+## Relationships
 
-- [Turn trace (recorded account of every AI turn) + turn graph](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-turn-trace.md)
-- [Performance budget and ratchet (targets aspire, ceilings hold)](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/performance-budget-ratchet.md)
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Turn trace and turn graph](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/turn-trace.md) — Every expectation is a deterministic check over a recorded turn trace.
+
+**References (context only, never a step)**
+
+- [Performance budget and ratchet](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/performance-budget-ratchet.md) — Its pass-rate floor follows the same only-tighten discipline as a budget ratchet; neither needs the other.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
 
 ---
 

@@ -33,7 +33,10 @@ const WRITES_PARENT_FK =
  * Files reviewed as not needing the check, with the reason.
  * `updatePostMetadata`/`updateAssetMetadata` DO call it — they are not here.
  */
-const ALLOWLIST: Record<string, string> = {};
+const ALLOWLIST: Record<string, string> = {
+	'privacy/mutations.ts':
+		'Erasure only clears placements (`folderId: null`) before the folders cascade; it never writes a caller-supplied destination.',
+};
 
 function candidateFiles(): string[] {
 	return (readdirSync(SRC, { recursive: true }) as string[]).filter(

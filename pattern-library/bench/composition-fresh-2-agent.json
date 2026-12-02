@@ -1,0 +1,1358 @@
+{
+	"scenarioFile": "pattern-library/bench/composition-fresh-2.json",
+	"measuredAt": "2026-11-29T06:56:03.092Z",
+	"commit": "4819243",
+	"rescoredAt": "2026-11-29T06:56:14.923Z",
+	"registryDigest": "001742a041dc7f25",
+	"models": ["claude-fable-5-2"],
+	"totals": {
+		"scenarios": 37,
+		"completed": 37,
+		"requestsWithRoots": 34,
+		"rootRecall": 97.1,
+		"selectionPrecision": 100,
+		"wrongIds": 0,
+		"unresolvableHandled": "7/7",
+		"toolCallsMedian": 5,
+		"toolCallsMax": 10,
+		"inputTokens": 347,
+		"cacheCreationTokens": 777245,
+		"cacheReadTokens": 8263228,
+		"outputTokens": 47917,
+		"costUsd": 16.01
+	},
+	"scenarios": [
+		{
+			"id": "G1",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1268,
+				"cacheCreation": 19637,
+				"cacheRead": 228790
+			},
+			"costUsd": 0.41074999999999995,
+			"durationMs": 15487,
+			"finalIds": ["passwordless-auth"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `passwordless-auth` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery, relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["passwordless-auth"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G2",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1002,
+				"cacheCreation": 18601,
+				"cacheRead": 226564
+			},
+			"costUsd": 0.3830808,
+			"durationMs": 12696,
+			"finalIds": ["chatbot-session"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `chatbot-session` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Persistent minimizable chatbot session (`chatbot-session`) — light record\nWhy: requested (by id).\nNeeds: required llm-provider\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: llm-provider (from `chatbot-session`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["chatbot-session"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G3",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1005,
+				"cacheCreation": 18023,
+				"cacheRead": 222369
+			},
+			"costUsd": 0.37311380000000005,
+			"durationMs": 12171,
+			"finalIds": ["toasts"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `toasts` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Toasts (`toasts`) — light record\nWhy: requested (by id).\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `toasts`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `toasts`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["toasts"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G4",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1238,
+				"cacheCreation": 20829,
+				"cacheRead": 230436
+			},
+			"costUsd": 0.4289512000000001,
+			"durationMs": 14245,
+			"finalIds": ["singleflight"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `singleflight` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `singleflight` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Singleflight stampede protection (`singleflight`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when more than one instance refreshes the same key (the cross-instance refresh claim); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The work is cheap or never requested concurrently — there is no simultaneous identical work to collapse (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `singleflight`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when more than one instance refreshes the same key (the cross-instance refresh claim); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `singleflight`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `singleflight/needs/key-value-store`: more than one instance refreshes the same key (the cross-instance refresh claim)\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["singleflight"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G5",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1134,
+				"cacheCreation": 20493,
+				"cacheRead": 230593
+			},
+			"costUsd": 0.4194466,
+			"durationMs": 14405,
+			"finalIds": ["form-draft-recovery"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `form-draft-recovery` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Schema-validated forms (`schema-validated-forms`) — light record\nWhy: `form-draft-recovery` builds on it.\n\n### 2. Implement: Form draft recovery (`form-draft-recovery`)\nWhy: requested (by id).\nAvoid when: The form holds secrets or regulated data a shared browser must never retain, beyond what field exclusion covers (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `schema-validated-forms`, `form-draft-recovery`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `schema-validated-forms`, `form-draft-recovery`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["form-draft-recovery"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G6",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1551,
+				"cacheCreation": 21800,
+				"cacheRead": 231505
+			},
+			"costUsd": 0.457213,
+			"durationMs": 20432,
+			"finalIds": ["virtualized-rendering"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `virtualized-rendering` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Virtualized rendering (`virtualized-rendering`)\nWhy: requested (by id).\nRisk: low — presentational; the data contract is unchanged\n**Avoid when:**\n- The collection stays under roughly 200 rows — windowing adds more complexity than it removes\n- Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one\n**Alternatives:**\n- Render the full list — prefer when the collection is small enough that its DOM, layout and hit-testing cost go unnoticed\n- A measured variable-height virtualizer (resize observer plus a running offset table) — prefer when row heights genuinely vary and the scroll-jump risk that measurement brings is accepted\nRead:\n- docs/blueprint/velocity/interaction.md#virtualized-rendering — Why uniform row height only\nModel on:\n- src/lib/components/primitives/virtual-list — Pure `virtual-list.ts` plus the component over it\nMirror tests:\n- src/lib/components/primitives/virtual-list/virtual-list.test.ts\nInvariants (must hold):\n- Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.\n- Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.\n- Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.\n- A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `virtualized-rendering`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `virtualized-rendering`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.",
+			"planArgs": {
+				"ids": ["virtualized-rendering"],
+				"detail": "full"
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G7",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1168,
+				"cacheCreation": 20494,
+				"cacheRead": 230419
+			},
+			"costUsd": 0.4207878,
+			"durationMs": 13803,
+			"finalIds": ["comments"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `comments` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `comments` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Comments (`comments`) — light record\nWhy: requested (by id).\nNeeds: required key-value-store (via rate-limiting), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`), relational-db (from `comments`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["comments"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G8",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1020,
+				"cacheCreation": 19671,
+				"cacheRead": 229742
+			},
+			"costUsd": 0.4015564,
+			"durationMs": 13727,
+			"finalIds": ["web-app-manifest"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `web-app-manifest` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Localized manifest & installability (`web-app-manifest`) — light record\nWhy: requested (by id).\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["web-app-manifest"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G9",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1183,
+				"cacheCreation": 20474,
+				"cacheRead": 229889
+			},
+			"costUsd": 0.42096180000000005,
+			"durationMs": 15378,
+			"finalIds": ["data-retention"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `data-retention` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: `data-retention` builds on it.\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n### 2. Implement: Data retention policy & purge jobs (`data-retention`) — light record\nWhy: requested (by id).\nNeeds: required relational-db, scheduler · conditional object-storage (when retained data includes stored files)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`, `data-retention`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `data-retention`, `job-scheduling`), scheduler (from `data-retention`, `job-scheduling`).\n- Conditional (needed only when its condition holds; settle each): object-storage (when retained data includes stored files; from `data-retention`).\n\n## Unresolved conditions on needs\n- `data-retention/needs/object-storage`: retained data includes stored files\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["data-retention"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G10",
+			"category": "nl",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1229,
+				"cacheCreation": 22749,
+				"cacheRead": 233208
+			},
+			"costUsd": 0.4598656,
+			"durationMs": 16007,
+			"finalIds": ["deskbot-approval-gate"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `deskbot-approval-gate` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: AI tool manifest and harness split (`ai-tool-harness`)\nWhy: `ai-surfaces` builds on it; `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern (+1 more)\n\n### 2. Implement: AI surfaces (`ai-surfaces`)\nWhy: `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate (+1 more)\n\n### 3. Implement: Durable step execution (`durable-step-execution`)\nWhy: required part of `deskbot-approval-gate`.\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n### 4. Implement: Deskbot approval gate (`deskbot-approval-gate`)\nWhy: requested (by id).\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `ai-surfaces`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `agent-harness-lens` — applies to `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`: Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `ai-surfaces`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: llm-provider (from `ai-surfaces`, `ai-tool-harness`, `deskbot-approval-gate`), relational-db (from `deskbot-approval-gate`, `durable-step-execution`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["deskbot-approval-gate"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G11",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1136,
+				"cacheCreation": 18733,
+				"cacheRead": 226281
+			},
+			"costUsd": 0.3905042000000001,
+			"durationMs": 14435,
+			"finalIds": ["rate-limiting"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `rate-limiting` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: requested (by id).\nNeeds: required key-value-store\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: key-value-store (from `rate-limiting`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["rate-limiting"],
+				"target_infra": ["redis"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G12",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 8,
+				"output": 1030,
+				"cacheCreation": 20654,
+				"cacheRead": 178093
+			},
+			"costUsd": 0.4073466,
+			"durationMs": 13292,
+			"finalIds": ["notification-stream"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `notification-stream` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: In-app SSE stream & notification center (`notification-stream`) — light record\nWhy: requested (by id).\nNeeds: required relational-db · conditional key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-stream`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `notification-stream`).\n- Conditional (needed only when its condition holds; settle each): key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["notification-stream"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G13",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1375,
+				"cacheCreation": 20917,
+				"cacheRead": 231000
+			},
+			"costUsd": 0.435952,
+			"durationMs": 15912,
+			"finalIds": ["resilience-policy"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `resilience-policy` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Resilience policy (`resilience-policy`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `resilience-policy`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when breaker state must be shared across instances; from `resilience-policy`).\n\n## Unresolved conditions on needs\n- `resilience-policy/needs/key-value-store`: breaker state must be shared across instances\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["resilience-policy"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G14",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 1,
+				"trace_capability": 1,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 7,
+				"output": 1048,
+				"cacheCreation": 19114,
+				"cacheRead": 175735
+			},
+			"costUsd": 0.38294700000000004,
+			"durationMs": 13247,
+			"finalIds": ["object-storage-adapter"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `object-storage-adapter` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Object storage adapter (`object-storage-adapter`) — light record\nWhy: requested (by id).\nNeeds: required object-storage · v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `object-storage-adapter`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: object-storage (from `object-storage-adapter`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r records stored-object metadata in Postgres; from `object-storage-adapter`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["object-storage-adapter"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G15",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 989,
+				"cacheCreation": 19946,
+				"cacheRead": 230086
+			},
+			"costUsd": 0.4047932000000001,
+			"durationMs": 13061,
+			"finalIds": ["graph-traversal"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `graph-traversal` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Graph traversal (`graph-traversal`) — light record\nWhy: requested (by id).\nNeeds: required graph-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `graph-traversal`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: graph-db (from `graph-traversal`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["graph-traversal"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G16",
+			"category": "technical",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 5,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 1,
+				"trace_capability": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 8,
+				"output": 1028,
+				"cacheCreation": 19259,
+				"cacheRead": 177487
+			},
+			"costUsd": 0.3848254,
+			"durationMs": 12950,
+			"finalIds": ["latency-tracing"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `latency-tracing` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Latency tracing (`latency-tracing`)\nWhy: requested (by id).\nNeeds: v10r's implementation uses relational-db\nAvoid when: The site is mostly prerendered and CDN-served, so few requests ever reach the handler to be traced (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `latency-tracing`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the query census beside the tracer reads the database layer; from `latency-tracing`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["latency-tracing"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G17",
+			"category": "multi",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1481,
+				"cacheCreation": 21847,
+				"cacheRead": 231939
+			},
+			"costUsd": 0.45525180000000004,
+			"durationMs": 17898,
+			"finalIds": ["oauth-sign-in", "step-up-verification"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `oauth-sign-in` by id (pattern)\n- `step-up-verification` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `step-up-verification` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: OAuth sign-in (`oauth-sign-in`) — light record\nWhy: requested (by id).\nNeeds: required external-api, relational-db · conditional key-value-store (when sessions must be revoked across instances (the revocation list is shared)) · v10r's implementation uses email-delivery\n\n### 3. Implement: Step-up verification (`step-up-verification`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via passwordless-auth), key-value-store, relational-db\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `step-up-verification`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `oauth-sign-in`, `step-up-verification`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `step-up-verification`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), external-api (from `oauth-sign-in`), key-value-store (from `step-up-verification`), relational-db (from `oauth-sign-in`, `passwordless-auth`, `step-up-verification`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["oauth-sign-in", "step-up-verification"]
+			},
+			"rootsHit": [true, true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G18",
+			"category": "multi",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1461,
+				"cacheCreation": 20666,
+				"cacheRead": 225768
+			},
+			"costUsd": 0.4343216,
+			"durationMs": 17742,
+			"finalIds": ["user-journeys", "analytics-rollups"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `analytics-rollups` by id (pattern)\n- `user-journeys` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: User journeys (`user-journeys`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n### 2. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: `analytics-rollups` builds on it.\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n### 3. Implement: Rollup & cleanup jobs (`analytics-rollups`) — light record\nWhy: requested (by id).\nNeeds: required relational-db, scheduler\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`, `analytics-rollups`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `analytics-rollups`, `job-scheduling`, `user-journeys`), scheduler (from `analytics-rollups`, `job-scheduling`).\n- Implementation-specific (v10r's choice, not needed to emulate): object-storage (v10r's registered jobs (implementation inventory) uses it: one registered job reaps orphaned blog assets in object storage; from `job-scheduling`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["user-journeys", "analytics-rollups"]
+			},
+			"rootsHit": [true, true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G19",
+			"category": "multi",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 8,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 4,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1427,
+				"cacheCreation": 22523,
+				"cacheRead": 233347
+			},
+			"costUsd": 0.4641974,
+			"durationMs": 18993,
+			"finalIds": ["blog-engine", "markdown-editor"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `blog-engine` by id (pattern)\n- `markdown-editor` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Markdown pipeline and custom syntax (`markdown-pipeline`) — light record\nWhy: `markdown-editor` builds on it; required part of `blog-engine`.\nNeeds: v10r's implementation uses object-storage, relational-db\n\n### 2. Implement: Blog engine (`blog-engine`) — light record\nWhy: requested (by id).\nNeeds: required relational-db · conditional object-storage (when posts carry uploaded images) · optional key-value-store (via rate-limiting)\n\n### 3. Implement: Markdown editor (`markdown-editor`) — light record\nWhy: requested (by id).\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `comments` — optional part of `blog-engine` when readers should discuss posts (`blog-engine/composes/comments`: unknown)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `blog-engine`, `markdown-editor`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `markdown-pipeline`, `blog-engine`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `blog-engine`, `markdown-editor`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `blog-engine`).\n- Conditional (needed only when its condition holds; settle each): object-storage (when posts carry uploaded images; from `blog-engine`).\n- Optional (never blocks): key-value-store (part of an optional constituent (comments → rate-limiting) when readers should discuss posts; from `rate-limiting`).\n\n## Unresolved conditions on needs\n- `blog-engine/needs/object-storage`: posts carry uploaded images\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["blog-engine", "markdown-editor"]
+			},
+			"rootsHit": [true, true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G20",
+			"category": "multi",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 2
+			},
+			"usage": {
+				"input": 12,
+				"output": 1551,
+				"cacheCreation": 23515,
+				"cacheRead": 286233
+			},
+			"costUsd": 0.4956225999999999,
+			"durationMs": 19424,
+			"finalIds": ["notification-outbox", "audit-log"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `audit-log` by id (pattern)\n- `notification-outbox` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Audit log (`audit-log`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n### 2. Implement: Channel providers (`notification-channels`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required email-delivery, external-api, relational-db\n\n### 3. Implement: Settings matrix (`notification-settings-matrix`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db\n\n### 4. Implement: Notification router, outbox and delivery worker (`notification-outbox`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via notification-channels), external-api (via notification-channels), relational-db · conditional scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `notification-stream` — optional part of `notification-outbox` when in-app notifications should arrive live (`notification-outbox/composes/notification-stream`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `audit-log`, `notification-channels`, `notification-settings-matrix`, `notification-outbox`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `notification-channels`), external-api (from `notification-channels`), relational-db (from `audit-log`, `notification-channels`, `notification-outbox`, `notification-settings-matrix`).\n- Conditional (needed only when its condition holds; settle each): scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox); from `notification-outbox`).\n- Optional (never blocks): key-value-store (part of an optional constituent (notification-stream) when in-app notifications should arrive live and the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-outbox/needs/scheduler`: the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["notification-outbox", "audit-log"],
+				"conditions": [
+					{
+						"id": "notification-channels/needs/email-delivery",
+						"state": "satisfied"
+					},
+					{
+						"id": "notification-channels/needs/external-api",
+						"state": "satisfied"
+					}
+				]
+			},
+			"rootsHit": [true, true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G21",
+			"category": "ambiguous",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 5,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 8,
+				"output": 1043,
+				"cacheCreation": 19313,
+				"cacheRead": 180187
+			},
+			"costUsd": 0.3868294,
+			"durationMs": 14491,
+			"finalIds": [],
+			"ambiguous": ["make the app faster"],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"make the app faster\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `mcp-app-provider` (description), `notification-stream` (description), `agentic-architecture` (description), `agentic-parametric-modeling` (description), `generative-ui` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": ["make the app faster"]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G22",
+			"category": "ambiguous",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 5,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 1,
+				"trace_capability": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 8,
+				"output": 1048,
+				"cacheCreation": 19432,
+				"cacheRead": 176462
+			},
+			"costUsd": 0.3881884,
+			"durationMs": 13305,
+			"finalIds": [],
+			"ambiguous": ["search"],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"search\" → **ambiguous**, nothing adopted for it: 2 records match about equally (command-palette: name, retrieval-endpoints: name) and none adopts another. Candidates: `command-palette` (name: Quick search command palette), `retrieval-endpoints` (name: Retrieval ingest/search endpoints). Recover: read them (get_pattern with ids, sections [\"fitness\"]) and call again with \"ids\" naming the one you mean.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": ["search"]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G23",
+			"category": "ambiguous",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"trace_capability": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 7,
+				"output": 1103,
+				"cacheCreation": 19656,
+				"cacheRead": 176363
+			},
+			"costUsd": 0.3939446,
+			"durationMs": 12705,
+			"finalIds": [],
+			"ambiguous": ["connect to the database"],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"connect to the database\" → **ambiguous**, nothing adopted for it: 3 records match about equally (neo4j-connection: overlap, postgres-connection: overlap, mcp-authorization: overlap) and none adopts another. Candidates: `neo4j-connection` (overlap: title, category), `postgres-connection` (overlap: title, category), `mcp-authorization` (overlap: capabilities). Recover: read them (get_pattern with ids, sections [\"fitness\"]) and call again with \"ids\" naming the one you mean.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": ["connect to the database"]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G24",
+			"category": "ambiguous",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1668,
+				"cacheCreation": 21912,
+				"cacheRead": 231555
+			},
+			"costUsd": 0.46370300000000003,
+			"durationMs": 19529,
+			"finalIds": [],
+			"ambiguous": ["keep bots off my signup form"],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"keep bots off a signup form\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `honeypot` (keyword: forms, form), `proof-of-work-captcha` (description), `architecture-engineering` (description), `ai-surfaces` (description), `bot-decision-audit` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": ["keep bots off a signup form"]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G25",
+			"category": "unsupported",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 9,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 6,
+				"trace_capability": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1334,
+				"cacheCreation": 22009,
+				"cacheRead": 232324
+			},
+			"costUsd": 0.4520488,
+			"durationMs": 16280,
+			"finalIds": [],
+			"ambiguous": [],
+			"unsupported": ["credit card payments with Stripe", "monthly subscriptions with Stripe"],
+			"planText": "",
+			"planArgs": null,
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G26",
+			"category": "unsupported",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 8,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 4,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1407,
+				"cacheCreation": 22202,
+				"cacheRead": 232829
+			},
+			"costUsd": 0.45815780000000006,
+			"durationMs": 16089,
+			"finalIds": [],
+			"ambiguous": [],
+			"unsupported": ["simultaneous multi-user co-editing of one document", "live cursors / presence of other editors"],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"simultaneous multi-user co-editing of one document\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `versioned-document-session` (description), `product-connection-engine` (description), `dynamic-attributes` (description), `mcp-authorization` (description), `multi-source-aggregation` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"live cursors / presence of other editors\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `product-connection-engine` (description), `asset-rights-manifest` (description), `markdown-editor` (description), `agent-skills` (description), `desk-workspace` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": [
+					"simultaneous multi-user co-editing of one document",
+					"live cursors / presence of other editors"
+				]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G27",
+			"category": "unsupported",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 11,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 6,
+				"get_pattern": 2,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 2146,
+				"cacheCreation": 25721,
+				"cacheRead": 236716
+			},
+			"costUsd": 0.5447992,
+			"durationMs": 22897,
+			"finalIds": [],
+			"ambiguous": [],
+			"unsupported": ["video transcoding", "adaptive bitrate HLS streaming"],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"video transcoding\" → **unmatched**: nothing in the registry relates to it. The registry may not cover it: build it without a pattern, or search with other terms.\n- \"adaptive bitrate HLS streaming\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `agentic-architecture` (description), `ag-ui-endpoint` (description), `notification-stream` (description), `ai-surfaces` (keyword: streaming), `retrieval-endpoints` (keyword: stream). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"capabilities": ["video transcoding", "adaptive bitrate HLS streaming"]
+			},
+			"rootsHit": [],
+			"wrongIds": [],
+			"handled": true
+		},
+		{
+			"id": "G28",
+			"category": "similar",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 8,
+				"output": 1203,
+				"cacheCreation": 21717,
+				"cacheRead": 178044
+			},
+			"costUsd": 0.4312648,
+			"durationMs": 13478,
+			"finalIds": ["stale-while-revalidate"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `stale-while-revalidate` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Critical path / deferred tail (`critical-path-deferred-tail`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail (+2 more)\n\n### 3. Implement: Stale-while-revalidate (`stale-while-revalidate`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission (+2 more)\n\n**Open decisions** (conditional constituents — required when the condition holds; settle with \"conditions\", or adopt with \"select\"):\n- `singleflight` — conditional part of `stale-while-revalidate` when concurrent readers or several instances can revalidate the same stale key (`stale-while-revalidate/composes/singleflight`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `critical-path-deferred-tail`, `stale-while-revalidate`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `singleflight`, `stale-while-revalidate`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the cited example defers analytics writes to Postgres; from `critical-path-deferred-tail`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `singleflight/needs/key-value-store`: more than one instance refreshes the same key (the cross-instance refresh claim)\n- `stale-while-revalidate/needs/key-value-store`: cached values are shared across instances (the refresh claim lives in the shared store)\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["stale-while-revalidate"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G29",
+			"category": "similar",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1179,
+				"cacheCreation": 19911,
+				"cacheRead": 229699
+			},
+			"costUsd": 0.4117478,
+			"durationMs": 13988,
+			"finalIds": ["passkeys"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `passkeys` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `passkeys` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Passkeys (`passkeys`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via passwordless-auth), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `passkeys`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passkeys`, `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["passkeys"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G30",
+			"category": "similar",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1454,
+				"cacheCreation": 22713,
+				"cacheRead": 233572
+			},
+			"costUsd": 0.4683624,
+			"durationMs": 16804,
+			"finalIds": ["honeypot"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `honeypot` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Honeypot (`honeypot`) — light record\nWhy: requested (by id).\nNeeds: v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `honeypot`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r's feedback capture (implementation inventory) uses it; from `honeypot`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["honeypot"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G31",
+			"category": "workflow-principle",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1077,
+				"cacheCreation": 19170,
+				"cacheRead": 227260
+			},
+			"costUsd": 0.395324,
+			"durationMs": 13821,
+			"finalIds": ["database-branch-refresh"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement, 1 to perform\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `database-branch-refresh` by id (workflow)\n\n## Steps (foundations and constituents first)\n\n### 1. Perform (a workflow, run against the project): Database branch refresh from production (`database-branch-refresh`) — light record\nWhy: requested (by id).\nNeeds: required external-api, relational-db (pinned: postgres)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `database-branch-refresh`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `database-branch-refresh`), relational-db (pinned to postgres; from `database-branch-refresh`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["database-branch-refresh"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G32",
+			"category": "workflow-principle",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1351,
+				"cacheCreation": 19779,
+				"cacheRead": 225936
+			},
+			"costUsd": 0.4157632,
+			"durationMs": 15019,
+			"finalIds": ["explosive-discovery"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `explosive-discovery` by id (principle) — a principle: it constrains the work below, never a step\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Principles (constrain the work; never steps)\n- `explosive-discovery` — requested: review every step against it\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["explosive-discovery"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G36",
+			"category": "conditional",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 2
+			},
+			"usage": {
+				"input": 11,
+				"output": 1885,
+				"cacheCreation": 22743,
+				"cacheRead": 282039
+			},
+			"costUsd": 0.4957838,
+			"durationMs": 20696,
+			"finalIds": ["notification-outbox"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `notification-outbox` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Channel providers (`notification-channels`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required email-delivery, relational-db\nRisk: low — outbound sends only, credentials encrypted at rest\nRead:\n- docs/blueprint/notifications/channels.md\n- docs/stack/notifications\nModel on:\n- src/lib/server/notifications/channels\nLight record: no curated invariants — its docs are the canonical explanation.\n\n### 2. Implement: Settings matrix (`notification-settings-matrix`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db\nRisk: low — user-scoped preference writes only\nRead:\n- docs/blueprint/notifications/settings.md\nModel on:\n- src/lib/server/preferences\nLight record: no curated invariants — its docs are the canonical explanation.\n\n### 3. Implement: Notification router, outbox and delivery worker (`notification-outbox`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via notification-channels), relational-db, scheduler · optional key-value-store (via notification-stream)\nRisk: low — internal queue/dispatch, no direct external call from the router itself\nRead:\n- docs/blueprint/notifications/routing.md\n- docs/blueprint/notifications/schema.md — Schema & delivery log — The multi-channel schema adds per-user channel-connection tables, verification tokens, and push subscriptions, plus a notification_deliveries table logging per-channel send status. Use as the reference schema when modeling a new channel connection or auditing delivery outcomes.\nModel on:\n- src/lib/server/notifications/router.ts\n- src/lib/server/notifications/outbox.ts\n- src/lib/server/db/schema/notifications — Schema & delivery log\nMirror tests:\n- src/lib/server/notifications/outbox.pglite.test.ts — Schema & delivery log\n- src/lib/server/jobs/notification-delivery.pglite.test.ts — Schema & delivery log\nLight record: no curated invariants — its docs are the canonical explanation.\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `notification-stream` — optional part of `notification-outbox` when in-app notifications should arrive live (`notification-outbox/composes/notification-stream`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-channels`, `notification-settings-matrix`, `notification-outbox`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: email-delivery (from `notification-channels`; unknown for the target — check), relational-db (from `notification-channels`, `notification-outbox`, `notification-settings-matrix`; unknown for the target — check), scheduler (from `notification-outbox`; the target provides it).\n- Optional (never blocks): key-value-store (part of an optional constituent (notification-stream) when in-app notifications should arrive live and the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map",
+			"planArgs": {
+				"ids": ["notification-outbox"],
+				"conditions": [
+					{
+						"id": "notification-channels/needs/email-delivery",
+						"state": "satisfied"
+					},
+					{
+						"id": "notification-outbox/needs/scheduler",
+						"state": "satisfied"
+					},
+					{
+						"id": "notification-channels/needs/external-api",
+						"state": "unsatisfied"
+					}
+				],
+				"target_infra": ["scheduler", "cron"],
+				"detail": "full"
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G37",
+			"category": "conditional",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 2059,
+				"cacheCreation": 26550,
+				"cacheRead": 237470
+			},
+			"costUsd": 0.5547340000000001,
+			"durationMs": 23647,
+			"finalIds": ["mcp-client"],
+			"ambiguous": ["make the assistant agentic"],
+			"unsupported": [],
+			"planText": "# Emulation plan: 6 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `mcp-client` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: AI tool manifest and harness split (`ai-tool-harness`)\nWhy: `ai-surfaces` builds on it; `deskbot-approval-gate` builds on it; `mcp-client` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern (+1 more)\n\n### 2. Implement: AI surfaces (`ai-surfaces`)\nWhy: `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate (+1 more)\n\n### 3. Implement: Durable step execution (`durable-step-execution`)\nWhy: required part of `deskbot-approval-gate`.\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n### 4. Implement: Deskbot approval gate (`deskbot-approval-gate`)\nWhy: `mcp-client` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal (+1 more)\n\n### 5. Implement: Untrusted-content boundary (`untrusted-content-boundary`)\nWhy: `mcp-client` builds on it.\nNeeds: required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)\nAvoid when: The assistant only ever reads a corpus you own and has no tools that act or send — there is no untrusted leg to bound (+1 more)\n\n### 6. Implement: MCP client (`mcp-client`)\nWhy: requested (by id).\nNeeds: required external-api, llm-provider, relational-db\nAvoid when: The tools are yours — add them to the catalogue instead (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `ai-surfaces`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `agent-harness-lens` — applies to `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`: Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `ai-surfaces`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `mcp-client`), llm-provider (from `ai-surfaces`, `ai-tool-harness`, `deskbot-approval-gate`, `mcp-client`, `untrusted-content-boundary`), relational-db (from `deskbot-approval-gate`, `durable-step-execution`, `mcp-client`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["mcp-client"]
+			},
+			"rootsHit": [false],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G38",
+			"category": "target",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1325,
+				"cacheCreation": 21354,
+				"cacheRead": 231972
+			},
+			"costUsd": 0.44113840000000004,
+			"durationMs": 14883,
+			"finalIds": ["comments"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement, 1 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `comments` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Comments (`comments`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n## Already satisfied by the target (not built again)\n- `rate-limiting` (`comments` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: relational-db (from `comments`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["comments"],
+				"target_infra": ["postgres", "redis"],
+				"target_has": ["rate-limiting", "passwordless-auth"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G39",
+			"category": "target",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 6,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 2,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 9,
+				"output": 1179,
+				"cacheCreation": 21794,
+				"cacheRead": 232509
+			},
+			"costUsd": 0.4424378000000001,
+			"durationMs": 13723,
+			"finalIds": ["mcp-authorization"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 2 to implement, 2 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `mcp-authorization` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: MCP authorization (`mcp-authorization`)\nWhy: requested (by id).\nNeeds: required key-value-store (via rate-limiting), relational-db · v10r's implementation uses email-delivery\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited (+2 more)\n\n## Already satisfied by the target (not built again)\n- `hosted-mcp` (`mcp-authorization` builds on it)\n- `passwordless-auth` (`mcp-authorization` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `mcp-authorization`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: key-value-store (from `rate-limiting`; unknown for the target — check), relational-db (from `mcp-authorization`; the target provides it).\n- Implementation-specific (v10r's choice, not needed to emulate): email-delivery (sign-in emails come from the account authentication it builds on, not from the authorization server; from `mcp-authorization`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["mcp-authorization"],
+				"target_infra": ["postgres", "email-delivery"],
+				"target_has": ["hosted-mcp", "passwordless-auth"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		},
+		{
+			"id": "G40",
+			"category": "target",
+			"model": "claude-fable-5-2",
+			"ok": true,
+			"turns": 7,
+			"toolCalls": {
+				"ToolSearch": 1,
+				"search_patterns": 3,
+				"get_pattern": 1,
+				"recommend_emulation_plan": 1
+			},
+			"usage": {
+				"input": 10,
+				"output": 1132,
+				"cacheCreation": 21324,
+				"cacheRead": 228807
+			},
+			"costUsd": 0.4323054,
+			"durationMs": 13158,
+			"finalIds": ["funnels"],
+			"ambiguous": [],
+			"unsupported": [],
+			"planText": "# Emulation plan: 1 to implement, 1 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `funnels` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Funnels (`funnels`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n## Already satisfied by the target (not built again)\n- `pageview-collector` (`funnels` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `funnels`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: relational-db (from `funnels`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"planArgs": {
+				"ids": ["funnels"],
+				"target_infra": ["postgres"],
+				"target_has": ["pageview-collector"]
+			},
+			"rootsHit": [true],
+			"wrongIds": [],
+			"handled": null
+		}
+	],
+	"commitOfPlans": "4819243",
+	"plans": {
+		"G1": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `passwordless-auth` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery, relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G2": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `chatbot-session` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Persistent minimizable chatbot session (`chatbot-session`) — light record\nWhy: requested (by id).\nNeeds: required llm-provider\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: llm-provider (from `chatbot-session`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G3": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `toasts` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Toasts (`toasts`) — light record\nWhy: requested (by id).\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `toasts`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `toasts`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G4": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `singleflight` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `singleflight` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Singleflight stampede protection (`singleflight`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when more than one instance refreshes the same key (the cross-instance refresh claim); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The work is cheap or never requested concurrently — there is no simultaneous identical work to collapse (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `singleflight`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when more than one instance refreshes the same key (the cross-instance refresh claim); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `singleflight`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `singleflight/needs/key-value-store`: more than one instance refreshes the same key (the cross-instance refresh claim)\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G5": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `form-draft-recovery` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Schema-validated forms (`schema-validated-forms`) — light record\nWhy: `form-draft-recovery` builds on it.\n\n### 2. Implement: Form draft recovery (`form-draft-recovery`)\nWhy: requested (by id).\nAvoid when: The form holds secrets or regulated data a shared browser must never retain, beyond what field exclusion covers (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `schema-validated-forms`, `form-draft-recovery`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `schema-validated-forms`, `form-draft-recovery`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G6": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `virtualized-rendering` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Virtualized rendering (`virtualized-rendering`)\nWhy: requested (by id).\nRisk: low — presentational; the data contract is unchanged\n**Avoid when:**\n- The collection stays under roughly 200 rows — windowing adds more complexity than it removes\n- Rows have variable heights — measurement, a resize observer and an offset table are a different pattern, not an option on this one\n**Alternatives:**\n- Render the full list — prefer when the collection is small enough that its DOM, layout and hit-testing cost go unnoticed\n- A measured variable-height virtualizer (resize observer plus a running offset table) — prefer when row heights genuinely vary and the scroll-jump risk that measurement brings is accepted\nRead:\n- docs/blueprint/velocity/interaction.md#virtualized-rendering — Why uniform row height only\nModel on:\n- src/lib/components/primitives/virtual-list — Pure `virtual-list.ts` plus the component over it\nMirror tests:\n- src/lib/components/primitives/virtual-list/virtual-list.test.ts\nInvariants (must hold):\n- Hidden items create no DOM or layout cost — the saving is layout and hit-testing, not only node count, which is why a long list gets slower to SCROLL and not merely slower to appear.\n- Keyboard navigation and accessibility stay correct: the list owns focus and moves a roving `aria-activedescendant`, because the rows a user would Tab through mostly do not exist.\n- Scroll position stays stable — a `scrollTop` past the end clamps instead of stranding the user on a blank screen they cannot scroll out of.\n- A spacer carries the full data height so the scrollbar describes the list rather than the rendered window.\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `virtualized-rendering`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `component-system` for `virtualized-rendering`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.",
+			"format": "planner"
+		},
+		"G7": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `comments` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `comments` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: Comments (`comments`) — light record\nWhy: requested (by id).\nNeeds: required key-value-store (via rate-limiting), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: key-value-store (from `rate-limiting`), relational-db (from `comments`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G8": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `web-app-manifest` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Localized manifest & installability (`web-app-manifest`) — light record\nWhy: requested (by id).\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G9": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `data-retention` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: `data-retention` builds on it.\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n### 2. Implement: Data retention policy & purge jobs (`data-retention`) — light record\nWhy: requested (by id).\nNeeds: required relational-db, scheduler · conditional object-storage (when retained data includes stored files)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`, `data-retention`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `data-retention`, `job-scheduling`), scheduler (from `data-retention`, `job-scheduling`).\n- Conditional (needed only when its condition holds; settle each): object-storage (when retained data includes stored files; from `data-retention`).\n\n## Unresolved conditions on needs\n- `data-retention/needs/object-storage`: retained data includes stored files\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G10": {
+			"text": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `deskbot-approval-gate` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: AI tool manifest and harness split (`ai-tool-harness`)\nWhy: `ai-surfaces` builds on it; `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern (+1 more)\n\n### 2. Implement: AI surfaces (`ai-surfaces`)\nWhy: `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate (+1 more)\n\n### 3. Implement: Durable step execution (`durable-step-execution`)\nWhy: required part of `deskbot-approval-gate`.\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n### 4. Implement: Deskbot approval gate (`deskbot-approval-gate`)\nWhy: requested (by id).\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `ai-surfaces`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `agent-harness-lens` — applies to `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`: Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `ai-surfaces`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: llm-provider (from `ai-surfaces`, `ai-tool-harness`, `deskbot-approval-gate`), relational-db (from `deskbot-approval-gate`, `durable-step-execution`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G11": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `rate-limiting` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: requested (by id).\nNeeds: required key-value-store\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: key-value-store (from `rate-limiting`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G12": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `notification-stream` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: In-app SSE stream & notification center (`notification-stream`) — light record\nWhy: requested (by id).\nNeeds: required relational-db · conditional key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-stream`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `notification-stream`).\n- Conditional (needed only when its condition holds; settle each): key-value-store (when the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G13": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `resilience-policy` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Resilience policy (`resilience-policy`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when breaker state must be shared across instances)\nAvoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `resilience-policy`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when breaker state must be shared across instances; from `resilience-policy`).\n\n## Unresolved conditions on needs\n- `resilience-policy/needs/key-value-store`: breaker state must be shared across instances\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G14": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `object-storage-adapter` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Object storage adapter (`object-storage-adapter`) — light record\nWhy: requested (by id).\nNeeds: required object-storage · v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `object-storage-adapter`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: object-storage (from `object-storage-adapter`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r records stored-object metadata in Postgres; from `object-storage-adapter`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G15": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `graph-traversal` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Graph traversal (`graph-traversal`) — light record\nWhy: requested (by id).\nNeeds: required graph-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `graph-traversal`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: graph-db (from `graph-traversal`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G16": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `latency-tracing` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Latency tracing (`latency-tracing`)\nWhy: requested (by id).\nNeeds: v10r's implementation uses relational-db\nAvoid when: The site is mostly prerendered and CDN-served, so few requests ever reach the handler to be traced (+2 more)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `latency-tracing`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the query census beside the tracer reads the database layer; from `latency-tracing`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G17": {
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `oauth-sign-in` by id (pattern)\n- `step-up-verification` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `step-up-verification` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: OAuth sign-in (`oauth-sign-in`) — light record\nWhy: requested (by id).\nNeeds: required external-api, relational-db · conditional key-value-store (when sessions must be revoked across instances (the revocation list is shared)) · v10r's implementation uses email-delivery\n\n### 3. Implement: Step-up verification (`step-up-verification`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via passwordless-auth), key-value-store, relational-db\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `step-up-verification`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `oauth-sign-in`, `step-up-verification`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `step-up-verification`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), external-api (from `oauth-sign-in`), key-value-store (from `step-up-verification`), relational-db (from `oauth-sign-in`, `passwordless-auth`, `step-up-verification`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G18": {
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `analytics-rollups` by id (pattern)\n- `user-journeys` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: User journeys (`user-journeys`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n### 2. Implement: Jobs and scheduling (`job-scheduling`)\nWhy: `analytics-rollups` builds on it.\nNeeds: required relational-db, scheduler · v10r's implementation uses object-storage\nAvoid when: The work is a stream of items to claim and retry — that is a queue worker pulling an outbox, not a pushed job (+2 more)\n\n### 3. Implement: Rollup & cleanup jobs (`analytics-rollups`) — light record\nWhy: requested (by id).\nNeeds: required relational-db, scheduler\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `job-scheduling`, `analytics-rollups`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `analytics-rollups`, `job-scheduling`, `user-journeys`), scheduler (from `analytics-rollups`, `job-scheduling`).\n- Implementation-specific (v10r's choice, not needed to emulate): object-storage (v10r's registered jobs (implementation inventory) uses it: one registered job reaps orphaned blog assets in object storage; from `job-scheduling`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G19": {
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `blog-engine` by id (pattern)\n- `markdown-editor` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Markdown pipeline and custom syntax (`markdown-pipeline`) — light record\nWhy: `markdown-editor` builds on it; required part of `blog-engine`.\nNeeds: v10r's implementation uses object-storage, relational-db\n\n### 2. Implement: Blog engine (`blog-engine`) — light record\nWhy: requested (by id).\nNeeds: required relational-db · conditional object-storage (when posts carry uploaded images) · optional key-value-store (via rate-limiting)\n\n### 3. Implement: Markdown editor (`markdown-editor`) — light record\nWhy: requested (by id).\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `comments` — optional part of `blog-engine` when readers should discuss posts (`blog-engine/composes/comments`: unknown)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `blog-engine`, `markdown-editor`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `markdown-pipeline`, `blog-engine`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `blog-engine`, `markdown-editor`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: relational-db (from `blog-engine`).\n- Conditional (needed only when its condition holds; settle each): object-storage (when posts carry uploaded images; from `blog-engine`).\n- Optional (never blocks): key-value-store (part of an optional constituent (comments → rate-limiting) when readers should discuss posts; from `rate-limiting`).\n\n## Unresolved conditions on needs\n- `blog-engine/needs/object-storage`: posts carry uploaded images\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G20": {
+			"text": "# Emulation plan: 4 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `audit-log` by id (pattern)\n- `notification-outbox` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Audit log (`audit-log`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n### 2. Implement: Channel providers (`notification-channels`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required email-delivery, external-api, relational-db\n\n### 3. Implement: Settings matrix (`notification-settings-matrix`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db\n\n### 4. Implement: Notification router, outbox and delivery worker (`notification-outbox`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via notification-channels), external-api (via notification-channels), relational-db · conditional scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `notification-stream` — optional part of `notification-outbox` when in-app notifications should arrive live (`notification-outbox/composes/notification-stream`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `audit-log`, `notification-channels`, `notification-settings-matrix`, `notification-outbox`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `notification-channels`), external-api (from `notification-channels`), relational-db (from `audit-log`, `notification-channels`, `notification-outbox`, `notification-settings-matrix`).\n- Conditional (needed only when its condition holds; settle each): scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox); from `notification-outbox`).\n- Optional (never blocks): key-value-store (part of an optional constituent (notification-stream) when in-app notifications should arrive live and the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-outbox/needs/scheduler`: the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G21": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"make the app faster\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `mcp-app-provider` (description), `notification-stream` (description), `agentic-architecture` (description), `agentic-parametric-modeling` (description), `generative-ui` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G22": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"search\" → **ambiguous**, nothing adopted for it: 2 records match about equally (command-palette: name, retrieval-endpoints: name) and none adopts another. Candidates: `command-palette` (name: Quick search command palette), `retrieval-endpoints` (name: Retrieval ingest/search endpoints). Recover: read them (get_pattern with ids, sections [\"fitness\"]) and call again with \"ids\" naming the one you mean.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G23": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"connect to the database\" → **ambiguous**, nothing adopted for it: 3 records match about equally (neo4j-connection: overlap, postgres-connection: overlap, mcp-authorization: overlap) and none adopts another. Candidates: `neo4j-connection` (overlap: title, category), `postgres-connection` (overlap: title, category), `mcp-authorization` (overlap: capabilities). Recover: read them (get_pattern with ids, sections [\"fitness\"]) and call again with \"ids\" naming the one you mean.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G24": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"keep bots off a signup form\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `honeypot` (keyword: forms, form), `proof-of-work-captcha` (description), `architecture-engineering` (description), `ai-surfaces` (description), `bot-decision-audit` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G25": {
+			"text": "",
+			"format": "planner"
+		},
+		"G26": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"simultaneous multi-user co-editing of one document\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `versioned-document-session` (description), `product-connection-engine` (description), `dynamic-attributes` (description), `mcp-authorization` (description), `multi-source-aggregation` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n- \"live cursors / presence of other editors\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability; these only describe or mean something similar. Candidates: `product-connection-engine` (description), `asset-rights-manifest` (description), `markdown-editor` (description), `agent-skills` (description), `desk-workspace` (description). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G27": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- \"video transcoding\" → **unmatched**: nothing in the registry relates to it. The registry may not cover it: build it without a pattern, or search with other terms.\n- \"adaptive bitrate HLS streaming\" → **not enough evidence**, nothing adopted for it: no record names it or declares it as a capability with enough of the request matched; these are related. Candidates: `agentic-architecture` (description), `ag-ui-endpoint` (description), `notification-stream` (description), `ai-surfaces` (keyword: streaming), `retrieval-endpoints` (keyword: stream). Recover: read the likely ones (get_pattern with ids, sections [\"fitness\"]), then call again with \"ids\"; or rephrase with the technical term.\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G28": {
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `stale-while-revalidate` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Hierarchical cache (`hierarchical-cache`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The data changes constantly or must be strongly current — the cache becomes a second source of truth (+2 more)\n\n### 2. Implement: Critical path / deferred tail (`critical-path-deferred-tail`)\nWhy: `stale-while-revalidate` builds on it.\nNeeds: v10r's implementation uses relational-db\nAvoid when: The side effect is a durable write the caller must see acknowledged — that is critical work, not a deferred tail (+2 more)\n\n### 3. Implement: Stale-while-revalidate (`stale-while-revalidate`)\nWhy: requested (by id).\nNeeds: conditional key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)\nAvoid when: The value is authorization, account security state or a balance needing strong consistency — a stale permission is a wrong permission (+2 more)\n\n**Open decisions** (conditional constituents — required when the condition holds; settle with \"conditions\", or adopt with \"select\"):\n- `singleflight` — conditional part of `stale-while-revalidate` when concurrent readers or several instances can revalidate the same stale key (`stale-while-revalidate/composes/singleflight`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `hierarchical-cache`, `critical-path-deferred-tail`, `stale-while-revalidate`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Conditional (needed only when its condition holds; settle each): key-value-store (when cached values are shared across instances (the refresh claim lives in the shared store); or when concurrent readers or several instances can revalidate the same stale key and more than one instance refreshes the same key (the cross-instance refresh claim); or when concurrent readers or several instances can revalidate the same stale key and more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; from `hierarchical-cache`, `singleflight`, `stale-while-revalidate`).\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (the cited example defers analytics writes to Postgres; from `critical-path-deferred-tail`).\n\n## Unresolved conditions on needs\n- `hierarchical-cache/needs/key-value-store`: more than one instance serves and the shared tier is wanted; one process runs on the memory tier\n- `singleflight/needs/key-value-store`: more than one instance refreshes the same key (the cross-instance refresh claim)\n- `stale-while-revalidate/needs/key-value-store`: cached values are shared across instances (the refresh claim lives in the shared store)\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G29": {
+			"text": "# Emulation plan: 2 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `passkeys` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Passwordless auth (`passwordless-auth`) — light record\nWhy: `passkeys` builds on it.\nNeeds: required email-delivery, relational-db\n\n### 2. Implement: Passkeys (`passkeys`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via passwordless-auth), relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `passwordless-auth`, `passkeys`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: email-delivery (from `passwordless-auth`), relational-db (from `passkeys`, `passwordless-auth`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G30": {
+			"text": "# Emulation plan: 1 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `honeypot` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Honeypot (`honeypot`) — light record\nWhy: requested (by id).\nNeeds: v10r's implementation uses relational-db\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `honeypot`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n- Implementation-specific (v10r's choice, not needed to emulate): relational-db (v10r's feedback capture (implementation inventory) uses it; from `honeypot`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G31": {
+			"text": "# Emulation plan: 0 to implement, 1 to perform\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `database-branch-refresh` by id (workflow)\n\n## Steps (foundations and constituents first)\n\n### 1. Perform (a workflow, run against the project): Database branch refresh from production (`database-branch-refresh`) — light record\nWhy: requested (by id).\nNeeds: required external-api, relational-db (pinned: postgres)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `database-branch-refresh`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `database-branch-refresh`), relational-db (pinned to postgres; from `database-branch-refresh`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G32": {
+			"text": "# Emulation plan: 0 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `explosive-discovery` by id (principle) — a principle: it constrains the work below, never a step\n\n## Steps\nNone: nothing selected adopts a buildable record.\n\n## Principles (constrain the work; never steps)\n- `explosive-discovery` — requested: review every step against it\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: none beyond the app runtime.\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G36": {
+			"text": "# Emulation plan: 3 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `notification-outbox` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Channel providers (`notification-channels`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required email-delivery, relational-db\nRisk: low — outbound sends only, credentials encrypted at rest\nRead:\n- docs/blueprint/notifications/channels.md\n- docs/stack/notifications\nModel on:\n- src/lib/server/notifications/channels\nLight record: no curated invariants — its docs are the canonical explanation.\n\n### 2. Implement: Settings matrix (`notification-settings-matrix`) — light record\nWhy: required part of `notification-outbox`.\nNeeds: required relational-db\nRisk: low — user-scoped preference writes only\nRead:\n- docs/blueprint/notifications/settings.md\nModel on:\n- src/lib/server/preferences\nLight record: no curated invariants — its docs are the canonical explanation.\n\n### 3. Implement: Notification router, outbox and delivery worker (`notification-outbox`) — light record\nWhy: requested (by id).\nNeeds: required email-delivery (via notification-channels), relational-db, scheduler · optional key-value-store (via notification-stream)\nRisk: low — internal queue/dispatch, no direct external call from the router itself\nRead:\n- docs/blueprint/notifications/routing.md\n- docs/blueprint/notifications/schema.md — Schema & delivery log — The multi-channel schema adds per-user channel-connection tables, verification tokens, and push subscriptions, plus a notification_deliveries table logging per-channel send status. Use as the reference schema when modeling a new channel connection or auditing delivery outcomes.\nModel on:\n- src/lib/server/notifications/router.ts\n- src/lib/server/notifications/outbox.ts\n- src/lib/server/db/schema/notifications — Schema & delivery log\nMirror tests:\n- src/lib/server/notifications/outbox.pglite.test.ts — Schema & delivery log\n- src/lib/server/jobs/notification-delivery.pglite.test.ts — Schema & delivery log\nLight record: no curated invariants — its docs are the canonical explanation.\n\n**Optional** (enhancements, adopted only when selected — a satisfied condition alone does not adopt one):\n- `notification-stream` — optional part of `notification-outbox` when in-app notifications should arrive live (`notification-outbox/composes/notification-stream`: unknown)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `notification-channels`, `notification-settings-matrix`, `notification-outbox`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: email-delivery (from `notification-channels`; unknown for the target — check), relational-db (from `notification-channels`, `notification-outbox`, `notification-settings-matrix`; unknown for the target — check), scheduler (from `notification-outbox`; the target provides it).\n- Optional (never blocks): key-value-store (part of an optional constituent (notification-stream) when in-app notifications should arrive live and the host is serverless, where pub/sub replaces the in-memory connection map; from `notification-stream`).\n\n## Unresolved conditions on needs\n- `notification-stream/needs/key-value-store`: the host is serverless, where pub/sub replaces the in-memory connection map",
+			"format": "planner"
+		},
+		"G37": {
+			"text": "# Emulation plan: 6 to implement\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `mcp-client` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: AI tool manifest and harness split (`ai-tool-harness`)\nWhy: `ai-surfaces` builds on it; `deskbot-approval-gate` builds on it; `mcp-client` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider\nAvoid when: The model gets no tools — a plain completion has no execution, risk tier or compaction for a harness to govern (+1 more)\n\n### 2. Implement: AI surfaces (`ai-surfaces`)\nWhy: `deskbot-approval-gate` builds on it.\nNeeds: required llm-provider · conditional relational-db (when conversations are kept beyond the page)\nAvoid when: The product needs only a read-only answer-bot — ship that one surface and add the acting agent later, together with its approval gate (+1 more)\n\n### 3. Implement: Durable step execution (`durable-step-execution`)\nWhy: required part of `deskbot-approval-gate`.\nNeeds: required relational-db\nAvoid when: The work is one statement — a single transaction is already all-or-nothing (+1 more)\n\n### 4. Implement: Deskbot approval gate (`deskbot-approval-gate`)\nWhy: `mcp-client` builds on it; `untrusted-content-boundary` builds on it.\nNeeds: required llm-provider, relational-db\nAvoid when: Every tool is read-only or a reversible create — requiresApproval gates write and destructive risk only, so nothing would become a proposal (+1 more)\n\n### 5. Implement: Untrusted-content boundary (`untrusted-content-boundary`)\nWhy: `mcp-client` builds on it.\nNeeds: required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)\nAvoid when: The assistant only ever reads a corpus you own and has no tools that act or send — there is no untrusted leg to bound (+1 more)\n\n### 6. Implement: MCP client (`mcp-client`)\nWhy: requested (by id).\nNeeds: required external-api, llm-provider, relational-db\nAvoid when: The tools are yours — add them to the catalogue instead (+1 more)\n\n## Principles (constrain the work; never steps)\n- `design-philosophy` — applies to `ai-surfaces`: Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.\n- `agent-harness-lens` — applies to `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`: Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `ai-tool-harness`, `ai-surfaces`, `durable-step-execution`, `deskbot-approval-gate`, `untrusted-content-boundary`, `mcp-client`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n- `component-system` for `ai-surfaces`: UI records are built from the layered component system (component-first); they assume it rather than build it.\n\n## Infrastructure (target not described: every need is unknown for it)\n- Required: external-api (from `mcp-client`), llm-provider (from `ai-surfaces`, `ai-tool-harness`, `deskbot-approval-gate`, `mcp-client`, `untrusted-content-boundary`), relational-db (from `deskbot-approval-gate`, `durable-step-execution`, `mcp-client`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G38": {
+			"text": "# Emulation plan: 1 to implement, 1 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `comments` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Comments (`comments`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n## Already satisfied by the target (not built again)\n- `rate-limiting` (`comments` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `comments`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: relational-db (from `comments`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G39": {
+			"text": "# Emulation plan: 2 to implement, 2 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `mcp-authorization` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Rate limiting (`rate-limiting`) — light record\nWhy: `mcp-authorization` builds on it.\nNeeds: required key-value-store\n\n### 2. Implement: MCP authorization (`mcp-authorization`)\nWhy: requested (by id).\nNeeds: required key-value-store (via rate-limiting), relational-db · v10r's implementation uses email-delivery\nAvoid when: The surface is read-only and reveals nothing per user — keep it public and rate-limited (+2 more)\n\n## Already satisfied by the target (not built again)\n- `hosted-mcp` (`mcp-authorization` builds on it)\n- `passwordless-auth` (`mcp-authorization` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `rate-limiting`, `mcp-authorization`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: key-value-store (from `rate-limiting`; unknown for the target — check), relational-db (from `mcp-authorization`; the target provides it).\n- Implementation-specific (v10r's choice, not needed to emulate): email-delivery (sign-in emails come from the account authentication it builds on, not from the authorization server; from `mcp-authorization`).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		},
+		"G40": {
+			"text": "# Emulation plan: 1 to implement, 1 already satisfied\n\nAssembled deterministically from the registry: selection is explained per request, and assembly never reinterprets it. Adapt each pattern to the target; emulate, do not clone.\n\n## Requested\n- `funnels` by id (pattern)\n\n## Steps (foundations and constituents first)\n\n### 1. Implement: Funnels (`funnels`) — light record\nWhy: requested (by id).\nNeeds: required relational-db\n\n## Already satisfied by the target (not built again)\n- `pageview-collector` (`funnels` builds on it)\n\n## Assumes (platform conventions; build one only if the target lacks it)\n- `multi-client-core` for `funnels`: Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.\n\n## Infrastructure\n- Required: relational-db (from `funnels`; the target provides it).\n\n_Compact: per-step invariants, docs, code and tests are withheld — detail \"full\", or get_pattern with ids (≤ 5 per call) and sections [\"invariants\", \"code\"]._",
+			"format": "planner"
+		}
+	}
+}

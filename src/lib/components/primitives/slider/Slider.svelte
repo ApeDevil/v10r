@@ -12,6 +12,13 @@ interface Props {
 	size?: 'sm' | 'md' | 'lg';
 	/** Accessible name of the thumb(s) — a slider has no visible label of its own. */
 	label?: string;
+	/** Form field name: the value is submitted with its `<form>` (a hidden input; a range joins with a comma). */
+	name?: string;
+	/** Id of the (first) thumb, for a `<label for>` or a field wrapper. */
+	id?: string;
+	'aria-describedby'?: string;
+	/** Spoken value text (`aria-valuetext`), when the number alone does not say what it means. */
+	valueText?: string;
 	class?: string;
 }
 
@@ -24,6 +31,10 @@ let {
 	orientation = 'horizontal',
 	size = 'md',
 	label,
+	name,
+	id,
+	'aria-describedby': describedBy,
+	valueText,
 	class: className,
 }: Props = $props();
 
@@ -44,8 +55,8 @@ const isRange = $derived(value.length === 2);
 		<span class="slider-track">
 			<SliderPrimitive.Range />
 		</span>
-		<SliderPrimitive.Thumb index={0} aria-label={label} />
-		<SliderPrimitive.Thumb index={1} aria-label={label} />
+		<SliderPrimitive.Thumb index={0} {id} aria-label={label} aria-describedby={describedBy} aria-valuetext={valueText} />
+		<SliderPrimitive.Thumb index={1} aria-label={label} aria-describedby={describedBy} aria-valuetext={valueText} />
 	</SliderPrimitive.Root>
 {:else}
 	<SliderPrimitive.Root
@@ -62,8 +73,11 @@ const isRange = $derived(value.length === 2);
 		<span class="slider-track">
 			<SliderPrimitive.Range />
 		</span>
-		<SliderPrimitive.Thumb index={0} aria-label={label} />
+		<SliderPrimitive.Thumb index={0} {id} aria-label={label} aria-describedby={describedBy} aria-valuetext={valueText} />
 	</SliderPrimitive.Root>
+{/if}
+{#if name}
+	<input type="hidden" {name} value={value.join(',')} />
 {/if}
 
 <style>
@@ -117,7 +131,7 @@ const isRange = $derived(value.length === 2);
 		display: block;
 		border-radius: var(--radius-full);
 		border: 2px solid var(--color-primary);
-		background: white;
+		background: var(--color-thumb);
 		box-shadow: var(--shadow-md);
 		cursor: pointer;
 		width: 1.25rem;
@@ -141,7 +155,7 @@ const isRange = $derived(value.length === 2);
 	}
 
 	:global([data-slider-thumb]:hover) {
-		background: color-mix(in srgb, var(--color-primary) 5%, white);
+		background: color-mix(in srgb, var(--color-primary) 5%, var(--color-thumb));
 	}
 
 	:global([data-slider-thumb][data-disabled]) {

@@ -2,11 +2,19 @@
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** medium — work moved off the response must be genuinely optional to it
+**Kind:** pattern — build it in the target project
+
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 2/5 invariants verified · **Risk:** medium — work moved off the response must be genuinely optional to it
 
 Only work the caller's intent depends on runs before the response; analytics, indexing, outbox routing and telemetry run after it through one wrapper that owns the platform's survival rule and the catch-before-handoff rule.
 
 **When to use:** Use whenever an operation performs secondary effects before returning. Not for a durable write that must be acknowledged before the response.
+
+**Capabilities:** deferred work · after-response execution · fire-and-forget · background effects
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=critical-path-deferred-tail)
+
+**Needs:** v10r's implementation uses relational-db
 
 ## Avoid when
 
@@ -29,9 +37,11 @@ Only work the caller's intent depends on runs before the response; analytics, in
 - `src/lib/server/platform/after-response.ts` — deferAfterResponse — the one place the rules live ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.ts))
 - `src/lib/server/analytics/collector.hook.ts` — The largest consumer: pageviews, bot hits, user events ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/analytics/collector.hook.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/analytics/collector.hook.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/platform/after-response.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/platform/after-response.test.ts` — verifies (passed, current) · covers catch-before-handoff, logged-never-rethrown · claims: deferAfterResponse hands the work promise to a mocked waitUntil and the work runs. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/platform/after-response.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/platform/after-response.test.ts))
 
 ## Proof
 
@@ -39,11 +49,11 @@ Only work the caller's intent depends on runs before the response; analytics, in
 
 ## Invariants
 
-- Deferred work is never necessary for the correctness of the returned result.
-- The `.catch` is attached BEFORE the promise is handed to the platform — attached after, an unhandled rejection can take the serverless process down (SvelteKit #9785).
-- Deferred failures are logged, never rethrown: the response is gone and there is nobody to tell.
-- Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it.
-- A durable write that must be acknowledged before the response is critical, not deferred.
+- `deferred-not-needed` [not verified] Deferred work is never necessary for the correctness of the returned result.
+- `catch-before-handoff` [verified] The `.catch` is attached BEFORE the promise is handed to the platform — attached after, an unhandled rejection can take the serverless process down (SvelteKit #9785).
+- `logged-never-rethrown` [verified] Deferred failures are logged, never rethrown: the response is gone and there is nobody to tell.
+- `deferred-idempotent` [not verified] Deferred work is idempotent — delivery is at-least-once and the platform may retry the request that spawned it.
+- `acked-writes-critical` [not verified] A durable write that must be acknowledged before the response is critical, not deferred.
 
 ## Emulation notes
 
@@ -51,9 +61,17 @@ Only work the caller's intent depends on runs before the response; analytics, in
 - Keep this separate from streaming deferral (`safeDeferPromise`), which keeps a promise alive INSIDE a response body. Two lifetimes, two files — one file holding both is how buckets start.
 - Name the deferred work for the effect (`analytics:pageview`), not the mechanism: the label is what someone reads in a failure log at 3am.
 
-## Depends on
+## Relationships
 
-- [Multi-client core (hexagonal domain modules)](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md)
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Built on by**
+
+- [Pageview collector hook](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/pageview-collector.md)
+- [Stale-while-revalidate](stale-while-revalidate.md)
+
 
 ---
 

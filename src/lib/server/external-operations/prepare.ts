@@ -12,6 +12,7 @@ import type {
 	ExternalOperationAdapter,
 	ExternalOperationBinding,
 	ExternalOperationRequest,
+	ExternalOperationRisk,
 } from './contract';
 import { externalArgumentBytes, MAX_EXTERNAL_ARGUMENT_BYTES } from './outgoing-arguments';
 
@@ -27,6 +28,7 @@ export interface PreparedExternalOperation {
 	toolName: string;
 	disclosure: ExternalDisclosure;
 	binding: ExternalOperationBinding;
+	risk: ExternalOperationRisk;
 }
 
 export type ExternalPreparationRefusal = string;
@@ -58,7 +60,7 @@ export async function prepareExternalOperation(
 		binding.protocol !== request.protocol ||
 		binding.peerId !== request.peerId ||
 		binding.operation !== request.operation ||
-		binding.userId !== request.userId ||
+		binding.userId !== request.actor.userId ||
 		binding.argumentsDigest !== externalArgumentsDigest(request.arguments)
 	) {
 		return { ok: false, reason: 'binding_mismatch' };
@@ -71,6 +73,7 @@ export async function prepareExternalOperation(
 			toolName: options.toolName,
 			disclosure: { ...preparation.disclosure, contentClass: screen.contentClass, quotedFrom: screen.quotedFrom },
 			binding,
+			risk: preparation.risk,
 		},
 	};
 }

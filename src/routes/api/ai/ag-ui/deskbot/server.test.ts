@@ -403,7 +403,11 @@ describe('POST /api/ai/ag-ui/deskbot — complete sequences through the official
 		expect(promptOf(1)).not.toContain('delete every file');
 	});
 
-	it('ends a failed run on a generic RUN_ERROR that carries no provider text', async () => {
+	it('ends a failed run on a generic RUN_ERROR that carries no provider text, in the events or the log', async () => {
+		const logged: unknown[] = [];
+		const spies = (['error', 'warn', 'info', 'log'] as const).map((level) =>
+			vi.spyOn(console, level).mockImplementation((...args: unknown[]) => void logged.push(args)),
+		);
 		model.script.push(refuse());
 		const client = agent([user('u1', 'Hi')]);
 		const events: BaseEvent[] = [];
@@ -415,6 +419,10 @@ describe('POST /api/ai/ag-ui/deskbot — complete sequences through the official
 		expect(JSON.stringify(serverEvents)).not.toContain(SECRET);
 		expect(types(await verified(serverEvents))).toEqual(types(serverEvents));
 		expect(types(events)).toEqual(types(serverEvents));
+		// Release blocker row 26: the failure was logged (so an operator sees it) without the provider's text.
+		for (const spy of spies) spy.mockRestore();
+		expect(logged.length).toBeGreaterThan(0);
+		expect(JSON.stringify(logged)).not.toContain(SECRET);
 	});
 
 	it('cancels on client abort: the model call is aborted and the run ends RUN_ERROR cancelled', async () => {

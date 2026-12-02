@@ -1,7 +1,7 @@
 <script lang="ts">
+import { patternHref } from '#lib/docs/repository-links.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { patternHref } from './links.ts';
 
 let { ids, label = m.studio_patterns_label() }: { ids: readonly string[]; label?: string } = $props();
 </script>

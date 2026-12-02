@@ -1,14 +1,20 @@
-# Derivation key (freshness by input fingerprint)
+# Derivation key
 
 > Generated from `pattern-library/registry.json` by `scripts/agent-skills/build.ts` — do not edit; change the registry and run `bun run skills:build`.
 
-**Category:** Derivation & Provenance · **Tier:** deep · **Maturity:** proven (verified 2026-10-10 @ 91f61a76-dirty) · **Risk:** medium — an undeclared input silently serves stale output; the fingerprint test is the guard
+**Kind:** pattern — build it in the target project
+
+**Category:** Derivation & Provenance · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 2 partial · **Risk:** medium — an undeclared input silently serves stale output; the fingerprint test is the guard
 
 A derived output stores derivationKey(transform@version, inputs) beside itself and is current exactly while a recomputed key matches — catching the code changes a content hash cannot see, and skipping re-derivation when nothing moved.
 
 **When to use:** Use for any stored output derived from inputs through code that evolves: chunks and embeddings, rendered projections, extracted metadata, anything expensive to recompute or read while stale.
 
-**Requires:** postgres
+**Capabilities:** incremental recomputation · stale output detection · skip unchanged · input fingerprint · transform versioning · resumable bulk re-derive
+
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=derivation-key)
+
+**Needs:** conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses graph-db, llm-provider
 
 ## Avoid when
 
@@ -33,19 +39,22 @@ A derived output stores derivationKey(transform@version, inputs) beside itself a
 - `src/lib/server/ai/deskbot-retrieval.ts` — Desk sync keeps unchanged embeddings and re-stamps the copy current ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/deskbot-retrieval.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/deskbot-retrieval.ts))
 - `src/lib/desk/formula.ts` — The graph case: per-pass memoised resolver, cycles reported as #CIRC! ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/desk/formula.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/desk/formula.ts))
 
-## Tests
+## Evidence
 
-- `src/lib/server/db/content-hash.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/content-hash.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/content-hash.test.ts))
-- `src/lib/server/retrieval/plan.test.ts` — Pins the chunker's output fingerprint next to CHUNKER_VERSION ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
-- `src/lib/server/ai/deskbot-retrieval.test.ts` — Key match keeps the copy and re-stamps it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/db/content-hash.test.ts` (1 selected test group) — partially verifies (passed, current) · covers inputs-declared (partly) · claims: derivationKey is stable for identical transform and inputs, changes when only the transform version changes, when any input changes or reorders, keeps input boundaries distinct, and differs from the content hash of the input. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/db/content-hash.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/db/content-hash.test.ts))
+- unit-test `src/lib/server/retrieval/plan.test.ts` (1 selected test group) — partially verifies (passed, current) · covers inputs-declared (partly) · claims: The planChunks output for a fixed fixture hashes to the fingerprint pinned beside CHUNKER_VERSION 1. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
+- unit-test `src/lib/server/retrieval/plan.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: planChunks yields one section parent for short text, nests paragraph children under it, splits long text into sequentially positioned parents with unique chk_ ids and SHA-256 hashes, and respects section targets. plan.ts, markdown-split.ts and embed-config.ts import no #lib or $app module and use no import.meta. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/retrieval/plan.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/retrieval/plan.test.ts))
+- unit-test `src/lib/server/ai/deskbot-retrieval.test.ts` — partially verifies (passed, current) · covers success-only-key (partly) · claims: syncDeskFileToRetrieval ingests before deleting the previous copy, passes the stored derivation key to ingestIfChanged, keeps and re-stamps a copy when ingest reports no change, keeps the old copy when ingest throws, and drops the copy of an emptied file. Pin and unpin are deferred off the response; attributeDeskHits names each hit's file, indexedAt and stale flag. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/deskbot-retrieval.test.ts))
 
 ## Invariants
 
-- Every input that changes the output is listed or covered by the transform version — an undeclared input is the one way the key lies.
-- The key is written in the same insert as the output it describes.
-- A missing key means stale, never fresh.
-- Each shared input is built by exactly one function, so two producers cannot key the same derivation differently.
-- Only a successfully derived output's key counts — a failed derivation that stored its key must not satisfy the next comparison.
+- `inputs-declared` [partially verified] Every input that changes the output is listed or covered by the transform version — an undeclared input is the one way the key lies.
+- `key-same-insert` [not verified] The key is written in the same insert as the output it describes.
+- `missing-means-stale` [not verified] A missing key means stale, never fresh.
+- `one-input-builder` [not verified] Each shared input is built by exactly one function, so two producers cannot key the same derivation differently.
+- `success-only-key` [partially verified] Only a successfully derived output's key counts — a failed derivation that stored its key must not satisfy the next comparison.
 
 ## Emulation notes
 
@@ -53,6 +62,18 @@ A derived output stores derivationKey(transform@version, inputs) beside itself a
 - Prefer a version constant over hashing the transform's source when re-derivation is expensive (embeddings against a daily quota): a comment edit must not re-embed a corpus.
 - Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.
 - When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.
+
+## Relationships
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [Asset production pipeline](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/asset-production-pipeline.md) (required)
+- [Provenance record](provenance-record.md) (required)
+
 
 ---
 

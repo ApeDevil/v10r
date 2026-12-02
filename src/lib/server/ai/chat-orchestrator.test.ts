@@ -11,8 +11,9 @@
  * error, never be laundered into an AI error that trips a provider cooldown.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TurnTrace, TurnTraceSnapshot } from '#lib/types/turn-trace.ts';
+import { issueApprovalRequest } from './proposals/approval-issue';
 
 // Mocks (hoisted before dynamic imports)
 
@@ -121,7 +122,7 @@ vi.mock('#lib/server/db/retrieval/queries.ts', async (importOriginal) => ({
 	getCorpusMap: vi.fn(async () => null),
 }));
 
-vi.mock('#lib/server/ai/errors.ts', () => ({
+vi.mock('#lib/server/ai/errors.ts', async (importOriginal) => ({
 	// Classified by an explicit `kind` on the error object (the real classifier's status rules
 	// are its own test); anything else is `unknown`, the catch-all.
 	classifyAiError: vi.fn((err: unknown) => ({
@@ -129,8 +130,11 @@ vi.mock('#lib/server/ai/errors.ts', () => ({
 		message: err instanceof Error ? err.message : 'Unknown error',
 	})),
 	aiErrorToStatus: vi.fn(() => 500),
+	aiRequestRefusal: (await importOriginal<typeof import('#lib/server/ai/errors.ts')>()).aiRequestRefusal,
 	safeAiMessage: vi.fn((kind: string) => `Error: ${kind}`),
 	aiErrorFrameText: vi.fn((err: unknown) => `[${(err as { kind?: string })?.kind ?? 'unknown'}] frame`),
+	// The REAL diagnostic: the sentinel tests below check what a log line may carry.
+	describeAiFailure: (await importOriginal<typeof import('#lib/server/ai/errors.ts')>()).describeAiFailure,
 	// `_shared/streaming-turn` (imported transitively) constructs this for the
 	// "every provider cooled" path — the mock must expose it or the import throws.
 	AiError: class AiError extends Error {
@@ -318,6 +322,25 @@ describe('orchestrateChat', () => {
 		expect(response.status).toBe(503);
 		const body = await response.json();
 		expect(body.error.code).toBe('ai_unavailable');
+	});
+
+	it('the route decides the surface: a chatbot request without a fresh user message is refused, never run as the deskbot (A-8)', async () => {
+		getActiveProvider.mockReturnValue({ getInstance: () => ({}) } as never);
+		const response = await orchestrateChat({
+			...baseInput,
+			surface: 'chatbot',
+			messages: [{ id: 'a1', role: 'assistant' as const, parts: [{ type: 'text' as const, text: 'Hi' }] }],
+		} as never);
+		expect(response.status).toBe(400);
+		expect(response.headers.get('X-AI-Error-Kind')).toBe('not_a_user_turn');
+		expect((await response.json()).error.code).toBe('not_a_user_turn');
+		expect(createConversation).not.toHaveBeenCalled();
+	});
+
+	it('a pre-turn refusal names its declared kind in the header too (S-2)', async () => {
+		getActiveProvider.mockReturnValue(null);
+		const response = await orchestrateChat(baseInput);
+		expect(response.headers.get('X-AI-Error-Kind')).toBe('ai_unavailable');
 	});
 
 	it('returns 404 when an existing conversationId is not found', async () => {
@@ -1073,7 +1096,10 @@ describe('desk turn streaming', () => {
 				toolCallId: 'call_u1',
 				toolName: 'desk_update_cells',
 				input: { file_id: 'fil_a', updates: [{ cell: 'A1', value: 1 }] },
-				output: { requiresApproval: true, action: 'Update 1 cell in "Budget"', target },
+				output: issueApprovalRequest(
+					{ requiresApproval: true, action: 'Update 1 cell in "Budget"', target },
+					{ policy: 'desk', toolName: 'desk_update_cells', toolCallId: 'call_u1', actorId: 'user-1' },
+				),
 			},
 		];
 		await orchestrateChat(input);
@@ -1096,7 +1122,7 @@ describe('desk turn streaming', () => {
 		const proposals = await import('#lib/server/db/ai/proposals.ts');
 		expect(proposals.createProposal).toHaveBeenCalledWith(
 			expect.objectContaining({
-				grantedScopes: ['desk:read', 'desk:write'],
+				consentScopes: ['desk:read', 'desk:write'],
 				riskTier: 'medium',
 				payload: [
 					expect.objectContaining({ toolName: 'desk_update_cells', target, action: 'Update 1 cell in "Budget"' }),
@@ -1118,7 +1144,10 @@ describe('desk turn streaming', () => {
 				toolCallId: 'call_d1',
 				toolName: 'desk_delete_file',
 				input: { file_id: 'fil_a' },
-				output: { requiresApproval: true, action: 'Delete "Budget"', target },
+				output: issueApprovalRequest(
+					{ requiresApproval: true, action: 'Delete "Budget"', target },
+					{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'call_d1', actorId: 'user-1' },
+				),
 			},
 		];
 		await orchestrateChat(input);
@@ -1175,9 +1204,16 @@ describe('desk turn streaming', () => {
 
 	it('the step that asks for approval is the last one: the stop condition names it', async () => {
 		const { stoppedAtApproval } = await import('./proposals/approval-boundary');
-		expect(
-			stoppedAtApproval({ steps: [{ toolResults: [{ output: { requiresApproval: true, action: 'x' } }] }] } as never),
-		).toBe(true);
+		const output = issueApprovalRequest(
+			{ requiresApproval: true, action: 'x' },
+			{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'c1', actorId: 'user-1' },
+		);
+		const step = (o: unknown) => ({
+			steps: [{ toolResults: [{ toolName: 'desk_delete_file', toolCallId: 'c1', output: o }] }],
+		});
+		expect(stoppedAtApproval(step(output) as never)).toBe(true);
+		// A look-alike never stops the loop.
+		expect(stoppedAtApproval(step({ requiresApproval: true, action: 'x' }) as never)).toBe(false);
 	});
 });
 
@@ -1379,5 +1415,190 @@ describe('desk turn with client actions', () => {
 		expect(response.status).toBe(404);
 		expect(getConversation).toHaveBeenCalledWith('conv-of-someone-else', 'user-2');
 		expect(saveMessages).not.toHaveBeenCalled();
+	});
+});
+
+// Provider-error hygiene (POE Slice 8, release blocker row 26): a credential-like sentinel planted
+// in an external error's message, headers, body, URL and nested causes must reach no log line, no
+// trace, no persisted row and no response — while classification, cooldown and rotation still work.
+describe('provider and persistence errors never carry external text', () => {
+	const SENTINEL = 'SENTINEL-sk-live-4f9b2c';
+	/** An external failure carrying the sentinel everywhere an SDK error carries data. */
+	const external = (kind?: string) =>
+		Object.assign(new Error(`provider said: invalid key ${SENTINEL}`, { cause: new Error(`cause ${SENTINEL}`) }), {
+			...(kind ? { kind } : {}),
+			statusCode: kind === 'rate_limit' ? 429 : 500,
+			url: `https://provider.example/v1/models?key=${SENTINEL}`,
+			requestBodyValues: { apiKey: SENTINEL },
+			responseHeaders: { authorization: `Bearer ${SENTINEL}` },
+			responseBody: `{"error":{"message":"bad key ${SENTINEL}"}}`,
+		});
+	const toolProvider = {
+		id: 'google',
+		modelId: 'gemini-2.5-flash',
+		configured: true,
+		capabilities: { tools: true },
+		getInstance: () => ({}),
+	};
+	const groq = { ...toolProvider, id: 'groq', modelId: 'openai/gpt-oss-120b' };
+	const logged: unknown[][] = [];
+	const spies = (['error', 'warn', 'info', 'log', 'debug'] as const).map((level) =>
+		vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {
+			logged.push(args);
+		}),
+	);
+	afterAll(() => {
+		for (const spy of spies) spy.mockRestore();
+	});
+
+	/** Everything a turn left behind: log lines, frames, the trace, every persisted argument. */
+	const everything = async (response: Response) =>
+		JSON.stringify({
+			logged: logged.map((args) =>
+				args.map((arg) => (arg instanceof Error ? `${arg.name}: ${arg.message} ${arg.stack}` : arg)),
+			),
+			frames: streamRun.writes,
+			traces: saveTurnTrace.mock.calls,
+			saved: saveMessages.mock.calls,
+			updated: updateMessageContent.mock.calls,
+			body: response.bodyUsed
+				? null
+				: await response
+						.clone()
+						.text()
+						.catch(() => null),
+		});
+
+	beforeEach(async () => {
+		logged.length = 0;
+		getActiveProvider.mockReset().mockReturnValue({ getInstance: () => ({}) } as never);
+		getActiveProviderInfo.mockReset().mockReturnValue({ id: 'google', model: 'gemini-2.5-flash' } as never);
+		getToolProvider.mockReset().mockReturnValue(toolProvider as never);
+		checkConversationLimit.mockReset().mockResolvedValue(null as never);
+		createConversation.mockReset().mockResolvedValue({ id: 'conv-new' } as never);
+		saveMessages.mockReset().mockResolvedValue(undefined as never);
+		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
+		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
+		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
+		markCooldown.mockReset();
+		const proposals = await import('#lib/server/db/ai/proposals.ts');
+		(proposals.createProposal as ReturnType<typeof vi.fn>)
+			.mockReset()
+			.mockResolvedValue({ id: 'prp_1', riskTier: 'medium' } as never);
+		streamRun.onWrite = undefined;
+		streamRun.toolFinish = true;
+		streamRun.writes = [];
+		streamRun.answer = 'Hi';
+		streamRun.failure = undefined;
+		streamRun.failOnce = false;
+		streamRun.hold = false;
+		streamRun.signal = undefined;
+		streamRun.toolResults = [];
+	});
+
+	const chatbot = {
+		userId: 'user-1',
+		surface: 'chatbot' as const,
+		registry,
+		messages: [{ id: 'm1', role: 'user' as const, parts: [{ type: 'text' as const, text: 'Hello' }] }],
+	};
+	const desk = {
+		userId: 'user-1',
+		surface: 'deskbot' as const,
+		registry: { ...registry, entries: [toolProvider, groq] } as never,
+		messages: [{ id: 'm1', role: 'user' as const, parts: [{ type: 'text' as const, text: 'Set A1 to 1' }] }],
+		toolScopes: ['desk:read', 'desk:write'] as never,
+	};
+
+	it('the fixture plants the sentinel where an SDK error carries data (otherwise these tests are vacuous)', () => {
+		const error = external('rate_limit');
+		const carried = JSON.stringify({ ...error, message: error.message, cause: String(error.cause) });
+		for (const field of ['message', 'url', 'requestBodyValues', 'responseHeaders', 'responseBody', 'cause'])
+			expect(carried, field).toContain(SENTINEL);
+	});
+
+	it('chatbot: a final provider failure is classified, cooled and logged without its text', async () => {
+		streamRun.failure = external('rate_limit');
+		const response = await orchestrateChat(chatbot);
+		await streamRun.done;
+		await vi.waitFor(() => expect(saveTurnTrace).toHaveBeenCalled());
+		expect(markCooldown).toHaveBeenCalledWith('google');
+		expect(persistedTrace()).toMatchObject({ outcome: 'error', errorKind: 'rate_limit' });
+		// The attempt line keeps what an operator needs: provider, classified kind, retry decision.
+		const line = logged.map((args) => String(args[0])).find((text) => text.includes('attempt failed'));
+		expect(line).toContain('provider=google');
+		expect(line).toContain('kind=rate_limit');
+		expect(line).toContain('willRetry=false');
+		expect(await everything(response)).not.toContain(SENTINEL);
+	});
+
+	it('chatbot: a rotated failure still rotates, and a finalize failure is logged without its text', async () => {
+		streamRun.failure = external('rate_limit');
+		streamRun.failOnce = true;
+		updateMessageContent.mockReset().mockRejectedValue(external() as never);
+		const response = await orchestrateChat({
+			...chatbot,
+			registry: { ...registry, entries: [groq, toolProvider] } as never,
+		});
+		await streamRun.done;
+		await vi.waitFor(() => expect(saveTurnTrace).toHaveBeenCalled());
+		expect(streamRun.writes.map((frame) => frame.type)).toContain('finish');
+		expect(logged.some((args) => String(args[0]).includes('finalize failed'))).toBe(true);
+		expect(await everything(response)).not.toContain(SENTINEL);
+	});
+
+	it('desk: a provider failure, a proposal that cannot be saved, and finalize failures carry no external text', async () => {
+		streamRun.toolFinish = false;
+		streamRun.answer = 'Done';
+		const proposals = await import('#lib/server/db/ai/proposals.ts');
+		(proposals.createProposal as ReturnType<typeof vi.fn>).mockRejectedValueOnce(external() as never);
+		refreshConversationTokens.mockReset().mockRejectedValue(external() as never);
+		streamRun.toolResults = [
+			{
+				toolCallId: 'call_d1',
+				toolName: 'desk_delete_file',
+				input: { file_id: 'fil_a' },
+				output: issueApprovalRequest(
+					{
+						requiresApproval: true,
+						action: 'Delete "Budget"',
+						target: {
+							fileId: 'fil_a',
+							fileType: 'spreadsheet',
+							name: 'Budget',
+							version: 3,
+							updatedAt: '2026-09-12T08:00:00.000Z',
+						},
+					},
+					{ policy: 'desk', toolName: 'desk_delete_file', toolCallId: 'call_d1', actorId: 'user-1' },
+				),
+			},
+		];
+		const response = await orchestrateChat(desk);
+		await streamRun.done;
+		await vi.waitFor(() => expect(saveTurnTrace).toHaveBeenCalled());
+		expect(logged.some((args) => String(args[0]).includes('proposal persistence failed'))).toBe(true);
+		expect(await everything(response)).not.toContain(SENTINEL);
+
+		logged.length = 0;
+		streamRun.writes = [];
+		streamRun.toolResults = [];
+		streamRun.failure = external('rate_limit');
+		const failed = await orchestrateChat(desk);
+		await streamRun.done;
+		expect(markCooldown).toHaveBeenCalledWith('google');
+		expect(await everything(failed)).not.toContain(SENTINEL);
+	});
+
+	it('a database failure before the stream is logged and answered without the driver text', async () => {
+		saveMessages
+			.mockReset()
+			.mockRejectedValueOnce(
+				Object.assign(new DbError('connection', `fetch failed ${SENTINEL}`, 'NETWORK'), { cause: external() }) as never,
+			);
+		const response = await orchestrateChat(chatbot);
+		expect(response.status).toBe(503);
+		expect(logged.some((args) => String(args[0]).includes('database failure before the stream'))).toBe(true);
+		expect(await everything(response)).not.toContain(SENTINEL);
 	});
 });

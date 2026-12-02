@@ -25,6 +25,39 @@ Use `$derived` 90% of the time. Use `$effect` only for true side effects.
 
 ---
 
+## State conventions
+
+Stage 8D (F-6, F-7, F-12). Every piece of state has **one owner**, and its kind says where that
+owner lives, how it is named and whether it survives a reload. Six kinds:
+
+| Kind | Owner and place | Naming | Survives | Examples |
+|---|---|---|---|---|
+| **App-wide** | One factory in `src/lib/state/`, provided by the root layout through context (module singleton only for portaled layers, stated in its header) | `<thing>.svelte.ts`, `create<Thing>State` / `get<Thing>` | the page | theme, sidebar, modals, toast, layer stack, chatbot conversation |
+| **Feature-owned** | The feature that renders it: a factory beside the feature (`*.state.svelte.ts`), provided by the feature's layout or created by its root component | `<concept>.state.svelte.ts`, `create<Concept>` | the feature's lifetime | open record, rendered surface, architecture studio, selection |
+| **Component-local** | The component: `$state` inside it, never exported | local names | the component | an open popover, a hover |
+| **Persisted preference** | One authority per preference, named in the owner's header: a cookie when the server must render it (sidebar width, theme), browser storage when only this device needs it (rail/pin), the account row when it follows the person | the preference's name | reloads | `sidebar-width` cookie (`state/sidebar-width.ts`), `sidebar-state` localStorage |
+| **Transient interaction** | The component or feature owner; never persisted | verb-ish (`mobileOpen`, `dragging`) | nothing | drawer open, drag in progress, focus |
+| **Server-derived** | The load function or form action; the client reads it from `data` / `page` and derives, never copies it into its own `$state` | the server's name | navigation | session user, announcements, admin rows |
+
+Rules:
+
+- **One authority per value.** A value read in two places is read from its owner; a second copy
+  is a cache and says so. The sidebar width is the worked example: the cookie is the authority,
+  the server reads it for SSR, `app.html` reads it before hydration, the sidebar state takes it
+  from the server, and the account row is a write-through copy (`state/sidebar-width.ts`).
+- **`session` means the authenticated login.** A feature's live state is named for what it
+  holds: `chatbotConversation`, `createOpenRecord`, `createRenderedSurface` (`docs/naming.md`,
+  "Frontend vocabulary"). The Desk keeps its own names until its refactor (D-14).
+- **A feature-owned factory file is `*.state.svelte.ts`.** A `.svelte.ts` file under
+  `src/lib/components/` or `src/routes/` is either feature-owned state with that suffix or one of
+  the listed reactive adapters (a rune wrapper around a browser API); the naming gate holds the
+  list.
+- **Selection is feature-owned** (`createSelection`): keys only, so the selected record and its
+  details are always read from the feature's data. Selected (what an action applies to), active
+  item (whose details show), focus (DOM) and a persisted choice are four different things.
+
+---
+
 ## Shared State
 
 > ⚠️ **CRITICAL SSR WARNING**
@@ -544,6 +577,33 @@ Language switching requires route navigation. See [i18n.md](./i18n.md) for the f
 
 ---
 
+## Overlays
+
+Stage 8D (F-11). Two mechanisms, two jobs, no conflict:
+
+- **`layer-stack.svelte.ts` owns dismissal order** for every dismissible floating layer: one
+  Escape or outside click peels exactly the top layer; a layer opened from another records its
+  owner chain, so closing it returns to its owner, and an owner never yields to its own menus.
+- **`modals.svelte.ts` owns exclusivity for the shell's three app-level dialogs** (quick search,
+  shortcuts, session expiry): opening one closes the other. It is a policy for that set, not an
+  overlay model; every other overlay is owned by the component that opens it.
+
+| Overlay kind | Owner | Modal | Focus | Dismissal |
+|---|---|---|---|---|
+| Dialog (`Dialog`, `ConfirmDialog`, `InfoDialog`) | The component that opens it (`bind:open`) | Yes: focus trapped, background inert | Moves into the dialog; returns to the trigger on close | Escape, close button, scrim click (not for a confirm that must be answered), via the layer stack |
+| App-level dialog | `modals.svelte.ts` | Yes | As dialog | As dialog; opening another app-level dialog replaces it |
+| Drawer (`Drawer`, the mobile sidebar) | Its trigger's owner | Yes | Trapped; returns to the trigger. When it yields to a layer opened from inside it, focus returns to the drawer's trigger once that layer closes | Escape and scrim; closes (one scrim at a time) when a foreign layer opens above it, never for its own menus |
+| Menu, popover, select, combobox | Bits UI, registered on the stack | No | Roving inside; returns to the trigger | Escape, outside click, selection |
+| Tooltip | Bits UI | No | Never takes focus | Pointer leave, blur; never registered |
+| Toast | `toast.svelte.ts` | No | Never takes focus; announced | Timeout or its close button; never registered |
+| Banner (consent, session warning, announcement) | Its shell owner | No | In page order | Its own action; the consent banner is never Escape-dismissible |
+
+Verified by `layer-stack.svelte.test.ts` (ordering, owner chains) and the browser lane
+(`tests/browser/`: Escape closes only the top layer, focus returns to the trigger, the mobile
+drawer yields to a dialog opened from it and focus comes back to the menu button).
+
+---
+
 ## Anti-Patterns
 
 - **Modifying state in `$derived`** — derivations must be pure. Use `$derived(count * 2)`, never `$derived((count++, count * 2))`.
@@ -562,7 +622,9 @@ src/lib/
 │   ├── theme.svelte.ts       # Theme state (light/dark/system)
 │   ├── sidebar.svelte.ts     # Sidebar open/pinned state
 │   ├── toast.svelte.ts       # Toast notification queue
-│   ├── chatbot-session.svelte.ts  # The live Vely chat (see ai/persistent-chatbot.md)
+│   ├── chatbot-conversation.svelte.ts  # The live Vely conversation (see ai/persistent-chatbot.md)
+│   ├── selection.svelte.ts   # Feature-owned multi-selection (createSelection)
+│   ├── sidebar-width.ts      # The sidebar width's one authority (cookie contract, geometry)
 │   ├── optimistic.svelte.ts  # Optimistic mutations (velocity/interaction.md)
 │   ├── url-state.ts          # URL state spec: read/write search params (framework-free)
 │   └── url-state.svelte.ts   # URL state bound to the router (navigate / shallow)

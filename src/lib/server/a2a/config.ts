@@ -34,11 +34,11 @@ export const A2A_CLIENT_LIMITS = {
 	timeoutMs: 10_000,
 	/** Bytes of any one response a peer may send (the card, or the JSON-RPC answer). */
 	responseBytes: 512 * 1024,
-	/** Findings kept from one peer; past this the claim is refused, not cut. */
+	/** Findings kept from one peer; past this the report is refused, not cut. */
 	findings: 200,
 	/** Characters per finding field a peer may send. */
 	findingText: 2000,
-	/** Characters of the peer's raw artifact kept on the claim for inspection. */
+	/** Characters of the peer's raw artifact kept on the report for inspection. */
 	rawChars: 16 * 1024,
 	/** Events one streamed answer may carry before it is refused as invalid. */
 	streamEvents: 64,
@@ -57,8 +57,6 @@ export const A2A_DELEGATION_LIMITS = {
 	perConversation: 3,
 	/** A human turn is depth 0; a delegation from it is depth 1, and nothing deeper is sent. */
 	maxDepth: 1,
-	/** How long a human's approval of one delegation stays executable. */
-	approvalTtlMs: 10 * 60 * 1000,
 } as const;
 
 /** Message metadata key carrying the sender's delegation depth (1 for every v10r delegation). */

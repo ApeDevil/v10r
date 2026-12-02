@@ -5,8 +5,9 @@
  *   1. PRESENCE — an `npm`-sourced entry credits a package that is no longer
  *      in `package.json` (dep was removed, credit lingered).
  *   2. LICENSE  — the SPDX string shown on the page disagrees with the
- *      installed package's own `license` metadata (skipped when the package
- *      isn't resolvable locally or its license field isn't a plain string).
+ *      installed package's own `license` metadata. A package that is not
+ *      resolvable locally, or whose license field is not a plain string, FAILS:
+ *      a check that cannot read its ground truth must say so, not pass.
  *   3. DOCS     — a `docs` href doesn't resolve to a published manifest entry
  *      (same ground truth as the showcase docs gate: `getManifest()`, not the
  *      filesystem).
@@ -106,13 +107,18 @@ describe('credits registry gate', () => {
 	});
 
 	it('LICENSE — displayed SPDX matches installed package metadata', () => {
-		// `installedLicense` returns null when the package is not resolvable locally; the
-		// PRESENCE check still holds in that case, so those are skipped rather than failed.
-		const offenders = npmEntries
-			.map((e) => ({ e, pkg: (e.source as { pkg: string }).pkg }))
+		// A package whose metadata cannot be read is an offender, never a skip (POE Slice 6: a quiet
+		// substitution is how a gate stops checking without anyone noticing).
+		const checked = npmEntries.map((e) => ({ e, pkg: (e.source as { pkg: string }).pkg }));
+		expect(checked.length, 'the scan found no npm-sourced credit to check').toBeGreaterThan(0);
+		const offenders = checked
 			.map(({ e, pkg }) => ({ e, pkg, actual: installedLicense(pkg) }))
-			.filter(({ e, actual }) => actual !== null && e.license !== actual)
-			.map(({ e, pkg, actual }) => `${e.id} → "${pkg}" declares "${e.license}" but ships "${actual}"`);
+			.filter(({ e, actual }) => actual === null || e.license !== actual)
+			.map(({ e, pkg, actual }) =>
+				actual === null
+					? `${e.id} → "${pkg}" has no readable license metadata (not installed, or not a plain string)`
+					: `${e.id} → "${pkg}" declares "${e.license}" but ships "${actual}"`,
+			);
 		expect(offenders).toEqual([]);
 	});
 

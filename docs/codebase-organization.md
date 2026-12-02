@@ -137,7 +137,11 @@ of that list drifted to naming two of fourteen.
 `src/routes/[[locale=locale]]/` is the localized tree; `src/routes/api/` is the parallel
 un-localized REST/SSE tree. Auth gates live in `+layout.server.ts` files, not route groups.
 
-Route-local private folders use a leading underscore (`_components/`, `_sections/`).
+Route-local private folders use a leading underscore: route-private parts in `_components/`,
+page sections (`*Section.svelte`) in `_sections/`, route state in `_state/`
+(`*.state.svelte.ts`). Nothing sits loose: a `.svelte` file in a route directory is either a
+SvelteKit `+*` file or inside a `_` folder (`naming.gate.test.ts`). In `#lib/components/`,
+each primitive gets its own kebab-case folder with an `index.ts`, never a loose file.
 Promote to `#lib/components/[layer]/` only when a second route needs the same thing.
 
 **Global CSS belongs to the root layout, not the locale layout.** `uno.css`, `src/app.css`,
@@ -210,8 +214,6 @@ These are the reasons behind placements that otherwise look arbitrary.
 - **`server/retrieval-shared/embed-config.ts` is dependency-free** so standalone Bun ingest
   scripts can import it by relative path. Never re-declare those constants;
   `retrieval/config.ts` re-exports them so retrieval code has one place to look.
-- **`#lib/showcases/catalog/registry.ts` uses relative imports**, not `#lib`, so it stays
-  resolvable from `scripts/db/catalog-sync.ts` under bare Bun.
 - **`ai/connections.ts`, `db/ai/provider-connections.ts` and `security/aes-gcm.ts` are
   alias-free** for the same reason: the ingest and seed scripts read the administrator's saved
   Google connection through them by relative path, so the app and the scripts share one

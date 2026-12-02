@@ -1,0 +1,57 @@
+---
+title: "Comments"
+description: "A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove)."
+category: "Content & Blog"
+---
+
+# Comments
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** Content & Blog · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — persists user-generated content, moderation authority
+
+A flat, per-locale comment system with a short author edit window and admin moderation (hide/unhide/remove).
+
+**When to use:** Use when a content page needs reader comments with moderation controls rather than nested threads.
+
+**Capabilities:** per-locale comments · moderation · author edit window
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=comments)
+
+**Needs:** required key-value-store (via rate-limiting), relational-db
+
+## Docs
+
+- `docs/blueprint/blog.md` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/blog.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/blog.md))
+
+## Code
+
+- `src/lib/server/blog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/blog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/blog))
+
+## Proof
+
+- [`/blog`](/blog) (app route, no showcase) — Comment threads on blog posts
+
+## Relationships
+
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Rate limiting](/docs/pattern-library/rate-limiting) — Posting is rate limited; the target's own limiter satisfies it.
+- [Route guards & per-route authorization](/docs/pattern-library/route-guards) — Posting is signed-in only (guardApiUser on the comments endpoint) and hiding, unhiding and removing are admin-only (guardApiAdmin); every comment row references its author's user id. The contract is an authenticated identity plus an admin check: a target's own guards satisfy it.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+**Part of**
+
+- [Blog engine](/docs/pattern-library/blog-engine) (optional)
+
+
+---
+
+_Machine-readable record: `comments` in `pattern-library/registry.json`._

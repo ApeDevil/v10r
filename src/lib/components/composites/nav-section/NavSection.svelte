@@ -162,7 +162,7 @@ function scrollToSection(id: string) {
 		border-bottom-color: var(--color-border);
 		backdrop-filter: blur(8px);
 		background: color-mix(in srgb, var(--color-bg) 85%, transparent);
-		box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.nav-chips {

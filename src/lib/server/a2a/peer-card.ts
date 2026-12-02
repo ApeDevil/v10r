@@ -11,6 +11,7 @@
 import { createHash } from 'node:crypto';
 import type { AgentCard } from '@a2a-js/sdk';
 import { DefaultAgentCardResolver } from '@a2a-js/sdk/client';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { canonicalJson } from '#lib/utils/canonical-json.ts';
 import { A2A_CLIENT_LIMITS } from './config.ts';
 import { type A2aTransportOptions, createA2aPeerFetch, type FetchRefusalCode } from './guarded-fetch.ts';
@@ -79,6 +80,6 @@ export async function readPeerCard(peer: string, options: PeerCardOptions): Prom
 		if (refusal) return { ok: false, code: refusal.code, message: refusal.message };
 		if (deadline.aborted) return { ok: false, code: 'timeout', message: 'the peer card did not arrive in time' };
 		if (options.signal?.aborted) return { ok: false, code: 'aborted', message: 'the card fetch was aborted' };
-		return { ok: false, code: 'transport', message: cut(error instanceof Error ? error.message : String(error), 300) };
+		return { ok: false, code: 'transport', message: describeFailure(error) };
 	}
 }

@@ -8,8 +8,8 @@ import * as m from '#lib/paraglide/messages.js';
 import { enhance } from '$app/forms';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import DevelopmentSection from './_sections/DevelopmentSection.svelte';
 import type { PageProps } from './$types';
-import DevelopmentPanel from './DevelopmentPanel.svelte';
 
 let { data, form }: PageProps = $props();
 
@@ -106,7 +106,7 @@ const refusalText = $derived.by(() => {
 		</Alert>
 	{/if}
 
-	<DevelopmentPanel
+	<DevelopmentSection
 		status={data.item.status}
 		erased={data.item.erasedAt !== null}
 		development={data.development}

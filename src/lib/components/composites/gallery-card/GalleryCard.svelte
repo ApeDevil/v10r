@@ -1,6 +1,6 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
-import { Button } from '#lib/components/primitives/index.ts';
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import type { GalleryCardCta, GalleryCardItem } from './gallery-card';
 
 interface Props {
@@ -106,14 +106,13 @@ $effect(() => {
 				alt={activeItem.alt}
 			/>
 			{#if autoplay}
-				<button
-					type="button"
+				<IconButton
+					size="md"
 					class="play-pause-btn"
-					aria-label={paused ? 'Resume image rotation' : 'Pause image rotation'}
+					icon={paused ? 'i-lucide-play' : 'i-lucide-pause'}
+					label={paused ? 'Resume image rotation' : 'Pause image rotation'}
 					onclick={() => (paused = !paused)}
-				>
-					<span class={paused ? 'i-lucide-play' : 'i-lucide-pause'} aria-hidden="true"></span>
-				</button>
+				/>
 			{/if}
 		</div>
 
@@ -211,28 +210,21 @@ $effect(() => {
 
 	/* Pause / Play overlay */
 
-	.play-pause-btn {
+	.media-col :global(.play-pause-btn) {
 		position: absolute;
 		bottom: var(--spacing-2);
 		right: var(--spacing-2);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 2.5rem;
-		height: 2.5rem;
 		border-radius: var(--radius-full);
-		border: none;
-		cursor: pointer;
 		background-color: color-mix(in srgb, var(--color-bg) 75%, transparent);
 		color: var(--color-fg);
 		transition: background-color 150ms;
 	}
 
-	.play-pause-btn:hover {
+	.media-col :global(.play-pause-btn:hover:not(:disabled)) {
 		background-color: color-mix(in srgb, var(--color-bg) 90%, transparent);
 	}
 
-	.play-pause-btn:focus-visible {
+	.media-col :global(.play-pause-btn:focus-visible) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: 2px;
 	}
@@ -329,7 +321,7 @@ $effect(() => {
 
 	@media (prefers-reduced-motion: reduce) {
 		.thumb-btn,
-		.play-pause-btn {
+		.media-col :global(.play-pause-btn) {
 			transition: none;
 		}
 	}

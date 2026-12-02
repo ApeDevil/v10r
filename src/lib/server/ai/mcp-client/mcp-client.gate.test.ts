@@ -22,17 +22,14 @@ import { requiresApproval } from '../policy';
 import { resultOriginOf } from '../untrusted-content';
 import { MAX_TOOL_NAME_CHARS } from './config';
 import {
-	createPeerCallBudget,
 	fingerprintsOf,
 	type McpPeer,
-	type PeerConnection,
 	type PeerTool,
 	type PeerToolHints,
 	type PeerToolListing,
 	peerToolRisk,
 	projectPeerTools,
 	toolFingerprint,
-	toPeerToolSet,
 } from './index';
 
 const RANK: Record<ToolRisk, number> = { read: 0, view: 1, create: 2, write: 3, destructive: 4 };
@@ -199,27 +196,6 @@ describe('3 — external reach implies approval, except the operator’s standin
 		}
 		// The unpinned projection: nothing runs unattended.
 		expect(projections()[1]?.tools.every((t) => requiresApproval(t.descriptor.risk))).toBe(true);
-	});
-
-	it('a gated tool’s AI SDK execute answers the approval sentinel and never touches the peer', async () => {
-		// The connection's config may be read (the disclosure check needs the policy); its client may not.
-		const client = new Proxy(
-			{},
-			{
-				get: () => {
-					throw new Error('the peer was contacted from the loop');
-				},
-			},
-		);
-		const untouchable = { peer: PEER, client, resolveSecret: () => undefined } as unknown as PeerConnection;
-		const projection = projections()[2];
-		if (!projection) throw new Error('no projection');
-		const set = toPeerToolSet(untouchable, projection, { budget: createPeerCallBudget() });
-		for (const { descriptor } of projection.tools) {
-			expect(requiresApproval(descriptor.risk)).toBe(true);
-			const output = await set[descriptor.name]?.execute?.({}, { toolCallId: 'c', messages: [] } as never);
-			expect(output).toMatchObject({ requiresApproval: true });
-		}
 	});
 });
 

@@ -7,6 +7,7 @@ import {
 	testDirectoryPeer,
 } from '#lib/server/ai/mcp-client/index.ts';
 import { activatePeerTool, deactivatePeerTool, listMcpPeers, setMcpPeerRevoked } from '#lib/server/db/ai/mcp-peers.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -75,8 +76,15 @@ function destinationsOf(raw: string): Array<{ cidr: string; port: number }> | nu
 	return parsed.every((d) => d !== null) ? (parsed as Array<{ cidr: string; port: number }>) : null;
 }
 
-function rejectionMessage(problems: readonly (PeerConfigRejection | 'invalid_destinations')[]): string {
+function rejectionMessage(problems: readonly (PeerConfigRejection | `invalid_${string}`)[]): string {
 	return m.admin_ai_peers_error_invalid({ problems: problems.join(', ') });
+}
+
+/** A refused command target, in the same invalid-config message the save action uses. */
+function refusedTargets<K extends string>(read: { missing: K[]; malformed: K[] }) {
+	return fail(400, {
+		message: rejectionMessage([...read.missing, ...read.malformed].map((f) => `invalid_${f}` as const)),
+	});
 }
 
 export const actions: Actions = {
@@ -104,8 +112,9 @@ export const actions: Actions = {
 
 	test: async ({ request, locals }) => {
 		requireAdmin(locals);
-		const id = text(await request.formData(), 'id');
-		const result = await testDirectoryPeer(id);
+		const read = commandFields(await request.formData(), ['id']);
+		if (!read.ok) return refusedTargets(read);
+		const result = await testDirectoryPeer(read.fields.id);
 		return result.outcome === 'ok'
 			? { message: m.admin_ai_peers_test_ok({ count: String(result.tools) }) }
 			: fail(502, { message: m.admin_ai_peers_test_failed({ outcome: result.outcome }) });
@@ -113,8 +122,9 @@ export const actions: Actions = {
 
 	discover: async ({ request, locals }) => {
 		requireAdmin(locals);
-		const id = text(await request.formData(), 'id');
-		const discovery = await discoverDirectoryPeerTools(id);
+		const read = commandFields(await request.formData(), ['id']);
+		if (!read.ok) return refusedTargets(read);
+		const discovery = await discoverDirectoryPeerTools(read.fields.id);
 		if (discovery.outcome !== 'ok')
 			return fail(502, { message: m.admin_ai_peers_test_failed({ outcome: discovery.outcome }) });
 		const changed = discovery.drift?.changed ?? [];
@@ -158,14 +168,18 @@ export const actions: Actions = {
 	deactivate: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
 		const data = await request.formData();
-		await deactivatePeerTool(text(data, 'peerId'), text(data, 'remoteName'), user.id);
+		const read = commandFields(data, ['peerId', 'remoteName']);
+		if (!read.ok) return refusedTargets(read);
+		await deactivatePeerTool(read.fields.peerId, read.fields.remoteName, user.id);
 		return { message: m.admin_ai_peers_deactivated() };
 	},
 
 	revoke: async ({ request, locals }) => {
 		const { user } = requireAdmin(locals);
 		const data = await request.formData();
-		await setMcpPeerRevoked(text(data, 'id'), text(data, 'revoked') !== 'false', user.id);
+		const read = commandFields(data, ['id']);
+		if (!read.ok) return refusedTargets(read);
+		await setMcpPeerRevoked(read.fields.id, text(data, 'revoked') !== 'false', user.id);
 		return { message: m.admin_ai_peers_saved() };
 	},
 };

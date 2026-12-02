@@ -114,7 +114,7 @@ Combine vector similarity with graph traversal for best results:
 > - The live API surface is `generateText` + `Output.object(jsonSchema(...))` (AI SDK 7) — `generateObject` is deprecated. Provider resolution is `getActiveProvider` / `getVisionProvider` from `ai/index.ts`, not a `providers.chat` / `providers.embeddings` object.
 > - Embeddings are Google Gemini `gemini-embedding-001` (see `config.ts`), not `mistral-embed`. The system prompt is composed from the surface's profile (`ai/profile/`), not `aiConfig.systemPrompt` / `aiConfig.models.chat`.
 > - `@toon-format/toon`, `nanoid`, and `@langchain/*` are **not** dependencies. LangChain.js is not used.
-> - Live graph queries live in `graph/rag/queries.ts` — tenant-scoped `:Chunk` / `:Entity` nodes keyed by `ownerId`, not the `:Document` / `:Entity {name}` model shown here. See the Tenancy note below the Performance section and [layered-rag.md](./layered-rag.md#graph-tenancy-neo4j).
+> - Live graph queries live in `graph/retrieval/queries.ts` — tenant-scoped `:Chunk` / `:Entity` nodes keyed by `ownerId`, joined by `MENTIONS` and `RELATED_TO` only, not the `:Document` / `:Entity {name}` model, the `PART_OF` / `DEPENDS_ON` / `AUTHORED_BY` entity edges or the fulltext index shown here (none exists). The live vocabulary: [neo4j.md → Vocabulary](../../stack/data/neo4j.md#vocabulary). See the Tenancy note below the Performance section and [layered-rag.md](./layered-rag.md#graph-tenancy-neo4j).
 
 ### 1. Knowledge Graph Construction
 
@@ -143,7 +143,7 @@ export interface EntityNode {
 // Relationship types for RAG
 export type RagRelationType =
   | 'MENTIONS'        // Document mentions entity
-  | 'RELATES_TO'      // Entity relates to entity
+  | 'RELATED_TO'      // Entity relates to entity
   | 'PART_OF'         // Entity is part of entity
   | 'DEPENDS_ON'      // Technical dependency
   | 'IMPLEMENTS'      // Feature implements concept
@@ -168,7 +168,7 @@ export type RagRelationType =
 })
 
 (:Document)-[:MENTIONS]->(:Entity)
-(:Entity)-[:RELATES_TO]->(:Entity)
+(:Entity)-[:RELATED_TO]->(:Entity)
 (:Entity)-[:PART_OF]->(:Entity)
 ```
 
@@ -191,7 +191,7 @@ const EntitySchema = v.object({
   relationships: v.array(v.object({
     source: v.string(),
     target: v.string(),
-    type: v.picklist(['RELATES_TO', 'PART_OF', 'DEPENDS_ON', 'IMPLEMENTS']),
+    type: v.picklist(['RELATED_TO', 'PART_OF', 'DEPENDS_ON', 'IMPLEMENTS']),
   })),
 });
 
@@ -391,7 +391,7 @@ export async function hybridRetrieve(
       const graphQuery = await session.run(`
         UNWIND $entities AS entityName
         MATCH (e:Entity {name: entityName})
-        OPTIONAL MATCH (e)-[:RELATES_TO|DEPENDS_ON|PART_OF*1..${options.graphDepth}]-(related:Entity)
+        OPTIONAL MATCH (e)-[:RELATED_TO|DEPENDS_ON|PART_OF*1..${options.graphDepth}]-(related:Entity)
         OPTIONAL MATCH (d:Document)-[:MENTIONS]->(e)
         OPTIONAL MATCH (d2:Document)-[:MENTIONS]->(related)
         RETURN DISTINCT
@@ -791,10 +791,12 @@ export async function graphQA(question: string) {
 CREATE INDEX entity_name IF NOT EXISTS FOR (e:Entity) ON (e.name);
 CREATE INDEX entity_type IF NOT EXISTS FOR (e:Entity) ON (e.type);
 CREATE INDEX document_path IF NOT EXISTS FOR (d:Document) ON (d.path);
-CREATE FULLTEXT INDEX entity_search IF NOT EXISTS FOR (e:Entity) ON EACH [e.name, e.description];
 ```
 
-> **Tenancy note (current implementation).** The illustrative `:Entity {name}` model above is **not** how the live RAG graph is keyed. Live `:Chunk` and `:Entity` nodes are per-tenant: `:Chunk` carries `ownerId`, `:Entity` is keyed `{name, ownerId}`, and `scripts/db/setup-neo4j.ts` enforces `entity_name_owner_unique (name, ownerId)` plus `entity_owner` / `chunk_owner` indexes. Every read is scoped `WHERE ownerId IN $ownerIds`. See [layered-rag.md](./layered-rag.md#graph-tenancy-neo4j) for the canonical model.
+The shipped constraints and indexes are only those a query uses, declared in
+`src/lib/server/graph/schema.ts` ([neo4j.md → Vocabulary](../../stack/data/neo4j.md#vocabulary)).
+
+> **Tenancy note (current implementation).** The illustrative `:Entity {name}` model above is **not** how the live RAG graph is keyed. Live `:Chunk` and `:Entity` nodes are per-tenant: `:Chunk` carries `ownerId`, `:Entity` is keyed `{name, ownerId}`, and `scripts/db/setup-neo4j.ts` creates what `graph/schema.ts` declares: `entity_name_owner_unique (name, ownerId)` plus `entity_owner` / `chunk_owner` / `chunk_document` indexes. Every read is scoped `WHERE ownerId IN $ownerIds`. See [layered-rag.md](./layered-rag.md#graph-tenancy-neo4j) for the canonical model.
 
 ---
 
@@ -860,21 +862,12 @@ src/lib/server/
 
 ---
 
-## Phase 3 — Catalog Resource projection (live)
+## Phase 3 — Catalog Resource projection (retired)
 
-The showcase registry is projected into Neo4j as typed `:Resource` nodes with `PART_OF` edges. This is distinct from the `Document`/`Entity` graph described above — it seeds the project's structural catalog rather than ingested text chunks.
-
-| Module | Path | Role |
-|--------|------|------|
-| `deriveCatalogGraph` | `src/lib/server/search/catalog-projection.ts` | Pure function: showcase registry → `CatalogResourceNode[]` + `CatalogEdge[]`. No DB, no Vite imports — runs in Bun scripts and the app. |
-| `seedCatalogResources` | `src/lib/server/graph/catalog.ts` | Cypher executor injected via `CypherRunner` — idempotent MERGE by stable id + delete-not-seen reconciliation. |
-| `db:catalog-sync` | `scripts/db/catalog-sync.ts` | Standalone Bun script. Chained into `db:setup` after `db:neo4j-setup`. |
-
-Node ids are locale-bare and follow the `SearchRecord` id scheme (`${surface}:${path}${anchor ?? ''}`), so a future RAG soft-pointer (`rag.document.sourceUri`) can reference the same node.
-
-`documentSourceEnum` values are `upload`, `web`, `text`, `api`, `catalog`, `docs`. `catalog` marks catalog surfaces ingested as `rag.document` rows; `docs` marks the ingested `docs/**/*.md` corpus (owned by `SYSTEM_DOCS_USER_ID`).
-
-Live stats: ~172 `:Resource` nodes, ~157 `PART_OF` edges.
+The showcase registry used to be projected into Neo4j as `:Resource` nodes with `PART_OF` edges
+(`db:catalog-sync`). Nothing ever read them, so Stage 8C removed the projection instead of inventing a
+consumer for it (R-4): the showcase registry and the quick-search catalog answer every structural
+question directly. The live vocabulary is [neo4j.md → Vocabulary](../../stack/data/neo4j.md#vocabulary).
 
 ---
 

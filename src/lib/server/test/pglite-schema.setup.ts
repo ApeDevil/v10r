@@ -1,6 +1,7 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { vector } from '@electric-sql/pglite/vector';
 import { pushSchema } from 'drizzle-kit/api';
@@ -55,6 +56,8 @@ export default async function setup(project: TestProject) {
 		for (const stmt of statementsToExecute.filter((s) => !s.startsWith('CREATE SCHEMA'))) {
 			await client.exec(stmt);
 		}
+		// What Drizzle cannot declare (append-only triggers): the same file every database gets.
+		await client.exec(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../db/supplements.sql'), 'utf8'));
 
 		const dir = join(tmpdir(), 'v10r-pglite');
 		mkdirSync(dir, { recursive: true });

@@ -69,7 +69,7 @@ async function verify() {
 <Dialog.Root bind:open onOpenChange={(isOpen) => !isOpen && reset()}>
 	<Dialog.Portal>
 		<Dialog.Overlay
-			class="fixed inset-0 z-overlay bg-black/50 data-[state=open]:animate-in data-[state=closed]:animate-out"
+			class="fixed inset-0 z-overlay bg-scrim data-[state=open]:animate-in data-[state=closed]:animate-out"
 		/>
 		<Dialog.Content
 			{...s.attrs}
@@ -114,9 +114,11 @@ async function verify() {
 					disabled={verifying}
 				/>
 
-				<button
+				<Button
+					variant="link"
+					size="inline"
 					type="button"
-					class="step-up-toggle"
+					class="step-up-toggle self-start"
 					onclick={() => {
 						useBackupCode = !useBackupCode;
 						code = '';
@@ -124,7 +126,7 @@ async function verify() {
 					}}
 				>
 					{useBackupCode ? m.composites_step_up_use_totp() : m.composites_step_up_use_backup()}
-				</button>
+				</Button>
 
 				<div class="pt-2 flex justify-end gap-3">
 					<Button variant="outline" type="button" onclick={cancel}>
@@ -157,13 +159,8 @@ async function verify() {
 		font-size: 0.875rem;
 	}
 
-	.step-up-toggle {
-		background: none;
-		border: none;
-		padding: 0;
-		align-self: flex-start;
-		color: var(--color-primary);
+	:global(.step-up-toggle) {
 		font-size: 0.8125rem;
-		cursor: pointer;
+		font-weight: inherit;
 	}
 </style>

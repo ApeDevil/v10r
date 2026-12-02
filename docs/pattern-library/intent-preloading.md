@@ -1,18 +1,24 @@
 ---
-title: "Intent-based preloading (six levels over SvelteKit triggers)"
+title: "Intent-based preloading"
 description: "A policy layer over the app-wide `data-sveltekit-preload-data=\"hover\"` default, for the two cases the blanket setting gets wrong: routes too expensive to…"
 category: "Interaction Velocity"
 ---
 
-# Intent-based preloading (six levels over SvelteKit triggers)
+# Intent-based preloading
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-**Category:** Interaction Velocity · **Tier:** deep · **Maturity:** proven (verified 2026-09-09 @ 921e8266-dirty) · **Risk:** low — speculative only, never on a correctness path
+**Kind:** pattern — build it in the target project
+
+**Category:** Interaction Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** low — speculative only, never on a correctness path
 
 A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, for the two cases the blanket setting gets wrong: routes too expensive to speculate on, and next screens predictable enough that waiting for a hover wastes the idle time.
 
 **When to use:** Use when a link's cost or its probability differs from the average — an expensive report gets `code`, a strongly predicted next step gets `code-data` or a programmatic preload.
+
+**Capabilities:** preloading · prefetch · speculative navigation · idle-time preloading
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=intent-preloading)
 
 ## Avoid when
 
@@ -33,9 +39,11 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 - `src/lib/nav/preload.ts` — PreloadIntent → SvelteKit attributes, preloadNow, preloadOnIdle ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.ts))
 - `src/app.html` — The app-wide hover default this layers over ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/app.html) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/app.html))
 
-## Tests
+## Evidence
 
-- `src/lib/nav/preload.test.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.test.ts))
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/nav/preload.test.ts` — verifies (passed, current) · covers failures-always-swallowed (partly), speculation-harmless (partly), no-viewport-data, idle-yields-cancellable (partly) · claims: preloadAttributes maps none to both attributes false and code to preload-code viewport with preload-data false. preloadNow calls nothing for none, preloadCode with the matched route id for code, preloadData only for code-data, and no preloadCode for an unmatched href. preloadOnIdle is a no-op without window (SSR) and falls back to a 1500ms timer when requestIdleCallback is missing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/preload.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/preload.test.ts))
 
 ## Proof
 
@@ -43,15 +51,22 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 ## Invariants
 
-- Preloading is never required for correctness — every call swallows its failures, so a warm cache cannot become load-bearing and let the cold path rot unnoticed.
-- Speculation is cancellable or harmless; nothing in the preload path mutates.
-- Data never fetches from mere visibility: `viewport` appears only in the code column, because on a page of forty links it would run forty route loads for someone who scrolled past.
-- Idle work yields to real user work and is cancellable on unmount.
+- `failures-always-swallowed` [partially verified] Preloading is never required for correctness — every call swallows its failures, so a warm cache cannot become load-bearing and let the cold path rot unnoticed.
+- `speculation-harmless` [partially verified] Speculation is cancellable or harmless; nothing in the preload path mutates.
+- `no-viewport-data` [verified] Data never fetches from mere visibility: `viewport` appears only in the code column, because on a page of forty links it would run forty route loads for someone who scrolled past.
+- `idle-yields-cancellable` [partially verified] Idle work yields to real user work and is cancellable on unmount.
 
 ## Emulation notes
 
 - The expensive level is `data` — it runs the route's real `load`. `code` is a CDN chunk and costs the server nothing, which is why an uncertain-but-heavy route gets code only.
 - `requestIdleCallback` is still missing in Safari; the timeout fallback is late rather than never, which is the right failure for work nobody is waiting on.
+
+## Relationships
+
+**Referenced by**
+
+- [Idle and speculative work](/docs/pattern-library/idle-work)
+
 
 ---
 

@@ -30,13 +30,13 @@ async function verifyConnection() {
 			activeConnections: Number(meta.active_connections),
 			measuredAt: new Date().toISOString(),
 		};
-	} catch (err) {
+	} catch {
 		const latencyMs = Math.round((performance.now() - start) * 100) / 100;
 
 		return {
 			connected: false,
 			latencyMs,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 			pgVersion: null,
 			dbName: null,
 			currentSchema: null,

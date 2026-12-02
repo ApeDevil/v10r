@@ -1,14 +1,8 @@
 import { ListObjectsV2Command } from '@aws-sdk/client-s3';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { BUCKET, s3 } from '#lib/server/store/index.ts';
 import { CLOUDFLARE_ANALYTICS_TOKEN, R2_ACCOUNT_ID, R2_BUCKET_NAME } from '$app/env/private';
-import {
-	computePercentage,
-	computeThreshold,
-	type DependencyResult,
-	FREE_TIER_LIMITS,
-	type R2Metrics,
-	sanitizeError,
-} from './index';
+import { computePercentage, computeThreshold, type DependencyResult, FREE_TIER_LIMITS, type R2Metrics } from './index';
 
 async function fetchViaGraphQL(
 	accountId: string,
@@ -130,7 +124,7 @@ export async function fetchR2Metrics(): Promise<DependencyResult<R2Metrics>> {
 		return {
 			status: 'unavailable',
 			data: null,
-			error: sanitizeError(err),
+			error: describeFailure(err),
 			measuredAt: new Date().toISOString(),
 			latencyMs,
 		};

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PATTERNS } from '#lib/server/patterns/index.ts';
 import { deriveExcerptAllowlist, excerptPath, isFileRef } from './allowlist';
-import { EXCERPT_ALLOWLIST, isAllowlisted, readAllowlistedExcerpt, SNAPSHOT_PATHS } from './excerpts';
+import {
+	EXCERPT_ALLOWLIST,
+	isAllowlisted,
+	readAllowlistedExcerpt,
+	SNAPSHOT_MATCHES_REGISTRY,
+	SNAPSHOT_PATHS,
+} from './excerpts';
 
 describe('EXCERPT_ALLOWLIST', () => {
 	it('is non-empty and contains only registry-referenced repo-relative file paths', () => {
@@ -22,7 +28,14 @@ describe('EXCERPT_ALLOWLIST', () => {
 		// test exists to catch, so it uses the same helper the derivation does.
 		const deepFilePaths = new Set(
 			PATTERNS.filter((p) => p.tier === 'deep')
-				.flatMap((p) => [...p.docs, ...p.code, ...p.tests, ...p.showcases])
+				.flatMap((p) => [
+					...p.docs,
+					...p.code,
+					...p.evidence.map((entry) => ({
+						path: entry.path,
+						kind: entry.kind === 'showcase' || entry.kind === 'live-check' ? ('route' as const) : ('file' as const),
+					})),
+				])
 				.filter((ref) => isFileRef(ref))
 				.map((ref) => excerptPath(ref.path)),
 		);
@@ -46,6 +59,10 @@ describe('EXCERPT_ALLOWLIST', () => {
 });
 
 describe('build-time snapshot integrity', () => {
+	it('carries the digest of the registry this build serves (R-10: one identity, not a version)', () => {
+		expect(SNAPSHOT_MATCHES_REGISTRY).toBe(true);
+	});
+
 	it('every allowlisted path is captured in the bundled snapshot', () => {
 		for (const path of EXCERPT_ALLOWLIST) {
 			expect(SNAPSHOT_PATHS.has(path), `snapshot missing ${path}`).toBe(true);

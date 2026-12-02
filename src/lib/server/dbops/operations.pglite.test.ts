@@ -41,9 +41,7 @@ vi.mock('#lib/server/neon/index.ts', () => ({
 	NEON_OP_TERMINAL_FAIL: ['failed', 'cancelled'],
 }));
 
-vi.mock('#lib/server/monitoring/index.ts', () => ({
-	sanitizeError: (e: unknown) => (e instanceof Error ? e.message : String(e)),
-}));
+vi.mock('#lib/server/monitoring/index.ts', () => ({}));
 
 const { db } = await import('#lib/server/db/index.ts');
 const { dbopsOperation } = await import('#lib/server/db/schema/dbops/operation.ts');

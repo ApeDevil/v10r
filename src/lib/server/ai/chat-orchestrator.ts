@@ -23,7 +23,9 @@ import {
 	type AiErrorKind,
 	aiErrorFrameText,
 	aiErrorToStatus,
+	aiRequestRefusal,
 	classifyAiError,
+	describeAiFailure,
 	safeAiMessage,
 } from '#lib/server/ai/errors.ts';
 import {
@@ -52,13 +54,16 @@ import { DbError, safeDbMessage } from '#lib/server/db/errors.ts';
 import { observedQueryCount } from '#lib/server/db/query-census.ts';
 import { deskCorpusState } from '#lib/server/db/retrieval/queries.ts';
 import type { StoredMessagePart } from '#lib/server/db/schema/ai/conversation.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { externalOperationCard, externalOperationRecord } from '#lib/server/external-operations/index.ts';
 import { type Cancellation, startCancellation } from '#lib/server/http/cancellation.ts';
 import type { Deadline } from '#lib/server/http/deadline.ts';
 import { holdOpenUntil } from '#lib/server/platform/index.ts';
 import type { PageContext } from '#lib/server/search/index.ts';
+import type { ActorRole } from '#lib/types/actor-role.ts';
+import type { AiRequestRefusal } from '#lib/types/ai-error.ts';
 import type { AiSurface } from '#lib/types/db-enums.ts';
-import type { ToolExecutionRecord, TurnAwareness, TurnTimings } from '#lib/types/turn-trace.ts';
+import type { ToolExecutionRecord, TurnTimings } from '#lib/types/turn-trace.ts';
 import {
 	type AttemptFailure,
 	type PumpableTextResult,
@@ -72,8 +77,8 @@ import { checkConversationLimit } from './conversation-quota';
 import { surfaceGraphsFromHistory } from './generative-ui/surface-history.ts';
 import { composeTurn, PROFILES, type TurnComposition, type TurnInput } from './profile';
 import {
+	approvalRequestOf,
 	collectApprovalRequests,
-	isApprovalSentinel,
 	riskTierOf,
 	stoppedAtApproval,
 	toCardSteps,
@@ -90,11 +95,6 @@ import { boundHistoryToolResults } from './untrusted-content';
  * - `chatbot`  — the v10r expert: read-only, grounded, citation-faithful Q&A.
  * - `deskbot`  — the in-desk operator: agentic, mutating, plan-gated UI parity.
  */
-
-/** The catalog visibility ceiling as the trace records it — never a free string. */
-function awarenessCeiling(authCeiling: string | null | undefined): TurnAwareness['authCeiling'] {
-	return authCeiling === 'admin' ? 'admin' : authCeiling === 'user' ? 'user' : null;
-}
 
 /**
  * The assistant message's parts as a reloaded thread renders them: the tool calls the answer
@@ -152,7 +152,9 @@ export interface ChatInput {
 	/** Resolved request locale (server-derived from `event.locals.locale`). Used by `search_catalog`. */
 	locale?: Locale;
 	/** Auth ceiling for catalog visibility (server-derived via `isAdmin()` — never a DB column). */
-	authCeiling?: string | null;
+	authCeiling?: ActorRole | null;
+	/** The request's id from the hook (`locals.requestId`, S-11); minted here only outside a request. */
+	requestId?: string;
 	/**
 	 * Site-awareness (chatbot only): the page the user is asking from, ALREADY resolved
 	 * server-side at the route boundary (`resolvePageContext`) to trusted catalog metadata.
@@ -171,7 +173,7 @@ export interface ChatInput {
 interface ChatError {
 	type: 'error';
 	status: number;
-	code: string;
+	code: AiRequestRefusal;
 	message: string;
 }
 
@@ -294,9 +296,13 @@ function buildTurnAttempts(
 	return attempts;
 }
 
-/** A failed tool execution's message as the trace records it. */
+/**
+ * A failed tool execution as the trace and the stored message part record it: the same
+ * `[kind] user-safe message` the live stream showed (`redactToolErrors`), never the error's own
+ * text — a tool's error can carry a provider's or a peer's prose, persisted and replayed on reload.
+ */
 function toolErrorMessage(error: unknown): string {
-	return error instanceof Error ? error.message : String(error);
+	return aiErrorFrameText(error);
 }
 
 /**
@@ -371,34 +377,33 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	const configuredProviders = registry.entries.filter((p) => p.configured);
 
 	if (!resolvedChatModel) {
-		return Response.json(
-			{ error: { code: 'ai_unavailable', message: 'No AI provider is connected.' } },
-			{ status: 503 },
-		);
+		return aiRequestRefusal('ai_unavailable', 503, 'No AI provider is connected.');
 	}
 
-	const grantedScopes = toolScopes ?? [];
+	const consentScopes = toolScopes ?? [];
 	const lastRawMsg = windowedMessages[windowedMessages.length - 1];
 	const userMsgText = lastRawMsg?.role === 'user' ? getMessageText(lastRawMsg) : '';
 
-	// One named dispatch decision. The routes set `input.surface` explicitly; the chatbot
-	// (retrieval) branch additionally requires a fresh user turn — any other turn takes the
-	// plain deskbot streaming path. Computed BEFORE conversation resolution so it can be
-	// stamped on the conversation at creation. The surface's profile is what the turn is
-	// composed from: its identity, its capabilities, its tools.
+	// The surface is the route's (A-8): the door that received the request decides which
+	// profile composes the turn and which surface a new conversation is stamped with — never the
+	// shape of the last message. The chatbot answers a fresh user message only; anything else
+	// at its door is refused rather than run under another surface's identity.
 	const isFreshUserTurn = lastRawMsg?.role === 'user' && !!userMsgText;
-	const surface: AiSurface = isFreshUserTurn && input.surface === 'chatbot' ? 'chatbot' : 'deskbot';
+	const surface: AiSurface = input.surface;
+	if (surface === 'chatbot' && !isFreshUserTurn) {
+		return aiRequestRefusal('not_a_user_turn', 400, 'The chatbot answers a user message.');
+	}
 	const profile = PROFILES[surface];
 	// The desk corpus's state decides whether `desk_search_knowledge` is mounted at all; read
 	// once per desk turn, alongside the provider and conversation resolution below.
 	const deskCorpus =
-		surface === 'deskbot' && grantedScopes.includes('desk:ask') ? deskCorpusState(userId) : Promise.resolve(undefined);
+		surface === 'deskbot' && consentScopes.includes('desk:ask') ? deskCorpusState(userId) : Promise.resolve(undefined);
 
 	// Use the tool-capable provider when the profile mounts tools, fall back to the chat model
 	// without them. The chatbot brings its retrieval tools on every turn, so it routes to the
 	// tool-capable model too — otherwise grounding tool calls run on the chat model and
 	// silently fail to fire.
-	const wantsTools = profile.wantsTools({ scopes: grantedScopes });
+	const wantsTools = profile.wantsTools({ scopes: consentScopes });
 	const availableToolProvider = wantsTools
 		? await resolveAvailableToolProvider(resolvedToolProvider, configuredProviders)
 		: null;
@@ -418,10 +423,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		const convResult = await resolveConversation(userId, existingConvId, windowedMessages, surface, storedConversation);
 		if ('type' in convResult) {
 			const err = convResult as ChatError;
-			return Response.json(
-				{ error: { code: err.code, message: err.message } },
-				{ status: err.status, headers: { 'X-AI-Error-Kind': err.code } },
-			);
+			return aiRequestRefusal(err.code, err.status, err.message);
 		}
 		conversationId = convResult.conversationId;
 	}
@@ -429,7 +431,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	// The assistant row's id is minted here so the same id opens the client message (`start`
 	// frame), keys the persisted row and keys the turn trace every `model_call` points at.
 	const assistantMsgId = crypto.randomUUID();
-	const requestId = crypto.randomUUID();
+	const requestId = input.requestId ?? crypto.randomUUID();
 
 	// The turn's one trace author. Every branch below reports to it; the client receives its
 	// snapshot on each metadata frame and the owner reads the persisted trace back by message id.
@@ -446,7 +448,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		userId,
 		userMsgText,
 		locale: catalogLocale,
-		authCeiling: awarenessCeiling(authCeiling),
+		authCeiling: authCeiling ?? null,
 		hasTools,
 		toolsCooled: wantsTools && !availableToolProvider,
 		// The Google connection the guard's registry already opened: every embed of this turn
@@ -454,7 +456,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		// instead of reading and decrypting the provider rows again.
 		embeddingConnection: registry.embeddingConnection(),
 		pageContext: pageContext ?? null,
-		scopes: grantedScopes,
+		scopes: consentScopes,
 		deskCorpus: await deskCorpus,
 		panelContext,
 		deskLayout,
@@ -464,7 +466,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		surfaceGraphs: surface === 'chatbot' ? surfaceGraphsFromHistory(windowedMessages) : undefined,
 		// Deskbot, signed in, persisted conversation: the operator's A2A peers, if any.
 		delegation:
-			surface === 'deskbot' && hasTools && awarenessCeiling(authCeiling) && conversationId
+			surface === 'deskbot' && hasTools && (authCeiling ?? null) && conversationId
 				? await delegationTurnContext(conversationId)
 				: undefined,
 		onCompacted: (name, compaction) => recorder.compacted(name, compaction),
@@ -485,7 +487,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	 *  the streaming helper's `onAttemptFailure`, which sees every failed attempt exactly once.) */
 	function classifyStreamError(error: unknown): string {
 		const aiErr = classifyAiError(error);
-		console.error(`[ai:chat] Stream error [${aiErr.kind}]:`, error);
+		console.error(`[ai:chat] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`);
 		coolProvider(currentProviderId, aiErr.kind);
 		return `[${aiErr.kind}] ${safeAiMessage(aiErr.kind)}`;
 	}
@@ -510,10 +512,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 			// The same submission won the claim first (two identical presses raced past the door):
 			// no second turn, nothing streamed, nothing else inserted.
 			if (saved === 'claim_taken') {
-				return Response.json(
-					{ error: { code: 'surface_action_rejected', message: 'duplicate_submission' } },
-					{ status: 409 },
-				);
+				return aiRequestRefusal('surface_action_rejected', 409, 'duplicate_submission');
 			}
 		}
 
@@ -605,9 +604,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							abortSignal: modelCallSignal(cancellation, input.deadline),
 							// Net for Groq/llama emitting a tool call as plain text (`<function=…>`).
 							// Suppresses the raw markup so the user never reads it; the turn degrades
-							// to empty instead of leaking syntax. See `tool-leak-guard.ts`.
+							// to empty instead of leaking syntax. See `tool-leak-guard.ts`. The log keeps
+							// only the size: the suppressed text is model output and can echo tool arguments.
 							experimental_transform: createToolLeakGuard((lead) =>
-								console.warn(`[ai:chat:chatbot] suppressed textual tool-call leak: ${lead}…`),
+								console.warn(`[ai:chat:chatbot] suppressed textual tool-call leak chars=${lead.length}`),
 							),
 							onStepStart: () => {
 								stepsStarted++;
@@ -651,11 +651,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 									warnings: step.warnings?.map((w) => ('message' in w ? String(w.message) : w.type)),
 								});
 							},
-							// The one place the raw provider error is logged. The trace never carries it:
-							// the streaming helper reports the attempt through `onAttemptFailure`, which
-							// records the classified kind.
+							// The provider error is logged as its safe diagnostic only (never the raw object:
+							// its message, body, headers and URL can echo a credential). The trace never
+							// carries it: `onAttemptFailure` records the classified kind.
 							onError: ({ error }) => {
-								console.error('[ai:chat:chatbot] Stream error:', error);
+								console.error(
+									`[ai:chat:chatbot] stream error ${describeAiFailure(error, { requestId, provider: currentProviderId })}`,
+								);
 							},
 						});
 						return pumpableTextResult(result, toolOpts.tools);
@@ -743,7 +745,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 								: Promise.resolve(),
 						]);
 						for (const outcome of outcomes) {
-							if (outcome.status === 'rejected') console.error('[ai:chat:chatbot] Failed to finalize:', outcome.reason);
+							if (outcome.status === 'rejected')
+								console.error(`[ai:chat:chatbot] finalize failed ${describeFailure(outcome.reason, { requestId })}`);
 						}
 					};
 					// Current-turn provider rotation: primary first, then every configured fallback that
@@ -909,10 +912,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					// then stream the card. `stopWhen` ends the loop after this step, so a turn has
 					// at most one proposal; a second request would only ever come from a step the
 					// loop already stopped before.
-					const approval = collectApprovalRequests(results);
+					const approval = collectApprovalRequests(results, userId);
 					// An external operation is approved on its own, with its binding written beside
 					// the proposal (`agent_external_operation`) in the same transaction.
-					const external = externalProposalOf(results, deskComposition.state.externalOperations);
+					const external = externalProposalOf(results, deskComposition.state.externalOperations, userId);
 					let proposalPersisted = approval.steps.length === 0;
 					if (external.kind === 'refused' && !harnessMetadata.proposal) {
 						harnessMetadata.proposalError = { message: external.message };
@@ -921,14 +924,20 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					} else if (conversationId && approval.steps.length > 0 && !harnessMetadata.proposal) {
 						const goal = approval.goal ?? approval.steps.map((s) => s.action).join('; ');
 						const prepared = external.kind === 'one' ? external.prepared : null;
+						// The external step carries the operation's own risk (A-5); card and tier read it.
+						if (prepared) {
+							for (const step of approval.steps) {
+								if (step.toolName === prepared.toolName) step.risk = prepared.risk;
+							}
+						}
 						try {
 							const proposal = await createProposal({
 								conversationId,
 								messageId: assistantMsgId,
 								// Freeze the grant the plan was proposed under. The approve route
 								// replays these, never scopes sent with the approval request.
-								grantedScopes,
-								riskTier: prepared ? (prepared.disclosure.mutates ? 'high' : 'medium') : riskTierOf(approval.steps),
+								consentScopes,
+								riskTier: riskTierOf(approval.steps),
 								payload: approval.steps,
 								rationale: goal,
 								...(prepared ? { externalOperation: externalOperationRecord(prepared) } : {}),
@@ -967,7 +976,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							}
 							recorder.outcome('awaiting_decision');
 						} catch (err) {
-							console.error('[ai:chat] Failed to persist proposal:', err);
+							console.error(`[ai:chat] proposal persistence failed ${describeFailure(err, { requestId })}`);
 							// No card without a row: a card the approve route cannot find would be
 							// a promise nobody keeps. The tool records below carry the failure too.
 							harnessMetadata.proposalError = {
@@ -985,7 +994,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					for (const tr of results) {
 						const output = tr.output && typeof tr.output === 'object' ? (tr.output as Record<string, unknown>) : {};
 						const hasError = 'error' in output;
-						const sentinel = isApprovalSentinel(tr.output);
+						const sentinel = approvalRequestOf(tr, userId) !== null;
 						const orphanedSentinel = !proposalPersisted && sentinel;
 						recorder.tool({
 							toolCallId: tr.toolCallId,
@@ -1028,7 +1037,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							// branch (which already guards at the chatbot stream), so without this a
 							// Groq-routed desk turn leaks raw tool-call markup into the UI.
 							experimental_transform: createToolLeakGuard((lead) =>
-								console.warn(`[ai:chat:desk] suppressed textual tool-call leak: ${lead}…`),
+								console.warn(`[ai:chat:desk] suppressed textual tool-call leak chars=${lead.length}`),
 							),
 							...(hasDeskTools
 								? {
@@ -1089,7 +1098,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						tokens > 0 ? chargeTokens(userId, tokens) : Promise.resolve(),
 					]);
 					for (const outcome of [...persisted, ...outcomes]) {
-						if (outcome.status === 'rejected') console.error('[ai:chat:desk] Failed to finalize:', outcome.reason);
+						if (outcome.status === 'rejected')
+							console.error(`[ai:chat:desk] finalize failed ${describeFailure(outcome.reason, { requestId })}`);
 					}
 					// The last metadata frame precedes the `finish` the helper writes next.
 					flushNow();
@@ -1153,7 +1163,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		// which then cooled a perfectly healthy provider and burned a fallback turn on an outage
 		// no model can fix. Surface it honestly instead — no cooldown, no fallback.
 		if (err instanceof DbError) {
-			console.error('[ai:chat] DB failure surfaced through orchestrator:', err);
+			console.error(`[ai:chat] database failure before the stream ${describeFailure(err, { requestId })}`);
 			return Response.json({ error: { code: err.kind, message: safeDbMessage(err.kind) } }, { status: err.toStatus() });
 		}
 

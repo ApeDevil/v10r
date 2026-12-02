@@ -2,7 +2,7 @@
 import { Button, Input, Select } from '#lib/components/primitives/index.ts';
 import type { Attribute, AttributeDiagnostic, AttributeEngine } from '#lib/dynamic-attributes/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { AttributeEditorState } from './attribute-editor.svelte.ts';
+import type { AttributeEditorState } from './attribute-editor.state.svelte.ts';
 import UnknownControl from './controls/UnknownControl.svelte';
 import type { AttributeControl, AttributeControls } from './controls.ts';
 import { findingMessage, loadControl } from './presentation.ts';

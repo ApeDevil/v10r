@@ -2,7 +2,9 @@
  * Entity extraction: extract named entities and relationships from text.
  * Uses the active LLM provider for structured extraction.
  */
+
 import { generateText, type LanguageModel } from 'ai';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 export interface ExtractedEntity {
 	name: string;
@@ -20,6 +22,8 @@ export interface ExtractedRelationship {
 export interface ExtractionResult {
 	entities: ExtractedEntity[];
 	relationships: ExtractedRelationship[];
+	/** Sections whose extraction call failed: a result with any is partial, never a derivation. */
+	failedSections: number;
 }
 
 const VALID_ENTITY_TYPES = new Set(['concept', 'technology', 'feature', 'component', 'person', 'organization']);
@@ -47,7 +51,7 @@ JSON:`;
 /** Extract entities and relationships from a text chunk. */
 export async function extractEntities(text: string, model?: LanguageModel | null): Promise<ExtractionResult> {
 	if (!model) {
-		return { entities: [], relationships: [] };
+		return { entities: [], relationships: [], failedSections: 0 };
 	}
 
 	try {
@@ -93,10 +97,10 @@ export async function extractEntities(text: string, model?: LanguageModel | null
 				weight: Math.max(0, Math.min(1, Number(r.weight ?? 0.5))),
 			}));
 
-		return { entities, relationships };
+		return { entities, relationships, failedSections: 0 };
 	} catch (err) {
-		console.error('[retrieval:entity-extract] Extraction failed:', err instanceof Error ? err.message : err);
-		return { entities: [], relationships: [] };
+		console.error(`[retrieval:entity-extract] Extraction failed ${describeFailure(err)}`);
+		return { entities: [], relationships: [], failedSections: 1 };
 	}
 }
 
@@ -110,9 +114,11 @@ export async function extractEntitiesFromSections(
 ): Promise<ExtractionResult> {
 	const allEntities = new Map<string, ExtractedEntity>();
 	const allRelationships: ExtractedRelationship[] = [];
+	let failedSections = 0;
 
 	for (const section of sections) {
 		const result = await extractEntities(section, model);
+		failedSections += result.failedSections;
 
 		for (const entity of result.entities) {
 			if (!allEntities.has(entity.name)) {
@@ -137,5 +143,6 @@ export async function extractEntitiesFromSections(
 	return {
 		entities: Array.from(allEntities.values()),
 		relationships: Array.from(uniqueRels.values()),
+		failedSections,
 	};
 }

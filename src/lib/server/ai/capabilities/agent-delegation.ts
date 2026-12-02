@@ -10,6 +10,7 @@
  * The guidance keeps the claim boundary in the model's words too: a peer's findings are its
  * assertion, reported as such, never merged into v10r's own checks.
  */
+import type { ToolSet } from 'ai';
 import { createDelegationBudget, loadDelegationPeers } from '#lib/server/a2a/index.ts';
 import { countConversationExternalOperations } from '#lib/server/db/ai/external-operations.ts';
 import type { AssistantCapability } from '../profile/profile';
@@ -30,14 +31,13 @@ export async function delegationTurnContext(conversationId: string): Promise<Del
 		adapter,
 		peers,
 		budget: createDelegationBudget({ depth: 0, proposedInConversation }),
-		conversationId,
 	};
 }
 
 const WHEN_TO_USE = [
 	'Call `delegate_architecture_review` only when the user asks for a second opinion on an architecture model from an independent specialist, or explicitly asks to send the model to one of the listed peers. Never on your own initiative, and never for a question you can answer from the project docs.',
 	'The call does not send anything: it queues the delegation for the user to approve, and the approval card shows exactly what goes to whom. Say so in one sentence.',
-	"When a peer's answer comes back, present it as that peer's claim (\"the reviewer reports…\"). Never call its findings verified, and never mix them into v10r's own check results.",
+	"When a peer's answer comes back, present it as that peer's report (\"the reviewer reports…\"). Never call its findings verified, and never mix them into v10r's own check results.",
 ].join(' ');
 
 export const agentDelegation: AssistantCapability = {
@@ -49,9 +49,10 @@ export const agentDelegation: AssistantCapability = {
 		if (!turn.delegation || turn.delegation.peers.length === 0) return { active: false, reason: 'no_peers' };
 		return { active: true };
 	},
-	tools: (turn, state) => ({
+	tools: (turn, state): ToolSet => ({
+		// No session role, no actor: the tool refuses every proposal (A-4).
 		delegate_architecture_review: createDelegateReviewTool(
-			turn.userId,
+			turn.authCeiling ? { userId: turn.userId, role: turn.authCeiling } : null,
 			turn.delegation ?? unconfiguredDelegation(),
 			state.externalOperations,
 			turn,

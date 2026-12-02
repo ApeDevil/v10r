@@ -21,15 +21,10 @@ import { join, resolve } from 'node:path';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 // Module paths, not the barrel: the barrel also carries the database-backed peer directory,
 // and this harness runs outside SvelteKit with no database.
-import {
-	createInMemoryPeerCallReceiptStore,
-	executeApprovedPeerCall,
-} from '#lib/server/ai/mcp-client/approved-execution.ts';
-import { createPeerCallApproval } from '#lib/server/ai/mcp-client/call-approval.ts';
+import { callApprovedPeerTool, draftPeerCall } from '#lib/server/ai/mcp-client/approved-call.ts';
 import { PeerEndpointError } from '#lib/server/ai/mcp-client/endpoint-guard.ts';
 import type { McpPeer } from '#lib/server/ai/mcp-client/peer.ts';
-import { callPeerTool, createPeerCallBudget } from '#lib/server/ai/mcp-client/peer-call.ts';
-import { toPeerToolSet } from '#lib/server/ai/mcp-client/peer-tool-set.ts';
+import { callPeerTool } from '#lib/server/ai/mcp-client/peer-call.ts';
 import {
 	connectPeer,
 	detectToolDrift,
@@ -218,64 +213,40 @@ async function pythonPeer(): Promise<void> {
 					'word_count',
 				);
 			});
-			await check(id, 'AI SDK tool set: a write-risk tool only proposes', async () => {
-				const set = toPeerToolSet(c, projection, { budget: createPeerCallBudget() });
-				const output = await set.mcp_python_purge_index?.execute?.({ confirm: true }, {
-					toolCallId: 'interop',
-					messages: [],
-				} as never);
-				return expectEqual(
-					output,
-					{ requiresApproval: true, action: 'Call "purge_index" on the external MCP peer "python"' },
-					'sentinel',
-				);
-			});
 			await check(id, 'disclosure: arguments outside the tool schema are refused before sending', async () => {
 				const result = await callPeerTool(c, byRemote.echo as never, { text: 5 });
 				return expectEqual(result.outcome, 'disclosure_refused', 'outcome');
 			});
-			const approvalFor = (approvalId: string, args: Record<string, unknown>) => {
-				const draft = createPeerCallApproval({
-					id: approvalId,
-					userId: 'interop-user',
-					peer,
-					projected: byRemote.purge_index as never,
-					arguments: args,
-				});
+			const approved = (args: Record<string, unknown>) => {
+				const draft = draftPeerCall(peer, byRemote.purge_index as never, args);
 				if (!draft.ok) throw new Error(draft.reason);
-				return draft.approval;
+				return draft;
 			};
-			await check(id, 'approved execution: runs once, receipt is a claim, reversibility unknown', async () => {
-				const approval = approvalFor('interop-1', { confirm: true });
-				const store = createInMemoryPeerCallReceiptStore();
-				const deps = { peer, connection: c, userId: 'interop-user', store };
-				const first = await executeApprovedPeerCall(approval, deps);
-				const second = await executeApprovedPeerCall(approval, deps);
-				if (second !== first) throw new Error('a second execute produced a second receipt');
+			await check(id, 'approved call: sent once, settled as a claim', async () => {
+				const draft = approved({ confirm: true });
+				const settled = await callApprovedPeerTool(draft.terms, { peer, connection: c, arguments: draft.arguments });
 				return expectEqual(
-					[first.outcome, first.delivery, first.reversibility, first.disclosure.sends, first.disclosure.argumentFields],
-					['succeeded', 'sent', 'unknown', 'tool_arguments_only', ['confirm']],
-					'receipt',
+					[settled.outcome, settled.delivery, draft.disclosure.sends, draft.disclosure.argumentFields],
+					['succeeded', 'sent', 'tool_arguments_only', ['confirm']],
+					'settlement',
 				);
 			});
-			await check(id, 'approved execution: refused when the arguments differ from the approved ones', async () => {
-				const receipt = await executeApprovedPeerCall(approvalFor('interop-2', { confirm: true }), {
+			await check(id, 'approved call: refused when the arguments differ from the approved ones', async () => {
+				const settled = await callApprovedPeerTool(approved({ confirm: true }).terms, {
 					peer,
 					connection: c,
-					userId: 'interop-user',
-					store: createInMemoryPeerCallReceiptStore(),
 					arguments: { confirm: false },
 				});
-				return expectEqual([receipt.outcome, receipt.reason], ['refused', 'arguments_mismatch'], 'receipt');
+				return expectEqual([settled.outcome, settled.reason], ['refused', 'arguments_mismatch'], 'settlement');
 			});
-			await check(id, 'approved execution: refused when the peer endpoint changed', async () => {
-				const receipt = await executeApprovedPeerCall(approvalFor('interop-3', { confirm: true }), {
+			await check(id, 'approved call: refused when the peer endpoint changed', async () => {
+				const draft = approved({ confirm: true });
+				const settled = await callApprovedPeerTool(draft.terms, {
 					peer: { ...peer, url: `${peer.url}/v2` },
 					connection: c,
-					userId: 'interop-user',
-					store: createInMemoryPeerCallReceiptStore(),
+					arguments: draft.arguments,
 				});
-				return expectEqual([receipt.outcome, receipt.reason], ['refused', 'endpoint_changed'], 'receipt');
+				return expectEqual([settled.outcome, settled.reason], ['refused', 'endpoint_changed'], 'settlement');
 			});
 			await check(id, 'drift: a re-read of an unchanged peer', async () =>
 				expectEqual(
@@ -355,7 +326,9 @@ async function v10rPeer(): Promise<void> {
 		try {
 			const listing = await listPeerTools(c);
 			listings.push({ peer, listing });
-			await check(id, 'tools/list: the eight pattern tools', () => expectEqual(listing.tools.length, 8, 'tool count'));
+			await check(id, 'tools/list: every pattern tool', () =>
+				expectEqual(listing.tools.length, registry.tools.length, 'tool count'),
+			);
 			const projection = projectPeerTools(peer, listing, fingerprintsOf(listing));
 			summaries.push({
 				peer: id,

@@ -72,7 +72,7 @@ export interface WebMcpPublication {
 	 */
 	risks?: Record<string, ToolRisk>;
 	/** The scopes this user holds on this page. A catalogued action with a scope outside it is refused. */
-	grantedScopes?: readonly string[];
+	consentScopes?: readonly string[];
 	/**
 	 * Actions whose `observed` facts may be returned to the browser agent. Default: none — the
 	 * agent learns the status and code, not what the screen shows, unless the page says so.
@@ -154,7 +154,7 @@ export function exposeClientActionsToWebMcp(
 	const now = publication.now ?? Date.now;
 	const recentCalls: number[] = [];
 	const shareObserved = new Set(publication.shareObserved ?? []);
-	const granted = new Set(publication.grantedScopes ?? []);
+	const granted = new Set(publication.consentScopes ?? []);
 	exposureSequence += 1;
 	const exposureId = exposureSequence;
 	let callSequence = 0;

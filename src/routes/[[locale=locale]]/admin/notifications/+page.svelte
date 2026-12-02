@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Alert, Card, ConfirmDialog, EmptyState } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, Input, Skeleton, Spinner, Tag, Textarea } from '#lib/components/primitives/index.ts';
+import { Badge, Button, Input, Select, Skeleton, Spinner, Tag, Textarea } from '#lib/components/primitives/index.ts';
 import AnnouncementBanner from '#lib/components/shell/AnnouncementBanner.svelte';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
@@ -224,19 +224,29 @@ function resetComposeForm() {
 
 		<!-- Filters -->
 		<form method="GET" class="filter-form">
-			<select name="channel" class="filter-select">
-				<option value="all" selected={data.filters.channel === 'all'}>{m.admin_notifications_filter_all_channels()}</option>
-				{#each channels as ch}
-					<option value={ch.key} selected={data.filters.channel === ch.key}>{ch.label}</option>
-				{/each}
-			</select>
-			<select name="status" class="filter-select">
-				<option value="all" selected={data.filters.status === 'all'}>{m.admin_notifications_filter_all_statuses()}</option>
-				<option value="sent" selected={data.filters.status === 'sent'}>{m.admin_notifications_filter_status_sent()}</option>
-				<option value="failed" selected={data.filters.status === 'failed'}>{m.admin_notifications_filter_status_failed()}</option>
-				<option value="dead" selected={data.filters.status === 'dead'}>{m.admin_notifications_filter_status_dead()}</option>
-				<option value="pending" selected={data.filters.status === 'pending'}>{m.admin_notifications_filter_status_pending()}</option>
-			</select>
+			<Select
+				name="channel"
+				aria-label={m.admin_notifications_col_channel()}
+				value={data.filters.channel}
+				options={[
+					{ value: 'all', label: m.admin_notifications_filter_all_channels() },
+					...channels.map((ch) => ({ value: ch.key, label: ch.label })),
+				]}
+				class="filter-select"
+			/>
+			<Select
+				name="status"
+				aria-label={m.admin_notifications_col_status()}
+				value={data.filters.status}
+				options={[
+					{ value: 'all', label: m.admin_notifications_filter_all_statuses() },
+					{ value: 'sent', label: m.admin_notifications_filter_status_sent() },
+					{ value: 'failed', label: m.admin_notifications_filter_status_failed() },
+					{ value: 'dead', label: m.admin_notifications_filter_status_dead() },
+					{ value: 'pending', label: m.admin_notifications_filter_status_pending() },
+				]}
+				class="filter-select"
+			/>
 			<Button type="submit" variant="outline" size="sm">{m.admin_action_filter()}</Button>
 			{#if data.filters.channel !== 'all' || data.filters.status !== 'all'}
 				<a href="/admin/notifications" class="text-primary text-fluid-xs hover:underline">{m.admin_action_clear()}</a>
@@ -432,11 +442,11 @@ function resetComposeForm() {
 					<div class="schedule-row">
 						<div>
 							<label for="ann-starts" class="field-label">{m.admin_notifications_field_active_from()}</label>
-							<input type="datetime-local" id="ann-starts" name="starts_at" bind:value={composeStartsAt} class="schedule-input" />
+							<Input type="datetime-local" id="ann-starts" name="starts_at" bind:value={composeStartsAt} />
 						</div>
 						<div>
 							<label for="ann-ends" class="field-label">{m.admin_notifications_field_until()}</label>
-							<input type="datetime-local" id="ann-ends" name="ends_at" bind:value={composeEndsAt} class="schedule-input" />
+							<Input type="datetime-local" id="ann-ends" name="ends_at" bind:value={composeEndsAt} />
 						</div>
 					</div>
 					<span class="field-hint">{m.admin_notifications_field_schedule_hint()}</span>
@@ -642,13 +652,9 @@ function resetComposeForm() {
 		margin-bottom: var(--spacing-4);
 	}
 
-	.filter-select {
-		padding: var(--spacing-1) var(--spacing-2);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		font-size: var(--text-fluid-xs);
+	.filter-form :global(.filter-select) {
+		width: auto;
+		min-width: 11rem;
 	}
 
 	/* Delivery Table (same pattern as jobs) */
@@ -841,16 +847,6 @@ function resetComposeForm() {
 
 	.schedule-row > div {
 		flex: 1;
-	}
-
-	.schedule-input {
-		width: 100%;
-		padding: var(--spacing-2);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		font-size: var(--text-fluid-sm);
 	}
 
 	/* Preview */

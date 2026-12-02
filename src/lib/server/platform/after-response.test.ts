@@ -30,7 +30,8 @@ describe('deferAfterResponse', () => {
 		// takes the serverless process down (SvelteKit #9785), so awaiting what was
 		// handed over must resolve, not reject.
 		await expect(handedOver.mock.calls[0][0]).resolves.toBeUndefined();
-		expect(console.error).toHaveBeenCalledWith('[after-response] outbox:route failed:', expect.any(Error));
+		// The safe diagnostic, never the error object (row 26).
+		expect(console.error).toHaveBeenCalledWith('[after-response] outbox:route failed:', 'type=Error');
 	});
 
 	it('swallows a synchronous throw that never became a promise', () => {
@@ -40,9 +41,6 @@ describe('deferAfterResponse', () => {
 
 		// Nothing was deferred, and the caller's response is unaffected.
 		expect(handedOver).not.toHaveBeenCalled();
-		expect(console.error).toHaveBeenCalledWith(
-			'[after-response] search:index threw before deferral:',
-			expect.any(Error),
-		);
+		expect(console.error).toHaveBeenCalledWith('[after-response] search:index threw before deferral:', 'type=Error');
 	});
 });

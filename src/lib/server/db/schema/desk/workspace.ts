@@ -9,7 +9,7 @@
  */
 
 import { sql } from 'drizzle-orm';
-import { check, index, jsonb, smallint, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, foreignKey, index, jsonb, smallint, text, timestamp, unique, uniqueIndex } from 'drizzle-orm/pg-core';
 import type { DockLayoutState } from '#lib/desk/layout.types.ts';
 import { user } from '../auth/_better-auth';
 import { deskSchema } from './schema';
@@ -35,17 +35,28 @@ export const deskWorkspace = deskSchema.table(
 		uniqueIndex('desk_workspace_user_sort_idx').on(table.userId, table.sortOrder),
 		index('desk_workspace_user_idx').on(table.userId),
 		check('desk_workspace_sort_range', sql`${table.sortOrder} BETWEEN 0 AND 8`),
+		unique('desk_workspace_id_owner_key').on(table.id, table.userId),
 	],
 );
 
 // Active workspace pointer (1:1 with user)
 
-export const deskWorkspaceActive = deskSchema.table('workspace_active', {
-	userId: text('user_id')
-		.primaryKey()
-		.references(() => user.id, { onDelete: 'cascade' }),
-	workspaceId: text('workspace_id')
-		.notNull()
-		.references(() => deskWorkspace.id, { onDelete: 'cascade' }),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const deskWorkspaceActive = deskSchema.table(
+	'workspace_active',
+	{
+		userId: text('user_id')
+			.primaryKey()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		/** The owner's own workspace: composite FK `(workspace_id, user_id)`. */
+		workspaceId: text('workspace_id').notNull(),
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => [
+		foreignKey({
+			name: 'desk_workspace_active_workspace_owner_fk',
+			columns: [table.workspaceId, table.userId],
+			foreignColumns: [deskWorkspace.id, deskWorkspace.userId],
+		}).onDelete('cascade'),
+		index('desk_workspace_active_workspace_idx').on(table.workspaceId),
+	],
+);

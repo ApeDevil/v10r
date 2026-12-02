@@ -12,16 +12,17 @@ Components are organized in layers. Lower layers are dumber and more reusable; h
 
 | Layer | Directory | Purpose | Examples |
 |-------|-----------|---------|----------|
-| **Bits UI** | (dependency) | Headless, accessible primitives | `Dialog.Root`, `Select.Trigger` |
-| **primitives** | `primitives/` | Styled atomic components | Button, Input, Badge, Select, Switch, Table |
-| **composites** | `composites/` | Composed from primitives | Card, FormField, CommandPalette, Chatbot, Dock |
-| **layout** | `layout/` | Structural wrappers | Stack, Cluster, PageContainer, Surface |
-| **shell** | `shell/` | App shell / navigation | AppShell, Sidebar, NavItem, UserMenu |
-| **branding** | `branding/` | Logos, palette editor | LogoHero, LogoFooter, CustomPaletteEditor |
-| **ui** | `ui/` | Specialized inputs | OklchColorInput, ContrastBadge |
-| **viz** | `viz/` | Data visualization | charts, graphs, ERD, sankey |
+| **Bits UI** | (dependency) | Headless, accessible behaviour | `Dialog.Root`, `Select.Trigger` |
+| **primitive** | `primitives/` | One styled control or atom; the only layer that renders native controls | Button, IconButton, Input, Textarea, Select, Checkbox, FileInput, SelectableCard, Table |
+| **composite** | `composites/` | Primitives composed into a reusable interaction with no feature knowledge | Card, FormField, SplitButton, SelectionBar, CommandPalette, Chatbot |
+| **layout** | `layout/` | Structure only | Stack, Cluster, PageContainer |
+| **shell** | `shell/` | The application shell: sidebar, navigation, user menu, global banners | AppShell, SidebarAction, NavItem, UserMenu |
+| **feature component** | `3d/`, `viz/`, `style/`, `admin/`, `blog/`, `desk/`, `showcases/`, `transparency/`, route `_components/` | Knows one feature's data and rules | ModelViewer, KnowledgeGraph, StylePicker, VizDemoCard |
 
-Feature surfaces also have their own component folders: `chat/`, `explorer/`, `spreadsheet/`, `editor/`, `cycle/`, `preview/`, `transparency/`, `blog/`, `3d/`.
+Vocabulary (also `docs/naming.md`, "Frontend vocabulary"): the **application shell** frames every
+page; a **page** is one route; a **section** is a titled part of a page; a **view** is an MCP App
+View only (`AppView`), never a page or a perspective. A component is named for what it is, not for
+where it sits: `Panel` belongs to the Desk's dock leaves.
 
 ```
 Bits UI (headless)
@@ -63,14 +64,23 @@ export * from './primitives';
 
 **Never use a raw HTML element when a project component exists.** Raw `<input>`, `<button>`, `<select>`, `<textarea>` bypass the design system and break visual consistency. Check every layer for an existing component before reaching for a raw element.
 
-### Exceptions
+### The gate
 
-| Raw element allowed | Reason |
-|---------------------|--------|
-| `<input type="hidden">` | Form data, no styling |
-| `<input type="checkbox">` inside table rows | Native indeterminate support |
-| `<select>` binding a numeric value | Select component only binds strings |
-| Custom interactive regions (palette cards, sort headers) | Need specialized styling |
+`src/lib/component-first.gate.test.ts` makes the rule executable (Stage 8D). It parses every
+`.svelte` file with the Svelte compiler (`src/lib/native-controls.ts`), finds native controls and
+ARIA widget roles outside `primitives/`, and fails on one that has no disposition in
+`src/lib/component-first.exceptions.ts`, and on an entry whose control is gone. Hidden inputs and
+headless trigger children (`{#snippet child({ props })}<button {...props}>`) need no entry.
+
+| Disposition | When |
+|-------------|------|
+| `specialized` | The control is the reason its component exists: a drag handle, an SVG node, a crop frame, the sidebar's dual-mode action (`SidebarAction`), the section-tab link (`NavTab`) |
+| `justified` | The native element is required: a honeypot, a drop zone, a hidden form carrier, a diagnostic comparing native and primitive; or a named follow-up |
+| `desk` | Coordinated with the Desk refactor (D-14); Desk paths only |
+
+A wrapper whose only purpose is passing the gate is not a remediation: extend the primitive (a
+`ref`, a `look`, `indeterminate`, `loading`) or add the missing one, as Stage 8D did with
+IconButton, FileInput, SelectableCard, the sortable `TableHeaderCell` and the composer `Textarea`.
 
 ---
 

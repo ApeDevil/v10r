@@ -14,15 +14,16 @@ const pattern = (id: string, category: string, tier: 'deep' | 'light' = 'light')
 	requires: [],
 	capabilities: [],
 	keywords: [],
-	depends_on: [],
+	builds_on: [],
+	composes: [],
+	specializes: null,
+	references: [],
 	docs: [],
 	code: [],
-	tests: [],
-	showcases: [],
-	invariants: tier === 'deep' ? ['x'] : [],
+	evidence: [],
+	invariants: tier === 'deep' ? [{ key: 'x', text: 'x' }] : [],
 	emulation_notes: tier === 'deep' ? ['y'] : [],
 	risk: 'low',
-	maturity: 'implemented',
 });
 
 const fixture = {
@@ -59,7 +60,11 @@ describe('buildCatalog', () => {
 			id: 'alpha-deep',
 			title: 'Title of alpha-deep',
 			tier: 'deep',
-			maturity: 'implemented',
+			// No projection attached to the fixture: nothing is assessed, and the catalog says so.
+			maturity: 'unassessed',
+			maturityLabel: 'unassessed',
+			health: 'unassessed',
+			explorerHref: '/docs/pattern-library/explorer?id=alpha-deep',
 			summary: 'What alpha-deep does.',
 			href: '/docs/pattern-library/alpha-deep',
 		});

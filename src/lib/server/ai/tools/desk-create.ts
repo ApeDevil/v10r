@@ -12,6 +12,7 @@
  *   old self-serve `confirmed=false → confirmed=true` handshake the model could satisfy itself.
  */
 import { tool } from 'ai';
+import { issueApprovalRequest } from '../proposals/approval-issue';
 import { cancelledBefore } from './cancelled';
 import { executeDeskToolCall } from './desk-execute';
 import { DESK_MUTATION_INPUTS, toolInputSchema } from './desk-mutation-inputs';
@@ -60,7 +61,7 @@ export function createDeleteTools(userId: string) {
 				'target file id; the user then approves (or rejects) the deletion in the UI. Deleted files ' +
 				'are kept in the trash for a retention window, not destroyed at once.',
 			inputSchema: toolInputSchema(DESK_MUTATION_INPUTS.desk_delete_file),
-			execute: async ({ file_id }, { abortSignal }) => {
+			execute: async ({ file_id }, { abortSignal, toolCallId }) => {
 				const gone = cancelledBefore(abortSignal);
 				if (gone) return gone;
 				try {
@@ -70,11 +71,10 @@ export function createDeleteTools(userId: string) {
 					// HARD GATE: do not delete here. Signal the orchestrator to create a
 					// pending proposal; the delete runs only via the approve replay
 					// after a genuine, server-recorded user approval.
-					return {
-						requiresApproval: true,
-						action: `Delete "${target.name}"`,
-						target,
-					};
+					return issueApprovalRequest(
+						{ requiresApproval: true, action: `Delete "${target.name}"`, target },
+						{ policy: 'desk', toolName: 'desk_delete_file', toolCallId, actorId: userId },
+					);
 				} catch {
 					return { error: 'Failed to prepare deletion.' };
 				}

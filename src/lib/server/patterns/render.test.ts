@@ -18,6 +18,7 @@ import {
 function makePattern(overrides: Partial<PatternRecord>): PatternRecord {
 	return {
 		id: 'test-pattern',
+		kind: 'pattern',
 		tier: 'light',
 		title: 'Test pattern',
 		category: 'alpha',
@@ -25,18 +26,19 @@ function makePattern(overrides: Partial<PatternRecord>): PatternRecord {
 		when_to_use: 'When testing.',
 		avoid_when: [],
 		alternatives: [],
-		requires: [],
+		needs: [],
 		capabilities: [],
 		keywords: ['test'],
-		depends_on: [],
+		builds_on: [],
+		composes: [],
+		specializes: null,
+		references: [],
 		docs: [{ path: 'docs/blueprint/alpha/thing.md' }],
 		code: [],
-		tests: [],
-		showcases: [],
+		evidence: [],
 		invariants: [],
 		emulation_notes: [],
 		risk: 'low — test only',
-		maturity: 'implemented',
 		...overrides,
 	};
 }
@@ -48,28 +50,69 @@ const DEEP = makePattern({
 	capabilities: ['deep things'],
 	avoid_when: ['the list is short', 'nobody reads it'],
 	alternatives: [{ approach: 'A plain loop', prefer_when: 'n stays under a hundred' }],
-	requires: ['postgres'],
-	invariants: ['never break'],
+	needs: ['relational-db'],
+	invariants: [{ key: 'never-break', text: 'never break' }],
 	emulation_notes: ['copy carefully'],
 	code: [{ path: 'src/lib/server/alpha', kind: 'dir' }],
-	tests: [{ path: 'src/lib/server/alpha/alpha.test.ts' }],
-	showcases: [{ path: '/showcases/alpha', kind: 'route' }],
-	maturity: 'proven',
-	verifiedAt: '2026-08-20',
-	verifiedSha: 'abc1234',
+	evidence: [
+		{
+			id: 'alpha-test',
+			kind: 'unit-test',
+			path: 'src/lib/server/alpha/alpha.test.ts',
+			covers: [{ invariant: 'never-break' }],
+			environments: ['node'],
+		},
+		{ id: 'showcase-alpha', kind: 'showcase', path: '/showcases/alpha', covers: [], environments: ['browser'] },
+	],
 });
 
 const LIGHT = makePattern({
 	id: 'alpha-light',
 	title: 'Light pattern',
-	depends_on: ['alpha-deep'],
-	showcases: [{ path: '/admin/alpha', kind: 'approute', note: 'POST' }],
-	maturity: 'proven',
-	verifiedAt: '2026-08-20',
+	builds_on: [{ id: 'alpha-deep', why: 'the light row runs on the deep mechanism' }],
+	evidence: [
+		{
+			id: 'showcase-admin-alpha',
+			kind: 'showcase',
+			path: '/admin/alpha',
+			covers: [],
+			environments: ['browser'],
+			appRoute: true,
+			note: 'POST',
+		},
+	],
+});
+
+/** A generated projection, as the loaders attach it: the deep record proven, the others not. */
+const verified = (
+	maturity: 'proven' | 'implemented',
+	invariants: { invariant: string; status: 'verified' }[] = [],
+) => ({
+	maturity,
+	reason: 'fixture',
+	invariants: invariants.map((entry) => ({ ...entry, inherited: false, by: ['alpha-deep/alpha-test'] })),
+	health: [],
+	evidence: [],
 });
 
 const REGISTRY: Registry = {
-	version: '2.0.0',
+	format: 6,
+	verification: {
+		format: 3,
+		note: 'fixture',
+		registry: 'fixture',
+		summary: {
+			maturity: { planned: 0, implemented: 2, demonstrated: 0, proven: 1 },
+			health: {},
+			invariants: { verified: 1, partial: 0, unverified: 0, failing: 0 },
+		},
+		records: {
+			'alpha-deep': verified('proven', [{ invariant: 'alpha-deep#never-break', status: 'verified' }]),
+			'alpha-light': verified('implemented'),
+			'beta-solo': verified('implemented'),
+		},
+	},
+	assumptions: [],
 	groups: [
 		{ id: 'g-one', title: 'Group One' },
 		{ id: 'g-two', title: 'Group Two' },
@@ -103,7 +146,7 @@ describe('docsUrlFor', () => {
 	it('flattens stack, foundation, and pattern-library to slugified basenames', () => {
 		expect(docsUrlFor('docs/stack/data/postgres.md', true)).toBe('/docs/stack/postgres');
 		expect(docsUrlFor('docs/foundation/style.md', true)).toBe('/docs/foundation/style');
-		expect(docsUrlFor('docs/pattern-library/jobs-scheduler.md', true)).toBe('/docs/pattern-library/jobs-scheduler');
+		expect(docsUrlFor('docs/pattern-library/job-scheduling.md', true)).toBe('/docs/pattern-library/job-scheduling');
 	});
 	it('maps repo-root entry points to their rendered ROOT_DOCS page', () => {
 		expect(docsUrlFor('docs/system-abstraction.md', true)).toBe('/docs/system-abstraction');
@@ -170,13 +213,13 @@ describe('renderPatternPage', () => {
 		expect(page).toContain('description: "A test pattern."');
 		expect(page).toContain('category: "Architecture & Request Pipeline"');
 		expect(page).toContain('## Invariants');
-		expect(page).toContain('- never break');
+		expect(page).toContain('- `never-break` [verified] never break');
 		expect(page).toContain('## Emulation notes');
 		expect(page).toContain('- `src/lib/server/alpha/`');
 	});
 	it('renders the fitness block before the docs', () => {
 		const page = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);
-		expect(page).toContain('**Requires:** postgres');
+		expect(page).toContain('**Needs:** required relational-db');
 		expect(page).toContain('## Avoid when\n\n- the list is short\n- nobody reads it');
 		expect(page).toContain('- **A plain loop** — prefer when n stays under a hundred');
 		expect(page.indexOf('## Avoid when')).toBeLessThan(page.indexOf('## Docs'));
@@ -188,12 +231,12 @@ describe('renderPatternPage', () => {
 		expect(page).not.toContain('## Emulation notes');
 		expect(page).not.toContain('## Avoid when');
 	});
-	it('renders the maturity grade with its attestation on the metadata line', () => {
+	it('renders the derived maturity with its coverage on the metadata line, and invariant statuses', () => {
 		const proven = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);
-		expect(proven).toContain('**Maturity:** proven (verified 2026-08-20 @ abc1234)');
+		expect(proven).toContain('**Maturity (derived):** proven · 1/1 invariants verified ·');
+		expect(proven).toContain('- `never-break` [verified] never break');
 		const implemented = renderPatternPage(makePattern({ id: 'beta-solo', category: 'beta' }), REGISTRY, ALL_PUBLISHED);
-		expect(implemented).toContain('**Maturity:** implemented ·');
-		expect(implemented).not.toContain('(verified');
+		expect(implemented).toContain('**Maturity (derived):** implemented ·');
 	});
 	it('links published docs and code-spans unpublished ones', () => {
 		const linked = renderPatternPage(LIGHT, REGISTRY, ALL_PUBLISHED);
@@ -214,9 +257,9 @@ describe('renderPatternPage', () => {
 				'([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/alpha) · ' +
 				'[GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/alpha))',
 		);
+		expect(page).toMatch(/- unit-test `src\/lib\/server\/alpha\/alpha\.test\.ts` — .* covers never-break /);
 		expect(page).toContain(
-			'- `src/lib/server/alpha/alpha.test.ts` ' +
-				'([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/alpha/alpha.test.ts) · ' +
+			'([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/alpha/alpha.test.ts) · ' +
 				'[GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/alpha/alpha.test.ts))',
 		);
 	});
@@ -243,9 +286,16 @@ describe('renderPatternPage', () => {
 		const page = renderPatternPage(withDirDoc, REGISTRY, throwing);
 		expect(page).toContain('- `docs/stack/notifications/`');
 	});
-	it('links depends_on to sibling pattern pages by title', () => {
+	it('links builds_on to sibling pattern pages by title, with its rationale', () => {
 		const page = renderPatternPage(LIGHT, REGISTRY, ALL_PUBLISHED);
-		expect(page).toContain('[Deep pattern](/docs/pattern-library/alpha-deep)');
+		expect(page).toContain(
+			'[Deep pattern](/docs/pattern-library/alpha-deep) — the light row runs on the deep mechanism',
+		);
+	});
+	it('shows the derived inverse on the foundation’s page', () => {
+		const page = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);
+		expect(page).toContain('**Built on by**');
+		expect(page).toContain('[Light pattern](/docs/pattern-library/alpha-light)');
 	});
 	it('uses the category title, not the id', () => {
 		const page = renderPatternPage(DEEP, REGISTRY, ALL_PUBLISHED);

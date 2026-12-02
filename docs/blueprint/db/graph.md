@@ -29,7 +29,7 @@ No `neo4j-driver` dependency. The graph layer talks to Neo4j over the **HTTP Que
 // src/lib/server/graph/index.ts
 import { NEO4J_DATABASE, NEO4J_PASSWORD, NEO4J_URI, NEO4J_USERNAME } from '$app/env/private';
 import { TIMEOUT_MS } from './config';
-import { classifyError, Neo4jError } from './errors';
+import { classifyGraphError, Neo4jError } from './errors';
 
 /** Derive HTTPS host from NEO4J_URI (neo4j+s://xxx → https://xxx) */
 function getHttpHost(): string {
@@ -326,7 +326,7 @@ export async function setNextPage(
 
 ## Seed Data
 
-> **Illustrative.** There is no `scripts/seed-graph.ts`; the live graph is seeded by the catalog-sync flow. The block below shows the shape of a seed, not a shipped script.
+> **Illustrative.** There is no `scripts/seed-graph.ts`; the live graphs are the retrieval graph (written by ingest) and the demo graph (`showcases/graph/seed.ts`); their vocabulary is `src/lib/server/graph/schema.ts`. The block below shows the shape of a seed, not a shipped script.
 
 ```typescript
 // Example only — call cypher() per statement; there is no getSession/closeDriver.
@@ -523,7 +523,7 @@ NEO4J_DATABASE="neo4j"   # optional, defaults to 'neo4j'
 src/lib/server/graph/
 ├── index.ts      # cypher() — HTTP Query API client
 ├── types.ts      # RELATIONSHIP_TYPES, toKnowledgeData mapper
-├── errors.ts     # Neo4jError + classifyError
+├── errors.ts     # Neo4jError + classifyGraphError
 ├── catalog.ts    # catalog graph helpers
 ├── showcase/     # showcase queries (verifyConnection → ConnectionInfo)
 └── rag/          # Graph RAG retrieval

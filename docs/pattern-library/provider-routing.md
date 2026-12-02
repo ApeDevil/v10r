@@ -1,0 +1,55 @@
+---
+title: "Provider registry & routing"
+description: "Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers."
+category: "AI"
+---
+
+# Provider registry & routing
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — external LLM providers with quota limits
+
+Resolver functions pick an active chat, tool-calling, or vision LLM provider per turn and trip a Redis-backed circuit breaker on rate-limited providers.
+
+**When to use:** Use when an app must route between multiple LLM providers by capability and needs cross-instance cooldown on failures.
+
+**Capabilities:** provider routing · circuit breaker
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provider-routing)
+
+**Needs:** required llm-provider · conditional key-value-store (when breaker state must be shared across instances; via resilience-policy)
+
+## Docs
+
+- [docs/blueprint/ai/provider-routing.md](/docs/blueprint/ai/provider-routing) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/ai/provider-routing.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/ai/provider-routing.md))
+
+## Code
+
+- `src/lib/server/ai/providers.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.ts))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- unit-test `src/lib/server/ai/providers.test.ts` (5 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: User provider preferences are stored per user and can be cleared. resolveActiveProvider honours a configured preference, then the project default, then registry order, skipping entries whose key did not decrypt, and returns null when nothing is configured. getFallbackProviders excludes the active provider and unconfigured entries. resolveToolProvider and resolveVisionProvider return only tool-capable or vision-capable recognized models, ignoring a preference or default that lacks the capability, and return null when none qualifies. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
+- unit-test `src/lib/server/ai/providers.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With Redis mocked away, markCooldown makes isCooledDown true and getCooldownResumeAt return a future ISO timestamp, and an uncooled provider returns null. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/providers.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/providers.test.ts))
+
+## Relationships
+
+**Builds on (must be available; the target’s own equivalent satisfies it)**
+
+- [Resilience policy](/docs/pattern-library/resilience-policy) — Rate-limited providers trip a circuit breaker so the resolver routes around them; any breaker satisfies it.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+
+---
+
+_Machine-readable record: `provider-routing` in `pattern-library/registry.json`._

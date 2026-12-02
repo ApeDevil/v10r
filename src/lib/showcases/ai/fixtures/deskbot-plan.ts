@@ -721,7 +721,7 @@ export const deskbotPlan: InspectedTurn = {
 					},
 				},
 			],
-			grantedScopes: ['desk:read', 'desk:write'],
+			consentScopes: ['desk:read', 'desk:write'],
 			receipts: [
 				{
 					stepIndex: 0,

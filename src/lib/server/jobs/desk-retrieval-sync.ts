@@ -11,8 +11,8 @@
  */
 import { deskSourcePath, syncDeskFileToRetrieval } from '#lib/server/ai/deskbot-retrieval.ts';
 import { listAiContextFilesForSync } from '#lib/server/db/desk/queries.ts';
-import { deleteDocument } from '#lib/server/db/retrieval/mutations.ts';
 import { listDeskRetrievalDocs } from '#lib/server/db/retrieval/queries.ts';
+import { retireDocuments } from '#lib/server/retrieval/index.ts';
 
 export async function deskRetrievalSync(): Promise<number> {
 	const files = await listAiContextFilesForSync();
@@ -28,7 +28,7 @@ export async function deskRetrievalSync(): Promise<number> {
 	const deskDocs = await listDeskRetrievalDocs();
 	for (const d of deskDocs) {
 		if (!d.sourceUri || !livePaths.has(d.sourceUri)) {
-			await deleteDocument(d.id, d.userId);
+			await retireDocuments({ ownerId: d.userId, documentId: d.id });
 		}
 	}
 

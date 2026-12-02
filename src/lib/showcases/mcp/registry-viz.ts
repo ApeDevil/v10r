@@ -1,19 +1,18 @@
 /**
  * Registry → visualization projections for the Pattern MCP showcase.
  *
- * Pure functions and types only — the registry JSON itself is imported by the
- * route's +page.server.ts, never here: this module is client-bundled, and a
- * client-graph import of /pattern-library/registry.json is 403'd by Vite's dev
- * server fs.allow (SSR works, the browser 500s). The record types come from
- * `$patterns/schema`, which exists precisely so both runtimes can share one
- * declaration; the import is type-only, so none of that module's validation
- * code reaches the client bundle. Structural validity is enforced upstream by
- * `patterns:validate` (wired into `bun run validate`), so nothing is
- * re-validated here.
+ * Imported only by the route's +page.server.ts (and its test): the page receives the projected
+ * data, never this module, so the registry and the schema stay out of the client bundle. The
+ * adoption edges are the schema's own `adoptionTargets` (the relation `recommend_emulation_plan`
+ * and the Pattern Explorer walk); nothing here re-derives the graph. Structural validity is
+ * enforced upstream by `patterns:validate`.
  */
 
 import type { DagData } from '#lib/components/viz/graph/index.ts';
-import type { Registry } from '#patterns/schema.ts';
+import { adoptionTargets, type Registry } from '#patterns/schema.ts';
+
+/** The records adopting `pattern` brings in: builds on, composes, specializes (never references). */
+const adopted = (pattern: Registry['patterns'][number]): string[] => adoptionTargets(pattern).map((edge) => edge.id);
 
 export interface RegistryStats {
 	patternCount: number;
@@ -42,7 +41,7 @@ export function computeStats(reg: Registry): RegistryStats {
 		deepCount,
 		lightCount: reg.patterns.length - deepCount,
 		categoryCount: categories.length,
-		edgeCount: reg.patterns.reduce((sum, p) => sum + p.depends_on.length, 0),
+		edgeCount: reg.patterns.reduce((sum, p) => sum + adopted(p).length, 0),
 		invariantCount: reg.patterns.reduce((sum, p) => sum + p.invariants.length, 0),
 		categories,
 	};
@@ -56,23 +55,24 @@ export function computeStats(reg: Registry): RegistryStats {
  */
 export const DAG_SHORT_LABELS: Record<string, string> = {
 	'multi-client-core': 'Multi-Client',
-	'architecture-mcp-evolution': 'MCP Eras',
-	'architecture-agentic-architecture': 'Agentic Arch',
-	'ai-mcp-client': 'MCP Client',
-	'ai-mcp-app-provider': 'MCP App',
-	'ai-agent-to-agent': 'A2A',
-	'ai-generative-ui': 'Generative UI',
-	'ai-agent-skills': 'Agent Skills',
+	'mcp-protocol-evolution': 'MCP Eras',
+	'agentic-architecture': 'Agentic Arch',
+	'mcp-client': 'MCP Client',
+	'mcp-app-provider': 'MCP App',
+	'agent-to-agent': 'A2A',
+	'generative-ui': 'Generative UI',
+	'agent-skills': 'Agent Skills',
 	'product-connection-engine': 'Compose 3D',
+	'asset-production-engine': '3D engine',
 	'asset-production-pipeline': 'Produce 3D',
 	'agentic-parametric-modeling': 'MCP 3D',
-	'architecture-mcp-authorization': 'MCP authorization',
+	'mcp-authorization': 'MCP authorization',
 	'docs-nav-hubs': 'Docs Hubs',
 	'pattern-index': 'Pattern Index',
-	'ui-component-system': 'UI System',
-	'ui-explosive-discovery': 'Discovery',
-	'ui-latent-cards': 'Latent Cards',
-	'jobs-scheduler': 'Jobs',
+	'component-system': 'UI System',
+	'explosive-discovery': 'Discovery',
+	'latent-cards': 'Latent Cards',
+	'job-scheduling': 'Jobs',
 	'ai-tool-harness': 'Tool Harness',
 	'ai-surfaces': 'AI Surfaces',
 	'deskbot-approval-gate': 'Approval Gate',
@@ -91,7 +91,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'critical-rendering-path': 'First Paint',
 	'heavy-dependency-quarantine': 'Bundle Guard',
 	'side-effect-free-components': 'Tree-Shake',
-	'velocity-asset-delivery': 'Assets',
+	'asset-delivery-pipeline': 'Assets',
 	'main-thread-budget': 'Main Thread',
 	'latency-tracing': 'Tracing',
 	'performance-budget-ratchet': 'Budgets',
@@ -99,6 +99,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'deadline-propagation': 'Deadline',
 	'query-budget': 'Queries',
 	'scenario-harness': 'Scenarios',
+	'multi-source-aggregation': 'Aggregation',
 	'name-check': 'Name Check',
 	'source-of-truth-gate': 'One Owner',
 	'evidence-status-dimensions': 'Evidence',
@@ -112,12 +113,12 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'encryption-key-ring': 'Key Ring',
 	'url-search-state': 'URL State',
 	'form-draft-recovery': 'Form Drafts',
-	'ai-untrusted-content-boundary': 'Untrusted',
-	'ai-agent-actions': 'Agent Actions',
+	'untrusted-content-boundary': 'Untrusted',
+	'agent-actions': 'Agent Actions',
 	'ai-eval-regression-suite': 'AI Evals',
-	'architecture-external-service': 'Ext Service',
+	'external-service-runtime': 'Ext Service',
 	'architecture-engineering': 'Arch Eng',
-	'pim-sheet-transform-recipe': 'PIM Recipe',
+	'pim-sheet-transform': 'PIM Recipe',
 };
 
 /**
@@ -126,7 +127,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
  * drown the graph in "not drawn" nodes, so only deep records (and edges whose
  * both endpoints are deep) are projected. A deep node with zero edges still
  * becomes a node (DagGraph won't draw it — the page's data table covers it;
- * don't fabricate edges). Edge direction is dependency → dependent, i.e. the
+ * don't fabricate edges). Edges are adoption relationships (builds on, composes, specializes); direction is adopted → adopter, i.e. the
  * topological build order recommend_emulation_plan uses.
  */
 export function toDagData(reg: Registry, shortLabels: Record<string, string> = DAG_SHORT_LABELS): DagData {
@@ -135,7 +136,9 @@ export function toDagData(reg: Registry, shortLabels: Record<string, string> = D
 	return {
 		nodes: deep.map((p) => ({ id: p.id, label: shortLabels[p.id] ?? p.title, group: p.category })),
 		edges: deep.flatMap((p) =>
-			p.depends_on.filter((dep) => deepIds.has(dep)).map((dep) => ({ source: dep, target: p.id })),
+			adopted(p)
+				.filter((dep) => deepIds.has(dep))
+				.map((dep) => ({ source: dep, target: p.id })),
 		),
 	};
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Typography } from '#lib/components/index.ts';
+import { Button, Input, Typography } from '#lib/components/index.ts';
 import type { TypographyVariants } from '#lib/components/primitives/typography/typography.ts';
 import type { FontLoadState } from '#lib/utils/fonts/index.ts';
 
@@ -87,14 +87,9 @@ function isRoleLoading(role: 'heading' | 'body' | 'code'): boolean {
 </div>
 
 <div class="custom-input-wrap">
-	<input
-		type="text"
-		class="custom-input"
-		placeholder="Type custom text to preview..."
-		bind:value={customText}
-	/>
+	<Input type="text" class="flex-1" placeholder="Type custom text to preview..." bind:value={customText} />
 	{#if customText}
-		<button class="clear-btn" onclick={() => (customText = '')}>Clear</button>
+		<Button variant="outline" class="shrink-0" onclick={() => (customText = '')}>Clear</Button>
 	{/if}
 </div>
 
@@ -144,43 +139,6 @@ function isRoleLoading(role: 'heading' | 'body' | 'code'): boolean {
 		margin-top: var(--spacing-5);
 		display: flex;
 		gap: var(--spacing-3);
-	}
-
-	.custom-input {
-		flex: 1;
-		padding: var(--spacing-3) var(--spacing-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--color-bg);
-		color: var(--color-fg);
-		font-size: var(--text-fluid-base);
-		outline: none;
-		transition: border-color var(--duration-fast);
-	}
-
-	.custom-input::placeholder {
-		color: var(--color-muted);
-	}
-
-	.custom-input:focus {
-		border-color: var(--color-primary);
-	}
-
-	.clear-btn {
-		flex-shrink: 0;
-		padding: var(--spacing-3) var(--spacing-4);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--surface-1);
-		color: var(--color-muted);
-		font-size: var(--text-fluid-sm);
-		cursor: pointer;
-		transition: color var(--duration-fast), border-color var(--duration-fast);
-	}
-
-	.clear-btn:hover {
-		color: var(--color-fg);
-		border-color: var(--color-fg);
 	}
 
 	/* Code variant should stay monospace regardless of selected font */

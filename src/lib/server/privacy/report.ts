@@ -45,6 +45,7 @@ import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegr
 import { customPalettes } from '#lib/server/db/schema/personalization/custom-palettes.ts';
 import { imageAsset, imageMetadata } from '#lib/server/db/schema/showcase/image-metadata.ts';
 import { getUserOAuthSummary, getUserProfile, getUserSessions, listPasskeyDtos } from '#lib/server/db/user/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 
 export const REPORT_SCHEMA_VERSION = '2026-11-26';
 
@@ -221,7 +222,7 @@ async function settle<T>(basis: LegalBasis, portable: boolean, read: () => Promi
 	try {
 		return { available: true, basis, portable, data: await read() };
 	} catch (err) {
-		console.error('[privacy] section read failed:', err);
+		console.error('[privacy] section read failed:', describeFailure(err));
 		return { available: false, basis, portable, data: null };
 	}
 }
@@ -435,16 +436,14 @@ export async function collectUserData(
 						.select({ value: count() })
 						.from(imageMetadata)
 						.innerJoin(imageAsset, eq(imageMetadata.imageId, imageAsset.id))
-						.where(and(eq(imageAsset.userId, userId), isNull(imageMetadata.deletedAt))),
+						.where(eq(imageAsset.userId, userId)),
 				),
 				countWhere(() =>
 					db
 						.select({ value: count() })
 						.from(imageMetadata)
 						.innerJoin(imageAsset, eq(imageMetadata.imageId, imageAsset.id))
-						.where(
-							and(eq(imageAsset.userId, userId), isNull(imageMetadata.deletedAt), isNotNull(imageMetadata.gpsLat)),
-						),
+						.where(and(eq(imageAsset.userId, userId), isNotNull(imageMetadata.gpsLat))),
 				),
 			]);
 			return { imageCount, metadataCount, withGpsCount };

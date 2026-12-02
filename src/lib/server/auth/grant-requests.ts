@@ -4,8 +4,8 @@
  * Users post a request via /api/grant-requests; admins approve/deny
  * from /admin/access/requests. Approval cascades to grantCapability().
  *
- * Auto-expiry: expireOldRequests() soft-denies any pending request older
- * than 14 days. Runs every 6 hours via the existing job scheduler.
+ * Auto-expiry: expireOldRequests() expires (status `expired`, attributed to the system) any
+ * pending request older than 14 days. Runs every 6 hours via the existing job scheduler.
  */
 import { and, desc, eq, lt, sql } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
@@ -142,7 +142,7 @@ export async function approveRequest(params: ResolveParams): Promise<void> {
 
 	const rows = await db
 		.update(grantRequest)
-		.set({ status: 'approved', resolvedAt: new Date(), resolvedBy: actor.id })
+		.set({ status: 'approved', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
 		.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
 		.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
@@ -168,7 +168,7 @@ export async function denyRequest(params: ResolveParams & { reason?: string }): 
 
 	const rows = await db
 		.update(grantRequest)
-		.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: actor.id })
+		.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: actor.id, resolvedByAttribution: 'known' })
 		.where(and(eq(grantRequest.id, requestId), eq(grantRequest.status, 'pending')))
 		.returning({ userId: grantRequest.userId, kind: grantRequest.kind });
 
@@ -189,15 +189,15 @@ export async function denyRequest(params: ResolveParams & { reason?: string }): 
 }
 
 /**
- * Cron-driven: soft-deny any pending request older than REQUEST_EXPIRY_DAYS.
- * resolvedBy = NULL is the system sentinel.
+ * Cron-driven: expire any pending request older than REQUEST_EXPIRY_DAYS. Expiry is not a
+ * denial and no person resolved it: status `expired`, attribution `system`.
  */
 export async function expireOldRequests(): Promise<number> {
 	const cutoff = new Date(Date.now() - REQUEST_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
 
 	const expired = await db
 		.update(grantRequest)
-		.set({ status: 'denied', resolvedAt: new Date(), resolvedBy: null })
+		.set({ status: 'expired', resolvedAt: new Date(), resolvedBy: null, resolvedByAttribution: 'system' })
 		.where(and(eq(grantRequest.status, 'pending'), lt(grantRequest.requestedAt, cutoff)))
 		.returning({ id: grantRequest.id });
 

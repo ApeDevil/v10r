@@ -56,7 +56,7 @@ async function claimed(payload: Parameters<typeof createProposal>[0]['payload'])
 		conversationId,
 		messageId,
 		payload,
-		grantedScopes: ['desk:read', 'desk:write', 'desk:create', 'desk:delete'],
+		consentScopes: ['desk:read', 'desk:write', 'desk:create', 'desk:delete'],
 	});
 	await approveProposal(proposal.id, USER.id);
 	const row = await markExecuting(proposal.id);

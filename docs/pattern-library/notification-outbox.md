@@ -1,0 +1,68 @@
+---
+title: "Notification router, outbox and delivery worker"
+description: "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers…"
+category: "Notifications"
+---
+
+# Notification router, outbox and delivery worker
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** pattern — build it in the target project
+
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — internal queue/dispatch, no direct external call from the router itself
+
+sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.
+
+**When to use:** Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.
+
+**Capabilities:** notification routing · outbox pattern · delivery log
+
+[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-outbox)
+
+**Needs:** required relational-db · conditional email-delivery (when the email channel is enabled; via notification-channels), external-api (when chat channels are enabled (Telegram bot API, Discord); via notification-channels), scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)
+
+## Docs
+
+- [docs/blueprint/notifications/routing.md](/docs/blueprint/notifications/routing) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/notifications/routing.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/notifications/routing.md))
+- [docs/blueprint/notifications/schema.md](/docs/blueprint/notifications/schema) — Schema & delivery log — The multi-channel schema adds per-user channel-connection tables, verification tokens, and push subscriptions, plus a notification_deliveries table logging per-channel send status. Use as the reference schema when modeling a new channel connection or auditing delivery outcomes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/notifications/schema.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/notifications/schema.md))
+
+## Code
+
+- `src/lib/server/notifications/router.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.ts))
+- `src/lib/server/notifications/outbox.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.ts))
+- `src/lib/server/db/schema/notifications/` — Schema & delivery log ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/db/schema/notifications) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/db/schema/notifications))
+
+## Evidence
+
+_What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
+
+- db-test `src/lib/server/notifications/outbox.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: createDeliveries writes one immediately-due pending row per channel; claimDeliveries moves due pending rows to processing with attempts incremented and never hands one row to two sequential claimers. markSent and markFailed apply only under a matching attempts fence; failures requeue with backoff, dead-letter at the budget, or fail when not retryable. reclaimStaleDeliveries requeues lapsed processing rows with CLAIM_EXPIRED, without bumping attempts, and leaves every other status alone. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/outbox.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/outbox.pglite.test.ts))
+- db-test `src/lib/server/jobs/notification-delivery.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The delivery worker sends a pending row and marks it sent, holds a failed row until its backoff elapses, and fails rows with no channel (NO_CHANNEL) or no recipient (NO_RECIPIENT) while counting the attempt. A throwing provider is contained to its own row as WORKER_ERROR, a Telegram 403 deactivates the account, a lapsed claim is reclaimed before draining, and overlapping drains in one process do not stack. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/jobs/notification-delivery.pglite.test.ts))
+
+## Proof
+
+- [`/showcases/notifications/pipeline`](/showcases/notifications/pipeline)
+
+## Relationships
+
+**Composes (constituents of its solution)**
+
+- [Channel providers](/docs/pattern-library/notification-channels) — required: Queued rows are delivered through the provider interface of each channel.
+- [Settings matrix](/docs/pattern-library/notification-settings-matrix) — required: sendNotification evaluates the user’s channel-by-type matrix before queueing.
+- [In-app SSE stream & notification center](/docs/pattern-library/notification-stream) — optional when in-app notifications should arrive live: The in-app record can be pushed over SSE; without it the notification centre shows it on the next load.
+
+**References (context only, never a step)**
+
+- [Jobs and scheduling](/docs/pattern-library/job-scheduling) — In v10r the serverless sweep is the registered notification-delivery job; the contract is the conditional scheduler need, the job registry is this implementation's way of meeting it.
+
+**Assumes (platform conventions in scope)**
+
+- [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
+
+
+---
+
+_Machine-readable record: `notification-outbox` in `pattern-library/registry.json`._

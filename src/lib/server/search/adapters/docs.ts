@@ -14,6 +14,7 @@
 
 import type { Locale } from '#lib/i18n/index.ts';
 import { extractSnippet, scoreRecords, toResult } from '#lib/search/match.ts';
+import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord, SearchResult } from '#lib/search/types.ts';
 import { getManifest, getRawMarkdown } from '#lib/server/docs/manifest.ts';
 
@@ -59,7 +60,7 @@ function buildCorpus(): SearchRecord[] {
 			const raw = getRawMarkdown(entry.sourcePath) ?? '';
 			const sub = entry.layer ?? entry.group;
 			out.push({
-				id: `doc:en:${entry.section}/${entry.slug}`,
+				id: searchRecordId('doc', 'en', `/docs/${entry.section}/${entry.slug}`),
 				surface: 'doc',
 				locale: 'en',
 				localeFallback: false,

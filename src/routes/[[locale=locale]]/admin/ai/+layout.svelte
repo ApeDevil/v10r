@@ -2,19 +2,18 @@
 import type { Snippet } from 'svelte';
 import { Typography } from '#lib/components/primitives/index.ts';
 import { deLocalizeHref, localizeHref } from '#lib/i18n/index.ts';
-import { adminAiTabs } from '#lib/nav/admin.ts';
+import { adminSectionTabs } from '#lib/nav/admin.ts';
+import { sectionTabActive } from '#lib/nav/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { afterNavigate } from '$app/navigation';
 import { page } from '$app/state';
 
 let { children }: { children: Snippet } = $props();
 
-// Derived from the admin nav registry — the sidebar's AI group and this tab
-// strip can no longer drift apart.
-const tabs = adminAiTabs;
+const tabs = adminSectionTabs['/admin/ai'];
 
-const isActive = (href: string) => deLocalizeHref(page.url.pathname).startsWith(href);
-const activeTab = $derived(tabs.find((t) => isActive(t.href)));
+const isActive = (tab: (typeof tabs)[number]) => sectionTabActive(deLocalizeHref(page.url.pathname), tab);
+const activeTab = $derived(tabs.find((t) => isActive(t)));
 
 // SvelteKit doesn't move focus on client navigation; without this, keyboard /
 // screen-reader users lose their place each time they switch tab. Skip the
@@ -32,8 +31,8 @@ afterNavigate(({ type, shallow }) => {
 			{#each tabs as t (t.href)}
 				<a
 					href={localizeHref(t.href)}
-					class:active={isActive(t.href)}
-					aria-current={isActive(t.href) ? 'page' : undefined}
+					class:active={isActive(t)}
+					aria-current={isActive(t) ? 'page' : undefined}
 				>{t.label()}</a>
 			{/each}
 		</nav>

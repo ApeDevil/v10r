@@ -21,6 +21,7 @@ interface ChunkRow {
 	position: number;
 	contentHash: string;
 	sourceUri: string | null;
+	resourceKey: string | null;
 	[key: string]: unknown;
 }
 
@@ -32,13 +33,16 @@ interface BM25Row extends ChunkRow {
 	rank: number;
 }
 
-function placeOf(row: ChunkRow): Pick<RankedChunk, 'parentId' | 'level' | 'position' | 'contentHash' | 'sourceUri'> {
+function placeOf(
+	row: ChunkRow,
+): Pick<RankedChunk, 'parentId' | 'level' | 'position' | 'contentHash' | 'sourceUri' | 'resourceKey'> {
 	return {
 		parentId: row.parentId,
 		level: row.level,
 		position: Number(row.position),
 		contentHash: row.contentHash,
 		sourceUri: row.sourceUri,
+		resourceKey: row.resourceKey,
 	};
 }
 
@@ -83,6 +87,7 @@ async function vectorSearch(
 			r.position AS position,
 			r.content_hash AS "contentHash",
 			d.source_uri AS "sourceUri",
+			d.resource_key AS "resourceKey",
 			r.distance AS distance
 		FROM ranked r
 		JOIN retrieval.document d ON d.id = r.document_id
@@ -137,6 +142,7 @@ async function fullTextSearch(
 			r.position AS position,
 			r.content_hash AS "contentHash",
 			d.source_uri AS "sourceUri",
+			d.resource_key AS "resourceKey",
 			r.rank AS rank
 		FROM ranked r
 		JOIN retrieval.document d ON d.id = r.document_id

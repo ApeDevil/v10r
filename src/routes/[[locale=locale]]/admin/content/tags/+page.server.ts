@@ -10,6 +10,7 @@ import {
 	updateDomain,
 	updateTag,
 } from '#lib/server/blog/index.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { SLUG_PATTERN } from '#lib/server/schemas/index.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -25,16 +26,22 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return { title: 'Tags & Domains', tags: tagsResult.items, domains: domainsResult.items };
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	create: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const name = (formData.get('name') as string)?.trim();
-		const slug = (formData.get('slug') as string)?.trim();
-		const icon = (formData.get('icon') as string)?.trim() || null;
-		const colorStr = formData.get('color') as string;
+		const name = formText(formData, 'name').trim();
+		const slug = formText(formData, 'slug').trim();
+		const icon = formText(formData, 'icon').trim() || null;
+		const colorStr = formText(formData, 'color');
 		const color = colorStr ? Number.parseInt(colorStr, 10) : null;
-		const glyph = (formData.get('glyph') as string)?.trim() || null;
+		const glyph = formText(formData, 'glyph').trim() || null;
 
 		if (!name) return fail(400, { message: 'Tag name is required.' });
 		if (!slug) return fail(400, { message: 'Tag slug is required.' });
@@ -68,20 +75,21 @@ export const actions: Actions = {
 	updateTag: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const tagId = formData.get('tagId') as string;
-		const name = (formData.get('name') as string)?.trim();
-		const slug = (formData.get('slug') as string)?.trim();
-		const icon = (formData.get('icon') as string)?.trim() || null;
-		const colorStr = formData.get('color') as string;
+		const command = commandFields(formData, ['tagId']);
+		if (!command.ok) return fail(400, { message: 'Tag ID required.' });
+		const { tagId } = command.fields;
+		const name = formText(formData, 'name').trim();
+		const slug = formText(formData, 'slug').trim();
+		const icon = formText(formData, 'icon').trim() || null;
+		const colorStr = formText(formData, 'color');
 		const color = colorStr ? Number.parseInt(colorStr, 10) : null;
-		const glyph = (formData.get('glyph') as string)?.trim() || null;
-		const nameDe = (formData.get('nameDe') as string)?.trim();
-		const nameRu = (formData.get('nameRu') as string)?.trim();
+		const glyph = formText(formData, 'glyph').trim() || null;
+		const nameDe = formText(formData, 'nameDe').trim();
+		const nameRu = formText(formData, 'nameRu').trim();
 		const nameI18n: { de?: string; ru?: string } = {};
 		if (nameDe) nameI18n.de = nameDe;
 		if (nameRu) nameI18n.ru = nameRu;
 
-		if (!tagId) return fail(400, { message: 'Tag ID required.' });
 		if (!name) return fail(400, { message: 'Tag name is required.' });
 		if (!slug) return fail(400, { message: 'Tag slug is required.' });
 		if (!SLUG_PATTERN.test(slug)) return fail(400, { message: 'Slug must be lowercase alphanumeric with hyphens.' });
@@ -115,9 +123,9 @@ export const actions: Actions = {
 	delete: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const tagId = formData.get('tagId') as string;
-
-		if (!tagId) return fail(400, { message: 'Tag ID required.' });
+		const command = commandFields(formData, ['tagId']);
+		if (!command.ok) return fail(400, { message: 'Tag ID required.' });
+		const { tagId } = command.fields;
 
 		try {
 			const deleted = await deleteTag(tagId);
@@ -140,12 +148,12 @@ export const actions: Actions = {
 	createDomain: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const name = (formData.get('name') as string)?.trim();
-		const slug = (formData.get('slug') as string)?.trim();
-		const icon = (formData.get('icon') as string)?.trim() || null;
-		const colorStr = formData.get('color') as string;
+		const name = formText(formData, 'name').trim();
+		const slug = formText(formData, 'slug').trim();
+		const icon = formText(formData, 'icon').trim() || null;
+		const colorStr = formText(formData, 'color');
 		const color = colorStr ? Number.parseInt(colorStr, 10) : null;
-		const description = (formData.get('description') as string)?.trim() || null;
+		const description = formText(formData, 'description').trim() || null;
 
 		if (!name) return fail(400, { message: 'Domain name is required.' });
 		if (!slug) return fail(400, { message: 'Domain slug is required.' });
@@ -179,15 +187,16 @@ export const actions: Actions = {
 	updateDomain: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const domainId = formData.get('domainId') as string;
-		const name = (formData.get('name') as string)?.trim();
-		const slug = (formData.get('slug') as string)?.trim();
-		const icon = (formData.get('icon') as string)?.trim() || null;
-		const colorStr = formData.get('color') as string;
+		const command = commandFields(formData, ['domainId']);
+		if (!command.ok) return fail(400, { message: 'Domain ID required.' });
+		const { domainId } = command.fields;
+		const name = formText(formData, 'name').trim();
+		const slug = formText(formData, 'slug').trim();
+		const icon = formText(formData, 'icon').trim() || null;
+		const colorStr = formText(formData, 'color');
 		const color = colorStr ? Number.parseInt(colorStr, 10) : null;
-		const description = (formData.get('description') as string)?.trim() || null;
+		const description = formText(formData, 'description').trim() || null;
 
-		if (!domainId) return fail(400, { message: 'Domain ID required.' });
 		if (!name) return fail(400, { message: 'Domain name is required.' });
 		if (!slug) return fail(400, { message: 'Domain slug is required.' });
 		if (!SLUG_PATTERN.test(slug)) return fail(400, { message: 'Slug must be lowercase alphanumeric with hyphens.' });
@@ -221,9 +230,9 @@ export const actions: Actions = {
 	deleteDomain: async (event) => {
 		requireAdmin(event.locals);
 		const formData = await event.request.formData();
-		const domainId = formData.get('domainId') as string;
-
-		if (!domainId) return fail(400, { message: 'Domain ID required.' });
+		const command = commandFields(formData, ['domainId']);
+		if (!command.ok) return fail(400, { message: 'Domain ID required.' });
+		const { domainId } = command.fields;
 
 		try {
 			const deleted = await deleteDomain(domainId);

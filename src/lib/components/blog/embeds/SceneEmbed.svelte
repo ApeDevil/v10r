@@ -2,6 +2,7 @@
 import { Canvas } from '@threlte/core';
 import { MediaQuery } from 'svelte/reactivity';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
+import { Button } from '#lib/components/primitives/index.ts';
 import type { EmbedDescriptor } from '#lib/server/blog/types.ts';
 import EmbedSceneContent from './EmbedSceneContent.svelte';
 import { resolveScene } from './resolve-scene';
@@ -168,14 +169,16 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 				{/if}
 
 				{#if phase === 'active'}
-					<button
+					<Button
+						variant="outline"
+						size="sm"
 						class="dismiss-pill"
 						onclick={deactivate}
 						aria-label="Deactivate 3D viewer, return to page scroll"
 					>
 						<span class="i-lucide-x dismiss-icon" aria-hidden="true"></span>
 						Exit viewer
-					</button>
+					</Button>
 				{/if}
 			</div>
 
@@ -280,25 +283,21 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 	}
 
 	/* Dismiss pill (active state) */
-	.dismiss-pill {
+	/* A small frosted pill over the canvas: the outline Button at overlay size. */
+	.canvas-wrapper :global(.dismiss-pill) {
 		position: absolute;
 		top: var(--spacing-2, 4px);
 		right: var(--spacing-2, 4px);
-		display: inline-flex;
-		align-items: center;
 		gap: 0.25rem;
+		height: auto;
 		padding: 0.25rem 0.5rem;
 		background: color-mix(in srgb, var(--color-bg) 80%, transparent);
 		backdrop-filter: blur(4px);
-		border: 1px solid var(--color-border);
+		border-color: var(--color-border);
 		border-radius: var(--radius-md, 8px);
 		font-size: 0.6875rem;
+		font-weight: inherit;
 		color: var(--color-muted);
-		cursor: pointer;
-	}
-
-	.dismiss-pill:hover {
-		color: var(--color-fg);
 	}
 
 	.dismiss-icon {

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from '#lib/components/primitives/button/index.ts';
 import { refreshAll } from '$app/navigation';
 
 let dismissed = $state(false);
@@ -30,12 +31,12 @@ async function disconnect() {
 		<span class="i-lucide-link icon" aria-hidden="true"></span>
 		<p class="copy">
 			{#if error}
-				Couldn't disconnect — <button type="button" onclick={disconnect}>Try again</button>
+				Couldn't disconnect — <Button variant="link" size="inline" type="button" class="strip-action" onclick={disconnect}>Try again</Button>
 			{:else}
 				You're paired with your admin dashboard. Everything you do here is visible there.
-				<button type="button" onclick={disconnect} disabled={busy}>
+				<Button variant="link" size="inline" type="button" class="strip-action" onclick={disconnect} disabled={busy}>
 					{busy ? 'Disconnecting…' : 'Disconnect'}
-				</button>
+				</Button>
 			{/if}
 		</p>
 	</aside>
@@ -68,21 +69,19 @@ async function disconnect() {
 		flex: 1;
 		line-height: 1.4;
 	}
-	button {
-		background: none;
-		border: none;
-		padding: 0;
+	/* Inline in the sentence: underlined, in the error colour (disconnecting ends pairing). */
+	.copy :global(.strip-action.button-link) {
 		margin-left: var(--spacing-2);
 		color: var(--color-error);
 		font: inherit;
 		text-decoration: underline;
-		cursor: pointer;
 	}
-	button:hover:not(:disabled) {
+	.copy :global(.strip-action.button-link:hover:not(:disabled)) {
 		color: var(--color-error);
 		opacity: 0.85;
 	}
-	button:disabled {
+	.copy :global(.strip-action.button-link:disabled) {
+		pointer-events: auto;
 		cursor: wait;
 		opacity: 0.6;
 	}

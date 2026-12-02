@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { Neo4jError } from '#lib/server/graph/errors.ts';
 import { cypher } from '#lib/server/graph/index.ts';
+import { commandFields } from '#lib/server/http/command-form.ts';
 import { isAdmin } from '#lib/server/http/guards.ts';
 import {
 	findDemoShortestPath,
@@ -21,35 +22,42 @@ export const load: PageServerLoad = async ({ locals }) => {
 	try {
 		const nodes = await getAllNodes();
 		return { title: 'Traversal - Graph - Showcases', nodes, isAdmin: admin };
-	} catch (err) {
+	} catch {
 		return {
 			nodes: [],
 			isAdmin: admin,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
 
+/** A free-text field: absent or a file reads as empty, never as a cast `null`. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === 'string' ? value : '';
+}
+
 export const actions: Actions = {
 	browse: async ({ request }) => {
 		const formData = await request.formData();
-		const elementId = formData.get('elementId') as string;
-		if (!elementId) return fail(400, { message: 'No node selected.' });
+		const command = commandFields(formData, ['elementId']);
+		if (!command.ok) return fail(400, { message: 'No node selected.' });
+		const { elementId } = command.fields;
 
 		try {
 			const node = await getNodeWithConnections(elementId);
 			if (!node) return fail(404, { message: 'Node not found.' });
 			return { success: true, browseResult: node };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Browse failed.' });
+		} catch {
+			return fail(500, { message: 'Browse failed.' });
 		}
 	},
 
 	shortestPath: async ({ request }) => {
 		const formData = await request.formData();
-		const fromId = formData.get('fromId') as string;
-		const toId = formData.get('toId') as string;
-		if (!fromId || !toId) return fail(400, { message: 'Select both nodes.' });
+		const command = commandFields(formData, ['fromId', 'toId']);
+		if (!command.ok) return fail(400, { message: 'Select both nodes.' });
+		const { fromId, toId } = command.fields;
 		if (fromId === toId) return fail(400, { message: 'Select two different nodes.' });
 
 		try {
@@ -57,21 +65,22 @@ export const actions: Actions = {
 			if (path.length === 0)
 				return { success: true, pathResult: [], pathMessage: 'No path found between these nodes.' };
 			return { success: true, pathResult: path };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Path query failed.' });
+		} catch {
+			return fail(500, { message: 'Path query failed.' });
 		}
 	},
 
 	recommend: async ({ request }) => {
 		const formData = await request.formData();
-		const nodeId = formData.get('nodeId') as string;
-		if (!nodeId) return fail(400, { message: 'No node selected.' });
+		const command = commandFields(formData, ['nodeId']);
+		if (!command.ok) return fail(400, { message: 'No node selected.' });
+		const { nodeId } = command.fields;
 
 		try {
 			const recommendations = await getRecommendations(nodeId);
 			return { success: true, recommendations };
-		} catch (err) {
-			return fail(500, { message: err instanceof Error ? err.message : 'Recommendation query failed.' });
+		} catch {
+			return fail(500, { message: 'Recommendation query failed.' });
 		}
 	},
 
@@ -83,7 +92,7 @@ export const actions: Actions = {
 		}
 
 		const formData = await request.formData();
-		const query = (formData.get('query') as string)?.trim();
+		const query = formText(formData, 'query').trim();
 		if (!query) return fail(400, { message: 'Enter a Cypher query.' });
 
 		if (WRITE_PATTERN.test(query)) {
@@ -100,7 +109,7 @@ export const actions: Actions = {
 			if (err instanceof Neo4jError) {
 				return fail(400, { message: err.message });
 			}
-			return fail(500, { message: err instanceof Error ? err.message : 'Query failed.' });
+			return fail(500, { message: 'Query failed.' });
 		}
 	},
 };

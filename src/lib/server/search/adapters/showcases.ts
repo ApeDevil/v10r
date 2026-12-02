@@ -9,6 +9,7 @@
  */
 
 import type { Locale } from '#lib/i18n/index.ts';
+import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord } from '#lib/search/types.ts';
 import { type ShowcaseSublink, showcases } from '#lib/showcases/catalog/registry.ts';
 import { showcaseSections } from '#lib/showcases/catalog/sections.ts';
@@ -35,7 +36,7 @@ export function showcaseRecords(locale: Locale): SearchRecord[] {
 		if (REDIRECT_HREFS.has(href) || seen.has(href)) return;
 		seen.add(href);
 		out.push({
-			id: `showcase:${locale}:${href}`,
+			id: searchRecordId('showcase', locale, href),
 			surface: 'showcase',
 			locale,
 			localeFallback: false,
@@ -64,7 +65,7 @@ export function showcaseRecords(locale: Locale): SearchRecord[] {
 	for (const section of showcaseSections) {
 		const owner = cardTitleFor(section.pageHref);
 		out.push({
-			id: `section:${locale}:${section.pageHref}#${section.anchorId}`,
+			id: searchRecordId('section', locale, section.pageHref, `#${section.anchorId}`),
 			surface: 'section',
 			locale,
 			localeFallback: fallback,

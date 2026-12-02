@@ -11,8 +11,11 @@ import { headingAnchors } from '../src/lib/docs/heading-anchors.server.ts';
 import { checkDecisionReferences, parseDecisionCatalog } from './architecture-engineering/decision-record.ts';
 import decisionCatalogJson from './architecture-engineering/decisions.json';
 import { EVIDENCE_LABS } from './architecture-engineering/evidence-labs.ts';
+import { NODE_KINDS } from './architecture-engineering/vocabulary.ts';
+import { scanInfrastructureEvidence } from './infrastructure-evidence.ts';
+import { declaredNeeds } from './infrastructure-needs.ts';
 import { loadRegistry } from './load.ts';
-import { buildById, type RegRef, topoSort } from './schema.ts';
+import { buildById, type RegRef, TITLE_NUMERALS_ALLOWED, volatileTitleFacts } from './schema.ts';
 
 const ROOT = process.env.V10R_ROOT ?? resolve(import.meta.dir, '..');
 const SHOWCASE_REGISTRY = 'src/lib/showcases/catalog/registry.ts';
@@ -82,52 +85,155 @@ function checkRef(ref: RegRef, where: string): void {
 	}
 }
 
-const { registry, error } = loadRegistry();
+/**
+ * What to do next, per kind of failure: the fix or the regeneration command, and where the
+ * operation is described. Printed after the failures, never applied (no silent repair).
+ */
+const AUTHORING = 'pattern-library/README.md (Authoring)';
+function nextSteps(messages: readonly string[]): string[] {
+	const steps = new Set<string>();
+	for (const message of messages) {
+		if (/does not exist|did you mean/.test(message))
+			steps.add('fix the id, or add the record first (authoring: "Add a record")');
+		if (/cycle/.test(message))
+			steps.add(
+				'an adoption cycle: one of the edges is a reference, not a foundation or part (authoring: "Add a prerequisite")',
+			);
+		if (/related twice/.test(message))
+			steps.add('keep the one relationship that is true; the others go (authoring: "Add a reference")');
+		if (/governing condition|takes no when|conditional|optional/.test(message))
+			steps.add(
+				'a conditional or optional part states its `when`; a required one has none (authoring: "Add a composition")',
+			);
+		if (/projection|patterns:evidence/.test(message))
+			steps.add('regenerate the projection: `bun run patterns:evidence --derive`');
+		if (/retired/.test(message)) steps.add('use the current field or term named in the message (docs/naming.md)');
+	}
+	return [...steps, `the operations, step by step: ${AUTHORING}`];
+}
+
+const { registry, error, errors: structural } = loadRegistry();
 if (!registry) {
-	console.error(`FAIL structural: ${error}`);
+	const messages = structural ?? [String(error)];
+	for (const message of messages) console.error(`FAIL structural: ${message}`);
+	for (const step of nextSteps(messages)) console.error(`NEXT ${step}`);
+	console.error(`registry INVALID: ${messages.length} structural error(s); later checks did not run`);
+	process.exit(1);
+}
+
+if (registry.verificationRefused) {
+	console.error(`FAIL projection: not attached — ${registry.verificationRefused.join('; ')}`);
+	for (const step of nextSteps(['projection'])) console.error(`NEXT ${step}`);
 	process.exit(1);
 }
 
 const byId = buildById(registry);
-const allIds = registry.patterns.map((pattern) => pattern.id);
-const { cyclic } = topoSort(allIds, byId, allIds);
-if (cyclic) {
-	errors.push('depends_on graph contains a cycle');
-}
+
+// Relationship integrity — targets, kinds, one relationship per pair, acyclic adoption — is a
+// structural error in schema.ts, so loadRegistry above has already refused a broken graph.
 
 for (const pattern of registry.patterns) {
 	const lists: Array<[string, RegRef[]]> = [
 		['docs', pattern.docs],
 		['code', pattern.code],
-		['tests', pattern.tests],
-		['showcases', pattern.showcases],
 	];
 	for (const [field, refs] of lists) {
 		refs.forEach((ref, index) => {
 			checkRef(ref, `${pattern.id}.${field}[${index}]`);
 		});
 	}
+	// Evidence: every file it runs exists, a showcase is a registered route, a browser spec's routes
+	// are real. Shape and scope are structural errors in schema.ts (`checkEvidenceDeclarations`).
+	pattern.evidence.forEach((entry, index) => {
+		const where = `${pattern.id}.evidence[${index}] (${entry.id})`;
+		if (entry.kind === 'showcase') {
+			checkRef({ path: entry.path, kind: entry.appRoute ? 'approute' : 'route' }, where);
+		} else if (entry.kind !== 'live-check') {
+			checkRef({ path: entry.path, kind: 'file' }, where);
+		}
+		for (const route of entry.routes ?? []) {
+			const kind = route.startsWith('/showcases') ? 'route' : 'approute';
+			checkRef({ path: route, kind }, `${where}.routes`);
+		}
+		// A dependsOn entry may be a file or a directory (content identity expands directories).
+		for (const path of entry.dependsOn ?? []) {
+			if (!existsSync(join(ROOT, path))) errors.push(`${where}.dependsOn: path '${path}' does not exist`);
+		}
+	});
 	// Deep-tier depth (invariants/notes/capabilities/keywords/docs non-empty) and the
 	// light-tier docs floor are structural errors in schema.ts. The only advisory
 	// left: a light record with no keywords still loses search recall.
 	if (pattern.tier === 'light' && pattern.keywords.length === 0) {
 		warnings.push(`${pattern.id}: no keywords — search recall will be weak`);
 	}
-	// Maturity advisories. proven⇔refs+attestation is a structural error in
-	// schema.ts; these two stay warnings by policy — staleness that fails the
-	// gate teaches people to route around it (same stance as the perf snapshot).
-	if (pattern.maturity === 'implemented' && pattern.tests.length + pattern.showcases.length > 0) {
-		warnings.push(
-			`${pattern.id}: has a tests/showcases ref but maturity is "implemented" — verify it and promote to "proven"`,
-		);
+	// Maturity is derived (evidence/verification-projection.json) and its health is reported there and
+	// on every surface; staleness is a health state, never a gate failure here.
+}
+
+// Capability ownership (Slice 4.1, D-07 narrow lint): a record may not declare, as a capability, exactly
+// another record's name (its title or bare id). Overlapping and inherited capabilities stay allowed; a
+// name match is the case that made selection adopt the wrong owner (`mcp server` on the modeling record).
+{
+	const names = new Map<string, string>();
+	for (const pattern of registry.patterns) {
+		const bare = pattern.id.startsWith(`${pattern.category}-`)
+			? pattern.id.slice(pattern.category.length + 1)
+			: pattern.id;
+		for (const name of [pattern.title.toLowerCase(), bare.replace(/-/g, ' ')]) names.set(name, pattern.id);
 	}
-	if (pattern.maturity === 'proven' && pattern.verifiedAt) {
-		const ageDays = Math.floor((Date.now() - Date.parse(pattern.verifiedAt)) / 86_400_000);
-		if (Number.isNaN(ageDays) || ageDays > 180) {
-			warnings.push(
-				`${pattern.id}: verifiedAt ${pattern.verifiedAt} is ${Number.isNaN(ageDays) ? 'unparseable' : `${ageDays} days old`} — re-verify the proof surface`,
+	for (const pattern of registry.patterns) {
+		for (const capability of pattern.capabilities) {
+			const owner = names.get(capability.toLowerCase());
+			if (owner && owner !== pattern.id) {
+				errors.push(
+					`${pattern.id}: capability '${capability}' is the name of ${owner} — qualify it with what this record provides, or keep it as a keyword`,
+				);
+			}
+		}
+	}
+}
+
+// Needs evidence: every infrastructure adapter the record's code imports directly must be declared
+// on the record at some level — required, conditional, optional or implementation. Declaring it
+// "implementation" is honest (v10r's reference uses it, the pattern does not); omitting it is not.
+for (const pattern of registry.patterns) {
+	const declared = new Set(declaredNeeds(pattern).map((declaration) => declaration.need));
+	for (const evidence of scanInfrastructureEvidence(ROOT, pattern)) {
+		if (!declared.has(evidence.need)) {
+			errors.push(
+				`${pattern.id}.needs: its code uses ${evidence.need} (${evidence.file} imports '${evidence.signal}') — declare it at the level that is true (required, conditional, optional, or implementation with why), or exempt a survey ref in infrastructure-evidence.ts`,
 			);
 		}
+	}
+}
+
+// Architecture Engineering node kinds speak the same need vocabulary: each need a node kind stands
+// for must be declared by at least one of the patterns said to implement that kind.
+for (const [kind, definition] of Object.entries(NODE_KINDS)) {
+	const patterns = definition.patterns.map((id) => byId.get(id));
+	for (const [index, pattern] of patterns.entries()) {
+		if (!pattern)
+			errors.push(`NODE_KINDS.${kind}.patterns[${index}]: '${definition.patterns[index]}' is not in the registry`);
+	}
+	for (const need of definition.needs) {
+		const declaredBy = patterns.filter(
+			(pattern) => pattern && declaredNeeds(pattern).some((entry) => entry.need === need),
+		);
+		if (declaredBy.length === 0) {
+			errors.push(
+				`NODE_KINDS.${kind}: needs ${need}, but none of its patterns (${definition.patterns.join(', ')}) declares it`,
+			);
+		}
+	}
+}
+
+// Titles name the concept. Counts, versions and other volatile facts belong in the summary or are
+// derived (D-09); the allow-list holds numerals that are part of a concept's name.
+for (const pattern of registry.patterns) {
+	for (const fact of volatileTitleFacts(pattern.title)) {
+		errors.push(
+			`${pattern.id}.title: '${fact}' in "${pattern.title}" is a volatile fact — name the concept, move the fact to the summary (allowed numerals: ${TITLE_NUMERALS_ALLOWED.join(', ')})`,
+		);
 	}
 }
 
@@ -166,6 +272,7 @@ if (errors.length > 0) {
 	for (const message of errors) {
 		console.error(`FAIL ${message}`);
 	}
+	for (const step of nextSteps(errors)) console.error(`NEXT ${step}`);
 	console.error(`registry INVALID: ${errors.length} error(s), ${warnings.length} warning(s)`);
 	process.exit(1);
 }

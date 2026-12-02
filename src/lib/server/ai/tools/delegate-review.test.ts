@@ -14,7 +14,7 @@ import {
 	type PreparedExternalOperation,
 } from '#lib/server/external-operations/index.ts';
 import { agentDelegation } from '../capabilities/agent-delegation';
-import { isApprovalSentinel } from '../proposals/approval-boundary';
+import { approvalRequestOf } from '../proposals/approval-boundary';
 import { createDelegateReviewTool, type DelegationTurnContext, unconfiguredDelegation } from './delegate-review';
 
 const disclosure: ExternalDisclosureDraft = {
@@ -29,7 +29,7 @@ const disclosure: ExternalDisclosureDraft = {
 	credential: { kind: 'none' },
 	mutates: false,
 	reversibility: 'unknown',
-	grant: 'once',
+	approvalSpan: 'once',
 };
 const MODEL = { format: 1 };
 const binding = (args: unknown): ExternalOperationBinding => ({
@@ -41,7 +41,6 @@ const binding = (args: unknown): ExternalOperationBinding => ({
 	policyDigest: 'policy',
 	argumentsDigest: externalArgumentsDigest(args),
 	userId: 'user-1',
-	expiresAt: new Date(Date.now() + 60_000).toISOString(),
 });
 
 function context(overrides: Partial<DelegationTurnContext> = {}) {
@@ -50,7 +49,7 @@ function context(overrides: Partial<DelegationTurnContext> = {}) {
 		protocol: 'a2a',
 		prepare: async (request) => {
 			calls.prepare++;
-			return { ok: true, disclosure, binding: binding(request.arguments) };
+			return { ok: true, disclosure, binding: binding(request.arguments), risk: 'write' };
 		},
 		verify: async () => ({ ok: true }),
 		execute: async () => {
@@ -62,7 +61,6 @@ function context(overrides: Partial<DelegationTurnContext> = {}) {
 		adapter,
 		peers: [{ id: 'reviewer', label: 'Independent reviewer', skills: ['architecture-review'] }],
 		budget: createDelegationBudget({ depth: 0, proposedInConversation: 0 }),
-		conversationId: 'conv-1',
 		...overrides,
 	};
 	return { ctx, calls, stash: new Map<string, PreparedExternalOperation>() };
@@ -74,7 +72,7 @@ const run = (
 	signal?: AbortSignal,
 	model: unknown = MODEL,
 ) =>
-	createDelegateReviewTool('user-1', ctx, stash).execute?.(
+	createDelegateReviewTool({ userId: 'user-1', role: 'user' }, ctx, stash).execute?.(
 		{ peer_id: 'reviewer', skill: 'architecture-review', model },
 		{ toolCallId: 'c', messages: [], abortSignal: signal ?? new AbortController().signal, context: {} },
 	);
@@ -83,7 +81,13 @@ describe('delegate_architecture_review', () => {
 	it('stashes the prepared operation and answers the approval sentinel — never executes', async () => {
 		const { ctx, calls, stash } = context();
 		const output = await run(ctx, stash);
-		expect(isApprovalSentinel(output)).toBe(true);
+		expect(approvalRequestOf({ toolName: 'delegate_architecture_review', toolCallId: 'c', output }, 'user-1')).toBe(
+			output,
+		);
+		// Issued for this user only.
+		expect(
+			approvalRequestOf({ toolName: 'delegate_architecture_review', toolCallId: 'c', output }, 'user-2'),
+		).toBeNull();
 		expect((output as { action: string }).action).toContain('https://reviews.example');
 		expect(calls).toEqual({ prepare: 1, execute: 0 });
 		const prepared = stash.get('c');

@@ -37,7 +37,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			days,
 			queryMs,
 		};
-	} catch (err) {
+	} catch {
 		return {
 			metrics: {
 				totalPageviews: 0,
@@ -53,7 +53,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			browsers: [],
 			countries: [],
 			days,
-			error: err instanceof Error ? err.message : 'Unknown database error',
+			error: 'Unknown database error',
 		};
 	}
 };
@@ -69,9 +69,9 @@ export const actions: Actions = {
 		try {
 			await reseedAnalytics(db);
 			return { success: true, message: 'Analytics data reset to seed values.' };
-		} catch (err) {
+		} catch {
 			return fail(500, {
-				message: err instanceof Error ? err.message : 'Failed to reseed analytics.',
+				message: 'Failed to reseed analytics.',
 			});
 		}
 	},

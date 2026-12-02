@@ -138,7 +138,7 @@ Audit log for external channel deliveries.
 | `id` | text | PK | `ndl_xxxxx` |
 | `notification_id` | text | FK → notifications, NOT NULL | Parent notification |
 | `channel` | enum | NOT NULL | telegram, discord, email (never `push` — push delivers synchronously, no outbox row) |
-| `status` | enum | NOT NULL, DEFAULT pending | pending, processing, sent, failed, skipped, retrying, dead |
+| `status` | enum | NOT NULL, DEFAULT pending | pending, processing, sent, failed, dead |
 | `provider_message_id` | text | | External reference for correlation |
 | `error_code` | text | | Provider-specific error code |
 | `error_message` | text | | Human-readable error |
@@ -172,7 +172,7 @@ CREATE TYPE notification_channel AS ENUM (
 
 `push` is a valid enum value (shared with `notification_settings` and the router), but no row in `notification_deliveries` ever carries it — push delivery is synchronous and never touches the outbox.
 
-`skipped` and `retrying` stay in the enum only because removing a Postgres enum value requires recreating the type. A row being retried is `pending` with `attempts > 0` and a future `next_attempt_at` — derive the label at read time rather than adding DDL.
+A row being retried is `pending` with `attempts > 0` and a future `next_attempt_at`; derive a "retrying" label at read time. The never-produced `skipped` and `retrying` members were removed by an explicit migration (POE Stage 8B, P-15).
 
 **Indexes:**
 - `notification_id` - lookup deliveries for a notification
@@ -185,7 +185,6 @@ CREATE TYPE notification_channel AS ENUM (
 **Retention:**
 - `sent` records: 7 days
 - `failed` records: 30 days
-- `skipped` records: 7 days
 
 ---
 

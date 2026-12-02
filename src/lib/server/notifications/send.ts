@@ -13,15 +13,15 @@ import { createNotification, getOrCreateSettings } from '#lib/server/db/notifica
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 import { getChannel } from './channels';
 import { createDeliveries } from './outbox';
 import { isQuietNow } from './quiet-hours';
 import { renderNotification } from './render-message';
 import { channelsForSettings } from './router';
 import { notifyUser } from './stream';
-
-type NotificationType = 'mention' | 'comment' | 'system' | 'success' | 'security' | 'follow';
 
 interface SendInput {
 	userId: string;
@@ -71,7 +71,7 @@ async function routeExternal(notificationId: string, userId: string, type: Notif
 		// below — a dangling promise here would escape it and get frozen with the
 		// function instance. Caught so a push failure can't block the outbox insert.
 		await sendPushNow(notificationId, userId, type, locale).catch((err) =>
-			console.error('[notifications] push send failed:', err),
+			console.error('[notifications] push send failed:', describeFailure(err)),
 		);
 	}
 

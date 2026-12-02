@@ -32,7 +32,7 @@ Page hosts `<Canvas>` and wraps it in `<svelte:boundary>` for the WebGL fallback
 <script lang="ts">
 import { Canvas } from '@threlte/core';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
-import Scene from './Scene.svelte';
+import Scene from './_components/Scene.svelte';
 </script>
 
 <svelte:boundary>
@@ -62,7 +62,7 @@ import Scene from './Scene.svelte';
 Scene is `<T>` proxy components — camera, lights, meshes. No `new THREE.Scene()`, no renderer, no render loop; Threlte owns the renderer lifecycle.
 
 ```svelte
-<!-- Scene.svelte -->
+<!-- _components/Scene.svelte -->
 <script lang="ts">
 import { T } from '@threlte/core';
 import { OrbitControls } from '@threlte/extras';
@@ -160,7 +160,7 @@ src/routes/[[locale=locale]]/(public)/showcases/3d/
 ├── static-scene/           # GLTF helmet, OrbitControls
 ├── animated-scene/
 │   ├── +page.svelte        # Canvas + boundary
-│   └── Scene.svelte        # split for code-splitting
+│   └── _components/Scene.svelte  # split for code-splitting
 ├── customize/[model]/      # GLTF customizer
 └── [model]/                # config-driven viewer
 ```

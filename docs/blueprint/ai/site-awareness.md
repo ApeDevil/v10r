@@ -46,7 +46,7 @@ site-awareness is the chatbot's mirror of it, and the surface split stays clean.
 
 A showcase's `page.route.id`, after the server strips the `[[locale=locale]]` and
 `(public)`/`(group)` segments, **is exactly the catalog key** that
-`catalog-projection.ts` already maps to `{ title, description, kind }`. So three things
+the showcase registry (`#lib/showcases/catalog/registry.ts`) already maps to a title and description. So three things
 that looked like separate problems are the same string:
 
 - **the safe thing to send** (a route *template* — structurally id-free),
@@ -302,7 +302,7 @@ emit it, but it already contained the user's raw message — public page-title t
 | File | Change |
 |------|--------|
 | `src/lib/components/composites/chatbot/Chatbot.svelte` | Read `page.route.id` at click; chip strip above `<ChatInput>`; quick-actions in empty state |
-| `src/lib/state/chatbot-session.svelte.ts` | `submit(text, routeId)` — freeze before the `ensureChat()` await; client-side per-turn stamp |
+| `src/lib/state/chatbot-conversation.svelte.ts` | `submit(text, routeId)` — freeze before the `ensureChat()` await; client-side per-turn stamp |
 | `src/lib/server/ai/validation.ts` | `pageRouteId` field + regex |
 | `src/routes/api/ai/chatbot/+server.ts` | Call `resolvePageContext`, pass resolved struct into `orchestrateChat` |
 | `src/lib/server/search/` | New pure `resolvePageContext` (normalize → memoized catalog `Map` → authCeiling filter) |

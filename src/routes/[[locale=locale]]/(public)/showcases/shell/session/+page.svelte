@@ -49,14 +49,14 @@ function resetSession() {
 		</Button>
 		<Button
 			variant="default"
-			class="bg-warning text-white session-btn-warning"
+			class="bg-warning text-on-warning session-btn-warning"
 			onclick={simulateExpiry}
 		>
 			{m.showcase_shell_session_btn_expiry()}
 		</Button>
 		<Button
 			variant="default"
-			class="bg-success text-white session-btn-success"
+			class="bg-success text-success-fg session-btn-success"
 			onclick={resetSession}
 		>
 			{m.showcase_shell_session_btn_reset()}
@@ -166,8 +166,16 @@ function resetSession() {
 		color: var(--color-primary);
 	}
 
+	/* Button paints its default variant with a scoped `:where(button, a).bg-fg` rule (two classes),
+	   which beat the `bg-warning` utility passed in: the warning button rendered as `fg` (found in
+	   the Stage 8E browser check). The filled warning pair is set here with the class doubled, one
+	   step more specific than that rule. (The success button keeps its previous rendering.) */
+	:global(button.session-btn-warning.session-btn-warning) {
+		background-color: var(--color-warning);
+		color: var(--color-on-warning);
+	}
 	/* UnoCSS can't apply opacity modifiers to CSS custom property colors */
-	:global(.session-btn-warning:hover) {
+	:global(button.session-btn-warning.session-btn-warning:hover) {
 		background-color: color-mix(in srgb, var(--color-warning) 90%, transparent);
 	}
 	:global(.session-btn-success:hover) {

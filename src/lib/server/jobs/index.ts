@@ -16,6 +16,7 @@ import { mcpTelemetryRetention } from './mcp-telemetry-retention';
 import { notificationCleanup } from './notification-cleanup';
 import { notificationDelivery } from './notification-delivery';
 import { notificationDigest } from './notification-digest';
+import { retrievalGraphCleanup } from './retrieval-graph-cleanup';
 import { retrievalRetention } from './retrieval-retention';
 import { sessionCleanup } from './session-cleanup';
 import { telegramTokenCleanup } from './telegram-token-cleanup';
@@ -66,6 +67,7 @@ export const jobs: Record<string, Job> = {
 	'notification-delivery': { execute: notificationDelivery, cadence: 'daily' },
 	'desk-retrieval-sync': { execute: deskRetrievalSync, cadence: 'daily' },
 	// After the sync, so documents it retires this run start their window today.
+	'retrieval-graph-cleanup': { execute: retrievalGraphCleanup, cadence: 'daily' },
 	'retrieval-retention': { execute: retrievalRetention, cadence: 'daily' },
 	'blog-orphan-reaper': { execute: blogOrphanReaper, cadence: 'daily' },
 	'dbops-refresh': { execute: dbopsRefresh, cadence: 'daily' },

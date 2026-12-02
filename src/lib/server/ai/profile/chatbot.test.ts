@@ -204,7 +204,8 @@ describe('lane timings', () => {
 		const { composition, trace } = await turn(REAL_QUESTION);
 
 		// The lane degrades — the turn proceeds without its context, the failure on record.
-		expect(trace.grounding.find((g) => g.id === 'project-docs')?.error).toContain('429');
+		// The trace records the safe diagnostic, never the provider's words (Stage 8A, row 26).
+		expect(trace.grounding.find((g) => g.id === 'project-docs')?.error).toBe('type=Error');
 		expect(composition.systemPrompt).toContain('<catalog-map>');
 	});
 });
@@ -302,7 +303,7 @@ describe('navigation grounding', () => {
 
 		const { composition, trace } = await turn('Where is the auth showcase?');
 
-		expect(trace.grounding.find((g) => g.id === 'catalog')?.error).toContain('neon down');
+		expect(trace.grounding.find((g) => g.id === 'catalog')?.error).toBe('type=Error');
 		expect(composition.blocks.some((b) => b.id === 'catalog-results')).toBe(false);
 		expect(composition.systemPrompt).toContain('Project catalog rules');
 	});
@@ -378,7 +379,15 @@ describe('docs candidates in the trace', () => {
 	it('records each chunk’s place — parent, level, position, hash, path, retriever — as the kernel returned it', async () => {
 		retrieve.mockResolvedValue({
 			chunks: [
-				{ ...chunk(0), parentId: 'p0', level: 'paragraph', position: 3, contentHash: 'h0', sourceUri: '/docs/a' },
+				{
+					...chunk(0),
+					parentId: 'p0',
+					level: 'paragraph',
+					position: 3,
+					contentHash: 'h0',
+					sourceUri: '/docs/a',
+					resourceKey: 'doc:/docs/a',
+				},
 				{ ...chunk(1), parentId: null, level: 'section', position: 0, contentHash: 'h1', sourceUri: 'desk_file_1' },
 				chunk(2),
 			],
@@ -395,9 +404,10 @@ describe('docs candidates in the trace', () => {
 			position: 3,
 			contentHash: 'h0',
 			path: '/docs/a',
+			resourceKey: 'doc:/docs/a',
 			retriever: 'tier-1',
 		});
-		// A root chunk has no parent; a non-path source uri is not a citable path.
+		// A root chunk has no parent; a chunk of no public resource (a desk file) has no citable path.
 		expect(items[1]).toMatchObject({ level: 'section', position: 0, contentHash: 'h1', retriever: 'tier-1' });
 		expect(items[1]).not.toHaveProperty('parentId');
 		expect(items[1]).not.toHaveProperty('path');

@@ -1,9 +1,9 @@
 <script lang="ts">
 import { Badge } from '#lib/components/index.ts';
+import { evidenceHref } from '#lib/docs/repository-links.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type DecisionEvidence, EVIDENCE_KIND_LABELS } from '#patterns/architecture-engineering/index.ts';
-import { evidenceHref } from './links.ts';
 
 let { evidence }: { evidence: readonly DecisionEvidence[] } = $props();
 
