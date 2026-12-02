@@ -1,6 +1,6 @@
 # Ontology Atlas: research checkpoint
 
-Status: **research review checkpoint, 2026-12-02.** Nothing below is implemented in the app. The
+Status: **accepted 2026-12-02; superseded as a description of the app by [design.md](./design.md).** ApeDevil accepted the direction and asked for all five concepts as perspectives of one Atlas (Strata, Wheel, Plate, Constellation, Anatomy), so the force-directed concept this report advised against shipping was built after all, with the constraints section 3 of the design names. The counts below are a snapshot of that day; the app derives its own. The
 prototypes are throwaway (project files, `ontology-atlas/prototype/`); they read the registry
 through the canonical modules (`load.ts`, `graphOf`, `explorePatterns`) at registry digest
 `92539222b57eeedf`.

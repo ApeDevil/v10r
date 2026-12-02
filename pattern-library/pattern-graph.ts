@@ -339,6 +339,12 @@ export interface PatternGraph {
 	adopt(requested: readonly string[], context?: AdoptionContext): Adoption;
 	/** Kahn order over effective adoption edges inside `ids`; ties by registry order. */
 	order(ids: readonly string[]): { order: string[]; cyclic: boolean };
+	/**
+	 * How many layers of other records a record rests on: the longest chain of adoption relationships
+	 * leaving it (effective foundations and constituents at any level, and its generalization). 0 = it
+	 * rests on no other record. References never count. A cycle (refused by the schema) ends the chain.
+	 */
+	foundationDepth(id: string): number;
 }
 
 export function patternGraph(registry: Registry): PatternGraph {
@@ -709,6 +715,22 @@ export function patternGraph(registry: Registry): PatternGraph {
 		};
 	};
 
+	const depths = new Map<string, number>();
+	const foundationDepth = (id: string, path: ReadonlySet<string> = new Set()): number => {
+		const known = depths.get(id);
+		if (known !== undefined) return known;
+		if (path.has(id) || !byId.has(id)) return 0;
+		const below = [
+			...effectiveEdges(id).map((edge) => edge.to),
+			...edgesFrom(id, 'specializes').map((edge) => edge.to),
+		];
+		const next = new Set([...path, id]);
+		const depth = below.length === 0 ? 0 : 1 + Math.max(...below.map((target) => foundationDepth(target, next)));
+		// A depth found while a cycle was being cut is not final for the records on that path.
+		if (path.size === 0 || !below.some((target) => next.has(target))) depths.set(id, depth);
+		return depth;
+	};
+
 	return {
 		registry,
 		byId,
@@ -727,6 +749,7 @@ export function patternGraph(registry: Registry): PatternGraph {
 		assumptionsFor,
 		adopt,
 		order,
+		foundationDepth: (id) => foundationDepth(id),
 	};
 }
 

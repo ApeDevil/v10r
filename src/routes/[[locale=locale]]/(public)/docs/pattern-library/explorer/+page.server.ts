@@ -1,10 +1,28 @@
-import { explorerView } from '#lib/server/patterns/explorer-view.ts';
-import { pageApplications } from '#lib/server/workflows/index.ts';
+import { redirect } from '@sveltejs/kit';
+import { localizeHref } from '#lib/i18n/index.ts';
+import { anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
 
+/**
+ * The Pattern Explorer moved into the Ontology Atlas. This address stays, permanently redirected,
+ * because pattern pages, agent skills and the MCP App link to it: a selected record opens its
+ * Anatomy with the same Explorer perspective and conditions; without one, the Atlas opens with the
+ * same search and filters.
+ */
 export const load = ({ url }) => {
-	const view = explorerView(url.searchParams, undefined, pageApplications);
-	return {
-		title: view.focus ? `${view.focus.focus.title} — Pattern Explorer` : 'Pattern Explorer — Docs',
-		view,
+	const params = url.searchParams;
+	const narrowing = {
+		q: params.get('q'),
+		kind: params.get('kind'),
+		maturity: params.get('maturity'),
+		group: params.get('group'),
 	};
+	const id = params.get('id');
+	redirect(
+		308,
+		localizeHref(
+			id
+				? anatomyHref(id, { view: params.get('view'), cond: params.getAll('cond'), ...narrowing })
+				: atlasHref(narrowing),
+		),
+	);
 };
