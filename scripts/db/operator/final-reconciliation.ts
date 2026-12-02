@@ -62,6 +62,8 @@ const EXTRACTION = {
 const DOCS_BEFORE = { fingerprint: 'd51a88df152ec860b2d5e0a582a942e9', live: 331 };
 const DOCS_PLAN = { unchanged: 93, changed: 51, added: 71, removed: 187, embeds: 2469, tokens: 639_076, live: 215 };
 const EMBED_PER_M = 0.15;
+/** The regeneration's first run began 2026-12-02 07:19:08Z (log final-reconcile-20261202T071908Z); a resumed run continues it. */
+const DOCS_REGEN_START = '2026-12-02T07:19:00Z';
 const BUDGET_USD = 1;
 const RUNTIME_ROLE = 'v10r_app_poe_20261201';
 const OWNER_ROLE = 'neondb_owner';
@@ -995,6 +997,20 @@ async function rebuild() {
 	gate('rebuild');
 }
 
+const reviewedCorpus = () =>
+	q(
+		`SELECT md5(string_agg(source_uri || '|' || coalesce(derivation_key, ''), ',' ORDER BY source_uri)) FROM retrieval.document
+		 WHERE source = 'docs' AND created_at < ${lit(DOCS_REGEN_START)} AND (deleted_at IS NULL OR deleted_at >= ${lit(DOCS_REGEN_START)})`,
+	);
+const regenProgress = () =>
+	one<{ added: number; retired: number; dup: number; unkeyed: number }>(
+		`SELECT count(*) FILTER (WHERE created_at >= ${lit(DOCS_REGEN_START)} AND deleted_at IS NULL)::int AS added,
+		        count(*) FILTER (WHERE created_at < ${lit(DOCS_REGEN_START)} AND deleted_at >= ${lit(DOCS_REGEN_START)})::int AS retired,
+		        (SELECT count(*)::int FROM (SELECT source_uri FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL GROUP BY 1 HAVING count(*) > 1) x) AS dup,
+		        count(*) FILTER (WHERE deleted_at IS NULL AND derivation_key IS NULL)::int AS unkeyed
+		 FROM retrieval.document WHERE source = 'docs'`,
+	);
+
 async function docs() {
 	const state = one<{ fp: string; live: number; pages: number }>(
 		`SELECT md5(string_agg(source_uri || '|' || coalesce(derivation_key, ''), ',' ORDER BY source_uri)) AS fp, count(*)::int AS live,
@@ -1007,7 +1023,19 @@ async function docs() {
 			`the live docs corpus already holds ${state.live} documents and no pattern page: regeneration done; verifying only`,
 		);
 	} else {
-		must('docs', 'live docs corpus is the reviewed one (plan unchanged)', state.fp, DOCS_BEFORE.fingerprint);
+		// The reviewed corpus, reconstructed: what was live before the regeneration began = the
+		// documents created before it that are still live or that it retired. A resumed run
+		// (embedding quota) sees its own progress on top of that and nothing else.
+		must(
+			'docs',
+			'the reviewed corpus, before this regeneration (plan unchanged)',
+			reviewedCorpus(),
+			DOCS_BEFORE.fingerprint,
+		);
+		const progress = regenProgress();
+		note('docs', `regeneration so far: ${progress.added} inserted, ${progress.retired} retired`);
+		check('docs', 'no duplicate live path, no unkeyed live document', [progress.dup, progress.unkeyed], [0, 0]);
+		gate('docs');
 		const others = q(
 			`SELECT md5(string_agg(id || ':' || coalesce(deleted_at::text, '') || ':' || coalesce(graph_mirror::text, ''), ',' ORDER BY id)) FROM retrieval.document WHERE source <> 'docs'`,
 		);
@@ -1047,20 +1075,32 @@ async function docs() {
 			);
 		}
 		const m = done.match(/(\d+) new, (\d+) updated, (\d+) unchanged, (\d+) removed; (\d+) chunks embedded/);
-		check('docs', 'new / updated / unchanged / removed', m ? m.slice(1, 5).map(Number) : null, [
-			DOCS_PLAN.added,
-			DOCS_PLAN.changed,
-			DOCS_PLAN.unchanged,
-			DOCS_PLAN.removed,
-		]);
-		check('docs', 'chunks embedded (ingest report)', m ? Number(m[5]) : null, DOCS_PLAN.embeds);
+		note(
+			'docs',
+			`this run: ${m ? m.slice(1, 6).join(' / ') : 'no summary'} (new / updated / unchanged / removed / chunks embedded)`,
+		);
+		check('docs', 'removed by delete-not-seen (this run)', m ? Number(m[4]) : null, DOCS_PLAN.removed);
+		// Over the whole regeneration (all runs since DOCS_REGEN_START): the reviewed plan.
+		const total = regenProgress();
+		check(
+			'docs',
+			'regeneration total: documents inserted / prior versions retired',
+			[total.added, total.retired],
+			[DOCS_PLAN.added + DOCS_PLAN.changed, DOCS_PLAN.changed + DOCS_PLAN.removed],
+		);
+		check(
+			'docs',
+			'the reviewed corpus is still what the regeneration started from',
+			reviewedCorpus(),
+			DOCS_BEFORE.fingerprint,
+		);
 		const embedded = one<{ docs: number; embeds: number; tokens: number }>(
 			`SELECT count(DISTINCT d.id)::int AS docs, count(c.id) FILTER (WHERE c.embedding IS NOT NULL)::int AS embeds,
 			        coalesce(sum(c.token_count) FILTER (WHERE c.embedding IS NOT NULL), 0)::int AS tokens
 			 FROM retrieval.document d LEFT JOIN retrieval.chunk c ON c.document_id = d.id
-			 WHERE d.source = 'docs' AND d.deleted_at IS NULL AND d.created_at >= ${lit(start)}`,
+			 WHERE d.source = 'docs' AND d.deleted_at IS NULL AND d.created_at >= ${lit(DOCS_REGEN_START)}`,
 		);
-		check('docs', 'documents inserted by this run', embedded.docs, DOCS_PLAN.added + DOCS_PLAN.changed);
+		note('docs', `documents inserted by the regeneration (all runs): ${embedded.docs}`);
 		note('docs', `chunks with an embedding on those documents: ${embedded.embeds}`);
 		note(
 			'docs',
