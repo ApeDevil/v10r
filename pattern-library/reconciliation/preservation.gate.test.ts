@@ -42,7 +42,7 @@ import {
 	type PatternRecord,
 	type RegRef,
 } from '../schema.ts';
-import { historicalRegistry } from './historical-registry.ts';
+import { historicalRegistry, preservedRegistries } from './historical-registry.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -576,5 +576,22 @@ describe('no aliases', () => {
 			}
 		}
 		expect(leftovers).toEqual([]);
+	});
+});
+
+describe('preserved history', () => {
+	it('holds, unaltered, the registry of every commit the manifests cite', () => {
+		const cited = new Set([
+			manifest.baseCommit,
+			relationships.baseCommit,
+			...manifest.entries.flatMap((entry) => (entry.historical ? [entry.historical.commit] : [])),
+		]);
+		const preserved = preservedRegistries(ROOT);
+		expect(Object.keys(preserved).toSorted()).toEqual([...cited].toSorted());
+		for (const commit of cited) {
+			expect(preserved[commit].commit.startsWith(commit), commit).toBe(true);
+			// Reading verifies the Git blob id and the SHA-256 recorded at preservation.
+			expect(() => JSON.parse(historicalRegistry(ROOT, commit)), commit).not.toThrow();
+		}
 	});
 });

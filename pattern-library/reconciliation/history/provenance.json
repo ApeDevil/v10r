@@ -1,0 +1,24 @@
+{
+	"note": "Immutable copies of pattern-library/registry.json as it stood at the two commits the reconciliation manifests cite. Those commits predate the squash onto main and sit on no branch, so the files are kept here byte for byte. Never edit them: preservation.gate.test.ts recomputes each file's Git blob id and SHA-256 and fails on any difference.",
+	"source": "pattern-library/registry.json",
+	"commits": {
+		"742cf8b": {
+			"commit": "742cf8b0c4f71cc465350b870fb46aa4d09bdfb0",
+			"authored": "2026-11-28T11:20:17+00:00",
+			"subject": "Pattern ontology Slice 1: leveled infrastructure needs, truthful facts, canonical titles",
+			"file": "registry-742cf8b.json",
+			"gitBlob": "bdc3d7ba3410ce854312c965f4691ea58f1e938b",
+			"sha256": "98d766f15a7134d9f5add4dedeaa7e314444d50426f81a89190e9de3215e8bd6",
+			"bytes": 495880
+		},
+		"786b603": {
+			"commit": "786b603147174cb405fd009809e730756956a941",
+			"authored": "2026-11-28T11:58:42+00:00",
+			"subject": "POE Slice 2: entity kinds, record reconciliation, identifiers",
+			"file": "registry-786b603.json",
+			"gitBlob": "2f1292ddbccbd0c606ce21ecf2a4319cd4793193",
+			"sha256": "1b994bf69abb837b831594ee387cce3fb7771d4b362bc93e1efcb8c4afdeec39",
+			"bytes": 486770
+		}
+	}
+}

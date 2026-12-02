@@ -1,56 +1,54 @@
 /**
  * The registry as it stood at a historical commit, for the preservation gate.
  *
- * The reconciliation manifests name two commits that predate the squash onto `main`, so no branch
- * holds them. Each is kept alive by an annotated tag. A fresh or shallow clone does not have their
- * objects, so they are fetched here, explicitly and once, instead of being assumed present. A
- * commit that cannot be obtained is an error with the command that repairs it: never a skip.
+ * The reconciliation manifests cite two commits that predate the squash onto `main`, so no branch
+ * holds them and a clone cannot be relied on to have them. Their `registry.json` files are kept
+ * byte for byte in `history/`, with the commit, the Git blob id and the SHA-256 of each recorded in
+ * `history/provenance.json`. Reading one verifies both digests first: a copy that was edited is an
+ * error, never a quietly different history.
  */
-import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-/** The preserved commits, by the short id the manifests cite. */
-export const PRESERVED_COMMITS: Record<string, { sha: string; tag: string }> = {
-	'742cf8b': { sha: '742cf8b0c4f71cc465350b870fb46aa4d09bdfb0', tag: 'poe-preservation-slice-1' },
-	'786b603': { sha: '786b603147174cb405fd009809e730756956a941', tag: 'poe-preservation-slice-2' },
-};
-
-const REGISTRY_PATH = 'pattern-library/registry.json';
-const read = new Map<string, string>();
-
-function git(root: string, args: string[]): string | null {
-	try {
-		return execFileSync('git', args, {
-			cwd: root,
-			maxBuffer: 64 * 1024 * 1024,
-			stdio: ['ignore', 'pipe', 'ignore'],
-		}).toString();
-	} catch {
-		return null;
-	}
+interface PreservedRegistry {
+	commit: string;
+	authored: string;
+	subject: string;
+	file: string;
+	gitBlob: string;
+	sha256: string;
+	bytes: number;
 }
 
-/** `registry.json` at the cited commit, fetching the commit by its tag (then by its id) when the clone lacks it. */
+const HISTORY = 'pattern-library/reconciliation/history';
+const read = new Map<string, string>();
+
+/** Every preserved registry, by the short commit id the manifests cite. */
+export function preservedRegistries(root: string): Record<string, PreservedRegistry> {
+	return (
+		JSON.parse(readFileSync(resolve(root, HISTORY, 'provenance.json'), 'utf8')) as {
+			commits: Record<string, PreservedRegistry>;
+		}
+	).commits;
+}
+
+/** `registry.json` at the cited commit, verified against its recorded Git blob id and SHA-256. */
 export function historicalRegistry(root: string, commit: string): string {
-	const preserved = PRESERVED_COMMITS[commit];
-	if (!preserved) throw new Error(`${commit} is not a preserved commit: add its full id and tag to PRESERVED_COMMITS.`);
-	const known = read.get(preserved.sha);
+	const known = read.get(commit);
 	if (known !== undefined) return known;
-	const show = () => git(root, ['show', `${preserved.sha}:${REGISTRY_PATH}`]);
-	let text = show();
-	if (text === null) {
-		git(root, ['fetch', '--no-tags', '--depth=1', 'origin', `refs/tags/${preserved.tag}`]);
-		text = show();
-	}
-	if (text === null) {
-		git(root, ['fetch', '--no-tags', '--depth=1', 'origin', preserved.sha]);
-		text = show();
-	}
-	if (text === null) {
+	const preserved = preservedRegistries(root)[commit];
+	if (!preserved) throw new Error(`${commit} is not a preserved commit: ${HISTORY}/provenance.json does not list it.`);
+	const bytes = readFileSync(resolve(root, HISTORY, preserved.file));
+	const gitBlob = createHash('sha1').update(`blob ${bytes.byteLength}\0`).update(bytes).digest('hex');
+	const sha256 = createHash('sha256').update(bytes).digest('hex');
+	if (gitBlob !== preserved.gitBlob || sha256 !== preserved.sha256 || bytes.byteLength !== preserved.bytes) {
 		throw new Error(
-			`The preserved commit ${preserved.sha} (tag ${preserved.tag}) is not in this clone and could not be fetched. ` +
-				`Run: git fetch --no-tags --depth=1 origin refs/tags/${preserved.tag}`,
+			`${HISTORY}/${preserved.file} is not the file commit ${preserved.commit} held ` +
+				`(Git blob ${gitBlob}, expected ${preserved.gitBlob}). The historical copies are immutable: restore it.`,
 		);
 	}
-	read.set(preserved.sha, text);
+	const text = bytes.toString('utf8');
+	read.set(commit, text);
 	return text;
 }
