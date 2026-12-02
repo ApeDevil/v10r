@@ -189,10 +189,25 @@ counts are in a colophon at the foot of the page: available for inspection, not 
 | Routes | `src/routes/[[locale=locale]]/(public)/ontology/` |
 | Browser checks | `tests/browser/ontology-atlas.spec.ts`, `tests/browser/pattern-explorer.spec.ts` |
 
-## 10. Left open
+## 10. Accepted limitations and what is left open
+
+Accepted by ApeDevil for the initial release (2026-12-02); none of them is a defect to fix in
+passing:
+
+- Interface copy is English, as the Explorer's was; only the navigation label is translated.
+- On Strata and Constellation the selected record's card covers the right edge of the drawing
+  until it is closed. Only the Wheel was moved clear of it.
+- The remembered perspective is per device (section 6).
+- Opening a record is an ordinary page navigation into Anatomy, not a travel on the stage.
+- The performance ceilings are unchanged and the headroom is what it was: the heaviest route is
+  the Desk showcase, within about 0.6 KB of `route_js_kb`. The Atlas routes sit near the public
+  median. Making room is the Desk's own, separate work.
+
+Left open until the POE production closure is confirmed complete:
 
 - The `explorer-browser` evidence entry in the registry still describes the old page ("pages its
   finder (24, then all)", route `/docs/pattern-library/explorer`). The spec at that path now checks
-  the same behaviours through the redirect, but the claim's wording and route need a registry edit.
-  That was left out here because the registry digest is pinned by the POE production closure.
-- Interface copy is English, as the Explorer's was; only the navigation label is translated.
+  the same behaviours through the redirect, but the claim's wording and route need a registry edit,
+  and the registry digest is pinned by the closure.
+- Generated pattern pages and agent skills print the old Explorer address (section 7); they are
+  regenerated with that registry edit.

@@ -42,6 +42,7 @@ import {
 	type PatternRecord,
 	type RegRef,
 } from '../schema.ts';
+import { historicalRegistry } from './historical-registry.ts';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -410,12 +411,7 @@ describe('reconciliation manifest', () => {
 		for (const entry of manifest.entries.filter((candidate) => candidate.historical)) {
 			const { commit, differences } = entry.historical as NonNullable<ManifestEntry['historical']>;
 			const historical = (
-				JSON.parse(
-					execSync(`git show ${commit}:pattern-library/registry.json`, {
-						cwd: ROOT,
-						maxBuffer: 64 * 1024 * 1024,
-					}).toString(),
-				) as { patterns: Record<string, unknown>[] }
+				JSON.parse(historicalRegistry(ROOT, commit)) as { patterns: Record<string, unknown>[] }
 			).patterns.find((pattern) => pattern.id === entry.previousId);
 			expect(historical, `${entry.previousId} at ${commit}`).toBeDefined();
 			const changed = Object.keys({ ...historical, ...entry.record }).filter(
@@ -490,12 +486,7 @@ describe('relationship migration manifest', () => {
 
 	it('gives every depends_on edge of the base commit exactly one fate, with a reason', () => {
 		const base = (
-			JSON.parse(
-				execSync(`git show ${relationships.baseCommit}:pattern-library/registry.json`, {
-					cwd: ROOT,
-					maxBuffer: 64 * 1024 * 1024,
-				}).toString(),
-			) as { patterns: SnapshotRecord[] }
+			JSON.parse(historicalRegistry(ROOT, relationships.baseCommit)) as { patterns: SnapshotRecord[] }
 		).patterns.flatMap((pattern) => pattern.depends_on.map((to) => `${pattern.id} -> ${to}`));
 		const migrated = relationships.entries
 			.filter((entry) => entry.before === 'depends_on')
