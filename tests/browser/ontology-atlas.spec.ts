@@ -102,3 +102,65 @@ test('on a phone the Plate is the list, with no horizontal scroll', async ({ pag
 		expect(overflow).toBeLessThanOrEqual(0);
 	}
 });
+
+test('the keyboard reaches every record, zooms the stage and rests it again', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=strata`);
+	const viewport = page.locator('svg.stage > g');
+	const rest = await viewport.getAttribute('transform');
+	const first = records(page).first();
+	// Focus lights the record's neighbourhood exactly as hover does (retried until the page is hydrated).
+	await expect(async () => {
+		await first.blur();
+		await first.focus();
+		await expect(first).toBeFocused();
+		await expect(first).toHaveClass(/hot/, { timeout: 500 });
+	}).toPass();
+	await page.keyboard.press('+');
+	await expect(viewport).not.toHaveAttribute('transform', rest ?? '');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('0');
+	await expect(viewport).toHaveAttribute('transform', rest ?? '');
+	// Tab moves on to the next record: the stage is not a keyboard trap.
+	await page.keyboard.press('Tab');
+	await expect(records(page).nth(1)).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/[?&]id=/);
+	await expect(page.locator('svg.stage a.record.selected')).toHaveCount(1);
+});
+
+test('with reduced motion nothing travels and nothing fades', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto(`${ATLAS}?perspective=strata&id=layered-rag`);
+	await switchTo(page, 'Wheel').click();
+	await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', 'wheel');
+	const motion = await page.locator('svg.stage a.record[data-id="layered-rag"]').evaluate((node) => {
+		const guides = node.closest('svg')?.querySelector('.guides');
+		return {
+			// The app's global reduced-motion rule leaves a nominal 0.00001s; anything under a frame is still.
+			record: Number.parseFloat(getComputedStyle(node).transitionDuration) < 0.001,
+			mark: Number.parseFloat(getComputedStyle(node.querySelector('.mark') as Element).transitionDuration) < 0.001,
+			guides: guides ? getComputedStyle(guides).animationName : 'missing',
+		};
+	});
+	expect(motion).toEqual({ record: true, mark: true, guides: 'none' });
+	await expect(page.locator('svg.stage a.record.selected')).toHaveAttribute('data-id', 'layered-rag');
+});
+
+test('a search names how many records match and offers the best one', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=constellation&q=rate+limiting`);
+	const tally = page.locator('p.tally');
+	await expect(tally).toContainText('match “rate limiting”');
+	await tally.getByRole('link').first().click();
+	await expect(page).toHaveURL(/id=/);
+	expect(new URL(page.url()).searchParams.get('q')).toBe('rate limiting');
+	await expect(page.locator('aside.card h2')).toBeVisible();
+});
+
+test('the selected record’s card leaves the Wheel’s ring uncovered', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=wheel&id=layered-rag`);
+	const card = await page.locator('aside.card').boundingBox();
+	const marks = await page
+		.locator('svg.stage a.record .shape')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
+	expect(card && Math.max(...marks) < card.x).toBe(true);
+});

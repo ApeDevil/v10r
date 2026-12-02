@@ -66,7 +66,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
 		title="Ontology Atlas"
-		description={`One ontology, five perspectives: ${view.counts.records} records and ${view.counts.relationships} relationships in ${view.counts.groups} groups and ${view.counts.categories} categories, read from the registry the MCP tools read (${view.registryDigest}).`}
+		description="Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record."
 		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology' }]}
 		compact
 	/>
@@ -99,7 +99,21 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			{#each narrowing.rel as type (type)}<Input type="hidden" name="rel" value={type} />{/each}
 		</form>
 	</div>
-	<p class="question">{question}</p>
+	<div class="caption">
+		<p class="question">{question}</p>
+		<p class="tally" aria-live="polite">
+			{#if view.matches}
+				{view.matched} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
+				{#if view.matches.length > 0 && view.matches[0] !== selected?.id}
+					Best match:
+					<a href={href({ id: view.matches[0] })} data-sveltekit-noscroll>{titles.get(view.matches[0])}</a>.
+				{/if}
+				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-noscroll>Clear</a>
+			{:else}
+				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
+			{/if}
+		</p>
+	</div>
 
 	{#if view.layout}
 		<div class="atlas" data-perspective={view.perspective}>
@@ -175,7 +189,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			{/if}
 		</div>
 
-		<p class="hint">Hover or focus a record for its relationships; select it to keep them lit. Ctrl or ⌘ and scroll, or pinch, to zoom; drag to pan; double-click a record to open it.</p>
+		<p class="hint">Hover or focus a record for its relationships; select it to keep them lit, double-click to open it. Zoom with Ctrl or ⌘ and scroll, a pinch, or + and −; drag or use the arrow keys to pan; 0 resets.</p>
 		<AtlasKey />
 	{:else}
 		<section class="choose" aria-labelledby="choose-heading">
@@ -227,14 +241,6 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 				{/each}
 			</div>
 		{/if}
-		<p class="tally" aria-live="polite">
-			{#if view.matches}
-				{view.matched} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
-				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-noscroll>Clear</a>
-			{:else}
-				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
-			{/if}
-		</p>
 	</nav>
 
 	<section class="filed" aria-labelledby="filed-heading">
@@ -248,6 +254,13 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			recordHref={open}
 		/>
 	</section>
+	<footer class="colophon">
+		<span>{view.counts.records} records</span>
+		<span>{view.counts.relationships} relationships</span>
+		<span>{view.counts.groups} groups, {view.counts.categories} categories</span>
+		<span>{view.counts.freeStanding} free-standing</span>
+		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
+	</footer>
 </PageContainer>
 
 <style>
@@ -272,12 +285,33 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		text-transform: uppercase;
 		color: var(--color-muted);
 	}
+	/* The caption row leaves its right end to the stage's zoom controls. */
+	.caption {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-5);
+		align-items: baseline;
+		margin: var(--spacing-3) 0 var(--spacing-2);
+		padding-right: 8rem;
+		min-height: 2.5rem;
+	}
 	.question {
-		margin: var(--spacing-3) 0;
+		margin: 0;
 		font-style: italic;
 		color: var(--color-body);
 		font-size: var(--text-sm);
-		max-width: 70ch;
+		max-width: 78ch;
+	}
+	.colophon {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-5);
+		padding: var(--spacing-3) 0 var(--spacing-6);
+		border-top: 1px solid var(--color-border);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		letter-spacing: 0.04em;
+		color: var(--color-muted);
 	}
 	.filters {
 		display: flex;
@@ -303,7 +337,6 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		border-bottom-color: var(--color-primary);
 	}
 	.tally {
-		flex-basis: 100%;
 		margin: 0;
 		font-size: var(--text-xs);
 		color: var(--color-muted);
@@ -422,7 +455,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	}
 	.filed,
 	.choose {
-		margin: var(--spacing-6) 0 var(--spacing-7);
+		margin: var(--spacing-6) 0 var(--spacing-5);
 	}
 	.filed h2,
 	.choose h2 {
@@ -452,6 +485,11 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		}
 	}
 	@media (max-width: 720px) {
+		/* The zoom controls take their own row above the frame instead of squeezing the caption. */
+		.caption {
+			padding-right: 0;
+			padding-bottom: 2.25rem;
+		}
 		.plate-frame {
 			aspect-ratio: auto;
 			height: 62vh;

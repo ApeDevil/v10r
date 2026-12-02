@@ -88,8 +88,13 @@ export interface Anatomy {
 /** One record opened: its anatomy, how the Explorer reads it, and the way back to the stage. */
 export interface AnatomyPage {
 	anatomy: Anatomy;
-	/** The Explorer's reading of the record: one Explorer perspective, with any settled conditions. */
-	reading: Pick<ExplorerView, 'perspective' | 'perspectives' | 'conditions' | 'registryDigest'> & {
+	/**
+	 * The Explorer's reading of the record: one Explorer perspective, with any settled conditions.
+	 * `perspective` is null until the reader asks for one (`view`): the anatomy already shows the
+	 * record's structure, so no reading opens by default and repeats it.
+	 */
+	reading: Pick<ExplorerView, 'perspectives' | 'conditions' | 'registryDigest'> & {
+		perspective: ExplorerView['perspective'] | null;
 		focus: ExploredFocus;
 		known: Record<string, AnatomyRecord>;
 	};
@@ -214,7 +219,7 @@ export function anatomyPage(
 	return {
 		anatomy,
 		reading: {
-			perspective: explorer.perspective,
+			perspective: params.get('view') === explorer.perspective ? explorer.perspective : null,
 			perspectives: explorer.perspectives,
 			conditions: explorer.conditions,
 			registryDigest: explorer.registryDigest,

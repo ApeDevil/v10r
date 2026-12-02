@@ -9,7 +9,7 @@ import { expect, type Page, test } from '@playwright/test';
  */
 
 const EXPLORER = '/docs/pattern-library/explorer';
-const tally = (page: Page) => page.locator('nav[aria-label="Filters"] p[aria-live]');
+const tally = (page: Page) => page.locator('p.tally');
 const filed = (page: Page) => page.locator('section.filed li a');
 const perspective = (page: Page, label: string) =>
 	page.getByRole('navigation', { name: 'Explorer perspectives' }).getByRole('link', { name: label, exact: true });
@@ -51,6 +51,8 @@ test('a selected record redirects to its anatomy with the perspective, search an
 
 test('changing the Explorer perspective keeps the record, the search and the filters', async ({ page }) => {
 	await page.goto(`${EXPLORER}?id=layered-rag&q=retrieval&kind=pattern`);
+	// No reading is open until one is asked for: the anatomy already shows the record's structure.
+	await expect(page.locator('section.reading a[aria-current]')).toHaveCount(0);
 	const title = (await page.getByRole('heading', { level: 1 }).textContent())?.trim();
 	for (const label of ['Taxonomy', 'Dependencies', 'Evidence', 'Adoption', 'Composition']) {
 		await perspective(page, label).click();

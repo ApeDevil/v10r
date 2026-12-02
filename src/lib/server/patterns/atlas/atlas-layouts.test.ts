@@ -96,7 +96,18 @@ describe('strata', () => {
 
 describe('wheel', () => {
 	const layout = atlasLayout(atlas, 'wheel');
-	const centre = [STAGE.width / 2, STAGE.height / 2 + 4];
+	// The ring's centre is read off the drawing (the point equidistant from three records far apart
+	// on it), so the test holds wherever the stage sets the wheel.
+	const centre = (() => {
+		const third = Math.floor(atlas.records.length / 3);
+		const [a, b, c] = [0, third, third * 2].map((index) => at(layout, atlas.records[index].id));
+		const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+		const square = (p: { x: number; y: number }) => p.x * p.x + p.y * p.y;
+		return [
+			(square(a) * (b.y - c.y) + square(b) * (c.y - a.y) + square(c) * (a.y - b.y)) / d,
+			(square(a) * (c.x - b.x) + square(b) * (a.x - c.x) + square(c) * (b.x - a.x)) / d,
+		];
+	})();
 	const polar = (id: string) => {
 		const { x, y } = at(layout, id);
 		const turn = Math.atan2(y - centre[1], x - centre[0]) + Math.PI / 2;
@@ -140,6 +151,32 @@ describe('constellation', () => {
 		}
 	});
 
+	it('never prints one always-shown name across another', () => {
+		const names = atlas.records.flatMap((record) => {
+			const placed = at(layout, record.id);
+			if (placed.label.reach !== 'far') return [];
+			const width = placed.label.text.length * placed.label.size * 0.52;
+			const left =
+				placed.x +
+				placed.label.x -
+				(placed.label.anchor === 'end' ? width : placed.label.anchor === 'middle' ? width / 2 : 0);
+			const top = placed.y + placed.label.y - placed.label.size;
+			return [{ id: record.id, left, right: left + width, top, bottom: top + placed.label.size }];
+		});
+		expect(names.length).toBeGreaterThan(5);
+		for (let a = 0; a < names.length; a++) {
+			for (let b = a + 1; b < names.length; b++) {
+				const [first, second] = [names[a], names[b]];
+				const apart =
+					first.right <= second.left ||
+					second.right <= first.left ||
+					first.bottom <= second.top ||
+					second.bottom <= first.top;
+				expect(apart, `${first.id} / ${second.id}`).toBe(true);
+			}
+		}
+	});
+
 	it('sets the free-standing records on the horizon, outside every linked record', () => {
 		const centre = [STAGE.width / 2, STAGE.height / 2 - 6];
 		const reach = (id: string) =>
@@ -147,6 +184,27 @@ describe('constellation', () => {
 		for (const record of atlas.records) {
 			if (record.freeStanding) expect(reach(record.id), record.id).toBeCloseTo(1, 1);
 			else expect(reach(record.id), record.id).toBeLessThan(0.97);
+		}
+	});
+});
+
+describe('strata', () => {
+	const layout = atlasLayout(atlas, 'strata');
+
+	it('never sets two axis labels on top of one another', () => {
+		const names = layout.guides.filter((guide) => guide.shape === 'text' && guide.role === 'group');
+		const rows = new Map<number, { x: number; width: number }[]>();
+		for (const name of names) {
+			if (name.shape !== 'text') continue;
+			const width = name.text.length * 8.9;
+			rows.set(name.y, [...(rows.get(name.y) ?? []), { x: name.x - width / 2, width }]);
+		}
+		expect(names.length).toBe(atlas.groups.filter((group) => group.categories.length > 0).length);
+		for (const row of rows.values()) {
+			const sorted = row.toSorted((a, b) => a.x - b.x);
+			for (let i = 1; i < sorted.length; i++) {
+				expect(sorted[i].x).toBeGreaterThanOrEqual(sorted[i - 1].x + sorted[i - 1].width);
+			}
 		}
 	});
 });

@@ -33,12 +33,12 @@ export function plateLayout(atlas: AtlasProjection): AtlasLayout {
 				category: category.id,
 				title: category.title,
 				// Room for the category's own legend beside its records.
-				value: recordsIn(atlas, category.id).length + 2.2,
+				value: Math.max(3, recordsIn(atlas, category.id).length) + 2.4,
 			})),
 		})),
 	}).sum((tile) => tile.value ?? 0);
 	const tiles = treemap<Tile>()
-		.tile(treemapSquarify.ratio(1.1))
+		.tile(treemapSquarify.ratio(1.35))
 		.size([STAGE.width - MARGIN * 2, STAGE.height - MARGIN * 2 - 4])
 		.paddingOuter(7)
 		.paddingTop(22)
@@ -74,7 +74,7 @@ export function plateLayout(atlas: AtlasProjection): AtlasLayout {
 				role: 'category',
 				x: cx + 7,
 				y: cy + 13,
-				text: shorten(tile.data.title ?? '', cw / 6.6),
+				text: shorten(tile.data.title ?? '', (cw - 12) / 6.1),
 			});
 			const list = recordsIn(atlas, tile.data.category ?? '');
 			const innerWidth = cw - 8;
@@ -82,12 +82,12 @@ export function plateLayout(atlas: AtlasProjection): AtlasLayout {
 			// The column count that leaves each row the most room for its title.
 			let best = { room: 0, columns: 1 };
 			for (let columns = 1; columns <= 6; columns++) {
-				const room = Math.min(innerWidth / columns / 118, innerHeight / Math.ceil(list.length / columns) / 15.5);
+				const room = Math.min(innerWidth / columns / 132, innerHeight / Math.ceil(list.length / columns) / 16.5);
 				if (room > best.room) best = { room, columns };
 			}
 			const slotWidth = innerWidth / best.columns;
 			const slotHeight = Math.min(innerHeight / Math.ceil(list.length / best.columns), 24);
-			const size = Math.max(6.4, Math.min(9.6, best.room * 9.4));
+			const size = Math.max(8.6, Math.min(10.4, best.room * 10.4));
 			list.forEach((record: AtlasRecord, index) => {
 				const px = cx + 13 + (index % best.columns) * slotWidth;
 				const py = cy + 20 + (Math.floor(index / best.columns) + 0.5) * slotHeight;
@@ -100,7 +100,7 @@ export function plateLayout(atlas: AtlasProjection): AtlasLayout {
 					y: round(py),
 					scale: round(scale),
 					label: {
-						text: shorten(record.title, (slotWidth - 18) / (size * 0.56)),
+						text: shorten(record.title, (slotWidth - 20) / (size * 0.53)),
 						x: 9,
 						y: round(size * 0.34),
 						anchor: 'start',

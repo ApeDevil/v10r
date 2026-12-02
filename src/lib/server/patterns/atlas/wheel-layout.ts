@@ -10,15 +10,17 @@ import {
 	STAGE,
 } from '#lib/ontology/atlas-layout.ts';
 import type { AtlasProjection } from '#patterns/atlas-projection.ts';
+import { RELATIONSHIP_TYPES } from '#patterns/schema.ts';
 import { bundle, recordsIn, round, type StagePoint, shorten } from './layout-geometry.ts';
 
-const RADIUS = 336;
+const RADIUS = 322;
 const CATEGORY_GAP = 0.9;
 const GROUP_GAP = 2.4;
 const MARK_LIMIT = 5.4;
 
 export function wheelLayout(atlas: AtlasProjection): AtlasLayout {
-	const cx = STAGE.width / 2;
+	// Left of centre: the right margin is where a selected record's card opens, clear of the ring.
+	const cx = STAGE.width / 2 - 116;
 	const cy = STAGE.height / 2 + 4;
 	const slot = new Map<string, number>();
 	const categorySpan = new Map<string, [number, number]>();
@@ -54,7 +56,7 @@ export function wheelLayout(atlas: AtlasProjection): AtlasLayout {
 		const span = groupSpan.get(group.id) ?? [0, 0];
 		const from = angle(span[0] - 0.5);
 		const to = angle(span[1] + 0.5);
-		guides.push({ shape: 'path', role: 'group-arc', d: sweep(from, to, RADIUS + 138) });
+		guides.push({ shape: 'path', role: 'group-arc', d: sweep(from, to, RADIUS + 142) });
 		// Text on the lower half runs the other way round, so it is never upside down.
 		const below = Math.sin(middle(span)) > 0;
 		guides.push({
@@ -64,7 +66,7 @@ export function wheelLayout(atlas: AtlasProjection): AtlasLayout {
 			y: below ? 9 : 0,
 			text: group.title.toUpperCase(),
 			anchor: 'middle',
-			along: below ? sweep(to, from, RADIUS + 150, false) : sweep(from, to, RADIUS + 150),
+			along: below ? sweep(to, from, RADIUS + 154, false) : sweep(from, to, RADIUS + 154),
 		});
 	}
 	for (const category of atlas.groups.flatMap((group) => group.categories)) {
@@ -87,12 +89,12 @@ export function wheelLayout(atlas: AtlasProjection): AtlasLayout {
 			y: round(y),
 			scale: round(Math.min(base, MARK_LIMIT) / base),
 			label: {
-				text: shorten(record.title, 30),
+				text: shorten(record.title, 28),
 				x: right ? 10 : -10,
 				y: 2.8,
 				anchor: right ? 'start' : 'end',
 				rotate: round((theta * 180) / Math.PI + (right ? 0 : 180)),
-				size: 8.4,
+				size: 9,
 				reach: 'far',
 			},
 		};
@@ -120,6 +122,24 @@ export function wheelLayout(atlas: AtlasProjection): AtlasLayout {
 		}
 		points.push(at(to, RADIUS - 14));
 		return bundle(points, 0.82);
+	});
+
+	// A cartouche in the free corner: how many relationships of each type the ring carries.
+	const tally = RELATIONSHIP_TYPES.map((type) => ({
+		type,
+		count: atlas.relationships.filter((relationship) => relationship.type === type).length,
+	}));
+	const corner = { x: STAGE.width - 26, y: STAGE.height - 30 - tally.length * 15 };
+	guides.push({ shape: 'text', role: 'band-name', x: corner.x, y: corner.y - 8, text: 'RELATIONSHIPS', anchor: 'end' });
+	tally.forEach((entry, index) => {
+		guides.push({
+			shape: 'text',
+			role: 'band-note',
+			x: corner.x,
+			y: corner.y + 10 + index * 15,
+			text: `${entry.count} ${entry.type.replace('_', ' ')}`,
+			anchor: 'end',
+		});
 	});
 
 	return { perspective: 'wheel', records, paths, guides };

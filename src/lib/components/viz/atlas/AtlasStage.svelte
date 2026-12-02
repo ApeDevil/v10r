@@ -100,6 +100,8 @@ const neighbourhood = $derived.by(() => {
 	if (lit === selected) for (const id of chain) ids.add(id);
 	return ids;
 });
+/** The drawn figure the lit record belongs to (Constellation): its other members stay in view. */
+const figure = $derived(lit ? layout.records[lit]?.figure : undefined);
 const matched = $derived(matches ? new Set(matches) : null);
 const groupIndex = $derived(new Map(groups.map((id, index) => [id, index])));
 
@@ -218,6 +220,21 @@ function onclickcapture(event: MouseEvent) {
 	dragged = false;
 }
 
+/** From the keyboard: + and - zoom, 0 rests, the arrows pan a zoomed stage. Tab still walks the records. */
+function onkeydown(event: KeyboardEvent) {
+	if (event.ctrlKey || event.metaKey || event.altKey) return;
+	const pan = 90 / zoom.k + 40;
+	if (event.key === '+' || event.key === '=') step(1.5);
+	else if (event.key === '-') step(1 / 1.5);
+	else if (event.key === '0') zoom = home;
+	else if (zoom.k > 1 && event.key === 'ArrowLeft') zoom = { ...zoom, x: zoom.x + pan };
+	else if (zoom.k > 1 && event.key === 'ArrowRight') zoom = { ...zoom, x: zoom.x - pan };
+	else if (zoom.k > 1 && event.key === 'ArrowUp') zoom = { ...zoom, y: zoom.y + pan };
+	else if (zoom.k > 1 && event.key === 'ArrowDown') zoom = { ...zoom, y: zoom.y - pan };
+	else return;
+	event.preventDefault();
+}
+
 const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.k * factor);
 </script>
 
@@ -246,6 +263,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		onpointercancel={onpointerup}
 		onpointerleave={onpointerup}
 		{onclickcapture}
+		{onkeydown}
 	>
 		<AtlasMarks prefix="atlas" />
 		<g transform="translate({zoom.x.toFixed(1)},{zoom.y.toFixed(1)}) scale({zoom.k.toFixed(3)})">
@@ -281,6 +299,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 								class="relationship {relationship.type} {relationship.level ?? ''}"
 								class:inherited={relationship.inheritedFrom !== undefined}
 								class:hot={hot(relationship)}
+								class:kin={figure !== undefined && layout.records[relationship.from]?.figure === figure}
 								d={layout.paths[index]}
 							/>
 						{/if}
@@ -295,6 +314,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 						class="record {record.kind} {record.tier} {record.maturity}"
 						class:free={record.freeStanding}
 						class:hot={neighbourhood?.has(record.id) ?? false}
+						class:kin={figure !== undefined && placed.figure === figure}
 						class:selected={record.id === selected}
 						class:match={matched?.has(record.id) ?? false}
 						href={recordHref(record.id)}
@@ -382,10 +402,11 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 	.stage.free {
 		touch-action: none;
 	}
+	/* The controls sit above the frame's right corner, in every perspective, never on the drawing. */
 	.zoom {
 		position: absolute;
-		right: var(--spacing-2);
-		bottom: var(--spacing-2);
+		right: 0;
+		bottom: calc(100% + var(--spacing-2));
 		display: flex;
 		gap: var(--spacing-1);
 	}
@@ -436,6 +457,9 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 	[data-perspective='plate'] .relationship {
 		opacity: 0.2;
 	}
+	[data-perspective='wheel'] .relationship {
+		opacity: 0.62;
+	}
 
 	/* Records. */
 	.record {
@@ -483,10 +507,16 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		stroke: var(--color-primary);
 		stroke-width: 2.8;
 	}
+	.record:hover .shape {
+		stroke: var(--color-primary);
+	}
+	/* Keyboard focus: a ring of its own outside the mark, so it never reads as selection. */
 	.record:focus-visible .reach {
 		stroke: var(--color-primary);
-		stroke-width: 1;
-		stroke-dasharray: 2 2;
+		stroke-width: 1.6;
+	}
+	.record.match .shape {
+		stroke-width: 1.8;
 	}
 
 	/* Labels: shown by reach, held at a readable size as the reader zooms. */
@@ -508,14 +538,36 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 
 	/* A lit neighbourhood: everything else steps back. */
 	.stage.lit .relationship {
-		opacity: 0.05;
+		opacity: 0.09;
+	}
+	.stage.lit .relationship.kin {
+		opacity: 0.3;
 	}
 	.stage.lit .relationship.hot {
 		opacity: 1;
 		stroke-width: 2;
 	}
 	.stage.lit .record {
-		opacity: 0.22;
+		opacity: 0.34;
+	}
+	.stage.lit .record.kin {
+		opacity: 0.72;
+	}
+	/* The Wheel and the Plate name every record, so the context around a lit neighbourhood stays readable. */
+	[data-perspective='wheel'].lit .record:not(.hot),
+	[data-perspective='plate'].lit .record:not(.hot) {
+		opacity: 0.6;
+	}
+	[data-perspective='wheel'].lit .relationship:not(.hot) {
+		opacity: 0.16;
+	}
+	.stage.lit .record:not(.hot) .label {
+		opacity: 0;
+	}
+	.stage.lit .record.kin:not(.hot) .label.far,
+	[data-perspective='wheel'].lit .record:not(.hot) .label,
+	[data-perspective='plate'].lit .record:not(.hot) .label {
+		opacity: 0.85;
 	}
 	.stage.lit .record.hot {
 		opacity: 1;
@@ -574,8 +626,14 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		letter-spacing: 0.16em;
 	}
 	.group {
-		font-size: 12.5px;
-		letter-spacing: 0.2em;
+		font-size: 12px;
+		letter-spacing: 0.14em;
+	}
+	.band-tick {
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: 13px;
+		letter-spacing: 0.1em;
+		fill: var(--color-muted);
 	}
 	.band-note {
 		font-family: var(--font-body, system-ui, sans-serif);
@@ -584,10 +642,10 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 	}
 	.category {
 		font-family: var(--font-mono, ui-monospace, monospace);
-		font-size: 9.6px;
-		letter-spacing: 0.06em;
+		font-size: 9.2px;
+		letter-spacing: 0.04em;
 		text-transform: uppercase;
-		fill: var(--color-muted);
+		fill: var(--color-body);
 	}
 	.bracket,
 	.frame,

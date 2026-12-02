@@ -26,11 +26,12 @@ export const ATLAS_PERSPECTIVE_TEXT: Record<AtlasPerspective, { label: string; i
 	strata: {
 		label: 'Strata',
 		icon: 'i-lucide-layers',
-		question: 'What rests on what? Filed across, foundation depth upward: everything a record needs lies below it.',
+		question:
+			'What rests on what? Filed across, depth upward. Whatever a record builds on or may be made of lies below it; dashed and dotted lines are parts it takes only on a condition or by choice, so not everything beneath a record is mandatory.',
 	},
 	wheel: {
 		label: 'Wheel',
-		icon: 'i-lucide-circle-dot-dashed',
+		icon: 'i-lucide-circle-dashed',
 		question:
 			'Which parts of the ontology lean on which? Filed around the ring, relationships bundled through the centre.',
 	},
@@ -81,6 +82,8 @@ export interface PlacedRecord {
 	/** Multiplies `recordRadius`. */
 	scale: number;
 	label: RecordLabel;
+	/** Constellation only: which drawn figure (set of linked records) the record belongs to. */
+	figure?: number;
 }
 
 /** What a perspective draws beside records and relationships; `role` names its style. */

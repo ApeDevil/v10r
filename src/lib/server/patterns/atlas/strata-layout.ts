@@ -8,10 +8,16 @@ import type { AtlasProjection, AtlasRecord } from '#patterns/atlas-projection.ts
 import { reach, round, type StagePoint, shorten } from './layout-geometry.ts';
 
 const PITCH = 23;
-const LEFT = 172;
-const RIGHT = 24;
+const LEFT = 150;
+const RIGHT = 64;
 const TOP = 34;
-const BOTTOM = STAGE.height - 132;
+/** Room under the bands for the taxonomy axis: slanted category names, then the group brackets. */
+const AXIS = 206;
+const BOTTOM = STAGE.height - AXIS;
+/** Width of one character of the axis's monospace capitals, with their tracking. */
+const CATEGORY_CHARACTER = 5.9;
+const GROUP_CHARACTER = 8.9;
+const SLANT = (48 * Math.PI) / 180;
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 /** The band of records in no relationship, below depth 0. */
 const FREE = -1;
@@ -89,14 +95,17 @@ export function strataLayout(atlas: AtlasProjection): AtlasLayout {
 				const inRow = Math.min(perRow, list.length - row * perRow);
 				const px = columnX + width / 2 + (position - (inRow - 1) / 2) * PITCH * sx * 0.98;
 				const py = box.y + box.height - (pad / 2) * sy - (row + 0.5) * ((box.height - pad * sy) / rowCount);
-				const left = inRow > 1 && position < inRow / 2 - 0.01;
+				const title = shorten(record.title, 30);
+				// A name set to the left of its mark stays out of the band names' gutter.
+				const left =
+					inRow > 1 && position < inRow / 2 - 0.01 && px - reach(record) - 3 - title.length * 5.2 > LEFT + 12;
 				centre.set(record.id, [px, py]);
 				records[record.id] = {
 					x: round(px),
 					y: round(py),
 					scale: 1,
 					label: {
-						text: shorten(record.title, 30),
+						text: title,
 						x: left ? -(reach(record) + 3) : reach(record) + 3,
 						y: 3.2,
 						anchor: left ? 'end' : 'start',
@@ -135,35 +144,65 @@ export function strataLayout(atlas: AtlasProjection): AtlasLayout {
 		const middle = box.y + box.height / 2;
 		guides.push({ shape: 'text', role: 'band-name', x: 24, y: round(middle - 1), text: name });
 		guides.push({ shape: 'text', role: 'band-note', x: 24, y: round(middle + 12), text: note });
+		// The same band named at the right edge, so a reader far across the stage keeps the layer.
+		guides.push({
+			shape: 'text',
+			role: 'band-tick',
+			x: STAGE.width - 22,
+			y: round(middle + 4),
+			text: band === FREE ? '·' : band === 0 ? '0' : (ROMAN[band] ?? String(band)),
+			anchor: 'end',
+		});
 	}
+	// The axis: each category named on a slant under its column, cut to the room the slant has.
+	const slantRoom = (AXIS - 64) / Math.sin(SLANT);
 	for (const category of categories) {
 		const { x: columnX, width } = column.get(category.id) ?? { x: 0, width: 0 };
 		const middle = round(columnX + width / 2);
-		guides.push({ shape: 'line', role: 'column-rule', x1: middle, y1: TOP, x2: middle, y2: BOTTOM });
+		guides.push({ shape: 'line', role: 'column-rule', x1: middle, y1: TOP, x2: middle, y2: BOTTOM + 6 });
 		guides.push({
 			shape: 'text',
 			role: 'category',
-			x: middle + 3,
-			y: BOTTOM + 12,
-			text: category.title,
+			x: middle + 4,
+			y: BOTTOM + 14,
+			text: shorten(category.title, slantRoom / CATEGORY_CHARACTER),
 			anchor: 'end',
-			rotate: -50,
+			rotate: -48,
 		});
 	}
+	// Group brackets under the category names. A name wider than its bracket drops to a second line
+	// when it would run into its neighbour's.
+	const base = STAGE.height - 44;
+	let lastEnd = Number.NEGATIVE_INFINITY;
+	let lastLow = false;
 	for (const group of atlas.groups) {
 		const { x: groupX, width } = bracket.get(group.id) ?? { x: 0, width: 0 };
-		const base = STAGE.height - 30;
+		const title = group.title.toUpperCase();
+		const half = (title.length * GROUP_CHARACTER) / 2;
+		const middle = groupX + width / 2;
+		const low: boolean = middle - half < lastEnd + 12 && !lastLow;
+		lastEnd = middle + half;
+		lastLow = low;
 		guides.push({
 			shape: 'path',
 			role: 'bracket',
 			d: `M${round(groupX)},${base - 8} V${base} H${round(groupX + width)} V${base - 8}`,
 		});
+		if (low)
+			guides.push({
+				shape: 'line',
+				role: 'column-rule',
+				x1: round(middle),
+				y1: base,
+				x2: round(middle),
+				y2: base + 19,
+			});
 		guides.push({
 			shape: 'text',
 			role: 'group',
-			x: round(groupX + width / 2),
-			y: base + 17,
-			text: group.title.toUpperCase(),
+			x: round(middle),
+			y: base + (low ? 31 : 16),
+			text: title,
 			anchor: 'middle',
 		});
 	}

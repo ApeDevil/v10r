@@ -34,6 +34,11 @@ export const load = ({ url, cookies, request }) => {
 	const label = view.perspectives.find((perspective) => perspective.id === view.perspective)?.label;
 	return {
 		title: view.selected ? `${view.selected.title} — Ontology Atlas` : `Ontology Atlas — ${label}`,
-		view,
+		// The stage draws a relationship's type, ends, level and provenance; its rationale stays on the
+		// server until a record is opened, which keeps a few kilobytes of prose out of every Atlas page.
+		view: {
+			...view,
+			atlas: { ...view.atlas, relationships: view.atlas.relationships.map(({ why: _why, ...drawn }) => drawn) },
+		},
 	};
 };

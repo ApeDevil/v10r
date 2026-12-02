@@ -13,8 +13,8 @@ answers a question the others answer badly.
 
 | Perspective | Question | How it places a record | What position means |
 |---|---|---|---|
-| **Strata** | What rests on what? | Across by filing (group, category), up by foundation depth | Vertical only: everything a record needs lies below it. Free-standing records have their own hatched band, bedrock is stippled |
-| **Wheel** | Which parts of the ontology lean on which? | Around a ring in filing order, relationships bundled through the centre | Angle is filing; a thick bundle between two arcs is many relationships between two groups |
+| **Strata** | What rests on what? | Across by filing (group, category), up by foundation depth | Vertical only: whatever a record builds on or may be made of lies below it. Below is not the same as mandatory: a dashed or dotted line is a part taken on a condition or by choice, and the caption says so. Free-standing records have their own hatched band, bedrock is stippled |
+| **Wheel** | Which parts of the ontology lean on which? | Around a ring in filing order, relationships bundled through the centre | Angle is filing; a thick bundle between two arcs is many relationships between two groups. The ring sits left of centre so a selected record's card opens beside it, and a cartouche counts the relationships by type |
 | **Plate** | Where is everything? | A treemap of category frames, every record named | Filing only; relationships are drawn faintly until a record is lit |
 | **Constellation** | What clusters, and around which hubs? | Connected figures by a seeded force simulation, free-standing records on a horizon | Nothing but adjacency. The caption says so on the drawing: only the lines are relationships |
 | **Anatomy** | What is one record made of, what does it stand on, what has been shown about it? | One record as a body: dependents above, constituents nested inside, the ground beneath, kin and references beside | Containment is composition; depth below is adoption hops |
@@ -27,7 +27,10 @@ three constraints that keep it honest: it is deterministic (a seeded start, a fi
 ticks, so the same registry gives the same sky on every request); it never lets proximity pose as
 meaning (figures are connected components, the largest in the middle, the minor ones at anchored
 positions around it, and the 54 free-standing records on an ellipse in filing order rather than as
-dust between figures); and records never overlap (a collision radius and a test).
+dust between figures); and records never overlap (a collision radius and a test). Hub labels are
+placed greedily, the largest hub first, on whichever side of its mark collides least with other
+marks and labels. Lighting a record keeps the rest of its figure half-lit, so a neighbourhood is
+read inside its cluster rather than against an empty sky.
 
 ## 2. One projection
 
@@ -95,6 +98,9 @@ Changing either changes nothing else.
 Every record on the stage is a link, so selection, switching perspective, filtering and opening a
 record work without JavaScript and from the keyboard. Hover and focus only light a neighbourhood.
 
+A search or filter dims what it excludes, and the line above the stage says how many records
+match and links the best match, so a result is found without hunting for the undimmed marks.
+
 ## 5. Travel
 
 The four stage perspectives are one SVG. Records are keyed by id and positioned by a CSS transform,
@@ -109,7 +115,14 @@ simulation runs once per registry, not once per request, and d3 never reaches th
 libraries are the ones already in the repository (`d3-hierarchy`, `d3-force`); nothing was added.
 
 Zoom is semantic: labels have a reach (always, mid, near) and keep a readable size as the reader
-zooms. A plain wheel scrolls the page; zooming takes Ctrl or ⌘, a pinch, or the buttons.
+zooms. A plain wheel scrolls the page; zooming takes Ctrl or ⌘, a pinch, the buttons above the
+frame (in, out, reset), or the keyboard while the stage has focus: `+` and `-` zoom, `0` rests the
+drawing, the arrow keys pan once zoomed. The buttons sit outside the frame so they never cover a
+record.
+
+The stage sends a relationship's type, ends, level and provenance to the browser and keeps its
+rationale on the server until a record is opened: the drawing never shows it, and it was the
+largest part of the page's data.
 
 ## 6. What is remembered
 
@@ -123,6 +136,13 @@ Following a link with an explicit `perspective` always wins over the cookie.
 There is one human explorer. Anatomy is both the fifth perspective and where a record opens from
 any other; its lower half is the Pattern Explorer's five perspectives, moved from
 `/docs/pattern-library/explorer` with their markup intact.
+
+The specimen is arranged as a body with a hierarchy the eye can follow: the record is a heavy
+frame carrying its own label (filing, identity, maturity ladder) and its constituents nested
+inside; what rests on it lies above, what it stands on below, kin and references beside. A region
+with nothing in it is not drawn; one line under the specimen names what the record lacks. The
+Explorer's readings are closed until one is chosen (`view=`), because the specimen already shows
+the record's structure and an open reading would repeat it.
 
 - `anatomyPage` (`src/lib/server/patterns/atlas/anatomy-view.ts`) arranges what `explorePatterns`
   already returns. It follows no relationship itself.
@@ -149,7 +169,14 @@ talks to the `explore_patterns` tool, not to this route.
 - On a screen taller than the drawing the stage rests at full height, centred on the selected
   record, and pans sideways; a vertical swipe still scrolls the page until the reader zooms in.
 - Every record is focusable in registry order, with its title, kind and maturity as its name; the
-  selected one carries `aria-current`.
+  selected one carries `aria-current`. Selected, hovered and focused are three distinct states: a
+  selected record is filled with the primary token, a hovered one takes a primary outline, and
+  keyboard focus draws a solid ring around the mark's reach.
+
+## 8a. What the page says first
+
+The page opens with what the ontology is and how to read it. The registry digest and the derived
+counts are in a colophon at the foot of the page: available for inspection, not the introduction.
 
 ## 9. Where it lives
 

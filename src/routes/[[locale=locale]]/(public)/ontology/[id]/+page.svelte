@@ -29,6 +29,18 @@ const narrowing = $derived({
 	group: data.narrowing.group || null,
 	rel: data.narrowing.rel,
 });
+const hasKin = $derived(anatomy.generalizations.length + anatomy.specializations.length + anatomy.wholes.length > 0);
+/** What the record does not have, said once under the specimen instead of as empty regions inside it. */
+const absent = $derived(
+	[
+		anatomy.restingOnIt.length === 0 && 'Nothing builds on it or contains it yet',
+		anatomy.generalizations.length === 0 && 'it specializes nothing',
+		anatomy.specializations.length === 0 && 'nothing specializes it',
+		anatomy.wholes.length === 0 && 'no whole contains it',
+		anatomy.references.length === 0 && 'it references nothing',
+		anatomy.referencedBy.length === 0 && 'nothing references it',
+	].filter((line): line is string => typeof line === 'string'),
+);
 const stageLabel = $derived(data.perspectives.find((perspective) => perspective.id === data.stage)?.label ?? 'Atlas');
 
 /** This record's address with one thing changed (the Explorer perspective, a settled condition). */
@@ -161,51 +173,56 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		/>
 	</div>
 
-	<header class="plate-label">
-		<p class="eyebrow">{anatomy.filed}</p>
-		<p class="badges">
-			<code>{anatomy.id}</code>
-			<Badge variant="outline">{anatomy.kind}</Badge>
-			<Badge variant="secondary">{anatomy.tier}</Badge>
-			<span>health: {anatomy.health}</span>
-			<a href={localizeHref(anatomy.docsUrl)}>Pattern page</a>
-		</p>
-		<ol class="ladder" aria-label="Maturity, derived from evidence">
-			{#each anatomy.ladder as step (step.rung)}
-				<li class:reached={step.reached} aria-current={step.current ? 'step' : undefined}>{step.rung}</li>
-			{/each}
-		</ol>
-		{#if anatomy.ladderReason}<p class="muted">{anatomy.ladderReason}</p>{/if}
-	</header>
-
 	<div class="specimen" aria-label="Anatomy of {anatomy.title}">
-		<section class="above" aria-labelledby="above-heading">
-			<h2 id="above-heading">Rests on it <span class="count">{anatomy.restingOnIt.length}</span></h2>
-			{@render chips(anatomy.restingOnIt, 'Nothing builds on it or contains it yet.')}
-		</section>
+		{#if anatomy.restingOnIt.length > 0}
+			<section class="above" aria-labelledby="above-heading">
+				<h2 id="above-heading">Rests on it <span class="count">{anatomy.restingOnIt.length}</span></h2>
+				{@render chips(anatomy.restingOnIt, '')}
+			</section>
+		{/if}
 
 		<div class="body">
-			<aside class="beside" aria-label="Kin and wholes">
-				<h2>A kind of</h2>
-				{@render chips(anatomy.generalizations, 'It specializes nothing.')}
-				<h2>Specialized by <span class="count">{anatomy.specializations.length}</span></h2>
-				{@render chips(anatomy.specializations, 'Nothing specializes it.')}
-				<h2>Part of <span class="count">{anatomy.wholes.length}</span></h2>
-				{#if anatomy.wholes.length === 0}
-					<p class="muted">No whole contains it.</p>
-				{:else}
-					<ul class="chips">
-						{#each anatomy.wholes as whole (whole.id)}
-							<li>{@render chip(whole.id, `${whole.level ?? ''}${origin(whole)}`)}</li>
-						{/each}
-					</ul>
-				{/if}
-			</aside>
+			{#if hasKin}
+				<aside class="beside left" aria-label="Kin and wholes">
+					{#if anatomy.generalizations.length > 0}
+						<h2>A kind of</h2>
+						{@render chips(anatomy.generalizations, '')}
+					{/if}
+					{#if anatomy.specializations.length > 0}
+						<h2>Specialized by <span class="count">{anatomy.specializations.length}</span></h2>
+						{@render chips(anatomy.specializations, '')}
+					{/if}
+					{#if anatomy.wholes.length > 0}
+						<h2>Part of <span class="count">{anatomy.wholes.length}</span></h2>
+						<ul class="chips">
+							{#each anatomy.wholes as whole (whole.id)}
+								<li>{@render chip(whole.id, `${whole.level ?? ''}${origin(whole)}`)}</li>
+							{/each}
+						</ul>
+					{/if}
+				</aside>
+			{/if}
 
 			<section class="core" aria-labelledby="core-heading">
+				<header class="plate-label">
+					<p class="eyebrow">{anatomy.filed}</p>
+					<p class="badges">
+						<code>{anatomy.id}</code>
+						<Badge variant="outline">{anatomy.kind}</Badge>
+						<Badge variant="secondary">{anatomy.tier}</Badge>
+						<span>health: {anatomy.health}</span>
+						<a href={localizeHref(anatomy.docsUrl)}>Pattern page</a>
+					</p>
+					<ol class="ladder" aria-label="Maturity, derived from evidence">
+						{#each anatomy.ladder as step (step.rung)}
+							<li class:reached={step.reached} aria-current={step.current ? 'step' : undefined}>{step.rung}</li>
+						{/each}
+					</ol>
+					{#if anatomy.ladderReason}<p class="muted">{anatomy.ladderReason}</p>{/if}
+				</header>
 				<h2 id="core-heading">Made of <span class="count">{anatomy.partCount}</span></h2>
 				{#if anatomy.parts.length === 0}
-					<p class="muted single">A single piece: it composes no other record.</p>
+					<p class="muted">A single piece: it composes no other record.</p>
 				{:else}
 					<ul class="parts">
 						{#each anatomy.parts as node (node.id)}{@render part(node)}{/each}
@@ -216,13 +233,19 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 				{/if}
 			</section>
 
-			<aside class="beside" aria-label="References">
-				<h2>References <span class="count">{anatomy.references.length}</span></h2>
-				{@render chips(anatomy.references, 'It references nothing.')}
-				<h2>Referenced by <span class="count">{anatomy.referencedBy.length}</span></h2>
-				{@render chips(anatomy.referencedBy, 'Nothing references it.')}
-				<p class="muted">Context only: a reference is never a step.</p>
-			</aside>
+			{#if anatomy.references.length + anatomy.referencedBy.length > 0}
+				<aside class="beside right" aria-label="References">
+					{#if anatomy.references.length > 0}
+						<h2>References <span class="count">{anatomy.references.length}</span></h2>
+						{@render chips(anatomy.references, '')}
+					{/if}
+					{#if anatomy.referencedBy.length > 0}
+						<h2>Referenced by <span class="count">{anatomy.referencedBy.length}</span></h2>
+						{@render chips(anatomy.referencedBy, '')}
+					{/if}
+					<p class="muted">Context only: a reference is never a step.</p>
+				</aside>
+			{/if}
 		</div>
 
 		<section class="ground" aria-labelledby="ground-heading">
@@ -250,6 +273,10 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 			</div>
 		</section>
 	</div>
+
+	{#if absent.length > 0}
+		<p class="absent">{absent.join(' · ')}</p>
+	{/if}
 
 	<div class="findings">
 		<section aria-labelledby="invariants-heading">
@@ -289,6 +316,9 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 
 	<section class="reading" aria-labelledby="reading-heading">
 		<h2 id="reading-heading">Read it as</h2>
+		{#if reading.perspective === null}
+			<p class="muted">The Pattern Explorer's five readings of this record, each in full. Choose one.</p>
+		{/if}
 		<nav class="readings" aria-label="Explorer perspectives">
 			{#each reading.perspectives as perspective (perspective.id)}
 				<a href={read({ view: perspective.id })} data-sveltekit-noscroll aria-current={reading.perspective === perspective.id ? 'page' : undefined}
@@ -296,7 +326,9 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 				>
 			{/each}
 		</nav>
+		{#if reading.perspective !== null}
 		<p class="muted question">{reading.perspectives.find((p) => p.id === reading.perspective)?.question}</p>
+		{/if}
 
 		{#if reading.perspective === 'taxonomy' && focus.perspectives.taxonomy}
 			{@const t = focus.perspectives.taxonomy}
@@ -435,7 +467,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					</dl>
 				</details>
 			{/each}
-		{:else if focus.perspectives.adoption}
+		{:else if reading.perspective === 'adoption' && focus.perspectives.adoption}
 			{@const a = focus.perspectives.adoption}
 			<p class="muted">The planner's plan, as <code>recommend_emulation_plan</code> assembles it for this id. Settle a condition to see it change.</p>
 			{#if a.conditions.length > 0}
@@ -481,8 +513,16 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		justify-content: space-between;
 		margin-bottom: var(--spacing-4);
 	}
+	/* The record's own plate, at the head of its frame. */
 	.plate-label {
+		padding-bottom: var(--spacing-4);
 		margin-bottom: var(--spacing-4);
+		border-bottom: 1px solid var(--color-fg);
+	}
+	.absent {
+		margin: calc(-1 * var(--spacing-3)) 0 var(--spacing-6);
+		font-size: var(--text-xs);
+		color: var(--color-muted);
 	}
 	.eyebrow,
 	.specimen h2,
@@ -574,19 +614,29 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		);
 	}
 	.body {
-		display: grid;
-		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 15rem);
+		display: flex;
+		align-items: stretch;
 	}
 	.beside {
+		flex: 0 0 15rem;
+		min-width: 0;
 		padding: var(--spacing-4);
 	}
+	.beside.left {
+		border-right: 1px dashed var(--color-fg);
+	}
+	.beside.right {
+		border-left: 1px dashed var(--color-fg);
+	}
+	/* The record itself: the heaviest frame on the plate, its constituents nested inside it. */
 	.core {
-		padding: var(--spacing-4);
-		border-inline: 1px solid var(--color-fg);
-	}
-	.single {
-		padding: var(--spacing-6) 0;
-		text-align: center;
+		flex: 1 1 0;
+		min-width: 0;
+		margin: var(--spacing-4);
+		padding: var(--spacing-4) var(--spacing-5);
+		border: 2px solid var(--color-fg);
+		box-shadow: 4px 4px 0 color-mix(in srgb, var(--color-fg) 14%, transparent);
+		background: var(--color-bg);
 	}
 
 	/* Nested parts: each constituent a frame inside its whole. */
@@ -878,14 +928,24 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		overflow-wrap: anywhere;
 	}
 	@media (max-width: 980px) {
-		.body,
 		.findings,
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
 		}
+		.body {
+			flex-direction: column;
+		}
+		.beside {
+			flex-basis: auto;
+		}
+		.beside.left,
+		.beside.right {
+			border: 0;
+			border-block: 1px dashed var(--color-fg);
+		}
 		.core {
-			border-inline: 0;
-			border-block: 1px solid var(--color-fg);
+			margin: var(--spacing-3);
+			padding: var(--spacing-3);
 		}
 		.layer,
 		.bedrock {

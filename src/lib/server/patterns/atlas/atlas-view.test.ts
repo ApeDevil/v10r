@@ -131,6 +131,8 @@ describe('Anatomy: one record opened', () => {
 		expect(opened?.stage).toBe('constellation');
 		expect(opened?.narrowing).toMatchObject({ q: 'agent', rel: ['composes'] });
 		expect(page('agentic-architecture')?.stage).toBe('strata');
+		// No Explorer reading opens until the URL asks for one.
+		expect(page('agentic-architecture')?.reading.perspective).toBeNull();
 	});
 
 	it('lays the ground out by hops and reaches the same records as the planner', () => {

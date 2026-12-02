@@ -43,6 +43,17 @@ interface Star extends SimulationNodeDatum {
 	radius: number;
 }
 
+interface Box {
+	x0: number;
+	y0: number;
+	x1: number;
+	y1: number;
+}
+
+/** The area two boxes share. */
+const overlap = (a: Box, b: Box): number =>
+	Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+
 /** The figures: sets of records linked to one another, largest first; ties in registry order. */
 function figures(atlas: AtlasProjection): string[][] {
 	const parent = new Map(atlas.records.map((record) => [record.id, record.id]));
@@ -145,26 +156,110 @@ export function constellationLayout(atlas: AtlasProjection): AtlasLayout {
 	}
 
 	const anchorOf = new Map(stars.map((star) => [star.id, star.anchor]));
+	const figureOf = new Map(groups.flatMap((ids, figure) => ids.map((id) => [id, figure] as const)));
+	const isHub = (record: AtlasRecord) => record.incoming >= 3;
+	const scaleOf = (record: AtlasRecord) => (isHub(record) ? 1.12 : 1);
+
+	// Labels are placed one at a time, hubs first: each takes the side of its mark where it covers
+	// the fewest marks and earlier labels (right, left, above or below; away from the figure's middle
+	// when nothing decides).
+	const marks = atlas.records.map((record): Box & { id: string } => {
+		const [x, y] = centre.get(record.id) ?? CENTRE;
+		const r = reach(record, scaleOf(record));
+		return { id: record.id, x0: x - r, y0: y - r, x1: x + r, y1: y + r };
+	});
+	const taken: Box[] = [];
+	const labelOf = new Map<string, PlacedRecord['label']>();
+	const order = [...atlas.records].sort(
+		(a, b) =>
+			Number(isHub(b)) - Number(isHub(a)) || b.incoming - a.incoming || Number(a.freeStanding) - Number(b.freeStanding),
+	);
+	for (const record of order) {
+		const [x, y] = centre.get(record.id) ?? CENTRE;
+		const hub = isHub(record);
+		const size = hub ? 10.2 : 9;
+		const text = shorten(record.title, 30);
+		const width = text.length * size * 0.52;
+		const height = size * 1.15;
+		const r = reach(record, scaleOf(record));
+		const outward = x < (anchorOf.get(record.id) ?? CENTRE)[0] ? 'left' : 'right';
+		const sides = [
+			{
+				side: 'right',
+				anchor: 'start' as const,
+				dx: r + 3,
+				dy: 3.2,
+				box: { x0: x + r + 3, y0: y - height / 2, x1: x + r + 3 + width, y1: y + height / 2 },
+			},
+			{
+				side: 'left',
+				anchor: 'end' as const,
+				dx: -(r + 3),
+				dy: 3.2,
+				box: { x0: x - r - 3 - width, y0: y - height / 2, x1: x - r - 3, y1: y + height / 2 },
+			},
+			{
+				side: 'above',
+				anchor: 'middle' as const,
+				dx: 0,
+				dy: -(r + 4),
+				box: { x0: x - width / 2, y0: y - r - 4 - height, x1: x + width / 2, y1: y - r - 4 },
+			},
+			{
+				side: 'below',
+				anchor: 'middle' as const,
+				dx: 0,
+				dy: r + size + 1,
+				box: { x0: x - width / 2, y0: y + r + 2, x1: x + width / 2, y1: y + r + 2 + height },
+			},
+		];
+		// A record on the horizon keeps its label pointing out of the ring; only linked records choose.
+		const options = record.freeStanding ? sides.filter((option) => option.side === outward) : sides;
+		let best = options[0];
+		let least = Number.POSITIVE_INFINITY;
+		for (const option of options) {
+			const preference = option.side === outward ? 0 : option.side === 'above' || option.side === 'below' ? 5 : 2;
+			const outside =
+				Math.max(0, 8 - option.box.x0) +
+				Math.max(0, option.box.x1 - (STAGE.width - 8)) +
+				Math.max(0, 8 - option.box.y0);
+			const cost =
+				preference +
+				outside * 4 +
+				marks.reduce((sum, mark) => sum + (mark.id === record.id ? 0 : overlap(option.box, mark) * 3), 0) +
+				taken.reduce((sum, label) => sum + overlap(option.box, label) * 4, 0);
+			if (cost < least) {
+				least = cost;
+				best = option;
+			}
+		}
+		// Only labels drawn without zooming claim room: the others appear once there is room for them.
+		// A hub whose best place still lies across a larger hub's name waits for zoom or for its
+		// record to be lit, rather than printing one name over another.
+		const crowded = taken.some((label) => overlap(best.box, label) > 0);
+		const far = hub && !crowded;
+		if (far) taken.push(best.box);
+		labelOf.set(record.id, {
+			text,
+			x: round(best.dx),
+			y: round(best.dy),
+			anchor: best.anchor,
+			rotate: 0,
+			size,
+			reach: far ? 'far' : record.freeStanding ? 'near' : 'mid',
+		});
+	}
+
 	const records: Record<string, PlacedRecord> = {};
 	for (const record of atlas.records) {
 		const [x, y] = centre.get(record.id) ?? CENTRE;
-		// A label points away from the middle of its figure (or of the stage, on the horizon).
-		const from = anchorOf.get(record.id) ?? CENTRE;
-		const left = x < from[0];
-		const hub = record.incoming >= 3;
+		const figure = figureOf.get(record.id);
 		records[record.id] = {
 			x: round(x),
 			y: round(y),
-			scale: hub ? 1.12 : 1,
-			label: {
-				text: shorten(record.title, 30),
-				x: left ? -(reach(record) + 3) : reach(record) + 3,
-				y: 3.2,
-				anchor: left ? 'end' : 'start',
-				rotate: 0,
-				size: hub ? 10.2 : 9,
-				reach: hub ? 'far' : record.freeStanding ? 'near' : 'mid',
-			},
+			scale: scaleOf(record),
+			label: labelOf.get(record.id) as PlacedRecord['label'],
+			...(figure === undefined ? {} : { figure }),
 		};
 	}
 

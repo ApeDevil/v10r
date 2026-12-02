@@ -57,7 +57,7 @@ export const navItems: NavItem[] = [
 		href: '/ontology',
 		label: m.nav_ontology,
 		icon: 'i-lucide-layers',
-		keywords: ['Atlas', 'Strata', 'Wheel', 'Plate', 'Constellation', 'Anatomy', 'Pattern Explorer', 'graph'],
+		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
 	},
 	{
 		href: '/showcases',
