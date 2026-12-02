@@ -50,7 +50,14 @@ const REBUILD = [
 /** md5(user_id) prefixes of the two reviewed owners (ApeDevil's two accounts). */
 const REBUILD_OWNERS = ['27640e73', '58922e3d'];
 /** The reviewed provider for graph extraction: the configured active chat provider. */
-const EXTRACTION = { provider: 'groq', model: 'openai/gpt-oss-120b', inputPerM: 0.15, outputPerM: 0.6 };
+const EXTRACTION = {
+	provider: 'groq',
+	model: 'openai/gpt-oss-120b',
+	inputPerM: 0.15,
+	outputPerM: 0.6,
+	maxOutputTokens: 4096,
+	reasoningEffort: 'low',
+} as const;
 /** The docs corpus as reviewed: md5 of the live (source_uri|derivation_key) set, and the plan. */
 const DOCS_BEFORE = { fingerprint: 'd51a88df152ec860b2d5e0a582a942e9', live: 331 };
 const DOCS_PLAN = { unchanged: 93, changed: 51, added: 71, removed: 187, embeds: 2469, tokens: 639_076, live: 215 };
@@ -332,6 +339,18 @@ async function metered(model: unknown) {
 		model: model as Parameters<typeof wrapLanguageModel>[0]['model'],
 		middleware: {
 			specificationVersion: 'v4',
+			// gpt-oss-120b is a reasoning model and Groq counts reasoning as output: under the
+			// app's 1,024-token cap the reasoning used the whole budget and no JSON came back
+			// (first run: 4 calls, 4,096 output tokens, SyntaxError each). Same provider, model
+			// and prompt; only the output room and the reasoning effort change for this rebuild.
+			transformParams: async ({ params }) => ({
+				...params,
+				maxOutputTokens: EXTRACTION.maxOutputTokens,
+				providerOptions: {
+					...params.providerOptions,
+					groq: { ...(params.providerOptions?.groq ?? {}), reasoningEffort: EXTRACTION.reasoningEffort },
+				},
+			}),
 			wrapGenerate: async ({ doGenerate }) => {
 				const result = await doGenerate();
 				const u = (result as { usage?: { inputTokens?: unknown; outputTokens?: unknown } }).usage;
@@ -509,10 +528,12 @@ const readLegacyScope = async () => ({
 		 elementId(startNode(r)) AS start, elementId(endNode(r)) AS end, properties(r) AS props ORDER BY id`,
 	),
 });
-const canonical = (v: unknown): string =>
+const canonicalJson = (v: unknown): string =>
 	JSON.stringify(v, (_k, x) =>
 		x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x,
 	);
+/** Compared and printed as a digest: graph content never reaches the log. */
+const canonical = (v: unknown): string => sha256(canonicalJson(v)).slice(0, 16);
 const backupPath = () => resolve(RECOVERY_DIR, 'graph-scope-poe-final.json');
 
 async function backup() {
@@ -796,13 +817,13 @@ async function rebuild() {
 	// Nothing of these documents may be in the graph before their derivation (legacy removed above).
 	check(
 		'rebuild',
-		'graph holds nothing of the documents to derive',
+		'graph holds nothing of the documents to derive (chunk nodes of a failed attempt are merged again)',
 		await graphCount(
-			`CALL { MATCH (c:Chunk) WHERE c.documentId IN $ids RETURN count(c) AS a }
+			`CALL { MATCH (c:Chunk) WHERE c.documentId IN $fresh RETURN count(c) AS a }
 			 CALL { MATCH (e:Entity) WHERE any(x IN coalesce(e.sourceDocumentIds, []) WHERE x IN $ids) RETURN count(e) AS b }
 			 CALL { MATCH ()-[r:RELATED_TO]->() WHERE any(x IN coalesce(r.sourceDocumentIds, []) WHERE x IN $ids) RETURN count(r) AS c }
 			 RETURN a + b + c AS n`,
-			{ ids: todoIds },
+			{ ids: todoIds, fresh: todo.filter((d) => d.mirror !== 'failed').map((d) => d.id) },
 		),
 		0,
 	);
@@ -833,7 +854,7 @@ async function rebuild() {
 	const sections = todo.reduce((n, d) => n + d.sections, 0);
 	const worst =
 		((todo.reduce((n, d) => n + d.section_chars, 0) / 4 + 400 * sections) * EXTRACTION.inputPerM +
-			1024 * sections * EXTRACTION.outputPerM) /
+			EXTRACTION.maxOutputTokens * sections * EXTRACTION.outputPerM) /
 		1e6;
 	const docsCost = (DOCS_PLAN.tokens * EMBED_PER_M) / 1e6;
 	note(
