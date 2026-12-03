@@ -2,7 +2,7 @@
 #
 # squash-into-main.sh — the ship step without a pull request: put the current feature
 # branch onto GitHub `main` as one squash commit (docs/stack/ops/shipping.md). Claude runs
-# it after ApeDevil says "ship it" (.claude/skills/ship/SKILL.md); nothing else may.
+# it once ApeDevil and Claude agree the branch works (.claude/skills/ship/SKILL.md); nothing else may.
 #
 # What lands on `main` is exactly what the gate tested. The commit is built with
 # `git commit-tree` from the feature HEAD's own tree onto the `main` it was gated against,
