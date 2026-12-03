@@ -12,7 +12,7 @@ A full-page multi-panel workspace on a binary split-tree dock: resizable panes, 
 
 **Capabilities:** dock layout panels · workspace persistence · panel focus model · cross-panel pub/sub · mobile workspace projection · panel registry
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=desk-workspace)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/desk-workspace)
 
 **Needs:** required relational-db
 

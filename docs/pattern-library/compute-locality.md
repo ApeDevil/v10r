@@ -20,7 +20,7 @@ A locality map derived from the environment rather than typed into a table: whic
 
 **Capabilities:** deployment locality · region placement · cross-region latency · locality probe
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=compute-locality)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/compute-locality)
 
 ## Docs
 

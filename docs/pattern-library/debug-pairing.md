@@ -20,7 +20,7 @@ A short-lived, single-use pairing code and QR flow that attributes a phone's ano
 
 **Capabilities:** pairing code · hmac cookie · qr flow
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=debug-pairing)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/debug-pairing)
 
 **Needs:** required relational-db
 

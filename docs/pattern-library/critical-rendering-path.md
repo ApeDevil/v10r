@@ -18,7 +18,7 @@ What the first viewport needs paints from the server HTML and its render-blockin
 
 **Capabilities:** largest contentful paint · server-side rendering · progressive enhancement · resource discovery
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=critical-rendering-path)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/critical-rendering-path)
 
 ## Avoid when
 

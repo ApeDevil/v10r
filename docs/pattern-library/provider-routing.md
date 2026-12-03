@@ -20,7 +20,7 @@ Resolver functions pick an active chat, tool-calling, or vision LLM provider per
 
 **Capabilities:** provider routing · circuit breaker
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provider-routing)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/provider-routing)
 
 **Needs:** required llm-provider · conditional key-value-store (when breaker state must be shared across instances; via resilience-policy)
 

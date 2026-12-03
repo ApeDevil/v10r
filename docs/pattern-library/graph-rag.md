@@ -20,7 +20,7 @@ Vector-similarity chunk retrieval is combined with Neo4j knowledge-graph travers
 
 **Capabilities:** graph rag · tiered retrieval
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-rag)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/graph-rag)
 
 **Needs:** required graph-db, llm-provider, relational-db, vector-search
 

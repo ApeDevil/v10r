@@ -20,7 +20,7 @@ A source-column plus JSONB-sidecar convention (e.g. name / name_i18n) for transl
 
 **Capabilities:** db content translation · jsonb sidecar
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=translated-database-content)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/translated-database-content)
 
 **Needs:** required relational-db
 

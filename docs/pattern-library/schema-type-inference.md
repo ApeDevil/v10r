@@ -20,7 +20,7 @@ Drizzle table definitions split across pgSchema() namespaces, one per domain, an
 
 **Capabilities:** schema definition · type inference
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=schema-type-inference)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/schema-type-inference)
 
 **Needs:** required relational-db · v10r's implementation uses vector-search
 

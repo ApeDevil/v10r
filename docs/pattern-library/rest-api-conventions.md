@@ -20,7 +20,7 @@ Defines the file-based +server.ts convention for REST endpoints, covering Valibo
 
 **Capabilities:** rest endpoints · pagination · response envelopes
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=rest-api-conventions)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/rest-api-conventions)
 
 **Needs:** v10r's implementation uses key-value-store
 

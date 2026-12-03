@@ -20,7 +20,7 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 **Capabilities:** pageview tracking · first-party pageview collection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pageview-collector)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/pageview-collector)
 
 **Needs:** required relational-db · optional key-value-store
 

@@ -20,7 +20,7 @@ Session identification switches between a cookie-based id under the analytics co
 
 **Capabilities:** consent management · cookieless sessions
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=consent-gated-sessions)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/consent-gated-sessions)
 
 ## Docs
 

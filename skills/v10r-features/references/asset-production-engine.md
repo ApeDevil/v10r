@@ -12,7 +12,7 @@ One untrusted structured request in, one checked GLB or the reasons there is non
 
 **Capabilities:** procedural 3d generation · parametric geometry · glb export · mesh validation · deterministic build
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=asset-production-engine)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/asset-production-engine)
 
 ## Avoid when
 

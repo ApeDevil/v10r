@@ -12,7 +12,7 @@ Independent operations execute concurrently; sequential waiting requires a real 
 
 **Capabilities:** concurrency · parallel loading · N+1 avoidance · request fan-out
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=no-waterfall-loading)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/no-waterfall-loading)
 
 **Needs:** v10r's implementation uses key-value-store, relational-db
 

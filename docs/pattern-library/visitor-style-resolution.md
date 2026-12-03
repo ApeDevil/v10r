@@ -20,7 +20,7 @@ Per-visitor palette, typography and radius resolution: a randomizer over pre-val
 
 **Capabilities:** style resolution · custom palettes · randomizer · style randomization · palette selection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=visitor-style-resolution)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/visitor-style-resolution)
 
 **Needs:** v10r's implementation uses relational-db
 

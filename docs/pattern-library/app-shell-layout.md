@@ -20,7 +20,7 @@ Defines the app shell's structural layout — a collapsible sidebar for primary 
 
 **Capabilities:** shell layout · sidebar-first navigation
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=app-shell-layout)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/app-shell-layout)
 
 ## Docs
 

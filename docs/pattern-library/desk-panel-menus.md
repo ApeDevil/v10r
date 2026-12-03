@@ -20,7 +20,7 @@ A context-scoped registry where each panel instance registers its command menus,
 
 **Capabilities:** per-panel command menus · menu composition
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-panel-menus)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-panel-menus)
 
 **Needs:** required relational-db (via desk-workspace)
 

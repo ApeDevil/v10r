@@ -20,7 +20,7 @@ Locale-explicit date, number, currency, percent, and relative-time formatting he
 
 **Capabilities:** locale formatting · cldr plurals
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=locale-formatting)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/locale-formatting)
 
 ## Docs
 

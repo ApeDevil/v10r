@@ -12,7 +12,7 @@ Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKi
 
 **Capabilities:** a2a server · a2a client · agent card · remote delegation · assistant-driven delegation · cross-language interop
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agent-to-agent)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/agent-to-agent)
 
 **Needs:** required external-api, llm-provider (via ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db
 

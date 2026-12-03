@@ -20,7 +20,7 @@ Wizard (per-step schema validation), dynamic array fields, and dependent/cascadi
 
 **Capabilities:** multi-step wizard · dependent fields
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=multi-step-forms)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/multi-step-forms)
 
 ## Docs
 

@@ -20,7 +20,7 @@ Publishes existing client-action contracts to the browser's own agent through do
 
 **Capabilities:** webmcp · browser agent tools
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=webmcp)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/webmcp)
 
 **Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution)
 

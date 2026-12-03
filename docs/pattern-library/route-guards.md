@@ -20,7 +20,7 @@ Server-side guard functions that check a user's capability grants or admin statu
 
 **Capabilities:** authorization guards
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=route-guards)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/route-guards)
 
 ## Docs
 

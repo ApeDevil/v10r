@@ -20,7 +20,7 @@ A pure, SSR-safe TypeScript engine that computes each surface's relative depth (
 
 **Capabilities:** surface depth · elevation context
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=tonal-elevation)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/tonal-elevation)
 
 ## Docs
 

@@ -20,7 +20,7 @@ URL-based locale routing using an optional [[locale=locale]] catch-all segment a
 
 **Capabilities:** locale routing · canonical redirects
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=locale-routing)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/locale-routing)
 
 ## Docs
 

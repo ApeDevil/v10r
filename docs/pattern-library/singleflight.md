@@ -18,7 +18,7 @@ Concurrent callers for one key share one execution, and across instances a refre
 
 **Capabilities:** singleflight · request coalescing · stampede protection · thundering herd
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=singleflight)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/singleflight)
 
 **Needs:** conditional key-value-store (when more than one instance refreshes the same key (the cross-instance refresh claim); or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)
 

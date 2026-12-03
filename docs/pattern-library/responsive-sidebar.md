@@ -20,7 +20,7 @@ Implements an asymmetric responsive sidebar — a persistent hover-expanding rai
 
 **Capabilities:** responsive sidebar · rail navigation · mobile drawer
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=responsive-sidebar)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/responsive-sidebar)
 
 **Needs:** v10r's implementation uses service-worker
 

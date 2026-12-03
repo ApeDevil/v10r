@@ -20,7 +20,7 @@ Establishes v10r's rune-based state strategy — $state/$derived for component s
 
 **Capabilities:** reactive state · ssr-safe sharing
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=state-management)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/state-management)
 
 **Needs:** v10r's implementation uses llm-provider
 

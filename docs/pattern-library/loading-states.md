@@ -20,7 +20,7 @@ Defines visual feedback for initial load, navigation, data fetch, action, and st
 
 **Capabilities:** loading skeletons · navigation progress
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=loading-states)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/loading-states)
 
 ## Docs
 

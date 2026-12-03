@@ -12,7 +12,7 @@ One endpoint serves both MCP generations — the 2025 initialize handshake and t
 
 **Capabilities:** mcp protocol versioning · dual-era mcp · official mcp sdk · mcp conformance testing · protocol migration · mcp benchmark · server discover
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=mcp-protocol-evolution)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/mcp-protocol-evolution)
 
 **Needs:** required key-value-store (via rate-limiting)
 

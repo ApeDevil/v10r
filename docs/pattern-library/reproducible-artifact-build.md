@@ -18,7 +18,7 @@ Committed generated artifacts are proven current by the gate: regenerate-and-dif
 
 **Capabilities:** generated artifact check · build manifest · digest verification · orphan output detection · pinned toolchain · reproducibility labelling
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=reproducible-artifact-build)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/reproducible-artifact-build)
 
 ## Avoid when
 

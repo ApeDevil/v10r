@@ -20,7 +20,7 @@ Five content-first, accessibility-driven design principles paired with a three-t
 
 **Capabilities:** design principles · token layering
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=design-philosophy)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/design-philosophy)
 
 ## Docs
 

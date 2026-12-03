@@ -20,7 +20,7 @@ const description = $derived(
 
 	<p class="explore">
 		Maturity is derived from executed evidence, not a quality score; health says whether that evidence is current.
-		<a href="/docs/pattern-library/explorer">Open the Pattern Explorer</a> to search, filter and follow any record's
+		<a href="/ontology">Open the Ontology Atlas</a> to search, filter and follow any record's
 		composition, dependencies, evidence and adoption plan.
 	</p>
 

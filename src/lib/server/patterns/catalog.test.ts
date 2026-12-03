@@ -64,7 +64,7 @@ describe('buildCatalog', () => {
 			maturity: 'unassessed',
 			maturityLabel: 'unassessed',
 			health: 'unassessed',
-			explorerHref: '/docs/pattern-library/explorer?id=alpha-deep',
+			explorerHref: '/ontology/alpha-deep',
 			summary: 'What alpha-deep does.',
 			href: '/docs/pattern-library/alpha-deep',
 		});

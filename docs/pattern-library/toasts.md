@@ -20,7 +20,7 @@ Ephemeral, stacking feedback messages (success/error/warning/info) shown in resp
 
 **Capabilities:** toast notifications · stacking feedback
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=toasts)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/toasts)
 
 ## Docs
 

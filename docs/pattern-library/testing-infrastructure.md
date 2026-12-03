@@ -20,7 +20,7 @@ Two vitest lanes over one config: a fast `unit` lane and a `db` lane whose files
 
 **Capabilities:** test isolation · in-process database · source-scanning gates
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=testing-infrastructure)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/testing-infrastructure)
 
 **Needs:** v10r's implementation uses relational-db
 

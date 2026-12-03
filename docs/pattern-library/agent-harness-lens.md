@@ -20,7 +20,7 @@ A conceptual audit lens (not a module) names which slice — loop, context, poli
 
 **Capabilities:** harness audit · agent loop
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-harness-lens)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/agent-harness-lens)
 
 ## Docs
 

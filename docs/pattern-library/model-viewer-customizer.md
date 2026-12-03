@@ -20,7 +20,7 @@ A full-screen model viewer and GLTF customizer (materials, parts, morph targets,
 
 **Capabilities:** material customization · morph-target presets · layout reset
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=model-viewer-customizer)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/model-viewer-customizer)
 
 ## Docs
 

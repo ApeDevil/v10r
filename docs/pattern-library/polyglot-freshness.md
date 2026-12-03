@@ -20,7 +20,7 @@ Documents strategies for keeping references between Postgres and Neo4j valid, si
 
 **Capabilities:** cross-store consistency
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=polyglot-freshness)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/polyglot-freshness)
 
 **Needs:** required graph-db, relational-db
 

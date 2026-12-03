@@ -20,7 +20,7 @@ Session-based authentication through Better Auth using a magic link and OTP code
 
 **Capabilities:** magic link · otp
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=passwordless-auth)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/passwordless-auth)
 
 **Needs:** required email-delivery, relational-db
 

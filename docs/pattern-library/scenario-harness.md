@@ -18,7 +18,7 @@ Representative paths driven under one adverse condition at a time — cold cache
 
 **Capabilities:** scenario testing · load behaviour · failure testing · resilience proof
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=scenario-harness)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/scenario-harness)
 
 **Needs:** v10r's implementation uses key-value-store
 

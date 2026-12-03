@@ -20,7 +20,7 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 
 **Capabilities:** scheduled purge · retention policy
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=data-retention)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/data-retention)
 
 **Needs:** required relational-db, scheduler · conditional object-storage (when retained data includes stored files)
 

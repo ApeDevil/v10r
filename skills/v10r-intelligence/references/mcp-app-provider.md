@@ -12,7 +12,7 @@ Serve one read-only MCP tool with a ui:// View through the official ext-apps hel
 
 **Capabilities:** mcp apps · ui resource · interactive tool result · host theming · text fallback
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=mcp-app-provider)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/mcp-app-provider)
 
 **Needs:** required key-value-store (via rate-limiting)
 

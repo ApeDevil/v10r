@@ -157,9 +157,9 @@ the record's structure and an open reading would repeat it.
 
 `/docs/pattern-library/explorer` stays as a permanent redirect (308): with `id` to
 `/ontology/<id>` keeping `view`, `cond` and the finder; without, to `/ontology` keeping the finder.
-Generated pattern pages, agent skills and `explorerHref` still print the old address on purpose:
-they are generated surfaces bound to the registry digest, and the redirect makes them correct
-without regenerating them. The MCP App View (`ui://v10r/pattern-explorer.html`) is untouched: it
+It exists for links already in the world. Everything the repository generates (pattern pages,
+agent skills, the catalog's rows, "patterns shown here") prints the canonical address through
+`anatomyHref`. The MCP App View (`ui://v10r/pattern-explorer.html`) is untouched: it
 talks to the `explore_patterns` tool, not to this route.
 
 ## 8. A phone, a keyboard, a screen reader
@@ -203,11 +203,12 @@ passing:
   the Desk showcase, within about 0.6 KB of `route_js_kb`. The Atlas routes sit near the public
   median. Making room is the Desk's own, separate work.
 
-Left open until the POE production closure is confirmed complete:
+The registry's `pattern-index` record declares what the browser checks establish: `explorer-browser`
+(the redirect and the Explorer's readings on a record's anatomy) and `atlas-browser` (the stage
+perspectives, selection, filters, keyboard, reduced motion). Both are capability claims; neither
+covers an invariant, so neither raises a maturity.
 
-- The `explorer-browser` evidence entry in the registry still describes the old page ("pages its
-  finder (24, then all)", route `/docs/pattern-library/explorer`). The spec at that path now checks
-  the same behaviours through the redirect, but the claim's wording and route need a registry edit,
-  and the registry digest is pinned by the closure.
-- Generated pattern pages and agent skills print the old Explorer address (section 7); they are
-  regenerated with that registry edit.
+The Atlas is not a record of its own, and no record gained a relationship to it. It was considered
+as a second application of **Node graphs** and left out: that record's code is the graph components
+in `src/lib/components/viz/graph`, which the Atlas does not use (its layouts are computed on the
+server and drawn by its own stage). A relationship there would state something nothing demonstrates.

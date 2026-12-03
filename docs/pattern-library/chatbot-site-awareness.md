@@ -20,7 +20,7 @@ Server-resolved page context is injected as a passive block into the chatbot's p
 
 **Capabilities:** page context · deixis grounding
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=chatbot-site-awareness)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/chatbot-site-awareness)
 
 **Needs:** required llm-provider
 

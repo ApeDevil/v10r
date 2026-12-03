@@ -12,7 +12,7 @@ A card whose actions sit in their final place, neutral but enabled, and take the
 
 **Capabilities:** neutral-at-rest actions · hover, focus and touch engagement · center engagement while scrolling on touch · touch pin with outside-tap and Escape release · level-2 depth: scroll area, accordion, carousel
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=latent-cards)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/latent-cards)
 
 ## Avoid when
 

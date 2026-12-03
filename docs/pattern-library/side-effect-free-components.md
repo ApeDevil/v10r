@@ -18,7 +18,7 @@ Compiled Svelte components run code at module scope, so the bundler keeps every 
 
 **Capabilities:** tree shaking · bundle size · barrel files · dead code elimination
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=side-effect-free-components)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/side-effect-free-components)
 
 ## Avoid when
 

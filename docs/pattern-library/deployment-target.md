@@ -20,7 +20,7 @@ Covers the deployment setup — Vercel Node.js serverless is the one wired targe
 
 **Capabilities:** deployment configuration · adapter selection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=deployment-target)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/deployment-target)
 
 ## Docs
 

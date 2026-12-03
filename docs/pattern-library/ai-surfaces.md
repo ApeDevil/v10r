@@ -18,7 +18,7 @@ Two AI surfaces over one shared guard: a read-only, citation-faithful chatbot (V
 
 **Capabilities:** ai chat · chatbot · ai surface split · streaming chat · ai assistant · chat orchestration
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-surfaces)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/ai-surfaces)
 
 **Needs:** required llm-provider · conditional relational-db (when conversations are kept beyond the page)
 

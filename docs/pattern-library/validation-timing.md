@@ -20,7 +20,7 @@ Demonstrates the three Superforms validation timing strategies: realtime (oninpu
 
 **Capabilities:** validation timing · async validation
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=validation-timing)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/validation-timing)
 
 ## Docs
 

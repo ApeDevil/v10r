@@ -18,7 +18,7 @@ Write/destructive desk tools never mutate inside the agent loop; they return a r
 
 **Capabilities:** approval gate · human in the loop · mutating ai tools · proposals · plan gating · ai safety · undo · compensating transaction · change set
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=deskbot-approval-gate)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/deskbot-approval-gate)
 
 **Needs:** required llm-provider, relational-db
 

@@ -12,7 +12,7 @@ One shared retrieve() kernel (embed → tiers → RRF fusion) under a single use
 
 **Capabilities:** rag · retrieval · grounded answers · citations · knowledge base · embeddings search · corpus map
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=layered-rag)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/layered-rag)
 
 **Needs:** required llm-provider, relational-db, vector-search · conditional graph-db (when the graph tier answers multi-hop relationship questions)
 

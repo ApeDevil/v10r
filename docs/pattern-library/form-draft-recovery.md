@@ -18,7 +18,7 @@ What a person types into a form is kept in localStorage per account and form, st
 
 **Capabilities:** form drafts · draft recovery · unsaved changes guard · leave prompt · localStorage persistence
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=form-draft-recovery)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/form-draft-recovery)
 
 ## Avoid when
 

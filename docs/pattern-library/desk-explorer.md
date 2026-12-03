@@ -20,7 +20,7 @@ One recursive tree over heterogeneous content APIs: adapters normalize every sou
 
 **Capabilities:** unified file tree · capability-driven menus · adapter normalization
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-explorer)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-explorer)
 
 **Needs:** required relational-db (via desk-workspace)
 

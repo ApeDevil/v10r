@@ -20,7 +20,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 **Capabilities:** per-locale comments · moderation · author edit window
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=comments)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/comments)
 
 **Needs:** required key-value-store (via rate-limiting), relational-db
 

@@ -18,7 +18,7 @@ category: "Truth & Evidence"
 
 **Capabilities:** coverage reporting · confidence vs acceptance · citation grounding status · machine-checkable maturity grade · targets vs ratchets · freshness tracking
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=evidence-status-dimensions)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/evidence-status-dimensions)
 
 ## Avoid when
 

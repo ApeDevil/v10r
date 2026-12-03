@@ -18,7 +18,7 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 **Capabilities:** ui components · design system · component library · styling architecture · styled primitives · cva variants · composite components · component composition · layout wrappers
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=component-system)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/component-system)
 
 ## Avoid when
 

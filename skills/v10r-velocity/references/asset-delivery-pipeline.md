@@ -12,7 +12,7 @@ Keeping images and fonts from dominating page load: metric-matched fallback face
 
 **Capabilities:** font loading · layout shift · image delivery · CDN delivery · responsive images
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=asset-delivery-pipeline)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/asset-delivery-pipeline)
 
 **Needs:** conditional object-storage (when assets are served from object storage)
 

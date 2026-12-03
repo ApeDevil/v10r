@@ -12,7 +12,7 @@ Four separate decisions about an unhealthy dependency — should we call it, how
 
 **Capabilities:** circuit breaker · bulkhead · load shedding · bounded retry · timeout policy · fail-open · fail-closed · graceful degradation
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=resilience-policy)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/resilience-policy)
 
 **Needs:** conditional key-value-store (when breaker state must be shared across instances)
 

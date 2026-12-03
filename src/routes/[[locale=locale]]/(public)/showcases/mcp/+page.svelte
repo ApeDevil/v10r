@@ -211,7 +211,7 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 				</VizDemoCard>
 				<p class="dag-caption">
 					This graph is a showcase of the DAG renderer. To follow one record's composition, dependencies,
-					evidence or adoption plan, open it in the <a href="/docs/pattern-library/explorer">Pattern Explorer</a>.
+					evidence or adoption plan, open it in the <a href="/ontology">Ontology Atlas</a>.
 				</p>
 				{#if undrawn.length > 0}
 					<p class="dag-caption">
