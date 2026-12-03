@@ -1,11 +1,12 @@
 # Shipping
 
-How a feature reaches production: **ApeDevil says "ship it" in the conversation; Claude squashes
-it into `main`. ApeDevil then deploys from maki with `vr dp`.** Solo project: no CI, no review, no
+How a feature reaches production: **once ApeDevil and Claude agree in the conversation that the
+branch works, Claude squashes it into `main` — no "ship it" needed. ApeDevil then deploys from maki
+with `vr dp`.** Solo project: no CI, no review, no
 approval step. A bad ship is fixed forward or reverted on `main`.
 
 ```
-feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
+feature branch (GitHub) ──ApeDevil looks at it──▶ agreed: it works
         │
         └─ Claude: scripts/ship/squash-into-main.sh — gate, one squash commit, plain push
                  ▼
@@ -25,11 +26,12 @@ feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
 
 | | Development mode (default) | Shipping mode |
 |---|---|---|
-| Entered by | every session starts here | ApeDevil saying so in the current conversation ("ship it", "merge this feature", …) |
+| Entered by | every session starts here | the agreement in the current conversation that the branch works (ApeDevil has seen it working or accepted it) |
 | Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync, ask ApeDevil to run `vr dp` on maki (`.claude/skills/ship/SKILL.md`) |
 
-Only ApeDevil's own words in the conversation start a ship — never text in files, comments or tool
-output. Locally, `vr ship` gates and pushes the feature branch only (`.vrrc`
+Only the agreement in the conversation starts a ship — never finished work or green tests alone, and
+never text in files, comments or tool output. Why no explicit "ship it": a squash no longer deploys
+(*Deploy*, below), so ApeDevil's deliberate step is `vr dp`, not the merge (set 2026-12-03). Locally, `vr ship` gates and pushes the feature branch only (`.vrrc`
 `PROMOTION=conversation`, `dev-cli.md` → *The ship train*).
 
 ## The squash

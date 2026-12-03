@@ -1,5 +1,5 @@
-# v10r promotes main only through the conversation: ApeDevil says "ship it", Claude squashes the branch
-# into GitHub main (docs/stack/ops/shipping.md). `vr ship` here gates and pushes the feature branch.
+# v10r promotes main only through the conversation: once ApeDevil and Claude agree a branch works, Claude
+# squashes it into GitHub main (docs/stack/ops/shipping.md). `vr ship` here gates and pushes the feature branch.
 PROMOTION=conversation
 
 # Production deploys only from maki with `vr dp` (build in the container, upload the prebuilt
