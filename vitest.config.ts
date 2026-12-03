@@ -47,6 +47,7 @@ export default defineConfig({
 						'pattern-library/**/*.test.ts',
 						'scripts/agentic/**/*.test.ts',
 						'scripts/ship/**/*.test.ts',
+						'scripts/build/**/*.test.ts',
 						'scripts/db/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.

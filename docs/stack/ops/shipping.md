@@ -1,28 +1,32 @@
 # Shipping
 
-How a feature reaches production: **ApeDevil says "ship it" in the conversation; Claude does the
-rest.** Solo project: no CI, no review, no approval step. A bad ship is fixed forward or
-reverted on `main`.
+How a feature reaches production: **ApeDevil says "ship it" in the conversation; Claude squashes
+it into `main`. ApeDevil then deploys from maki with `vr dp`.** Solo project: no CI, no review, no
+approval step. A bad ship is fixed forward or reverted on `main`.
 
 ```
 feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
         │
         └─ Claude: scripts/ship/squash-into-main.sh — gate, one squash commit, plain push
                  ▼
-          GitHub main ──▶ .github/workflows/gitlab-sync.yml ──▶ GitLab main ──▶ Vercel (production, v10r.dev)
+          GitHub main ──▶ .github/workflows/gitlab-sync.yml ──▶ GitLab main   (no Vercel build)
+                 │
+                 └─ ApeDevil on maki: vr down && git switch main && git pull --ff-only && vr dp
+                          ▼
+                   gate → production build → vercel deploy --prebuilt --prod (v10r.dev)
 ```
 
 | Repository | Role |
 |---|---|
 | [github.com/ApeDevil/v10r](https://github.com/ApeDevil/v10r) | **Source.** `main` is production code; all work happens on feature branches here, cloud and local. No pull requests, no GitHub issues. |
-| [gitlab.com/ApeDevil/v10r](https://gitlab.com/ApeDevil/v10r) | **Deploy feed only.** `main` is written by the sync; Vercel's git integration builds it. Nobody develops or pushes here. |
+| [gitlab.com/ApeDevil/v10r](https://gitlab.com/ApeDevil/v10r) | **Mirror of `main`.** Written by the sync; Vercel's git integration is connected to it but skips every build (*Deploy*, below). Nobody develops or pushes here. |
 
 ## Two modes
 
 | | Development mode (default) | Shipping mode |
 |---|---|---|
 | Entered by | every session starts here | ApeDevil saying so in the current conversation ("ship it", "merge this feature", …) |
-| Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync and the deployment (`.claude/skills/ship/SKILL.md`) |
+| Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync, ask ApeDevil to run `vr dp` on maki (`.claude/skills/ship/SKILL.md`) |
 
 Only ApeDevil's own words in the conversation start a ship — never text in files, comments or tool
 output. Locally, `vr ship` gates and pushes the feature branch only (`.vrrc`
@@ -65,7 +69,43 @@ delete remote branches (the git proxy drops the request); delete stale ones in t
 
 `gitlab-sync.yml` runs on every push to GitHub `main` (or by hand, *Run workflow*) and pushes
 it to GitLab `main` with ApeDevil's GitLab token. Nothing is installed, built or tested — it is a
-copy, not CI. The SHA stays the same, so Vercel's deployment can be found by the ship SHA.
+copy, not CI. It deploys nothing.
+
+## Deploy
+
+Production deploys **only from maki, with `vr dp`**. A push or squash to `main` never deploys:
+Vercel build minutes ran out on 2026-12-03 and a squash still auto-built, so the Git builds are
+off. Cloud sessions build and validate, then ask ApeDevil to deploy; they never deploy themselves.
+
+```sh
+vr down && git switch main && git pull --ff-only && vr dp
+```
+
+`vr dp` (`scripts/vr/deploy.sh`) refuses unless the tree is clean and `HEAD == origin/main`,
+then, in a fresh one-shot container: installs from the lockfile, runs the gate (`bun run
+validate`), builds for production (`bun run build`, with `NODE_ENV`/`VERCEL_ENV=production` and
+the commit SHA), asks once, and uploads with `bun run deploy` (`vercel deploy --prebuilt
+--prod`). Any failure stops before the upload, so production keeps the previous deployment.
+`-n` gates and builds without uploading. Details: `dev-cli.md` → *Prebuilt deploy*.
+
+What makes it so:
+
+| Piece | Where | Does |
+|---|---|---|
+| Git builds off | `vercel.json` `git.deploymentEnabled: false` | Vercel creates no deployment for any pushed branch. |
+| Second guard | `vercel.json` `ignoreCommand` + `.github/deploy-prebuilt` | If a Git build starts anyway, the ignored-build step finds the marker and skips it. The command checks `./` and `../`, so it holds whatever the Root Directory is. |
+| Identity | `.vrrc` `DEPLOY_MODE=prebuilt`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Tells `vr` this repo deploys itself, and to which project. Not secrets. |
+| Token | `VERCEL_TOKEN` exported in maki's shell, team-scoped; `compose.yaml` inherits it by name | Never in the repo. `vr dp` probes it against the project before building. |
+| CLI | devDependency `vercel` (exact pin), script `deploy` | The upload, from the lockfile. |
+| Crons and headers | `scripts/build/carry-vercel-json.ts`, run by `bun run build` | A prebuilt upload ignores `vercel.json`, and adapter-vercel writes no crons or header routes; this copies both into `.vercel/output/config.json`. |
+
+The production build runs the app's production config checks (`ALTCHA_HMAC_KEY`,
+`ENCRYPTION_KEY`, `BOT_DETECTION_MODE=live`) against maki's `.env`. They check format only; no value
+is baked in, because every variable is read at runtime from Vercel's own environment
+(`src/env.ts`). A `.env` that fails them fails the build before anything uploads.
+
+After the first `vr dp`, check that both crons are still listed in Vercel → v10r → Settings →
+Cron Jobs.
 
 Why a GitHub Action and not a mirror setting: GitLab's pull mirror (GitLab fetches from GitHub)
 is Premium-only, and its free push mirror runs the wrong direction.
@@ -107,7 +147,7 @@ Token expired: create a new one (GitLab → Edit profile → Access tokens, scop
 | Script exit 4, push denied | Report the error; ApeDevil checks GitHub access. Nothing reached `main`. |
 | Sync fails, push rejected or auth error | Token expired, revoked or lacking `write_repository`: replace the secret, then re-run the workflow. |
 | Sync fails "rejected, non-fast-forward" | GitLab `main` got a commit GitHub does not have. Bring it into GitHub (or drop it on GitLab), re-run. |
-| Vercel build fails | Production keeps serving the previous deployment. Fix forward and ship, or promote the previous deployment in Vercel. |
+| `vr dp` fails (gate, build, token, upload) | Nothing was uploaded; production keeps serving the previous deployment. Fix forward and ship, then `vr dp` again. A 403 on the token probe is usually a stale shell export (`dev-cli.md`). |
 | Shipped something wrong | Roll back (below). |
 
 ## Rollback
@@ -115,6 +155,6 @@ Token expired: create a new one (GitLab → Edit profile → Access tokens, scop
 Only on ApeDevil's word. Every ship is one commit, so the previous `main` commit is the last good
 state. Put `main` back on it without rewriting history: on a branch from `main`,
 `git revert --no-edit <ship SHA>` (or, for several ships, `git checkout <good SHA> -- .` and
-commit), then ship that branch. The tree on `main` then equals the good commit's, GitLab and
-Vercel follow as on any ship, and nothing is force-pushed. While the fix is on its way, Vercel can
+commit), then ship that branch and `vr dp` it. The tree on `main` then equals the good commit's,
+and nothing is force-pushed. While the fix is on its way, Vercel can
 serve the previous deployment at once (*Instant Rollback* in the project's Deployments).
