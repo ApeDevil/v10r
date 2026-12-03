@@ -1315,6 +1315,8 @@ async function writers() {
 	);
 	const sourceSha = detail.gitSource?.sha ?? detail.meta?.gitlabCommitSha ?? detail.meta?.githubCommitSha ?? '';
 	note('writers', `current production ${current.uid}, source ${sourceSha || 'not reported'}`);
+	// A redeploy of the deployment that serves the shipped commit, never a promotion of another.
+	if (sourceSha) must('writers', 'current production deployment is the shipped commit', sourceSha, SHIP);
 	const created = await vercel<{ id: string }>('POST', '/v13/deployments?forceNew=1', {
 		name: 'v10r',
 		deploymentId: current.uid,
