@@ -164,7 +164,8 @@ rolls back exactly like a gate failure (nothing pushed). An upload failure after
 exits non-zero with *"main is pushed but production was NOT updated — retry with: vr
 deploy"*. `--dry-run` gates and builds, then rolls back. `vr deploy` requires a clean tree
 and `HEAD == origin/main`, so production can only ever equal a pushed `main` commit; it installs
-from the lockfile and runs `bun run validate` before the build, and a failure at any step
+from the lockfile and runs the repo's deploy gate before the build (`bun run validate:deploy`
+when the repo defines it, else `bun run validate`), and a failure at any step
 uploads nothing.
 
 ## The gate
