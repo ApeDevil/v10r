@@ -408,11 +408,11 @@ async function identity() {
 		branches.find((b) => b.id === PRODUCTION)?.default,
 		true,
 	);
-	must(
+	// The recovery branch was the rollback point of the production window; final acceptance passed
+	// and ApeDevil may delete it (2026-12-03), so its presence is reported, not required.
+	note(
 		'identity',
-		'recovery branch retained',
-		branches.some((b) => b.name === RECOVERY_BRANCH),
-		true,
+		`recovery branch ${RECOVERY_BRANCH}: ${branches.some((b) => b.name === RECOVERY_BRANCH) ? 'retained' : 'deleted'}`,
 	);
 	const { endpoints } = await neonApi<{ endpoints: { id: string; host: string; type: string }[] }>(
 		`/projects/${PROJECT}/branches/${PRODUCTION}/endpoints`,
