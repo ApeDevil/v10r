@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "5018e3278b99a0d0"
+  registry-digest: "948bd302a8b4b9d6"
   generated: "true"
 ---
 
@@ -105,6 +105,6 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Multi-source aggregation](references/multi-source-aggregation.md)** (**demonstrated** · needs required external-api · conditional key-value-store, relational-db) — One honest report from several unreliable upstreams: concurrent per-source deadlines, a breaker, bulkhead and daily quota per source, and…
   - Use when a feature aggregates third-party APIs of uneven reliability and the user needs an honest partial answer — what was found, and…
   - Avoid when: One reliable upstream answers the question — per-source breakers, quotas, bulkheads and coverage rows have nothing to aggregate
-- **[Name check](references/name-check.md)** (**demonstrated** · needs required key-value-store) — Checks a proposed name against trademark registries, company registers and domains through a protected public endpoint: the IP limiter…
+- **[Name check](references/name-check.md)** (**demonstrated** · needs conditional key-value-store) — Checks a proposed name against trademark registries, company registers and domains through a protected public endpoint: the IP limiter…
   - Use when users check a proposed product or company name against several registries at once and need an honest, partial-coverage answer…
   - Avoid when: The caller needs an authoritative verdict such as legal clearance — the report only describes what was found and where it could not look

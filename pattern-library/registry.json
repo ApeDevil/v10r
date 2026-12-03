@@ -6464,13 +6464,17 @@
 			"tier": "light",
 			"title": "Step-up verification",
 			"category": "identity",
-			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis (mirrored in process memory), and gated actions refuse when the stamp is absent; with Redis unavailable the gate reads the memory copy, so a stamp still requires a real verification.",
+			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared key-value store (Redis) and in process memory, and gated actions refuse when the stamp is absent. With the store unavailable the gate reads only this instance's copy: a stamp still requires a real verification, but a request served by another instance is asked to verify again.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": [
 				"relational-db",
-				"key-value-store",
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "more than one instance serves: the freshness stamp written by the verify request is readable by the instance serving the gated action only through the shared store; without it each instance sees its own stamps and asks for re-verification elsewhere"
+				},
 				{
 					"need": "email-delivery",
 					"level": "implementation",
@@ -6483,6 +6487,10 @@
 				{
 					"id": "passwordless-auth",
 					"why": "Step-up re-verifies a user who already holds a session from the passwordless session layer; TOTP is enrolled on that account."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "The second-factor verify endpoints run a per-account limiter, so rotating IPs cannot multiply guesses against a 6-digit TOTP space; the bound is global only through the limiter's shared store. The target's own limiter satisfies it."
 				}
 			],
 			"composes": [],
@@ -6518,7 +6526,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry), and is false in production and true in dev when Redis is unavailable."
+							"claim": "isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry); in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis."
 						},
 						{
 							"scope": "security",
@@ -6541,7 +6549,7 @@
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — security gate; must fail closed without its freshness store"
+			"risk": "medium — security gate; must never pass without a real verification, with or without its shared store"
 		},
 		{
 			"id": "proof-of-work-captcha",
@@ -6670,11 +6678,17 @@
 			"tier": "light",
 			"title": "Rate limiting",
 			"category": "anti-abuse",
-			"summary": "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process limiter with the same caps when Redis is unavailable, so losing the store costs precision, never availability.",
+			"summary": "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability.",
 			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is slow, out of quota or down.",
 			"avoid_when": [],
 			"alternatives": [],
-			"needs": ["key-value-store"],
+			"needs": [
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window"
+				}
+			],
 			"capabilities": ["sliding window", "local fallback", "per-key limiter"],
 			"keywords": ["rate limit", "upstash", "redis", "throttling", "abuse"],
 			"builds_on": [],
@@ -6714,11 +6728,18 @@
 			"tier": "light",
 			"title": "AI daily token budget",
 			"category": "anti-abuse",
-			"summary": "A per-user daily token cap stored in Redis that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse.",
+			"summary": "A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable and bounds spend per instance only.",
 			"when_to_use": "Apply it to any AI-backed feature where per-user spend must be bounded before a request is served.",
 			"avoid_when": [],
 			"alternatives": [],
-			"needs": ["key-value-store", "llm-provider"],
+			"needs": [
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "more than one instance serves and the daily cap must hold per user globally: only the shared store sums a user's charges across instances; the in-process count bounds them per instance, so a user spread over N instances can spend up to N × the cap"
+				},
+				"llm-provider"
+			],
 			"capabilities": ["token budget", "cost control"],
 			"keywords": ["ai budget", "token cap", "rate limit", "cost control", "abuse"],
 			"builds_on": [],
@@ -15630,7 +15651,13 @@
 					"prefer_when": "the caller is trusted or already rate-limited elsewhere, so the per-IP protection contract does not apply"
 				}
 			],
-			"needs": ["key-value-store"],
+			"needs": [
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "more than one instance serves the endpoint: only the shared store holds the per-IP cap, the daily source quotas and the cached RDAP bootstrap and reports across instances; without it each instance bounds callers and spends quotas on its own count"
+				}
+			],
 			"capabilities": ["name similarity", "conflict signal", "name availability check", "public endpoint protection"],
 			"keywords": [
 				"name check",
@@ -15650,7 +15677,7 @@
 				},
 				{
 					"id": "rate-limiting",
-					"why": "The public endpoint runs the IP limiter before any upstream call; without its store the limiter still counts locally."
+					"why": "The public endpoint runs the IP limiter before any upstream call; the per-IP cap holds globally through the limiter's shared store, and per instance on its in-process fallback. The target's own limiter satisfies it."
 				}
 			],
 			"composes": [],
@@ -15695,7 +15722,7 @@
 				},
 				{
 					"key": "limiter-before-fan-out",
-					"text": "The public endpoint runs the IP rate limiter before any upstream call; without its key-value store the limiter counts in process memory with the same caps, so the endpoint stays bounded rather than spending source quotas unprotected."
+					"text": "The public endpoint runs the IP rate limiter before any upstream call and never admits a caller unbounded: the shared key-value store enforces the per-IP cap across instances; without it the limiter counts in process memory with the same caps, a per-instance bound, rather than passing callers through to spend source quotas."
 				}
 			],
 			"evidence": [

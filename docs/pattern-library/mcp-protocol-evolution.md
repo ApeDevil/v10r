@@ -20,7 +20,7 @@ One endpoint serves both MCP generations — the 2025 initialize handshake and t
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/mcp-protocol-evolution)
 
-**Needs:** required key-value-store (via rate-limiting)
+**Needs:** conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
 ## Avoid when
 

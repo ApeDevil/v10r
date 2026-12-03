@@ -246,15 +246,17 @@ describe('evidence navigation — get_file_excerpt', () => {
 });
 
 describe('applicability — what adopting a pattern really takes', () => {
-	it('carries required needs through dependencies, naming where they come from', () => {
+	it('carries needs through dependencies with their level and condition, naming where they come from', () => {
 		// The MCP App provider declares nothing itself; the hosted MCP it builds on carries the
-		// production rate-limiting contract, whose limiter needs a shared store.
+		// rate-limiting contract, whose limiter needs a shared store once a cap must hold across instances.
 		const card = textOf(call('get_pattern', { id: 'mcp-app-provider', sections: ['overview'] }));
-		expect(card).toContain('**Needs:** required key-value-store (via rate-limiting)');
+		expect(card).toMatch(
+			/\*\*Needs:\*\* conditional key-value-store \(when more than one instance serves[^)]*; via rate-limiting\)/,
+		);
 		// The hosted MCP's Postgres is v10r's implementation choice: never inherited by what builds on it.
 		expect(card).not.toContain('relational-db');
 		const row = textOf(call('search_patterns', { query: 'mcp app provider', detail: 'compact', limit: 1 }));
-		expect(row).toContain('needs required key-value-store (via rate-limiting)');
+		expect(row).toContain('needs conditional key-value-store (via rate-limiting)');
 	});
 
 	it('keeps the strictest level when a need arrives twice', () => {
@@ -266,11 +268,11 @@ describe('applicability — what adopting a pattern really takes', () => {
 
 	it('says what v10r merely happens to use, apart from what a pattern needs', () => {
 		const card = textOf(call('get_pattern', { id: 'hosted-mcp', sections: ['overview'] }));
-		expect(card).toContain(
-			"**Needs:** required key-value-store (via rate-limiting) · v10r's implementation uses relational-db",
+		expect(card).toMatch(
+			/\*\*Needs:\*\* conditional key-value-store \(when [^)]*; via rate-limiting\) · v10r's implementation uses relational-db/,
 		);
 		const plan = textOf(call('recommend_emulation_plan', { capabilities: ['hosted mcp'] }));
-		expect(plan).toMatch(/- Required: [^\n]*key-value-store/);
+		expect(plan).toMatch(/- Conditional [^\n]*key-value-store \(when /);
 		expect(plan).toMatch(/- Implementation-specific \(v10r's choice, not needed to emulate\): relational-db/);
 	});
 

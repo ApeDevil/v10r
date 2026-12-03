@@ -1,6 +1,6 @@
 ---
 title: "Rate limiting"
-description: "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process…"
+description: "A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each…"
 category: "Anti-Abuse"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
 
-A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process limiter with the same caps when Redis is unavailable, so losing the store costs precision, never availability.
+A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments, grants). A shared key-value store (Upstash Redis) enforces each cap globally, across every instance; when the store is unavailable an in-process limiter with the same caps takes over, which bounds each key per instance only, so losing the store costs precision, never availability.
 
 **When to use:** Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is slow, out of quota or down.
 
@@ -22,7 +22,7 @@ A sliding-window rate limiter factory backed by Upstash Redis that produces per-
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/rate-limiting)
 
-**Needs:** required key-value-store
+**Needs:** conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window)
 
 ## Docs
 
@@ -47,6 +47,7 @@ A sliding-window rate limiter factory backed by Upstash Redis that produces per-
 
 - [Hosted MCP](/docs/pattern-library/hosted-mcp)
 - [MCP authorization](/docs/pattern-library/mcp-authorization)
+- [Step-up verification](/docs/pattern-library/step-up-verification)
 - [Asset production pipeline](/docs/pattern-library/asset-production-pipeline)
 - [Comments](/docs/pattern-library/comments)
 - [Name check](/docs/pattern-library/name-check)

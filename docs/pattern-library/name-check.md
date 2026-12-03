@@ -20,7 +20,7 @@ Checks a proposed name against trademark registries, company registers and domai
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/name-check)
 
-**Needs:** required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)
+**Needs:** required external-api (via multi-source-aggregation) · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier; or when more than one instance serves the endpoint: only the shared store holds the per-IP cap, the daily source quotas and the cached RDAP bootstrap and reports across instances; without it each instance bounds callers and spends quotas on its own count), relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)
 
 ## Avoid when
 
@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - `no-legal-verdict` [partially verified] The report never states legal availability, a safety verdict or a risk percentage; a similarity score is always shown with its basis.
 - `name-never-logged` [not verified] The submitted name never reaches a log line or a store; only its sha256 keys the cache, and only successes are cached.
-- `limiter-before-fan-out` [not verified] The public endpoint runs the IP rate limiter before any upstream call; without its key-value store the limiter counts in process memory with the same caps, so the endpoint stays bounded rather than spending source quotas unprotected.
+- `limiter-before-fan-out` [not verified] The public endpoint runs the IP rate limiter before any upstream call and never admits a caller unbounded: the shared key-value store enforces the per-IP cap across instances; without it the limiter counts in process memory with the same caps, a per-instance bound, rather than passing callers through to spend source quotas.
 
 ## Emulation notes
 
@@ -69,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Multi-source aggregation](/docs/pattern-library/multi-source-aggregation) — The check is one adoption of the aggregation mechanism over trademark, register and domain sources.
-- [Rate limiting](/docs/pattern-library/rate-limiting) — The public endpoint runs the IP limiter before any upstream call; without its store the limiter still counts locally.
+- [Rate limiting](/docs/pattern-library/rate-limiting) — The public endpoint runs the IP limiter before any upstream call; the per-IP cap holds globally through the limiter's shared store, and per instance on its in-process fallback. The target's own limiter satisfies it.
 
 **Assumes (platform conventions in scope)**
 

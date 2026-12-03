@@ -22,7 +22,7 @@ Serves the pattern registry and a separate demo-state service over HTTP through 
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/hosted-mcp)
 
-**Needs:** required key-value-store (via rate-limiting) · v10r's implementation uses relational-db
+**Needs:** conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting) · v10r's implementation uses relational-db
 
 ## Docs
 

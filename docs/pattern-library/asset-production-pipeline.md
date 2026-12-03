@@ -20,7 +20,7 @@ A structured, validated request becomes a checked 3D asset through the asset pro
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/asset-production-pipeline)
 
-**Needs:** required key-value-store (via rate-limiting), relational-db (via provenance-record)
+**Needs:** required relational-db (via provenance-record) · conditional key-value-store (when agents call the pipeline over MCP and more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; or when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
 ## Avoid when
 

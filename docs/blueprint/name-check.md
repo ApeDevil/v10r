@@ -19,12 +19,16 @@ conditions and need different infrastructure:
 |---|---|---|
 | What it is | The reusable mechanism: per-source deadline, breaker, bulkhead, daily quota and shared cache around each upstream, every failure mapped to one coverage status | This feature: name similarity, the conflict signal, the report contract and the **protected public endpoint** |
 | Builds on | resilience policy, deadline propagation, hierarchical cache | multi-source aggregation, rate limiting |
-| Key-value store | conditional: only when quotas and cached reports are shared across instances (the quota counter fails open; the cache misses without Redis) | **required**: the per-IP limiter runs before any upstream call and fails closed, so without Redis the endpoint refuses instead of spending every source's quota |
+| Key-value store | conditional: only when quotas and cached reports are shared across instances (without Redis the quota counter counts in process memory; the cache misses) | conditional: required once more than one instance serves the endpoint, because only the shared store enforces the per-IP cap and the daily quotas across instances. Without it the limiter counts in process memory with the same caps: still bounded, never a pass-through, but per instance |
 | Relational database | conditional: only when paid sources need stored, encrypted credentials | inherited, conditional |
 
 An internal or authenticated caller can adopt the aggregation alone. Emulating the public
-endpoint takes the rate-limiting contract with it; making the key-value store optional
-there would weaken the endpoint, not describe it.
+endpoint takes the rate-limiting contract with it: the limiter runs before any upstream call
+and never lets a caller through unbounded. The key-value store is what makes that bound
+global. A single instance meets it in process memory; a deployment with several instances
+needs the shared store, and the in-process count it falls back to during an outage is a
+per-instance bound (a caller spread over N instances can get up to N × the cap), not the
+global one.
 
 ## The problem it solves
 
