@@ -1,6 +1,6 @@
 ---
 title: "Step-up verification"
-description: "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis…"
+description: "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared…"
 category: "Identity & Access"
 ---
 
@@ -12,9 +12,9 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security gate; must fail closed without its freshness store
+**Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security gate; must never pass without a real verification, with or without its shared store
 
-TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis (mirrored in process memory), and gated actions refuse when the stamp is absent; with Redis unavailable the gate reads the memory copy, so a stamp still requires a real verification.
+TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in a shared key-value store (Redis) and in process memory, and gated actions refuse when the stamp is absent. With the store unavailable the gate reads only this instance's copy: a stamp still requires a real verification, but a request served by another instance is asked to verify again.
 
 **When to use:** Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.
 
@@ -22,7 +22,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/step-up-verification)
 
-**Needs:** required email-delivery (via passwordless-auth), key-value-store, relational-db
+**Needs:** required email-delivery (via passwordless-auth), relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; or when more than one instance serves: the freshness stamp written by the verify request is readable by the instance serving the gated action only through the shared store; without it each instance sees its own stamps and asks for re-verification elsewhere)
 
 ## Docs
 
@@ -37,7 +37,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/auth/step-up.test.ts` — supports claims only (passed, current; covers no invariant) · claims: isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry), and is false in production and true in dev when Redis is unavailable. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
+- unit-test `src/lib/server/auth/step-up.test.ts` — supports claims only (passed, current; covers no invariant) · claims: isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry); in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
 
 ## Proof
 
@@ -48,6 +48,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Passwordless auth](/docs/pattern-library/passwordless-auth) — Step-up re-verifies a user who already holds a session from the passwordless session layer; TOTP is enrolled on that account.
+- [Rate limiting](/docs/pattern-library/rate-limiting) — The second-factor verify endpoints run a per-account limiter, so rotating IPs cannot multiply guesses against a 6-digit TOTP space; the bound is global only through the limiter's shared store. The target's own limiter satisfies it.
 
 **References (context only, never a step)**
 

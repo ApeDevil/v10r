@@ -20,7 +20,7 @@ Serve one read-only MCP tool with a ui:// View through the official ext-apps hel
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/mcp-app-provider)
 
-**Needs:** required key-value-store (via rate-limiting)
+**Needs:** conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
 ## Avoid when
 

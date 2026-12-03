@@ -20,7 +20,7 @@ How an application becomes AI-accessible, AI-interactive and AI-adaptive without
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/agentic-architecture)
 
-**Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution, turn-trace) · conditional external-api (when the application serves a specialist agent or delegates to other agents over A2A; or when the assistant consumes tools from external MCP servers; via agent-to-agent, mcp-client), key-value-store (when the application serves its tools to MCP clients; via rate-limiting)
+**Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution, turn-trace) · conditional external-api (when the application serves a specialist agent or delegates to other agents over A2A; or when the assistant consumes tools from external MCP servers; via agent-to-agent, mcp-client), key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window and the application serves its tools to MCP clients; via rate-limiting)
 
 ## Avoid when
 

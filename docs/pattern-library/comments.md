@@ -22,7 +22,7 @@ A flat, per-locale comment system with a short author edit window and admin mode
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/comments)
 
-**Needs:** required key-value-store (via rate-limiting), relational-db
+**Needs:** required relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
 ## Docs
 

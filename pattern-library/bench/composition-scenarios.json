@@ -76,6 +76,86 @@
 			"field": "note",
 			"before": "asset-production-pipeline is the generalization MCP 3D specializes; by the approved rule a specialization does not require a second implementation of its parent, so it is neither credited nor penalised until Slice 3 settles how a specialization carries its parent's constituents.",
 			"reason": "The note's open question (how a specialization carries its parent's constituents) is settled: generalizations are never steps, and the parent must be one whose invariants the child satisfies."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S1",
+			"kind": "golden",
+			"field": "needs.required",
+			"before": ["relational-db", "key-value-store", "email-delivery"],
+			"reason": "Ontology maintenance after the Upstash fail-soft change (2026-12-03, ApeDevil asked for the review): the limiter no longer fails closed; without its store it counts in process memory with the same caps. The key-value store is what makes a cap global across instances, so the registry declares it conditional (more than one instance serves and a cap must hold globally), like the shared tiers of hierarchical-cache and singleflight. The security contract is unchanged: the limiter still runs before the protected work and never passes a caller through unbounded; the per-instance fallback is recorded as a degraded bound, never as the global guarantee. Design scenario, not a holdout. The store reaches this scenario through rate-limiting."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S1",
+			"kind": "golden",
+			"field": "needs.conditional",
+			"before": [],
+			"reason": "Same change; key-value-store moves from required to conditional."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S2",
+			"kind": "golden",
+			"field": "needs.required",
+			"before": ["key-value-store"],
+			"reason": "Ontology maintenance after the Upstash fail-soft change (2026-12-03, ApeDevil asked for the review): the limiter no longer fails closed; without its store it counts in process memory with the same caps. The key-value store is what makes a cap global across instances, so the registry declares it conditional (more than one instance serves and a cap must hold globally), like the shared tiers of hierarchical-cache and singleflight. The security contract is unchanged: the limiter still runs before the protected work and never passes a caller through unbounded; the per-instance fallback is recorded as a degraded bound, never as the global guarantee. Design scenario, not a holdout. The store reaches this scenario through rate-limiting."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S2",
+			"kind": "golden",
+			"field": "needs.conditional",
+			"before": [],
+			"reason": "Same change; key-value-store moves from required to conditional."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S3",
+			"kind": "golden",
+			"field": "needs.required",
+			"before": ["key-value-store"],
+			"reason": "Ontology maintenance after the Upstash fail-soft change (2026-12-03, ApeDevil asked for the review): the limiter no longer fails closed; without its store it counts in process memory with the same caps. The key-value store is what makes a cap global across instances, so the registry declares it conditional (more than one instance serves and a cap must hold globally), like the shared tiers of hierarchical-cache and singleflight. The security contract is unchanged: the limiter still runs before the protected work and never passes a caller through unbounded; the per-instance fallback is recorded as a degraded bound, never as the global guarantee. Design scenario, not a holdout. The store reaches this scenario through rate-limiting."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S3",
+			"kind": "golden",
+			"field": "needs.conditional",
+			"before": [],
+			"reason": "Same change; key-value-store moves from required to conditional."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S4",
+			"kind": "golden",
+			"field": "needs.required",
+			"before": ["relational-db", "key-value-store", "email-delivery"],
+			"reason": "Ontology maintenance after the Upstash fail-soft change (2026-12-03, ApeDevil asked for the review): the limiter no longer fails closed; without its store it counts in process memory with the same caps. The key-value store is what makes a cap global across instances, so the registry declares it conditional (more than one instance serves and a cap must hold globally), like the shared tiers of hierarchical-cache and singleflight. The security contract is unchanged: the limiter still runs before the protected work and never passes a caller through unbounded; the per-instance fallback is recorded as a degraded bound, never as the global guarantee. Design scenario, not a holdout. The store reaches this scenario through rate-limiting."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S4",
+			"kind": "golden",
+			"field": "needs.conditional",
+			"before": ["web-worker"],
+			"reason": "Same change; key-value-store moves from required to conditional."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S9",
+			"kind": "golden",
+			"field": "needs.required",
+			"before": ["external-api", "key-value-store"],
+			"reason": "Ontology maintenance after the Upstash fail-soft change (2026-12-03, ApeDevil asked for the review): the limiter no longer fails closed; without its store it counts in process memory with the same caps. The key-value store is what makes a cap global across instances, so the registry declares it conditional (more than one instance serves and a cap must hold globally), like the shared tiers of hierarchical-cache and singleflight. The security contract is unchanged: the limiter still runs before the protected work and never passes a caller through unbounded; the per-instance fallback is recorded as a degraded bound, never as the global guarantee. Design scenario, not a holdout. The store reaches this scenario through rate-limiting and name-check. For S9 this revises the Slice 1 ruling (2026-11-28) that kept the store required because the limiter failed closed: that premise no longer holds in the code."
+		},
+		{
+			"date": "2026-12-03",
+			"scenario": "S9",
+			"kind": "golden",
+			"field": "needs.conditional",
+			"before": ["relational-db"],
+			"reason": "Same change; key-value-store moves from required to conditional."
 		}
 	],
 	"scenarios": [
@@ -87,8 +167,8 @@
 			"optional": [],
 			"acceptable": ["multi-client-core"],
 			"needs": {
-				"required": ["relational-db", "key-value-store", "email-delivery"],
-				"conditional": []
+				"required": ["relational-db", "email-delivery"],
+				"conditional": ["key-value-store"]
 			}
 		},
 		{
@@ -99,8 +179,8 @@
 			"optional": [],
 			"acceptable": ["multi-client-core"],
 			"needs": {
-				"required": ["key-value-store"],
-				"conditional": []
+				"required": [],
+				"conditional": ["key-value-store"]
 			}
 		},
 		{
@@ -111,8 +191,8 @@
 			"optional": [],
 			"acceptable": ["multi-client-core", "pattern-mcp"],
 			"needs": {
-				"required": ["key-value-store"],
-				"conditional": []
+				"required": [],
+				"conditional": ["key-value-store"]
 			},
 			"note": "pattern-mcp: whether the hosted surface composes the pattern MCP or only serves it is settled in Slice 3."
 		},
@@ -130,8 +210,8 @@
 			"optional": ["threlte-integration", "mcp-app-provider"],
 			"acceptable": ["multi-client-core", "asset-production-engine"],
 			"needs": {
-				"required": ["relational-db", "key-value-store", "email-delivery"],
-				"conditional": ["web-worker"]
+				"required": ["relational-db", "email-delivery"],
+				"conditional": ["web-worker", "key-value-store"]
 			},
 			"note": "asset-production-engine is the generalization MCP 3D specializes; a specialization does not require a second implementation of its parent, so it is neither credited nor penalised. asset-production-pipeline is an alternative (a fixed object family whose assets are kept), not a constituent."
 		},
@@ -200,8 +280,8 @@
 			"optional": [],
 			"acceptable": ["multi-client-core"],
 			"needs": {
-				"required": ["external-api", "key-value-store"],
-				"conditional": ["relational-db"]
+				"required": ["external-api"],
+				"conditional": ["relational-db", "key-value-store"]
 			}
 		},
 		{

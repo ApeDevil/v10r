@@ -5,10 +5,10 @@
  * A spent counter is a coverage status, not a refusal — the check still runs every other
  * source and the exhausted one shows its manual link.
  *
- * Fails OPEN when Redis is missing or unreachable: the counter protects a vendor bill,
- * not a security boundary, and refusing every search because the counter is unreadable
- * would be the larger outage. The in-process map keeps dev and tests honest about the
- * limit without pretending to be shared.
+ * Counts in process memory when Redis is missing or unreachable: the counter protects a
+ * vendor bill, not a security boundary, and refusing every search because the counter is
+ * unreadable would be the larger outage. The in-process map still bounds spend, per
+ * instance only — it never pretends to be shared.
  */
 import { redis } from '#lib/server/cache/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
