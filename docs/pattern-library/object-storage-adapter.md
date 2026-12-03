@@ -20,7 +20,7 @@ S3-compatible object storage on Cloudflare R2, accessed via @aws-sdk/client-s3 w
 
 **Capabilities:** object storage · presigned urls
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=object-storage-adapter)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/object-storage-adapter)
 
 **Needs:** required object-storage · v10r's implementation uses relational-db
 

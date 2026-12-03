@@ -20,7 +20,7 @@ Uses drizzle-kit push for schema changes during development and defers versioned
 
 **Capabilities:** schema migration workflow
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=dev-to-prod-schema-workflow)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/dev-to-prod-schema-workflow)
 
 **Needs:** required relational-db
 

@@ -12,7 +12,7 @@ Tool definitions are thin wrappers whose risk-tier metadata and per-surface memb
 
 **Capabilities:** ai tools · tool calling · tool registry · tool risk metadata · agent loop · tool manifest
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=ai-tool-harness)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/ai-tool-harness)
 
 **Needs:** required llm-provider
 

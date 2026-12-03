@@ -20,7 +20,7 @@ Connects to a managed Neo4j Aura database over its HTTP Query API via fetch, wit
 
 **Capabilities:** db connection · http query api
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=neo4j-connection)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/neo4j-connection)
 
 **Needs:** required graph-db (pinned: neo4j)
 

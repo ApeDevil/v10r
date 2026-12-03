@@ -18,7 +18,7 @@ Search params are read and written through one typed spec shared by loads and co
 
 **Capabilities:** url state · search params · shareable list state · shallow routing · typed query params
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=url-search-state)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/url-search-state)
 
 ## Avoid when
 

@@ -20,7 +20,7 @@ Useful non-critical preparation performed after the page is interactive: preload
 
 **Capabilities:** idle work · speculative preparation · lazy hydration
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=idle-work)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/idle-work)
 
 ## Docs
 

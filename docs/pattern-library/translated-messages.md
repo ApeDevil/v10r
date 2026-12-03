@@ -20,7 +20,7 @@ Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, au
 
 **Capabilities:** compiled messages · icu messageformat
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=translated-messages)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/translated-messages)
 
 ## Docs
 

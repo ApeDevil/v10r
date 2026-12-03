@@ -12,7 +12,7 @@ Five derived surfaces make the repo consumable by coding agents: a root AGENTS.m
 
 **Capabilities:** agent experience · llms.txt · markdown content negotiation · agent onboarding · self-correcting errors · snippet validation
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agent-experience)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/agent-experience)
 
 ## Avoid when
 

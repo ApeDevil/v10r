@@ -18,7 +18,7 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 **Capabilities:** tracing · spans · server-timing · latency attribution · observability
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=latency-tracing)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/latency-tracing)
 
 **Needs:** v10r's implementation uses relational-db
 

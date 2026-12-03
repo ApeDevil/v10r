@@ -18,7 +18,7 @@ One backend operations layer (#lib/server/[domain]/) serves four clients — hum
 
 **Capabilities:** domain modules · hexagonal architecture · backend structure · multi-client backend · service layer · business logic · layered architecture
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=multi-client-core)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/multi-client-core)
 
 **Needs:** v10r's implementation uses llm-provider, relational-db
 

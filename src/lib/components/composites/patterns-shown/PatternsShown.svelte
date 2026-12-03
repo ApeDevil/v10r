@@ -9,6 +9,7 @@
  * declares the record to be for it: a foundation, a part of the procedure, or context).
  */
 import { localizeHref } from '#lib/i18n/index.ts';
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 interface ShownPattern {
@@ -35,7 +36,7 @@ let {
 			{#each patterns as pattern (pattern.id)}
 				<li>
 					<a
-						href={localizeHref(`/docs/pattern-library/explorer?id=${encodeURIComponent(pattern.id)}`)}
+						href={localizeHref(anatomyHref(pattern.id))}
 						title={m.showcase_patterns_explore()}>{pattern.title}</a
 					>
 					<span class="meta">{pattern.relation ? `${pattern.relation} · ` : ''}{pattern.kind} · maturity {pattern.maturity}</span>

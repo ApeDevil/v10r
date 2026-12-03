@@ -12,7 +12,7 @@ The model composes interfaces as A2UI v1.0 data from a closed catalog the applic
 
 **Capabilities:** generative ui · a2ui renderer · component catalog · declarative ui validation · surface actions · idempotent surface actions · multi-turn surface evaluation
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=generative-ui)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/generative-ui)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

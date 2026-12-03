@@ -20,7 +20,7 @@ Every #fragment a registry doc ref names must be a heading the page renders, che
 
 **Capabilities:** anchor validation · link integrity · stale reference detection · hidden character scan
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=resource-anchor-integrity)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/resource-anchor-integrity)
 
 ## Avoid when
 

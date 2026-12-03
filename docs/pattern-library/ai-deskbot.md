@@ -20,7 +20,7 @@ An agentic AI surface embedded in the desk workspace calls desk-mutating tools, 
 
 **Capabilities:** agentic ai · desk tool calling
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-deskbot)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/ai-deskbot)
 
 **Needs:** required llm-provider, relational-db
 

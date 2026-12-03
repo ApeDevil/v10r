@@ -42,6 +42,7 @@ Every `blueprint/` subdirectory, one line each. Flat blueprint files (api.md, au
 | [desk/](./blueprint/desk/) | Dock workspace, focus architecture, mobile chrome, Explorer, spreadsheet and record panels |
 | [dynamic-attributes/](./blueprint/dynamic-attributes/) | Self-describing records: user-defined typed attributes, fail-closed codec, merge by attribute id, research report and plan |
 | [notifications/](./blueprint/notifications/) | External channel delivery — routing, Telegram/Discord/email, settings, schema |
+| [ontology-atlas/](./blueprint/ontology-atlas/) | The Ontology Atlas at `/ontology`: five perspectives of one ontology, the design as built and the research behind it |
 | [pim/](./blueprint/pim/) | Product data office workflows: supplier Excel exports onto a target schema through an AI-proposed, code-run transform recipe, plus a step-by-step tutorial |
 | [quick-search/](./blueprint/quick-search/) | Two-lane search, command palette, blog FTS |
 | [security/](./blueprint/security/) | Control topology, the two admin planes, threat model, static-scan gate tests |

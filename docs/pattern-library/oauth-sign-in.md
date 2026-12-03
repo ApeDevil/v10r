@@ -20,7 +20,7 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, wired through Better Auth's 
 
 **Capabilities:** oauth sign-in
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=oauth-sign-in)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/oauth-sign-in)
 
 **Needs:** required external-api, relational-db · conditional key-value-store (when sessions must be revoked across instances (the revocation list is shared)) · v10r's implementation uses email-delivery
 

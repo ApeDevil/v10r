@@ -20,7 +20,7 @@ A request-approve-expire workflow where users request a named capability, an adm
 
 **Capabilities:** capability grants
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=grant-requests)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/grant-requests)
 
 **Needs:** required relational-db · conditional scheduler (when grant requests expire on a schedule)
 

@@ -20,7 +20,7 @@ A compact, TOON-style serialization packs structured context data for LLM prompt
 
 **Capabilities:** prompt compaction · context formatting
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=toon-context-format)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/toon-context-format)
 
 ## Docs
 

@@ -2,6 +2,9 @@
  * Where an evidence or pattern reference opens: app routes stay in the app, docs the in-app
  * docs site renders open there, everything else in the repository opens on GitHub.
  */
+
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
+
 const REPO_GITHUB = 'https://github.com/ApeDevil/v10r/blob/main';
 const IN_APP_DOCS = /^docs\/(blueprint|foundation|stack)\/(.+)\.md(#.*)?$/;
 
@@ -20,7 +23,7 @@ export function patternHref(id: string): string {
 	return `/docs/pattern-library/${id}`;
 }
 
-/** The same record in the Pattern Explorer, optionally on one perspective. */
+/** The same record in the Pattern Explorer (the Ontology Atlas's Anatomy), optionally on one Explorer perspective. */
 export function explorerHref(id: string, view?: string): string {
-	return `/docs/pattern-library/explorer?id=${encodeURIComponent(id)}${view ? `&view=${encodeURIComponent(view)}` : ''}`;
+	return anatomyHref(id, { view });
 }

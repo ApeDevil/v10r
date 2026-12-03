@@ -20,7 +20,7 @@ Passwordless login (magic link + OTP) and OAuth forms built directly on the Bett
 
 **Capabilities:** passwordless login · oauth forms
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=auth-forms)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/auth-forms)
 
 **Needs:** required email-delivery (via passwordless-auth), relational-db (via passwordless-auth)
 

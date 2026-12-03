@@ -20,7 +20,7 @@ Funnel conversion is computed as count(distinct session_id) per step in one grou
 
 **Capabilities:** funnel analysis · conversion tracking
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=funnels)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/funnels)
 
 **Needs:** required relational-db
 

@@ -20,7 +20,7 @@ Manages a stacked layer of modals and dialogs (quick search, shortcuts help, ses
 
 **Capabilities:** modal stack · overlay management
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=modal-layer-stack)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/modal-layer-stack)
 
 ## Docs
 

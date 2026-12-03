@@ -1,0 +1,505 @@
+<script lang="ts">
+/**
+ * The Ontology Atlas: the whole pattern ontology, drawn five ways. Strata, Wheel, Plate and
+ * Constellation place the same records and relationships on one stage (a change of perspective moves
+ * each record to its new place); Anatomy opens one record at `/ontology/<id>`.
+ *
+ * Server-rendered from `atlasView`. The URL is the state, so the perspective, the selected record,
+ * the search, the filters and the relationship types drawn each change alone and every picture is a
+ * shareable link.
+ */
+import { PageHeader } from '#lib/components/composites/index.ts';
+import { PageContainer } from '#lib/components/layout/index.ts';
+import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
+import AtlasIndex from '#lib/components/viz/atlas/AtlasIndex.svelte';
+import AtlasKey from '#lib/components/viz/atlas/AtlasKey.svelte';
+import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelte';
+import AtlasStage from '#lib/components/viz/atlas/AtlasStage.svelte';
+import { localizeHref } from '#lib/i18n/index.ts';
+import { type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { goto } from '$app/navigation';
+
+let { data } = $props();
+const view = $derived(data.view);
+const selected = $derived(view.selected);
+const allTypes = $derived(view.relationshipTypes.length === view.options.relationshipTypes.length);
+const narrowing = $derived({
+	q: view.filters.q || null,
+	kind: view.filters.kind || null,
+	maturity: view.filters.maturity || null,
+	group: view.filters.group || null,
+	rel: allTypes ? [] : view.relationshipTypes,
+});
+const titles = $derived(new Map(view.atlas.records.map((record) => [record.id, record.title])));
+const question = $derived(view.perspectives.find((perspective) => perspective.id === view.perspective)?.question);
+
+/** A link that changes only what it names and keeps the rest of the state. */
+function href(change: AtlasAddress = {}): string {
+	return localizeHref(
+		atlasHref({
+			// A default perspective stays a default: only the reader's own choice is written into links.
+			perspective: view.chosen ? view.perspective : null,
+			id: selected?.id ?? null,
+			...narrowing,
+			...change,
+		}),
+	);
+}
+const open = (id: string) => localizeHref(anatomyHref(id, { from: view.stage, ...narrowing }));
+
+/** The relationship types drawn after one is switched on or off; all of them is no narrowing. */
+function toggled(type: string): string[] {
+	const next = view.options.relationshipTypes.filter((entry) =>
+		entry === type ? !view.relationshipTypes.includes(entry) : view.relationshipTypes.includes(entry),
+	);
+	return next.length === view.options.relationshipTypes.length ? [] : next;
+}
+
+const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
+	builds_on: { out: 'builds on', in: 'is built on by' },
+	composes: { out: 'is made of', in: 'is part of' },
+	specializes: { out: 'is a kind of', in: 'is specialized by' },
+	references: { out: 'references', in: 'is referenced by' },
+};
+</script>
+
+<PageContainer width="wide" class="pt-7">
+	<PageHeader
+		title="Ontology Atlas"
+		description="Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record."
+		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology' }]}
+		compact
+	/>
+
+	{#if view.projectionRefused}
+		<p class="notice" role="alert">
+			Maturity is unassessed: the verification projection does not belong to this registry ({view.projectionRefused[0]}).
+		</p>
+	{/if}
+	{#if view.notFound}
+		<p class="notice" role="alert">No record has the id “{view.notFound}”. Ids are never aliased: search for it.</p>
+	{/if}
+
+	<div class="controls">
+		<AtlasPerspectives
+			perspectives={view.perspectives}
+			current={view.perspective}
+			hrefOf={(perspective) =>
+				perspective === 'anatomy' && selected ? open(selected.id) : href({ perspective })}
+		/>
+		<form method="get" action={localizeHref('/ontology')} class="search" role="search">
+			<label for="atlas-q" class="label">Search</label>
+			<Input id="atlas-q" name="q" type="search" value={view.filters.q} placeholder="e.g. background jobs" />
+			<Button type="submit" variant="outline" size="sm">Search</Button>
+			{#if view.chosen}<Input type="hidden" name="perspective" value={view.perspective} />{/if}
+			{#if selected}<Input type="hidden" name="id" value={selected.id} />{/if}
+			{#if view.filters.kind}<Input type="hidden" name="kind" value={view.filters.kind} />{/if}
+			{#if view.filters.maturity}<Input type="hidden" name="maturity" value={view.filters.maturity} />{/if}
+			{#if view.filters.group}<Input type="hidden" name="group" value={view.filters.group} />{/if}
+			{#each narrowing.rel as type (type)}<Input type="hidden" name="rel" value={type} />{/each}
+		</form>
+	</div>
+	<div class="caption">
+		<p class="question">{question}</p>
+		<p class="tally" aria-live="polite">
+			{#if view.matches}
+				{view.matched} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
+				{#if view.matches.length > 0 && view.matches[0] !== selected?.id}
+					Best match:
+					<a href={href({ id: view.matches[0] })} data-sveltekit-noscroll>{titles.get(view.matches[0])}</a>.
+				{/if}
+				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-noscroll>Clear</a>
+			{:else}
+				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
+			{/if}
+		</p>
+	</div>
+
+	{#if view.layout}
+		<div class="atlas" data-perspective={view.perspective}>
+			<div class="plate-frame">
+				<AtlasStage
+					records={view.atlas.records}
+					relationships={view.atlas.relationships}
+					groups={view.atlas.groups.map((group) => group.id)}
+					layout={view.layout}
+					selected={selected?.id ?? null}
+					chain={selected?.chain ?? []}
+					matches={view.matches}
+					relationshipTypes={view.relationshipTypes}
+					recordHref={(id) => href({ id })}
+					onopen={(id) => goto(open(id))}
+					label={`The ontology as ${view.perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
+				/>
+			</div>
+
+			{#if selected}
+				<aside class="card" aria-label="Selected record">
+					<header>
+						<p class="eyebrow">{selected.filed}</p>
+						<h2>{selected.title}</h2>
+						<p class="badges">
+							<Badge variant="outline">{selected.kind}</Badge>
+							<Badge variant="secondary">{selected.tier}</Badge>
+							<span title="Derived from evidence; not a quality score">{selected.maturity}</span>
+						</p>
+						<a class="close" href={href({ id: null })} aria-label="Clear the selection" data-sveltekit-noscroll>
+							<span class="i-lucide-x" aria-hidden="true"></span>
+						</a>
+					</header>
+					<p class="summary">{selected.summary}</p>
+					<p class="actions">
+						<Button href={open(selected.id)} size="sm">Open anatomy</Button>
+						<Button href={selected.docsUrl} size="sm" variant="outline">Pattern page</Button>
+					</p>
+					{#if selected.outgoing.length + selected.incoming.length === 0}
+						<p class="muted">In no relationship: it stands on its own.</p>
+					{/if}
+					{#each view.options.relationshipTypes as type (type)}
+						{@const out = selected.outgoing.filter((relationship) => relationship.type === type)}
+						{@const arriving = selected.incoming.filter((relationship) => relationship.type === type)}
+						{#if out.length > 0}
+							<h3>{RELATIONSHIP_LABEL[type].out} ({out.length})</h3>
+							<ul>
+								{#each out as relationship (relationship.to)}
+									<li>
+										<a href={href({ id: relationship.to })} data-sveltekit-noscroll>{titles.get(relationship.to) ?? relationship.to}</a>
+										{#if relationship.level}<span class="muted">{relationship.level}{relationship.when ? `, when ${relationship.when}` : ''}</span>{/if}
+										{#if relationship.inheritedFrom}<span class="muted">inherited from {relationship.inheritedFrom}</span>{/if}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						{#if arriving.length > 0}
+							<h3>{RELATIONSHIP_LABEL[type].in} ({arriving.length})</h3>
+							<ul>
+								{#each arriving as relationship (relationship.from)}
+									<li>
+										<a href={href({ id: relationship.from })} data-sveltekit-noscroll>{titles.get(relationship.from) ?? relationship.from}</a>
+										{#if relationship.level}<span class="muted">{relationship.level}</span>{/if}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					{/each}
+					{#if selected.chain.length > 0}
+						<p class="muted">Adopting it builds {selected.chain.length} record{selected.chain.length === 1 ? '' : 's'} beneath it, lit on the stage.</p>
+					{/if}
+				</aside>
+			{/if}
+		</div>
+
+		<p class="hint">Hover or focus a record for its relationships; select it to keep them lit, double-click to open it. Zoom with Ctrl or ⌘ and scroll, a pinch, or + and −; drag or use the arrow keys to pan; 0 resets.</p>
+		<AtlasKey />
+	{:else}
+		<section class="choose" aria-labelledby="choose-heading">
+			<h2 id="choose-heading">Choose a record to open</h2>
+			<p class="muted">
+				Anatomy opens one record: what it is made of, what it stands on, what rests on it and what has been shown about it.
+				Search above, or pick from the list.
+			</p>
+		</section>
+	{/if}
+
+	<nav class="filters" aria-label="Filters">
+		<div class="filter-row">
+			<span class="label">Kind</span>
+			<a href={href({ kind: null })} aria-current={view.filters.kind === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			{#each view.options.kinds as kind (kind)}
+				<a href={href({ kind })} aria-current={view.filters.kind === kind ? 'true' : undefined} data-sveltekit-noscroll>{kind}</a>
+			{/each}
+		</div>
+		<div class="filter-row">
+			<span class="label">Maturity</span>
+			<a href={href({ maturity: null })} aria-current={view.filters.maturity === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			{#each view.options.maturities as maturity (maturity)}
+				<a href={href({ maturity })} aria-current={view.filters.maturity === maturity ? 'true' : undefined} data-sveltekit-noscroll
+					>{maturity}</a
+				>
+			{/each}
+		</div>
+		<div class="filter-row">
+			<span class="label">Group</span>
+			<a href={href({ group: null })} aria-current={view.filters.group === '' ? 'true' : undefined} data-sveltekit-noscroll>all</a>
+			{#each view.options.groups as group (group.id)}
+				<a href={href({ group: group.id })} aria-current={view.filters.group === group.id ? 'true' : undefined} data-sveltekit-noscroll
+					>{group.title}</a
+				>
+			{/each}
+		</div>
+		{#if view.layout}
+			<div class="filter-row">
+				<span class="label">Relationships drawn</span>
+				{#each view.options.relationshipTypes as type (type)}
+					<a
+						href={href({ rel: toggled(type) })}
+						aria-current={view.relationshipTypes.includes(type) ? 'true' : undefined}
+						title={view.relationshipTypes.includes(type) ? 'Drawn: follow to hide' : 'Hidden: follow to draw'}
+						data-sveltekit-noscroll>{type.replace('_', ' ')}</a
+
+					>
+				{/each}
+			</div>
+		{/if}
+	</nav>
+
+	<section class="filed" aria-labelledby="filed-heading">
+		<h2 id="filed-heading">Every record, as filed</h2>
+		<p class="muted">Filing is navigation: a neighbour in a category is not a dependency. Each record opens its anatomy.</p>
+		<AtlasIndex
+			groups={view.atlas.groups}
+			records={view.atlas.records}
+			matches={view.matches}
+			selected={selected?.id ?? null}
+			recordHref={open}
+		/>
+	</section>
+	<footer class="colophon">
+		<span>{view.counts.records} records</span>
+		<span>{view.counts.relationships} relationships</span>
+		<span>{view.counts.groups} groups, {view.counts.categories} categories</span>
+		<span>{view.counts.freeStanding} free-standing</span>
+		<span title="Content identity of the registry drawn: the same registry the MCP tools read">registry <code>{view.registryDigest}</code></span>
+	</footer>
+</PageContainer>
+
+<style>
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-3) var(--spacing-5);
+		align-items: center;
+		justify-content: space-between;
+	}
+	.search {
+		display: flex;
+		gap: var(--spacing-2);
+		align-items: center;
+		flex: 1 1 16rem;
+		max-width: 26rem;
+	}
+	.label {
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	/* The caption row leaves its right end to the stage's zoom controls. */
+	.caption {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-5);
+		align-items: baseline;
+		margin: var(--spacing-3) 0 var(--spacing-2);
+		padding-right: 8rem;
+		min-height: 2.5rem;
+	}
+	.question {
+		margin: 0;
+		font-style: italic;
+		color: var(--color-body);
+		font-size: var(--text-sm);
+		max-width: 78ch;
+	}
+	.colophon {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-5);
+		padding: var(--spacing-3) 0 var(--spacing-6);
+		border-top: 1px solid var(--color-border);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		letter-spacing: 0.04em;
+		color: var(--color-muted);
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-6);
+		margin: var(--spacing-4) 0;
+	}
+	.filter-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-2);
+		align-items: baseline;
+		font-size: var(--text-sm);
+	}
+	.filter-row a {
+		color: var(--color-muted);
+		text-decoration: none;
+		padding: 0 var(--spacing-1);
+		border-bottom: 2px solid transparent;
+	}
+	.filter-row a[aria-current] {
+		color: var(--color-fg);
+		border-bottom-color: var(--color-primary);
+	}
+	.tally {
+		margin: 0;
+		font-size: var(--text-xs);
+		color: var(--color-muted);
+	}
+	.tally a,
+	.card a {
+		color: var(--color-primary);
+	}
+
+	.atlas {
+		position: relative;
+	}
+	/* The stage is a plate in a book: a ruled frame, the drawing inside it. */
+	.plate-frame {
+		position: relative;
+		aspect-ratio: 1600 / 1000;
+		max-height: max(30rem, calc(100vh - 7rem));
+		width: 100%;
+		border: 1px solid var(--color-fg);
+		outline: 1px solid var(--color-border);
+		outline-offset: 3px;
+		background: var(--surface-1);
+		margin: 4px 0 var(--spacing-4);
+	}
+	.hint {
+		margin: 0 0 var(--spacing-3);
+		font-size: var(--text-xs);
+		color: var(--color-muted);
+	}
+
+	.card {
+		position: absolute;
+		top: var(--spacing-3);
+		right: var(--spacing-3);
+		width: 18.5rem;
+		max-height: calc(100% - var(--spacing-8));
+		overflow-y: auto;
+		padding: var(--spacing-4);
+		border: 1px solid var(--color-fg);
+		background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+		backdrop-filter: blur(3px);
+		font-size: var(--text-sm);
+	}
+	.card header {
+		position: relative;
+		padding-right: var(--spacing-6);
+	}
+	.eyebrow {
+		margin: 0;
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	.card h2 {
+		margin: var(--spacing-1) 0 var(--spacing-2);
+		font-size: var(--text-lg);
+		line-height: 1.2;
+	}
+	.card h3 {
+		margin: var(--spacing-3) 0 var(--spacing-1);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	.card ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+	}
+	.card li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--spacing-2);
+		align-items: baseline;
+	}
+	.badges,
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-2);
+		align-items: center;
+		margin: 0;
+	}
+	.actions {
+		margin-top: var(--spacing-3);
+	}
+	.summary {
+		margin: var(--spacing-3) 0 0;
+		display: -webkit-box;
+		-webkit-line-clamp: 5;
+		line-clamp: 5;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.close {
+		position: absolute;
+		top: 0;
+		right: 0;
+		display: grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		color: var(--color-fg);
+	}
+	.muted {
+		color: var(--color-muted);
+		font-size: var(--text-xs);
+	}
+	.filed,
+	.choose {
+		margin: var(--spacing-6) 0 var(--spacing-5);
+	}
+	.filed h2,
+	.choose h2 {
+		font-size: var(--text-lg);
+		margin: 0 0 var(--spacing-1);
+	}
+	.filed .muted,
+	.choose .muted {
+		margin: 0 0 var(--spacing-4);
+		max-width: 70ch;
+	}
+	.choose + .filed {
+		margin-top: 0;
+	}
+	.notice {
+		padding: var(--spacing-3);
+		border: 1px solid var(--color-warning);
+		border-radius: var(--radius-md);
+	}
+
+	@media (max-width: 1100px) {
+		.card {
+			position: static;
+			width: auto;
+			max-height: none;
+			margin-bottom: var(--spacing-4);
+		}
+	}
+	@media (max-width: 720px) {
+		/* The zoom controls take their own row above the frame instead of squeezing the caption. */
+		.caption {
+			padding-right: 0;
+			padding-bottom: 2.25rem;
+		}
+		.plate-frame {
+			aspect-ratio: auto;
+			height: 62vh;
+			max-height: none;
+		}
+		/* On a phone the Plate is the list below: every record named, at reading size. */
+		.atlas[data-perspective='plate'] .plate-frame,
+		.atlas[data-perspective='plate'] ~ .hint,
+		.atlas[data-perspective='plate'] ~ :global(.key) {
+			display: none;
+		}
+	}
+</style>

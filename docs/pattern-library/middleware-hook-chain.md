@@ -20,7 +20,7 @@ Describes the ordered SvelteKit hook chain in src/hooks.server.ts — security h
 
 **Capabilities:** request interception · cross-cutting concerns
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=middleware-hook-chain)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/middleware-hook-chain)
 
 ## Docs
 

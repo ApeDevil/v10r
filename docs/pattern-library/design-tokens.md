@@ -20,7 +20,7 @@ Centralizes breakpoints, fluid typography/spacing clamp() scales, and z-index va
 
 **Capabilities:** design tokens · fluid scale · typography scale
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=design-tokens)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/design-tokens)
 
 ## Docs
 

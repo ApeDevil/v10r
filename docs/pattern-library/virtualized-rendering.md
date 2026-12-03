@@ -18,7 +18,7 @@ A long list costs the size of the viewport instead of the size of the data; the 
 
 **Capabilities:** virtualization · windowing · long lists · large tables
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=virtualized-rendering)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/virtualized-rendering)
 
 ## Avoid when
 

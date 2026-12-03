@@ -12,7 +12,7 @@ Stored credentials are AES-256-GCM envelopes that name the key sealing them (a d
 
 **Capabilities:** key rotation · credentials at rest · envelope encryption · re-encryption sweep · key id
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=encryption-key-ring)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/encryption-key-ring)
 
 **Needs:** required relational-db, scheduler
 

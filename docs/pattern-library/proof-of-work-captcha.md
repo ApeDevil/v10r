@@ -20,7 +20,7 @@ A self-hosted proof-of-work captcha where the client solves a CPU-bound puzzle a
 
 **Capabilities:** proof-of-work · hmac verification · replay protection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=proof-of-work-captcha)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/proof-of-work-captcha)
 
 **Needs:** conditional key-value-store (when solved challenges must be refused on replay across instances)
 

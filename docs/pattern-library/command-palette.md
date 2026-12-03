@@ -20,7 +20,7 @@ A universal search combining an instant client-side lane with a debounced server
 
 **Capabilities:** command palette · full-text search · two-lane search
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=command-palette)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/command-palette)
 
 **Needs:** v10r's implementation uses relational-db
 

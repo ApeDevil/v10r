@@ -20,7 +20,7 @@ Svelte components over specialised renderers, each loaded only in the browser: C
 
 **Capabilities:** bar/line/pie charts · canvas cleanup · ssr guard
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=data-visualization)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/data-visualization)
 
 **Needs:** v10r's implementation uses external-api
 

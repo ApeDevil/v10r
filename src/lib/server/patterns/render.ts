@@ -12,6 +12,7 @@
  * `RenderOpts.isPublishedDoc` injects the one predicate the renderers need.
  */
 
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import {
 	coverageSummary,
 	evidenceLines,
@@ -284,9 +285,6 @@ interface PatternLinkStyle {
 	explorerHref(id: string): string;
 }
 
-/** The Pattern Explorer route, site-relative; `explorerHref` in `#lib/docs/repository-links` builds the same. */
-const EXPLORER_PATH = '/docs/pattern-library/explorer';
-
 /** The production site, where showcase routes are live for a reader outside the app. */
 const SITE_ORIGIN = 'https://www.v10r.dev';
 
@@ -311,7 +309,7 @@ export function renderPatternPage(pattern: PatternRecord, registry: Registry, op
 		docsLines: (refs) => pageDocsLines(refs, opts),
 		proofLines: pageProofLines,
 		dependencyHref: (id) => `/${PATTERN_PAGES_DIR}/${id}`,
-		explorerHref: (id) => `${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
+		explorerHref: (id) => anatomyHref(id),
 	};
 	return [
 		'---',
@@ -346,7 +344,7 @@ export function renderPatternReference(
 		docsLines: pageRefLines,
 		proofLines: portableProofLines,
 		dependencyHref,
-		explorerHref: (id) => `${SITE_ORIGIN}${EXPLORER_PATH}?id=${encodeURIComponent(id)}`,
+		explorerHref: (id) => `${SITE_ORIGIN}${anatomyHref(id)}`,
 	};
 	return [`# ${pattern.title}`, '', generatedNote, '', ...patternBody(pattern, registry, links)].join('\n');
 }

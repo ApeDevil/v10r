@@ -18,7 +18,7 @@ Every fact has exactly one owner; every other copy is typed, imported, generated
 
 **Capabilities:** single source of truth · drift test · generated artifact check · fail-closed configuration · mirror binding · stale allowance ratchet · copy drift detection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=source-of-truth-gate)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/source-of-truth-gate)
 
 **Needs:** v10r's implementation uses llm-provider, relational-db
 

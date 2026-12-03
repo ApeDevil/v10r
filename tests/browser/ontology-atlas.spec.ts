@@ -1,0 +1,166 @@
+import { expect, type Page, test } from '@playwright/test';
+
+/**
+ * `/ontology`: the Ontology Atlas. One ontology drawn five ways; these checks hold the drawings to
+ * each other (the same records and relationships in every perspective), to the URL (the perspective,
+ * the selection and the finder each change alone) and to the reader (travel, focus, a phone).
+ */
+
+const ATLAS = '/ontology';
+const STAGE = ['strata', 'wheel', 'plate', 'constellation'] as const;
+const records = (page: Page) => page.locator('svg.stage a.record');
+const lines = (page: Page) => page.locator('svg.stage path.relationship');
+const switchTo = (page: Page, label: string) =>
+	page.getByRole('navigation', { name: 'Atlas perspectives' }).getByRole('link', { name: label });
+const place = (page: Page, id: string) =>
+	page.locator(`svg.stage a.record[data-id="${id}"]`).evaluate((node) => (node as HTMLElement).style.transform);
+
+test('every stage perspective draws the same records and relationships', async ({ page }) => {
+	const seen: { ids: string[]; lines: number }[] = [];
+	for (const perspective of STAGE) {
+		await page.goto(`${ATLAS}?perspective=${perspective}`);
+		await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', perspective);
+		const ids = await records(page).evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-id') ?? ''));
+		seen.push({ ids: [...ids].sort(), lines: await lines(page).count() });
+		expect(new Set(ids).size).toBe(ids.length);
+	}
+	for (const drawing of seen) expect(drawing).toEqual(seen[0]);
+	expect(seen[0].ids.length).toBeGreaterThan(100);
+	expect(seen[0].lines).toBeGreaterThan(100);
+});
+
+test('a change of perspective moves each record and keeps the selection, the search and the filters', async ({
+	page,
+}) => {
+	await page.goto(`${ATLAS}?perspective=strata&id=layered-rag&q=retrieval&kind=pattern`);
+	const stage = page.locator('svg.stage');
+	const matched = await page.locator('svg.stage a.record.match').count();
+	let before = await place(page, 'layered-rag');
+	for (const label of ['Wheel', 'Plate', 'Constellation', 'Strata']) {
+		await switchTo(page, label).click();
+		await expect(stage).toHaveAttribute('data-perspective', label.toLowerCase());
+		const url = new URL(page.url());
+		expect(url.searchParams.get('id')).toBe('layered-rag');
+		expect(url.searchParams.get('q')).toBe('retrieval');
+		expect(url.searchParams.get('kind')).toBe('pattern');
+		// The same element, moved: the record travels instead of being redrawn.
+		const after = await place(page, 'layered-rag');
+		expect(after).not.toBe(before);
+		before = after;
+		await expect(page.locator('svg.stage a.record.selected')).toHaveAttribute('data-id', 'layered-rag');
+		await expect(page.locator('svg.stage a.record.match')).toHaveCount(matched);
+		await expect(page.locator('aside.card h2')).toBeVisible();
+	}
+});
+
+test('selecting a record lights its relationships, and Anatomy opens it and leads back', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=wheel`);
+	await page.locator('svg.stage a.record[data-id="layered-rag"]').focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/id=layered-rag/);
+	expect(await page.locator('svg.stage path.relationship.hot').count()).toBeGreaterThan(0);
+	await page.getByRole('link', { name: 'Open anatomy' }).click();
+	await expect(page).toHaveURL(/\/ontology\/layered-rag\?from=wheel/);
+	await expect(page.locator('.specimen')).toBeVisible();
+	await page.getByRole('link', { name: 'Back to Wheel' }).click();
+	await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', 'wheel');
+	await expect(page.locator('svg.stage a.record.selected')).toHaveAttribute('data-id', 'layered-rag');
+});
+
+test('the relationship types drawn are a choice of their own', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=strata`);
+	const all = await lines(page).count();
+	await page
+		.getByRole('navigation', { name: 'Filters' })
+		.getByRole('link', { name: 'references', exact: true })
+		.click();
+	await expect(page).toHaveURL(/rel=/);
+	await expect(page.locator('svg.stage path.relationship.references')).toHaveCount(0);
+	expect(await lines(page).count()).toBeLessThan(all);
+});
+
+test('Anatomy without a record offers every record, and the chosen perspective is remembered', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=constellation`);
+	await page.goto(ATLAS);
+	await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', 'constellation');
+	await page.goto(`${ATLAS}?perspective=anatomy`);
+	await expect(page.getByRole('heading', { name: 'Choose a record to open' })).toBeVisible();
+	await page.locator('section.filed li a').first().click();
+	await expect(page).toHaveURL(/\/ontology\/[a-z0-9-]+\?from=constellation/);
+});
+
+test('on a phone the Plate is the list, with no horizontal scroll', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto(`${ATLAS}?perspective=plate`);
+	await expect(page.locator('svg.stage')).toBeHidden();
+	await expect(page.locator('section.filed li a').first()).toBeVisible();
+	for (const perspective of ['strata', 'plate']) {
+		await page.goto(`${ATLAS}?perspective=${perspective}&id=layered-rag`);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+		expect(overflow).toBeLessThanOrEqual(0);
+	}
+});
+
+test('the keyboard reaches every record, zooms the stage and rests it again', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=strata`);
+	const viewport = page.locator('svg.stage > g');
+	const rest = await viewport.getAttribute('transform');
+	const first = records(page).first();
+	// Focus lights the record's neighbourhood exactly as hover does (retried until the page is hydrated).
+	await expect(async () => {
+		await first.blur();
+		await first.focus();
+		await expect(first).toBeFocused();
+		await expect(first).toHaveClass(/hot/, { timeout: 500 });
+	}).toPass();
+	await page.keyboard.press('+');
+	await expect(viewport).not.toHaveAttribute('transform', rest ?? '');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('0');
+	await expect(viewport).toHaveAttribute('transform', rest ?? '');
+	// Tab moves on to the next record: the stage is not a keyboard trap.
+	await page.keyboard.press('Tab');
+	await expect(records(page).nth(1)).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/[?&]id=/);
+	await expect(page.locator('svg.stage a.record.selected')).toHaveCount(1);
+});
+
+test('with reduced motion nothing travels and nothing fades', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto(`${ATLAS}?perspective=strata&id=layered-rag`);
+	await switchTo(page, 'Wheel').click();
+	await expect(page.locator('svg.stage')).toHaveAttribute('data-perspective', 'wheel');
+	const motion = await page.locator('svg.stage a.record[data-id="layered-rag"]').evaluate((node) => {
+		const guides = node.closest('svg')?.querySelector('.guides');
+		return {
+			// The app's global reduced-motion rule leaves a nominal 0.00001s; anything under a frame is still.
+			record: Number.parseFloat(getComputedStyle(node).transitionDuration) < 0.001,
+			mark: Number.parseFloat(getComputedStyle(node.querySelector('.mark') as Element).transitionDuration) < 0.001,
+			guides: guides ? getComputedStyle(guides).animationName : 'missing',
+		};
+	});
+	expect(motion).toEqual({ record: true, mark: true, guides: 'none' });
+	await expect(page.locator('svg.stage a.record.selected')).toHaveAttribute('data-id', 'layered-rag');
+});
+
+test('a search names how many records match and offers the best one', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=constellation&q=rate+limiting`);
+	const tally = page.locator('p.tally');
+	await expect(tally).toContainText('match “rate limiting”');
+	await tally.getByRole('link').first().click();
+	await expect(page).toHaveURL(/id=/);
+	expect(new URL(page.url()).searchParams.get('q')).toBe('rate limiting');
+	await expect(page.locator('aside.card h2')).toBeVisible();
+});
+
+test('the selected record’s card leaves the Wheel’s ring uncovered', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=wheel&id=layered-rag`);
+	const card = await page.locator('aside.card').boundingBox();
+	const marks = await page
+		.locator('svg.stage a.record .shape')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
+	expect(card && Math.max(...marks) < card.x).toBe(true);
+});

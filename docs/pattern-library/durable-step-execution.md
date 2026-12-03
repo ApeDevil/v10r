@@ -18,7 +18,7 @@ Multi-step work that can be killed halfway survives without a workflow engine: a
 
 **Capabilities:** durable execution · lease and reaper · fencing token · idempotent claim · step receipts · exactly-once database effects · crash recovery
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=durable-step-execution)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/durable-step-execution)
 
 **Needs:** required relational-db
 

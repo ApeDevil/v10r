@@ -54,6 +54,12 @@ export const navItems: NavItem[] = [
 		keywords: ['Velociraptor', 'v10r'],
 	},
 	{
+		href: '/ontology',
+		label: m.nav_ontology,
+		icon: 'i-lucide-layers',
+		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
+	},
+	{
 		href: '/showcases',
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',

@@ -18,7 +18,7 @@ A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5
 
 **Capabilities:** choice-load review · semantic action grouping · context promotion · discovery and expert paths · per-viewport menu projection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=explosive-discovery)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/explosive-discovery)
 
 ## Avoid when
 

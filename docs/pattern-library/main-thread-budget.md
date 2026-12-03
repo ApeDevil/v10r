@@ -18,7 +18,7 @@ Expensive browser work moves off the main thread only where measurement justifie
 
 **Capabilities:** web workers · wasm · compute isolation · main thread · responsiveness
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=main-thread-budget)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/main-thread-budget)
 
 **Needs:** required web-worker · optional wasm-toolchain
 

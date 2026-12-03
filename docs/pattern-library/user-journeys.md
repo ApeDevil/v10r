@@ -20,7 +20,7 @@ Page-to-page journeys are computed in Postgres with a LEAD() window function ove
 
 **Capabilities:** user journeys · session analysis
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=user-journeys)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/user-journeys)
 
 **Needs:** required relational-db
 

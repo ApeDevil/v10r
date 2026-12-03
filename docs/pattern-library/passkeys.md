@@ -20,7 +20,7 @@ WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the
 
 **Capabilities:** passkeys · phishing-resistant sign-in
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=passkeys)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/passkeys)
 
 **Needs:** required email-delivery (via passwordless-auth), relational-db
 

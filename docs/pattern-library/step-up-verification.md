@@ -20,7 +20,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 **Capabilities:** step-up totp · re-verification before sensitive actions
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=step-up-verification)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/step-up-verification)
 
 **Needs:** required email-delivery (via passwordless-auth), key-value-store, relational-db
 

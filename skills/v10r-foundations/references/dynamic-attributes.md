@@ -12,7 +12,7 @@ A record that starts almost empty and grows labelled, typed attributes its user 
 
 **Capabilities:** user-defined fields · typed values · schema evolution · safe type conversion · undo · autosave · three-way merge · conflict detection · untrusted json parsing · shared attribute definitions · versioned labels · multi-consumer projection · value history
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=dynamic-attributes)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/dynamic-attributes)
 
 **Needs:** required relational-db (via versioned-document-session)
 

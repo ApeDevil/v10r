@@ -20,7 +20,7 @@ A no-interaction bot check combining a hidden form field bots tend to fill with 
 
 **Capabilities:** hidden field trap · fill-time check · spam protection
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=honeypot)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/honeypot)
 
 **Needs:** v10r's implementation uses relational-db
 

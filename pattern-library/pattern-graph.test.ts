@@ -661,3 +661,33 @@ describe('references, isolation and determinism', () => {
 		expect(answers.size).toBe(1);
 	});
 });
+
+describe('foundation depth', () => {
+	const graph = graphOf({
+		bedrock: {},
+		alone: { references: ['bedrock'] },
+		floor: { builds_on: ['bedrock'] },
+		part: { builds_on: ['floor'] },
+		whole: { composes: [['part', 'optional', 'the target wants it']], builds_on: ['bedrock'] },
+		general: { builds_on: ['floor'] },
+		narrow: { specializes: 'general' },
+	});
+
+	it('is the longest chain of adoption relationships below a record', () => {
+		expect(graph.foundationDepth('bedrock')).toBe(0);
+		expect(graph.foundationDepth('floor')).toBe(1);
+		expect(graph.foundationDepth('part')).toBe(2);
+		// A constituent at any level is something the whole rests on: the longest path wins.
+		expect(graph.foundationDepth('whole')).toBe(3);
+	});
+
+	it('counts a generalization and what it inherits, never a reference', () => {
+		expect(graph.foundationDepth('alone')).toBe(0);
+		expect(graph.foundationDepth('general')).toBe(2);
+		expect(graph.foundationDepth('narrow')).toBe(3);
+	});
+
+	it('answers 0 for an unknown id', () => {
+		expect(graph.foundationDepth('nowhere')).toBe(0);
+	});
+});

@@ -20,7 +20,7 @@ An append-only audit trail of privileged admin actions — who did what to which
 
 **Capabilities:** audit log
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=audit-log)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/audit-log)
 
 **Needs:** required relational-db
 

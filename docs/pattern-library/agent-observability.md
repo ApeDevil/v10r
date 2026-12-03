@@ -20,7 +20,7 @@ Projects a recorded turn trace onto invoke_agent, chat and execute_tool spans wi
 
 **Capabilities:** opentelemetry genai · agent telemetry
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-observability)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/agent-observability)
 
 **Needs:** required llm-provider (via ai-surfaces, ai-tool-harness), relational-db (via turn-trace)
 

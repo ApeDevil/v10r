@@ -20,7 +20,7 @@ A central registry of global, navigation, and contextual keyboard shortcuts (e.g
 
 **Capabilities:** keyboard shortcuts · shortcut discoverability
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=keyboard-shortcuts)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/keyboard-shortcuts)
 
 ## Docs
 

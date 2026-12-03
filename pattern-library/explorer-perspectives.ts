@@ -6,7 +6,7 @@
  * (`planner.ts` `assemble`, the function behind `recommend_emulation_plan`). Nothing here keeps a
  * second ontology, walks the graph by hand beside `PatternGraph`, or plans on its own.
  *
- * One computation serves the human explorer (`/docs/pattern-library/explorer`) and the MCP App
+ * One computation serves the human explorer (`/ontology/<id>`, the Ontology Atlas's Anatomy) and the MCP App
  * explorer (`explore_patterns`' View), so the two cannot disagree about a record.
  *
  * Framework-free and filesystem-free.

@@ -20,7 +20,7 @@ A CodeMirror-based source markdown editor with a slash-command palette that auto
 
 **Capabilities:** codemirror editing · slash commands
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=markdown-editor)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/markdown-editor)
 
 ## Docs
 

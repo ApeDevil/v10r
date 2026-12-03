@@ -20,7 +20,7 @@ A vision-capable LLM proposes title, caption, alt text, keywords, and category f
 
 **Capabilities:** vision analysis · human approval · ai metadata
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=image-metadata-reader)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/image-metadata-reader)
 
 **Needs:** required llm-provider, object-storage, relational-db
 

@@ -12,7 +12,7 @@ A committed golden set of questions, each with the facts its recorded turn must 
 
 **Capabilities:** ai evals · golden set · regression testing · deterministic grading · quality ratchet
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=ai-eval-regression-suite)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/ai-eval-regression-suite)
 
 **Needs:** required llm-provider, relational-db (via turn-trace)
 

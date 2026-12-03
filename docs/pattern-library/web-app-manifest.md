@@ -20,7 +20,7 @@ The web manifest is served dynamically so name/description follow the Paraglide 
 
 **Capabilities:** web manifest · installability
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=web-app-manifest)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/web-app-manifest)
 
 ## Docs
 

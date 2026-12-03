@@ -20,7 +20,7 @@ Resets the dev Neon Postgres branch from its production parent through Neon's co
 
 **Capabilities:** branch reset · control plane api
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=database-branch-refresh)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/database-branch-refresh)
 
 **Needs:** required external-api, relational-db (pinned: postgres)
 

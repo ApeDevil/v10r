@@ -16,7 +16,7 @@ do not support MCP Apps?
 
 ## Decision
 
-One read-only App, **the Pattern Explorer** (the same projection as the docs route `/docs/pattern-library/explorer`), on the public and private hosted surfaces:
+One read-only App, **the Pattern Explorer** (the same projection as the Ontology Atlas's Anatomy, `/ontology/<id>`), on the public and private hosted surfaces:
 
 - **Tool** `explore_patterns` (`{ id?, view? }`): for a pattern, its maturity, tier, requirements (own and
   inherited), the first three invariants, every transitive prerequisite in adoption order, every

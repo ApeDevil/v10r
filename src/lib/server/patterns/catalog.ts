@@ -6,6 +6,7 @@
  * unlike the generated per-pattern markdown pages, the catalog needs no
  * `patterns:build` run to be current.
  */
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import { healthSummary, maturityText } from '#patterns/evidence/evidence-text.ts';
 import { maturityOf, verificationOf } from '#patterns/schema.ts';
 import { type PatternMaturity, REGISTRY, type Registry } from './registry';
@@ -54,7 +55,7 @@ export function buildCatalog(registry: Registry = REGISTRY): Catalog {
 					maturity: maturityOf(registry, p.id),
 					maturityLabel: maturityText(registry, p.id),
 					health: healthSummary(verificationOf(registry, p.id)),
-					explorerHref: `/docs/pattern-library/explorer?id=${encodeURIComponent(p.id)}`,
+					explorerHref: anatomyHref(p.id),
 					summary: p.summary,
 					href: `/docs/pattern-library/${p.id}`,
 				}));

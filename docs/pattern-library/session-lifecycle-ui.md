@@ -20,7 +20,7 @@ Shell-level UI that reacts to authentication session state — showing an expiry
 
 **Capabilities:** session expiry ui · re-authentication
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=session-lifecycle-ui)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/session-lifecycle-ui)
 
 **Needs:** required email-delivery (via passwordless-auth), relational-db (via passwordless-auth)
 

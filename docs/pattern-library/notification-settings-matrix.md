@@ -20,7 +20,7 @@ The settings UI renders a channel-by-notification-type matrix backed by a form s
 
 **Capabilities:** settings matrix · channel preferences
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-settings-matrix)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/notification-settings-matrix)
 
 **Needs:** required relational-db
 

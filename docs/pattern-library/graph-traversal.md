@@ -20,7 +20,7 @@ Runs Cypher traversal queries, such as shortest-path and multi-hop lookups, over
 
 **Capabilities:** graph traversal
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-traversal)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/graph-traversal)
 
 **Needs:** required graph-db
 

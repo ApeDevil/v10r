@@ -20,7 +20,7 @@ Two scheduled jobs aggregate yesterday's events into a daily_page_stats table an
 
 **Capabilities:** scheduled rollup · analytics retention windows
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=analytics-rollups)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/analytics-rollups)
 
 **Needs:** required relational-db, scheduler
 

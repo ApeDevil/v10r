@@ -12,7 +12,7 @@ Checks a proposed name against trademark registries, company registers and domai
 
 **Capabilities:** name similarity · conflict signal · name availability check · public endpoint protection
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=name-check)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/name-check)
 
 **Needs:** required external-api (via multi-source-aggregation), key-value-store · conditional relational-db (when paid sources need stored, encrypted API credentials; via multi-source-aggregation)
 
