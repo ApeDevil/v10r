@@ -20,7 +20,7 @@ AI tool results dispatch typed desk effects (open/focus/refresh/highlight/notify
 
 **Capabilities:** ai-driven ui effects · tool result dispatch
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-ai-effects)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-ai-effects)
 
 **Needs:** required llm-provider (via ai-deskbot), relational-db (via ai-deskbot, desk-workspace)
 

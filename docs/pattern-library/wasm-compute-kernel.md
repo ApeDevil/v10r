@@ -20,7 +20,7 @@ Rust crate compiled to wasm in an ephemeral container, artifacts vendored into s
 
 **Capabilities:** wasm compute offload · honest benchmarking
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=wasm-compute-kernel)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/wasm-compute-kernel)
 
 **Needs:** required wasm-toolchain · conditional container-host (when the same kernel also runs as a separately deployed evaluation service)
 

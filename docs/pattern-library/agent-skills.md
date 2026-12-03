@@ -18,7 +18,7 @@ The canonical pattern registry is projected into spec-valid Agent Skills (one pe
 
 **Capabilities:** agent skills · portable agent knowledge · generated skill packages · progressive disclosure
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=agent-skills)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/agent-skills)
 
 ## Avoid when
 

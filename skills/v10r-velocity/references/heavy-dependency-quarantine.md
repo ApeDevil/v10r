@@ -12,7 +12,7 @@ Optional heavyweight capabilities load behind dynamic-import boundaries, and the
 
 **Capabilities:** code splitting · bundle budget · dynamic import · dependency isolation
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=heavy-dependency-quarantine)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/heavy-dependency-quarantine)
 
 ## Avoid when
 

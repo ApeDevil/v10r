@@ -20,7 +20,7 @@ A per-page header component (breadcrumbs, title, actions) rendered inside the ma
 
 **Capabilities:** page header · breadcrumbs
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=page-header)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/page-header)
 
 ## Docs
 

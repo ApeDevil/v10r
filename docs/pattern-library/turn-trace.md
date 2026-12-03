@@ -20,7 +20,7 @@ Every chatbot and deskbot turn records what was available, considered, included 
 
 **Capabilities:** turn trace · observability · turn inspector · turn graph · prompt provenance
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=turn-trace)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/turn-trace)
 
 **Needs:** required llm-provider (via ai-surfaces, ai-tool-harness), relational-db
 

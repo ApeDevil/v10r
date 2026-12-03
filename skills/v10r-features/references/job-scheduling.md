@@ -12,7 +12,7 @@ A slug → {execute, cadence} job registry with a unified runner. The registry o
 
 **Capabilities:** background jobs · cron · scheduled tasks · job registry · recurring work · cron scheduling · platform-agnostic jobs
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=job-scheduling)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/job-scheduling)
 
 **Needs:** required relational-db, scheduler · v10r's implementation uses object-storage
 

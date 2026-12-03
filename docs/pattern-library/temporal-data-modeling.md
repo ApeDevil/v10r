@@ -20,7 +20,7 @@ A four-rung ladder — last write, transaction time (revision rows), valid time 
 
 **Capabilities:** valid time · transaction time · bitemporal · as-of query · range non-overlap
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=temporal-data-modeling)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/temporal-data-modeling)
 
 **Needs:** required relational-db · v10r's implementation uses vector-search
 

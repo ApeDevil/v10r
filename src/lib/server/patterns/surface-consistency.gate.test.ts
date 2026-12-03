@@ -5,7 +5,7 @@
  * (a second ontology, a stale generated page, a hand map) fails here by name.
  *
  * Surfaces: the registry; the catalog (`/docs/pattern-library`); the human explorer
- * (`/docs/pattern-library/explorer`) and the MCP App explorer (`explore_patterns`, which both read
+ * (`/ontology/<id>`, the Atlas's Anatomy) and the MCP App explorer (`explore_patterns`, which both read
  * `pattern-explorer.ts`); the generated pattern pages and agent-skill references (committed
  * markdown); the MCP query tools (`get_pattern`); Vely (`search_pattern_library` rows); and the
  * showcase projection (`patternsShownAt`, the "Patterns shown here" links).
@@ -174,7 +174,7 @@ describe.each(ids)('%s reads the same on every surface', (id) => {
 	});
 
 	it('the generated pages and skill references link to the explorer', () => {
-		const href = `/docs/pattern-library/explorer?id=${encodeURIComponent(id)}`;
+		const href = `/ontology/${encodeURIComponent(id)}`;
 		expect(page(id)).toContain(href);
 		for (const reference of skillReferences(id)) expect(reference).toContain(href);
 	});

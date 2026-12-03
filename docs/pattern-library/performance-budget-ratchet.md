@@ -18,7 +18,7 @@ Two thresholds with different jobs: targets are where we want to be and never fa
 
 **Capabilities:** performance budget · regression gate · ratchet · bundle size
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=performance-budget-ratchet)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/performance-budget-ratchet)
 
 ## Avoid when
 

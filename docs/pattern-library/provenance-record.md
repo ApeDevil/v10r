@@ -18,7 +18,7 @@ Where a value came from is recorded with the W3C PROV-DM core only: the entity p
 
 **Capabilities:** attribution · ai vs human authorship · revision pinning · derivation trail · audit trail · erasure policy for agent references
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=provenance-record)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/provenance-record)
 
 **Needs:** required relational-db · v10r's implementation uses vector-search
 

@@ -12,7 +12,7 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 
 **Capabilities:** mcp authorization · oauth authorization server · protected resource · per-user mcp quota · client registration · token revocation · connected applications
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=mcp-authorization)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/mcp-authorization)
 
 **Needs:** required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db
 

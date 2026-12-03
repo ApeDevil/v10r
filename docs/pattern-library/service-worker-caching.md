@@ -20,7 +20,7 @@ The custom service worker precaches only the icons and the offline page's own as
 
 **Capabilities:** service worker · offline fallback
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=service-worker-caching)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/service-worker-caching)
 
 **Needs:** required service-worker
 

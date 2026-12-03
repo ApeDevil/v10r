@@ -20,7 +20,7 @@ Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAg
 
 **Capabilities:** ag-ui · agent frontend events
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ag-ui-endpoint)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/ag-ui-endpoint)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

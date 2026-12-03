@@ -18,7 +18,7 @@ A latency budget stamped once at the edge, from which every downstream operation
 
 **Capabilities:** deadline propagation · timeout budget · cancellation · bounded request latency
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=deadline-propagation)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/deadline-propagation)
 
 **Needs:** v10r's implementation uses relational-db
 

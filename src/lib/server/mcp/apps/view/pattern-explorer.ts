@@ -11,7 +11,7 @@
  * (`pattern-library/pattern-explorer.ts`) and computes nothing about the graph itself.
  *
  * Its perspective tabs are the human explorer's five (`explorer-vocabulary.ts`): each tab asks the
- * same tool for `{ id, view }`, so the View, the route `/docs/pattern-library/explorer` and the tool
+ * same tool for `{ id, view }`, so the View, the route `/ontology/<id>` and the tool
  * text all read one projection.
  */
 

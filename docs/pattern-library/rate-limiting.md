@@ -20,7 +20,7 @@ A sliding-window rate limiter factory backed by Upstash Redis that produces per-
 
 **Capabilities:** sliding window · fail-closed · per-key limiter
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=rate-limiting)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/rate-limiting)
 
 **Needs:** required key-value-store
 

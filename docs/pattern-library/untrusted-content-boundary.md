@@ -18,7 +18,7 @@ Every AI tool declares where its result comes from and whether it can send data 
 
 **Capabilities:** prompt injection defense · lethal trifecta · tool result wrapping · exfiltration control · untrusted content
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=untrusted-content-boundary)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/untrusted-content-boundary)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

@@ -20,7 +20,7 @@ A pending service-worker update rides the next client-side navigation silently, 
 
 **Capabilities:** update prompt · service worker update
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pwa-update-flow)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/pwa-update-flow)
 
 **Needs:** required service-worker
 

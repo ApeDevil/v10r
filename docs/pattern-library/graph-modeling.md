@@ -20,7 +20,7 @@ Defines how entities and their relationships are represented as nodes and edges 
 
 **Capabilities:** graph modeling
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=graph-modeling)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/graph-modeling)
 
 **Needs:** required graph-db
 

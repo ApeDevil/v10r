@@ -20,7 +20,7 @@ Standardizes the anatomy (icon, title, description, action) for UI shown when th
 
 **Capabilities:** empty state ui
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=empty-states)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/empty-states)
 
 ## Docs
 

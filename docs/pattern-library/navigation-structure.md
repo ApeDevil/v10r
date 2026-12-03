@@ -20,7 +20,7 @@ Structures nav items as compound split buttons — a primary click zone that nav
 
 **Capabilities:** progressive disclosure · nav hierarchy
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=navigation-structure)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/navigation-structure)
 
 ## Docs
 

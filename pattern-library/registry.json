@@ -4970,7 +4970,16 @@
 				},
 				{
 					"path": "src/lib/server/patterns/explorer-view.ts",
-					"note": "The human explorer's URL-state view model (/docs/pattern-library/explorer)"
+					"note": "The human explorer's URL-state view model, read on /ontology and /ontology/<id>"
+				},
+				{
+					"path": "pattern-library/atlas-projection.ts",
+					"note": "The Atlas projection: every record and relationship once, for the Ontology Atlas's five perspectives"
+				},
+				{
+					"path": "src/lib/server/patterns/atlas",
+					"kind": "dir",
+					"note": "Atlas layouts (Strata, Wheel, Plate, Constellation) and the Atlas and Anatomy view models"
 				},
 				{
 					"path": "src/lib/server/patterns/shown-at.ts",
@@ -5068,12 +5077,30 @@
 					"id": "explorer-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/pattern-explorer.spec.ts",
-					"routes": ["/docs/pattern-library/explorer"],
+					"routes": ["/docs/pattern-library/explorer", "/ontology"],
 					"covers": [],
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium the explorer pages its finder (24, then all), searches and filters with counts that match the list, keeps the selection, search and filters across all five perspectives, lists composition constituents once, opens evidence checks, shows the planner's plan and puts the record before the finder on a phone without horizontal scroll."
+							"claim": "In Chromium the former explorer address redirects into the Ontology Atlas: without a record to /ontology with every record in the filed list, with a record to its anatomy at /ontology/<id>, keeping the Explorer perspective, the search and the filters. The Atlas's finder ranks a search and narrows by filter with counts that match the list. On a record's anatomy, changing the Explorer perspective keeps the record, the search and the filters; composition lists each constituent once and navigates between records; evidence shows maturity and health apart with every check inspectable; adoption shows the planner's plan; on a phone the specimen precedes the readings without horizontal scroll."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "atlas-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/ontology-atlas.spec.ts",
+					"routes": ["/ontology"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium the four stage perspectives of the Ontology Atlas (Strata, Wheel, Plate, Constellation) draw the same records and relationships; changing perspective moves each record and keeps the selection, the search and the filters; selecting a record lights its relationships, and Anatomy opens it and leads back; the relationship types drawn can be chosen; Anatomy without a record offers every record and the chosen perspective is remembered; a search states how many records match and links the best one; on a phone the Plate is the filed list without horizontal scroll."
+						},
+						{
+							"scope": "capability",
+							"claim": "In Chromium every record on the stage is reachable and selectable from the keyboard, the keyboard zooms and rests the stage, reduced motion removes the travel and the fade, and the selected record's card leaves the Wheel's ring uncovered."
 						}
 					],
 					"environments": ["browser"]

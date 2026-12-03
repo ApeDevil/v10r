@@ -12,7 +12,7 @@ A read walks outward from process memory to Redis to the origin. The policy decl
 
 **Capabilities:** caching · cache tiers · TTL · cache invalidation · cache scope
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=hierarchical-cache)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/hierarchical-cache)
 
 **Needs:** conditional key-value-store (when more than one instance serves and the shared tier is wanted; one process runs on the memory tier)
 

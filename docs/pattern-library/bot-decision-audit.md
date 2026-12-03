@@ -20,7 +20,7 @@ A shared Decision type and audit trail that lets the anti-abuse layers (captcha,
 
 **Capabilities:** decision aggregation · audit logging
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=bot-decision-audit)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/bot-decision-audit)
 
 ## Docs
 

@@ -20,7 +20,7 @@ A client-side Svelte state machine keeps Vely's conversation alive across page n
 
 **Capabilities:** persistent session · minimize state
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=chatbot-session)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/chatbot-session)
 
 **Needs:** required llm-provider · conditional relational-db (when conversations are kept beyond the page; via ai-surfaces)
 

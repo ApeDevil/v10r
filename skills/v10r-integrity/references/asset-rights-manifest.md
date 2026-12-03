@@ -12,7 +12,7 @@ Every third-party file the app ships carries one AssetRights record (author, SPD
 
 **Capabilities:** license metadata · attribution · spdx · asset inventory gate · credits page
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=asset-rights-manifest)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/asset-rights-manifest)
 
 ## Avoid when
 

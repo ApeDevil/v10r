@@ -18,7 +18,7 @@ One honest report from several unreliable upstreams: concurrent per-source deadl
 
 **Capabilities:** multi-source aggregation · per-source coverage · external api resilience · daily quota · manual fallback links
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=multi-source-aggregation)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/multi-source-aggregation)
 
 **Needs:** required external-api · conditional key-value-store (when breaker state must be shared across instances; or when daily per-source quotas and cached reports are shared across instances; or when more than one instance serves and the shared tier is wanted; one process runs on the memory tier), relational-db (when paid sources need stored, encrypted API credentials)
 

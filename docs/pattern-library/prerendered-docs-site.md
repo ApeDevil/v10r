@@ -20,7 +20,7 @@ A prerendered documentation site where each page both explains and demonstrates 
 
 **Capabilities:** prerendered docs · self-documenting pages
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=prerendered-docs-site)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/prerendered-docs-site)
 
 ## Docs
 

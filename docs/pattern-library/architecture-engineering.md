@@ -18,7 +18,7 @@ A deterministic decision discipline for where code runs, how parts talk, where d
 
 **Capabilities:** architecture decision records · architecture recommendation · architecture model · architecture static checks · architecture comparison · architecture evolution · workload profile
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=architecture-engineering)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/architecture-engineering)
 
 ## Avoid when
 

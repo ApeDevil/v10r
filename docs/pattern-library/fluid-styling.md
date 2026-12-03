@@ -20,7 +20,7 @@ A UnoCSS-driven mobile-first strategy combining clamp()-based fluid typography/s
 
 **Capabilities:** fluid typography · container queries
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=fluid-styling)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/fluid-styling)
 
 ## Docs
 

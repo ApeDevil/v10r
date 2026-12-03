@@ -20,7 +20,7 @@ Scripts and seed modules that populate a fresh database with baseline and sample
 
 **Capabilities:** seeding · bootstrap
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=database-bootstrap-seed)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/database-bootstrap-seed)
 
 **Needs:** required relational-db · conditional graph-db (when the project mirrors its catalogue into a graph store), llm-provider (when the seed also embeds documents for retrieval)
 

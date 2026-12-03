@@ -12,7 +12,7 @@ A derived output stores derivationKey(transform@version, inputs) beside itself a
 
 **Capabilities:** incremental recomputation · stale output detection · skip unchanged · input fingerprint · transform versioning · resumable bulk re-derive
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=derivation-key)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/derivation-key)
 
 **Needs:** conditional relational-db (when derived outputs live in a database (the key is stored beside them)) · v10r's implementation uses graph-db, llm-provider
 

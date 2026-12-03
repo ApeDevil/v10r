@@ -20,7 +20,7 @@ Serves the pattern registry and a separate demo-state service over HTTP through 
 
 **Capabilities:** hosted mcp · bearer auth · trust boundaries
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=hosted-mcp)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/hosted-mcp)
 
 **Needs:** required key-value-store (via rate-limiting) · v10r's implementation uses relational-db
 

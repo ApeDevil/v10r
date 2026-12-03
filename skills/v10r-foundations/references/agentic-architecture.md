@@ -12,7 +12,7 @@ How an application becomes AI-accessible, AI-interactive and AI-adaptive without
 
 **Capabilities:** agentic architecture · interoperability adapters · technology assessment matrix · risk by effect · protocol adoption decisions
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agentic-architecture)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/agentic-architecture)
 
 **Needs:** required llm-provider (via agent-actions, ai-surfaces, ai-tool-harness, deskbot-approval-gate, untrusted-content-boundary), relational-db (via deskbot-approval-gate, durable-step-execution, turn-trace) · conditional external-api (when the application serves a specialist agent or delegates to other agents over A2A; or when the assistant consumes tools from external MCP servers; via agent-to-agent, mcp-client), key-value-store (when the application serves its tools to MCP clients; via rate-limiting)
 

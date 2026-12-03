@@ -20,7 +20,7 @@ D3-powered network, tree, DAG, Sankey, and knowledge-graph layout components, re
 
 **Capabilities:** force-directed layout · tree/dag layout · sankey flow
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=node-graph-layout)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/node-graph-layout)
 
 ## Docs
 

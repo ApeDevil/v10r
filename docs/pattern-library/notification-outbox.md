@@ -20,7 +20,7 @@ sendNotification() writes an in-app record, evaluates the settings matrix per ch
 
 **Capabilities:** notification routing · outbox pattern · delivery log
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=notification-outbox)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/notification-outbox)
 
 **Needs:** required relational-db · conditional email-delivery (when the email channel is enabled; via notification-channels), external-api (when chat channels are enabled (Telegram bot API, Discord); via notification-channels), scheduler (when the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)) · optional key-value-store (via notification-stream)
 

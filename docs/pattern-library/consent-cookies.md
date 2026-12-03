@@ -20,7 +20,7 @@ Client-side consent state and a consent banner component that gate any cookie or
 
 **Capabilities:** consent state · cookie gating
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=consent-cookies)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/consent-cookies)
 
 ## Docs
 

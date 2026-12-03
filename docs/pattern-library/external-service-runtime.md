@@ -18,7 +18,7 @@ A separately deployed service — reference: the Rust/Axum runtime lab, an order
 
 **Capabilities:** external service · separately deployed backend · service boundary · api contract · openapi type generation · server-to-server authentication · container deployment
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=external-service-runtime)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/external-service-runtime)
 
 **Needs:** required container-host · conditional key-value-store (when breaker state must be shared across instances; via resilience-policy)
 

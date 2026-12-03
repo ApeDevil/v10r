@@ -20,7 +20,7 @@ Phone chrome for the dock workspace: a scrollable top tab strip of open panel in
 
 **Capabilities:** mobile workspace chrome · bottom sheet menus · soft keyboard handling
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=desk-mobile-chrome)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/desk-mobile-chrome)
 
 **Needs:** required relational-db (via desk-workspace)
 

@@ -18,7 +18,7 @@ Supplier Excel/CSV product exports become a target's import sheet without the mo
 
 **Capabilities:** pim · product data · excel transformation · data cleansing · agent workflow · target schema validation
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pim-sheet-transform)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/pim-sheet-transform)
 
 **Needs:** required llm-provider
 

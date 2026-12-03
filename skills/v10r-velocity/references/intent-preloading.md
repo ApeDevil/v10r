@@ -12,7 +12,7 @@ A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, 
 
 **Capabilities:** preloading · prefetch · speculative navigation · idle-time preloading
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=intent-preloading)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/intent-preloading)
 
 ## Avoid when
 

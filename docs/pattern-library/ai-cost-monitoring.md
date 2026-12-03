@@ -20,7 +20,7 @@ Chat and image telemetry are merged into one admin table that derives a referenc
 
 **Capabilities:** cost monitoring · usage telemetry
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=ai-cost-monitoring)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/ai-cost-monitoring)
 
 ## Docs
 

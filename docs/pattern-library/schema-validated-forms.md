@@ -20,7 +20,7 @@ The default form stack: one schema per form (Valibot) validated on the server an
 
 **Capabilities:** form validation · progressive enhancement · confirm submit · reset after submit · edit forms
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=schema-validated-forms)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/schema-validated-forms)
 
 ## Docs
 

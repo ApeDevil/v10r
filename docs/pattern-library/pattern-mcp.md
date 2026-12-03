@@ -20,7 +20,7 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 **Capabilities:** pattern registry · agent tooling · pattern registry mcp server
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=pattern-mcp)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/pattern-mcp)
 
 ## Docs
 

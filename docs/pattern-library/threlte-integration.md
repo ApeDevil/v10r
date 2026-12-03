@@ -20,7 +20,7 @@ Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D 
 
 **Capabilities:** declarative three.js scenes · ssr-off subtree · model config registry · gltf loading
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=threlte-integration)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/threlte-integration)
 
 ## Docs
 

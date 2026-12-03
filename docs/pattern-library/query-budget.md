@@ -18,7 +18,7 @@ Database round trips counted per request by the driver's own logger, and per ope
 
 **Capabilities:** query budget · N+1 detection · round-trip counting · EXPLAIN · index verification
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=query-budget)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/query-budget)
 
 **Needs:** required relational-db
 

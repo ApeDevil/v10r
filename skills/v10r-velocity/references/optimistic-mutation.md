@@ -12,7 +12,7 @@ The confirmed value and the pending intents are stored separately and the UI rea
 
 **Capabilities:** optimistic UI · instant interaction · rollback · idempotency · perceived latency
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=optimistic-mutation)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/optimistic-mutation)
 
 ## Avoid when
 

@@ -20,7 +20,7 @@ Splits each domain's database access into separate queries.ts (reads) and mutati
 
 **Capabilities:** code organization
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=queries-mutations-split)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/queries-mutations-split)
 
 **Needs:** required relational-db · v10r's implementation uses vector-search
 

@@ -18,7 +18,7 @@ Consume external MCP servers with the official TypeScript client: an SSRF-guarde
 
 **Capabilities:** mcp client · external tool consumption · tool drift detection · ssrf guard · untrusted tool annotations
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=mcp-client)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/mcp-client)
 
 **Needs:** required external-api, llm-provider, relational-db
 

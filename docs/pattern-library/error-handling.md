@@ -20,7 +20,7 @@ Classifies errors into expected, unexpected, form, and API categories, each hand
 
 **Capabilities:** error classification · error handling
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=error-handling)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/error-handling)
 
 ## Docs
 

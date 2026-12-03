@@ -12,7 +12,7 @@ Reusable 3D products with typed connection ports join into an editable assembly:
 
 **Capabilities:** product configurator · connectable 3d parts · port compatibility rules · pipe and cable routing · assembly editor · deterministic document model
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=product-connection-engine)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/product-connection-engine)
 
 ## Avoid when
 

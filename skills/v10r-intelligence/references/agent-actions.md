@@ -12,7 +12,7 @@ Every action the assistant may take is one tool-catalogue entry with a risk (wha
 
 **Capabilities:** agent actions · client-side tools · frontend tool execution · cross-surface agent turn · ui automation by registered actions · action discovery · dynamic tool availability · execution confirmation
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=agent-actions)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/agent-actions)
 
 **Needs:** required llm-provider, relational-db (via deskbot-approval-gate, durable-step-execution)
 

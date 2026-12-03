@@ -18,7 +18,7 @@ A structured, validated request becomes a checked 3D asset through the asset pro
 
 **Capabilities:** asset provenance · ai tool for 3d · compute job isolation
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=asset-production-pipeline)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/asset-production-pipeline)
 
 **Needs:** required key-value-store (via rate-limiting), relational-db (via provenance-record)
 

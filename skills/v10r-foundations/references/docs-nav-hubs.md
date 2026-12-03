@@ -12,7 +12,7 @@ An AI-optimized docs tree where every directory's README.md is a navigation hub 
 
 **Capabilities:** docs navigation · ai-readable docs · documentation structure · docs index
 
-[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/docs/pattern-library/explorer?id=docs-nav-hubs)
+[Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/docs-nav-hubs)
 
 ## Avoid when
 

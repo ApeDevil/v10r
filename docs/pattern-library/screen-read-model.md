@@ -20,7 +20,7 @@ Frequently-read views are served from a purpose-built projection instead of rebu
 
 **Capabilities:** read model · projection · denormalization · dashboard performance
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=screen-read-model)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/screen-read-model)
 
 **Needs:** required relational-db
 

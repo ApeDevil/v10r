@@ -20,7 +20,7 @@ Web push uses one Declarative Web Push JSON payload carrying no PII (brand title
 
 **Capabilities:** web push · declarative push
 
-[Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=web-push)
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/web-push)
 
 **Needs:** required relational-db, service-worker · v10r's implementation uses email-delivery
 
