@@ -1123,20 +1123,33 @@ async function docs() {
 }
 
 async function corpusChecks(section: string) {
-	const c = one<{ live: number; pages: number; dupPath: number; dupKey: number; nullKey: number; staleChunks: number }>(
+	const c = one<{
+		live: number;
+		pages: number;
+		dupPath: number;
+		dupKey: number;
+		nullKey: number;
+		staleChunks: number;
+		olderTombstones: number;
+	}>(
 		`SELECT count(*)::int AS live,
 		        count(*) FILTER (WHERE source_uri LIKE '/docs/pattern-library/%')::int AS pages,
 		        (SELECT count(*)::int FROM (SELECT source_uri FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL GROUP BY 1 HAVING count(*) > 1) x) AS "dupPath",
 		        (SELECT count(*)::int FROM (SELECT resource_key FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL GROUP BY 1 HAVING count(*) > 1) x) AS "dupKey",
 		        count(*) FILTER (WHERE derivation_key IS NULL)::int AS "nullKey",
-		        (SELECT count(*)::int FROM retrieval.chunk c JOIN retrieval.document d ON d.id = c.document_id WHERE d.source = 'docs' AND d.deleted_at IS NOT NULL) AS "staleChunks"
+		        (SELECT count(*)::int FROM retrieval.chunk c JOIN retrieval.document d ON d.id = c.document_id WHERE d.source = 'docs' AND d.deleted_at >= ${lit(DOCS_REGEN_START)}) AS "staleChunks",
+		        (SELECT count(*)::int FROM retrieval.chunk c JOIN retrieval.document d ON d.id = c.document_id WHERE d.source = 'docs' AND d.deleted_at < ${lit(DOCS_REGEN_START)}) AS "olderTombstones"
 		 FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL`,
 	);
 	check(section, 'live docs corpus', c.live, DOCS_PLAN.live);
 	check(section, 'live generated pattern pages', c.pages, 0);
 	check(section, 'duplicate live representations (path / resource key)', [c.dupPath, c.dupKey], [0, 0]);
 	check(section, 'live docs without a derivation key', c.nullKey, 0);
-	check(section, 'chunks left on retired docs', c.staleChunks, 0);
+	check(section, 'chunks left on docs this regeneration retired', c.staleChunks, 0);
+	// Tombstones an older ingest (2026-11-26) retired without dropping chunks: excluded from
+	// retrieval (deleted_at), hard-deleted with their chunks by retrieval-retention (7-day trash)
+	// once the scheduled writers resume.
+	note(section, `chunks on older tombstones, purged by retrieval-retention when writers resume: ${c.olderTombstones}`);
 	// The corpus map's key equals the key of the documents that actually contribute (R-8, P-22).
 	const { derivationKey } = await import('../../../src/lib/server/db/content-hash.ts');
 	const contrib = rows<{ k: string }>(
