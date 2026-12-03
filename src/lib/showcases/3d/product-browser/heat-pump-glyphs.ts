@@ -1,0 +1,358 @@
+/**
+ * The heat pump glyph family for `/showcases/3d/product-browser`: illustrative and
+ * manufacturer-neutral. Each glyph says one thing a sibling does not, with shape first and
+ * tone second.
+ *
+ * The visual vocabulary, used the same way in every glyph:
+ * - **water circuit** — round pipes, always a pair, flow above return;
+ * - **brine circuit** — thinner round pipes that close into a loop;
+ * - **refrigerant** — thin square twin lines between units; a square **ring** on top of a
+ *   housing says the whole refrigerant circuit is inside it;
+ * - **air** — square ducts and a row of thin bars in front of a fan;
+ * - **outdoors** — a ground slab; **indoors** — a floor slab behind a low wall (a building cut
+ *   open, so the wall never hides what stands behind it).
+ *
+ * Sources for the distinctions drawn here are listed in docs/blueprint/3d/product-browser.md.
+ * Nothing here sizes, rates or certifies a product.
+ */
+import {
+	box,
+	cylinder,
+	feature,
+	type GlyphDefinition,
+	type GlyphFeature,
+	type GlyphTone,
+} from '#lib/glyphs/glyph-definition.ts';
+
+const PIPE = 0.07;
+const BRINE_PIPE = 0.05;
+const LINE = 0.03;
+
+/** A horizontal pipe pair leaving a housing face at `x`, towards +x (`reach` > 0) or −x. */
+function pipePair(
+	ids: [string, string],
+	roles: [string, string],
+	tones: [GlyphTone, GlyphTone],
+	x: number,
+	reach: number,
+	heights: [number, number],
+	diameter = PIPE,
+): GlyphFeature[] {
+	return [0, 1].map((index) =>
+		feature(ids[index], roles[index], [
+			cylinder('pipe', 'x', diameter, Math.abs(reach), [x + reach / 2, heights[index], 0], tones[index]),
+		]),
+	);
+}
+
+const heatingPipes = (x: number, heights: [number, number], reach = 0.16) =>
+	pipePair(
+		['heating-flow', 'heating-return'],
+		['heating flow', 'heating return'],
+		['heating-flow', 'heating-return'],
+		x,
+		reach,
+		heights,
+	);
+
+/** Twin square refrigerant lines leaving a housing face at `x`. */
+const refrigerantLines = (x: number, reach: number, heights: [number, number]): GlyphFeature =>
+	feature('refrigerant-lines', 'refrigerant lines', [
+		box('liquid', [Math.abs(reach), LINE, LINE], [x + reach / 2, heights[0], 0.03], 'refrigerant'),
+		box('gas', [Math.abs(reach), LINE, LINE], [x + reach / 2, heights[1], -0.03], 'refrigerant'),
+	]);
+
+/** A closed square ring lying on a housing top at height `top`: the refrigerant circuit stays in here. */
+const refrigerantRing = (top: number, x = 0): GlyphFeature =>
+	feature('refrigerant-circuit', 'enclosed refrigerant circuit', [
+		box('front', [0.2, LINE, LINE], [x, top + LINE / 2, 0.07], 'refrigerant'),
+		box('back', [0.2, LINE, LINE], [x, top + LINE / 2, -0.07], 'refrigerant'),
+		box('left', [LINE, LINE, 0.11], [x - 0.085, top + LINE / 2, 0], 'refrigerant'),
+		box('right', [LINE, LINE, 0.11], [x + 0.085, top + LINE / 2, 0], 'refrigerant'),
+	]);
+
+const control = (x: number, y: number, front: number): GlyphFeature =>
+	feature('control', 'control panel', [box('panel', [0.12, 0.07, 0.02], [x, y, front + 0.01], 'trim')]);
+
+// ── The generic heat pump and its four heat sources ──────────────────────────────────────────
+
+const heatPump: GlyphDefinition = {
+	id: 'heat-pump',
+	level: 'G1',
+	intent: 'A heat pump with no heat source implied: a housing, a control and the heating water pair.',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.5, 0.5, 0.32], [0, 0, 0], 'casing')]),
+		...heatingPipes(0.25, [0.1, -0.08]),
+		control(-0.1, 0.14, 0.16),
+	],
+};
+
+const airSource: GlyphDefinition = {
+	id: 'air-source',
+	level: 'G2',
+	from: 'heat-pump',
+	intent: 'Ambient air is the source: a fan in the housing front and a stream of air in front of it.',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.6, 0.46, 0.3], [0, 0, 0], 'casing')]),
+		...heatingPipes(0.3, [0.1, -0.08]),
+		control(0.2, 0.14, 0.15),
+		feature('fan', 'fan', [
+			cylinder('ring', 'z', 0.32, 0.03, [-0.08, -0.02, 0.165], 'trim'),
+			cylinder('hub', 'z', 0.1, 0.03, [-0.08, -0.02, 0.195], 'casing'),
+		]),
+		feature('airflow', 'ambient airflow', [
+			box('stream-1', [0.06, 0.012, 0.2], [-0.2, -0.02, 0.33], 'air'),
+			box('stream-2', [0.06, 0.012, 0.2], [-0.08, -0.02, 0.33], 'air'),
+			box('stream-3', [0.06, 0.012, 0.2], [0.04, -0.02, 0.33], 'air'),
+		]),
+	],
+};
+
+/** The indoor unit the ground and water sources share: it stands on the ground slab. */
+const groundStandingUnit: GlyphFeature[] = [
+	feature('housing', 'housing', [box('shell', [0.34, 0.42, 0.3], [0.12, 0.23, 0], 'casing')]),
+	...heatingPipes(0.29, [0.34, 0.2]),
+	control(0.1, 0.36, 0.15),
+	feature('ground', 'ground', [box('slab', [0.96, 0.04, 0.6], [0, 0, 0], 'ground')]),
+];
+
+/** Where the source-side pipes enter the ground, and the plane they run in. */
+const SOURCE_X: [number, number] = [-0.36, -0.12];
+const SOURCE_Z = 0.12;
+
+/**
+ * Source-side pipes from the housing's left face out and down into the ground: the supply runs
+ * high and far, the return low and near, so neither crosses the other.
+ */
+const sourceRisers = (tone: GlyphTone): GlyphFeature[] => [
+	feature('source-supply', 'source supply', [
+		cylinder('run', 'x', BRINE_PIPE, 0.335, [-0.2175, 0.2, SOURCE_Z], tone),
+		cylinder('drop', 'y', BRINE_PIPE, 0.155, [SOURCE_X[0], 0.0975, SOURCE_Z], tone),
+	]),
+	feature('source-return', 'source return', [
+		cylinder('run', 'x', BRINE_PIPE, 0.095, [-0.0975, 0.1, SOURCE_Z], tone),
+		cylinder('drop', 'y', BRINE_PIPE, 0.055, [SOURCE_X[1], 0.0475, SOURCE_Z], tone),
+	]),
+];
+
+const groundSource: GlyphDefinition = {
+	id: 'ground-source',
+	level: 'G2',
+	from: 'heat-pump',
+	intent: 'The ground is the source: a closed brine loop runs down into it and back.',
+	features: [
+		...groundStandingUnit,
+		...sourceRisers('brine'),
+		feature('ground-loop', 'closed brine loop in the ground', [
+			cylinder('down', 'y', BRINE_PIPE, 0.26, [SOURCE_X[0], -0.15, SOURCE_Z], 'brine'),
+			cylinder('up', 'y', BRINE_PIPE, 0.26, [SOURCE_X[1], -0.15, SOURCE_Z], 'brine'),
+			box('turn', [0.29, BRINE_PIPE, BRINE_PIPE], [-0.24, -0.305, SOURCE_Z], 'brine'),
+		]),
+	],
+};
+
+const groundwaterSource: GlyphDefinition = {
+	id: 'groundwater-source',
+	level: 'G2',
+	from: 'heat-pump',
+	intent: 'Groundwater is the source: one well draws it up, a second well returns it.',
+	features: [
+		...groundStandingUnit,
+		...sourceRisers('groundwater'),
+		feature('wells', 'extraction well and return well', [
+			cylinder('extraction', 'y', 0.12, 0.28, [SOURCE_X[0], -0.16, SOURCE_Z], 'trim'),
+			cylinder('return', 'y', 0.12, 0.28, [SOURCE_X[1], -0.16, SOURCE_Z], 'trim'),
+		]),
+		feature('groundwater', 'groundwater', [box('layer', [0.96, 0.05, 0.6], [0, -0.325, 0], 'groundwater')]),
+	],
+};
+
+const flexibleSource: GlyphDefinition = {
+	id: 'flexible-source',
+	level: 'G2',
+	from: 'heat-pump',
+	intent: 'The source is left open: a source-side pipe pair ends in the air, ready for a ground, water or air module.',
+	features: pipePair(
+		['source-supply', 'source-return'],
+		['open source supply', 'open source return'],
+		['brine', 'brine'],
+		-0.25,
+		-0.2,
+		[0.1, -0.08],
+		BRINE_PIPE,
+	),
+};
+
+// ── Units of an air-to-water system ──────────────────────────────────────────────────────────
+
+const monoblocOutdoorUnit: GlyphDefinition = {
+	id: 'monobloc-outdoor-unit',
+	level: 'G2',
+	from: 'air-source',
+	intent: 'An outdoor unit that holds the whole refrigerant circuit: only heating water leaves it.',
+	features: [refrigerantRing(0.23, -0.05)],
+};
+
+const splitOutdoorUnit: GlyphDefinition = {
+	id: 'split-outdoor-unit',
+	level: 'G2',
+	from: 'air-source',
+	intent: 'An outdoor unit that holds half the refrigerant circuit: refrigerant lines leave it, not water.',
+	without: ['heating-flow', 'heating-return'],
+	features: [refrigerantLines(0.3, 0.16, [0.1, -0.08])],
+};
+
+/** Heights at which pipes cross the building wall, in a unit's own cell (see `throughWall`). */
+const INDOOR_INLET: [number, number] = [0.02, -0.16];
+
+const hydraulicIndoorUnit: GlyphDefinition = {
+	id: 'hydraulic-indoor-unit',
+	level: 'G2',
+	// Reuses the generic heat pump's structure; it is not classified as a heat pump.
+	from: 'heat-pump',
+	intent: 'An indoor unit with no refrigerant: water arrives from outdoors and leaves as heating water.',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.3, 0.62, 0.3], [0, 0, 0], 'casing')]),
+		...heatingPipes(0.15, [0.2, 0.06]),
+		control(0, 0.2, 0.15),
+		...pipePair(
+			['water-inlet', 'water-outlet'],
+			['water from the outdoor unit', 'water to the outdoor unit'],
+			['heating-flow', 'heating-return'],
+			-0.15,
+			-0.31,
+			INDOOR_INLET,
+		),
+	],
+};
+
+const splitIndoorUnit: GlyphDefinition = {
+	id: 'split-indoor-unit',
+	level: 'G2',
+	from: 'hydraulic-indoor-unit',
+	intent:
+		'An indoor unit that holds the other half of the refrigerant circuit: refrigerant lines arrive, heating water leaves.',
+	without: ['water-inlet', 'water-outlet'],
+	features: [refrigerantLines(-0.15, -0.31, INDOOR_INLET)],
+};
+
+const indoorMonoblocUnit: GlyphDefinition = {
+	id: 'indoor-monobloc-unit',
+	level: 'G2',
+	from: 'heat-pump',
+	intent: 'An indoor unit that holds the whole refrigerant circuit: air reaches it through two ducts.',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.34, 0.56, 0.3], [0.02, -0.03, 0], 'casing')]),
+		...heatingPipes(0.19, [0.12, -0.02]),
+		control(0.02, 0.14, 0.15),
+		refrigerantRing(0.25, 0.02),
+		feature('air-ducts', 'air intake and exhaust ducts', [
+			box('intake', [0.31, 0.11, 0.11], [-0.305, 0.03, 0.08], 'air'),
+			box('exhaust', [0.31, 0.11, 0.11], [-0.305, 0.03, -0.08], 'air'),
+		]),
+	],
+};
+
+const applianceInterface: GlyphDefinition = {
+	id: 'appliance-interface',
+	level: 'G1',
+	intent: 'A wall-mounted control component: a flat box with a display and a control cable.',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.3, 0.4, 0.1], [0, 0.05, 0], 'casing')]),
+		feature('control', 'display', [box('panel', [0.16, 0.1, 0.02], [0, 0.12, 0.06], 'trim')]),
+		feature('control-cable', 'control cable', [box('cable', [LINE, 0.3, LINE], [0, -0.3, 0], 'trim')]),
+	],
+};
+
+// ── Systems: units placed in a building cut open ─────────────────────────────────────────────
+
+const GROUND_LEVEL = -0.2;
+/** Members are drawn at half size; a unit of height `h` stands on the ground at this `y`. */
+const MEMBER_SCALE = 0.5;
+const standing = (height: number) => GROUND_LEVEL + (height * MEMBER_SCALE) / 2;
+
+const buildingSection: GlyphDefinition = {
+	id: 'building-section',
+	level: 'G1',
+	intent: 'Outdoors and indoors side by side: a ground slab, a low wall cut open, a floor slab.',
+	features: [
+		feature('ground', 'ground outdoors', [box('slab', [0.46, 0.04, 0.7], [-0.27, GROUND_LEVEL - 0.02, 0], 'ground')]),
+		feature('wall', 'building wall', [box('section', [0.08, 0.26, 0.7], [0, GROUND_LEVEL + 0.09, 0], 'wall')]),
+		feature('floor', 'floor indoors', [box('slab', [0.46, 0.04, 0.7], [0.27, GROUND_LEVEL - 0.02, 0], 'floor')]),
+	],
+};
+
+/** Pipe stubs continuing indoors where an outdoor unit's pipes reach the wall, at the unit's own heights. */
+const throughWall = (heights: [number, number], originY: number) =>
+	heights.map((height) => originY + height * MEMBER_SCALE) as [number, number];
+
+const outdoorMonobloc: GlyphDefinition = {
+	id: 'outdoor-monobloc',
+	level: 'G3',
+	from: 'building-section',
+	intent: 'A monobloc outdoors: the refrigerant stays in the outdoor unit and only water pipes enter the building.',
+	members: [{ id: 'outdoor', glyph: 'monobloc-outdoor-unit', at: [-0.27, standing(0.46), 0], scale: MEMBER_SCALE }],
+	features: pipePair(
+		['indoor-flow', 'indoor-return'],
+		['water pipe into the building', 'water pipe out of the building'],
+		['heating-flow', 'heating-return'],
+		0.04,
+		0.1,
+		throughWall([0.1, -0.08], standing(0.46)),
+		PIPE * MEMBER_SCALE,
+	),
+};
+
+const monoblocWithIndoorUnit: GlyphDefinition = {
+	id: 'monobloc-with-indoor-unit',
+	level: 'G3',
+	from: 'outdoor-monobloc',
+	intent: 'A monobloc outdoors with a hydraulic unit indoors: water pipes join the two through the wall.',
+	without: ['indoor-flow', 'indoor-return'],
+	members: [{ id: 'indoor', glyph: 'hydraulic-indoor-unit', at: [0.27, standing(0.62), 0], scale: MEMBER_SCALE }],
+};
+
+const splitSystem: GlyphDefinition = {
+	id: 'split-system',
+	level: 'G3',
+	from: 'building-section',
+	intent: 'A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.',
+	members: [
+		{ id: 'outdoor', glyph: 'split-outdoor-unit', at: [-0.27, standing(0.46), 0], scale: MEMBER_SCALE },
+		{ id: 'indoor', glyph: 'split-indoor-unit', at: [0.27, standing(0.62), 0], scale: MEMBER_SCALE },
+	],
+};
+
+const indoorMonobloc: GlyphDefinition = {
+	id: 'indoor-monobloc',
+	level: 'G3',
+	from: 'building-section',
+	intent: 'A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.',
+	members: [{ id: 'indoor', glyph: 'indoor-monobloc-unit', at: [0.27, standing(0.62), 0], scale: MEMBER_SCALE }],
+	features: [
+		feature('outdoor-air', 'air openings outdoors', [
+			box('intake', [0.06, 0.055, 0.055], [-0.07, standing(0.62) + 0.015, 0.04], 'air'),
+			box('exhaust', [0.06, 0.055, 0.055], [-0.07, standing(0.62) + 0.015, -0.04], 'air'),
+		]),
+	],
+};
+
+/** Every glyph of the family, in the order the specimen sheet lists them. */
+export const HEAT_PUMP_GLYPHS: readonly GlyphDefinition[] = [
+	heatPump,
+	airSource,
+	groundSource,
+	groundwaterSource,
+	flexibleSource,
+	monoblocOutdoorUnit,
+	splitOutdoorUnit,
+	hydraulicIndoorUnit,
+	splitIndoorUnit,
+	indoorMonoblocUnit,
+	applianceInterface,
+	buildingSection,
+	outdoorMonobloc,
+	monoblocWithIndoorUnit,
+	splitSystem,
+	indoorMonobloc,
+];

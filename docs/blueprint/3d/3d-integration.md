@@ -26,6 +26,8 @@ How v10r wires Threlte into SvelteKit. For Three.js / Threlte basics (scene grap
 
 Threlte is the single approach. Do not mix imperative Three.js (`new THREE.Scene()` in `onMount`) with `<Canvas>` in the same scene — pick one, and here it is always Threlte.
 
+One stated exception: the glyph canvas (`#lib/components/3d/glyphs/GlyphCanvas.svelte`) uses three directly. It is not a scene but one buffer drawn by one call; both variants were built and measured, see [product-browser.md](product-browser.md#two-render-backends).
+
 ## Route Structure
 
 3D showcases live under the public locale group:

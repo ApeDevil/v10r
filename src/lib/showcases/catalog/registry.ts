@@ -321,6 +321,11 @@ export const showcases: ShowcaseCard[] = [
 				href: '/showcases/3d/mcp',
 				docs: [{ href: '/docs/blueprint/3d/parametric-modeling', label: 'Parametric Modeling' }],
 			},
+			{
+				label: m.showcase_3d_product_browser_tab,
+				href: '/showcases/3d/product-browser/glyphs',
+				docs: [{ href: '/docs/blueprint/3d/product-browser', label: '3D Product Browser' }],
+			},
 		],
 	},
 	{

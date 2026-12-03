@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { box, cylinder, feature, type GlyphDefinition } from './glyph-definition.ts';
+import { validateGlyphs } from './glyph-validation.ts';
+
+const sound: GlyphDefinition = {
+	id: 'sound',
+	level: 'G1',
+	intent: 'a housing with a pipe touching it',
+	features: [
+		feature('housing', 'housing', [box('shell', [0.4, 0.4, 0.4], [0, 0, 0], 'casing')]),
+		feature('pipe', 'pipe', [cylinder('stub', 'x', 0.06, 0.1, [0.25, 0, 0], 'heating-flow')]),
+	],
+};
+const codes = (definitions: GlyphDefinition[]) => validateGlyphs(definitions).map((diagnostic) => diagnostic.code);
+const withSolids = (...solids: Parameters<typeof feature>[2]): GlyphDefinition => ({
+	...sound,
+	features: [feature('housing', 'housing', solids)],
+});
+
+describe('validateGlyphs', () => {
+	it('accepts solids that touch', () => {
+		expect(validateGlyphs([sound])).toEqual([]);
+	});
+
+	it.each([
+		['invalid-id', [{ ...sound, id: 'Not Kebab' }]],
+		['duplicate-id', [sound, sound]],
+		['missing-reference', [{ ...sound, from: 'nowhere' }]],
+		['missing-reference', [{ ...sound, without: ['nothing-inherited'] }]],
+		['missing-reference', [{ ...sound, members: [{ id: 'unit', glyph: 'nowhere', at: [0, 0, 0] }] }]],
+		[
+			'cyclic-reference',
+			[
+				{ ...sound, from: 'other' },
+				{ ...sound, id: 'other', from: 'sound' },
+			],
+		],
+		['cyclic-reference', [{ ...sound, features: [], members: [{ id: 'self', glyph: 'sound', at: [0, 0, 0] }] }]],
+		['invalid-dimension', [withSolids(box('shell', [0.4, 0, 0.4], [0, 0, 0], 'casing'))]],
+		['invalid-dimension', [withSolids(box('shell', [0.4, Number.NaN, 0.4], [0, 0, 0], 'casing'))]],
+		['outside-cell', [withSolids(box('shell', [0.4, 0.4, 0.4], [0.4, 0, 0], 'casing'))]],
+		['outside-frame', [withSolids(box('shell', [0.2, 0.2, 0.2], [0.4, -0.4, 0.4], 'casing'))]],
+		[
+			'solids-intersect',
+			[
+				withSolids(
+					box('shell', [0.4, 0.4, 0.4], [0, 0, 0], 'casing'),
+					box('inner', [0.2, 0.2, 0.2], [0.15, 0, 0], 'trim'),
+				),
+			],
+		],
+		[
+			'over-budget',
+			[
+				withSolids(
+					...Array.from({ length: 13 }, (_, index) =>
+						box(`b${index}`, [0.04, 0.04, 0.04], [-0.4 + index * 0.06, 0, 0], 'trim'),
+					),
+				),
+			],
+		],
+	] as [string, GlyphDefinition[]][])('reports %s', (code, definitions) => {
+		expect(codes(definitions)).toContain(code);
+	});
+
+	it('reports in a stable order', () => {
+		const broken = [
+			{ ...sound, id: 'b', from: 'nowhere' },
+			{ ...sound, id: 'a', from: 'nowhere' },
+		];
+		expect(validateGlyphs(broken)).toEqual(validateGlyphs([...broken].reverse()));
+	});
+});

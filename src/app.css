@@ -236,6 +236,24 @@
 	--scene-trim: oklch(0.97 0.004 95);
 	--scene-window: oklch(0.93 0.045 225);
 
+	/* Functional glyphs (#lib/glyphs): what a glyph's tone roles are drawn in. The same in every
+	   theme, like the scene finishes: a glyph is an object, and its two stages are fixed so a
+	   light and a dark preview can stand side by side. A face is its tone mixed towards the shade. */
+	--glyph-casing: oklch(0.9 0.006 250);
+	--glyph-trim: oklch(0.38 0.02 255);
+	--glyph-heating-flow: oklch(0.66 0.17 45);
+	--glyph-heating-return: oklch(0.6 0.14 250);
+	--glyph-refrigerant: oklch(0.7 0.16 150);
+	--glyph-brine: oklch(0.58 0.15 310);
+	--glyph-air: oklch(0.87 0.06 215);
+	--glyph-ground: oklch(0.56 0.06 70);
+	--glyph-groundwater: oklch(0.72 0.11 235);
+	--glyph-wall: oklch(0.82 0.02 80);
+	--glyph-floor: oklch(0.7 0.035 60);
+	--glyph-shade: oklch(0.2 0.02 260);
+	--glyph-stage-light: oklch(0.98 0.003 250);
+	--glyph-stage-dark: oklch(0.21 0.012 260);
+
 	/* Scrollbar */
 	scrollbar-width: thin;
 	scrollbar-color: var(--color-border) transparent;
