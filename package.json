@@ -57,6 +57,7 @@
 		"content:push": "bun run scripts/content/push.ts",
 		"content:check": "bun run scripts/content/check.ts --offline",
 		"content:check:db": "bun run scripts/content/check.ts",
+		"validate:deploy": "bun run check && biome ci . && bun run test && bun run test:mcp",
 		"validate:build": "NODE_ENV=production bun run build && NODE_ENV=production bun run scripts/perf/snapshot.ts --check",
 		"perf:snapshot": "NODE_ENV=production bun run build && NODE_ENV=production bun run scripts/perf/snapshot.ts",
 		"quality:opacity": "bun run scripts/quality/no-token-opacity.ts",

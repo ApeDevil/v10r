@@ -6,7 +6,7 @@
 # a push to main deploys nothing. Elsewhere it is the twin of the deploy leg inside
 # `vr sl`: the retry path when an upload fails, and a redeploy without a new commit.
 #
-# Order: lockfile install → gate (bun run validate) → production build → upload.
+# Order: lockfile install → gate (validate:deploy, else validate) → production build → upload.
 # Any failure stops before the upload, so production stays on the previous deploy.
 #
 # Production must equal a pushed main commit, so HEAD has to match origin/main.
@@ -74,8 +74,7 @@ fi
 # node_modules volume last held; run_build_prebuilt installs again (a no-op then).
 info "Install: bun install --frozen-lockfile"
 container_run bun install --frozen-lockfile
-info "Gate: bun run validate"
-run_validate || die "Gate failed on ${head_sha:0:9} — nothing built or uploaded; production unchanged."
+run_deploy_gate || die "Gate failed on ${head_sha:0:9} — nothing built or uploaded; production unchanged."
 
 info "Build: bun run build (prebuilt output for deploy)"
 run_build_prebuilt
