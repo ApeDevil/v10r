@@ -73,12 +73,13 @@ export const GLOBAL_WAKE_RATE_LIMIT_PREFIX = 'rl:external-service:wake:all';
 export const GLOBAL_WAKE_RATE_LIMIT_MAX = 10;
 
 /**
- * Every lab bucket refuses when its store is slow or unavailable. They all read one store, so
- * a slow store slows every bucket at once: letting one bucket open would only delay the
- * refusal of the next. And these buckets are the only cap on the lab's outbound calls — so on
- * the free host's monthly instance-hours, which anyone could otherwise spend for us. A demo
- * that refuses while its store is unwell loses nothing that matters; one that runs unbounded
- * can exhaust the host for the month. (The visitor then reads "rate limited" — imprecise,
- * and the honest short answer.)
+ * Every lab bucket refuses when its store is SLOW. They all read one store, so a slow store
+ * slows every bucket at once: letting one bucket open would only delay the refusal of the
+ * next. And these buckets are the only cap on the lab's outbound calls — so on the free
+ * host's monthly instance-hours, which anyone could otherwise spend for us.
+ *
+ * When the store is UNAVAILABLE (out of quota, unreachable) they count in process memory
+ * instead: the same caps per instance still bound the host's hours, and the lab keeps
+ * working rather than reading "rate limited" for the rest of the month.
  */
-export const LAB_LIMITER_POLICY = { onTimeout: 'closed', onError: 'closed' } as const satisfies LimiterOptions;
+export const LAB_LIMITER_POLICY = { onTimeout: 'closed', onError: 'local' } as const satisfies LimiterOptions;

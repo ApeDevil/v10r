@@ -1,8 +1,8 @@
 /**
- * The rate-limit factory's failure posture is a security contract:
+ * The rate-limit factory's failure posture is a security AND availability contract:
  *  - dev + no Redis → passthrough (don't block local work)
- *  - prod + no Redis → fail CLOSED (deny rather than run unprotected)
- *  - prod + Redis throws at runtime → fail CLOSED (not a 500)
+ *  - prod + no Redis → count in process memory (still bounded, never refuse everyone)
+ *  - prod + Redis throws at runtime → the same local count (not a 500, not a blanket 429)
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -27,15 +27,19 @@ describe('createLimiter failure posture', () => {
 		expect(await limiter.limit('id')).toEqual({ success: true, reset: 0 });
 	});
 
-	it('fails CLOSED in prod when Redis is unavailable', async () => {
+	it('counts locally in prod when Redis is unavailable: admits up to max, then refuses', async () => {
 		const { createLimiter } = await loadWith({ redis: null, dev: false });
-		const limiter = createLimiter('rl:test', 5, '1 m');
-		const result = await limiter.limit('id');
-		expect(result.success).toBe(false);
-		expect(result.reset).toBeGreaterThan(Date.now());
+		const limiter = createLimiter('rl:test', 2, '1 m');
+		expect((await limiter.limit('id')).success).toBe(true);
+		expect((await limiter.limit('id')).success).toBe(true);
+		const third = await limiter.limit('id');
+		expect(third.success).toBe(false);
+		expect(third.reset).toBeGreaterThan(Date.now());
+		// Buckets stay per key.
+		expect((await limiter.limit('other')).success).toBe(true);
 	});
 
-	it('fails CLOSED (not 500) when Redis throws at runtime', async () => {
+	it('counts locally (not 500, not a blanket refusal) when Redis throws at runtime', async () => {
 		class ThrowingRatelimit {
 			static slidingWindow() {
 				return {};
@@ -45,10 +49,11 @@ describe('createLimiter failure posture', () => {
 			}
 		}
 		const { createLimiter } = await loadWith({ redis: {}, dev: false, ratelimit: ThrowingRatelimit });
-		const limiter = createLimiter('rl:test', 5, '1 m');
-		const result = await limiter.limit('id');
-		expect(result.success).toBe(false);
-		expect(result.reset).toBeGreaterThan(Date.now());
+		const limiter = createLimiter('rl:test', 1, '1 m');
+		expect((await limiter.limit('id')).success).toBe(true);
+		const second = await limiter.limit('id');
+		expect(second.success).toBe(false);
+		expect(second.reset).toBeGreaterThan(Date.now());
 	});
 
 	it('passes through the SDK result on success', async () => {
@@ -66,27 +71,41 @@ describe('createLimiter failure posture', () => {
 	});
 
 	it('still accepts the bare TimeoutPolicy string form', async () => {
-		const { createLimiter } = await loadWith({ redis: null, dev: false });
-		const limiter = createLimiter('rl:test', 5, '1 m', 'closed');
-		expect((await limiter.limit('id')).success).toBe(false);
+		vi.useFakeTimers();
+		try {
+			class HangingRatelimit {
+				static slidingWindow() {
+					return {};
+				}
+				limit() {
+					return new Promise(() => {});
+				}
+			}
+			const { createLimiter } = await loadWith({ redis: {}, dev: false, ratelimit: HangingRatelimit });
+			const pending = createLimiter('rl:test', 5, '1 m', 'closed').limit('id');
+			await vi.advanceTimersByTimeAsync(1000);
+			expect((await pending).success).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 
 /**
  * `onError` governs UNAVAILABLE, not SLOW. The distinction matters most at the
- * boot branch: a missing UPSTASH_* in prod returns the fail-closed singleton
- * before any per-call wrapper runs, so a limiter guarding deferred best-effort
- * work would deny 100% of it, permanently, after one log line at module load.
+ * boot branch: a missing UPSTASH_* in prod picks the fallback before any per-call
+ * wrapper runs, so it has to be one that keeps the feature alive.
  */
 describe('createLimiter onError policy', () => {
-	it('defaults to closed, so existing call sites are unchanged', async () => {
+	it('defaults to local, so no call site can refuse everyone', async () => {
 		const { createLimiter } = await loadWith({ redis: null, dev: false });
-		expect((await createLimiter('rl:test', 5, '1 m', {}).limit('id')).success).toBe(false);
+		const limiter = createLimiter('rl:test', 1, '1 m', {});
+		expect((await limiter.limit('id')).success).toBe(true);
+		expect((await limiter.limit('id')).success).toBe(false);
 	});
 
 	it('passes through at BOOT when Redis is unconfigured and onError is open', async () => {
-		// The branch that actually fires in production misconfiguration. Patching
-		// only the runtime catch would leave this returning failClosed forever.
+		// The branch that actually fires in production misconfiguration.
 		const { createLimiter } = await loadWith({ redis: null, dev: false });
 		const limiter = createLimiter('rl:test', 5, '1 m', { onError: 'open' });
 		expect(await limiter.limit('id')).toEqual({ success: true, reset: 0 });
@@ -141,9 +160,12 @@ describe('createLimiter peek (read without consuming)', () => {
 		expect(await limiter.peek('id')).toEqual({ remaining: Number.POSITIVE_INFINITY, reset: 0 });
 	});
 
-	it('reports exhausted quota in prod when Redis is unavailable', async () => {
+	it('reports the local count in prod when Redis is unavailable', async () => {
 		const { createLimiter } = await loadWith({ redis: null, dev: false });
-		const limiter = createLimiter('rl:test', 5, '1 m');
+		const limiter = createLimiter('rl:test', 2, '1 m');
+		expect((await limiter.peek('id')).remaining).toBe(2);
+		await limiter.limit('id');
+		await limiter.limit('id');
 		const result = await limiter.peek('id');
 		expect(result.remaining).toBe(0);
 		expect(result.reset).toBeGreaterThan(Date.now());
@@ -163,10 +185,13 @@ describe('createLimiter peek (read without consuming)', () => {
 		expect(await limiter.peek('id')).toEqual({ remaining: 4, reset: 123 });
 	});
 
-	it('fails CLOSED when Redis throws at runtime', async () => {
+	it('reads the local count when Redis throws at runtime', async () => {
 		class ThrowingRatelimit {
 			static slidingWindow() {
 				return {};
+			}
+			limit() {
+				return Promise.reject(new Error('ECONNREFUSED'));
 			}
 			getRemaining() {
 				return Promise.reject(new Error('ECONNREFUSED'));
@@ -174,9 +199,9 @@ describe('createLimiter peek (read without consuming)', () => {
 		}
 		const { createLimiter } = await loadWith({ redis: {}, dev: false, ratelimit: ThrowingRatelimit });
 		const limiter = createLimiter('rl:test', 5, '1 m');
-		const result = await limiter.peek('id');
-		expect(result.remaining).toBe(0);
-		expect(result.reset).toBeGreaterThan(Date.now());
+		expect((await limiter.peek('id')).remaining).toBe(5);
+		await limiter.limit('id');
+		expect((await limiter.peek('id')).remaining).toBe(4);
 	});
 
 	it('fails OPEN when Redis hangs past the bounded timeout', async () => {
@@ -198,6 +223,39 @@ describe('createLimiter peek (read without consuming)', () => {
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+});
+
+describe('createLocalLimiter', () => {
+	it('slides: a slot frees once its hit leaves the window', async () => {
+		vi.useFakeTimers();
+		try {
+			const { createLocalLimiter } = await loadWith({ redis: null, dev: false });
+			const limiter = createLocalLimiter(1, '1 m');
+			expect((await limiter.limit('id')).success).toBe(true);
+			expect((await limiter.limit('id')).success).toBe(false);
+			vi.advanceTimersByTime(60_001);
+			expect((await limiter.limit('id')).success).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('forgets the oldest key past the key ceiling, so a crawl cannot grow memory', async () => {
+		const { createLocalLimiter, LOCAL_LIMITER_MAX_KEYS } = await loadWith({ redis: null, dev: false });
+		const limiter = createLocalLimiter(1, '1 h');
+		await limiter.limit('first');
+		for (let i = 0; i < LOCAL_LIMITER_MAX_KEYS; i++) await limiter.limit(`k${i}`);
+		expect((await limiter.limit('first')).success).toBe(true);
+	});
+
+	it('reads every window spelling the SDK accepts', async () => {
+		const { durationMs } = await loadWith({ redis: null, dev: false });
+		expect(durationMs('1 m')).toBe(60_000);
+		expect(durationMs('1m')).toBe(60_000);
+		expect(durationMs('60 s')).toBe(60_000);
+		expect(durationMs('24 h')).toBe(86_400_000);
+		expect(durationMs('1 d')).toBe(86_400_000);
 	});
 });
 

@@ -3,6 +3,7 @@
  * Uses the active LLM provider for structured extraction.
  */
 
+import type { GroqLanguageModelOptions } from '@ai-sdk/groq';
 import { generateText, type LanguageModel } from 'ai';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
@@ -25,6 +26,22 @@ export interface ExtractionResult {
 	/** Sections whose extraction call failed: a result with any is partial, never a derivation. */
 	failedSections: number;
 }
+
+/**
+ * Output budget for one section's extraction. The answer itself is small (≤15 entities,
+ * ≤20 relationships ≈ 1k tokens), but a reasoning model spends its thinking from the same
+ * budget: Groq's gpt-oss-120b used up 1,024 on reasoning alone and returned empty or cut-off
+ * JSON, so whole documents ingested with no graph.
+ */
+export const EXTRACTION_MAX_OUTPUT_TOKENS = 4_096;
+
+/**
+ * Per-provider options; each provider reads only its own key. Extraction is a formatting
+ * task, so Groq's reasoning models think briefly and leave the budget for the JSON.
+ */
+export const EXTRACTION_PROVIDER_OPTIONS = {
+	groq: { reasoningEffort: 'low' },
+} satisfies { groq?: GroqLanguageModelOptions };
 
 const VALID_ENTITY_TYPES = new Set(['concept', 'technology', 'feature', 'component', 'person', 'organization']);
 
@@ -58,7 +75,8 @@ export async function extractEntities(text: string, model?: LanguageModel | null
 		const result = await generateText({
 			model,
 			prompt: EXTRACTION_PROMPT.replace('{text}', text.slice(0, 3000)),
-			maxOutputTokens: 1024,
+			maxOutputTokens: EXTRACTION_MAX_OUTPUT_TOKENS,
+			providerOptions: EXTRACTION_PROVIDER_OPTIONS,
 		});
 
 		// Parse JSON from response (handle markdown code blocks)

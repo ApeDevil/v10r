@@ -7194,7 +7194,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "capabilities",
+					"value": "fail-closed",
+					"reason": "replaced by local fallback: the limiter no longer fails closed: with its store unavailable it counts in process memory (2026-12-03, after an exhausted free Upstash quota turned fail-closed limiters into a site-wide outage)"
+				},
+				{
+					"field": "summary",
+					"value": "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and fails closed when Redis is unavailable.",
+					"reason": "corrected: the limiter no longer fails closed: with its store unavailable it counts in process memory (2026-12-03, after an exhausted free Upstash quota turned fail-closed limiters into a site-wide outage)"
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use whenever an endpoint or action needs abuse-resistant request throttling with predictable fail-closed behavior.",
+					"reason": "corrected: the limiter no longer fails closed: with its store unavailable it counts in process memory (2026-12-03, after an exhausted free Upstash quota turned fail-closed limiters into a site-wide outage)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "anti-abuse-rate-limiting",

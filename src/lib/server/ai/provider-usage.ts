@@ -28,8 +28,8 @@ export async function incrProvider429(providerId: string): Promise<void> {
 	if (!redis) return;
 	try {
 		const key = dayKey('rl', providerId);
-		await redis.incr(key);
-		await redis.expire(key, TTL_SECONDS);
+		// One round trip: the counter and the TTL that retires it with its day.
+		await redis.pipeline().incr(key).expire(key, TTL_SECONDS).exec();
 	} catch (err) {
 		console.error(`[ai:usage] Failed to record 429 ${describeFailure(err)}`);
 	}
@@ -40,8 +40,7 @@ export async function incrEmbeddingCalls(count = 1, providerId = 'google'): Prom
 	if (!redis || count <= 0) return;
 	try {
 		const key = dayKey('embed', providerId);
-		await redis.incrby(key, count);
-		await redis.expire(key, TTL_SECONDS);
+		await redis.pipeline().incrby(key, count).expire(key, TTL_SECONDS).exec();
 	} catch (err) {
 		console.error(`[ai:usage] Failed to record embeddings ${describeFailure(err)}`);
 	}

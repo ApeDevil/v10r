@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Identity & Access · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — security gate; must fail closed without its freshness store
 
-TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis, and gated actions fail closed in production when the stamp is absent or Redis is unavailable.
+TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis (mirrored in process memory), and gated actions refuse when the stamp is absent; with Redis unavailable the gate reads the memory copy, so a stamp still requires a real verification.
 
 **When to use:** Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.
 
@@ -30,7 +30,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 ## Code
 
-- `src/lib/server/auth/step-up.ts` — stampStepUp / requireStepUp: Redis freshness stamp, fails closed in production ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.ts))
+- `src/lib/server/auth/step-up.ts` — stampStepUp / requireStepUp: Redis freshness stamp with a per-instance memory copy ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.ts))
 - `src/lib/components/composites/step-up-dialog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/step-up-dialog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/step-up-dialog))
 
 ## Evidence

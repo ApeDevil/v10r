@@ -45,7 +45,7 @@ A hooks.server.ts middleware stage that runs last in the hook sequence and recor
 
 **References (context only, never a step)**
 
-- [Rate limiting](/docs/pattern-library/rate-limiting) — Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the fail-closed limiter's contract and its required key-value store do not apply.
+- [Rate limiting](/docs/pattern-library/rate-limiting) — Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the limiter's local-fallback contract and its required key-value store do not apply.
 
 **Assumes (platform conventions in scope)**
 

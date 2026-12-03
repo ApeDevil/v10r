@@ -607,11 +607,11 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "createLimiter passes through in dev without Redis, fails closed in prod without Redis and when Redis throws, defaults onError to closed, and passes through only when onError is open; onError and onTimeout are independent."
+							"claim": "createLimiter passes through in dev without Redis, counts in process memory (same max per window, bounded key count) in prod without Redis and when Redis throws, defaults onError to local, and passes through only when onError is open; onError and onTimeout are independent."
 						},
 						{
 							"scope": "capability",
-							"claim": "peek reports quota without consuming it, failing closed on a Redis error and open when Redis hangs past the bounded timeout; isDocumentRequest trusts Sec-Fetch-Dest over Accept and defaults to non-document."
+							"claim": "peek reports quota without consuming it, reading the local count on a Redis error and failing open when Redis hangs past the bounded timeout; isDocumentRequest trusts Sec-Fetch-Dest over Accept and defaults to non-document."
 						}
 					],
 					"environments": ["node"],
@@ -931,7 +931,7 @@
 			"builds_on": [
 				{
 					"id": "rate-limiting",
-					"why": "The unauthenticated public endpoint runs a fail-closed limiter before any tool; the target's own fail-closed limiter satisfies it."
+					"why": "The unauthenticated public endpoint runs a limiter before any tool; the target's own limiter satisfies it."
 				}
 			],
 			"composes": [],
@@ -6464,7 +6464,7 @@
 			"tier": "light",
 			"title": "Step-up verification",
 			"category": "identity",
-			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis, and gated actions fail closed in production when the stamp is absent or Redis is unavailable.",
+			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; a successful verification stamps a short-lived freshness key in Redis (mirrored in process memory), and gated actions refuse when the stamp is absent; with Redis unavailable the gate reads the memory copy, so a stamp still requires a real verification.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
 			"avoid_when": [],
 			"alternatives": [],
@@ -6501,7 +6501,7 @@
 			"code": [
 				{
 					"path": "src/lib/server/auth/step-up.ts",
-					"note": "stampStepUp / requireStepUp: Redis freshness stamp, fails closed in production"
+					"note": "stampStepUp / requireStepUp: Redis freshness stamp with a per-instance memory copy"
 				},
 				{
 					"path": "src/lib/components/composites/step-up-dialog",
@@ -6670,12 +6670,12 @@
 			"tier": "light",
 			"title": "Rate limiting",
 			"category": "anti-abuse",
-			"summary": "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and fails closed when Redis is unavailable.",
-			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling with predictable fail-closed behavior.",
+			"summary": "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process limiter with the same caps when Redis is unavailable, so losing the store costs precision, never availability.",
+			"when_to_use": "Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is slow, out of quota or down.",
 			"avoid_when": [],
 			"alternatives": [],
 			"needs": ["key-value-store"],
-			"capabilities": ["sliding window", "fail-closed", "per-key limiter"],
+			"capabilities": ["sliding window", "local fallback", "per-key limiter"],
 			"keywords": ["rate limit", "upstash", "redis", "throttling", "abuse"],
 			"builds_on": [],
 			"composes": [],
@@ -9075,7 +9075,7 @@
 			"references": [
 				{
 					"id": "rate-limiting",
-					"why": "Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the fail-closed limiter's contract and its required key-value store do not apply."
+					"why": "Uses the shared limiter factory for a per-IP collection limit, but with onError 'open': without the key-value store collection is unthrottled rather than blocked, so the limiter's local-fallback contract and its required key-value store do not apply."
 				}
 			],
 			"docs": [
@@ -15650,7 +15650,7 @@
 				},
 				{
 					"id": "rate-limiting",
-					"why": "The public endpoint runs the IP limiter before any upstream call, and the limiter fails closed."
+					"why": "The public endpoint runs the IP limiter before any upstream call; without its store the limiter still counts locally."
 				}
 			],
 			"composes": [],
@@ -15694,8 +15694,8 @@
 					"text": "The submitted name never reaches a log line or a store; only its sha256 keys the cache, and only successes are cached."
 				},
 				{
-					"key": "limiter-fails-closed",
-					"text": "The public endpoint runs the IP rate limiter before any upstream call; the limiter fails closed, so without its key-value store the endpoint refuses rather than spending source quotas unprotected."
+					"key": "limiter-before-fan-out",
+					"text": "The public endpoint runs the IP rate limiter before any upstream call; without its key-value store the limiter counts in process memory with the same caps, so the endpoint stays bounded rather than spending source quotas unprotected."
 				}
 			],
 			"evidence": [
@@ -15752,7 +15752,7 @@
 			],
 			"emulation_notes": [
 				"Keep the similarity engine pure and fixture-tested, thresholds in config.ts; derive the level from predicates over evidence, never from a count.",
-				"Put the rate limiter in the route before the fan-out, and keep it fail-closed: a check spends every live source's quota, so an unprotected endpoint is a quota-exhaustion lever."
+				"Put the rate limiter in the route before the fan-out, and keep it bounded when its store is down (a local count, never a pass-through): a check spends every live source's quota, so an unprotected endpoint is a quota-exhaustion lever."
 			],
 			"risk": "medium — upstream contracts change without notice; EUIPO subscription approval takes days and its Sandbox runs on separate hosts"
 		},

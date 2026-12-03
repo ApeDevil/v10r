@@ -42,7 +42,7 @@ Serves the pattern registry and a separate demo-state service over HTTP through 
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
-- [Rate limiting](/docs/pattern-library/rate-limiting) — The unauthenticated public endpoint runs a fail-closed limiter before any tool; the target's own fail-closed limiter satisfies it.
+- [Rate limiting](/docs/pattern-library/rate-limiting) — The unauthenticated public endpoint runs a limiter before any tool; the target's own limiter satisfies it.
 
 **References (context only, never a step)**
 

@@ -66,7 +66,7 @@ Returns a `Decision` (`{ allowed: true }` or `{ allowed: false, layer: 'altcha',
 
 ### Replay Protection
 
-Each solved payload carries a nonce. On first verify, the nonce is written to Redis (`altcha:nonce:{nonce}`, TTL 600s). A second use of the same payload hits the key and is rejected. If Redis is unavailable the store's `get` returns `null` and `set` is a no-op — replay protection degrades gracefully in dev; `assertProductionConfig` ensures Redis is configured in production.
+Each solved payload carries a nonce. On first verify, the nonce is written to Redis (`altcha:nonce:{nonce}`, TTL 600s). A second use of the same payload hits the key and is rejected. Every consumed nonce is also remembered in process memory for the same 600 s. If Redis is unconfigured, out of quota or unreachable, the store answers from that copy instead of throwing (a throw surfaced as "Invalid captcha payload" and refused every captcha-guarded form) — per-instance replay protection during an outage.
 
 ---
 

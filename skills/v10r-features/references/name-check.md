@@ -51,19 +51,19 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - `no-legal-verdict` [partially verified] The report never states legal availability, a safety verdict or a risk percentage; a similarity score is always shown with its basis.
 - `name-never-logged` [not verified] The submitted name never reaches a log line or a store; only its sha256 keys the cache, and only successes are cached.
-- `limiter-fails-closed` [not verified] The public endpoint runs the IP rate limiter before any upstream call; the limiter fails closed, so without its key-value store the endpoint refuses rather than spending source quotas unprotected.
+- `limiter-before-fan-out` [not verified] The public endpoint runs the IP rate limiter before any upstream call; without its key-value store the limiter counts in process memory with the same caps, so the endpoint stays bounded rather than spending source quotas unprotected.
 
 ## Emulation notes
 
 - Keep the similarity engine pure and fixture-tested, thresholds in config.ts; derive the level from predicates over evidence, never from a count.
-- Put the rate limiter in the route before the fan-out, and keep it fail-closed: a check spends every live source's quota, so an unprotected endpoint is a quota-exhaustion lever.
+- Put the rate limiter in the route before the fan-out, and keep it bounded when its store is down (a local count, never a pass-through): a check spends every live source's quota, so an unprotected endpoint is a quota-exhaustion lever.
 
 ## Relationships
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Multi-source aggregation](multi-source-aggregation.md) — The check is one adoption of the aggregation mechanism over trademark, register and domain sources.
-- [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — The public endpoint runs the IP limiter before any upstream call, and the limiter fails closed.
+- [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — The public endpoint runs the IP limiter before any upstream call; without its store the limiter still counts locally.
 
 **Assumes (platform conventions in scope)**
 

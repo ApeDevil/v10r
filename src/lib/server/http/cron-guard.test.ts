@@ -13,11 +13,11 @@ import { describe, expect, it, vi } from 'vitest';
  *     environment must not open the endpoint.
  *
  * The limiter is mocked because it is the seam being ordered against; `rate-limit.test.ts`
- * covers the real limiter's own fail-closed behaviour.
+ * covers the real limiter's own behaviour.
  */
 const limiterState = vi.hoisted(() => ({ success: true, calls: 0 }));
 vi.mock('./rate-limit', () => ({
-	createLimiter: () => ({
+	createLocalLimiter: () => ({
 		limit: async () => {
 			limiterState.calls++;
 			return { success: limiterState.success, reset: 0 };
