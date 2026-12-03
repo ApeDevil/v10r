@@ -85,10 +85,13 @@ vr down && git switch main && git pull --ff-only && vr dp
 
 `vr dp` (`scripts/vr/deploy.sh`) refuses unless the tree is clean and `HEAD == origin/main`,
 then, in a fresh one-shot container: installs from the lockfile, runs the gate (`bun run
-validate`), builds for production (`bun run build`, with `NODE_ENV`/`VERCEL_ENV=production` and
+validate:deploy`: typecheck, biome, the Vitest and Bun test lanes), builds for production (`bun run build`, with `NODE_ENV`/`VERCEL_ENV=production` and
 the commit SHA), asks once, and uploads with `bun run deploy` (`vercel deploy --prebuilt
 --prod`). Any failure stops before the upload, so production keeps the previous deployment.
-`-n` gates and builds without uploading. Details: `dev-cli.md` → *Prebuilt deploy*.
+`-n` gates and builds without uploading. The deploy gate leaves out `validate`'s evidence-ledger
+and generated-surface checks: the ledger records each lane's runtime, so the container's Bun
+1.3 failed the freshness check on a tree the cloud ship gate had just passed (2026-12-03). The
+ship gate keeps those books; `vr dp` re-runs the assertions. Details: `dev-cli.md` → *Prebuilt deploy*.
 
 What makes it so:
 
