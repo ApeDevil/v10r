@@ -243,15 +243,25 @@ probe_deploy_token() {
 }
 
 # Production build in the repo's container with the build-time env the host's own
-# builder would have provided: VERCEL=1 and the commit SHA (the container mounts no
-# .git, so the SHA is handed in from the host — it keys /_app/version.json). A
-# public CDN origin rides along when .vrrc sets it; it is not a secret.
+# builder would have provided: VERCEL=1, VERCEL_ENV=production (every prebuilt
+# upload is --prod, and Vercel's builder sets it for a production build; without
+# it an app that tells production from a preview at import time sees a preview —
+# Densho's auth module refused to load, 2026-12-03) and the commit SHA (the
+# container mounts no .git, so the SHA is handed in from the host — it keys
+# /_app/version.json). A public CDN origin rides along when .vrrc sets it; it is
+# not a secret.
 run_build_prebuilt() {
 	local sha; sha="$(git rev-parse HEAD)"
-	local env_flags=(-e VERCEL=1 -e "VERCEL_GIT_COMMIT_SHA=$sha")
+	local env_flags=(-e VERCEL=1 -e VERCEL_ENV=production -e "VERCEL_GIT_COMMIT_SHA=$sha")
 	if [ -n "${R2_CDN_BASE_URL:-}" ]; then
 		env_flags+=(-e "R2_CDN_BASE_URL=$R2_CDN_BASE_URL")
 	fi
+	# Install from the lockfile first, as the host's builder does. The one-shot
+	# container reuses the compose project's node_modules volume, which holds
+	# whatever the last `bun install` left there: a dependency added since then is
+	# missing, and the build or the gate fails on it (Densho, 2026-12-03:
+	# @modelcontextprotocol/ext-apps). Worse, an older version would still build.
+	container_run bun install --frozen-lockfile
 	container_run "${env_flags[@]}" bun run build
 }
 
