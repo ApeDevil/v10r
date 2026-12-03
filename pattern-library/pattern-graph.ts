@@ -475,7 +475,10 @@ export function patternGraph(registry: Registry): PatternGraph {
 		const selected = context.selected ?? new Set<string>();
 		const stops = new Set([...(context.existing ?? []), ...(context.excluded ?? [])]);
 		const sources: NeedSource[] = [];
-		const declare = (
+		// Not `declare`: Bun 1.3's transpiler (the container's `bun test` lane) reads a statement
+		// starting `declare(` as a TypeScript ambient declaration and drops it, so every need vanished
+		// there while Vite-transformed Vitest and Bun 1.4 kept them (`vr dp` gate, 2026-12-03).
+		const declareNeedsOf = (
 			declarer: string,
 			path: string[],
 			conditions: Condition[],
@@ -525,9 +528,9 @@ export function patternGraph(registry: Registry): PatternGraph {
 			}
 		};
 		const walk = (id: string, path: string[], conditions: Condition[], optional: boolean, via: NeedSource['via']) => {
-			declare(id, path, conditions, optional, via, false);
+			declareNeedsOf(id, path, conditions, optional, via, false);
 			for (const parent of generalizations(id)) {
-				declare(parent, [...path, parent], conditions, optional, id === root ? 'specializes' : via, true);
+				declareNeedsOf(parent, [...path, parent], conditions, optional, id === root ? 'specializes' : via, true);
 			}
 			for (const edge of effectiveEdges(id)) {
 				// A record the target has brings its own needs; an excluded one brings none.
