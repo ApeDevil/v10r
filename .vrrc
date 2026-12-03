@@ -1,3 +1,9 @@
 # v10r promotes main only through the conversation: ApeDevil says "ship it", Claude squashes the branch
 # into GitHub main (docs/stack/ops/shipping.md). `vr ship` here gates and pushes the feature branch.
 PROMOTION=conversation
+
+# Production deploys only from maki with `vr dp` (build in the container, upload the prebuilt
+# output); a push to main never deploys. Identity, not secrets: VERCEL_TOKEN stays in maki's shell.
+DEPLOY_MODE=prebuilt
+VERCEL_ORG_ID=team_IVXwC6zuqs8ydqkq9advPv4w
+VERCEL_PROJECT_ID=prj_1ILTSUSPcSVo9rmLA9IhIod6zzcN

@@ -1,0 +1,4 @@
+Production deploys from maki only: `vr down && git switch main && git pull --ff-only && vr dp`.
+While this file exists, vercel.json's ignoreCommand skips every Git build (a push or squash to
+main never deploys). vercel.json also sets git.deploymentEnabled to false, the first guard; this
+is the second. Why and how: docs/stack/ops/shipping.md → Deploy.

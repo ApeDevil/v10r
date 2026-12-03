@@ -22,6 +22,8 @@ services:
       # The client build's transform phase peaks near 5 GB; V8's default old-space cap (~4 GB)
       # dies there with "Reached heap limit". A cap, not an allocation — idle processes stay small.
       - NODE_OPTIONS=--max-old-space-size=12288
+      # `vr dp` uploads with this token. Inherited by name from maki's shell, never written here.
+      - VERCEL_TOKEN
 
   # The External Service Lab's reference service (services/runtime-lab, Rust/Axum).
   # Optional and separate: it sits behind a profile, so plain `podman compose up` never

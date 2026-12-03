@@ -33,7 +33,7 @@ repo you're in.
 |---------|------|
 | `vr ship` / `vr s` | Gate + promote the current branch toward `main` (see below); in v10r (`PROMOTION=conversation`) gate + push the feature branch only |
 | `vr ship-local` / `vr sl` | The ship train plus a prebuilt deploy: build in the container after the gate, upload after the push (repos with `DEPLOY_MODE=prebuilt`) |
-| `vr deploy` / `vr dp` | Build + upload the pushed `main` HEAD prebuilt — the retry/redeploy path; `-n` builds only |
+| `vr deploy` / `vr dp` | Gate + build + upload the pushed `main` HEAD prebuilt — v10r's only production deploy (`shipping.md` → *Deploy*), elsewhere the retry/redeploy path; `-n` gates and builds only |
 | `vr validate` / `vr v` | Run the full gate (`bun run validate`) in the repo's container; `--build` adds `bun run validate:build` |
 | `vr refresh` / `vr ref` | Refresh derived pattern-library surfaces (`bun run refresh`) in the container |
 | `vr dev` | Start the dev server (`podman compose up`, foreground) |
@@ -154,14 +154,18 @@ production 404 until rollback). The app's own `vercel.json` (headers, crons) sta
 app directory — but a prebuilt upload never reads it: only `vercel build` would translate
 it, and a framework adapter's `config.json` carries neither crons nor header routes. The
 repo's `bun run build` must copy those keys into `.vercel/output/config.json` itself
-(Densho: `build:vercel-json`); the first CLI deploy went out without its nightly cron and
-its service-worker header until that step existed (2026-09-07).
+(Densho: `build:vercel-json`; v10r: `scripts/build/carry-vercel-json.ts`); the first CLI deploy
+went out without its nightly cron and its service-worker header until that step existed
+(2026-09-07). The build runs with `NODE_ENV=production` as well: the dev container sets
+`development`, and Vite would then build with the development export conditions.
 
 **Order in `vr sl`:** gate → build → fast-forward `main` → push → upload. A build failure
 rolls back exactly like a gate failure (nothing pushed). An upload failure after the push
 exits non-zero with *"main is pushed but production was NOT updated — retry with: vr
 deploy"*. `--dry-run` gates and builds, then rolls back. `vr deploy` requires a clean tree
-and `HEAD == origin/main`, so production can only ever equal a pushed `main` commit.
+and `HEAD == origin/main`, so production can only ever equal a pushed `main` commit; it installs
+from the lockfile and runs `bun run validate` before the build, and a failure at any step
+uploads nothing.
 
 ## The gate
 

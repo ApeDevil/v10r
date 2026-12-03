@@ -155,7 +155,7 @@ rows); its counts go to ApeDevil before phase 6.
 ## Phase 6 — Promotion, privilege restoration and compatibility verification
 
 13. **Deploy the candidate** (W on git, deploy): the `ship` skill squashes the candidate into
-    `main`; Vercel builds it with the runtime role's URL. It starts fenced: reads serve, writes are
+    `main`; ApeDevil deploys it from maki with `vr dp`, with the runtime role's URL. It starts fenced: reads serve, writes are
     refused. Verify (R): `release-candidate.sh` on the squash commit prints the pinned tree.
 14. **Restore precisely the runtime privileges** (C): `privilege-fence.close.sql` re-applies the
     manifest (the audit exceptions included: `admin.audit_log` without UPDATE,
