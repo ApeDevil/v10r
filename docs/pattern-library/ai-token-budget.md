@@ -1,6 +1,6 @@
 ---
 title: "AI daily token budget"
-description: "A per-user daily token cap stored in Redis that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse."
+description: "A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store…"
 category: "Anti-Abuse"
 ---
 
@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — governs AI cost exposure; misconfiguration can allow spend amplification
 
-A per-user daily token cap stored in Redis that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse.
+A per-user daily token cap that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse. A shared key-value store (Redis) sums a user's charges across instances; every charge is also counted in process memory, which gates alone when the store is unavailable and bounds spend per instance only.
 
 **When to use:** Apply it to any AI-backed feature where per-user spend must be bounded before a request is served.
 
@@ -22,7 +22,7 @@ A per-user daily token cap stored in Redis that prevents a single authenticated 
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/ai-token-budget)
 
-**Needs:** required key-value-store, llm-provider
+**Needs:** required llm-provider · conditional key-value-store (when more than one instance serves and the daily cap must hold per user globally: only the shared store sums a user's charges across instances; the in-process count bounds them per instance, so a user spread over N instances can spend up to N × the cap)
 
 ## Docs
 

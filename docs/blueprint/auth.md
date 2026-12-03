@@ -888,7 +888,7 @@ Composite `#lib/components/composites/step-up-dialog`: TOTP-or-backup-code entry
 
 ## Step-Up Rate Limiting
 
-A **per-account** limiter (5 per 300s, Redis key `ratelimit:2fa:verify`) guards `/two-factor/verify-totp`, `/verify-backup-code`, and `/verify-otp`, keyed by `session.user.id ?? clientIp`.
+A **per-account** limiter (5 per 300s, Redis key `ratelimit:2fa:verify`) guards `/two-factor/verify-totp`, `/verify-backup-code`, and `/verify-otp`, keyed by `session.user.id ?? clientIp`. A Redis answer slower than one second refuses the attempt (`onTimeout: 'closed'`). The 5-per-300s bound is global only through Redis: when Redis is unavailable the limiter counts in process memory, so the bound holds per instance and an attacker whose attempts spread over N instances gets up to N × 5. That is the accepted cost of keeping second-factor verification available during an outage, not the guarantee.
 
 The session is resolved **inline in `authHandler`** because `sessionPopulate` runs *after* it and `/api/auth/*` terminates inside `authHandler` (Better Auth's catch-all never reaches `sessionPopulate`).
 

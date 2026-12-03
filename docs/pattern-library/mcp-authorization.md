@@ -20,7 +20,7 @@ A specialized MCP service that needs a user account becomes an OAuth protected r
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/mcp-authorization)
 
-**Needs:** required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db
+**Needs:** required email-delivery (via passwordless-auth), relational-db · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting)
 
 ## Avoid when
 

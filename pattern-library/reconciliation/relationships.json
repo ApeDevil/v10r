@@ -1480,6 +1480,15 @@
 				"type": "references"
 			},
 			"why": "In v10r the serverless sweep is the registered notification-delivery job; the contract is the conditional scheduler need, the job registry is this implementation's way of meeting it. Slice 4.1 corrections (2026-11-29): from the blind evaluator's finding, checked against the code."
+		},
+		{
+			"from": "step-up-verification",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Ontology maintenance after the Upstash fail-soft change (2026-12-03): the second-factor verify endpoints run a per-account limiter (ratelimit:2fa:verify in src/hooks.server.ts, keyed by twoFactorVerifyLimitKey from step-up.ts), so rotating IPs cannot multiply guesses against a 6-digit TOTP space. The record carried the limiter's key-value-store reason without the relationship; the bound is global only through the limiter's shared store."
 		}
 	]
 }

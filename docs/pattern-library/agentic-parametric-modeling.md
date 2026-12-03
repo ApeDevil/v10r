@@ -20,7 +20,7 @@ An assistant describes a solid as a typed feature graph — parameters, operatio
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/agentic-parametric-modeling)
 
-**Needs:** required email-delivery (via passwordless-auth), key-value-store (via rate-limiting), relational-db (via mcp-authorization, passwordless-auth) · conditional web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)
+**Needs:** required email-delivery (via passwordless-auth), relational-db (via mcp-authorization, passwordless-auth) · conditional key-value-store (when more than one instance serves and each cap must hold globally: only the shared store counts a key across instances; the in-process fallback bounds it per instance, so a caller spread over N instances can get up to N × max per window; via rate-limiting), web-worker (when the app shows the model in the native viewer, where the kernel runs in a Web Worker)
 
 ## Avoid when
 

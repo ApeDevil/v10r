@@ -163,7 +163,9 @@ describe('target fitness', () => {
 	});
 
 	it('missing mandatory infrastructure blocks the step and names what stands on it', () => {
-		const text = plan({ ids: ['hosted-mcp'], target_lacks: ['key-value-store'] }).text;
+		// The limiter's shared store is mandatory once its condition holds (more than one instance, a global cap).
+		const global = { id: needCondition('rate-limiting', 'key-value-store'), state: 'satisfied' };
+		const text = plan({ ids: ['hosted-mcp'], target_lacks: ['key-value-store'], conditions: [global] }).text;
 		expect(text).toContain('1 blocked');
 		expect(section(text, 'Blocked')).toContain(
 			'`rate-limiting` needs key-value-store, which the target lacks; affects `hosted-mcp`',
@@ -175,7 +177,7 @@ describe('target fitness', () => {
 		expect(unknown).toContain('target not described: every need is unknown for it');
 		expect(unknown).not.toContain('blocked');
 		const partial = plan({ ids: ['hosted-mcp'], target_infra: ['postgres'] }).text;
-		expect(partial).toContain('key-value-store (from `rate-limiting`; unknown for the target — check)');
+		expect(partial).toMatch(/key-value-store \(when [^)]*; from `rate-limiting`; unknown for the target — check\)/);
 		expect(partial).not.toContain('Blocked');
 	});
 
@@ -263,13 +265,13 @@ describe('Slice 4.1: evidence that may adopt, and recovery when none does', () =
 		expect(steps(text)).toEqual([]);
 	});
 
-	it('the passkeys record no longer owns step-up: its own record does, with its fail-closed store', () => {
+	it('the passkeys record no longer owns step-up: its own record does, with its shared store conditional on more than one instance', () => {
 		expect(select(REGISTRY, 'step-up totp')).toMatchObject({
 			status: 'selected',
 			chosen: { id: 'step-up-verification' },
 		});
 		const needs = graph.needs('step-up-verification');
-		expect(needs.find((need) => need.need === 'key-value-store')?.level).toBe('required');
+		expect(needs.find((need) => need.need === 'key-value-store')?.level).toBe('conditional');
 		expect(graph.needs('passkeys').some((need) => need.need === 'key-value-store')).toBe(false);
 	});
 

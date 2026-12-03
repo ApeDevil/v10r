@@ -7266,7 +7266,16 @@
 				"skills/ (generated Agent Skills)",
 				"mcp/server.bundle.js, mcp/public-excerpts.snapshot.json (generated)"
 			],
-			"recordState": "slice-1"
+			"recordState": "slice-1",
+			"reclassified": [
+				{
+					"field": "needs",
+					"value": "key-value-store",
+					"to": "needs (conditional: more than one instance serves and each cap must hold globally)",
+					"class": "semantic correction",
+					"reason": "Ontology maintenance (2026-12-03), after the Upstash fail-soft change: the limiter counts in process memory with the same caps when its store is unavailable, so it works without a key-value store; the store is what makes each cap global across instances. Required only when more than one instance serves and a cap must hold globally; the per-instance fallback is a degraded bound, not that guarantee."
+				}
+			]
 		},
 		{
 			"previousId": "anti-abuse-ai-budget",
@@ -7276,7 +7285,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "A per-user daily token cap stored in Redis that prevents a single authenticated user from exhausting AI quota through cost-amplification abuse.",
+					"reason": "corrected: the cap is no longer only stored in Redis: every charge is also counted in process memory, which gates alone when Redis is unavailable (per instance); the shared store is what makes the cap global across instances (2026-12-03, ontology maintenance after the Upstash fail-soft change)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "anti-abuse-ai-budget",
@@ -7324,7 +7339,16 @@
 				"skills/ (generated Agent Skills)",
 				"mcp/server.bundle.js, mcp/public-excerpts.snapshot.json (generated)"
 			],
-			"recordState": "slice-1"
+			"recordState": "slice-1",
+			"reclassified": [
+				{
+					"field": "needs",
+					"value": "key-value-store",
+					"to": "needs (conditional: more than one instance serves and the daily cap must hold per user globally)",
+					"class": "semantic correction",
+					"reason": "Ontology maintenance (2026-12-03), after the Upstash fail-soft change: every charge is also counted in process memory and the gate reads that count when Redis is unavailable, so the cap binds without a key-value store; the store is what makes it global across instances. Required only when more than one instance serves and the daily cap must hold per user globally."
+				}
+			]
 		},
 		{
 			"previousId": "anti-abuse-bot-decision-audit",
