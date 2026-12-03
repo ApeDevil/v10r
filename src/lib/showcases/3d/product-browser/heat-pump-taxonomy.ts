@@ -53,14 +53,14 @@ export const HEAT_PUMP_CLASSES: readonly ProductClass[] = [
 		label: 'Indoor Unit',
 		glyph: 'hydraulic-indoor-unit',
 		depiction: 'provisional',
-		note: 'Read as a hydraulic unit. The reference does not say what it contains.',
+		note: 'Working reading (ApeDevil, 2026-12-03): a hydraulic indoor module without a refrigerant circuit of its own. Not independently established.',
 	},
 	{
 		id: `${A2W}/outdoor-monobloc/appliance-interface`,
 		label: 'Appliance Interface',
 		glyph: 'appliance-interface',
 		depiction: 'provisional',
-		note: 'One manufacturer uses this name for a wall-mounted control component. Whether the reference means that, or a broader class of interfaces, is open.',
+		note: 'Working reading (ApeDevil, 2026-12-03): a generic control or communication interface. One manufacturer uses the name for a wall-mounted control component; nothing more specific is claimed.',
 	},
 	{ id: `${A2W}/split`, label: 'Split', glyph: 'split-system', depiction: 'settled' },
 	{
@@ -68,7 +68,7 @@ export const HEAT_PUMP_CLASSES: readonly ProductClass[] = [
 		label: 'Indoor Unit & Outdoor Unit',
 		glyph: 'split-system',
 		depiction: 'provisional',
-		note: 'Drawn exactly as its parent: a split system is an indoor and an outdoor unit. What distinguishes this class from "Split" itself is not stated (possibly a bundle sold together).',
+		note: 'Working reading (ApeDevil, 2026-12-03): the combined system or product package of both units. Drawn as the split system itself.',
 	},
 	{ id: `${A2W}/split/indoor-unit`, label: 'Indoor Unit', glyph: 'split-indoor-unit', depiction: 'settled' },
 	{ id: `${A2W}/split/outdoor-unit`, label: 'Outdoor Unit', glyph: 'split-outdoor-unit', depiction: 'settled' },
@@ -97,9 +97,9 @@ export const HEAT_PUMP_CLASSES: readonly ProductClass[] = [
 	{
 		id: `${A2W}/indoor-installation`,
 		label: 'Indoor Installation',
-		glyph: 'air-source',
-		depiction: 'unresolved',
-		note: 'How this differs from "Indoor Monobloc" is not stated; a public reference describes a monobloc installed indoors with air ducts, which is that sibling. Drawn as its parent.',
+		glyph: 'indoor-installation',
+		depiction: 'provisional',
+		note: 'Working reading (ApeDevil, 2026-12-03): a general indoor installation, asserting no refrigerant architecture. Drawn as a generic heat pump standing indoors.',
 	},
 	{ id: 'heat-pump/brine-to-water', label: 'Brine-to-Water', glyph: 'ground-source', depiction: 'settled' },
 	{ id: 'heat-pump/water-to-water', label: 'Water-to-Water', glyph: 'groundwater-source', depiction: 'settled' },
@@ -108,7 +108,7 @@ export const HEAT_PUMP_CLASSES: readonly ProductClass[] = [
 		label: 'Flexible Heat Source',
 		glyph: 'flexible-source',
 		depiction: 'provisional',
-		note: 'One manufacturer uses this for a unit that takes ground, water or air as its source through a separate module. Drawn with an open source connection and no source.',
+		note: 'Working reading (ApeDevil, 2026-12-03): a heat pump supporting alternative source configurations. Drawn with an open source connection and no source.',
 	},
 ];
 

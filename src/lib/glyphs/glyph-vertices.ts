@@ -8,24 +8,45 @@ import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import type { GlyphTone } from './glyph-definition.ts';
 import { facesOf, triangleCount } from './glyph-faces.ts';
 import type { GlyphPose } from './glyph-pose.ts';
-import { faceColor, faceLight } from './glyph-shading.ts';
+import { faceColor } from './glyph-shading.ts';
 
 export interface GlyphVertices {
-	/** Three numbers per vertex, three vertices per triangle, no index. */
+	/** Three numbers per vertex, three vertices per triangle, no index. Only the first `triangles * 9` are meaningful. */
 	positions: Float32Array;
 	/** sRGB channels 0–1, per vertex. */
 	colors: Float32Array;
 	triangles: number;
 }
 
-export function glyphVertices(pose: GlyphPose, tones: Record<GlyphTone, Vec3>, shade: Vec3): GlyphVertices {
+/**
+ * Writes the pose into `reuse` when its arrays are large enough, so a transition uploads into
+ * the buffers it already has instead of allocating a pair per frame. Too small, and a larger
+ * pair is returned (with room to spare): the caller keeps whatever comes back.
+ */
+export function glyphVertices(
+	pose: GlyphPose,
+	tones: Record<GlyphTone, Vec3>,
+	shade: Vec3,
+	reuse?: GlyphVertices,
+): GlyphVertices {
 	const faces = facesOf(pose);
 	const triangles = triangleCount(faces);
-	const positions = new Float32Array(triangles * 9);
-	const colors = new Float32Array(triangles * 9);
+	const needed = triangles * 9;
+	const fits = reuse !== undefined && reuse.positions.length >= needed;
+	const positions = fits ? reuse.positions : new Float32Array(Math.ceil(needed * 1.5));
+	const colors = fits ? reuse.colors : new Float32Array(Math.ceil(needed * 1.5));
 	let offset = 0;
 	for (const face of faces) {
-		const color = faceColor(tones[face.tone], shade, faceLight(face.normal));
+		let color = faceColor(tones[face.tone], shade, face.light);
+		if (face.leaving) {
+			const left = faceColor(tones[face.leaving.tone], shade, face.light);
+			const share = face.leaving.share;
+			color = [
+				color[0] + (left[0] - color[0]) * share,
+				color[1] + (left[1] - color[1]) * share,
+				color[2] + (left[2] - color[2]) * share,
+			];
+		}
 		for (let index = 1; index < face.points.length - 1; index++) {
 			for (const point of [face.points[0], face.points[index], face.points[index + 1]]) {
 				positions.set(point, offset);

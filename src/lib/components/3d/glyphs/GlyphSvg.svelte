@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
-import { svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { type GlyphSvgPath, svgPaths } from '#lib/glyphs/svg-backend.ts';
 import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS } from './glyph-tone-tokens.ts';
 
 interface Props {
@@ -15,6 +15,13 @@ interface Props {
 let { pose, viewBox, label, class: className }: Props = $props();
 
 const paths = $derived(svgPaths(pose));
+
+const token = (tone: GlyphSvgPath['tone']) => `var(--${GLYPH_TONE_TOKENS[tone]})`;
+/** The tone, or mid-transition the tone part-way from the one it is leaving. */
+const toneOf = (path: GlyphSvgPath) =>
+	path.leaving
+		? `color-mix(in srgb, ${token(path.leaving.tone)} ${path.leaving.percent}%, ${token(path.tone)})`
+		: token(path.tone);
 </script>
 
 <!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame. -->
@@ -23,7 +30,7 @@ const paths = $derived(svgPaths(pose));
 		<path
 			d={path.d}
 			data-feature={path.feature}
-			style:fill="color-mix(in srgb, var(--{GLYPH_TONE_TOKENS[path.tone]}) {path.light}%, var(--{GLYPH_SHADE_TOKEN}))"
+			style:fill="color-mix(in srgb, {toneOf(path)} {path.light}%, var(--{GLYPH_SHADE_TOKEN}))"
 		/>
 	{/each}
 </svg>

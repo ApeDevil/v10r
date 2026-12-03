@@ -73,7 +73,12 @@ export function blendPoses(
 		// A solid cannot morph into another shape: the old one is concealed, the new one revealed.
 		if (source && source.shape === target.shape && source.axis === target.axis) {
 			remaining.delete(source.key);
-			solids.push({ ...target, extent: mix3(source.extent, target.extent, t), at: mix3(source.at, target.at, t) });
+			solids.push({
+				...target,
+				extent: mix3(source.extent, target.extent, t),
+				at: mix3(source.at, target.at, t),
+				...(source.tone !== target.tone && t < 1 ? { leaving: { tone: source.tone, share: 1 - t } } : {}),
+			});
 		} else if (t > VANISHED) {
 			solids.push({ ...target, extent: scale3(target.extent, t) });
 		}
@@ -90,17 +95,22 @@ export interface StageSlot {
 	scale: number;
 }
 
-export interface UnfoldChild {
+/** One glyph standing on a stage. */
+export interface LayoutItem {
+	/** What the glyph stands for here (a product class id): the identity transitions match on. */
+	key: string;
 	pose: GlyphPose;
 	slot: StageSlot;
-	continues?: SolidCorrespondence;
+	/**
+	 * The item this one unfolds out of when it appears and folds back into when it leaves, with
+	 * how its solids continue that item's.
+	 */
+	emerges?: { from: string; continues?: SolidCorrespondence };
 }
 
-export interface UnfoldPlan {
-	parent: { pose: GlyphPose; slot: StageSlot };
-	children: readonly UnfoldChild[];
-	/** Where the parent's copy shrinks to; absent, the parent simply becomes its children. */
-	recede?: StageSlot;
+/** Which glyphs stand where: one state of a stage at rest. */
+export interface GlyphLayout {
+	items: readonly LayoutItem[];
 }
 
 /** When each stage of an unfold runs, as a window on `t`. */
@@ -125,37 +135,89 @@ const BRANCH_SHARE = 0.18;
  * in the picture. The view has no perspective, so the step cannot be seen; it only makes "this
  * copy is in front of that one" true, where copies sharing one depth would pass through each
  * other. More than a cell, so the paint-order rule separates any two copies on every axis.
+ * A view that turns must not turn during a transition, or the step shows.
  */
 const LAYER_STEP = 1.25;
 
+const keyed = (item: LayoutItem, pose: GlyphPose): PoseSolid[] =>
+	pose.solids.map((solid) => ({ ...solid, key: `${item.key}|${solid.key}` }));
+
+/** A layout at rest as one pose. Solid keys are `<item key>|<solid key>`. */
+export function layoutPose(layout: GlyphLayout): GlyphPose {
+	return {
+		solids: layout.items.flatMap((item) => keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale))),
+	};
+}
+
 /**
- * The whole stage at `t`: every child's copy of the parent, part-way to its slot and part-way
- * specialised. `t` 0 draws the parent alone, once; `t` 1 draws the children. Collapse is the
- * same plan sampled from 1 to 0.
+ * The stage part-way from one layout to another: a pure function of the two and `t`, so any
+ * moment can be asked for in any order, a transition can be scrubbed or reversed, and nothing
+ * is authored per pair of glyphs.
+ *
+ * - An item in both layouts travels from its old slot to its new one.
+ * - An item that appears and `emerges` from an item of the old layout **unfolds** out of it in
+ *   three overlapping stages: a copy of that item branches off, travels to the new slot and
+ *   specialises into the new glyph. The item it came from, if it stays, is the copy that recedes.
+ * - The other way round is a **collapse**: the same unfold, sampled backwards.
+ * - Anything else is revealed from nothing or concealed into nothing.
  */
-export function unfoldFrame(plan: UnfoldPlan, t: number, stages: UnfoldStages = UNFOLD_STAGES): GlyphPose {
-	if (t <= 0) return placePose(plan.parent.pose, plan.parent.slot.origin, plan.parent.slot.scale);
+export function layoutFrame(
+	from: GlyphLayout,
+	to: GlyphLayout,
+	t: number,
+	stages: UnfoldStages = UNFOLD_STAGES,
+): GlyphPose {
+	if (t <= 0) return layoutPose(from);
+	if (t >= 1) return layoutPose(to);
+	const before = new Map(from.items.map((item) => [item.key, item]));
+	const after = new Map(to.items.map((item) => [item.key, item]));
+	const unfoldsFrom = (item: LayoutItem, others: Map<string, LayoutItem>, own: Map<string, LayoutItem>) =>
+		!own.has(item.key) && item.emerges !== undefined && others.has(item.emerges.from);
+	const unfolds = to.items.some((item) => unfoldsFrom(item, before, before));
+	const collapses = from.items.some((item) => unfoldsFrom(item, after, after));
+	if (collapses && !unfolds) return layoutFrame(to, from, 1 - t, stages);
+
 	const branch = stage(t, ...stages.branch);
 	const distribute = stage(t, ...stages.distribute);
 	const specialise = stage(t, ...stages.specialise);
 	const travelled = BRANCH_SHARE * branch + (1 - BRANCH_SHARE) * distribute;
 	// Layers are let go once every copy has reached its slot, so the settled stage is flat again.
-	const layered = t >= 1 ? 0 : LAYER_STEP * (1 - stage(t, Math.min(stages.distribute[1], 0.99), 1));
+	const layered = LAYER_STEP * (1 - stage(t, Math.min(stages.distribute[1], 0.99), 1));
 	const nearer = (origin: Vec3, layers: number): Vec3 => origin.map((value) => value + layers * layered) as Vec3;
-	const { parent } = plan;
-	const solids: PoseSolid[] = [];
-	plan.children.forEach((child, index) => {
-		const origin = nearer(mix3(parent.slot.origin, child.slot.origin, travelled), index);
-		const scale = mix(parent.slot.scale, child.slot.scale, travelled);
-		const blended = blendPoses(parent.pose, child.pose, specialise, child.continues);
-		for (const solid of placePose(blended, origin, scale).solids)
-			solids.push({ ...solid, key: `${index}:${solid.key}` });
+	const between = (a: StageSlot, b: StageSlot, share: number): StageSlot => ({
+		origin: mix3(a.origin, b.origin, share),
+		scale: mix(a.scale, b.scale, share),
 	});
-	if (plan.recede && t < 1) {
-		const origin = nearer(mix3(parent.slot.origin, plan.recede.origin, distribute), -1);
-		const scale = mix(parent.slot.scale, plan.recede.scale, distribute);
-		for (const solid of placePose(parent.pose, origin, scale).solids)
-			solids.push({ ...solid, key: `recede:${solid.key}` });
+
+	const solids: PoseSolid[] = [];
+	const unfolded = new Map<string, number>();
+	for (const item of to.items) {
+		const same = before.get(item.key);
+		const source = item.emerges ? before.get(item.emerges.from) : undefined;
+		if (same) {
+			const slot = between(same.slot, item.slot, distribute);
+			// An item that others unfold out of steps back behind its copies.
+			const spawns = to.items.some((other) => other.emerges?.from === item.key && !before.has(other.key));
+			const pose = same.pose === item.pose ? item.pose : blendPoses(same.pose, item.pose, specialise);
+			solids.push(...keyed(item, placePose(pose, nearer(slot.origin, spawns ? -1 : 0), slot.scale)));
+		} else if (source) {
+			const index = unfolded.get(source.key) ?? 0;
+			unfolded.set(source.key, index + 1);
+			const slot = between(source.slot, item.slot, travelled);
+			const pose = blendPoses(source.pose, item.pose, specialise, item.emerges?.continues);
+			solids.push(...keyed(item, placePose(pose, nearer(slot.origin, index), slot.scale)));
+		} else {
+			const shown = stage(t, stages.specialise[0], 1);
+			if (shown > VANISHED)
+				solids.push(...keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale * shown)));
+		}
+	}
+	for (const item of from.items) {
+		if (after.has(item.key)) continue;
+		// An item that became its copies is already on the stage as them.
+		if (to.items.some((other) => other.emerges?.from === item.key)) continue;
+		const left = 1 - stage(t, 0, stages.branch[1]);
+		if (left > VANISHED) solids.push(...keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale * left)));
 	}
 	return { solids };
 }

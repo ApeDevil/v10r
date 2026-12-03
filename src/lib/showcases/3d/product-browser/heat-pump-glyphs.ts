@@ -6,9 +6,12 @@
  * The visual vocabulary, used the same way in every glyph:
  * - **water circuit** — round pipes, always a pair, flow above return;
  * - **brine circuit** — thinner round pipes that close into a loop;
- * - **refrigerant** — thin square twin lines between units; a square **ring** on top of a
- *   housing says the whole refrigerant circuit is inside it;
- * - **air** — square ducts and a row of thin bars in front of a fan;
+ * - **refrigerant** — thin square twin lines between units; a closed square **ring** on top of a
+ *   housing says the whole refrigerant circuit is inside it, and a ring left open on one side
+ *   says half of it is: the two halves of a split system open towards each other;
+ * - **air** — square ducts are parts; moving air is an **indicator**: flat arrows, never round;
+ * - **indicators** — flat, unshaded arrows say that something flows and which way (air towards a
+ *   fan, groundwater up one well and down the other). Parts are shaded solids; a flow is not;
  * - **outdoors** — a ground slab; **indoors** — a floor slab behind a low wall (a building cut
  *   open, so the wall never hides what stands behind it).
  *
@@ -19,10 +22,14 @@ import {
 	box,
 	cylinder,
 	feature,
+	type GlyphAxis,
 	type GlyphDefinition,
 	type GlyphFeature,
+	type GlyphSolid,
 	type GlyphTone,
+	indicator,
 } from '#lib/glyphs/glyph-definition.ts';
+import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
 const PIPE = 0.07;
 const BRINE_PIPE = 0.05;
@@ -62,13 +69,62 @@ const refrigerantLines = (x: number, reach: number, heights: [number, number]): 
 		box('gas', [Math.abs(reach), LINE, LINE], [x + reach / 2, heights[1], -0.03], 'refrigerant'),
 	]);
 
+const RING = 0.04;
+const ringSides = (top: number, x: number) => ({
+	front: box('front', [0.24, RING, RING], [x, top + RING / 2, 0.08], 'refrigerant'),
+	back: box('back', [0.24, RING, RING], [x, top + RING / 2, -0.08], 'refrigerant'),
+	left: box('left', [RING, RING, 0.12], [x - 0.1, top + RING / 2, 0], 'refrigerant'),
+	right: box('right', [RING, RING, 0.12], [x + 0.1, top + RING / 2, 0], 'refrigerant'),
+});
+
 /** A closed square ring lying on a housing top at height `top`: the refrigerant circuit stays in here. */
 const refrigerantRing = (top: number, x = 0): GlyphFeature =>
-	feature('refrigerant-circuit', 'enclosed refrigerant circuit', [
-		box('front', [0.2, LINE, LINE], [x, top + LINE / 2, 0.07], 'refrigerant'),
-		box('back', [0.2, LINE, LINE], [x, top + LINE / 2, -0.07], 'refrigerant'),
-		box('left', [LINE, LINE, 0.11], [x - 0.085, top + LINE / 2, 0], 'refrigerant'),
-		box('right', [LINE, LINE, 0.11], [x + 0.085, top + LINE / 2, 0], 'refrigerant'),
+	feature('refrigerant-circuit', 'enclosed refrigerant circuit', Object.values(ringSides(top, x)));
+
+/** The same ring left open on one side: half a refrigerant circuit, the other half being elsewhere. */
+function refrigerantHalf(top: number, x: number, open: 'left' | 'right'): GlyphFeature {
+	const { front, back, left, right } = ringSides(top, x);
+	return feature('refrigerant-circuit', 'half of a refrigerant circuit, open towards the other unit', [
+		front,
+		back,
+		open === 'left' ? right : left,
+	]);
+}
+
+/**
+ * A flat arrow: shaft, head, tip, pointing along `axis` in `direction`, its tip at `tip`. `flat`
+ * is the axis it has no thickness on. Three boxes are all an axis-aligned arrow needs.
+ */
+function arrow(
+	id: string,
+	axis: GlyphAxis,
+	direction: 1 | -1,
+	tip: Vec3,
+	flat: GlyphAxis,
+	tone: GlyphTone,
+): GlyphSolid[] {
+	const along = { x: 0, y: 1, z: 2 }[axis];
+	const thin = { x: 0, y: 1, z: 2 }[flat];
+	const part = (name: string, width: number, length: number, behind: number) => {
+		const size: Vec3 = [width, width, width];
+		size[along] = length;
+		size[thin] = 0.012;
+		const at: Vec3 = [...tip];
+		at[along] = tip[along] - direction * (behind + length / 2);
+		return box(`${id}-${name}`, size, at, tone);
+	};
+	return [part('tip', 0.04, 0.03, 0), part('head', 0.11, 0.04, 0.03), part('shaft', 0.04, 0.16, 0.07)];
+}
+
+/** A fan seen from the front, centred at (`x`, `y`) on a face at `front`: dark disc, four blades, hub. */
+const fan = (x: number, y: number, front: number): GlyphFeature =>
+	feature('fan', 'fan', [
+		cylinder('disc', 'z', 0.32, 0.02, [x, y, front + 0.01], 'trim'),
+		cylinder('hub', 'z', 0.07, 0.03, [x, y, front + 0.035], 'casing'),
+		box('blade-east', [0.1, 0.04, 0.015], [x + 0.085, y, front + 0.0275], 'casing'),
+		box('blade-west', [0.1, 0.04, 0.015], [x - 0.085, y, front + 0.0275], 'casing'),
+		box('blade-north', [0.04, 0.1, 0.015], [x, y + 0.085, front + 0.0275], 'casing'),
+		box('blade-south', [0.04, 0.1, 0.015], [x, y - 0.085, front + 0.0275], 'casing'),
 	]);
 
 const control = (x: number, y: number, front: number): GlyphFeature =>
@@ -96,14 +152,10 @@ const airSource: GlyphDefinition = {
 		feature('housing', 'housing', [box('shell', [0.6, 0.46, 0.3], [0, 0, 0], 'casing')]),
 		...heatingPipes(0.3, [0.1, -0.08]),
 		control(0.2, 0.14, 0.15),
-		feature('fan', 'fan', [
-			cylinder('ring', 'z', 0.32, 0.03, [-0.08, -0.02, 0.165], 'trim'),
-			cylinder('hub', 'z', 0.1, 0.03, [-0.08, -0.02, 0.195], 'casing'),
-		]),
-		feature('airflow', 'ambient airflow', [
-			box('stream-1', [0.06, 0.012, 0.2], [-0.2, -0.02, 0.33], 'air'),
-			box('stream-2', [0.06, 0.012, 0.2], [-0.08, -0.02, 0.33], 'air'),
-			box('stream-3', [0.06, 0.012, 0.2], [0.04, -0.02, 0.33], 'air'),
+		fan(-0.08, -0.02, 0.15),
+		indicator('airflow', 'ambient air drawn towards the fan', [
+			...arrow('near', 'z', -1, [-0.17, -0.02, 0.265], 'y', 'air'),
+			...arrow('far', 'z', -1, [0.01, -0.02, 0.265], 'y', 'air'),
 		]),
 	],
 };
@@ -164,6 +216,11 @@ const groundwaterSource: GlyphDefinition = {
 			cylinder('return', 'y', 0.12, 0.28, [SOURCE_X[1], -0.16, SOURCE_Z], 'trim'),
 		]),
 		feature('groundwater', 'groundwater', [box('layer', [0.96, 0.05, 0.6], [0, -0.325, 0], 'groundwater')]),
+		// Flat on the water, in front of the wells: the only place below ground the fixed view shows.
+		indicator('groundwater-flow', 'water drawn into one well and returned from the other', [
+			...arrow('in', 'z', -1, [SOURCE_X[0], -0.294, SOURCE_Z + 0.07], 'y', 'casing'),
+			...arrow('out', 'z', 1, [SOURCE_X[1], -0.294, SOURCE_Z + 0.3], 'y', 'casing'),
+		]),
 	],
 };
 
@@ -171,7 +228,8 @@ const flexibleSource: GlyphDefinition = {
 	id: 'flexible-source',
 	level: 'G2',
 	from: 'heat-pump',
-	intent: 'The source is left open: a source-side pipe pair ends in the air, ready for a ground, water or air module.',
+	intent:
+		'The source is left open: a source-side pipe pair ends in the air, for whichever source configuration is connected.',
 	features: pipePair(
 		['source-supply', 'source-return'],
 		['open source supply', 'open source return'],
@@ -199,7 +257,7 @@ const splitOutdoorUnit: GlyphDefinition = {
 	from: 'air-source',
 	intent: 'An outdoor unit that holds half the refrigerant circuit: refrigerant lines leave it, not water.',
 	without: ['heating-flow', 'heating-return'],
-	features: [refrigerantLines(0.3, 0.16, [0.1, -0.08])],
+	features: [refrigerantLines(0.3, 0.16, [0.1, -0.08]), refrigerantHalf(0.23, -0.05, 'right')],
 };
 
 /** Heights at which pipes cross the building wall, in a unit's own cell (see `throughWall`). */
@@ -233,7 +291,7 @@ const splitIndoorUnit: GlyphDefinition = {
 	intent:
 		'An indoor unit that holds the other half of the refrigerant circuit: refrigerant lines arrive, heating water leaves.',
 	without: ['water-inlet', 'water-outlet'],
-	features: [refrigerantLines(-0.15, -0.31, INDOOR_INLET)],
+	features: [refrigerantLines(-0.15, -0.31, INDOOR_INLET), refrigerantHalf(0.31, 0, 'left')],
 };
 
 const indoorMonoblocUnit: GlyphDefinition = {
@@ -256,7 +314,7 @@ const indoorMonoblocUnit: GlyphDefinition = {
 const applianceInterface: GlyphDefinition = {
 	id: 'appliance-interface',
 	level: 'G1',
-	intent: 'A wall-mounted control component: a flat box with a display and a control cable.',
+	intent: 'A control or communication interface: a flat wall-mounted box with a display and a cable.',
 	features: [
 		feature('housing', 'housing', [box('shell', [0.3, 0.4, 0.1], [0, 0.05, 0], 'casing')]),
 		feature('control', 'display', [box('panel', [0.16, 0.1, 0.02], [0, 0.12, 0.06], 'trim')]),
@@ -337,6 +395,15 @@ const indoorMonobloc: GlyphDefinition = {
 	],
 };
 
+const indoorInstallation: GlyphDefinition = {
+	id: 'indoor-installation',
+	level: 'G3',
+	from: 'building-section',
+	intent:
+		'A heat pump installed indoors. Nothing is said about where its refrigerant circuit is or how air reaches it.',
+	members: [{ id: 'indoor', glyph: 'heat-pump', at: [0.27, standing(0.5), 0], scale: MEMBER_SCALE }],
+};
+
 /** Every glyph of the family, in the order the specimen sheet lists them. */
 export const HEAT_PUMP_GLYPHS: readonly GlyphDefinition[] = [
 	heatPump,
@@ -355,4 +422,5 @@ export const HEAT_PUMP_GLYPHS: readonly GlyphDefinition[] = [
 	monoblocWithIndoorUnit,
 	splitSystem,
 	indoorMonobloc,
+	indoorInstallation,
 ];

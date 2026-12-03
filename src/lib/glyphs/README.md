@@ -14,7 +14,7 @@ The why, the invariants and the measurements: `docs/blueprint/3d/product-browser
 | `isometric-projection.ts` | The fixed view, the picture frame, the exact paint order of solids |
 | `svg-backend.ts` | Faces → SVG path data, back to front |
 | `glyph-vertices.ts` | Faces → one position and colour buffer for a WebGL backend |
-| `glyph-transition.ts` | Blend of two poses, and the three-stage unfold, as pure functions of `t` |
+| `glyph-transition.ts` | Blend of two poses, and the frame between two stage layouts (unfold, collapse, travel), as pure functions of `t` |
 | `glyph-validation.ts` | Findings as data: references, cycles, bounds, intersections, budgets |
 | `glyph-budget.ts` | The level and transfer budgets |
 

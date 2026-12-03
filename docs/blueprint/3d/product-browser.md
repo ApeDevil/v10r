@@ -5,9 +5,11 @@ a heat pump, then a heat pump that takes its heat from air, then one whose refri
 outdoors. Each picture is a **glyph**: plain data, drawn identically as server-rendered SVG
 and as WebGL, and able to unfold into the glyphs of its child classes.
 
-**Status: Phase 1 of 4.** Built: the glyph kernel, a heat pump glyph family, and the specimen
-sheet at `/showcases/3d/product-browser/glyphs`. Not built: the browser itself (navigation,
-routing per class, focus and keyboard model). Nothing here is a pattern record yet.
+**Status: Phase 2 of 4.** Built: the glyph kernel, a heat pump glyph family, the product
+browser at `/showcases/3d/product-browser` (one address per class, unfolding and collapsing on
+one stage) and the glyph laboratory at `/showcases/3d/product-browser/glyphs`. Not built:
+anything beyond class navigation (products, comparison, search). Nothing here is a pattern
+record yet.
 
 ## Contents
 
@@ -17,11 +19,13 @@ routing per class, focus and keyboard model). Nothing here is a pattern record y
 - [Visual vocabulary](#visual-vocabulary) - what each solid means
 - [One view, one paint order](#one-view-one-paint-order) - why the SVG is exact
 - [Two render backends](#two-render-backends) - SVG baseline, WebGL enhancement
-- [Unfolding](#unfolding) - three overlapping stages, one pure function
+- [Unfolding](#unfolding) - one pure function from one stage layout to the next
+- [The browser](#the-browser) - the address is the state, HTML controls over one stage
 - [Invariants](#invariants) - what holds, and which test holds it
 - [Budgets and measurements](#budgets-and-measurements) - what was measured, where
 - [The reference hierarchy and its open questions](#the-reference-hierarchy-and-its-open-questions)
 - [Honest scope](#honest-scope)
+- [Testing on a real device](#testing-on-a-real-device)
 - [Sources](#sources)
 - [Emulating it](#emulating-it)
 
@@ -99,17 +103,25 @@ when two sibling classes differ by tone alone, and the sheet has a grayscale vie
 |---|---|---|
 | The appliance | a box housing with a dark control on its front | `--glyph-casing`, `--glyph-trim` |
 | Heating water, flow and return | two pipe stubs on the right face, flow above return | `--glyph-heating-flow`, `--glyph-heating-return` |
-| Air as the source | a fan ring and hub in the front, three flat ribbons of air in front of it | `--glyph-air` |
+| Air as the source | a dark fan disc with a hub and four blades in the front; two flat arrows of air pointing into it (an indicator) | `--glyph-air`, `--glyph-trim` |
 | Brine circuit (ground) | thin pipes leaving the left face, down through a ground slab, closed by a turn below it | `--glyph-brine`, `--glyph-ground` |
-| Groundwater | the same risers ending in two wells that reach a water layer | `--glyph-groundwater` |
+| Groundwater | the same risers ending in two wells that reach a water layer; two flat arrows on the water, one toward the extraction well and one away from the return well (an indicator). The brine circuit is a closed loop and has no arrows | `--glyph-groundwater` |
 | An open source connection | the two source stubs, ending in the air | `--glyph-brine` |
-| Refrigerant circuit, contained | a closed square ring on top of the housing that contains it | `--glyph-refrigerant` |
-| Refrigerant connection | two thin lines leaving a unit; in a split system they join the two units through the wall | `--glyph-refrigerant` |
+| Refrigerant circuit, contained (monobloc) | a closed square ring on top of the one housing that contains it | `--glyph-refrigerant` |
+| Refrigerant circuit, shared (split) | a ring open toward the other unit on top of each of the two housings, and two thin lines joining the units through the wall | `--glyph-refrigerant` |
 | Outdoors and indoors | a ground slab and a floor slab either side of a low wall | `--glyph-ground`, `--glyph-wall`, `--glyph-floor` |
 | Air ducts | two box ducts from an indoor unit through the wall | `--glyph-air` |
 
 Tones are theme-independent tokens in `src/app.css`: a glyph is a picture of a thing, and the
 stage behind it changes with the theme instead.
+
+**Physical features and functional indicators.** A fan, a pipe or a wall is a thing that
+exists; a stream of air or the direction groundwater moves is not. A feature marked
+`indicator` (authoring helper `indicator(...)`) is drawn by the same solids, through the same
+pose, faces and both backends, with one difference: its faces are not lit, so it reads as a
+flat diagram mark lying in the picture instead of an object standing in it. There is no second
+geometry engine and no overlay layer; an indicator is specialised, validated, budgeted and
+unfolded like any other feature.
 
 Smallest meaningful size, judged on the sheet (a judgement, not a measurement): G1 and G2
 glyphs read at 48 px; the air ribbons and the refrigerant ring stop reading below about 72 px;
@@ -144,8 +156,29 @@ it back on for itself (`export const ssr = true` in its `+page.ts`), so the SVG 
 document.
 
 WebGL adds what a paint order cannot: correct intersections while solids move, and a view
-that can turn. Context loss is handled (`webglcontextlost` is cancelled so the browser may
-restore; the owner is told and keeps showing the SVG).
+that can turn.
+
+**Lifecycle of the canvas** (`GlyphCanvas.svelte`):
+
+- **One geometry, reused buffers.** `glyphVertices(pose, tones, shade, reuse)` writes into the
+  arrays it is handed. The canvas keeps one pair, marks them `DynamicDrawUsage`, and uploads
+  into the same GPU buffers every frame (`needsUpdate`, `setDrawRange`). Only when a pose
+  outgrows them does it dispose the geometry and hand over a pair one and a half times larger.
+  `renderer.info.memory.geometries` stays at 1 over 100 navigation cycles (browser spec).
+- **Frames only on change.** A frame is drawn when the pose, the picture box, the turn, the
+  size or the theme changes. At rest nothing renders; the canvas counts its frames in
+  `data-frames` and the spec holds that number still for two seconds.
+- **Adaptive resolution.** The pixel ratio is the smallest of the device's, the owner's cap
+  (1.5 on a coarse pointer, 2 otherwise) and what keeps the backing store under 2.4 million
+  pixels. A 1100 px wide stage on a 2x display is drawn at 1.67x.
+- **Context loss.** `webglcontextlost` is cancelled so the browser may restore; the owner is
+  told, shows the SVG of the same class, and navigation carries on in SVG. On
+  `webglcontextrestored` the renderer is rebuilt from the current pose. No navigation state
+  lives in the canvas, so none can be lost with it.
+- **Disposal.** One effect owns renderer, geometry, material and listeners, and disposes them
+  when the component goes or the context is rebuilt.
+- **Not loaded for SVG visitors.** three is imported only after the preference and the probe
+  both say 3D. A visitor on SVG never requests it (browser spec: `window.__THREE__` absent).
 
 **Plain three here, Threlte everywhere else.** `3d-integration.md` makes Threlte the single
 approach for scenes. The glyph canvas is not a scene: it is one buffer drawn by one call from
@@ -173,40 +206,110 @@ canvas should move to Threlte then.
 
 ## Unfolding
 
-A class unfolds into its children as one pure function, `unfoldFrame(plan, t)`: every moment
-of the transition can be asked for directly, in any order, which makes it interruptible and
-reversible for free (a collapse is the same plan sampled from 1 to 0, and a drag can scrub
-it). Nothing is authored per pair of glyphs.
+A stage is a **layout**: glyph poses in slots (`GlyphLayout` of `LayoutItem`s, each with a key,
+a pose and a `StageSlot`). A transition is one pure function between two layouts,
+`layoutFrame(from, to, t)`: every moment can be asked for directly, in any order. Nothing is
+authored per pair of glyphs, and nothing has to be remembered between frames.
 
-Three stages overlap on `t` so the motion never visibly stops (`UNFOLD_STAGES`):
+What happens to an item follows from the two layouts alone:
 
-1. **Branch** (0 to 0.4): one copy of the parent per child starts to separate.
-2. **Distribute** (0.1 to 0.8): the copies travel to their slots; with `recede`, a copy of the
-   parent shrinks back to where an ancestor trail can hold it.
-3. **Specialise** (0.45 to 1): each copy becomes its child. `blendPoses` reshapes solids both
-   glyphs share (same feature id and solid id), reveals new ones from nothing and conceals
-   removed ones.
+- **In both layouts:** it travels from its old slot to its new one. This is how a class that is
+  being unfolded recedes: it is the same item, keyed by its class id, whose slot in the new
+  layout is its place in the ancestor trail. It arrives there exactly, because the trail is
+  drawn on the same stage; there is no handover between two pictures.
+- **New, and `emerges` from an item of the old layout:** it **unfolds** out of that item in
+  three overlapping stages (`UNFOLD_STAGES`), so the motion never visibly stops:
+  1. **Branch** (0 to 0.4): one copy of the parent per child starts to separate.
+  2. **Distribute** (0.1 to 0.8): the copies travel to their slots.
+  3. **Specialise** (0.45 to 1): each copy becomes its child. `blendPoses` reshapes solids both
+     glyphs share (same feature id and solid id), reveals new ones from nothing and conceals
+     removed ones.
+- **The other way round** is a **collapse**: the same unfold sampled backwards
+  (`layoutFrame(to, from, 1 - t)`), so reversing mid-flight continues from the very picture on
+  screen.
+- **Anything else** (siblings that are not chosen, a jump between unrelated addresses) is
+  concealed into nothing or revealed from nothing.
 
 When the child is an arrangement that places the parent's kind as a member (a unit unfolding
 into the system that contains it, or the reverse), `glyphCorrespondence` maps solid keys
 across the member prefix, so the unit travels into its place instead of fading.
 
+**Tones blend.** A solid whose tone differs between the two glyphs carries the tone it is
+`leaving` and that tone's remaining share. The SVG backend nests one `color-mix` inside the
+other, the WebGL backend mixes the two colours per vertex; neither switches colour at a
+threshold.
+
 **Overlapping copies.** Copies that separate sideways at one depth pass through each other,
-which no paint order can draw. While copies still overlap, `unfoldFrame` stands each one
-`LAYER_STEP` nearer the camera than the one before. The view has no perspective, so the step
-is invisible; it only makes "this copy is in front of that one" true, in both backends alike.
-The layers are let go once every copy is in its slot. Measured over 101 sampled moments per
-parent class of the heat pump family (the family gate keeps the comparison):
+which no paint order can draw. While copies still overlap, `layoutFrame` stands each one
+`LAYER_STEP` nearer the camera than the one before, and the item they unfold from one step
+behind them. The view has no perspective, so the step is invisible; it only makes "this copy
+is in front of that one" true, in both backends alike. The layers are let go once every copy
+is in its slot. Measured over 101 sampled moments per parent class of the heat pump family,
+on the browser's own wide stage (the family gate keeps the comparison):
 
 | | Worst frame, pairs without an order | Frames with any such pair |
 |---|---|---|
-| All three stages at once, no layers | 72 to 216 | 91 to 99 |
-| Three stages, no layers | 42 to 198 | 82 to 95 |
-| Three stages, layered copies | 6 to 31 | 50 |
+| All three stages at once, no layers (Phase 1) | 72 to 216 | 91 to 99 |
+| Three stages, no layers (Phase 1) | 42 to 198 | 82 to 95 |
+| Three stages, layered copies (Phase 1) | 6 to 31 | 50 |
 
 What remains is inside one copy while it specialises (a revealed pipe growing through a
 housing that is still reshaping). It lasts for the specialise stage, involves small solids of
 the same glyph, and is drawn correctly by WebGL.
+
+**The depth layers must never be seen.** They are invisible only in the fixed view. The
+browser therefore holds the view fixed for the whole of a transition (a turn in progress is
+dropped, a new one is not accepted), and the laboratory's turn control is disabled while its
+progress is between the ends.
+
+## The browser
+
+`/showcases/3d/product-browser/[...class]`: the rest of the path is a class id, and the class
+id is the whole navigation state.
+
+| Address | Stage |
+|---|---|
+| `/product-browser` | the root class alone |
+| a class with kinds | the class in the trail, its kinds as the choices |
+| a class without kinds | the class alone and larger, its ancestors in the trail |
+| anything else | 404 |
+
+- **`classView(classes, id)`** derives what an address shows (trail, shown classes, whether
+  they are choices). **`classStage(view, library, width)`** places it: a band of small
+  ancestors on top, rows of shown classes below, and for each a percent rectangle for its HTML
+  control. Both are pure and tested without a browser.
+- **Only the slice is loaded.** The server load returns the classes of that one view and
+  `glyphsNeeded(...)`: the definitions those glyphs inherit from or are made of. The entry
+  address transfers 0.8 KB of page data, the largest view 3.6 KB (gzip).
+- **Controls are HTML.** Every class is an `<a href>` laid over its glyph from the stage's
+  rectangles: the trail is a `<nav>` with an ordered list, the choices a labelled list. The
+  picture itself is `aria-hidden` in SVG and one labelled image in WebGL; the links carry the
+  names. Without JavaScript the links are ordinary page loads and everything still works.
+- **Room by meaning.** An arrangement (G3) is drawn 1.5 times the size of a single unit and
+  takes that much of a row; a class shown alone is drawn larger still. A narrow screen has
+  fewer columns, so rows wrap and the page scrolls down; no glyph is shrunk to fit.
+- **Two widths in one document.** The server cannot know the screen, so it renders the narrow
+  and the wide arrangement and a media query shows one. After hydration the page keeps the one
+  that fits and drops the other.
+- **Transitions follow the address.** Each arrival is compared with the view on screen and
+  played as `layoutFrame` over 560 ms. Going back to where a running transition started swaps
+  its ends and continues from `1 - t`. Any other arrival mid-flight finishes the current
+  transition four times faster and then plays to the latest address; arrivals in between are
+  dropped. Reduced motion, a hidden tab and the first render jump straight to the end.
+- **Focus and keys.** In-stage navigation keeps scroll and focus (`data-sveltekit-reset="false"`).
+  After it, focus goes to the class just left if it is on the stage (so Escape then Enter is a
+  round trip), else to the first choice, else to the class shown alone. Arrow keys, Home and
+  End move among the choices; Escape goes one class up. A polite live region says where the
+  visitor is.
+- **Rendering preference.** Auto, 3D or SVG, kept in `localStorage`. Auto asks the browser for
+  a hardware WebGL 2 context and stays on SVG without one; 3D also accepts a software
+  renderer; SVG never loads three. The SVG stays in the document until the canvas reports that
+  it is drawing, and returns when the context is lost.
+- **Optional turn.** With a mouse, dragging sideways on the 3D stage turns the view up to about
+  28 degrees; it springs back on release. It is never needed, never available during a
+  transition and not offered to touch, where the same gesture scrolls.
+- **Showcase, not laboratory.** The browser page has no counters, sliders, diagnostics or
+  second stage. Those live on the laboratory page, which stays the place to develop glyphs.
 
 ## Invariants
 
@@ -221,7 +324,11 @@ the same glyph, and is drawn correctly by WebGL.
 | Resolution is deterministic: the same definitions give the same pose in any listing order | `glyph-pose.test.ts` |
 | Every face winds counter-clockwise around an outward normal | `glyph-faces.test.ts` |
 | Both backends shade a face with the same whole percentage | `faceLight`, used by `svgPaths` and `glyphVertices` |
-| `unfoldFrame` is pure; `t` 0 is the parent alone, `t` 1 exactly the children; no solid jumps in the picture | `glyph-transition.test.ts` |
+| `layoutFrame` is pure; `t` 0 is exactly the old layout, `t` 1 exactly the new one; a collapse is the unfold backwards; no solid jumps in the picture | `glyph-transition.test.ts` |
+| A changing tone is mixed, never switched; an indicator's faces are unlit | `glyph-transition.test.ts`, `glyph-vertices.test.ts` |
+| Every class has a view; every view's controls lie inside the stage and overlap no other; every solid lies inside the stated picture box; the unfolded class is the same item in both layouts | `class-view.test.ts`, `class-stage.test.ts` |
+| A slice of definitions draws its glyphs exactly as the whole library does | `glyph-pose.test.ts` |
+| Addresses, history, interruption, keyboard, fallbacks, context loss, idle rendering and memory behave as stated above | `tests/browser/product-browser.spec.ts` |
 | The heat pump family validates clean, fits its transfer budgets, and has a full paint order at rest and at the end of every unfold | `heat-pump-glyphs.test.ts` |
 | Sibling classes are told apart by geometry, never by tone alone | `heat-pump-glyphs.test.ts` |
 | Every class has a unique path id, an existing parent and an existing glyph; a depiction that is not `settled` says why | `heat-pump-glyphs.test.ts` |
@@ -237,29 +344,32 @@ None of them is a phone benchmark: the WebGL numbers ran on a software rasterise
 
 ### Glyphs
 
-| Glyph | Level | Solids | Triangles | SVG paths | Definition, gzip | SVG, gzip |
-|---|---|---|---|---|---|---|
-| `heat-pump` | G1 | 4 | 144 | 20 | 324 B | 703 B |
-| `air-source` | G2 | 9 | 300 | 45 | 439 B | 1,245 B |
-| `ground-source` | G2 | 12 | 528 | 76 | 520 B | 1,941 B |
-| `groundwater-source` | G2 | 12 | 528 | 76 | 539 B | 1,954 B |
-| `flexible-source` | G2 | 6 | 264 | 34 | 271 B | 1,094 B |
-| `monobloc-outdoor-unit` | G2 | 13 | 348 | 57 | 274 B | 1,453 B |
-| `split-outdoor-unit` | G2 | 9 | 204 | 37 | 260 B | 987 B |
-| `hydraulic-indoor-unit` | G2 | 6 | 264 | 34 | 399 B | 1,087 B |
-| `split-indoor-unit` | G2 | 6 | 168 | 26 | 270 B | 831 B |
-| `indoor-monobloc-unit` | G2 | 10 | 216 | 38 | 499 B | 1,023 B |
-| `appliance-interface` | G1 | 3 | 36 | 9 | 266 B | 333 B |
-| `building-section` | G1 | 3 | 36 | 9 | 269 B | 337 B |
-| `outdoor-monobloc` | G3 | 18 | 504 | 80 | 317 B | 1,979 B |
-| `monobloc-with-indoor-unit` | G3 | 22 | 648 | 100 | 225 B | 2,485 B |
-| `split-system` | G3 | 18 | 408 | 72 | 219 B | 1,787 B |
-| `indoor-monobloc` | G3 | 15 | 276 | 53 | 298 B | 1,293 B |
+| Glyph | Level | Solids | Triangles | Definition, gzip | SVG, gzip |
+|---|---|---|---|---|---|
+| `heat-pump` | G1 | 4 | 144 | 324 B | 703 B |
+| `air-source` | G2 | 16 | 384 | 574 B | 1,540 B |
+| `ground-source` | G2 | 12 | 528 | 520 B | 1,941 B |
+| `groundwater-source` | G2 | 18 | 600 | 675 B | 2,234 B |
+| `flexible-source` | G2 | 6 | 264 | 274 B | 1,094 B |
+| `monobloc-outdoor-unit` | G2 | 20 | 432 | 278 B | 1,736 B |
+| `split-outdoor-unit` | G2 | 19 | 324 | 349 B | 1,427 B |
+| `hydraulic-indoor-unit` | G2 | 6 | 264 | 399 B | 1,087 B |
+| `split-indoor-unit` | G2 | 9 | 204 | 350 B | 961 B |
+| `indoor-monobloc-unit` | G2 | 10 | 216 | 496 B | 992 B |
+| `appliance-interface` | G1 | 3 | 36 | 275 B | 333 B |
+| `building-section` | G1 | 3 | 36 | 269 B | 337 B |
+| `outdoor-monobloc` | G3 | 25 | 588 | 317 B | 2,271 B |
+| `monobloc-with-indoor-unit` | G3 | 29 | 732 | 225 B | 2,773 B |
+| `split-system` | G3 | 31 | 564 | 219 B | 2,350 B |
+| `indoor-monobloc` | G3 | 15 | 276 | 298 B | 1,273 B |
+| `indoor-installation` | G3 | 7 | 180 | 215 B | 882 B |
 
-All 16 definitions together: 13.8 KB of JSON, 2.2 KB gzip. Cylinders are 16-sided; a
-cylinder is 60 triangles, which is where most of a glyph's triangles go.
+All 17 definitions together: 16.5 KB of JSON, 2.5 KB gzip. Cylinders are 16-sided; a
+cylinder is 60 triangles, which is where most of a glyph's triangles go. The Phase 2
+refinements (fan blades, flow arrows, open refrigerant rings) are boxes: they added solids,
+few triangles.
 
-### Kernel cost (Bun, one core)
+### Kernel cost (Bun, one core, Phase 1 glyphs)
 
 | Step | `heat-pump` | `air-source` | `split-system` |
 |---|---|---|---|
@@ -270,7 +380,7 @@ cylinder is 60 triangles, which is where most of a glyph's triangles go.
 
 Posing and projecting all 16 glyphs to SVG paths takes 3.2 ms.
 
-### Production build
+### Production build, Phase 1
 
 | | Value | Against |
 |---|---|---|
@@ -285,7 +395,52 @@ The first build of this work was 2.7 KB over the total ceiling. It came back und
 the glyph definitions and the class list as page data instead of compiling them into the
 page's script, which is also where they belong: they are content.
 
-### The sheet's document (production server, uncompressed and gzip)
+### Production build, Phase 2 (the browser)
+
+| | Value | Against |
+|---|---|---|
+| Total client JS, gzip | 2,607.6 KB (+7.8 KB over Phase 1) | ceiling 2,600: **7.6 KB over**. No ceiling was changed; the branch does not pass `validate:build` until ApeDevil decides |
+| `route_js_kb`, `baseline_js_kb`, `median_route_js_kb` | 529.9, 98.8, 244.4 | ceilings 530, 99, 245: inside |
+| Where the 7.8 KB is | the browser page 6.7 KB, growth of the kernel chunk shared with the laboratory 2.0 KB (layout transition, tone blending, vertex reuse), the new route in the generated preload list 0.2 KB, less 1.3 KB the laboratory page lost | |
+| JS one visitor of a browser address downloads | 206.5 KB gzip: 66.5 baseline, 127.1 the site's four layouts, 12.8 this page (page 6.7, kernel 4.2, small shared pieces 1.9) | the median route is 244.4 |
+| JS the same visitor downloads for 3D | plus 176.2 KB three (shared with the other 3D routes) and 1.3 KB canvas, only when the preference and the probe say 3D | |
+| Laboratory route, for comparison | 225.0 KB gzip | |
+
+Total client JS counts every chunk of the app once; no visitor downloads it. What a visitor
+of this page downloads is the 206.5 KB line, 38 KB under the median route, and of that only
+12.8 KB exists because of this page. Looked for and not found: a chunk duplicated between the
+browser and the laboratory (the kernel is one shared chunk), an import that pulls a component
+the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
+lazy 3D chunks (they are not in the page's preload list).
+
+### Documents and page data, Phase 2 (production server)
+
+| Address | Document, raw | Document, gzip | Page data on in-app navigation, gzip |
+|---|---|---|---|
+| entry | 43.7 KB | 8.1 KB | 0.8 KB |
+| `heat-pump` (four kinds) | 149.4 KB | 22.8 KB | 2.8 KB |
+| `heat-pump/air-to-water` (four arrangements) | 182.9 KB | 25.7 KB | 3.6 KB |
+| `heat-pump/air-to-water/split` | 184.6 KB | 25.7 KB | 2.8 KB |
+| a class shown alone | 149.7 KB | 21.7 KB | 2.8 KB |
+
+A document carries the stage twice (narrow and wide arrangement) plus the page data; that is
+the price of a correct first paint at any width without a script. Pages are rendered per
+request, so `doc_html_kb` (prerendered pages only) does not score them.
+
+### In the browser, Phase 2 (headless Chromium, software WebGL, production build)
+
+| | Result | Kind |
+|---|---|---|
+| 100 unfold and collapse cycles in 3D, JS heap after garbage collection | 8.5 MB before, 9.2 MB after | measured |
+| WebGL geometries alive after those cycles | 1 | measured |
+| Frames drawn in two seconds at rest | 0 | measured |
+| Canvas backing store, 1100 px stage on a 2x display | 1696 x 1414 at ratio 1.67 (cap 2.4 million pixels) | measured |
+| SVG and WebGL of one stage, pixels differing by more than 96 in summed channels | under 1 % (the committed threshold) | measured |
+| 1.6 Mbit/s, 150 ms latency, 4x slower CPU: glyphs in the document | 1.2 s | simulated |
+| Same profile: page interactive (hydrated) | 5.1 s | simulated |
+| A real phone, a real GPU, touch, screen readers, Safari, Firefox | | unverified |
+
+### The sheet's document, Phase 1 (production server, uncompressed and gzip)
 
 | | Raw | Gzip |
 |---|---|---|
@@ -296,12 +451,11 @@ page's script, which is also where they belong: they are content.
 
 The sheet is the worst case by design: it draws every glyph at least twice. The last row is
 what a browser page for one family would carry. `doc_html_kb` (ceiling 5) scores prerendered
-pages only; this page is rendered per request and is not in that number. A prerendered browser page
-would have to meet it, and one family stage alone already exceeds it, so Phase 2 has to
-decide between rendering per request, drawing the stage after the document, and asking for a
-different ceiling.
+pages only; this page is rendered per request and is not in that number. The browser is
+rendered per request as well: its address space is the class tree, and its documents are
+five to six times the prerender ceiling.
 
-### In the browser (headless Chromium, software WebGL, production build)
+### In the browser, Phase 1 (headless Chromium, software WebGL, production build)
 
 | | Measured |
 |---|---|
@@ -310,7 +464,7 @@ different ceiling.
 | Unfold and collapse, both backends drawing every frame (45 to 250 paths, 300 to 2,208 triangles) | median 16.7 ms a frame, 95th percentile 16.7 ms, worst 33.3 ms |
 | JS heap after 40 unfolds and collapses, garbage collected | 10.3 MB → 11.5 MB |
 | Draw calls a frame | 1 |
-| WebGL buffers | rebuilt whole on each changed frame (two `Float32Array`s, 9 floats a vertex); none at rest |
+| WebGL buffers | Phase 1 rebuilt them on each changed frame; since Phase 2 they are reused (see the canvas lifecycle) |
 | SVG and WebGL of one stage, pixels differing by more than 24/255 | 0.24 % (antialiasing at edges) |
 | Context lost, then restored | status `context-lost`, then `drawing` again |
 | WebGL disabled | SVG shown, the WebGL backend never requested |
@@ -329,15 +483,19 @@ descendant was invented. Each class carries a `DepictionStatus`:
 - **provisional**: a plausible reading, drawn so that it claims little.
 - **unresolved**: the meaning is unclear; the class borrows a glyph and says so on the sheet.
 
-| Class | Status | The question |
+| Class | Status | Working reading (ApeDevil, 2026-12-03) and what stays open |
 |---|---|---|
-| Flexible Heat Source | provisional | One manufacturer uses the phrase for a unit that takes ground, water or air through a separate module. Is it a fourth source kind, or a property of a product range? Drawn as an open source connection with no source. |
-| Indoor Installation (under Air-to-Water) | unresolved | How does it differ from Indoor Monobloc? A monobloc installed indoors with air ducts *is* the sibling. Drawn as its parent. |
-| Appliance Interface (under Outdoor Monobloc) | provisional | One manufacturer's name for a wall-mounted control component. A product class, or an accessory filed among units? |
-| Outdoor Monobloc / Indoor Unit | provisional | A monobloc has no refrigerant indoors, so this is read as a hydraulic unit. The reference does not say what it contains. |
-| Outdoor Monobloc / Outdoor Unit & Indoor Unit | provisional | Read as a bundle of the two. |
-| Split / Indoor Unit & Outdoor Unit | provisional | Drawn exactly as Split itself: what distinguishes a split system from its two units together is not stated. |
-| Indoor Monobloc / Outdoor Unit, and / Indoor Unit & Outdoor Unit | unresolved | What stands outdoors when the whole refrigerant circuit is indoors? Drawn as the parent. |
+| Flexible Heat Source | provisional | A heat pump that supports alternative source configurations. Drawn as an open source connection with no source. Not asserted: which sources, or whether a module is needed. |
+| Indoor Installation (under Air-to-Water) | provisional | A general indoor installation concept. Drawn as the generic heat pump standing indoors, with no refrigerant ring, no ducts and no outdoor part, so that no refrigerant architecture is asserted. |
+| Appliance Interface (under Outdoor Monobloc) | provisional | A generic control or communication interface. Drawn as a small wall-mounted control. |
+| Outdoor Monobloc / Indoor Unit | provisional | A hydraulic indoor module without an internal refrigerant circuit. What it contains beyond that is not stated. |
+| Outdoor Monobloc / Outdoor Unit & Indoor Unit | provisional | Read as the two together. |
+| Split / Indoor Unit & Outdoor Unit | provisional | A combined system or product package. Drawn as the split system; what distinguishes the package from its parent is not stated. |
+| Indoor Monobloc / Outdoor Unit, and / Indoor Unit & Outdoor Unit | unresolved | What stands outdoors when the whole refrigerant circuit is indoors? Drawn as the parent, and marked on the page. |
+
+No manufacturer-specific specification was invented to close any of these. The browser shows
+a class's status and note under the stage when it is not settled; navigation does not depend
+on any of them.
 
 Same-named classes ("Indoor Unit" three times, "Outdoor Unit" three times) are separate
 classes with separate ids and, where their meaning differs, separate glyphs: a split indoor
@@ -345,16 +503,48 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 
 ## Honest scope
 
-- The specimen sheet is a review tool, not the browser. It renders every glyph several times,
-  so its document is far heavier than a browser page showing one family would be.
 - The glyphs depict mechanisms in a schematic way. They are not installation drawings and say
-  nothing about any real product.
-- Device performance is unmeasured. So are screen readers beyond the accessible name, and
-  touch.
-- A transition between two unrelated glyphs (no shared feature ids) is a reveal over a
-  conceal: correct, but not expressive. Expressiveness comes from shared ids.
-- While a turned WebGL view is mid-unfold, the invisible depth layers become visible as depth.
-  The turn is a sheet feature for inspecting the 3D form, not part of the browser.
+  nothing about any real product. The class tree is illustrative.
+- Device performance is unmeasured: every WebGL number here ran on a software rasteriser.
+  Screen readers beyond roles and names, real touch, Safari and Firefox are unverified.
+- "Auto" trusts the browser's answer to `failIfMajorPerformanceCaveat`. A browser that grants
+  a context on a software renderer anyway gets 3D on Auto; the SVG choice is one tap away.
+- A transition between two unrelated glyphs (no shared feature ids), and the siblings that are
+  not chosen, is a reveal or a conceal: correct, but not expressive. Expressiveness comes from
+  shared ids.
+- During the specialise stage the SVG backend can paint a few small solids of one glyph in the
+  wrong order for some frames (see the table under Unfolding). WebGL does not.
+- A document carries two arrangements of the stage. A container query or a client hint could
+  halve it; neither was tried.
+- The laboratory renders every glyph several times, so its document is far heavier than a
+  browser page. It is a development tool.
+
+## Testing on a real device
+
+Not run in the cloud; needed before final acceptance. Ten minutes per device, on a phone and
+a tablet, in the default browser, against a deployed build.
+
+1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
+   the page reacts to touch. Note whether Rendering shows 3D in effect (turn the phone: a 3D
+   stage redraws crisply at once).
+2. Tap the heat pump, then Air-to-Water, then Split. Each unfold should take about half a
+   second without a stutter, labels appear when the glyphs arrive, and the page must not jump.
+3. Tap the highlighted last entry of the trail to collapse; tap the first entry to go to the
+   top. Then use the browser's back and forward gestures through the same steps.
+4. Tap a class and, while it unfolds, go back at once. The picture must run backwards from
+   where it was, never flash or end on the wrong class.
+5. Scroll the page with a finger that starts on a glyph. It must scroll, not navigate or turn.
+6. Switch Rendering to SVG, repeat step 2, switch to 3D, repeat it. Both must look the same
+   apart from edge smoothness.
+7. Put the browser in the background for a minute during 3D, come back, navigate once. The
+   stage must still draw (context loss falls back to SVG and recovers).
+8. Rotate the device on Air-to-Water. The rows rearrange; nothing overflows sideways.
+9. Turn on Reduce Motion in the system settings and repeat step 2: the picture changes at once.
+10. With VoiceOver or TalkBack, swipe through the stage: trail entries and classes are read as
+    links by name, and after activating one, "Heat Pump: 4 kinds" (or the class) is announced.
+11. Navigate back and forth 30 times in 3D. The device must not warm noticeably or slow down.
+
+Record device, OS, browser, and for each step pass or what was seen.
 
 ## Sources
 
@@ -377,6 +567,9 @@ Consulted 2026-12-03. Manufacturer pages are cited for the meaning of terms only
 3. Validate at authoring time: references, cycles, bounds, intersections, budgets. Make the
    family's cleanliness a test.
 4. Render SVG on the server as the baseline; probe WebGL and load its backend lazily.
-5. Make a transition a pure function of two poses and `t`. Layer overlapping copies in depth.
+5. Make a transition a pure function of two stage layouts and `t`, keyed so the same item in
+   both layouts travels. Layer overlapping copies in depth, and never let the view turn then.
 6. Keep classification in its own dataset that names glyph ids, and record how sure each
    depiction is.
+7. Make the address the navigation state: derive the view from it, send only that view's
+   slice, and lay real links over the glyphs from the same geometry that places them.

@@ -7,7 +7,7 @@ import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
 import { Badge, Button, Select, Slider, Switch, ToggleGroup } from '#lib/components/primitives/index.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { type GlyphPose, poseOf } from '#lib/glyphs/glyph-pose.ts';
-import { glyphCorrespondence, type UnfoldPlan, unfoldFrame } from '#lib/glyphs/glyph-transition.ts';
+import { type GlyphLayout, glyphCorrespondence, layoutFrame } from '#lib/glyphs/glyph-transition.ts';
 import { paintOrder, pictureOffset } from '#lib/glyphs/isometric-projection.ts';
 import { GLYPH_VIEW_BOX, SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -57,21 +57,30 @@ const family = $derived.by(() => {
 	const parent = classes.find((productClass) => productClass.id === parentId) ?? parents[0];
 	const children = childClasses(classes, parent.id);
 	const width = Math.max(children.length, 2) * SLOT;
-	const plan: UnfoldPlan = {
-		parent: { pose: poseOfGlyph(parent.glyph), slot: { origin: pictureOffset(0, 0.2), scale: 1 } },
-		children: children.map((child, index) => ({
-			pose: poseOfGlyph(child.glyph),
-			slot: { origin: pictureOffset((index - (children.length - 1) / 2) * SLOT, 0.2), scale: 1 },
-			continues: glyphCorrespondence(library, parent.glyph, child.glyph),
-		})),
-		recede: { origin: pictureOffset(0, -0.85), scale: 0.32 },
+	const parentPose = poseOfGlyph(parent.glyph);
+	const before: GlyphLayout = {
+		items: [{ key: parent.id, pose: parentPose, slot: { origin: pictureOffset(0, 0.2), scale: 1 } }],
+	};
+	const after: GlyphLayout = {
+		items: [
+			// Recede: the parent steps back to where an ancestor trail would hold it.
+			{ key: parent.id, pose: parentPose, slot: { origin: pictureOffset(0, -0.85), scale: 0.32 } },
+			...children.map((child, index) => ({
+				key: child.id,
+				pose: poseOfGlyph(child.glyph),
+				slot: { origin: pictureOffset((index - (children.length - 1) / 2) * SLOT, 0.2), scale: 1 },
+				emerges: { from: parent.id, continues: glyphCorrespondence(library, parent.glyph, child.glyph) },
+			})),
+		],
 	};
 	const viewBox = [-width / 2, -STAGE_HEIGHT / 2, width, STAGE_HEIGHT]
 		.map((value) => Math.round(value * SVG_UNITS))
 		.join(' ');
-	return { parent, children, plan, viewBox, aspect: width / STAGE_HEIGHT };
+	return { parent, children, before, after, viewBox, aspect: width / STAGE_HEIGHT };
 });
-const frame = $derived(unfoldFrame(family.plan, progress[0] / 100));
+const frame = $derived(layoutFrame(family.before, family.after, progress[0] / 100));
+// A structural transition runs in the fixed view: turning would show the depth layers it uses.
+const structural = $derived(progress[0] > 0 && progress[0] < 100);
 const unordered = $derived(paintOrder(frame).unordered);
 
 let playing = $state(false);
@@ -131,13 +140,14 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 
 <div class="page">
 	<PageHeader
-		title={m.showcase_3d_product_browser_title()}
-		description={m.showcase_3d_product_browser_description()}
+		title={m.showcase_3d_product_browser_lab_title()}
+		description={m.showcase_3d_product_browser_lab_description()}
 		breadcrumbs={[
 			{ label: m.showcase_breadcrumb_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_product_browser_breadcrumb() },
+			{ label: m.showcase_3d_product_browser_breadcrumb(), href: '/showcases/3d/product-browser' },
+			{ label: m.showcase_3d_product_browser_lab_breadcrumb() },
 		]}
 	>
 		<ShowcaseDocs />
@@ -207,7 +217,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 							<Canvas
 								pose={frame}
 								viewBox={family.viewBox}
-								turn={(turnDegrees[0] * Math.PI) / 180}
+								turn={structural ? 0 : (turnDegrees[0] * Math.PI) / 180}
 								label={m.showcase_3d_product_browser_stage_label({ parent: family.parent.label })}
 								onstatus={(status) => (webgl = status)}
 								onframe={(drawn) => (lastFrame = drawn)}
@@ -217,7 +227,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 				</div>
 				<div class="control turn">
 					<span>{m.showcase_3d_product_browser_turn_label()}</span>
-					<Slider bind:value={turnDegrees} min={-45} max={45} label={m.showcase_3d_product_browser_turn_label()} />
+					<Slider bind:value={turnDegrees} min={-45} max={45} disabled={structural} label={m.showcase_3d_product_browser_turn_label()} />
 				</div>
 			</figure>
 		</div>

@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { GLYPH_TRANSFER_BUDGET } from '#lib/glyphs/glyph-budget.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
-import { glyphCorrespondence, type UnfoldPlan, type UnfoldStages, unfoldFrame } from '#lib/glyphs/glyph-transition.ts';
+import { type GlyphLayout, layoutFrame, type UnfoldStages } from '#lib/glyphs/glyph-transition.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
-import { paintOrder, pictureOffset } from '#lib/glyphs/isometric-projection.ts';
+import { paintOrder } from '#lib/glyphs/isometric-projection.ts';
 import { GLYPH_VIEW_BOX, svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { classStage } from './class-stage.ts';
+import { classView } from './class-view.ts';
 import { HEAT_PUMP_GLYPHS } from './heat-pump-glyphs.ts';
 import { childClasses, HEAT_PUMP_CLASSES, parentClassId } from './heat-pump-taxonomy.ts';
 
@@ -22,26 +24,22 @@ const silhouette = (glyph: string) =>
 
 const parents = HEAT_PUMP_CLASSES.filter((productClass) => childClasses(HEAT_PUMP_CLASSES, productClass.id).length > 0);
 
-function unfoldPlan(parentId: string): UnfoldPlan {
-	const parent = HEAT_PUMP_CLASSES.find((productClass) => productClass.id === parentId);
-	if (!parent) throw new Error(`no class ${parentId}`);
-	const children = childClasses(HEAT_PUMP_CLASSES, parent.id);
-	return {
-		parent: { pose: poseOf(library, parent.glyph), slot: { origin: [0, 0, 0], scale: 1 } },
-		children: children.map((child, index) => ({
-			pose: poseOf(library, child.glyph),
-			slot: { origin: pictureOffset((index - (children.length - 1) / 2) * 1.6, 0), scale: 1 },
-			continues: glyphCorrespondence(library, parent.glyph, child.glyph),
-		})),
-	};
+/** The browser's own two stages around unfolding a class: the view it is shown in, and its view. */
+function unfolding(parentId: string): [GlyphLayout, GlyphLayout] {
+	const [before, after] = [parentClassId(parentId) ?? '', parentId].map((id) => {
+		const view = classView(HEAT_PUMP_CLASSES, id);
+		if (!view) throw new Error(`no view for ${id}`);
+		return classStage(view, library, 'wide').layout;
+	});
+	return [before, after];
 }
 
 /** Frames out of 101 in which some pair of solids has no paint order, and the worst frame's count. */
-function unorderedOver(plan: UnfoldPlan, stages?: UnfoldStages) {
+function unorderedOver([before, after]: [GlyphLayout, GlyphLayout], stages?: UnfoldStages) {
 	let frames = 0;
 	let worst = 0;
 	for (let step = 0; step <= 100; step++) {
-		const { unordered } = paintOrder(unfoldFrame(plan, step / 100, stages));
+		const { unordered } = paintOrder(layoutFrame(before, after, step / 100, stages));
 		if (unordered > 0) frames++;
 		worst = Math.max(worst, unordered);
 	}
@@ -113,13 +111,13 @@ describe('heat pump classes', () => {
 describe('unfolding a heat pump class', () => {
 	it('ends on a frame with a paint order for every pair, for every parent class', () => {
 		for (const parent of parents)
-			expect(paintOrder(unfoldFrame(unfoldPlan(parent.id), 1)).unordered, parent.id).toBe(0);
+			expect(paintOrder(layoutFrame(...unfolding(parent.id), 1)).unordered, parent.id).toBe(0);
 	});
 
 	it('leaves no more frames without a full paint order in three stages than all at once', () => {
 		const atOnce: UnfoldStages = { branch: [0, 1], distribute: [0, 1], specialise: [0, 1] };
 		for (const parent of parents) {
-			const plan = unfoldPlan(parent.id);
+			const plan = unfolding(parent.id);
 			const [staged, linear] = [unorderedOver(plan), unorderedOver(plan, atOnce)];
 			expect(staged.frames, parent.id).toBeLessThanOrEqual(linear.frames);
 		}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { box, feature, type GlyphDefinition, glyphLibrary } from './glyph-definition.ts';
-import { lineageOf, poseOf, resolveGlyph } from './glyph-pose.ts';
+import { glyphsNeeded, lineageOf, poseOf, resolveGlyph } from './glyph-pose.ts';
 
 const base: GlyphDefinition = {
 	id: 'base',
@@ -76,5 +76,18 @@ describe('poseOf', () => {
 		expect(solids[0].extent).toEqual([0.2, 0.2, 0.2]);
 		expect(solids[0].at).toEqual([-0.25, 0, 0]);
 		expect(solids[3].at[2]).toBeCloseTo(0.105);
+	});
+});
+
+describe('glyphsNeeded', () => {
+	it('returns the asked glyphs with everything they inherit from or are made of, in library order', () => {
+		expect(glyphsNeeded(library, ['special']).map((glyph) => glyph.id)).toEqual(['base', 'special']);
+		expect(glyphsNeeded(library, ['pair']).map((glyph) => glyph.id)).toEqual(['base', 'special', 'pair']);
+		expect(glyphsNeeded(library, ['base', 'base']).map((glyph) => glyph.id)).toEqual(['base']);
+	});
+
+	it('is enough to draw the asked glyphs exactly as the whole library does', () => {
+		const slice = glyphLibrary(glyphsNeeded(library, ['pair']));
+		expect(poseOf(slice, 'pair')).toEqual(poseOf(library, 'pair'));
 	});
 });

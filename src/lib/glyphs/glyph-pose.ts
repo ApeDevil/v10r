@@ -45,6 +45,10 @@ export interface PoseSolid {
 	extent: Vec3;
 	at: Vec3;
 	tone: GlyphTone;
+	/** Set for a functional indicator: drawn flat. */
+	indicator?: true;
+	/** Mid-transition only: the tone this solid is leaving, and how much of it is left (0–1). */
+	leaving?: { tone: GlyphTone; share: number };
 }
 
 export interface GlyphPose {
@@ -120,6 +124,7 @@ export function poseOf(library: GlyphLibrary, id: string, within: readonly strin
 			extent: solidExtent(solid),
 			at: solid.at,
 			tone: solid.tone,
+			...(feature.indicator ? { indicator: true as const } : {}),
 		})),
 	);
 	for (const member of glyph.members) {
@@ -157,3 +162,21 @@ export const solidBounds = (solid: PoseSolid): PoseBounds => ({
 	min: [solid.at[0] - solid.extent[0] / 2, solid.at[1] - solid.extent[1] / 2, solid.at[2] - solid.extent[2] / 2],
 	max: [solid.at[0] + solid.extent[0] / 2, solid.at[1] + solid.extent[1] / 2, solid.at[2] + solid.extent[2] / 2],
 });
+
+/**
+ * The definitions needed to pose these glyphs and nothing else: the glyphs themselves, what
+ * they specialise and what they place as members, in the library's order. What one view of a
+ * hierarchy has to send instead of the whole family.
+ */
+export function glyphsNeeded(library: GlyphLibrary, ids: Iterable<string>): GlyphDefinition[] {
+	const needed = new Set<string>();
+	const visit = (id: string) => {
+		const definition = library.get(id);
+		if (!definition || needed.has(id)) return;
+		needed.add(id);
+		if (definition.from) visit(definition.from);
+		for (const member of definition.members ?? []) visit(member.glyph);
+	};
+	for (const id of ids) visit(id);
+	return [...library.values()].filter((definition) => needed.has(definition.id));
+}

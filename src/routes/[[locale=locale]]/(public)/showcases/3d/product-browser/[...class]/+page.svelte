@@ -1,0 +1,645 @@
+<script lang="ts">
+import { tick, untrack } from 'svelte';
+import { MediaQuery } from 'svelte/reactivity';
+import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
+import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
+import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
+import { PageHeader } from '#lib/components/index.ts';
+import { Badge, Button } from '#lib/components/primitives/index.ts';
+import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
+import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
+import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
+import {
+	type ClassStage,
+	classStage,
+	type StageBox,
+	type StageWidth,
+	stageViewBox,
+} from '#lib/showcases/3d/product-browser/class-stage.ts';
+import { type ClassView, classView, upFrom } from '#lib/showcases/3d/product-browser/class-view.ts';
+import type { DepictionStatus, ProductClass } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
+import { afterNavigate, goto } from '$app/navigation';
+
+let { data } = $props();
+
+const BASE = '/showcases/3d/product-browser';
+const hrefOf = (classId: string) => localizeHref(classId === '' ? BASE : `${BASE}/${classId}`);
+
+// ── The address is the state: a view per address, glyph definitions kept as they arrive ───────
+
+/** Every definition received so far. A transition needs the view being left as well. */
+const library = new Map<string, GlyphDefinition>();
+
+interface Arrival {
+	id: string;
+	view: ClassView;
+}
+
+function arrivalOf(slice: { classId: string; classes: ProductClass[]; glyphs: GlyphDefinition[] }): Arrival {
+	for (const glyph of slice.glyphs) library.set(glyph.id, glyph);
+	// The load function answered 404 for an address without a view, so there is one.
+	const view = classView(slice.classes, slice.classId) ?? { trail: [], shown: [], unfolded: false };
+	return { id: slice.classId, view };
+}
+
+// svelte-ignore state_referenced_locally
+let target = $state.raw(arrivalOf(data));
+/** The view being left while a transition runs. */
+let origin = $state.raw<Arrival>();
+/** Position in the transition from `origin` to `target`. */
+let t = $state(1);
+let queued: Arrival | undefined;
+let rate = 1;
+
+const TRANSITION_MS = 560;
+/** A transition overtaken by another navigation finishes this many times faster. */
+const HURRY = 4;
+const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)', false);
+const wideScreen = new MediaQuery('(min-width: 720px)', false);
+
+let mounted = $state(false);
+$effect(() => {
+	mounted = true;
+});
+
+let running = false;
+function run() {
+	if (running) return;
+	running = true;
+	let last = performance.now();
+	const step = (now: number) => {
+		t = Math.min(1, t + ((now - last) / TRANSITION_MS) * rate);
+		last = now;
+		if (t >= 1) {
+			origin = undefined;
+			rate = 1;
+			if (queued) {
+				origin = target;
+				target = queued;
+				queued = undefined;
+				t = 0;
+			}
+		}
+		if (origin) requestAnimationFrame(step);
+		else running = false;
+	};
+	requestAnimationFrame(step);
+}
+
+function arrive(next: Arrival) {
+	if (next.id === target.id) {
+		queued = undefined;
+		rate = 1;
+		return;
+	}
+	if (!mounted || reducedMotion.current || document.hidden) {
+		origin = undefined;
+		queued = undefined;
+		target = next;
+		t = 1;
+		return;
+	}
+	if (origin && next.id === origin.id) {
+		// Back to where this transition started: the same motion, run the other way from here.
+		[origin, target] = [target, origin];
+		t = 1 - t;
+		rate = 1;
+		queued = undefined;
+		return;
+	}
+	if (origin) {
+		// Somewhere else mid-flight: finish this one quickly, then go. Only the latest wish counts.
+		queued = next;
+		rate = HURRY;
+		return;
+	}
+	origin = target;
+	target = next;
+	t = 0;
+	run();
+}
+
+$effect(() => {
+	const next = arrivalOf(data);
+	untrack(() => arrive(next));
+});
+
+// ── The stage: one layout per view and width, one pose per frame ─────────────────────────────
+
+const WIDTHS: StageWidth[] = ['narrow', 'wide'];
+/** Unknown until the browser says; until then both widths are in the document and CSS shows one. */
+const width = $derived<StageWidth | undefined>(mounted ? (wideScreen.current ? 'wide' : 'narrow') : undefined);
+
+interface Drawn {
+	stage: ClassStage;
+	pose: GlyphPose;
+	viewBox: string;
+	aspect: number;
+}
+
+const settled = (arrival: Arrival, at: StageWidth): Drawn => {
+	const stage = classStage(arrival.view, library, at);
+	return {
+		stage,
+		pose: layoutPose(stage.layout),
+		viewBox: stageViewBox(stage.box),
+		aspect: stage.box[2] / stage.box[3],
+	};
+};
+
+const toStage = $derived(width ? classStage(target.view, library, width) : undefined);
+const fromStage = $derived(width && origin ? classStage(origin.view, library, width) : undefined);
+const live = $derived.by<Drawn | undefined>(() => {
+	if (!toStage) return undefined;
+	if (!fromStage) {
+		return {
+			stage: toStage,
+			pose: layoutPose(toStage.layout),
+			viewBox: stageViewBox(toStage.box),
+			aspect: toStage.box[2] / toStage.box[3],
+		};
+	}
+	// The stage grows or shrinks with its rows while the glyphs travel.
+	const eased = t * t * (3 - 2 * t);
+	const box = toStage.box.map(
+		(value, index) => fromStage.box[index] + (value - fromStage.box[index]) * eased,
+	) as ClassStage['box'];
+	return {
+		stage: toStage,
+		pose: layoutFrame(fromStage.layout, toStage.layout, t),
+		viewBox: stageViewBox(box),
+		aspect: box[2] / box[3],
+	};
+});
+
+const view = $derived(target.view);
+const moving = $derived(origin !== undefined);
+const boxStyle = (box: StageBox | undefined) =>
+	box ? `left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%` : 'display:none';
+
+/** A trail entry opens that ancestor; the last one, the class unfolded right now, collapses it. */
+const trailHref = (ancestor: ProductClass, index: number) =>
+	view.unfolded && index === view.trail.length - 1 ? hrefOf(upFrom(view) ?? '') : hrefOf(ancestor.id);
+
+const DEPICTION_LABEL: Record<DepictionStatus, () => string> = {
+	settled: m.showcase_3d_product_browser_depiction_settled,
+	provisional: m.showcase_3d_product_browser_depiction_provisional,
+	unresolved: m.showcase_3d_product_browser_depiction_unresolved,
+};
+const announcement = $derived(
+	!view.current
+		? m.showcase_3d_product_browser_announce_entry()
+		: view.unfolded
+			? m.showcase_3d_product_browser_announce_unfolded({ label: view.current.label, count: view.shown.length })
+			: m.showcase_3d_product_browser_announce_class({ label: view.current.label }),
+);
+
+// ── Rendering preference: SVG always works, 3D is added when asked for and possible ──────────
+
+type RenderChoice = 'auto' | '3d' | 'svg';
+const RENDER_CHOICES: { value: RenderChoice; label: () => string }[] = [
+	{ value: 'auto', label: m.showcase_3d_product_browser_render_auto },
+	{ value: '3d', label: m.showcase_3d_product_browser_render_3d },
+	{ value: 'svg', label: m.showcase_3d_product_browser_render_svg },
+];
+const RENDER_KEY = 'product-browser-render';
+let choice = $state<RenderChoice>('auto');
+let Canvas = $state<typeof GlyphCanvas>();
+let canvasStatus = $state<GlyphCanvasStatus>();
+let probe = $state<boolean>();
+
+$effect(() => {
+	try {
+		const stored = localStorage.getItem(RENDER_KEY);
+		if (stored === '3d' || stored === 'svg') choice = stored;
+	} catch {
+		// Storage may be blocked; the choice then lasts for this visit.
+	}
+});
+
+function choose(value: RenderChoice) {
+	choice = value;
+	try {
+		localStorage.setItem(RENDER_KEY, value);
+	} catch {
+		// See above.
+	}
+}
+
+$effect(() => {
+	if (choice === 'svg') {
+		probe = undefined;
+		canvasStatus = undefined;
+		return;
+	}
+	// Auto wants a real GPU; an explicit "3D" also accepts a software renderer.
+	probe = webglAvailable({ acceptSoftware: choice === '3d' });
+	if (probe && !Canvas) {
+		import('#lib/components/3d/glyphs/GlyphCanvas.svelte').then(
+			(module) => {
+				Canvas = module.default;
+			},
+			() => {
+				probe = false;
+			},
+		);
+	}
+});
+
+const wants3d = $derived(choice !== 'svg' && probe === true);
+const drawing3d = $derived(wants3d && canvasStatus === 'drawing');
+const coarsePointer = new MediaQuery('(pointer: coarse)', false);
+
+// ── Turning the 3D view: an optional look around, never during a transition ──────────────────
+
+const TURN_LIMIT = 0.5;
+let turn = $state(0);
+let drag: { x: number; moved: boolean } | undefined;
+let swallowClick = false;
+
+function pointerdown(event: PointerEvent) {
+	if (!drawing3d || moving || event.pointerType !== 'mouse' || event.button !== 0) return;
+	drag = { x: event.clientX, moved: false };
+}
+function pointermove(event: PointerEvent) {
+	if (!drag) return;
+	const dx = event.clientX - drag.x;
+	if (!drag.moved && Math.abs(dx) < 8) return;
+	drag.moved = true;
+	turn = Math.max(-TURN_LIMIT, Math.min(TURN_LIMIT, dx / 260));
+}
+function pointerup() {
+	if (!drag) return;
+	swallowClick = drag.moved;
+	drag = undefined;
+	const settle = () => {
+		turn *= 0.78;
+		if (Math.abs(turn) > 0.004 && !drag) requestAnimationFrame(settle);
+		else if (!drag) turn = 0;
+	};
+	requestAnimationFrame(settle);
+}
+function clickCapture(event: MouseEvent) {
+	if (!swallowClick) return;
+	swallowClick = false;
+	event.preventDefault();
+	event.stopPropagation();
+}
+$effect(() => {
+	// A transition always runs in the fixed view: the depth layers it uses must not show.
+	if (moving) turn = 0;
+});
+
+// ── Keyboard and focus ───────────────────────────────────────────────────────────────────────
+
+let stageElement = $state<HTMLElement>();
+const classLinks = () => [...(stageElement?.querySelectorAll<HTMLAnchorElement>('a[data-class]') ?? [])];
+
+function keydown(event: KeyboardEvent) {
+	if (event.key === 'Escape') {
+		const up = upFrom(view);
+		if (up === undefined) return;
+		event.preventDefault();
+		goto(hrefOf(up), { reset: false });
+		return;
+	}
+	const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+	const links = classLinks();
+	if (links.length === 0) return;
+	const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+	let next: number | undefined;
+	if (step !== undefined) next = at < 0 ? 0 : (at + step + links.length) % links.length;
+	else if (event.key === 'Home') next = 0;
+	else if (event.key === 'End') next = links.length - 1;
+	if (next === undefined) return;
+	event.preventDefault();
+	links[next].focus();
+}
+
+let cameFrom = '';
+afterNavigate(async (navigation) => {
+	const left = cameFrom;
+	cameFrom = data.classId;
+	// The first arrival is the browser's own; focus is moved only after a navigation inside the stage.
+	if (navigation.type === 'enter' || !navigation.from) return;
+	await tick();
+	if (!stageElement) return;
+	const active = document.activeElement;
+	if (active && active !== document.body && !stageElement.contains(active)) return;
+	const links = classLinks();
+	const back = links.find((link) => link.dataset.class === left);
+	const goal = back ?? links[0] ?? stageElement.querySelector<HTMLElement>('[data-current]');
+	goal?.focus({ preventScroll: true });
+});
+</script>
+
+{#snippet picture(drawn: Drawn, live3d: boolean)}
+	<div class="picture">
+		{#if !(live3d && drawing3d)}
+			<GlyphSvg pose={drawn.pose} viewBox={drawn.viewBox} />
+		{/if}
+		{#if live3d && wants3d && Canvas}
+			<div class="canvas">
+				<Canvas
+					pose={drawn.pose}
+					viewBox={drawn.viewBox}
+					{turn}
+					label={announcement}
+					maxPixelRatio={coarsePointer.current ? 1.5 : 2}
+					onstatus={(status) => (canvasStatus = status)}
+				/>
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet controls(drawn: Drawn)}
+	{#if view.trail.length > 0}
+		<nav aria-label={m.showcase_3d_product_browser_trail_label()}>
+			<ol class="trail">
+				{#each view.trail as ancestor, index (ancestor.id)}
+					{@const collapses = view.unfolded && index === view.trail.length - 1}
+					<li style={boxStyle(drawn.stage.trail.get(ancestor.id))}>
+						<a
+							href={trailHref(ancestor, index)}
+							aria-current={collapses ? 'true' : undefined}
+							aria-label={collapses ? m.showcase_3d_product_browser_collapse({ label: ancestor.label }) : undefined}
+							data-trail={ancestor.id}
+						>
+							<span>{ancestor.label}</span>
+						</a>
+					</li>
+				{/each}
+			</ol>
+		</nav>
+	{/if}
+	<ul class="classes" aria-label={m.showcase_3d_product_browser_classes_label()}>
+		{#each view.shown as shown (shown.id)}
+			<li style={boxStyle(drawn.stage.shown.get(shown.id))}>
+				{#if view.unfolded || !view.current}
+					<a href={hrefOf(shown.id)} data-class={shown.id}>
+						<span>{shown.label}</span>
+					</a>
+				{:else}
+					<span class="current" aria-current="page" data-current tabindex="-1"><span>{shown.label}</span></span>
+				{/if}
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+<div class="page">
+	<PageHeader
+		title={m.showcase_3d_product_browser_title()}
+		description={m.showcase_3d_product_browser_description()}
+		breadcrumbs={[
+			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
+			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
+			{ label: m.showcase_3d_product_browser_breadcrumb() },
+		]}
+	/>
+
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="stage"
+		class:moving
+		bind:this={stageElement}
+		data-testid="product-stage"
+		data-class={target.id}
+		data-backend={drawing3d ? 'webgl' : 'svg'}
+		data-moving={moving ? 'true' : 'false'}
+		data-sveltekit-reset="false"
+		onkeydown={keydown}
+		onpointerdown={pointerdown}
+		onpointermove={pointermove}
+		onpointerup={pointerup}
+		onpointerleave={pointerup}
+		onclickcapture={clickCapture}
+	>
+		{#if live}
+			<div class="frame" style:aspect-ratio={live.aspect}>
+				{@render picture(live, true)}
+				{@render controls(live)}
+			</div>
+		{:else}
+			<!-- Before the browser has said how wide it is: both arrangements, CSS shows the one that fits. -->
+			{#each WIDTHS as at (at)}
+				{@const drawn = settled(target, at)}
+				<div class="frame only-{at}" style:aspect-ratio={drawn.aspect}>
+					{@render picture(drawn, false)}
+					{@render controls(drawn)}
+				</div>
+			{/each}
+		{/if}
+	</div>
+
+	<p class="sr-only" aria-live="polite" data-testid="announcement">{announcement}</p>
+
+	<div class="caption">
+		{#if view.current}
+			<p data-testid="intent">{library.get(view.current.glyph)?.intent}</p>
+			{#if view.current.depiction !== 'settled'}
+				<p class="depiction">
+					<Badge variant={view.current.depiction === 'unresolved' ? 'error' : 'warning'}>
+						{m.showcase_3d_product_browser_depiction_note({ status: DEPICTION_LABEL[view.current.depiction]() })}
+					</Badge>
+					{view.current.note}
+				</p>
+			{/if}
+		{/if}
+	</div>
+
+	<footer class="foot">
+		<div class="render" role="group" aria-label={m.showcase_3d_product_browser_render_label()}>
+			<span>{m.showcase_3d_product_browser_render_label()}</span>
+			{#each RENDER_CHOICES as option (option.value)}
+				<Button
+					variant={choice === option.value ? 'secondary' : 'ghost'}
+					size="sm"
+					aria-pressed={choice === option.value}
+					data-render={option.value}
+					onclick={() => choose(option.value)}
+				>
+					{option.label()}
+				</Button>
+			{/each}
+		</div>
+		{#if choice === '3d' && probe === false}
+			<p class="unavailable" data-testid="render-unavailable">{m.showcase_3d_product_browser_render_unavailable()}</p>
+		{/if}
+		<p class="note">
+			{m.showcase_3d_product_browser_note_illustrative()}
+			<a href={localizeHref(`${BASE}/glyphs`)}>{m.showcase_3d_product_browser_lab_link()}</a>
+		</p>
+		<p class="note keys">{m.showcase_3d_product_browser_keys_hint()}</p>
+	</footer>
+</div>
+
+<style>
+	.page {
+		max-width: var(--layout-max-width);
+		margin: 0 auto;
+		padding: var(--spacing-7) var(--spacing-4);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-5);
+	}
+
+	/* No card, no border: the glyphs are the interface. */
+	.stage {
+		width: 100%;
+		max-width: 68rem;
+		margin: 0 auto;
+	}
+
+	.frame {
+		position: relative;
+		width: 100%;
+	}
+
+	.only-wide {
+		display: none;
+	}
+
+	@media (min-width: 720px) {
+		.only-narrow {
+			display: none;
+		}
+
+		.only-wide {
+			display: block;
+		}
+	}
+
+	.picture,
+	.canvas {
+		position: absolute;
+		inset: 0;
+	}
+
+	ol,
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	li {
+		position: absolute;
+	}
+
+	li > a,
+	li > .current {
+		display: flex;
+		width: 100%;
+		height: 100%;
+		border-radius: var(--radius-lg);
+		color: var(--color-fg);
+		text-decoration: none;
+		font-size: var(--text-fluid-sm);
+		line-height: 1.25;
+		-webkit-tap-highlight-color: transparent;
+		transition: opacity var(--duration-fast) var(--ease-default);
+	}
+
+	/* A class: its name under its glyph. */
+	.classes a,
+	.classes .current {
+		align-items: flex-end;
+		justify-content: center;
+		text-align: center;
+		padding: var(--spacing-2);
+		font-weight: 600;
+	}
+
+	.classes .current {
+		font-size: var(--text-fluid-base);
+		color: var(--color-heading);
+	}
+
+	/* An ancestor: its name beside its small glyph. */
+	.trail a {
+		align-items: center;
+		padding-left: 52%;
+		color: var(--color-muted);
+	}
+
+	.trail a[aria-current] {
+		color: var(--color-heading);
+		font-weight: 600;
+	}
+
+	li > a:hover span {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	li > a:focus-visible,
+	li > .current:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: -2px;
+	}
+
+	/* Names wait for their glyphs to arrive. */
+	.moving li > a,
+	.moving li > .current {
+		opacity: 0;
+	}
+
+	.caption {
+		min-height: 3.5rem;
+		max-width: 60ch;
+		margin: 0 auto;
+		text-align: center;
+		color: var(--color-muted);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-2);
+	}
+
+	.depiction {
+		font-size: var(--text-fluid-sm);
+	}
+
+	.foot {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--spacing-2);
+		color: var(--color-muted);
+		font-size: var(--text-fluid-sm);
+		text-align: center;
+	}
+
+	.render {
+		display: flex;
+		align-items: center;
+		gap: var(--spacing-1);
+	}
+
+	.render span {
+		margin-right: var(--spacing-2);
+	}
+
+	.note a {
+		margin-left: var(--spacing-2);
+		color: var(--color-primary);
+	}
+
+	/* Keys are of no use where there is no keyboard. */
+	@media (pointer: coarse) {
+		.keys {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		li > a,
+		li > .current {
+			transition: none;
+		}
+	}
+</style>

@@ -6,6 +6,7 @@
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import type { GlyphAxis, GlyphShape, GlyphTone } from './glyph-definition.ts';
 import type { GlyphPose, PoseSolid } from './glyph-pose.ts';
+import { faceLight } from './glyph-shading.ts';
 
 export interface GlyphFace {
 	/** Planar, convex, counter-clockwise seen from outside. */
@@ -13,9 +14,16 @@ export interface GlyphFace {
 	/** Unit, outward. */
 	normal: Vec3;
 	tone: GlyphTone;
+	/** Percent of its tone the face keeps: the one brightness both render backends use. */
+	light: number;
+	/** Mid-transition only: the tone the solid is leaving and its remaining share (0–1). */
+	leaving?: PoseSolid['leaving'];
 	/** Index of the solid in the pose it came from. */
 	solid: number;
 }
+
+/** An indicator is not lit: every face keeps its whole tone. */
+const INDICATOR_LIGHT = 100;
 
 /** Sides of a cylinder. Sixteen reads as round at 160 px and costs 60 triangles. */
 export const CYLINDER_SIDES = 16;
@@ -133,6 +141,8 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 				points: face.points.map(([x, y, z]) => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]]),
 				normal: face.normal,
 				tone: solid.tone,
+				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
+				leaving: solid.leaving,
 				solid: index,
 			});
 		}

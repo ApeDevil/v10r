@@ -8,7 +8,6 @@
 import type { GlyphTone } from './glyph-definition.ts';
 import { facesOf } from './glyph-faces.ts';
 import type { GlyphPose } from './glyph-pose.ts';
-import { faceLight } from './glyph-shading.ts';
 import { facesCamera, GLYPH_FRAME, paintOrder, projectPoint } from './isometric-projection.ts';
 
 /** Picture units per cell unit: one decimal of these is finer than a pixel at every preview size. */
@@ -17,8 +16,10 @@ export const SVG_UNITS = 100;
 export interface GlyphSvgPath {
 	d: string;
 	tone: GlyphTone;
-	/** Percent of the tone the faces keep (`faceLight`). */
+	/** Percent of the tone the faces keep. */
 	light: number;
+	/** Mid-transition only: the tone being left and the whole percent of it remaining. */
+	leaving?: { tone: GlyphTone; percent: number };
 	/** The feature the faces belong to, for tests and for pointing at "the fan". */
 	feature: string;
 }
@@ -30,7 +31,7 @@ export function svgPaths(pose: GlyphPose): GlyphSvgPath[] {
 	const bySolid = new Map<number, Map<number, string>>();
 	for (const face of facesOf(pose)) {
 		if (!facesCamera(face.normal)) continue;
-		const light = faceLight(face.normal);
+		const light = face.light;
 		const outline = `M${face.points.map((point) => projectPoint(point).map(coordinate).join(' ')).join('L')}Z`;
 		const paths = bySolid.get(face.solid) ?? new Map<number, string>();
 		paths.set(light, (paths.get(light) ?? '') + outline);
@@ -43,6 +44,9 @@ export function svgPaths(pose: GlyphPose): GlyphSvgPath[] {
 			tone: solid.tone,
 			light,
 			feature: solid.feature,
+			...(solid.leaving && solid.leaving.share > 0
+				? { leaving: { tone: solid.leaving.tone, percent: Math.round(solid.leaving.share * 100) } }
+				: {}),
 		}));
 	});
 }

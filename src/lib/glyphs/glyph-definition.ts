@@ -74,6 +74,12 @@ export interface GlyphFeature {
 	/** What the feature stands for (`housing`, `fan`, `ground-probe`), spoken in the accessible name. */
 	role: string;
 	solids: readonly GlyphSolid[];
+	/**
+	 * A functional indicator: something the glyph says is happening (air moving, water being drawn
+	 * up), not a physical part it has. Indicators are drawn flat, with no shading, so a flow never
+	 * reads as a pipe. They are ordinary solids to everything else.
+	 */
+	indicator?: true;
 }
 
 /** Another glyph placed inside this one's cell. Its features arrive as `<member id>/<feature id>`. */
@@ -141,4 +147,12 @@ export const feature = (id: string, role: string, solids: readonly GlyphSolid[])
 	id,
 	role,
 	solids,
+});
+
+/** Authoring shorthand for a feature that is a functional indicator, not a physical part. */
+export const indicator = (id: string, role: string, solids: readonly GlyphSolid[]): GlyphFeature => ({
+	id,
+	role,
+	solids,
+	indicator: true,
 });

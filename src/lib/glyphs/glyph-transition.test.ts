@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { box, cylinder, feature, type GlyphDefinition, glyphLibrary } from './glyph-definition.ts';
 import { poseOf } from './glyph-pose.ts';
-import { blendPoses, glyphCorrespondence, stage, type UnfoldPlan, unfoldFrame } from './glyph-transition.ts';
+import {
+	blendPoses,
+	type GlyphLayout,
+	glyphCorrespondence,
+	layoutFrame,
+	layoutPose,
+	stage,
+} from './glyph-transition.ts';
 import { pictureOffset, projectPoint } from './isometric-projection.ts';
 
 const parent: GlyphDefinition = {
@@ -80,54 +87,105 @@ describe('glyphCorrespondence', () => {
 	});
 });
 
-describe('unfoldFrame', () => {
-	const plan: UnfoldPlan = {
-		parent: { pose: from, slot: { origin: [0, 0, 0], scale: 1 } },
-		children: [-1, 1].map((side) => ({ pose: to, slot: { origin: pictureOffset(side, 0), scale: 1 } })),
-		recede: { origin: pictureOffset(0, -1), scale: 0.3 },
+describe('layoutFrame', () => {
+	const before: GlyphLayout = { items: [{ key: 'parent', pose: from, slot: { origin: [0, 0, 0], scale: 1 } }] };
+	const after: GlyphLayout = {
+		items: [
+			{ key: 'parent', pose: from, slot: { origin: pictureOffset(0, -1), scale: 0.3 } },
+			...['a', 'b'].map((key, index) => ({
+				key,
+				pose: to,
+				slot: { origin: pictureOffset(index * 2 - 1, 0), scale: 1 },
+				emerges: { from: 'parent' },
+			})),
+		],
 	};
+	const solidAt = (t: number, key: string, a = before, b = after) =>
+		layoutFrame(a, b, t).solids.find((solid) => solid.key === key);
 
-	it('draws the parent alone at 0 and exactly the children at 1', () => {
-		expect(unfoldFrame(plan, 0).solids).toHaveLength(from.solids.length);
-		const end = unfoldFrame(plan, 1).solids;
-		expect(end).toHaveLength(2 * to.solids.length);
-		expect(end.filter((solid) => solid.key.startsWith('recede:'))).toEqual([]);
+	it('draws exactly the old layout at 0 and exactly the new one at 1', () => {
+		expect(layoutFrame(before, after, 0)).toEqual(layoutPose(before));
+		expect(layoutFrame(before, after, 1)).toEqual(layoutPose(after));
+		expect(layoutPose(after).solids).toHaveLength(from.solids.length + 2 * to.solids.length);
+	});
+
+	it('keys every solid by its item, so two copies of one glyph never share a key', () => {
+		const keys = layoutFrame(before, after, 0.5).solids.map((solid) => solid.key);
+		expect(new Set(keys).size).toBe(keys.length);
+		expect(keys).toContain('a|housing/shell');
 	});
 
 	it('stands overlapping copies at different depths without moving their pictures, and flat again at the end', () => {
-		const [first, second] = ['0:housing/shell', '1:housing/shell'].map((key) =>
-			unfoldFrame(plan, 0.05).solids.find((solid) => solid.key === key),
-		);
+		const [first, second] = ['a|housing/shell', 'b|housing/shell'].map((key) => solidAt(0.05, key));
 		expect((second?.at[1] ?? 0) - (first?.at[1] ?? 0)).toBeGreaterThan(1);
-		const end = unfoldFrame(plan, 1).solids;
-		expect(end.find((solid) => solid.key === '1:housing/shell')?.at[1]).toBeCloseTo(
-			end.find((solid) => solid.key === '0:housing/shell')?.at[1] ?? Number.NaN,
-		);
+		expect(solidAt(1, 'b|housing/shell')?.at[1]).toBeCloseTo(solidAt(1, 'a|housing/shell')?.at[1] ?? Number.NaN);
 	});
 
-	it('is a pure function of the plan and t: any moment can be asked for in any order', () => {
-		const asked = [0.7, 0.2, 0.7].map((t) => JSON.stringify(unfoldFrame(plan, t)));
+	it('carries the item the others unfold from into its new slot: the same solids, receding', () => {
+		const [start, midway, end] = [0, 0.5, 1].map((t) => solidAt(t, 'parent|housing/shell'));
+		expect(start?.extent[0]).toBeGreaterThan(midway?.extent[0] ?? Number.NaN);
+		expect(midway?.extent[0]).toBeGreaterThan(end?.extent[0] ?? Number.NaN);
+	});
+
+	it('collapses as the unfold sampled backwards, so reversing mid-flight continues from the same picture', () => {
+		for (const t of [0.125, 0.25, 0.5, 0.75])
+			expect(layoutFrame(after, before, 1 - t)).toEqual(layoutFrame(before, after, t));
+	});
+
+	it('reveals an item with nothing to emerge from, and conceals one nothing emerges from', () => {
+		const other: GlyphLayout = { items: [{ key: 'other', pose: to, slot: { origin: [0, 0, 0], scale: 1 } }] };
+		const early = layoutFrame(before, other, 0.1).solids.map((solid) => solid.key);
+		expect(early.some((key) => key.startsWith('parent|'))).toBe(true);
+		expect(early.some((key) => key.startsWith('other|'))).toBe(false);
+		const late = layoutFrame(before, other, 0.9).solids.map((solid) => solid.key);
+		expect(late.some((key) => key.startsWith('parent|'))).toBe(false);
+		expect(late.some((key) => key.startsWith('other|'))).toBe(true);
+	});
+
+	it('is a pure function of the layouts and t: any moment can be asked for in any order', () => {
+		const asked = [0.7, 0.2, 0.7].map((t) => JSON.stringify(layoutFrame(before, after, t)));
 		expect(asked[0]).toBe(asked[2]);
 		expect(asked[0]).not.toBe(asked[1]);
 	});
 
 	it('keeps every solid a positive, finite size at every moment', () => {
 		for (let step = 0; step <= 100; step++)
-			for (const solid of unfoldFrame(plan, step / 100).solids)
+			for (const solid of layoutFrame(before, after, step / 100).solids) {
 				for (const value of [...solid.extent, ...solid.at]) expect(Number.isFinite(value)).toBe(true);
+				for (const value of solid.extent) expect(value).toBeGreaterThan(0);
+			}
 	});
 
 	it('moves no solid by a jump in the picture between neighbouring moments', () => {
-		let before = new Map(unfoldFrame(plan, 0.01).solids.map((solid) => [solid.key, solid]));
+		let earlierFrame = new Map(layoutFrame(before, after, 0.01).solids.map((solid) => [solid.key, solid]));
 		for (let step = 2; step <= 100; step++) {
-			const now = new Map(unfoldFrame(plan, step / 100).solids.map((solid) => [solid.key, solid]));
+			const now = new Map(layoutFrame(before, after, step / 100).solids.map((solid) => [solid.key, solid]));
 			for (const [key, solid] of now) {
-				const earlier = before.get(key);
+				const earlier = earlierFrame.get(key);
 				if (!earlier) continue;
 				const [here, there] = [projectPoint(solid.at), projectPoint(earlier.at)];
 				expect(Math.hypot(here[0] - there[0], here[1] - there[1])).toBeLessThan(0.05);
 			}
-			before = now;
+			earlierFrame = now;
 		}
+	});
+});
+
+describe('blendPoses tones', () => {
+	it('mixes a changing tone continuously instead of switching it', () => {
+		const recoloured = poseOf(
+			glyphLibrary([
+				{ ...parent, features: [feature('housing', 'housing', [box('shell', [0.4, 0.4, 0.4], [0, 0, 0], 'brine')])] },
+			]),
+			'parent',
+		);
+		const only = poseOf(
+			glyphLibrary([{ ...parent, features: [parent.features?.[0] ?? feature('x', 'housing', [])] }]),
+			'parent',
+		);
+		const midway = blendPoses(only, recoloured, 0.25).solids.find((solid) => solid.key === 'housing/shell');
+		expect(midway?.tone).toBe('brine');
+		expect(midway?.leaving).toEqual({ tone: 'casing', share: 0.75 });
+		expect(blendPoses(only, recoloured, 1).solids[0].leaving).toBeUndefined();
 	});
 });

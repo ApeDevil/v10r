@@ -323,7 +323,7 @@ export const showcases: ShowcaseCard[] = [
 			},
 			{
 				label: m.showcase_3d_product_browser_tab,
-				href: '/showcases/3d/product-browser/glyphs',
+				href: '/showcases/3d/product-browser',
 				docs: [{ href: '/docs/blueprint/3d/product-browser', label: '3D Product Browser' }],
 			},
 		],

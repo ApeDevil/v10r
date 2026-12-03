@@ -3,6 +3,7 @@ import {
 	BufferAttribute,
 	BufferGeometry,
 	Color,
+	DynamicDrawUsage,
 	Mesh,
 	MeshBasicMaterial,
 	OrthographicCamera,
@@ -12,7 +13,7 @@ import {
 } from 'three';
 import { GLYPH_TONES, type GlyphTone } from '#lib/glyphs/glyph-definition.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
-import { glyphVertices } from '#lib/glyphs/glyph-vertices.ts';
+import { type GlyphVertices, glyphVertices } from '#lib/glyphs/glyph-vertices.ts';
 import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import { themeColors } from '../composition/theme-colors.svelte.ts';
@@ -46,6 +47,8 @@ const size = $state({ width: 1, height: 1 });
 /** Picture units → the orthographic camera's own: an isometric view foreshortens each axis by √(2/3). */
 const CAMERA_UNITS = Math.sqrt(2 / 3) / SVG_UNITS;
 const CAMERA_DISTANCE = 20;
+/** The most device pixels the canvas ever asks for: beyond it a phone pays in heat, not in sharpness. */
+const MAX_CANVAS_PIXELS = 2_400_000;
 
 const resolved = themeColors([...Object.values(GLYPH_TONE_TOKENS), GLYPH_SHADE_TOKEN]);
 const channels = (token: string): Vec3 => {
@@ -73,6 +76,9 @@ $effect(() => {
 	mesh.frustumCulled = false;
 	scene.add(mesh);
 	const linear = new Color();
+	/** The arrays the geometry's buffers were made from; reused until a pose outgrows them. */
+	let vertices: GlyphVertices | undefined;
+	let frames = 0;
 
 	const lost = (event: Event) => {
 		// Without this the browser never restores the context.
@@ -103,19 +109,45 @@ $effect(() => {
 			GlyphTone,
 			Vec3
 		>;
-		const vertices = glyphVertices(pose, tones, channels(GLYPH_SHADE_TOKEN));
+		const written = glyphVertices(pose, tones, channels(GLYPH_SHADE_TOKEN), vertices);
 		// The kernel states sRGB; three wants vertex colours in its linear working space.
-		for (let at = 0; at < vertices.colors.length; at += 3) {
-			linear.setRGB(vertices.colors[at], vertices.colors[at + 1], vertices.colors[at + 2], SRGBColorSpace);
-			vertices.colors.set([linear.r, linear.g, linear.b], at);
+		for (let at = 0; at < written.triangles * 9; at += 3) {
+			linear.setRGB(written.colors[at], written.colors[at + 1], written.colors[at + 2], SRGBColorSpace);
+			written.colors[at] = linear.r;
+			written.colors[at + 1] = linear.g;
+			written.colors[at + 2] = linear.b;
 		}
-		geometry.setAttribute('position', new BufferAttribute(vertices.positions, 3));
-		geometry.setAttribute('color', new BufferAttribute(vertices.colors, 3));
+		if (written.positions !== vertices?.positions) {
+			// Outgrown (or first frame): release the old GPU buffers, then hand over larger ones.
+			geometry.dispose();
+			for (const [name, array] of [
+				['position', written.positions],
+				['color', written.colors],
+			] as const) {
+				const attribute = new BufferAttribute(array, 3);
+				attribute.setUsage(DynamicDrawUsage);
+				geometry.setAttribute(name, attribute);
+			}
+		} else {
+			geometry.attributes.position.needsUpdate = true;
+			geometry.attributes.color.needsUpdate = true;
+		}
+		vertices = written;
+		geometry.setDrawRange(0, written.triangles * 3);
 
-		renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio));
+		const ratio = Math.min(
+			window.devicePixelRatio,
+			maxPixelRatio,
+			Math.sqrt(MAX_CANVAS_PIXELS / (size.width * size.height)),
+		);
+		renderer.setPixelRatio(ratio);
 		renderer.setSize(size.width, size.height, false);
 		renderer.render(scene, camera);
-		onframe?.({ triangles: vertices.triangles, drawCalls: renderer.info.render.calls });
+		// For tests and the laboratory: proof that nothing is drawn at rest, and at what resolution.
+		element.dataset.frames = String(++frames);
+		element.dataset.pixelRatio = ratio.toFixed(2);
+		element.dataset.buffers = String(renderer.info.memory.geometries);
+		onframe?.({ triangles: written.triangles, drawCalls: renderer.info.render.calls });
 	});
 
 	return () => {
