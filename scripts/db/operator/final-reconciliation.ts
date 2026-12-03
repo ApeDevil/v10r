@@ -1685,9 +1685,93 @@ async function acceptance() {
 			true,
 		);
 	} else {
-		note('acceptance', 'proposal authority: run again with --proposal=<id> after the operator-assisted Desk proposal');
+		await proposalFixture(fixtureOwner);
 	}
 	gate('acceptance');
+}
+
+/**
+ * Proposal authority, server side, on a synthetic file the fixture creates itself (never a real
+ * asset): a one-step plan validated by the plan door, persisted as the orchestrator persists it,
+ * approved through the lifecycle's one door (owner only, once), then reverted, which trashes the
+ * file it created. The Desk UI click-through stays operator-assisted. The fixture conversation,
+ * proposal and receipts stay as evidence (receipts are append-only).
+ */
+async function proposalFixture(owner: string) {
+	const { createConversation, saveMessages } = await import('../../../src/lib/server/db/ai/mutations.ts');
+	const { createProposal } = await import('../../../src/lib/server/db/ai/proposals.ts');
+	const { validateProposedPlan } = await import('../../../src/lib/server/ai/proposals/plan-validation.ts');
+	const { riskTierOf } = await import('../../../src/lib/server/ai/proposals/approval-boundary.ts');
+	const { approveProposalRequest, revertProposalRequest } = await import(
+		'../../../src/lib/server/ai/proposals/lifecycle.ts'
+	);
+	const stamp = new Date().toISOString();
+	const goal = `POE acceptance fixture ${stamp}: create one synthetic document`;
+	const plan = await validateProposedPlan(
+		{
+			goal,
+			steps: [
+				{
+					action: 'Create the synthetic acceptance document',
+					tool: 'desk_create_markdown',
+					rationale: 'Disposable fixture for the proposal-authority check; reverted by the same run.',
+					args: {
+						name: `POE acceptance fixture ${stamp.slice(0, 19)}`,
+						content: '# Acceptance fixture\n\nDisposable.',
+					},
+				},
+			],
+		},
+		owner,
+	);
+	check('acceptance', 'proposal fixture plan validates', plan.ok, true);
+	if (!plan.ok) return;
+	const conv = await createConversation(owner, `POE acceptance fixture ${stamp}`, 'deskbot');
+	const messageId = crypto.randomUUID();
+	await saveMessages(conv.id, owner, [{ id: messageId, role: 'assistant', content: goal }]);
+	const proposal = await createProposal({
+		conversationId: conv.id,
+		messageId,
+		consentScopes: ['desk:create'],
+		riskTier: riskTierOf(plan.steps),
+		payload: plan.steps,
+		rationale: goal,
+	});
+	note('acceptance', `proposal fixture ${proposal.id} (conversation ${conv.id}) kept as evidence`);
+
+	const stranger = await approveProposalRequest(proposal.id, { userId: `not-${owner}`, role: 'user' });
+	check(
+		'acceptance',
+		'proposal: a non-owner approval is refused, nothing runs',
+		[stranger.kind, (stranger as { reason?: string }).reason],
+		['refused', 'not_found'],
+	);
+	const first = await approveProposalRequest(proposal.id, { userId: owner, role: 'user' });
+	const second = await approveProposalRequest(proposal.id, { userId: owner, role: 'user' });
+	const outcomeOf = (a: typeof first) => (a.kind === 'outcome' ? a.outcome : null);
+	check('acceptance', 'proposal: owner approval executes', outcomeOf(first)?.status, 'executed');
+	check('acceptance', 'proposal: a repeated approval answers from the receipts', outcomeOf(second)?.status, 'executed');
+	const receipts = one<{ steps: number; distinct_steps: number; created: string | null }>(
+		`SELECT count(*)::int AS steps, count(DISTINCT step_index)::int AS distinct_steps, max(created_file_id) AS created
+		 FROM ai.agent_proposal_step WHERE proposal_id = ${lit(proposal.id)}`,
+	);
+	check(
+		'acceptance',
+		'proposal: one receipt per step (no second execution)',
+		[receipts.steps, receipts.distinct_steps],
+		[1, 1],
+	);
+	check('acceptance', 'proposal: the receipt names the created file', receipts.created !== null, true);
+	if (!receipts.created) return;
+	const live = () =>
+		one<{ live: boolean; owned: boolean }>(
+			`SELECT deleted_at IS NULL AS live, user_id = ${lit(owner)} AS owned FROM desk.file WHERE id = ${lit(receipts.created as string)}`,
+		);
+	check('acceptance', "proposal: the created file is the owner's and live", live(), { live: true, owned: true });
+
+	const undone = await revertProposalRequest(proposal.id, owner);
+	check('acceptance', 'proposal: revert by the owner', outcomeOf(undone)?.revert?.status, 'reverted');
+	check('acceptance', 'proposal: the fixture file is trashed by the revert', live(), { live: false, owned: true });
 }
 
 // ════════════════════════════════════════════════════════════════════════════════════════════
