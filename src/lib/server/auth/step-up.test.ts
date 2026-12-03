@@ -1,7 +1,8 @@
 /**
  * Step-up freshness contracts:
  * 1. A stamp makes the gate pass; absence makes it fail.
- * 2. Redis unavailable → dev passes (warn), prod FAILS CLOSED.
+ * 2. Redis unavailable → dev passes (warn); prod gates on this instance's own
+ *    stamps — never passes without a real verification, never locks everyone out.
  * 3. requireStepUp bypasses entirely for users without TOTP enrolled.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -43,11 +44,29 @@ describe('step-up freshness', () => {
 		expect(await isStepUpFresh('usr_2')).toBe(false);
 	});
 
-	it('fails CLOSED in prod when Redis is unavailable', async () => {
+	it('gates on local stamps in prod when Redis is unconfigured', async () => {
 		const { isStepUpFresh, stampStepUp } = await loadWith({ redis: null, dev: false });
 
-		await expect(stampStepUp('usr_1')).resolves.toBeUndefined();
 		expect(await isStepUpFresh('usr_1')).toBe(false);
+		await expect(stampStepUp('usr_1')).resolves.toBeUndefined();
+		expect(await isStepUpFresh('usr_1')).toBe(true);
+		expect(await isStepUpFresh('usr_2')).toBe(false);
+	});
+
+	it('gates on local stamps when Redis fails at runtime, without throwing', async () => {
+		const down = {
+			set: vi.fn(async () => {
+				throw new Error('ERR max requests limit exceeded');
+			}),
+			exists: vi.fn(async () => {
+				throw new Error('ERR max requests limit exceeded');
+			}),
+		};
+		const { isStepUpFresh, stampStepUp } = await loadWith({ redis: down, dev: false });
+
+		expect(await isStepUpFresh('usr_1')).toBe(false);
+		await expect(stampStepUp('usr_1')).resolves.toBeUndefined();
+		expect(await isStepUpFresh('usr_1')).toBe(true);
 	});
 
 	it('passes through in dev when Redis is unavailable', async () => {

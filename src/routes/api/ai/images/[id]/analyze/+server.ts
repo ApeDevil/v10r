@@ -54,7 +54,7 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 	// Redis is down — the guard's rate limit still bounds the damage.
 	const lockKey = `imagemeta:analyze:${guard.user.id}:${params.id}`;
 	if (redis) {
-		const claimed = await redis.set(lockKey, '1', { nx: true, ex: 30 });
+		const claimed = await redis.set(lockKey, '1', { nx: true, ex: 30 }).catch(() => 'unavailable' as const);
 		if (claimed === null) {
 			return apiError(409, 'analyze_in_flight', 'This image is already being analyzed. Please wait a moment.');
 		}
@@ -90,6 +90,6 @@ export const POST: RequestHandler = async ({ params, locals }) => {
 			cost: result.cost,
 		});
 	} finally {
-		if (redis) await redis.del(lockKey);
+		if (redis) await redis.del(lockKey).catch(() => {});
 	}
 };

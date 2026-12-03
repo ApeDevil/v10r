@@ -23,10 +23,15 @@ The Upstash client is constructed with `timeout: 1000` — a slow Redis cannot s
 
 | Failure | Dev | Production |
 |---------|-----|-----------|
-| Redis missing at boot | Passthrough — rate limiting disabled, warning logged | Fail-closed — all requests blocked, error logged |
-| Redis throws at runtime (`.limit()` rejects/times out) | Passthrough | **Fail-closed — returns `success: false` (429), error logged** |
+| Redis missing at boot | Passthrough — rate limiting disabled, warning logged | **Local** — counted in process memory, error logged |
+| Redis unavailable at runtime (rejects: quota spent, unreachable, client suspended) | Local | **Local** — same `max` per window, per instance |
+| Redis slow (no answer in 1 s) | `onTimeout` policy: `'open'` (default) admits, `'closed'` refuses that request | same |
 
-`createLimiter` wraps `.limit()` so a runtime Redis throw fails CLOSED in production (429) rather than surfacing a 500. This matches the boot-time posture: when the rate limiter cannot make a decision, the safe default is to deny, not to let traffic through unmetered. Dev still passes through so local work isn't blocked by a missing Redis.
+Upstash is an accelerator, never a dependency: losing it may cost precision, never availability. `onError` is `'local'` (default) or `'open'` (best-effort work off the response path, e.g. analytics confirm); there is no refuse-everyone option. The local fallback (`createLocalLimiter`) is a sliding log with the same `max` and window, bounded to `LOCAL_LIMITER_MAX_KEYS` keys, so it still caps every caller on an instance and cannot grow memory under a crawl. Its weakness is that each serverless instance counts on its own.
+
+Why: on 2026-12-03 the free Upstash database hit its monthly bandwidth cap after a bot crawl, and the then fail-closed limiters refused every sign-in, cron run, analytics write and MCP call. The client in `cache/client.ts` now also suspends itself after an outage-shaped failure (10 min for a quota refusal, 30 s for an unreachable host), so during the outage limiters fall back at once, without a network call or more spent quota.
+
+Cron endpoints do not use Redis at all: `cron-guard.ts` puts a process-local bucket in front of the `CRON_SECRET` compare.
 
 `@upstash/ratelimit` `slidingWindow` algorithm is used for all limiters.
 

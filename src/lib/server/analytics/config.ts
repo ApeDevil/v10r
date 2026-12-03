@@ -47,11 +47,13 @@ export const MAX_BOT_PATH_CHARS = 128;
 export const BOT_HIT_BUFFER_KEY = 'analytics:bot-hits:pending';
 
 /**
- * Backlog ceiling. A flood past this loses its OLDEST hits at flush time — a scanner
- * storm is exactly the traffic that should not be allowed to grow a list without bound,
- * and the daily flush drains ~5k rows on a normal day.
+ * Backlog ceiling, enforced on WRITE. A flood past this loses its OLDEST hits — a
+ * scanner storm is exactly the traffic that should not be allowed to grow a list
+ * without bound. The daily flush drains ~5k rows on a normal day, so 20k is four days
+ * of headroom; it also bounds what one flush reads back (~5 MB), because Upstash's free
+ * tier meters bandwidth and a 100k backlog read daily spent most of the month's quota.
  */
-export const BOT_HIT_BUFFER_CAP = 100_000;
+export const BOT_HIT_BUFFER_CAP = 20_000;
 
 /** Rows per INSERT while flushing (8 columns × 500 sits well under the 65,535-parameter ceiling). */
 export const BOT_HIT_FLUSH_BATCH = 500;
@@ -60,7 +62,9 @@ export const BOT_HIT_FLUSH_BATCH = 500;
 export const BOT_RANGES_PROJECTION_KEY_PREFIX = 'analytics:bot-ranges:';
 
 /**
- * How long a process keeps an operator's prefixes before re-reading Redis (ms, 10 min).
- * The feeds change on the order of weeks; this only bounds staleness after a refresh.
+ * How long a process keeps an operator's prefixes before re-reading Redis (ms, 6 h).
+ * The feeds change on the order of weeks and the refresh job runs daily; a crawler
+ * hitting a warm instance therefore costs no Redis read at all. Google's list alone is
+ * tens of kilobytes, so re-reading it every few minutes was real metered bandwidth.
  */
-export const BOT_RANGES_CACHE_TTL_MS = 10 * 60 * 1000;
+export const BOT_RANGES_CACHE_TTL_MS = 6 * 60 * 60 * 1000;

@@ -42,10 +42,7 @@ Returns a `Decision`. On denial, `retryAfterMs` is set to milliseconds until UTC
 
 **Redis-unavailable behavior:**
 
-| Environment | Redis missing |
-|-------------|---------------|
-| Dev | Passthrough (always allowed) |
-| Production | Denied — budget check unavailable is treated as over-limit |
+Every charge is also counted in process memory. When Redis is unconfigured, out of quota or unreachable, the gate reads that local count (any environment). It is per instance, so a user spread across instances can overshoot the cap, but the cap still binds and chat keeps working. Refusing every AI request because the free Upstash quota ran out would protect the bill by deleting the feature.
 
 ### `chargeTokens(userId, tokens)`
 

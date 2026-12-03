@@ -77,28 +77,35 @@ export async function publishBotRanges(source: BotRangeSource, prefixes: readonl
 	projected.delete(source);
 }
 
-const projected = new Map<BotRangeSource, { prefixes: readonly string[] | null; loadedAt: number }>();
+const projected = new Map<BotRangeSource, { prefixes: readonly string[] | null; expiresAt: number }>();
+const FAILED_READ_RETRY_MS = 60_000;
 
 /**
  * One operator's published prefixes as the request path sees them: the Redis
  * projection, held in-process for `BOT_RANGES_CACHE_TTL_MS` so a busy crawler costs
- * one Redis read per process per ten minutes, not one per hit.
+ * one Redis read per process per six hours, not one per hit. A failed read is held
+ * for only a minute, so an Upstash outage does not leave hits unchecked for hours
+ * after it ends.
  *
  * Null when nothing is published (the job has never run, or Redis is down), which the
  * verdict renders as `unchecked` — never as `spoofed`.
  */
 export async function publishedBotRanges(source: BotRangeSource): Promise<readonly string[] | null> {
 	const cached = projected.get(source);
-	if (cached && Date.now() - cached.loadedAt < BOT_RANGES_CACHE_TTL_MS) return cached.prefixes;
+	if (cached && Date.now() < cached.expiresAt) return cached.prefixes;
 	if (!redis) return null;
 
 	let prefixes: readonly string[] | null = null;
+	let holdFor = BOT_RANGES_CACHE_TTL_MS;
 	try {
 		const stored = await redis.get<unknown>(`${BOT_RANGES_PROJECTION_KEY_PREFIX}${source}`);
 		if (Array.isArray(stored)) prefixes = stored.filter((p): p is string => typeof p === 'string');
 	} catch (err) {
 		console.error(`[analytics] bot ranges for ${source} unavailable:`, describeFailure(err));
+		// Keep the last good prefixes through an outage rather than forgetting them.
+		prefixes = cached?.prefixes ?? null;
+		holdFor = FAILED_READ_RETRY_MS;
 	}
-	projected.set(source, { prefixes, loadedAt: Date.now() });
+	projected.set(source, { prefixes, expiresAt: Date.now() + holdFor });
 	return prefixes;
 }

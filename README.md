@@ -212,7 +212,7 @@ The complete map of every pattern in this repo — generated from [`pattern-libr
 | [Route guards & per-route authorization](docs/pattern-library/route-guards.md) _(implemented)_ | [blueprint/auth.md](docs/blueprint/auth.md) | [src/lib/server/http/guards.ts](src/lib/server/http/guards.ts) | `/showcases/auth/authz` |
 | [Grant requests](docs/pattern-library/grant-requests.md) _(demonstrated)_ | [blueprint/auth.md](docs/blueprint/auth.md) | [src/lib/server/auth/grants.ts](src/lib/server/auth/grants.ts) · [src/lib/server/auth/grant-requests.ts](src/lib/server/auth/grant-requests.ts) | — |
 | [Passkeys](docs/pattern-library/passkeys.md) _(implemented)_ | [blueprint/auth.md](docs/blueprint/auth.md) | [src/lib/server/auth/index.ts](src/lib/server/auth/index.ts) (passkey plugin and the factor-change hooks) · [src/lib/server/auth/factor-changes.ts](src/lib/server/auth/factor-changes.ts) | — (`/account/security`) |
-| [Step-up verification](docs/pattern-library/step-up-verification.md) _(demonstrated)_ | [blueprint/auth.md](docs/blueprint/auth.md) | [src/lib/server/auth/step-up.ts](src/lib/server/auth/step-up.ts) (stampStepUp / requireStepUp: Redis freshness stamp, fails closed in production) · [src/lib/components/composites/step-up-dialog/](src/lib/components/composites/step-up-dialog/) | — (`/account/security`) |
+| [Step-up verification](docs/pattern-library/step-up-verification.md) _(demonstrated)_ | [blueprint/auth.md](docs/blueprint/auth.md) | [src/lib/server/auth/step-up.ts](src/lib/server/auth/step-up.ts) (stampStepUp / requireStepUp: Redis freshness stamp with a per-instance memory copy) · [src/lib/components/composites/step-up-dialog/](src/lib/components/composites/step-up-dialog/) | — (`/account/security`) |
 
 ### Anti-Abuse
 

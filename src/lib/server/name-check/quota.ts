@@ -36,8 +36,10 @@ export async function takeDailyQuota(sourceId: string, limit: number, now: Date 
 			if (count === 1) await redis.expire(key, 2 * 24 * 60 * 60);
 			return count <= limit;
 		} catch (err) {
-			console.error(`[name-check] quota counter unreadable for ${sourceId}, allowing:`, describeFailure(err));
-			return true;
+			// Count in process memory instead of allowing unbounded: the quota guards a paid
+			// or rationed upstream, and Redis being out of its own quota is no reason to
+			// spend that one too.
+			console.error(`[name-check] quota counter unreadable for ${sourceId}, counting locally:`, describeFailure(err));
 		}
 	}
 

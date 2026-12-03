@@ -49,13 +49,23 @@ export async function stampRevocation(userId: string, keepToken?: string | null)
 		return;
 	}
 	const value = `${Date.now()}|${keepToken ? hashToken(keepToken) : ''}`;
-	await redis.set(key(userId), value, { ex: SESSION_EXPIRES_IN });
+	try {
+		await redis.set(key(userId), value, { ex: SESSION_EXPIRES_IN });
+	} catch (err) {
+		// The row delete already happened and stands; only the cookie-cache window
+		// stays open. Failing the admin action here would undo nothing.
+		console.error(`[revocation] epoch not recorded, Redis unavailable ${describeFailure(err)}`);
+	}
 }
 
 /** Clear the epoch — used on unban, so the user can sign in cleanly again. */
 export async function clearRevocation(userId: string): Promise<void> {
 	if (!redis) return;
-	await redis.del(key(userId));
+	try {
+		await redis.del(key(userId));
+	} catch (err) {
+		console.error(`[revocation] epoch not cleared, Redis unavailable ${describeFailure(err)}`);
+	}
 }
 
 /**

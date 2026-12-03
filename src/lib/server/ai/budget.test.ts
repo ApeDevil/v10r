@@ -53,3 +53,21 @@ describe('checkUserBudget', () => {
 		expect(fake.redis.get).toHaveBeenCalledTimes(2);
 	});
 });
+
+describe('without Redis', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("gates on this instance's own count when the GET fails, instead of refusing everyone", async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		fake.redis.get.mockRejectedValue(new Error('ERR max requests limit exceeded'));
+		fake.chain.exec.mockRejectedValueOnce(new Error('ERR max requests limit exceeded'));
+
+		expect((await checkUserBudget('user-2')).allowed).toBe(true);
+		await expect(chargeTokens('user-2', DAILY_TOKEN_CAP)).resolves.toBeUndefined();
+		expect((await checkUserBudget('user-2')).allowed).toBe(false);
+		expect((await checkUserBudget('user-3')).allowed).toBe(true);
+		fake.redis.get.mockReset();
+	});
+});

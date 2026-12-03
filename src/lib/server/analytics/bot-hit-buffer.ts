@@ -18,6 +18,9 @@
  *
  * ## Draining
  *
+ * The list is capped on write (`BOT_HIT_BUFFER_CAP`), so a crawl that outruns the
+ * flush loses its oldest hits instead of growing the list and the bandwidth bill.
+ *
  * `flushBotHits` runs from the `bot-hits-flush` job (daily, inside the due-jobs cron)
  * and from the admin bots page, so a human looking at the numbers always sees them
  * current. At-least-once: a batch is read, inserted, then trimmed; a crash between
@@ -34,6 +37,7 @@ import {
 	botCategoryEnum,
 	botVerificationEnum,
 } from '#lib/server/db/schema/analytics/bot-hits.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import type { BotIdentity } from './bot-classify';
 import { publishedBotRanges } from './bot-ranges';
 import { verifyBotIdentity } from './bot-verification';
@@ -66,6 +70,7 @@ const CATEGORIES = new Set<string>(botCategoryEnum.enumValues);
 const VERIFICATIONS = new Set<string>(botVerificationEnum.enumValues);
 
 let warnedUnconfigured = false;
+let warnedUnavailable = false;
 
 export async function bufferBotHit({ identity, ip, route, path, agentSurface, status }: BotHitInput): Promise<void> {
 	if (!redis) {
@@ -92,7 +97,23 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 		status,
 		timestamp: new Date().toISOString(),
 	};
-	await redis.rpush(BOT_HIT_BUFFER_KEY, hit);
+	try {
+		// RPUSH answers with the new length, so the cap costs a second command only
+		// when the list is actually over it — never on a normal day.
+		const length = await redis.rpush(BOT_HIT_BUFFER_KEY, hit);
+		if (length > BOT_HIT_BUFFER_CAP) await redis.ltrim(BOT_HIT_BUFFER_KEY, -BOT_HIT_BUFFER_CAP, -1);
+	} catch (err) {
+		// Redis down or out of quota: the hit is lost, the response is not. Dashboards
+		// are the only readers of this lane, and the client suspends itself after the
+		// first failure, so a crawl does not keep paying for the attempt.
+		if (!warnedUnavailable) {
+			console.error(`[analytics] bot hits are dropped — Upstash Redis unavailable ${describeFailure(err)}`);
+			warnedUnavailable = true;
+			setTimeout(() => {
+				warnedUnavailable = false;
+			}, 60_000).unref?.();
+		}
+	}
 }
 
 /** A buffered entry is third-party-shaped data by the time it is read back; check it. */

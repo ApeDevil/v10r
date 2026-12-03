@@ -6,13 +6,19 @@
  * costs a crypto op per attempt. Generous: Vercel's scheduler is the only legitimate
  * caller and it fires a couple of times a day — this bounds guessing, it does not shape
  * real traffic.
+ *
+ * The bucket is process-local, never Upstash. `CRON_SECRET` is what actually guards the
+ * endpoint; the bucket only slows a guesser down, and a per-instance count does that as
+ * well as a shared one. Putting Redis in front made cron depend on it: when the free
+ * quota ran out on 2026-12-03 every scheduled job was refused — including the flush that
+ * drains the bot-hit buffer, which kept the buffer growing.
  */
 
 import { secretsEqual } from '#lib/server/security/index.ts';
-import { createLimiter, rateLimitResponse } from './rate-limit';
+import { createLocalLimiter, rateLimitResponse } from './rate-limit';
 import { apiError } from './response';
 
-const limiter = createLimiter('rl:cron', 20, '1 m');
+const limiter = createLocalLimiter(20, '1 m');
 
 /**
  * Returns the response that ends the request (429 or 401), or null when the caller may

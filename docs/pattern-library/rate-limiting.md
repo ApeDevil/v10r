@@ -1,6 +1,6 @@
 ---
 title: "Rate limiting"
-description: "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and fails closed when Redis is…"
+description: "A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process…"
 category: "Anti-Abuse"
 ---
 
@@ -14,11 +14,11 @@ _Index card — the docs below are the canonical explanation; deep-tier pattern 
 
 **Category:** Anti-Abuse · **Tier:** light · **Maturity (derived):** implemented (health: 1 unverified-showcase) · **Risk:** medium — throttling correctness affects both abuse defense and legitimate-user access
 
-A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and fails closed when Redis is unavailable.
+A sliding-window rate limiter factory backed by Upstash Redis that produces per-purpose limiters (email, IP, comments, grants) and falls back to an in-process limiter with the same caps when Redis is unavailable, so losing the store costs precision, never availability.
 
-**When to use:** Use whenever an endpoint or action needs abuse-resistant request throttling with predictable fail-closed behavior.
+**When to use:** Use whenever an endpoint or action needs abuse-resistant request throttling that keeps bounding callers when the shared store is slow, out of quota or down.
 
-**Capabilities:** sliding window · fail-closed · per-key limiter
+**Capabilities:** sliding window · local fallback · per-key limiter
 
 [Explore its composition, dependencies, evidence and adoption plan](/docs/pattern-library/explorer?id=rate-limiting)
 

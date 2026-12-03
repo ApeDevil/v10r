@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const user = locals.user;
 	let used = 0;
 	if (user && redis) {
-		used = (await redis.get<number>(dayKey(user.id))) ?? 0;
+		used = (await redis.get<number>(dayKey(user.id)).catch(() => null)) ?? 0;
 	}
 
 	return {

@@ -848,7 +848,7 @@ twoFactor({
 | `isStepUpFresh(userId)` | True if the key exists. |
 | `requireStepUp(user)` | Passes for users without TOTP; else requires a fresh stamp. |
 
-The gate reads Redis, **not** the session — freshness must never ride the 300s session `cookieCache`. **Fail-closed in prod** when Redis is null (a missing key can only block); dev passes with a warning.
+The gate reads Redis, **not** the session — freshness must never ride the 300s session `cookieCache`. Every stamp is also kept in process memory with the same expiry; when Redis is unconfigured or unavailable the gate reads that copy, so a stamp still only exists after a real verification. A request on another instance is asked to re-verify (the safe direction). Dev without Redis passes with a warning.
 
 ### Factor-change side effects
 
@@ -1093,7 +1093,7 @@ from `VERCEL_PROJECT_PRODUCTION_URL` (that names the shortest custom domain, the
 | OAuth providers | GitHub, Google (built-in) |
 | Passkey | First-factor sign-in credential (phishing-resistant) |
 | TOTP | Step-up factor for sensitive actions — never a login challenge |
-| Step-up gate | Redis `stepup:<userId>`, 600s freshness, fail-closed in prod |
+| Step-up gate | Redis `stepup:<userId>`, 600s freshness, per-instance memory copy when Redis is down |
 | Route protection | Per-route in `+page.server.ts` |
 | Session access | `event.locals` → page data (SSR-safe) |
 

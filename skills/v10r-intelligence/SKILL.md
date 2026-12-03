@@ -4,7 +4,7 @@ description: "v10r reference patterns for Intelligence in SvelteKit + TypeScript
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "92539222b57eeedf"
+  registry-digest: "d3b8bdd5c706332f"
   generated: "true"
 ---
 
