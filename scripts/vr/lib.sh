@@ -243,7 +243,9 @@ probe_deploy_token() {
 }
 
 # Production build in the repo's container with the build-time env the host's own
-# builder would have provided: VERCEL=1, VERCEL_ENV=production (every prebuilt
+# builder would have provided: NODE_ENV=production (the dev container sets
+# development, and Vite then resolves the `development` export conditions and ships
+# dev runtimes; v10r, 2026-12-03), VERCEL=1, VERCEL_ENV=production (every prebuilt
 # upload is --prod, and Vercel's builder sets it for a production build; without
 # it an app that tells production from a preview at import time sees a preview —
 # Densho's auth module refused to load, 2026-12-03) and the commit SHA (the
@@ -252,7 +254,7 @@ probe_deploy_token() {
 # not a secret.
 run_build_prebuilt() {
 	local sha; sha="$(git rev-parse HEAD)"
-	local env_flags=(-e VERCEL=1 -e VERCEL_ENV=production -e "VERCEL_GIT_COMMIT_SHA=$sha")
+	local env_flags=(-e NODE_ENV=production -e VERCEL=1 -e VERCEL_ENV=production -e "VERCEL_GIT_COMMIT_SHA=$sha")
 	if [ -n "${R2_CDN_BASE_URL:-}" ]; then
 		env_flags+=(-e "R2_CDN_BASE_URL=$R2_CDN_BASE_URL")
 	fi

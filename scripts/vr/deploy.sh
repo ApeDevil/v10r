@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 #
-# deploy.sh — build in the repo's container and upload the Build Output for the
-# commit that is already on main (DEPLOY_MODE=prebuilt repos). Standalone twin of
-# the deploy leg inside `vr sl`: the retry path when an upload fails after a push,
-# and the way to redeploy main without a new commit.
+# deploy.sh — gate, build in the repo's container and upload the Build Output for
+# the commit that is already on main (DEPLOY_MODE=prebuilt repos). In a repo whose
+# main moves by a squash in the conversation (v10r) this IS the production deploy:
+# a push to main deploys nothing. Elsewhere it is the twin of the deploy leg inside
+# `vr sl`: the retry path when an upload fails, and a redeploy without a new commit.
+#
+# Order: lockfile install → gate (bun run validate) → production build → upload.
+# Any failure stops before the upload, so production stays on the previous deploy.
 #
 # Production must equal a pushed main commit, so HEAD has to match origin/main.
 # Nothing here switches branches or starts the project; the build and the upload
@@ -17,14 +21,17 @@ DRY_RUN=0; ASSUME_YES=0
 
 usage() {
 	cat <<'EOF'
-vr deploy — build in the container and upload the prebuilt output for the pushed main HEAD.
+vr deploy — gate, build in the container and upload the prebuilt output for the pushed main HEAD.
 
 Requires: .vrrc with DEPLOY_MODE=prebuilt + VERCEL_ORG_ID + VERCEL_PROJECT_ID,
           VERCEL_TOKEN in the launching shell, a clean tree, HEAD == origin/main.
 
 Flags:
-  -n, --dry-run    build only; upload nothing
+  -n, --dry-run    gate and build only; upload nothing
   -y, --yes        skip the pre-upload confirmation
+
+Typical run (v10r, on maki):
+  vr down && git switch main && git pull --ff-only && vr dp
 EOF
 }
 
@@ -62,6 +69,13 @@ main_sha="$(git rev-parse "$REMOTE/$MAIN_BRANCH")"
 if project_running; then
 	warn "Dev container is running — the build rewrites .svelte-kit and .vercel/output on the shared mount."
 fi
+
+# Install first so the gate checks the lockfile's dependencies, not whatever the
+# node_modules volume last held; run_build_prebuilt installs again (a no-op then).
+info "Install: bun install --frozen-lockfile"
+container_run bun install --frozen-lockfile
+info "Gate: bun run validate"
+run_validate || die "Gate failed on ${head_sha:0:9} — nothing built or uploaded; production unchanged."
 
 info "Build: bun run build (prebuilt output for deploy)"
 run_build_prebuilt

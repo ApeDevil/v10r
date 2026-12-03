@@ -1,10 +1,8 @@
 {
 	"git": {
-		"deploymentEnabled": {
-			"**": false,
-			"main": true
-		}
+		"deploymentEnabled": false
 	},
+	"ignoreCommand": "[ -f .github/deploy-prebuilt ] || [ -f ../.github/deploy-prebuilt ]",
 	"headers": [
 		{
 			"source": "/service-worker.js",

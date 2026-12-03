@@ -11,8 +11,8 @@ Tri-target deployment design: Vercel (Node.js), Vercel (Bun experimental), and K
 ## Quick Start
 
 ```bash
-# Vercel (Node.js) — Stable, the only target wired today. Never deployed by hand:
-# ApeDevil says "ship it" → squash into GitHub main → GitLab sync → Vercel builds GitLab main
+# Vercel (Node.js) — Stable, the only target wired today. A push to main never deploys:
+# ApeDevil says "ship it" → squash into GitHub main → on maki: vr dp (gate, build, prebuilt upload)
 bun run build   # the same build runs locally/in the cloud as `bun run validate:build`
 
 # Vercel (Bun) — PLANNED, experimental
@@ -806,7 +806,7 @@ a planned container target (Koyeb) changes.
 | Adapter | `adapter-vercel` | `adapter-vercel` | `svelte-adapter-bun` |
 | Build | `bun run build` | `bun run build` | `DEPLOY_TARGET=bun bun run build` |
 | Config | Default | Add `bunVersion: "1.x"` | Dockerfile |
-| Deploy | ship → GitLab sync → Vercel builds `main` | same as Node.js | Dockerfile → dashboard |
+| Deploy | ship → `vr dp` on maki (prebuilt upload; `docs/stack/ops/shipping.md`) | same as Node.js | Dockerfile → dashboard |
 | Status | **Live** | Planned (experimental) | Planned |
 | Logs | `vercel logs` | `vercel logs` | `koyeb service logs` |
 | Scheduled jobs | HTTP cron via `vercel.json` | HTTP cron via `vercel.json` | `setInterval` in process |
