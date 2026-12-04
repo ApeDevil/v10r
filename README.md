@@ -36,7 +36,7 @@ Or offline against your own checkout — an ephemeral, network-isolated containe
 ```bash
 claude mcp add --scope user --transport stdio v10r-patterns -- \
   podman run -i --rm --network=none -v /path/to/velociraptor:/v10r:ro \
-  docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts
+  docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
 Eight tools: `search_patterns` (find candidates) → `get_pattern` (full card) → `recommend_emulation_plan` (build order) → `get_file_excerpt` (bounded read); `trace_capability` walks one concept from docs to code to test to proof, `validate_snippet` checks the code you wrote back against v10r conventions, and `explore_architecture` / `check_architecture` run the Architecture Engineering engine (explained recommendation for a workload, static checks of a model). Details: [mcp/README.md](./mcp/README.md).

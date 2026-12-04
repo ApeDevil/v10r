@@ -20,7 +20,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-IMAGE="${V10R_CONTAINER_IMAGE:-docker.io/oven/bun:1.3.12}"
+IMAGE="${V10R_CONTAINER_IMAGE:-docker.io/oven/bun:1.4.5}"
 RUNTIME="${V10R_CONTAINER_RUNTIME:-}"
 if [[ -z "$RUNTIME" ]]; then
 	if command -v podman >/dev/null; then RUNTIME=podman; elif command -v docker >/dev/null; then RUNTIME=docker; else

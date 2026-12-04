@@ -97,7 +97,7 @@ Three refinements, each measured on the dev plans in `pattern-library/bench/` (n
 MCP clients spawn the server as a throwaway container, not a long-lived process on the host:
 
 ```bash
-podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts
+podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
 `--rm` means no state survives between sessions, `--network=none` means no exfiltration path exists even if something in the tool chain were compromised, and `:ro` means the mount can't be written to no matter what the server code does. This is kernel-enforced isolation, not a promise the application layer has to keep. `security.ts` adds a second, application-level layer on top — realpath-based path containment (rejects `..` traversal and symlink escapes) and a secret-filename denylist (`.env`, `*.pem`, `*.key`, `.git/`, `node_modules/`, …) for `get_file_excerpt` — because client-supplied paths are advisory in MCP; the server is the trust boundary, not the client.

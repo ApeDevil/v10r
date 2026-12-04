@@ -11,9 +11,9 @@
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 5,
+			"stale": 6,
 			"unscoped": 14,
-			"unverified-showcase": 176
+			"unverified-showcase": 177
 		},
 		"invariants": {
 			"verified": 19,
@@ -6331,7 +6331,18 @@
 					"gap": "Asserts repeat-run reuse (memory and directory stores), a separate key for another owner, keys that cannot escape their owner, and a store.conflict refusal that leaves the kept asset untouched; the conflict is simulated by a wrapper passing a forged sha256 to the memory store (no genuinely different bytes, directory store conflict path not exercised), and \"a job never publishes\" is not asserted here.; Only the produce_asset result text is checked (\"Kept as a draft: user-1/<sha> (created); nothing was published\"); no assertion that no publish operation exists or ran."
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "asset-production-pipeline/produce-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "asset-production-pipeline/showcase-showcases-3d-produce",
+					"state": "unverified-showcase",
+					"detail": "its check asset-production-pipeline/produce-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "asset-production-pipeline/run-job-store",
@@ -6394,26 +6405,23 @@
 				{
 					"evidence": "asset-production-pipeline/produce-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "asset-production-pipeline/showcase-showcases-3d-produce",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "asset-production-pipeline/produce-browser",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],

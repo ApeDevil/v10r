@@ -32,7 +32,7 @@ all eight tools with each field set (verified 2026-11-21). So a failing case iso
 ## Run it
 
 On the host (Claude Code installed and signed in; `bun` on PATH, or podman with the repo's
-`docker.io/oven/bun:1.3.12` image — the script picks whichever is there):
+`docker.io/oven/bun:1.4.5` image — the script picks whichever is there):
 
 ```bash
 scripts/mcp/claude-code-compat/check.sh          # list check
