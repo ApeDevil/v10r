@@ -227,10 +227,10 @@
 		"@simplewebauthn/server": "13.2.x",
 		"devalue": "^5.8.1"
 	},
-	"packageManager": "bun@1.3.12",
+	"packageManager": "bun@1.4.5",
 	"engines": {
 		"node": ">=22.17.0",
-		"bun": ">=1.3.12"
+		"bun": ">=1.4.5"
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*",

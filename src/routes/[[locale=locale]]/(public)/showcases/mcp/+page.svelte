@@ -240,7 +240,7 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 					{/snippet}
 					{#snippet dataTable()}
 						<DiagGrid>
-							<DiagRow label="Image"><code>docker.io/oven/bun:1.3.12</code></DiagRow>
+							<DiagRow label="Image"><code>docker.io/oven/bun:1.4.5</code></DiagRow>
 							<DiagRow label="Mount"><code>{'-v <repo>:/v10r:ro'}</code></DiagRow>
 							<DiagRow label="Network"><code>--network=none</code></DiagRow>
 							<DiagRow label="Entry"><code>bun /v10r/mcp/server.ts</code> (starts the bundled official SDK)</DiagRow>
@@ -250,7 +250,7 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 					{#snippet code()}
 						<pre><code>{`podman run -i --rm --network=none \\
   -v <repo>:/v10r:ro \\
-  docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts`}</code></pre>
+  docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts`}</code></pre>
 					{/snippet}
 				</VizDemoCard>
 			</div>

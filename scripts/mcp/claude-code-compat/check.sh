@@ -33,7 +33,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 OUT="${V10R_COMPAT_OUT:-$(mktemp -d -t v10r-claude-code-compat.XXXXXX)}"
 WORK="$(mktemp -d -t v10r-claude-code-compat-cwd.XXXXXX)"
 PORT="${V10R_COMPAT_PORT:-8790}"
-IMAGE="docker.io/oven/bun:1.3.12"
+IMAGE="docker.io/oven/bun:1.4.5"
 CALL=0
 [[ "${1:-}" == "--call" ]] && CALL=1
 mkdir -p "$OUT"

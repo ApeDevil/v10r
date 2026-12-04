@@ -32,7 +32,7 @@ export interface AssetExecutionEnvironment {
 	execute(input: unknown, context: AssetExecutionContext): Promise<AssetEnvironmentRun>;
 }
 
-/** `bun 1.3.12` or `node 22.x` — what actually executed the engine. */
+/** `bun 1.4.5` or `node 22.x` — what actually executed the engine. */
 export function runtimeLabel(): string {
 	const versions = process.versions as Record<string, string | undefined>;
 	return versions.bun ? `bun ${versions.bun}` : `node ${process.versions.node}`;

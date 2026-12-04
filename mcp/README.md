@@ -15,7 +15,7 @@ Interactive showcase: `/showcases/mcp` — registry stats, dependency graph, con
 Bun TypeScript on the official MCP TypeScript SDK v2 (`@modelcontextprotocol/server`): the SDK's `serveStdio` owns JSON-RPC framing, the 2025-11-25 `initialize` handshake and the stateless 2026-07-28 era (`server/discover`, per-request `_meta`), pinning one era per connection from its opening message. v10r owns only the tools and the error hygiene around them (`tool-server.ts`). The client spawns the **bundled** server — `server.bundle.js`, the SDK inlined by `bun run mcp:bundle:build` — as an ephemeral container with a read-only repo mount, no network and no `node_modules`:
 
 ```bash
-podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts
+podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
 `server.ts` is the stable entry: it imports nothing that needs installing and starts the bundle, so registrations made before the SDK migration keep working unchanged. `bun mcp/stdio-server.ts` serves the same thing from source wherever `node_modules` is installed.
@@ -53,7 +53,7 @@ There is deliberately no committed project-scope `.mcp.json`. Inside this repo t
 ```bash
 claude mcp add --scope user --transport stdio v10r-patterns -- \
   podman run -i --rm --network=none -v /home/ad/dev/v10r:/v10r:ro \
-  docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts
+  docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
 ```
 
 No clone at all? The same eight tools are served over HTTP at `POST https://www.v10r.dev/api/mcp/public` — no podman, no mount, no setup.
@@ -66,9 +66,9 @@ pattern-library/bench/baseline.json` diffs against the pre-optimization baseline
 ## Testing
 
 ```bash
-podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun test /v10r/mcp/       # units
-podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/mcp/smoke.ts    # e2e handshake
-podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/pattern-library/validate.ts
+podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun test /v10r/mcp/       # units
+podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/mcp/smoke.ts    # e2e handshake
+podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/pattern-library/validate.ts
 ```
 
 Vitest/svelte-check don't sweep `mcp/` (tests use `bun:test`); Biome does — keep its style (it skips the generated bundle). `src/lib/server/mcp/sdk-interop.test.ts` (in `bun run validate`) also drives `server.ts`, `stdio-server.ts` and `server.bundle.js` through the official SDK v2 stdio client in `legacy`, `auto` and `pin` mode. Conformance runs against the hosted endpoint (`bun run mcp:conformance`, see `docs/blueprint/architecture/hosted-mcp.md`); both transports build their server with `tool-server.ts`.

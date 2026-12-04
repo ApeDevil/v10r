@@ -8,7 +8,7 @@
  * The official SDK pins the protocol era per stdio connection, as a real client does, so each
  * entry is driven over two connections: a 2025-11-25 session and a 2026-07-28 one.
  *
- * Run: podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/mcp/smoke.ts
+ * Run: podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/mcp/smoke.ts
  * (outside the container, point the tools at the clone: V10R_ROOT=$PWD bun mcp/smoke.ts)
  */
 import { existsSync } from 'node:fs';
