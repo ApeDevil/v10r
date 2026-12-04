@@ -24,7 +24,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && bun run scripts/build/carry-vercel-json.ts",
-		"deploy": "vercel deploy --prebuilt --prod",
+		"deploy": "vercel deploy --prebuilt --prod --archive=tgz",
 		"preview": "vite preview",
 		"postinstall": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
 		"prepare": "svelte-kit sync || echo ''",
