@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 6,
+			"stale": 8,
 			"unscoped": 14,
 			"unverified-showcase": 177
 		},
@@ -11158,9 +11158,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "mcp-app-provider/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "mcp-app-provider/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check mcp-app-provider/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check mcp-app-provider/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -11211,15 +11216,12 @@
 				{
 					"evidence": "mcp-app-provider/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -11230,7 +11232,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "mcp-app-provider/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -11810,9 +11812,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "webmcp/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "webmcp/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check webmcp/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check webmcp/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -11832,15 +11839,12 @@
 				{
 					"evidence": "webmcp/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -11851,7 +11855,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "webmcp/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],

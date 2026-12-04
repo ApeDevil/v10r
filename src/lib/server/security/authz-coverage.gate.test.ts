@@ -94,6 +94,14 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'a2a/+server.ts':
 		'A2A JSON-RPC for the deterministic architecture review agent. IP-rate-limited before parsing, body-capped; runs pure checks over the model in the request, reads and writes no stored data, keeps no task past the response (a fresh task store per request). GET is a bodiless 405.',
 	'mcp/public/+server.ts': 'Read-only pattern registry. Origin-validated and rate-limited; exposes no user data.',
+	'mcp/experiences/+server.ts':
+		'Open experiences MCP (experiment): two read-only tools over the bundled product-browser taxonomy and glyphs. Origin-validated, per-IP and surface rate limits before any work; no database, no outbound request, no stored state. GET is a bodiless 405.',
+	'mcp/experiences/server-card/+server.ts':
+		'MCP Server Card (SEP-2127) for the experiences MCP: static JSON from constants and the request origin. No data access.',
+	'experiences/product-browser/state/+server.ts':
+		'One product-browser state as JSON, computed from the bundled taxonomy; the class id is checked against the closed list. No data access; CDN-cacheable.',
+	'experiences/product-browser/picture.svg/+server.ts':
+		'A standalone SVG of one product-browser state, drawn from the bundled glyph library; the class id is checked against the closed list. No data access; CDN-cacheable; served with a deny-all CSP.',
 	'captcha/challenge/+server.ts': 'ALTCHA issuance must precede any session by definition.',
 	'search/+server.ts': 'Searches published content only. Rate-limited and CDN-cacheable.',
 	'search-index/[locale]/+server.ts': 'Prerendered static index of public titles.',
@@ -144,6 +152,8 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',
 
 	// ── Non-/api endpoints ────────────────────────────────────────────────────
+	'.well-known/ai-catalog.json/+server.ts':
+		'AI Catalog (Agent-Card project draft) linking the experiences MCP Server Card: static JSON from constants and the request origin. No data access.',
 	'.well-known/agent-card.json/+server.ts':
 		'A2A Agent Card: a static description of the public review agent at /api/a2a, built from constants and the request origin. No data access.',
 	'.well-known/agent-skills/index.json/+server.ts':
