@@ -5,12 +5,15 @@ a heat pump, then a heat pump that takes its heat from air, then one whose refri
 outdoors. Each picture is a **glyph**: plain data, drawn identically as server-rendered SVG
 and as WebGL, and able to unfold into the glyphs of its child classes.
 
-**Status: Phase 3 of 4.** Built: the glyph kernel, a heat pump glyph family, the product
+**Status: Phase 3.1 of 4 (consolidation).** Built: the glyph kernel, a heat pump glyph family, the product
 browser at `/showcases/3d/product-browser` (one address per class, unfolding and collapsing on
 one stage) and the glyph laboratory at `/showcases/3d/product-browser/glyphs`. Phase 3 gave
 the glyphs a visual language: what a feature is to its glyph (`relevance`) is stated apart
 from how that looks (a **look**), technology is solid and its surroundings see-through, and
-housings are no longer plain boxes. Not built: anything beyond class navigation (products,
+housings are no longer plain boxes. Phase 3.1 settled that direction and made it hold
+together: a connection that crosses a wall or enters the ground is one continuous line, a
+glyph's detail follows the size it is drawn at, parts that two glyphs share never shrink and
+regrow during an unfold, and the context keeps its place on a dark surface. Not built: anything beyond class navigation (products,
 comparison, search). Nothing here is a pattern record yet.
 
 > The technology is the subject. The environment is its context.
@@ -23,6 +26,8 @@ comparison, search). Nothing here is a pattern record yet.
 - [Visual vocabulary](#visual-vocabulary) - what each solid means
 - [Relevance and the look](#relevance-and-the-look) - what matters, and what that looks like
 - [Transparency](#transparency) - three ways compared, the one kept
+- [Crossing and entering](#crossing-and-entering) - a pipe through a wall is one pipe
+- [Detail by size](#detail-by-size) - compact below 72 px, in both backends and without scripts
 - [One view, one paint order](#one-view-one-paint-order) - why the SVG is exact
 - [Two render backends](#two-render-backends) - SVG baseline, WebGL enhancement
 - [Unfolding](#unfolding) - one pure function from one stage layout to the next
@@ -105,10 +110,14 @@ const airSource: GlyphDefinition = {
   union. There is deliberately no CSG, no rotation and no free mesh: the repository already
   has a geometry engine for assets (`#lib/asset-production/`), and a glyph that needs one is
   not a glyph.
-- A feature marked **`detail`** (a panel seam, a base, a gauge) is a refinement the glyph
-  still says the same thing without. `poseOf(library, id, { compact: true })` leaves detail
-  out: one definition, two amounts of detail. The browser draws ancestors in the trail
-  compact; the laboratory can draw everything compact.
+- A feature marked **`detail`** (a panel seam, a base, a display, a gauge) is a refinement
+  the glyph still says the same thing without: one definition, two amounts of detail. Which
+  one is drawn follows from the size the glyph is shown at
+  ([Detail by size](#detail-by-size)). What tells a technology from its siblings is never
+  marked `detail`.
+- A solid may state that it lies **`inside`** a feature of the same glyph: the stretch of a
+  pipe within the wall it crosses, or within the ground it enters
+  ([Crossing and entering](#crossing-and-entering)).
 
 Every glyph fits the same 1 × 1 × 1 cell and its picture fits the same square frame
 (`GLYPH_FRAME`), so glyphs share one scale like the icons of one set.
@@ -127,7 +136,7 @@ when two sibling classes differ by tone alone, and the sheet has a grayscale vie
 | Brine circuit (ground) | thin pipes leaving the left face, down through a ground slab, closed by a turn below it | `--glyph-brine`, `--glyph-ground` |
 | Groundwater | the same risers ending in two pale well shafts that reach a water layer; two flat arrows in the water's own blue, one toward the extraction well and one away from the return well (an indicator). The brine circuit is a closed loop and has no arrows | `--glyph-groundwater`, `--glyph-wall` |
 | An open source connection | the two source stubs, ending in the air | `--glyph-brine` |
-| Refrigerant circuit, contained (monobloc) | a closed square ring on top of the one housing that contains it | `--glyph-refrigerant` |
+| Refrigerant circuit, contained (monobloc) | a closed square ring marked flat on top of the one housing that contains it: an indicator, a sign and not a part | `--glyph-refrigerant` |
 | Refrigerant circuit, shared (split) | a ring open toward the other unit on top of each of the two housings, and two thin lines joining the units through the wall | `--glyph-refrigerant` |
 | Outdoors and indoors | a ground slab and a floor slab either side of a low wall | `--glyph-ground`, `--glyph-wall`, `--glyph-floor` |
 | Air ducts | two box ducts from an indoor unit through the wall | `--glyph-air` |
@@ -169,7 +178,7 @@ independently, and each now has its own place:
 | What kind of colour it has | `GlyphSolid.tone` | `wall`, a neutral |
 | Whether it is a thing or a sign | `GlyphFeature.indicator` | the airflow arrows |
 | How much it matters **in this glyph** | `GlyphFeature.relevance` | `context` beside a heat pump |
-| How that is drawn | `GlyphLook`, applied by the render backends | 26 % opaque, pale, softly shaded |
+| How that is drawn | `GlyphLook`, applied by the render backends | 32 % opaque, softly shaded |
 
 `relevance` is one of four words, most important first:
 
@@ -196,16 +205,32 @@ percents, and both backends draw exactly those, so they cannot disagree.
 | `function` | 100 % | 0 | full |
 | `subject` | 100 % | 0 | full |
 | `support` | 100 % | 12 % | 80 % |
-| `context`: groundwater | 45 % | 25 % | 45 % |
-| `context`: floor | 30 % | 25 % | 45 % |
-| `context`: ground | 28 % | 25 % | 45 % |
-| `context`: wall | 26 % | 25 % | 45 % |
+| `context`: groundwater | 45 % | 12 % | 60 % |
+| `context`: floor | 35 % | 12 % | 60 % |
+| `context`: ground | 35 % | 12 % | 60 % |
+| `context`: wall | 32 % | 12 % | 60 % |
 
 `GLYPH_LOOK` is that table and what the browser draws. `UNIFORM_LOOK` draws everything solid
 and equally shaded: the Phase 2 picture, kept so the two can be compared. Natural colours are
-kept (earth stays earth, water stays blue); they are light, not grey. The values are inside
-the ranges the Phase 3 brief gave, chosen by eye on both stages and in grayscale; the
-laboratory exposes every one of them as a slider.
+kept (earth stays earth, water stays blue); they are light, not grey. The laboratory exposes
+every one of these values as a slider.
+
+Phase 3 drew the context at 26 to 30 % with a 25 % wash and 45 % contrast, and it came out
+too pale in places. Opacity, wash and contrast all make a face fainter, so they were varied
+together on identical stages rather than raising opacity alone: the wash was the larger
+cause (it replaced a quarter of an already see-through colour with the background), so it
+was halved; the contrast went up so that a slab keeps a readable top and edge; and the
+opacities went up by a few points to the values reviewed. The context is still clearly
+second to the equipment, and soil, floor and water are each recognisable.
+
+**Day and night.** A see-through colour takes on what is behind it, so soil at 35 % over a
+near-black surface is nearly black. The four context tones therefore have two values,
+`--glyph-ground-day` and `--glyph-ground-night` (and likewise groundwater, wall, floor): the
+dark theme uses the lighter night values. Equipment and flow tones are the same in every
+theme. The floor is a cool grey and the ground a warm brown, so indoors and outdoors differ
+in hue, in lightness, and by the wall between them. On a fixed stage that is not the page's
+own (the laboratory's light and dark stages) both backends take the matching values
+(`surfaceToken`, `glyph-tone-tokens.ts`).
 
 There is no new layer. The definition is still canonical; a look is a constant and an
 optional prop of the two glyph components.
@@ -246,13 +271,68 @@ for. B costs less than expected because of what the kernel already guarantees:
   browser spec holds the difference between the two backends under 1 % of pixels on stages
   with ground, water and walls, at rest, mid-transition and on the dark stage.
 - **Transitions.** A solid whose relevance differs between two glyphs carries the relevance it
-  is `leaving`, like a tone, and its opacity, wash and contrast are mixed. A context solid
-  that appears **fades in where it lies** instead of growing (`presence`), so the ground
-  under a unit arrives quietly while the equipment stays solid throughout; detail grows from
-  nothing during the specialise stage like any revealed solid.
+  is `leaving`, like a tone, and its opacity, wash and contrast are mixed. A solid that only
+  one of two glyphs has **fades in or out where it lies** (`presence`), whatever its
+  relevance; every solid the two share stays solid and travels.
 
 Measured cost of B over the Phase 2 single draw call is in
 [Budgets and measurements](#budgets-and-measurements).
+
+## Crossing and entering
+
+Solids of a glyph may touch but never share volume: that is what makes the paint order exact.
+Phase 3 therefore drew a pipe through a wall as two pipes, one each side, and through the
+see-through wall the wall-thick break between them showed. Turning the rule off was not an
+option; an unintended intersection is still a mistake and must still fail.
+
+The exception is stated, per solid: **`inside: '<feature id>'`**. It says this solid lies
+within that feature on purpose. A connection that crosses something is authored as three
+stretches, before, inside and after, so each has an exact place in the paint order:
+
+- **Validation** allows an intersecting pair only when one of the two states `inside` the
+  other's feature and lies wholly within one of its solids, flush faces included. A stretch
+  that sticks out, or names a feature that is not there, is reported as `not-inside`, and
+  every other intersection is still `solids-intersect`.
+- **Paint order.** The contained solid is behind the faces of what holds it, so it is painted
+  first. Through a see-through wall it shows, tinted by the wall; through a solid wall (the
+  uniform look, or a glyph in which the wall is the subject) it is hidden, which is also
+  right. WebGL needs nothing: the depth buffer already does this.
+- **Identity.** The stretch belongs to the glyph that knows about the wall (a system's
+  `wall-crossing` feature) or to the pipe itself (a source pipe's `entry` solid), under stable
+  ids. It is `function`, like the connection it is part of.
+
+The heat pump family uses it for water pipes, refrigerant lines and air ducts through the
+building wall and for source pipes entering the ground. `heat-pump-glyphs.test.ts` follows
+each line from the unit outdoors through the wall and fails if there is a gap.
+
+## Detail by size
+
+`glyph-detail.ts`. A glyph is drawn `full` or `compact` (without its `detail` features), and
+which one depends only on the side of the square it is drawn in, in CSS pixels: **compact
+below 72 px**, full from there on. Not on the device, not on how deep the class is, and not
+on the glyph's level: G1 to G3 say how much a glyph has to tell, detail says how finely it is
+drawn, and the two are independent.
+
+- **One resolved pose.** `atDetail(pose, detail)` filters the solids once; SVG and WebGL are
+  then handed that same pose. `classStage(view, library, width, { pixels })` does this per
+  glyph from the stage's measured width, so on one stage the small ancestors in the trail are
+  compact and the classes below them are full, with no rule saying "the trail is compact".
+- **No flicker at the threshold.** A glyph already on show keeps what it is drawn with until
+  its size is 6 px past the threshold (`DETAIL_HOLD`), so resizing a window around 72 px does
+  not switch detail on and off. This memory belongs to one view: after a navigation the same
+  class stands elsewhere at another size, and its size alone decides.
+- **Locked during a transition.** The stage width used for detail is the one the stage had
+  when it was last at rest. A glyph gains or loses detail only as part of the transition
+  itself (a class receding into the trail fades its detail out on the way), never because
+  the window changed under it.
+- **Without JavaScript** nothing but the stylesheet knows a glyph's size. Each glyph's SVG is
+  whole in the document, its detail paths are marked `data-detail`, and a container query on
+  the glyph's square hides them below the same 72 px. A unit test holds the stylesheet's
+  number to the constant, and a browser spec holds the scripted and unscripted pages to the
+  same paths.
+- **Two levels, not three.** An intermediate level was looked at on the size ladder (48, 72,
+  96, 128, 160 px) and not added: between 72 and 96 px every detail feature of this family is
+  already legible, and below 72 px none is.
 
 ## One view, one paint order
 
@@ -265,7 +345,8 @@ shortcut and what three's `SVGRenderer` does, is wrong for a small solid on a la
 Phase 0 prototype lost a fan behind its own housing.)
 
 The cost is the rule itself: solids may touch but never intersect, which
-`validateGlyphs` enforces at rest. During a transition some pairs intersect for a few frames;
+`validateGlyphs` enforces at rest, with one stated exception
+([Crossing and entering](#crossing-and-entering)). During a transition some pairs intersect for a few frames;
 `paintOrder` counts them (`unordered`) and the sheet shows the count live.
 
 ## Two render backends
@@ -350,8 +431,13 @@ What happens to an item follows from the two layouts alone:
   1. **Branch** (0 to 0.4): one copy of the parent per child starts to separate.
   2. **Distribute** (0.1 to 0.8): the copies travel to their slots.
   3. **Specialise** (0.45 to 1): each copy becomes its child. `blendPoses` reshapes solids both
-     glyphs share (same feature id and solid id), reveals new ones from nothing and conceals
-     removed ones.
+     glyphs share (same feature id and solid id), and fades in or out, where they lie, the
+     ones only one of them has. Nothing grows from a point or shrinks into one: a display
+     growing on a housing that is itself travelling read as assembly, not as refinement.
+     A child that places units as members continues the parent in the member that is a kind
+     of it; if none is, in the first member that shares an ancestor with it
+     (`glyphCorrespondence`), so an outdoor unit turns into the indoor unit it becomes
+     instead of dissolving beside it.
 - **The other way round** is a **collapse**: the same unfold sampled backwards
   (`layoutFrame(to, from, 1 - t)`), so reversing mid-flight continues from the very picture on
   screen.
@@ -362,9 +448,9 @@ When the child is an arrangement that places the parent's kind as a member (a un
 into the system that contains it, or the reverse), `glyphCorrespondence` maps solid keys
 across the member prefix, so the unit travels into its place instead of fading.
 
-**Emphasis is part of the motion.** A context solid that appears fades in where it lies; one
-whose relevance changes has its opacity and shading mixed; detail grows during the specialise
-stage. Technology is solid from the first frame to the last. See
+**Emphasis is part of the motion.** A solid that appears fades in where it lies; one whose
+relevance changes has its opacity and shading mixed. Technology that parent and child share
+is solid from the first frame to the last. See
 [Transparency](#transparency).
 
 **Tones blend.** A solid whose tone differs between the two glyphs carries the tone it is
@@ -408,7 +494,7 @@ id is the whole navigation state.
 | anything else | 404 |
 
 - **`classView(classes, id)`** derives what an address shows (trail, shown classes, whether
-  they are choices). **`classStage(view, library, width)`** places it: a band of small
+  they are choices). **`classStage(view, library, width, size?)`** places it: a band of small
   ancestors on top, rows of shown classes below, and for each a percent rectangle for its HTML
   control. Both are pure and tested without a browser.
 - **Only the slice is loaded.** The server load returns the classes of that one view and
@@ -422,14 +508,19 @@ id is the whole navigation state.
   single unit and takes that much of a row; a class shown alone is drawn larger still. A
   narrow screen has two columns and an arrangement takes one of them like any other glyph, so
   two arrangements stand side by side and can be compared (Phase 2 stood one per row, and a
-  phone scrolled past each to see the next). Rows wrap and the page scrolls down.
-- **Ancestors are compact.** A glyph in the trail is drawn at three tenths of its size, so it
-  is posed without its `detail` features. When a class recedes into the trail its detail
-  shrinks away on the way, and grows back when it is collapsed.
+  phone scrolled past each to see the next). Rows wrap and the page scrolls down. Below
+  300 px, narrower than any current phone, two arrangements side by side would be under
+  125 px each, so there each takes the row (`slim`). A trail longer than the stage is wide
+  closes up instead of running off its edge.
+- **Detail follows size.** A glyph in the trail is drawn at three tenths of its size, which
+  on every real stage is under 72 px, so it is compact; the classes below are full. When a
+  class recedes into the trail its detail fades out on the way, and fades back in when it is
+  collapsed.
 - **Each glyph once in the document.** The server cannot know the screen. Phase 2 therefore
   rendered the whole stage twice, narrow and wide, and a media query showed one. Now each
   glyph is in the HTML once, as its own small SVG in its own square, and carries its place for
-  both widths as custom properties; the stylesheet picks the pair that applies. The links do
+  each width as custom properties; the stylesheet picks the set that applies (the slim set is
+  stated only where it differs). The links do
   the same. Without JavaScript that is the page, and it follows the width when the window is
   resized. After hydration the page swaps the per-glyph pictures for the one stage picture
   that transitions need. This works because both widths pose a glyph identically
@@ -462,7 +553,10 @@ id is the whole navigation state.
 | Every `from`, `without` and member reference resolves; no specialisation or membership cycle | `missing-reference`, `cyclic-reference` |
 | Dimensions are positive and finite | `invalid-dimension` |
 | A glyph stays inside its cell and its picture inside the frame | `outside-cell`, `outside-frame` |
-| Solids of a glyph at rest touch at most | `solids-intersect` |
+| Solids of a glyph at rest touch at most, unless one states it lies `inside` the other's feature and does | `solids-intersect`, `not-inside`, `glyph-validation.test.ts` |
+| A solid inside another is painted before it | `isometric-projection.test.ts` |
+| A connection that crosses the wall or enters the ground has no gap | `heat-pump-glyphs.test.ts`, browser spec |
+| Detail depends on the drawn size alone, holds near the threshold, and is one pose for both backends | `glyph-detail.test.ts`, `class-stage.test.ts`, browser spec |
 | A glyph stays inside its level's solid and triangle budget | `over-budget` |
 | Resolution is deterministic: the same definitions give the same pose in any listing order | `glyph-pose.test.ts` |
 | Every face winds counter-clockwise around an outward normal | `glyph-faces.test.ts` |
@@ -471,10 +565,10 @@ id is the whole navigation state.
 | A changing tone is mixed, never switched; an indicator's faces are unlit | `glyph-transition.test.ts`, `glyph-vertices.test.ts` |
 | A prism's outline is convex, counter-clockwise and inside its size; its faces wind outwards on every axis | `invalid-dimension`, `glyph-faces.test.ts` |
 | Receding follows relevance, never tone; technology is solid in the standard look; an indicator is never shaded | `glyph-look.test.ts` |
-| A compact pose leaves out `detail` features and nothing else | `glyph-look.test.ts` |
+| A compact pose leaves out `detail` features and nothing else, in a glyph and in its members | `glyph-detail.test.ts` |
 | Solid triangles come before see-through ones, which are ordered back to front | `glyph-vertices.test.ts` |
-| A context solid fades in where it lies; equipment and detail grow; a prism reshapes, outline included | `glyph-transition.test.ts` |
-| Both widths pose every glyph identically, and every glyph has a square of its own on the stage | `class-stage.test.ts` |
+| What only one of two poses has fades where it lies; what both have stays solid; a prism reshapes, outline included | `glyph-transition.test.ts`, browser spec |
+| Every width poses every glyph identically, and every glyph has a square of its own on the stage; the stylesheet's widths and detail threshold are the code's | `class-stage.test.ts` |
 | A laboratory link reproduces its look; the default variant is the look the browser draws | `look-settings.test.ts` |
 | Every class has a view; every view's controls lie inside the stage and overlap no other; every solid lies inside the stated picture box; the unfolded class is the same item in both layouts | `class-view.test.ts`, `class-stage.test.ts` |
 | A slice of definitions draws its glyphs exactly as the whole library does | `glyph-pose.test.ts` |
@@ -489,7 +583,7 @@ Provisional gates (`glyph-budget.ts`): per glyph 4,096 B of SVG and 1,536 B of d
 both gzip; the level budgets above.
 
 All numbers below are **measured** on a cloud build machine on 2026-12-03 (Phases 1 and 2)
-and 2026-12-04 (Phase 3) unless marked.
+and 2026-12-04 (Phases 3 and 3.1) unless marked.
 None of them is a phone benchmark: the WebGL numbers ran on a software rasteriser
 (SwiftShader), which says the code works, not how fast a device draws it.
 
@@ -497,26 +591,29 @@ None of them is a phone benchmark: the WebGL numbers ran on a software rasterise
 
 | Glyph | Level | Solids | Triangles | SVG paths | Definition, gzip | SVG, gzip | Compact: solids / triangles / SVG gzip |
 |---|---|---|---|---|---|---|---|
-| `heat-pump` | G1 | 8 | 208 | 34 | 525 B | 1,029 B | 6 / 184 / 871 B |
-| `air-source` | G2 | 20 | 440 | 71 | 866 B | 1,885 B | 16 / 392 / 1,624 B |
-| `ground-source` | G2 | 16 | 592 | 90 | 730 B | 2,284 B | 14 / 568 / 2,145 B |
-| `groundwater-source` | G2 | 20 | 632 | 94 | 878 B | 2,521 B | 18 / 608 / 2,381 B |
-| `flexible-source` | G2 | 12 | 352 | 54 | 330 B | 1,521 B | 10 / 328 / 1,377 B |
-| `monobloc-outdoor-unit` | G2 | 24 | 488 | 83 | 289 B | 2,077 B | 20 / 440 / 1,815 B |
-| `split-outdoor-unit` | G2 | 21 | 356 | 66 | 361 B | 1,654 B | 17 / 308 / 1,396 B |
-| `hydraulic-indoor-unit` | G2 | 15 | 484 | 72 | 692 B | 1,915 B | 10 / 328 / 1,353 B |
-| `split-indoor-unit` | G2 | 16 | 400 | 67 | 362 B | 1,665 B | 11 / 244 / 1,099 B |
-| `indoor-monobloc-unit` | G2 | 15 | 292 | 55 | 722 B | 1,359 B | 12 / 256 / 1,160 B |
-| `appliance-interface` | G1 | 4 | 64 | 13 | 369 B | 448 B | 3 / 52 / 397 B |
-| `building-section` | G1 | 3 | 36 | 9 | 282 B | 370 B | 3 / 36 / 370 B |
-| `outdoor-monobloc` | G3 | 31 | 668 | 112 | 400 B | 2,790 B | 27 / 620 / 2,538 B |
-| `monobloc-with-indoor-unit` | G3 | 42 | 1,008 | 164 | 231 B | 3,937 B | 33 / 804 / 3,147 B |
-| `split-system` | G3 | 40 | 792 | 142 | 231 B | 3,293 B | 31 / 588 / 2,510 B |
-| `indoor-monobloc` | G3 | 20 | 352 | 70 | 329 B | 1,707 B | 17 / 316 / 1,514 B |
-| `indoor-installation` | G3 | 11 | 244 | 43 | 212 B | 1,218 B | 9 / 220 / 1,080 B |
+| `heat-pump` | G1 | 8 | 208 | 34 | 525 B | 905 B | 6 / 184 / 738 B |
+| `air-source` | G2 | 20 | 440 | 71 | 866 B | 1,728 B | 16 / 392 / 1,466 B |
+| `ground-source` | G2 | 18 | 712 | 108 | 755 B | 2,094 B | 16 / 688 / 1,946 B |
+| `groundwater-source` | G2 | 22 | 752 | 112 | 905 B | 2,337 B | 20 / 728 / 2,190 B |
+| `flexible-source` | G2 | 12 | 352 | 54 | 330 B | 1,277 B | 10 / 328 / 1,113 B |
+| `monobloc-outdoor-unit` | G2 | 24 | 488 | 75 | 298 B | 1,869 B | 20 / 440 / 1,608 B |
+| `split-outdoor-unit` | G2 | 21 | 356 | 60 | 378 B | 1,586 B | 17 / 308 / 1,319 B |
+| `hydraulic-indoor-unit` | G2 | 15 | 484 | 72 | 692 B | 1,623 B | 10 / 328 / 1,057 B |
+| `split-indoor-unit` | G2 | 16 | 400 | 61 | 376 B | 1,498 B | 11 / 244 / 923 B |
+| `indoor-monobloc-unit` | G2 | 15 | 292 | 47 | 733 B | 1,217 B | 12 / 256 / 1,004 B |
+| `appliance-interface` | G1 | 4 | 64 | 13 | 369 B | 452 B | 3 / 52 / 391 B |
+| `building-section` | G1 | 3 | 36 | 9 | 287 B | 373 B | 3 / 36 / 373 B |
+| `outdoor-monobloc` | G3 | 33 | 788 | 118 | 461 B | 2,739 B | 29 / 740 / 2,508 B |
+| `monobloc-with-indoor-unit` | G3 | 44 | 1,128 | 170 | 231 B | 3,712 B | 35 / 924 / 2,981 B |
+| `split-system` | G3 | 42 | 816 | 136 | 354 B | 3,091 B | 33 / 612 / 2,347 B |
+| `indoor-monobloc` | G3 | 22 | 376 | 68 | 378 B | 1,689 B | 19 / 340 / 1,492 B |
+| `indoor-installation` | G3 | 11 | 244 | 43 | 212 B | 1,135 B | 9 / 220 / 978 B |
 
-All 17 definitions together: 23.8 KB of JSON, 3.3 KB gzip (Phase 2: 16.5 KB, 2.5 KB). Every
-glyph is inside its level budget and its transfer budget; the largest SVG is 3,937 B of 4,096.
+All 17 definitions together: 25.7 KB of JSON, 3.4 KB gzip (Phase 3: 23.8 KB, 3.3 KB; Phase 2:
+16.5 KB, 2.5 KB). Every glyph is inside its level budget and its transfer budget; the largest
+SVG is 3,712 B of 4,096. Phase 3.1 added the crossings and entries (two to four solids in five
+glyphs) and still made every SVG smaller, because outlines are now written as relative steps:
+`monobloc-with-indoor-unit` was 3,937 B with 42 solids and is 3,712 B with 44.
 Cylinders are 16-sided, 60 triangles each, which is still where most triangles go. A
 chamfered housing is 28 triangles against a box's 12; a prism arrow head is 8. Pipe collars
 are square plates, not cylinders: round collars put `monobloc-with-indoor-unit` at 4,535 B of
@@ -569,6 +666,41 @@ of this page downloads is the 206.5 KB line, 38 KB under the median route, and o
 browser and the laboratory (the kernel is one shared chunk), an import that pulls a component
 the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
 lazy 3D chunks (they are not in the page's preload list).
+
+### Production build, Phase 3.1 (consolidation)
+
+| | Phase 3 | Phase 3.1 | Ceiling |
+|---|---|---|---|
+| `route_js_kb` (largest route) | 529.9 | 530.0 | 530 |
+| `baseline_js_kb` | 98.8 | 98.9 | 99 |
+| `median_route_js_kb` | 244.5 | 244.5 | 245 |
+| `total_client_js_kb` | 2,612.6 | 2,613.4 | 2,690 |
+| `doc_html_kb` | 3.9 | 3.9 | 5 |
+| JS per visitor of a browser address, gzip | 207.4 KB | 208.0 KB | |
+| JS per visitor of the laboratory, gzip | | 230.8 KB | |
+| Document, four kinds (`heat-pump`), gzip | 16.4 KB | 15.3 KB | |
+| Document, four arrangements (`air-to-water`), gzip | 18.7 KB | 18.1 KB | |
+| Document, a leaf class, gzip | | 15.1 KB | |
+| `__data.json`, `heat-pump` / `air-to-water`, gzip | | 3.8 KB / 5.2 KB | |
+
+No ceiling was raised. `route_js_kb` has no slack left: the largest route is not this page,
+but the next change that grows it needs something removed first. three is still never
+loaded for an SVG visitor.
+
+Kernel, per frame of the largest transition (163 solids, Bun, one core): layout 0.14 ms,
+vertices 1.77 ms, SVG paths 2.99 ms.
+
+In the browser (headless Chromium, software WebGL, production build): 2 draw calls with
+context on the stage, 1 without, one geometry buffer; over 30 unfold and collapse cycles the
+JS heap went from 8.0 MB to 9.7 MB and no frame was drawn at rest. The laboratory's frame
+interval over 20 transitions was a median of 16.7 ms and a p95 of 33.3 ms in both the Phase 2
+look and the standard look, heap 14.9 MB to 16.1 MB. The SVG glyphs were visible 560 to 810 ms
+after navigation and WebGL drew 670 to 880 ms after it, on the build machine itself. GPU
+memory cannot be read from a software rasteriser and was not measured.
+
+Slow network, simulated (1.6 Mbit/s down, 150 ms latency, CPU slowed four times, cold cache):
+glyphs visible after 1.2 s, the page interactive after 5.1 s. This is throttling inside
+Chromium, not a phone on a mobile network.
 
 ### Production build, Phase 3 (visual language)
 
@@ -725,10 +857,12 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 - Where an SVG path of a see-through solid meets its neighbour, antialiasing can show a hair
   line at some zoom levels. It is the same seam Phase 2 had between opaque faces, now over a
   paler fill.
-- A pipe that crosses the wall is two pipes, one each side: solids may not pass through each
-  other. Through the see-through wall the gap between them is visible as a wall-thick break.
+- In grayscale, ground and floor are close in lightness once see-through; indoors and
+  outdoors are then told apart by the wall between them and by what stands on each.
+- A unit that appears beside the one a system grew out of (the indoor unit of a split) has
+  nothing to continue, so it fades in where it stands.
 - The look's values were chosen by eye on a build machine's screenshots. Whether the wall at
-  26 % still reads on a phone in daylight is for the real-device run.
+  32 % still reads on a phone in daylight is for the real-device run.
 - `phase-2-heat-pump-glyphs.ts` is a frozen copy kept for comparison. It should be deleted
   when the visual standard is settled.
 - The laboratory renders every glyph several times, so its document is far heavier than a
@@ -737,8 +871,10 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 ## Testing on a real device
 
 Not run in the cloud; needed before final acceptance. Fifteen minutes per device, on a phone
-and a tablet, in the default browser, against a deployed build. Steps 12 to 17 are new in
-Phase 3 and are about the visual language; do them once indoors and once in daylight.
+and a tablet, in the default browser, against a deployed build. Steps 12 to 18 are about
+the visual language, and steps 19 to 22 were added in Phase 3.1; do those once indoors and
+once in daylight. Nothing in this repository's test results stands in for this run: software
+WebGL and browser emulation are not a device.
 
 1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
    the page reacts to touch. Note whether Rendering shows 3D in effect (turn the phone: a 3D
@@ -771,13 +907,24 @@ Phase 3 and are about the visual language; do them once indoors and once in dayl
     same strength in both. On 3D with a mouse, drag sideways: nothing see-through may flicker
     or jump in front of equipment.
 15. Unfold Heat Pump several times and watch one kind: the equipment stays solid for the whole
-    motion and the ground fades in at the end. Nothing see-through should flash solid.
+    motion and the ground fades in at the end. Nothing see-through should flash solid, and no
+    part should shrink to a point or grow from one.
 16. Switch the site to its dark theme and repeat steps 12 and 13.
 17. Turn on the system's grayscale filter (Accessibility) and look at Heat Pump and
     Air-to-Water once more: the four kinds and the four arrangements must still be told apart.
 18. Open `/showcases/3d/product-browser/glyphs`, move the Wall and Ground sliders until they
     look right on this device, and copy the address of "Link to these settings" into the
     record. That address reproduces what you saw.
+
+19. On Air-to-Water, follow one pipe or line of each arrangement with your eye from the unit
+    outdoors to the unit indoors. It must be one unbroken line, visible inside the wall.
+20. Compare the small glyphs in the trail with the large ones below. The small ones must be
+    recognisable at once and free of specks; say if any small glyph looks unfinished, or if a
+    large one is missing something the small one has.
+21. Rotate the phone slowly on Air-to-Water and on a leaf class. The layout may change once
+    per orientation; no glyph may flicker between two amounts of detail.
+22. In the dark theme, on Heat Pump: the ground under Brine-to-Water must read as soil and
+    the water under Water-to-Water as water, not as dark slabs.
 
 Record device, OS, browser, lighting, and for each step pass or what was seen.
 

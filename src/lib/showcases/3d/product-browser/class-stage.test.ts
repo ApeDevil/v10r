@@ -1,8 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
+import { COMPACT_BELOW } from '#lib/glyphs/glyph-detail.ts';
 import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
 import { GLYPH_FRAME, projectPoint } from '#lib/glyphs/isometric-projection.ts';
-import { type ClassStage, classStage, STAGE_COLUMNS, type StageBox, type StageWidth } from './class-stage.ts';
+import {
+	type ClassStage,
+	classStage,
+	NARROW_FROM,
+	STAGE_COLUMNS,
+	type StageBox,
+	type StageWidth,
+	WIDE_FROM,
+} from './class-stage.ts';
 import { classView } from './class-view.ts';
 import { HEAT_PUMP_GLYPHS } from './heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES, parentClassId } from './heat-pump-taxonomy.ts';
@@ -97,12 +107,81 @@ describe('classStage glyph boxes', () => {
 		}
 	});
 
-	it('stands two arrangements side by side on a narrow stage and draws ancestors without detail', () => {
+	it('stands two arrangements side by side on a narrow stage', () => {
 		const narrow = stageOf('heat-pump/air-to-water', 'narrow');
 		const tops = [...narrow.shown.values()].map((box) => Math.round(box.top));
 		expect(new Set(tops).size).toBe(2);
-		const ancestor = narrow.layout.items[0];
-		expect(ancestor.pose.solids.some((solid) => solid.feature === 'base')).toBe(false);
-		expect(narrow.layout.items.at(-1)?.pose.solids.some((solid) => solid.feature.endsWith('base'))).toBe(true);
+	});
+
+	it('gives each arrangement the row on a stage slimmer than any phone, and closes up a long trail', () => {
+		const slim = stageOf('heat-pump/air-to-water', 'slim');
+		expect(new Set([...slim.shown.values()].map((box) => Math.round(box.top))).size).toBe(slim.shown.size);
+		const view = classView(HEAT_PUMP_CLASSES, 'heat-pump/air-to-water');
+		if (!view) throw new Error('no view');
+		const long = {
+			...view,
+			trail: [...view.trail, ...view.trail, ...view.trail].map((item, at) => ({ ...item, id: `${at}` })),
+		};
+		const boxes = [...classStage(long, library, 'narrow').trail.values()];
+		expect(boxes.length).toBeGreaterThan(4);
+		for (const box of boxes) expect(box.left + box.width).toBeLessThanOrEqual(100 + 1e-6);
+	});
+
+	it('states the widths its stages change at where the page stylesheet does', () => {
+		const page = readFileSync(
+			'src/routes/[[locale=locale]]/(public)/showcases/3d/product-browser/[...class]/+page.svelte',
+			'utf8',
+		);
+		expect(page).toContain(`@media (max-width: ${NARROW_FROM - 0.02}px)`);
+		expect(page).toContain(`@media (min-width: ${WIDE_FROM}px)`);
+	});
+
+	describe('detail by the size a glyph is shown at', () => {
+		const view = classView(HEAT_PUMP_CLASSES, 'heat-pump/air-to-water');
+		if (!view) throw new Error('no view');
+		const detailed = (pose: { solids: readonly { detail?: true }[] }) => pose.solids.some((solid) => solid.detail);
+		const side = (stage: ClassStage, key: string, pixels: number) =>
+			((stage.glyphs.get(key)?.width ?? 0) / 100) * pixels;
+
+		it('draws a small ancestor compact and a large class in full on the same stage', () => {
+			const stage = classStage(view, library, 'narrow', { pixels: 358 });
+			const [ancestor, shown] = [stage.layout.items[0], stage.layout.items.at(-1)];
+			expect(side(stage, ancestor.key, 358)).toBeLessThan(COMPACT_BELOW);
+			expect(stage.details.get(ancestor.key)).toBe('compact');
+			expect(detailed(ancestor.pose)).toBe(false);
+			expect(stage.details.get(shown?.key ?? '')).toBe('full');
+			expect(detailed(shown?.pose ?? { solids: [] })).toBe(true);
+		});
+
+		it('follows the size, not the place: an ancestor large enough is drawn in full', () => {
+			const stage = classStage(view, library, 'narrow', { pixels: 900 });
+			expect(side(stage, stage.layout.items[0].key, 900)).toBeGreaterThanOrEqual(COMPACT_BELOW);
+			expect(stage.details.get(stage.layout.items[0].key)).toBe('full');
+		});
+
+		it('keeps what a glyph is drawn with when its size is only just past the threshold', () => {
+			const key = view.trail[0].id;
+			// The width at which that ancestor is exactly at the threshold, then a little and a lot below it.
+			const full = classStage(view, library, 'narrow', { pixels: 900 });
+			const edge = COMPACT_BELOW / ((full.glyphs.get(key)?.width ?? 1) / 100);
+			const held = new Map([[key, 'full' as const]]);
+			expect(classStage(view, library, 'narrow', { pixels: edge * 0.98 }).details.get(key)).toBe('compact');
+			expect(classStage(view, library, 'narrow', { pixels: edge * 0.98, held }).details.get(key)).toBe('full');
+			expect(classStage(view, library, 'narrow', { pixels: edge * 0.8, held }).details.get(key)).toBe('compact');
+		});
+
+		it('leaves every glyph whole when the size is not known, for the stylesheet to decide', () => {
+			const stage = stageOf('heat-pump/air-to-water', 'narrow');
+			expect(stage.details.size).toBe(0);
+			expect(stage.layout.items.every((item) => detailed(item.pose))).toBe(true);
+		});
+
+		it('is the threshold the page stylesheet hides detail below without a script', () => {
+			const page = readFileSync(
+				'src/routes/[[locale=locale]]/(public)/showcases/3d/product-browser/[...class]/+page.svelte',
+				'utf8',
+			);
+			expect(page).toContain(`@container (width < ${COMPACT_BELOW}px)`);
+		});
 	});
 });

@@ -15,6 +15,10 @@ export type GlyphFamily = (typeof GLYPH_FAMILIES)[number];
 export const TRANSPARENCIES = ['none', 'simulated', 'true', 'hybrid'] as const;
 export type Transparency = (typeof TRANSPARENCIES)[number];
 
+/** How much of a glyph the sheet draws: what its size gets, or the same for every size. */
+export const DETAIL_CHOICES = ['auto', 'full', 'compact'] as const;
+export type DetailChoice = (typeof DETAIL_CHOICES)[number];
+
 /** Every number is a whole percent. */
 export interface LookSettings {
 	family: GlyphFamily;
@@ -29,7 +33,7 @@ export interface LookSettings {
 	subjectContrast: number;
 	/** How far the equipment is paled so that functional colours carry further. */
 	emphasis: number;
-	compact: boolean;
+	detail: DetailChoice;
 }
 
 const percent = (value: number | undefined, fallback: number) => Math.round((value ?? fallback) * 100);
@@ -45,7 +49,7 @@ const STANDARD: LookSettings = {
 	contextContrast: percent(GLYPH_LOOK.relevance.context.contrast, 1),
 	subjectContrast: percent(GLYPH_LOOK.relevance.subject.contrast, 1),
 	emphasis: percent(GLYPH_LOOK.relevance.subject.wash, 0),
-	compact: false,
+	detail: 'auto',
 };
 
 /** The four directions under review. `d` is the standard look on the refined family. */
@@ -119,7 +123,8 @@ export function settingsFromQuery(query: Pick<URLSearchParams, 'get' | 'has'>): 
 		if (Number.isFinite(value))
 			settings[key] = Math.min(key.endsWith('Contrast') ? CONTRAST_LIMIT : 100, Math.max(0, Math.round(value)));
 	}
-	if (query.has('compact')) settings.compact = query.get('compact') === '1';
+	const detail = query.get('detail');
+	if (DETAIL_CHOICES.includes(detail as DetailChoice)) settings.detail = detail as DetailChoice;
 	return { variant, settings };
 }
 
@@ -129,6 +134,6 @@ export function queryOf(variant: LookVariant, settings: LookSettings): URLSearch
 	const preset: LookSettings = LOOK_VARIANTS[variant];
 	if (settings.transparency !== preset.transparency) query.set('transparency', settings.transparency);
 	for (const key of NUMBERS) if (settings[key] !== preset[key]) query.set(key, String(settings[key]));
-	if (settings.compact !== preset.compact) query.set('compact', settings.compact ? '1' : '0');
+	if (settings.detail !== preset.detail) query.set('detail', settings.detail);
 	return query;
 }

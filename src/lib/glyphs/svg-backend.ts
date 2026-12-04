@@ -5,6 +5,7 @@
  * It returns data, not markup: a component writes the `<path>` elements, so colour stays a
  * design token (`tone`) dimmed by `light`, and nothing is injected as HTML.
  */
+import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import type { GlyphTone } from './glyph-definition.ts';
 import { facesOf } from './glyph-faces.ts';
 import { type FaceAppearance, faceAppearance, GLYPH_LOOK, type GlyphLook } from './glyph-look.ts';
@@ -19,11 +20,30 @@ export interface GlyphSvgPath extends FaceAppearance {
 	tone: GlyphTone;
 	/** Mid-transition only: the tone being left and the whole percent of it remaining. */
 	leaving?: { tone: GlyphTone; percent: number };
+	/** Set for a `detail` feature's faces: what a drawing too small for them hides. */
+	detail?: true;
 	/** The feature the faces belong to, for tests and for pointing at "the fan". */
 	feature: string;
 }
 
-const coordinate = (value: number): string => String(Math.round(value * SVG_UNITS * 10) / 10);
+/** Tenths of a picture unit, whole: what every coordinate is rounded to before it is written. */
+const tenths = (value: number): number => Math.round(value * SVG_UNITS * 10);
+
+/**
+ * A closed outline as path data: the first point absolute, the rest as steps from the point
+ * before. Steps are differences of the rounded points, so nothing drifts, and they are short
+ * numbers that repeat, which is most of what a glyph's SVG weighs once compressed.
+ */
+function outlineOf(points: readonly Vec3[]): string {
+	let [x, y] = projectPoint(points[0]).map(tenths);
+	let d = `M${x / 10} ${y / 10}`;
+	for (const point of points.slice(1)) {
+		const [nx, ny] = projectPoint(point).map(tenths);
+		d += `l${(nx - x) / 10} ${(ny - y) / 10}`;
+		[x, y] = [nx, ny];
+	}
+	return `${d}z`;
+}
 
 /** Paths in paint order. Faces of one solid that share a brightness share a path. */
 export function svgPaths(pose: GlyphPose, look: GlyphLook = GLYPH_LOOK): GlyphSvgPath[] {
@@ -35,7 +55,7 @@ export function svgPaths(pose: GlyphPose, look: GlyphLook = GLYPH_LOOK): GlyphSv
 		if (appearance.opacity <= 0) continue;
 		const light = appearance.light;
 		shown.set(face.solid, appearance);
-		const outline = `M${face.points.map((point) => projectPoint(point).map(coordinate).join(' ')).join('L')}Z`;
+		const outline = outlineOf(face.points);
 		const paths = bySolid.get(face.solid) ?? new Map<number, string>();
 		paths.set(light, (paths.get(light) ?? '') + outline);
 		bySolid.set(face.solid, paths);
@@ -49,6 +69,7 @@ export function svgPaths(pose: GlyphPose, look: GlyphLook = GLYPH_LOOK): GlyphSv
 			wash: shown.get(index)?.wash ?? 0,
 			opacity: shown.get(index)?.opacity ?? 1,
 			feature: solid.feature,
+			...(solid.detail ? { detail: true as const } : {}),
 			...(solid.leaving && solid.leaving.share > 0 && solid.leaving.tone !== solid.tone
 				? { leaving: { tone: solid.leaving.tone, percent: Math.round(solid.leaving.share * 100) } }
 				: {}),

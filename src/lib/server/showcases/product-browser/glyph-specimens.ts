@@ -38,7 +38,7 @@ export function glyphSvgMarkup(pose: GlyphPose): string {
 		.map((path) => {
 			const fill = svgFill(path, (tone) => `var(--glyph-${tone})`, 'var(--glyph-shade)', 'var(--glyph-wash)');
 			const opacity = path.opacity < 1 ? ` fill-opacity="${path.opacity}"` : '';
-			return `<path d="${path.d}" data-feature="${path.feature}"${opacity} style="fill: ${fill};"></path>`;
+			return `<path d="${path.d}" data-feature="${path.feature}"${path.detail ? ' data-detail=""' : ''}${opacity} style="fill: ${fill};"></path>`;
 		})
 		.join('');
 	return `<svg viewBox="${GLYPH_VIEW_BOX}" aria-hidden="true">${body}</svg>`;

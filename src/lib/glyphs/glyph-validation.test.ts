@@ -91,3 +91,28 @@ describe('validateGlyphs', () => {
 		expect(validateGlyphs(broken)).toEqual(validateGlyphs([...broken].reverse()));
 	});
 });
+
+describe('a solid stated to lie inside a feature', () => {
+	const wall = feature('wall', 'wall', [box('section', [0.1, 0.4, 0.4], [0, 0, 0], 'wall')]);
+	const crossing = (length: number, inside?: string) =>
+		feature('pipe', 'pipe', [
+			{ ...cylinder('crossing', 'x', 0.06, length, [0, 0, 0], 'heating-flow'), ...(inside ? { inside } : {}) },
+		]);
+	const through = (pipe: ReturnType<typeof crossing>): GlyphDefinition => ({ ...sound, features: [wall, pipe] });
+
+	it('may share its volume when it is wholly inside, flush faces included', () => {
+		expect(validateGlyphs([through(crossing(0.1, 'wall'))])).toEqual([]);
+	});
+
+	it('still fails when nothing says the crossing is meant', () => {
+		expect(codes([through(crossing(0.1))])).toEqual(['solids-intersect']);
+	});
+
+	it('fails when it sticks out of what it says it is inside', () => {
+		expect(codes([through(crossing(0.3, 'wall'))])).toEqual(['not-inside', 'solids-intersect']);
+	});
+
+	it('fails when the feature it names is not there', () => {
+		expect(codes([through(crossing(0.1, 'floor'))])).toEqual(['not-inside', 'solids-intersect']);
+	});
+});

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { GLYPH_TRANSFER_BUDGET } from '#lib/glyphs/glyph-budget.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
-import { type GlyphLayout, layoutFrame, type UnfoldStages } from '#lib/glyphs/glyph-transition.ts';
+import { type GlyphLayout, glyphCorrespondence, layoutFrame, type UnfoldStages } from '#lib/glyphs/glyph-transition.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
 import { paintOrder } from '#lib/glyphs/isometric-projection.ts';
 import { glyphSvgMarkup } from '#lib/server/showcases/product-browser/index.ts';
@@ -74,6 +74,53 @@ describe('heat pump glyphs', () => {
 			const kept = resolveGlyph(library, definition.id).features.filter((item) => inherited.has(item.id));
 			expect(kept.length, definition.id).toBeGreaterThan(0);
 		}
+	});
+});
+
+describe('connections that cross the wall or enter the ground', () => {
+	const X = 0;
+	/** Whether solids of one tone cover every point of the line from `from` to `to` along x at this height. */
+	const continuous = (glyph: string, tone: string, y: number, from: number, to: number) => {
+		const spans = poseOf(library, glyph)
+			.solids.filter((solid) => solid.tone === tone && Math.abs(solid.at[1] - y) < solid.extent[1] / 2)
+			.map((solid) => [solid.at[X] - solid.extent[X] / 2, solid.at[X] + solid.extent[X] / 2])
+			.sort((a, b) => a[0] - b[0]);
+		let reached = from;
+		for (const [start, end] of spans) if (start <= reached + 1e-9) reached = Math.max(reached, end);
+		return reached >= to - 1e-9;
+	};
+
+	it.each([
+		['monobloc-with-indoor-unit', 'heating-flow', 0.1],
+		['monobloc-with-indoor-unit', 'heating-return', 0.1],
+		// Indoors this one ends in a plate on the wall's inner face, so the line is followed to that face.
+		['outdoor-monobloc', 'heating-flow', 0.04],
+		['split-system', 'refrigerant', 0.1],
+	])('%s: the %s line is one line from outdoors through the wall', (glyph, tone, to) => {
+		const crossing = poseOf(library, glyph).solids.find((solid) => solid.inside === 'wall' && solid.tone === tone);
+		expect(crossing).toBeDefined();
+		expect(continuous(glyph, tone, crossing?.at[1] ?? 0, -0.1, to)).toBe(true);
+	});
+
+	it.each(['ground-source', 'groundwater-source'])('%s: the source pipes do not stop at the ground', (glyph) => {
+		const entries = poseOf(library, glyph).solids.filter((solid) => solid.inside === 'ground');
+		expect(entries.map((solid) => solid.key).sort()).toEqual(['source-return/entry', 'source-supply/entry']);
+	});
+
+	it('keeps a crossing as relevant as the connection it belongs to', () => {
+		for (const definition of HEAT_PUMP_GLYPHS)
+			for (const solid of poseOf(library, definition.id).solids)
+				if (solid.inside) expect(solid.relevance, `${definition.id} ${solid.key}`).toBe('function');
+	});
+});
+
+describe('unfolding into a glyph that places a different unit', () => {
+	it('carries the housing on into the first related unit instead of dissolving it', () => {
+		const continues = glyphCorrespondence(library, 'air-source', 'indoor-monobloc');
+		expect(continues('indoor/housing/shell')).toBe('housing/shell');
+		const split = glyphCorrespondence(library, 'air-source', 'split-system');
+		expect(split('outdoor/fan/hub')).toBe('fan/hub');
+		expect(split('indoor/housing/shell')).toBe('indoor/housing/shell');
 	});
 });
 

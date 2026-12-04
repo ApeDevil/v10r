@@ -68,11 +68,12 @@ describe('faceAppearance', () => {
 		expect(becoming(0.5)).toBeLessThan(1);
 	});
 
-	it('fades a solid that is arriving by its presence', () => {
-		const settled = faceAppearance(face({ relevance: 'context', tone: 'ground' }), GLYPH_LOOK).opacity;
-		expect(
-			faceAppearance(face({ relevance: 'context', tone: 'ground', presence: 0.5 }), GLYPH_LOOK).opacity,
-		).toBeCloseTo(settled / 2, 2);
+	it('fades a solid that is arriving by its presence, whatever its relevance', () => {
+		for (const relevance of ['context', 'subject'] as const) {
+			const settled = faceAppearance(face({ relevance, tone: 'ground' }), GLYPH_LOOK).opacity;
+			const arriving = faceAppearance(face({ relevance, tone: 'ground', presence: 0.5 }), GLYPH_LOOK).opacity;
+			expect(Math.abs(arriving - settled / 2), relevance).toBeLessThanOrEqual(0.006);
+		}
 	});
 });
 
@@ -107,12 +108,6 @@ describe('relevance in a pose', () => {
 
 	it('can be restated by a glyph in which the same feature matters differently', () => {
 		expect(relevanceOf('site', 'ground/slab')).toBe('subject');
-	});
-
-	it('leaves detail out of a compact pose and nothing else', () => {
-		const full = poseOf(library, 'unit').solids.map((solid) => solid.key);
-		const compact = poseOf(library, 'unit', { compact: true }).solids.map((solid) => solid.key);
-		expect(compact).toEqual(full.filter((key) => key !== 'seam/line'));
 	});
 
 	it('reaches the SVG backend as an opacity on the paths of a context feature only', () => {

@@ -15,7 +15,7 @@ import {
 	solidExtent,
 } from './glyph-definition.ts';
 import { facesOf, triangleCount } from './glyph-faces.ts';
-import { lineageOf, poseOf, resolveGlyph, solidBounds } from './glyph-pose.ts';
+import { lineageOf, type PoseBounds, type PoseSolid, poseOf, resolveGlyph, solidBounds } from './glyph-pose.ts';
 import { boundsIntersect, GLYPH_FRAME, pictureBox } from './isometric-projection.ts';
 
 export type GlyphDiagnosticCode =
@@ -27,6 +27,7 @@ export type GlyphDiagnosticCode =
 	| 'outside-cell'
 	| 'outside-frame'
 	| 'solids-intersect'
+	| 'not-inside'
 	| 'over-budget';
 
 export interface GlyphDiagnostic {
@@ -129,6 +130,13 @@ function referenceProblems(library: GlyphLibrary, definition: GlyphDefinition): 
 	return found;
 }
 
+/** Whether `solid` says it lies inside `holder`'s feature and does, flush faces included. */
+const held = (solid: PoseSolid, bounds: PoseBounds, holder: PoseSolid, around: PoseBounds): boolean =>
+	solid.inside === holder.feature &&
+	[0, 1, 2].every(
+		(axis) => bounds.min[axis] >= around.min[axis] - FLUSH && bounds.max[axis] <= around.max[axis] + FLUSH,
+	);
+
 function poseProblems(library: GlyphLibrary, definition: GlyphDefinition): GlyphDiagnostic[] {
 	const found: GlyphDiagnostic[] = [];
 	const report = (code: GlyphDiagnosticCode, message: string) => found.push({ code, glyph: definition.id, message });
@@ -143,8 +151,14 @@ function poseProblems(library: GlyphLibrary, definition: GlyphDefinition): Glyph
 		if (pictureBox(bounds[index]).some((edge) => Math.abs(edge) > frame))
 			report('outside-frame', `solid "${solid.key}" is drawn outside the picture frame`);
 		for (let other = index + 1; other < bounds.length; other++)
-			if (boundsIntersect(bounds[index], bounds[other]))
+			if (
+				boundsIntersect(bounds[index], bounds[other]) &&
+				!held(solid, bounds[index], pose.solids[other], bounds[other]) &&
+				!held(pose.solids[other], bounds[other], solid, bounds[index])
+			)
 				report('solids-intersect', `solids "${solid.key}" and "${pose.solids[other].key}" pass through each other`);
+		if (solid.inside !== undefined && !pose.solids.some((holder, at) => held(solid, bounds[index], holder, bounds[at])))
+			report('not-inside', `solid "${solid.key}" is not wholly inside a solid of "${solid.inside}"`);
 	});
 	const budget = GLYPH_BUDGETS[glyph.level];
 	const triangles = triangleCount(facesOf(pose));

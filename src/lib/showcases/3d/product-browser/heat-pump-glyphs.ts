@@ -6,8 +6,8 @@
  * The visual vocabulary, used the same way in every glyph:
  * - **water circuit** — round pipes, always a pair, flow above return;
  * - **brine circuit** — thinner round pipes that close into a loop;
- * - **refrigerant** — thin square twin lines between units; a closed square **ring** on top of a
- *   housing says the whole refrigerant circuit is inside it, and a ring left open on one side
+ * - **refrigerant** — thin square twin lines between units; a closed square **ring** marked flat
+ *   on top of a housing (an indicator, not a part) says the whole refrigerant circuit is inside it, and a ring left open on one side
  *   says half of it is: the two halves of a split system open towards each other;
  * - **air** — square ducts are parts; moving air is an **indicator**: flat arrows, never round;
  * - **indicators** — flat, unshaded arrows say that something flows and which way (air towards a
@@ -102,26 +102,27 @@ const refrigerantLines = (x: number, reach: number, heights: [number, number]): 
 	);
 
 const RING = 0.04;
+/** The ring is a sign, not a part: a flat marking on the housing top, as thin as an arrow. */
+const MARK = 0.012;
 const ringSides = (top: number, x: number) => ({
-	front: box('front', [0.24, RING, RING], [x, top + RING / 2, 0.08], 'refrigerant'),
-	back: box('back', [0.24, RING, RING], [x, top + RING / 2, -0.08], 'refrigerant'),
-	left: box('left', [RING, RING, 0.12], [x - 0.1, top + RING / 2, 0], 'refrigerant'),
-	right: box('right', [RING, RING, 0.12], [x + 0.1, top + RING / 2, 0], 'refrigerant'),
+	front: box('front', [0.24, MARK, RING], [x, top + MARK / 2, 0.08], 'refrigerant'),
+	back: box('back', [0.24, MARK, RING], [x, top + MARK / 2, -0.08], 'refrigerant'),
+	left: box('left', [RING, MARK, 0.12], [x - 0.1, top + MARK / 2, 0], 'refrigerant'),
+	right: box('right', [RING, MARK, 0.12], [x + 0.1, top + MARK / 2, 0], 'refrigerant'),
 });
 
 /** A closed square ring lying on a housing top at height `top`: the refrigerant circuit stays in here. */
 const refrigerantRing = (top: number, x = 0): GlyphFeature =>
-	feature('refrigerant-circuit', 'enclosed refrigerant circuit', Object.values(ringSides(top, x)), FUNCTION);
+	indicator('refrigerant-circuit', 'enclosed refrigerant circuit', Object.values(ringSides(top, x)));
 
 /** The same ring left open on one side: half a refrigerant circuit, the other half being elsewhere. */
 function refrigerantHalf(top: number, x: number, open: 'left' | 'right'): GlyphFeature {
 	const { front, back, left, right } = ringSides(top, x);
-	return feature(
-		'refrigerant-circuit',
-		'half of a refrigerant circuit, open towards the other unit',
-		[front, back, open === 'left' ? right : left],
-		FUNCTION,
-	);
+	return indicator('refrigerant-circuit', 'half of a refrigerant circuit, open towards the other unit', [
+		front,
+		back,
+		open === 'left' ? right : left,
+	]);
 }
 
 const AXIS_INDEX = { x: 0, y: 1, z: 2 } as const;
@@ -284,6 +285,12 @@ const groundStandingUnit: GlyphFeature[] = [
 const SOURCE_X: [number, number] = [-0.36, -0.12];
 const SOURCE_Z = 0.09;
 
+/** The stretch of a source pipe within the ground slab: what makes it one pipe from unit to loop. */
+const entering = (x: number, tone: GlyphTone): GlyphSolid => ({
+	...cylinder('entry', 'y', BRINE_PIPE, 0.04, [x, 0, SOURCE_Z], tone),
+	inside: 'ground',
+});
+
 /**
  * Source-side pipes from the housing's left face out and down into the ground: the supply runs
  * high and far, the return low and near, so neither crosses the other.
@@ -295,6 +302,7 @@ const sourceRisers = (tone: GlyphTone): GlyphFeature[] => [
 		[
 			cylinder('run', 'x', BRINE_PIPE, 0.335, [-0.2175, 0.2, SOURCE_Z], tone),
 			cylinder('drop', 'y', BRINE_PIPE, 0.155, [SOURCE_X[0], 0.0975, SOURCE_Z], tone),
+			entering(SOURCE_X[0], tone),
 		],
 		FUNCTION,
 	),
@@ -304,6 +312,7 @@ const sourceRisers = (tone: GlyphTone): GlyphFeature[] => [
 		[
 			cylinder('run', 'x', BRINE_PIPE, 0.095, [-0.0975, 0.1, SOURCE_Z], tone),
 			cylinder('drop', 'y', BRINE_PIPE, 0.055, [SOURCE_X[1], 0.0475, SOURCE_Z], tone),
+			entering(SOURCE_X[1], tone),
 		],
 		FUNCTION,
 	),
@@ -478,6 +487,27 @@ const UNIT_X = 0.04 + 0.46 * MEMBER_SCALE;
 const standing = (height: number) => GROUND_LEVEL + (height * MEMBER_SCALE) / 2;
 const SECTION_DEPTH = 0.4;
 
+const WALL = 0.08;
+
+/**
+ * The stretches of a connection within the wall, one per line: with them a pipe is one pipe from
+ * the unit outdoors to the unit indoors, seen through the wall. `across` is each line's size and
+ * place across the wall: height, depth, and whether it is round.
+ */
+const wallCrossing = (
+	role: string,
+	lines: { id: string; y: number; z?: number; size: number; tone: GlyphTone; round?: true }[],
+) =>
+	feature(
+		'wall-crossing',
+		role,
+		lines.map(({ id, y, z = 0, size, tone, round }) => ({
+			...(round ? cylinder(id, 'x', size, WALL, [0, y, z], tone) : box(id, [WALL, size, size], [0, y, z], tone)),
+			inside: 'wall',
+		})),
+		FUNCTION,
+	);
+
 const buildingSection: GlyphDefinition = {
 	id: 'building-section',
 	level: 'G1',
@@ -493,7 +523,7 @@ const buildingSection: GlyphDefinition = {
 		feature(
 			'wall',
 			'building wall',
-			[box('section', [0.08, 0.24, SECTION_DEPTH], [0, GROUND_LEVEL + 0.1, 0], 'wall')],
+			[box('section', [WALL, 0.26, SECTION_DEPTH], [0, GROUND_LEVEL + 0.11, 0], 'wall')],
 			CONTEXT,
 		),
 		feature(
@@ -515,15 +545,27 @@ const outdoorMonobloc: GlyphDefinition = {
 	from: 'building-section',
 	intent: 'A monobloc outdoors: the refrigerant stays in the outdoor unit and only water pipes enter the building.',
 	members: [{ id: 'outdoor', glyph: 'monobloc-outdoor-unit', at: [-UNIT_X, standing(0.46), 0], scale: MEMBER_SCALE }],
-	features: pipePair(
-		['indoor-flow', 'indoor-return'],
-		['water pipe into the building', 'water pipe out of the building'],
-		['heating-flow', 'heating-return'],
-		0.04,
-		0.1,
-		throughWall([0.1, -0.08], standing(0.46)),
-		PIPE * MEMBER_SCALE,
-	),
+	features: [
+		...pipePair(
+			['indoor-flow', 'indoor-return'],
+			['water pipe into the building', 'water pipe out of the building'],
+			['heating-flow', 'heating-return'],
+			0.04,
+			0.1,
+			throughWall([0.1, -0.08], standing(0.46)),
+			PIPE * MEMBER_SCALE,
+		),
+		wallCrossing(
+			'water pipes passing through the wall',
+			throughWall([0.1, -0.08], standing(0.46)).map((y, index) => ({
+				id: index === 0 ? 'flow' : 'return',
+				y,
+				size: PIPE * MEMBER_SCALE,
+				tone: index === 0 ? ('heating-flow' as const) : ('heating-return' as const),
+				round: true as const,
+			})),
+		),
+	],
 };
 
 const monoblocWithIndoorUnit: GlyphDefinition = {
@@ -543,6 +585,18 @@ const splitSystem: GlyphDefinition = {
 	members: [
 		{ id: 'outdoor', glyph: 'split-outdoor-unit', at: [-UNIT_X, standing(0.46), 0], scale: MEMBER_SCALE },
 		{ id: 'indoor', glyph: 'split-indoor-unit', at: [UNIT_X, standing(0.62), 0], scale: MEMBER_SCALE },
+	],
+	features: [
+		wallCrossing(
+			'refrigerant lines passing through the wall',
+			throughWall([0.1, -0.08], standing(0.46)).map((y, index) => ({
+				id: index === 0 ? 'liquid' : 'gas',
+				y,
+				z: (index === 0 ? 0.03 : -0.03) * MEMBER_SCALE,
+				size: LINE * MEMBER_SCALE,
+				tone: 'refrigerant' as const,
+			})),
+		),
 	],
 };
 
@@ -564,6 +618,16 @@ const indoorMonobloc: GlyphDefinition = {
 				box('exhaust', [0.06, DUCT, DUCT], [-0.07, standing(0.62) + 0.03 * MEMBER_SCALE, -0.08 * MEMBER_SCALE], 'air'),
 			],
 			FUNCTION,
+		),
+		wallCrossing(
+			'air ducts passing through the wall',
+			[0.08, -0.08].map((z, index) => ({
+				id: index === 0 ? 'intake' : 'exhaust',
+				y: standing(0.62) + 0.03 * MEMBER_SCALE,
+				z: z * MEMBER_SCALE,
+				size: DUCT,
+				tone: 'air' as const,
+			})),
 		),
 	],
 };

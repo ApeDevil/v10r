@@ -9,6 +9,7 @@
  * drawn largest. Fewer columns wrap rows; nothing is shrunk to fit.
  */
 import type { GlyphLibrary } from '#lib/glyphs/glyph-definition.ts';
+import { atDetail, detailAt, type GlyphDetail } from '#lib/glyphs/glyph-detail.ts';
 import { poseOf } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphLayout, glyphCorrespondence, type LayoutItem } from '#lib/glyphs/glyph-transition.ts';
 import { GLYPH_FRAME, pictureOffset } from '#lib/glyphs/isometric-projection.ts';
@@ -16,13 +17,19 @@ import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
 import type { ClassView } from './class-view.ts';
 import { parentClassId } from './heat-pump-taxonomy.ts';
 
-/** How many single-unit glyphs fit across the stage. */
-export const STAGE_COLUMNS = { narrow: 2, wide: 4.6 } as const;
+/**
+ * How many single-unit glyphs fit across the stage. `slim` is a screen narrower than any current
+ * phone (`SLIM_BELOW`): two columns still, but an arrangement of units takes both.
+ */
+export const STAGE_COLUMNS = { slim: 2, narrow: 2, wide: 4.6 } as const;
+/** Viewport widths, in CSS pixels, from which a stage is `narrow` and then `wide`. */
+export const NARROW_FROM = 300;
+export const WIDE_FROM = 720;
 export type StageWidth = keyof typeof STAGE_COLUMNS;
 
 /** Picture units one single-unit glyph takes across, and the room under it for its label. */
 const COLUMN = 1.6;
-const LABEL_ROOM = 0.46;
+const LABEL_ROOM = 0.36;
 /** The ancestor band: its height, the scale of its glyphs, the distance between them. */
 const TRAIL_BAND = 0.72;
 const TRAIL_SCALE = 0.3;
@@ -30,9 +37,11 @@ const TRAIL_STEP = 1.02;
 /**
  * How much larger than a single unit an arrangement of units is drawn. On a narrow stage it
  * takes one of the two columns like any other glyph: two arrangements side by side can be
- * compared, and one per row made a phone scroll past each to see the next.
+ * compared, and one per row made a phone scroll past each to see the next. Below 300 px two
+ * arrangements side by side are under 125 px each and their units stop being told apart, so
+ * there each takes the row.
  */
-const ARRANGEMENT_SCALE = { narrow: 1, wide: 1.5 } as const;
+const ARRANGEMENT_SCALE = { slim: 1.7, narrow: 1, wide: 1.5 } as const;
 /** How much larger a class shown alone is drawn. */
 const ALONE_SCALE = 1.7;
 
@@ -50,6 +59,12 @@ export interface ClassStage {
 	box: [number, number, number, number];
 	/** The square each glyph is drawn in, by layout item key: where a glyph drawn on its own goes. */
 	glyphs: Map<string, StageBox>;
+	/**
+	 * How much of each glyph is drawn, by layout item key: decided by the size it is shown at.
+	 * Empty when the stage's size is not known; the glyphs are then whole and the page's
+	 * stylesheet hides their detail where they come out small.
+	 */
+	details: Map<string, GlyphDetail>;
 	/** Where each class's control goes, by class id. */
 	trail: Map<string, StageBox>;
 	shown: Map<string, StageBox>;
@@ -58,7 +73,14 @@ export interface ClassStage {
 export const stageViewBox = (box: ClassStage['box']): string =>
 	box.map((value) => Math.round(value * SVG_UNITS)).join(' ');
 
-export function classStage(view: ClassView, library: GlyphLibrary, width: StageWidth): ClassStage {
+export interface StageSize {
+	/** The stage's width in CSS pixels. */
+	pixels: number;
+	/** What the glyphs on show are drawn with now, so one near the threshold does not flicker. */
+	held?: ReadonlyMap<string, GlyphDetail>;
+}
+
+export function classStage(view: ClassView, library: GlyphLibrary, width: StageWidth, size?: StageSize): ClassStage {
 	const columns = STAGE_COLUMNS[width];
 	const across = columns * COLUMN;
 	const scaleOf = (glyph: string): number =>
@@ -83,6 +105,7 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 
 	const items: LayoutItem[] = [];
 	const glyphs = new Map<string, StageBox>();
+	const details = new Map<string, GlyphDetail>();
 	const trail = new Map<string, StageBox>();
 	const shown = new Map<string, StageBox>();
 	const height =
@@ -97,21 +120,28 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 
 	/** One glyph standing with its cell's centre at (`x`, `y`) of the picture. */
 	const stand = (item: Omit<LayoutItem, 'slot'>, x: number, y: number, scale: number) => {
-		items.push({ ...item, slot: { origin: pictureOffset(x, y), scale } });
 		const side = scale * GLYPH_FRAME;
+		let pose = item.pose;
+		if (size) {
+			const detail = detailAt((side / across) * size.pixels, size.held?.get(item.key));
+			details.set(item.key, detail);
+			pose = atDetail(pose, detail);
+		}
+		items.push({ ...item, pose, slot: { origin: pictureOffset(x, y), scale } });
 		glyphs.set(item.key, percent(x - side / 2, y - side / 2, side, side));
 	};
 
+	// A trail longer than the stage is wide closes up rather than running off its edge.
+	const step = Math.min(TRAIL_STEP, across / Math.max(1, view.trail.length));
 	view.trail.forEach((ancestor, index) => {
-		const x = -across / 2 + TRAIL_STEP / 2 + index * TRAIL_STEP;
-		// An ancestor is drawn small, so without its detail: it only has to be recognised.
+		const x = -across / 2 + step / 2 + index * step;
 		stand(
-			{ key: ancestor.id, pose: poseOf(library, ancestor.glyph, { compact: true }) },
-			x - TRAIL_STEP / 2 + 0.26,
+			{ key: ancestor.id, pose: poseOf(library, ancestor.glyph) },
+			x - step / 2 + 0.26,
 			TRAIL_BAND / 2,
 			TRAIL_SCALE,
 		);
-		trail.set(ancestor.id, percent(x - TRAIL_STEP / 2, 0, TRAIL_STEP, TRAIL_BAND));
+		trail.set(ancestor.id, percent(x - step / 2, 0, step, TRAIL_BAND));
 	});
 
 	let top = TRAIL_BAND;
@@ -140,5 +170,5 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 		}
 		top += tall + LABEL_ROOM;
 	}
-	return { layout: { items }, box: [-across / 2, 0, across, height], glyphs, trail, shown };
+	return { layout: { items }, box: [-across / 2, 0, across, height], glyphs, details, trail, shown };
 }

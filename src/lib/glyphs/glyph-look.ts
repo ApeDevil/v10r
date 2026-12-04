@@ -49,13 +49,13 @@ export const GLYPH_LOOK: GlyphLook = {
 		function: PLAIN,
 		subject: PLAIN,
 		support: { opacity: 1, wash: 0.12, contrast: 0.8 },
-		context: { opacity: 0.3, wash: 0.25, contrast: 0.45 },
+		context: { opacity: 0.35, wash: 0.12, contrast: 0.6 },
 	},
 	contextTones: {
 		groundwater: { opacity: 0.45 },
-		ground: { opacity: 0.28 },
-		floor: { opacity: 0.3 },
-		wall: { opacity: 0.26 },
+		ground: { opacity: 0.35 },
+		floor: { opacity: 0.35 },
+		wall: { opacity: 0.32 },
 	},
 };
 

@@ -69,6 +69,27 @@ const differing = (page: Page, first: Buffer, second: Buffer) =>
 		[first.toString('base64'), second.toString('base64')],
 	);
 
+/** How much greener than red or blue the greenest pixel is within a few pixels of a point of the viewport. */
+async function greenNear(page: Page, x: number, y: number): Promise<number> {
+	const shot = await page.screenshot({ clip: { x: Math.round(x) - 4, y: Math.round(y) - 4, width: 9, height: 9 } });
+	return page.evaluate(async (source) => {
+		const image = new Image();
+		image.src = `data:image/png;base64,${source}`;
+		await image.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const context = canvas.getContext('2d');
+		if (!context) throw new Error('no 2D canvas');
+		context.drawImage(image, 0, 0);
+		const { data } = context.getImageData(0, 0, image.width, image.height);
+		let greenest = -255;
+		for (let at = 0; at < data.length; at += 4)
+			greenest = Math.max(greenest, data[at + 1] - Math.max(data[at], data[at + 2]));
+		return greenest;
+	}, shot.toString('base64'));
+}
+
 async function open(page: Page, id = '', render?: 'svg' | '3d') {
 	if (render) await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, render]);
 	await page.goto(id ? `${BASE}/${id}` : BASE);
@@ -186,6 +207,18 @@ test.describe('unfolding', () => {
 		await settled(page, 'heat-pump');
 		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump$`));
 		await expect(stage(page).locator('a[data-class]')).toHaveCount(childrenOf('heat-pump').length);
+	});
+
+	test('unfolding and collapsing again and again comes back to the very same picture', async ({ page }) => {
+		await open(page, 'heat-pump', 'svg');
+		const first = await picture(page);
+		for (let cycle = 0; cycle < 4; cycle++) {
+			await classLink(page, 'heat-pump/air-to-water').click();
+			await settled(page, 'heat-pump/air-to-water');
+			await trailLink(page, 'heat-pump/air-to-water').click();
+			await settled(page, 'heat-pump');
+		}
+		expect(await picture(page)).toEqual(first);
 	});
 
 	test('rapid navigation ends on the last address asked for, with its picture', async ({ page }) => {
@@ -369,6 +402,71 @@ test.describe('render backends', () => {
 		await expect(stage(page).locator('canvas')).toHaveAttribute('data-draw-calls', '1');
 	});
 
+	test('a line that crosses the wall is one line, seen through the wall in both backends', async ({ page }) => {
+		await page.setViewportSize({ width: 1100, height: 800 });
+		// A split system shown alone: refrigerant lines from the unit outdoors to the unit indoors.
+		await open(page, 'heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit', 'svg');
+		const features = await stage(page)
+			.locator('svg path')
+			.evaluateAll((paths) => paths.map((path) => path.getAttribute('data-feature') ?? ''));
+		// The stretch inside the wall is there, solid, and painted before the wall that holds it.
+		expect(features).toContain('wall-crossing');
+		expect(features.indexOf('wall-crossing')).toBeLessThan(features.indexOf('wall'));
+		await expect(stage(page).locator('svg path[data-feature="wall-crossing"][fill-opacity]')).toHaveCount(0);
+		// The last crossing path is the shown system's (the small ancestors' come first), its largest face.
+		const crossing = await stage(page).locator('svg path[data-feature="wall-crossing"]').last().boundingBox();
+		if (!crossing) throw new Error('the crossing is not drawn');
+		const at: [number, number] = [crossing.x + crossing.width / 2, crossing.y + crossing.height / 2];
+		// Refrigerant green shows where the line is inside the wall, and not in the wall above it.
+		const top = (await stage(page).boundingBox())?.y ?? 0;
+		const above = await greenNear(page, at[0], at[1] - crossing.height * 2.5);
+		expect(await greenNear(page, ...at)).toBeGreaterThan(above + 25);
+		await page.getByRole('button', { name: '3D', exact: true }).click();
+		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
+		// Reaching the button scrolled the page: the same point of the stage is elsewhere in the viewport now.
+		const moved = (await stage(page).boundingBox())?.y ?? 0;
+		await expect.poll(() => greenNear(page, at[0], at[1] + moved - top)).toBeGreaterThan(above + 25);
+	});
+
+	test('a glyph is drawn with the detail its size gets, the same with and without scripts', async ({ browser }) => {
+		const viewport = { width: 1100, height: 800 };
+		const plain = await browser.newContext({ javaScriptEnabled: false, viewport });
+		const still = await plain.newPage();
+		await still.goto(`${BASE}/heat-pump/air-to-water`);
+		const glyphs = await stage(still)
+			.locator('.glyph')
+			.evaluateAll((elements) =>
+				elements.map((element) => ({
+					side: element.getBoundingClientRect().width,
+					marked: element.querySelectorAll('path[data-detail]').length,
+					shown: [...element.querySelectorAll('path[data-detail]')].filter(
+						(path) => getComputedStyle(path).display !== 'none',
+					).length,
+				})),
+			);
+		// The two ancestors are small and lose their detail; the four arrangements keep theirs.
+		const small = glyphs.filter((glyph) => glyph.side < 72);
+		const large = glyphs.filter((glyph) => glyph.side >= 72);
+		expect(small).toHaveLength(2);
+		expect(large).toHaveLength(childrenOf('heat-pump/air-to-water').length);
+		for (const glyph of small) expect(glyph).toMatchObject({ shown: 0 });
+		for (const glyph of small) expect(glyph.marked).toBeGreaterThan(0);
+		for (const glyph of large) expect(glyph.shown).toBe(glyph.marked);
+		await plain.close();
+
+		const scripted = await browser.newContext({ viewport });
+		const page = await scripted.newPage();
+		await open(page, 'heat-pump/air-to-water', 'svg');
+		const drawn = glyphs.reduce((sum, glyph) => sum + glyph.shown, 0);
+		await expect(stage(page).locator('svg path[data-detail]')).toHaveCount(drawn);
+		// The 3D backend is handed the same resolved pose: the two pictures agree, detail included.
+		const svg = await stage(page).locator('.picture').screenshot();
+		await page.getByRole('button', { name: '3D', exact: true }).click();
+		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
+		expect(await differing(page, svg, await stage(page).locator('.picture').screenshot())).toBeLessThan(0.01);
+		await scripted.close();
+	});
+
 	test('a lost WebGL context falls back to SVG on the same class and comes back', async ({ page }) => {
 		await open(page, 'heat-pump/air-to-water', '3d');
 		const lose = (restore: boolean) =>
@@ -436,6 +534,81 @@ test.describe('render backends', () => {
 		});
 		expect(after - before).toBeLessThan(5_000_000);
 	});
+});
+
+test.describe('dark theme', () => {
+	test.use({ colorScheme: 'dark' });
+
+	test('context takes its night tones, and both backends still draw one picture', async ({ page }) => {
+		await page.setViewportSize({ width: 1100, height: 800 });
+		await open(page, 'heat-pump', '3d');
+		const tokens = await page.evaluate(() => {
+			const style = getComputedStyle(document.documentElement);
+			const read = (name: string) => style.getPropertyValue(name).trim();
+			return {
+				dark: document.documentElement.classList.contains('dark'),
+				ground: read('--glyph-ground'),
+				night: read('--glyph-ground-night'),
+				day: read('--glyph-ground-day'),
+			};
+		});
+		expect(tokens.dark).toBe(true);
+		expect(tokens.ground).toBe(tokens.night);
+		expect(tokens.night).not.toBe(tokens.day);
+		const webgl = await stage(page).locator('.picture').screenshot();
+		await page.getByRole('button', { name: 'SVG', exact: true }).click();
+		await expect(stage(page)).toHaveAttribute('data-backend', 'svg');
+		expect(await differing(page, webgl, await stage(page).locator('.picture').screenshot())).toBeLessThan(0.01);
+	});
+});
+
+test.describe('responsive layout', () => {
+	const rows = (page: Page) =>
+		stage(page)
+			.locator('a[data-class]')
+			.evaluateAll((links) => new Set(links.map((link) => Math.round(link.getBoundingClientRect().top))).size);
+	const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+	test('the stage follows the width through every layout and comes back to the same picture', async ({ page }) => {
+		await page.setViewportSize({ width: 1100, height: 800 });
+		await open(page, 'heat-pump/air-to-water', 'svg');
+		const wide = await picture(page);
+		expect(await rows(page)).toBe(2);
+		await page.setViewportSize({ width: 390, height: 800 });
+		await expect.poll(() => rows(page)).toBe(2);
+		expect(await picture(page)).not.toEqual(wide);
+		expect(await fits(page)).toBe(true);
+		// Slimmer than any current phone: each arrangement takes the row.
+		await page.setViewportSize({ width: 280, height: 800 });
+		await expect.poll(() => rows(page)).toBe(childrenOf('heat-pump/air-to-water').length);
+		expect(await fits(page)).toBe(true);
+		await page.setViewportSize({ width: 1100, height: 800 });
+		await expect.poll(() => picture(page)).toEqual(wide);
+	});
+
+	for (const width of [320, 360, 390, 430])
+		test(`the deepest trail fits a ${width} px screen, every entry a full touch target`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			const deepest = HEAT_PUMP_CLASSES.map((productClass) => productClass.id).sort(
+				(a, b) => b.split('/').length - a.split('/').length,
+			)[0];
+			await open(page, deepest, 'svg');
+			const entries = await stage(page)
+				.locator('a[data-trail]')
+				.evaluateAll((links) => links.map((link) => ({ box: link.getBoundingClientRect().toJSON() })));
+			expect(entries).toHaveLength(deepest.split('/').length - 1);
+			entries.forEach(({ box }, index) => {
+				expect(box.left).toBeGreaterThanOrEqual(0);
+				expect(box.right).toBeLessThanOrEqual(width);
+				expect(box.height).toBeGreaterThanOrEqual(44);
+				if (index > 0) expect(box.left).toBeGreaterThanOrEqual(entries[index - 1].box.right - 0.5);
+			});
+			expect(await fits(page)).toBe(true);
+			// Two arrangements to a row one level up, each still a full touch target.
+			await trailLink(page, deepest.slice(0, deepest.lastIndexOf('/'))).click();
+			await settled(page, deepest.slice(0, deepest.lastIndexOf('/')));
+			expect(await fits(page)).toBe(true);
+		});
 });
 
 test.describe('small screens and slow devices', () => {
@@ -526,6 +699,47 @@ test.describe('glyph laboratory', () => {
 			const webgl = await page.getByTestId('stage-webgl').screenshot();
 			expect(await differing(page, svg, webgl)).toBeLessThan(0.012);
 		});
+
+	test('mid-unfold, what parent and child share stays solid and what is new fades in', async ({ page }) => {
+		await openLab(page, '?class=heat-pump/air-to-water&at=60');
+		const paths = await page
+			.getByTestId('stage-svg')
+			.locator('svg path')
+			.evaluateAll((drawn) =>
+				drawn.map((path) => ({
+					feature: path.getAttribute('data-feature') ?? '',
+					opacity: path.getAttribute('fill-opacity'),
+				})),
+			);
+		const housings = paths.filter((path) => /(^|\/)outdoor\/housing$|^housing$/.test(path.feature));
+		expect(housings.length).toBeGreaterThan(0);
+		for (const housing of housings) expect(housing.opacity, housing.feature).toBeNull();
+		// The indoor monobloc's housing is the outdoor unit's, carried on: it is solid too.
+		expect(paths.some((path) => path.feature === 'indoor/housing' && path.opacity === null)).toBe(true);
+		// Circuits and crossings arrive by fading where they belong, never by growing.
+		const arriving = paths.filter((path) => /refrigerant-circuit$|wall-crossing$/.test(path.feature));
+		expect(arriving.length).toBeGreaterThan(0);
+		for (const path of arriving) expect(Number(path.opacity), path.feature).toBeLessThan(1);
+	});
+
+	test('the size ladder draws each size with the detail it gets, unless told otherwise', async ({ page }) => {
+		await openLab(page, '?variant=d');
+		const detail = () =>
+			page
+				.getByTestId('size-ladder')
+				.locator('.ladder-row')
+				.first()
+				.locator('svg')
+				.evaluateAll((pictures) => pictures.map((picture) => picture.querySelectorAll('path[data-detail]').length));
+		const bySize = await detail();
+		// 48 px is below the threshold; 72 px and up are not.
+		expect(bySize[0]).toBe(0);
+		for (const count of bySize.slice(1)) expect(count).toBeGreaterThan(0);
+		await openLab(page, '?variant=d&detail=compact');
+		expect((await detail()).every((count) => count === 0)).toBe(true);
+		await openLab(page, '?variant=d&detail=full');
+		expect((await detail()).every((count) => count > 0)).toBe(true);
+	});
 
 	test('a link reproduces a look, and the defaults come back on request', async ({ page }) => {
 		await openLab(page, '?variant=b&wall=60&transparency=hybrid');

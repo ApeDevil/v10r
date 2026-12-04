@@ -6,6 +6,7 @@ import { Alert, Card } from '#lib/components/composites/index.ts';
 import { BackLink, PageHeader, ShowcaseDocs } from '#lib/components/index.ts';
 import { Badge, Button, Select, Slider, Switch, ToggleGroup } from '#lib/components/primitives/index.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
+import { atDetail, detailAt } from '#lib/glyphs/glyph-detail.ts';
 import { type GlyphPose, poseOf } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphLayout, glyphCorrespondence, layoutFrame } from '#lib/glyphs/glyph-transition.ts';
 import { paintOrder, pictureOffset } from '#lib/glyphs/isometric-projection.ts';
@@ -15,6 +16,8 @@ import { childClasses, type DepictionStatus } from '#lib/showcases/3d/product-br
 import {
 	CONTRAST_LIMIT,
 	DEFAULT_VARIANT,
+	DETAIL_CHOICES,
+	type DetailChoice,
 	type GlyphFamily,
 	LOOK_VARIANTS,
 	type LookSettings,
@@ -50,19 +53,29 @@ function choose(next: LookVariant) {
 	settings = { ...LOOK_VARIANTS[next] };
 }
 
-/** Every glyph of a family, posed once per family and amount of detail. */
-const posed = (family: GlyphFamily, compact: boolean) =>
-	new Map<string, GlyphPose>(
-		[...libraries[family].keys()].map((id) => [id, poseOf(libraries[family], id, { compact })]),
-	);
-const poses = $derived(posed(settings.family, settings.compact));
-const poseOfGlyph = (id: string): GlyphPose => poses.get(id) ?? { solids: [] };
+/** Every glyph of a family, posed once per family. */
+const posed = (family: GlyphFamily) =>
+	new Map<string, GlyphPose>([...libraries[family].keys()].map((id) => [id, poseOf(libraries[family], id)]));
+const poses = $derived(posed(settings.family));
+/**
+ * A glyph as it is drawn `side` CSS pixels across: with the detail that size gets, unless the
+ * sheet is told to draw everything compact or everything in full.
+ */
+const poseOfGlyph = (id: string, side: number): GlyphPose =>
+	atDetail(poses.get(id) ?? { solids: [] }, settings.detail === 'auto' ? detailAt(side) : settings.detail);
+/** The stages of this sheet are large: a glyph on them is far above the size where detail is left out. */
+const STAGE_SIDE = 240;
 
 const VARIANT_LABEL: Record<LookVariant, () => string> = {
 	a: m.showcase_3d_product_browser_variant_a,
 	b: m.showcase_3d_product_browser_variant_b,
 	c: m.showcase_3d_product_browser_variant_c,
 	d: m.showcase_3d_product_browser_variant_d,
+};
+const DETAIL_LABEL: Record<DetailChoice, () => string> = {
+	auto: m.showcase_3d_product_browser_detail_auto,
+	full: m.showcase_3d_product_browser_detail_full,
+	compact: m.showcase_3d_product_browser_detail_compact,
 };
 const TRANSPARENCY_LABEL: Record<Transparency, () => string> = {
 	none: m.showcase_3d_product_browser_transparency_none,
@@ -127,17 +140,21 @@ const family = $derived.by(() => {
 	const parent = classes.find((productClass) => productClass.id === parentId) ?? parents[0];
 	const children = childClasses(classes, parent.id);
 	const width = Math.max(children.length, 2) * SLOT;
-	const parentPose = poseOfGlyph(parent.glyph);
+	const parentPose = poseOfGlyph(parent.glyph, STAGE_SIDE);
 	const before: GlyphLayout = {
 		items: [{ key: parent.id, pose: parentPose, slot: { origin: pictureOffset(0, 0.2), scale: 1 } }],
 	};
 	const after: GlyphLayout = {
 		items: [
 			// Recede: the parent steps back to where an ancestor trail would hold it.
-			{ key: parent.id, pose: parentPose, slot: { origin: pictureOffset(0, -0.85), scale: 0.32 } },
+			{
+				key: parent.id,
+				pose: poseOfGlyph(parent.glyph, STAGE_SIDE * 0.32),
+				slot: { origin: pictureOffset(0, -0.85), scale: 0.32 },
+			},
 			...children.map((child, index) => ({
 				key: child.id,
-				pose: poseOfGlyph(child.glyph),
+				pose: poseOfGlyph(child.glyph, STAGE_SIDE),
 				slot: { origin: pictureOffset((index - (children.length - 1) / 2) * SLOT, 0.2), scale: 1 },
 				emerges: { from: parent.id, continues: glyphCorrespondence(library, parent.glyph, child.glyph) },
 			})),
@@ -153,7 +170,7 @@ const family = $derived.by(() => {
 const directions = $derived(
 	(Object.keys(LOOK_VARIANTS) as LookVariant[]).map((key) => {
 		const preset = LOOK_VARIANTS[key];
-		const drawn = posed(preset.family, false);
+		const drawn = posed(preset.family);
 		return {
 			key,
 			look: lookOf(preset),
@@ -287,7 +304,17 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 					items={TRANSPARENCIES.map((key) => ({ value: key, label: TRANSPARENCY_LABEL[key]() }))}
 				/>
 			</div>
-			<Switch bind:checked={settings.compact} label={m.showcase_3d_product_browser_look_compact()} size="sm" />
+			<div class="control" role="group" aria-labelledby="detail-label">
+				<span id="detail-label">{m.showcase_3d_product_browser_detail_label()}</span>
+				<ToggleGroup
+					bind:value={
+						() => settings.detail,
+						(value) => (settings.detail = DETAIL_CHOICES.find((known) => known === value) ?? settings.detail)
+					}
+					size="sm"
+					items={DETAIL_CHOICES.map((key) => ({ value: key, label: DETAIL_LABEL[key]() }))}
+				/>
+			</div>
 			<div class="control" role="group" aria-labelledby="stage-label">
 				<span id="stage-label">{m.showcase_3d_product_browser_stage_choice_label()}</span>
 				<ToggleGroup
@@ -385,7 +412,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 								pose={frame}
 								viewBox={family.viewBox}
 								{look}
-								washToken={stage === 'dark' ? 'glyph-stage-dark' : 'glyph-stage-light'}
+								surface={stage}
 								turn={structural ? 0 : (turnDegrees[0] * Math.PI) / 180}
 								label={m.showcase_3d_product_browser_stage_label({ parent: family.parent.label })}
 								onstatus={(status) => (webgl = status)}
@@ -438,7 +465,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 				<Card class="specimen">
 					<div class="specimen-body" data-testid="specimen" data-glyph={specimen.id}>
 						<div class="preview" data-stage={stage} style:width="{previewSize}px" style:height="{previewSize}px">
-							<GlyphSvg pose={poseOfGlyph(specimen.id)} viewBox={GLYPH_VIEW_BOX} {look} />
+							<GlyphSvg pose={poseOfGlyph(specimen.id, Number(previewSize))} viewBox={GLYPH_VIEW_BOX} {look} />
 						</div>
 						<div class="facts">
 							<h3>
@@ -520,7 +547,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 					{#each PREVIEW_SIZES as size (size)}
 						<div class="ladder-cell">
 							<div style:width="{size}px" style:height="{size}px">
-								<GlyphSvg pose={poseOfGlyph(ladderGlyph)} viewBox={GLYPH_VIEW_BOX} {look} />
+								<GlyphSvg pose={poseOfGlyph(ladderGlyph, Number(size))} viewBox={GLYPH_VIEW_BOX} {look} />
 							</div>
 							<small>{size} px</small>
 						</div>
@@ -587,12 +614,20 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 		background: var(--glyph-stage-light);
 		color: var(--glyph-stage-dark);
 		--glyph-wash: var(--glyph-stage-light);
+		--glyph-ground: var(--glyph-ground-day);
+		--glyph-groundwater: var(--glyph-groundwater-day);
+		--glyph-wall: var(--glyph-wall-day);
+		--glyph-floor: var(--glyph-floor-day);
 	}
 
 	[data-stage='dark'] {
 		background: var(--glyph-stage-dark);
 		color: var(--glyph-stage-light);
 		--glyph-wash: var(--glyph-stage-dark);
+		--glyph-ground: var(--glyph-ground-night);
+		--glyph-groundwater: var(--glyph-groundwater-night);
+		--glyph-wall: var(--glyph-wall-night);
+		--glyph-floor: var(--glyph-floor-night);
 	}
 
 	.sliders {

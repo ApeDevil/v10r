@@ -36,11 +36,6 @@ export interface ResolvedGlyph {
 	members: readonly GlyphMember[];
 }
 
-export interface PoseOptions {
-	/** Leave out features marked `detail`: the glyph as it is drawn small. */
-	compact?: boolean;
-}
-
 /** One placed solid. `extent` is its size along x, y, z whatever its shape. */
 export interface PoseSolid {
 	/** `<feature id>/<solid id>`, prefixed by `<member id>/` inside a member: what transitions match on. */
@@ -58,6 +53,10 @@ export interface PoseSolid {
 	relevance: GlyphRelevance;
 	/** Set for a functional indicator: drawn flat. */
 	indicator?: true;
+	/** Set for a solid of a `detail` feature: what a glyph drawn compact leaves out (`glyph-detail.ts`). */
+	detail?: true;
+	/** The feature (as `feature` spells it) this solid lies inside on purpose. */
+	inside?: string;
 	/** Mid-transition only: how far a solid that fades (rather than grows) has arrived, 0–1. */
 	presence?: number;
 	/** Mid-transition only: the tone and relevance this solid is leaving, and how much of them is left (0–1). */
@@ -125,37 +124,33 @@ const place = (at: Vec3, origin: Vec3, scale: number): Vec3 => [
 ];
 
 /** The glyph's solids in its own cell, members flattened in. Throws on a member cycle. */
-export function poseOf(
-	library: GlyphLibrary,
-	id: string,
-	options: PoseOptions = {},
-	within: readonly string[] = [],
-): GlyphPose {
+export function poseOf(library: GlyphLibrary, id: string, within: readonly string[] = []): GlyphPose {
 	if (within.includes(id)) throw new Error(`Glyph "${id}" is a member of itself through ${within.join(' → ')}`);
 	const glyph = resolveGlyph(library, id);
-	const solids: PoseSolid[] = glyph.features
-		.filter((feature) => !(options.compact && feature.detail))
-		.flatMap((feature) =>
-			feature.solids.map((solid) => ({
-				key: `${feature.id}/${solid.id}`,
-				feature: feature.id,
-				shape: solid.shape,
-				axis: solid.shape === 'box' ? 'y' : solid.axis,
-				extent: solidExtent(solid),
-				at: solid.at,
-				tone: solid.tone,
-				...(solid.shape === 'prism' ? { profile: solid.profile } : {}),
-				relevance: feature.relevance ?? (feature.indicator ? 'function' : 'subject'),
-				...(feature.indicator ? { indicator: true as const } : {}),
-			})),
-		);
+	const solids: PoseSolid[] = glyph.features.flatMap((feature) =>
+		feature.solids.map((solid) => ({
+			key: `${feature.id}/${solid.id}`,
+			feature: feature.id,
+			shape: solid.shape,
+			axis: solid.shape === 'box' ? 'y' : solid.axis,
+			extent: solidExtent(solid),
+			at: solid.at,
+			tone: solid.tone,
+			...(solid.shape === 'prism' ? { profile: solid.profile } : {}),
+			relevance: feature.relevance ?? (feature.indicator ? 'function' : 'subject'),
+			...(feature.indicator ? { indicator: true as const } : {}),
+			...(feature.detail ? { detail: true as const } : {}),
+			...(solid.inside ? { inside: solid.inside } : {}),
+		})),
+	);
 	for (const member of glyph.members) {
 		const scale = member.scale ?? 1;
-		for (const solid of poseOf(library, member.glyph, options, [...within, id]).solids) {
+		for (const solid of poseOf(library, member.glyph, [...within, id]).solids) {
 			solids.push({
 				...solid,
 				key: `${member.id}/${solid.key}`,
 				feature: `${member.id}/${solid.feature}`,
+				...(solid.inside ? { inside: `${member.id}/${solid.inside}` } : {}),
 				extent: [solid.extent[0] * scale, solid.extent[1] * scale, solid.extent[2] * scale],
 				at: place(solid.at, member.at, scale),
 			});

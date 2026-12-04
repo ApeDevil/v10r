@@ -7,6 +7,7 @@ import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
 import { PageHeader } from '#lib/components/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
+import type { GlyphDetail } from '#lib/glyphs/glyph-detail.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
 import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
 import { GLYPH_VIEW_BOX } from '#lib/glyphs/svg-backend.ts';
@@ -15,9 +16,11 @@ import * as m from '#lib/paraglide/messages.js';
 import {
 	type ClassStage,
 	classStage,
+	NARROW_FROM,
 	type StageBox,
 	type StageWidth,
 	stageViewBox,
+	WIDE_FROM,
 } from '#lib/showcases/3d/product-browser/class-stage.ts';
 import { type ClassView, classView, upFrom } from '#lib/showcases/3d/product-browser/class-view.ts';
 import type { DepictionStatus, ProductClass } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
@@ -58,7 +61,8 @@ const TRANSITION_MS = 560;
 /** A transition overtaken by another navigation finishes this many times faster. */
 const HURRY = 4;
 const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)', false);
-const wideScreen = new MediaQuery('(min-width: 720px)', false);
+const wideScreen = new MediaQuery(`(min-width: ${WIDE_FROM}px)`, false);
+const slimScreen = new MediaQuery(`(max-width: ${NARROW_FROM - 0.02}px)`, false);
 
 let mounted = $state(false);
 $effect(() => {
@@ -134,7 +138,30 @@ $effect(() => {
  * drawn once on its own and CSS puts it where the width at hand wants it: the document carries
  * one set of pictures, not one per width.
  */
-const width = $derived<StageWidth | undefined>(mounted ? (wideScreen.current ? 'wide' : 'narrow') : undefined);
+/** The stage's width as the browser lays it out, and the width it had when it was last at rest. */
+let stagePixels = $state(0);
+let restingPixels = $state(0);
+const width = $derived<StageWidth | undefined>(
+	mounted && stagePixels > 0 ? (wideScreen.current ? 'wide' : slimScreen.current ? 'slim' : 'narrow') : undefined,
+);
+
+$effect(() => {
+	// A transition keeps the detail it started with: a glyph never gains or loses parts mid-flight
+	// because the window was resized under it.
+	if (!origin) restingPixels = stagePixels;
+});
+/**
+ * What each glyph of the view at rest is drawn with, so that one near the threshold keeps it
+ * while the window is resized (see `detailAt`). It says nothing about another view: there the
+ * same class stands elsewhere at another size, and its size alone decides.
+ */
+const held = new Map<string, GlyphDetail>();
+let heldView: ClassView | undefined;
+const sized = (view: ClassView, at: StageWidth): ClassStage =>
+	classStage(view, library, at, {
+		pixels: restingPixels || stagePixels,
+		...(view === heldView ? { held } : {}),
+	});
 
 interface Drawn {
 	stage: ClassStage;
@@ -147,11 +174,22 @@ const aspectOf = (stage: ClassStage) => stage.box[2] / stage.box[3];
 const unplaced = $derived(
 	width
 		? undefined
-		: { narrow: classStage(target.view, library, 'narrow'), wide: classStage(target.view, library, 'wide') },
+		: {
+				slim: classStage(target.view, library, 'slim'),
+				narrow: classStage(target.view, library, 'narrow'),
+				wide: classStage(target.view, library, 'wide'),
+			},
 );
 
-const toStage = $derived(width ? classStage(target.view, library, width) : undefined);
-const fromStage = $derived(width && origin ? classStage(origin.view, library, width) : undefined);
+const toStage = $derived(width ? sized(target.view, width) : undefined);
+const fromStage = $derived(width && origin ? sized(origin.view, width) : undefined);
+$effect(() => {
+	// Remembered once the stage is at rest: what is on show now is what the next resize compares with.
+	if (!toStage || origin) return;
+	held.clear();
+	for (const [key, detail] of toStage.details) held.set(key, detail);
+	heldView = target.view;
+});
 const live = $derived.by<Drawn | undefined>(() => {
 	if (!toStage) return undefined;
 	if (!fromStage) {
@@ -180,16 +218,24 @@ const moving = $derived(origin !== undefined);
 const boxStyle = (box: StageBox | undefined) =>
 	box ? `left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%` : 'display:none';
 const round = (value: number) => Math.round(value * 100) / 100;
-/** A box for each width as custom properties; the stylesheet picks the pair that applies. */
-const eitherStyle = (narrow: StageBox | undefined, wide: StageBox | undefined) =>
-	narrow && wide
-		? (['left', 'top', 'width', 'height'] as const)
-				.map((side) => `--n-${side}:${round(narrow[side])}%;--w-${side}:${round(wide[side])}%`)
-				.join(';')
-		: 'display:none';
+const SIDES = ['left', 'top', 'width', 'height'] as const;
+/**
+ * A box for each width as custom properties; the stylesheet picks the set that applies. The slim
+ * set is stated only where it differs from the narrow one, which is on a stage with arrangements.
+ */
+const eitherStyle = (key: (stage: ClassStage) => StageBox | undefined) => {
+	if (!unplaced) return 'display:none';
+	const [slim, narrow, wide] = [key(unplaced.slim), key(unplaced.narrow), key(unplaced.wide)];
+	if (!slim || !narrow || !wide) return 'display:none';
+	return SIDES.flatMap((side) => [
+		`--n-${side}:${round(narrow[side])}%`,
+		`--w-${side}:${round(wide[side])}%`,
+		...(round(slim[side]) === round(narrow[side]) ? [] : [`--s-${side}:${round(slim[side])}%`]),
+	]).join(';');
+};
 type Placed = (kind: 'trail' | 'shown', id: string) => string;
 const placedLive: Placed = (kind, id) => boxStyle(live?.stage[kind].get(id));
-const placedEither: Placed = (kind, id) => eitherStyle(unplaced?.narrow[kind].get(id), unplaced?.wide[kind].get(id));
+const placedEither: Placed = (kind, id) => eitherStyle((stage) => stage[kind].get(id));
 
 /** A trail entry opens that ancestor; the last one, the class unfolded right now, collapses it. */
 const trailHref = (ancestor: ProductClass, index: number) =>
@@ -419,6 +465,7 @@ afterNavigate(async (navigation) => {
 		class="stage"
 		class:moving
 		bind:this={stageElement}
+		bind:clientWidth={stagePixels}
 		data-testid="product-stage"
 		data-class={target.id}
 		data-backend={drawing3d ? 'webgl' : 'svg'}
@@ -439,11 +486,12 @@ afterNavigate(async (navigation) => {
 		{:else if unplaced}
 			<div
 				class="frame either"
+				style:--s-aspect={round(aspectOf(unplaced.slim))}
 				style:--n-aspect={round(aspectOf(unplaced.narrow))}
 				style:--w-aspect={round(aspectOf(unplaced.wide))}
 			>
 				{#each unplaced.wide.layout.items as item (item.key)}
-					<div class="glyph" style={eitherStyle(unplaced.narrow.glyphs.get(item.key), unplaced.wide.glyphs.get(item.key))}>
+					<div class="glyph" style={eitherStyle((stage) => stage.glyphs.get(item.key))}>
 						<GlyphSvg pose={item.pose} viewBox={GLYPH_VIEW_BOX} />
 					</div>
 				{/each}
@@ -523,6 +571,15 @@ afterNavigate(async (navigation) => {
 
 	.glyph {
 		position: absolute;
+		container-type: inline-size;
+	}
+
+	/* Without a script nothing knows a glyph's size but the stylesheet: it leaves the detail out
+	   below the same 72 px the script uses (COMPACT_BELOW, `#lib/glyphs/glyph-detail.ts`). */
+	@container (width < 72px) {
+		.glyph :global(path[data-detail]) {
+			display: none;
+		}
 	}
 
 	.either .glyph,
@@ -531,6 +588,20 @@ afterNavigate(async (navigation) => {
 		top: var(--n-top);
 		width: var(--n-width);
 		height: var(--n-height);
+	}
+
+	@media (max-width: 299.98px) {
+		.either {
+			aspect-ratio: var(--s-aspect);
+		}
+
+		.either .glyph,
+		.either li {
+			left: var(--s-left, var(--n-left));
+			top: var(--s-top, var(--n-top));
+			width: var(--s-width, var(--n-width));
+			height: var(--s-height, var(--n-height));
+		}
 	}
 
 	@media (min-width: 720px) {

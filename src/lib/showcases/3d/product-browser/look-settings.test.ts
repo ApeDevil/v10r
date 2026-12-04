@@ -37,9 +37,9 @@ describe('look settings', () => {
 	});
 
 	it('survive a round trip through a link, which states only what differs from its variant', () => {
-		const settings = { ...LOOK_VARIANTS.b, wall: 55, transparency: 'hybrid' as const, compact: true };
+		const settings = { ...LOOK_VARIANTS.b, wall: 55, transparency: 'hybrid' as const, detail: 'compact' as const };
 		const query = queryOf('b', settings);
-		expect([...query.keys()].sort()).toEqual(['compact', 'transparency', 'variant', 'wall']);
+		expect([...query.keys()].sort()).toEqual(['detail', 'transparency', 'variant', 'wall']);
 		expect(settingsFromQuery(query)).toEqual({ variant: 'b', settings });
 		expect(queryOf('d', LOOK_VARIANTS.d).toString()).toBe('variant=d');
 	});

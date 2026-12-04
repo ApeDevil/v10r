@@ -23,3 +23,19 @@ export const GLYPH_SHADE_TOKEN = 'glyph-shade';
 
 /** What a washed face is mixed towards: the surface the glyphs stand on. */
 export const GLYPH_WASH_TOKEN = 'glyph-wash';
+
+/** A fixed surface a glyph can be shown on whatever the page's theme: the laboratory's two stages. */
+export type GlyphSurface = 'light' | 'dark';
+
+const CONTEXT_TOKENS: readonly string[] = (['ground', 'groundwater', 'wall', 'floor'] as const).map(
+	(tone) => GLYPH_TONE_TOKENS[tone],
+);
+
+/**
+ * The token that draws `token` on a fixed surface: the stage itself for the wash, and the day or
+ * night value of the tones that are drawn see-through and so take on what is behind them.
+ */
+export function surfaceToken(token: string, surface: GlyphSurface): string {
+	if (token === GLYPH_WASH_TOKEN) return `glyph-stage-${surface}`;
+	return CONTEXT_TOKENS.includes(token) ? `${token}-${surface === 'dark' ? 'night' : 'day'}` : token;
+}

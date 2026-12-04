@@ -6,7 +6,8 @@
  * on some axis. Faces of one convex solid never overlap once back faces are dropped, so only
  * solids need an order. (Ordering faces by depth, the usual shortcut, is wrong for a small
  * solid sitting on a large face: the prototype lost a fan behind its own housing.) The rule
- * needs solids that do not pass through each other, which glyph validation enforces at rest;
+ * needs solids that do not pass through each other, which glyph validation enforces at rest
+ * (a solid stated to lie `inside` another is painted before it, being behind its faces);
  * while a transition moves them, pairs can be `unordered` for a few frames.
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
@@ -76,7 +77,11 @@ export function paintOrder(pose: GlyphPose): PaintOrder {
 			const bFirst = endsBefore(bounds[b], bounds[a]);
 			if (aFirst && !bFirst) behind[b].push(a);
 			else if (bFirst && !aFirst) behind[a].push(b);
-			else if (!aFirst && !bFirst) unordered++;
+			else if (aFirst && bFirst) continue;
+			// A solid inside another by intent is behind the faces of what holds it.
+			else if (pose.solids[a].inside === pose.solids[b].feature) behind[b].push(a);
+			else if (pose.solids[b].inside === pose.solids[a].feature) behind[a].push(b);
+			else unordered++;
 		}
 	}
 	// Depth-first: everything behind a solid is painted before it. A cycle is cut where it closes.

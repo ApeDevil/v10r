@@ -12,6 +12,10 @@
  * another's structure without the two product classes being related. Product classification
  * lives with the caller (a showcase's taxonomy), which names a glyph by id.
  *
+ * Solids never pass through each other, with one stated exception: a solid may lie `inside` a
+ * feature (a pipe within the wall it crosses). A connection that crosses something is authored as
+ * the stretch before, the stretch inside and the stretch after, so each has an exact paint order.
+ *
  * Units: every glyph fits the same 1 × 1 × 1 cell centred on the origin, right-handed, +Y up,
  * and its picture fits the same frame (`isometric-projection.ts`), so glyphs share one scale
  * like the icons of one set. Solids are axis-aligned on purpose: it keeps the SVG paint order exact.
@@ -68,6 +72,13 @@ interface SolidPlacement {
 	/** Centre, in the glyph's cell. */
 	at: Vec3;
 	tone: GlyphTone;
+	/**
+	 * The feature of the same glyph this solid lies inside on purpose: the stretch of a pipe within
+	 * the wall it crosses, or within the ground it enters. Solids may not share volume otherwise
+	 * (`glyph-validation.ts`), and this one must lie wholly inside a solid of that feature. It is
+	 * painted before what holds it, so it shows through a see-through wall and not through a solid one.
+	 */
+	inside?: string;
 }
 
 export interface BoxSolid extends SolidPlacement {
@@ -122,8 +133,8 @@ export interface GlyphFeature {
 	/** How much the feature matters in this glyph; `subject` when absent, `function` for an indicator. */
 	relevance?: GlyphRelevance;
 	/**
-	 * A refinement (a seam, feet, a guard) that a compact presentation leaves out: the glyph still
-	 * says the same thing without it. One definition, two amounts of detail.
+	 * A refinement (a seam, feet, a gauge) that a glyph drawn small leaves out (`glyph-detail.ts`):
+	 * the glyph still says the same thing without it. One definition, two amounts of detail.
 	 */
 	detail?: true;
 }

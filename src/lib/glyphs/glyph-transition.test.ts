@@ -62,8 +62,12 @@ describe('blendPoses', () => {
 	it('reshapes a solid both poses share, reveals a new one and conceals a removed one', () => {
 		const middle = new Map(blendPoses(from, to, 0.5).solids.map((solid) => [solid.key, solid]));
 		expect(middle.get('housing/shell')?.extent[1]).toBeCloseTo(0.5);
-		expect(middle.get('fan/rotor')?.extent[0]).toBeCloseTo(0.1);
-		expect(middle.get('control/panel')?.extent[0]).toBeCloseTo(0.05);
+		// What only one pose has fades where it lies, at its own size: nothing grows or shrinks.
+		expect(middle.get('fan/rotor')?.extent[0]).toBeCloseTo(0.2);
+		expect(middle.get('fan/rotor')?.presence).toBe(0.5);
+		expect(middle.get('control/panel')?.extent[0]).toBeCloseTo(0.1);
+		expect(middle.get('control/panel')?.presence).toBe(0.5);
+		expect(middle.get('housing/shell')?.presence).toBeUndefined();
 	});
 
 	it('is the same pose from either direction, so a collapse retraces the unfold', () => {
@@ -212,11 +216,11 @@ describe('blendPoses and relevance', () => {
 	const midway = blendPoses(poseOf(both, 'bare'), poseOf(both, 'grounded'), 0.5);
 	const solid = (key: string) => midway.solids.find((candidate) => candidate.key === key);
 
-	it('fades context in where it lies while equipment and detail grow', () => {
+	it('fades what is new in where it lies, context and detail alike, while what is shared stays solid', () => {
 		expect(solid('ground/slab')?.extent).toEqual([0.8, 0.04, 0.6]);
 		expect(solid('ground/slab')?.presence).toBe(0.5);
-		expect(solid('seam/line')?.extent[1]).toBeCloseTo(0.1, 9);
-		expect(solid('seam/line')?.presence).toBeUndefined();
+		expect(solid('seam/line')?.extent[1]).toBeCloseTo(0.2, 9);
+		expect(solid('seam/line')?.presence).toBe(0.5);
 		expect(solid('housing/shell')?.presence).toBeUndefined();
 	});
 

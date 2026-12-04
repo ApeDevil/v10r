@@ -33,6 +33,16 @@ describe('paintOrder', () => {
 		expect([...order].sort()).toEqual([0, 1]);
 	});
 
+	it('paints a solid stated to lie inside another before it, whichever is listed first', () => {
+		const wall = solid('wall', [0.1, 0.4, 0.4], [0, 0, 0]);
+		const crossing: PoseSolid = { ...solid('crossing', [0.1, 0.05, 0.05], [0, 0, 0]), inside: 'wall' };
+		for (const pose of [{ solids: [wall, crossing] }, { solids: [crossing, wall] }] satisfies GlyphPose[]) {
+			const { order, unordered } = paintOrder(pose);
+			expect(order.map((index) => pose.solids[index].key)).toEqual(['crossing', 'wall']);
+			expect(unordered).toBe(0);
+		}
+	});
+
 	it('does not relate solids whose pictures do not overlap', () => {
 		const pose: GlyphPose = {
 			solids: [solid('a', [0.2, 0.2, 0.2], [-2, 0, 2]), solid('b', [0.2, 0.2, 0.2], [2, 0, -2])],

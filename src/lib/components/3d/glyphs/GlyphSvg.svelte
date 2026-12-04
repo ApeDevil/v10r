@@ -34,6 +34,7 @@ const fill = (path: GlyphSvgPath) =>
 		<path
 			d={path.d}
 			data-feature={path.feature}
+			data-detail={path.detail ? '' : undefined}
 			fill-opacity={path.opacity < 1 ? path.opacity : undefined}
 			style:fill={fill(path)}
 		/>

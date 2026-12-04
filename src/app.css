@@ -236,20 +236,31 @@
 	--scene-trim: oklch(0.97 0.004 95);
 	--scene-window: oklch(0.93 0.045 225);
 
-	/* Functional glyphs (#lib/glyphs): what a glyph's tone roles are drawn in. The same in every
-	   theme, like the scene finishes: a glyph is an object, and its two stages are fixed so a
-	   light and a dark preview can stand side by side. A face is its tone mixed towards the shade. */
+	/* Functional glyphs (#lib/glyphs): what a glyph's tone roles are drawn in. Equipment and flows
+	   are the same in every theme, like the scene finishes: a glyph is an object. What it stands
+	   in is drawn see-through, so it takes on the surface behind: those four tones have a day and
+	   a night value, lighter at night so that soil on a dark surface is still soil. The two stages
+	   are fixed so a light and a dark preview can stand side by side. A face is its tone mixed
+	   towards the shade. */
 	--glyph-casing: oklch(0.9 0.006 250);
 	--glyph-trim: oklch(0.38 0.02 255);
 	--glyph-heating-flow: oklch(0.66 0.17 45);
 	--glyph-heating-return: oklch(0.6 0.14 250);
 	--glyph-refrigerant: oklch(0.7 0.16 150);
 	--glyph-brine: oklch(0.58 0.15 310);
-	--glyph-air: oklch(0.84 0.08 215);
-	--glyph-ground: oklch(0.56 0.06 70);
-	--glyph-groundwater: oklch(0.72 0.11 235);
-	--glyph-wall: oklch(0.82 0.02 80);
-	--glyph-floor: oklch(0.7 0.035 60);
+	--glyph-air: oklch(0.8 0.1 215);
+	--glyph-ground-day: oklch(0.56 0.06 70);
+	--glyph-groundwater-day: oklch(0.72 0.11 235);
+	--glyph-wall-day: oklch(0.82 0.02 80);
+	--glyph-floor-day: oklch(0.72 0.012 250);
+	--glyph-ground-night: oklch(0.72 0.075 70);
+	--glyph-groundwater-night: oklch(0.8 0.1 235);
+	--glyph-wall-night: oklch(0.9 0.02 80);
+	--glyph-floor-night: oklch(0.84 0.012 250);
+	--glyph-ground: var(--glyph-ground-day);
+	--glyph-groundwater: var(--glyph-groundwater-day);
+	--glyph-wall: var(--glyph-wall-day);
+	--glyph-floor: var(--glyph-floor-day);
 	--glyph-shade: oklch(0.2 0.02 260);
 	--glyph-wash: var(--color-bg);
 	--glyph-stage-light: oklch(0.98 0.003 250);
@@ -291,6 +302,11 @@
 
 /* Dark mode */
 .dark {
+	--glyph-ground: var(--glyph-ground-night);
+	--glyph-groundwater: var(--glyph-groundwater-night);
+	--glyph-wall: var(--glyph-wall-night);
+	--glyph-floor: var(--glyph-floor-night);
+
 	--color-bg: oklch(0.17 0.01 250);
 	--color-fg: oklch(0.78 0.1 175);
 	--color-body: oklch(0.8 0.04 180);

@@ -19,7 +19,13 @@ import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import { themeColors } from '../composition/theme-colors.svelte.ts';
 import { resolveCssColor } from '../css-color.ts';
-import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS, GLYPH_WASH_TOKEN } from './glyph-tone-tokens.ts';
+import {
+	GLYPH_SHADE_TOKEN,
+	GLYPH_TONE_TOKENS,
+	GLYPH_WASH_TOKEN,
+	type GlyphSurface,
+	surfaceToken,
+} from './glyph-tone-tokens.ts';
 
 /** What the canvas is doing, for the owner to show or to fall back on. */
 export type GlyphCanvasStatus = 'drawing' | 'unavailable' | 'context-lost';
@@ -30,8 +36,8 @@ interface Props {
 	viewBox: string;
 	/** How much each relevance shows; the standard look when absent. */
 	look?: GlyphLook;
-	/** The token of the surface the glyphs stand on, when it is not the page's own. */
-	washToken?: string;
+	/** A fixed surface the glyphs stand on, when it is not the page's own. */
+	surface?: GlyphSurface;
 	/** Turn of the view about the vertical axis, in radians: what a depth buffer adds over SVG. */
 	turn?: number;
 	label: string;
@@ -47,7 +53,7 @@ let {
 	pose,
 	viewBox,
 	look = GLYPH_LOOK,
-	washToken = GLYPH_WASH_TOKEN,
+	surface,
 	turn = 0,
 	label,
 	maxPixelRatio = 2,
@@ -70,9 +76,11 @@ const MAX_CANVAS_PIXELS = 2_400_000;
 const resolved = themeColors([...Object.values(GLYPH_TONE_TOKENS), GLYPH_SHADE_TOKEN, GLYPH_WASH_TOKEN]);
 const hexChannels = (hex: string): Vec3 =>
 	[1, 3, 5].map((at) => (Number.parseInt(hex.slice(at, at + 2), 16) || 0) / 255) as Vec3;
+/** A token's colour: the page's own, or on a fixed surface whatever that surface's own token resolves to. */
 const channels = (token: string): Vec3 => {
-	const hex = resolved[token] ?? '';
-	return [1, 3, 5].map((at) => (Number.parseInt(hex.slice(at, at + 2), 16) || 0) / 255) as Vec3;
+	const own = resolved[token] ?? '';
+	const stated = surface ? surfaceToken(token, surface) : token;
+	return hexChannels(stated === token ? own : resolveCssColor(stated, own));
 };
 
 $effect(() => {
@@ -132,10 +140,7 @@ $effect(() => {
 			GlyphTone,
 			Vec3
 		>;
-		// Read here, after the tones: a theme change has already re-run this effect through them.
-		// A surface token that does not resolve falls back to the page's own surface.
-		const wash = hexChannels(resolveCssColor(washToken, resolved[GLYPH_WASH_TOKEN] ?? ''));
-		const palette = { tones, shade: channels(GLYPH_SHADE_TOKEN), wash };
+		const palette = { tones, shade: channels(GLYPH_SHADE_TOKEN), wash: channels(GLYPH_WASH_TOKEN) };
 		const written = glyphVertices(pose, palette, look, vertices);
 		// The kernel states sRGB; three wants vertex colours in its linear working space.
 		for (let at = 0; at < written.triangles * 12; at += 4) {
