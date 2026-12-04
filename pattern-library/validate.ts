@@ -2,7 +2,7 @@
  * Registry drift guard: structural schema, referential integrity, DAG check, and
  * filesystem existence for every referenced path. Exits non-zero on any error.
  *
- * Run (host):  podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/pattern-library/validate.ts
+ * Run (host):  podman run --rm -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/pattern-library/validate.ts
  * Run (container): bun run patterns:validate
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';

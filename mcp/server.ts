@@ -1,7 +1,7 @@
 /**
  * v10r Pattern MCP — the stdio entry every MCP client registration points at.
  *
- *   podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.3.12 bun /v10r/mcp/server.ts
+ *   podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bun /v10r/mcp/server.ts
  *
  * The server is the official MCP SDK's, wired up in `stdio-server.ts`. The container mounts the
  * repo read-only and has no node_modules, so this entry imports nothing that needs installing: it
