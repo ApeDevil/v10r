@@ -399,7 +399,7 @@ page's script, which is also where they belong: they are content.
 
 | | Value | Against |
 |---|---|---|
-| Total client JS, gzip | 2,607.6 KB (+7.8 KB over Phase 1) | ceiling 2,600: **7.6 KB over**. No ceiling was changed; the branch does not pass `validate:build` until ApeDevil decides |
+| Total client JS, gzip | 2,607.6 KB (+7.8 KB over Phase 1) | 7.6 KB over the ceiling of 2,600 it was built against; ApeDevil raised the ceiling to 2,690 on 2026-12-04 (the usual 3 % headroom; the reasoning is in `budgets.json`) |
 | `route_js_kb`, `baseline_js_kb`, `median_route_js_kb` | 529.9, 98.8, 244.4 | ceilings 530, 99, 245: inside |
 | Where the 7.8 KB is | the browser page 6.7 KB, growth of the kernel chunk shared with the laboratory 2.0 KB (layout transition, tone blending, vertex reuse), the new route in the generated preload list 0.2 KB, less 1.3 KB the laboratory page lost | |
 | JS one visitor of a browser address downloads | 206.5 KB gzip: 66.5 baseline, 127.1 the site's four layouts, 12.8 this page (page 6.7, kernel 4.2, small shared pieces 1.9) | the median route is 244.4 |
