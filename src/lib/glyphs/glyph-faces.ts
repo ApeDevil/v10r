@@ -1,0 +1,189 @@
+/**
+ * Solids to flat faces: the only geometry either render backend reads, so the two cannot show
+ * different shapes. Deliberately small — convex, axis-aligned solids with planar faces — and
+ * not a geometry engine: anything needing booleans or curves belongs to `#lib/asset-production`.
+ */
+import type { Vec3 } from '#lib/schemas/product-composition.ts';
+import type { GlyphAxis, GlyphRelevance, GlyphShape, GlyphTone } from './glyph-definition.ts';
+import type { GlyphPose, PoseSolid } from './glyph-pose.ts';
+import { faceLight } from './glyph-shading.ts';
+
+export interface GlyphFace {
+	/** Planar, convex, counter-clockwise seen from outside. */
+	points: readonly Vec3[];
+	/** Unit, outward. */
+	normal: Vec3;
+	tone: GlyphTone;
+	/** Percent of its tone the face keeps under the fixed light, before a look softens or sharpens it. */
+	light: number;
+	relevance: GlyphRelevance;
+	/** An indicator's faces are never shaded, whatever the look. */
+	flat: boolean;
+	/** Mid-transition only: the tone the solid is leaving and its remaining share (0–1). */
+	leaving?: PoseSolid['leaving'];
+	/** Mid-transition only: the share of its opacity a fading solid has. */
+	presence?: number;
+	/** Index of the solid in the pose it came from. */
+	solid: number;
+}
+
+/** An indicator is not lit: every face keeps its whole tone. */
+const INDICATOR_LIGHT = 100;
+
+/** Sides of a cylinder. Sixteen reads as round at 160 px and costs 60 triangles. */
+export const CYLINDER_SIDES = 16;
+
+/** A face in the solid's own frame, before it is scaled by the half extent and moved to `at`. */
+interface LocalFace {
+	points: Vec3[];
+	normal: Vec3;
+}
+
+const BOX_FACES: LocalFace[] = [
+	{
+		normal: [1, 0, 0],
+		points: [
+			[1, -1, 1],
+			[1, -1, -1],
+			[1, 1, -1],
+			[1, 1, 1],
+		],
+	},
+	{
+		normal: [-1, 0, 0],
+		points: [
+			[-1, -1, -1],
+			[-1, -1, 1],
+			[-1, 1, 1],
+			[-1, 1, -1],
+		],
+	},
+	{
+		normal: [0, 1, 0],
+		points: [
+			[-1, 1, 1],
+			[1, 1, 1],
+			[1, 1, -1],
+			[-1, 1, -1],
+		],
+	},
+	{
+		normal: [0, -1, 0],
+		points: [
+			[-1, -1, -1],
+			[1, -1, -1],
+			[1, -1, 1],
+			[-1, -1, 1],
+		],
+	},
+	{
+		normal: [0, 0, 1],
+		points: [
+			[-1, -1, 1],
+			[1, -1, 1],
+			[1, 1, 1],
+			[-1, 1, 1],
+		],
+	},
+	{
+		normal: [0, 0, -1],
+		points: [
+			[1, -1, -1],
+			[-1, -1, -1],
+			[-1, 1, -1],
+			[1, 1, -1],
+		],
+	},
+];
+
+/** Where a cylinder's own (radial u, along, radial v) lands in x, y, z, keeping handedness. */
+const AXIS_FRAME: Record<GlyphAxis, (u: number, along: number, v: number) => Vec3> = {
+	y: (u, along, v) => [v, along, u],
+	x: (u, along, v) => [along, u, v],
+	z: (u, along, v) => [u, v, along],
+};
+
+function cylinderFaces(axis: GlyphAxis): LocalFace[] {
+	const frame = AXIS_FRAME[axis];
+	const ring = Array.from({ length: CYLINDER_SIDES }, (_, index) => {
+		const angle = (index / CYLINDER_SIDES) * Math.PI * 2;
+		return [Math.cos(angle), Math.sin(angle)] as const;
+	});
+	const faces: LocalFace[] = [
+		{ normal: frame(0, 1, 0), points: ring.map(([u, v]) => frame(u, 1, v)) },
+		{ normal: frame(0, -1, 0), points: [...ring].reverse().map(([u, v]) => frame(u, -1, v)) },
+	];
+	for (let index = 0; index < CYLINDER_SIDES; index++) {
+		const [u0, v0] = ring[index];
+		const [u1, v1] = ring[(index + 1) % CYLINDER_SIDES];
+		const middle = ((index + 0.5) / CYLINDER_SIDES) * Math.PI * 2;
+		faces.push({
+			normal: frame(Math.cos(middle), 0, Math.sin(middle)),
+			points: [frame(u0, -1, v0), frame(u1, -1, v1), frame(u1, 1, v1), frame(u0, 1, v0)],
+		});
+	}
+	return faces;
+}
+
+const CYLINDER_FACES: Record<GlyphAxis, LocalFace[]> = {
+	x: cylinderFaces('x'),
+	y: cylinderFaces('y'),
+	z: cylinderFaces('z'),
+};
+
+/**
+ * A prism's faces: two caps and one side per outline edge. A side's normal depends on the
+ * solid's proportions, so these are made per solid, not once per shape.
+ */
+function prismFaces(solid: PoseSolid): LocalFace[] {
+	const frame = AXIS_FRAME[solid.axis];
+	const outline = solid.profile ?? [];
+	// Half sizes across the axis, in the outline's own (u, v) order.
+	const [hu, , hv] = { x: [1, 0, 2], y: [2, 1, 0], z: [0, 2, 1] }[solid.axis].map((index) => solid.extent[index] / 2);
+	const faces: LocalFace[] = [
+		{ normal: frame(0, 1, 0), points: outline.map(([u, v]) => frame(u, 1, v)) },
+		{ normal: frame(0, -1, 0), points: [...outline].reverse().map(([u, v]) => frame(u, -1, v)) },
+	];
+	outline.forEach(([u0, v0], index) => {
+		const [u1, v1] = outline[(index + 1) % outline.length];
+		const [nu, nv] = [(v1 - v0) * hv, -(u1 - u0) * hu];
+		const length = Math.hypot(nu, nv) || 1;
+		faces.push({
+			normal: frame(nu / length, 0, nv / length),
+			points: [frame(u0, -1, v0), frame(u1, -1, v1), frame(u1, 1, v1), frame(u0, 1, v0)],
+		});
+	});
+	return faces;
+}
+
+/** Each shape's faces in a ±1 box. A new solid kind adds its entry here and nothing downstream changes. */
+const SOLID_FACES: Record<GlyphShape, (solid: PoseSolid) => readonly LocalFace[]> = {
+	box: () => BOX_FACES,
+	cylinder: (solid) => CYLINDER_FACES[solid.axis],
+	prism: prismFaces,
+};
+
+export function facesOf(pose: GlyphPose): GlyphFace[] {
+	const faces: GlyphFace[] = [];
+	pose.solids.forEach((solid, index) => {
+		const [hx, hy, hz] = [solid.extent[0] / 2, solid.extent[1] / 2, solid.extent[2] / 2];
+		for (const face of SOLID_FACES[solid.shape](solid)) {
+			faces.push({
+				points: face.points.map(([x, y, z]) => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]]),
+				normal: face.normal,
+				tone: solid.tone,
+				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
+				relevance: solid.relevance,
+				flat: solid.indicator === true,
+				leaving: solid.leaving,
+				presence: solid.presence,
+				solid: index,
+			});
+		}
+	});
+	return faces;
+}
+
+/** Triangles a backend draws for these faces: a convex polygon of n points fans into n − 2. */
+export const triangleCount = (faces: readonly GlyphFace[]): number =>
+	faces.reduce((count, face) => count + face.points.length - 2, 0);

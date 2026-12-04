@@ -67,8 +67,16 @@ Closed:                    Open:
 
 - **Size:** 56x56px (Material Design standard)
 - **Position:** Fixed, bottom-right, 16px margin
-- **Icon:** Hamburger (☰) when closed, X when open
+- **Icon:** Hamburger (☰). No X state: while the drawer is open the FAB is under the scrim,
+  and the drawer has its own close control
 - **Z-index:** Above content, below drawer
+- **Clearance:** floating controls lie over the page, so the document has
+  `scroll-padding-bottom: var(--fab-reserve-bottom)` (`src/app.css`) at every width. Whatever the browser
+  brings into view, a control taking focus, an anchor or `scrollIntoView`, comes to rest above
+  the control row, never under it (WCAG 2.4.11). While a finger scrolls, content still passes
+  beneath the button; that is what a floating control is, and one more scroll clears it. A
+  page that pins content to the bottom of the viewport reserves `--fab-reserve-bottom` itself,
+  as the desk's mobile view does.
 
 ---
 
