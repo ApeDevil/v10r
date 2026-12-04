@@ -56,7 +56,7 @@ function closeViewer() {
 		/>
 		<LinkCard
 			href="/showcases/3d/compose"
-			icon="i-lucide-cable"
+			icon="i-lucide-plug"
 			title={m.showcase_3d_compose_title()}
 			description={m.showcase_3d_compose_description()}
 		/>
