@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { FeatureMotion } from './glyph-definition.ts';
 import { box, cylinder, feature, type GlyphDefinition, glyphLibrary, prism } from './glyph-definition.ts';
 import { poseOf } from './glyph-pose.ts';
 import { type GlyphLayout, layoutPose } from './glyph-transition.ts';
@@ -14,8 +15,8 @@ import {
 } from './motion-schedule.ts';
 
 const KEYS = ['a', 'b', 'c', 'd', 'e'];
-const fan = { kind: 'rotate', axis: 'z', about: [0, 0, 0], period: 2.4, fold: 4 } as const;
-const stream = { kind: 'flow', along: ['+x'], travel: 0.1, period: 2.4 } as const;
+const fan: FeatureMotion = { kind: 'rotate', axis: 'z', about: [0, 0, 0], period: 2.4, fold: 4 };
+const stream: FeatureMotion = { kind: 'flow', along: ['+x'], travel: 0.1, period: 2.4 };
 const policy = (changes: Partial<MotionPolicy>): MotionPolicy => ({ ...MOTION_POLICY, ...changes });
 const sampled = (run: (seconds: number) => void, until = 240, step = 0.05) => {
 	for (let seconds = 0; seconds < until; seconds += step) run(seconds);

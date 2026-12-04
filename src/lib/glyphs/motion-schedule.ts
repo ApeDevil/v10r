@@ -2,7 +2,7 @@
  * When glyphs move: a **motion policy** and the **beats** it gives at a moment. Pure, like the
  * rest of the kernel: which glyphs are in motion and how far along is a function of the policy,
  * the glyphs on show and the seconds since the stage came to rest. Nothing here owns a timer;
- * whoever does (`motion-clock.svelte.ts`) asks for the beats of now and, when there are none,
+ * whoever does (`motion-clock.state.svelte.ts`) asks for the beats of now and, when there are none,
  * how long to sleep. That is what keeps a resting stage at zero frames.
  *
  * What a feature does is stated on the feature (`FeatureMotion`). A policy never changes that:
@@ -57,7 +57,7 @@ export const MOTION_POLICY: MotionPolicy = {
 	active: 3.6,
 	rest: 9,
 	most: 2,
-	lull: 4,
+	lull: 8,
 	rate: 30,
 	amplitude: 8,
 	swing: 10,

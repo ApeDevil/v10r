@@ -93,13 +93,15 @@ async function greenNear(page: Page, x: number, y: number): Promise<number> {
 
 /**
  * Opens an address. Motion is off unless a spec asks for it: every spec that compares pictures
- * or counts frames is about the stage at rest, and the motion specs say `'on'`.
+ * or counts frames is about the stage at rest, and the motion specs say `'on'`, or `'unchosen'`
+ * for a reader who has never touched the switch.
  */
-async function open(page: Page, id = '', render?: 'svg' | '3d', motion: 'on' | 'off' = 'off') {
-	await page.addInitScript(
-		([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value),
-		[MOTION_KEY, motion],
-	);
+async function open(page: Page, id = '', render?: 'svg' | '3d', motion: 'on' | 'off' | 'unchosen' = 'off') {
+	if (motion !== 'unchosen')
+		await page.addInitScript(
+			([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value),
+			[MOTION_KEY, motion],
+		);
 	if (render) await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, render]);
 	await page.goto(id ? `${BASE}/${id}` : BASE);
 	await page
@@ -806,11 +808,13 @@ test.describe('motion', () => {
 
 	test('reduced motion means no motion until the reader asks for it', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto(`${BASE}/heat-pump`);
-		await hydrated(page);
+		await open(page, 'heat-pump', 'svg', 'unchosen');
 		await expect(stage(page)).toHaveAttribute('data-motion', 'off');
 		expect(await redraws(page, 3_000)).toBe(0);
 		expect(await beats(page)).toEqual([]);
+		// Their own choice outranks the system's setting.
+		await chooseMotion(page, 'on');
+		await inMotion(page);
 	});
 
 	test('motion stops while the stage is off screen and while the tab is in the background', async ({ page }) => {
@@ -929,13 +933,19 @@ test.describe('motion', () => {
 		await inMotion(page);
 	});
 
-	test('small glyphs stand still: the trail, and classes drawn compact on a narrow screen', async ({ page }) => {
-		await page.setViewportSize({ width: 280, height: 800 });
-		await open(page, 'heat-pump/air-to-water', 'svg', 'on');
-		await expect(stage(page)).toHaveAttribute('data-motion', 'on');
-		await page.waitForTimeout(1_500);
-		expect(await redraws(page, 6_000)).toBe(0);
-		expect(await beats(page)).toEqual([]);
+	test('only the classes on show move: a trail glyph stands still at every width', async ({ page }) => {
+		for (const width of [320, 1280]) {
+			await page.setViewportSize({ width, height: 800 });
+			await open(page, 'heat-pump/air-to-water', 'svg', 'on');
+			const shown = childrenOf('heat-pump/air-to-water').map((productClass) => productClass.id);
+			const seen = new Set<string>();
+			for (let sample = 0; sample < 40; sample++) {
+				for (const key of await beats(page)) seen.add(key);
+				await page.waitForTimeout(250);
+			}
+			expect(seen.size).toBeGreaterThan(0);
+			expect([...seen].filter((key) => !shown.includes(key))).toEqual([]);
+		}
 	});
 
 	test('on a phone a tap navigates while glyphs move, and the page never scrolls sideways', async ({ browser }) => {
@@ -1070,7 +1080,7 @@ test.describe('glyph laboratory', () => {
 		const sliders = page.getByTestId('look-sliders');
 		await expect(sliders).toContainText('61 %');
 		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?transparency=hybrid&wall=61');
-		await page.getByRole('button', { name: 'Restore defaults' }).click();
+		await page.getByRole('button', { name: 'Restore defaults' }).first().click();
 		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?');
 		await expect(sliders).not.toContainText('61 %');
 	});

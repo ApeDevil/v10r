@@ -4,7 +4,7 @@ import { MediaQuery } from 'svelte/reactivity';
 import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
-import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.svelte.ts';
+import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.state.svelte.ts';
 import { PageHeader } from '#lib/components/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
@@ -76,8 +76,11 @@ $effect(() => {
  * whatever is moving comes to rest first, and motion starts again once the unfold has settled.
  */
 const motion = new MotionClock();
-/** Where the reader wants to go while the glyphs in motion come to rest. Only the latest wish counts. */
-let awaited: Arrival | undefined;
+/**
+ * Where the reader wants to go while the glyphs in motion come to rest. Only the latest wish counts.
+ * The page already answers for it: it is the class the stage names, and the one Escape leaves.
+ */
+let awaited = $state.raw<Arrival>();
 /** Bumped when the clock was stopped for an unfold that then did not happen. */
 let resumed = $state(0);
 
@@ -246,7 +249,7 @@ const live = $derived.by<Drawn | undefined>(() => {
 });
 
 const view = $derived(target.view);
-const moving = $derived(origin !== undefined);
+const moving = $derived(origin !== undefined || awaited !== undefined);
 const boxStyle = (box: StageBox | undefined) =>
 	box ? `left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%` : 'display:none';
 const round = (value: number) => Math.round(value * 100) / 100;
@@ -456,7 +459,7 @@ const classLinks = () => [...(stageElement?.querySelectorAll<HTMLAnchorElement>(
 
 function keydown(event: KeyboardEvent) {
 	if (event.key === 'Escape') {
-		const up = upFrom(view);
+		const up = upFrom((awaited ?? target).view);
 		if (up === undefined) return;
 		event.preventDefault();
 		goto(hrefOf(up), { reset: false });
@@ -573,7 +576,7 @@ afterNavigate(async (navigation) => {
 		bind:this={stageElement}
 		bind:clientWidth={stagePixels}
 		data-testid="product-stage"
-		data-class={target.id}
+		data-class={(awaited ?? target).id}
 		data-backend={drawing3d ? 'webgl' : 'svg'}
 		data-moving={moving ? 'true' : 'false'}
 		data-motion={motionOn ? 'on' : 'off'}

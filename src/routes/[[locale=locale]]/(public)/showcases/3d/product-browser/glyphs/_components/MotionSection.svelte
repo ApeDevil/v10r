@@ -2,7 +2,7 @@
 import { untrack } from 'svelte';
 import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import { GlyphSvg } from '#lib/components/3d/glyphs/index.ts';
-import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.svelte.ts';
+import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.state.svelte.ts';
 import { Button, Select, Slider, Switch, ToggleGroup } from '#lib/components/primitives/index.ts';
 import type { GlyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { atDetail } from '#lib/glyphs/glyph-detail.ts';
@@ -37,7 +37,7 @@ interface Props {
 	/** The WebGL backend, once the page has loaded it. */
 	Canvas?: typeof GlyphCanvas;
 	/** The page's query: `?motion=c&fan=150&moment=1.2` opens the section on that motion at that moment. */
-	query: URLSearchParams;
+	query: Pick<URLSearchParams, 'get'>;
 }
 
 let { classes, library, look, stage, grayscale, detail, Canvas, query }: Props = $props();

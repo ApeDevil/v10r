@@ -12,8 +12,11 @@ import { beatsAt, type MotionBeat, type MotionPolicy } from '#lib/glyphs/motion-
 
 /** How long a glyph takes to come to rest when something more important needs the stage. */
 const SETTLE_MS = 140;
-/** A frame is requested this long before a picture is due, so it lands on the refresh it is due on. */
-const FRAME_LEAD_MS = 9;
+/**
+ * A frame is requested this long before a picture is due: half a refresh of a 60 Hz display, so
+ * the frame it gets is the refresh nearest to the moment the picture is due.
+ */
+const FRAME_LEAD_MS = 8;
 
 /** What the clock has done since it was made: for the laboratory and for tests. */
 export interface MotionClockCounts {
@@ -37,6 +40,8 @@ export class MotionClock {
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#frame: number | undefined;
 	#asleepSince: number | undefined;
+	/** When the next picture is due. Counted on from picture to picture, so the rate holds on average. */
+	#due = 0;
 	#attended: { key: string; since: number } | undefined;
 	#settling = new Map<string, { beat: MotionBeat; from: number }>();
 	#settled: (() => void)[] = [];
@@ -164,15 +169,20 @@ export class MotionClock {
 			}
 			return;
 		}
+		const fromRest = this.beats.length === 0;
 		this.#publish(beats);
 		// Settling is short and runs at the display's rate; everything else at the policy's.
 		const interval = this.#settling.size > 0 || !this.#policy ? 0 : 1000 / this.#policy.rate;
+		// A display shows pictures only on its refreshes, so one picture may be late; the next is
+		// due on from when this one was, not from when it came, and the rate is the policy's.
+		this.#due = fromRest ? now + interval : Math.max(this.#due + interval, now + interval / 2);
+		const ahead = this.#due - performance.now() - FRAME_LEAD_MS;
 		const request = () => {
 			this.#timer = undefined;
 			this.#frame = requestAnimationFrame(this.#tick);
 		};
-		if (interval <= FRAME_LEAD_MS) request();
-		else this.#timer = setTimeout(request, interval - FRAME_LEAD_MS);
+		if (interval === 0 || ahead <= 0) request();
+		else this.#timer = setTimeout(request, ahead);
 	};
 
 	#publish(beats: readonly MotionBeat[]) {
