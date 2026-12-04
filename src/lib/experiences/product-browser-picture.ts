@@ -91,6 +91,13 @@ export function stageMarkup(drawn: DrawnStage, wash = 'var(--glyph-wash)'): stri
 		.join('');
 }
 
+/** A trail label, one word per line; a lone hyphenated word breaks after its last hyphen. */
+function trailLines(label: string): string[] {
+	const words = label.split(/\s+/).filter(Boolean);
+	const hyphen = words.length === 1 ? label.lastIndexOf('-') : -1;
+	return hyphen > 0 ? [label.slice(0, hyphen + 1), label.slice(hyphen + 1)] : words;
+}
+
 /** How a fixed picture resolves a token to a colour: the caller reads them from `app.css`. */
 export type TokenColor = (token: string) => Srgb | undefined;
 
@@ -140,9 +147,19 @@ export function pictureSvg(state: ProductBrowserState, color: TokenColor, theme:
 		.map((ancestor) => {
 			const box = drawn.stage.trail.get(ancestor.id);
 			if (!box) return '';
+			// A trail step is narrow: one word per line, as the website's trail wraps it.
 			const left = x + ((box.left + box.width * 0.52) / 100) * w;
-			const middle = y + ((box.top + box.height / 2) / 100) * h + trailSize * 0.35;
-			return `<text x="${left.toFixed(1)}" y="${middle.toFixed(1)}" font-size="${trailSize}">${escapeXml(ancestor.label)}</text>`;
+			const lines = trailLines(ancestor.label);
+			const lineHeight = trailSize * 1.2;
+			const first =
+				y + ((box.top + box.height / 2) / 100) * h + trailSize * 0.35 - ((lines.length - 1) * lineHeight) / 2;
+			const spans = lines
+				.map(
+					(line, index) =>
+						`<tspan x="${left.toFixed(1)}" dy="${index === 0 ? 0 : lineHeight.toFixed(1)}">${escapeXml(line)}</tspan>`,
+				)
+				.join('');
+			return `<text y="${first.toFixed(1)}" font-size="${trailSize}">${spans}</text>`;
 		})
 		.join('');
 	const title = view?.current?.label ?? 'Heat pump product classes';
