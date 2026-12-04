@@ -338,7 +338,14 @@ const stageLabel = $derived(m.showcase_3d_product_browser_motion_stage_label({ p
 		<dt>{m.showcase_3d_product_browser_motion_diag_sleeps()}</dt>
 		<dd>{measured.sleeps} · {measured.sleptSeconds.toFixed(1)} s</dd>
 		<dt>{m.showcase_3d_product_browser_motion_diag_webgl()}</dt>
-		<dd>{webgl.frames} · {webgl.triangles} · {webgl.drawCalls} · {webgl.buffers}</dd>
+		<dd
+			data-testid="motion-webgl-counts"
+			data-frames={webgl.frames}
+			data-draw-calls={webgl.drawCalls}
+			data-buffers={webgl.buffers}
+		>
+			{webgl.frames} · {webgl.triangles} · {webgl.drawCalls} · {webgl.buffers}
+		</dd>
 	</dl>
 </section>
 

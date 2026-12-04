@@ -13,6 +13,7 @@ import { HEAT_PUMP_CLASSES } from '../../src/lib/showcases/3d/product-browser/he
 
 const BASE = '/showcases/3d/product-browser';
 const RENDER_KEY = 'product-browser-render';
+const MOTION_KEY = 'product-browser-motion';
 const childrenOf = (id: string) =>
 	HEAT_PUMP_CLASSES.filter((productClass) => productClass.id.slice(0, productClass.id.lastIndexOf('/')) === id);
 const labelOf = (id: string) => HEAT_PUMP_CLASSES.find((productClass) => productClass.id === id)?.label ?? '';
@@ -90,7 +91,15 @@ async function greenNear(page: Page, x: number, y: number): Promise<number> {
 	}, shot.toString('base64'));
 }
 
-async function open(page: Page, id = '', render?: 'svg' | '3d') {
+/**
+ * Opens an address. Motion is off unless a spec asks for it: every spec that compares pictures
+ * or counts frames is about the stage at rest, and the motion specs say `'on'`.
+ */
+async function open(page: Page, id = '', render?: 'svg' | '3d', motion: 'on' | 'off' = 'off') {
+	await page.addInitScript(
+		([key, value]) => localStorage.getItem(key) ?? localStorage.setItem(key, value),
+		[MOTION_KEY, motion],
+	);
 	if (render) await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, render]);
 	await page.goto(id ? `${BASE}/${id}` : BASE);
 	await page
@@ -709,6 +718,287 @@ test.describe('small screens and slow devices', () => {
 	});
 });
 
+test.describe('motion', () => {
+	const beats = (page: Page) =>
+		stage(page)
+			.getAttribute('data-beats')
+			.then((keys) => (keys ? keys.split(' ') : []));
+	const inMotion = (page: Page, timeout = 15_000) =>
+		expect(stage(page)).toHaveAttribute('data-beats', /\S/, { timeout });
+	const atRest = (page: Page, timeout = 15_000) => expect(stage(page)).toHaveAttribute('data-beats', '', { timeout });
+	/** How often the stage's picture was redrawn over a stretch of time: SVG mutations, or WebGL frames. */
+	const redraws = async (page: Page, milliseconds: number) => {
+		const canvas = stage(page).locator('canvas');
+		if ((await canvas.count()) > 0) {
+			const before = Number(await canvas.getAttribute('data-frames'));
+			await page.waitForTimeout(milliseconds);
+			return Number(await canvas.getAttribute('data-frames')) - before;
+		}
+		return stage(page)
+			.locator('svg')
+			.first()
+			.evaluate(
+				(svg, wait) =>
+					new Promise<number>((resolve) => {
+						let count = 0;
+						const observer = new MutationObserver((records) => {
+							count += records.length;
+						});
+						observer.observe(svg, { subtree: true, childList: true, attributes: true });
+						setTimeout(() => {
+							observer.disconnect();
+							resolve(count);
+						}, wait);
+					}),
+				milliseconds,
+			);
+	};
+	const chooseMotion = (page: Page, choice: 'on' | 'off') => page.locator(`[data-motion-choice="${choice}"]`).click();
+
+	for (const render of ['svg', '3d'] as const) {
+		test(`glyphs move in short beats, never more than two at once, and nothing is drawn in between: ${render}`, async ({
+			page,
+		}) => {
+			await open(page, 'heat-pump', render, 'on');
+			await expect(stage(page)).toHaveAttribute('data-motion', 'on');
+			const seen = new Set<string>();
+			let most = 0;
+			let rests = 0;
+			// One whole round of the four kinds and the lull after it.
+			for (let sample = 0; sample < 70; sample++) {
+				const now = await beats(page);
+				for (const key of now) seen.add(key);
+				most = Math.max(most, now.length);
+				if (now.length === 0) rests++;
+				await page.waitForTimeout(250);
+			}
+			expect(most).toBeGreaterThan(0);
+			expect(most).toBeLessThanOrEqual(2);
+			expect(seen.size).toBeGreaterThanOrEqual(3);
+			expect(rests).toBeGreaterThan(8);
+			// While something moves the picture is redrawn, and at rest it is not, not once.
+			await inMotion(page);
+			expect(await redraws(page, 600)).toBeGreaterThan(5);
+			await atRest(page);
+			await page.waitForTimeout(250);
+			expect(await redraws(page, 1_500)).toBe(0);
+		});
+	}
+
+	test('the off switch stops everything, is remembered, and the direction marks still say which way', async ({
+		page,
+	}) => {
+		await open(page, 'heat-pump', 'svg', 'on');
+		await inMotion(page);
+		await chooseMotion(page, 'off');
+		await expect(stage(page)).toHaveAttribute('data-motion', 'off');
+		await atRest(page, 2_000);
+		expect(await redraws(page, 2_500)).toBe(0);
+		expect(await stage(page).locator('svg path[data-feature$="heating-direction"]').count()).toBeGreaterThan(0);
+		expect(await page.evaluate((key) => localStorage.getItem(key), MOTION_KEY)).toBe('off');
+		await page.reload();
+		await hydrated(page);
+		await expect(stage(page)).toHaveAttribute('data-motion', 'off');
+		expect(await redraws(page, 2_500)).toBe(0);
+		await chooseMotion(page, 'on');
+		await inMotion(page);
+	});
+
+	test('reduced motion means no motion until the reader asks for it', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto(`${BASE}/heat-pump`);
+		await hydrated(page);
+		await expect(stage(page)).toHaveAttribute('data-motion', 'off');
+		expect(await redraws(page, 3_000)).toBe(0);
+		expect(await beats(page)).toEqual([]);
+	});
+
+	test('motion stops while the stage is off screen and while the tab is in the background', async ({ page }) => {
+		await open(page, 'heat-pump', 'svg', 'on');
+		await inMotion(page);
+		// Off screen: a long page scrolled past the stage.
+		await page.evaluate(() => {
+			const spacer = document.createElement('div');
+			spacer.style.height = '4000px';
+			document.querySelector('main')?.append(spacer);
+			window.scrollTo(0, document.documentElement.scrollHeight);
+		});
+		await atRest(page, 2_000);
+		expect(await redraws(page, 6_000)).toBe(0);
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await inMotion(page);
+		// In the background: headless Chromium has no real tab to hide, so the page is told it is hidden.
+		const hide = (hidden: boolean) =>
+			page.evaluate((value) => {
+				Object.defineProperty(document, 'hidden', { configurable: true, get: () => value });
+				Object.defineProperty(document, 'visibilityState', {
+					configurable: true,
+					get: () => (value ? 'hidden' : 'visible'),
+				});
+				document.dispatchEvent(new Event('visibilitychange'));
+			}, hidden);
+		await hide(true);
+		await atRest(page, 2_000);
+		expect(await redraws(page, 6_000)).toBe(0);
+		await hide(false);
+		await inMotion(page);
+	});
+
+	test('a class unfolds out of a glyph in motion without a jump, and lands on the still picture', async ({ page }) => {
+		await open(page, 'heat-pump/air-to-water', 'svg');
+		const still = await picture(page);
+		await open(page, 'heat-pump', 'svg', 'on');
+		await chooseMotion(page, 'on');
+		await inMotion(page);
+		await classLink(page, 'heat-pump/air-to-water').click();
+		await settled(page, 'heat-pump/air-to-water');
+		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump/air-to-water$`));
+		// Motion comes back on the new stage once the unfold has settled.
+		await inMotion(page);
+		await chooseMotion(page, 'off');
+		await atRest(page, 2_000);
+		expect(await picture(page)).toEqual(still);
+	});
+
+	test('reversing an unfold that began in motion comes back to the still picture, with focus kept', async ({
+		page,
+	}) => {
+		await open(page, 'heat-pump', 'svg');
+		const still = await picture(page);
+		await chooseMotion(page, 'on');
+		await inMotion(page);
+		await classLink(page, 'heat-pump/brine-to-water').click();
+		await page.waitForTimeout(260);
+		await page.goBack();
+		await settled(page, 'heat-pump');
+		await classLink(page, 'heat-pump/water-to-water').click();
+		await page.keyboard.press('Escape');
+		await settled(page, 'heat-pump');
+		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump$`));
+		await chooseMotion(page, 'off');
+		await atRest(page, 2_000);
+		expect(await picture(page)).toEqual(still);
+	});
+
+	test('the class a reader points at or focuses shows what it does; the links themselves never move', async ({
+		page,
+	}) => {
+		await open(page, 'heat-pump', 'svg', 'on');
+		const link = classLink(page, 'heat-pump/water-to-water');
+		const box = await link.boundingBox();
+		await link.hover();
+		await expect(stage(page)).toHaveAttribute('data-beats', /heat-pump\/water-to-water/, { timeout: 3_000 });
+		expect(await link.boundingBox()).toEqual(box);
+		await page.mouse.move(2, 2);
+		await expect(stage(page)).not.toHaveAttribute('data-beats', /heat-pump\/water-to-water/, { timeout: 3_000 });
+		// From the keyboard.
+		await page.keyboard.press('Tab');
+		await classLink(page, 'heat-pump/air-to-water').focus();
+		await expect(stage(page)).toHaveAttribute('data-beats', /heat-pump\/air-to-water/, { timeout: 3_000 });
+		await page.keyboard.press('Enter');
+		await settled(page, 'heat-pump/air-to-water');
+	});
+
+	test('motion in SVG never loads the 3D engine', async ({ page }) => {
+		await open(page, 'heat-pump', 'svg', 'on');
+		await inMotion(page);
+		await atRest(page);
+		await expect(stage(page).locator('canvas')).toHaveCount(0);
+		expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
+	});
+
+	test('a lost WebGL context hands motion over to SVG and takes it back', async ({ page }) => {
+		await open(page, 'heat-pump', '3d', 'on');
+		await inMotion(page);
+		const lose = (restore: boolean) =>
+			page.evaluate((back) => {
+				const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="product-stage"] canvas');
+				const kept = window as unknown as { loseContext?: WEBGL_lose_context | null };
+				kept.loseContext ??= canvas?.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+				if (back) kept.loseContext?.restoreContext();
+				else kept.loseContext?.loseContext();
+			}, restore);
+		await lose(false);
+		await expect(stage(page)).toHaveAttribute('data-backend', 'svg');
+		await atRest(page);
+		await inMotion(page);
+		expect(await redraws(page, 600)).toBeGreaterThan(5);
+		await lose(true);
+		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
+		await atRest(page);
+		await inMotion(page);
+	});
+
+	test('small glyphs stand still: the trail, and classes drawn compact on a narrow screen', async ({ page }) => {
+		await page.setViewportSize({ width: 280, height: 800 });
+		await open(page, 'heat-pump/air-to-water', 'svg', 'on');
+		await expect(stage(page)).toHaveAttribute('data-motion', 'on');
+		await page.waitForTimeout(1_500);
+		expect(await redraws(page, 6_000)).toBe(0);
+		expect(await beats(page)).toEqual([]);
+	});
+
+	test('on a phone a tap navigates while glyphs move, and the page never scrolls sideways', async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+		const page = await context.newPage();
+		const errors: string[] = [];
+		page.on('pageerror', (error) => errors.push(String(error)));
+		await open(page, 'heat-pump', 'svg', 'on');
+		await inMotion(page);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		await classLink(page, 'heat-pump/air-to-water').tap();
+		await settled(page, 'heat-pump/air-to-water');
+		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump/air-to-water$`));
+		expect(errors).toEqual([]);
+		await context.close();
+	});
+
+	test('without scripts the glyphs are still and the direction marks are in the document', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(`${BASE}/heat-pump`);
+		expect(await page.locator('svg path[data-feature$="heating-direction"]').count()).toBeGreaterThan(0);
+		expect(await page.locator('svg path[data-feature$="brine-circulation"]').count()).toBeGreaterThan(0);
+		await context.close();
+	});
+
+	test('thirty rounds of continuous motion leave memory and GPU buffers where they were', async ({ page }) => {
+		test.setTimeout(600_000);
+		await page.goto(`${BASE}/glyphs?motion=d&rate=60`);
+		await page
+			.getByRole('button', { name: /reject all/i })
+			.click({ timeout: 5_000 })
+			.catch(() => {});
+		await expect(page.getByTestId('webgl-status')).toHaveAttribute('data-status', 'drawing');
+		await page.getByTestId('motion-stages').scrollIntoViewIfNeeded();
+		const counts = page.getByTestId('motion-webgl-counts');
+		await expect(counts).not.toHaveAttribute('data-frames', '0');
+		const session: CDPSession = await page.context().newCDPSession(page);
+		const heap = async () => {
+			await session.send('HeapProfiler.collectGarbage');
+			return (await session.send('Runtime.getHeapUsage')).usedSize;
+		};
+		await page.waitForTimeout(8_000);
+		const [before, buffers, frames] = [
+			await heap(),
+			await counts.getAttribute('data-buffers'),
+			Number(await counts.getAttribute('data-frames')),
+		];
+		// Thirty turns of the fan at its stated 2.4 s.
+		await page.waitForTimeout(72_000);
+		const after = await heap();
+		const drawn = Number(await counts.getAttribute('data-frames')) - frames;
+		expect(drawn).toBeGreaterThan(200);
+		await expect(counts).toHaveAttribute('data-buffers', buffers ?? '');
+		expect(Number(await counts.getAttribute('data-draw-calls'))).toBeLessThanOrEqual(2);
+		test.info().annotations.push({
+			type: 'measured',
+			description: `JS heap after GC: ${(before / 1e6).toFixed(1)} MB before, ${(after / 1e6).toFixed(1)} MB after ${drawn} frames of continuous motion`,
+		});
+		expect(after - before).toBeLessThan(5_000_000);
+	});
+});
+
 test.describe('glyph laboratory', () => {
 	const LAB = `${BASE}/glyphs`;
 	const openLab = async (page: Page, query: string) => {
@@ -791,5 +1081,40 @@ test.describe('glyph laboratory', () => {
 		expect(await seeThrough()).toBeGreaterThan(0);
 		await openLab(page, '?class=heat-pump&transparency=none');
 		expect(await seeThrough()).toBe(0);
+	});
+	for (const query of ['?motion=d&moment=0.9', '?motion=d&moment=1.7&of=heat-pump/air-to-water&stage=dark']) {
+		test(`both backends draw the same moment of motion: ${query}`, async ({ page }) => {
+			await page.setViewportSize({ width: 1280, height: 900 });
+			await openLab(page, query);
+			const svg = await page.getByTestId('motion-svg').screenshot();
+			const webgl = await page.getByTestId('motion-webgl').screenshot();
+			expect(await differing(page, svg, webgl)).toBeLessThan(0.012);
+		});
+	}
+
+	test('a moment of motion is the same picture whenever it is asked for, and differs from rest', async ({ page }) => {
+		const paths = () =>
+			page
+				.getByTestId('motion-svg')
+				.locator('svg path')
+				.evaluateAll((all) => all.map((path) => `${path.getAttribute('d')} ${path.getAttribute('fill-opacity')}`));
+		await openLab(page, '?motion=d&moment=1.3');
+		const first = await paths();
+		await openLab(page, '?motion=a&moment=1.3');
+		const rest = await paths();
+		await openLab(page, '?motion=d&moment=1.3');
+		expect(await paths()).toEqual(first);
+		expect(first).not.toEqual(rest);
+	});
+
+	test('pause holds the picture, and motion goes on from rest when it is released', async ({ page }) => {
+		await openLab(page, '?motion=c&moment=0.5');
+		const pictures = () => page.getByTestId('motion-pictures').textContent().then(Number);
+		const held = await pictures();
+		await page.waitForTimeout(1_500);
+		expect(await pictures()).toBe(held);
+		await page.getByTestId('motion-section').getByRole('switch', { name: /pause/i }).click();
+		await expect(page.getByTestId('motion-stages')).toHaveAttribute('data-beats', /\S/);
+		await expect.poll(pictures).toBeGreaterThan(held + 10);
 	});
 });
