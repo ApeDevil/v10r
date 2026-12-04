@@ -602,6 +602,11 @@ afterNavigate(async (navigation) => {
 			width: var(--s-width, var(--n-width));
 			height: var(--s-height, var(--n-height));
 		}
+
+		/* Three ancestors leave some 45 px beside each glyph: a smaller name breaks once, not twice. */
+		.trail a {
+			font-size: var(--text-fluid-xs);
+		}
 	}
 
 	@media (min-width: 720px) {

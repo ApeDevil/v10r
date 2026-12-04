@@ -300,6 +300,14 @@
 	--text-fluid-4xl: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 }
 
+/* Floating controls sit over the page in the bottom-right corner at every width (the menu FAB
+   below md, the minimized assistant at any width). Whatever the browser brings into view (a control
+   taking focus, an anchor, scrollIntoView) comes to rest above the control row, never beneath
+   it: WCAG 2.4.11, focus not obscured. */
+html {
+	scroll-padding-bottom: var(--fab-reserve-bottom);
+}
+
 /* Dark mode */
 .dark {
 	--glyph-ground: var(--glyph-ground-night);

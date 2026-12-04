@@ -30,10 +30,14 @@ export type StageWidth = keyof typeof STAGE_COLUMNS;
 /** Picture units one single-unit glyph takes across, and the room under it for its label. */
 const COLUMN = 1.6;
 const LABEL_ROOM = 0.36;
-/** The ancestor band: its height, the scale of its glyphs, the distance between them. */
+/**
+ * The ancestor band: its height, the scale of its glyphs, the distance between them. On a slim
+ * stage an entry takes half the width: at the usual step a name had under 40 px beside its glyph
+ * and broke after every hyphen.
+ */
 const TRAIL_BAND = 0.72;
 const TRAIL_SCALE = 0.3;
-const TRAIL_STEP = 1.02;
+const TRAIL_STEP = { slim: COLUMN, narrow: 1.02, wide: 1.02 } as const;
 /**
  * How much larger than a single unit an arrangement of units is drawn. On a narrow stage it
  * takes one of the two columns like any other glyph: two arrangements side by side can be
@@ -132,7 +136,7 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 	};
 
 	// A trail longer than the stage is wide closes up rather than running off its edge.
-	const step = Math.min(TRAIL_STEP, across / Math.max(1, view.trail.length));
+	const step = Math.min(TRAIL_STEP[width], across / Math.max(1, view.trail.length));
 	view.trail.forEach((ancestor, index) => {
 		const x = -across / 2 + step / 2 + index * step;
 		stand(

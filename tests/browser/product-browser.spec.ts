@@ -609,6 +609,38 @@ test.describe('responsive layout', () => {
 			await settled(page, deepest.slice(0, deepest.lastIndexOf('/')));
 			expect(await fits(page)).toBe(true);
 		});
+
+	for (const width of [320, 430])
+		test(`at ${width} px a class taking focus comes to rest clear of the floating menu button`, async ({ page }) => {
+			// Short enough that the last row starts under the button.
+			await page.setViewportSize({ width, height: 560 });
+			await open(page, 'heat-pump/air-to-water', 'svg');
+			const menu = page.getByRole('button', { name: 'Open menu' });
+			await expect(menu).toBeVisible();
+			for (const child of childrenOf('heat-pump/air-to-water')) {
+				await classLink(page, child.id).focus();
+				const [link, button] = await Promise.all([classLink(page, child.id).boundingBox(), menu.boundingBox()]);
+				if (!link || !button) throw new Error('no box');
+				const overlaps =
+					link.x < button.x + button.width &&
+					link.x + link.width > button.x &&
+					link.y < button.y + button.height &&
+					link.y + link.height > button.y;
+				expect(overlaps, child.id).toBe(false);
+			}
+		});
+
+	test('on a screen narrower than any phone a trail name breaks at most once', async ({ page }) => {
+		await page.setViewportSize({ width: 280, height: 800 });
+		await open(page, 'heat-pump/air-to-water', 'svg');
+		const lines = await stage(page)
+			.locator('a[data-trail] span')
+			.evaluateAll((names) =>
+				names.map((name) => Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight))),
+			);
+		expect(lines.length).toBeGreaterThan(0);
+		for (const count of lines) expect(count).toBeLessThanOrEqual(2);
+	});
 });
 
 test.describe('small screens and slow devices', () => {
@@ -723,7 +755,7 @@ test.describe('glyph laboratory', () => {
 	});
 
 	test('the size ladder draws each size with the detail it gets, unless told otherwise', async ({ page }) => {
-		await openLab(page, '?variant=d');
+		await openLab(page, '');
 		const detail = () =>
 			page
 				.getByTestId('size-ladder')
@@ -735,37 +767,27 @@ test.describe('glyph laboratory', () => {
 		// 48 px is below the threshold; 72 px and up are not.
 		expect(bySize[0]).toBe(0);
 		for (const count of bySize.slice(1)) expect(count).toBeGreaterThan(0);
-		await openLab(page, '?variant=d&detail=compact');
+		await openLab(page, '?detail=compact');
 		expect((await detail()).every((count) => count === 0)).toBe(true);
-		await openLab(page, '?variant=d&detail=full');
+		await openLab(page, '?detail=full');
 		expect((await detail()).every((count) => count > 0)).toBe(true);
 	});
 
 	test('a link reproduces a look, and the defaults come back on request', async ({ page }) => {
-		await openLab(page, '?variant=b&wall=60&transparency=hybrid');
+		await openLab(page, '?wall=61&transparency=hybrid');
 		const sliders = page.getByTestId('look-sliders');
-		await expect(sliders).toContainText('60 %');
-		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?variant=b&transparency=hybrid&wall=60');
-		// Phase 2 geometry: its housing is a plain box, with no base under it.
-		const features = () =>
-			page
-				.getByTestId('specimen')
-				.first()
-				.locator('svg path')
-				.evaluateAll((paths) => [...new Set(paths.map((path) => path.getAttribute('data-feature')))]);
-		expect(await features()).not.toContain('base');
+		await expect(sliders).toContainText('61 %');
+		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?transparency=hybrid&wall=61');
 		await page.getByRole('button', { name: 'Restore defaults' }).click();
-		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?variant=d');
-		expect(await features()).toContain('base');
+		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?');
+		await expect(sliders).not.toContainText('61 %');
 	});
 
-	test('the four directions are drawn from the two families, and only two of them recede', async ({ page }) => {
+	test('context recedes in the standard look and stays solid when transparency is off', async ({ page }) => {
+		const seeThrough = () => page.getByTestId('stage-svg').locator('svg path[fill-opacity]').count();
 		await openLab(page, '?class=heat-pump');
-		const seeThrough = (direction: string) =>
-			page.locator(`[data-direction="${direction}"] svg path[fill-opacity]`).count();
-		expect(await seeThrough('a')).toBe(0);
-		expect(await seeThrough('c')).toBe(0);
-		expect(await seeThrough('b')).toBeGreaterThan(0);
-		expect(await seeThrough('d')).toBeGreaterThan(0);
+		expect(await seeThrough()).toBeGreaterThan(0);
+		await openLab(page, '?class=heat-pump&transparency=none');
+		expect(await seeThrough()).toBe(0);
 	});
 });

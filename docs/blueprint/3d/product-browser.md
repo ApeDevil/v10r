@@ -5,7 +5,7 @@ a heat pump, then a heat pump that takes its heat from air, then one whose refri
 outdoors. Each picture is a **glyph**: plain data, drawn identically as server-rendered SVG
 and as WebGL, and able to unfold into the glyphs of its child classes.
 
-**Status: Phase 3.1 of 4 (consolidation).** Built: the glyph kernel, a heat pump glyph family, the product
+**Status: finalized for integration; the look is Functional Glyph Visual Standard v1.0.** Built: the glyph kernel, a heat pump glyph family, the product
 browser at `/showcases/3d/product-browser` (one address per class, unfolding and collapsing on
 one stage) and the glyph laboratory at `/showcases/3d/product-browser/glyphs`. Phase 3 gave
 the glyphs a visual language: what a feature is to its glyph (`relevance`) is stated apart
@@ -13,7 +13,12 @@ from how that looks (a **look**), technology is solid and its surroundings see-t
 housings are no longer plain boxes. Phase 3.1 settled that direction and made it hold
 together: a connection that crosses a wall or enters the ground is one continuous line, a
 glyph's detail follows the size it is drawn at, parts that two glyphs share never shrink and
-regrow during an unfold, and the context keeps its place on a dark surface. Not built: anything beyond class navigation (products,
+regrow during an unfold, and the context keeps its place on a dark surface. That look was
+accepted on 2026-12-04 as **Functional Glyph Visual Standard v1.0**: the table under
+[Relevance and the look](#relevance-and-the-look), the day and night context tones, and detail
+by size. Its values change only when a check on a physical device shows a concrete problem.
+The Phase 2 family and the comparison of four directions that led here were removed from the
+code; they are in the history at `d9aa5f0` and in the review screenshots. Not built: anything beyond class navigation (products,
 comparison, search). Nothing here is a pattern record yet.
 
 > The technology is the subject. The environment is its context.
@@ -211,7 +216,7 @@ percents, and both backends draw exactly those, so they cannot disagree.
 | `context`: wall | 32 % | 12 % | 60 % |
 
 `GLYPH_LOOK` is that table and what the browser draws. `UNIFORM_LOOK` draws everything solid
-and equally shaded: the Phase 2 picture, kept so the two can be compared. Natural colours are
+and equally shaded: what the laboratory's transparency control set to `none` shows. Natural colours are
 kept (earth stays earth, water stays blue); they are light, not grey. The laboratory exposes
 every one of these values as a slider.
 
@@ -300,6 +305,25 @@ stretches, before, inside and after, so each has an exact place in the paint ord
 - **Identity.** The stretch belongs to the glyph that knows about the wall (a system's
   `wall-crossing` feature) or to the pipe itself (a source pipe's `entry` solid), under stable
   ids. It is `function`, like the connection it is part of.
+
+**What the check is, exactly.** Containment is judged on axis-aligned bounds: the stretch's
+bounding box must lie within the bounding box of one solid of the named feature. For a box
+holder that is exact, and every holder in use (wall, ground) is a box. For a round or
+prismatic holder it is generous: a small solid in the corner of a cylinder's bounds would be
+accepted although it is outside the cylinder. That is a stated limit, not an oversight; exact
+solid containment would cost a geometric kernel this vocabulary does not need. A family that
+wants a round holder should first ask whether the stretch can be authored against a box.
+
+**Invariants** (`glyph-validation.test.ts`, `heat-pump-glyphs.test.ts`):
+
+- The reference names a feature of the same glyph. Inside a member it travels with the
+  member (`<member id>/<feature id>`), so a composed system needs no restating.
+- It does not reach across members: a wall in one member holds nothing of another. A system
+  that needs a crossing states it itself, as the heat pump systems do with `wall-crossing`.
+- It is inherited with its holder. A specialization that drops the holder (`without`) while
+  keeping the stretch fails with `not-inside`.
+- Any intersection not covered by a valid statement is still `solids-intersect`.
+- A stretch is `function` and never `detail`: compact glyphs keep every crossing.
 
 The heat pump family uses it for water pipes, refrigerant lines and air ducts through the
 building wall and for source pipes entering the ground. `heat-pump-glyphs.test.ts` follows
@@ -569,7 +593,9 @@ id is the whole navigation state.
 | Solid triangles come before see-through ones, which are ordered back to front | `glyph-vertices.test.ts` |
 | What only one of two poses has fades where it lies; what both have stays solid; a prism reshapes, outline included | `glyph-transition.test.ts`, browser spec |
 | Every width poses every glyph identically, and every glyph has a square of its own on the stage; the stylesheet's widths and detail threshold are the code's | `class-stage.test.ts` |
-| A laboratory link reproduces its look; the default variant is the look the browser draws | `look-settings.test.ts` |
+| A laboratory link reproduces its look by stating what differs from the standard; the standard settings are the look the browser draws | `look-settings.test.ts` |
+| A solid shares volume only with a solid of the feature it states `inside` and lies within; the reference holds inside a member and through specialization, never across members; a specialization that drops the holder fails | `glyph-validation.test.ts` |
+| Compact detail never leaves out a functional solid or a crossing | `heat-pump-glyphs.test.ts` |
 | Every class has a view; every view's controls lie inside the stage and overlap no other; every solid lies inside the stated picture box; the unfolded class is the same item in both layouts | `class-view.test.ts`, `class-stage.test.ts` |
 | A slice of definitions draws its glyphs exactly as the whole library does | `glyph-pose.test.ts` |
 | Addresses, history, interruption, keyboard, fallbacks, context loss, idle rendering and memory behave as stated above | `tests/browser/product-browser.spec.ts` |
@@ -619,7 +645,7 @@ chamfered housing is 28 triangles against a box's 12; a prism arrow head is 8. P
 are square plates, not cylinders: round collars put `monobloc-with-indoor-unit` at 4,535 B of
 SVG, over the budget, for a difference nobody would see at glyph size.
 
-Phase 2, for comparison (the frozen family the laboratory draws as directions A and B):
+Phase 2, for comparison (measured before that family was removed):
 `heat-pump` 4 solids / 144 triangles / 703 B SVG; `air-source` 16 / 384 / 1,540 B;
 `monobloc-with-indoor-unit` 29 / 732 / 2,773 B; `split-system` 31 / 564 / 2,350 B.
 
@@ -666,6 +692,52 @@ of this page downloads is the 206.5 KB line, 38 KB under the median route, and o
 browser and the laboratory (the kernel is one shared chunk), an import that pulls a component
 the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
 lazy 3D chunks (they are not in the page's preload list).
+
+### Production build, final (Visual Standard v1.0, comparison code removed)
+
+Measured on 2026-12-04 with Bun 1.4.5, to the byte, against the reviewed Phase 3.1 commit
+`d9aa5f0` built the same way. `route_js_kb` counts a route's scripts and the stylesheets
+they carry, baseline included.
+
+| Ratchet | `d9aa5f0` | Final | Ceiling |
+|---|---|---|---|
+| `route_js_kb` | 529.973 | 529.996 | 530 |
+| `baseline_js_kb` | 98.884 | 98.907 | 99 |
+| `median_route_js_kb` | 244.538 | 244.562 | 245 |
+| `total_client_js_kb` | 2,613.351 | 2,612.195 | 2,690 |
+| `doc_html_kb` | 3.878 | 3.877 | 5 |
+
+- **The heaviest route is `/showcases/desk`**, not this showcase. Then `/showcases/3d/compose`
+  (513.2 KB) and `/showcases/3d/mcp` (505.0 KB). The laboratory is 271.0 KB and a browser
+  address 247.5 KB by the same count.
+- **What the removal saved.** The laboratory's page script went from 13,442 to 12,239 B
+  (1,203 B: the direction comparison and variant controls). Its page data lost the Phase 2
+  definitions (2.5 KB gzip when measured in Phase 2). Shared chunks did not change by a byte:
+  the Phase 2 family was server data and never client code, so deleting it freed nothing for
+  any other route.
+- **What grew.** The root layout's chunk grew by 23 B: one shell rule, the scroll clearance
+  for floating controls. That is the whole movement of `baseline_js_kb` and of the heaviest
+  route, which now has 4 B of headroom.
+- **Headroom.** There is none worth the name on `route_js_kb`. This showcase cannot give any
+  back: nothing of it is in the Desk showcase's graph except the root layout. The localized
+  opportunities are in that route itself (its editor and spreadsheet chunks), which is planned
+  to be rebuilt; it was left alone here.
+
+| | Raw | Gzip |
+|---|---|---|
+| Browser document, entry | 41.7 KB | 8.4 KB |
+| Browser document, `heat-pump` (four kinds) | 111.9 KB | 15.3 KB |
+| Browser document, `air-to-water` (four arrangements) | 136.6 KB | 18.1 KB |
+| Browser document, deepest class | 113.8 KB | 15.2 KB |
+| Browser page data, entry / `heat-pump` / `air-to-water` / deepest | 2.4 / 12.1 / 17.4 / 12.0 KB | 1.2 / 3.8 / 5.3 / 4.0 KB |
+| Laboratory document | 590.1 KB | 44.6 KB |
+| Laboratory page data | 34.7 KB | 9.5 KB |
+| Largest SVG (`monobloc-with-indoor-unit`) | | 3,712 B of 4,096 |
+| Scripts a visitor of `air-to-water` receives, SVG | | 219.8 KB in 113 files |
+| The same with 3D on | | 398.6 KB in 117 files |
+
+The optional 3D runtime therefore costs 178.8 KB gzip in four files, requested only when 3D
+is in effect. The two script totals are what the browser received, recompressed at gzip 9.
 
 ### Production build, Phase 3.1 (consolidation)
 
@@ -863,17 +935,18 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
   nothing to continue, so it fades in where it stands.
 - The look's values were chosen by eye on a build machine's screenshots. Whether the wall at
   32 % still reads on a phone in daylight is for the real-device run.
-- `phase-2-heat-pump-glyphs.ts` is a frozen copy kept for comparison. It should be deleted
-  when the visual standard is settled.
+- Containment (`inside`) is judged on bounds, which is exact only while holders are boxes.
 - The laboratory renders every glyph several times, so its document is far heavier than a
   browser page. It is a development tool.
 
 ## Testing on a real device
 
-Not run in the cloud; needed before final acceptance. Fifteen minutes per device, on a phone
-and a tablet, in the default browser, against a deployed build. Steps 12 to 18 are about
-the visual language, and steps 19 to 22 were added in Phase 3.1; do those once indoors and
-once in daylight. Nothing in this repository's test results stands in for this run: software
+Not run in the cloud; needed before final acceptance. Twenty minutes per device, on one
+Android phone (Chrome) and one iPhone (Safari), against a production build of the candidate:
+the branch served from the development machine and opened over the local network, or the
+deployed site once integration is authorized. Steps 1 to 11 are behaviour, 12 to 22 the
+visual standard (do those once indoors and once in daylight), 23 and 24 the app shell on a
+phone. Nothing in this repository's test results stands in for this run: software
 WebGL and browser emulation are not a device.
 
 1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
@@ -926,7 +999,17 @@ WebGL and browser emulation are not a device.
 22. In the dark theme, on Heat Pump: the ground under Brine-to-Water must read as soil and
     the water under Water-to-Water as water, not as dark slabs.
 
-Record device, OS, browser, lighting, and for each step pass or what was seen.
+23. On Air-to-Water, scroll until the last row is at the bottom of the screen. The round menu
+    button may lie over it while you scroll; one more small scroll must clear every name and
+    every class. With an external keyboard or a screen reader, move through the classes: the
+    one in focus must never stay under the button.
+24. Open the deepest class (Air-to-Water, Split, Indoor Unit and Outdoor Unit). All three
+    trail entries must fit the width, be easy to hit, and no name may break into more than
+    two lines.
+
+Record device, OS, browser, lighting, and for each step pass or what was seen. A step that
+fails on the visual standard is recorded with the laboratory link from step 18; that link is
+the proposed correction.
 
 ## Sources
 

@@ -115,4 +115,54 @@ describe('a solid stated to lie inside a feature', () => {
 	it('fails when the feature it names is not there', () => {
 		expect(codes([through(crossing(0.1, 'floor'))])).toEqual(['not-inside', 'solids-intersect']);
 	});
+
+	it('stays valid inside a member: the reference travels with the member it belongs to', () => {
+		const section = { ...through(crossing(0.1, 'wall')), id: 'section' };
+		const system: GlyphDefinition = {
+			id: 'system',
+			level: 'G3',
+			intent: 'two sections side by side',
+			features: [],
+			members: [
+				{ id: 'left', glyph: 'section', at: [0, 0, -0.25], scale: 0.5 },
+				{ id: 'right', glyph: 'section', at: [0, 0, 0.25], scale: 0.5 },
+			],
+		};
+		expect(validateGlyphs([section, system])).toEqual([]);
+	});
+
+	it('does not reach across members: a wall in one member holds nothing of another', () => {
+		const walled: GlyphDefinition = { ...sound, id: 'walled', features: [wall] };
+		const piped: GlyphDefinition = { ...sound, id: 'piped', features: [crossing(0.1, 'wall')] };
+		const system: GlyphDefinition = {
+			id: 'system',
+			level: 'G3',
+			intent: 'a pipe placed in the wall of another member',
+			features: [],
+			members: [
+				{ id: 'building', glyph: 'walled', at: [0, 0, 0] },
+				{ id: 'line', glyph: 'piped', at: [0, 0, 0] },
+			],
+		};
+		expect(codes([walled, piped, system])).toContain('solids-intersect');
+		expect(codes([walled, piped, system])).toContain('not-inside');
+	});
+
+	it('is inherited with what holds it, and fails in a specialization that drops the holder', () => {
+		const base = { ...through(crossing(0.1, 'wall')), id: 'base' };
+		const kept: GlyphDefinition = { id: 'kept', level: 'G1', intent: 'the same, specialised', from: 'base', features: [] };
+		const dropped: GlyphDefinition = { ...kept, id: 'dropped', without: ['wall'] };
+		expect(validateGlyphs([base, kept])).toEqual([]);
+		expect(codes([base, dropped])).toEqual(['not-inside']);
+	});
+
+	it('judges containment by bounds: exact for a box, generous for a round holder', () => {
+		// The corner of a cylinder's bounds is outside the cylinder. A small solid there is accepted,
+		// which is the stated limit of the check: every holder in use is a box.
+		const drum = feature('drum', 'drum', [cylinder('body', 'y', 0.4, 0.4, [0, 0, 0], 'casing')]);
+		const corner = feature('pipe', 'pipe', [
+			{ ...box('stub', [0.04, 0.04, 0.04], [0.17, 0, 0.17], 'heating-flow'), inside: 'drum' },
+		]);
+		expect(validateGlyphs([{ ...sound, features: [drum, corner] }])).toEqual([]);
+	});
 });

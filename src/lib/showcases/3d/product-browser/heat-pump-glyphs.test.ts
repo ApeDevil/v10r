@@ -2,6 +2,7 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { GLYPH_TRANSFER_BUDGET } from '#lib/glyphs/glyph-budget.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
+import { atDetail } from '#lib/glyphs/glyph-detail.ts';
 import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphLayout, glyphCorrespondence, layoutFrame, type UnfoldStages } from '#lib/glyphs/glyph-transition.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
@@ -105,6 +106,16 @@ describe('connections that cross the wall or enter the ground', () => {
 	it.each(['ground-source', 'groundwater-source'])('%s: the source pipes do not stop at the ground', (glyph) => {
 		const entries = poseOf(library, glyph).solids.filter((solid) => solid.inside === 'ground');
 		expect(entries.map((solid) => solid.key).sort()).toEqual(['source-return/entry', 'source-supply/entry']);
+	});
+
+	it('never leaves out a functional solid or a crossing when a glyph is drawn compact', () => {
+		for (const definition of HEAT_PUMP_GLYPHS) {
+			const full = poseOf(library, definition.id);
+			const compact = new Set(atDetail(full, 'compact').solids.map((solid) => solid.key));
+			for (const solid of full.solids)
+				if (solid.inside || solid.relevance === 'function')
+					expect(compact.has(solid.key), `${definition.id} ${solid.key}`).toBe(true);
+		}
 	});
 
 	it('keeps a crossing as relevant as the connection it belongs to', () => {

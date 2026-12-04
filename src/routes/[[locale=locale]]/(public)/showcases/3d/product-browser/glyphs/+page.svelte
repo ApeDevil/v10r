@@ -15,15 +15,12 @@ import * as m from '#lib/paraglide/messages.js';
 import { childClasses, type DepictionStatus } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import {
 	CONTRAST_LIMIT,
-	DEFAULT_VARIANT,
 	DETAIL_CHOICES,
 	type DetailChoice,
-	type GlyphFamily,
-	LOOK_VARIANTS,
 	type LookSettings,
-	type LookVariant,
 	lookOf,
 	queryOf,
+	STANDARD_SETTINGS,
 	settingsFromQuery,
 	TRANSPARENCIES,
 	type Transparency,
@@ -34,29 +31,20 @@ let { data } = $props();
 
 // The sheet's glyphs and classes do not change while it is open: read once, on purpose.
 // svelte-ignore state_referenced_locally
-const { glyphs, baseline, classes } = data;
+const { glyphs, classes } = data;
 const asked = page.url.searchParams;
-const libraries = { 'phase-2': glyphLibrary(baseline), refined: glyphLibrary(glyphs) };
+const library = glyphLibrary(glyphs);
 
 // ── The look under review ────────────────────────────────────────────────────────────────────
 
-// `?variant=…&wall=…` opens the sheet on one look, so what a reviewer saw can be shown again.
+// `?wall=…&detail=…` opens the sheet on one look, so what a reviewer saw can be shown again.
 const opened = settingsFromQuery(asked);
-let variant = $state<LookVariant>(opened.variant);
-let settings = $state<LookSettings>({ ...opened.settings });
+let settings = $state<LookSettings>({ ...opened });
 const look = $derived(lookOf(settings));
-const library = $derived(libraries[settings.family]);
-const link = $derived(`?${queryOf(variant, settings)}`);
+const link = $derived(`?${queryOf(settings)}`);
 
-function choose(next: LookVariant) {
-	variant = next;
-	settings = { ...LOOK_VARIANTS[next] };
-}
-
-/** Every glyph of a family, posed once per family. */
-const posed = (family: GlyphFamily) =>
-	new Map<string, GlyphPose>([...libraries[family].keys()].map((id) => [id, poseOf(libraries[family], id)]));
-const poses = $derived(posed(settings.family));
+/** Every glyph of the family, posed once. */
+const poses = new Map<string, GlyphPose>([...library.keys()].map((id) => [id, poseOf(library, id)]));
 /**
  * A glyph as it is drawn `side` CSS pixels across: with the detail that size gets, unless the
  * sheet is told to draw everything compact or everything in full.
@@ -66,12 +54,6 @@ const poseOfGlyph = (id: string, side: number): GlyphPose =>
 /** The stages of this sheet are large: a glyph on them is far above the size where detail is left out. */
 const STAGE_SIDE = 240;
 
-const VARIANT_LABEL: Record<LookVariant, () => string> = {
-	a: m.showcase_3d_product_browser_variant_a,
-	b: m.showcase_3d_product_browser_variant_b,
-	c: m.showcase_3d_product_browser_variant_c,
-	d: m.showcase_3d_product_browser_variant_d,
-};
 const DETAIL_LABEL: Record<DetailChoice, () => string> = {
 	auto: m.showcase_3d_product_browser_detail_auto,
 	full: m.showcase_3d_product_browser_detail_full,
@@ -166,39 +148,6 @@ const family = $derived.by(() => {
 	return { parent, children, before, after, viewBox, aspect: width / STAGE_HEIGHT };
 });
 
-/** The same children in each of the four directions, settled: what the variants are compared on. */
-const directions = $derived(
-	(Object.keys(LOOK_VARIANTS) as LookVariant[]).map((key) => {
-		const preset = LOOK_VARIANTS[key];
-		const drawn = posed(preset.family);
-		return {
-			key,
-			look: lookOf(preset),
-			pose: layoutFrame(
-				{
-					items: family.children.map((child, index) => ({
-						key: child.id,
-						pose: drawn.get(child.glyph) ?? { solids: [] },
-						slot: { origin: pictureOffset((index - (family.children.length - 1) / 2) * SLOT, 0), scale: 1 },
-					})),
-				},
-				{ items: [] },
-				0,
-			),
-		};
-	}),
-);
-const DIRECTIONS_HEIGHT = 1.5;
-const directionsViewBox = $derived(
-	[
-		(-Math.max(family.children.length, 2) * SLOT) / 2,
-		-DIRECTIONS_HEIGHT / 2,
-		Math.max(family.children.length, 2) * SLOT,
-		DIRECTIONS_HEIGHT,
-	]
-		.map((value) => Math.round(value * SVG_UNITS))
-		.join(' '),
-);
 const frame = $derived(layoutFrame(family.before, family.after, progress[0] / 100));
 // A structural transition runs in the fixed view: turning would show the depth layers it uses.
 const structural = $derived(progress[0] > 0 && progress[0] < 100);
@@ -285,14 +234,6 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 		<p class="lede">{m.showcase_3d_product_browser_look_description()}</p>
 
 		<div class="controls">
-			<div class="control" role="group" aria-labelledby="variant-label">
-				<span id="variant-label">{m.showcase_3d_product_browser_variant_label()}</span>
-				<ToggleGroup
-					bind:value={() => variant, (value) => choose(value in LOOK_VARIANTS ? (value as LookVariant) : variant)}
-					size="sm"
-					items={(Object.keys(LOOK_VARIANTS) as LookVariant[]).map((key) => ({ value: key, label: VARIANT_LABEL[key]() }))}
-				/>
-			</div>
 			<div class="control" role="group" aria-labelledby="transparency-label">
 				<span id="transparency-label">{m.showcase_3d_product_browser_transparency_label()}</span>
 				<ToggleGroup
@@ -345,7 +286,7 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 		</div>
 
 		<div class="controls">
-			<Button variant="secondary" size="sm" onclick={() => choose(DEFAULT_VARIANT)}>
+			<Button variant="secondary" size="sm" onclick={() => (settings = { ...STANDARD_SETTINGS })}>
 				{m.showcase_3d_product_browser_look_reset()}
 			</Button>
 			<a class="settings-link" href={link} data-testid="look-link">{m.showcase_3d_product_browser_look_link()}</a>
@@ -426,23 +367,6 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 					<Slider bind:value={turnDegrees} min={-45} max={45} disabled={structural} label={m.showcase_3d_product_browser_turn_label()} />
 				</div>
 			</figure>
-		</div>
-	</section>
-
-	<section class="section" aria-labelledby="directions-title">
-		<h2 id="directions-title">{m.showcase_3d_product_browser_directions_title()}</h2>
-		<p class="lede">{m.showcase_3d_product_browser_directions_description()}</p>
-		<div class="directions" class:grayscale data-testid="directions">
-			{#each directions as direction (direction.key)}
-				<figure class="stage-figure">
-					<figcaption><strong>{VARIANT_LABEL[direction.key]()}</strong></figcaption>
-					<div class="stage-scroll">
-						<div class="stage" data-stage={stage} data-direction={direction.key}>
-							<GlyphSvg pose={direction.pose} viewBox={directionsViewBox} look={direction.look} />
-						</div>
-					</div>
-				</figure>
-			{/each}
 		</div>
 	</section>
 
@@ -644,12 +568,6 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 	.settings-link {
 		color: var(--color-primary);
 		font-size: var(--text-fluid-sm);
-	}
-
-	.directions {
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-4);
 	}
 
 	/* Meaning must survive without hue: the same pictures, colour removed. */

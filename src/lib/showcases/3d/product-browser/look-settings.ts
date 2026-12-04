@@ -1,12 +1,8 @@
 /**
  * What the glyph laboratory lets a reviewer vary about the visual language, as plain numbers
  * that fit in a link: a look under review is reproduced by its address, not by a description.
- * The four variants are the directions the laboratory compares.
  */
 import { GLYPH_LOOK, type GlyphLook, type RelevanceLook, UNIFORM_LOOK } from '#lib/glyphs/glyph-look.ts';
-
-export const GLYPH_FAMILIES = ['phase-2', 'refined'] as const;
-export type GlyphFamily = (typeof GLYPH_FAMILIES)[number];
 
 /**
  * How "less present" is drawn. `simulated` pales a face towards the surface behind and keeps it
@@ -21,7 +17,6 @@ export type DetailChoice = (typeof DETAIL_CHOICES)[number];
 
 /** Every number is a whole percent. */
 export interface LookSettings {
-	family: GlyphFamily;
 	transparency: Transparency;
 	ground: number;
 	floor: number;
@@ -38,8 +33,8 @@ export interface LookSettings {
 
 const percent = (value: number | undefined, fallback: number) => Math.round((value ?? fallback) * 100);
 
-const STANDARD: LookSettings = {
-	family: 'refined',
+/** The standard look as settings: what the sheet opens on, and what a link states its differences from. */
+export const STANDARD_SETTINGS: LookSettings = {
 	transparency: 'true',
 	ground: percent(GLYPH_LOOK.contextTones.ground?.opacity, 1),
 	floor: percent(GLYPH_LOOK.contextTones.floor?.opacity, 1),
@@ -51,16 +46,6 @@ const STANDARD: LookSettings = {
 	emphasis: percent(GLYPH_LOOK.relevance.subject.wash, 0),
 	detail: 'auto',
 };
-
-/** The four directions under review. `d` is the standard look on the refined family. */
-export const LOOK_VARIANTS = {
-	a: { ...STANDARD, family: 'phase-2', transparency: 'none' },
-	b: { ...STANDARD, family: 'phase-2' },
-	c: { ...STANDARD, transparency: 'none' },
-	d: STANDARD,
-} as const satisfies Record<string, LookSettings>;
-export type LookVariant = keyof typeof LOOK_VARIANTS;
-export const DEFAULT_VARIANT: LookVariant = 'd';
 
 const NUMBERS = [
 	'ground',
@@ -108,14 +93,9 @@ export function lookOf(settings: LookSettings): GlyphLook {
 	};
 }
 
-/** The variant a link names, with whatever the link changes about it. Unknown values are ignored. */
-export function settingsFromQuery(query: Pick<URLSearchParams, 'get' | 'has'>): {
-	variant: LookVariant;
-	settings: LookSettings;
-} {
-	const named = query.get('variant') ?? '';
-	const variant = named in LOOK_VARIANTS ? (named as LookVariant) : DEFAULT_VARIANT;
-	const settings: LookSettings = { ...LOOK_VARIANTS[variant] };
+/** The standard look with whatever a link changes about it. Unknown values are ignored. */
+export function settingsFromQuery(query: Pick<URLSearchParams, 'get'>): LookSettings {
+	const settings: LookSettings = { ...STANDARD_SETTINGS };
 	const transparency = query.get('transparency');
 	if (TRANSPARENCIES.includes(transparency as Transparency)) settings.transparency = transparency as Transparency;
 	for (const key of NUMBERS) {
@@ -125,13 +105,13 @@ export function settingsFromQuery(query: Pick<URLSearchParams, 'get' | 'has'>): 
 	}
 	const detail = query.get('detail');
 	if (DETAIL_CHOICES.includes(detail as DetailChoice)) settings.detail = detail as DetailChoice;
-	return { variant, settings };
+	return settings;
 }
 
-/** The shortest query that reproduces `settings`: the variant, then only what differs from it. */
-export function queryOf(variant: LookVariant, settings: LookSettings): URLSearchParams {
-	const query = new URLSearchParams({ variant });
-	const preset: LookSettings = LOOK_VARIANTS[variant];
+/** The shortest query that reproduces `settings`: only what differs from the standard look. */
+export function queryOf(settings: LookSettings): URLSearchParams {
+	const query = new URLSearchParams();
+	const preset = STANDARD_SETTINGS;
 	if (settings.transparency !== preset.transparency) query.set('transparency', settings.transparency);
 	for (const key of NUMBERS) if (settings[key] !== preset[key]) query.set(key, String(settings[key]));
 	if (settings.detail !== preset.detail) query.set('detail', settings.detail);
