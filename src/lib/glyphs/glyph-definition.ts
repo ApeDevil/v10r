@@ -117,6 +117,33 @@ export interface PrismSolid extends SolidPlacement {
 export type GlyphSolid = BoxSolid | CylinderSolid | PrismSolid;
 export type GlyphShape = GlyphSolid['shape'];
 
+/** A direction along an axis: where a flow is heading. */
+export type FlowHeading = `${'+' | '-'}${GlyphAxis}`;
+
+/**
+ * How a feature moves when the technology it stands for is at work. It says what the feature
+ * does, never when it is shown doing it: a fan is a rotating part while it stands still on a
+ * small screen, off screen or with motion switched off. When and for how long is a policy
+ * (`motion-schedule.ts`); the arithmetic is `glyph-motion.ts`.
+ *
+ * A motion is stated once on the feature that has it and travels with that feature: a glyph that
+ * specialises another inherits it, restates the feature to change it, and drops it with the
+ * feature. `period` is the seconds one cycle takes at the feature's own pace.
+ *
+ * - `rotate`: the feature's solids turn about `axis` through `about`, counter-clockwise seen
+ *   from the axis's positive end. Its prisms and cylinders must lie along that axis, so a turned
+ *   solid is still an axis-aligned solid. `fold` is how many times the picture repeats in a turn.
+ * - `flow`: the feature's solids travel `travel` along a heading, fade out, and arrive again from
+ *   behind. With several headings the solids are shared out among them in order, in equal
+ *   shares, and the shares take turns: that is what reads as a stream and as a circulation.
+ * - `pulse`: the feature dims by `depth` (0–1) and comes back.
+ */
+export type FeatureMotion =
+	| { kind: 'rotate'; axis: GlyphAxis; about: Vec3; period: number; fold?: number }
+	| { kind: 'flow'; along: readonly FlowHeading[]; travel: number; period: number }
+	| { kind: 'pulse'; depth: number; period: number };
+export type MotionKind = FeatureMotion['kind'];
+
 /** One meaningful technical element: what a reader would name when describing the glyph. */
 export interface GlyphFeature {
 	/** Unique inside its glyph; inherited features keep theirs. */
@@ -137,6 +164,8 @@ export interface GlyphFeature {
 	 * the glyph still says the same thing without it. One definition, two amounts of detail.
 	 */
 	detail?: true;
+	/** What the feature does when the technology is at work; a feature without one stands still. */
+	motion?: FeatureMotion;
 }
 
 /** Another glyph placed inside this one's cell. Its features arrive as `<member id>/<feature id>`. */
@@ -238,13 +267,13 @@ export const feature = (
 	id: string,
 	role: string,
 	solids: readonly GlyphSolid[],
-	stated: Pick<GlyphFeature, 'relevance' | 'detail'> = {},
+	stated: Pick<GlyphFeature, 'relevance' | 'detail' | 'motion'> = {},
 ): GlyphFeature => ({ id, role, solids, ...stated });
 
 /** Authoring shorthand for a feature that is a functional indicator, not a physical part. */
-export const indicator = (id: string, role: string, solids: readonly GlyphSolid[]): GlyphFeature => ({
-	id,
-	role,
-	solids,
-	indicator: true,
-});
+export const indicator = (
+	id: string,
+	role: string,
+	solids: readonly GlyphSolid[],
+	stated: Pick<GlyphFeature, 'relevance' | 'detail' | 'motion'> = {},
+): GlyphFeature => ({ id, role, solids, indicator: true, ...stated });

@@ -8,6 +8,7 @@
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import {
+	type FeatureMotion,
 	type GlyphAxis,
 	type GlyphDefinition,
 	type GlyphFeature,
@@ -61,10 +62,25 @@ export interface PoseSolid {
 	presence?: number;
 	/** Mid-transition only: the tone and relevance this solid is leaving, and how much of them is left (0–1). */
 	leaving?: { tone: GlyphTone; relevance: GlyphRelevance; share: number };
+	/**
+	 * In ambient motion only: the glyph this solid belongs to is turned by `angle` (radians) about
+	 * the vertical through `about` (x, z). The solid itself stays where and as it is, so every rule
+	 * that reasons about axis-aligned solids still holds; the faces are turned (`glyph-faces.ts`).
+	 */
+	yaw?: { about: readonly [number, number]; angle: number };
+}
+
+/** A feature's motion where the pose puts it: its pivot and travel placed and scaled with its solids. */
+export interface PoseMotion {
+	/** The feature, as `PoseSolid.feature` spells it. */
+	feature: string;
+	motion: FeatureMotion;
 }
 
 export interface GlyphPose {
 	solids: readonly PoseSolid[];
+	/** What the pose's features do when at work. A pose at rest carries them; nothing has moved yet. */
+	motions?: readonly PoseMotion[];
 }
 
 /** Specialisation deeper than this is a mistake long before it is a need. */
@@ -123,6 +139,17 @@ const place = (at: Vec3, origin: Vec3, scale: number): Vec3 => [
 	at[2] * scale + origin[2],
 ];
 
+/** A motion moved and scaled with the solids it belongs to. */
+const placeMotion = (motion: FeatureMotion, origin: Vec3, scale: number): FeatureMotion =>
+	motion.kind === 'rotate'
+		? { ...motion, about: place(motion.about, origin, scale) }
+		: motion.kind === 'flow'
+			? { ...motion, travel: motion.travel * scale }
+			: motion;
+
+const withMotions = (solids: PoseSolid[], motions: PoseMotion[]): GlyphPose =>
+	motions.length > 0 ? { solids, motions } : { solids };
+
 /** The glyph's solids in its own cell, members flattened in. Throws on a member cycle. */
 export function poseOf(library: GlyphLibrary, id: string, within: readonly string[] = []): GlyphPose {
 	if (within.includes(id)) throw new Error(`Glyph "${id}" is a member of itself through ${within.join(' → ')}`);
@@ -143,9 +170,15 @@ export function poseOf(library: GlyphLibrary, id: string, within: readonly strin
 			...(solid.inside ? { inside: solid.inside } : {}),
 		})),
 	);
+	const motions: PoseMotion[] = glyph.features.flatMap((feature) =>
+		feature.motion ? [{ feature: feature.id, motion: feature.motion }] : [],
+	);
 	for (const member of glyph.members) {
 		const scale = member.scale ?? 1;
-		for (const solid of poseOf(library, member.glyph, [...within, id]).solids) {
+		const placed = poseOf(library, member.glyph, [...within, id]);
+		for (const { feature, motion } of placed.motions ?? [])
+			motions.push({ feature: `${member.id}/${feature}`, motion: placeMotion(motion, member.at, scale) });
+		for (const solid of placed.solids) {
 			solids.push({
 				...solid,
 				key: `${member.id}/${solid.key}`,
@@ -156,18 +189,27 @@ export function poseOf(library: GlyphLibrary, id: string, within: readonly strin
 			});
 		}
 	}
-	return { solids };
+	return withMotions(solids, motions);
 }
 
 /** A pose moved and scaled as a whole: how a stage puts several glyphs into one space. */
 export function placePose(pose: GlyphPose, origin: Vec3, scale = 1): GlyphPose {
-	return {
-		solids: pose.solids.map((solid) => ({
+	return withMotions(
+		pose.solids.map((solid) => ({
 			...solid,
 			extent: [solid.extent[0] * scale, solid.extent[1] * scale, solid.extent[2] * scale],
 			at: place(solid.at, origin, scale),
+			...(solid.yaw
+				? {
+						yaw: {
+							angle: solid.yaw.angle,
+							about: [solid.yaw.about[0] * scale + origin[0], solid.yaw.about[1] * scale + origin[2]] as const,
+						},
+					}
+				: {}),
 		})),
-	};
+		(pose.motions ?? []).map(({ feature, motion }) => ({ feature, motion: placeMotion(motion, origin, scale) })),
+	);
 }
 
 export interface PoseBounds {
