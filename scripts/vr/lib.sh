@@ -35,7 +35,7 @@ COMPOSE_SERVICE="${V10R_COMPOSE_SERVICE:-}"
 # tunable: VERCEL_TOKEN comes from the launching shell, never from a committed file.
 DEPLOY_MODE="${V10R_DEPLOY_MODE:-}"
 # Empty ⇒ `vr ship` promotes main itself (the train). `conversation` ⇒ main moves only when
-# Claude squashes a branch into it after ApeDevil says "ship it" in the conversation; `vr ship` then gates
+# Claude squashes a branch into it once ApeDevil and Claude agree it works; `vr ship` then gates
 # the feature branch and pushes that branch alone (docs/stack/ops/shipping.md). Read from
 # the committed .vrrc only — deliberately no V10R_* override, so no shell can switch the
 # rule off for one run.
@@ -193,6 +193,21 @@ git_provenance() {
 
 # Run the full gate (`bun run validate`) inside the current repo's container.
 run_validate() { container_run bun run validate; }
+
+# The deploy gate (`vr dp`). A repo that defines `validate:deploy` runs that; others run the
+# full `validate`. Why a separate script: `validate` also checks bookkeeping that is tied to
+# the environment that recorded it (v10r's evidence ledger stores each lane's runtime, so a
+# container on another Bun version fails the freshness check on a tree the ship gate already
+# passed; maki, 2026-12-03). The deploy gate re-runs the assertions; the ship gate keeps the books.
+run_deploy_gate() {
+	if grep -q '"validate:deploy"' "$REPO_ROOT/package.json" 2>/dev/null; then
+		info "Gate: bun run validate:deploy"
+		container_run bun run validate:deploy
+	else
+		info "Gate: bun run validate"
+		run_validate
+	fi
+}
 
 # Production build + perf-ratchet check against fresh numbers. NODE_ENV lives
 # inside the npm script itself so every entry point gets it right.

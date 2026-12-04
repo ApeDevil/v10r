@@ -83,7 +83,7 @@ line, `PROMOTION=conversation`.
 | `main` | refused |
 
 **`PROMOTION=conversation` (v10r's committed `.vrrc`): no train.** `main` moves only when
-Claude squashes the branch into it after ApeDevil says "ship it" ([shipping.md](./shipping.md)). On a feature
+Claude squashes the branch into it once ApeDevil and Claude agree it works ([shipping.md](./shipping.md)). On a feature
 branch `vr ship` requires the branch to contain current `origin/main` (so the gate sees the
 tree the squash will produce), runs the same gate, then pushes **that branch alone**
 to `origin`, which must be GitHub (it refuses a GitLab `origin` and prints the fix). It
@@ -164,7 +164,8 @@ rolls back exactly like a gate failure (nothing pushed). An upload failure after
 exits non-zero with *"main is pushed but production was NOT updated — retry with: vr
 deploy"*. `--dry-run` gates and builds, then rolls back. `vr deploy` requires a clean tree
 and `HEAD == origin/main`, so production can only ever equal a pushed `main` commit; it installs
-from the lockfile and runs `bun run validate` before the build, and a failure at any step
+from the lockfile and runs the repo's deploy gate before the build (`bun run validate:deploy`
+when the repo defines it, else `bun run validate`), and a failure at any step
 uploads nothing.
 
 ## The gate

@@ -9,7 +9,7 @@ Multi-target deployment proving runtime portability via SvelteKit's adapter syst
 | Serverless | Node.js | Vercel | `adapter-vercel` | Live |
 | Container | Bun | Koyeb | `svelte-adapter-bun` (fallback `adapter-node`) | Planned |
 
-**How a change reaches production:** squash into GitHub `main` (when ApeDevil says "ship it") → `gitlab-sync.yml` copies it to GitLab `main` → Vercel's GitLab integration builds and deploys `main`. Feature branches never deploy (`vercel.json` `git.deploymentEnabled`) — there are no preview deployments. Full flow, setup and recovery: [shipping.md](./shipping.md).
+**How a change reaches production:** squash into GitHub `main` (once ApeDevil and Claude agree it works) → `gitlab-sync.yml` copies it to GitLab `main` → ApeDevil deploys from maki with `vr dp` (prebuilt upload). No pushed branch deploys (`vercel.json` `git.deploymentEnabled: false`) — there are no preview deployments. Full flow, setup and recovery: [shipping.md](./shipping.md).
 
 ## Runtime parity
 

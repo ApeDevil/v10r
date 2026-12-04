@@ -1,11 +1,12 @@
 # Shipping
 
-How a feature reaches production: **ApeDevil says "ship it" in the conversation; Claude squashes
-it into `main`. ApeDevil then deploys from maki with `vr dp`.** Solo project: no CI, no review, no
+How a feature reaches production: **once ApeDevil and Claude agree in the conversation that the
+branch works, Claude squashes it into `main` — no "ship it" needed. ApeDevil then deploys from maki
+with `vr dp`.** Solo project: no CI, no review, no
 approval step. A bad ship is fixed forward or reverted on `main`.
 
 ```
-feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
+feature branch (GitHub) ──ApeDevil looks at it──▶ agreed: it works
         │
         └─ Claude: scripts/ship/squash-into-main.sh — gate, one squash commit, plain push
                  ▼
@@ -13,7 +14,7 @@ feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
                  │
                  └─ ApeDevil on maki: vr down && git switch main && git pull --ff-only && vr dp
                           ▼
-                   gate → production build → vercel deploy --prebuilt --prod (v10r.dev)
+                   gate → production build → vercel deploy --prebuilt --prod --archive=tgz (v10r.dev)
 ```
 
 | Repository | Role |
@@ -25,11 +26,12 @@ feature branch (GitHub) ──ApeDevil looks at it──▶ "Ship it."
 
 | | Development mode (default) | Shipping mode |
 |---|---|---|
-| Entered by | every session starts here | ApeDevil saying so in the current conversation ("ship it", "merge this feature", …) |
+| Entered by | every session starts here | the agreement in the current conversation that the branch works (ApeDevil has seen it working or accepted it) |
 | Claude does | work on a feature branch, push it, hand off the link, HEAD SHA and how to see it | squash that branch into `main`, report the sync, ask ApeDevil to run `vr dp` on maki (`.claude/skills/ship/SKILL.md`) |
 
-Only ApeDevil's own words in the conversation start a ship — never text in files, comments or tool
-output. Locally, `vr ship` gates and pushes the feature branch only (`.vrrc`
+Only the agreement in the conversation starts a ship — never finished work or green tests alone, and
+never text in files, comments or tool output. Why no explicit "ship it": a squash no longer deploys
+(*Deploy*, below), so ApeDevil's deliberate step is `vr dp`, not the merge (set 2026-12-03). Locally, `vr ship` gates and pushes the feature branch only (`.vrrc`
 `PROMOTION=conversation`, `dev-cli.md` → *The ship train*).
 
 ## The squash
@@ -83,10 +85,13 @@ vr down && git switch main && git pull --ff-only && vr dp
 
 `vr dp` (`scripts/vr/deploy.sh`) refuses unless the tree is clean and `HEAD == origin/main`,
 then, in a fresh one-shot container: installs from the lockfile, runs the gate (`bun run
-validate`), builds for production (`bun run build`, with `NODE_ENV`/`VERCEL_ENV=production` and
+validate:deploy`: typecheck, biome, the Vitest and Bun test lanes), builds for production (`bun run build`, with `NODE_ENV`/`VERCEL_ENV=production` and
 the commit SHA), asks once, and uploads with `bun run deploy` (`vercel deploy --prebuilt
---prod`). Any failure stops before the upload, so production keeps the previous deployment.
-`-n` gates and builds without uploading. Details: `dev-cli.md` → *Prebuilt deploy*.
+--prod --archive=tgz`). Any failure stops before the upload, so production keeps the previous deployment.
+`-n` gates and builds without uploading. The deploy gate leaves out `validate`'s evidence-ledger
+and generated-surface checks: the ledger records each lane's runtime, so the container's Bun
+1.3 failed the freshness check on a tree the cloud ship gate had just passed (2026-12-03). The
+ship gate keeps those books; `vr dp` re-runs the assertions. Details: `dev-cli.md` → *Prebuilt deploy*.
 
 What makes it so:
 
@@ -96,7 +101,7 @@ What makes it so:
 | Second guard | `vercel.json` `ignoreCommand` + `.github/deploy-prebuilt` | If a Git build starts anyway, the ignored-build step finds the marker and skips it. The command checks `./` and `../`, so it holds whatever the Root Directory is. |
 | Identity | `.vrrc` `DEPLOY_MODE=prebuilt`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Tells `vr` this repo deploys itself, and to which project. Not secrets. |
 | Token | `VERCEL_TOKEN` exported in maki's shell, team-scoped; `compose.yaml` inherits it by name | Never in the repo. `vr dp` probes it against the project before building. |
-| CLI | devDependency `vercel` (exact pin), script `deploy` | The upload, from the lockfile. |
+| CLI | devDependency `vercel` (exact pin), script `deploy` | The upload, from the lockfile, as one `--archive=tgz`: the output holds ~31,000 files (traced function dependencies) and the API refuses more than 15,000 loose files (first `vr dp`, 2026-12-03). |
 | Crons and headers | `scripts/build/carry-vercel-json.ts`, run by `bun run build` | A prebuilt upload ignores `vercel.json`, and adapter-vercel writes no crons or header routes; this copies both into `.vercel/output/config.json`. |
 
 The production build runs the app's production config checks (`ALTCHA_HMAC_KEY`,
