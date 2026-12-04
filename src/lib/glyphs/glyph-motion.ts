@@ -104,10 +104,7 @@ const pulsed = (solid: PoseSolid, motion: FeatureMotion & { kind: 'pulse' }, pha
  * phase, and every feature without a motion, is returned as it is: a pose at rest is the same
  * pose, not a copy.
  */
-export function poseInMotion(
-	pose: GlyphPose,
-	phaseOf: (motion: FeatureMotion, feature: string) => number,
-): GlyphPose {
+export function poseInMotion(pose: GlyphPose, phaseOf: (motion: FeatureMotion, feature: string) => number): GlyphPose {
 	if (!pose.motions?.length) return pose;
 	const motions = new Map(pose.motions.map(({ feature, motion }) => [feature, motion]));
 	const counts = new Map<string, number>();

@@ -4,12 +4,14 @@ import { MediaQuery } from 'svelte/reactivity';
 import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
+import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.svelte.ts';
 import { PageHeader } from '#lib/components/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
 import type { GlyphDetail } from '#lib/glyphs/glyph-detail.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
 import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
+import { layoutInMotion, MOTION_POLICY, movesUnder } from '#lib/glyphs/motion-schedule.ts';
 import { GLYPH_VIEW_BOX } from '#lib/glyphs/svg-backend.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -69,6 +71,16 @@ $effect(() => {
 	mounted = true;
 });
 
+/**
+ * Ambient and functional motion, on one clock for the stage. An unfold has the stage to itself:
+ * whatever is moving comes to rest first, and motion starts again once the unfold has settled.
+ */
+const motion = new MotionClock();
+/** Where the reader wants to go while the glyphs in motion come to rest. Only the latest wish counts. */
+let awaited: Arrival | undefined;
+/** Bumped when the clock was stopped for an unfold that then did not happen. */
+let resumed = $state(0);
+
 let running = false;
 function run() {
 	if (running) return;
@@ -96,12 +108,16 @@ function run() {
 function arrive(next: Arrival) {
 	if (next.id === target.id) {
 		queued = undefined;
+		awaited = undefined;
 		rate = 1;
 		return;
 	}
 	if (!mounted || reducedMotion.current || document.hidden) {
+		motion.halt();
+		resumed++;
 		origin = undefined;
 		queued = undefined;
+		awaited = undefined;
 		target = next;
 		t = 1;
 		return;
@@ -120,6 +136,22 @@ function arrive(next: Arrival) {
 		rate = HURRY;
 		return;
 	}
+	if (motion.beats.length === 0) {
+		begin(next);
+		return;
+	}
+	const waiting = awaited !== undefined;
+	awaited = next;
+	if (waiting) return;
+	motion.rest().then(() => {
+		const wished = awaited;
+		awaited = undefined;
+		if (wished && wished.id !== target.id && !origin) begin(wished);
+		else resumed++;
+	});
+}
+
+function begin(next: Arrival) {
 	origin = target;
 	target = next;
 	t = 0;
@@ -195,7 +227,7 @@ const live = $derived.by<Drawn | undefined>(() => {
 	if (!fromStage) {
 		return {
 			stage: toStage,
-			pose: layoutPose(toStage.layout),
+			pose: layoutPose(layoutInMotion(toStage.layout, motion.beats, MOTION_POLICY)),
 			viewBox: stageViewBox(toStage.box),
 			aspect: toStage.box[2] / toStage.box[3],
 		};
@@ -325,6 +357,8 @@ function pointermove(event: PointerEvent) {
 	if (!drag) return;
 	const dx = event.clientX - drag.x;
 	if (!drag.moved && Math.abs(dx) < 8) return;
+	// The reader's own turn outranks the glyphs' motion.
+	if (!drag.moved) motion.rest();
 	drag.moved = true;
 	turn = Math.max(-TURN_LIMIT, Math.min(TURN_LIMIT, dx / 260));
 }
@@ -350,9 +384,74 @@ $effect(() => {
 	if (moving) turn = 0;
 });
 
+// ── Motion: on unless the reader or their system says otherwise ──────────────────────────────
+
+const MOTION_KEY = 'product-browser-motion';
+/** The reader's own choice, once made; until then their system's reduced-motion setting decides. */
+let motionChosen = $state<boolean>();
+const motionOn = $derived(motionChosen ?? !reducedMotion.current);
+
+$effect(() => {
+	try {
+		const stored = localStorage.getItem(MOTION_KEY);
+		if (stored === 'on' || stored === 'off') motionChosen = stored === 'on';
+	} catch {
+		// Storage may be blocked; the choice then lasts for this visit.
+	}
+});
+
+function chooseMotion(on: boolean) {
+	motionChosen = on;
+	try {
+		localStorage.setItem(MOTION_KEY, on ? 'on' : 'off');
+	} catch {
+		// See above.
+	}
+}
+
+/**
+ * The glyphs that may move: the classes on show, drawn in full, with something to show. A trail
+ * glyph and a glyph drawn compact stand still: at that size motion is noise, and the detail rule
+ * already keeps a glyph near the threshold from changing its mind.
+ */
+const movable = $derived(
+	toStage && !fromStage
+		? toStage.layout.items
+				.filter(
+					(item) =>
+						toStage.shown.has(item.key) &&
+						toStage.details.get(item.key) === 'full' &&
+						movesUnder(item.pose, MOTION_POLICY),
+				)
+				.map((item) => item.key)
+		: [],
+);
+
+$effect(() => {
+	void resumed;
+	const keys = movable;
+	// Priority: an unfold, then the reader's own turn of the view, then motion.
+	if (!motionOn || moving || turn !== 0 || keys.length === 0) {
+		untrack(() => motion.rest());
+		return;
+	}
+	untrack(() => motion.run(MOTION_POLICY, keys));
+});
+$effect(() => () => motion.halt());
+
+/** A glyph under the pointer, or reached by keyboard, shows what it does. Touch has no hover and needs none. */
+function attend(event: PointerEvent | FocusEvent, classId: string) {
+	if (
+		event instanceof PointerEvent ? event.pointerType !== 'mouse' : !(event.target as Element).matches(':focus-visible')
+	)
+		return;
+	motion.attend(classId);
+}
+
 // ── Keyboard and focus ───────────────────────────────────────────────────────────────────────
 
 let stageElement = $state<HTMLElement>();
+$effect(() => (stageElement ? motion.watch(stageElement) : undefined));
 const classLinks = () => [...(stageElement?.querySelectorAll<HTMLAnchorElement>('a[data-class]') ?? [])];
 
 function keydown(event: KeyboardEvent) {
@@ -437,7 +536,14 @@ afterNavigate(async (navigation) => {
 		{#each view.shown as shown (shown.id)}
 			<li style={placed('shown', shown.id)}>
 				{#if view.unfolded || !view.current}
-					<a href={hrefOf(shown.id)} data-class={shown.id}>
+					<a
+						href={hrefOf(shown.id)}
+						data-class={shown.id}
+						onpointerenter={(event) => attend(event, shown.id)}
+						onpointerleave={() => motion.attend(undefined)}
+						onfocus={(event) => attend(event, shown.id)}
+						onblur={() => motion.attend(undefined)}
+					>
 						<span>{shown.label}</span>
 					</a>
 				{:else}
@@ -470,6 +576,8 @@ afterNavigate(async (navigation) => {
 		data-class={target.id}
 		data-backend={drawing3d ? 'webgl' : 'svg'}
 		data-moving={moving ? 'true' : 'false'}
+		data-motion={motionOn ? 'on' : 'off'}
+		data-beats={motion.beats.map((beat) => beat.key).join(' ')}
 		data-sveltekit-reset="false"
 		onkeydown={keydown}
 		onpointerdown={pointerdown}
@@ -528,6 +636,20 @@ afterNavigate(async (navigation) => {
 					onclick={() => choose(option.value)}
 				>
 					{option.label()}
+				</Button>
+			{/each}
+		</div>
+		<div class="render" role="group" aria-label={m.showcase_3d_product_browser_motion_toggle()}>
+			<span>{m.showcase_3d_product_browser_motion_toggle()}</span>
+			{#each [true, false] as on (on)}
+				<Button
+					variant={motionOn === on ? 'secondary' : 'ghost'}
+					size="sm"
+					aria-pressed={motionOn === on}
+					data-motion-choice={on ? 'on' : 'off'}
+					onclick={() => chooseMotion(on)}
+				>
+					{on ? m.showcase_3d_product_browser_motion_toggle_on() : m.showcase_3d_product_browser_motion_toggle_off()}
 				</Button>
 			{/each}
 		</div>

@@ -177,11 +177,9 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 			az - (x - ax) * sin + (z - az) * cos,
 		];
 		for (const face of SOLID_FACES[solid.shape](solid)) {
-			const points = face.points.map(([x, y, z]): Vec3 => [
-				x * hx + solid.at[0],
-				y * hy + solid.at[1],
-				z * hz + solid.at[2],
-			]);
+			const points = face.points.map(
+				([x, y, z]): Vec3 => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]],
+			);
 			faces.push({
 				points: yaw ? points.map((point) => turned(point, yaw.about)) : points,
 				normal: yaw ? turned(face.normal, [0, 0]) : face.normal,
