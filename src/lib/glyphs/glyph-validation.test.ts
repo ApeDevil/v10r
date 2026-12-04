@@ -150,7 +150,13 @@ describe('a solid stated to lie inside a feature', () => {
 
 	it('is inherited with what holds it, and fails in a specialization that drops the holder', () => {
 		const base = { ...through(crossing(0.1, 'wall')), id: 'base' };
-		const kept: GlyphDefinition = { id: 'kept', level: 'G1', intent: 'the same, specialised', from: 'base', features: [] };
+		const kept: GlyphDefinition = {
+			id: 'kept',
+			level: 'G1',
+			intent: 'the same, specialised',
+			from: 'base',
+			features: [],
+		};
 		const dropped: GlyphDefinition = { ...kept, id: 'dropped', without: ['wall'] };
 		expect(validateGlyphs([base, kept])).toEqual([]);
 		expect(codes([base, dropped])).toEqual(['not-inside']);

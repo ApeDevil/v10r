@@ -720,7 +720,7 @@ they carry, baseline included.
   route, which now has 4 B of headroom.
 - **Headroom.** There is none worth the name on `route_js_kb`. This showcase cannot give any
   back: nothing of it is in the Desk showcase's graph except the root layout. The localized
-  opportunities are in that route itself (its editor and spreadsheet chunks), which is planned
+  opportunities are in that route's own chunks (425.5 KB of shared and lazy code), which is planned
   to be rebuilt; it was left alone here.
 
 | | Raw | Gzip |

@@ -636,7 +636,9 @@ test.describe('responsive layout', () => {
 		const lines = await stage(page)
 			.locator('a[data-trail] span')
 			.evaluateAll((names) =>
-				names.map((name) => Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight))),
+				names.map((name) =>
+					Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight)),
+				),
 			);
 		expect(lines.length).toBeGreaterThan(0);
 		for (const count of lines) expect(count).toBeLessThanOrEqual(2);
