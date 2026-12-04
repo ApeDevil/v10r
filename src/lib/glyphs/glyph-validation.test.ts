@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { box, cylinder, feature, type GlyphDefinition } from './glyph-definition.ts';
+import { box, cylinder, feature, type GlyphDefinition, prism } from './glyph-definition.ts';
 import { validateGlyphs } from './glyph-validation.ts';
 
 const sound: GlyphDefinition = {
@@ -38,6 +38,26 @@ describe('validateGlyphs', () => {
 		['cyclic-reference', [{ ...sound, features: [], members: [{ id: 'self', glyph: 'sound', at: [0, 0, 0] }] }]],
 		['invalid-dimension', [withSolids(box('shell', [0.4, 0, 0.4], [0, 0, 0], 'casing'))]],
 		['invalid-dimension', [withSolids(box('shell', [0.4, Number.NaN, 0.4], [0, 0, 0], 'casing'))]],
+		// A prism's outline must be convex and counter-clockwise: this one is wound the wrong way.
+		[
+			'invalid-dimension',
+			[
+				withSolids(
+					prism(
+						'shell',
+						'y',
+						[
+							[1, 0],
+							[-1, -1],
+							[-1, 1],
+						],
+						[0.4, 0.4, 0.4],
+						[0, 0, 0],
+						'casing',
+					),
+				),
+			],
+		],
 		['outside-cell', [withSolids(box('shell', [0.4, 0.4, 0.4], [0.4, 0, 0], 'casing'))]],
 		['outside-frame', [withSolids(box('shell', [0.2, 0.2, 0.2], [0.4, -0.4, 0.4], 'casing'))]],
 		[

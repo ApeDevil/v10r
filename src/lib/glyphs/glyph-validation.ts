@@ -11,6 +11,7 @@ import {
 	type GlyphFeature,
 	type GlyphLibrary,
 	glyphLibrary,
+	type ProfilePoint,
 	solidExtent,
 } from './glyph-definition.ts';
 import { facesOf, triangleCount } from './glyph-faces.ts';
@@ -43,6 +44,18 @@ const duplicates = (ids: readonly string[]): string[] => [
 	...new Set(ids.filter((id, index) => ids.indexOf(id) !== index)),
 ];
 
+/** A prism's outline must be convex and counter-clockwise, or its faces would point inwards. */
+function convexOutline(outline: readonly ProfilePoint[]): boolean {
+	if (outline.length < 3) return false;
+	if (!outline.every((point) => point.every((value) => Number.isFinite(value) && Math.abs(value) <= 1 + FLUSH)))
+		return false;
+	return outline.every(([u, v], index) => {
+		const [u1, v1] = outline[(index + 1) % outline.length];
+		const [u2, v2] = outline[(index + 2) % outline.length];
+		return (u1 - u) * (v2 - v1) - (v1 - v) * (u2 - u1) > FLUSH;
+	});
+}
+
 function statedProblems(definition: GlyphDefinition): string[] {
 	const problems: string[] = [];
 	const positive = (value: number) => Number.isFinite(value) && value > 0;
@@ -50,6 +63,14 @@ function statedProblems(definition: GlyphDefinition): string[] {
 		for (const solid of feature.solids) {
 			if (!solidExtent(solid).every(positive) || !solid.at.every(Number.isFinite))
 				problems.push(`solid "${feature.id}/${solid.id}" has a size or place that is not a positive, finite number`);
+		}
+	}
+	for (const feature of definition.features ?? []) {
+		for (const solid of feature.solids) {
+			if (solid.shape === 'prism' && !convexOutline(solid.profile))
+				problems.push(
+					`solid "${feature.id}/${solid.id}" has an outline that is not convex, counter-clockwise and within its size`,
+				);
 		}
 	}
 	for (const member of definition.members ?? []) {

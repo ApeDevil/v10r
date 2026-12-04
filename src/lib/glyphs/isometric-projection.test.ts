@@ -10,6 +10,7 @@ const solid = (key: string, extent: PoseSolid['extent'], at: PoseSolid['at']): P
 	extent,
 	at,
 	tone: 'casing',
+	relevance: 'subject',
 });
 
 describe('paintOrder', () => {

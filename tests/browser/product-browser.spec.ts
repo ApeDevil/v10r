@@ -25,7 +25,49 @@ const settled = (page: Page, id: string) =>
 		.toHaveAttribute('data-class', id)
 		.then(() => expect(stage(page)).toHaveAttribute('data-moving', 'false'));
 
+/** Hydrated: the page knows its width, has swapped the per-glyph pictures for one stage and listens for clicks. */
+const hydrated = (page: Page, timeout?: number) =>
+	expect(stage(page).locator('.frame:not(.either)')).toHaveCount(1, timeout ? { timeout } : undefined);
+
+/** What the stage's SVG draws, path by path: the same whichever order a browser wrote the attributes in. */
+const picture = (page: Page) =>
+	stage(page)
+		.locator('svg path')
+		.evaluateAll((paths) =>
+			paths.map((path) =>
+				['d', 'data-feature', 'fill-opacity', 'style'].map((name) => path.getAttribute(name) ?? '').join(' | '),
+			),
+		);
+
 const errorsOf = new WeakMap<Page, string[]>();
+
+/** The share of pixels in which two screenshots of the same size differ by more than antialiasing. */
+const differing = (page: Page, first: Buffer, second: Buffer) =>
+	page.evaluate(
+		async ([a, b]) => {
+			const pixels = async (source: string) => {
+				const image = new Image();
+				image.src = `data:image/png;base64,${source}`;
+				await image.decode();
+				const canvas = document.createElement('canvas');
+				canvas.width = image.width;
+				canvas.height = image.height;
+				const context = canvas.getContext('2d');
+				if (!context) throw new Error('no 2D canvas');
+				context.drawImage(image, 0, 0);
+				return context.getImageData(0, 0, image.width, image.height).data;
+			};
+			const [one, other] = [await pixels(a), await pixels(b)];
+			let count = 0;
+			for (let at = 0; at < one.length; at += 4) {
+				const distance =
+					Math.abs(one[at] - other[at]) + Math.abs(one[at + 1] - other[at + 1]) + Math.abs(one[at + 2] - other[at + 2]);
+				if (distance > 96) count++;
+			}
+			return count / (one.length / 4);
+		},
+		[first.toString('base64'), second.toString('base64')],
+	);
 
 async function open(page: Page, id = '', render?: 'svg' | '3d') {
 	if (render) await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, render]);
@@ -34,8 +76,7 @@ async function open(page: Page, id = '', render?: 'svg' | '3d') {
 		.getByRole('button', { name: /reject all/i })
 		.click({ timeout: 5_000 })
 		.catch(() => {});
-	// Hydrated: the page has told its stage which arrangement fits and listens for clicks.
-	await expect(stage(page).locator('.frame')).toHaveCount(1);
+	await hydrated(page);
 	if (render === '3d') await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
 }
 
@@ -87,10 +128,10 @@ test.describe('addresses', () => {
 			await classLink(page, id).click();
 			await settled(page, id);
 		}
-		const navigated = await stage(page).locator('svg').innerHTML();
+		const navigated = await picture(page);
 		await page.reload();
-		await expect(stage(page).locator('.frame')).toHaveCount(1);
-		expect(await stage(page).locator('svg').innerHTML()).toBe(navigated);
+		await hydrated(page);
+		expect(await picture(page)).toEqual(navigated);
 		await expect(trailLink(page, deep)).toHaveAttribute('aria-current', 'true');
 	});
 });
@@ -164,10 +205,10 @@ test.describe('unfolding', () => {
 		await classLink(page, 'heat-pump/air-to-water').click({ force: true });
 		await settled(page, 'heat-pump/air-to-water');
 		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump/air-to-water$`));
-		const arrived = await stage(page).locator('svg').innerHTML();
+		const arrived = await picture(page);
 		await page.reload();
-		await expect(stage(page).locator('.frame')).toHaveCount(1);
-		expect(await stage(page).locator('svg').innerHTML()).toBe(arrived);
+		await hydrated(page);
+		expect(await picture(page)).toEqual(arrived);
 	});
 
 	test('reduced motion changes the picture at once', async ({ page }) => {
@@ -231,8 +272,18 @@ test.describe('render backends', () => {
 		const page = await context.newPage();
 		await page.goto(`${BASE}/heat-pump`);
 		expect(await stage(page).locator('svg:visible path').count()).toBeGreaterThan(50);
-		// Both arrangements are in the HTML; CSS shows the one that fits the screen.
+		// Each glyph is in the HTML once, on its own; CSS places it for the width at hand.
 		await expect(stage(page).locator('.frame:visible')).toHaveCount(1);
+		await expect(stage(page).locator('svg')).toHaveCount(1 + childrenOf('heat-pump').length);
+		const placed = () =>
+			stage(page)
+				.locator('.glyph')
+				.evaluateAll((glyphs) => glyphs.map((glyph) => Math.round(glyph.getBoundingClientRect().left)));
+		const wide = await placed();
+		await page.setViewportSize({ width: 390, height: 800 });
+		expect(await placed()).not.toEqual(wide);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+		await page.setViewportSize({ width: 1280, height: 720 });
 		await classLink(page, 'heat-pump/air-to-water').click();
 		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump/air-to-water$`));
 		await expect(stage(page).locator('a[data-class]:visible')).toHaveCount(childrenOf('heat-pump/air-to-water').length);
@@ -274,49 +325,48 @@ test.describe('render backends', () => {
 		});
 		await page.addInitScript(([key]) => localStorage.setItem(key, '3d'), [RENDER_KEY]);
 		await page.goto(`${BASE}/heat-pump`);
-		await expect(stage(page).locator('.frame')).toHaveCount(1);
+		await hydrated(page);
 		await expect(page.getByTestId('render-unavailable')).toBeVisible();
 		await expect(stage(page)).toHaveAttribute('data-backend', 'svg');
 		await classLink(page, 'heat-pump/air-to-water').click();
 		await settled(page, 'heat-pump/air-to-water');
 	});
 
-	test('SVG and WebGL draw the same picture', async ({ page }) => {
-		await page.setViewportSize({ width: 1100, height: 800 });
-		await open(page, 'heat-pump', '3d');
-		const webgl = await stage(page).locator('.picture').screenshot();
-		await page.getByRole('button', { name: 'SVG', exact: true }).click();
-		await expect(stage(page)).toHaveAttribute('data-backend', 'svg');
-		const svg = await stage(page).locator('.picture').screenshot();
-		const differing = await page.evaluate(
-			async ([a, b]) => {
-				const pixels = async (source: string) => {
-					const image = new Image();
-					image.src = `data:image/png;base64,${source}`;
-					await image.decode();
-					const canvas = document.createElement('canvas');
-					canvas.width = image.width;
-					canvas.height = image.height;
-					const context = canvas.getContext('2d');
-					if (!context) throw new Error('no 2D canvas');
-					context.drawImage(image, 0, 0);
-					return context.getImageData(0, 0, image.width, image.height).data;
-				};
-				const [first, second] = [await pixels(a), await pixels(b)];
-				let count = 0;
-				for (let at = 0; at < first.length; at += 4) {
-					const distance =
-						Math.abs(first[at] - second[at]) +
-						Math.abs(first[at + 1] - second[at + 1]) +
-						Math.abs(first[at + 2] - second[at + 2]);
-					if (distance > 96) count++;
-				}
-				return count / (first.length / 4);
-			},
-			[webgl.toString('base64'), svg.toString('base64')],
-		);
-		// Edges are antialiased differently; a face in a different place or tone would be far more.
-		expect(differing).toBeLessThan(0.01);
+	// Four kinds on ground and water, then four arrangements behind see-through walls.
+	for (const id of ['heat-pump', 'heat-pump/air-to-water'])
+		test(`SVG and WebGL draw the same picture, see-through context included: ${id}`, async ({ page }) => {
+			await page.setViewportSize({ width: 1100, height: 800 });
+			await open(page, id, '3d');
+			const webgl = await stage(page).locator('.picture').screenshot();
+			await page.getByRole('button', { name: 'SVG', exact: true }).click();
+			await expect(stage(page)).toHaveAttribute('data-backend', 'svg');
+			const svg = await stage(page).locator('.picture').screenshot();
+			// Edges are antialiased differently; a face in a different place, tone or opacity would be far more.
+			expect(await differing(page, webgl, svg)).toBeLessThan(0.01);
+		});
+
+	test('context is see-through and technology is solid, in the document and on the GPU', async ({ page }) => {
+		await open(page, 'heat-pump/air-to-water/split', 'svg');
+		const opacities = await stage(page)
+			.locator('svg path')
+			.evaluateAll((paths) =>
+				paths.map((path) => [path.getAttribute('data-feature') ?? '', path.getAttribute('fill-opacity')] as const),
+			);
+		const context = opacities.filter(([feature]) => /(^|\/)(ground|wall|floor)$/.test(feature));
+		expect(context.length).toBeGreaterThan(0);
+		for (const [, opacity] of context) expect(Number(opacity)).toBeLessThan(0.5);
+		for (const [feature, opacity] of opacities.filter((entry) => !context.includes(entry)))
+			expect(opacity, feature).toBeNull();
+		// One draw call for the solid triangles, one for the see-through ones after them.
+		await page.getByRole('button', { name: '3D', exact: true }).click();
+		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
+		await expect(stage(page).locator('canvas')).toHaveAttribute('data-draw-calls', '2');
+		// Nothing see-through on the entry stage: the second call is not made.
+		await trailLink(page, 'heat-pump').click();
+		await settled(page, 'heat-pump');
+		await trailLink(page, 'heat-pump').click();
+		await settled(page, '');
+		await expect(stage(page).locator('canvas')).toHaveAttribute('data-draw-calls', '1');
 	});
 
 	test('a lost WebGL context falls back to SVG on the same class and comes back', async ({ page }) => {
@@ -407,6 +457,15 @@ test.describe('small screens and slow devices', () => {
 		}
 		await classLink(page, 'heat-pump/air-to-water').tap();
 		await settled(page, 'heat-pump/air-to-water');
+		// Arrangements stand two to a row, each still a phone-sized picture with a full touch target.
+		const arrangements = await stage(page)
+			.locator('a[data-class]')
+			.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+		expect(new Set(arrangements.map((box) => Math.round(box.top))).size).toBe(2);
+		for (const box of arrangements) {
+			expect(box.width).toBeGreaterThanOrEqual(150);
+			expect(box.right).toBeLessThanOrEqual(360);
+		}
 		await trailLink(page, 'heat-pump/air-to-water').tap();
 		await settled(page, 'heat-pump');
 	});
@@ -432,7 +491,7 @@ test.describe('small screens and slow devices', () => {
 		const glyphs = Date.now() - started;
 		// The links work from the HTML alone, before the page's scripts have arrived.
 		await expect(classLink(page, 'heat-pump/air-to-water')).toHaveAttribute('href', /heat-pump\/air-to-water$/);
-		await expect(stage(page).locator('.frame')).toHaveCount(1, { timeout: 780_000 });
+		await hydrated(page, 780_000);
 		test.info().annotations.push({
 			type: 'simulated',
 			description: `1.6 Mbit/s, 150 ms latency, 4x CPU: glyphs after ${glyphs} ms, interactive after ${Date.now() - started} ms`,
@@ -440,5 +499,59 @@ test.describe('small screens and slow devices', () => {
 		await classLink(page, 'heat-pump/air-to-water').tap();
 		await expect(stage(page)).toHaveAttribute('data-class', 'heat-pump/air-to-water', { timeout: 60_000 });
 		await expect(stage(page)).toHaveAttribute('data-moving', 'false', { timeout: 60_000 });
+	});
+});
+
+test.describe('glyph laboratory', () => {
+	const LAB = `${BASE}/glyphs`;
+	const openLab = async (page: Page, query: string) => {
+		await page.goto(`${LAB}${query}`);
+		await page
+			.getByRole('button', { name: /reject all/i })
+			.click({ timeout: 5_000 })
+			.catch(() => {});
+		await expect(page.getByTestId('webgl-status')).toHaveAttribute('data-status', 'drawing');
+	};
+
+	// The settled stage, the middle of an unfold, and the dark stage: transparency must agree in each.
+	for (const query of [
+		'?class=heat-pump&at=100',
+		'?class=heat-pump/air-to-water&at=55',
+		'?class=heat-pump/air-to-water&at=100&stage=dark',
+	])
+		test(`both backends agree on a see-through frame: ${query}`, async ({ page }) => {
+			await page.setViewportSize({ width: 1280, height: 900 });
+			await openLab(page, query);
+			const svg = await page.getByTestId('stage-svg').screenshot();
+			const webgl = await page.getByTestId('stage-webgl').screenshot();
+			expect(await differing(page, svg, webgl)).toBeLessThan(0.012);
+		});
+
+	test('a link reproduces a look, and the defaults come back on request', async ({ page }) => {
+		await openLab(page, '?variant=b&wall=60&transparency=hybrid');
+		const sliders = page.getByTestId('look-sliders');
+		await expect(sliders).toContainText('60 %');
+		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?variant=b&transparency=hybrid&wall=60');
+		// Phase 2 geometry: its housing is a plain box, with no base under it.
+		const features = () =>
+			page
+				.getByTestId('specimen')
+				.first()
+				.locator('svg path')
+				.evaluateAll((paths) => [...new Set(paths.map((path) => path.getAttribute('data-feature')))]);
+		expect(await features()).not.toContain('base');
+		await page.getByRole('button', { name: 'Restore defaults' }).click();
+		await expect(page.getByTestId('look-link')).toHaveAttribute('href', '?variant=d');
+		expect(await features()).toContain('base');
+	});
+
+	test('the four directions are drawn from the two families, and only two of them recede', async ({ page }) => {
+		await openLab(page, '?class=heat-pump');
+		const seeThrough = (direction: string) =>
+			page.locator(`[data-direction="${direction}"] svg path[fill-opacity]`).count();
+		expect(await seeThrough('a')).toBe(0);
+		expect(await seeThrough('c')).toBe(0);
+		expect(await seeThrough('b')).toBeGreaterThan(0);
+		expect(await seeThrough('d')).toBeGreaterThan(0);
 	});
 });

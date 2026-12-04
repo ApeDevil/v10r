@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { box, cylinder, feature, type GlyphDefinition, glyphLibrary } from './glyph-definition.ts';
+import { box, chamfered, cylinder, feature, type GlyphDefinition, glyphLibrary } from './glyph-definition.ts';
 import { poseOf } from './glyph-pose.ts';
 import {
 	blendPoses,
@@ -185,7 +185,45 @@ describe('blendPoses tones', () => {
 		);
 		const midway = blendPoses(only, recoloured, 0.25).solids.find((solid) => solid.key === 'housing/shell');
 		expect(midway?.tone).toBe('brine');
-		expect(midway?.leaving).toEqual({ tone: 'casing', share: 0.75 });
+		expect(midway?.leaving).toEqual({ tone: 'casing', relevance: 'subject', share: 0.75 });
 		expect(blendPoses(only, recoloured, 1).solids[0].leaving).toBeUndefined();
+	});
+});
+
+describe('blendPoses and relevance', () => {
+	const bare: GlyphDefinition = {
+		id: 'bare',
+		level: 'G1',
+		intent: 'a housing',
+		features: [feature('housing', 'housing', [chamfered('shell', 'y', 0.03, [0.3, 0.3, 0.3], [0, 0.2, 0], 'casing')])],
+	};
+	const grounded: GlyphDefinition = {
+		id: 'grounded',
+		level: 'G2',
+		from: 'bare',
+		intent: 'the housing, wider, on the ground, with a seam',
+		features: [
+			feature('housing', 'housing', [chamfered('shell', 'y', 0.03, [0.5, 0.3, 0.3], [0, 0.2, 0], 'casing')]),
+			feature('ground', 'ground', [box('slab', [0.8, 0.04, 0.6], [0, 0, 0], 'ground')], { relevance: 'context' }),
+			feature('seam', 'seam', [box('line', [0.01, 0.2, 0.006], [0, 0.2, 0.153], 'trim')], { detail: true }),
+		],
+	};
+	const both = glyphLibrary([bare, grounded]);
+	const midway = blendPoses(poseOf(both, 'bare'), poseOf(both, 'grounded'), 0.5);
+	const solid = (key: string) => midway.solids.find((candidate) => candidate.key === key);
+
+	it('fades context in where it lies while equipment and detail grow', () => {
+		expect(solid('ground/slab')?.extent).toEqual([0.8, 0.04, 0.6]);
+		expect(solid('ground/slab')?.presence).toBe(0.5);
+		expect(solid('seam/line')?.extent[1]).toBeCloseTo(0.1, 9);
+		expect(solid('seam/line')?.presence).toBeUndefined();
+		expect(solid('housing/shell')?.presence).toBeUndefined();
+	});
+
+	it('reshapes a prism, outline included, instead of swapping it', () => {
+		const shell = solid('housing/shell');
+		expect(shell?.extent[0]).toBeCloseTo(0.4, 9);
+		const [from, to] = ['bare', 'grounded'].map((id) => poseOf(both, id).solids[0].profile?.[2][0] ?? 0);
+		expect(shell?.profile?.[2][0]).toBeCloseTo((from + to) / 2, 9);
 	});
 });

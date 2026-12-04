@@ -9,6 +9,7 @@ import { Badge, Button } from '#lib/components/primitives/index.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
 import { layoutFrame, layoutPose } from '#lib/glyphs/glyph-transition.ts';
+import { GLYPH_VIEW_BOX } from '#lib/glyphs/svg-backend.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import {
@@ -128,8 +129,11 @@ $effect(() => {
 
 // ── The stage: one layout per view and width, one pose per frame ─────────────────────────────
 
-const WIDTHS: StageWidth[] = ['narrow', 'wide'];
-/** Unknown until the browser says; until then both widths are in the document and CSS shows one. */
+/**
+ * Unknown until the browser says. Until then, and for good without JavaScript, each glyph is
+ * drawn once on its own and CSS puts it where the width at hand wants it: the document carries
+ * one set of pictures, not one per width.
+ */
 const width = $derived<StageWidth | undefined>(mounted ? (wideScreen.current ? 'wide' : 'narrow') : undefined);
 
 interface Drawn {
@@ -139,15 +143,12 @@ interface Drawn {
 	aspect: number;
 }
 
-const settled = (arrival: Arrival, at: StageWidth): Drawn => {
-	const stage = classStage(arrival.view, library, at);
-	return {
-		stage,
-		pose: layoutPose(stage.layout),
-		viewBox: stageViewBox(stage.box),
-		aspect: stage.box[2] / stage.box[3],
-	};
-};
+const aspectOf = (stage: ClassStage) => stage.box[2] / stage.box[3];
+const unplaced = $derived(
+	width
+		? undefined
+		: { narrow: classStage(target.view, library, 'narrow'), wide: classStage(target.view, library, 'wide') },
+);
 
 const toStage = $derived(width ? classStage(target.view, library, width) : undefined);
 const fromStage = $derived(width && origin ? classStage(origin.view, library, width) : undefined);
@@ -178,6 +179,17 @@ const view = $derived(target.view);
 const moving = $derived(origin !== undefined);
 const boxStyle = (box: StageBox | undefined) =>
 	box ? `left:${box.left}%;top:${box.top}%;width:${box.width}%;height:${box.height}%` : 'display:none';
+const round = (value: number) => Math.round(value * 100) / 100;
+/** A box for each width as custom properties; the stylesheet picks the pair that applies. */
+const eitherStyle = (narrow: StageBox | undefined, wide: StageBox | undefined) =>
+	narrow && wide
+		? (['left', 'top', 'width', 'height'] as const)
+				.map((side) => `--n-${side}:${round(narrow[side])}%;--w-${side}:${round(wide[side])}%`)
+				.join(';')
+		: 'display:none';
+type Placed = (kind: 'trail' | 'shown', id: string) => string;
+const placedLive: Placed = (kind, id) => boxStyle(live?.stage[kind].get(id));
+const placedEither: Placed = (kind, id) => eitherStyle(unplaced?.narrow[kind].get(id), unplaced?.wide[kind].get(id));
 
 /** A trail entry opens that ancestor; the last one, the class unfolded right now, collapses it. */
 const trailHref = (ancestor: ProductClass, index: number) =>
@@ -335,12 +347,12 @@ afterNavigate(async (navigation) => {
 });
 </script>
 
-{#snippet picture(drawn: Drawn, live3d: boolean)}
+{#snippet picture(drawn: Drawn)}
 	<div class="picture">
-		{#if !(live3d && drawing3d)}
+		{#if !drawing3d}
 			<GlyphSvg pose={drawn.pose} viewBox={drawn.viewBox} />
 		{/if}
-		{#if live3d && wants3d && Canvas}
+		{#if wants3d && Canvas}
 			<div class="canvas">
 				<Canvas
 					pose={drawn.pose}
@@ -355,13 +367,13 @@ afterNavigate(async (navigation) => {
 	</div>
 {/snippet}
 
-{#snippet controls(drawn: Drawn)}
+{#snippet controls(placed: Placed)}
 	{#if view.trail.length > 0}
 		<nav aria-label={m.showcase_3d_product_browser_trail_label()}>
 			<ol class="trail">
 				{#each view.trail as ancestor, index (ancestor.id)}
 					{@const collapses = view.unfolded && index === view.trail.length - 1}
-					<li style={boxStyle(drawn.stage.trail.get(ancestor.id))}>
+					<li style={placed('trail', ancestor.id)}>
 						<a
 							href={trailHref(ancestor, index)}
 							aria-current={collapses ? 'true' : undefined}
@@ -377,7 +389,7 @@ afterNavigate(async (navigation) => {
 	{/if}
 	<ul class="classes" aria-label={m.showcase_3d_product_browser_classes_label()}>
 		{#each view.shown as shown (shown.id)}
-			<li style={boxStyle(drawn.stage.shown.get(shown.id))}>
+			<li style={placed('shown', shown.id)}>
 				{#if view.unfolded || !view.current}
 					<a href={hrefOf(shown.id)} data-class={shown.id}>
 						<span>{shown.label}</span>
@@ -421,18 +433,22 @@ afterNavigate(async (navigation) => {
 	>
 		{#if live}
 			<div class="frame" style:aspect-ratio={live.aspect}>
-				{@render picture(live, true)}
-				{@render controls(live)}
+				{@render picture(live)}
+				{@render controls(placedLive)}
 			</div>
-		{:else}
-			<!-- Before the browser has said how wide it is: both arrangements, CSS shows the one that fits. -->
-			{#each WIDTHS as at (at)}
-				{@const drawn = settled(target, at)}
-				<div class="frame only-{at}" style:aspect-ratio={drawn.aspect}>
-					{@render picture(drawn, false)}
-					{@render controls(drawn)}
-				</div>
-			{/each}
+		{:else if unplaced}
+			<div
+				class="frame either"
+				style:--n-aspect={round(aspectOf(unplaced.narrow))}
+				style:--w-aspect={round(aspectOf(unplaced.wide))}
+			>
+				{#each unplaced.wide.layout.items as item (item.key)}
+					<div class="glyph" style={eitherStyle(unplaced.narrow.glyphs.get(item.key), unplaced.wide.glyphs.get(item.key))}>
+						<GlyphSvg pose={item.pose} viewBox={GLYPH_VIEW_BOX} />
+					</div>
+				{/each}
+				{@render controls(placedEither)}
+			</div>
 		{/if}
 	</div>
 
@@ -500,17 +516,34 @@ afterNavigate(async (navigation) => {
 		width: 100%;
 	}
 
-	.only-wide {
-		display: none;
+	/* Before the script knows the width: every box carries both placements, the width picks one. */
+	.either {
+		aspect-ratio: var(--n-aspect);
+	}
+
+	.glyph {
+		position: absolute;
+	}
+
+	.either .glyph,
+	.either li {
+		left: var(--n-left);
+		top: var(--n-top);
+		width: var(--n-width);
+		height: var(--n-height);
 	}
 
 	@media (min-width: 720px) {
-		.only-narrow {
-			display: none;
+		.either {
+			aspect-ratio: var(--w-aspect);
 		}
 
-		.only-wide {
-			display: block;
+		.either .glyph,
+		.either li {
+			left: var(--w-left);
+			top: var(--w-top);
+			width: var(--w-width);
+			height: var(--w-height);
 		}
 	}
 

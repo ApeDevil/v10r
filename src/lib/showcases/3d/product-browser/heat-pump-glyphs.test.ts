@@ -6,7 +6,7 @@ import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphLayout, layoutFrame, type UnfoldStages } from '#lib/glyphs/glyph-transition.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
 import { paintOrder } from '#lib/glyphs/isometric-projection.ts';
-import { GLYPH_VIEW_BOX, svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { glyphSvgMarkup } from '#lib/server/showcases/product-browser/index.ts';
 import { classStage } from './class-stage.ts';
 import { classView } from './class-view.ts';
 import { HEAT_PUMP_GLYPHS } from './heat-pump-glyphs.ts';
@@ -53,13 +53,7 @@ describe('heat pump glyphs', () => {
 
 	it('each stay inside the transfer budget, definition and server-rendered SVG', () => {
 		for (const definition of HEAT_PUMP_GLYPHS) {
-			const paths = svgPaths(poseOf(library, definition.id))
-				.map(
-					(path) =>
-						`<path d="${path.d}" data-feature="${path.feature}" style="fill: color-mix(in srgb, var(--glyph-${path.tone}) ${path.light}%, var(--glyph-shade));"></path>`,
-				)
-				.join('');
-			expect(gzipBytes(`<svg viewBox="${GLYPH_VIEW_BOX}">${paths}</svg>`), definition.id).toBeLessThanOrEqual(
+			expect(gzipBytes(glyphSvgMarkup(poseOf(library, definition.id))), definition.id).toBeLessThanOrEqual(
 				GLYPH_TRANSFER_BUDGET.svgBytes,
 			);
 			expect(gzipBytes(JSON.stringify(definition)), definition.id).toBeLessThanOrEqual(

@@ -27,8 +27,13 @@ const LABEL_ROOM = 0.46;
 const TRAIL_BAND = 0.72;
 const TRAIL_SCALE = 0.3;
 const TRAIL_STEP = 1.02;
-/** How much larger than a single unit an arrangement, and a class shown alone, are drawn. */
-const ARRANGEMENT_SCALE = 1.5;
+/**
+ * How much larger than a single unit an arrangement of units is drawn. On a narrow stage it
+ * takes one of the two columns like any other glyph: two arrangements side by side can be
+ * compared, and one per row made a phone scroll past each to see the next.
+ */
+const ARRANGEMENT_SCALE = { narrow: 1, wide: 1.5 } as const;
+/** How much larger a class shown alone is drawn. */
 const ALONE_SCALE = 1.7;
 
 /** A rectangle on the stage, in percent of its width and height: where an HTML control goes. */
@@ -43,6 +48,8 @@ export interface ClassStage {
 	layout: GlyphLayout;
 	/** Picture box: min x, min y, width, height, in picture units. */
 	box: [number, number, number, number];
+	/** The square each glyph is drawn in, by layout item key: where a glyph drawn on its own goes. */
+	glyphs: Map<string, StageBox>;
 	/** Where each class's control goes, by class id. */
 	trail: Map<string, StageBox>;
 	shown: Map<string, StageBox>;
@@ -58,7 +65,7 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 		view.shown.length === 1 && !view.unfolded
 			? Math.min(ALONE_SCALE, columns * 0.85)
 			: library.get(glyph)?.level === 'G3'
-				? ARRANGEMENT_SCALE
+				? ARRANGEMENT_SCALE[width]
 				: 1;
 
 	// Rows: fill each to the stage's width, then centre it.
@@ -75,6 +82,7 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 	}
 
 	const items: LayoutItem[] = [];
+	const glyphs = new Map<string, StageBox>();
 	const trail = new Map<string, StageBox>();
 	const shown = new Map<string, StageBox>();
 	const height =
@@ -87,13 +95,22 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 		height: (high / height) * 100,
 	});
 
+	/** One glyph standing with its cell's centre at (`x`, `y`) of the picture. */
+	const stand = (item: Omit<LayoutItem, 'slot'>, x: number, y: number, scale: number) => {
+		items.push({ ...item, slot: { origin: pictureOffset(x, y), scale } });
+		const side = scale * GLYPH_FRAME;
+		glyphs.set(item.key, percent(x - side / 2, y - side / 2, side, side));
+	};
+
 	view.trail.forEach((ancestor, index) => {
 		const x = -across / 2 + TRAIL_STEP / 2 + index * TRAIL_STEP;
-		items.push({
-			key: ancestor.id,
-			pose: poseOf(library, ancestor.glyph),
-			slot: { origin: pictureOffset(x - TRAIL_STEP / 2 + 0.26, TRAIL_BAND / 2), scale: TRAIL_SCALE },
-		});
+		// An ancestor is drawn small, so without its detail: it only has to be recognised.
+		stand(
+			{ key: ancestor.id, pose: poseOf(library, ancestor.glyph, { compact: true }) },
+			x - TRAIL_STEP / 2 + 0.26,
+			TRAIL_BAND / 2,
+			TRAIL_SCALE,
+		);
 		trail.set(ancestor.id, percent(x - TRAIL_STEP / 2, 0, TRAIL_STEP, TRAIL_BAND));
 	});
 
@@ -105,22 +122,23 @@ export function classStage(view: ClassView, library: GlyphLibrary, width: StageW
 			const wide = item.scale * COLUMN;
 			const parent = parentClassId(item.id);
 			const parentGlyph = view.trail.find((ancestor) => ancestor.id === parent)?.glyph;
-			items.push({
-				key: item.id,
-				pose: poseOf(library, item.glyph),
-				// Glyphs of one row stand on one line, whatever their scale.
-				slot: {
-					origin: pictureOffset(left + wide / 2, top + tall - (item.scale * GLYPH_FRAME) / 2),
-					scale: item.scale,
+			stand(
+				{
+					key: item.id,
+					pose: poseOf(library, item.glyph),
+					...(parent !== undefined && parentGlyph !== undefined
+						? { emerges: { from: parent, continues: glyphCorrespondence(library, parentGlyph, item.glyph) } }
+						: {}),
 				},
-				...(parent !== undefined && parentGlyph !== undefined
-					? { emerges: { from: parent, continues: glyphCorrespondence(library, parentGlyph, item.glyph) } }
-					: {}),
-			});
+				left + wide / 2,
+				// Glyphs of one row stand on one line, whatever their scale.
+				top + tall - (item.scale * GLYPH_FRAME) / 2,
+				item.scale,
+			);
 			shown.set(item.id, percent(left, top, wide, tall + LABEL_ROOM));
 			left += wide;
 		}
 		top += tall + LABEL_ROOM;
 	}
-	return { layout: { items }, box: [-across / 2, 0, across, height], trail, shown };
+	return { layout: { items }, box: [-across / 2, 0, across, height], glyphs, trail, shown };
 }

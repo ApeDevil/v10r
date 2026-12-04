@@ -6,9 +6,9 @@
 import { gzipSync } from 'node:zlib';
 import { type GlyphDefinition, type GlyphLevel, glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { facesOf, triangleCount } from '#lib/glyphs/glyph-faces.ts';
-import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
+import { type GlyphPose, poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphDiagnostic, validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
-import { GLYPH_VIEW_BOX, svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { GLYPH_VIEW_BOX, svgFill, svgPaths } from '#lib/glyphs/svg-backend.ts';
 import type { DepictionStatus, ProductClass } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 
 export interface GlyphSpecimen {
@@ -32,15 +32,16 @@ export interface GlyphSpecimen {
 
 const gzipBytes = (text: string): number => gzipSync(text, { level: 9 }).byteLength;
 
-/** The glyph's SVG as it leaves the server, for measuring only; `GlyphSvg` is what renders it. */
-function svgMarkup(paths: ReturnType<typeof svgPaths>, viewBox: string): string {
-	const body = paths
-		.map(
-			(path) =>
-				`<path d="${path.d}" data-feature="${path.feature}" style="fill: color-mix(in srgb, var(--glyph-${path.tone}) ${path.light}%, var(--glyph-shade));"></path>`,
-		)
+/** A pose's SVG as it leaves the server, for measuring only; `GlyphSvg` is what renders it. */
+export function glyphSvgMarkup(pose: GlyphPose): string {
+	const body = svgPaths(pose)
+		.map((path) => {
+			const fill = svgFill(path, (tone) => `var(--glyph-${tone})`, 'var(--glyph-shade)', 'var(--glyph-wash)');
+			const opacity = path.opacity < 1 ? ` fill-opacity="${path.opacity}"` : '';
+			return `<path d="${path.d}" data-feature="${path.feature}"${opacity} style="fill: ${fill};"></path>`;
+		})
 		.join('');
-	return `<svg viewBox="${viewBox}" aria-hidden="true">${body}</svg>`;
+	return `<svg viewBox="${GLYPH_VIEW_BOX}" aria-hidden="true">${body}</svg>`;
 }
 
 export function glyphSpecimens(
@@ -67,7 +68,7 @@ export function glyphSpecimens(
 				solids: pose.solids.length,
 				triangles: triangleCount(facesOf(pose)),
 				definitionBytes: gzipBytes(JSON.stringify(definition)),
-				svgBytes: gzipBytes(svgMarkup(svgPaths(pose), GLYPH_VIEW_BOX)),
+				svgBytes: gzipBytes(glyphSvgMarkup(pose)),
 				diagnostics: found,
 			};
 		} catch {

@@ -4,7 +4,7 @@
  * not a geometry engine: anything needing booleans or curves belongs to `#lib/asset-production`.
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
-import type { GlyphAxis, GlyphShape, GlyphTone } from './glyph-definition.ts';
+import type { GlyphAxis, GlyphRelevance, GlyphShape, GlyphTone } from './glyph-definition.ts';
 import type { GlyphPose, PoseSolid } from './glyph-pose.ts';
 import { faceLight } from './glyph-shading.ts';
 
@@ -14,10 +14,15 @@ export interface GlyphFace {
 	/** Unit, outward. */
 	normal: Vec3;
 	tone: GlyphTone;
-	/** Percent of its tone the face keeps: the one brightness both render backends use. */
+	/** Percent of its tone the face keeps under the fixed light, before a look softens or sharpens it. */
 	light: number;
+	relevance: GlyphRelevance;
+	/** An indicator's faces are never shaded, whatever the look. */
+	flat: boolean;
 	/** Mid-transition only: the tone the solid is leaving and its remaining share (0–1). */
 	leaving?: PoseSolid['leaving'];
+	/** Mid-transition only: the share of its opacity a fading solid has. */
+	presence?: number;
 	/** Index of the solid in the pose it came from. */
 	solid: number;
 }
@@ -126,10 +131,36 @@ const CYLINDER_FACES: Record<GlyphAxis, LocalFace[]> = {
 	z: cylinderFaces('z'),
 };
 
+/**
+ * A prism's faces: two caps and one side per outline edge. A side's normal depends on the
+ * solid's proportions, so these are made per solid, not once per shape.
+ */
+function prismFaces(solid: PoseSolid): LocalFace[] {
+	const frame = AXIS_FRAME[solid.axis];
+	const outline = solid.profile ?? [];
+	// Half sizes across the axis, in the outline's own (u, v) order.
+	const [hu, , hv] = { x: [1, 0, 2], y: [2, 1, 0], z: [0, 2, 1] }[solid.axis].map((index) => solid.extent[index] / 2);
+	const faces: LocalFace[] = [
+		{ normal: frame(0, 1, 0), points: outline.map(([u, v]) => frame(u, 1, v)) },
+		{ normal: frame(0, -1, 0), points: [...outline].reverse().map(([u, v]) => frame(u, -1, v)) },
+	];
+	outline.forEach(([u0, v0], index) => {
+		const [u1, v1] = outline[(index + 1) % outline.length];
+		const [nu, nv] = [(v1 - v0) * hv, -(u1 - u0) * hu];
+		const length = Math.hypot(nu, nv) || 1;
+		faces.push({
+			normal: frame(nu / length, 0, nv / length),
+			points: [frame(u0, -1, v0), frame(u1, -1, v1), frame(u1, 1, v1), frame(u0, 1, v0)],
+		});
+	});
+	return faces;
+}
+
 /** Each shape's faces in a ±1 box. A new solid kind adds its entry here and nothing downstream changes. */
 const SOLID_FACES: Record<GlyphShape, (solid: PoseSolid) => readonly LocalFace[]> = {
 	box: () => BOX_FACES,
 	cylinder: (solid) => CYLINDER_FACES[solid.axis],
+	prism: prismFaces,
 };
 
 export function facesOf(pose: GlyphPose): GlyphFace[] {
@@ -142,7 +173,10 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 				normal: face.normal,
 				tone: solid.tone,
 				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
+				relevance: solid.relevance,
+				flat: solid.indicator === true,
 				leaving: solid.leaving,
+				presence: solid.presence,
 				solid: index,
 			});
 		}

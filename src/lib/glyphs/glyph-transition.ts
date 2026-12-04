@@ -6,6 +6,8 @@
  * The vocabulary:
  * - **reshape** — a solid present in both poses changes size and place;
  * - **reveal** / **conceal** — a solid in only one pose grows from, or shrinks into, its centre;
+ *   one that is only `context` fades in or out where it lies instead, so the ground under a unit
+ *   arrives quietly while the equipment stays solid throughout;
  * - **unfold** / **collapse** — a parent pose is copied once per child; each copy travels to its
  *   slot and specialises on the way;
  * - **recede** — one more copy of the parent shrinks towards where the breadcrumb is, so
@@ -17,12 +19,15 @@
  * other and the SVG paint order would have no answer.
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
-import type { GlyphLibrary } from './glyph-definition.ts';
+import type { GlyphLibrary, ProfilePoint } from './glyph-definition.ts';
 import { type GlyphPose, lineageOf, type PoseSolid, placePose, resolveGlyph } from './glyph-pose.ts';
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 const scale3 = (a: Vec3, factor: number): Vec3 => [a[0] * factor, a[1] * factor, a[2] * factor];
+
+const mixProfile = (a: readonly ProfilePoint[], b: readonly ProfilePoint[], t: number): ProfilePoint[] =>
+	b.map(([u, v], index) => [mix(a[index][0], u, t), mix(a[index][1], v, t)]);
 
 /** Smoothstep on the part of `t` between `start` and `end`. */
 export function stage(t: number, start: number, end: number): number {
@@ -58,6 +63,14 @@ export function glyphCorrespondence(library: GlyphLibrary, fromId: string, toId:
 	};
 }
 
+/** A solid that is only part-way there: context fades where it lies, everything else grows. */
+const partly = (solid: PoseSolid, share: number): PoseSolid =>
+	share >= 1
+		? solid
+		: solid.relevance === 'context'
+			? { ...solid, presence: share }
+			: { ...solid, extent: scale3(solid.extent, share) };
+
 /** Reshape, reveal and conceal between two poses in one space. `t` 0 is `from`, 1 is `to`. */
 export function blendPoses(
 	from: GlyphPose,
@@ -71,20 +84,29 @@ export function blendPoses(
 		const sourceKey = continues(target.key);
 		const source = sourceKey === undefined ? undefined : remaining.get(sourceKey);
 		// A solid cannot morph into another shape: the old one is concealed, the new one revealed.
-		if (source && source.shape === target.shape && source.axis === target.axis) {
+		if (
+			source &&
+			source.shape === target.shape &&
+			source.axis === target.axis &&
+			source.profile?.length === target.profile?.length
+		) {
 			remaining.delete(source.key);
+			const restated = source.tone !== target.tone || source.relevance !== target.relevance;
 			solids.push({
 				...target,
 				extent: mix3(source.extent, target.extent, t),
 				at: mix3(source.at, target.at, t),
-				...(source.tone !== target.tone && t < 1 ? { leaving: { tone: source.tone, share: 1 - t } } : {}),
+				...(source.profile && target.profile && source.profile !== target.profile
+					? { profile: mixProfile(source.profile, target.profile, t) }
+					: {}),
+				...(restated && t < 1 ? { leaving: { tone: source.tone, relevance: source.relevance, share: 1 - t } } : {}),
 			});
 		} else if (t > VANISHED) {
-			solids.push({ ...target, extent: scale3(target.extent, t) });
+			solids.push(partly(target, t));
 		}
 	}
 	if (t < 1 - VANISHED) {
-		for (const source of remaining.values()) solids.push({ ...source, extent: scale3(source.extent, 1 - t) });
+		for (const source of remaining.values()) solids.push(partly(source, 1 - t));
 	}
 	return { solids };
 }

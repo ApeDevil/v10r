@@ -1,6 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
-import { box, cylinder, feature, type GlyphDefinition, glyphLibrary } from './glyph-definition.ts';
+import {
+	box,
+	chamfered,
+	cylinder,
+	feature,
+	type GlyphDefinition,
+	glyphLibrary,
+	type ProfilePoint,
+	prism,
+} from './glyph-definition.ts';
+
+const TRIANGLE: ProfilePoint[] = [
+	[1, 0],
+	[-1, 1],
+	[-1, -1],
+];
+
 import { CYLINDER_SIDES, facesOf, triangleCount } from './glyph-faces.ts';
 import { poseOf } from './glyph-pose.ts';
 import { faceLight } from './glyph-shading.ts';
@@ -67,5 +83,53 @@ describe('faceLight', () => {
 		}
 		expect(faceLight([0, 1, 0])).toBeGreaterThan(faceLight([0, 0, 1]));
 		expect(faceLight([0, 0, 1])).toBeGreaterThan(faceLight([1, 0, 0]));
+	});
+});
+
+describe('a prism', () => {
+	const wedge: GlyphDefinition = {
+		id: 'wedge',
+		level: 'G1',
+		intent: 'a chamfered housing and a triangular head on each axis',
+		features: [
+			feature('solids', 'solids', [
+				chamfered('shell', 'y', 0.03, [0.3, 0.4, 0.2], [0, 0, 0], 'casing'),
+				prism('x', 'x', TRIANGLE, [0.01, 0.1, 0.1], [0.4, 0, 0], 'air'),
+				prism('y', 'y', TRIANGLE, [0.1, 0.01, 0.1], [0, 0.4, 0], 'air'),
+				prism('z', 'z', TRIANGLE, [0.1, 0.1, 0.01], [0, 0, 0.4], 'air'),
+			]),
+		],
+	};
+	const wedgePose = poseOf(glyphLibrary([wedge]), 'wedge');
+	const wedgeFaces = facesOf(wedgePose);
+
+	it('has two caps and one side per edge of its outline', () => {
+		expect(wedgeFaces.filter((face) => face.solid === 0)).toHaveLength(2 + 8);
+		expect(wedgeFaces.filter((face) => face.solid === 1)).toHaveLength(2 + 3);
+		// Caps of n corners are n − 2 triangles each, sides two each.
+		expect(triangleCount(wedgeFaces.filter((face) => face.solid === 0))).toBe(2 * 6 + 8 * 2);
+	});
+
+	it('winds every face counter-clockwise seen from outside, on every axis', () => {
+		for (const face of wedgeFaces) {
+			const winding = cross(minus(face.points[1], face.points[0]), minus(face.points[2], face.points[0]));
+			expect(dot(winding, face.normal), `solid ${face.solid}`).toBeGreaterThan(0);
+			expect(Math.hypot(...face.normal)).toBeCloseTo(1, 6);
+		}
+	});
+
+	it('stays inside the box its size states', () => {
+		for (const face of wedgeFaces) {
+			const solid = wedgePose.solids[face.solid];
+			for (const point of face.points)
+				for (const axis of [0, 1, 2])
+					expect(Math.abs(point[axis] - solid.at[axis])).toBeLessThanOrEqual(solid.extent[axis] / 2 + 1e-9);
+		}
+	});
+
+	it('lights a cut edge as a face of its own: turned more to the light than either face it joins', () => {
+		const lights = wedgeFaces.filter((face) => face.solid === 0).map((face) => face.light);
+		const [front, right, top] = [faceLight([0, 0, 1]), faceLight([1, 0, 0]), faceLight([0, 1, 0])];
+		expect(lights.some((light) => light > Math.max(front, right) && light < top)).toBe(true);
 	});
 });

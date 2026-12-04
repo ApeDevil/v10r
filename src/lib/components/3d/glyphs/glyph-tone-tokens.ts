@@ -20,3 +20,6 @@ export const GLYPH_TONE_TOKENS: Record<GlyphTone, string> = {
 
 /** What a face turned from the light is mixed towards. */
 export const GLYPH_SHADE_TOKEN = 'glyph-shade';
+
+/** What a washed face is mixed towards: the surface the glyphs stand on. */
+export const GLYPH_WASH_TOKEN = 'glyph-wash';

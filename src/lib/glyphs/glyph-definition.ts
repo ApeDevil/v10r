@@ -15,6 +15,12 @@
  * Units: every glyph fits the same 1 × 1 × 1 cell centred on the origin, right-handed, +Y up,
  * and its picture fits the same frame (`isometric-projection.ts`), so glyphs share one scale
  * like the icons of one set. Solids are axis-aligned on purpose: it keeps the SVG paint order exact.
+ *
+ * Four things about a feature are stated apart, because they change independently:
+ * what it **is** (`id`, `role`: a wall stays a wall), what **kind of colour** it has (`tone`),
+ * whether it is a thing or a sign of something happening (`indicator`), and how much it
+ * **matters in this glyph** (`relevance`). How relevance looks (opacity, shading) is not stated
+ * here at all: that is a look (`glyph-look.ts`), applied by the render backends.
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
@@ -42,6 +48,20 @@ export const GLYPH_TONES = [
 ] as const;
 export type GlyphTone = (typeof GLYPH_TONES)[number];
 
+/**
+ * How much a feature matters in the glyph that shows it, most first. It is a statement about
+ * one picture, never about a kind of object: a wall is `context` beside a heat pump and would be
+ * the `subject` of a glyph about walls. A glyph that specialises another restates a feature
+ * under the same id to say it matters differently there.
+ *
+ * - `function`: what tells this technology from its siblings (a refrigerant circuit, a flow);
+ * - `subject`: the equipment itself;
+ * - `support`: parts that help read the equipment (feet, brackets);
+ * - `context`: where it stands (ground, wall, floor).
+ */
+export const GLYPH_RELEVANCES = ['function', 'subject', 'support', 'context'] as const;
+export type GlyphRelevance = (typeof GLYPH_RELEVANCES)[number];
+
 interface SolidPlacement {
 	/** Unique inside its feature; stable across a family so transitions can match it. */
 	id: string;
@@ -63,8 +83,27 @@ export interface CylinderSolid extends SolidPlacement {
 	length: number;
 }
 
+/** A point of a prism's cross-section, each coordinate from −1 to 1 of the solid's half size. */
+export type ProfilePoint = readonly [number, number];
+
+/**
+ * A box with a shaped cross-section: a convex outline pushed straight along one axis. One solid
+ * kind for a chamfered housing, a wedge, a fan blade and an arrow head, and still a convex,
+ * axis-aligned solid inside its `size`, so paint order, validation and budgets treat it as a box.
+ *
+ * The outline is counter-clockwise seen from the positive end of `axis`, in the two other axes
+ * taken in cyclic order: (y, z) for `x`, (z, x) for `y`, (x, y) for `z`.
+ */
+export interface PrismSolid extends SolidPlacement {
+	shape: 'prism';
+	axis: GlyphAxis;
+	/** Extent along x, y, z: the box the outline is stretched over. */
+	size: Vec3;
+	profile: readonly ProfilePoint[];
+}
+
 /** A new solid kind is one more member here and one more entry in `SOLID_FACES` (`glyph-faces.ts`). */
-export type GlyphSolid = BoxSolid | CylinderSolid;
+export type GlyphSolid = BoxSolid | CylinderSolid | PrismSolid;
 export type GlyphShape = GlyphSolid['shape'];
 
 /** One meaningful technical element: what a reader would name when describing the glyph. */
@@ -80,6 +119,13 @@ export interface GlyphFeature {
 	 * reads as a pipe. They are ordinary solids to everything else.
 	 */
 	indicator?: true;
+	/** How much the feature matters in this glyph; `subject` when absent, `function` for an indicator. */
+	relevance?: GlyphRelevance;
+	/**
+	 * A refinement (a seam, feet, a guard) that a compact presentation leaves out: the glyph still
+	 * says the same thing without it. One definition, two amounts of detail.
+	 */
+	detail?: true;
 }
 
 /** Another glyph placed inside this one's cell. Its features arrive as `<member id>/<feature id>`. */
@@ -119,7 +165,7 @@ export function glyphLibrary(definitions: readonly GlyphDefinition[]): GlyphLibr
 
 /** A solid's extent along x, y, z, whatever its shape: the box every other rule reasons about. */
 export function solidExtent(solid: GlyphSolid): Vec3 {
-	if (solid.shape === 'box') return solid.size;
+	if (solid.shape !== 'cylinder') return solid.size;
 	const { diameter: d, length: l } = solid;
 	return solid.axis === 'x' ? [l, d, d] : solid.axis === 'y' ? [d, l, d] : [d, d, l];
 }
@@ -143,11 +189,46 @@ export const cylinder = (
 	tone: GlyphTone,
 ): CylinderSolid => ({ id, shape: 'cylinder', axis, diameter, length, at, tone });
 
-export const feature = (id: string, role: string, solids: readonly GlyphSolid[]): GlyphFeature => ({
-	id,
-	role,
-	solids,
-});
+/** Shorthand for authoring: a convex outline (see `PrismSolid`) stretched over `size` along `axis`. */
+export const prism = (
+	id: string,
+	axis: GlyphAxis,
+	profile: readonly ProfilePoint[],
+	size: Vec3,
+	at: Vec3,
+	tone: GlyphTone,
+): PrismSolid => ({ id, shape: 'prism', axis, profile, size, at, tone });
+
+const ACROSS: Record<GlyphAxis, readonly [number, number]> = { x: [1, 2], y: [2, 0], z: [0, 1] };
+
+/** A box whose four edges along `axis` are cut off by `cut` (cell units): a housing, not a crate. */
+export function chamfered(id: string, axis: GlyphAxis, cut: number, size: Vec3, at: Vec3, tone: GlyphTone): PrismSolid {
+	const [u, v] = ACROSS[axis].map((index) => Math.round(1000 * (1 - Math.min(0.9, (2 * cut) / size[index]))) / 1000);
+	return prism(
+		id,
+		axis,
+		[
+			[1, -v],
+			[1, v],
+			[u, 1],
+			[-u, 1],
+			[-1, v],
+			[-1, -v],
+			[-u, -1],
+			[u, -1],
+		],
+		size,
+		at,
+		tone,
+	);
+}
+
+export const feature = (
+	id: string,
+	role: string,
+	solids: readonly GlyphSolid[],
+	stated: Pick<GlyphFeature, 'relevance' | 'detail'> = {},
+): GlyphFeature => ({ id, role, solids, ...stated });
 
 /** Authoring shorthand for a feature that is a functional indicator, not a physical part. */
 export const indicator = (id: string, role: string, solids: readonly GlyphSolid[]): GlyphFeature => ({

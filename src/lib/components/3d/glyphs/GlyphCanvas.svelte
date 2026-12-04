@@ -12,12 +12,14 @@ import {
 	WebGLRenderer,
 } from 'three';
 import { GLYPH_TONES, type GlyphTone } from '#lib/glyphs/glyph-definition.ts';
+import { GLYPH_LOOK, type GlyphLook } from '#lib/glyphs/glyph-look.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphVertices, glyphVertices } from '#lib/glyphs/glyph-vertices.ts';
 import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import { themeColors } from '../composition/theme-colors.svelte.ts';
-import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS } from './glyph-tone-tokens.ts';
+import { resolveCssColor } from '../css-color.ts';
+import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS, GLYPH_WASH_TOKEN } from './glyph-tone-tokens.ts';
 
 /** What the canvas is doing, for the owner to show or to fall back on. */
 export type GlyphCanvasStatus = 'drawing' | 'unavailable' | 'context-lost';
@@ -26,6 +28,10 @@ interface Props {
 	pose: GlyphPose;
 	/** The same picture box the SVG backend draws in, so the two line up exactly. */
 	viewBox: string;
+	/** How much each relevance shows; the standard look when absent. */
+	look?: GlyphLook;
+	/** The token of the surface the glyphs stand on, when it is not the page's own. */
+	washToken?: string;
 	/** Turn of the view about the vertical axis, in radians: what a depth buffer adds over SVG. */
 	turn?: number;
 	label: string;
@@ -37,7 +43,18 @@ interface Props {
 	class?: string;
 }
 
-let { pose, viewBox, turn = 0, label, maxPixelRatio = 2, onstatus, onframe, class: className }: Props = $props();
+let {
+	pose,
+	viewBox,
+	look = GLYPH_LOOK,
+	washToken = GLYPH_WASH_TOKEN,
+	turn = 0,
+	label,
+	maxPixelRatio = 2,
+	onstatus,
+	onframe,
+	class: className,
+}: Props = $props();
 
 let canvas = $state<HTMLCanvasElement>();
 /** Bumped when the context comes back, so everything GPU-side is built again. */
@@ -50,7 +67,9 @@ const CAMERA_DISTANCE = 20;
 /** The most device pixels the canvas ever asks for: beyond it a phone pays in heat, not in sharpness. */
 const MAX_CANVAS_PIXELS = 2_400_000;
 
-const resolved = themeColors([...Object.values(GLYPH_TONE_TOKENS), GLYPH_SHADE_TOKEN]);
+const resolved = themeColors([...Object.values(GLYPH_TONE_TOKENS), GLYPH_SHADE_TOKEN, GLYPH_WASH_TOKEN]);
+const hexChannels = (hex: string): Vec3 =>
+	[1, 3, 5].map((at) => (Number.parseInt(hex.slice(at, at + 2), 16) || 0) / 255) as Vec3;
 const channels = (token: string): Vec3 => {
 	const hex = resolved[token] ?? '';
 	return [1, 3, 5].map((at) => (Number.parseInt(hex.slice(at, at + 2), 16) || 0) / 255) as Vec3;
@@ -70,8 +89,12 @@ $effect(() => {
 	const scene = new Scene();
 	const camera = new OrthographicCamera();
 	const geometry = new BufferGeometry();
-	const material = new MeshBasicMaterial({ vertexColors: true });
-	const mesh = new Mesh(geometry, material);
+	// Solid triangles write depth; see-through ones come after, back to front, and only test it.
+	const materials = [
+		new MeshBasicMaterial({ vertexColors: true }),
+		new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
+	];
+	const mesh = new Mesh(geometry, materials);
 	// One buffer holds every glyph on the stage; its bounds change every transition frame.
 	mesh.frustumCulled = false;
 	scene.add(mesh);
@@ -109,9 +132,13 @@ $effect(() => {
 			GlyphTone,
 			Vec3
 		>;
-		const written = glyphVertices(pose, tones, channels(GLYPH_SHADE_TOKEN), vertices);
+		// Read here, after the tones: a theme change has already re-run this effect through them.
+		// A surface token that does not resolve falls back to the page's own surface.
+		const wash = hexChannels(resolveCssColor(washToken, resolved[GLYPH_WASH_TOKEN] ?? ''));
+		const palette = { tones, shade: channels(GLYPH_SHADE_TOKEN), wash };
+		const written = glyphVertices(pose, palette, look, vertices);
 		// The kernel states sRGB; three wants vertex colours in its linear working space.
-		for (let at = 0; at < written.triangles * 9; at += 3) {
+		for (let at = 0; at < written.triangles * 12; at += 4) {
 			linear.setRGB(written.colors[at], written.colors[at + 1], written.colors[at + 2], SRGBColorSpace);
 			written.colors[at] = linear.r;
 			written.colors[at + 1] = linear.g;
@@ -124,7 +151,7 @@ $effect(() => {
 				['position', written.positions],
 				['color', written.colors],
 			] as const) {
-				const attribute = new BufferAttribute(array, 3);
+				const attribute = new BufferAttribute(array, name === 'color' ? 4 : 3);
 				attribute.setUsage(DynamicDrawUsage);
 				geometry.setAttribute(name, attribute);
 			}
@@ -133,7 +160,10 @@ $effect(() => {
 			geometry.attributes.color.needsUpdate = true;
 		}
 		vertices = written;
-		geometry.setDrawRange(0, written.triangles * 3);
+		geometry.clearGroups();
+		geometry.addGroup(0, written.solidTriangles * 3, 0);
+		if (written.triangles > written.solidTriangles)
+			geometry.addGroup(written.solidTriangles * 3, (written.triangles - written.solidTriangles) * 3, 1);
 
 		const ratio = Math.min(
 			window.devicePixelRatio,
@@ -147,6 +177,7 @@ $effect(() => {
 		element.dataset.frames = String(++frames);
 		element.dataset.pixelRatio = ratio.toFixed(2);
 		element.dataset.buffers = String(renderer.info.memory.geometries);
+		element.dataset.drawCalls = String(renderer.info.render.calls);
 		onframe?.({ triangles: written.triangles, drawCalls: renderer.info.render.calls });
 	});
 
@@ -154,7 +185,7 @@ $effect(() => {
 		element.removeEventListener('webglcontextlost', lost);
 		element.removeEventListener('webglcontextrestored', restored);
 		geometry.dispose();
-		material.dispose();
+		for (const material of materials) material.dispose();
 		renderer.dispose();
 	};
 });
@@ -170,7 +201,7 @@ $effect(() => {
 });
 </script>
 
-<!-- The WebGL render backend: one context, one buffer, one draw call, a frame only on change. -->
+<!-- The WebGL render backend: one context, one buffer, two draw calls at most, a frame only on change. -->
 <canvas bind:this={canvas} class={className} role="img" aria-label={label}></canvas>
 
 <style>

@@ -1,27 +1,31 @@
 <script lang="ts">
+import { GLYPH_LOOK, type GlyphLook } from '#lib/glyphs/glyph-look.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
-import { type GlyphSvgPath, svgPaths } from '#lib/glyphs/svg-backend.ts';
-import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS } from './glyph-tone-tokens.ts';
+import { type GlyphSvgPath, svgFill, svgPaths } from '#lib/glyphs/svg-backend.ts';
+import { GLYPH_SHADE_TOKEN, GLYPH_TONE_TOKENS, GLYPH_WASH_TOKEN } from './glyph-tone-tokens.ts';
 
 interface Props {
 	pose: GlyphPose;
 	/** The picture box, from `svgViewBox` for one glyph or the stage's own for several. */
 	viewBox: string;
+	/** How much each relevance shows; the standard look when absent. */
+	look?: GlyphLook;
 	/** Accessible name; the picture is decorative when absent (a card's own label names it). */
 	label?: string;
 	class?: string;
 }
 
-let { pose, viewBox, label, class: className }: Props = $props();
+let { pose, viewBox, look = GLYPH_LOOK, label, class: className }: Props = $props();
 
-const paths = $derived(svgPaths(pose));
+const paths = $derived(svgPaths(pose, look));
 
-const token = (tone: GlyphSvgPath['tone']) => `var(--${GLYPH_TONE_TOKENS[tone]})`;
-/** The tone, or mid-transition the tone part-way from the one it is leaving. */
-const toneOf = (path: GlyphSvgPath) =>
-	path.leaving
-		? `color-mix(in srgb, ${token(path.leaving.tone)} ${path.leaving.percent}%, ${token(path.tone)})`
-		: token(path.tone);
+const fill = (path: GlyphSvgPath) =>
+	svgFill(
+		path,
+		(tone) => `var(--${GLYPH_TONE_TOKENS[tone]})`,
+		`var(--${GLYPH_SHADE_TOKEN})`,
+		`var(--${GLYPH_WASH_TOKEN})`,
+	);
 </script>
 
 <!-- The SVG render backend: server-rendered for the first paint, redrawn per transition frame. -->
@@ -30,7 +34,8 @@ const toneOf = (path: GlyphSvgPath) =>
 		<path
 			d={path.d}
 			data-feature={path.feature}
-			style:fill="color-mix(in srgb, {toneOf(path)} {path.light}%, var(--{GLYPH_SHADE_TOKEN}))"
+			fill-opacity={path.opacity < 1 ? path.opacity : undefined}
+			style:fill={fill(path)}
 		/>
 	{/each}
 </svg>

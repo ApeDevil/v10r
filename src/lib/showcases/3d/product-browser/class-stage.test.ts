@@ -81,3 +81,28 @@ describe('classStage', () => {
 		}
 	});
 });
+
+describe('classStage glyph boxes', () => {
+	it('state for every glyph the square it is drawn in, the same glyphs at either width', () => {
+		for (const id of addresses) {
+			const [narrow, wide] = WIDTHS.map((width) => stageOf(id, width));
+			expect([...narrow.glyphs.keys()]).toEqual([...wide.glyphs.keys()]);
+			expect([...wide.glyphs.keys()]).toEqual(wide.layout.items.map((item) => item.key));
+			// One picture per glyph serves both widths only if the widths pose it identically.
+			for (const [index, item] of narrow.layout.items.entries())
+				expect(item.pose).toEqual(wide.layout.items[index].pose);
+			for (const stage of [narrow, wide])
+				for (const box of stage.glyphs.values())
+					expect((box.width / 100) * stage.box[2]).toBeCloseTo((box.height / 100) * stage.box[3], 9);
+		}
+	});
+
+	it('stands two arrangements side by side on a narrow stage and draws ancestors without detail', () => {
+		const narrow = stageOf('heat-pump/air-to-water', 'narrow');
+		const tops = [...narrow.shown.values()].map((box) => Math.round(box.top));
+		expect(new Set(tops).size).toBe(2);
+		const ancestor = narrow.layout.items[0];
+		expect(ancestor.pose.solids.some((solid) => solid.feature === 'base')).toBe(false);
+		expect(narrow.layout.items.at(-1)?.pose.solids.some((solid) => solid.feature.endsWith('base'))).toBe(true);
+	});
+});
