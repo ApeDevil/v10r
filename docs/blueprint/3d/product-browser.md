@@ -830,6 +830,38 @@ browser and the laboratory (the kernel is one shared chunk), an import that pull
 the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
 lazy 3D chunks (they are not in the page's preload list).
 
+### Production build and runtime, Phase 4 (motion)
+
+Measured on 2026-12-04 with Bun 1.4.5 against `main` at `f69c33e`. Runtime figures are from
+headless Chromium with WebGL on a software rasteriser: comparisons between policies, not a
+phone, and not an energy measurement.
+
+| Ratchet | `main` | Phase 4 | Ceiling |
+|---|---|---|---|
+| `route_js_kb` | 529.990 | 529.990 | 530 |
+| `baseline_js_kb` | 98.901 | 98.901 | 99 |
+| `median_route_js_kb` | 244.556 | 244.556 | 245 |
+| `total_client_js_kb` | 2,613.296 | 2,622.039 | 2,690 |
+| `doc_html_kb` | 3.876 | 3.876 | 5 |
+
+A browser address is 251.1 KB by the ratchet's count (247.5 before), the laboratory 279.2 KB
+(271.0). All 17 definitions together grew from 3,443 to 3,907 B gzip; the largest SVG is
+3,886 B of 4,096 and the largest definition 1,033 B of 1,536.
+
+| One minute, both backends drawing in the laboratory | Pictures | Main-thread time | Draw calls | Geometries |
+|---|---|---|---|---|
+| A static | 0 | 0.27 s | 2 | 1 |
+| D combined, continuous, 30 a second | 1,826 | 42.56 s | 2 | 1 |
+| D at 24 a second | 1,461 | 34.06 s | 2 | 1 |
+| E scheduled, the standard | 729 | 14.8 s | 2 | 1 |
+| Attention only, nothing attended | 0 | 0.28 s | 2 | 1 |
+
+On the browser page the standard policy has something moving 40 % of the time:
+737 redraws a minute and 5.53 s of main-thread time in SVG (0.33 s with motion off),
+738 and 8.77 s in WebGL. A lower rate is fewer pictures, not repeated ones. After
+3,239 frames of continuous motion the garbage-collected heap was 18.7 MB (18.8 MB before)
+and one geometry was alive. Battery, heat and frame time on a real GPU are unverified.
+
 ### Production build, final (Visual Standard v1.0, comparison code removed)
 
 Measured on 2026-12-04 with Bun 1.4.5, to the byte, against the reviewed Phase 3.1 commit
@@ -1078,12 +1110,12 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 
 ## Testing on a real device
 
-Not run in the cloud; needed before final acceptance. Twenty minutes per device, on one
+Not run in the cloud; needed before final acceptance. Thirty minutes per device, on one
 Android phone (Chrome) and one iPhone (Safari), against a production build of the candidate:
 the branch served from the development machine and opened over the local network, or the
 deployed site once integration is authorized. Steps 1 to 11 are behaviour, 12 to 22 the
 visual standard (do those once indoors and once in daylight), 23 and 24 the app shell on a
-phone. Nothing in this repository's test results stands in for this run: software
+phone, 25 to 34 motion (about ten more minutes). Nothing in this repository's test results stands in for this run: software
 WebGL and browser emulation are not a device.
 
 1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
@@ -1143,6 +1175,29 @@ WebGL and browser emulation are not a device.
 24. Open the deepest class (Air-to-Water, Split, Indoor Unit and Outdoor Unit). All three
     trail entries must fit the width, be easy to hit, and no name may break into more than
     two lines.
+25. Motion, on Heat Pump, hands off for a minute. One or two glyphs at a time must turn a
+    little and show what they do, then everything must stand still for several seconds. It
+    must read as calm. Note anything that pulls the eye while you read a name.
+26. Name, without reading the labels, which way the air goes, which pipe leaves and which
+    returns, and that the brine loop goes round. Then switch Motion off and name them again
+    from the still picture.
+27. Watch the fan through one beat: it must start and stop without a jerk, and the housing
+    must not move. Watch a turning glyph: its name and tap area must stay where they are.
+28. Tap a class while its glyph is moving, and one while a neighbour is moving. The unfold
+    must start at once and from a still picture, with no jump. Go back mid-unfold.
+29. Scroll the stage off the screen for half a minute, and switch to another app for half a
+    minute. On return the stage must be at rest and start again by itself. The phone must
+    not have warmed.
+30. Leave Heat Pump open for five minutes with Motion on, then five with Motion off. Compare
+    warmth and, where the system shows it, battery use. This is the only energy observation
+    there is: nothing in the cloud measures energy.
+31. Turn on Reduce Motion (iOS) or Remove animations (Android) and reload: nothing may move,
+    the switch must show Off, and On must still start it. Reload: the choice must hold.
+32. In Low Power Mode (iOS) or Battery Saver (Android): motion may be coarser but must not
+    stutter into single steps, and navigation must stay immediate.
+33. Repeat steps 25 and 28 with Rendering on 3D, and once in the dark theme.
+34. In the laboratory's Motion section, compare variants B, C, D and E, and try 24 and 30
+    pictures a second. Record which variant and rate you would ship, with the link.
 
 Record device, OS, browser, lighting, and for each step pass or what was seen. A step that
 fails on the visual standard is recorded with the laboratory link from step 18; that link is
@@ -1159,6 +1214,7 @@ Consulted 2026-12-03. Manufacturer pages are cited for the meaning of terms only
 - Regulation (EU) No 813/2013 distinguishes air, water and ground sources and defines none of monobloc, split or brine.
 - three.js manual: `SVGRenderer` sorts by depth per face; a page can hold only a limited number of WebGL contexts, hence one canvas for a whole stage.
 - WCAG 2.2, 2.5.8 Target Size (Minimum): 24 CSS px, the floor for an interactive glyph.
+- Motion, consulted 2026-12-04. [WCAG 2.2, 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide): motion that starts automatically, lasts more than five seconds and runs beside other content needs a way to pause, stop or hide it. [WebKit, how web content can affect power usage](https://webkit.org/blog/8970/how-web-content-can-affect-power-usage/): keep timers few, bring the processor to zero when idle, stop animation off screen. [three.js manual, how to update things](https://threejs.org/manual/en/how-to-update-things): a buffer is not resized, it is rewritten and its draw range set. [Chrome, hardware-accelerated animations](https://developer.chrome.com/blog/hardware-accelerated-animations): only transform, opacity and filter animate off the main thread, so rewriting path data is main-thread work in either design.
 
 ## Emulating it
 

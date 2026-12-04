@@ -876,6 +876,8 @@ test.describe('motion', () => {
 		await page.goBack();
 		await settled(page, 'heat-pump');
 		await classLink(page, 'heat-pump/water-to-water').click();
+		// The stage names the class asked for as soon as its address has loaded, moving glyphs or not.
+		await expect(stage(page)).toHaveAttribute('data-class', 'heat-pump/water-to-water');
 		await page.keyboard.press('Escape');
 		await settled(page, 'heat-pump');
 		await expect(page).toHaveURL(new RegExp(`${BASE}/heat-pump$`));
