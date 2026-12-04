@@ -4096,6 +4096,7 @@
 	"showcase_3d_mcp_definition_heading": "The definition ({bytes} characters)",
 	"showcase_3d_pages_heading": "Patterns",
 	"showcase_3d_card_mcp_desc": "An AI assistant describes a solid as a typed feature graph; one engine builds it here and, over MCP, inside ChatGPT or Claude.",
+	"showcase_3d_card_product_browser_desc": "A product hierarchy browsed through small 3D pictures that unfold into their kinds. Each glyph is one definition, drawn as SVG on the server and in WebGL where the device allows.",
 	"showcase_mcp_related_heading": "Another MCP service",
 	"showcase_3d_mcp_connect_heading": "Connect MCP 3D to your AI client",
 	"showcase_3d_mcp_connect_intro": "The service runs at the address below. You sign in with a v10r account and approve the client once; you can revoke it at any time.",
