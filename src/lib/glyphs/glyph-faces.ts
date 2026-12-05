@@ -19,6 +19,8 @@ export interface GlyphFace {
 	relevance: GlyphRelevance;
 	/** An indicator's faces are never shaded, whatever the look. */
 	flat: boolean;
+	/** A tone mixed in for good (`GlyphSolid.tint`). */
+	tint?: PoseSolid['tint'];
 	/** Mid-transition only: the tone the solid is leaving and its remaining share (0–1). */
 	leaving?: PoseSolid['leaving'];
 	/** Mid-transition only: the share of its opacity a fading solid has. */
@@ -187,6 +189,7 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
 				relevance: solid.relevance,
 				flat: solid.indicator === true,
+				tint: solid.tint,
 				leaving: solid.leaving,
 				presence: solid.presence,
 				solid: index,

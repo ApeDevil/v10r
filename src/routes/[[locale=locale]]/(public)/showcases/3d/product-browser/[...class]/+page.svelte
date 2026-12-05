@@ -1033,7 +1033,24 @@ afterNavigate(async (navigation) => {
 		pointer-events: auto;
 	}
 
+	/* The explanation keeps its picture in sight on a small screen over the dialog's own surface. */
+	:global(div.explainer-dialog > div) {
+		background: inherit;
+	}
+
 	@media (max-width: 47.98rem) {
+		/* Closing stays in reach however far the explanation has scrolled. */
+		:global(div.explainer-dialog [data-dialog-close]) {
+			position: fixed;
+			z-index: 2;
+			top: var(--spacing-2);
+			right: var(--spacing-2);
+			padding: var(--spacing-2);
+			border-radius: var(--radius-md);
+			background: inherit;
+			opacity: 1;
+		}
+
 		:global(div.explainer-dialog) {
 			inset: 0;
 			translate: none;

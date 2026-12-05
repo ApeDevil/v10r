@@ -14,15 +14,17 @@
  */
 
 import type {
+	ExplainerConvention,
 	ExplainerElement,
 	ExplainerReference,
 	ExplainerSection,
+	MediumCondition,
 	OperatingStep,
 	TechnologyExplainer,
 } from '#lib/explainers/technology-explainer.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import { HEAT_PUMP_CLASSES } from './heat-pump-taxonomy.ts';
-import type { HeatSource } from './heat-pump-workings.ts';
+import { airborne, type HeatSource, REFRIGERANT_STATE } from './heat-pump-workings.ts';
 
 const A2W = 'heat-pump/air-to-water';
 
@@ -82,6 +84,17 @@ const SOURCE_FEATURES: Record<HeatSource, { element: ExplainerElement; moving: s
 			apart: [0, 0, 0.14],
 		},
 		moving: ['fan', 'airflow'],
+	},
+	'ducted-air': {
+		element: {
+			id: 'fan',
+			label: 'Fan and air ducts',
+			description:
+				'The fan draws outdoor air in through the upper duct, through the evaporator, and blows it out through the lower one. Only air crosses the wall.',
+			// The ducts pass through the wall, so the exploded picture leaves them, and the fan, in place.
+			features: ['fan', 'air-ducts', 'duct-flow'],
+		},
+		moving: ['fan', 'duct-flow'],
 	},
 	brine: {
 		element: {
@@ -143,12 +156,12 @@ function circuitElements(source: HeatSource, heatingApart: Vec3): ExplainerEleme
 		{
 			id: 'evaporator',
 			label: 'Evaporator',
-			description:
-				source === 'air'
-					? 'A finned coil. Outdoor air passes between the fins and gives heat to the refrigerant in the tubes, which evaporates.'
-					: 'A heat exchanger in which the refrigerant takes up heat from the source and evaporates. Drawn as a plate heat exchanger.',
-			features: ['evaporator'],
-			apart: [-0.1, 0, 0],
+			description: airborne(source)
+				? 'A finned coil. Outdoor air passes between the fins and gives heat to the refrigerant in the tubes, which evaporates.'
+				: 'A heat exchanger in which the refrigerant takes up heat from the source and evaporates. Drawn as a plate heat exchanger.',
+			features: airborne(source) ? ['evaporator'] : ['evaporator', 'evaporator-section', 'evaporator-channels'],
+			// Indoors the ducts stand to its left, so it moves back instead.
+			apart: source === 'ducted-air' ? [0, 0, -0.12] : [-0.1, 0, 0],
 		},
 		SOURCE_FEATURES[source].element,
 		{
@@ -156,7 +169,7 @@ function circuitElements(source: HeatSource, heatingApart: Vec3): ExplainerEleme
 			label: 'Compressor',
 			description:
 				'Driven by an electric motor. It draws in the refrigerant vapour and compresses it, which raises its pressure and its temperature.',
-			features: ['compressor'],
+			features: ['compressor', 'compressor-mount', 'compressor-section', 'compressor-mechanism'],
 			apart: [0, 0.12, 0],
 		},
 		{
@@ -164,7 +177,7 @@ function circuitElements(source: HeatSource, heatingApart: Vec3): ExplainerEleme
 			label: 'Condenser',
 			description:
 				'A heat exchanger in which the hot refrigerant gives its heat to the heating water and condenses. The two pass each other in separate channels.',
-			features: ['condenser'],
+			features: ['condenser', 'condenser-section', 'condenser-channels'],
 			apart: heatingApart,
 		},
 		{
@@ -187,6 +200,23 @@ function circuitElements(source: HeatSource, heatingApart: Vec3): ExplainerEleme
 	];
 }
 
+/** The refrigerant's four states, in the order the cycle passes them, as the steps name them. */
+const COLD_MIXTURE: MediumCondition = { pressure: 'low', temperature: 'cold', phase: 'mixture' };
+const COOL_VAPOUR: MediumCondition = { pressure: 'low', temperature: 'cool', phase: 'vapour' };
+const HOT_GAS: MediumCondition = { pressure: 'high', temperature: 'hot', phase: 'vapour' };
+const WARM_LIQUID: MediumCondition = { pressure: 'high', temperature: 'warm', phase: 'liquid' };
+
+/**
+ * How the circuit pictures draw the refrigerant's temperature (`REFRIGERANT_STATE`): a convention,
+ * stated beside the picture, never a measurement.
+ */
+const TEMPERATURE_CONVENTION: ExplainerConvention[] = [
+	{ tone: 'refrigerant', tint: REFRIGERANT_STATE.hot, label: 'Hot gas, high pressure' },
+	{ tone: 'refrigerant', tint: REFRIGERANT_STATE.warm, label: 'Warm liquid, high pressure' },
+	{ tone: 'refrigerant', tint: REFRIGERANT_STATE.cold, label: 'Cold mixture, low pressure' },
+	{ tone: 'refrigerant', tint: REFRIGERANT_STATE.cool, label: 'Cool vapour, low pressure' },
+];
+
 /** The four steps of the vapour-compression cycle in heating mode. */
 function heatingCycle(source: HeatSource): OperatingStep[] {
 	const sourceElement = SOURCE_FEATURES[source].element.id;
@@ -196,28 +226,37 @@ function heatingCycle(source: HeatSource): OperatingStep[] {
 			title: 'Evaporation',
 			text: 'The refrigerant reaches the evaporator as a cold mixture of liquid and vapour at low pressure. It is colder than the heat source, so heat flows from the source into it and the liquid evaporates. It leaves as low-pressure vapour.',
 			elements: ['evaporator', sourceElement, 'expansion-line', 'suction-line'],
-			moving: [...SOURCE_FEATURES[source].moving, 'expansion-flow', 'suction-flow'],
+			moving: [
+				...SOURCE_FEATURES[source].moving,
+				...(airborne(source) ? [] : ['evaporator-channels']),
+				'expansion-flow',
+				'suction-flow',
+			],
+			medium: { from: COLD_MIXTURE, to: COOL_VAPOUR },
 		},
 		{
 			id: 'compression',
 			title: 'Compression',
 			text: 'The compressor draws in the vapour and compresses it. Pressure and temperature rise together, and the refrigerant leaves as hot gas at high pressure.',
 			elements: ['compressor', 'suction-line', 'discharge-line'],
-			moving: ['compressor', 'suction-flow', 'discharge-flow'],
+			moving: ['compressor', 'compressor-mount', 'compressor-mechanism', 'suction-flow', 'discharge-flow'],
+			medium: { from: COOL_VAPOUR, to: HOT_GAS },
 		},
 		{
 			id: 'condensation',
 			title: 'Condensation',
 			text: 'In the condenser the hot gas is warmer than the heating water, so it gives its heat to the water and condenses at high pressure. The heating water leaves warmer than it arrived; the refrigerant leaves as a liquid.',
 			elements: ['condenser', 'heating-circuit', 'discharge-line', 'liquid-line'],
-			moving: ['discharge-flow', 'heating-direction', 'liquid-flow'],
+			moving: ['discharge-flow', 'condenser-channels', 'heating-direction', 'liquid-flow'],
+			medium: { from: HOT_GAS, to: WARM_LIQUID },
 		},
 		{
 			id: 'expansion',
 			title: 'Expansion',
 			text: 'The expansion valve lets the liquid through a narrowing. Its pressure drops and its temperature with it: a cold mixture of liquid and vapour flows back to the evaporator, and the cycle begins again.',
 			elements: ['expansion-valve', 'liquid-line', 'expansion-line'],
-			moving: ['liquid-flow', 'expansion-flow'],
+			moving: ['liquid-flow', 'expansion-valve', 'expansion-flow'],
+			medium: { from: WARM_LIQUID, to: COLD_MIXTURE },
 		},
 	];
 }
@@ -235,7 +274,8 @@ const SIMPLIFIED: ExplainerSection = {
 	heading: 'What the picture simplifies',
 	paragraphs: [
 		'The circuit is laid out as a textbook draws it, in one plane and in the order the refrigerant passes through it. In a product the same elements are packed differently, and controls, sensors, a filter and safety devices that every unit has are left out.',
-		'The refrigerant keeps one colour although it is cold vapour, hot gas, liquid and a cold mixture in turn. The speed of the animation and the playback speed say nothing about how fast anything happens in a machine.',
+		'The refrigerant is drawn in one colour, mixed towards orange where it is hot and towards blue where it is cold. That is a drawing convention: real pipes are not coloured, and the shades order the four states without measuring them. The speed of the animation and the playback speed say nothing about how fast anything happens in a machine.',
+		'The sections are drawn, not cut: a compressor shows its motor below and its compression stage above, as a generic stack, and a plate heat exchanger shows its channels as straight slots. Real compressors are scroll, rotary or piston machines, and real plates are embossed so that the fluids swirl through them.',
 	],
 	basis: 'simplification',
 };
@@ -285,16 +325,21 @@ const noteOf = (subject: string): string | undefined =>
 
 /** An explainer whose picture is a refrigerant circuit at work. */
 function circuitExplainer(stated: CircuitSubject): TechnologyExplainer {
-	const housing = stated.housing ?? [stated.source === 'air' ? HOUSING_WITH_CONTROL : HOUSING];
+	const housing = stated.housing ?? [airborne(stated.source) ? HOUSING_WITH_CONTROL : HOUSING];
 	return {
 		subject: stated.subject,
 		title: labelOf(stated.subject),
 		summary: stated.summary,
-		picture: { glyph: stated.glyph, enclosure: stated.enclosure ?? housing.flatMap((element) => element.features) },
+		picture: {
+			glyph: stated.glyph,
+			enclosure: stated.enclosure ?? housing.flatMap((element) => element.features),
+			sections: airborne(stated.source) ? ['compressor', 'condenser'] : ['evaporator', 'compressor', 'condenser'],
+		},
 		elements: [...circuitElements(stated.source, stated.heatingApart ?? [0.08, 0, 0]), ...housing],
 		steps: heatingCycle(stated.source),
 		sequenceTitle: 'Heating mode',
 		sections: stated.sections,
+		conventions: TEMPERATURE_CONVENTION,
 		...(stated.qualification ? { qualification: stated.qualification } : {}),
 		references: stated.references,
 	};
@@ -405,6 +450,15 @@ const AIR_SECTION: ExplainerSection = {
 	heading: 'Air as the heat source',
 	paragraphs: [
 		'Outdoor air holds heat even when it is cold: the refrigerant in the evaporator is colder still, so heat flows from the air into it. A fan keeps fresh air moving through the evaporator, and the heat ends up in the heating water.',
+	],
+	basis: 'principle',
+};
+
+const INDOOR_MONOBLOC_SECTION: ExplainerSection = {
+	heading: 'What makes it an indoor monobloc',
+	paragraphs: [
+		'The circuit is the one explained under Air-to-Water, complete in one housing like any monobloc. The difference is where it stands: indoors, so neither refrigerant nor heating water is outside, and air is what crosses the wall.',
+		'The fan draws outdoor air in through one duct, through the evaporator, and blows the cooled air out through the other. Where the ducts are placed differs by product; the picture puts both on one side.',
 	],
 	basis: 'principle',
 };
@@ -535,28 +589,15 @@ export const HEAT_PUMP_EXPLAINERS: readonly TechnologyExplainer[] = [
 			basis: 'principle',
 		},
 	),
-	describedExplainer(
-		`${A2W}/indoor-monobloc`,
-		'An indoor monobloc is an air-to-water heat pump whose whole refrigerant circuit stands indoors in one unit. Outdoor air is brought to it and carried away again through two air ducts in the wall.',
-		[
-			{
-				heading: 'What makes it an indoor monobloc',
-				paragraphs: [
-					'The circuit is the one explained under Air-to-Water, complete in one housing like any monobloc. The difference is where it stands: indoors, so neither refrigerant nor heating water is outside, and air is what crosses the wall.',
-				],
-				basis: 'principle',
-			},
-			{
-				heading: 'What the picture shows',
-				paragraphs: [
-					'The navigation glyph: the unit indoors with its two ducts through the wall. The workings are not drawn a second time for this class.',
-				],
-				basis: 'simplification',
-			},
-			NOT_COVERED,
-		],
-		[WOLF_MONOBLOC, IEA],
-	),
+	circuitExplainer({
+		subject: `${A2W}/indoor-monobloc`,
+		summary:
+			'An indoor monobloc is an air-to-water heat pump whose whole refrigerant circuit stands indoors in one unit. Outdoor air is brought to it and carried away again through two air ducts in the wall.',
+		glyph: 'indoor-monobloc-workings',
+		source: 'ducted-air',
+		sections: [INDOOR_MONOBLOC_SECTION, AIR_SECTION, SIMPLIFIED, OTHER_MODES, NOT_COVERED],
+		references: [WOLF_MONOBLOC, ...CYCLE],
+	}),
 	describedExplainer(
 		`${A2W}/indoor-monobloc/indoor-unit-and-outdoor-unit`,
 		'The reference hierarchy lists an indoor unit and an outdoor unit under the indoor monobloc. A monobloc keeps its refrigerant circuit in one housing, so what the outdoor unit would be is unclear.',
@@ -566,15 +607,25 @@ export const HEAT_PUMP_EXPLAINERS: readonly TechnologyExplainer[] = [
 			]),
 		],
 	),
-	describedExplainer(
-		`${A2W}/indoor-monobloc/indoor-unit`,
-		'Read as the indoor monobloc itself: the one unit that holds the whole refrigerant circuit and stands indoors, with its air ducts.',
-		[
+	circuitExplainer({
+		subject: `${A2W}/indoor-monobloc/indoor-unit`,
+		summary:
+			'Read as the indoor monobloc itself: the one unit that holds the whole refrigerant circuit and stands indoors, with its air ducts.',
+		glyph: 'indoor-monobloc-workings',
+		source: 'ducted-air',
+		sections: [
 			reading([
-				'Everything said under Indoor Monobloc applies. The reference does not say how this class differs from it.',
+				'Everything said under Indoor Monobloc applies, and the picture is the same. The reference does not say how this class differs from it.',
 			]),
+			INDOOR_MONOBLOC_SECTION,
+			SIMPLIFIED,
+			NOT_COVERED,
 		],
-	),
+		references: [WOLF_MONOBLOC, ...CYCLE],
+		...(noteOf(`${A2W}/indoor-monobloc/indoor-unit`)
+			? { qualification: noteOf(`${A2W}/indoor-monobloc/indoor-unit`) }
+			: {}),
+	}),
 	describedExplainer(
 		`${A2W}/indoor-monobloc/outdoor-unit`,
 		'It is unclear what stands outdoors when the monobloc is indoors. It might be an air terminal or a separate evaporator; the reference does not say.',
@@ -651,17 +702,22 @@ export const HEAT_PUMP_EXPLAINERS: readonly TechnologyExplainer[] = [
 		],
 		references: [...CYCLE, WOLF_TYPES],
 	}),
-	describedExplainer(
-		'heat-pump/flexible-heat-source',
-		'Read as a heat pump that can be connected to more than one kind of heat source. The source side is left open; which sources are supported is a matter of the product.',
-		[
+	circuitExplainer({
+		subject: 'heat-pump/flexible-heat-source',
+		summary:
+			'Read as a heat pump that can be connected to more than one kind of heat source. The source side is left open; which sources are supported is a matter of the product.',
+		glyph: 'heat-pump-workings',
+		source: 'unspecified',
+		sections: [
 			reading([
-				'The refrigerant circuit is the one explained under Heat Pump. What is flexible is what the evaporator is connected to, and the navigation glyph shows that connection ending in the air.',
+				'The refrigerant circuit is the one every heat pump has, shown here as under Heat Pump with no source implied. What is flexible is what the evaporator is connected to.',
 			]),
 			notEstablished([
 				'Which source configurations are meant, and whether changing between them needs additional parts.',
 			]),
+			SIMPLIFIED,
 		],
-		[IEA],
-	),
+		references: [IEA, BCCAMPUS],
+		...(noteOf('heat-pump/flexible-heat-source') ? { qualification: noteOf('heat-pump/flexible-heat-source') } : {}),
+	}),
 ];

@@ -17,15 +17,16 @@
  *
  * Framework-free and domain-free: nothing here knows heat pumps, Svelte, SVG or WebGL.
  */
-import type { GlyphLibrary } from '#lib/glyphs/glyph-definition.ts';
+import type { GlyphLibrary, GlyphTint, GlyphTone } from '#lib/glyphs/glyph-definition.ts';
 import { resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
 /**
  * How a picture with an enclosure is shown: closed as it stands in a room, with the enclosure
- * see-through, or with its elements moved apart.
+ * see-through, with the enclosure see-through and its elements cut through (where the picture
+ * authors a section of them), or with its elements moved apart.
  */
-export const EXPLAINER_MODES = ['assembled', 'revealed', 'exploded'] as const;
+export const EXPLAINER_MODES = ['assembled', 'revealed', 'sectioned', 'exploded'] as const;
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
 /**
@@ -51,6 +52,19 @@ export interface ExplainerElement {
 	apart?: Vec3;
 }
 
+/**
+ * The state of a working medium (a refrigerant) as a reader needs it, qualitatively: no figure is
+ * implied. Two pressure levels, four temperatures in order, three phases.
+ */
+export const MEDIUM_PRESSURES = ['low', 'high'] as const;
+export const MEDIUM_TEMPERATURES = ['cold', 'cool', 'warm', 'hot'] as const;
+export const MEDIUM_PHASES = ['mixture', 'vapour', 'liquid'] as const;
+export interface MediumCondition {
+	pressure: (typeof MEDIUM_PRESSURES)[number];
+	temperature: (typeof MEDIUM_TEMPERATURES)[number];
+	phase: (typeof MEDIUM_PHASES)[number];
+}
+
 export interface OperatingStep {
 	id: string;
 	title: string;
@@ -59,6 +73,18 @@ export interface OperatingStep {
 	elements: readonly string[];
 	/** The features whose motion shows the step. */
 	moving: readonly string[];
+	/** How the working medium changes in this step, when the step changes it. */
+	medium?: { from: MediumCondition; to: MediumCondition };
+}
+
+/**
+ * A drawing convention the picture uses, with what it stands for: shown beside the picture so a
+ * colour is never read as a fact about the thing. `tint` mixes a second tone in, as solids do.
+ */
+export interface ExplainerConvention {
+	tone: GlyphTone;
+	tint?: GlyphTint;
+	label: string;
 }
 
 export interface ExplainerSection {
@@ -80,6 +106,12 @@ export interface ExplainerPicture {
 	 * what the revealed mode reveals; a picture without an enclosure has one mode only.
 	 */
 	enclosure?: readonly string[];
+	/**
+	 * The features that can be shown cut through. Solids stated `inside` one of them are its
+	 * section, authored as part of the picture: hidden until the sectioned mode, which sets the
+	 * feature itself aside and shows its section in its place.
+	 */
+	sections?: readonly string[];
 }
 
 export interface TechnologyExplainer {
@@ -95,6 +127,8 @@ export interface TechnologyExplainer {
 	/** What the sequence shows as a whole (an operating mode), stated so no other is implied. */
 	sequenceTitle?: string;
 	sections: readonly ExplainerSection[];
+	/** The picture's drawing conventions; none when it uses only the tones' plain meanings. */
+	conventions?: readonly ExplainerConvention[];
 	/** What about the subject itself is assumed or unclear; shown before the explanation. */
 	qualification?: string;
 	references: readonly ExplainerReference[];
@@ -122,6 +156,10 @@ export function explainerProblems(explainer: TechnologyExplainer, library: Glyph
 	for (const id of repeated(explainer.steps.map((step) => step.id))) problems.push(`step "${id}" is stated twice`);
 	for (const id of explainer.picture.enclosure ?? [])
 		if (!features.has(id)) problems.push(`enclosure names feature "${id}", which the picture does not have`);
+	for (const id of explainer.picture.sections ?? [])
+		if (!features.has(id)) problems.push(`sections name feature "${id}", which the picture does not have`);
+	if (explainer.picture.sections?.length && !explainer.picture.enclosure?.length)
+		problems.push('names sections but has no enclosure, so it has no modes to show them in');
 	const drawn = explainer.elements.flatMap((element) => element.features);
 	for (const id of repeated(drawn)) problems.push(`feature "${id}" belongs to two elements`);
 	for (const element of explainer.elements) {
@@ -137,6 +175,11 @@ export function explainerProblems(explainer: TechnologyExplainer, library: Glyph
 		for (const id of step.moving)
 			if (!features.get(id)?.motion) problems.push(`step "${step.id}" moves feature "${id}", which has no motion`);
 	}
+	explainer.steps.forEach((step, index) => {
+		const next = explainer.steps[(index + 1) % explainer.steps.length];
+		if (step.medium && next.medium && JSON.stringify(step.medium.to) !== JSON.stringify(next.medium.from))
+			problems.push(`step "${next.id}" does not begin in the state step "${step.id}" ends in`);
+	});
 	if (explainer.steps.length > 0 && !explainer.sequenceTitle)
 		problems.push('has an operating sequence that does not say which operation it shows');
 	if (explainer.references.length === 0 && explainer.sections.some((section) => section.basis === 'principle'))

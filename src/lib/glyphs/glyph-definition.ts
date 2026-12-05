@@ -83,6 +83,17 @@ interface SolidPlacement {
 	 * painted before what holds it, so it shows through a see-through wall and not through a solid one.
 	 */
 	inside?: string;
+	/**
+	 * A second tone mixed into `tone` for good, by `share` (0–1): a convention the picture states,
+	 * such as refrigerant drawn warmer on the side of a circuit that is hot. It never names a
+	 * substance of its own; `tone` still says what the solid is.
+	 */
+	tint?: GlyphTint;
+}
+
+export interface GlyphTint {
+	tone: GlyphTone;
+	share: number;
 }
 
 export interface BoxSolid extends SolidPlacement {
