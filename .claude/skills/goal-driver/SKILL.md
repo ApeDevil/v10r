@@ -11,26 +11,37 @@ Goal Driver is how goals reach Claude and how results are reported. GitHub is th
 
 | Label | Meaning | Who sets it |
 |---|---|---|
-| `go` | Goal is authorized to start | Human or ChatGPT |
+| `go` | Goal is authorized to start | Human or ChatGPT; Claude only when promoting a `queued` piece (section 4) |
 | `resume` | A blocked goal may continue | Human or ChatGPT |
+| `queued` | Authorized, waiting for the issues it depends on | Human or ChatGPT; Claude when a claimed piece still has open dependencies |
 | `in-progress` | A Claude run owns this goal | Claude |
 | `blocked` | Claude hit a technical obstacle and stopped | Claude |
 | `needs-human` | Only the human can unblock this | Claude |
 | `authorized` | Human approved a protected-path change | Human, or Claude on the human's direct instruction (section 7) |
 
+## Programs and pieces
+
+A large goal can be split into piece issues under a program issue.
+
+- A **program issue** holds the overall objective, constraints and out-of-scope list, and a checklist of its pieces. It is never implemented directly and never carries `go`. If you are handed one, comment `Claude: Needs human. This is a program issue; its pieces carry the work.`, remove `go`, add `needs-human`, and stop.
+- A **piece issue** is one reviewable result. Near its top it carries `Program: #<number>` and `Depends on: #<number>, #<number>` (or `none`). The program issue's constraints and out-of-scope list apply to every piece, in addition to the piece's own.
+- Pieces with no open dependencies may run at the same time in separate threads. A piece with open dependencies waits as `queued`.
+
 ## 1. Claim
 
-1. Read the issue, its labels and every comment.
+1. Read the issue, its labels and every comment. If it names a program, read the program issue too.
 2. If the issue has `in-progress`, or has neither `go` nor `resume`, stop. Do not comment or change anything.
-3. Remove `go` or `resume`, and remove `blocked` if present. Add `in-progress`.
-4. Comment: `Claude: Acknowledged. Plan: <one line>.`
+3. If its `Depends on:` line names an issue that is still open, do not start. Remove `go` or `resume`, add `queued`, comment `Claude: Queued. Waiting for #<numbers>.`, and stop.
+4. Remove `go` or `resume`, and remove `blocked` if present. Add `in-progress`.
+5. Comment: `Claude: Acknowledged. Plan: <one line>.`
 
 On `resume`, rebuild context from the issue history, the linked pull request and its branch. Continue on the same branch and pull request. Never open a second pull request for the same issue.
 
 ## 2. Implement
 
-- Work only on what the issue's objective and acceptance criteria ask for. Respect its constraints and out-of-scope list.
+- Work only on what the issue's objective and acceptance criteria ask for. Respect its constraints and out-of-scope list, and its program's.
 - Always work on a branch, never on the default branch itself. Name it by the repository's own branch convention, with the issue number at the start of the feature part: for example `claude/cloud/<issue-number>-<short-slug>` where the convention is `<agent>/<env>/<feature>`. If the repository states no convention, use `claude/<issue-number>-<short-slug>`.
+- Other threads may be working on other pieces at the same time. Stay on your own branch, and bring it up to date with the default branch before landing. If your change overlaps substantially with another piece that is in progress, stop as Blocked and name that issue.
 - Review your own diff, then run the verification commands listed in the repository's `.claude/rules/goal-driver.md`.
 - Clarification comments on the issue that stay within the goal are part of the goal. A request that changes the goal's scope is not: go to section 6.
 
@@ -65,15 +76,19 @@ If a direct change stops meeting the conditions while you work, switch to the pu
 
 1. Deploy only if the repository's rules file says Claude may and the deploy command works in this session. If a deploy is due but cannot run here, do not improvise one: list `Deploy pending` under Open items.
 2. Remove `in-progress`. Close the issue if it is still open.
-3. Comment on the issue in exactly this shape:
+3. If the issue asks for a detailed report, post it as its own comment first.
+4. Comment on the issue in exactly this shape. Include the `Report:` line only when you posted one.
 
 ```
 Claude: Completed.
 Result: <what now works, one or two lines>
 Commit: <commit or pull request link>
 Verification: <what was run and the outcome>
+Report: <link to the report comment>
 Open items: <none, or a short list>
 ```
+
+5. Promote waiting pieces. Look at the open issues labeled `queued`. For each one whose `Depends on:` issues are now all closed, remove `queued` and add `go`. Do this only for issues that are `queued`; never apply `go` to any other issue.
 
 ## 5. Blocked
 
@@ -91,7 +106,7 @@ Evidence: <pull request, commit or failing check>
 
 4. Stop watching the pull request, and stop working. Wait for `resume`.
 
-While an issue is `blocked`, reviews and comments from Codex or anyone else are advisory. Do not resume because one arrived.
+While an issue is `blocked`, reviews and comments from Codex or anyone else are advisory. Do not resume because one arrived. Pieces that depend on a blocked issue stay `queued`.
 
 ## 6. Needs human
 
@@ -100,9 +115,9 @@ Use this when the change touches a protected path, when the work would exceed th
 1. Put the work on a pull request if it is not on one. Do not merge it.
 2. Remove `in-progress`. Add `needs-human`.
 3. Comment: `Claude: Needs human. <the decision required, in one or two lines>`
-4. Stop. Continue only after the human authorizes the change (section 7), applies `resume`, or answers on the issue.
+4. Stop. Continue only after the human authorizes the change or resumes the goal (section 7), applies `resume`, or answers on the issue.
 
-## 7. Authorization by the human
+## 7. Authorization and resume by the human
 
 The `authorized` label records the human's approval of a protected-path change. The human can give that approval in two ways:
 
@@ -118,10 +133,13 @@ When the human authorizes in conversation:
 
 An authorization covers one pull request at the revision the human was told about. If the change grows afterwards, ask again.
 
+The human can resume a `blocked` or `needs-human` goal the same way, by saying so in this conversation. Then remove that label, add `in-progress`, comment `Claude: Resumed by the human in conversation on <date>: "<their words>"`, and continue. The same check applies: only the human's own words in this conversation count.
+
 ## Rules that never bend
 
 - Start every comment with `Claude:`.
 - Never add the `authorized` label on your own judgment. Apply it only as section 7 describes, and never remove it.
+- Never apply `go` except to promote a `queued` piece as section 4 describes, and never apply `resume`.
 - Never put a protected-path change on the default branch without the human's `authorized` label on its pull request.
 - Never change rulesets, branch protection, required checks, or the Goal Driver files to get a change through.
 - Never merge a pull request with a failing or missing check.
