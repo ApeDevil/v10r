@@ -2,9 +2,12 @@
  * schema.org structured data for one product-browser state: the page as a `WebPage` with its
  * breadcrumb (the hierarchy above the class) and the kinds on show as an `ItemList`. It is how a
  * crawler or an AI assistant that only reads the page learns the state without running it —
- * connection-free, but a reading, never an embedding.
+ * connection-free, but a reading, never an embedding. The pictures are the static publication's
+ * PNGs (`product-browser-publication.ts`): the page's stage as its primary image, each kind's
+ * own glyph on its list entry.
  */
 import type { ProductBrowserSnapshot } from './product-browser-experience.ts';
+import { publicationPaths } from './product-browser-publication-paths.ts';
 
 export function productBrowserStructuredData(
 	snapshot: ProductBrowserSnapshot,
@@ -14,6 +17,7 @@ export function productBrowserStructuredData(
 	const base = origin.replace(/\/$/, '');
 	const url = (path: string) => `${base}${href(path)}`;
 	const name = snapshot.current ? `${snapshot.current.label} — 3D Product Browser` : '3D Product Browser — heat pumps';
+	const files = publicationPaths(snapshot.current?.id ?? '');
 	const chain = snapshot.current
 		? [...snapshot.trail.filter((entry) => entry.id !== snapshot.current?.id), snapshot.current]
 		: [];
@@ -24,6 +28,12 @@ export function productBrowserStructuredData(
 		url: url(snapshot.path),
 		description: snapshot.caveat,
 		isPartOf: { '@type': 'WebSite', name: 'Velociraptor', url: base },
+		primaryImageOfPage: {
+			'@type': 'ImageObject',
+			contentUrl: `${base}${files.stagePicture}`,
+			encodingFormat: 'image/png',
+			caption: name,
+		},
 		...(chain.length > 0
 			? {
 					breadcrumb: {
@@ -50,6 +60,7 @@ export function productBrowserStructuredData(
 				position: index + 1,
 				name: entry.label,
 				url: url(entry.path),
+				image: `${base}${publicationPaths(entry.id).glyphPicture}`,
 				...(entry.note ? { description: entry.note } : {}),
 			})),
 		},

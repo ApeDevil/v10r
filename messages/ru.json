@@ -4168,6 +4168,8 @@
 	"showcase_3d_product_browser_tab": "Браузер продуктов",
 	"showcase_3d_product_browser_title": "3D-браузер продуктов",
 	"showcase_3d_product_browser_description": "Выберите глиф, чтобы развернуть его в разновидности. Каждый глиф строится из одного определения: как SVG и, если устройство позволяет, в 3D.",
+	"showcase_3d_product_browser_picture_link": "Изображение (PNG)",
+	"showcase_3d_product_browser_text_link": "Текст и изображения (Markdown)",
 	"showcase_3d_product_browser_breadcrumb": "Браузер продуктов",
 	"showcase_3d_product_browser_classes_label": "Классы продуктов",
 	"showcase_3d_product_browser_trail_label": "Где вы находитесь",

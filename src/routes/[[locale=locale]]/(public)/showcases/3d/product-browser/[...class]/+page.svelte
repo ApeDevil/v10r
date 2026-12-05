@@ -652,6 +652,18 @@ afterNavigate(async (navigation) => {
 	</ul>
 {/snippet}
 
+<svelte:head>
+	<meta name="description" content={data.publication.description} />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content={data.publication.heading ?? m.showcase_3d_product_browser_title()} />
+	<meta property="og:description" content={data.publication.description} />
+	<meta property="og:image" content={`${page.url.origin}${data.publication.stagePicture}`} />
+	<meta property="og:image:type" content="image/png" />
+	<meta property="og:image:alt" content={data.publication.stagePictureAlt} />
+	<meta name="twitter:card" content="summary_large_image" />
+	<link rel="alternate" type="text/markdown" href={data.publication.markdown} />
+</svelte:head>
+
 <ProductBrowserExposure classId={data.classId} />
 
 <div class="page">
@@ -744,6 +756,9 @@ afterNavigate(async (navigation) => {
 	{/if}
 
 	<div class="caption">
+		{#if data.publication.heading}
+			<h2 class="class-name" data-testid="class-name">{data.publication.heading}</h2>
+		{/if}
 		{#if view.current}
 			<p data-testid="intent">{library.get(view.current.glyph)?.intent}</p>
 			{#if view.current.depiction !== 'settled'}
@@ -755,6 +770,11 @@ afterNavigate(async (navigation) => {
 				</p>
 			{/if}
 		{/if}
+		<p class="publication" data-testid="publication">
+			<a href={data.publication.stagePicture} data-sveltekit-reload>{m.showcase_3d_product_browser_picture_link()}</a>
+			<span aria-hidden="true">·</span>
+			<a href={data.publication.markdown} data-sveltekit-reload>{m.showcase_3d_product_browser_text_link()}</a>
+		</p>
 	</div>
 
 	<footer class="foot">
@@ -1055,6 +1075,23 @@ afterNavigate(async (navigation) => {
 			border-radius: 0;
 			padding: var(--spacing-4);
 		}
+	}
+
+	.class-name {
+		margin: 0;
+		font-size: var(--text-fluid-lg);
+		color: var(--color-heading);
+	}
+
+	.publication {
+		display: flex;
+		justify-content: center;
+		gap: var(--spacing-2);
+		font-size: var(--text-fluid-sm);
+	}
+
+	.publication a {
+		color: var(--color-primary);
 	}
 
 	.caption {

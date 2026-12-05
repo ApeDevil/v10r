@@ -12,6 +12,9 @@ export const GET: RequestHandler = async () => {
 		body = [
 			'User-agent: *',
 			'Allow: /',
+			// The experiences' state JSON and pictures are public, cacheable reads made for
+			// readers that cannot run a page; the longer rule wins over `Disallow: /api/`.
+			'Allow: /api/experiences/',
 			'Disallow: /api/',
 			'Disallow: /account/',
 			'',
@@ -54,6 +57,7 @@ export const GET: RequestHandler = async () => {
 			// A named group REPLACES the `*` group for that agent, so the base
 			// disallows have to be repeated here or these agents would gain access
 			// to everything `*` is kept out of.
+			'Allow: /api/experiences/',
 			'Disallow: /api/',
 			'Disallow: /account/',
 			'Disallow: /impressum',
