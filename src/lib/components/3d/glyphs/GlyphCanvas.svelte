@@ -44,8 +44,8 @@ interface Props {
 	/** Device pixels per CSS pixel are capped here; 1.5 is the phone ceiling, 2 the desktop one. */
 	maxPixelRatio?: number;
 	onstatus?: (status: GlyphCanvasStatus) => void;
-	/** Triangles and draw calls of the last frame. */
-	onframe?: (frame: { triangles: number; drawCalls: number }) => void;
+	/** Triangles and draw calls of the last frame, and the geometries the renderer holds. */
+	onframe?: (frame: { triangles: number; drawCalls: number; buffers: number }) => void;
 	class?: string;
 }
 
@@ -183,7 +183,11 @@ $effect(() => {
 		element.dataset.pixelRatio = ratio.toFixed(2);
 		element.dataset.buffers = String(renderer.info.memory.geometries);
 		element.dataset.drawCalls = String(renderer.info.render.calls);
-		onframe?.({ triangles: written.triangles, drawCalls: renderer.info.render.calls });
+		onframe?.({
+			triangles: written.triangles,
+			drawCalls: renderer.info.render.calls,
+			buffers: renderer.info.memory.geometries,
+		});
 	});
 
 	return () => {

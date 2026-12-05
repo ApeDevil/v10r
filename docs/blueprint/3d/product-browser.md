@@ -36,6 +36,7 @@ comparison, search). Nothing here is a pattern record yet.
 - [One view, one paint order](#one-view-one-paint-order) - why the SVG is exact
 - [Two render backends](#two-render-backends) - SVG baseline, WebGL enhancement
 - [Unfolding](#unfolding) - one pure function from one stage layout to the next
+- [Motion](#motion) - what a feature does, stated once; when it is shown is a policy
 - [The browser](#the-browser) - the address is the state, HTML controls over one stage
 - [Invariants](#invariants) - what holds, and which test holds it
 - [Budgets and measurements](#budgets-and-measurements) - what was measured, where
@@ -505,6 +506,137 @@ browser therefore holds the view fixed for the whole of a transition (a turn in 
 dropped, a new one is not accepted), and the laboratory's turn control is disabled while its
 progress is between the ends.
 
+## Motion
+
+Motion says what a thing does. It never asks for attention on its own account, and a stage at
+rest still draws nothing.
+
+Three kinds are kept apart, in the code as in the picture:
+
+| Kind | What it says | Where it is stated | Module |
+|---|---|---|---|
+| **Semantic** | a class becomes its kinds (the unfold) | two layouts | `glyph-transition.ts` |
+| **Functional** | what a feature does at work | on the feature: `GlyphFeature.motion` | `glyph-motion.ts` |
+| **Ambient** | this is a thing in space | nowhere: any glyph can turn | `glyph-motion.ts` (`oscillated`) |
+
+### Four operations
+
+A motion is a pure function of a pose and a **phase**. A phase counts cycles, and **every whole
+phase is the rest pose**, the pose the definition states. That one rule is why a motion can
+start from a still picture, stop on one, be asked for at any moment in any order, run backwards,
+and hand over to an unfold without a jump.
+
+| Operation | Stated as | What moves |
+|---|---|---|
+| `rotate` | `{ kind: 'rotate', axis, about, period, fold? }` | the feature's solids turn about an axis through `about`; `fold` is how often per turn the picture repeats (4 for a four-blade fan), so a rest pose is never far |
+| `flow` | `{ kind: 'flow', along, travel, period }` | the solids are shared among the headings in order; each share in turn travels `travel` along its heading, fades, and reappears behind |
+| `pulse` | `{ kind: 'pulse', depth, period }` | the feature dims by `depth` and comes back |
+| `oscillate` | a policy's `amplitude`, on a `LayoutItem.yaw` | the whole glyph turns a few degrees about its vertical axis and returns |
+
+There is no fifth. An operation enters this table when a glyph needs it, not before.
+
+A moved solid is still an axis-aligned solid of the same shape under the same key. A turning
+prism has its outline turned, a turning cylinder on the axis moves its centre only. That keeps
+the SVG paint order exact and lets a pose in motion go wherever a pose goes: both backends draw
+it as they draw any pose, and neither has motion code of its own. The ambient turn is the one
+exception to axis alignment, so it is not a pose operation: the layout marks the item's solids
+with a `yaw`, and `facesOf` turns their points. The light stays with the glyph, so its shading
+does not flicker as it turns.
+
+### Stated once, inherited like everything else
+
+`motion` sits on a feature, so it follows the rules features already follow: a specialisation
+inherits it, replaces the feature to override it, or lists the feature in `without` to remove
+it; a member brings its motions with it, placed and scaled (`GlyphPose.motions`). The fan of
+the outdoor unit is stated once and turns in every air-source glyph.
+
+`validateGlyphs` rejects a motion that cannot be drawn (`invalid-motion`): a period of zero, a
+rotation of a box or of a solid that does not lie along the axis, flow headings that do not
+divide the feature's solids evenly, a pulse depth outside 0 to 1.
+
+### Direction without motion
+
+Direction must be readable in a still picture: with motion off, with reduced motion, without
+scripts, and in grayscale. So direction is geometry, not movement and not colour. Heating flow
+and return carry dark **direction marks** (flat arrow heads, `relevance: 'support'`,
+`detail: true`): out on the flow pipe, in on the return. The brine loop carries three, one per
+leg. The ducts of an indoor unit carry them too. Air and groundwater are arrows already. Motion
+then moves what is drawn; it adds no information that a still glyph lacks.
+
+### What the heat pump family does, and what it does not
+
+| Feature | Motion | Basis |
+|---|---|---|
+| Fan (air source) | `rotate` about the fan's axis, housing and hub still | the fan is the visible working part of an air-source unit |
+| Air through the outdoor unit, air in the ducts of an indoor unit | `flow` in the drawn direction | air is drawn in and blown out |
+| Heating flow and return, hydraulic connections | the direction marks `flow` along their pipe: out on the flow, in on the return | direction is fixed by function; the pipe itself stays a solid pipe |
+| Brine loop | `flow` once round the closed loop | a closed circuit that circulates |
+| Groundwater | `flow`: up the supply well, down the return well | extraction and return are separate wells |
+| Refrigerant circuit | `pulse`, **no direction** | the direction reverses between heating and defrost or cooling, and the glyph does not say which mode it is in |
+| Control display | `pulse`, shallow | the unit is on |
+| Housing, wall, ground, pipes, storage tank | none | they do nothing a reader can see |
+
+Classes whose depiction is `provisional` or `unresolved` keep that status. A glyph without a
+functional motion of its own is not given one to keep it busy.
+
+### Policy: behaviour is not presentation
+
+What a feature does is the definition's. Whether, when and how fast it is shown is a **motion
+policy** (`MotionPolicy`, `motion-schedule.ts`), and a policy never changes a definition.
+
+`beatsAt(policy, keys, seconds)` is pure: it answers which glyphs are in motion at a moment (a
+**beat** each) and, when none is, how long until the next one. Three timings:
+
+- `continuous`: everything on show moves all the time. A yardstick for measuring, not a default.
+- `intermittent`: the stage alternates between a **round**, in which the next `most` glyphs move
+  for `active` seconds, one starting after the other, and a **lull** in which nothing moves.
+- `attention`: a glyph moves only while it has the reader's pointer or keyboard focus.
+
+The standard, `MOTION_POLICY`, is intermittent, ambient and functional together: at most 2
+glyphs at once, 3.6 s each, at least 9 s between two beats of one glyph, at least 8 s of
+standstill between rounds, 30 pictures a second, a turn of 8 degrees to one side and back. A
+beat runs a whole number of cycles eased in and out, so it begins and ends at rest. A glyph
+under the pointer or with keyboard focus shows what it does at once and does not turn.
+
+Order of precedence on the stage: an unfold, then the reader turning the 3D view, then
+functional motion, then ambient. When a class is chosen while a glyph moves, the glyph comes
+to rest in 140 ms (to the nearest rest pose, so a fan turns at most an eighth of a turn) and
+the unfold starts from the still picture; the address, history and focus change at once, as
+before. Motion starts again when the unfold has settled.
+
+### One clock, asleep most of the time
+
+`MotionClock` (`motion-clock.state.svelte.ts`) owns the stage's only timer and only frame request.
+While a beat runs it publishes the beats at the policy's rate and no faster: 30 pictures a
+second is 30 redraws, not 60 with every other one repeated. Between rounds it holds one
+timeout to the next beat and requests no frame. It holds nothing at all while the page is
+hidden, the stage is off screen (`IntersectionObserver`), motion is off, or nothing eligible
+is on show.
+
+Only classes on show and drawn in `full` detail move. A trail glyph and a compact glyph stand
+still: at that size motion is noise, and the detail rule already stops a glyph near the
+threshold from changing its mind.
+
+### The reader's switch
+
+Motion is on unless the reader's system asks for reduced motion. A two-state switch under the
+stage turns it off or on, is remembered (`localStorage`, `product-browser-motion`), and wins
+over the system setting in both directions. Off means off: no timer, no frame, a still
+picture that still shows every direction. This is the page's answer to WCAG 2.2.2 (pause,
+stop, hide), which applies to motion that starts by itself and runs alongside other content.
+
+### In the laboratory
+
+The laboratory's **Motion** section runs the same operations, schedule and clock on the real
+glyphs, SVG beside WebGL. A reviewer chooses one of five variants (A static, B ambient,
+C functional, D both and continuous, E the standard), the timing, amplitude, speeds, beat and
+rest lengths, glyphs at once and rate; reverses the flows to check that a direction reads as
+one; pauses and scrubs to any moment; and copies a link that reproduces settings and moment
+(`?motion=d&fan=150&moment=1.2#motion-title`). The variants are settings of one architecture,
+not five implementations. Diagnostics show glyphs in motion, pictures per second, the cost of
+the last picture, pictures and sleeps in total, and the WebGL frame, triangle, draw call and
+buffer counts.
+
 ## The browser
 
 `/showcases/3d/product-browser/[...class]`: the rest of the path is a class id, and the class
@@ -598,6 +730,11 @@ id is the whole navigation state.
 | Compact detail never leaves out a functional solid or a crossing | `heat-pump-glyphs.test.ts` |
 | Every class has a view; every view's controls lie inside the stage and overlap no other; every solid lies inside the stated picture box; the unfolded class is the same item in both layouts | `class-view.test.ts`, `class-stage.test.ts` |
 | A slice of definitions draws its glyphs exactly as the whole library does | `glyph-pose.test.ts` |
+| A motion is a pure function of pose and phase; every whole phase is the rest pose; a negative phase runs it backwards; a moved solid keeps its key and shape | `glyph-motion.test.ts` |
+| A motion is stated on a feature and inherited, overridden, removed and composed like one; one that cannot be drawn fails validation | `glyph-motion.test.ts`, `glyph-validation.ts` (`invalid-motion`) |
+| The schedule is pure; under the standard policy at most `most` glyphs move, each rests `rest` seconds, the stage stands still `lull` seconds between rounds, and every beat starts and ends at rest | `motion-schedule.test.ts` |
+| Nothing is drawn between beats, off screen, in a hidden page, with motion off or with reduced motion; direction is in the still picture and without scripts | browser spec (`motion`) |
+| An unfold out of a glyph in motion, a reversal and a context loss all land on the still picture; both backends draw the same moment of a motion | browser spec (`motion`, `glyph laboratory`) |
 | Addresses, history, interruption, keyboard, fallbacks, context loss, idle rendering and memory behave as stated above | `tests/browser/product-browser.spec.ts` |
 | The heat pump family validates clean, fits its transfer budgets, and has a full paint order at rest and at the end of every unfold | `heat-pump-glyphs.test.ts` |
 | Sibling classes are told apart by geometry, never by tone alone | `heat-pump-glyphs.test.ts` |
@@ -692,6 +829,38 @@ of this page downloads is the 206.5 KB line, 38 KB under the median route, and o
 browser and the laboratory (the kernel is one shared chunk), an import that pulls a component
 the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
 lazy 3D chunks (they are not in the page's preload list).
+
+### Production build and runtime, Phase 4 (motion)
+
+Measured on 2026-12-04 with Bun 1.4.5 against `main` at `f69c33e`. Runtime figures are from
+headless Chromium with WebGL on a software rasteriser: comparisons between policies, not a
+phone, and not an energy measurement.
+
+| Ratchet | `main` | Phase 4 | Ceiling |
+|---|---|---|---|
+| `route_js_kb` | 529.990 | 529.990 | 530 |
+| `baseline_js_kb` | 98.901 | 98.901 | 99 |
+| `median_route_js_kb` | 244.556 | 244.556 | 245 |
+| `total_client_js_kb` | 2,613.296 | 2,622.039 | 2,690 |
+| `doc_html_kb` | 3.876 | 3.876 | 5 |
+
+A browser address is 251.1 KB by the ratchet's count (247.5 before), the laboratory 279.2 KB
+(271.0). All 17 definitions together grew from 3,443 to 3,907 B gzip; the largest SVG is
+3,886 B of 4,096 and the largest definition 1,033 B of 1,536.
+
+| One minute, both backends drawing in the laboratory | Pictures | Main-thread time | Draw calls | Geometries |
+|---|---|---|---|---|
+| A static | 0 | 0.27 s | 2 | 1 |
+| D combined, continuous, 30 a second | 1,826 | 42.56 s | 2 | 1 |
+| D at 24 a second | 1,461 | 34.06 s | 2 | 1 |
+| E scheduled, the standard | 729 | 14.8 s | 2 | 1 |
+| Attention only, nothing attended | 0 | 0.28 s | 2 | 1 |
+
+On the browser page the standard policy has something moving 40 % of the time:
+737 redraws a minute and 5.53 s of main-thread time in SVG (0.33 s with motion off),
+738 and 8.77 s in WebGL. A lower rate is fewer pictures, not repeated ones. After
+3,239 frames of continuous motion the garbage-collected heap was 18.7 MB (18.8 MB before)
+and one geometry was alive. Battery, heat and frame time on a real GPU are unverified.
 
 ### Production build, final (Visual Standard v1.0, comparison code removed)
 
@@ -941,12 +1110,12 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 
 ## Testing on a real device
 
-Not run in the cloud; needed before final acceptance. Twenty minutes per device, on one
+Not run in the cloud; needed before final acceptance. Thirty minutes per device, on one
 Android phone (Chrome) and one iPhone (Safari), against a production build of the candidate:
 the branch served from the development machine and opened over the local network, or the
 deployed site once integration is authorized. Steps 1 to 11 are behaviour, 12 to 22 the
 visual standard (do those once indoors and once in daylight), 23 and 24 the app shell on a
-phone. Nothing in this repository's test results stands in for this run: software
+phone, 25 to 34 motion (about ten more minutes). Nothing in this repository's test results stands in for this run: software
 WebGL and browser emulation are not a device.
 
 1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
@@ -1006,6 +1175,29 @@ WebGL and browser emulation are not a device.
 24. Open the deepest class (Air-to-Water, Split, Indoor Unit and Outdoor Unit). All three
     trail entries must fit the width, be easy to hit, and no name may break into more than
     two lines.
+25. Motion, on Heat Pump, hands off for a minute. One or two glyphs at a time must turn a
+    little and show what they do, then everything must stand still for several seconds. It
+    must read as calm. Note anything that pulls the eye while you read a name.
+26. Name, without reading the labels, which way the air goes, which pipe leaves and which
+    returns, and that the brine loop goes round. Then switch Motion off and name them again
+    from the still picture.
+27. Watch the fan through one beat: it must start and stop without a jerk, and the housing
+    must not move. Watch a turning glyph: its name and tap area must stay where they are.
+28. Tap a class while its glyph is moving, and one while a neighbour is moving. The unfold
+    must start at once and from a still picture, with no jump. Go back mid-unfold.
+29. Scroll the stage off the screen for half a minute, and switch to another app for half a
+    minute. On return the stage must be at rest and start again by itself. The phone must
+    not have warmed.
+30. Leave Heat Pump open for five minutes with Motion on, then five with Motion off. Compare
+    warmth and, where the system shows it, battery use. This is the only energy observation
+    there is: nothing in the cloud measures energy.
+31. Turn on Reduce Motion (iOS) or Remove animations (Android) and reload: nothing may move,
+    the switch must show Off, and On must still start it. Reload: the choice must hold.
+32. In Low Power Mode (iOS) or Battery Saver (Android): motion may be coarser but must not
+    stutter into single steps, and navigation must stay immediate.
+33. Repeat steps 25 and 28 with Rendering on 3D, and once in the dark theme.
+34. In the laboratory's Motion section, compare variants B, C, D and E, and try 24 and 30
+    pictures a second. Record which variant and rate you would ship, with the link.
 
 Record device, OS, browser, lighting, and for each step pass or what was seen. A step that
 fails on the visual standard is recorded with the laboratory link from step 18; that link is
@@ -1022,6 +1214,7 @@ Consulted 2026-12-03. Manufacturer pages are cited for the meaning of terms only
 - Regulation (EU) No 813/2013 distinguishes air, water and ground sources and defines none of monobloc, split or brine.
 - three.js manual: `SVGRenderer` sorts by depth per face; a page can hold only a limited number of WebGL contexts, hence one canvas for a whole stage.
 - WCAG 2.2, 2.5.8 Target Size (Minimum): 24 CSS px, the floor for an interactive glyph.
+- Motion, consulted 2026-12-04. [WCAG 2.2, 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide): motion that starts automatically, lasts more than five seconds and runs beside other content needs a way to pause, stop or hide it. [WebKit, how web content can affect power usage](https://webkit.org/blog/8970/how-web-content-can-affect-power-usage/): keep timers few, bring the processor to zero when idle, stop animation off screen. [three.js manual, how to update things](https://threejs.org/manual/en/how-to-update-things): a buffer is not resized, it is rewritten and its draw range set. [Chrome, hardware-accelerated animations](https://developer.chrome.com/blog/hardware-accelerated-animations): only transform, opacity and filter animate off the main thread, so rewriting path data is main-thread work in either design.
 
 ## Emulating it
 

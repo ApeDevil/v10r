@@ -26,6 +26,7 @@ import {
 	type Transparency,
 } from '#lib/showcases/3d/product-browser/look-settings.ts';
 import { page } from '$app/state';
+import MotionSection from './_components/MotionSection.svelte';
 
 let { data } = $props();
 
@@ -369,6 +370,8 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 			</figure>
 		</div>
 	</section>
+
+	<MotionSection {classes} {library} {look} {stage} {grayscale} detail={settings.detail} {Canvas} query={asked} />
 
 	<section class="section" aria-labelledby="glyphs-title">
 		<h2 id="glyphs-title">{m.showcase_3d_product_browser_glyphs_title()}</h2>
