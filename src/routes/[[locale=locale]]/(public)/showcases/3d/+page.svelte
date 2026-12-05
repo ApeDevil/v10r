@@ -66,6 +66,12 @@ function closeViewer() {
 			title={m.showcase_3d_tab_mcp()}
 			description={m.showcase_3d_card_mcp_desc()}
 		/>
+		<LinkCard
+			href="/showcases/experiences"
+			icon="i-lucide-share-2"
+			title={m.showcase_3d_card_experiences_title()}
+			description={m.showcase_3d_card_experiences_desc()}
+		/>
 	</NavGrid>
 
 	<BackLink href="/showcases" label={m.showcase_breadcrumb_showcases()} />

@@ -74,6 +74,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Agentic architecture](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agentic-architecture.md) (optional)
 - [Agentic parametric modeling](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agentic-parametric-modeling.md) (optional)
+- [Portable interactive experience](portable-experience.md) (conditional)
 
 
 ---

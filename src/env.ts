@@ -75,6 +75,9 @@ export const variables = defineEnvVars({
 	MCP_ALLOWED_ORIGINS: { schema: optional },
 	MCP_SELF_TRAFFIC_TOKEN: { schema: optional },
 	MCP_TELEMETRY_SALT: { schema: optional },
+	// Portable experiences (experimental): `off` withdraws the experiences MCP, its state and
+	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
+	EXPERIENCES_SURFACE: { schema: optional },
 	// Jobs and cron
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },

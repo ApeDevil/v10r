@@ -5,6 +5,7 @@ import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import type { GlyphCanvasStatus } from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
 import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
 import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.state.svelte.ts';
+import { ProductBrowserExposure } from '#lib/components/experiences/index.ts';
 import { PageHeader } from '#lib/components/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
@@ -556,6 +557,8 @@ afterNavigate(async (navigation) => {
 		{/each}
 	</ul>
 {/snippet}
+
+<ProductBrowserExposure classId={data.classId} />
 
 <div class="page">
 	<PageHeader

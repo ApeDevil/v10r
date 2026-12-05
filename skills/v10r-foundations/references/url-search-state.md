@@ -65,6 +65,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [State management](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/state-management.md) — URL search params are shared page state read and written through one typed spec.
 
+**Referenced by**
+
+- [Portable interactive experience](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/portable-experience.md)
+
 
 ---
 

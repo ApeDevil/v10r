@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Agentic architecture](/docs/pattern-library/agentic-architecture) (optional)
 - [Agentic parametric modeling](/docs/pattern-library/agentic-parametric-modeling) (optional)
+- [Portable interactive experience](/docs/pattern-library/portable-experience) (conditional)
 
 
 ---
