@@ -35,7 +35,7 @@ Not covered, and why:
 | Request-state renders | Atlas perspectives and filters, a record's planner conditions | one render | `RENDER_BUDGET` 60/min per instance, then the file |
 | Declared dynamic pages | 53 entries in `DYNAMIC_PUBLIC_ROUTES`: blog, search, feedback, forms and live showcases | one render, often a database, Redis, R2 or model read | `DYNAMIC_RENDER_BUDGET` 60/min per page per instance for anonymous visitors (new), plus route limiters |
 | Anonymous endpoints | analytics beacons, search, name check, MCP, A2A, Experiences, captcha, showcase APIs, webhooks | one invocation, a limiter command, sometimes a write | per-address limiters that count locally when Redis is gone |
-| Signed-in | AI chat, Desk, retrieval, image kit, account, notifications | model tokens, database, storage | per-account limiters, 100,000 tokens a day |
+| Signed-in | AI chat, Desk, retrieval, image kit, account, notifications | model tokens, database, storage | per-account limiters, a daily token budget per account and one for the site |
 | Scheduled | 21 jobs in one daily sweep, notification outbox | database, email, bots | lease, 60 s, batches of 25, 5 attempts |
 | Build | prerender, pattern builds, MCP bundle | local CPU on maki | no metered build minutes |
 
@@ -49,7 +49,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | a2a | anyone | CPU | 30/min per address, 10 s, 512 KB, delegation depth 1 | bounded |
 | abuse | anyone | Redis | captcha 30/min; per-email limit fails closed | bounded |
 | admin, dbops, neon, monitoring | admin | Postgres, Neon API | admin only; audit export 10/min | bounded |
-| ai | signed in | model, Postgres, Redis | 20/min, token budget, step and output caps | bounded |
+| ai | signed in | model, Postgres, Redis | 20/min, account and site token budgets, step and output caps; every model call listed in the metered-call gate | bounded |
 | analytics | anyone | Postgres, Redis | 30 to 120/min per address; bot hits batched, one write per instance per 30 s | bounded |
 | asset-production | anyone | CPU | 20/min, body cap | bounded |
 | auth | anyone | Postgres, Redis, email | limiters, captcha (protected path, not changed here) | bounded |
@@ -60,12 +60,12 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | experiences | anyone | CPU | per-client and per-instance gates, kill switch; one info line per MCP call | bounded |
 | external-operations | signed in via proposals | external HTTP | 20/min | bounded |
 | feedback | anyone | Postgres, email | 3/h per address, 10/day per account | bounded |
-| imagemeta | signed in | R2, model | AI guard and budget, one retry | bounded |
+| imagemeta | signed in | R2, model | AI guard, check-then-charge budget, one retry | bounded |
 | jobs | cron secret | everything | lease, 60 s, sequential | bounded |
 | mcp | anyone, token holders | CPU, Postgres telemetry | 60 to 300/min per address, daily and in-flight caps | bounded |
 | name-check | anyone | external APIs, Redis | 10/min, per-source daily quota and breaker | bounded |
 | notifications | signed in, cron | Postgres, Redis, email, bots | 60/min API; showcase sends now 10/h per account | bounded |
-| retrieval | signed in | embeddings, model, Postgres, Neo4j | ingest 5/h, 50 chunks; per-chunk model calls not charged to the token budget (reported) | weak |
+| retrieval | signed in | embeddings, model, Postgres, Neo4j | ingest 5/h, 50 chunks; every embedding and per-chunk model call reserved against the token budget first | bounded |
 | search | anyone | Postgres | 40 per 10 s, CDN 60 s | bounded |
 | showcases | anyone | Postgres, Redis, Neo4j, R2, model | was open on several form actions; see findings | bounded after this change |
 | style | anyone | Postgres (signed in only) | 10 to 60/min | bounded |
@@ -87,12 +87,15 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 9 | Showcase notification sends fan out to email and bots without a limit | **low**: signed in, to one's own channels | Fixed: 10/h per account |
 | 10 | Revocation-epoch read logs per request when Redis fails (`auth/revocation.ts`) | **medium** | Deferred: a protected path; same one-line change as finding 5, needs its own authorization |
 | 11 | The circuit breaker logs on every guarded call while Redis fails (`resilience/breaker.ts`) | **medium** | Deferred: five log sites inside a state machine; next change, same helper |
-| 12 | Retrieval ingest calls the model once per chunk (up to 50) without charging the token budget; SDK default retries sit inside a 6-attempt embedding wrapper (up to about 18 calls) | **medium**, signed in, 5 ingests/h | Deferred: needs a decision on whether ingest spends the user's budget |
-| 13 | Image kit embedding is budget-checked but not charged, and has no limiter | **low**, signed in | Deferred with 12 |
+| 12 | Retrieval ingest calls the model once per chunk (up to 50) without charging the token budget; SDK default retries sit inside a 6-attempt embedding wrapper (up to about 18 calls) | **medium**, signed in, 5 ingests/h | Fixed, verified: each context sentence, entity section and embedding batch reserves its estimate first (enrichments are optional and fall back when refused); the SDK's own retries are off under the wrapper, so at most 6 calls per batch |
+| 13 | Image kit embedding is budget-checked but not charged, and has no limiter | **low**, signed in | Fixed, verified: caption, image and corpus embeddings reserve against the viewer's budget, optional (refused when the budget cannot be read) |
 | 14 | `parsePagination` and the blog posts API accept any `page` (deep `OFFSET`) | **low**, signed in or author only | Deferred: a clamp changes API behaviour |
 | 15 | The sitemap answers any query string from the function (the CDN keys on it) | **low**: one 500-row read per new query string | Deferred: the crawlable-address hook does not cover non-page routes; next change |
 | 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **accepted**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open |
 | 17 | Every request that reaches a function is an invocation, including a refusal or a redirect | **accepted**: only the CDN or the firewall can refuse for less, and Pro has no hard cap |
+| 18 | Query embeddings (chat grounding, docs search tool, desk search, `/api/retrieval/search`) were never charged, and the anonymous request-cycle showcase was count-limited but not token-budgeted | **medium**: every grounded turn spends one embedding outside any budget | Fixed, verified: `generateEmbedding` requires a budget and reserves before the call, paid by the person asking; anonymous runs share one daily budget |
+| 19 | Per-account caps alone do not bound many accounts together | **medium**: the sum of the caps grows with sign-ups | Fixed: `SITE_DAILY_TOKEN_CAP` bounds every charge together; its value is provisional (a decision for ApeDevil) |
+| 20 | A cache showcase read in flight during a write could re-cache the pre-write keys for 30 s (Codex review of PR #22) | **low**: stale display, no extra spend | Fixed, verified: writes fence reads before and after; a regression test fails on the old code |
 
 ## Remaining exposure
 
@@ -102,6 +105,11 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 - **Budgets are per instance.** Every budget counted in the process bounds one instance; the
   platform starts more instances under load. The per-address limiters and the shared anonymous
   limit on model calls count in Redis, and per instance only while Redis is gone.
+- **Token budgets are estimates until settled, and chat is not reserved.** A reservation is
+  conservative (one token per three characters, plus every output token allowed), but the site
+  cap is ours, not the provider's: no budget here is a commercial bound on the provider's bill.
+  Chat and image analysis are checked, then charged, so a parallel burst can pass the gate
+  before any charge lands. Required work falls back to a per-instance count when Redis is gone.
 - **A forged session cookie** sends any public page to the function and costs one session read
   before any budget sees it; the visitor is then anonymous, so the render itself is counted.
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
@@ -114,6 +122,14 @@ and the handle-chain gate (finding 2); `showcases/cache/queries.test.ts` (4: one
 number of concurrent and repeated views); `showcases/store/mutations.test.ts` (3: the signed
 headers of a real presigned URL; with the length in the command but no `signableHeaders` they are
 `content-length;host`, so the type was never bound either);
-`repeated-failure.test.ts` (5: 501 failures, one line). The full-site walks of the built deployment
+`repeated-failure.test.ts` (5: 501 failures, one line); `showcases/cache/queries.test.ts` again
+(20: a read stalled on `KEYS` across a write is answered but not kept, and a view during the
+write does not join it; both fail on the previous code); `ai/budget.test.ts` (19: reservation,
+settlement, refusal and refund at the cap, ten parallel reservations admitting exactly four,
+the site cap, optional work refused and required work kept local when Redis fails);
+`retrieval/embed.test.ts` (12, 18: reserve before the call, no provider call when refused, one
+reservation per batch across retries, `maxRetries: 0`); `retrieval/ingest/enrichment-budget.test.ts` (12:
+a refused context sentence or entity section makes no model call and leaves the copy retryable); `ai/metered-calls.gate.test.ts` (every
+model call in the server source is listed with its budget, and shows it). The full-site walks of the built deployment
 from issue #15 are the before-and-after for static delivery; the dynamic pages could not be walked
 here because their loads need the databases, which a cloud session does not have.

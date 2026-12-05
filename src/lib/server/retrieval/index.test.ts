@@ -55,13 +55,13 @@ describe('retrieve', () => {
 	 */
 	describe('source scope', () => {
 		it('threads the requested source into tiers 1 and 2', async () => {
-			await retrieve('budget', { userId: 'u1', tiers: [1, 2], source: 'desk' });
+			await retrieve('budget', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 2], source: 'desk' });
 			expect(mockSearchContextual).toHaveBeenCalledWith('budget', expect.any(Array), expect.any(Number), 'u1', 'desk');
 			expect(mockSearchParentChild).toHaveBeenCalledWith(expect.any(Array), expect.any(Number), 'u1', 'desk');
 		});
 
 		it('leaves the tiers unscoped when no source is named', async () => {
-			await retrieve('budget', { userId: 'u1', tiers: [1] });
+			await retrieve('budget', { userId: 'u1', budgetId: 'budget-1', tiers: [1] });
 			expect(mockSearchContextual).toHaveBeenCalledWith(
 				'budget',
 				expect.any(Array),
@@ -84,7 +84,7 @@ describe('retrieve', () => {
 		it('reuses a caller-supplied embedding instead of computing its own', async () => {
 			const shared = new Array(1536).fill(0.5);
 
-			await retrieve('test query', { userId: 'u1', queryEmbedding: shared });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', queryEmbedding: shared });
 
 			expect(mockGenerateEmbedding).not.toHaveBeenCalled();
 			// Identity, not equality: an equal-but-different array would mean a second
@@ -93,7 +93,7 @@ describe('retrieve', () => {
 		});
 
 		it('embeds for itself when no vector is supplied', async () => {
-			await retrieve('test query', { userId: 'u1' });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1' });
 
 			expect(mockGenerateEmbedding).toHaveBeenCalledTimes(1);
 		});
@@ -113,7 +113,7 @@ describe('retrieve', () => {
 			mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
 			mockSearchGraph.mockResolvedValue([{ ...makeChunk('g1', 3), source: 'graph' as const }]);
 
-			await retrieve('test query', { userId: 'u1', tiers: [1, 3] });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 3] });
 
 			expect(mockGetGraphEntities).toHaveBeenCalled();
 		});
@@ -122,7 +122,7 @@ describe('retrieve', () => {
 			mockSearchContextual.mockResolvedValue([makeChunk('shared', 1)]);
 			mockSearchGraph.mockResolvedValue([{ ...makeChunk('shared', 3), source: 'graph' as const }]);
 
-			await retrieve('test query', { userId: 'u1', tiers: [1, 3] });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 3] });
 
 			expect(mockGetGraphEntities).toHaveBeenCalled();
 		});
@@ -131,7 +131,7 @@ describe('retrieve', () => {
 			mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
 			mockSearchGraph.mockResolvedValue([]);
 
-			await retrieve('test query', { userId: 'u1', tiers: [1, 3] });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 3] });
 
 			expect(mockGetGraphEntities).not.toHaveBeenCalled();
 		});
@@ -139,7 +139,7 @@ describe('retrieve', () => {
 		it('skips the round-trip when tier 3 was never requested', async () => {
 			mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
 
-			await retrieve('test query', { userId: 'u1', tiers: [1] });
+			await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1] });
 
 			expect(mockGetGraphEntities).not.toHaveBeenCalled();
 		});
@@ -159,7 +159,7 @@ describe('retrieve', () => {
 		mockSearchParentChild.mockResolvedValue([makeChunk('c2', 2)]);
 		mockSearchGraph.mockResolvedValue([makeChunk('c3', 3)]);
 
-		const result = await retrieve('test query', { userId: 'u1', tiers: [...tiers] });
+		const result = await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [...tiers] });
 
 		const mocks = [mockSearchContextual, mockSearchParentChild, mockSearchGraph];
 		mocks.forEach((mock, i) => {
@@ -173,7 +173,7 @@ describe('retrieve', () => {
 		mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
 		mockSearchParentChild.mockRejectedValue(new Error('tier 2 failed'));
 
-		const result = await retrieve('test query', { userId: 'u1', tiers: [1, 2] });
+		const result = await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1, 2] });
 
 		expect(result.chunks.length).toBeGreaterThanOrEqual(1);
 	});
@@ -182,7 +182,7 @@ describe('retrieve', () => {
 		mockSearchContextual.mockResolvedValue([makeChunk('c1', 1)]);
 
 		const events: RetrievalStepEvent[] = [];
-		await retrieve('test query', { userId: 'u1', tiers: [1] }, (e) => {
+		await retrieve('test query', { userId: 'u1', budgetId: 'budget-1', tiers: [1] }, (e) => {
 			if (e.type === 'pipeline:step') events.push(e);
 		});
 

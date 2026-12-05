@@ -8,7 +8,13 @@
  */
 
 import { streamText } from 'ai';
-import { getActiveProvider, getActiveProviderInfo, loadProviderRegistry } from '#lib/server/ai/index.ts';
+import {
+	getActiveProvider,
+	getActiveProviderInfo,
+	loadProviderRegistry,
+	reportedUsage,
+	reserveGeneration,
+} from '#lib/server/ai/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { cycleRun } from '#lib/server/db/schema/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -31,7 +37,14 @@ export interface AiCycleResult {
 }
 
 const DEFAULT_QUERY_FALLBACK = 'What is Velociraptor?';
+/** The answer is two or three sentences; this caps what one run can be charged for writing. */
+const ANSWER_MAX_OUTPUT_TOKENS = 180;
 
+/**
+ * `userId` is the signed-in account, or `ANONYMOUS_BUDGET_ID` for everyone else: the run's
+ * embedding and generation are charged to that budget before they run (one shared daily budget
+ * for all anonymous visitors), and a refused run falls back to the simulated stage.
+ */
 export async function executeAiCycle(input: AiCycleInput, userId: string): Promise<AiCycleResult> {
 	const query = input.query?.trim() || DEFAULT_QUERY_FALLBACK;
 	const { trace, traceStart } = createTrace('ai');
@@ -110,7 +123,7 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	}
 
 	try {
-		retrievalResult = await retrieve(query, { userId, tiers: [1], maxChunks: 3 }, emit);
+		retrievalResult = await retrieve(query, { userId, budgetId: userId, tiers: [1], maxChunks: 3 }, emit);
 		retrievalOk = true;
 	} catch (err) {
 		// Real pipeline unavailable — fall back to a simulated trace so the showcase always works.
@@ -155,17 +168,25 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	let generateDetail: Record<string, unknown> = { simulated: true, reason: 'no provider connected' };
 
 	const model = provider?.getInstance() ?? null;
-	if (model && retrievalOk) {
+	const contextBlock = retrievalResult ? formatContextForPrompt(retrievalResult) : '';
+	const instructions = contextBlock
+		? `Answer the question using the context below. Be concise (2-3 sentences).\n\n<context>\n${contextBlock}\n</context>`
+		: 'Answer the question concisely in 2-3 sentences.';
+	const admission =
+		model && retrievalOk
+			? await reserveGeneration(userId, instructions + query, ANSWER_MAX_OUTPUT_TOKENS, { optional: true })
+			: null;
+	if (model && admission && !admission.admitted) {
+		await delay(randomBetween(700, 1200));
+		answer = '(simulated — the AI budget for this showcase is spent for today)';
+		generateDetail = { simulated: true, reason: 'AI budget reached' };
+	} else if (model && admission?.admitted) {
 		try {
-			const contextBlock = retrievalResult ? formatContextForPrompt(retrievalResult) : '';
-			const instructions = contextBlock
-				? `Answer the question using the context below. Be concise (2-3 sentences).\n\n<context>\n${contextBlock}\n</context>`
-				: 'Answer the question concisely in 2-3 sentences.';
 			const result = streamText({
 				model,
 				instructions,
 				prompt: query,
-				maxOutputTokens: 180,
+				maxOutputTokens: ANSWER_MAX_OUTPUT_TOKENS,
 				maxRetries: 0,
 				abortSignal: AbortSignal.timeout(15_000),
 			});
@@ -173,6 +194,7 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 			result.consumeStream();
 			answer = await result.text;
 			const usage = await result.usage;
+			await admission.reservation.settle(reportedUsage(usage));
 			generateDetail = {
 				model: providerInfo?.id,
 				inputTokens: usage?.inputTokens,

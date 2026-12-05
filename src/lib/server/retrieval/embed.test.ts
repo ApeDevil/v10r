@@ -7,6 +7,20 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
+const budget = vi.hoisted(() => {
+	const settle = vi.fn(async () => {});
+	return {
+		settle,
+		reserveTokens: vi.fn(async (_id: string, tokens: number) => ({
+			admitted: true as const,
+			reservation: { tokens, settle },
+		})),
+	};
+});
+
+/** Whose budget the embeddings in these tests are charged to. */
+const B = { budgetId: 'user-1' };
+
 const { connectionHolder, embedFn, embedManyFn, incrFn, loadConnectionFn } = vi.hoisted(() => {
 	const connectionHolder = { value: { apiKey: 'test-key' } as { apiKey: string } | { unavailable: 'no_key' } };
 	return {
@@ -20,6 +34,8 @@ const { connectionHolder, embedFn, embedManyFn, incrFn, loadConnectionFn } = vi.
 
 vi.mock('#lib/server/ai/index.ts', () => ({
 	loadEmbeddingConnection: loadConnectionFn,
+	estimateTextTokens: (text: string) => Math.ceil(text.length / 3),
+	reserveTokens: budget.reserveTokens,
 	EMBEDDING_UNAVAILABLE_MESSAGES: { no_key: 'no key', disabled: 'disabled', undecryptable: 'undecryptable' },
 }));
 vi.mock('ai', () => ({ embed: embedFn, embedMany: embedManyFn }));
@@ -42,7 +58,7 @@ describe('generateEmbedding (query path)', () => {
 	it('returns the embedding and counts one call on success', async () => {
 		reset();
 		embedFn.mockResolvedValueOnce({ embedding: [0.1, 0.2] });
-		expect(await generateEmbedding('q')).toEqual([0.1, 0.2]);
+		expect(await generateEmbedding('q', B)).toEqual([0.1, 0.2]);
 		expect(embedFn).toHaveBeenCalledTimes(1);
 		expect(incrFn).toHaveBeenCalledTimes(1);
 	});
@@ -53,7 +69,7 @@ describe('generateEmbedding (query path)', () => {
 		// the log cannot see. One layer: what the wrapper counts is what the network did.
 		reset();
 		embedFn.mockResolvedValueOnce({ embedding: [1] });
-		await generateEmbedding('q');
+		await generateEmbedding('q', B);
 		expect(embedFn.mock.calls[0][0]).toMatchObject({ maxRetries: 0 });
 	});
 
@@ -61,7 +77,7 @@ describe('generateEmbedding (query path)', () => {
 		reset();
 		embedFn.mockRejectedValueOnce(new Error('429 RESOURCE_EXHAUSTED')).mockResolvedValueOnce({ embedding: [1] });
 		vi.useFakeTimers();
-		const p = generateEmbedding('q');
+		const p = generateEmbedding('q', B);
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(await p).toEqual([1]);
 		expect(embedFn).toHaveBeenCalledTimes(2);
@@ -72,7 +88,7 @@ describe('generateEmbedding (query path)', () => {
 		reset();
 		embedFn.mockRejectedValue(new Error('quota exceeded'));
 		vi.useFakeTimers();
-		const p = generateEmbedding('q');
+		const p = generateEmbedding('q', B);
 		const assertion = expect(p).rejects.toThrow(RetrievalError);
 		await vi.advanceTimersByTimeAsync(5000);
 		await assertion;
@@ -82,7 +98,7 @@ describe('generateEmbedding (query path)', () => {
 	it('does NOT retry a non-quota error — fails fast', async () => {
 		reset();
 		embedFn.mockRejectedValueOnce(new TypeError('boom'));
-		await expect(generateEmbedding('q')).rejects.toThrow(RetrievalError);
+		await expect(generateEmbedding('q', B)).rejects.toThrow(RetrievalError);
 		expect(embedFn).toHaveBeenCalledTimes(1);
 		expect(incrFn).not.toHaveBeenCalled();
 	});
@@ -90,7 +106,7 @@ describe('generateEmbedding (query path)', () => {
 	it('fails fast (no embed call) when the Google connection has no key', async () => {
 		reset();
 		connectionHolder.value = { unavailable: 'no_key' };
-		await expect(generateEmbedding('q')).rejects.toThrow(RetrievalError);
+		await expect(generateEmbedding('q', B)).rejects.toThrow(RetrievalError);
 		expect(embedFn).not.toHaveBeenCalled();
 	});
 
@@ -100,13 +116,13 @@ describe('generateEmbedding (query path)', () => {
 		reset();
 		connectionHolder.value = { unavailable: 'no_key' }; // the row path would refuse
 		embedFn.mockResolvedValueOnce({ embedding: [2] });
-		expect(await generateEmbedding('q', { connection: { apiKey: 'request-key' } })).toEqual([2]);
+		expect(await generateEmbedding('q', { ...B, connection: { apiKey: 'request-key' } })).toEqual([2]);
 		expect(loadConnectionFn).not.toHaveBeenCalled();
 	});
 
 	it('refuses a supplied connection that is unavailable, without an embed call', async () => {
 		reset();
-		await expect(generateEmbedding('q', { connection: { unavailable: 'disabled' } })).rejects.toThrow(/disabled/);
+		await expect(generateEmbedding('q', { ...B, connection: { unavailable: 'disabled' } })).rejects.toThrow(/disabled/);
 		expect(embedFn).not.toHaveBeenCalled();
 		expect(loadConnectionFn).not.toHaveBeenCalled();
 	});
@@ -116,14 +132,55 @@ describe('generateEmbeddings (batch path)', () => {
 	it('returns embeddings and counts one call', async () => {
 		reset();
 		embedManyFn.mockResolvedValueOnce({ embeddings: [[1], [2]] });
-		expect(await generateEmbeddings(['a', 'b'])).toEqual([[1], [2]]);
+		expect(await generateEmbeddings(['a', 'b'], B)).toEqual([[1], [2]]);
 		expect(embedManyFn).toHaveBeenCalledTimes(1);
 		expect(incrFn).toHaveBeenCalledTimes(1);
 	});
 
 	it('short-circuits an empty input without calling the SDK', async () => {
 		reset();
-		expect(await generateEmbeddings([])).toEqual([]);
+		expect(await generateEmbeddings([], B)).toEqual([]);
 		expect(embedManyFn).not.toHaveBeenCalled();
+	});
+});
+
+describe('the AI budget', () => {
+	it('reserves the estimate before the call and settles to the reported tokens', async () => {
+		reset();
+		budget.reserveTokens.mockClear();
+		budget.settle.mockClear();
+		embedFn.mockImplementationOnce(async () => {
+			expect(budget.reserveTokens).toHaveBeenCalledWith('user-1', 3, { optional: undefined });
+			return { embedding: [1], usage: { tokens: 2 } };
+		});
+		await generateEmbedding('123456789', B);
+		expect(budget.settle).toHaveBeenCalledWith(2);
+	});
+
+	it('makes no provider call when the budget refuses, and says why', async () => {
+		reset();
+		budget.reserveTokens.mockResolvedValueOnce({
+			admitted: false,
+			decision: { allowed: false, layer: 'rate-limit', reason: 'Daily AI usage budget reached.', status: 429 },
+		} as never);
+		const err = await generateEmbeddings(['a', 'b'], { budgetId: 'user-1', optional: true }).catch((e) => e);
+		expect(err).toBeInstanceOf(RetrievalError);
+		expect(err.kind).toBe('budget');
+		expect(embedManyFn).not.toHaveBeenCalled();
+	});
+
+	it('charges a batch once for all its texts, however many attempts it takes', async () => {
+		reset();
+		vi.useFakeTimers();
+		budget.reserveTokens.mockClear();
+		embedManyFn
+			.mockRejectedValueOnce(new Error('429 RESOURCE_EXHAUSTED'))
+			.mockResolvedValueOnce({ embeddings: [[1], [2]] });
+		const p = generateEmbeddings(['abc', 'def'], B);
+		await vi.runAllTimersAsync();
+		expect(await p).toEqual([[1], [2]]);
+		expect(budget.reserveTokens).toHaveBeenCalledTimes(1);
+		expect(budget.reserveTokens).toHaveBeenCalledWith('user-1', 2, { optional: undefined });
+		expect(embedManyFn.mock.calls[0][0]).toMatchObject({ maxRetries: 0 });
 	});
 });

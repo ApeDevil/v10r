@@ -44,7 +44,13 @@ export interface RetrievedEntity {
 
 /** Options for retrieve() */
 export interface RetrievalOptions {
+	/** Whose corpus is searched: the tenant boundary. */
 	userId: string;
+	/**
+	 * Whose daily AI budget pays for the query embedding: the person asking, which is not the
+	 * corpus owner when a turn searches the system docs. Unused when `queryEmbedding` is given.
+	 */
+	budgetId: string;
 	maxChunks?: number;
 	tiers?: (1 | 2 | 3)[];
 	graphDepth?: number;

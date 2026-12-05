@@ -6,8 +6,8 @@
  * collapses to `{ ok:false }` so the rest of the page keeps working.
  */
 import { type EmbedFailureReason, type EmbedResponse, isImageId } from '#lib/schemas/showcase/image-kit.ts';
-import { checkUserBudget } from '#lib/server/ai/budget.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { RetrievalError } from '#lib/server/retrieval/errors.ts';
 import { embedCaptionText, embedImage, l2Norm } from '#lib/server/showcases/image-kit/index.ts';
 import { buildImagekitKey, getImagekitBytes } from '#lib/server/showcases/image-kit/storage.ts';
 import type { RequestHandler } from './$types';
@@ -47,18 +47,13 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		);
 	}
 
-	const budget = await checkUserBudget(locals.user.id);
-	if (!budget.allowed) {
-		return Response.json({ ok: false, reason: 'budget', message: budget.reason } satisfies EmbedResponse, {
-			status: 429,
-		});
-	}
-
+	// Every embedding below reserves its tokens against the viewer's daily budget before it runs.
+	const userId = locals.user.id;
 	try {
 		const run =
 			multimodal === true
-				? await embedImage(await getImagekitBytes(buildImagekitKey(locals.user.id, imageId, 'webp')), 'image/webp')
-				: await embedFromSource(source);
+				? await embedImage(await getImagekitBytes(buildImagekitKey(userId, imageId, 'webp')), 'image/webp', userId)
+				: await embedFromSource(source, userId);
 
 		const res: EmbedResponse = {
 			ok: true,
@@ -72,6 +67,11 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		};
 		return Response.json(res, { status: 200 });
 	} catch (err) {
+		if (err instanceof RetrievalError && err.kind === 'budget') {
+			return Response.json({ ok: false, reason: 'budget', message: err.message } satisfies EmbedResponse, {
+				status: 429,
+			});
+		}
 		if (err instanceof EmptySourceError) {
 			return Response.json({ ok: false, reason: 'empty_source', message: err.message } satisfies EmbedResponse, {
 				status: 422,
@@ -88,8 +88,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 class EmptySourceError extends Error {}
 
-async function embedFromSource(source: unknown) {
+async function embedFromSource(source: unknown, userId: string) {
 	const text = typeof source === 'string' ? source.trim() : '';
 	if (!text) throw new EmptySourceError('No caption text to embed. Run analysis first.');
-	return embedCaptionText(text);
+	return embedCaptionText(text, userId);
 }

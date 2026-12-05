@@ -53,6 +53,8 @@ export interface DocsSeed {
 export interface SearchDocsToolOptions {
 	/** The request's already-opened Google connection — the tool's embed spends no second row read. */
 	embeddingConnection?: EmbeddingConnection;
+	/** Whose daily AI budget pays for the tool's query embedding: the person asking. */
+	budgetId: string;
 	/** The turn's pre-generation docs retrieval; a tool query equal to its question reuses it. */
 	seed?: DocsSeed;
 }
@@ -60,8 +62,8 @@ export interface SearchDocsToolOptions {
 /** Same question, whatever the casing or spacing — the seed answers it. */
 const sameQuestion = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export function createSearchDocsTool(locale: Locale, sink?: CatalogSink, options: SearchDocsToolOptions = {}) {
-	const { embeddingConnection, seed } = options;
+export function createSearchDocsTool(locale: Locale, sink: CatalogSink | undefined, options: SearchDocsToolOptions) {
+	const { embeddingConnection, budgetId, seed } = options;
 	return {
 		search_project_docs: tool({
 			description:
@@ -101,7 +103,7 @@ export function createSearchDocsTool(locale: Locale, sink?: CatalogSink, options
 					const result =
 						seed && sameQuestion(q, seed.query)
 							? { ...seed.result, chunks: seed.result.chunks.slice(0, cap) }
-							: await retrieve(q, { userId: SYSTEM_DOCS_USER_ID, maxChunks: cap, embeddingConnection });
+							: await retrieve(q, { userId: SYSTEM_DOCS_USER_ID, budgetId, maxChunks: cap, embeddingConnection });
 					if (result.chunks.length === 0) return { results: [] };
 
 					// Resolve each chunk's parent doc → canonical /docs path (the soft-pointer

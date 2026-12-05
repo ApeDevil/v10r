@@ -13,13 +13,19 @@
 import { createGoogle } from '@ai-sdk/google';
 import { embed, embedMany } from 'ai';
 import type { EmbedNeighbor } from '#lib/schemas/showcase/image-kit.ts';
-import { loadEmbeddingConnection } from '#lib/server/ai/index.ts';
+import { loadEmbeddingConnection, reserveTokens } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
-import { generateEmbedding, generateEmbeddings } from '#lib/server/retrieval/embed.ts';
+import { generateEmbedding, generateEmbeddings, reserveEmbedding } from '#lib/server/retrieval/embed.ts';
+import { RetrievalError } from '#lib/server/retrieval/index.ts';
 import { EMBEDDING_MODEL } from '#lib/server/retrieval-shared/embed-config.ts';
 import { type CorpusVector, getCorpus } from './corpus';
 
 const MULTIMODAL_MODEL = 'gemini-embedding-2-preview';
+/**
+ * What one image is reserved at before the provider reports its usage: four 768-pixel tiles at
+ * 258 tokens each, Gemini's documented image rate. A conservative estimate, settled afterwards.
+ */
+const IMAGE_EMBED_TOKEN_ESTIMATE = 4 * 258;
 
 export function l2Norm(vec: number[]): number {
 	let sum = 0;
@@ -57,9 +63,15 @@ export interface EmbedRun {
 }
 
 /** Embed the AI caption (text). Throws on provider/quota failure; the RPC maps it. */
-export async function embedCaptionText(text: string): Promise<EmbedRun> {
-	const vector = await generateEmbedding(text); // gemini-embedding-001, RETRIEVAL_QUERY
-	const corpus = await getCorpus('text', generateEmbeddings); // RETRIEVAL_DOCUMENT
+/**
+ * Every embedding here is a showcase, so optional: each is charged to the viewer's daily AI
+ * budget before it runs, and refused (`RetrievalError('budget')`) when the budget is spent or
+ * cannot be checked.
+ */
+export async function embedCaptionText(text: string, budgetId: string): Promise<EmbedRun> {
+	const budget = { budgetId, optional: true };
+	const vector = await generateEmbedding(text, budget); // gemini-embedding-001, RETRIEVAL_QUERY
+	const corpus = await getCorpus('text', (texts) => generateEmbeddings(texts, budget)); // RETRIEVAL_DOCUMENT
 	return {
 		vector,
 		dimensions: vector.length,
@@ -70,24 +82,30 @@ export async function embedCaptionText(text: string): Promise<EmbedRun> {
 }
 
 /** Embed the actual image (multimodal, off by default). Throws on failure; the RPC isolates it. */
-export async function embedImage(bytes: Uint8Array, mimeType: string): Promise<EmbedRun> {
+export async function embedImage(bytes: Uint8Array, mimeType: string, budgetId: string): Promise<EmbedRun> {
 	const connection = await loadEmbeddingConnection();
 	if ('unavailable' in connection) throw new Error('no_provider');
 
 	const model = createGoogle({ apiKey: connection.apiKey }).embedding(MULTIMODAL_MODEL);
 	const base64 = Buffer.from(bytes).toString('base64');
+	const admission = await reserveTokens(budgetId, IMAGE_EMBED_TOKEN_ESTIMATE, { optional: true });
+	if (!admission.admitted) throw new RetrievalError('budget', admission.decision.reason);
 	const result = await embed({
 		model,
 		value: '',
 		providerOptions: { google: { content: [[{ inlineData: { mimeType, data: base64 } }]] } },
+		maxRetries: 0,
 	});
 	void incrEmbeddingCalls(1);
+	await admission.reservation.settle(result.usage?.tokens);
 	const vector = result.embedding;
 
 	// Corpus embedded with the SAME multimodal model (text inputs land in the shared space).
 	const corpus = await getCorpus('image', async (texts) => {
-		const r = await embedMany({ model, values: texts });
+		const reservation = await reserveEmbedding(texts, { budgetId, optional: true });
+		const r = await embedMany({ model, values: texts, maxRetries: 0 });
 		void incrEmbeddingCalls(1);
+		await reservation.settle(r.usage?.tokens);
 		return r.embeddings;
 	});
 

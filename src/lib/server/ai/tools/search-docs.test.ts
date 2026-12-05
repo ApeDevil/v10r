@@ -48,11 +48,12 @@ describe('search_project_docs', () => {
 	it('retrieves over the system docs corpus with the supplied embedding connection', async () => {
 		mocks.retrieve.mockResolvedValueOnce(EMPTY);
 		const embeddingConnection = { apiKey: 'request-key' };
-		const { search_project_docs } = createSearchDocsTool('en', undefined, { embeddingConnection });
+		const { search_project_docs } = createSearchDocsTool('en', undefined, { embeddingConnection, budgetId: 'asker' });
 
 		expect(await exec(search_project_docs, { query: '  how does retrieval work ' })).toEqual({ results: [] });
 		expect(mocks.retrieve).toHaveBeenCalledWith('how does retrieval work', {
 			userId: SYSTEM_DOCS_USER_ID,
+			budgetId: 'asker',
 			maxChunks: 5,
 			embeddingConnection,
 		});
@@ -60,11 +61,12 @@ describe('search_project_docs', () => {
 
 	it('leaves the connection undefined when none was supplied (the row path)', async () => {
 		mocks.retrieve.mockResolvedValueOnce(EMPTY);
-		const { search_project_docs } = createSearchDocsTool('en');
+		const { search_project_docs } = createSearchDocsTool('en', undefined, { budgetId: 'asker' });
 
 		await exec(search_project_docs, { query: 'q', limit: 3 });
 		expect(mocks.retrieve).toHaveBeenCalledWith('q', {
 			userId: SYSTEM_DOCS_USER_ID,
+			budgetId: 'asker',
 			maxChunks: 3,
 			embeddingConnection: undefined,
 		});
@@ -92,7 +94,7 @@ describe('search_project_docs', () => {
 					calls.push(toolCallId);
 				},
 			},
-			{ seed },
+			{ seed, budgetId: 'asker' },
 		);
 
 		const out = await exec(search_project_docs, { query: '  how does the retrieval pipeline work?', limit: 2 });
@@ -113,13 +115,18 @@ describe('search_project_docs', () => {
 			query: 'How does the retrieval pipeline work?',
 			result: { ...EMPTY, chunks: [chunk('c1', 'd1', 0.9)] },
 		};
-		const { search_project_docs } = createSearchDocsTool('en', undefined, { embeddingConnection, seed });
+		const { search_project_docs } = createSearchDocsTool('en', undefined, {
+			embeddingConnection,
+			seed,
+			budgetId: 'asker',
+		});
 
 		await exec(search_project_docs, { query: 'why drizzle push-only' });
 
 		expect(mocks.retrieve).toHaveBeenCalledTimes(1);
 		expect(mocks.retrieve).toHaveBeenCalledWith('why drizzle push-only', {
 			userId: SYSTEM_DOCS_USER_ID,
+			budgetId: 'asker',
 			maxChunks: 5,
 			embeddingConnection,
 		});
