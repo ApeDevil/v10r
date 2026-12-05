@@ -18,7 +18,9 @@ accepted on 2026-12-04 as **Functional Glyph Visual Standard v1.0**: the table u
 [Relevance and the look](#relevance-and-the-look), the day and night context tones, and detail
 by size. Its values change only when a check on a physical device shows a concrete problem.
 The Phase 2 family and the comparison of four directions that led here were removed from the
-code; they are in the history at `d9aa5f0` and in the review screenshots. Not built: anything beyond class navigation (products,
+code; they are in the history at `d9aa5f0` and in the review screenshots. Phase 5 added **technology explainers**: an information control on every glyph opens an
+explanation of how that class works, with a picture of its workings, an operating sequence
+and text that says on what each statement rests, loaded only when asked for. Not built: anything beyond class navigation and explanation (products,
 comparison, search). Nothing here is a pattern record yet.
 
 > The technology is the subject. The environment is its context.
@@ -38,6 +40,7 @@ comparison, search). Nothing here is a pattern record yet.
 - [Unfolding](#unfolding) - one pure function from one stage layout to the next
 - [Motion](#motion) - what a feature does, stated once; when it is shown is a policy
 - [The browser](#the-browser) - the address is the state, HTML controls over one stage
+- [Technology explainers](#technology-explainers) - how it works, only for a reader who asks
 - [Invariants](#invariants) - what holds, and which test holds it
 - [Budgets and measurements](#budgets-and-measurements) - what was measured, where
 - [The reference hierarchy and its open questions](#the-reference-hierarchy-and-its-open-questions)
@@ -701,6 +704,150 @@ id is the whole navigation state.
 - **Showcase, not laboratory.** The browser page has no counters, sliders, diagnostics or
   second stage. Those live on the laboratory page, which stays the place to develop glyphs.
 
+## Technology explainers
+
+> Complexity follows curiosity.
+
+A glyph says what a class *is* and stays as small as that takes. How the technology works is a
+second level a reader asks for: a **technology explainer**, opened from a small information
+control on any glyph on the stage, shown in a dialog over the class the reader is on. A reader
+who never asks pays for none of it.
+
+### Three levels, three costs
+
+| Level | What the reader gets | What it costs a reader who does not ask |
+|---|---|---|
+| 1 Recognition | the glyph (unchanged by this phase) | the page as before, plus one link per glyph |
+| 2 Understanding | summary, the elements of the picture, sections that say on what they rest | nothing: sent with `?explain=` only |
+| 3 Operation | the operating sequence, step by step, in three modes | nothing: the same request, the same lazily loaded component |
+
+### An explainer is data about a picture
+
+`TechnologyExplainer` (`#lib/explainers/technology-explainer.ts`) is plain data: a **subject**
+(the product class id), a title and summary, a **picture** (a glyph id and, where it has one,
+the feature that is its **enclosure**), **elements** (`ExplainerElement`: a label, a
+description and the glyph features it names), an **operating sequence** of **operating steps**
+(`OperatingStep`: a title, a text, the elements it is about and the features that move in
+it), **sections** each carrying a **basis**, an optional **qualification**, and references.
+`explainerProblems(explainer, library)` is the authoring gate: every feature an element or a
+step names must exist in the picture, ids are unique, a step names elements that exist, and a
+text is not empty.
+
+A basis (`ExplanationBasis`) says what a statement rests on, and the dialog prints it beside
+every section so that a simplification is never read as a specification:
+
+| Basis | Meaning |
+|---|---|
+| `principle` | a physical or technical principle found in the cited references |
+| `simplification` | drawn or told more simply than it is, on purpose |
+| `common` | a common configuration, not the only one |
+| `varies` | differs between manufacturers or products |
+| `unresolved` | the class's intended meaning is not established; nothing is asserted |
+
+### No second geometry engine
+
+The explainer's picture is a glyph. The kernel got one more **level**, `G4` (4,000 triangles,
+120 solids), for **workings**: glyphs that show what is inside a housing
+(`heat-pump-workings.ts`). They are built from the same solids, features, relevance, look,
+motion and validation as every other glyph, are drawn by the same two render backends, and
+obey the same paint-order and intersection rules. There are five: the refrigerant circuit with
+no source implied, with an air, brine or groundwater source, and divided between an outdoor
+and an indoor unit. They are manufacturer-neutral by construction: a plate heat exchanger is
+seven plates, a compressor a cylinder that pulses, an expansion valve two cones.
+
+What the kernel did not have is two small pose transforms (`glyph-emphasis.ts`), both pure:
+
+- `heldBack(pose, shareOf)` multiplies the presence of solids, so what a step is not about
+  recedes without changing tone or geometry;
+- `movedApart(pose, offsetOf)` translates solids, so a picture can be taken apart.
+
+`explainerPose(explainer, pose, shown)` composes them with `poseInMotion`: the features of the
+current step move, an element's solids move apart by its stated `apart` vector times the
+spread, and everything out of focus is held back to 30 %. Three **explainer modes** are
+settings of that one function, not three renderers:
+
+| Mode | The enclosure | The elements |
+|---|---|---|
+| `assembled` (Closed) | solid; what is inside it is not drawn | in place |
+| `revealed` (See-through, the default) | 14 % present | in place |
+| `exploded` | 14 % present | moved apart |
+
+Cutaway, functional and component focus from the brief are covered by these: see-through
+stands in for a cutaway (a clipped solid would need a new solid kind and a new paint-order
+proof), a step is the functional view, and picking an element is component focus.
+
+### The operating sequence
+
+Each of the ten circuit explainers tells heating mode in four steps: evaporation,
+compression, condensation, expansion. The order, what changes state where, and which side is
+hot were checked against the references under [Sources](#sources) before any text or motion
+was written; the direction marks on the four refrigerant lines follow that order. Cooling by a
+reversing valve is mentioned as a variation and not drawn.
+
+Playback is a pure state (`explainer-playback.ts`: `advanced`, `atStep`, `stepped`,
+`restarted`; 8 s a step, speeds 0.5, 1 and 2) on one clock (`PlaybackClock`). The clock
+publishes at most 30 pictures a second and holds no frame request while the sequence is
+paused, the page is hidden or the picture is off screen. Text and picture cannot drift apart
+because both are derived from the same `Playback`: the step in the text is the step whose
+features move. The reader can play and pause, restart, step back and forward, pick any step,
+choose a speed, and let the sequence advance by itself. It starts by itself except for a
+reader who asked the system for reduced motion or who arrived by a link that says paused.
+
+### The address is the state, again
+
+`?explain=<class id with dots>` asks for an explainer; `mode`, `step`, `element` and `paused`
+say what is on show (`explainer-address.ts`). The first is read by the server load, the rest
+are shallow URL state. So a link reproduces a view, Back closes the dialog, Forward opens it
+again, and a reload lands on the same picture.
+
+- **The information control** is an `<a href>` in the upper right corner of every glyph on
+  the stage, the trail and a class shown alone included: a reader never has to leave a class
+  to have it, or one of its ancestors, explained. It is a second control beside the class
+  link, visible without hover, answering to a finger over 44 px (the smaller one in the
+  trail likewise), and it overlaps no other control at 320 px.
+- **The dialog** opens at once on the press, before anything has arrived, and says it is
+  loading. It is the existing `Dialog` primitive (modal, labelled by the class name, focus
+  held inside, Escape closes) at full screen below 48 rem. Closing it returns to the class it
+  was opened on and puts the focus back on the control it was opened from.
+- **Without scripts**, and before hydration, the same explanation is a section of the page
+  with its still picture, every step and every element in the HTML.
+- **Other languages** get the interface in their language and a note that the explanation
+  text is English only.
+
+### Loading follows the question
+
+| Moment | What is transferred or running |
+|---|---|
+| Any browser address, no explanation asked for | one link per glyph; no explainer text, no workings glyph, none of the explanation's code |
+| The press | the dialog shell, already in the page |
+| The answer | the class's explainer and only the glyph definitions its picture needs (2 to 3 KB of text, under 2 KB of definitions, gzip), and the chunk of the component that shows it (`Explanation.svelte`) |
+| Then | the still SVG; then, where the reader's rendering preference and a WebGL probe allow, the 3D render backend the page may already have |
+| While open | the stage gives up its canvas and its motion rests: one canvas at a time |
+| On close | the component is destroyed, its clock halted, its canvas released; the stage takes 3D back |
+
+A reader who prefers SVG, or a browser without WebGL, never fetches three.js for an
+explanation either.
+
+### In the laboratory
+
+The glyph laboratory's **Technology explainers** section
+(`/showcases/3d/product-browser/glyphs#explainers-title`) lists every explainer with its
+picture, elements, steps, triangles, transfer size and authoring findings. With
+`?explain=<class>` it shows that one and a link for every mode at every step, held still. The
+dialog itself carries no counters or diagnostics. It is a section and not a page of its own
+because every route adds to the client's route table, which every other route downloads: a
+page of its own put the heaviest route 0.2 KB over its ceiling.
+
+### What is explained, and what is held back
+
+All 19 classes have an explainer. Ten show workings (the root, the three sources, the outdoor
+monobloc and its outdoor unit, the split system, its two units and their combination); the
+other nine show the class's own glyph with text only, because their workings would be the same
+circuit behind a different wall, or because their meaning is not established. A class whose
+depiction is `provisional` or `unresolved` carries that as a qualification at the top of its
+explanation, and a section with basis `unresolved` instead of an invented account. Nothing
+states a capacity, an efficiency, a refrigerant, a temperature or any figure of a product.
+
 ## Invariants
 
 | Invariant | Held by |
@@ -735,6 +882,16 @@ id is the whole navigation state.
 | The schedule is pure; under the standard policy at most `most` glyphs move, each rests `rest` seconds, the stage stands still `lull` seconds between rounds, and every beat starts and ends at rest | `motion-schedule.test.ts` |
 | Nothing is drawn between beats, off screen, in a hidden page, with motion off or with reduced motion; direction is in the still picture and without scripts | browser spec (`motion`) |
 | An unfold out of a glyph in motion, a reversal and a context loss all land on the still picture; both backends draw the same moment of a motion | browser spec (`motion`, `glyph laboratory`) |
+| Every class has exactly one explainer; every feature an element or a step names exists in its picture; a text is never empty | `explainerProblems`, `heat-pump-explainers.test.ts` |
+| A class that is not `settled` carries its qualification, and an `unresolved` one a section that says what is not established | `heat-pump-explainers.test.ts`, browser spec (`technology explainers`) |
+| Workings validate clean within `G4`, and have a full paint order at rest and at work (a turning fan's own blades excepted) | `heat-pump-explainers.test.ts` |
+| `heldBack` and `movedApart` are pure, keep keys and shapes, and return the pose itself when nothing changes | `glyph-emphasis.test.ts` |
+| A mode, a step and an element are one pure pose; closed hides what is inside the enclosure; what a step is not about recedes and never moves | `explainer-pose.test.ts` |
+| Playback is pure: a step lasts `STEP_SECONDS`, advancing wraps, a restart is time zero, speed scales time only | `explainer-playback.test.ts` |
+| An explainer's content, definitions and still SVG stay inside their transfer budgets (3,072, 2,560 and 6,144 B gzip) | `heat-pump-explainers.test.ts` |
+| The information control never navigates the class; the dialog is modal and named, holds the focus, closes on Escape and Back, and returns the focus | browser spec (`technology explainers`) |
+| Nothing of an explanation is sent before one is asked for; the SVG preference never evaluates three.js; one canvas exists at a time; a paused sequence draws no frame; reduced motion starts paused | browser spec (`technology explainers`) |
+| A link reproduces mode, step and pause exactly; without scripts the explanation is in the page | browser spec (`technology explainers`) |
 | Addresses, history, interruption, keyboard, fallbacks, context loss, idle rendering and memory behave as stated above | `tests/browser/product-browser.spec.ts` |
 | The heat pump family validates clean, fits its transfer budgets, and has a full paint order at rest and at the end of every unfold | `heat-pump-glyphs.test.ts` |
 | Sibling classes are told apart by geometry, never by tone alone | `heat-pump-glyphs.test.ts` |
@@ -829,6 +986,70 @@ of this page downloads is the 206.5 KB line, 38 KB under the median route, and o
 browser and the laboratory (the kernel is one shared chunk), an import that pulls a component
 the page does not render (the page uses `PageHeader`, `Button`, `Badge`), and preloads of the
 lazy 3D chunks (they are not in the page's preload list).
+
+### Production build and runtime, Phase 5 (technology explainers)
+
+Measured on 2026-12-05 with Bun 1.4.5, `main` at `7782000` against the branch, both production
+builds served on the same machine by the same script. Headless Chromium. Rows marked
+*simulated* ran with the CPU slowed four times and the network shaped to 150 ms and 1.6 Mbit/s;
+WebGL ran on a software rasteriser throughout. None of it is a phone, and nothing here measures
+energy, battery or heat.
+
+| Ratchet | `main` | Phase 5 | Ceiling |
+|---|---|---|---|
+| `route_js_kb` (the Desk) | 529.990 | 530.000 to 530.003 | 546 (was 530) |
+| `baseline_js_kb` | 98.901 | 98.911 | 99 |
+| `median_route_js_kb` | 244.556 | 244.565 | 245 |
+| `total_client_js_kb` | 2,622.039 | 2,635.555 | 2,690 |
+| `doc_html_kb` | 3.876 | 3.877 | 5 |
+
+The route ceiling was raised to 546 with ApeDevil's approval (2026-12-05, reason in
+`budgets.json`): the lazily loaded explanation adds one chunk name to the route table every route
+downloads, 12 bytes against 10 of headroom. A browser address is 254.1 KB by the ratchet's count
+(251.1 on `main`), the laboratory 283.6 (279.2).
+
+| Ordinary navigation | `main` | Phase 5 |
+|---|---|---|
+| Heat Pump document, gzip | 16.1 KB | 16.4 KB |
+| Air-to-Water document, gzip | 19.0 KB | 19.3 KB |
+| Page data, Heat Pump / Air-to-Water, gzip | 4.5 / 6.1 KB | 4.5 / 6.1 KB |
+| Script on a cold load, SVG / 3D | 274.6 / 460.0 KB | 278.5 / 463.9 KB |
+| Navigation, median of 20, SVG / 3D | 651 / 685 ms | 650 / 682 ms |
+| Navigation, median of 8, simulated, SVG / 3D | 1,007 / 1,037 ms | 982 / 1,001 ms |
+| Script fetched during navigation | 0 | 0 |
+
+| Opening and closing Air-to-Water's explanation | SVG | 3D | SVG, simulated | 3D, simulated |
+|---|---|---|---|---|
+| Dialog on screen, cold | 155 ms | 197 ms | 1,013 ms | 1,147 ms |
+| Still picture, cold | 161 ms | 422 ms | 1,024 ms | 1,456 ms |
+| 3D drawing, cold | | 425 ms | | 1,464 ms |
+| Dialog on screen, warm | 111 ms | 134 ms | 550 ms | 926 ms |
+| Closing | 12 ms | 212 ms | 60 ms | 297 ms |
+| Transferred, cold | 21.3 KB: 11.4 KB data, 9.9 KB script in two chunks | same | same | same |
+| Transferred, warm | 0 (data from the client cache) | 0 | 11.4 KB data | 11.4 KB data |
+
+Opening it never fetches three.js: a stage that draws in 3D already has it, and one that draws
+SVG never gets it. With an explanation in the address the Heat Pump document is 24.8 KB gzip
+(16.4 without) and its page data 9.0 KB (4.5).
+
+| Forty open and close cycles over four classes, after four to warm up | SVG | 3D |
+|---|---|---|
+| Garbage-collected heap, before / after | 7.94 / 8.90 MB | 10.14 / 11.38 MB |
+| DOM nodes, before / after | 1,937 / 1,937 | 1,498 / 1,498 |
+| Event listeners, before / after | 130 / 130 | 151 / 151 |
+| Canvases on the page afterwards | 0 | 1 (the stage's) |
+
+| An explanation open for 30 s | Main-thread time | WebGL frames | Sequence advanced |
+|---|---|---|---|
+| SVG, playing | 3.51 s | | 22.6 s |
+| SVG, paused | 0.03 s | | 0 |
+| 3D, playing | 7.90 s | 641 | 23.4 s |
+| 3D, paused | 0.03 s | 0 | 0 |
+
+Each workings picture is two draw calls and one geometry in WebGL, at a pixel ratio of 1 here.
+Playing, the software rasteriser drew 203 to 219 frames in ten seconds (the clock asks for 30
+a second). GPU memory in bytes, frame time on a real GPU, and anything on a phone are
+unverified.
 
 ### Production build and runtime, Phase 4 (motion)
 
@@ -1108,6 +1329,19 @@ unit has refrigerant lines, a monobloc's hydraulic indoor unit has none.
 - The laboratory renders every glyph several times, so its document is far heavier than a
   browser page. It is a development tool.
 
+- An explainer's picture is a schematic of a principle. Proportions, positions, colours and
+  speeds are chosen to be read; nothing is to scale and no product looks like it.
+- The 3D explainer view turns about the vertical axis only, and the SVG view does not turn.
+  Elements are picked from a list beside the picture, not by pressing them in it.
+- See-through stands in for a cutaway; no solid is clipped.
+- Explanation text is English only. German and Russian readers get the interface in their
+  language and a note saying so.
+- Opening and closing an explanation reruns the page's server load (one small request each
+  way). The focus on opening lands on the dialog's first control, not on its heading.
+- Cooling, defrosting, hot water preparation and controls are not drawn. Half the classes are
+  explained in text with their navigation glyph, see
+  [What is explained](#what-is-explained-and-what-is-held-back).
+
 ## Testing on a real device
 
 Not run in the cloud; needed before final acceptance. Thirty minutes per device, on one
@@ -1115,7 +1349,7 @@ Android phone (Chrome) and one iPhone (Safari), against a production build of th
 the branch served from the development machine and opened over the local network, or the
 deployed site once integration is authorized. Steps 1 to 11 are behaviour, 12 to 22 the
 visual standard (do those once indoors and once in daylight), 23 and 24 the app shell on a
-phone, 25 to 34 motion (about ten more minutes). Nothing in this repository's test results stands in for this run: software
+phone, 25 to 34 motion (about ten more minutes), 35 to 44 technology explainers (about ten more). Nothing in this repository's test results stands in for this run: software
 WebGL and browser emulation are not a device.
 
 1. Open `/showcases/3d/product-browser` on mobile data. The heat pump must be visible before
@@ -1199,6 +1433,30 @@ WebGL and browser emulation are not a device.
 34. In the laboratory's Motion section, compare variants B, C, D and E, and try 24 and 30
     pictures a second. Record which variant and rate you would ship, with the link.
 
+35. Explainers, on Air-to-Water. Each glyph, the trail included, has a small information mark
+    at its upper right. Tap one with a thumb: the explanation must open, and the class must
+    not change. Tap a class name next to a mark: it must navigate, not explain.
+36. The explanation must fill the screen, show its title and a loading line at once, then the
+    picture. Note how long the picture takes on mobile data, cold.
+37. Scroll the text with a finger that starts on the picture: it must scroll. Drag sideways
+    on the picture (3D only): it must turn. Pinch: it must zoom, and the page must not.
+38. Watch the sequence for one full cycle without touching. Say, without reading, where the
+    refrigerant is cold and where hot, and which way it goes. Then read the four steps and
+    say whether text and picture agreed.
+39. Pause. Nothing may move. Step forward and back, pick step 3 directly, change the speed,
+    restart. Each must answer at once.
+40. Closed, See-through, Exploded: each must be a different picture of the same thing, and
+    going back to See-through must restore it. Pick an element in the list: it must stand out.
+41. Close with the X, with the system back gesture, and (with a keyboard) with Escape. Each
+    must return to Air-to-Water exactly as it was, with 3D drawing again if it was before.
+42. Open and close explanations twenty times in 3D, different classes. The phone must not
+    warm or slow down, and the stage must still draw.
+43. Share an address from an open explanation with a step picked to another device. It must
+    open on the same class, explanation, mode and step.
+44. With VoiceOver or TalkBack: the mark is read as "Explain" and the class name; the dialog
+    is announced with its title; the current step is read when it changes; closing returns
+    to the mark. With Reduce Motion on, the sequence must wait for Play.
+
 Record device, OS, browser, lighting, and for each step pass or what was seen. A step that
 fails on the visual standard is recorded with the laboratory link from step 18; that link is
 the proposed correction.
@@ -1215,6 +1473,8 @@ Consulted 2026-12-03. Manufacturer pages are cited for the meaning of terms only
 - three.js manual: `SVGRenderer` sorts by depth per face; a page can hold only a limited number of WebGL contexts, hence one canvas for a whole stage.
 - WCAG 2.2, 2.5.8 Target Size (Minimum): 24 CSS px, the floor for an interactive glyph.
 - Motion, consulted 2026-12-04. [WCAG 2.2, 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide): motion that starts automatically, lasts more than five seconds and runs beside other content needs a way to pause, stop or hide it. [WebKit, how web content can affect power usage](https://webkit.org/blog/8970/how-web-content-can-affect-power-usage/): keep timers few, bring the processor to zero when idle, stop animation off screen. [three.js manual, how to update things](https://threejs.org/manual/en/how-to-update-things): a buffer is not resized, it is rewritten and its draw range set. [Chrome, hardware-accelerated animations](https://developer.chrome.com/blog/hardware-accelerated-animations): only transform, opacity and filter animate off the main thread, so rewriting path data is main-thread work in either design.
+
+- Technology explainers, consulted 2026-12-05. The vapour-compression cycle in four steps, what changes state where and the reversing valve: [IEA Heat Pumping Technologies, how does a heat pump work](https://heatpumpingtechnologies.org/articles/heat-pump-work/); [BCcampus, the refrigeration cycle](https://opentextbc.ca/plumbing3g/chapter/the-refrigeration-cycle/). What crosses the wall in a monobloc and in a split system: [Vaillant, monobloc and split heat pumps](https://www.vaillant.com/en/advice/understand-technology/heat-pumps/mono-vs-split/); Dimplex and Wolf as above. Dialog behaviour: [W3C APG, modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialogmodal/). Each explainer lists its own references in the dialog; `heat-pump-explainers.ts` is the authority for the exact addresses.
 
 ## Emulating it
 

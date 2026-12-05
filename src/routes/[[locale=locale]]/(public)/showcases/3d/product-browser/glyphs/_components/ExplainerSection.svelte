@@ -1,16 +1,23 @@
 <script lang="ts">
-import ExplainerPanel from '#lib/components/3d/explainers/ExplainerPanel.svelte';
-import { PageHeader } from '#lib/components/index.ts';
+import type ExplanationComponent from '#lib/components/3d/explainers/Explanation.svelte';
 import { Badge } from '#lib/components/primitives/index.ts';
 import { EXPLAINED, EXPLAINER_SHOWN, subjectToken } from '#lib/explainers/explainer-address.ts';
-import type { EXPLAINER_MODES } from '#lib/explainers/technology-explainer.ts';
+import { EXPLAINER_MODES, type ExplainerMode } from '#lib/explainers/technology-explainer.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { DepictionStatus } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { urlStateHref, writeUrlState } from '#lib/state/url-state.ts';
 import { page } from '$app/state';
+import type { PageData } from '../$types';
 
-let { data } = $props();
+interface Props {
+	specimens: PageData['explainers'];
+	/** The explainer the address asks for (`?explain=<class>`), with the component that shows it; none until it asks. */
+	explained?: PageData['explained'];
+	Explanation?: typeof ExplanationComponent;
+}
+
+let { specimens, explained, Explanation }: Props = $props();
 
 const BASE = '/showcases/3d/product-browser';
 const DEPICTION_LABEL: Record<DepictionStatus, () => string> = {
@@ -19,11 +26,10 @@ const DEPICTION_LABEL: Record<DepictionStatus, () => string> = {
 	unresolved: m.showcase_3d_product_browser_depiction_unresolved,
 };
 
-const explained = $derived(data.explained);
-const specimen = $derived(data.specimens.find((candidate) => candidate.subject === explained?.explainer.subject));
+const specimen = $derived(specimens.find((candidate) => candidate.subject === explained?.explainer.subject));
 /** This page showing `subject`, held still in one mode at one step. */
-const viewHref = (subject: string, shown: { mode?: (typeof EXPLAINER_MODES)[number]; step?: string } = {}) =>
-	urlStateHref(
+const viewHref = (subject: string, shown: { mode?: ExplainerMode; step?: string } = {}) =>
+	`${urlStateHref(
 		writeUrlState(page.url, EXPLAINER_SHOWN, {
 			mode: shown.mode ?? 'revealed',
 			step: shown.step ?? null,
@@ -32,7 +38,7 @@ const viewHref = (subject: string, shown: { mode?: (typeof EXPLAINER_MODES)[numb
 		}),
 		EXPLAINED,
 		{ explain: subjectToken(subject) },
-	);
+	)}#explainers-title`;
 const qualified = $derived(
 	explained && explained.depiction !== 'settled'
 		? {
@@ -41,25 +47,18 @@ const qualified = $derived(
 			}
 		: undefined,
 );
+/** Every view a picture with an enclosure has a link for. */
+const modes = EXPLAINER_MODES;
 const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 </script>
 
-<div class="page">
-	<PageHeader
-		title={m.showcase_3d_product_browser_explain_lab_heading()}
-		description={m.showcase_3d_product_browser_explain_lab_description()}
-		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
-			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_product_browser_breadcrumb(), href: BASE },
-			{ label: m.showcase_3d_product_browser_explain_lab_breadcrumb() },
-		]}
-	/>
+<section class="section" aria-labelledby="explainers-title">
+	<h2 id="explainers-title">{m.showcase_3d_product_browser_explain_lab_heading()}</h2>
+	<p class="note">{m.showcase_3d_product_browser_explain_lab_description()}</p>
 
-	{#if explained && specimen}
-		<section class="section" aria-labelledby="specimen-title" data-testid="explainer-specimen">
-			<h2 id="specimen-title">{explained.explainer.title}</h2>
+	{#if explained && specimen && Explanation}
+		<div class="section" data-testid="explainer-specimen">
+			<h3>{explained.explainer.title}</h3>
 			<dl class="metrics">
 				<div>
 					<dt>{m.showcase_3d_product_browser_explain_lab_col_picture()}</dt>
@@ -94,14 +93,14 @@ const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 
 			<!-- A link is a navigation: what is on show is read from the address again. -->
 			{#key page.url.search}
-				<ExplainerPanel explainer={explained.explainer} glyphs={explained.glyphs} {qualified} rendering="auto" />
+				<Explanation explainer={explained.explainer} glyphs={explained.glyphs} {qualified} rendering="auto" />
 			{/key}
 
 			{#if explained.explainer.picture.enclosure}
 				<h3>{m.showcase_3d_product_browser_explain_lab_links()}</h3>
 				<p class="note">{m.showcase_3d_product_browser_explain_lab_links_note()}</p>
 				<ul class="views">
-					{#each EXPLAINER_MODES as mode (mode)}
+					{#each modes as mode (mode)}
 						{#each [undefined, ...specimen.steps] as step (step)}
 							<li>
 								<a href={viewHref(specimen.subject, { mode, ...(step ? { step } : {}) })} data-view-link={`${mode}/${step ?? ''}`}>
@@ -117,11 +116,11 @@ const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 					{m.showcase_3d_product_browser_explain_lab_in_browser()}
 				</a>
 			</p>
-		</section>
+		</div>
 	{/if}
 
-	<section class="section" aria-labelledby="sheet-title">
-		<h2 id="sheet-title">{m.showcase_3d_product_browser_explain_lab_sheet()}</h2>
+	<div class="section">
+		<h3>{m.showcase_3d_product_browser_explain_lab_sheet()}</h3>
 		<div class="scroll">
 			<table data-testid="explainer-sheet">
 				<thead>
@@ -136,7 +135,7 @@ const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 					</tr>
 				</thead>
 				<tbody>
-					{#each data.specimens as row (row.subject)}
+					{#each specimens as row (row.subject)}
 						<tr data-subject={row.subject} aria-current={row.subject === specimen?.subject ? 'true' : undefined}>
 							<th scope="row">
 								<a href={viewHref(row.subject)}>{row.subject}</a>
@@ -159,22 +158,10 @@ const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 				</tbody>
 			</table>
 		</div>
-	</section>
-</div>
+	</div>
+</section>
 
 <style>
-	.page {
-		box-sizing: border-box;
-		width: 100%;
-		min-width: 0;
-		max-width: var(--layout-max-width);
-		margin: 0 auto;
-		padding: var(--spacing-7) var(--spacing-4);
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-7);
-	}
-
 	.section {
 		min-width: 0;
 		display: flex;

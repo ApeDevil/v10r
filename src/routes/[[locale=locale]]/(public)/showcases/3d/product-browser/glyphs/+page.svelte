@@ -26,6 +26,7 @@ import {
 	type Transparency,
 } from '#lib/showcases/3d/product-browser/look-settings.ts';
 import { page } from '$app/state';
+import ExplainerSection from './_components/ExplainerSection.svelte';
 import MotionSection from './_components/MotionSection.svelte';
 
 let { data } = $props();
@@ -483,6 +484,8 @@ const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] =
 			{/each}
 		</div>
 	</section>
+
+	<ExplainerSection specimens={data.explainers} explained={data.explained} Explanation={data.Explanation} />
 
 	<BackLink href="/showcases/3d" label={m.showcase_3d_breadcrumb()} />
 </div>

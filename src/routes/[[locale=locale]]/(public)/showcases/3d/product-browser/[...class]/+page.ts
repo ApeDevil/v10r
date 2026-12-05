@@ -9,7 +9,5 @@ export const ssr = true;
 export const load = async ({ data }) => ({
 	...data,
 	title: `${data.classes.find((productClass) => productClass.id === data.classId)?.label ?? 'Heat Pump'} - 3D Product Browser`,
-	ExplainerPanel: data.explained
-		? (await import('#lib/components/3d/explainers/ExplainerPanel.svelte')).default
-		: undefined,
+	Explanation: data.explained ? (await import('#lib/components/3d/explainers/Explanation.svelte')).default : undefined,
 });

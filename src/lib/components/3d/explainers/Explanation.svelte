@@ -1,6 +1,6 @@
 <!--
 @component
-ExplainerPanel — a technology explainer on show: its picture, the modes it can be seen in, its
+Explanation — a technology explainer on show: its picture, the modes it can be seen in, its
 operating sequence and its text.
 
 It is everything inside the explainer dialog and nothing of the dialog itself, so the same

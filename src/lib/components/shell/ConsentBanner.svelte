@@ -105,8 +105,6 @@ const visible = $derived(browser && (consent.needsBanner || consent.bannerOpen))
 		left: 0;
 		right: 0;
 		z-index: var(--z-toast);
-		/* A modal dialog makes the page behind it inert; the banner stands above one and still answers. */
-		pointer-events: auto;
 		/* Never taller than the viewport (short landscape + expanded customize panel),
 		   and the action row must clear the iOS home indicator. */
 		max-height: 100dvh;

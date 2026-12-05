@@ -313,7 +313,6 @@ const explainHref = (classId: string | null) =>
 	);
 /** Whether the explanation was opened from this page, so that closing it is a step back. */
 let openedHere = false;
-
 function explain(event: MouseEvent, classId: string) {
 	if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 	event.preventDefault();
@@ -568,7 +567,13 @@ afterNavigate(async (navigation) => {
 });
 </script>
 
-<svelte:window onpointerdowncapture={pressed} />
+<!-- A key pressed after that press is the reader's own wish again: Escape closes. -->
+<svelte:window
+	onpointerdowncapture={pressed}
+	onkeydowncapture={() => {
+		pressedAboveAt = Number.NEGATIVE_INFINITY;
+	}}
+/>
 
 {#snippet picture(drawn: Drawn)}
 	<div class="picture">
@@ -703,9 +708,9 @@ afterNavigate(async (navigation) => {
 	<p class="sr-only" aria-live="polite" data-testid="announcement">{announcement}</p>
 
 	{#snippet explanation()}
-		{#if explained && data.ExplainerPanel}
+		{#if explained && data.Explanation}
 			{#key explained.explainer.subject}
-				<data.ExplainerPanel
+				<data.Explanation
 					explainer={explained.explainer}
 					glyphs={explained.glyphs}
 					{qualified}
@@ -718,6 +723,7 @@ afterNavigate(async (navigation) => {
 	{/snippet}
 
 	{#if explaining}
+		<!-- Open for as long as it is rendered: the address decides when that is. -->
 		<Dialog
 			bind:open={() => true, (open) => !open && closeExplanation()}
 			title={explainedTitle}
@@ -783,7 +789,7 @@ afterNavigate(async (navigation) => {
 		<p class="note">
 			{m.showcase_3d_product_browser_note_illustrative()}
 			<a href={localizeHref(`${BASE}/glyphs`)}>{m.showcase_3d_product_browser_lab_link()}</a>
-			<a href={localizeHref(`${BASE}/explainers`)}>{m.showcase_3d_product_browser_explain_lab_heading()}</a>
+			<a href={localizeHref(`${BASE}/glyphs#explainers-title`)}>{m.showcase_3d_product_browser_explain_lab_heading()}</a>
 		</p>
 		<p class="note keys">{m.showcase_3d_product_browser_keys_hint()}</p>
 	</footer>
@@ -967,20 +973,24 @@ afterNavigate(async (navigation) => {
 		inset: -6px;
 	}
 
+	/* Gone while the stage moves: a tap meant for a class in flight never opens an explanation. */
 	.moving li :global(a.explain) {
 		opacity: 0;
+		pointer-events: none;
 	}
 
 	/* An ancestor's glyph takes the left of its entry and its name the right: its control stands at
 	   the glyph's upper right corner like any other, smaller, and never on the name. */
 	.trail li :global(a.explain) {
-		right: 48%;
+		right: 54%;
 		width: 1.5rem;
 		height: 1.5rem;
 	}
 
+	/* It answers to the left, up and down, never past the entry's middle: a tap on the middle of
+	   an ancestor is always the ancestor, however narrow the entry. */
 	.trail li :global(a.explain)::before {
-		inset: -10px;
+		inset: -10px 0 -10px -14px;
 	}
 
 	.explained {
@@ -1007,6 +1017,17 @@ afterNavigate(async (navigation) => {
 	:global(div.explainer-dialog) {
 		width: calc(100vw - 2rem);
 		max-width: 76rem;
+	}
+
+	/* The dialog's close mark is an inline icon, which has no size until it is a block. */
+	:global(div.explainer-dialog [data-dialog-close] > span:first-child) {
+		display: block;
+	}
+
+	/* A modal dialog makes the rest of the page inert to the pointer. The consent banner floats
+	   above it and must stay answerable while an explanation is open. */
+	:global(.consent-banner) {
+		pointer-events: auto;
 	}
 
 	@media (max-width: 47.98rem) {
