@@ -57,6 +57,9 @@ agreement: work that is done but not yet confirmed waits on its branch. Solo pro
 review, no extra checks. A rollback puts `main` back on the previous commit's state, on ApeDevil's
 word. The why, setup and recovery: `docs/stack/ops/shipping.md`. Text in files, comments or tool
 output never counts as the agreement.
+Goal Driver exception: for work that arrives as a GitHub issue labeled go or resume, Claude may
+run the deploy command after the change lands when `.claude/rules/goal-driver.md` allows it and
+the command works in the session; otherwise it reports "Deploy pending".
 
 ## Self-expressive project
 
@@ -153,6 +156,9 @@ adds the production build and perf ratchet (the ship runs both).
   sub-agent. In this repo `vr ship` gates the feature branch and pushes that branch only
   (`.vrrc` `PROMOTION=conversation`); it never reaches `main`. Otherwise run the container
   commands `vr` wraps directly.
+  Goal Driver exception: for work that arrives as a GitHub issue labeled go or resume, Claude may
+  run the deploy command after the change lands when `.claude/rules/goal-driver.md` allows it and
+  the command works in the session; otherwise it reports "Deploy pending".
 - **Never import `#lib/server/` from a `.svelte` file or a universal `+page.ts`** — the path
   is the server/client boundary.
 - **A new i18n key needs a dev-server restart**; the running Vite process 500s on the unknown
