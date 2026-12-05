@@ -1052,6 +1052,9 @@ afterNavigate(async (navigation) => {
 		}
 
 		:global(div.explainer-dialog) {
+			/* bits-ui sets `contain: layout style` inline, which makes the dialog the containing
+			   block of a fixed child: the close control would scroll away with the text. */
+			contain: none !important;
 			inset: 0;
 			translate: none;
 			transform: none;

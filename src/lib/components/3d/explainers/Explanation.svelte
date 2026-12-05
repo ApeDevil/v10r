@@ -242,6 +242,8 @@ const spanOf = () => {
 	return Math.hypot(a.x - b.x, a.y - b.y);
 };
 function pointerdown(event: PointerEvent) {
+	// A press on a control over the picture (zoom, turn, reset) is that control's, not a drag or a pick.
+	if ((event.target as Element).closest('button, a')) return;
 	pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 	pressed = pointers.size === 1 ? { x: event.clientX, y: event.clientY, at: performance.now() } : undefined;
 	if (pointers.size === 2) {

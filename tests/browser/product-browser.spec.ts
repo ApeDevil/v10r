@@ -1478,7 +1478,8 @@ test.describe('technology explainers', () => {
 	}
 
 	for (const render of ['svg', '3d'] as const) {
-		test(`a part picked in the picture is the part the text explains (${render})`, async ({ page }) => {
+		test(`a part picked in the picture is the part the text explains (${render})`, async ({ page: first }) => {
+			let page = first;
 			const id = 'heat-pump/air-to-water';
 			// Where the compressor is drawn, found on the SVG picture; the 3D view at rest draws it there too.
 			await openExplained(page, id, id, '&paused=1');
@@ -1489,8 +1490,11 @@ test.describe('technology explainers', () => {
 			const target = await explainer(page).locator('svg path[data-feature="compressor"]').first().boundingBox();
 			if (!target) throw new Error('no compressor drawn');
 			if (render === '3d') {
-				await page.evaluate(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, '3d']);
-				await page.reload();
+				// A fresh page: the first one's start-up script would put SVG back on a reload.
+				const shown = await page.context().newPage();
+				await page.close();
+				page = shown;
+				await openExplained(page, id, id, '&paused=1', '3d');
 				await expect(explainer(page)).toHaveAttribute('data-backend', 'webgl');
 			}
 			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
