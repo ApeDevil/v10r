@@ -169,3 +169,7 @@ scan-anchor. Skip it only when the whole response is already one or two sentence
 also confirms this file is loaded and in effect.
 
 After every reply, add a progress line directly beneath the acknowledgement/TL;DR (or at the end if there is none): **Progress (estimated): X% complete, Y% remaining. Remaining: <brief description of what is left>.** Estimate progress against the entire current task, goal, or plan, not just the latest step; X + Y must equal 100. Use 100% complete only when all requested work is finished, and write "Remaining: none."
+
+## Goal Driver
+
+Work that arrives as a GitHub issue labeled go or resume follows the goal-driver skill. Under it, simple fixes are still squashed straight onto the default branch, and larger or sensitive work uses a claude/ branch and a pull request. For that work, the "no pull requests, no issues" rule above does not apply. All other work keeps the rules above.
