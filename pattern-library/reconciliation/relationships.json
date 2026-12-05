@@ -1489,6 +1489,35 @@
 				"type": "builds_on"
 			},
 			"why": "Ontology maintenance after the Upstash fail-soft change (2026-12-03): the second-factor verify endpoints run a per-account limiter (ratelimit:2fa:verify in src/hooks.server.ts, keyed by twoFactorVerifyLimitKey from step-up.ts), so rotating IPs cannot multiply guesses against a 6-digit TOTP space. The record carried the limiter's key-value-store reason without the relationship; the bound is global only through the limiter's shared store."
+		},
+		{
+			"from": "portable-experience",
+			"to": "mcp-app-provider",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "conditional",
+				"when": "the audience's MCP hosts render MCP Apps"
+			},
+			"why": "The interactive View inside an MCP host is an MCP App over the experiences MCP server; a host that renders no App gets the complete text and structuredContent answer instead. Phase II of portable interactive experiences (2026-12-05): new record."
+		},
+		{
+			"from": "portable-experience",
+			"to": "webmcp",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The site tools use the same browser API (document.modelContext) but publish an experience contract on a public page, not the app's consented client-action catalogue. Phase II of portable interactive experiences (2026-12-05): new record."
+		},
+		{
+			"from": "portable-experience",
+			"to": "url-search-state",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The address carries the experience state the way url-search-state carries a page's view state; here it is also the handoff format between exposures and hosts. Phase II of portable interactive experiences (2026-12-05): new record."
 		}
 	]
 }

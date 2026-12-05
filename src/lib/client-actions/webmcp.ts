@@ -31,21 +31,10 @@
 import { toJsonSchema } from '@valibot/to-json-schema';
 import { TOOL_MANIFEST, type ToolRisk } from '#lib/types/ai-tools.ts';
 import type { ClientActionContract, ClientActionResult } from './contract';
+import { detectModelContext, type WebMcpModelContext } from './model-context.ts';
 import type { ClientActionRunner } from './runner';
 
-/** The slice of the WebMCP imperative API this adapter uses (`document.modelContext`). */
-export interface WebMcpModelContext {
-	registerTool(
-		tool: {
-			name: string;
-			description: string;
-			inputSchema: unknown;
-			annotations?: { readOnlyHint?: boolean; untrustedContentHint?: boolean; consequentialHint?: boolean };
-			execute: (input: unknown, options?: { signal?: AbortSignal }) => Promise<unknown>;
-		},
-		options?: { signal?: AbortSignal },
-	): unknown;
-}
+export { detectModelContext, type WebMcpModelContext };
 
 /** Catalogue risks a published action may carry. Everything else stays in-app or server-side. */
 const PUBLISHABLE_RISKS: readonly ToolRisk[] = ['read', 'view'];
@@ -99,13 +88,6 @@ export interface WebMcpExposure {
 	refused: { name: string; reason: WebMcpRefusalReason }[];
 	/** Withdraw every registration. Idempotent; a call that arrives afterwards is refused. */
 	dispose(): void;
-}
-
-/** Feature detection, never a polyfill. */
-export function detectModelContext(): WebMcpModelContext | null {
-	if (typeof document === 'undefined') return null;
-	const context = (document as unknown as { modelContext?: WebMcpModelContext }).modelContext;
-	return context && typeof context.registerTool === 'function' ? context : null;
 }
 
 type RiskDecision = { ok: true; risk: ToolRisk } | { ok: false; reason: WebMcpRefusalReason };

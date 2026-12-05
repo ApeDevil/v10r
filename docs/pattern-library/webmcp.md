@@ -58,6 +58,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Agentic architecture](/docs/pattern-library/agentic-architecture) (optional)
 
+**Referenced by**
+
+- [Portable interactive experience](/docs/pattern-library/portable-experience)
+
 
 ---
 

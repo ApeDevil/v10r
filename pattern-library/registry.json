@@ -19551,6 +19551,230 @@
 			"risk": "low — read-only data the public MCP already serves; the host's sandbox is the enforcement point"
 		},
 		{
+			"id": "portable-experience",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "ai",
+			"title": "Portable interactive experience",
+			"summary": "One interactive experience (a picture, a form, a calculator, a 3D browser) declared once as a contract (state schema, actions with input schemas, snapshot, description, address codec) and offered through several exposures that all run that contract: the website page, WebMCP site tools, an open read-only MCP server with an MCP Apps View, and plain state-JSON and picture links. The state travels as the page's own URL, so a handoff between a person, a browser agent and an AI host is stateless and reproducible.",
+			"when_to_use": "Use when a person and an AI agent should both be able to open, change and hand over the same interactive state, whether on your site, in a browser agent, or inside an MCP host, without an account or server-side session.",
+			"avoid_when": [
+				"The experience changes stored data or needs the person's identity: that is an authenticated tool behind your own approval flow, not an open read-only surface",
+				"The state cannot be written into a URL of reasonable length (uploads, large documents): hand over a reference instead",
+				"Only one exposure matters (a page for people, or a tool for agents): build that one directly"
+			],
+			"alternatives": [
+				{
+					"approach": "A plain page with schema.org structured data and nothing else",
+					"prefer_when": "agents only need to read the state, never to change it or show it interactively"
+				},
+				{
+					"approach": "An authenticated MCP server with per-user state",
+					"prefer_when": "the experience must remember or change something for a known person"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"experience contract",
+				"state in the address",
+				"webmcp site tools",
+				"declarative webmcp form",
+				"open read-only mcp",
+				"mcp apps view",
+				"standalone picture",
+				"experimental rounds",
+				"rendering fallback"
+			],
+			"keywords": [
+				"portable experience",
+				"handoff",
+				"address is the state",
+				"document.modelContext",
+				"toolname",
+				"ui://",
+				"open_experience",
+				"act_on_experience",
+				"WebGL fallback",
+				"kill switch"
+			],
+			"builds_on": [],
+			"composes": [
+				{
+					"id": "mcp-app-provider",
+					"level": "conditional",
+					"when": "the audience's MCP hosts render MCP Apps",
+					"why": "The interactive View inside an MCP host is an MCP App: network-less, read-only, with a complete text and structuredContent answer for hosts that render none."
+				}
+			],
+			"specializes": null,
+			"references": [
+				{
+					"id": "webmcp",
+					"why": "The same browser API, a different publication: these site tools publish an experience contract on a public page (no consent catalogue, no account), where webmcp publishes the app's client-action catalogue."
+				},
+				{
+					"id": "url-search-state",
+					"why": "The same idea for one page's view state; here the address is also the handoff format between exposures and hosts."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/experiences/portable-experiences.md",
+					"note": "Architecture, contract, reference experiences E1–E6, rounds, limits, security, compatibility matrix"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/experiences/",
+					"kind": "dir",
+					"note": "Framework-free contracts, addresses, parameter experiences, pictures, rounds, site tools"
+				},
+				{
+					"path": "src/lib/server/mcp/experiences/",
+					"kind": "dir",
+					"note": "The isolated open MCP server's tools"
+				},
+				{
+					"path": "src/lib/server/mcp/apps/view/experience.ts",
+					"kind": "file",
+					"note": "The generic MCP Apps View for E1–E5"
+				},
+				{
+					"path": "src/lib/components/experiences/",
+					"kind": "dir",
+					"note": "The website exposure"
+				}
+			],
+			"invariants": [
+				{
+					"key": "address-is-state",
+					"text": "Every state has a website address that reconstructs exactly that state, and every exposure reads and writes the same address: a handoff needs no token and no server-side session."
+				},
+				{
+					"key": "one-contract-validation",
+					"text": "Every exposure changes the state only through the contract's own actions, so a value one exposure refuses is refused by all of them, with the same issues."
+				},
+				{
+					"key": "untrusted-input-controlled",
+					"text": "An address, state or argument from outside is read without trust: too long, badly encoded, unknown, ambiguous or conflicting input is refused or falls back with a named issue, never an exception and never a guess between two readings."
+				},
+				{
+					"key": "stateless-exposures",
+					"text": "No exposure stores state; whatever a session holds travels in each call, so two sessions cannot see each other."
+				},
+				{
+					"key": "mechanisms-isolated",
+					"text": "Which exposures a page offers is decided by one explicit, visible configuration, so testing one mechanism is never silently influenced by another."
+				},
+				{
+					"key": "fallback-same-picture",
+					"text": "A rendering path that may be unavailable has a fallback that draws the same computed picture, and the path actually taken is reported, never assumed."
+				}
+			],
+			"evidence": [
+				{
+					"id": "address-round-trips",
+					"kind": "unit-test",
+					"path": "src/lib/experiences/experience-address.test.ts",
+					"covers": [
+						{
+							"invariant": "address-is-state",
+							"partial": "round trips every product-browser state and every reference experience's initial state plus one changed calculator state; not every reachable parameter state"
+						},
+						{
+							"invariant": "untrusted-input-controlled",
+							"partial": "covers empty, foreign scheme, unknown path, over-long, broken percent-encoding, wrong and over-long parameter values and a rule-breaking state for the address reader only"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "parameter-contract",
+					"kind": "unit-test",
+					"path": "src/lib/experiences/parameter-experience.test.ts",
+					"covers": [
+						{
+							"invariant": "one-contract-validation",
+							"partial": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Five parameter experiences derive their state schema, actions, addressing and description from field declarations; a form shows its result only once submitted and an edit reopens it."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "experiences-mcp-tools",
+					"kind": "unit-test",
+					"path": "src/lib/server/mcp/experiences/tools.test.ts",
+					"covers": [
+						{
+							"invariant": "untrusted-input-controlled",
+							"partial": "nine malformed act_on_experience calls, state plus address, a mismatched experience and classId plus address are refused with isError; not fuzzed"
+						},
+						{
+							"invariant": "stateless-exposures",
+							"partial": "two consecutive calls show no carried-over state; the absence of any store is by construction, not asserted"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The experiences MCP shares no tool and no ui:// resource with the Pattern MCP or MCP 3D, and every tool is annotated read-only and closed-world."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "experience-reads",
+					"kind": "unit-test",
+					"path": "src/routes/api/experiences/experience-reads.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "State and picture routes answer an unknown experience, an unknown class and an over-long query with controlled 404/400/414 responses, pictures carry a deny-all CSP, the round switch never redirects off the site, and EXPERIENCES_SURFACE=off withdraws them."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "reference-experiences-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/reference-experiences.spec.ts",
+					"covers": [
+						{
+							"invariant": "mechanisms-isolated",
+							"partial": "asserts site tools, JSON-LD and the MCP handoff per round R0–R4 on one experience, in Chromium with WebMCP; not in any AI host"
+						},
+						{
+							"invariant": "fallback-same-picture",
+							"partial": "asserts WebGL on SwiftShader, the SVG fallback with WebGL switched off and when forced, with the path reported to the page and to site tools; pixel identity of the two paths is not compared"
+						},
+						{
+							"invariant": "one-contract-validation",
+							"partial": "a site-tool refusal leaves the page unchanged and a person's edit is read by the agent; in an SDK test host, not ChatGPT or Claude"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Chromium's declarative WebMCP derives a tool from the E2 form, the agent fills it, the person submits, and the page answers through respondWith with the contract's snapshot."
+						}
+					],
+					"environments": ["browser"]
+				}
+			],
+			"emulation_notes": [
+				"Keep the experience contract framework-free and let every exposure be a thin adapter over it; the contract is what you port, the exposures are what a host happens to support.",
+				"A host compatibility claim needs a recorded run in that host; an SDK test host proves the protocol, not the host."
+			],
+			"risk": "low — public, read-only, bundled data; local per-instance limits and an off switch"
+		},
+		{
 			"id": "agent-to-agent",
 			"kind": "pattern",
 			"tier": "deep",

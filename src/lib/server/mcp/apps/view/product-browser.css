@@ -1,0 +1,220 @@
+/*
+ * The Product Browser View's own styles. Colours are v10r tokens — the build inlines their light
+ * and dark values from src/app.css — and a host's standard MCP Apps variable, where it sends one,
+ * takes precedence for the chrome around the stage. The stage itself keeps the glyph tokens of
+ * the Functional Glyph Visual Standard v1.0: its surface is the standard's stage colour and the
+ * context tones switch day/night with the theme, exactly as on the website.
+ */
+
+:root {
+	--view-bg: var(--color-background-primary, var(--surface-1));
+	--view-text: var(--color-text-primary, var(--color-body));
+	--view-heading: var(--color-text-primary, var(--color-heading));
+	--view-muted: var(--color-text-secondary, var(--color-muted));
+	--view-line: var(--color-border-primary, var(--e1-border));
+	--view-accent: var(--color-ring-primary, var(--color-primary));
+	--view-radius: var(--border-radius-md, var(--radius-md));
+	--view-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	--stage-surface: var(--glyph-stage-light);
+	/* What a washed face is mixed towards: the stage it stands on (see glyph-tone-tokens.ts). */
+	--glyph-wash: var(--stage-surface);
+	/* Every glyph tone, named so the build inlines them (light and dark). */
+	--tones: var(--glyph-casing) var(--glyph-trim) var(--glyph-heating-flow) var(--glyph-heating-return)
+		var(--glyph-refrigerant) var(--glyph-brine) var(--glyph-air) var(--glyph-ground) var(--glyph-groundwater)
+		var(--glyph-wall) var(--glyph-floor) var(--glyph-shade) var(--glyph-stage-dark);
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	--stage-surface: var(--glyph-stage-dark);
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: var(--view-font);
+	font-size: 0.875rem;
+	line-height: 1.45;
+	color: var(--view-text);
+	background: var(--view-bg);
+}
+
+.browser {
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.75rem;
+}
+
+.bar {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2rem;
+}
+
+.bar h1 {
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--view-heading);
+}
+
+.spacer {
+	flex: 1;
+}
+
+.badge {
+	font-size: 0.7rem;
+	padding: 0.05rem 0.4rem;
+	border: 1px solid var(--view-line);
+	border-radius: 999px;
+	color: var(--view-muted);
+}
+
+.stage {
+	position: relative;
+	width: 100%;
+	background: var(--stage-surface);
+	border-radius: var(--view-radius);
+	overflow: hidden;
+}
+
+.stage svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+.trail,
+.classes {
+	list-style: none;
+}
+
+.trail li,
+.classes li {
+	position: absolute;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+}
+
+.glyph-link {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	padding: 0.4rem;
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	text-align: center;
+	color: var(--view-heading);
+	background: transparent;
+	border: none;
+	cursor: pointer;
+}
+
+/* An ancestor: its name beside its small glyph, as on the website. */
+.trail .glyph-link {
+	align-items: center;
+	justify-content: flex-start;
+	padding: 0 0 0 52%;
+	font-size: 0.72rem;
+	font-weight: 400;
+	text-align: left;
+	color: var(--view-muted);
+}
+
+.trail .glyph-link[aria-current] {
+	color: var(--view-heading);
+	font-weight: 600;
+}
+
+.glyph-link:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.glyph-link:focus-visible {
+	outline: 2px solid var(--view-accent);
+	outline-offset: -2px;
+}
+
+.glyph-link.current {
+	cursor: default;
+	text-decoration: none;
+}
+
+.note,
+.caveat,
+.notice,
+.muted {
+	color: var(--view-muted);
+	font-size: 0.78rem;
+}
+
+.notice {
+	color: var(--view-text);
+}
+
+.search {
+	width: 100%;
+	font: inherit;
+	padding: 0.4rem 0.6rem;
+	color: var(--view-text);
+	background: transparent;
+	border: 1px solid var(--view-line);
+	border-radius: var(--view-radius);
+}
+
+.matches {
+	list-style: none;
+	display: grid;
+	gap: 0.2rem;
+}
+
+.match {
+	font: inherit;
+	text-align: left;
+	color: var(--view-accent);
+	background: none;
+	border: none;
+	cursor: pointer;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: flex-end;
+}
+
+.action {
+	font: inherit;
+	padding: 0.35rem 0.75rem;
+	color: var(--view-text);
+	background: transparent;
+	border: 1px solid var(--view-line);
+	border-radius: var(--view-radius);
+	cursor: pointer;
+}
+
+.action.primary {
+	border-color: var(--view-accent);
+	color: var(--view-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+	}
+}

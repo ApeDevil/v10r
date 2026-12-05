@@ -71,6 +71,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [State management](/docs/pattern-library/state-management) — URL search params are shared page state read and written through one typed spec.
 
+**Referenced by**
+
+- [Portable interactive experience](/docs/pattern-library/portable-experience)
+
 
 ---
 

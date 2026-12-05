@@ -43,6 +43,7 @@ import {
 	type jsonSchemaValidator,
 	McpServer,
 	type StandardSchemaWithJSON,
+	type ToolAnnotations,
 } from '@modelcontextprotocol/server';
 import type { ToolDef } from '../pattern-library/query.ts';
 
@@ -94,6 +95,13 @@ export interface ToolRegistry<Result extends ToolCallResult = ToolCallResult> {
 	readonly tools: readonly ToolDef[];
 	/** MCP Apps Views over some of `tools`; absent on a surface that ships none. */
 	readonly views?: readonly AppView[];
+	/**
+	 * Tool annotations by tool name (`readOnlyHint`, …). Opt-in per registry: the v10r default is
+	 * none, because an annotation on any tool once made Claude Code drop a server's whole tool list
+	 * (B1). Only a surface whose audience needs them (ChatGPT asks for confirmation before a tool
+	 * without `readOnlyHint`) sets them.
+	 */
+	readonly annotations?: Readonly<Record<string, ToolAnnotations>>;
 	dispatch(name: string, args: unknown): Promise<Result> | Result;
 }
 
@@ -183,7 +191,12 @@ export function createToolServer<Result extends ToolCallResult>(
 			hooks.onToolCall?.({ name: tool.name, args, result });
 			return toWire(result, description.meta);
 		};
-		const config = { description: tool.description, inputSchema: advertisedSchema(tool) };
+		const annotations = registry.annotations?.[tool.name];
+		const config = {
+			description: tool.description,
+			inputSchema: advertisedSchema(tool),
+			...(annotations ? { annotations } : {}),
+		};
 		const view = registry.views?.find(
 			(candidate) => candidate.tool === tool.name || candidate.alsoRenders?.includes(tool.name),
 		);

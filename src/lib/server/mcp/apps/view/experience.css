@@ -1,0 +1,177 @@
+/*
+ * The experience View's own styles. Colours are v10r tokens — the build inlines their light and
+ * dark values from src/app.css — and a host's standard MCP Apps variable, where it sends one,
+ * takes precedence for the chrome. Pictures keep the glyph tokens of the Functional Glyph Visual
+ * Standard v1.0 on the standard's stage colour.
+ */
+
+:root {
+	--view-bg: var(--color-background-primary, var(--surface-1));
+	--view-text: var(--color-text-primary, var(--color-body));
+	--view-heading: var(--color-text-primary, var(--color-heading));
+	--view-muted: var(--color-text-secondary, var(--color-muted));
+	--view-line: var(--color-border-primary, var(--e1-border));
+	--view-accent: var(--color-ring-primary, var(--color-primary));
+	--view-issue: var(--color-text-danger, var(--color-error));
+	--view-radius: var(--border-radius-md, var(--radius-md));
+	--view-font: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+	--stage-surface: var(--glyph-stage-light);
+	--glyph-wash: var(--stage-surface);
+	/* Every glyph tone, named so the build inlines them (light and dark). */
+	--tones: var(--glyph-casing) var(--glyph-trim) var(--glyph-heating-flow) var(--glyph-heating-return)
+		var(--glyph-refrigerant) var(--glyph-brine) var(--glyph-air) var(--glyph-ground) var(--glyph-groundwater)
+		var(--glyph-wall) var(--glyph-floor) var(--glyph-shade) var(--glyph-stage-dark);
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	--stage-surface: var(--glyph-stage-dark);
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: var(--view-font);
+	font-size: 0.875rem;
+	line-height: 1.45;
+	color: var(--view-text);
+	background: var(--view-bg);
+}
+
+.experience {
+	display: grid;
+	gap: 0.7rem;
+	padding: 0.75rem;
+}
+
+.bar {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.bar h1 {
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--view-heading);
+}
+
+.code {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--view-muted);
+}
+
+.picture {
+	display: grid;
+	place-items: center;
+	background: var(--stage-surface);
+	border-radius: var(--view-radius);
+	padding: 0.5rem;
+}
+
+.picture svg,
+.picture canvas {
+	width: min(100%, 22rem);
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.picture.glyph svg {
+	width: min(100%, var(--glyph-size, 15rem));
+}
+
+.rendering,
+.notice {
+	font-size: 0.78rem;
+	color: var(--view-muted);
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: 0.6rem;
+}
+
+.field {
+	display: grid;
+	gap: 0.2rem;
+}
+
+.field label {
+	font-size: 0.78rem;
+	color: var(--view-muted);
+}
+
+.field input:not([type="checkbox"]),
+.field select {
+	font: inherit;
+	min-height: 2.25rem;
+	padding: 0.3rem 0.5rem;
+	color: var(--view-text);
+	background: transparent;
+	border: 1px solid var(--view-line);
+	border-radius: var(--view-radius);
+}
+
+.field input[type="checkbox"] {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+[aria-invalid="true"] {
+	border-color: var(--view-issue) !important;
+}
+
+.issue {
+	font-size: 0.78rem;
+	color: var(--view-issue);
+}
+
+.submit-row {
+	display: flex;
+	align-items: end;
+}
+
+.result {
+	display: grid;
+	gap: 0.25rem;
+	padding: 0.6rem 0.75rem;
+	border: 1px solid var(--view-line);
+	border-radius: var(--view-radius);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: flex-end;
+}
+
+.action {
+	font: inherit;
+	min-height: 2.25rem;
+	padding: 0.35rem 0.75rem;
+	color: var(--view-text);
+	background: transparent;
+	border: 1px solid var(--view-line);
+	border-radius: var(--view-radius);
+	cursor: pointer;
+}
+
+.action.primary {
+	border-color: var(--view-accent);
+	color: var(--view-accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--view-accent);
+	outline-offset: 2px;
+}
