@@ -1,4 +1,4 @@
-import { publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
+import { PACKAGE_PATHS, publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
 import { REDIRECT_HREFS } from '#lib/server/search/adapters/_redirects.ts';
@@ -56,9 +56,21 @@ function workflowPaths(): string[] {
 const PRODUCT_BROWSER_IMAGES = new Map<string, string[]>(
 	['', ...HEAT_PUMP_CLASSES.map((entry) => entry.id)].map((classId) => {
 		const files = publicationPaths(classId);
-		return [files.page, [files.stagePicture, ...(files.glyphPicture ? [files.glyphPicture] : [])]];
+		return [
+			files.page,
+			[
+				files.stagePicture,
+				...(files.glyphPicture ? [files.glyphPicture] : classId === '' ? [PACKAGE_PATHS.plate] : []),
+			],
+		];
 	}),
 );
+
+/** The product browser's experience package document: one static, unlocalised file with the glyph plate. */
+const packageBlock = (origin: string) => `  <url>
+    <loc>${origin}${PACKAGE_PATHS.document}</loc>
+    <image:image><image:loc>${origin}${PACKAGE_PATHS.plate}</image:loc></image:image>
+  </url>`;
 
 const STATIC_PATHS = [
 	...new Set([
@@ -156,6 +168,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${staticBlocks}
+${packageBlock(origin)}
 ${postBlocks}
 </urlset>`;
 

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Product Browser — heat pumps — experience package</title>
+<meta name="description" content="Navigate an illustrative heat-pump product hierarchy through functional glyphs: each class is a small 3D picture of what it is, and selecting one unfolds it into its kinds. Every class with its original glyph in one document.">
+<link rel="canonical" href="https://www.v10r.dev/showcases/3d/product-browser/experience.html">
+<link rel="alternate" type="application/json" href="experience.json">
+<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f9fa;color:#3b434d}
+a{color:inherit}
+header,main,footer{max-width:60rem;margin:0 auto;padding:1rem}
+.state{display:none}.state:target{display:block}main:not(:has(.state:target)) #entry{display:block}
+.trail{font-size:.9rem}.current{margin:0;display:flex;flex-direction:column;align-items:center}.current figcaption{max-width:36rem;text-align:center}
+.kinds{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.75rem}
+.kinds a{display:flex;flex-direction:column;align-items:center;padding:.5rem;border:1px solid #3b434d33;border-radius:.5rem;text-decoration:none;color:inherit}
+.kinds a:hover,.kinds a:focus-visible{border-color:#3b434d}.kinds small{opacity:.7}.note{font-style:italic}
+.turn button{margin:.5rem;padding:.4rem .9rem;border-radius:.4rem;border:1px solid #3b434d;background:transparent;color:inherit;cursor:pointer}
+.turn-canvas{width:220px;height:220px;cursor:grab;touch-action:none}</style>
+</head>
+<body>
+
+<header>
+<h1>3D Product Browser — heat pumps</h1>
+<p>Navigate an illustrative heat-pump product hierarchy through functional glyphs: each class is a small 3D picture of what it is, and selecting one unfolds it into its kinds. Every class and its original glyph (drawn by the v10r glyph kernel) is in this document. Select a kind to unfold it, use the trail or Up to go back, and continue on the website with the same class.</p>
+<p>Data: <a href="experience.json">experience.json</a> · All glyphs on one picture: <a href="glyph-plate.png">glyph plate (PNG)</a>, <a href="glyph-plate.svg">SVG</a> · 3D: <a href="glyphs.glb">glyphs.glb</a> (glTF 2.0)</p>
+</header>
+<main>
+<section class="state" id="entry">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a></nav>
+<h2>Heat pump product classes</h2>
+<h3>Start here</h3>
+<ul class="kinds">
+<li><a href="#heat-pump"><img class="glyph" src="heat-pump.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Heat Pump</span><small>4 kinds</small></a></li>
+</ul>
+<p class="moves"><a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a></nav>
+<h2>Heat Pump</h2>
+<figure class="current"><img class="glyph" src="heat-pump.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump" loading="lazy"><div class="turn" data-glyph="heat-pump" hidden></div><figcaption>A heat pump with no heat source implied: a housing, a control and the heating water pair.</figcaption></figure>
+<h3>Kinds of Heat Pump (4)</h3>
+<ul class="kinds">
+<li><a href="#heat-pump/air-to-water"><img class="glyph" src="heat-pump/air-to-water.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Air-to-Water</span><small>4 kinds</small></a></li>
+<li><a href="#heat-pump/brine-to-water"><img class="glyph" src="heat-pump/brine-to-water.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Brine-to-Water</span></a></li>
+<li><a href="#heat-pump/water-to-water"><img class="glyph" src="heat-pump/water-to-water.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Water-to-Water</span></a></li>
+<li><a href="#heat-pump/flexible-heat-source"><img class="glyph" src="heat-pump/flexible-heat-source.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Flexible Heat Source</span></a></li>
+</ul>
+<p class="moves"><a href="#entry">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a></nav>
+<h2>Heat Pump › Air-to-Water</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water" loading="lazy"><div class="turn" data-glyph="air-source" hidden></div><figcaption>Ambient air is the source: a fan in the housing front and a stream of air in front of it.</figcaption></figure>
+<h3>Kinds of Air-to-Water (4)</h3>
+<ul class="kinds">
+<li><a href="#heat-pump/air-to-water/outdoor-monobloc"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Outdoor Monobloc</span><small>4 kinds</small></a></li>
+<li><a href="#heat-pump/air-to-water/split"><img class="glyph" src="heat-pump/air-to-water/split.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Split</span><small>3 kinds</small></a></li>
+<li><a href="#heat-pump/air-to-water/indoor-monobloc"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Monobloc</span><small>3 kinds</small></a></li>
+<li><a href="#heat-pump/air-to-water/indoor-installation"><img class="glyph" src="heat-pump/air-to-water/indoor-installation.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Installation</span></a></li>
+</ul>
+<p class="moves"><a href="#heat-pump">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/outdoor-monobloc">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a></nav>
+<h2>Heat Pump › Air-to-Water › Outdoor Monobloc</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc" loading="lazy"><div class="turn" data-glyph="outdoor-monobloc" hidden></div><figcaption>A monobloc outdoors: the refrigerant stays in the outdoor unit and only water pipes enter the building.</figcaption></figure>
+<h3>Kinds of Outdoor Monobloc (4)</h3>
+<ul class="kinds">
+<li><a href="#heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Outdoor Unit &amp; Indoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/outdoor-monobloc/outdoor-unit"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Outdoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/outdoor-monobloc/indoor-unit"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/indoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/outdoor-monobloc/appliance-interface"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/appliance-interface.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Appliance Interface</span></a></li>
+</ul>
+<p class="moves"><a href="#heat-pump/air-to-water">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/outdoor-monobloc">Outdoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit &amp; Indoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit &amp; Indoor Unit" loading="lazy"><div class="turn" data-glyph="monobloc-with-indoor-unit" hidden></div><figcaption>A monobloc outdoors with a hydraulic unit indoors: water pipes join the two through the wall.</figcaption></figure>
+<p class="note">Depiction provisional: Read as a monobloc with a hydraulic indoor unit (no refrigerant indoors). The reference does not say what the indoor unit contains.</p>
+<p>Outdoor Unit &amp; Indoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/outdoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/outdoor-monobloc">Outdoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/outdoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit" loading="lazy"><div class="turn" data-glyph="monobloc-outdoor-unit" hidden></div><figcaption>An outdoor unit that holds the whole refrigerant circuit: only heating water leaves it.</figcaption></figure>
+<p>Outdoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/outdoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/outdoor-monobloc/indoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/outdoor-monobloc">Outdoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Outdoor Monobloc › Indoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/indoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Indoor Unit" loading="lazy"><div class="turn" data-glyph="hydraulic-indoor-unit" hidden></div><figcaption>An indoor unit with no refrigerant: water arrives from outdoors and leaves as heating water.</figcaption></figure>
+<p class="note">Depiction provisional: Working reading (ApeDevil, 2026-12-03): a hydraulic indoor module without a refrigerant circuit of its own. Not independently established.</p>
+<p>Indoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/outdoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/indoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/outdoor-monobloc/appliance-interface">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/outdoor-monobloc">Outdoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Outdoor Monobloc › Appliance Interface</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/outdoor-monobloc/appliance-interface.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Appliance Interface" loading="lazy"><div class="turn" data-glyph="appliance-interface" hidden></div><figcaption>A control or communication interface: a flat wall-mounted box with a display and a cable.</figcaption></figure>
+<p class="note">Depiction provisional: Working reading (ApeDevil, 2026-12-03): a generic control or communication interface. One manufacturer uses the name for a wall-mounted control component; nothing more specific is claimed.</p>
+<p>Appliance Interface has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/outdoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/appliance-interface">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/split">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a></nav>
+<h2>Heat Pump › Air-to-Water › Split</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/split.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Split" loading="lazy"><div class="turn" data-glyph="split-system" hidden></div><figcaption>A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.</figcaption></figure>
+<h3>Kinds of Split (3)</h3>
+<ul class="kinds">
+<li><a href="#heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit"><img class="glyph" src="heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Unit &amp; Outdoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/split/indoor-unit"><img class="glyph" src="heat-pump/air-to-water/split/indoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/split/outdoor-unit"><img class="glyph" src="heat-pump/air-to-water/split/outdoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Outdoor Unit</span></a></li>
+</ul>
+<p class="moves"><a href="#heat-pump/air-to-water">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/split">Split</a></nav>
+<h2>Heat Pump › Air-to-Water › Split › Indoor Unit &amp; Outdoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Split › Indoor Unit &amp; Outdoor Unit" loading="lazy"><div class="turn" data-glyph="split-system" hidden></div><figcaption>A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.</figcaption></figure>
+<p class="note">Depiction provisional: Working reading (ApeDevil, 2026-12-03): the combined system or product package of both units. Drawn as the split system itself.</p>
+<p>Indoor Unit &amp; Outdoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/split">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/split/indoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/split">Split</a></nav>
+<h2>Heat Pump › Air-to-Water › Split › Indoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/split/indoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Split › Indoor Unit" loading="lazy"><div class="turn" data-glyph="split-indoor-unit" hidden></div><figcaption>An indoor unit that holds the other half of the refrigerant circuit: refrigerant lines arrive, heating water leaves.</figcaption></figure>
+<p>Indoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/split">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/split/outdoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/split">Split</a></nav>
+<h2>Heat Pump › Air-to-Water › Split › Outdoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/split/outdoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Split › Outdoor Unit" loading="lazy"><div class="turn" data-glyph="split-outdoor-unit" hidden></div><figcaption>An outdoor unit that holds half the refrigerant circuit: refrigerant lines leave it, not water.</figcaption></figure>
+<p>Outdoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/split">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/outdoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/indoor-monobloc">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a></nav>
+<h2>Heat Pump › Air-to-Water › Indoor Monobloc</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc" loading="lazy"><div class="turn" data-glyph="indoor-monobloc" hidden></div><figcaption>A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.</figcaption></figure>
+<h3>Kinds of Indoor Monobloc (3)</h3>
+<ul class="kinds">
+<li><a href="#heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Unit &amp; Outdoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/indoor-monobloc/indoor-unit"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/indoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Indoor Unit</span></a></li>
+<li><a href="#heat-pump/air-to-water/indoor-monobloc/outdoor-unit"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/outdoor-unit.glyph.png" width="120" height="120" alt="" loading="lazy"><span>Outdoor Unit</span></a></li>
+</ul>
+<p class="moves"><a href="#heat-pump/air-to-water">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/indoor-monobloc">Indoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit &amp; Outdoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit &amp; Outdoor Unit" loading="lazy"><div class="turn" data-glyph="indoor-monobloc" hidden></div><figcaption>A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.</figcaption></figure>
+<p class="note">Depiction unresolved: A monobloc keeps its refrigerant circuit in one housing, so what the outdoor unit of an indoor monobloc is remains unclear. Drawn as its parent.</p>
+<p>Indoor Unit &amp; Outdoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/indoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/indoor-monobloc/indoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/indoor-monobloc">Indoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/indoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit" loading="lazy"><div class="turn" data-glyph="indoor-monobloc-unit" hidden></div><figcaption>An indoor unit that holds the whole refrigerant circuit: air reaches it through two ducts.</figcaption></figure>
+<p class="note">Depiction provisional: Read as the monobloc itself, with its air ducts.</p>
+<p>Indoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/indoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/indoor-monobloc/outdoor-unit">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a> › <a href="#heat-pump/air-to-water/indoor-monobloc">Indoor Monobloc</a></nav>
+<h2>Heat Pump › Air-to-Water › Indoor Monobloc › Outdoor Unit</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/indoor-monobloc/outdoor-unit.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Outdoor Unit" loading="lazy"><div class="turn" data-glyph="indoor-monobloc" hidden></div><figcaption>A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.</figcaption></figure>
+<p class="note">Depiction unresolved: Unclear what stands outdoors when the monobloc is indoors (an air terminal, a separate evaporator?). Drawn as its parent.</p>
+<p>Outdoor Unit has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water/indoor-monobloc">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/outdoor-unit">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/air-to-water/indoor-installation">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a> › <a href="#heat-pump/air-to-water">Air-to-Water</a></nav>
+<h2>Heat Pump › Air-to-Water › Indoor Installation</h2>
+<figure class="current"><img class="glyph" src="heat-pump/air-to-water/indoor-installation.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Air-to-Water › Indoor Installation" loading="lazy"><div class="turn" data-glyph="indoor-installation" hidden></div><figcaption>A heat pump installed indoors. Nothing is said about where its refrigerant circuit is or how air reaches it.</figcaption></figure>
+<p class="note">Depiction provisional: Working reading (ApeDevil, 2026-12-03): a general indoor installation, asserting no refrigerant architecture. Drawn as a generic heat pump standing indoors.</p>
+<p>Indoor Installation has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump/air-to-water">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-installation">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/brine-to-water">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a></nav>
+<h2>Heat Pump › Brine-to-Water</h2>
+<figure class="current"><img class="glyph" src="heat-pump/brine-to-water.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Brine-to-Water" loading="lazy"><div class="turn" data-glyph="ground-source" hidden></div><figcaption>The ground is the source: a closed brine loop runs down into it and back.</figcaption></figure>
+<p>Brine-to-Water has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/brine-to-water">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/water-to-water">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a></nav>
+<h2>Heat Pump › Water-to-Water</h2>
+<figure class="current"><img class="glyph" src="heat-pump/water-to-water.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Water-to-Water" loading="lazy"><div class="turn" data-glyph="groundwater-source" hidden></div><figcaption>Groundwater is the source: one well draws it up, a second well returns it.</figcaption></figure>
+<p>Water-to-Water has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water">Continue on v10r.dev</a></p>
+</section>
+<section class="state" id="heat-pump/flexible-heat-source">
+<nav class="trail" aria-label="Trail"><a href="#entry">All classes</a> › <a href="#heat-pump">Heat Pump</a></nav>
+<h2>Heat Pump › Flexible Heat Source</h2>
+<figure class="current"><img class="glyph" src="heat-pump/flexible-heat-source.glyph.png" width="220" height="220" alt="v10r functional glyph of Heat Pump › Flexible Heat Source" loading="lazy"><div class="turn" data-glyph="flexible-source" hidden></div><figcaption>The source is left open: a source-side pipe pair ends in the air, for whichever source configuration is connected.</figcaption></figure>
+<p class="note">Depiction provisional: Working reading (ApeDevil, 2026-12-03): a heat pump supporting alternative source configurations. Drawn with an open source connection and no source.</p>
+<p>Flexible Heat Source has no kinds below it in this hierarchy.</p>
+<p class="moves"><a href="#heat-pump">Up</a> · <a class="continue" href="https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source">Continue on v10r.dev</a></p>
+</section>
+</main>
+<footer><p><em>The hierarchy is illustrative, transcribed from one reference, incomplete on purpose (no kinds were invented) and not an industry classification. A provisional or unresolved depiction says what is assumed.</em></p></footer>
+<script src="experience.js" defer></script>
+</body>
+</html>

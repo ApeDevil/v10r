@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { resolveColor, tokenBlock } from '#lib/styles/css-tokens.ts';
+import { pictureColors } from './glyph-picture.ts';
+import { plateSvg } from './product-browser-package.ts';
 import digest from './product-browser-publication.digest.json';
 import {
 	PUBLICATION_INDEX_PATH,
@@ -13,6 +15,7 @@ import {
 	publicationPaths,
 	publicationSvgs,
 } from './product-browser-publication.ts';
+import { PACKAGE_PATHS } from './product-browser-publication-paths.ts';
 
 const ROOT = join(__dirname, '../../..');
 const served = (sitePath: string) => join(ROOT, 'static', sitePath);
@@ -40,6 +43,7 @@ describe('the product browser publication', () => {
 			expected[paths.stagePicture] = sha(svgs.stage);
 			if (paths.glyphPicture && svgs.glyph) expected[paths.glyphPicture] = sha(svgs.glyph);
 		}
+		expected[PACKAGE_PATHS.plate] = sha(plateSvg(pictureColors(color, 'light'), false));
 		expect(digest, STALE).toEqual(expected);
 	});
 
