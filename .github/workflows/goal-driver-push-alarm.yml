@@ -1,0 +1,68 @@
+name: goal-driver-push-alarm
+
+# Detection, not prevention: when protected paths change on the default branch
+# without an authorized pull request, open a needs-human issue.
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  goal-driver-push-alarm:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.event.after }}
+    steps:
+      - name: Check protected paths on the default branch
+        run: |
+          python3 - <<'EOF'
+          import fnmatch, os, subprocess, sys
+
+          def gh(*args):
+              return subprocess.run(["gh", "api", *args], check=True,
+                                    capture_output=True, text=True).stdout
+
+          repo = os.environ["REPO"]
+          before, after = os.environ["BEFORE"], os.environ["AFTER"]
+          if not before.strip("0"):
+              sys.exit(0)  # branch was just created
+
+          # Judge the push by the policy that existed before it.
+          always = [".github/*", ".claude/*"]
+          try:
+              raw = gh("-H", "Accept: application/vnd.github.raw",
+                       f"repos/{repo}/contents/.github/goal-driver-protected-paths?ref={before}")
+          except subprocess.CalledProcessError:
+              raw = ""
+          patterns = always + [l.strip() for l in raw.splitlines()
+                               if l.strip() and not l.strip().startswith("#")]
+
+          out = gh(f"repos/{repo}/compare/{before}...{after}",
+                   "--jq", ".files[] | .filename, (.previous_filename // empty)")
+          files = sorted({f for f in out.split("\n") if f})
+          hits = [f for f in files if any(fnmatch.fnmatchcase(f, p) for p in patterns)]
+          if not hits:
+              sys.exit(0)
+
+          labels = gh(f"repos/{repo}/commits/{after}/pulls", "--jq",
+                      ".[] | select(.merged_at != null) | .labels[].name").split("\n")
+          if "authorized" in labels:
+              sys.exit(0)
+
+          body = ("Protected paths changed on the default branch without an "
+                  "authorized pull request.\n\n"
+                  f"Commit: {after}\n\nFiles:\n" + "".join(f"- `{h}`\n" for h in hits)
+                  + "\nReview the change and close this issue, or revert the commit.")
+          gh("-X", "POST", f"repos/{repo}/issues",
+             "-f", "title=Goal Driver: protected paths changed without authorization",
+             "-f", f"body={body}", "-f", "labels[]=needs-human")
+          print("Alarm issue opened for:", *hits, sep="\n  ")
+          EOF

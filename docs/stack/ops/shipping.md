@@ -78,6 +78,9 @@ copy, not CI. It deploys nothing.
 Production deploys **only from maki, with `vr dp`**. A push or squash to `main` never deploys:
 Vercel build minutes ran out on 2026-12-03 and a squash still auto-built, so the Git builds are
 off. Cloud sessions build and validate, then ask ApeDevil to deploy; they never deploy themselves.
+Goal Driver exception: for work that arrives as a GitHub issue labeled go or resume, Claude may
+run the deploy command after the change lands when `.claude/rules/goal-driver.md` allows it and
+the command works in the session; otherwise it reports "Deploy pending".
 
 ```sh
 vr down && git switch main && git pull --ff-only && vr dp
