@@ -11,14 +11,14 @@
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 5,
+			"stale": 6,
 			"unscoped": 14,
 			"unverified-showcase": 177
 		},
 		"invariants": {
 			"verified": 19,
-			"partial": 203,
-			"unverified": 95,
+			"partial": 201,
+			"unverified": 97,
 			"failing": 0
 		}
 	},
@@ -11255,10 +11255,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"portable-experience/parameter-contract",
-						"portable-experience/reference-experiences-browser"
+						"portable-experience/parameter-contract"
 					],
-					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here; a site-tool refusal leaves the page unchanged and a person's edit is read by the agent; in an SDK test host, not ChatGPT or Claude"
+					"gap": "asserts the contract's set and submit refuse with field issues; that every exposure calls these actions is asserted by the tool and browser tests, not here"
 				},
 				{
 					"invariant": "portable-experience#untrusted-input-controlled",
@@ -11282,23 +11281,23 @@
 				{
 					"invariant": "portable-experience#mechanisms-isolated",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"portable-experience/reference-experiences-browser"
-					],
-					"gap": "asserts site tools, JSON-LD and the MCP handoff per round R0–R4 on one experience, in Chromium with WebMCP; not in any AI host"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "portable-experience#fallback-same-picture",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"portable-experience/reference-experiences-browser"
-					],
-					"gap": "asserts WebGL on SwiftShader, the SVG fallback with WebGL switched off and when forced, with the path reported to the page and to site tools; pixel identity of the two paths is not compared"
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "portable-experience/reference-experiences-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "portable-experience/address-round-trips",
@@ -11363,19 +11362,12 @@
 				{
 					"evidence": "portable-experience/reference-experiences-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"portable-experience#one-contract-validation",
-						"portable-experience#mechanisms-isolated",
-						"portable-experience#fallback-same-picture"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]

@@ -5,6 +5,7 @@ import {
 	experimentSetting,
 	ROUND_CONFIGURATIONS,
 	ROUND_COOKIE,
+	ROUND_PARAM,
 } from '#lib/experiences/experiment-rounds.ts';
 import type { ParameterExperience } from '#lib/experiences/parameter-experience.ts';
 import { REFERENCE_EXPERIENCES, referenceExperience } from '#lib/experiences/reference-experiences.ts';
@@ -23,10 +24,14 @@ import { EXPERIENCES_SURFACE } from '$app/env/private';
  * - With one: that experience, its address read leniently — a value that cannot be used falls
  *   back and is named — so a mistyped or tampered link still opens it and says what was wrong.
  *
- * Every view carries the experimental round this session renders under.
+ * Every view carries the experimental round this request renders under (`?round=`, else the
+ * session cookie, else the default).
  */
 export const load = ({ params, url, cookies }) => {
-	const experiment = experimentSetting(cookies.get(ROUND_COOKIE), experiencesSurfaceOn(EXPERIENCES_SURFACE));
+	const experiment = experimentSetting(
+		{ address: url.searchParams.get(ROUND_PARAM), session: cookies.get(ROUND_COOKIE) },
+		experiencesSurfaceOn(EXPERIENCES_SURFACE),
+	);
 	if (params.experience === undefined) return { experiment, view: 'lab' as const, lab: laboratory(url.origin) };
 	const entry = referenceExperience(params.experience);
 	if (!entry || entry.view !== 'experience') error(404, 'No such experience');

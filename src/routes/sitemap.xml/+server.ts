@@ -1,6 +1,8 @@
+import { publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
 import { REDIRECT_HREFS } from '#lib/server/search/adapters/_redirects.ts';
+import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
 import { studioPaths } from '#lib/studio/catalog.ts';
 import { escapeXmlAttr } from '#lib/utils/xml.ts';
@@ -47,7 +49,26 @@ function workflowPaths(): string[] {
 	return ['/workflows', ...workflows.map(workflowHref)];
 }
 
-const STATIC_PATHS = [...BASE_PATHS, ...showcasePaths(), ...workflowPaths(), ...studioPaths()];
+/**
+ * Every product-browser class page, each with its published pictures (image sitemap): the class's
+ * stage and its own glyph, the static PNGs of `product-browser-publication.ts`.
+ */
+const PRODUCT_BROWSER_IMAGES = new Map<string, string[]>(
+	['', ...HEAT_PUMP_CLASSES.map((entry) => entry.id)].map((classId) => {
+		const files = publicationPaths(classId);
+		return [files.page, [files.stagePicture, ...(files.glyphPicture ? [files.glyphPicture] : [])]];
+	}),
+);
+
+const STATIC_PATHS = [
+	...new Set([
+		...BASE_PATHS,
+		...showcasePaths(),
+		...PRODUCT_BROWSER_IMAGES.keys(),
+		...workflowPaths(),
+		...studioPaths(),
+	]),
+];
 
 function toDateStr(d: Date): string {
 	return d.toISOString().slice(0, 10);
@@ -89,10 +110,13 @@ function buildAlternates(localeMap: Map<string, string>): string {
  * when there is no verifiable modification date — emitting today's date on every
  * crawl makes Google distrust and ignore lastmod across the whole sitemap.
  */
-function urlBlock(localeUrl: string, lastmod: string | null, alternates: string): string {
+function urlBlock(localeUrl: string, lastmod: string | null, alternates: string, images: string[] = []): string {
 	const lastmodLine = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : '';
+	const imageLines = images
+		.map((image) => `\n    <image:image><image:loc>${escapeXmlAttr(image)}</image:loc></image:image>`)
+		.join('');
 	return `  <url>
-    <loc>${escapeXmlAttr(localeUrl)}</loc>${lastmodLine}
+    <loc>${escapeXmlAttr(localeUrl)}</loc>${lastmodLine}${imageLines}
 ${alternates}
   </url>`;
 }
@@ -104,7 +128,8 @@ function pageBlocks(origin: string, path: string, lastmod: string | null): strin
 	return locales
 		.map((locale) => {
 			const localeUrl = localeMap.get(locale) ?? origin + path;
-			return urlBlock(localeUrl, lastmod, alternates);
+			const images = (PRODUCT_BROWSER_IMAGES.get(path) ?? []).map((image) => origin + image);
+			return urlBlock(localeUrl, lastmod, alternates, images);
 		})
 		.join('\n');
 }
@@ -129,7 +154,7 @@ export const GET: RequestHandler = async ({ url }) => {
 		.join('\n');
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${staticBlocks}
 ${postBlocks}
 </urlset>`;

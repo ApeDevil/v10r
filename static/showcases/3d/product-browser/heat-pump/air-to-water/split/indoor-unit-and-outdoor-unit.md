@@ -1,0 +1,26 @@
+# Indoor Unit & Outdoor Unit (under Heat Pump › Air-to-Water › Split): heat pump class
+
+Part of the Velociraptor (v10r) 3D Product Browser, which shows an illustrative heat pump hierarchy as functional glyphs: small technical pictures of what each class is. [Open this view interactively](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit).
+
+![Heat pump class Indoor Unit & Outdoor Unit (under Heat Pump › Air-to-Water › Split), drawn as a v10r functional glyph](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.png)
+
+Place in the hierarchy: Heat Pump › Air-to-Water › Split › Indoor Unit & Outdoor Unit
+
+What its glyph shows: A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.
+
+Depiction provisional: Working reading (ApeDevil, 2026-12-03): the combined system or product package of both units. Drawn as the split system itself.
+
+Indoor Unit & Outdoor Unit has no kinds below it in this hierarchy.
+
+## Navigate
+
+- Up: [Heat Pump › Air-to-Water › Split](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split.md)
+- Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
+- This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit
+- This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fair-to-water%2Fsplit%2Findoor-unit-and-outdoor-unit
+
+## About these pictures
+
+The PNG pictures are original renderings of the v10r glyph definitions (the same geometry and colours as the website), not illustrations of a particular product. An assistant may show them inline as Markdown images and link this page as their source.
+
+_The hierarchy is illustrative, transcribed from one reference, incomplete on purpose (no kinds were invented) and not an industry classification. A provisional or unresolved depiction says what is assumed._

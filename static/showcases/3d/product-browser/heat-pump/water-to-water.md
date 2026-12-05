@@ -1,0 +1,24 @@
+# Water-to-Water (under Heat Pump): heat pump class
+
+Part of the Velociraptor (v10r) 3D Product Browser, which shows an illustrative heat pump hierarchy as functional glyphs: small technical pictures of what each class is. [Open this view interactively](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water).
+
+![Heat pump class Water-to-Water (under Heat Pump), drawn as a v10r functional glyph](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water.png)
+
+Place in the hierarchy: Heat Pump › Water-to-Water
+
+What its glyph shows: Groundwater is the source: one well draws it up, a second well returns it.
+
+Water-to-Water has no kinds below it in this hierarchy.
+
+## Navigate
+
+- Up: [Heat Pump](https://www.v10r.dev/showcases/3d/product-browser/heat-pump.md)
+- Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
+- This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water
+- This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fwater-to-water
+
+## About these pictures
+
+The PNG pictures are original renderings of the v10r glyph definitions (the same geometry and colours as the website), not illustrations of a particular product. An assistant may show them inline as Markdown images and link this page as their source.
+
+_The hierarchy is illustrative, transcribed from one reference, incomplete on purpose (no kinds were invented) and not an industry classification. A provisional or unresolved depiction says what is assumed._

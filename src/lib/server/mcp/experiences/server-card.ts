@@ -25,7 +25,7 @@ export function experiencesServerCard(origin: string) {
 		$schema: SERVER_CARD_SCHEMA,
 		name: EXPERIENCES_SERVER_NAME,
 		title: 'v10r portable experiences',
-		description: 'Open, read-only MCP: interactive v10r experiences (heat-pump 3D Product Browser).',
+		description: 'Read-only MCP: six interactive v10r reference experiences, incl. the heat-pump 3D Product Browser.',
 		version: APP_VERSION,
 		websiteUrl: `${base}/showcases/experiences`,
 		remotes: [
@@ -46,7 +46,8 @@ export function aiCatalog(origin: string) {
 				id: EXPERIENCES_SERVER_NAME,
 				type: SERVER_CARD_MEDIA_TYPE,
 				name: 'v10r portable experiences',
-				description: 'Open, read-only MCP with an interactive MCP App: the heat-pump 3D Product Browser.',
+				description:
+					'Read-only MCP: six interactive v10r reference experiences, incl. the heat-pump 3D Product Browser.',
 				url: `${base}${EXPERIENCES_MCP_PATH}/server-card`,
 			},
 		],

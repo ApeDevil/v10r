@@ -18,7 +18,12 @@ import { Badge } from '#lib/components/primitives/index.ts';
 import { addressOf, assistantHandoffLinks, handoffPrompt } from '#lib/experiences/experience-address.ts';
 import type { ExperienceContract } from '#lib/experiences/experience-contract.ts';
 import { structuredDataScript } from '#lib/experiences/experience-structured-data.ts';
-import { DEFAULT_ROUND, type ExperimentSetting, ROUND_CONFIGURATIONS } from '#lib/experiences/experiment-rounds.ts';
+import {
+	DEFAULT_ROUND,
+	type ExperimentSetting,
+	ROUND_CONFIGURATIONS,
+	ROUND_PARAM,
+} from '#lib/experiences/experiment-rounds.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { page } from '$app/state';
@@ -52,6 +57,13 @@ const experiment = $derived(
 	},
 );
 const configuration = $derived(ROUND_CONFIGURATIONS[experiment.round]);
+/** Unpins: an address pin by dropping `?round=`, a session pin through the round endpoint. */
+const clearHref = $derived.by(() => {
+	const unpinned = new URL(page.url.href);
+	unpinned.searchParams.delete(ROUND_PARAM);
+	const here = unpinned.pathname + unpinned.search;
+	return experiment.pinnedBy === 'address' ? here : `/api/experiences/round/clear?return=${encodeURIComponent(here)}`;
+});
 const jsonLd = $derived(structuredData === undefined ? '' : structuredDataScript(structuredData));
 
 /** The latest state, read by tools that outlive one navigation. */
@@ -122,10 +134,7 @@ $effect(() => {
 				: m.showcase_experiences_surface_off()}
 		</span>
 		{#if experiment.pinned}
-			<a
-				href={`/api/experiences/round/clear?return=${encodeURIComponent(page.url.pathname + page.url.search)}`}
-				data-sveltekit-reload>{m.showcase_experiences_round_clear()}</a
-			>
+			<a href={clearHref} data-sveltekit-reload>{m.showcase_experiences_round_clear()}</a>
 		{/if}
 		<a href={localizeHref('/showcases/experiences')}>{m.showcase_experiences_lab_link()}</a>
 	</p>

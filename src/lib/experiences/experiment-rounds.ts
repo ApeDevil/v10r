@@ -117,16 +117,32 @@ export function parseRound(value: string | null | undefined): ExperimentRound | 
 	return EXPERIMENT_ROUNDS.find((round) => round === text);
 }
 
+/**
+ * The query parameter that pins a round for one address (`?round=r2`): how an agent that fetches
+ * a page on its own — with no cookie from the person's browser — gets the intended condition.
+ * The canonical URL leaves it out, so it never becomes a second indexed page.
+ */
+export const ROUND_PARAM = 'round';
+
 /** What a page renders under: the pinned round, else the default; R0 when the surface is off. */
 export interface ExperimentSetting {
 	round: ExperimentRound;
 	pinned: boolean;
+	/** What pinned it: the page's own address (`?round=`) or this browser session's cookie. */
+	pinnedBy?: 'address' | 'session';
 	/** False when the operator switched the experimental surface off. */
 	surface: boolean;
 }
 
-export function experimentSetting(cookieValue: string | undefined, surfaceOn: boolean): ExperimentSetting {
+/** The setting for one request: an address pin wins over a session pin, both over the default. */
+export function experimentSetting(
+	pins: { address?: string | null; session?: string },
+	surfaceOn: boolean,
+): ExperimentSetting {
 	if (!surfaceOn) return { round: 'r0', pinned: false, surface: false };
-	const pinned = parseRound(cookieValue);
-	return { round: pinned ?? DEFAULT_ROUND, pinned: pinned !== undefined, surface: true };
+	const byAddress = parseRound(pins.address);
+	if (byAddress) return { round: byAddress, pinned: true, pinnedBy: 'address', surface: true };
+	const bySession = parseRound(pins.session);
+	if (bySession) return { round: bySession, pinned: true, pinnedBy: 'session', surface: true };
+	return { round: DEFAULT_ROUND, pinned: false, surface: true };
 }
