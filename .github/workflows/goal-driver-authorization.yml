@@ -1,0 +1,74 @@
+name: goal-driver-authorization
+
+# Runs from the base branch, so a pull request cannot change this workflow
+# or the policy it is judged by. It never checks out or runs pull request code.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: goal-driver-authorization-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  goal-driver-authorization:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+      ACTION: ${{ github.event.action }}
+    steps:
+      - name: Drop authorization when new commits arrive
+        if: github.event.action == 'synchronize'
+        run: gh api -X DELETE "repos/$REPO/issues/$PR/labels/authorized" >/dev/null 2>&1 || true
+
+      - name: Check protected paths
+        run: |
+          python3 - <<'EOF'
+          import fnmatch, os, subprocess, sys
+
+          def gh(*args):
+              return subprocess.run(["gh", "api", *args], check=True,
+                                    capture_output=True, text=True).stdout
+
+          repo, pr = os.environ["REPO"], os.environ["PR"]
+          base, action = os.environ["BASE_REF"], os.environ["ACTION"]
+
+          always = [".github/*", ".claude/*"]
+          try:
+              raw = gh("-H", "Accept: application/vnd.github.raw",
+                       f"repos/{repo}/contents/.github/goal-driver-protected-paths?ref={base}")
+          except subprocess.CalledProcessError:
+              raw = ""
+          patterns = always + [l.strip() for l in raw.splitlines()
+                               if l.strip() and not l.strip().startswith("#")]
+
+          out = gh("--paginate", f"repos/{repo}/pulls/{pr}/files",
+                   "--jq", ".[] | .filename, (.previous_filename // empty)")
+          files = sorted({f for f in out.split("\n") if f})
+          hits = [f for f in files if any(fnmatch.fnmatchcase(f, p) for p in patterns)]
+
+          labels = [l for l in gh(f"repos/{repo}/issues/{pr}",
+                                  "--jq", ".labels[].name").split("\n") if l]
+          # New commits always need fresh authorization.
+          authorized = "authorized" in labels and action != "synchronize"
+
+          summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a")
+          if not hits:
+              summary.write("No protected paths touched.\n")
+              sys.exit(0)
+          summary.write("Protected paths touched:\n\n" + "".join(f"- `{h}`\n" for h in hits))
+          if authorized:
+              summary.write("\nThe `authorized` label is present for this revision.\n")
+              sys.exit(0)
+          summary.write("\nNeeds the human's `authorized` label on this revision.\n")
+          print("Protected paths touched without authorization:", *hits, sep="\n  ")
+          sys.exit(1)
+          EOF
