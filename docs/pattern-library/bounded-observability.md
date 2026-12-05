@@ -32,7 +32,7 @@ What the application logs and records for operators grows with time, not with tr
 
 ## Code
 
-- `src/lib/server/errors/repeated-failure.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/errors/repeated-failure.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/errors/repeated-failure.ts))
+- `src/lib/server/errors/index.ts` — logRepeatedFailure ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/errors/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/errors/index.ts))
 
 ## Evidence
 

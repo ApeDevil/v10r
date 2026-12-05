@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { logRepeatedFailure, REPEATED_FAILURE_INTERVAL_MS, resetRepeatedFailures } from './repeated-failure.ts';
+import { logRepeatedFailure, REPEATED_FAILURE_INTERVAL_MS, resetRepeatedFailures } from './index.ts';
 
 describe('logRepeatedFailure', () => {
 	afterEach(() => {

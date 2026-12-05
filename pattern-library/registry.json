@@ -21259,7 +21259,6 @@
 			"keywords": [
 				"cost",
 				"finops",
-				"denial of wallet",
 				"free tier",
 				"quota",
 				"amplification",
@@ -21723,7 +21722,8 @@
 			],
 			"code": [
 				{
-					"path": "src/lib/server/errors/repeated-failure.ts"
+					"path": "src/lib/server/errors/index.ts",
+					"note": "logRepeatedFailure"
 				}
 			],
 			"invariants": [],
