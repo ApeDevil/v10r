@@ -38,7 +38,13 @@ interface ShowcaseRead {
 }
 
 let lastRead: ShowcaseRead | null = null;
-let reading: Promise<ShowcaseRead> | null = null;
+/**
+ * Bumped by every write through the showcase. A read is kept only if no write began or ended
+ * while it ran: a read that started before a write finished may hold the keys as they were
+ * before it, and caching it would show the writer stale keys for a whole interval.
+ */
+let generation = 0;
+let reading: { generation: number; promise: Promise<ShowcaseRead> } | null = null;
 
 async function readShowcaseKeys(): Promise<ShowcaseRead> {
 	const r = requireRedis();
@@ -61,17 +67,37 @@ async function readShowcaseKeys(): Promise<ShowcaseRead> {
 async function showcaseRead(fresh = false, now = Date.now()): Promise<ShowcaseRead> {
 	const interval = fresh ? SHOWCASE_FRESH_READ_INTERVAL_MS : SHOWCASE_READ_INTERVAL_MS;
 	if (lastRead && now - lastRead.readAt < interval) return lastRead;
-	// Concurrent views share one read.
-	reading ??= readShowcaseKeys().finally(() => {
-		reading = null;
-	});
-	lastRead = await reading;
-	return lastRead;
+	const started = generation;
+	// Concurrent views share one read, but never one that a write has overtaken.
+	if (reading?.generation !== started) {
+		const promise = readShowcaseKeys().finally(() => {
+			if (reading?.promise === promise) reading = null;
+		});
+		reading = { generation: started, promise };
+	}
+	const read = await reading.promise;
+	// A write during the read: answer this view with it, but do not keep it for the next.
+	if (generation === started) lastRead = read;
+	return read;
 }
 
 /** A write through the showcase changed the keys: the next view reads them again. */
 export function forgetShowcaseRead(): void {
+	generation++;
 	lastRead = null;
+}
+
+/**
+ * Run a write through the showcase. The read is forgotten before the write, so no view joins a
+ * read from before it, and again after, so a read that ran during the write is not kept.
+ */
+export async function writeShowcaseKeys<T>(write: () => Promise<T>): Promise<T> {
+	forgetShowcaseRead();
+	try {
+		return await write();
+	} finally {
+		forgetShowcaseRead();
+	}
 }
 
 /** The entries of a read, their TTLs counted down by the time since it; expired ones dropped. */

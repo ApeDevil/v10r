@@ -44,6 +44,45 @@ describe('showcase key reads', () => {
 		expect(fake.redis.keys).toHaveBeenCalledTimes(2);
 	});
 
+	it('does not keep a read that a write overtook', async () => {
+		// The read starts, then stalls on KEYS while a write completes.
+		let releaseKeys!: (keys: string[]) => void;
+		fake.redis.keys.mockImplementationOnce(() => new Promise<string[]>((resolve) => (releaseKeys = resolve)));
+		const before = listShowcaseEntries();
+		await vi.waitFor(() => expect(fake.redis.keys).toHaveBeenCalledTimes(1));
+		await setString('showcase:c', 'v');
+		releaseKeys(['showcase:a']);
+		expect(await before).toHaveLength(1);
+
+		// The writer's next view reads again and sees its key.
+		fake.redis.keys.mockResolvedValueOnce(['showcase:a', 'showcase:c']);
+		expect(await listShowcaseEntries()).toHaveLength(2);
+		expect(fake.redis.keys).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not let a view during a write join a read from before it', async () => {
+		let releaseKeys!: (keys: string[]) => void;
+		fake.redis.keys.mockImplementationOnce(() => new Promise<string[]>((resolve) => (releaseKeys = resolve)));
+		const before = listShowcaseEntries();
+		await vi.waitFor(() => expect(fake.redis.keys).toHaveBeenCalledTimes(1));
+		let finishWrite!: () => void;
+		fake.redis.set.mockImplementationOnce(() => new Promise((resolve) => (finishWrite = () => resolve('OK'))));
+		const write = setString('showcase:c', 'v');
+		// A view that starts while the write is in flight reads on its own.
+		fake.redis.keys.mockResolvedValueOnce(['showcase:a']);
+		const during = listShowcaseEntries();
+		await vi.waitFor(() => expect(fake.redis.keys).toHaveBeenCalledTimes(2));
+		finishWrite();
+		await write;
+		releaseKeys(['showcase:a']);
+		await Promise.all([before, during]);
+
+		// Neither read is kept: the next view reads after the write.
+		fake.redis.keys.mockResolvedValueOnce(['showcase:a', 'showcase:c']);
+		expect(await listShowcaseEntries()).toHaveLength(2);
+		expect(fake.redis.keys).toHaveBeenCalledTimes(3);
+	});
+
 	it('counts TTLs down from the read instead of asking again', async () => {
 		vi.useFakeTimers();
 		try {
