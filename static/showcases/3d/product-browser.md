@@ -19,6 +19,8 @@ A heat pump with no heat source implied: a housing, a control and the heating wa
 - Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
 - This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser
 - This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state
+- The whole browser in one self-contained document (original SVG glyphs, links to move, 3D turn): https://www.v10r.dev/showcases/3d/product-browser/experience.html#entry
+- The whole browser as data (classes, moves, pictures with click regions, 3D models): https://www.v10r.dev/showcases/3d/product-browser/experience.json
 
 ## About these pictures
 
