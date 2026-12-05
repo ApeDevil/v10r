@@ -72,6 +72,8 @@ is no contract framework; the existing ones are:
 |---|---|---|
 | Which public pages are rendered per request, and why | `DYNAMIC_PUBLIC_ROUTES` in `#lib/server/http/static-delivery.ts` | `static-delivery.gate.test.ts`: every other public page is written as a file; a page cannot opt out without a declared reason |
 | What a request may carry to get a render instead of the file | `REQUEST_STATE`, `VISITOR_COOKIE_PATTERN` (same file) | The gate (declared state covers the crawlable parameters) and `scripts/build/static-delivery-routes.test.ts` (the routing table sends exactly those requests to a function) |
+| Which query parameters a file answers by itself, in the browser | `browserQuery` in `REQUEST_STATE` (a record's page holds all five readings; `#lib/ontology/anatomy-reader-state.ts` opens one) | The gate (one parameter has one reader) and the routing-table test (`?view=` is answered by the file) |
+| How many request-state renders one instance does per minute | `RENDER_BUDGET` in `#lib/server/http/render-budget.ts` | The gate: every `REQUEST_STATE` route's load calls `admitRender`; past the budget the request is sent to the page's file |
 | Which addresses a crawler can make the server render | `CRAWLABLE_QUERY` in `#lib/server/http/crawlable-address.ts` | `crawlable-address.gate.test.ts`; the crawl probe must end |
 | How long a function may run | `maxDuration` (30 s default in `vite.config.ts`, per-route `config`) | The deployment: `.vc-config.json` of each function |
 | How often a caller may ask | `createLimiter(name, max, window)` at the call site | `authz-coverage.gate.test.ts` requires a guard or a written reason for every API method |
@@ -105,17 +107,28 @@ became files. One walk honours `robots.txt` and `nofollow`, the other honours no
 | | after | 793 | 14.4 s | 21.7 MB |
 | Honours nothing | before | 15,742 | 401.8 s | 278.2 MB |
 | | after | 13,137 | 247.2 s | 156.6 MB |
+| | after, readings in the file | 5,871 | 9.0 s | 22.1 MB |
 
-What still runs a function in the walk that honours nothing: redirects of reader-state addresses
-(about 10,000, a few milliseconds each) and the Explorer's five views per record (2,595 renders,
-237 s, the largest remaining item). Both are finite. The numbers are local measurements of the
-build, not production figures.
+The second "after" (9 s) is the same walk once a record's page held all five Explorer readings:
+the 2,595 renders of `?view=` (237 s, the largest item left by static delivery) became requests
+for a file. What still runs a function in that walk: redirects of reader-state addresses (about
+5,000, around a millisecond each) and the pages declared dynamic.
+
+A client that navigates like a browser is not turned away as a crawler, and the addresses that
+ask for request state have no end. That is what the render budget bounds: 2,000 navigations to
+distinct Atlas addresses gave 60 renders and 1,940 redirects to the file, 6.5 s of function CPU
+where rendering each would have taken about 180 s (estimated from 90 ms a render).
+
+All of these are local measurements of the built deployment, not production figures. A request
+that is redirected still reaches a function: the budget bounds rendering, not invocations.
 
 ## Applying it to a change
 
 - A new public page: it is a file unless it is declared in `DYNAMIC_PUBLIC_ROUTES` with a reason.
 - A page that reads the query: list the parameters (`CRAWLABLE_QUERY`, and `REQUEST_STATE` if the
   page is a file). A parameter with unbounded values is reader state: `nofollow` and `robots.txt`.
+  If what the parameter selects can be in the file, put it there and read the parameter in the
+  browser (`browserQuery`). If only the server can answer it, the load starts with `admitRender`.
 - A new endpoint: who can call it, what one call spends, what limits it, what it does when its
   dependency is gone. If it calls a metered service, the limit comes before the call.
 - A dependency on a free tier: its quota is a budget. No call per request on a hot path.

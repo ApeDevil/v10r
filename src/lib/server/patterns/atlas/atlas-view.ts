@@ -9,6 +9,8 @@
  * Everything semantic is asked of the shared sources: the Atlas projection (`atlasOf`, over
  * `PatternGraph`), the Explorer's view model (`explorerView`) and its focus (`explore_patterns`).
  */
+
+import { type ReaderDevice, returnStage } from '#lib/ontology/anatomy-reader-state.ts';
 import {
 	ATLAS_PERSPECTIVE_TEXT,
 	ATLAS_PERSPECTIVES,
@@ -24,15 +26,8 @@ import { type ExplorerFilters, type ExplorerView, explorerView } from '../explor
 import { REGISTRY, type Registry } from '../registry';
 import { atlasLayout } from './atlas-layouts';
 
-/** Where the reader's own choice of stage perspective is kept, per device. */
-export const ATLAS_PERSPECTIVE_COOKIE = 'atlas-perspective';
-
-export interface AtlasViewOptions {
-	/** The stage perspective this device chose last (the cookie), if any. */
-	remembered?: string | null;
-	/** A phone-sized client, as far as the request says: its first perspective is the Plate. */
-	compact?: boolean;
-}
+/** What the request says of the device, where the address does not choose a perspective. */
+export type AtlasViewOptions = ReaderDevice;
 
 export interface AtlasSelection {
 	id: string;
@@ -94,14 +89,6 @@ function projectionOf(registry: Registry): AtlasProjection {
 		projections.set(registry, atlas);
 	}
 	return atlas;
-}
-
-/** The stage perspective a page without a stage of its own returns to. */
-export function returnStage(params: URLSearchParams, options: AtlasViewOptions): StagePerspective {
-	const from = params.get('from');
-	if (from && isStagePerspective(from)) return from;
-	if (options.remembered && isStagePerspective(options.remembered)) return options.remembered;
-	return options.compact ? 'plate' : 'strata';
 }
 
 export function atlasPerspectives(): AtlasView['perspectives'] {

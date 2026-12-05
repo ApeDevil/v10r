@@ -6,8 +6,11 @@
  * specimen the Explorer reads the same record through its five perspectives (taxonomy, composition,
  * dependencies, evidence, adoption).
  *
- * Server-rendered from `anatomyPage`. The URL is the state: `from` is the stage perspective to
- * return to, `view` and `cond` are the Explorer's, and the finder's state rides along.
+ * The data is `anatomyPage`'s, and the page is a file (#lib/server/http/static-delivery.ts): it
+ * holds all five readings, and the one the address asks for is opened here, in the browser. The
+ * URL is the state: `from` is the stage perspective to return to, `view` and `cond` are the
+ * Explorer's, and the finder's state rides along. Only `cond` needs the server: it changes what
+ * the planner computes.
  */
 import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
@@ -15,19 +18,41 @@ import { Badge, Button } from '#lib/components/primitives/index.ts';
 import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelte';
 import { evidenceHref } from '#lib/docs/repository-links.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { anatomyReaderState } from '#lib/ontology/anatomy-reader-state.ts';
 import { type AnatomyAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
+import { getCookie } from '#lib/utils/cookies.ts';
+import { page } from '$app/state';
 
 let { data } = $props();
 const anatomy = $derived(data.anatomy);
 const reading = $derived(data.reading);
 const focus = $derived(reading.focus);
 const known = $derived(new Map(Object.entries({ ...anatomy.known, ...reading.known })));
+/**
+ * How this reader looks at the record. A file was written before any address was asked, so what
+ * the data says is the bare address; once the page runs, the address itself is read, the same way
+ * the server reads it for a rendered page.
+ */
+let inBrowser = $state(false);
+$effect(() => {
+	inBrowser = true;
+});
+const reader = $derived(
+	inBrowser
+		? anatomyReaderState(
+				page.url.searchParams,
+				{ remembered: getCookie(ATLAS_PERSPECTIVE_COOKIE), compact: /Mobi|Android/i.test(navigator.userAgent) },
+				data.narrowable,
+			)
+		: { view: reading.perspective, stage: data.stage, narrowing: data.narrowing },
+);
 const narrowing = $derived({
-	q: data.narrowing.q || null,
-	kind: data.narrowing.kind || null,
-	maturity: data.narrowing.maturity || null,
-	group: data.narrowing.group || null,
-	rel: data.narrowing.rel,
+	q: reader.narrowing.q || null,
+	kind: reader.narrowing.kind || null,
+	maturity: reader.narrowing.maturity || null,
+	group: reader.narrowing.group || null,
+	rel: reader.narrowing.rel,
 });
 const hasKin = $derived(anatomy.generalizations.length + anatomy.specializations.length + anatomy.wholes.length > 0);
 /** What the record does not have, said once under the specimen instead of as empty regions inside it. */
@@ -41,14 +66,14 @@ const absent = $derived(
 		anatomy.referencedBy.length === 0 && 'nothing references it',
 	].filter((line): line is string => typeof line === 'string'),
 );
-const stageLabel = $derived(data.perspectives.find((perspective) => perspective.id === data.stage)?.label ?? 'Atlas');
+const stageLabel = $derived(data.perspectives.find((perspective) => perspective.id === reader.stage)?.label ?? 'Atlas');
 
 /** This record's address with one thing changed (the Explorer perspective, a settled condition). */
 function read(change: AnatomyAddress): string {
 	return localizeHref(
 		anatomyHref(anatomy.id, {
-			from: data.stage,
-			view: reading.perspective,
+			from: reader.stage,
+			view: reader.view,
 			cond: reading.conditions.map((c) => `${c.id}:${c.state}`),
 			...narrowing,
 			...change,
@@ -56,8 +81,7 @@ function read(change: AnatomyAddress): string {
 	);
 }
 /** Another record's anatomy, read the same way; its conditions are its own. */
-const select = (id: string) =>
-	localizeHref(anatomyHref(id, { from: data.stage, view: reading.perspective, ...narrowing }));
+const select = (id: string) => localizeHref(anatomyHref(id, { from: reader.stage, view: reader.view, ...narrowing }));
 /** The stage, in the given perspective, with this record still selected. */
 const stage = (perspective: string) => localizeHref(atlasHref({ perspective, id: anatomy.id, ...narrowing }));
 
@@ -89,6 +113,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	'unverified-showcase': 'muted',
 };
 </script>
+
+{#snippet readingHead(id: string)}
+	{@const text = reading.perspectives.find((perspective) => perspective.id === id)}
+	<h3 class="reading-name">{text?.label}</h3>
+	<p class="muted question">{text?.question}</p>
+{/snippet}
 
 {#snippet record(id: string, note?: string)}
 	<a class="record" href={select(id)} aria-current={anatomy.id === id ? 'true' : undefined}>
@@ -157,12 +187,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	<PageHeader
 		title={anatomy.title}
 		description={anatomy.summary}
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology', href: stage(data.stage) }, { label: anatomy.title }]}
+		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology', href: stage(reader.stage) }, { label: anatomy.title }]}
 		compact
 	/>
 
 	<div class="controls">
-		<Button href={stage(data.stage)} variant="outline" size="sm">
+		<Button href={stage(reader.stage)} variant="outline" size="sm">
 			<span class="i-lucide-arrow-left" aria-hidden="true"></span>
 			Back to {stageLabel}
 		</Button>
@@ -316,22 +346,21 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 
 	<section class="reading" aria-labelledby="reading-heading">
 		<h2 id="reading-heading">Read it as</h2>
-		{#if reading.perspective === null}
+		{#if reader.view === null}
 			<p class="muted">The Pattern Explorer's five readings of this record, each in full. Choose one.</p>
 		{/if}
 		<nav class="readings" aria-label="Explorer perspectives">
 			{#each reading.perspectives as perspective (perspective.id)}
-				<a href={read({ view: perspective.id })} data-sveltekit-noscroll aria-current={reading.perspective === perspective.id ? 'page' : undefined}
+				<a href={read({ view: perspective.id })} data-sveltekit-noscroll aria-current={reader.view === perspective.id ? 'page' : undefined}
 					>{perspective.label}</a
 				>
 			{/each}
 		</nav>
-		{#if reading.perspective !== null}
-		<p class="muted question">{reading.perspectives.find((p) => p.id === reading.perspective)?.question}</p>
-		{/if}
 
-		{#if reading.perspective === 'taxonomy' && focus.perspectives.taxonomy}
+		{#if focus.perspectives.taxonomy}
 			{@const t = focus.perspectives.taxonomy}
+		<div class="reading-body" data-reading="taxonomy" hidden={reader.view !== 'taxonomy'}>
+			{@render readingHead('taxonomy')}
 			<dl class="facts">
 				<dt>Kind</dt>
 				<dd>{t.kind}</dd>
@@ -343,8 +372,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 			<h3>Also in {t.category.title} ({t.siblings.length})</h3>
 			<p class="muted">Filing is navigation: a sibling is not a dependency.</p>
 			{@render list(t.siblings, 'Nothing else is filed here.')}
-		{:else if reading.perspective === 'composition' && focus.perspectives.composition}
+		</div>
+		{/if}
+		{#if focus.perspectives.composition}
 			{@const c = focus.perspectives.composition}
+		<div class="reading-body" data-reading="composition" hidden={reader.view !== 'composition'}>
+			{@render readingHead('composition')}
 			<div class="columns">
 				<section>
 					<h3>Part of ({c.partOf.length})</h3>
@@ -376,8 +409,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					</p>
 				</section>
 			</div>
-		{:else if reading.perspective === 'dependencies' && focus.perspectives.dependencies}
+		</div>
+		{/if}
+		{#if focus.perspectives.dependencies}
 			{@const d = focus.perspectives.dependencies}
+		<div class="reading-body" data-reading="dependencies" hidden={reader.view !== 'dependencies'}>
+			{@render readingHead('dependencies')}
 			<div class="columns">
 				<section>
 					<h3>Built on, directly ({d.foundations.length})</h3>
@@ -416,8 +453,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					{/if}
 				</section>
 			</div>
-		{:else if reading.perspective === 'evidence' && focus.perspectives.evidence}
+		</div>
+		{/if}
+		{#if focus.perspectives.evidence}
 			{@const e = focus.perspectives.evidence}
+		<div class="reading-body" data-reading="evidence" hidden={reader.view !== 'evidence'}>
+			{@render readingHead('evidence')}
 			<section class="maturity">
 				<p><strong>Maturity: {e.maturity}</strong> — {e.reason}</p>
 				<p><strong>Health:</strong> {e.health}. Health is reported beside maturity and never folded into it.</p>
@@ -467,8 +508,12 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 					</dl>
 				</details>
 			{/each}
-		{:else if reading.perspective === 'adoption' && focus.perspectives.adoption}
+		</div>
+		{/if}
+		{#if focus.perspectives.adoption}
 			{@const a = focus.perspectives.adoption}
+		<div class="reading-body" data-reading="adoption" hidden={reader.view !== 'adoption'}>
+			{@render readingHead('adoption')}
 			<p class="muted">The planner's plan, as <code>recommend_emulation_plan</code> assembles it for this id. Settle a condition to see it change.</p>
 			{#if a.conditions.length > 0}
 				<h3>Conditions</h3>
@@ -500,6 +545,7 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 				<h3>Applied, not built</h3>
 				{@render list([...a.principles, ...a.conventions], '')}
 			{/if}
+		</div>
 		{/if}
 	</section>
 </PageContainer>
@@ -827,6 +873,19 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	}
 	.question {
 		margin-top: var(--spacing-2);
+	}
+	/* The open reading is named by the navigation above it. */
+	.reading-name {
+		display: none;
+	}
+	/* Without scripting nothing can open a reading, so all five are shown, each under its name. */
+	@media (scripting: none) {
+		.reading-body[hidden] {
+			display: block;
+		}
+		.reading-name {
+			display: block;
+		}
 	}
 	.records {
 		list-style: none;

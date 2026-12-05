@@ -1,13 +1,18 @@
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
-import { isStagePerspective } from '#lib/ontology/atlas-layout.ts';
+import { ATLAS_PERSPECTIVE_COOKIE, isStagePerspective } from '#lib/ontology/atlas-layout.ts';
+import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
-import { ATLAS_PERSPECTIVE_COOKIE, atlasView } from '#lib/server/patterns/atlas/atlas-view.ts';
+import { atlasView } from '#lib/server/patterns/atlas/atlas-view.ts';
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-export const load = ({ url, cookies, request }) => {
+export const load = async ({ url, cookies, request, locals }) => {
+	const admission = await admitRender(url, Boolean(locals.user));
+	if (admission === 'file') redirect(307, url.pathname);
+	if (admission === 'refuse') error(503, RENDER_REFUSED);
+
 	const remembered = cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null;
 	// A phone's first perspective is the Plate; the request is all the server knows of the screen.
 	const compact =
@@ -23,12 +28,15 @@ export const load = ({ url, cookies, request }) => {
 		);
 
 	// The reader's own choice of stage perspective is remembered per device, like the sidebar width.
-	if (view.chosen && isStagePerspective(view.perspective) && view.perspective !== remembered)
+	// Written again when unchanged: a cookie from before records became files is hidden from the
+	// page's script, and choosing the perspective once more is what makes it readable.
+	if (view.chosen && isStagePerspective(view.perspective))
 		cookies.set(ATLAS_PERSPECTIVE_COOKIE, view.perspective, {
 			path: '/',
 			maxAge: ONE_YEAR,
 			sameSite: 'lax',
-			httpOnly: true,
+			// A record's page is a file: its script reads this to name the stage to go back to.
+			httpOnly: false,
 		});
 
 	const label = view.perspectives.find((perspective) => perspective.id === view.perspective)?.label;

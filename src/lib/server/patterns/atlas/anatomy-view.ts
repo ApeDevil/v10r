@@ -9,9 +9,14 @@
  * nearest whole, and every further path to it is a pointer to that one place.
  */
 
+import { anatomyReaderState, type Narrowable } from '#lib/ontology/anatomy-reader-state.ts';
 import type { StagePerspective } from '#lib/ontology/atlas-layout.ts';
 import { DERIVED_MATURITIES } from '#patterns/evidence/derive-maturity.ts';
-import type { CompositionNode, RelationshipEntry } from '#patterns/explorer-perspectives.ts';
+import {
+	type CompositionNode,
+	EXPLORER_PERSPECTIVES,
+	type RelationshipEntry,
+} from '#patterns/explorer-perspectives.ts';
 import {
 	type ExploredFocus,
 	type ExploredPattern,
@@ -19,9 +24,10 @@ import {
 	explorePatterns,
 } from '#patterns/pattern-explorer.ts';
 import { graphOf } from '#patterns/pattern-graph.ts';
+import { RELATIONSHIP_TYPES } from '#patterns/schema.ts';
 import { type ExplorerView, explorerView } from '../explorer-view';
 import { REGISTRY, type Registry } from '../registry';
-import { type AtlasView, type AtlasViewOptions, atlasPerspectives, drawnTypes, returnStage } from './atlas-view';
+import { type AtlasView, type AtlasViewOptions, atlasPerspectives } from './atlas-view';
 
 export interface AnatomyPart {
 	id: string;
@@ -89,7 +95,8 @@ export interface Anatomy {
 export interface AnatomyPage {
 	anatomy: Anatomy;
 	/**
-	 * The Explorer's reading of the record: one Explorer perspective, with any settled conditions.
+	 * The Explorer's readings of the record, all five, with any settled conditions: the page is a
+	 * file, so it holds every reading and the browser opens the one the address asks for.
 	 * `perspective` is null until the reader asks for one (`view`): the anatomy already shows the
 	 * record's structure, so no reading opens by default and repeats it.
 	 */
@@ -103,6 +110,8 @@ export interface AnatomyPage {
 	perspectives: AtlasView['perspectives'];
 	/** The finder's state, carried so the way back loses nothing. */
 	narrowing: { q: string; kind: string; maturity: string; group: string; rel: string[] };
+	/** What the address may narrow to, for reading it again in the browser. */
+	narrowable: Narrowable;
 }
 
 function nest(
@@ -214,26 +223,29 @@ export function anatomyPage(
 	if (!anatomy) return null;
 	const asked = new URLSearchParams(params);
 	asked.set('id', id);
-	const explorer = explorerView(asked, registry, appliedBy);
+	const explorer = explorerView(asked, registry, appliedBy, EXPLORER_PERSPECTIVES);
 	if (!explorer.focus) return null;
+	const narrowable: Narrowable = {
+		views: EXPLORER_PERSPECTIVES,
+		kinds: explorer.options.kinds,
+		maturities: explorer.options.maturities,
+		groups: explorer.options.groups.map((group) => group.id),
+		relationships: RELATIONSHIP_TYPES,
+	};
+	const reader = anatomyReaderState(params, options, narrowable);
 	return {
 		anatomy,
 		reading: {
-			perspective: params.get('view') === explorer.perspective ? explorer.perspective : null,
+			perspective: reader.view as ExplorerView['perspective'] | null,
 			perspectives: explorer.perspectives,
 			conditions: explorer.conditions,
 			registryDigest: explorer.registryDigest,
 			focus: explorer.focus.focus,
 			known: Object.fromEntries(explorer.focus.patterns.map((pattern) => [pattern.id, brief(pattern)])),
 		},
-		stage: returnStage(params, options),
+		stage: reader.stage,
 		perspectives: atlasPerspectives(),
-		narrowing: {
-			q: explorer.filters.q,
-			kind: explorer.filters.kind,
-			maturity: explorer.filters.maturity,
-			group: explorer.filters.group,
-			rel: drawnTypes(params).narrowed,
-		},
+		narrowing: reader.narrowing,
+		narrowable,
 	};
 }
