@@ -41,7 +41,15 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import type { BotIdentity } from './bot-classify';
 import { publishedBotRanges } from './bot-ranges';
 import { verifyBotIdentity } from './bot-verification';
-import { BOT_HIT_BUFFER_CAP, BOT_HIT_BUFFER_KEY, BOT_HIT_FLUSH_BATCH, MAX_BOT_PATH_CHARS } from './config';
+import {
+	BOT_HIT_BUFFER_CAP,
+	BOT_HIT_BUFFER_KEY,
+	BOT_HIT_FLUSH_BATCH,
+	BOT_HIT_FULL_BACKLOG_INTERVAL_MS,
+	BOT_HIT_PENDING_CAP,
+	BOT_HIT_WRITE_INTERVAL_MS,
+	MAX_BOT_PATH_CHARS,
+} from './config';
 
 export interface BotHitInput {
 	identity: BotIdentity;
@@ -97,13 +105,37 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 		status,
 		timestamp: new Date().toISOString(),
 	};
+	if (pending.length >= BOT_HIT_PENDING_CAP) droppedSinceWrite++;
+	else pending.push(hit);
+	if (Date.now() < nextWriteAt) return;
+	await writePendingBotHits();
+}
+
+/** Hits this instance has not written yet; bounded by BOT_HIT_PENDING_CAP. */
+const pending: BufferedBotHit[] = [];
+let droppedSinceWrite = 0;
+let nextWriteAt = 0;
+
+/**
+ * One RPUSH for everything pending. The interval is claimed before the await, so concurrent
+ * requests on one instance cannot each start a write.
+ */
+async function writePendingBotHits(): Promise<void> {
+	if (!redis) return;
+	nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS;
+	const batch = pending.splice(0);
+	const dropped = droppedSinceWrite;
+	droppedSinceWrite = 0;
+	if (dropped > 0) console.warn(`[analytics] bot-hit lane over its write budget — ${dropped} hits not recorded`);
+	if (batch.length === 0) return;
 	try {
 		// RPUSH answers with the new length, so the cap costs a second command only
 		// when the list is actually over it — never on a normal day.
-		const length = await redis.rpush(BOT_HIT_BUFFER_KEY, hit);
+		const length = await redis.rpush(BOT_HIT_BUFFER_KEY, ...batch);
+		if (length >= BOT_HIT_BUFFER_CAP) nextWriteAt = Date.now() + BOT_HIT_FULL_BACKLOG_INTERVAL_MS;
 		if (length > BOT_HIT_BUFFER_CAP) await redis.ltrim(BOT_HIT_BUFFER_KEY, -BOT_HIT_BUFFER_CAP, -1);
 	} catch (err) {
-		// Redis down or out of quota: the hit is lost, the response is not. Dashboards
+		// Redis down or out of quota: the hits are lost, the response is not. Dashboards
 		// are the only readers of this lane, and the client suspends itself after the
 		// first failure, so a crawl does not keep paying for the attempt.
 		if (!warnedUnavailable) {
@@ -116,7 +148,13 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 	}
 }
 
-/** A buffered entry is third-party-shaped data by the time it is read back; check it. */
+/** Test seam: forget what this instance holds and when it last wrote. */
+export function resetBotHitWriteBudget(): void {
+	pending.length = 0;
+	droppedSinceWrite = 0;
+	nextWriteAt = 0;
+}
+
 function toRow(entry: unknown): BotHitInsert | null {
 	if (typeof entry !== 'object' || entry === null) return null;
 	const hit = entry as Partial<BufferedBotHit>;

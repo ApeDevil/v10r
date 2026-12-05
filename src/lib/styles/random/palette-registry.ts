@@ -539,8 +539,9 @@ export function getPalette(id: PaletteId): Palette | undefined {
 	return PALETTE_REGISTRY.find((p) => p.id === id);
 }
 
-// Build-time WCAG validation — runs once at import
-for (const palette of PALETTE_REGISTRY) {
+// WCAG validation for whoever is editing palettes. Development only: at import in production it
+// printed the same findings on every function start, and each line is a billed log event.
+for (const palette of import.meta.env?.DEV ? PALETTE_REGISTRY : []) {
 	const lightFailures = validatePaletteContrast(palette.light);
 	const darkFailures = validatePaletteContrast(palette.dark);
 

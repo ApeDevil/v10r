@@ -23,6 +23,11 @@
  *  - `stripBaseLocalePrefix` runs before any auth, so it is the one handler that
  *    can emit a redirect to an unauthenticated caller — which is precisely how
  *    the `/en//evil.com` open redirect was reachable.
+ *  - `crawlableAddressOnly` is the second handler that redirects an unauthenticated
+ *    caller. It sits right below `stripBaseLocalePrefix` so a crawler asking for
+ *    reader state is turned away before style, i18n, auth or session do any work
+ *    (docs/stack/ops/cost-safety.md). Its target is the request's own path with
+ *    fewer parameters, passed through `sanitizeInternalPath`.
  *  - `authHandler` TERMINATES `/api/auth/*` (svelteKitHandler answers without
  *    calling resolve), so everything after it never runs for that plane. That
  *    is why removing `/api/auth/` from the CSRF exempt list would be a no-op,
@@ -56,6 +61,7 @@ const EXPECTED = [
 	'crossSiteFormCheck',
 	'bodySizeFloor',
 	'stripBaseLocalePrefix',
+	'crawlableAddressOnly',
 	'docsMarkdown',
 	'loadStyle',
 	'i18n',

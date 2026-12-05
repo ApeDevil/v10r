@@ -477,9 +477,9 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 						{@const others = reading.conditions.filter((c) => c.id !== condition.id).map((c) => `${c.id}:${c.state}`)}
 						<li>
 							<code>{condition.id}</code> — {condition.when} · <strong>{condition.state}</strong>
-							<a data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:satisfied`] })}>satisfied</a>
-							<a data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:unsatisfied`] })}>unsatisfied</a>
-							{#if condition.state !== 'unknown'}<a data-sveltekit-noscroll href={read({ cond: others })}>unknown</a>{/if}
+							<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:satisfied`] })}>satisfied</a>
+							<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:unsatisfied`] })}>unsatisfied</a>
+							{#if condition.state !== 'unknown'}<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: others })}>unknown</a>{/if}
 						</li>
 					{/each}
 				</ul>
