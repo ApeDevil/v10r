@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run) · 0/4 invariants verified · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 1/4 invariants verified, 3 partial · **Risk:** medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that
 
 Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A request that carries only what the file can answer never reaches a function; what still renders is bounded per instance.
 
@@ -40,17 +40,17 @@ Every public page is a file on the CDN unless a typed declaration says why it mu
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/static-delivery.gate.test.ts` — not executed · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
-- unit-test `scripts/build/static-delivery-routes.test.ts` — not executed · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))
-- unit-test `src/lib/server/http/render-budget.test.ts` — not executed · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
-- unit-test `src/lib/server/http/render-budget.hook.test.ts` — not executed · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
+- unit-test `src/lib/server/http/static-delivery.gate.test.ts` — partially verifies (passed, current) · covers file-unless-declared (partly), request-state-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/static-delivery.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/static-delivery.gate.test.ts))
+- unit-test `scripts/build/static-delivery-routes.test.ts` — partially verifies (passed, current) · covers declared-state-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/build/static-delivery-routes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/build/static-delivery-routes.test.ts))
+- unit-test `src/lib/server/http/render-budget.test.ts` — verifies (passed, current) · covers request-state-budgeted, dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.test.ts))
+- unit-test `src/lib/server/http/render-budget.hook.test.ts` — partially verifies (passed, current) · covers dynamic-render-budgeted (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/render-budget.hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/render-budget.hook.test.ts))
 
 ## Invariants
 
-- `file-unless-declared` [not verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
-- `declared-state-only` [not verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
-- `request-state-budgeted` [not verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
-- `dynamic-render-budgeted` [not verified] A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs.
+- `file-unless-declared` [partially verified] A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently.
+- `declared-state-only` [partially verified] Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file.
+- `request-state-budgeted` [verified] A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it.
+- `dynamic-render-budgeted` [partially verified] A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs.
 
 ## Emulation notes
 

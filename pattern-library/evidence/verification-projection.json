@@ -5,33 +5,36 @@
 	"summary": {
 		"maturity": {
 			"planned": 3,
-			"implemented": 93,
-			"demonstrated": 82,
+			"implemented": 83,
+			"demonstrated": 92,
 			"proven": 0
 		},
 		"health": {
-			"not-run": 14,
-			"stale": 23,
+			"not-run": 6,
+			"stale": 7,
 			"unscoped": 14,
 			"unverified-showcase": 177
 		},
 		"invariants": {
-			"verified": 18,
-			"partial": 188,
-			"unverified": 118,
+			"verified": 21,
+			"partial": 206,
+			"unverified": 97,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic import specifiers) of src/lib/server: no @sveltejs/kit or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet. $app/env reads are exempt and ratcheted separately (26 recorded), and the dev/building flags are allowed, so the invariant's literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
@@ -42,8 +45,11 @@
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
@@ -53,26 +59,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -93,45 +79,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -170,83 +168,69 @@
 			]
 		},
 		"middleware-hook-chain": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "middleware-hook-chain/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "middleware-hook-chain/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"rest-api-conventions": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "rest-api-conventions/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/bounded-body",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/rate-limit-posture",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "rest-api-conventions/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/bounded-body",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/rate-limit-posture",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -1927,11 +1911,6 @@
 					"detail": "unscoped: the file tests dock layout algebra, the dock reducer and focus derivation; none of its assertions concern raw elements, the CVA/UnoCSS/token pipeline or margins, and the registry lists it only as an example of a co-located test. Format-5 note: Example colocated component test"
 				},
 				{
-					"evidence": "component-system/dock-state-example",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -1976,12 +1955,14 @@
 				{
 					"evidence": "component-system/dock-state-example",
 					"kind": "unit-test",
-					"decision": "stale",
+					"decision": "unscoped",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -7550,51 +7531,56 @@
 			"evidence": []
 		},
 		"hierarchical-cache": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "hierarchical-cache#declared-owner-scope",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"hierarchical-cache/tiered-cache-policy"
+					],
+					"gap": "cacheKey throws on a per-user key with no owner and on a shared key handed one; that every cache entry in the codebase goes through definePolicy/cacheKey is not asserted."
 				},
 				{
 					"invariant": "hierarchical-cache#key-encodes-inputs",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"hierarchical-cache/tiered-cache-policy"
+					],
+					"gap": "Only the owner is shown in the key (u1 vs u2 differ); no other answer-changing input is checked."
 				},
 				{
 					"invariant": "hierarchical-cache#freshness-on-policy",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"hierarchical-cache/tiered-cache-policy"
+					],
+					"gap": "staleFor defaults to 0, a value past ttl within staleFor is served as not fresh, and past ttl+staleFor it is dropped; the absence of a call-site freshness override is not asserted."
 				},
 				{
 					"invariant": "hierarchical-cache#bounded-lru-local",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"hierarchical-cache/tiered-cache-policy"
+					],
+					"gap": "Writing LOCAL_MAX_ENTRIES+5 keys evicts the first written; no read happens between writes, so least-recently-used is not told apart from first-in-first-out."
 				},
 				{
 					"invariant": "hierarchical-cache#no-redis-always-miss",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"hierarchical-cache/tiered-cache-policy"
+					],
+					"gap": "With redis mocked to null, a per-user local:false write then read is a miss; that every shared-tier write is a no-op is not separately asserted."
 				}
 			],
 			"health": [
-				{
-					"evidence": "hierarchical-cache/tiered-cache-policy",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "hierarchical-cache/style-cookie-scope",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "hierarchical-cache/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
@@ -7620,23 +7606,33 @@
 				{
 					"evidence": "hierarchical-cache/tiered-cache-policy",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"hierarchical-cache#declared-owner-scope",
+						"hierarchical-cache#key-encodes-inputs",
+						"hierarchical-cache#freshness-on-policy",
+						"hierarchical-cache#bounded-lru-local",
+						"hierarchical-cache#no-redis-always-miss"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "hierarchical-cache/style-cookie-scope",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -7762,14 +7758,17 @@
 			]
 		},
 		"singleflight": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 4 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "singleflight#equivalent-work-coalesced",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"singleflight/coalesce-unit"
+					],
+					"gap": "asserts one execution per key, separate keys kept apart, and that both followers reject; does not assert followers receive the same rejection object/message, and \"same intent\" is left to the caller-chosen key"
 				},
 				{
 					"invariant": "singleflight#no-unbounded-waiting",
@@ -7792,21 +7791,13 @@
 				{
 					"invariant": "singleflight#dedupe-not-memoize",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"singleflight/coalesce-unit"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "singleflight/coalesce-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "singleflight/claim-refresh-no-redis",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "singleflight/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
@@ -7817,23 +7808,31 @@
 				{
 					"evidence": "singleflight/coalesce-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"singleflight#dedupe-not-memoize"
+					],
+					"partial": [
+						"singleflight#equivalent-work-coalesced"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "singleflight/claim-refresh-no-redis",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -7850,14 +7849,17 @@
 			]
 		},
 		"no-waterfall-loading": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "no-waterfall-loading#no-accidental-waterfalls",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"no-waterfall-loading/velocity-measurements"
+					],
+					"gap": "Only the synthetic 'waterfall' showcase measurement: the parallel arm takes less than half the serial time with the same 4 origin calls; no latency-sensitive app path (e.g. sessionPopulate in hooks.server.ts) is asserted."
 				},
 				{
 					"invariant": "no-waterfall-loading#no-hot-path-n-plus-one",
@@ -7874,11 +7876,6 @@
 			],
 			"health": [
 				{
-					"evidence": "no-waterfall-loading/velocity-measurements",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "no-waterfall-loading/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -7888,12 +7885,16 @@
 				{
 					"evidence": "no-waterfall-loading/velocity-measurements",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"no-waterfall-loading#no-accidental-waterfalls"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -8588,32 +8589,44 @@
 			]
 		},
 		"latency-tracing": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "latency-tracing#span-cost-capped",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts the span list stops at MAX_SPANS; per-span overhead is not measured"
 				},
 				{
 					"invariant": "latency-tracing#unattributed-is-floor",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts unattributed clamps at 0 when spans exceed the wall clock and is present otherwise; its positive value (total minus summed spans) is not asserted"
 				},
 				{
 					"invariant": "latency-tracing#detail-only-insiders",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts detail:false emits total only; who receives detail is decided in hooks and is not tested"
 				},
 				{
 					"invariant": "latency-tracing#span-names-sanitized",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "one name containing colon, space and double quotes is reduced to a token; comma, semicolon and equals delimiters are not exercised"
 				},
 				{
 					"invariant": "latency-tracing#coverage-stated",
@@ -8624,16 +8637,6 @@
 			],
 			"health": [
 				{
-					"evidence": "latency-tracing/request-timing-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "latency-tracing/handle-chain-tracer-outermost",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "latency-tracing/showcase-showcases-observability-overview",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -8643,23 +8646,32 @@
 				{
 					"evidence": "latency-tracing/request-timing-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"latency-tracing#span-cost-capped",
+						"latency-tracing#unattributed-is-floor",
+						"latency-tracing#detail-only-insiders",
+						"latency-tracing#span-names-sanitized"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "latency-tracing/handle-chain-tracer-outermost",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -12405,175 +12417,188 @@
 			"evidence": []
 		},
 		"static-delivery": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "static-delivery#file-unless-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/static-delivery-gate"
+					],
+					"gap": "Reads every public route file: a route saying prerender = false must be declared, and a declared route must say it; the built output itself is checked by the routing-table test."
 				},
 				{
 					"invariant": "static-delivery#declared-state-only",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/static-delivery-routes"
+					],
+					"gap": "The written routing table sends declared request state and visitor cookies to the function and answers device cookies and undeclared parameters from the file; checked on a synthetic table, not on Vercel's router."
 				},
 				{
 					"invariant": "static-delivery#request-state-budgeted",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"static-delivery/render-budget"
+					]
 				},
 				{
 					"invariant": "static-delivery#dynamic-render-budgeted",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"static-delivery/render-budget",
+						"static-delivery/dynamic-render-budget-hook"
+					],
+					"gap": "The per-page instance counter refuses past its limit and skips signed-in visitors; where it runs in the request is asserted by the hook test.; Past the budget the hook answers 503 without calling resolve; that it runs after sessionPopulate is held by the handle-chain gate."
 				}
 			],
-			"health": [
-				{
-					"evidence": "static-delivery/static-delivery-gate",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "static-delivery/static-delivery-routes",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "static-delivery/render-budget",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "static-delivery/dynamic-render-budget-hook",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "static-delivery/static-delivery-gate",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#file-unless-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/static-delivery-routes",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#declared-state-only"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/render-budget",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"static-delivery#request-state-budgeted"
+					],
+					"partial": [
+						"static-delivery#dynamic-render-budgeted"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "static-delivery/dynamic-render-budget-hook",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"static-delivery#dynamic-render-budgeted"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
 		},
 		"bounded-address-space": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "bounded-address-space#query-is-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"bounded-address-space/crawlable-address-gate"
+					],
+					"gap": "Finds the routes that read the query by a source scan; a read through an unrecognised helper would be missed."
 				},
 				{
 					"invariant": "bounded-address-space#redirect-before-work",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"bounded-address-space/crawlable-address-hook"
+					],
+					"gap": "The hook redirects without calling resolve; its place above style and session is held by the handle-chain gate."
 				},
 				{
 					"invariant": "bounded-address-space#browser-keeps-address",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"bounded-address-space/crawlable-address-hook"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "bounded-address-space/crawlable-address-gate",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "bounded-address-space/crawlable-address-hook",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "bounded-address-space/crawlable-address",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "bounded-address-space/crawlable-address-gate",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"bounded-address-space#query-is-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "bounded-address-space/crawlable-address-hook",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"bounded-address-space#browser-keeps-address"
+					],
+					"partial": [
+						"bounded-address-space#redirect-before-work"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "bounded-address-space/crawlable-address",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -12586,26 +12611,22 @@
 			"evidence": []
 		},
 		"bounded-observability": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "bounded-observability/repeated-failure",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "bounded-observability/repeated-failure",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
