@@ -18,6 +18,8 @@ export const SVG_UNITS = 100;
 export interface GlyphSvgPath extends FaceAppearance {
 	d: string;
 	tone: GlyphTone;
+	/** A tone mixed in for good, and the whole percent of it (`GlyphSolid.tint`). */
+	tint?: { tone: GlyphTone; percent: number };
 	/** Mid-transition only: the tone being left and the whole percent of it remaining. */
 	leaving?: { tone: GlyphTone; percent: number };
 	/** Set for a `detail` feature's faces: what a drawing too small for them hides. */
@@ -70,6 +72,9 @@ export function svgPaths(pose: GlyphPose, look: GlyphLook = GLYPH_LOOK): GlyphSv
 			opacity: shown.get(index)?.opacity ?? 1,
 			feature: solid.feature,
 			...(solid.detail ? { detail: true as const } : {}),
+			...(solid.tint && solid.tint.share > 0
+				? { tint: { tone: solid.tint.tone, percent: Math.round(solid.tint.share * 100) } }
+				: {}),
 			...(solid.leaving && solid.leaving.share > 0 && solid.leaving.tone !== solid.tone
 				? { leaving: { tone: solid.leaving.tone, percent: Math.round(solid.leaving.share * 100) } }
 				: {}),
@@ -83,9 +88,10 @@ export function svgPaths(pose: GlyphPose, look: GlyphLook = GLYPH_LOOK): GlyphSv
  * measures what it draws cannot differ.
  */
 export function svgFill(path: GlyphSvgPath, token: (tone: GlyphTone) => string, shade: string, wash: string): string {
-	const tone = path.leaving
-		? `color-mix(in srgb, ${token(path.leaving.tone)} ${path.leaving.percent}%, ${token(path.tone)})`
+	const own = path.tint
+		? `color-mix(in srgb, ${token(path.tint.tone)} ${path.tint.percent}%, ${token(path.tone)})`
 		: token(path.tone);
+	const tone = path.leaving ? `color-mix(in srgb, ${token(path.leaving.tone)} ${path.leaving.percent}%, ${own})` : own;
 	const lit = path.light === 100 ? tone : `color-mix(in srgb, ${tone} ${path.light}%, ${shade})`;
 	return path.wash === 0 ? lit : `color-mix(in srgb, ${wash} ${path.wash}%, ${lit})`;
 }

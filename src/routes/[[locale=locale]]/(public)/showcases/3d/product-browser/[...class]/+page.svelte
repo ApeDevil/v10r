@@ -7,7 +7,8 @@ import { GlyphSvg, webglAvailable } from '#lib/components/3d/glyphs/index.ts';
 import { MotionClock } from '#lib/components/3d/glyphs/motion-clock.state.svelte.ts';
 import { ProductBrowserExposure } from '#lib/components/experiences/index.ts';
 import { PageHeader } from '#lib/components/index.ts';
-import { Badge, Button } from '#lib/components/primitives/index.ts';
+import { Badge, Button, Dialog, IconButton } from '#lib/components/primitives/index.ts';
+import { EXPLAINED, EXPLAINER_SHOWN, subjectToken } from '#lib/explainers/explainer-address.ts';
 import type { GlyphDefinition } from '#lib/glyphs/glyph-definition.ts';
 import type { GlyphDetail } from '#lib/glyphs/glyph-detail.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
@@ -27,6 +28,7 @@ import {
 } from '#lib/showcases/3d/product-browser/class-stage.ts';
 import { type ClassView, classView, upFrom } from '#lib/showcases/3d/product-browser/class-view.ts';
 import type { DepictionStatus, ProductClass } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
+import { urlStateHref, writeUrlState } from '#lib/state/url-state.ts';
 import { afterNavigate, goto } from '$app/navigation';
 import { page } from '$app/state';
 
@@ -291,6 +293,71 @@ const announcement = $derived(
 			: m.showcase_3d_product_browser_announce_class({ label: view.current.label }),
 );
 
+// ── Explanations: a second control beside each glyph, never a detour through the hierarchy ───
+
+/** The class whose explanation was asked for and has not arrived yet: the dialog opens at once. */
+let asked = $state<string>();
+/** Closed by the reader while the address still catches up: the dialog goes at once too. */
+let dismissed = $state(false);
+const explained = $derived(data.explained);
+const explaining = $derived(mounted && !dismissed && (asked !== undefined || explained !== undefined));
+const explainedSubject = $derived(explained?.explainer.subject ?? asked);
+const explainedTitle = $derived(
+	explained?.explainer.title ?? data.classes.find((productClass) => productClass.id === asked)?.label,
+);
+/** This address with an explanation open, or closed again with nothing of it left behind. */
+const explainHref = (classId: string | null) =>
+	urlStateHref(
+		writeUrlState(page.url, EXPLAINER_SHOWN, { mode: 'revealed', step: null, element: null, paused: false }),
+		EXPLAINED,
+		{ explain: classId === null ? null : subjectToken(classId) },
+	);
+/** Whether the explanation was opened from this page, so that closing it is a step back. */
+let openedHere = false;
+function explain(event: MouseEvent, classId: string) {
+	if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+	event.preventDefault();
+	asked = classId;
+	dismissed = false;
+	openedHere = true;
+	goto(explainHref(classId), { reset: false }).catch(() => {
+		asked = undefined;
+	});
+}
+/**
+ * When a press last landed on something that floats above the explanation and is no part of it
+ * (the consent banner): answering that is not a wish to close what is being read.
+ */
+let pressedAboveAt = Number.NEGATIVE_INFINITY;
+function pressed(event: PointerEvent) {
+	// Any other press is the reader's own again, the dialog's close control included.
+	pressedAboveAt =
+		event.target instanceof Element && event.target.closest('[role="dialog"][aria-modal="false"]')
+			? performance.now()
+			: Number.NEGATIVE_INFINITY;
+}
+async function closeExplanation() {
+	if (performance.now() - pressedAboveAt < 400) return;
+	const subject = explainedSubject;
+	asked = undefined;
+	dismissed = true;
+	if (openedHere) history.back();
+	else goto(explainHref(null), { reset: false, replace: true });
+	openedHere = false;
+	await tick();
+	// Back to the control the explanation was asked from, wherever the dialog left the focus.
+	if (subject !== undefined)
+		stageElement?.querySelector<HTMLElement>(`[data-explain="${subject}"]`)?.focus({ preventScroll: true });
+}
+const qualified = $derived(
+	explained && explained.depiction !== 'settled'
+		? {
+				label: m.showcase_3d_product_browser_depiction_note({ status: DEPICTION_LABEL[explained.depiction]() }),
+				severe: explained.depiction === 'unresolved',
+			}
+		: undefined,
+);
+
 // ── Rendering preference: SVG always works, 3D is added when asked for and possible ──────────
 
 type RenderChoice = 'auto' | '3d' | 'svg';
@@ -343,7 +410,8 @@ $effect(() => {
 	}
 });
 
-const wants3d = $derived(choice !== 'svg' && probe === true);
+// One 3D picture at a time: while an explanation is open the stage gives its canvas up.
+const wants3d = $derived(choice !== 'svg' && probe === true && !explaining);
 const drawing3d = $derived(wants3d && canvasStatus === 'drawing');
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
@@ -436,7 +504,7 @@ $effect(() => {
 	void resumed;
 	const keys = movable;
 	// Priority: an unfold, then the reader's own turn of the view, then motion.
-	if (!motionOn || moving || turn !== 0 || keys.length === 0) {
+	if (!motionOn || moving || turn !== 0 || keys.length === 0 || explaining) {
 		untrack(() => motion.rest());
 		return;
 	}
@@ -482,10 +550,16 @@ function keydown(event: KeyboardEvent) {
 
 let cameFrom = '';
 afterNavigate(async (navigation) => {
+	// The address has caught up with whatever was asked of the explanation.
+	asked = undefined;
+	dismissed = false;
+	if (!page.url.searchParams.has('explain')) openedHere = false;
 	const left = cameFrom;
 	cameFrom = data.classId;
 	// The first arrival is the browser's own; focus is moved only after a navigation inside the stage.
 	if (navigation.type === 'enter' || !navigation.from) return;
+	// Opening or closing an explanation changes the address and nothing on the stage.
+	if (navigation.from.url.pathname === navigation.to?.url.pathname) return;
 	await tick();
 	if (!stageElement) return;
 	const active = document.activeElement;
@@ -496,6 +570,14 @@ afterNavigate(async (navigation) => {
 	goal?.focus({ preventScroll: true });
 });
 </script>
+
+<!-- A key pressed after that press is the reader's own wish again: Escape closes. -->
+<svelte:window
+	onpointerdowncapture={pressed}
+	onkeydowncapture={() => {
+		pressedAboveAt = Number.NEGATIVE_INFINITY;
+	}}
+/>
 
 {#snippet picture(drawn: Drawn)}
 	<div class="picture">
@@ -517,6 +599,18 @@ afterNavigate(async (navigation) => {
 	</div>
 {/snippet}
 
+{#snippet explainControl(productClass: ProductClass)}
+	<IconButton
+		href={explainHref(productClass.id)}
+		icon="i-lucide-info"
+		label={m.showcase_3d_product_browser_explain_open({ label: productClass.label })}
+		variant="subtle"
+		class="explain"
+		data-explain={productClass.id}
+		onclick={(event: MouseEvent) => explain(event, productClass.id)}
+	/>
+{/snippet}
+
 {#snippet controls(placed: Placed)}
 	{#if view.trail.length > 0}
 		<nav aria-label={m.showcase_3d_product_browser_trail_label()}>
@@ -532,6 +626,7 @@ afterNavigate(async (navigation) => {
 						>
 							<span>{ancestor.label}</span>
 						</a>
+						{@render explainControl(ancestor)}
 					</li>
 				{/each}
 			</ol>
@@ -554,6 +649,7 @@ afterNavigate(async (navigation) => {
 				{:else}
 					<span class="current" aria-current="page" data-current tabindex="-1"><span>{shown.label}</span></span>
 				{/if}
+				{@render explainControl(shown)}
 			</li>
 		{/each}
 	</ul>
@@ -629,6 +725,39 @@ afterNavigate(async (navigation) => {
 
 	<p class="sr-only" aria-live="polite" data-testid="announcement">{announcement}</p>
 
+	{#snippet explanation()}
+		{#if explained && data.Explanation}
+			{#key explained.explainer.subject}
+				<data.Explanation
+					explainer={explained.explainer}
+					glyphs={explained.glyphs}
+					{qualified}
+					rendering={choice}
+				/>
+			{/key}
+		{:else}
+			<p class="explaining" data-testid="explainer-loading">{m.showcase_3d_product_browser_explain_loading()}</p>
+		{/if}
+	{/snippet}
+
+	{#if explaining}
+		<!-- Open for as long as it is rendered: the address decides when that is. -->
+		<Dialog
+			bind:open={() => true, (open) => !open && closeExplanation()}
+			title={explainedTitle}
+			class="explainer-dialog"
+		>
+			{@render explanation()}
+		</Dialog>
+	{:else if explained && !mounted}
+		<!-- Before a script runs, and for good without one: the same explanation, in the page. -->
+		<section class="explained" aria-labelledby="explained-title" data-testid="explained-inline">
+			<h2 id="explained-title">{explained.explainer.title}</h2>
+			{@render explanation()}
+			<p><a href={explainHref(null)}>{m.showcase_3d_product_browser_title()}</a></p>
+		</section>
+	{/if}
+
 	<div class="caption">
 		{#if data.publication.heading}
 			<h2 class="class-name" data-testid="class-name">{data.publication.heading}</h2>
@@ -686,6 +815,7 @@ afterNavigate(async (navigation) => {
 		<p class="note">
 			{m.showcase_3d_product_browser_note_illustrative()}
 			<a href={localizeHref(`${BASE}/glyphs`)}>{m.showcase_3d_product_browser_lab_link()}</a>
+			<a href={localizeHref(`${BASE}/glyphs#explainers-title`)}>{m.showcase_3d_product_browser_explain_lab_heading()}</a>
 		</p>
 		<p class="note keys">{m.showcase_3d_product_browser_keys_hint()}</p>
 	</footer>
@@ -845,6 +975,109 @@ afterNavigate(async (navigation) => {
 	.moving li > a,
 	.moving li > .current {
 		opacity: 0;
+	}
+
+	/* The explain control: a quiet second control in the glyph's upper right corner, never a card.
+	   Its own look is the icon button's; here is only where it stands and how much of it answers. */
+	li :global(a.explain) {
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 1;
+		opacity: 0.7;
+	}
+
+	li :global(a.explain:hover),
+	li :global(a.explain:focus-visible) {
+		opacity: 1;
+	}
+
+	/* 44 px answer to a finger, whatever the icon measures. */
+	li :global(a.explain)::before {
+		content: '';
+		position: absolute;
+		inset: -6px;
+	}
+
+	/* Gone while the stage moves: a tap meant for a class in flight never opens an explanation. */
+	.moving li :global(a.explain) {
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	/* An ancestor's glyph takes the left of its entry and its name the right: its control stands at
+	   the glyph's upper right corner like any other, smaller, and never on the name. */
+	.trail li :global(a.explain) {
+		right: 54%;
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	/* It answers to the left, up and down, never past the entry's middle: a tap on the middle of
+	   an ancestor is always the ancestor, however narrow the entry. */
+	.trail li :global(a.explain)::before {
+		inset: -10px 0 -10px -14px;
+	}
+
+	.explained {
+		max-width: 68rem;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-4);
+	}
+
+	.explained h2 {
+		font-size: var(--text-fluid-lg);
+		font-weight: 600;
+		color: var(--color-heading);
+	}
+
+	.explaining {
+		color: var(--color-muted);
+		min-height: 40dvh;
+	}
+
+	/* The explainer dialog: room for a picture and its explanation side by side; on a phone the
+	   whole screen, not a small window on one. */
+	:global(div.explainer-dialog) {
+		width: calc(100vw - 2rem);
+		max-width: 76rem;
+	}
+
+	/* The explanation keeps its picture in sight on a small screen over the dialog's own surface. */
+	:global(div.explainer-dialog > div) {
+		background: inherit;
+	}
+
+	@media (max-width: 47.98rem) {
+		/* Closing stays in reach however far the explanation has scrolled. */
+		:global(div.explainer-dialog [data-dialog-close]) {
+			position: fixed;
+			z-index: 2;
+			top: var(--spacing-2);
+			right: var(--spacing-2);
+			padding: var(--spacing-2);
+			border-radius: var(--radius-md);
+			background: inherit;
+			opacity: 1;
+		}
+
+		:global(div.explainer-dialog) {
+			/* bits-ui sets `contain: layout style` inline, which makes the dialog the containing
+			   block of a fixed child: the close control would scroll away with the text. */
+			contain: none !important;
+			inset: 0;
+			translate: none;
+			transform: none;
+			width: 100vw;
+			max-width: none;
+			height: 100dvh;
+			max-height: none;
+			border: 0;
+			border-radius: 0;
+			padding: var(--spacing-4);
+		}
 	}
 
 	.class-name {
