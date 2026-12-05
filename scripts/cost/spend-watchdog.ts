@@ -59,14 +59,17 @@ if (import.meta.main) {
 		console.error('usage: VERCEL_TOKEN=… spend-watchdog.ts --team <team id> --limit <usd> [--pause]');
 		process.exit(2);
 	}
-	const now = new Date();
+	// Charges are recorded per day, and a range that ends inside a day leaves that day out: a run
+	// at 17:41 on 5 December 2026 reported $80.15 while the day's own $4.78 was already recorded.
+	// A day ahead takes the running day in.
+	const until = new Date(Date.now() + 86_400_000);
 	// Two days back is enough to learn when the billing period began; then read the period.
-	const recent = await charges(team, new Date(now.getTime() - 2 * 86_400_000), now, token);
+	const recent = await charges(team, new Date(until.getTime() - 3 * 86_400_000), until, token);
 	const periodStart = recent
 		.map((charge) => charge.BillingPeriodStart)
 		.sort()
 		.at(-1);
-	const period = periodStart ? await charges(team, new Date(periodStart), now, token) : recent;
+	const period = periodStart ? await charges(team, new Date(periodStart), until, token) : recent;
 	const spent = onDemandSpend(period.filter((charge) => charge.BillingPeriodStart === periodStart));
 	console.log(
 		`[spend-watchdog] on-demand spend since ${periodStart ?? 'two days ago'}: $${spent.toFixed(2)} (limit $${limit})`,
