@@ -68,6 +68,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Portable interactive experience](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/portable-experience.md)
+- [Bounded address space](bounded-address-space.md)
 
 
 ---

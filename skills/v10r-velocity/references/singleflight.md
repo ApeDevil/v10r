@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/5 invariants verified, 1 partial · **Risk:** low — degrades to duplicate work, never to a stall
+**Category:** Data Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 2 stale · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** low — degrades to duplicate work, never to a stall
 
 Concurrent callers for one key share one execution, and across instances a refresh claim stops N instances refreshing the same stale key N times — but a cold caller never blocks on a lock, so a failed leader can never become an outage.
 
@@ -39,8 +39,8 @@ Concurrent callers for one key share one execution, and across instances a refre
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — verifies (passed, current) · covers equivalent-work-coalesced (partly), dedupe-not-memoize · claims: 100 concurrent coalesce calls on one key run the work once and all receive the same value. A synchronously throwing work function still releases its in-flight key (inFlightCount returns to 0). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
-- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: With Redis mocked to null, claimRefresh resolves true so every caller may refresh. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
+- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — stale · covers equivalent-work-coalesced (partly), dedupe-not-memoize · claims: 100 concurrent coalesce calls on one key run the work once and all receive the same value. A synchronously throwing work function still releases its in-flight key (inFlightCount returns to 0). ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
+- unit-test `src/lib/server/cache/singleflight.test.ts` (1 selected test group) — stale · claims: With Redis mocked to null, claimRefresh resolves true so every caller may refresh. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cache/singleflight.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cache/singleflight.test.ts))
 
 ## Proof
 
@@ -48,11 +48,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `equivalent-work-coalesced` [partially verified] Only equivalent work is coalesced — same key, same intent — and followers receive the leader's result including its rejection, so nobody silently gets a different answer.
+- `equivalent-work-coalesced` [not verified] Only equivalent work is coalesced — same key, same intent — and followers receive the leader's result including its rejection, so nobody silently gets a different answer.
 - `no-unbounded-waiting` [not verified] Stampede protection introduces no unbounded waiting: a caller with nothing to serve computes rather than queues.
 - `lock-carries-expiry` [not verified] Every distributed lock carries an expiry, so a leader that dies blocks the next refresh for a bounded time rather than forever.
 - `redis-failure-proceeds` [not verified] A Redis failure lets the refresh proceed — the alternative is a value ageing with nobody allowed to renew it.
-- `dedupe-not-memoize` [verified] Coalescing deduplicates, it does not memoize: entries drop on settle.
+- `dedupe-not-memoize` [not verified] Coalescing deduplicates, it does not memoize: entries drop on settle.
 
 ## Emulation notes
 

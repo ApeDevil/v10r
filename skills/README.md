@@ -15,8 +15,8 @@ Pass `--skill` explicitly: the repo also holds its own development skills under 
 
 | Agent skill | Covers | Patterns (deep) |
 |---|---|---|
-| [`v10r-architecture-selection`](v10r-architecture-selection/SKILL.md) | how to choose and order patterns | 173 |
-| [`v10r-foundations`](v10r-foundations/SKILL.md) | Architecture & Request Pipeline, App Shell & Navigation, UI Components & Design System, Forms & Validation, Internationalization (i18n), Docs & Agent Experience | 50 (16) |
+| [`v10r-architecture-selection`](v10r-architecture-selection/SKILL.md) | how to choose and order patterns | 178 |
+| [`v10r-foundations`](v10r-foundations/SKILL.md) | Architecture & Request Pipeline, App Shell & Navigation, UI Components & Design System, Forms & Validation, Internationalization (i18n), Docs & Agent Experience | 55 (18) |
 | [`v10r-data`](v10r-data/SKILL.md) | Databases & Storage, Database Operations | 12 (0) |
 | [`v10r-identity-safety`](v10r-identity-safety/SKILL.md) | Identity & Access, Anti-Abuse, Admin & Privacy | 18 (1) |
 | [`v10r-intelligence`](v10r-intelligence/SKILL.md) | AI, Office Workflows | 27 (14) |

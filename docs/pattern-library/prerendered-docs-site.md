@@ -40,6 +40,10 @@ A prerendered documentation site where each page both explains and demonstrates 
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Static delivery](/docs/pattern-library/static-delivery)
+
 
 ---
 

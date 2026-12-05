@@ -1,10 +1,10 @@
 ---
 name: v10r-architecture-selection
-description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 173 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
+description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 178 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "bbe43ce4495905bc"
+  registry-digest: "159599e9f6bb4c43"
   generated: "true"
 ---
 
@@ -40,7 +40,7 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 
 | Agent skill | Covers | Patterns (deep) |
 |---|---|---|
-| `v10r-foundations` | Architecture & Request Pipeline, App Shell & Navigation, UI Components & Design System, Forms & Validation, Internationalization (i18n), Docs & Agent Experience | 50 (16) |
+| `v10r-foundations` | Architecture & Request Pipeline, App Shell & Navigation, UI Components & Design System, Forms & Validation, Internationalization (i18n), Docs & Agent Experience | 55 (18) |
 | `v10r-data` | Databases & Storage, Database Operations | 12 (0) |
 | `v10r-identity-safety` | Identity & Access, Anti-Abuse, Admin & Privacy | 18 (1) |
 | `v10r-intelligence` | AI, Office Workflows | 27 (14) |
