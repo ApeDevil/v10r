@@ -95,13 +95,15 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 		'A2A JSON-RPC for the deterministic architecture review agent. IP-rate-limited before parsing, body-capped; runs pure checks over the model in the request, reads and writes no stored data, keeps no task past the response (a fresh task store per request). GET is a bodiless 405.',
 	'mcp/public/+server.ts': 'Read-only pattern registry. Origin-validated and rate-limited; exposes no user data.',
 	'mcp/experiences/+server.ts':
-		'Open experiences MCP (experiment): two read-only tools over the bundled product-browser taxonomy and glyphs. Origin-validated, per-IP and surface rate limits before any work; no database, no outbound request, no stored state. GET is a bodiless 405.',
+		'Open experiences MCP (experiment): five read-only, stateless tools over the bundled reference experiences. Origin-validated, per-client and per-instance local rate limits before any work; no database, no outbound request, no stored state; EXPERIENCES_SURFACE=off answers 404. GET is a bodiless 405.',
 	'mcp/experiences/server-card/+server.ts':
 		'MCP Server Card (SEP-2127) for the experiences MCP: static JSON from constants and the request origin. No data access.',
-	'experiences/product-browser/state/+server.ts':
-		'One product-browser state as JSON, computed from the bundled taxonomy; the class id is checked against the closed list. No data access; CDN-cacheable.',
-	'experiences/product-browser/picture.svg/+server.ts':
-		'A standalone SVG of one product-browser state, drawn from the bundled glyph library; the class id is checked against the closed list. No data access; CDN-cacheable; served with a deny-all CSP.',
+	'experiences/[experience]/state/+server.ts':
+		'One state of a reference experience as JSON, computed from bundled contracts; the id is checked against the closed list and every parameter against its field. No data access; CDN-cacheable; per-instance read limit.',
+	'experiences/[experience]/picture.svg/+server.ts':
+		'A standalone SVG of one experience state, drawn from bundled data; id and parameters checked against closed lists and ranges. No data access; CDN-cacheable; per-instance read limit; served with a deny-all CSP.',
+	'experiences/round/[round]/+server.ts':
+		'Pins a presentation round for the experiences pages in a session cookie (never a grant: every exposure stays public and read-only); the round is checked against a closed list and the return path must be same-site.',
 	'captcha/challenge/+server.ts': 'ALTCHA issuance must precede any session by definition.',
 	'search/+server.ts': 'Searches published content only. Rate-limited and CDN-cacheable.',
 	'search-index/[locale]/+server.ts': 'Prerendered static index of public titles.',

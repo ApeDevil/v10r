@@ -27,7 +27,7 @@ export function experiencesServerCard(origin: string) {
 		title: 'v10r portable experiences',
 		description: 'Open, read-only MCP: interactive v10r experiences (heat-pump 3D Product Browser).',
 		version: APP_VERSION,
-		websiteUrl: `${base}/showcases/3d/product-browser/portable`,
+		websiteUrl: `${base}/showcases/experiences`,
 		remotes: [
 			{
 				type: 'streamable-http',

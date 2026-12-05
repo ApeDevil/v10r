@@ -55,9 +55,3 @@ export function productBrowserStructuredData(
 		},
 	};
 }
-
-/** The data as a `<script>` element's markup, safe to place in a document head. */
-export function structuredDataScript(data: unknown): string {
-	const body = JSON.stringify(data).replace(/</g, '\\u003c');
-	return `<script type="application/ld+json">${body}${'<'}/script>`;
-}

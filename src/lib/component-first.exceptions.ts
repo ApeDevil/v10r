@@ -216,4 +216,8 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'justified',
 		why: 'Native radio inside a segmented label set, posted by the compose form; RadioGroup would replace the segmented look the admin form uses for severity.',
 	},
+	'src/lib/components/experiences/ParameterFields.svelte::select::d93e6b03': {
+		disposition: 'justified',
+		why: "Declarative WebMCP derives a tool parameter enum from a native <select>'s options (Chrome declarative API); a custom listbox exposes none. Also keeps the GET form working without JavaScript.",
+	},
 };

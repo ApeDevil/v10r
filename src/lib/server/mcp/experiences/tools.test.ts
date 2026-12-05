@@ -96,3 +96,120 @@ describe('find_product_class', () => {
 		expect(await call(FIND_PRODUCT_CLASS, {})).toMatchObject({ isError: true, diag: 'invalid_args' });
 	});
 });
+
+describe('list_experiences, open_experience, act_on_experience', () => {
+	type Answer = {
+		experience: { id: string; code: string };
+		state: Record<string, unknown>;
+		links: { address: string; state: string; picture?: string };
+		answer?: { result: { code: string } };
+	};
+
+	it('lists E1–E6 with actions and initial states', async () => {
+		const result = await call('list_experiences', {});
+		const list = (result.structuredContent as { experiences: { code: string; actions: unknown[] }[] }).experiences;
+		expect(list.map((entry) => entry.code)).toEqual(['E1', 'E2', 'E3', 'E4', 'E5', 'E6']);
+		for (const entry of list) expect(entry.actions.length).toBeGreaterThan(0);
+	});
+
+	it('opens each generic experience at its initial state, with links', async () => {
+		for (const id of ['static-image', 'pipe-specification', 'heat-flow-calculator', 'glyph-turntable', 'lit-cube']) {
+			const result = await call('open_experience', { experience: id });
+			expect(result.isError, id).toBeUndefined();
+			const data = result.structuredContent as Answer;
+			expect(data.experience.id).toBe(id);
+			expect(data.links.address.startsWith(`${ORIGIN}/showcases/experiences/${id}`)).toBe(true);
+			expect(data.links.state).toBe(`${ORIGIN}/api/experiences/${id}/state`);
+		}
+	});
+
+	it('points the product browser to its own tool', async () => {
+		const result = await call('open_experience', { experience: 'product-browser' });
+		expect(result).toMatchObject({ isError: true, diag: 'invalid_args' });
+		expect(result.content[0].text).toContain(OPEN_PRODUCT_BROWSER);
+	});
+
+	it('fills and submits the form, round-tripping through the state', async () => {
+		const set = await call('act_on_experience', {
+			experience: 'pipe-specification',
+			action: 'set',
+			input: { nominal: '25', length: 10, circuit: 'Floor 1' },
+		});
+		const filled = set.structuredContent as Answer;
+		expect(filled.state.submitted).toBe(false);
+		const submitted = await call('act_on_experience', {
+			experience: 'pipe-specification',
+			action: 'submit',
+			state: filled.state,
+		});
+		const data = submitted.structuredContent as Answer;
+		expect(data.state.submitted).toBe(true);
+		expect(data.answer?.result.code).toMatch(/^HW-DN25-10/);
+		expect(data.links.address).toContain('submitted=1');
+	});
+
+	it('a cross-field rule is refused with the field to fix', async () => {
+		const result = await call('act_on_experience', {
+			experience: 'pipe-specification',
+			action: 'set',
+			input: { nominal: '15', length: 80 },
+		});
+		expect(result.isError).toBe(true);
+		const refusal = result.structuredContent as { issues: { field: string }[] };
+		expect(refusal.issues.length).toBeGreaterThan(0);
+	});
+
+	it('refuses ambiguous or conflicting arguments instead of guessing', async () => {
+		const both = await call('act_on_experience', {
+			experience: 'heat-flow-calculator',
+			action: 'view',
+			state: {},
+			address: `${ORIGIN}/showcases/experiences/heat-flow-calculator`,
+		});
+		expect(both).toMatchObject({ isError: true, diag: 'invalid_args' });
+		const mismatch = await call('act_on_experience', {
+			experience: 'lit-cube',
+			action: 'view',
+			address: `${ORIGIN}/showcases/experiences/heat-flow-calculator`,
+		});
+		expect(mismatch.content[0].text).toContain('belongs to "heat-flow-calculator"');
+		const classAndAddress = await call(OPEN_PRODUCT_BROWSER, {
+			classId: 'heat-pump',
+			address: `${ORIGIN}/showcases/3d/product-browser/heat-pump/brine-to-water`,
+		});
+		expect(classAndAddress).toMatchObject({ isError: true, diag: 'invalid_args' });
+	});
+
+	it('refuses malformed input with a controlled error', async () => {
+		for (const args of [
+			{ experience: 'nope', action: 'view' },
+			{ experience: 'lit-cube', action: '' },
+			{ experience: 'lit-cube', action: 'set', input: [1] },
+			{ experience: 'lit-cube', action: 'set', input: { yaw: 999 } },
+			{ experience: 'lit-cube', action: 'set', input: { unknown: 1 } },
+			{ experience: 'lit-cube', action: 'explode' },
+			{ experience: 'lit-cube', action: 'view', state: 'not an object' },
+			{ action: 'view', address: '/showcases/experiences/lit-cube?yaw=%E0%A4%A' },
+			{ action: 'view', address: 'x'.repeat(5000) },
+		]) {
+			const result = await call('act_on_experience', args);
+			expect(result.isError, JSON.stringify(args).slice(0, 80)).toBe(true);
+			expect(result.content[0].text.length).toBeGreaterThan(0);
+		}
+	});
+
+	it('a lenient address with a wrong value is refused through the tools, naming it', async () => {
+		const result = await call('open_experience', {
+			address: `${ORIGIN}/showcases/experiences/heat-flow-calculator?flow=hot`,
+		});
+		expect(result.isError).toBe(true);
+		expect(result.content[0].text).toContain('Flow');
+	});
+
+	it('two sessions never share state: each answer is a function of its arguments', async () => {
+		const a = await call('act_on_experience', { experience: 'glyph-turntable', action: 'set', input: { yaw: 45 } });
+		const b = await call('act_on_experience', { experience: 'glyph-turntable', action: 'view' });
+		expect((a.structuredContent as Answer).state.yaw).toBe(45);
+		expect((b.structuredContent as Answer).state.yaw).toBe(0);
+	});
+});

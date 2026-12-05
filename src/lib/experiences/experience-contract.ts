@@ -24,10 +24,48 @@ export type JsonSchemaObject = Readonly<Record<string, unknown>>;
 /** Why an action did not change the state. A closed list, so every exposure can answer it. */
 export type ExperienceRefusal = 'invalid_input' | 'not_found' | 'at_root';
 
+/** One reason a value was refused, tied to the field it concerns: what a form shows beside it. */
+export interface ExperienceIssue {
+	/** The state field, or `''` for a rule across fields. */
+	field: string;
+	message: string;
+}
+
 export type ExperienceOutcome<S> =
 	/** `answer`: what a read-only query found, beside the (unchanged) state. */
 	| { ok: true; state: S; answer?: Readonly<Record<string, unknown>> }
-	| { ok: false; refusal: ExperienceRefusal; message: string };
+	| { ok: false; refusal: ExperienceRefusal; message: string; issues?: readonly ExperienceIssue[] };
+
+/**
+ * How a state is written into an address and read back — the experience's handoff format.
+ * Two forms, one state:
+ * - query parameters (`toParams`/`fromParams`): the canonical form every exposure can carry
+ *   (the state and picture routes, the laboratory, a form submitted without JavaScript);
+ * - optionally a path suffix (`toSuffix`/`fromSuffix`), for an experience whose website already
+ *   keeps its state in the path (the product browser's class).
+ *
+ * Reading never throws and ignores parameters it does not know, so an address can carry other
+ * things (a locale, an experimental round) without changing the state it names.
+ */
+export interface ExperienceAddressing<S> {
+	/** The website path of the experience, without a locale prefix. */
+	path: string;
+	toParams(state: S): Record<string, string>;
+	/** The state the parameters name; parameters that are absent take the initial state's values. */
+	fromParams(params: URLSearchParams): StateReading<S>;
+	toSuffix?(state: S): string;
+	fromSuffix?(suffix: string): S | undefined;
+}
+
+/**
+ * What reading an address found: a state, plus what was wrong with it. A form or a calculator
+ * keeps working from a partly wrong address (the wrong values fall back and are named); `state`
+ * is undefined only when nothing in it can be used (an unknown product class).
+ */
+export interface StateReading<S> {
+	state: S | undefined;
+	issues: readonly ExperienceIssue[];
+}
 
 export interface ExperienceAction<S> {
 	/** Stable, snake_case: the tool name exposures derive theirs from. */
@@ -54,6 +92,7 @@ export interface ExperienceContract<S, Snapshot> {
 	stateSchema: JsonSchemaObject;
 	/** The state, if `value` is one this version understands; else undefined. */
 	parseState(value: unknown): S | undefined;
+	addressing: ExperienceAddressing<S>;
 	actions: readonly ExperienceAction<S>[];
 	snapshot(state: S): Snapshot;
 	/** The snapshot as short markdown, for a reader with no renderer at all. */

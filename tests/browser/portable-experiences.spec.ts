@@ -20,7 +20,7 @@ import { type Browser, chromium, expect, type Page, test } from '@playwright/tes
 declare global {
 	interface Document {
 		modelContext: {
-			getTools(): Promise<{ name: string }[]>;
+			getTools(): Promise<{ name: string; inputSchema?: { properties?: Record<string, unknown> } }[]>;
 			executeTool(tool: { name: string }, input: Record<string, unknown>): Promise<string>;
 		};
 	}
@@ -185,14 +185,4 @@ test('the MCP App draws the website state, navigates, and reports to the host', 
 		.toMatch(/\/product-browser\/heat-pump\/brine-to-water$/);
 	await view.getByRole('button', { name: 'Ask about this' }).click();
 	await expect.poll(() => page.evaluate(() => window.mcpAppsHost.messages.length)).toBe(1);
-});
-
-test('the laboratory hands a state over', async ({ page }) => {
-	await page.goto(`${BROWSER}/portable?class=heat-pump/air-to-water/split`);
-	await expect(page.getByTestId('handoff-address')).toHaveText(/\/product-browser\/heat-pump\/air-to-water\/split$/);
-	await expect(page.getByTestId('handoff-picture')).toHaveJSProperty('complete', true);
-	expect(
-		await page.getByTestId('handoff-picture').evaluate((image: HTMLImageElement) => image.naturalWidth),
-	).toBeGreaterThan(0);
-	await expect(page.getByTestId('webmcp-status')).toHaveAttribute('data-present', 'false');
 });

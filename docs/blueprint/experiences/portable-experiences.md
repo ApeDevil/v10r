@@ -4,18 +4,20 @@ One interactive experience — the 3D Product Browser — that a person or an ag
 operate, embed and hand over across websites, browser agents and conversational AI hosts,
 without its domain logic existing more than once.
 
-**Status: experimental, isolated, awaiting human acceptance (2026-12-04).** Built on branch
-`claude/cloud/portable-experiences`. Nothing here is consolidated with the Pattern MCP or MCP 3D;
-that is a decision for after acceptance.
+**Status: experimental, isolated, awaiting human acceptance.** Phase I (2026-12-04) is this
+document; Phase II (2026-12-05) carried the contract to six reference experiences with
+experimental rounds, local limits and a kill switch: [reference-experiences.md](./reference-experiences.md).
+Branch `claude/cloud/portable-experiences`. Not consolidated with the Pattern MCP or MCP 3D, by
+decision.
 
 | Where | What |
 |---|---|
 | `/showcases/3d/product-browser/…` | The website (unchanged look), now with structured data, a JSON twin and WebMCP site tools |
-| `/showcases/3d/product-browser/portable` | The laboratory: handoff, MCP connection, WebMCP status, discovery links |
+| `/showcases/experiences` | The laboratory (Phase II): experiences, rounds, runtime, MCP connection, discovery |
 | `/api/mcp/experiences` | The open MCP server `v10r-experiences` (no authentication, read-only) |
 | `ui://v10r-experiences/product-browser.html` | Its MCP App View: the product browser inside an AI host |
-| `/api/experiences/product-browser/state?class=` | One state as JSON |
-| `/api/experiences/product-browser/picture.svg?class=&theme=` | One state as a standalone image |
+| `/api/experiences/<id>/state?…` (`product-browser`: `?class=`) | One state as JSON |
+| `/api/experiences/<id>/picture.svg?…&theme=` | One state as a standalone image |
 | `/api/mcp/experiences/server-card`, `/.well-known/ai-catalog.json` | Discovery documents |
 
 ## 1. What the research found (2026-12-04)
@@ -144,10 +146,10 @@ imports, and its outward forms are the existing standards.
 |---|---|---|
 | Endpoint | `/api/mcp/experiences` | `/api/mcp/{public,private,admin,3d}` |
 | Server identity | `v10r-experiences`; `_meta` `{surface: experiences, experiment}` | `v10r-mcp-public`, `v10r-mcp-3d`, … |
-| Tool registry | `#lib/server/mcp/experiences/tools.ts` (2 tools) | own registries; `tools.test.ts` pins that no name is shared either way |
+| Tool registry | `#lib/server/mcp/experiences/tools.ts` (5 tools since Phase II) | own registries; `tools.test.ts` pins that no name is shared either way |
 | Resources | `ui://v10r-experiences/…` | `ui://v10r/…` |
 | Security boundary | no credential; read-only; no DB, no outbound call | OAuth (3D), bearer (private/admin) |
-| Rate limits | `mcp-experiences-ip` 60/min, `mcp-experiences-all` 600/min | own prefixes |
+| Rate limits | local, per instance (Phase II): 60/min per client, 600/min per instance; no Upstash | own prefixes |
 | Telemetry | one `mcp.experiences` JSON log line per request (no args, answers or addresses); not in `mcp.call_log`, whose surface enum is for qualified surfaces | `mcp.call_log` |
 
 Shared, unmodified in behaviour: the HTTP adapter, the SDK bridge (one additive optional field),
@@ -243,5 +245,5 @@ Pattern MCP after acceptance, or keep the experiences surface separate?
 | MCP registry, telemetry, discovery docs | `src/lib/server/mcp/experiences/` |
 | MCP App View | `src/lib/server/mcp/apps/product-browser.ts`, `view/product-browser.{ts,css}` → `product-browser.view.html` (`bun run mcp:apps:build`) |
 | Picture palette | `src/lib/server/experiences/` |
-| Routes | `src/routes/api/mcp/experiences/`, `src/routes/api/experiences/product-browser/`, `src/routes/.well-known/ai-catalog.json/`, `…/product-browser/portable/` |
+| Routes | `src/routes/api/mcp/experiences/`, `src/routes/api/experiences/`, `src/routes/.well-known/ai-catalog.json/`, `…/showcases/experiences/` |
 | Browser spec and test host | `tests/browser/portable-experiences.spec.ts`, `tests/browser/mcp-apps-host/` |

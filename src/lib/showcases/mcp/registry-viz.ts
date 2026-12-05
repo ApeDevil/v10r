@@ -59,6 +59,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'agentic-architecture': 'Agentic Arch',
 	'mcp-client': 'MCP Client',
 	'mcp-app-provider': 'MCP App',
+	'portable-experience': 'Portable Exp',
 	'agent-to-agent': 'A2A',
 	'generative-ui': 'Generative UI',
 	'agent-skills': 'Agent Skills',

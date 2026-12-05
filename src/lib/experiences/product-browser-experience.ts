@@ -209,6 +209,15 @@ const ACTIONS: readonly ExperienceAction<ProductBrowserState>[] = [
 	},
 ];
 
+const trimSlashes = (text: string) => text.trim().replace(/^\/+|\/+$/g, '');
+
+function parseState(value: unknown): ProductBrowserState | undefined {
+	if (typeof value !== 'object' || value === null) return undefined;
+	const classId = (value as { classId?: unknown }).classId;
+	if (typeof classId !== 'string') return undefined;
+	return classId === '' || byId.has(classId) ? { classId } : undefined;
+}
+
 function describe(snapshot: ProductBrowserSnapshot): string {
 	const lines: string[] = [];
 	const name = (entry: ProductClassSummary) =>
@@ -239,11 +248,19 @@ export const PRODUCT_BROWSER_EXPERIENCE: ExperienceContract<ProductBrowserState,
 		required: ['classId'],
 		additionalProperties: false,
 	},
-	parseState(value) {
-		if (typeof value !== 'object' || value === null) return undefined;
-		const classId = (value as { classId?: unknown }).classId;
-		if (typeof classId !== 'string') return undefined;
-		return classId === '' || byId.has(classId) ? { classId } : undefined;
+	parseState,
+	addressing: {
+		path: PRODUCT_BROWSER_PATH,
+		toParams: (state): Record<string, string> => (state.classId === '' ? {} : { class: state.classId }),
+		fromParams(params) {
+			const raw = params.get('class') ?? '';
+			const state = raw.length > 160 ? undefined : parseState({ classId: trimSlashes(raw) });
+			return state
+				? { state, issues: [] }
+				: { state: undefined, issues: [{ field: 'classId', message: `No product class "${raw.slice(0, 160)}".` }] };
+		},
+		toSuffix: (state) => (state.classId === '' ? '' : `/${state.classId}`),
+		fromSuffix: (suffix) => (suffix.length > 160 ? undefined : parseState({ classId: trimSlashes(suffix) })),
 	},
 	actions: ACTIONS,
 	snapshot(state) {

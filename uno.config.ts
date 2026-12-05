@@ -39,6 +39,9 @@ export default defineConfig({
 	content: {
 		pipeline: {
 			include: [/\.(vue|svelte|[jt]sx|mdx?|astro|elm|php|phtml|html)($|\?)/, 'src/**/*.ts'],
+			// MCP Apps Views are built, minified documents with their own inlined CSS; scanning them
+			// would turn minified code into utility classes (and broken CSS) for the website.
+			exclude: [/[\\/]node_modules[\\/]/, /[\\/]\.(git|svelte-kit)[\\/]/, /\.view\.html($|\?)/],
 		},
 	},
 

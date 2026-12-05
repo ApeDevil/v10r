@@ -128,7 +128,7 @@ function shareState(): void {
 			content: [
 				{
 					type: 'text',
-					text: `The user navigated the 3D Product Browser to: ${addressOf(model.state, model.origin)}\n\n${experience.describe(snapshot)}`,
+					text: `The user navigated the 3D Product Browser to: ${addressOf(experience, model.state, model.origin)}\n\n${experience.describe(snapshot)}`,
 				},
 			],
 			structuredContent: { snapshot },
@@ -149,7 +149,7 @@ function askAbout(snapshot: ProductBrowserSnapshot): void {
 }
 
 function openOnSite(): void {
-	const url = addressOf(model.state, model.origin);
+	const url = addressOf(experience, model.state, model.origin);
 	void app.openLink({ url }).catch(() => {
 		model.notice = `The host did not open the link. The address is ${url}`;
 		render(model.drawn);

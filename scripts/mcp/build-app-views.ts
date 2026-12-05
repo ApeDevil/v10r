@@ -56,6 +56,12 @@ const VIEWS: ViewSource[] = [
 		sheet: 'src/lib/server/mcp/apps/view/product-browser.css',
 		title: 'v10r 3D Product Browser',
 	},
+	{
+		out: 'src/lib/server/mcp/apps/experience.view.html',
+		entry: 'src/lib/server/mcp/apps/view/experience.ts',
+		sheet: 'src/lib/server/mcp/apps/view/experience.css',
+		title: 'v10r portable experience',
+	},
 ];
 
 /**

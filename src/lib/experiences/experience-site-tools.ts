@@ -28,6 +28,8 @@ export interface SiteToolHost<S> {
 	addressOf(state: S): string;
 	/** What an agent needs to continue elsewhere (an MCP endpoint, a prompt); attached to `handoff`. */
 	handoff?(state: S): Record<string, unknown>;
+	/** What the page found out about its environment (the rendering path it got); in every answer. */
+	runtime?(): Record<string, unknown>;
 }
 
 export interface SiteToolPublication {
@@ -62,7 +64,14 @@ export function publishSiteTools<S, Snapshot>(
 
 	const answer = (state: S, extra: Record<string, unknown> = {}) => {
 		const snapshot = contract.snapshot(state);
-		return { ok: true, address: host.addressOf(state), summary: contract.describe(snapshot), snapshot, ...extra };
+		return {
+			ok: true,
+			address: host.addressOf(state),
+			summary: contract.describe(snapshot),
+			snapshot,
+			...(host.runtime ? { runtime: host.runtime() } : {}),
+			...extra,
+		};
 	};
 
 	const register = (
