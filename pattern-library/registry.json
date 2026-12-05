@@ -21273,7 +21273,7 @@
 			"specializes": null,
 			"references": [
 				{
-					"id": "static-first-delivery",
+					"id": "static-delivery",
 					"why": "Elimination: a page that is the same for every visitor is a file, the largest single saving measured here."
 				},
 				{
@@ -21329,10 +21329,10 @@
 			"risk": "low — a review discipline; the patterns it references carry the code"
 		},
 		{
-			"id": "static-first-delivery",
+			"id": "static-delivery",
 			"kind": "pattern",
 			"tier": "deep",
-			"title": "Static-first delivery",
+			"title": "Static delivery",
 			"category": "architecture",
 			"summary": "Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A request that carries only what the file can answer never reaches a function; what still renders is bounded per instance.",
 			"when_to_use": "Use on any site hosted where a function invocation is billed per request, as soon as most public pages are the same for every anonymous visitor.",
@@ -21361,7 +21361,8 @@
 				"render budget",
 				"request state",
 				"crawl",
-				"cost"
+				"cost",
+				"static first"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -21534,7 +21535,7 @@
 					"why": "State in the address is what this bounds."
 				},
 				{
-					"id": "static-first-delivery",
+					"id": "static-delivery",
 					"why": "What the bound leaves to render is what static delivery could not make a file."
 				},
 				{
@@ -21648,7 +21649,7 @@
 			"specializes": null,
 			"references": [
 				{
-					"id": "static-first-delivery",
+					"id": "static-delivery",
 					"why": "Its declarations are contracts of this kind."
 				},
 				{

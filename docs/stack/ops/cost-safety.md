@@ -79,6 +79,10 @@ in `#lib/server/http/static-delivery.ts`:
 - `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
   are rendered, whatever the page.
 
+A page declared dynamic has no file, so each request is a render. For visitors who are not signed in
+each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER_BUDGET`, hook
+`dynamicRenderBudget`); past that the request gets a 503 before its load reads anything.
+
 `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
 after the build, with the security headers and the Markdown negotiation a file would otherwise
 lose. `static-delivery.gate.test.ts` fails when a public page opts out without a declared reason.
@@ -118,6 +122,10 @@ finite and small, whatever links it follows.
   capped per interval, so its cost does not grow with traffic. The bot-hit buffer writes at most
   one command per instance every 30 seconds (`BOT_HIT_WRITE_INTERVAL_MS`).
 - Free quotas are budgets: a per-request call to a metered free tier is a defect.
+- A demonstration that shows a service's live state reads it once per interval per instance, not
+  once per view (the cache showcase: one read per 30 s).
+- An anonymous path to model inference has a per-address limit, a limit for all anonymous callers
+  together and a prompt length cap. A presigned upload signs its length.
 
 ### 6. Automated traffic
 
@@ -130,7 +138,7 @@ finite and small, whatever links it follows.
 ### 7. Logging
 
 - A line per request is never logged in production. A failure that can repeat per request is
-  logged once per instance per minute.
+  logged once per instance per minute, through `logRepeatedFailure` (`#lib/server/errors`).
 - Nothing is printed at module load in production.
 - Log volume is billed where observability is metered: a flood of errors is a second bill.
 

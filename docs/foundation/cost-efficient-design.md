@@ -74,6 +74,9 @@ is no contract framework; the existing ones are:
 | What a request may carry to get a render instead of the file | `REQUEST_STATE`, `VISITOR_COOKIE_PATTERN` (same file) | The gate (declared state covers the crawlable parameters) and `scripts/build/static-delivery-routes.test.ts` (the routing table sends exactly those requests to a function) |
 | Which query parameters a file answers by itself, in the browser | `browserQuery` in `REQUEST_STATE` (a record's page holds all five readings; `#lib/ontology/anatomy-reader-state.ts` opens one) | The gate (one parameter has one reader) and the routing-table test (`?view=` is answered by the file) |
 | How many request-state renders one instance does per minute | `RENDER_BUDGET` in `#lib/server/http/render-budget.ts` | The gate: every `REQUEST_STATE` route's load calls `admitRender`; past the budget the request is sent to the page's file |
+| How many anonymous renders one instance does of a page declared dynamic | `DYNAMIC_RENDER_BUDGET` (same file), applied to every `DYNAMIC_PUBLIC_ROUTES` entry by the hook `dynamicRenderBudget` | `render-budget.hook.test.ts`; the handle-chain gate holds it right after the session is read. The hook reads the declaration itself, so a new dynamic page cannot miss it |
+| How large an anonymous upload may be | `ContentLength` and `signableHeaders` in the presigned PUT (`showcases/store/mutations.ts`) | `mutations.test.ts` reads the signed headers of a real presigned URL |
+| How often a failure that repeats per request is logged | `logRepeatedFailure(channel, …)` (`#lib/server/errors/repeated-failure.ts`) | `repeated-failure.test.ts`; the unsafe-logging gate still applies to the line |
 | Which addresses a crawler can make the server render | `CRAWLABLE_QUERY` in `#lib/server/http/crawlable-address.ts` | `crawlable-address.gate.test.ts`; the crawl probe must end |
 | How long a function may run | `maxDuration` (30 s default in `vite.config.ts`, per-route `config`) | The deployment: `.vc-config.json` of each function |
 | How often a caller may ask | `createLimiter(name, max, window)` at the call site | `authz-coverage.gate.test.ts` requires a guard or a written reason for every API method |
@@ -122,6 +125,76 @@ where rendering each would have taken about 180 s (estimated from 90 ms a render
 All of these are local measurements of the built deployment, not production figures. A request
 that is redirected still reaches a function: the budget bounds rendering, not invocations.
 
+## Cost complexity and cost profiles
+
+**Cost complexity** is the growth class of the table above, given per resource: invocations, CPU
+time, memory time, bytes, database statements, commands to a metered service, model tokens, log
+lines, distinct addresses. An operation's class is the worst of its resources. Classes three to five
+(grows with caller input without a cap, unbounded address space, amplified on failure) fail review.
+
+A **cost profile** says, for one pattern or one operation, provider-independent:
+
+| Field | Question |
+|---|---|
+| Removes | What work no longer happens at run time? |
+| Remains | What still runs, per what (per request, per change, per instance per minute)? |
+| Resources | Which of the units above, and their growth class |
+| Placement | Where it runs and why there (browser, build, CDN, function, database) |
+| Failure | Which failure would raise the cost, and what happens instead |
+| Bound | Which declared limit holds the worst case, and where it is counted (process or shared) |
+| Verified by | The gate or measurement that fails when the claim stops being true |
+| Exposure left | What no limit in the application covers |
+
+Profiles are written in the pattern's documentation, not in a registry field: a field no gate reads
+drifts, and the gates are the profile's "verified by" row. Prices are kept apart, in one dated file
+(`scripts/cost/prices.json`, with sources and what it leaves out). `scripts/cost/workload-cost.ts`
+turns a measured walk of the built deployment into resource units and then money, scaled by demand;
+it applies no allowance, credit, tier or billing increment, so it compares designs and does not
+predict a bill.
+
+## The patterns
+
+The nine research families (elimination, reuse, placement, demand management, containment,
+financially safe failure, data economy, operational economy, governance) are a reading order, not
+nine groups of records. Of the 45 candidate patterns, most were already records here or a facet of
+one; new records were added only where a concept had no home and running code existed:
+
+| Record | Kind | Holds |
+|---|---|---|
+| `cost-efficient-design` | principle | This page; references every record below and the existing ones it leans on |
+| `static-delivery` | pattern | Files by default, declared dynamic routes and request state, both render budgets |
+| `bounded-address-space` | pattern | Crawlable addresses and the redirect before any work |
+| `resource-consumption-contract` | pattern | A cost claim as a declaration with a gate |
+| `bounded-observability` | pattern | Repeated failures logged once per interval; dashboard records batched |
+
+Existing records cover the rest: request coalescing (`singleflight`), cache-aside and stale values
+(`hierarchical-cache`, `stale-while-revalidate`), retry, concurrency and deadline budgets
+(`resilience-policy`, `deadline-propagation`), rate limits and AI budgets (`rate-limiting`,
+`ai-token-budget`), round trips (`query-budget`), size ratchets (`performance-budget-ratchet`),
+retention (`data-retention`), prebuilt deployment (`deployment-target`). Not adopted, with reason:
+backpressure (serverless instances, the bulkhead covers it), event-driven scheduling (the jobs are
+clock-driven by design), minimal projection and compile-time validation (correctness concerns already
+covered). Independent kill switches exist per surface (Experiences) and are not yet one record.
+
+## AI and agents
+
+Model inference is the most expensive unit here and the easiest to reach by accident. The rules:
+
+- Deterministic first: a question the catalogue, search or the pattern graph answers does not go to
+  a model (`navigation grounding`, the pattern tools over MCP).
+- A model call has a caller-independent bound before it is made: a per-account limiter and the daily
+  token budget for signed-in use; for the one anonymous path (`/showcases/cycle/ai`), a per-address
+  limit, a limit for all anonymous visitors together, and a prompt length cap.
+- Output tokens, steps and retries are capped at the call (`maxOutputTokens`, step limits,
+  `maxRetries`); retries are not stacked across layers.
+- Agents read this discipline through the existing surfaces: the pattern records above are in the
+  MCP pattern tools, the Markdown layer and `llms.txt`, like every other record. No paid inference
+  and no new service were added for it.
+
+Not yet bounded the same way: retrieval ingest calls the model per chunk without charging the token
+budget, and the image kit's embeddings are checked against the budget but not charged
+([inventory](./cost-exposure-inventory.md), findings 12 and 13).
+
 ## Applying it to a change
 
 - A new public page: it is a file unless it is declared in `DYNAMIC_PUBLIC_ROUTES` with a reason.
@@ -132,8 +205,33 @@ that is redirected still reaches a function: the budget bounds rendering, not in
 - A new endpoint: who can call it, what one call spends, what limits it, what it does when its
   dependency is gone. If it calls a metered service, the limit comes before the call.
 - A dependency on a free tier: its quota is a budget. No call per request on a hot path.
-- A log line: never one per request in production; once per instance per minute for a failure
-  that repeats.
+- A log line: never one per request in production; a failure that repeats goes through
+  `logRepeatedFailure`.
+- A page declared dynamic is under the dynamic render budget by construction; its actions still
+  need their own limiter when they call a metered service.
+- A presigned upload signs its length and type.
+
+## Adopting it in another project
+
+Recommendations only; nothing here changes another repository. In order of saving per hour spent:
+
+1. Copy this page and [cost-safety.md](../stack/ops/cost-safety.md). Put a hard limit outside the
+   application first: a plan with a cap, or a watchdog on a machine you control.
+2. Classify every route as file, personal or dynamic, and make the build prove it: a declaration of
+   the dynamic routes with reasons and a gate in both directions (`static-delivery.ts` and its gate).
+3. Give every function a time limit, every anonymous endpoint and form action that calls a metered
+   service a limiter that still counts when its store is gone, and every page rendered per request a
+   per-instance render budget.
+4. List the query parameters each public page reads; redirect a crawler off anything else before
+   any work.
+5. Treat free quotas as budgets: no metered call per request on a hot path; read once per interval
+   per instance where a demonstration needs live data.
+6. Route repeated failures through one throttled logger.
+7. Before the first release, serve the built output locally and walk it once
+   (`scripts/perf/serve-build-output.ts`, `scripts/perf/crawl-cost.ts`); price the walk with a dated
+   list (`scripts/cost/workload-cost.ts`) to compare designs, not to forecast a bill.
+8. Write the project's own [cost exposure inventory](./cost-exposure-inventory.md): every operation,
+   its trigger, resources, bound and verdict, and what was deferred with its risk.
 
 ## References
 
