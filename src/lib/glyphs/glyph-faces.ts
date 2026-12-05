@@ -167,10 +167,22 @@ export function facesOf(pose: GlyphPose): GlyphFace[] {
 	const faces: GlyphFace[] = [];
 	pose.solids.forEach((solid, index) => {
 		const [hx, hy, hz] = [solid.extent[0] / 2, solid.extent[1] / 2, solid.extent[2] / 2];
+		// A glyph in ambient motion is turned as a whole about a vertical line. Its light turns with
+		// it: a face keeps its brightness, so a turning glyph changes outline and nothing else.
+		const yaw = solid.yaw;
+		const [cos, sin] = yaw ? [Math.cos(yaw.angle), Math.sin(yaw.angle)] : [1, 0];
+		const turned = ([x, y, z]: Vec3, [ax, az]: readonly [number, number]): Vec3 => [
+			ax + (x - ax) * cos + (z - az) * sin,
+			y,
+			az - (x - ax) * sin + (z - az) * cos,
+		];
 		for (const face of SOLID_FACES[solid.shape](solid)) {
+			const points = face.points.map(
+				([x, y, z]): Vec3 => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]],
+			);
 			faces.push({
-				points: face.points.map(([x, y, z]) => [x * hx + solid.at[0], y * hy + solid.at[1], z * hz + solid.at[2]]),
-				normal: face.normal,
+				points: yaw ? points.map((point) => turned(point, yaw.about)) : points,
+				normal: yaw ? turned(face.normal, [0, 0]) : face.normal,
 				tone: solid.tone,
 				light: solid.indicator ? INDICATOR_LIGHT : faceLight(face.normal),
 				relevance: solid.relevance,

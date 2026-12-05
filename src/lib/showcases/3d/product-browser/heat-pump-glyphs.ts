@@ -12,6 +12,12 @@
  * - **air** — square ducts are parts; moving air is an **indicator**: flat arrows, never round;
  * - **indicators** — flat, unshaded arrows say that something flows and which way (air towards a
  *   fan, groundwater up one well and down the other). Parts are shaded solids; a flow is not;
+ * - **direction marks** — a small dark arrow head lying on a pipe or duct says which way its
+ *   content runs, as such marks do on real pipework. Free arrows have the tone of what flows;
+ *   a mark on a conduit is dark, because the conduit already has that tone;
+ * - **motion** — what a feature does at work is stated on it once (`motion`) and travels with it:
+ *   a fan turns, arrows and marks travel the way they point, a refrigerant circuit pulses. A
+ *   refrigerant circuit has no arrow and no direction: the family does not say which way it runs;
  * - **outdoors** — a ground slab; **indoors** — a floor slab behind a low wall (a building cut
  *   open, so the wall never hides what stands behind it);
  * - **housings** — never plain boxes: vertical edges are cut off, a dark base lifts them off the
@@ -20,7 +26,7 @@
  *
  * What each feature is to its glyph is stated as `relevance`: circuits, pipes and flows are
  * `function`, the equipment the `subject`, bases `support`, and ground, water, wall and floor
- * `context`. Refinements a small drawing can lose are marked `detail`.
+ * `context`. Refinements a small drawing can lose are marked `detail`; direction marks are among them.
  *
  * Sources for the distinctions drawn here are listed in docs/blueprint/3d/product-browser.md.
  * Nothing here sizes, rates or certifies a product.
@@ -29,6 +35,7 @@ import {
 	box,
 	chamfered,
 	cylinder,
+	type FlowHeading,
 	feature,
 	type GlyphAxis,
 	type GlyphDefinition,
@@ -47,6 +54,118 @@ const LINE = 0.03;
 const COLLAR = 0.02;
 const FUNCTION = { relevance: 'function' } as const;
 const CONTEXT = { relevance: 'context' } as const;
+
+const AXIS_INDEX = { x: 0, y: 1, z: 2 } as const;
+const NEXT_AXIS: Record<GlyphAxis, GlyphAxis> = { x: 'y', y: 'z', z: 'x' };
+
+/** A flat part of an arrow along `axis`: `length` long, ending `behind` its `tip`, no thickness on `flat`. */
+function arrowPart(
+	axis: GlyphAxis,
+	direction: 1 | -1,
+	tip: Vec3,
+	flat: GlyphAxis,
+	width: number,
+	length: number,
+	behind: number,
+): [Vec3, Vec3] {
+	const size: Vec3 = [width, width, width];
+	size[AXIS_INDEX[axis]] = length;
+	size[AXIS_INDEX[flat]] = 0.012;
+	const at: Vec3 = [...tip];
+	at[AXIS_INDEX[axis]] = tip[AXIS_INDEX[axis]] - direction * (behind + length / 2);
+	return [size, at];
+}
+
+/** A flat triangular arrow head pointing along `axis` in `direction`, its point at `tip`. */
+function arrowHead(
+	id: string,
+	axis: GlyphAxis,
+	direction: 1 | -1,
+	tip: Vec3,
+	flat: GlyphAxis,
+	tone: GlyphTone,
+	width = 0.11,
+	length = 0.07,
+): GlyphSolid {
+	// The head's outline lies in the two axes after `flat`; the point is on whichever `axis` is.
+	const first = NEXT_AXIS[flat] === axis;
+	const point: [number, number] = first ? [direction, 0] : [0, direction];
+	const base: [number, number][] = first
+		? [
+				[-direction, direction],
+				[-direction, -direction],
+			]
+		: [
+				[-direction, -direction],
+				[direction, -direction],
+			];
+	return prism(id, flat, [point, ...base], ...arrowPart(axis, direction, tip, flat, width, length, 0), tone);
+}
+
+/**
+ * A flat arrow pointing along `axis` in `direction`, its tip at `tip`: a shaft and a triangular
+ * head. `flat` is the axis it has no thickness on.
+ */
+const arrow = (
+	id: string,
+	axis: GlyphAxis,
+	direction: 1 | -1,
+	tip: Vec3,
+	flat: GlyphAxis,
+	tone: GlyphTone,
+): GlyphSolid[] => [
+	arrowHead(`${id}-head`, axis, direction, tip, flat, tone),
+	box(`${id}-shaft`, ...arrowPart(axis, direction, tip, flat, 0.04, 0.16, 0.07), tone),
+];
+
+/** Seconds a direction mark or an arrow takes to travel once, and a fan to turn once. */
+const FLOW_PERIOD = 2.4;
+const FAN_PERIOD = 2.4;
+const MARK_LENGTH = 0.05;
+
+/**
+ * Direction marks on a horizontal pipe pair leaving a face at `x`: one arrow head lying on each
+ * pipe. `outward` says, pipe by pipe, whether its content runs away from the face.
+ */
+function directionMarks(
+	id: string,
+	role: string,
+	x: number,
+	reach: number,
+	heights: [number, number],
+	outward: [boolean, boolean],
+	diameter = PIPE,
+): GlyphFeature {
+	const away = Math.sign(reach) as 1 | -1;
+	const middle = x + (reach + away * COLLAR) / 2;
+	const directions = outward.map((out) => (out ? away : -away) as 1 | -1);
+	return indicator(
+		id,
+		role,
+		directions.map((direction, index) =>
+			arrowHead(
+				index === 0 ? 'first' : 'second',
+				'x',
+				direction,
+				[middle + (direction * MARK_LENGTH) / 2, heights[index] + diameter / 2 + 0.006, 0],
+				'y',
+				'trim',
+				diameter,
+				MARK_LENGTH,
+			),
+		),
+		{
+			relevance: 'support',
+			detail: true,
+			motion: {
+				kind: 'flow',
+				along: directions.map((direction): FlowHeading => (direction > 0 ? '+x' : '-x')),
+				travel: 0.06,
+				period: FLOW_PERIOD,
+			},
+		},
+	);
+}
 
 /** A horizontal pipe pair leaving a housing face at `x`, towards +x (`reach` > 0) or −x. */
 function pipePair(
@@ -79,15 +198,18 @@ function pipePair(
 	);
 }
 
-const heatingPipes = (x: number, heights: [number, number], reach = 0.16) =>
-	pipePair(
+/** The heating water pair, with its direction marks: the flow leaves the unit, the return comes back. */
+const heatingPipes = (x: number, heights: [number, number], reach = 0.16): GlyphFeature[] => [
+	...pipePair(
 		['heating-flow', 'heating-return'],
 		['heating flow', 'heating return'],
 		['heating-flow', 'heating-return'],
 		x,
 		reach,
 		heights,
-	);
+	),
+	directionMarks('heating-direction', 'heating water leaving and returning', x, reach, heights, [true, false]),
+];
 
 /** Twin square refrigerant lines leaving a housing face at `x`. */
 const refrigerantLines = (x: number, reach: number, heights: [number, number]): GlyphFeature =>
@@ -101,6 +223,12 @@ const refrigerantLines = (x: number, reach: number, heights: [number, number]): 
 		FUNCTION,
 	);
 
+/**
+ * A refrigerant circuit at work pulses as a whole. It has no direction: which way the refrigerant
+ * runs depends on the operating mode, and the family does not state one.
+ */
+const CIRCUIT_AT_WORK = { motion: { kind: 'pulse', depth: 0.6, period: 1.8 } } as const;
+
 const RING = 0.04;
 /** The ring is a sign, not a part: a flat marking on the housing top, as thin as an arrow. */
 const MARK = 0.012;
@@ -113,58 +241,17 @@ const ringSides = (top: number, x: number) => ({
 
 /** A closed square ring lying on a housing top at height `top`: the refrigerant circuit stays in here. */
 const refrigerantRing = (top: number, x = 0): GlyphFeature =>
-	indicator('refrigerant-circuit', 'enclosed refrigerant circuit', Object.values(ringSides(top, x)));
+	indicator('refrigerant-circuit', 'enclosed refrigerant circuit', Object.values(ringSides(top, x)), CIRCUIT_AT_WORK);
 
 /** The same ring left open on one side: half a refrigerant circuit, the other half being elsewhere. */
 function refrigerantHalf(top: number, x: number, open: 'left' | 'right'): GlyphFeature {
 	const { front, back, left, right } = ringSides(top, x);
-	return indicator('refrigerant-circuit', 'half of a refrigerant circuit, open towards the other unit', [
-		front,
-		back,
-		open === 'left' ? right : left,
-	]);
-}
-
-const AXIS_INDEX = { x: 0, y: 1, z: 2 } as const;
-const NEXT_AXIS: Record<GlyphAxis, GlyphAxis> = { x: 'y', y: 'z', z: 'x' };
-
-/**
- * A flat arrow pointing along `axis` in `direction`, its tip at `tip`: a shaft and a triangular
- * head. `flat` is the axis it has no thickness on.
- */
-function arrow(
-	id: string,
-	axis: GlyphAxis,
-	direction: 1 | -1,
-	tip: Vec3,
-	flat: GlyphAxis,
-	tone: GlyphTone,
-): GlyphSolid[] {
-	const along = AXIS_INDEX[axis];
-	const part = (width: number, length: number, behind: number): [Vec3, Vec3] => {
-		const size: Vec3 = [width, width, width];
-		size[along] = length;
-		size[AXIS_INDEX[flat]] = 0.012;
-		const at: Vec3 = [...tip];
-		at[along] = tip[along] - direction * (behind + length / 2);
-		return [size, at];
-	};
-	// The head's outline lies in the two axes after `flat`; the point is on whichever `axis` is.
-	const first = NEXT_AXIS[flat] === axis;
-	const point: [number, number] = first ? [direction, 0] : [0, direction];
-	const base: [number, number][] = first
-		? [
-				[-direction, direction],
-				[-direction, -direction],
-			]
-		: [
-				[-direction, -direction],
-				[direction, -direction],
-			];
-	return [
-		prism(`${id}-head`, flat, [point, ...base], ...part(0.11, 0.07, 0), tone),
-		box(`${id}-shaft`, ...part(0.04, 0.16, 0.07), tone),
-	];
+	return indicator(
+		'refrigerant-circuit',
+		'half of a refrigerant circuit, open towards the other unit',
+		[front, back, open === 'left' ? right : left],
+		CIRCUIT_AT_WORK,
+	);
 }
 
 /** One blade pointing east, swept: narrow at the hub, wide at the tip. The others are this turned. */
@@ -193,14 +280,20 @@ function fan(x: number, y: number, front: number): GlyphFeature {
 			[x + dx, y + dy, front + 0.026],
 			'casing',
 		);
-	return feature('fan', 'fan', [
-		cylinder('disc', 'z', 0.32, 0.02, [x, y, front + 0.01], 'trim'),
-		cylinder('hub', 'z', 0.09, 0.03, [x, y, front + 0.035], 'casing'),
-		blade('east', 0, 0.1, 0),
-		blade('north', 1, 0, 0.1),
-		blade('west', 2, -0.1, 0),
-		blade('south', 3, 0, -0.1),
-	]);
+	// The recess and the hub are round about the fan's axis, so turning the feature moves the blades alone.
+	return feature(
+		'fan',
+		'fan',
+		[
+			cylinder('disc', 'z', 0.32, 0.02, [x, y, front + 0.01], 'trim'),
+			cylinder('hub', 'z', 0.09, 0.03, [x, y, front + 0.035], 'casing'),
+			blade('east', 0, 0.1, 0),
+			blade('north', 1, 0, 0.1),
+			blade('west', 2, -0.1, 0),
+			blade('south', 3, 0, -0.1),
+		],
+		{ motion: { kind: 'rotate', axis: 'z', about: [x, y, front], period: FAN_PERIOD, fold: 4 } },
+	);
 }
 
 /** A control panel on a face at `front`, and the display on it. */
@@ -266,10 +359,15 @@ const airSource: GlyphDefinition = {
 		...control(0.2, 0.14, 0.15),
 		fan(-0.08, -0.02, 0.15),
 		seam([0.01, 0.36], 0.105, 0.015, 0.15),
-		indicator('airflow', 'ambient air drawn towards the fan', [
-			...arrow('near', 'z', -1, [-0.17, -0.02, 0.265], 'y', 'air'),
-			...arrow('far', 'z', -1, [0.01, -0.02, 0.265], 'y', 'air'),
-		]),
+		indicator(
+			'airflow',
+			'ambient air drawn towards the fan',
+			[
+				...arrow('near', 'z', -1, [-0.17, -0.02, 0.265], 'y', 'air'),
+				...arrow('far', 'z', -1, [0.01, -0.02, 0.265], 'y', 'air'),
+			],
+			{ motion: { kind: 'flow', along: ['-z', '-z'], travel: 0.1, period: FLOW_PERIOD } },
+		),
 	],
 };
 
@@ -284,6 +382,8 @@ const groundStandingUnit: GlyphFeature[] = [
 /** Where the source-side pipes enter the ground, and the plane they run in. */
 const SOURCE_X: [number, number] = [-0.36, -0.12];
 const SOURCE_Z = 0.09;
+/** Where a direction mark lies on the front of a source pipe. */
+const LOOP_FRONT = SOURCE_Z + BRINE_PIPE / 2 + 0.006;
 
 /** The stretch of a source pipe within the ground slab: what makes it one pipe from unit to loop. */
 const entering = (x: number, tone: GlyphTone): GlyphSolid => ({
@@ -330,11 +430,27 @@ const groundSource: GlyphDefinition = {
 			'ground-loop',
 			'closed brine loop in the ground',
 			[
-				cylinder('down', 'y', BRINE_PIPE, 0.26, [SOURCE_X[0], -0.15, SOURCE_Z], 'brine'),
-				cylinder('up', 'y', BRINE_PIPE, 0.26, [SOURCE_X[1], -0.15, SOURCE_Z], 'brine'),
+				cylinder('supply-leg', 'y', BRINE_PIPE, 0.26, [SOURCE_X[0], -0.15, SOURCE_Z], 'brine'),
+				cylinder('return-leg', 'y', BRINE_PIPE, 0.26, [SOURCE_X[1], -0.15, SOURCE_Z], 'brine'),
 				box('turn', [0.29, BRINE_PIPE, BRINE_PIPE], [-0.24, -0.305, SOURCE_Z], 'brine'),
 			],
 			FUNCTION,
+		),
+		// Round the loop in the order the brine runs: down the return leg, along the turn, up the
+		// supply leg to the unit. The marks take turns in that order, which is what reads as a circuit.
+		indicator(
+			'brine-circulation',
+			'brine circulating through the closed loop',
+			[
+				arrowHead('falling', 'y', -1, [SOURCE_X[1], -0.175, LOOP_FRONT], 'z', 'trim', BRINE_PIPE, MARK_LENGTH),
+				arrowHead('turning', 'x', -1, [-0.265, -0.305, LOOP_FRONT], 'z', 'trim', BRINE_PIPE, MARK_LENGTH),
+				arrowHead('rising', 'y', 1, [SOURCE_X[0], -0.125, LOOP_FRONT], 'z', 'trim', BRINE_PIPE, MARK_LENGTH),
+			],
+			{
+				relevance: 'support',
+				detail: true,
+				motion: { kind: 'flow', along: ['-y', '-x', '+y'], travel: 0.08, period: 3.6 },
+			},
 		),
 	],
 };
@@ -353,10 +469,15 @@ const groundwaterSource: GlyphDefinition = {
 		]),
 		feature('groundwater', 'groundwater', [box('layer', [0.92, 0.05, 0.52], [0, -0.325, 0], 'groundwater')], CONTEXT),
 		// Flat on the water, in front of the wells: the only place below ground the fixed view shows.
-		indicator('groundwater-flow', 'water drawn into one well and returned from the other', [
-			...arrow('in', 'z', -1, [SOURCE_X[0], -0.294, SOURCE_Z + 0.07], 'y', 'groundwater'),
-			...arrow('out', 'z', 1, [SOURCE_X[1], -0.294, SOURCE_Z + 0.3], 'y', 'groundwater'),
-		]),
+		indicator(
+			'groundwater-flow',
+			'water drawn into one well and returned from the other',
+			[
+				...arrow('in', 'z', -1, [SOURCE_X[0], -0.294, SOURCE_Z + 0.07], 'y', 'groundwater'),
+				...arrow('out', 'z', 1, [SOURCE_X[1], -0.294, SOURCE_Z + 0.3], 'y', 'groundwater'),
+			],
+			{ motion: { kind: 'flow', along: ['-z', '+z'], travel: 0.06, period: FLOW_PERIOD } },
+		),
 	],
 };
 
@@ -392,7 +513,7 @@ const splitOutdoorUnit: GlyphDefinition = {
 	level: 'G2',
 	from: 'air-source',
 	intent: 'An outdoor unit that holds half the refrigerant circuit: refrigerant lines leave it, not water.',
-	without: ['heating-flow', 'heating-return'],
+	without: ['heating-flow', 'heating-return', 'heating-direction'],
 	features: [refrigerantLines(0.3, 0.16, [0.1, -0.08]), refrigerantHalf(0.23, -0.05, 'right')],
 };
 
@@ -427,6 +548,14 @@ const hydraulicIndoorUnit: GlyphDefinition = {
 			-0.31,
 			INDOOR_INLET,
 		),
+		directionMarks(
+			'water-direction',
+			'water arriving from and returning to the outdoor unit',
+			-0.15,
+			-0.31,
+			INDOOR_INLET,
+			[false, true],
+		),
 	],
 };
 
@@ -436,7 +565,7 @@ const splitIndoorUnit: GlyphDefinition = {
 	from: 'hydraulic-indoor-unit',
 	intent:
 		'An indoor unit that holds the other half of the refrigerant circuit: refrigerant lines arrive, heating water leaves.',
-	without: ['water-inlet', 'water-outlet'],
+	without: ['water-inlet', 'water-outlet', 'water-direction'],
 	features: [refrigerantLines(-0.15, -0.31, INDOOR_INLET), refrigerantHalf(0.31, 0, 'left')],
 };
 
@@ -460,6 +589,20 @@ const indoorMonoblocUnit: GlyphDefinition = {
 			FUNCTION,
 		),
 		seam([0.26, 0.01], 0.02, -0.08, 0.15),
+		// Lying on the ducts: air comes in through the intake and leaves through the exhaust.
+		indicator(
+			'duct-airflow',
+			'air arriving through the intake duct and leaving through the exhaust duct',
+			[
+				arrowHead('intake', 'x', 1, [-0.28, 0.091, 0.08], 'y', 'trim', 0.08, 0.06),
+				arrowHead('exhaust', 'x', -1, [-0.34, 0.091, -0.08], 'y', 'trim', 0.08, 0.06),
+			],
+			{
+				relevance: 'support',
+				detail: true,
+				motion: { kind: 'flow', along: ['+x', '-x'], travel: 0.08, period: FLOW_PERIOD },
+			},
+		),
 	],
 };
 
@@ -469,7 +612,10 @@ const applianceInterface: GlyphDefinition = {
 	intent: 'A control or communication interface: a flat wall-mounted box with a display and a cable.',
 	features: [
 		feature('housing', 'housing', [chamfered('shell', 'z', CUT, [0.3, 0.4, 0.1], [0, 0.05, 0], 'casing')]),
-		feature('control', 'display', [box('panel', [0.16, 0.1, 0.02], [0, 0.12, 0.06], 'trim')]),
+		// The one thing an interface does that a picture can show: its display is on.
+		feature('control', 'display', [box('panel', [0.16, 0.1, 0.02], [0, 0.12, 0.06], 'trim')], {
+			motion: { kind: 'pulse', depth: 0.35, period: 2.4 },
+		}),
 		feature('keys', 'keys', [box('row', [0.16, 0.03, 0.01], [0, 0.0, 0.055], 'trim')], { detail: true }),
 		feature('control-cable', 'control cable', [box('cable', [LINE, 0.3, LINE], [0, -0.3, 0], 'trim')], {
 			relevance: 'support',

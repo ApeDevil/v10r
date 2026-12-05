@@ -49,6 +49,18 @@ function closeViewer() {
 	<h2 class="pages-heading">{m.showcase_3d_pages_heading()}</h2>
 	<NavGrid>
 		<LinkCard
+			href="/showcases/3d/product-browser"
+			icon="i-lucide-network"
+			title={m.showcase_3d_product_browser_title()}
+			description={m.showcase_3d_card_product_browser_desc()}
+		/>
+		<LinkCard
+			href="/showcases/3d/compose"
+			icon="i-lucide-plug"
+			title={m.showcase_3d_compose_title()}
+			description={m.showcase_3d_compose_description()}
+		/>
+		<LinkCard
 			href="/showcases/3d/mcp"
 			icon="i-lucide-box"
 			title={m.showcase_3d_tab_mcp()}

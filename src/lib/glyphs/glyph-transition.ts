@@ -19,6 +19,7 @@
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import type { GlyphLibrary, ProfilePoint } from './glyph-definition.ts';
+import { oscillated } from './glyph-motion.ts';
 import { type GlyphPose, lineageOf, type PoseSolid, placePose, resolveGlyph } from './glyph-pose.ts';
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -133,6 +134,11 @@ export interface LayoutItem {
 	 * how its solids continue that item's.
 	 */
 	emerges?: { from: string; continues?: SolidCorrespondence };
+	/**
+	 * Ambient motion: the glyph is turned by this angle (radians) about its own vertical axis, where
+	 * it stands. Only a layout at rest is turned; `layoutFrame` moves glyphs in the fixed view.
+	 */
+	yaw?: number;
 }
 
 /** Which glyphs stand where: one state of a stage at rest. */
@@ -172,7 +178,10 @@ const keyed = (item: LayoutItem, pose: GlyphPose): PoseSolid[] =>
 /** A layout at rest as one pose. Solid keys are `<item key>|<solid key>`. */
 export function layoutPose(layout: GlyphLayout): GlyphPose {
 	return {
-		solids: layout.items.flatMap((item) => keyed(item, placePose(item.pose, item.slot.origin, item.slot.scale))),
+		solids: layout.items.flatMap((item) => {
+			const placed = placePose(item.pose, item.slot.origin, item.slot.scale);
+			return keyed(item, oscillated(placed, [item.slot.origin[0], item.slot.origin[2]], item.yaw ?? 0));
+		}),
 	};
 }
 

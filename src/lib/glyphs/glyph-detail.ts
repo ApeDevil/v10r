@@ -30,4 +30,4 @@ export function detailAt(side: number, held?: GlyphDetail): GlyphDetail {
 
 /** The pose at that detail: one resolved list of solids, which both render backends then draw. */
 export const atDetail = (pose: GlyphPose, detail: GlyphDetail): GlyphPose =>
-	detail === 'full' ? pose : { solids: pose.solids.filter((solid) => !solid.detail) };
+	detail === 'full' ? pose : { ...pose, solids: pose.solids.filter((solid) => !solid.detail) };

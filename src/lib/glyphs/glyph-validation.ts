@@ -28,6 +28,7 @@ export type GlyphDiagnosticCode =
 	| 'outside-frame'
 	| 'solids-intersect'
 	| 'not-inside'
+	| 'invalid-motion'
 	| 'over-budget';
 
 export interface GlyphDiagnostic {
@@ -77,6 +78,37 @@ function statedProblems(definition: GlyphDefinition): string[] {
 	for (const member of definition.members ?? []) {
 		if (!positive(member.scale ?? 1) || !member.at.every(Number.isFinite))
 			problems.push(`member "${member.id}" has a scale or place that is not a positive, finite number`);
+	}
+	return problems;
+}
+
+/**
+ * A motion must be one its feature's solids can perform and stay what every other rule assumes:
+ * a turned solid is axis-aligned only if it lies along the axis it turns about, and a flow shares
+ * its solids out evenly among its headings.
+ */
+function motionProblems(definition: GlyphDefinition): string[] {
+	const problems: string[] = [];
+	const positive = (value: number) => Number.isFinite(value) && value > 0;
+	for (const feature of definition.features ?? []) {
+		const motion = feature.motion;
+		if (!motion) continue;
+		const say = (what: string) => problems.push(`feature "${feature.id}" ${what}`);
+		if (!positive(motion.period)) say('has a motion whose period is not a positive number of seconds');
+		if (motion.kind === 'rotate') {
+			if (feature.solids.some((solid) => solid.shape === 'box' || solid.axis !== motion.axis))
+				say(`rotates about ${motion.axis}, but not all its solids are prisms or cylinders along ${motion.axis}`);
+			if (motion.fold !== undefined && (!Number.isInteger(motion.fold) || motion.fold < 1))
+				say('has a fold that is not a whole number of repeats per turn');
+		} else if (motion.kind === 'flow') {
+			if (motion.along.length === 0 || feature.solids.length % motion.along.length !== 0)
+				say(
+					`flows along ${motion.along.length} headings, which do not share its ${feature.solids.length} solids evenly`,
+				);
+			if (!positive(motion.travel)) say('has a flow that travels no distance');
+		} else if (!(motion.depth > 0 && motion.depth <= 1)) {
+			say('has a pulse whose depth is not between 0 and 1');
+		}
 	}
 	return problems;
 }
@@ -187,6 +219,11 @@ export function validateGlyphs(definitions: readonly GlyphDefinition[]): GlyphDi
 			...duplicateIds(definition).map((message) => ({ code: 'duplicate-id' as const, glyph: definition.id, message })),
 			...statedProblems(definition).map((message) => ({
 				code: 'invalid-dimension' as const,
+				glyph: definition.id,
+				message,
+			})),
+			...motionProblems(definition).map((message) => ({
+				code: 'invalid-motion' as const,
 				glyph: definition.id,
 				message,
 			})),
