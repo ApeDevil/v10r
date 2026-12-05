@@ -3,6 +3,17 @@ import type { RequestHandler } from './$types';
 
 const SITEMAP_URL = 'https://www.v10r.dev/sitemap.xml';
 
+/**
+ * Reader state in an address: what a person narrowed or settled on a page, never a page of its own.
+ * A crawler that follows these walks an address space with no end (docs/stack/ops/cost-safety.md);
+ * the server also refuses to render them for non-interactive clients
+ * (#lib/server/http/crawlable-address.ts). Repeated in every group, because a named group
+ * replaces the `*` group.
+ */
+const READER_STATE_DISALLOWS = ['cond', 'from', 'rel', 'kind', 'maturity', 'group', 'q'].map(
+	(parameter) => `Disallow: /*?*${parameter}=`,
+);
+
 export const GET: RequestHandler = async () => {
 	const vercelEnv = VERCEL_ENV ?? 'development';
 
@@ -17,6 +28,7 @@ export const GET: RequestHandler = async () => {
 			'Allow: /api/experiences/',
 			'Disallow: /api/',
 			'Disallow: /account/',
+			...READER_STATE_DISALLOWS,
 			'',
 			// The Impressum and the Datenschutzerklärung are deliberately NOT disallowed for general crawlers.
 			// It serves `X-Robots-Tag: noindex` — and a crawler that is blocked from
@@ -60,6 +72,7 @@ export const GET: RequestHandler = async () => {
 			'Allow: /api/experiences/',
 			'Disallow: /api/',
 			'Disallow: /account/',
+			...READER_STATE_DISALLOWS,
 			'Disallow: /impressum',
 			'Disallow: /de/impressum',
 			'Disallow: /ru/impressum',

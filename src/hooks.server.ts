@@ -42,6 +42,7 @@ import { startQueryCensus } from '#lib/server/db/query-census.ts';
 import { docsMarkdown } from '#lib/server/docs/markdown.hook.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { MAX_REQUEST_BYTES, payloadTooLargeResponse } from '#lib/server/http/body.ts';
+import { crawlableAddressOnly } from '#lib/server/http/crawlable-address.hook.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { reportServerError } from '#lib/server/http/error-report.ts';
 import { readsGrants } from '#lib/server/http/guards.ts';
@@ -851,6 +852,7 @@ export const handle = sequence(
 	crossSiteFormCheck,
 	bodySizeFloor,
 	stripBaseLocalePrefix,
+	crawlableAddressOnly,
 	docsMarkdown,
 	loadStyle,
 	i18n,

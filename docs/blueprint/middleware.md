@@ -524,6 +524,7 @@ export const handle = sequence(
   securityHeaders,       // client-IP stamp + response security headers
   bodySizeFloor,         // 413 on oversized bodies before anything reads them
   stripBaseLocalePrefix, // 308 /en/* → /*
+  crawlableAddressOnly,  // 302 crawlers off reader-state addresses
   docsMarkdown,          // agent-facing .md layer over /docs
   loadStyle,             // skips /api/ and internal subrequests
   i18n,                  // Paraglide locale + transformPageChunk

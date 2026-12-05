@@ -91,6 +91,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | A Neon branch-operation row | `dbops.operation` | `dbops.run` |
 | An overlay component | `Dialog` | `*Modal.svelte` |
 | Sending a notification | `sendNotification` | `NotificationService.send` |
+| The part of a public page's address a non-interactive client may ask for | `crawlable address` (`CRAWLABLE_QUERY`, `crawlableAddress`, hook `crawlableAddressOnly`) | `canonical URL` (that is the `<link rel="canonical">` tag only) |
 | Crawler hits not yet in Postgres | `bot-hit buffer` (`bufferBotHit` / `flushBotHits`, Redis list) | per-hit `recordBotHit` |
 | The version of a file a plan step was proposed against | `reviewed baseline` (`ProposedTarget`, field `target`) | a live read inside the replay |
 | The durable per-step outcome of an approved plan | `step receipt` (`agent_proposal_step`, `ProposalStepReceipt`) | `executionResult` jsonb |

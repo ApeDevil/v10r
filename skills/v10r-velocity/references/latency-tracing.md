@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** medium — it sits on every request, and the header is client-readable
+**Category:** Velocity Measurement · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — it sits on every request, and the header is client-readable
 
 Every layer records spans into a request-scoped recorder stamped by the outermost handler; `Server-Timing` renders them for callers who already see internals, and `unattributed` reports the wall-clock time no span claimed.
 
@@ -40,7 +40,7 @@ Every layer records spans into a request-scoped recorder stamped by the outermos
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/server/http/request-timing.test.ts` — partially verifies (passed, current) · covers span-cost-capped (partly), unattributed-is-floor (partly), detail-only-insiders (partly), span-names-sanitized (partly) · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
+- unit-test `src/lib/server/http/request-timing.test.ts` — stale · covers span-cost-capped (partly), unattributed-is-floor (partly), detail-only-insiders (partly), span-names-sanitized (partly) · claims: span() returns the work result and records a span, including when the work throws. readServerTimingMetric parses dur values tolerantly, rejects negative or malformed values, and reads back what toServerTimingHeader writes. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/request-timing.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/request-timing.test.ts))
 - unit-test `src/lib/server/security/handle-chain.gate.test.ts` (3 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A source scan of hooks.server.ts asserts requestTiming is first in the sequence() chain and only requestTiming, requestDeadline and queryCensus sit above securityHeaders. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
 
 ## Proof
@@ -49,10 +49,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `span-cost-capped` [partially verified] Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
-- `unattributed-is-floor` [partially verified] `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
-- `detail-only-insiders` [partially verified] Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
-- `span-names-sanitized` [partially verified] Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
+- `span-cost-capped` [not verified] Instrumentation does not materially damage performance — a span is one clock pair and one push, and the span list is capped so instrumenting inside a loop degrades to silence rather than to unbounded memory.
+- `unattributed-is-floor` [not verified] `unattributed` is a FLOOR, not a figure: concurrent spans overlap, so their durations can sum past the wall clock and the value clamps at zero. A zero means 'spans covered it', never 'nothing was missed'.
+- `detail-only-insiders` [not verified] Full span detail is disclosure — it maps internal architecture and hands out a timing oracle — so it goes only to callers who already see internals.
+- `span-names-sanitized` [not verified] Span names are sanitized to header tokens; a raw name would inject a delimiter and corrupt every field after it.
 - `coverage-stated` [not verified] Coverage is stated, not implied: prerendered routes never reach the handler on a CDN-served deployment.
 
 ## Emulation notes

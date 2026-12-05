@@ -1,0 +1,142 @@
+# Cost safety
+
+Hosting must never cost more than the subscription. This page holds the rules that keep it so, the
+incident that produced them, and how to stop a project by hand. It is written to be copied to any
+other project hosted on Vercel.
+
+**Financial predictability comes before availability.** A site that is offline costs nothing. A
+site that stays online through a crawl can cost more per day than the plan does per month.
+
+## What happened (December 2026)
+
+Between 2 and 5 December 2026 the `v10r` project served about 14.6 million function invocations
+and billed about $80 beyond the plan in under four days. Before that it billed nothing beyond it.
+
+| Charge period (UTC, 08:00 to 08:00) | Invocations | Active CPU | Origin transfer | Billed |
+|---|---:|---:|---:|---:|
+| 2 → 3 December | 1.79 M | 19.9 h | 40.9 GB | $15.53 |
+| 3 → 4 December | 6.96 M | 91.6 h | 167.4 GB | $40.37 |
+| 4 → 5 December | 4.98 M | 69.0 h | 126.4 GB | $26.25 |
+| 5 December, 08:00 → 13:13 (paused) | 0.83 M | 12.7 h | 22.2 GB | $5.40 |
+
+Three things had to be true at once:
+
+1. **Every public page was a server render.** Only two pages were static. A request for a docs or
+   ontology page cost one invocation, about 47 ms of CPU and about 24 KB of origin transfer:
+   about $4.60 per million requests, with no ceiling.
+2. **One page offered an address space with no end.** The Explorer (released 2 December, moved to
+   `/ontology/<id>` on 3 December) keeps a reader's settled planner conditions in the address and
+   offered each change as a plain link. `agentic-architecture` has eleven three-state conditions,
+   and their order is part of the address: more addresses than a crawler can finish. A local crawl
+   of that one page found 50,000 distinct addresses after 3,000 fetches and was still growing.
+   Runtime logs show about 78% of the logged requests on that single path.
+3. **Nothing stopped it.** Spend Management was set to pause at $1 on 3 December and did not
+   pause. The firewall had no rule for it, `robots.txt` allowed it, and no part of the application
+   refused it.
+
+Who crawled is not known: user agents, addresses and query strings were not retained (runtime logs
+keep one day and carry none of them; the application's own crawler record was in Upstash, which the
+same crawl pushed over its quota). The traffic came through the crawler lane, from about 1,300
+client addresses, and some of it named OpenAI's and Perplexity's crawlers.
+
+## The rules
+
+### 1. Money
+
+- No paid add-on, plan upgrade or metered feature without the owner's written yes.
+- A spend limit that pauses is set on every team, at a small amount. It is not trusted alone:
+  `scripts/cost/spend-watchdog.ts` runs on a schedule on a machine the owner controls and pauses
+  the team's projects when on-demand spend passes the limit.
+- Anything metered per request that is not needed is off (Observability Plus, Speed Insights,
+  Web Analytics, image optimization).
+
+### 2. Static first
+
+A page that is the same for every visitor is a file, not a function. Classify every route:
+
+| Class | Example | Served by |
+|---|---|---|
+| Static | docs, ontology records, glyphs, Markdown, `robots.txt`, `llms.txt` | a prerendered file, or a function response the CDN caches (`s-maxage`) |
+| Personal | account, desk, admin | a function, behind sign-in |
+| Dynamic by request | search, forms, chat, MCP | a function, with a limit |
+
+A static page may not depend on a cookie, a session, a random value or the query. What differs per
+visitor (theme, style, sign-in state) is applied in the browser.
+
+**State of this repository:** not yet true. The app shell reads the session, picks a random style
+and issues an analytics token on every render, so public pages cannot be cached or prerendered
+without changing the shell. That change is proposed, not made.
+
+### 3. A bounded address space
+
+The number of distinct addresses a non-interactive client can make the server render must be
+finite and small, whatever links it follows.
+
+- A public route answers a crawler only on its **crawlable address**: the path plus the query
+  parameters it lists in `#lib/server/http/crawlable-address.ts`. Anything else is answered with a
+  redirect to that address before any rendering (`crawlableAddressOnly` in the hook chain).
+  A browser keeps the whole address, so a shared link still opens the state it names.
+- A public route that reads the query must list its parameters there; a gate test fails otherwise.
+- A listed parameter has a small closed set of values, or no link varies it.
+- `robots.txt` disallows reader-state parameters, and links that settle reader state carry
+  `rel="nofollow"`. These bind polite crawlers; the redirect binds the rest.
+- `bun run scripts/perf/crawl-cost.ts` measures it: a crawl of a local production build must end.
+
+### 4. Bounded server work
+
+- Every function has a `maxDuration` no longer than its work needs.
+- A request does a bounded amount of work for an anonymous caller: no unbounded loops over
+  caller input, no fan-out to other services per request.
+
+### 5. Services the app depends on
+
+- When a service fails or runs out of quota, the app does less. It does not retry per request.
+- Work that exists only for dashboards (crawler records, counters) is batched per instance and
+  capped per interval, so its cost does not grow with traffic. The bot-hit buffer writes at most
+  one command per instance every 30 seconds (`BOT_HIT_WRITE_INTERVAL_MS`).
+- Free quotas are budgets: a per-request call to a metered free tier is a defect.
+
+### 6. Automated traffic
+
+- Crawlers and AI agents are wanted. They read the crawlable addresses, the Markdown layer,
+  `llms.txt` and the sitemap. They are not blocked as a class.
+- What is refused is unbounded work, not a kind of client.
+- The platform's free bot challenge for non-browser traffic that is not a verified crawler is the
+  first line against header-copying scrapers. Rate limiting billed per request is not used.
+
+### 7. Logging
+
+- A line per request is never logged in production. A failure that can repeat per request is
+  logged once per instance per minute.
+- Nothing is printed at module load in production.
+- Log volume is billed where observability is metered: a flood of errors is a second bill.
+
+### 8. Build and deploy
+
+- Builds run locally; production takes prebuilt output (`vr dp`). No Git-triggered builds.
+- A push to `main` deploys nothing.
+
+### 9. Release check
+
+Before a release that adds a public route, a query parameter or a link that changes the address:
+
+1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it).
+2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
+   start and scope. It must report `exhausted: true` for a crawler user agent.
+3. `.vercel/output/config.json` shows the route where the table above says it belongs.
+
+### 10. Stopping a project by hand
+
+- Dashboard: Project → Settings → Pause Project. API: `POST /v1/projects/<id>/pause?teamId=<team>`.
+  A paused project answers 503 from the CDN and runs no function.
+- While it is paused, set the firewall's Attack Challenge Mode on before unpausing if the cause is
+  not yet removed.
+- Unpausing is a person's decision, made after the cause is fixed and the watchdog is running.
+
+## What this does not guarantee
+
+Vercel Pro has no hard cap. Spend Management is checked periodically and has failed here once;
+the watchdog reacts in minutes, not instantly; a paused project stops costing, an unpaused one can
+still be driven by traffic that looks like browsers. A plan with a hard limit (Vercel Hobby, or a
+host that stops serving at a quota) is the only arrangement in which the bill cannot exceed the
+subscription by construction.
