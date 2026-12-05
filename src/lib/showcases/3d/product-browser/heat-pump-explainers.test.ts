@@ -1,6 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { explainerPose } from '#lib/explainers/explainer-pose.ts';
+import { explainerTexts } from '#lib/explainers/explainer-translation.ts';
 import { EXPLAINER_MODES, explainerProblems } from '#lib/explainers/technology-explainer.ts';
 import { GLYPH_BUDGETS } from '#lib/glyphs/glyph-budget.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
@@ -9,6 +10,7 @@ import { poseOf, resolveGlyph } from '#lib/glyphs/glyph-pose.ts';
 import { validateGlyphs } from '#lib/glyphs/glyph-validation.ts';
 import { paintOrder } from '#lib/glyphs/isometric-projection.ts';
 import { classExplainer, EXPLAINER_GLYPHS, glyphSvgMarkup } from '#lib/server/showcases/product-browser/index.ts';
+import { HEAT_PUMP_EXPLAINER_CATALOGS } from './heat-pump-explainer-catalogs.ts';
 import { HEAT_PUMP_EXPLAINERS } from './heat-pump-explainers.ts';
 import { HEAT_PUMP_GLYPHS } from './heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES } from './heat-pump-taxonomy.ts';
@@ -19,6 +21,11 @@ const gzipBytes = (text: string) => gzipSync(text, { level: 9 }).byteLength;
 
 /** What one explainer may add to a page that asked for it, compressed: its content and its picture's definitions. */
 const EXPLAINER_TRANSFER_BUDGET = { contentBytes: 3072, glyphBytes: 2560, svgBytes: 6144 } as const;
+/**
+ * The content budget in each translated language (agreed 2026-12-05): the same words cost more
+ * in German (longer) and in Russian (two bytes a Cyrillic letter, which gzip does not win back).
+ */
+const TRANSLATED_CONTENT_BYTES: Readonly<Record<string, number>> = { de: 3584, ru: 4352 };
 
 describe('heat pump workings', () => {
 	it('pass glyph validation without a finding, alone and beside the navigation glyphs', () => {
@@ -137,9 +144,12 @@ describe('heat pump explainers', () => {
 		for (const explainer of HEAT_PUMP_EXPLAINERS) {
 			const sent = classExplainer(explainer.subject.replaceAll('/', '.'));
 			if (!sent) throw new Error(`no explainer for ${explainer.subject}`);
-			expect(gzipBytes(JSON.stringify(sent.explainer)), explainer.subject).toBeLessThanOrEqual(
-				EXPLAINER_TRANSFER_BUDGET.contentBytes,
-			);
+			for (const locale of ['en', ...Object.keys(HEAT_PUMP_EXPLAINER_CATALOGS)]) {
+				const said = classExplainer(explainer.subject.replaceAll('/', '.'), locale);
+				expect(gzipBytes(JSON.stringify(said?.explainer)), `${explainer.subject} (${locale})`).toBeLessThanOrEqual(
+					TRANSLATED_CONTENT_BYTES[locale] ?? EXPLAINER_TRANSFER_BUDGET.contentBytes,
+				);
+			}
 			expect(gzipBytes(JSON.stringify(sent.glyphs)), explainer.subject).toBeLessThanOrEqual(
 				EXPLAINER_TRANSFER_BUDGET.glyphBytes,
 			);
@@ -151,6 +161,20 @@ describe('heat pump explainers', () => {
 			expect(gzipBytes(glyphSvgMarkup(still)), explainer.subject).toBeLessThanOrEqual(
 				EXPLAINER_TRANSFER_BUDGET.svgBytes,
 			);
+		}
+	});
+
+	it('are translated whole: each catalog has every text of every explainer and nothing else', () => {
+		const texts = new Set(HEAT_PUMP_EXPLAINERS.flatMap(explainerTexts));
+		for (const [locale, catalog] of Object.entries(HEAT_PUMP_EXPLAINER_CATALOGS)) {
+			expect(
+				Object.keys(catalog).filter((text) => !texts.has(text)),
+				`${locale}: no longer needed`,
+			).toEqual([]);
+			expect(
+				[...texts].filter((text) => !catalog[text]?.trim()),
+				`${locale}: missing`,
+			).toEqual([]);
 		}
 	});
 

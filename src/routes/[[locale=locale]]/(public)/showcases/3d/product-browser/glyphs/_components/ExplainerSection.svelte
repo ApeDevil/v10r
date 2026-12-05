@@ -47,8 +47,10 @@ const qualified = $derived(
 			}
 		: undefined,
 );
-/** Every view a picture with an enclosure has a link for. */
-const modes = EXPLAINER_MODES;
+/** Every view the specimen's picture has: a sectioned one only where it authors sections. */
+const modes = $derived(
+	EXPLAINER_MODES.filter((mode) => mode !== 'sectioned' || (explained?.explainer.picture.sections?.length ?? 0) > 0),
+);
 const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 </script>
 

@@ -1469,8 +1469,67 @@ test.describe('technology explainers', () => {
 			// The picture stays in view while the text scrolls under it.
 			await explainer(page).locator('[data-element-choice]').last().scrollIntoViewIfNeeded();
 			await expect(explainer(page).locator('svg').first()).toBeInViewport();
+			// Pausing and closing stay in reach however far the text has scrolled.
+			await expect(explainer(page).locator('[data-play="toggle"]')).toBeInViewport();
+			await expect(dialog(page).locator('[data-dialog-close]')).toBeInViewport();
+			await dialog(page).locator('[data-dialog-close]').click();
+			await expect(dialog(page)).toHaveCount(0);
 		});
 	}
+
+	for (const render of ['svg', '3d'] as const) {
+		test(`a part picked in the picture is the part the text explains (${render})`, async ({ page }) => {
+			const id = 'heat-pump/air-to-water';
+			// Where the compressor is drawn, found on the SVG picture; the 3D view at rest draws it there too.
+			await openExplained(page, id, id, '&paused=1');
+			await page.getByRole('button', { name: /reject all/i }).click({ timeout: 5_000 }).catch(() => {});
+			const target = await explainer(page).locator('svg path[data-feature="compressor"]').first().boundingBox();
+			if (!target) throw new Error('no compressor drawn');
+			if (render === '3d') {
+				await page.evaluate(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, '3d']);
+				await page.reload();
+				await expect(explainer(page)).toHaveAttribute('data-backend', 'webgl');
+			}
+			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+			await expect(explainer(page)).toHaveAttribute('data-element', 'compressor');
+			await expect(explainer(page)).toHaveAttribute('data-step', 'compression');
+			await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveAttribute('aria-pressed', 'true');
+			await expect(page.getByTestId('explainer-focus')).toContainText('Compressor');
+			// The same part again lets it go; picking from the list is the same pick.
+			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+			await expect(explainer(page)).toHaveAttribute('data-element', '');
+			await explainer(page).locator('[data-element-choice="condenser"]').click();
+			await expect(page.getByTestId('explainer-focus')).toContainText('Condenser');
+		});
+	}
+
+	test('the section shows what a cut through an element shows, and only in the sectioned mode', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		await openExplained(page, id, id, '&paused=1&step=compression');
+		const shown = explainer(page);
+		await expect(shown.locator('svg path[data-feature="compressor-mechanism"]')).toHaveCount(0);
+		await shown.locator('[data-mode-choice="sectioned"]').click();
+		await expect(shown).toHaveAttribute('data-mode', 'sectioned');
+		await expect(page).toHaveURL(/mode=sectioned/);
+		expect(await shown.locator('svg path[data-feature="compressor-mechanism"]').count()).toBeGreaterThan(0);
+		expect(await shown.locator('svg path[data-feature="condenser-channels"]').count()).toBeGreaterThan(0);
+		await expect(shown.locator('svg path[data-feature="compressor"]')).toHaveCount(0);
+		// What the refrigerant does in the step is said beside the picture, and the colours are named as a convention.
+		await expect(page.getByTestId('explainer-medium')).toContainText('low pressure');
+		await expect(page.getByTestId('explainer-medium')).toContainText('high pressure');
+		await expect(shown.locator('[data-basis="simplification"]').first()).toBeVisible();
+	});
+
+	test('a German reader gets the explanation in German, from the same definition', async ({ page }) => {
+		await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, 'svg']);
+		await page.goto(`/de${BASE}/heat-pump?explain=heat-pump&paused=1&step=compression`);
+		await expect(explainer(page)).toHaveAttribute('data-subject', 'heat-pump');
+		await expect(page.getByTestId('explainer-summary')).toContainText('Wärme');
+		await expect(page.getByTestId('explainer-step')).toContainText('Verdichter');
+		await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveText('Verdichter');
+		// References are cited as published.
+		await expect(explainer(page).getByRole('link', { name: 'How does a heat pump work?' })).toBeVisible();
+	});
 
 	test('the consent banner can be answered above an open explanation', async ({ page }) => {
 		await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, 'svg']);

@@ -4185,7 +4185,7 @@
 	"showcase_3d_product_browser_keys_hint": "Стрелки переключают глифы, Enter открывает, Escape возвращает назад.",
 	"showcase_3d_product_browser_explain_open": "Объяснить: {label}",
 	"showcase_3d_product_browser_explain_loading": "Объяснение загружается…",
-	"showcase_3d_product_browser_explain_english_only": "Текст объяснения доступен только на английском.",
+	"showcase_3d_product_browser_explain_translated": "Переведено с английского. Названия классов продуктов и источники приведены в оригинале.",
 	"showcase_3d_product_browser_explain_mode_label": "Вид",
 	"showcase_3d_product_browser_explain_mode_assembled": "Закрытый",
 	"showcase_3d_product_browser_explain_mode_revealed": "Прозрачный",

@@ -8,10 +8,10 @@ import { readUrlState } from '#lib/state/url-state.ts';
 // bytes a glyph, and the page's script holds only the kernel that draws whatever arrives.
 // The Technology explainers section lists every explainer, and shows the one the address asks for
 // (`?explain=<class>`); like the browser, it sends that explainer's content only then.
-export const load = ({ url }) => ({
+export const load = ({ url, locals }) => ({
 	glyphs: HEAT_PUMP_GLYPHS,
 	classes: HEAT_PUMP_CLASSES,
 	specimens: glyphSpecimens(HEAT_PUMP_GLYPHS, HEAT_PUMP_CLASSES),
 	explainers: explainerSpecimens(),
-	explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain),
+	explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain, locals.locale),
 });

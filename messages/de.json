@@ -4185,7 +4185,7 @@
 	"showcase_3d_product_browser_keys_hint": "Pfeiltasten wechseln zwischen Glyphen, Enter öffnet eine, Escape geht zurück.",
 	"showcase_3d_product_browser_explain_open": "{label} erklären",
 	"showcase_3d_product_browser_explain_loading": "Erklärung wird geladen…",
-	"showcase_3d_product_browser_explain_english_only": "Der Erklärungstext ist nur auf Englisch verfügbar.",
+	"showcase_3d_product_browser_explain_translated": "Aus der englischen Erklärung übersetzt. Namen der Produktklassen und Quellen bleiben wie veröffentlicht.",
 	"showcase_3d_product_browser_explain_mode_label": "Ansicht",
 	"showcase_3d_product_browser_explain_mode_assembled": "Geschlossen",
 	"showcase_3d_product_browser_explain_mode_revealed": "Durchsichtig",

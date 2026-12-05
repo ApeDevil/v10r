@@ -20,9 +20,10 @@ const library = glyphLibrary(HEAT_PUMP_GLYPHS);
  * experimental round this session renders under, for the page's exposure (E6).
  *
  * An explanation travels only when the address asks for one (`?explain=<class>`): an ordinary
- * visit carries nothing of any explainer, neither its text nor its picture.
+ * visit carries nothing of any explainer, neither its text nor its picture. It comes in the
+ * reader's language where the explainers have a catalog for it.
  */
-export const load = ({ params, url, cookies }) => {
+export const load = ({ params, url, cookies, locals }) => {
 	const classId = params.class.replace(/\/$/, '');
 	const view = classView(HEAT_PUMP_CLASSES, classId);
 	if (!view) error(404, 'No such product class');
@@ -35,6 +36,6 @@ export const load = ({ params, url, cookies }) => {
 			library,
 			classes.map((productClass) => productClass.glyph),
 		),
-		explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain),
+		explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain, locals.locale),
 	};
 };

@@ -385,6 +385,9 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 		</p>
 	{/if}
 	<p class="summary" data-testid="explainer-summary">{explainer.summary}</p>
+	{#if getLocale() !== 'en'}
+		<p class="aside">{m.showcase_3d_product_browser_explain_translated()}</p>
+	{/if}
 
 	<div class="layout">
 		<div class="visual">

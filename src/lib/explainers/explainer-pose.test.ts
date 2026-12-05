@@ -19,6 +19,11 @@ const library = glyphLibrary([
 				motion: { kind: 'flow', along: ['+x'], travel: 0.05, period: 2 },
 			}),
 			feature('pipe', 'pipe', [box('run', [0.1, 0.05, 0.05], [0.35, 0, 0], 'heating-flow')]),
+			// The pump's section: its back half and what a cut shows, authored inside the pump.
+			feature('pump-section', 'pump, cut through', [
+				{ ...box('back', [0.1, 0.1, 0.05], [-0.1, 0, -0.025], 'trim'), inside: 'pump' },
+				{ ...box('impeller', [0.04, 0.04, 0.04], [-0.1, 0, 0.025], 'casing'), inside: 'pump' },
+			]),
 		],
 	},
 ]);
@@ -27,9 +32,9 @@ const explainer: TechnologyExplainer = {
 	subject: 'machine',
 	title: 'Machine',
 	summary: 'A machine.',
-	picture: { glyph: 'machine', enclosure: ['housing'] },
+	picture: { glyph: 'machine', enclosure: ['housing'], sections: ['pump'] },
 	elements: [
-		{ id: 'pump', label: 'Pump', description: 'Pumps.', features: ['pump'], apart: [0, 0.2, 0] },
+		{ id: 'pump', label: 'Pump', description: 'Pumps.', features: ['pump', 'pump-section'], apart: [0, 0.2, 0] },
 		{ id: 'valve', label: 'Valve', description: 'Throttles.', features: ['valve'] },
 		{ id: 'housing', label: 'Housing', description: 'Encloses.', features: ['housing'] },
 	],
@@ -52,6 +57,20 @@ describe('explainerPose', () => {
 		expect(presenceOf(closed, 'pump/body')).toBe(0);
 		expect(presenceOf(closed, 'stream/mark')).toBe(0);
 		expect(presenceOf(closed, 'pipe/run')).toBe(1);
+	});
+
+	it('shows an authored section only in the sectioned mode, and in place of what it cuts through', () => {
+		for (const mode of ['assembled', 'revealed', 'exploded'] as const) {
+			const shown = explainerPose(explainer, pose, { mode, ...still });
+			expect(presenceOf(shown, 'pump-section/impeller'), mode).toBe(0);
+			expect(presenceOf(shown, 'pump-section/back'), mode).toBe(0);
+		}
+		const cut = explainerPose(explainer, pose, { mode: 'sectioned', ...still });
+		expect(presenceOf(cut, 'pump/body')).toBe(0);
+		expect(presenceOf(cut, 'pump-section/impeller')).toBe(1);
+		expect(presenceOf(cut, 'pump-section/back')).toBe(1);
+		expect(presenceOf(cut, 'housing/shell')).toBe(ENCLOSURE_SHARE);
+		expect(presenceOf(cut, 'valve/body')).toBe(1);
 	});
 
 	it('revealed, makes the enclosure see-through and leaves the workings whole', () => {

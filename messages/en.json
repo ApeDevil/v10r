@@ -4185,7 +4185,7 @@
 	"showcase_3d_product_browser_keys_hint": "Arrow keys move between glyphs, Enter opens one, Escape goes back.",
 	"showcase_3d_product_browser_explain_open": "Explain {label}",
 	"showcase_3d_product_browser_explain_loading": "Loading the explanation…",
-	"showcase_3d_product_browser_explain_english_only": "The explanation text is available in English only.",
+	"showcase_3d_product_browser_explain_translated": "Translated from the English explanation. Product class names and references are kept as published.",
 	"showcase_3d_product_browser_explain_mode_label": "View",
 	"showcase_3d_product_browser_explain_mode_assembled": "Closed",
 	"showcase_3d_product_browser_explain_mode_revealed": "See-through",
