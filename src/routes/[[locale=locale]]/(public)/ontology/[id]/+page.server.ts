@@ -1,10 +1,15 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
+import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
+import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
 import { anatomyPage } from '#lib/server/patterns/atlas/anatomy-view.ts';
-import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/server/patterns/atlas/atlas-view.ts';
 import { pageApplications } from '#lib/server/workflows/index.ts';
 
-export const load = ({ params, url, cookies, request }) => {
+export const load = async ({ params, url, cookies, request, locals }) => {
+	const admission = await admitRender(url, Boolean(locals.user));
+	if (admission === 'file') redirect(307, url.pathname);
+	if (admission === 'refuse') error(503, RENDER_REFUSED);
+
 	const compact =
 		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
 	const page = anatomyPage(

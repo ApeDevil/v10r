@@ -17,6 +17,9 @@ export type AtlasPerspective = (typeof ATLAS_PERSPECTIVES)[number];
 export const STAGE_PERSPECTIVES = ['strata', 'wheel', 'plate', 'constellation'] as const;
 export type StagePerspective = (typeof STAGE_PERSPECTIVES)[number];
 
+/** Where the reader's own choice of stage perspective is kept, per device. */
+export const ATLAS_PERSPECTIVE_COOKIE = 'atlas-perspective';
+
 export function isStagePerspective(value: string): value is StagePerspective {
 	return (STAGE_PERSPECTIVES as readonly string[]).includes(value);
 }

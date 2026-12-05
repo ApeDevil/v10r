@@ -71,7 +71,11 @@ in `#lib/server/http/static-delivery.ts`:
 - `DYNAMIC_PUBLIC_ROUTES`: pages that cannot be a file (a form, live data, a search), each with
   its reason.
 - `REQUEST_STATE`: pages that are a file at their bare address and are rendered when the request
-  carries the listed query parameter or cookie.
+  carries the listed query parameter or cookie. Parameters under `browserQuery` are read by the
+  page itself and the file answers them: a record's page (`/ontology/<id>`) holds all five Explorer
+  readings and opens the one `view` names. What is still rendered spends the render budget
+  (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
+  process); past it the request is redirected to the page's file.
 - `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
   are rendered, whatever the page.
 

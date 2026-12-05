@@ -97,8 +97,13 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 
 /** What a request can carry that the file of a page cannot answer. */
 export interface RequestState {
-	/** Query parameters the page's load reads. */
+	/** Query parameters only the server can answer: a request that carries one is rendered. */
 	query: readonly string[];
+	/**
+	 * Query parameters the page reads itself, in the browser: the file answers a request that
+	 * carries them. What they select must already be in the file.
+	 */
+	browserQuery?: readonly string[];
 	/** Cookies the page's load reads. */
 	cookies?: readonly string[];
 	/** The load lays the page out differently for a phone. */
@@ -107,7 +112,8 @@ export interface RequestState {
 
 /**
  * Statically delivered routes whose load also reads the request. The file is the page at its bare
- * address for a wide screen with nothing remembered; a request carrying any of this is rendered.
+ * address for a wide screen with nothing remembered; a request carrying any of this is rendered,
+ * except what `browserQuery` names.
  * Keyed like `CRAWLABLE_QUERY`, by route id.
  */
 export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
@@ -116,10 +122,12 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 		cookies: ['atlas-perspective'],
 		compactScreen: true,
 	},
+	// The file holds all five Explorer readings; the reading, the stage to go back to and the
+	// finder's narrowing are read from the address in the browser
+	// (#lib/ontology/anatomy-reader-state.ts). A settled condition changes what the planner computes.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`]: {
-		query: ['view', 'cond', 'from', 'rel', 'q', 'kind', 'maturity', 'group'],
-		cookies: ['atlas-perspective'],
-		compactScreen: true,
+		query: ['cond'],
+		browserQuery: ['view', 'from', 'rel', 'q', 'kind', 'maturity', 'group'],
 	},
 	[`${PUBLIC_ROUTE_PREFIX}/docs/pattern-library/explorer`]: {
 		query: ['id', 'view', 'cond', 'q', 'kind', 'maturity', 'group'],

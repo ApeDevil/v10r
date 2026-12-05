@@ -88,6 +88,13 @@ describe('static delivery gate', () => {
 		expect(unanswered, 'a file cannot read a query: declare these in REQUEST_STATE').toEqual([]);
 	});
 
+	it('a route rendered for request state spends the render budget', () => {
+		const unbounded = Object.keys(REQUEST_STATE).filter(
+			(id) => !/\bawait admitRender\(/.test(readFileSync(join(ROUTES, id.slice(1), '+page.server.ts'), 'utf8')),
+		);
+		expect(unbounded, 'call admitRender (http/render-budget.ts) at the top of these loads').toEqual([]);
+	});
+
 	it('request state names its parameters: a whole-query route cannot be a file', () => {
 		for (const [id, state] of Object.entries(REQUEST_STATE)) {
 			expect(existsSync(join(ROUTES, id.slice(1))), id).toBe(true);
@@ -95,7 +102,10 @@ describe('static delivery gate', () => {
 			const crawlable = CRAWLABLE_QUERY[id];
 			expect(crawlable, id).not.toBe(WHOLE_QUERY);
 			// What a crawler may ask for is part of what the load reads.
-			for (const parameter of crawlable ?? []) expect(state.query, id).toContain(parameter);
+			for (const parameter of crawlable ?? [])
+				expect([...state.query, ...(state.browserQuery ?? [])], id).toContain(parameter);
+			// One parameter has one reader.
+			for (const parameter of state.browserQuery ?? []) expect(state.query, id).not.toContain(parameter);
 		}
 	});
 });

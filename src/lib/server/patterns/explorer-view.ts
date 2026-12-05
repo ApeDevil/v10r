@@ -59,6 +59,8 @@ export function explorerView(
 	registry: Registry = REGISTRY,
 	/** The site's page declarations (workflow tutorials), supplied by the adapter. */
 	appliedBy?: ExploreOptions['appliedBy'],
+	/** The readings computed for the selection; by default the one the address asks for. */
+	read?: readonly ExplorerPerspective[],
 ): ExplorerView {
 	const perspective = oneOf(params.get('view'), EXPLORER_PERSPECTIVES, 'composition');
 	const overview = explorePatterns(registry, {}, { catalog: true });
@@ -99,7 +101,7 @@ export function explorerView(
 			{ id },
 			{
 				conditions: new Map(conditions.map((entry) => [entry.id, entry.state])),
-				perspectives: [perspective],
+				perspectives: read ? [...read] : [perspective],
 				appliedBy,
 			},
 		);

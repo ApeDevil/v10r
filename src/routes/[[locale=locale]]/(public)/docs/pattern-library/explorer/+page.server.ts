@@ -1,6 +1,7 @@
-import { redirect } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
 
 /**
@@ -9,7 +10,11 @@ import { requestQuery } from '#lib/server/http/request-query.ts';
  * Anatomy with the same Explorer perspective and conditions; without one, the Atlas opens with the
  * same search and filters.
  */
-export const load = ({ url }) => {
+export const load = async ({ url, locals }) => {
+	const admission = await admitRender(url, Boolean(locals.user));
+	if (admission === 'file') redirect(307, url.pathname);
+	if (admission === 'refuse') error(503, RENDER_REFUSED);
+
 	const params = requestQuery(url);
 	const narrowing = {
 		q: params.get('q'),

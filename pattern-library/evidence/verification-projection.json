@@ -11,7 +11,7 @@
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 6,
+			"stale": 7,
 			"unscoped": 14,
 			"unverified-showcase": 177
 		},
@@ -2851,6 +2851,11 @@
 			],
 			"health": [
 				{
+					"evidence": "pattern-index/explorer-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "pattern-index/atlas-browser",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
@@ -2906,15 +2911,12 @@
 				{
 					"evidence": "pattern-index/explorer-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{

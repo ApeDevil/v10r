@@ -99,6 +99,11 @@ describe('staticDeliveryRoutes', () => {
 
 	it('sends request state to the function, and only on the routes that declare it', () => {
 		expect(request('/ontology/toasts?cond=a.b').target).toBe(`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`);
+		// A record's page holds every reading: the browser opens the one the address asks for.
+		expect(request('/ontology/toasts?view=evidence&from=wheel&q=cache').answeredBy).toBe('file');
+		expect(request('/ontology/toasts/__data.json?view=evidence').answeredBy).toBe('file');
+		expect(request('/ontology/toasts', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
+		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('function');
 		expect(request('/ontology?perspective=wheel').answeredBy).toBe('function');
 		expect(request('/ontology', { cookie: 'atlas-perspective=wheel' }).answeredBy).toBe('function');
 		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('function');
