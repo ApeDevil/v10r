@@ -28,7 +28,9 @@ export const load = async ({ url, cookies, request, locals }) => {
 		);
 
 	// The reader's own choice of stage perspective is remembered per device, like the sidebar width.
-	if (view.chosen && isStagePerspective(view.perspective) && view.perspective !== remembered)
+	// Written again when unchanged: a cookie from before records became files is hidden from the
+	// page's script, and choosing the perspective once more is what makes it readable.
+	if (view.chosen && isStagePerspective(view.perspective))
 		cookies.set(ATLAS_PERSPECTIVE_COOKIE, view.perspective, {
 			path: '/',
 			maxAge: ONE_YEAR,
