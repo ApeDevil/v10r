@@ -25,9 +25,25 @@ describe('experimental rounds', () => {
 	});
 
 	it('an unpinned page renders the default; switched off, R0 whatever is pinned', () => {
-		expect(experimentSetting(undefined, true)).toEqual({ round: DEFAULT_ROUND, pinned: false, surface: true });
-		expect(experimentSetting('r1', true)).toEqual({ round: 'r1', pinned: true, surface: true });
-		expect(experimentSetting('bogus', true).pinned).toBe(false);
-		expect(experimentSetting('r4', false)).toEqual({ round: 'r0', pinned: false, surface: false });
+		expect(experimentSetting({}, true)).toEqual({ round: DEFAULT_ROUND, pinned: false, surface: true });
+		expect(experimentSetting({ session: 'r1' }, true)).toEqual({
+			round: 'r1',
+			pinned: true,
+			pinnedBy: 'session',
+			surface: true,
+		});
+		expect(experimentSetting({ session: 'bogus' }, true).pinned).toBe(false);
+		expect(experimentSetting({ session: 'r4' }, false)).toEqual({ round: 'r0', pinned: false, surface: false });
+	});
+
+	it('an address pin wins over the session, so an agent without the cookie gets the intended round', () => {
+		expect(experimentSetting({ address: 'R2', session: 'r4' }, true)).toEqual({
+			round: 'r2',
+			pinned: true,
+			pinnedBy: 'address',
+			surface: true,
+		});
+		expect(experimentSetting({ address: 'r9', session: 'r1' }, true).round).toBe('r1');
+		expect(experimentSetting({ address: 'r2' }, false).round).toBe('r0');
 	});
 });

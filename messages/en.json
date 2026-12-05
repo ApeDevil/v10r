@@ -4168,6 +4168,8 @@
 	"showcase_3d_product_browser_tab": "Product browser",
 	"showcase_3d_product_browser_title": "3D Product Browser",
 	"showcase_3d_product_browser_description": "Select a glyph to unfold it into its kinds. Every glyph is drawn from one definition, as SVG and, where the device supports it, in 3D.",
+	"showcase_3d_product_browser_picture_link": "Picture (PNG)",
+	"showcase_3d_product_browser_text_link": "Text and pictures (Markdown)",
 	"showcase_3d_product_browser_breadcrumb": "Product browser",
 	"showcase_3d_product_browser_classes_label": "Product classes",
 	"showcase_3d_product_browser_trail_label": "Where you are",

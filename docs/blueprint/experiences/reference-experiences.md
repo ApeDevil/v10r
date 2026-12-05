@@ -57,6 +57,9 @@ lenient address with issues rather than silently showing a fallback.
 A round decides which exposures the pages offer. It is pinned per browser session by an
 `HttpOnly`, `SameSite=Lax` session cookie (`v10r_experience_round`) from the lab, read on the
 server so the first HTML already matches, and shown on every experience page while pinned. An
+agent that keeps no cookies pins a round by address instead: `?round=r0`…`r5` on any experience
+page wins over the cookie for that request only, stays out of the canonical URL, and its clear
+link drops the parameter (Phase III, [connectionless product browser](./connectionless-product-browser.md)). An
 unpinned page renders R4. The round is a presentation switch, never a grant: the MCP endpoint
 and the JSON and picture routes stay public whatever is pinned (they are what R2 tests the
 *discovery* of).

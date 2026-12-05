@@ -1,0 +1,26 @@
+# Indoor Unit (under Heat Pump › Air-to-Water › Indoor Monobloc): heat pump class
+
+Part of the Velociraptor (v10r) 3D Product Browser, which shows an illustrative heat pump hierarchy as functional glyphs: small technical pictures of what each class is. [Open this view interactively](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit).
+
+![Heat pump class Indoor Unit (under Heat Pump › Air-to-Water › Indoor Monobloc), drawn as a v10r functional glyph](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit.png)
+
+Place in the hierarchy: Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit
+
+What its glyph shows: An indoor unit that holds the whole refrigerant circuit: air reaches it through two ducts.
+
+Depiction provisional: Read as the monobloc itself, with its air ducts.
+
+Indoor Unit has no kinds below it in this hierarchy.
+
+## Navigate
+
+- Up: [Heat Pump › Air-to-Water › Indoor Monobloc](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc.md)
+- Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
+- This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit
+- This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fair-to-water%2Findoor-monobloc%2Findoor-unit
+
+## About these pictures
+
+The PNG pictures are original renderings of the v10r glyph definitions (the same geometry and colours as the website), not illustrations of a particular product. An assistant may show them inline as Markdown images and link this page as their source.
+
+_The hierarchy is illustrative, transcribed from one reference, incomplete on purpose (no kinds were invented) and not an industry classification. A provisional or unresolved depiction says what is assumed._

@@ -79,6 +79,7 @@
 		"mcp:bundle:build": "bun run scripts/mcp/build-stdio-bundle.ts",
 		"mcp:bundle:check": "bun run scripts/mcp/build-stdio-bundle.ts --check",
 		"mcp:apps:build": "bun run scripts/mcp/build-app-views.ts",
+		"experiences:publication:build": "bun run scripts/experiences/build-product-browser-publication.ts",
 		"mcp:apps:check": "bun run scripts/mcp/build-app-views.ts --check",
 		"mcp:bench": "bun run scripts/mcp/retrieval-bench.ts",
 		"patterns:bench": "bun run scripts/patterns/composition-bench.ts",

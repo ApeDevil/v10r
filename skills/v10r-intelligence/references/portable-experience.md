@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** low — public, read-only, bundled data; local per-instance limits and an off switch
+**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 0/6 invariants verified, 4 partial · **Risk:** low — public, read-only, bundled data; local per-instance limits and an off switch
 
 One interactive experience (a picture, a form, a calculator, a 3D browser) declared once as a contract (state schema, actions with input schemas, snapshot, description, address codec) and offered through several exposures that all run that contract: the website page, WebMCP site tools, an open read-only MCP server with an MCP Apps View, and plain state-JSON and picture links. The state travels as the page's own URL, so a handoff between a person, a browser agent and an AI host is stateless and reproducible.
 
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/experiences/parameter-experience.test.ts` — partially verifies (passed, current) · covers one-contract-validation (partly) · claims: Five parameter experiences derive their state schema, actions, addressing and description from field declarations; a form shows its result only once submitted and an edit reopens it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/experiences/parameter-experience.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/experiences/parameter-experience.test.ts))
 - unit-test `src/lib/server/mcp/experiences/tools.test.ts` — partially verifies (passed, current) · covers untrusted-input-controlled (partly), stateless-exposures (partly) · claims: The experiences MCP shares no tool and no ui:// resource with the Pattern MCP or MCP 3D, and every tool is annotated read-only and closed-world. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/experiences/tools.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/experiences/tools.test.ts))
 - unit-test `src/routes/api/experiences/experience-reads.test.ts` — supports claims only (passed, current; covers no invariant) · claims: State and picture routes answer an unknown experience, an unknown class and an over-long query with controlled 404/400/414 responses, pictures carry a deny-all CSP, the round switch never redirects off the site, and EXPERIENCES_SURFACE=off withdraws them. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/experiences/experience-reads.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/experiences/experience-reads.test.ts))
-- browser-test `tests/browser/reference-experiences.spec.ts` — partially verifies (passed, current) · covers mechanisms-isolated (partly), fallback-same-picture (partly), one-contract-validation (partly) · claims: Chromium's declarative WebMCP derives a tool from the E2 form, the agent fills it, the person submits, and the page answers through respondWith with the contract's snapshot. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/reference-experiences.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/reference-experiences.spec.ts))
+- browser-test `tests/browser/reference-experiences.spec.ts` — stale · covers mechanisms-isolated (partly), fallback-same-picture (partly), one-contract-validation (partly) · claims: Chromium's declarative WebMCP derives a tool from the E2 form, the agent fills it, the person submits, and the page answers through respondWith with the contract's snapshot. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/reference-experiences.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/reference-experiences.spec.ts))
 
 ## Invariants
 
@@ -54,8 +54,8 @@ _What each check covers and its current result (generated ledger; proven = every
 - `one-contract-validation` [partially verified] Every exposure changes the state only through the contract's own actions, so a value one exposure refuses is refused by all of them, with the same issues.
 - `untrusted-input-controlled` [partially verified] An address, state or argument from outside is read without trust: too long, badly encoded, unknown, ambiguous or conflicting input is refused or falls back with a named issue, never an exception and never a guess between two readings.
 - `stateless-exposures` [partially verified] No exposure stores state; whatever a session holds travels in each call, so two sessions cannot see each other.
-- `mechanisms-isolated` [partially verified] Which exposures a page offers is decided by one explicit, visible configuration, so testing one mechanism is never silently influenced by another.
-- `fallback-same-picture` [partially verified] A rendering path that may be unavailable has a fallback that draws the same computed picture, and the path actually taken is reported, never assumed.
+- `mechanisms-isolated` [not verified] Which exposures a page offers is decided by one explicit, visible configuration, so testing one mechanism is never silently influenced by another.
+- `fallback-same-picture` [not verified] A rendering path that may be unavailable has a fallback that draws the same computed picture, and the path actually taken is reported, never assumed.
 
 ## Emulation notes
 

@@ -1,4 +1,5 @@
 import type { DocEntry, DocsManifest } from '#lib/docs/types.ts';
+import { PUBLICATION_INDEX_PATH, publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
 import { markdownHrefFor, ROOT_DOCS } from './markdown-urls';
 
 /**
@@ -86,6 +87,18 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		'',
 		...groupedSection(origin, 'Blueprint', manifest.blueprint, (e) => e.group ?? 'general'),
 		...groupedSection(origin, 'Stack', manifest.stack, (e) => e.layer ?? 'other'),
+		'## Heat pump product browser',
+		'',
+		'An illustrative heat pump hierarchy drawn as functional glyphs. Every class has a Markdown page with its PNG pictures (show them inline as images), its kinds and a link for each step.',
+		'',
+		linkLine(
+			origin,
+			publicationPaths('').markdown,
+			'Heat pump product classes',
+			'the entry: the top classes and their glyphs',
+		),
+		linkLine(origin, PUBLICATION_INDEX_PATH, 'Index of every class', 'the whole hierarchy with each glyph picture'),
+		'',
 		'## Optional',
 		'',
 		`- [Blog](${origin}/blog): Long-form notes on the patterns above.`,

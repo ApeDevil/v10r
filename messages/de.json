@@ -4168,6 +4168,8 @@
 	"showcase_3d_product_browser_tab": "Produkt-Browser",
 	"showcase_3d_product_browser_title": "3D-Produktbrowser",
 	"showcase_3d_product_browser_description": "Wähle eine Glyphe, um sie in ihre Arten aufzufalten. Jede Glyphe entsteht aus einer Definition: als SVG und, wo das Gerät es unterstützt, in 3D.",
+	"showcase_3d_product_browser_picture_link": "Bild (PNG)",
+	"showcase_3d_product_browser_text_link": "Text und Bilder (Markdown)",
 	"showcase_3d_product_browser_breadcrumb": "Produktbrowser",
 	"showcase_3d_product_browser_classes_label": "Produktklassen",
 	"showcase_3d_product_browser_trail_label": "Aktuelle Position",
