@@ -1,0 +1,1295 @@
+{
+	"format": "v10r.experience-package/1",
+	"experience": {
+		"id": "product-browser",
+		"version": 1,
+		"title": "3D Product Browser — heat pumps",
+		"summary": "Navigate an illustrative heat-pump product hierarchy through functional glyphs: each class is a small 3D picture of what it is, and selecting one unfolds it into its kinds.",
+		"caveat": "The hierarchy is illustrative, transcribed from one reference, incomplete on purpose (no kinds were invented) and not an industry classification. A provisional or unresolved depiction says what is assumed.",
+		"publisher": "Velociraptor (v10r), https://www.v10r.dev",
+		"website": "https://www.v10r.dev/showcases/3d/product-browser"
+	},
+	"howToUse": [
+		"This file is complete: every class, its glyph pictures and every move are here; no other request is needed to build a browser.",
+		"State = one class id (or \"\" for the entry). Moves: open a child (unfold), up (parent), any trail step. Same moves as the actions below and the website links.",
+		"Show the original pictures: the glyph plate (one image, crop by plateRegion) or each class glyphPicture, or a stage picture with its regions as click targets. Do not draw substitutes.",
+		"Interactive 3D: load models.url (glTF 2.0 binary); each glyph is the node named by the class \"glyph\"; materials are unlit, vertex colours are final.",
+		"Continue on the website: open the class \"page\" address; it shows the same state."
+	],
+	"actions": [
+		{
+			"name": "view",
+			"description": "Read what is on show now: the current class, its place in the hierarchy and the kinds it unfolds into.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			},
+			"readOnly": true
+		},
+		{
+			"name": "open",
+			"description": "Select a product class. A class with kinds unfolds into them; a class without kinds is shown on its own. Use find first when only a name is known.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"classId": {
+						"type": "string",
+						"maxLength": 160,
+						"description": "A class id: the path from the root, kebab-case segments joined by \"/\", e.g. \"heat-pump/air-to-water/split\". Empty for the entry."
+					}
+				},
+				"required": [
+					"classId"
+				],
+				"additionalProperties": false
+			},
+			"readOnly": false
+		},
+		{
+			"name": "up",
+			"description": "Step one level up the hierarchy: collapse the current class back into its parent.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {},
+				"additionalProperties": false
+			},
+			"readOnly": false
+		},
+		{
+			"name": "find",
+			"description": "Look up product classes by name, e.g. \"split outdoor unit\" or \"brine\". Returns ids to open; changes nothing.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"query": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					}
+				},
+				"required": [
+					"query"
+				],
+				"additionalProperties": false
+			},
+			"readOnly": true
+		}
+	],
+	"addresses": {
+		"page": "https://www.v10r.dev/showcases/3d/product-browser/{classId}",
+		"markdown": "https://www.v10r.dev/showcases/3d/product-browser/{classId}.md",
+		"stateJson": "https://www.v10r.dev/api/experiences/product-browser/state?class={classId}",
+		"document": "https://www.v10r.dev/showcases/3d/product-browser/experience.html#{classId}",
+		"index": "https://www.v10r.dev/showcases/3d/product-browser/classes.md"
+	},
+	"presentation": {
+		"levels": [
+			{
+				"level": "P0",
+				"what": "semantic product information",
+				"resource": "this file",
+				"requests": 1
+			},
+			{
+				"level": "P1",
+				"what": "original static glyph images",
+				"resource": "classes[].glyphPicture",
+				"requests": "one per glyph"
+			},
+			{
+				"level": "P2",
+				"what": "original composite images",
+				"resource": "plate, classes[].stagePicture",
+				"requests": 1
+			},
+			{
+				"level": "P3",
+				"what": "interactive image-based browser",
+				"resource": "stagePicture.regions or plate + plateRegion",
+				"requests": "one per level, or 1 with the plate"
+			},
+			{
+				"level": "P4",
+				"what": "interactive original SVG",
+				"resource": "plateSvg (a link per glyph) or document",
+				"requests": 1
+			},
+			{
+				"level": "P5",
+				"what": "interactive canonical 3D geometry",
+				"resource": "models (glTF) or document (embedded, with scripts)",
+				"requests": 1
+			},
+			{
+				"level": "P6",
+				"what": "the original application",
+				"resource": "website",
+				"requests": "the website"
+			}
+		],
+		"interface": {
+			"view": "one class at a time: its glyph large, its kinds below as selectable glyph cards, the trail of ancestors above",
+			"select": "activating a kind card = action open(classId) = website link to that class",
+			"back": "up = the parent; each trail step opens that ancestor",
+			"leaf": "a class without kinds shows its glyph alone, with its depiction note when not settled",
+			"continue": "a link to classes[].page keeps the selected class on the website",
+			"inspect": "3D turn of the current glyph from the models, when the host runs WebGL"
+		}
+	},
+	"rendering": {
+		"standard": "Functional Glyph Visual Standard v1.0",
+		"projection": "isometric; the 3D models are seen from (+x, +y, +z) by default, y up",
+		"theme": "light; context tones (ground, wall, floor, groundwater) in their day colours"
+	},
+	"plate": {
+		"url": "https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.png",
+		"width": 1200,
+		"height": 1184,
+		"alt": "Every heat pump class as its v10r functional glyph",
+		"svg": "https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.svg"
+	},
+	"models": {
+		"url": "https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb",
+		"format": "model/gltf-binary",
+		"nodes": [
+			{
+				"glyph": "heat-pump",
+				"triangles": 224
+			},
+			{
+				"glyph": "air-source",
+				"triangles": 456
+			},
+			{
+				"glyph": "outdoor-monobloc",
+				"triangles": 804
+			},
+			{
+				"glyph": "monobloc-with-indoor-unit",
+				"triangles": 1176
+			},
+			{
+				"glyph": "monobloc-outdoor-unit",
+				"triangles": 504
+			},
+			{
+				"glyph": "hydraulic-indoor-unit",
+				"triangles": 516
+			},
+			{
+				"glyph": "appliance-interface",
+				"triangles": 64
+			},
+			{
+				"glyph": "split-system",
+				"triangles": 832
+			},
+			{
+				"glyph": "split-indoor-unit",
+				"triangles": 416
+			},
+			{
+				"glyph": "split-outdoor-unit",
+				"triangles": 356
+			},
+			{
+				"glyph": "indoor-monobloc",
+				"triangles": 408
+			},
+			{
+				"glyph": "indoor-monobloc-unit",
+				"triangles": 324
+			},
+			{
+				"glyph": "indoor-installation",
+				"triangles": 260
+			},
+			{
+				"glyph": "ground-source",
+				"triangles": 752
+			},
+			{
+				"glyph": "groundwater-source",
+				"triangles": 768
+			},
+			{
+				"glyph": "flexible-source",
+				"triangles": 368
+			}
+		]
+	},
+	"document": "https://www.v10r.dev/showcases/3d/product-browser/experience.html",
+	"entry": {
+		"children": [
+			"heat-pump"
+		],
+		"page": "https://www.v10r.dev/showcases/3d/product-browser",
+		"markdown": "https://www.v10r.dev/showcases/3d/product-browser.md",
+		"stagePicture": {
+			"url": "https://www.v10r.dev/showcases/3d/product-browser.png",
+			"width": 1200,
+			"height": 592,
+			"alt": "",
+			"regions": {
+				"heat-pump": [
+					378,
+					117,
+					443,
+					475
+				]
+			}
+		}
+	},
+	"classes": [
+		{
+			"id": "heat-pump",
+			"label": "Heat Pump",
+			"path": "Heat Pump",
+			"parent": "",
+			"children": [
+				"heat-pump/air-to-water",
+				"heat-pump/brine-to-water",
+				"heat-pump/water-to-water",
+				"heat-pump/flexible-heat-source"
+			],
+			"depiction": "settled",
+			"glyph": "heat-pump",
+			"glyphShows": "A heat pump with no heat source implied: a housing, a control and the heating water pair.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump"
+			},
+			"plateRegion": [
+				0,
+				0,
+				240,
+				296
+			],
+			"modelNode": "heat-pump",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.png",
+				"width": 1200,
+				"height": 421,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						78,
+						117,
+						261,
+						304
+					],
+					"heat-pump/brine-to-water": [
+						339,
+						117,
+						261,
+						304
+					],
+					"heat-pump/water-to-water": [
+						600,
+						117,
+						261,
+						304
+					],
+					"heat-pump/flexible-heat-source": [
+						861,
+						117,
+						261,
+						304
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water",
+			"label": "Air-to-Water",
+			"path": "Heat Pump › Air-to-Water",
+			"parent": "heat-pump",
+			"children": [
+				"heat-pump/air-to-water/outdoor-monobloc",
+				"heat-pump/air-to-water/split",
+				"heat-pump/air-to-water/indoor-monobloc",
+				"heat-pump/air-to-water/indoor-installation"
+			],
+			"depiction": "settled",
+			"glyph": "air-source",
+			"glyphShows": "Ambient air is the source: a fan in the housing front and a stream of air in front of it.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water"
+			},
+			"plateRegion": [
+				240,
+				0,
+				240,
+				296
+			],
+			"modelNode": "air-source",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.png",
+				"width": 1200,
+				"height": 968,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						13,
+						117,
+						391,
+						425
+					],
+					"heat-pump/air-to-water/split": [
+						404,
+						117,
+						391,
+						425
+					],
+					"heat-pump/air-to-water/indoor-monobloc": [
+						796,
+						117,
+						391,
+						425
+					],
+					"heat-pump/air-to-water/indoor-installation": [
+						404,
+						543,
+						391,
+						425
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/outdoor-monobloc",
+			"label": "Outdoor Monobloc",
+			"path": "Heat Pump › Air-to-Water › Outdoor Monobloc",
+			"parent": "heat-pump/air-to-water",
+			"children": [
+				"heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+				"heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+				"heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+				"heat-pump/air-to-water/outdoor-monobloc/appliance-interface"
+			],
+			"depiction": "settled",
+			"glyph": "outdoor-monobloc",
+			"glyphShows": "A monobloc outdoors: the refrigerant stays in the outdoor unit and only water pipes enter the building.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc"
+			},
+			"plateRegion": [
+				480,
+				0,
+				240,
+				296
+			],
+			"modelNode": "outdoor-monobloc",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc.png",
+				"width": 1200,
+				"height": 543,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit": [
+						13,
+						117,
+						391,
+						426
+					],
+					"heat-pump/air-to-water/outdoor-monobloc/outdoor-unit": [
+						404,
+						117,
+						261,
+						426
+					],
+					"heat-pump/air-to-water/outdoor-monobloc/indoor-unit": [
+						665,
+						117,
+						261,
+						426
+					],
+					"heat-pump/air-to-water/outdoor-monobloc/appliance-interface": [
+						926,
+						117,
+						261,
+						426
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+			"label": "Outdoor Unit & Indoor Unit",
+			"path": "Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit & Indoor Unit",
+			"parent": "heat-pump/air-to-water/outdoor-monobloc",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Read as a monobloc with a hydraulic indoor unit (no refrigerant indoors). The reference does not say what the indoor unit contains.",
+			"glyph": "monobloc-with-indoor-unit",
+			"glyphShows": "A monobloc outdoors with a hydraulic unit indoors: water pipes join the two through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit & Indoor Unit"
+			},
+			"plateRegion": [
+				720,
+				0,
+				240,
+				296
+			],
+			"modelNode": "monobloc-with-indoor-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+			"label": "Outdoor Unit",
+			"path": "Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit",
+			"parent": "heat-pump/air-to-water/outdoor-monobloc",
+			"children": [],
+			"depiction": "settled",
+			"glyph": "monobloc-outdoor-unit",
+			"glyphShows": "An outdoor unit that holds the whole refrigerant circuit: only heating water leaves it.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Outdoor Unit"
+			},
+			"plateRegion": [
+				960,
+				0,
+				240,
+				296
+			],
+			"modelNode": "monobloc-outdoor-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/outdoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+			"label": "Indoor Unit",
+			"path": "Heat Pump › Air-to-Water › Outdoor Monobloc › Indoor Unit",
+			"parent": "heat-pump/air-to-water/outdoor-monobloc",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Working reading (ApeDevil, 2026-12-03): a hydraulic indoor module without a refrigerant circuit of its own. Not independently established.",
+			"glyph": "hydraulic-indoor-unit",
+			"glyphShows": "An indoor unit with no refrigerant: water arrives from outdoors and leaves as heating water.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/indoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Indoor Unit"
+			},
+			"plateRegion": [
+				0,
+				296,
+				240,
+				296
+			],
+			"modelNode": "hydraulic-indoor-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/indoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/indoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+			"label": "Appliance Interface",
+			"path": "Heat Pump › Air-to-Water › Outdoor Monobloc › Appliance Interface",
+			"parent": "heat-pump/air-to-water/outdoor-monobloc",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Working reading (ApeDevil, 2026-12-03): a generic control or communication interface. One manufacturer uses the name for a wall-mounted control component; nothing more specific is claimed.",
+			"glyph": "appliance-interface",
+			"glyphShows": "A control or communication interface: a flat wall-mounted box with a display and a cable.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/appliance-interface.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Outdoor Monobloc › Appliance Interface"
+			},
+			"plateRegion": [
+				240,
+				296,
+				240,
+				296
+			],
+			"modelNode": "appliance-interface",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/appliance-interface.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc/appliance-interface.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/outdoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/split",
+			"label": "Split",
+			"path": "Heat Pump › Air-to-Water › Split",
+			"parent": "heat-pump/air-to-water",
+			"children": [
+				"heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+				"heat-pump/air-to-water/split/indoor-unit",
+				"heat-pump/air-to-water/split/outdoor-unit"
+			],
+			"depiction": "settled",
+			"glyph": "split-system",
+			"glyphShows": "A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Split"
+			},
+			"plateRegion": [
+				480,
+				296,
+				240,
+				296
+			],
+			"modelNode": "split-system",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split.png",
+				"width": 1200,
+				"height": 543,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/split": [
+						333,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit": [
+						143,
+						117,
+						391,
+						426
+					],
+					"heat-pump/air-to-water/split/indoor-unit": [
+						535,
+						117,
+						261,
+						426
+					],
+					"heat-pump/air-to-water/split/outdoor-unit": [
+						796,
+						117,
+						261,
+						426
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+			"label": "Indoor Unit & Outdoor Unit",
+			"path": "Heat Pump › Air-to-Water › Split › Indoor Unit & Outdoor Unit",
+			"parent": "heat-pump/air-to-water/split",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Working reading (ApeDevil, 2026-12-03): the combined system or product package of both units. Drawn as the split system itself.",
+			"glyph": "split-system",
+			"glyphShows": "A split system: refrigerant lines join an outdoor unit and an indoor unit through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Split › Indoor Unit & Outdoor Unit"
+			},
+			"plateRegion": [
+				720,
+				296,
+				240,
+				296
+			],
+			"modelNode": "split-system",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/split": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/split/indoor-unit",
+			"label": "Indoor Unit",
+			"path": "Heat Pump › Air-to-Water › Split › Indoor Unit",
+			"parent": "heat-pump/air-to-water/split",
+			"children": [],
+			"depiction": "settled",
+			"glyph": "split-indoor-unit",
+			"glyphShows": "An indoor unit that holds the other half of the refrigerant circuit: refrigerant lines arrive, heating water leaves.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Split › Indoor Unit"
+			},
+			"plateRegion": [
+				960,
+				296,
+				240,
+				296
+			],
+			"modelNode": "split-indoor-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/split": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/split/outdoor-unit",
+			"label": "Outdoor Unit",
+			"path": "Heat Pump › Air-to-Water › Split › Outdoor Unit",
+			"parent": "heat-pump/air-to-water/split",
+			"children": [],
+			"depiction": "settled",
+			"glyph": "split-outdoor-unit",
+			"glyphShows": "An outdoor unit that holds half the refrigerant circuit: refrigerant lines leave it, not water.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/outdoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Split › Outdoor Unit"
+			},
+			"plateRegion": [
+				0,
+				592,
+				240,
+				296
+			],
+			"modelNode": "split-outdoor-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/outdoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/outdoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/outdoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/split": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/indoor-monobloc",
+			"label": "Indoor Monobloc",
+			"path": "Heat Pump › Air-to-Water › Indoor Monobloc",
+			"parent": "heat-pump/air-to-water",
+			"children": [
+				"heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+				"heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+				"heat-pump/air-to-water/indoor-monobloc/outdoor-unit"
+			],
+			"depiction": "settled",
+			"glyph": "indoor-monobloc",
+			"glyphShows": "A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc"
+			},
+			"plateRegion": [
+				240,
+				592,
+				240,
+				296
+			],
+			"modelNode": "indoor-monobloc",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc.png",
+				"width": 1200,
+				"height": 543,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/indoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit": [
+						78,
+						117,
+						391,
+						426
+					],
+					"heat-pump/air-to-water/indoor-monobloc/indoor-unit": [
+						470,
+						117,
+						261,
+						426
+					],
+					"heat-pump/air-to-water/indoor-monobloc/outdoor-unit": [
+						730,
+						117,
+						391,
+						426
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+			"label": "Indoor Unit & Outdoor Unit",
+			"path": "Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit & Outdoor Unit",
+			"parent": "heat-pump/air-to-water/indoor-monobloc",
+			"children": [],
+			"depiction": "unresolved",
+			"note": "A monobloc keeps its refrigerant circuit in one housing, so what the outdoor unit of an indoor monobloc is remains unclear. Drawn as its parent.",
+			"glyph": "indoor-monobloc",
+			"glyphShows": "A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit & Outdoor Unit"
+			},
+			"plateRegion": [
+				480,
+				592,
+				240,
+				296
+			],
+			"modelNode": "indoor-monobloc",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/indoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+			"label": "Indoor Unit",
+			"path": "Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit",
+			"parent": "heat-pump/air-to-water/indoor-monobloc",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Read as the monobloc itself, with its air ducts.",
+			"glyph": "indoor-monobloc-unit",
+			"glyphShows": "An indoor unit that holds the whole refrigerant circuit: air reaches it through two ducts.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Indoor Unit"
+			},
+			"plateRegion": [
+				720,
+				592,
+				240,
+				296
+			],
+			"modelNode": "indoor-monobloc-unit",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/indoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/indoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+			"label": "Outdoor Unit",
+			"path": "Heat Pump › Air-to-Water › Indoor Monobloc › Outdoor Unit",
+			"parent": "heat-pump/air-to-water/indoor-monobloc",
+			"children": [],
+			"depiction": "unresolved",
+			"note": "Unclear what stands outdoors when the monobloc is indoors (an air terminal, a separate evaporator?). Drawn as its parent.",
+			"glyph": "indoor-monobloc",
+			"glyphShows": "A monobloc indoors: the refrigerant stays in the indoor unit and air ducts pass through the wall.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/outdoor-unit.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Indoor Monobloc › Outdoor Unit"
+			},
+			"plateRegion": [
+				960,
+				592,
+				240,
+				296
+			],
+			"modelNode": "indoor-monobloc",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/outdoor-unit.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-monobloc/outdoor-unit.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water/indoor-monobloc": [
+						333,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/air-to-water/indoor-installation",
+			"label": "Indoor Installation",
+			"path": "Heat Pump › Air-to-Water › Indoor Installation",
+			"parent": "heat-pump/air-to-water",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Working reading (ApeDevil, 2026-12-03): a general indoor installation, asserting no refrigerant architecture. Drawn as a generic heat pump standing indoors.",
+			"glyph": "indoor-installation",
+			"glyphShows": "A heat pump installed indoors. Nothing is said about where its refrigerant circuit is or how air reaches it.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-installation.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Air-to-Water › Indoor Installation"
+			},
+			"plateRegion": [
+				0,
+				888,
+				240,
+				296
+			],
+			"modelNode": "indoor-installation",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-installation",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-installation.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/indoor-installation.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					],
+					"heat-pump/air-to-water": [
+						166,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/brine-to-water",
+			"label": "Brine-to-Water",
+			"path": "Heat Pump › Brine-to-Water",
+			"parent": "heat-pump",
+			"children": [],
+			"depiction": "settled",
+			"glyph": "ground-source",
+			"glyphShows": "The ground is the source: a closed brine loop runs down into it and back.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/brine-to-water.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Brine-to-Water"
+			},
+			"plateRegion": [
+				240,
+				888,
+				240,
+				296
+			],
+			"modelNode": "ground-source",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/brine-to-water",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/brine-to-water.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/brine-to-water.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/water-to-water",
+			"label": "Water-to-Water",
+			"path": "Heat Pump › Water-to-Water",
+			"parent": "heat-pump",
+			"children": [],
+			"depiction": "settled",
+			"glyph": "groundwater-source",
+			"glyphShows": "Groundwater is the source: one well draws it up, a second well returns it.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Water-to-Water"
+			},
+			"plateRegion": [
+				480,
+				888,
+				240,
+				296
+			],
+			"modelNode": "groundwater-source",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/water-to-water.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		},
+		{
+			"id": "heat-pump/flexible-heat-source",
+			"label": "Flexible Heat Source",
+			"path": "Heat Pump › Flexible Heat Source",
+			"parent": "heat-pump",
+			"children": [],
+			"depiction": "provisional",
+			"note": "Working reading (ApeDevil, 2026-12-03): a heat pump supporting alternative source configurations. Drawn with an open source connection and no source.",
+			"glyph": "flexible-source",
+			"glyphShows": "The source is left open: a source-side pipe pair ends in the air, for whichever source configuration is connected.",
+			"glyphPicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source.glyph.png",
+				"width": 512,
+				"height": 512,
+				"alt": "v10r functional glyph of Heat Pump › Flexible Heat Source"
+			},
+			"plateRegion": [
+				720,
+				888,
+				240,
+				296
+			],
+			"modelNode": "flexible-source",
+			"page": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source",
+			"markdown": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source.md",
+			"stagePicture": {
+				"url": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source.png",
+				"width": 1200,
+				"height": 592,
+				"alt": "",
+				"regions": {
+					"heat-pump": [
+						0,
+						0,
+						166,
+						117
+					]
+				}
+			}
+		}
+	]
+}

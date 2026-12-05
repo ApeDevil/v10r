@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 stale · 3 unverified-showcase) · 0/4 invariants verified · **Risk:** low — structural pattern, no external services
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 unverified-showcase) · 0/4 invariants verified, 2 partial · **Risk:** low — structural pattern, no external services
 
 One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via thin wrappers, with zero duplicated business logic.
 
@@ -52,9 +52,9 @@ One backend operations layer (#lib/server/[domain]/) serves four clients — hum
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - unit-test `src/lib/server/security/handle-chain.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: The sequence() call in src/hooks.server.ts lists exactly the eighteen reviewed handlers in the reviewed order. Only requestTiming, requestDeadline and queryCensus sit above securityHeaders, requestTiming is first, requestDeadline precedes securityHeaders, and queryCensus precedes authHandler and sessionPopulate. sessionPopulate precedes devRouteGuard and analyticsCollector, and docsMarkdown precedes loadStyle and i18n. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/handle-chain.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/handle-chain.gate.test.ts))
-- unit-test `src/lib/api.gate.test.ts` — stale · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant, and the matcher is shown to fire, skip apiFetch, skip GETs and accept header constants. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
-- unit-test `src/lib/architecture.gate.test.ts` (1 selected test group) — stale · covers domains-framework-free (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
-- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — stale · covers manifest-fail-closed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
+- unit-test `src/lib/api.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No client-reachable source calls a mutating, non-exempt /api/ route with a string-literal bare fetch lacking X-Requested-With or the CSRF_HEADER constant, and the matcher is shown to fire, skip apiFetch, skip GETs and accept header constants. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/api.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/api.gate.test.ts))
+- unit-test `src/lib/architecture.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers domains-framework-free (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/architecture.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/architecture.gate.test.ts))
+- unit-test `src/lib/server/ai/profile/profile.test.ts` (1 selected test group) — partially verifies (passed, current) · covers manifest-fail-closed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/ai/profile/profile.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/ai/profile/profile.test.ts))
 
 ## Proof
 
@@ -64,9 +64,9 @@ _What each check covers and its current result (generated ledger; proven = every
 
 ## Invariants
 
-- `domains-framework-free` [not verified] Domain functions must not import from @sveltejs/kit or $app/ — binding to the request cycle breaks tool and job reuse.
+- `domains-framework-free` [partially verified] Domain functions must not import from @sveltejs/kit or $app/ — binding to the request cycle breaks tool and job reuse.
 - `tools-return-errors` [not verified] AI tools RETURN structured errors — never throw.
-- `manifest-fail-closed` [not verified] The tool manifest is fail-closed: if a tool is not in the manifest, the AI cannot call it; AI tools get a narrower permission set than the human UI.
+- `manifest-fail-closed` [partially verified] The tool manifest is fail-closed: if a tool is not in the manifest, the AI cannot call it; AI tools get a narrower permission set than the human UI.
 - `userid-by-closure` [not verified] Tools capture userId by closure — a tool never sees an unauthenticated call.
 
 ## Emulation notes

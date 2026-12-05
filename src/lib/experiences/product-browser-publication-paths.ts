@@ -30,3 +30,21 @@ export function publicationPaths(classId: string): PublicationPaths {
 		markdown: `${page}.md`,
 	};
 }
+
+/**
+ * The experience package: the whole browser in a few files, for a host that should not have to
+ * fetch a page per class (`product-browser-package.ts`). Site paths.
+ */
+export const PACKAGE_PATHS = {
+	/** Everything as data: classes, hierarchy, actions, addresses, pictures and their regions. */
+	description: `${productBrowserPath('')}/experience.json`,
+	/** Everything in one document: readable without scripts, interactive (SVG, 3D) with them. */
+	document: `${productBrowserPath('')}/experience.html`,
+	/** Every class's glyph on one picture, as PNG and as SVG with a link per glyph. */
+	plate: `${productBrowserPath('')}/glyph-plate.png`,
+	plateSvg: `${productBrowserPath('')}/glyph-plate.svg`,
+	/** The document's 3D turn, loaded by it. */
+	script: `${productBrowserPath('')}/experience.js`,
+	/** Every glyph's resolved 3D geometry, one glTF 2.0 binary. */
+	models: `${productBrowserPath('')}/glyphs.glb`,
+} as const;

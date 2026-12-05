@@ -5,20 +5,20 @@
 	"summary": {
 		"maturity": {
 			"planned": 2,
-			"implemented": 86,
-			"demonstrated": 85,
+			"implemented": 82,
+			"demonstrated": 89,
 			"proven": 0
 		},
 		"health": {
 			"not-run": 6,
-			"stale": 20,
+			"stale": 6,
 			"unscoped": 14,
 			"unverified-showcase": 177
 		},
 		"invariants": {
 			"verified": 19,
-			"partial": 190,
-			"unverified": 108,
+			"partial": 201,
+			"unverified": 97,
 			"failing": 0
 		}
 	},
@@ -30,8 +30,11 @@
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic import specifiers) of src/lib/server: no @sveltejs/kit or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet. $app/env reads are exempt and ratcheted separately (26 recorded), and the dev/building flags are allowed, so the invariant's literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
@@ -42,8 +45,11 @@
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
@@ -53,21 +59,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -101,34 +92,44 @@
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -188,58 +189,48 @@
 			]
 		},
 		"rest-api-conventions": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "rest-api-conventions/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/bounded-body",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "rest-api-conventions/rate-limit-posture",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "rest-api-conventions/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/bounded-body",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "rest-api-conventions/rate-limit-posture",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -311,42 +302,35 @@
 			"evidence": []
 		},
 		"testing-infrastructure": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "testing-infrastructure/architecture-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "testing-infrastructure/naming-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "testing-infrastructure/architecture-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-infrastructure/naming-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -2947,20 +2931,26 @@
 			]
 		},
 		"agent-experience": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 6 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-experience#surfaces-derived",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-experience/llms-txt"
+					],
+					"gap": "Covers llms.txt only, built from the docs manifest; the .md bodies, tool cards, README Pattern Index and /docs/pattern-library pages are not checked here, and \"not hand-maintained\" is not asserted."
 				},
 				{
 					"invariant": "agent-experience#errors-carry-recovery",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-experience/next-actions"
+					],
+					"gap": "Static regex scan of mcp/tools.ts fail( calls for an actions array only; the diag code is not asserted, the hosted errorResult and the query-layer QueryOutcome type requirement are not exercised, and \"a compile error\" is not demonstrated."
 				},
 				{
 					"invariant": "agent-experience#negotiation-303-vary",
@@ -2977,37 +2967,23 @@
 				{
 					"invariant": "agent-experience#instruction-files-clean",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-experience/agent-instructions"
+					],
+					"gap": "Path checks cover only backticked tokens matching the listed prefixes, root files or bare dir/ tokens; un-backticked paths are not scanned, and the allowance-staleness test is vacuous today because ABSENT_ON_PURPOSE is empty."
 				},
 				{
 					"invariant": "agent-experience#fragments-resolve",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-experience/heading-anchors"
+					],
+					"gap": "Pins headingAnchors output for one fixture; no listed test resolves the registry's #fragments against rendered pages."
 				}
 			],
 			"health": [
-				{
-					"evidence": "agent-experience/llms-txt",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agent-experience/next-actions",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agent-experience/agent-instructions",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agent-experience/heading-anchors",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "agent-experience/showcase-showcases-ax",
 					"state": "unverified-showcase",
@@ -3018,45 +2994,61 @@
 				{
 					"evidence": "agent-experience/llms-txt",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-experience#surfaces-derived"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/next-actions",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-experience#errors-carry-recovery"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/agent-instructions",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-experience#instruction-files-clean"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/heading-anchors",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-experience#fragments-resolve"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -7855,14 +7847,17 @@
 			]
 		},
 		"no-waterfall-loading": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "no-waterfall-loading#no-accidental-waterfalls",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"no-waterfall-loading/velocity-measurements"
+					],
+					"gap": "Only the synthetic 'waterfall' showcase measurement: the parallel arm takes less than half the serial time with the same 4 origin calls; no latency-sensitive app path (e.g. sessionPopulate in hooks.server.ts) is asserted."
 				},
 				{
 					"invariant": "no-waterfall-loading#no-hot-path-n-plus-one",
@@ -7879,11 +7874,6 @@
 			],
 			"health": [
 				{
-					"evidence": "no-waterfall-loading/velocity-measurements",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "no-waterfall-loading/showcase-showcases-velocity-data",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -7893,12 +7883,16 @@
 				{
 					"evidence": "no-waterfall-loading/velocity-measurements",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"no-waterfall-loading#no-accidental-waterfalls"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -8599,26 +8593,38 @@
 				{
 					"invariant": "latency-tracing#span-cost-capped",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts the span list stops at MAX_SPANS; per-span overhead is not measured"
 				},
 				{
 					"invariant": "latency-tracing#unattributed-is-floor",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts unattributed clamps at 0 when spans exceed the wall clock and is present otherwise; its positive value (total minus summed spans) is not asserted"
 				},
 				{
 					"invariant": "latency-tracing#detail-only-insiders",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "asserts detail:false emits total only; who receives detail is decided in hooks and is not tested"
 				},
 				{
 					"invariant": "latency-tracing#span-names-sanitized",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"latency-tracing/request-timing-unit"
+					],
+					"gap": "one name containing colon, space and double quotes is reduced to a token; comma, semicolon and equals delimiters are not exercised"
 				},
 				{
 					"invariant": "latency-tracing#coverage-stated",
@@ -8629,11 +8635,6 @@
 			],
 			"health": [
 				{
-					"evidence": "latency-tracing/request-timing-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "latency-tracing/showcase-showcases-observability-overview",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -8643,12 +8644,19 @@
 				{
 					"evidence": "latency-tracing/request-timing-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"latency-tracing#span-cost-capped",
+						"latency-tracing#unattributed-is-floor",
+						"latency-tracing#detail-only-insiders",
+						"latency-tracing#span-names-sanitized"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{

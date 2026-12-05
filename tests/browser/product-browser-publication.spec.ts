@@ -70,3 +70,56 @@ test('llms.txt points at the text pages of the product browser', async ({ reques
 	expect(llms).toContain('## Heat pump product browser');
 	expect(llms).toContain('/showcases/3d/product-browser/classes.md');
 });
+
+const DOCUMENT = '/showcases/3d/product-browser/experience.html';
+
+test('the experience package document navigates the hierarchy without scripts', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto(DOCUMENT);
+	const shown = page.locator('section.state:visible');
+	await expect(shown).toHaveCount(1);
+	await expect(shown).toHaveAttribute('id', 'entry');
+	for (const step of ['Heat Pump', 'Air-to-Water', 'Split', 'Indoor Unit']) {
+		await shown.locator('.kinds a', { has: page.getByText(step, { exact: true }) }).click();
+	}
+	await expect(shown).toHaveAttribute('id', 'heat-pump/air-to-water/split/indoor-unit');
+	await expect(shown.locator('img.glyph').first()).toHaveAttribute(
+		'src',
+		'heat-pump/air-to-water/split/indoor-unit.glyph.png',
+	);
+	await expect(shown.locator('a.continue')).toHaveAttribute(
+		'href',
+		'https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split/indoor-unit',
+	);
+	await shown.locator('.trail a', { hasText: 'Air-to-Water' }).click();
+	await expect(shown).toHaveAttribute('id', 'heat-pump/air-to-water');
+	await context.close();
+});
+
+test('the experience package document turns the current glyph in 3D from its embedded models', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(String(error)));
+	await page.goto(`${DOCUMENT}#heat-pump/air-to-water/split`);
+	const section = page.locator('section.state:visible');
+	await section.getByRole('button', { name: 'Turn in 3D' }).click();
+	await expect(section.locator('.turn')).toHaveAttribute('data-ready', '3d');
+	const canvas = section.locator('canvas');
+	const before = await canvas.screenshot();
+	await canvas.focus();
+	for (let step = 0; step < 6; step++) await page.keyboard.press('ArrowLeft');
+	expect(Buffer.compare(before, await canvas.screenshot())).not.toBe(0);
+	expect(errors).toEqual([]);
+});
+
+test('the experience package files are served with their types', async ({ request }) => {
+	const json = await request.get('/showcases/3d/product-browser/experience.json');
+	expect(json.headers()['content-type']).toContain('application/json');
+	const description = (await json.json()) as { classes: { id: string }[]; models: { url: string } };
+	expect(description.classes.map((entry) => entry.id)).toContain('heat-pump/air-to-water/split/indoor-unit');
+	const glb = await request.get('/showcases/3d/product-browser/glyphs.glb');
+	expect(glb.status()).toBe(200);
+	expect((await glb.body()).subarray(0, 4).toString()).toBe('glTF');
+	const plate = await request.get('/showcases/3d/product-browser/glyph-plate.png');
+	expect(plate.headers()['content-type']).toContain('image/png');
+});

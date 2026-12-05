@@ -18,6 +18,8 @@ Flexible Heat Source has no kinds below it in this hierarchy.
 - Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
 - This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser/heat-pump/flexible-heat-source
 - This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fflexible-heat-source
+- The whole browser in one self-contained document (original SVG glyphs, links to move, 3D turn): https://www.v10r.dev/showcases/3d/product-browser/experience.html#heat-pump/flexible-heat-source
+- The whole browser as data (classes, moves, pictures with click regions, 3D models): https://www.v10r.dev/showcases/3d/product-browser/experience.json
 
 ## About these pictures
 
