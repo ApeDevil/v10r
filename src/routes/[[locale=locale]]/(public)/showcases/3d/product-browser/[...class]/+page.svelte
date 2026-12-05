@@ -1022,17 +1022,6 @@ afterNavigate(async (navigation) => {
 		max-width: 76rem;
 	}
 
-	/* The dialog's close mark is an inline icon, which has no size until it is a block. */
-	:global(div.explainer-dialog [data-dialog-close] > span:first-child) {
-		display: block;
-	}
-
-	/* A modal dialog makes the rest of the page inert to the pointer. The consent banner floats
-	   above it and must stay answerable while an explanation is open. */
-	:global(.consent-banner) {
-		pointer-events: auto;
-	}
-
 	/* The explanation keeps its picture in sight on a small screen over the dialog's own surface. */
 	:global(div.explainer-dialog > div) {
 		background: inherit;
