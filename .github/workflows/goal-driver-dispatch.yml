@@ -1,0 +1,37 @@
+name: goal-driver-dispatch
+
+# Starts the project's Goal Driver task when an issue is labeled go or resume.
+# It sends nothing about the issue: project tasks refuse added text, so the
+# task finds the labeled issue itself.
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  goal-driver-dispatch:
+    if: github.event.label.name == 'go' || github.event.label.name == 'resume'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the Goal Driver task
+        env:
+          FIRE_URL: ${{ secrets.GOAL_DRIVER_FIRE_URL }}
+          TOKEN: ${{ secrets.GOAL_DRIVER_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          if [ -z "$FIRE_URL" ] || [ -z "$TOKEN" ]; then
+            echo "GOAL_DRIVER_FIRE_URL or GOAL_DRIVER_TOKEN is not set in this repository's secrets."
+            exit 1
+          fi
+          code=$(curl -sS -o response.txt -w '%{http_code}' -X POST "$FIRE_URL" \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "Goal Driver task responded with HTTP $code for issue #$ISSUE"
+          if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
+            echo "Response: $(head -c 600 response.txt)"
+            exit 1
+          fi
