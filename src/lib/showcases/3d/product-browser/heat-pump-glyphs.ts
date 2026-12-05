@@ -47,9 +47,9 @@ import {
 } from '#lib/glyphs/glyph-definition.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
-const PIPE = 0.07;
-const BRINE_PIPE = 0.05;
-const LINE = 0.03;
+export const PIPE = 0.07;
+export const BRINE_PIPE = 0.05;
+export const LINE = 0.03;
 /** How far a pipe's collar, the square plate it leaves a face through, stands off that face. */
 const COLLAR = 0.02;
 const FUNCTION = { relevance: 'function' } as const;
@@ -77,7 +77,7 @@ function arrowPart(
 }
 
 /** A flat triangular arrow head pointing along `axis` in `direction`, its point at `tip`. */
-function arrowHead(
+export function arrowHead(
 	id: string,
 	axis: GlyphAxis,
 	direction: 1 | -1,
@@ -106,7 +106,7 @@ function arrowHead(
  * A flat arrow pointing along `axis` in `direction`, its tip at `tip`: a shaft and a triangular
  * head. `flat` is the axis it has no thickness on.
  */
-const arrow = (
+export const arrow = (
 	id: string,
 	axis: GlyphAxis,
 	direction: 1 | -1,
@@ -119,7 +119,7 @@ const arrow = (
 ];
 
 /** Seconds a direction mark or an arrow takes to travel once, and a fan to turn once. */
-const FLOW_PERIOD = 2.4;
+export const FLOW_PERIOD = 2.4;
 const FAN_PERIOD = 2.4;
 const MARK_LENGTH = 0.05;
 
@@ -127,7 +127,7 @@ const MARK_LENGTH = 0.05;
  * Direction marks on a horizontal pipe pair leaving a face at `x`: one arrow head lying on each
  * pipe. `outward` says, pipe by pipe, whether its content runs away from the face.
  */
-function directionMarks(
+export function directionMarks(
 	id: string,
 	role: string,
 	x: number,
@@ -168,7 +168,7 @@ function directionMarks(
 }
 
 /** A horizontal pipe pair leaving a housing face at `x`, towards +x (`reach` > 0) or −x. */
-function pipePair(
+export function pipePair(
 	ids: [string, string],
 	roles: [string, string],
 	tones: [GlyphTone, GlyphTone],
@@ -199,7 +199,7 @@ function pipePair(
 }
 
 /** The heating water pair, with its direction marks: the flow leaves the unit, the return comes back. */
-const heatingPipes = (x: number, heights: [number, number], reach = 0.16): GlyphFeature[] => [
+export const heatingPipes = (x: number, heights: [number, number], reach = 0.16): GlyphFeature[] => [
 	...pipePair(
 		['heating-flow', 'heating-return'],
 		['heating flow', 'heating return'],
@@ -269,8 +269,12 @@ const quarterTurns = (outline: [number, number][], turns: number): [number, numb
 				turns - 1,
 			);
 
-/** A fan seen from the front, centred at (`x`, `y`) on a face at `front`: a dark recess, four swept blades, a hub. */
-function fan(x: number, y: number, front: number): GlyphFeature {
+/**
+ * A fan seen from the front, centred at (`x`, `y`) on a face at `front`: a dark recess, four swept
+ * blades, a hub. `open` leaves the recess out and darkens the blades, for a picture that shows
+ * what stands behind the fan.
+ */
+export function fan(x: number, y: number, front: number, open = false): GlyphFeature {
 	const blade = (id: string, turns: number, dx: number, dy: number) =>
 		prism(
 			`blade-${id}`,
@@ -278,14 +282,14 @@ function fan(x: number, y: number, front: number): GlyphFeature {
 			quarterTurns(BLADE, turns),
 			turns % 2 === 0 ? [0.1, 0.085, 0.012] : [0.085, 0.1, 0.012],
 			[x + dx, y + dy, front + 0.026],
-			'casing',
+			open ? 'trim' : 'casing',
 		);
 	// The recess and the hub are round about the fan's axis, so turning the feature moves the blades alone.
 	return feature(
 		'fan',
 		'fan',
 		[
-			cylinder('disc', 'z', 0.32, 0.02, [x, y, front + 0.01], 'trim'),
+			...(open ? [] : [cylinder('disc', 'z', 0.32, 0.02, [x, y, front + 0.01], 'trim')]),
 			cylinder('hub', 'z', 0.09, 0.03, [x, y, front + 0.035], 'casing'),
 			blade('east', 0, 0.1, 0),
 			blade('north', 1, 0, 0.1),
@@ -297,7 +301,7 @@ function fan(x: number, y: number, front: number): GlyphFeature {
 }
 
 /** A control panel on a face at `front`, and the display on it. */
-const control = (x: number, y: number, front: number): GlyphFeature[] => [
+export const control = (x: number, y: number, front: number): GlyphFeature[] => [
 	feature('control', 'control panel', [box('panel', [0.14, 0.08, 0.015], [x, y, front + 0.0075], 'trim')]),
 	feature('display', 'display', [box('screen', [0.07, 0.035, 0.008], [x - 0.02, y + 0.005, front + 0.019], 'air')], {
 		detail: true,
@@ -311,7 +315,11 @@ const BASE = 0.03;
  * A housing filling the box `size` at `at`: a shell with its vertical edges cut off, standing on
  * a dark base. Indoors the base is a recessed plinth; outdoors two rails, as such units stand.
  */
-function housing([width, height, depth]: Vec3, [x, y, z]: Vec3, base: 'plinth' | 'rails' = 'plinth'): GlyphFeature[] {
+export function housing(
+	[width, height, depth]: Vec3,
+	[x, y, z]: Vec3,
+	base: 'plinth' | 'rails' = 'plinth',
+): GlyphFeature[] {
 	const low = y - height / 2 + BASE / 2;
 	return [
 		feature('housing', 'housing', [

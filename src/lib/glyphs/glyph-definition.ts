@@ -28,8 +28,12 @@
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
-/** How much a glyph shows: an object, an object with its operating principle, or connected objects. */
-export type GlyphLevel = 'G1' | 'G2' | 'G3';
+/**
+ * How much a glyph shows: an object, an object with its operating principle, connected objects,
+ * or (`G4`) the workings of a technology: what is inside its housing. A G4 glyph is never a
+ * navigation picture; it is what a technology explainer (`#lib/explainers/`) opens.
+ */
+export type GlyphLevel = 'G1' | 'G2' | 'G3' | 'G4';
 
 export type GlyphAxis = 'x' | 'y' | 'z';
 
