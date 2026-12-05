@@ -221,6 +221,12 @@ if (import.meta.main) {
 
 	const staticDir = `${output}/static`;
 	const files = filesBelow(staticDir).map((path) => path.slice(staticDir.length));
+	// SvelteKit's stand-in origin in a file means `prerender.origin` was not applied: every
+	// canonical link and advertised endpoint in that file would be unusable.
+	const placeholder = files.find(
+		(file) => file.endsWith('.html') && readFileSync(staticDir + file, 'utf-8').includes('//sveltekit-prerender'),
+	);
+	if (placeholder) throw new Error(`static-delivery-routes: ${placeholder} names the prerender placeholder origin`);
 	// A locale-prefixed `.md` address was written as one redirect file each; one route answers them all.
 	const redirectStubs = files.filter((file) => /^\/(?:de|ru)\/docs\/.+\.md\.html$/.test(file));
 	for (const stub of redirectStubs) rmSync(staticDir + stub);

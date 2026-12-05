@@ -6,6 +6,7 @@ import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
+import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 
 const licenses = thirdPartyLicenses();
 
@@ -61,6 +62,11 @@ export default defineConfig({
 			// per-route exception and refused OAuth token exchanges, which are server-to-server form
 			// POSTs without an Origin. The hook applies the same rule to every other route.
 			csrf: { trustedOrigins: ['*'] },
+			// A file is written before any request exists, so what a prerendered page says about its own
+			// origin (the canonical link, the agent card's endpoints) comes from here. Not from an
+			// environment variable: the machine that builds a deployment may name a development origin.
+			// `static-delivery-routes.ts` refuses a build whose files still name the placeholder.
+			paths: { origin: SITE_ORIGIN },
 			// Public pages are written as files (#lib/server/http/static-delivery.ts), found by following
 			// links from the routes without parameters.
 			prerender: {
