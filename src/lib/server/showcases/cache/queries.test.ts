@@ -57,3 +57,25 @@ describe('showcase key reads', () => {
 		}
 	});
 });
+
+describe('a write during a read', () => {
+	it('does not keep the read that started before the write', async () => {
+		forgetShowcaseRead();
+		vi.clearAllMocks();
+		let release: (keys: string[]) => void = () => {};
+		fake.redis.keys.mockImplementationOnce(
+			() =>
+				new Promise<string[]>((resolve) => {
+					release = resolve;
+				}),
+		);
+		const before = listShowcaseEntries();
+		await setString('showcase:c', 'v');
+		release(['showcase:a']);
+		await before;
+		fake.redis.keys.mockResolvedValueOnce(['showcase:a', 'showcase:c']);
+		const after = await listShowcaseEntries();
+		expect(after.map((e) => e.key)).toContain('showcase:c');
+		expect(fake.redis.keys).toHaveBeenCalledTimes(2);
+	});
+});

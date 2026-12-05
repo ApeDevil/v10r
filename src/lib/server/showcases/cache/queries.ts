@@ -39,6 +39,8 @@ interface ShowcaseRead {
 
 let lastRead: ShowcaseRead | null = null;
 let reading: Promise<ShowcaseRead> | null = null;
+/** Bumped by every write: a read that started before it is answered but not kept. */
+let generation = 0;
 
 async function readShowcaseKeys(): Promise<ShowcaseRead> {
 	const r = requireRedis();
@@ -62,16 +64,20 @@ async function showcaseRead(fresh = false, now = Date.now()): Promise<ShowcaseRe
 	const interval = fresh ? SHOWCASE_FRESH_READ_INTERVAL_MS : SHOWCASE_READ_INTERVAL_MS;
 	if (lastRead && now - lastRead.readAt < interval) return lastRead;
 	// Concurrent views share one read.
-	reading ??= readShowcaseKeys().finally(() => {
-		reading = null;
-	});
-	lastRead = await reading;
-	return lastRead;
+	const started = generation;
+	const pending = (reading ??= readShowcaseKeys().finally(() => {
+		if (reading === pending) reading = null;
+	}));
+	const read = await pending;
+	if (started === generation) lastRead = read;
+	return read;
 }
 
 /** A write through the showcase changed the keys: the next view reads them again. */
 export function forgetShowcaseRead(): void {
+	generation++;
 	lastRead = null;
+	reading = null;
 }
 
 /** The entries of a read, their TTLs counted down by the time since it; expired ones dropped. */
