@@ -39,7 +39,8 @@ export const GET: RequestHandler = async ({ url }) => {
 	return new Response(xml.trim(), {
 		headers: {
 			'Content-Type': 'application/rss+xml; charset=utf-8',
-			'Cache-Control': 'public, max-age=3600',
+			// The CDN keeps it too: without s-maxage every reader's poll was a database query.
+			'Cache-Control': 'public, max-age=3600, s-maxage=3600',
 		},
 	});
 };

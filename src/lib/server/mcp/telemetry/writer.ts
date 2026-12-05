@@ -20,7 +20,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { type McpCallLogInsert, mcpCallLog } from '#lib/server/db/schema/mcp/call-log.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 
 /** Abandon the insert after this. Mirrors the rate limiter's own decision-deadline shape. */
 const WRITE_DEADLINE_MS = 500;
@@ -67,13 +67,16 @@ export async function writeCallLog(row: McpCallLogInsert): Promise<boolean> {
 			new Promise<typeof TIMED_OUT>((resolve) => setTimeout(() => resolve(TIMED_OUT), WRITE_DEADLINE_MS)),
 		]);
 		if (raced === TIMED_OUT) {
-			console.error('[mcp-telemetry] write exceeded deadline; row dropped');
+			logRepeatedFailure('mcp-telemetry:deadline', () => '[mcp-telemetry] write exceeded deadline; row dropped');
 			return false;
 		}
 		return true;
 	} catch (cause) {
 		// SQLSTATE + constraint name, never the row (writeFailureContext).
-		console.error('[mcp-telemetry] write failed:', describeFailure(cause, writeFailureContext(cause)));
+		logRepeatedFailure(
+			'mcp-telemetry:write',
+			() => `[mcp-telemetry] write failed: ${describeFailure(cause, writeFailureContext(cause))}`,
+		);
 		return false;
 	}
 }

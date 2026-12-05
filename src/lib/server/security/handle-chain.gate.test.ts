@@ -33,6 +33,11 @@
  *    is why removing `/api/auth/` from the CSRF exempt list would be a no-op,
  *    and why the Better Auth admin plugin sat outside every guard.
  *  - `sessionPopulate` must precede anything reading `locals.user`.
+ *  - `dynamicRenderBudget` refuses an anonymous request for a page rendered per request once
+ *    that page has spent its budget on this instance. It sits right below `sessionPopulate`,
+ *    which it needs to tell a signed-in visitor apart, and above everything else that does work
+ *    for the page (docs/foundation/cost-efficient-design.md). It answers a 503 and redirects
+ *    nowhere.
  *
  * This is a snapshot, not a rule engine: reordering is allowed, but it has to
  * be a deliberate diff someone reviews rather than an accident.
@@ -69,6 +74,7 @@ const EXPECTED = [
 	'authHandler',
 	'csrfProtection',
 	'sessionPopulate',
+	'dynamicRenderBudget',
 	'consentLoader',
 	'debugOwnerLoader',
 	'devRouteGuard',
@@ -119,6 +125,7 @@ describe('handle chain', () => {
 
 	it('populates the session before the guards that read it', () => {
 		const order = chainOrder();
+		expect(order.indexOf('sessionPopulate')).toBe(order.indexOf('dynamicRenderBudget') - 1);
 		expect(order.indexOf('sessionPopulate')).toBeLessThan(order.indexOf('devRouteGuard'));
 		expect(order.indexOf('sessionPopulate')).toBeLessThan(order.indexOf('analyticsCollector'));
 	});

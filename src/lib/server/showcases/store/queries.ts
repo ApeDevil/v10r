@@ -56,11 +56,18 @@ export async function verifyConnection(): Promise<ConnectionResult> {
 	};
 }
 
+/**
+ * Listing pages one view may read (1,000 keys each). Private per-user uploads share the prefix, so
+ * the key count is not bounded by the showcase's own object limit; an anonymous page view is.
+ */
+export const MAX_LIST_PAGES = 5;
+
 async function getBucketStats(): Promise<BucketStats> {
 	const client = requireS3();
 	let objectCount = 0;
 	let totalSize = 0;
 	let continuationToken: string | undefined;
+	let pages = 0;
 
 	do {
 		const res = await client.send(
@@ -81,7 +88,7 @@ async function getBucketStats(): Promise<BucketStats> {
 		}
 
 		continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
-	} while (continuationToken);
+	} while (continuationToken && ++pages < MAX_LIST_PAGES);
 
 	return { objectCount, totalSize };
 }
@@ -90,6 +97,7 @@ export async function listShowcaseObjects(): Promise<ObjectInfo[]> {
 	const client = requireS3();
 	const objects: ObjectInfo[] = [];
 	let continuationToken: string | undefined;
+	let pages = 0;
 
 	do {
 		const res = await client.send(
@@ -113,7 +121,7 @@ export async function listShowcaseObjects(): Promise<ObjectInfo[]> {
 		}
 
 		continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
-	} while (continuationToken);
+	} while (continuationToken && ++pages < MAX_LIST_PAGES);
 
 	return objects.sort((a, b) => a.key.localeCompare(b.key));
 }

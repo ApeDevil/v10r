@@ -54,6 +54,10 @@ function handleSubmit() {
 					answer = null;
 				}
 			}
+		} else if (result.type === 'failure') {
+			// A refused run (too long, too many): say why instead of leaving the last answer up.
+			errorMessage = (result.data as { error?: string } | undefined)?.error ?? 'AI cycle failed';
+			answer = null;
 		}
 		await refreshAll();
 	};
