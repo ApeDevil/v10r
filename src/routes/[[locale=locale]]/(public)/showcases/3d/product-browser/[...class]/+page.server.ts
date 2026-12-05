@@ -6,12 +6,15 @@ import {
 	publicationPaths,
 	stagePictureAlt,
 } from '#lib/experiences/product-browser-publication.ts';
+import { EXPLAINED } from '#lib/explainers/explainer-address.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { glyphsNeeded } from '#lib/glyphs/glyph-pose.ts';
 import { experiencesSurfaceOn } from '#lib/server/experiences/index.ts';
+import { classExplainer } from '#lib/server/showcases/product-browser/index.ts';
 import { classView } from '#lib/showcases/3d/product-browser/class-view.ts';
 import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
+import { readUrlState } from '#lib/state/url-state.ts';
 import { EXPERIENCES_SURFACE } from '$app/env/private';
 
 const library = glyphLibrary(HEAT_PUMP_GLYPHS);
@@ -21,8 +24,12 @@ const library = glyphLibrary(HEAT_PUMP_GLYPHS);
  * only the glyph definitions those need. The page never receives the whole hierarchy. Also the
  * experimental round this request renders under, for the page's exposure (E6), and the class's
  * static publication (its pictures and markdown page) for the document head and the caption.
+ *
+ * An explanation travels only when the address asks for one (`?explain=<class>`): an ordinary
+ * visit carries nothing of any explainer, neither its text nor its picture. It comes in the
+ * reader's language where the explainers have a catalog for it.
  */
-export const load = ({ params, cookies, url }) => {
+export const load = ({ params, cookies, url, locals }) => {
 	const classId = params.class.replace(/\/$/, '');
 	const view = classView(HEAT_PUMP_CLASSES, classId);
 	if (!view) error(404, 'No such product class');
@@ -39,6 +46,7 @@ export const load = ({ params, cookies, url }) => {
 			library,
 			classes.map((productClass) => productClass.glyph),
 		),
+		explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain, locals.locale),
 	};
 };
 

@@ -28,8 +28,12 @@
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 
-/** How much a glyph shows: an object, an object with its operating principle, or connected objects. */
-export type GlyphLevel = 'G1' | 'G2' | 'G3';
+/**
+ * How much a glyph shows: an object, an object with its operating principle, connected objects,
+ * or (`G4`) the workings of a technology: what is inside its housing. A G4 glyph is never a
+ * navigation picture; it is what a technology explainer (`#lib/explainers/`) opens.
+ */
+export type GlyphLevel = 'G1' | 'G2' | 'G3' | 'G4';
 
 export type GlyphAxis = 'x' | 'y' | 'z';
 
@@ -79,6 +83,17 @@ interface SolidPlacement {
 	 * painted before what holds it, so it shows through a see-through wall and not through a solid one.
 	 */
 	inside?: string;
+	/**
+	 * A second tone mixed into `tone` for good, by `share` (0–1): a convention the picture states,
+	 * such as refrigerant drawn warmer on the side of a circuit that is hot. It never names a
+	 * substance of its own; `tone` still says what the solid is.
+	 */
+	tint?: GlyphTint;
+}
+
+export interface GlyphTint {
+	tone: GlyphTone;
+	share: number;
 }
 
 export interface BoxSolid extends SolidPlacement {

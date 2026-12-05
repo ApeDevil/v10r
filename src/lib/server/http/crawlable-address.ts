@@ -44,6 +44,9 @@ export const CRAWLABLE_QUERY: Readonly<Record<string, readonly string[] | typeof
 	[`${PUBLIC_ROUTE_PREFIX}/showcases/analytics/overview`]: ['range'],
 	[`${PUBLIC_ROUTE_PREFIX}/showcases/analytics/funnels`]: ['range'],
 	[`${PUBLIC_ROUTE_PREFIX}/showcases/3d/product-browser/[...class]`]: ['round'],
+	// An open explainer (`explain`, with its mode, step and element) is a reader's overlay on the
+	// page: a crawler reads the page under it.
+	[`${PUBLIC_ROUTE_PREFIX}/showcases/3d/product-browser/glyphs`]: [],
 	// A portable experience is read by agents through its address: the address is the contract
 	// (docs/blueprint/experiences/portable-experiences.md). Its states are reached by forms and
 	// controls, not by a link per state.

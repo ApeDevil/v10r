@@ -11,7 +11,7 @@
  * while a transition moves them, pairs can be `unordered` for a few frames.
  */
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
-import { type GlyphPose, type PoseBounds, solidBounds } from './glyph-pose.ts';
+import { type GlyphPose, liesInside, type PoseBounds, solidBounds } from './glyph-pose.ts';
 
 const COS_30 = Math.cos(Math.PI / 6);
 const SIN_30 = 0.5;
@@ -79,8 +79,8 @@ export function paintOrder(pose: GlyphPose): PaintOrder {
 			else if (bFirst && !aFirst) behind[a].push(b);
 			else if (aFirst && bFirst) continue;
 			// A solid inside another by intent is behind the faces of what holds it.
-			else if (pose.solids[a].inside === pose.solids[b].feature) behind[b].push(a);
-			else if (pose.solids[b].inside === pose.solids[a].feature) behind[a].push(b);
+			else if (liesInside(pose.solids, pose.solids[a], pose.solids[b].feature)) behind[b].push(a);
+			else if (liesInside(pose.solids, pose.solids[b], pose.solids[a].feature)) behind[a].push(b);
 			else unordered++;
 		}
 	}

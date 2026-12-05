@@ -304,9 +304,19 @@ test.describe('keyboard and focus', () => {
 
 	test('every control is a link with a name, in reading order', async ({ page }) => {
 		await open(page, 'heat-pump/air-to-water', 'svg');
-		await expect(page.getByRole('navigation', { name: 'Where you are' }).getByRole('link')).toHaveCount(2);
+		// Each class is two links: the class itself, then its explanation.
+		const names = (links: ReturnType<Page['getByRole']>) =>
+			links.evaluateAll((all) => all.map((link) => link.getAttribute('aria-label') ?? link.textContent?.trim()));
+		expect(await names(page.getByRole('navigation', { name: 'Where you are' }).getByRole('link'))).toEqual([
+			'Heat Pump',
+			'Explain Heat Pump',
+			'Collapse Air-to-Water',
+			'Explain Air-to-Water',
+		]);
 		const kinds = page.getByRole('list', { name: 'Product classes' }).getByRole('link');
-		await expect(kinds).toHaveText(childrenOf('heat-pump/air-to-water').map((kind) => kind.label));
+		expect(await names(kinds)).toEqual(
+			childrenOf('heat-pump/air-to-water').flatMap((kind) => [kind.label, `Explain ${kind.label}`]),
+		);
 	});
 });
 
@@ -425,7 +435,10 @@ test.describe('render backends', () => {
 		expect(features.indexOf('wall-crossing')).toBeLessThan(features.indexOf('wall'));
 		await expect(stage(page).locator('svg path[data-feature="wall-crossing"][fill-opacity]')).toHaveCount(0);
 		// The last crossing path is the shown system's (the small ancestors' come first), its largest face.
-		const crossing = await stage(page).locator('svg path[data-feature="wall-crossing"]').last().boundingBox();
+		// The class name and publication links above the stage push it down: bring the line into view.
+		const line = stage(page).locator('svg path[data-feature="wall-crossing"]').last();
+		await line.evaluate((path) => path.scrollIntoView({ block: 'center' }));
+		const crossing = await line.boundingBox();
 		if (!crossing) throw new Error('the crossing is not drawn');
 		const at: [number, number] = [crossing.x + crossing.width / 2, crossing.y + crossing.height / 2];
 		// Refrigerant green shows where the line is inside the wall, and not in the wall above it.
@@ -434,9 +447,10 @@ test.describe('render backends', () => {
 		expect(await greenNear(page, ...at)).toBeGreaterThan(above + 25);
 		await page.getByRole('button', { name: '3D', exact: true }).click();
 		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
-		// Reaching the button scrolled the page: the same point of the stage is elsewhere in the viewport now.
+		// Reaching the button scrolled the page: scroll the stage back to where it was measured.
 		const moved = (await stage(page).boundingBox())?.y ?? 0;
-		await expect.poll(() => greenNear(page, at[0], at[1] + moved - top)).toBeGreaterThan(above + 25);
+		await page.evaluate((by) => window.scrollBy(0, by), moved - top);
+		await expect.poll(() => greenNear(page, ...at)).toBeGreaterThan(above + 25);
 	});
 
 	test('a glyph is drawn with the detail its size gets, the same with and without scripts', async ({ browser }) => {
@@ -1128,5 +1142,441 @@ test.describe('glyph laboratory', () => {
 		await page.getByTestId('motion-section').getByRole('switch', { name: /pause/i }).click();
 		await expect(page.getByTestId('motion-stages')).toHaveAttribute('data-beats', /\S/);
 		await expect.poll(pictures).toBeGreaterThan(held + 10);
+	});
+});
+
+test.describe('technology explainers', () => {
+	const explainer = (page: Page) => page.getByTestId('explainer');
+	const dialog = (page: Page) => page.locator('.explainer-dialog');
+	const explainLink = (page: Page, id: string) => stage(page).locator(`a[data-explain="${id}"]:visible`);
+	const token = (id: string) => id.replaceAll('/', '.');
+	const drawn = (page: Page) =>
+		explainer(page)
+			.locator('svg path')
+			.evaluateAll((paths) => paths.map((path) => `${path.getAttribute('d')} ${path.getAttribute('fill-opacity')}`));
+	/** Opens `id` with the explanation of `subject` already asked for by the address. */
+	const openExplained = async (page: Page, id: string, subject: string, shown = '', render: 'svg' | '3d' = 'svg') => {
+		// With an explanation open the stage keeps to SVG, so `open` is not asked to wait for 3D.
+		if (render === '3d')
+			await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, render]);
+		await open(page, `${id}?explain=${token(subject)}${shown}`, render === '3d' ? undefined : render);
+		await expect(dialog(page)).toBeVisible();
+		await expect(explainer(page)).toHaveAttribute('data-subject', subject);
+	};
+
+	test('every class on show has its own explain control, and using it does not navigate', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		await open(page, id, 'svg');
+		const expected = [...['heat-pump', id], ...childrenOf(id).map((kind) => kind.id)];
+		await expect(stage(page).locator('a[data-explain]:visible')).toHaveCount(expected.length);
+		for (const each of expected) await expect(explainLink(page, each)).toHaveAccessibleName(`Explain ${labelOf(each)}`);
+
+		const split = `${id}/split`;
+		await explainLink(page, split).click();
+		await expect(dialog(page)).toBeVisible();
+		await expect(explainer(page)).toHaveAttribute('data-subject', split);
+		await expect(page).toHaveURL(new RegExp(`${BASE}/${id}\\?explain=${token(split)}$`));
+		await expect(stage(page)).toHaveAttribute('data-class', id);
+	});
+
+	test('a leaf class explains itself and its ancestors without leaving it', async ({ page }) => {
+		const leaf = 'heat-pump/air-to-water/split';
+		const kinds = childrenOf(leaf);
+		const id = kinds.length === 0 ? leaf : kinds[0].id;
+		await open(page, id, 'svg');
+		await expect(explainLink(page, id)).toHaveCount(1);
+		await explainLink(page, 'heat-pump').click();
+		await expect(explainer(page)).toHaveAttribute('data-subject', 'heat-pump');
+		await expect(stage(page)).toHaveAttribute('data-class', id);
+	});
+
+	test('the dialog is modal, named, holds the focus, and Escape gives the focus back', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		await open(page, id, 'svg');
+		await explainLink(page, id).focus();
+		await page.keyboard.press('Enter');
+		await expect(dialog(page)).toBeVisible();
+		await expect(dialog(page)).toHaveAttribute('role', 'dialog');
+		await expect(dialog(page)).toHaveAccessibleName(labelOf(id));
+		await expect(explainer(page)).toBeVisible();
+		expect(await dialog(page).evaluate((element) => element.contains(document.activeElement))).toBe(true);
+		// The focus stays inside however often Tab is pressed.
+		for (let press = 0; press < 40; press++) await page.keyboard.press('Tab');
+		expect(await dialog(page).evaluate((element) => element.contains(document.activeElement))).toBe(true);
+
+		await page.keyboard.press('Escape');
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(page).toHaveURL(new RegExp(`${BASE}/${id}$`));
+		await expect(explainLink(page, id)).toBeFocused();
+		await expect(stage(page)).toHaveAttribute('data-class', id);
+	});
+
+	test('Back closes the explanation, Forward opens it again, and the close button closes it', async ({ page }) => {
+		const id = 'heat-pump';
+		await open(page, id, 'svg');
+		await explainLink(page, id).click();
+		await expect(explainer(page)).toBeVisible();
+		await page.goBack();
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(page).toHaveURL(new RegExp(`${BASE}/${id}$`));
+		await page.goForward();
+		await expect(explainer(page)).toHaveAttribute('data-subject', id);
+		await dialog(page).getByRole('button', { name: 'Close', exact: true }).click();
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(page).toHaveURL(new RegExp(`${BASE}/${id}$`));
+		await expect(stage(page)).toHaveAttribute('data-class', id);
+	});
+
+	test('a link opens one explanation in one mode at one step, and closing it leaves the class', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		const split = `${id}/split`;
+		await openExplained(page, id, split, '&mode=exploded&step=compression&paused=1');
+		await expect(explainer(page)).toHaveAttribute('data-mode', 'exploded');
+		await expect(explainer(page)).toHaveAttribute('data-step', 'compression');
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'false');
+		await expect(page.getByTestId('explainer-step')).toContainText('compress');
+		const first = await drawn(page);
+		await page.reload();
+		await expect(dialog(page)).toBeVisible();
+		await expect(explainer(page)).toHaveAttribute('data-step', 'compression');
+		await expect.poll(() => drawn(page)).toEqual(first);
+
+		await page.keyboard.press('Escape');
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(page).toHaveURL(new RegExp(`${BASE}/${id}$`));
+	});
+
+	test('every class of the hierarchy has an explanation', async ({ page }) => {
+		await open(page, '', 'svg');
+		for (const productClass of HEAT_PUMP_CLASSES) {
+			await page.goto(`${BASE}/${productClass.id}?explain=${token(productClass.id)}&paused=1`);
+			await expect(explainer(page)).toHaveAttribute('data-subject', productClass.id);
+			expect((await page.getByTestId('explainer-summary').innerText()).length).toBeGreaterThan(40);
+			expect(await explainer(page).locator('svg path').count()).toBeGreaterThan(10);
+			const qualification = page.getByTestId('explainer-qualification');
+			await expect(qualification).toHaveCount(productClass.depiction === 'settled' ? 0 : 1);
+		}
+	});
+
+	test('without scripts the explanation is in the page, with its picture', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(`${BASE}/heat-pump/air-to-water?explain=heat-pump.air-to-water`);
+		const inline = page.getByTestId('explained-inline');
+		await expect(inline.getByRole('heading', { level: 2 })).toHaveText('Air-to-Water');
+		await expect(inline.getByTestId('explainer-summary')).not.toBeEmpty();
+		await expect(inline.locator('[data-step-choice]')).toHaveCount(5);
+		await expect(inline.locator('[data-element-choice]').first()).toBeVisible();
+		expect(await inline.locator('svg path').count()).toBeGreaterThan(10);
+		await context.close();
+	});
+
+	test('nothing of an explanation is sent until one is asked for', async ({ page }) => {
+		const scripts = new Set<string>();
+		const bodies: string[] = [];
+		page.on('response', async (response) => {
+			const url = response.url();
+			if (response.request().resourceType() === 'script') scripts.add(url.split('?')[0]);
+			if (url.includes(BASE) && !/\.(js|css|svelte|ts|woff2?)(\?|$)/.test(url))
+				bodies.push(await response.text().catch(() => ''));
+		});
+		const phrase = 'delivers it at a higher temperature';
+		await open(page, 'heat-pump', 'svg');
+		await classLink(page, 'heat-pump/air-to-water').click();
+		await settled(page, 'heat-pump/air-to-water');
+		await trailLink(page, 'heat-pump').click();
+		await settled(page, 'heat-pump');
+		expect(bodies.length).toBeGreaterThan(0);
+		expect(bodies.some((body) => body.includes(phrase))).toBe(false);
+		expect(await page.content()).not.toContain(phrase);
+		const before = new Set(scripts);
+
+		await explainLink(page, 'heat-pump').click();
+		await expect(explainer(page)).toBeVisible();
+		await expect(page.getByTestId('explainer-summary')).toContainText(phrase);
+		expect([...scripts].filter((url) => !before.has(url)).length).toBeGreaterThan(0);
+		// The SVG preference still never evaluates three.js, in the explanation as on the stage.
+		await expect(explainer(page)).toHaveAttribute('data-backend', 'svg');
+		await expect(page.locator('canvas')).toHaveCount(0);
+		expect(await page.evaluate(() => '__THREE__' in window)).toBe(false);
+	});
+
+	test('one canvas at a time: the stage gives its own up while an explanation is open', async ({ page }) => {
+		const id = 'heat-pump';
+		await open(page, id, '3d');
+		await expect(page.locator('canvas')).toHaveCount(1);
+		for (let cycle = 0; cycle < 3; cycle++) {
+			await explainLink(page, id).click();
+			await expect(explainer(page)).toHaveAttribute('data-backend', 'webgl');
+			await expect(stage(page).locator('canvas')).toHaveCount(0);
+			await expect(page.locator('canvas')).toHaveCount(1);
+			await page.keyboard.press('Escape');
+			await expect(dialog(page)).toHaveCount(0);
+			await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
+			await expect(page.locator('canvas')).toHaveCount(1);
+		}
+	});
+
+	test('the stage rests while an explanation is open, and moves again when it closes', async ({ page }) => {
+		const id = 'heat-pump';
+		await open(page, id, 'svg', 'on');
+		await expect(stage(page)).toHaveAttribute('data-beats', /\S/);
+		await explainLink(page, id).click();
+		await expect(explainer(page)).toBeVisible();
+		await expect(stage(page)).toHaveAttribute('data-beats', '');
+		// Longer than a whole round and its lull: no beat starts under the dialog.
+		const still = await picture(page);
+		for (let sample = 0; sample < 32; sample++) {
+			await page.waitForTimeout(500);
+			expect(await stage(page).getAttribute('data-beats')).toBe('');
+		}
+		expect(await picture(page)).toEqual(still);
+		await page.keyboard.press('Escape');
+		await expect(dialog(page)).toHaveCount(0);
+		await expect(stage(page)).toHaveAttribute('data-beats', /\S/);
+	});
+
+	test('a paused sequence draws nothing, and Play moves it on', async ({ page }) => {
+		const id = 'heat-pump';
+		await openExplained(page, id, id, '&paused=1', '3d');
+		await expect(explainer(page)).toHaveAttribute('data-backend', 'webgl');
+		const canvas = explainer(page).locator('canvas');
+		const frames = () => canvas.getAttribute('data-frames').then(Number);
+		const elapsed = () => explainer(page).getAttribute('data-elapsed').then(Number);
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'false');
+		await expect
+			.poll(async () => {
+				const first = await frames();
+				await page.waitForTimeout(400);
+				return (await frames()) - first;
+			})
+			.toBe(0);
+		expect(await elapsed()).toBe(0);
+
+		await explainer(page).locator('[data-play="toggle"]').click();
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'true');
+		await expect.poll(elapsed).toBeGreaterThan(0);
+		const held = await frames();
+		await expect.poll(frames).toBeGreaterThan(held);
+		await explainer(page).locator('[data-play="toggle"]').click();
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'false');
+		const stopped = await elapsed();
+		await page.waitForTimeout(500);
+		expect(await elapsed()).toBe(stopped);
+
+		// Dragging turns the 3D picture; the reset control puts it back.
+		const box = await canvas.boundingBox();
+		if (!box) throw new Error('no canvas');
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 4 });
+		await page.mouse.up();
+		await expect(explainer(page)).not.toHaveAttribute('data-turn', '0.00');
+		await explainer(page).locator('[data-view="reset"]').click();
+		await expect(explainer(page)).toHaveAttribute('data-turn', '0.00');
+	});
+
+	test('modes, steps, elements and speed change the picture and the address', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		await openExplained(page, id, id, '&paused=1');
+		const shown = explainer(page);
+		const revealed = await drawn(page);
+
+		await shown.locator('[data-mode-choice="assembled"]').click();
+		await expect(shown).toHaveAttribute('data-mode', 'assembled');
+		await expect(shown.locator('[data-mode-choice="assembled"]')).toHaveAttribute('aria-pressed', 'true');
+		await expect(page).toHaveURL(/mode=assembled/);
+		await expect.poll(() => drawn(page)).not.toEqual(revealed);
+		await shown.locator('[data-mode-choice="exploded"]').click();
+		await expect(page).toHaveURL(/mode=exploded/);
+		await shown.locator('[data-mode-choice="revealed"]').click();
+		await expect(page).not.toHaveURL(/mode=/);
+		await expect.poll(() => drawn(page)).toEqual(revealed);
+
+		await shown.locator('[data-step-choice="condensation"]').click();
+		await expect(shown).toHaveAttribute('data-step', 'condensation');
+		await expect(shown.locator('[data-step-choice="condensation"]')).toHaveAttribute('aria-current', 'step');
+		await expect(page).toHaveURL(/step=condensation/);
+		await expect(page.getByTestId('explainer-step')).toContainText('Step 3 of 4');
+		await expect.poll(() => drawn(page)).not.toEqual(revealed);
+		await shown.locator('[data-play="next"]').click();
+		await expect(shown).toHaveAttribute('data-step', 'expansion');
+		await shown.locator('[data-play="previous"]').click();
+		await expect(shown).toHaveAttribute('data-step', 'condensation');
+		await shown.locator('[data-step-choice=""]').click();
+		await expect(shown).toHaveAttribute('data-step', '');
+		await expect(page).not.toHaveURL(/step=/);
+
+		await shown.locator('[data-element-choice="compressor"]').click();
+		await expect(shown).toHaveAttribute('data-element', 'compressor');
+		await expect(shown.locator('[data-element-choice="compressor"]')).toHaveAttribute('aria-pressed', 'true');
+		await expect(page).toHaveURL(/element=compressor/);
+		await expect.poll(() => drawn(page)).not.toEqual(revealed);
+		await shown.locator('[data-element-choice="compressor"]').click();
+		await expect(shown).toHaveAttribute('data-element', '');
+
+		await shown.locator('[data-speed="2"]').click();
+		await expect(shown.locator('[data-speed="2"]')).toHaveAttribute('aria-pressed', 'true');
+		await shown.locator('[data-view="zoom-in"]').click();
+		await expect(shown).not.toHaveAttribute('data-zoom', '1.00');
+		await shown.locator('[data-view="reset"]').click();
+		await expect(shown).toHaveAttribute('data-zoom', '1.00');
+
+		await shown.locator('[data-play="toggle"]').click();
+		await expect.poll(() => shown.getAttribute('data-elapsed').then(Number)).toBeGreaterThan(0);
+		await shown.locator('[data-play="toggle"]').click();
+		await shown.locator('[data-play="restart"]').click();
+		await expect(shown).toHaveAttribute('data-elapsed', '0.00');
+	});
+
+	test('a sequence starts by itself, except for a reader who asked for less motion', async ({ page }) => {
+		const id = 'heat-pump';
+		await openExplained(page, id, id);
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'true');
+		await expect(explainer(page).locator('[data-play="toggle"]')).toHaveAccessibleName('Pause');
+
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.reload();
+		await expect(dialog(page)).toBeVisible();
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'false');
+		await page.waitForTimeout(600);
+		await expect(explainer(page)).toHaveAttribute('data-elapsed', '0.00');
+		await expect(explainer(page).locator('[data-play="toggle"]')).toHaveAccessibleName('Play');
+	});
+
+	for (const width of [320, 390]) {
+		test(`on a ${width} px phone the dialog fills the screen and the controls fit`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 740 });
+			const id = 'heat-pump/air-to-water';
+			await open(page, id, 'svg');
+			const controls = await stage(page)
+				.locator('a[data-explain]:visible')
+				.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+			expect(controls.length).toBeGreaterThan(2);
+			for (const [index, box] of controls.entries()) {
+				expect(box.left).toBeGreaterThanOrEqual(0);
+				expect(box.right).toBeLessThanOrEqual(width);
+				for (const other of controls.slice(index + 1))
+					expect(
+						box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top,
+					).toBe(true);
+			}
+
+			await explainLink(page, id).click();
+			await expect(explainer(page)).toBeVisible();
+			const box = await dialog(page).boundingBox();
+			expect(box?.x).toBe(0);
+			expect(box?.width).toBe(width);
+			expect(box?.height).toBe(740);
+			expect(await dialog(page).evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+			// The picture stays in view while the text scrolls under it.
+			await explainer(page).locator('[data-element-choice]').last().scrollIntoViewIfNeeded();
+			await expect(explainer(page).locator('svg').first()).toBeInViewport();
+			// Pausing and closing stay in reach however far the text has scrolled.
+			await expect(explainer(page).locator('[data-play="toggle"]')).toBeInViewport();
+			await expect(dialog(page).locator('[data-dialog-close]')).toBeInViewport();
+			await dialog(page).locator('[data-dialog-close]').click();
+			await expect(dialog(page)).toHaveCount(0);
+		});
+	}
+
+	for (const render of ['svg', '3d'] as const) {
+		test(`a part picked in the picture is the part the text explains (${render})`, async ({ page: first }) => {
+			let page = first;
+			const id = 'heat-pump/air-to-water';
+			// Where the compressor is drawn, found on the SVG picture; the 3D view at rest draws it there too.
+			await openExplained(page, id, id, '&paused=1');
+			await page
+				.getByRole('button', { name: /reject all/i })
+				.click({ timeout: 5_000 })
+				.catch(() => {});
+			const target = await explainer(page).locator('svg path[data-feature="compressor"]').first().boundingBox();
+			if (!target) throw new Error('no compressor drawn');
+			if (render === '3d') {
+				// A fresh page: the first one's start-up script would put SVG back on a reload.
+				const shown = await page.context().newPage();
+				await page.close();
+				page = shown;
+				await openExplained(page, id, id, '&paused=1', '3d');
+				await expect(explainer(page)).toHaveAttribute('data-backend', 'webgl');
+			}
+			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+			await expect(explainer(page)).toHaveAttribute('data-element', 'compressor');
+			await expect(explainer(page)).toHaveAttribute('data-step', 'compression');
+			await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveAttribute(
+				'aria-pressed',
+				'true',
+			);
+			await expect(page.getByTestId('explainer-focus')).toContainText('Compressor');
+			// The same part again lets it go; picking from the list is the same pick.
+			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+			await expect(explainer(page)).toHaveAttribute('data-element', '');
+			await explainer(page).locator('[data-element-choice="condenser"]').click();
+			await expect(page.getByTestId('explainer-focus')).toContainText('Condenser');
+		});
+	}
+
+	test('the section shows what a cut through an element shows, and only in the sectioned mode', async ({ page }) => {
+		const id = 'heat-pump/air-to-water';
+		await openExplained(page, id, id, '&paused=1&step=compression');
+		const shown = explainer(page);
+		await expect(shown.locator('svg path[data-feature="compressor-mechanism"]')).toHaveCount(0);
+		await shown.locator('[data-mode-choice="sectioned"]').click();
+		await expect(shown).toHaveAttribute('data-mode', 'sectioned');
+		await expect(page).toHaveURL(/mode=sectioned/);
+		expect(await shown.locator('svg path[data-feature="compressor-mechanism"]').count()).toBeGreaterThan(0);
+		expect(await shown.locator('svg path[data-feature="condenser-channels"]').count()).toBeGreaterThan(0);
+		await expect(shown.locator('svg path[data-feature="compressor"]')).toHaveCount(0);
+		// What the refrigerant does in the step is said beside the picture, and the colours are named as a convention.
+		await expect(page.getByTestId('explainer-medium')).toContainText('low pressure');
+		await expect(page.getByTestId('explainer-medium')).toContainText('high pressure');
+		await expect(shown.locator('[data-basis="simplification"]').first()).toBeVisible();
+	});
+
+	test('a German reader gets the explanation in German, from the same definition', async ({ page }) => {
+		await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, 'svg']);
+		await page.goto(`/de${BASE}/heat-pump?explain=heat-pump&paused=1&step=compression`);
+		await expect(explainer(page)).toHaveAttribute('data-subject', 'heat-pump');
+		await expect(page.getByTestId('explainer-summary')).toContainText('Wärme');
+		await expect(page.getByTestId('explainer-step')).toContainText('Verdichter');
+		await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveText('Verdichter');
+		// References are cited as published.
+		await expect(explainer(page).getByRole('link', { name: 'How does a heat pump work?' })).toBeVisible();
+	});
+
+	test('the consent banner can be answered above an open explanation', async ({ page }) => {
+		await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, 'svg']);
+		await page.goto(`${BASE}/heat-pump?explain=heat-pump&paused=1`);
+		await expect(explainer(page)).toBeVisible();
+		await page.getByRole('button', { name: /reject all/i }).click();
+		await expect(page.getByRole('button', { name: /reject all/i })).toHaveCount(0);
+		await expect(explainer(page)).toBeVisible();
+		await expect(page).toHaveURL(/explain=heat-pump/);
+		// Answering the banner is not a wish to close; the very next Escape is.
+		await page.keyboard.press('Escape');
+		await expect(dialog(page)).toHaveCount(0);
+	});
+
+	test('the laboratory lists every explainer without findings and its links reproduce a view', async ({ page }) => {
+		await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [RENDER_KEY, 'svg']);
+		await page.goto(`${BASE}/glyphs?explain=heat-pump.air-to-water.split`);
+		await page
+			.getByRole('button', { name: /reject all/i })
+			.click({ timeout: 5_000 })
+			.catch(() => {});
+		const sheet = page.getByTestId('explainer-sheet');
+		await expect(sheet.locator('tbody tr')).toHaveCount(HEAT_PUMP_CLASSES.length);
+		await expect(sheet.locator('td[data-problems]:not([data-problems="0"])')).toHaveCount(0);
+		await expect(explainer(page)).toHaveAttribute('data-subject', 'heat-pump/air-to-water/split');
+
+		await page.locator('[data-view-link="exploded/expansion"]').click();
+		await expect(explainer(page)).toHaveAttribute('data-mode', 'exploded');
+		await expect(explainer(page)).toHaveAttribute('data-step', 'expansion');
+		await expect(explainer(page)).toHaveAttribute('data-playing', 'false');
+		const first = await drawn(page);
+		await page.reload();
+		await expect(explainer(page)).toHaveAttribute('data-step', 'expansion');
+		await expect.poll(() => drawn(page)).toEqual(first);
 	});
 });

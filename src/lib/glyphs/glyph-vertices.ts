@@ -74,9 +74,10 @@ export function glyphVertices(
 	let vertex = 0;
 	let solidTriangles = 0;
 	const write = ([face, appearance]: [GlyphFace, FaceAppearance]) => {
-		const tone = face.leaving
-			? mix(palette.tones[face.tone], palette.tones[face.leaving.tone], face.leaving.share)
+		const own = face.tint
+			? mix(palette.tones[face.tone], palette.tones[face.tint.tone], face.tint.share)
 			: palette.tones[face.tone];
+		const tone = face.leaving ? mix(own, palette.tones[face.leaving.tone], face.leaving.share) : own;
 		const color = mix(faceColor(tone, palette.shade, appearance.light), palette.wash, appearance.wash / 100);
 		for (let index = 1; index < face.points.length - 1; index++) {
 			for (const point of [face.points[0], face.points[index], face.points[index + 1]]) {

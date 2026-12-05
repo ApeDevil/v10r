@@ -17,6 +17,7 @@ import {
 	type GlyphMember,
 	type GlyphRelevance,
 	type GlyphShape,
+	type GlyphTint,
 	type GlyphTone,
 	type ProfilePoint,
 	solidExtent,
@@ -58,6 +59,8 @@ export interface PoseSolid {
 	detail?: true;
 	/** The feature (as `feature` spells it) this solid lies inside on purpose. */
 	inside?: string;
+	/** A tone mixed in for good, as the definition states it (`GlyphSolid.tint`). */
+	tint?: GlyphTint;
 	/** Mid-transition only: how far a solid that fades (rather than grows) has arrived, 0–1. */
 	presence?: number;
 	/** Mid-transition only: the tone and relevance this solid is leaving, and how much of them is left (0–1). */
@@ -168,6 +171,7 @@ export function poseOf(library: GlyphLibrary, id: string, within: readonly strin
 			...(feature.indicator ? { indicator: true as const } : {}),
 			...(feature.detail ? { detail: true as const } : {}),
 			...(solid.inside ? { inside: solid.inside } : {}),
+			...(solid.tint ? { tint: solid.tint } : {}),
 		})),
 	);
 	const motions: PoseMotion[] = glyph.features.flatMap((feature) =>
@@ -190,6 +194,21 @@ export function poseOf(library: GlyphLibrary, id: string, within: readonly strin
 		}
 	}
 	return withMotions(solids, motions);
+}
+
+/**
+ * Whether `solid` lies inside `feature` on purpose: stated directly, or through what holds it (a
+ * section drawn inside a compressor that stands inside a housing lies inside the housing too).
+ * `solids` are the pose's, which say what each feature lies inside.
+ */
+export function liesInside(solids: readonly PoseSolid[], solid: PoseSolid, feature: string): boolean {
+	let at = solid.inside;
+	for (let depth = 0; at !== undefined && depth < MAX_LINEAGE; depth++) {
+		if (at === feature) return true;
+		const holder = at;
+		at = solids.find((candidate) => candidate.feature === holder && candidate.inside !== undefined)?.inside;
+	}
+	return false;
 }
 
 /** A pose moved and scaled as a whole: how a stage puts several glyphs into one space. */
