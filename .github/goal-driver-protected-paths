@@ -1,0 +1,23 @@
+# Goal Driver protected paths.
+# A pull request that adds, changes, renames or deletes a matching file
+# needs the human's `authorized` label before it can merge.
+# One pattern per line. * matches any characters, including "/".
+# .github/* and .claude/* are always protected, even if removed here.
+
+.github/*
+.claude/*
+CLAUDE.md
+AGENTS.md
+.env*
+*migrations/*
+vercel.json
+render.yaml
+.vrrc
+bin/vr
+scripts/ship/*
+scripts/build/carry-vercel-json.ts
+drizzle.config.ts
+src/lib/server/db/*
+src/lib/server/auth/*
+src/lib/server/security/*
+mcp/security.ts
