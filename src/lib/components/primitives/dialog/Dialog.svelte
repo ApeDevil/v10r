@@ -55,7 +55,7 @@ const s = useSurface();
 			<DialogPrimitive.Close
 				class="absolute right-4 top-4 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 			>
-				<span class="i-lucide-x h-4 w-4" ></span>
+				<span class="i-lucide-x block h-4 w-4"></span>
 				<span class="sr-only">Close</span>
 			</DialogPrimitive.Close>
 		</DialogPrimitive.Content>
