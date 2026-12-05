@@ -435,7 +435,10 @@ test.describe('render backends', () => {
 		expect(features.indexOf('wall-crossing')).toBeLessThan(features.indexOf('wall'));
 		await expect(stage(page).locator('svg path[data-feature="wall-crossing"][fill-opacity]')).toHaveCount(0);
 		// The last crossing path is the shown system's (the small ancestors' come first), its largest face.
-		const crossing = await stage(page).locator('svg path[data-feature="wall-crossing"]').last().boundingBox();
+		// The class name and publication links above the stage push it down: bring the line into view.
+		const line = stage(page).locator('svg path[data-feature="wall-crossing"]').last();
+		await line.evaluate((path) => path.scrollIntoView({ block: 'center' }));
+		const crossing = await line.boundingBox();
 		if (!crossing) throw new Error('the crossing is not drawn');
 		const at: [number, number] = [crossing.x + crossing.width / 2, crossing.y + crossing.height / 2];
 		// Refrigerant green shows where the line is inside the wall, and not in the wall above it.
@@ -444,9 +447,10 @@ test.describe('render backends', () => {
 		expect(await greenNear(page, ...at)).toBeGreaterThan(above + 25);
 		await page.getByRole('button', { name: '3D', exact: true }).click();
 		await expect(stage(page)).toHaveAttribute('data-backend', 'webgl');
-		// Reaching the button scrolled the page: the same point of the stage is elsewhere in the viewport now.
+		// Reaching the button scrolled the page: scroll the stage back to where it was measured.
 		const moved = (await stage(page).boundingBox())?.y ?? 0;
-		await expect.poll(() => greenNear(page, at[0], at[1] + moved - top)).toBeGreaterThan(above + 25);
+		await page.evaluate((by) => window.scrollBy(0, by), moved - top);
+		await expect.poll(() => greenNear(page, ...at)).toBeGreaterThan(above + 25);
 	});
 
 	test('a glyph is drawn with the detail its size gets, the same with and without scripts', async ({ browser }) => {

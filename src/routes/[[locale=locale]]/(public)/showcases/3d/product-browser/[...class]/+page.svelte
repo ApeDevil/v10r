@@ -330,8 +330,11 @@ function explain(event: MouseEvent, classId: string) {
  */
 let pressedAboveAt = Number.NEGATIVE_INFINITY;
 function pressed(event: PointerEvent) {
-	if (event.target instanceof Element && event.target.closest('[role="dialog"][aria-modal="false"]'))
-		pressedAboveAt = performance.now();
+	// Any other press is the reader's own again, the dialog's close control included.
+	pressedAboveAt =
+		event.target instanceof Element && event.target.closest('[role="dialog"][aria-modal="false"]')
+			? performance.now()
+			: Number.NEGATIVE_INFINITY;
 }
 async function closeExplanation() {
 	if (performance.now() - pressedAboveAt < 400) return;
