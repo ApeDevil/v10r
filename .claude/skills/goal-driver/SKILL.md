@@ -30,7 +30,7 @@ On `resume`, rebuild context from the issue history, the linked pull request and
 ## 2. Implement
 
 - Work only on what the issue's objective and acceptance criteria ask for. Respect its constraints and out-of-scope list.
-- Always work on a branch named `claude/<issue-number>-<short-slug>`, never on the default branch itself.
+- Always work on a branch, never on the default branch itself. Name it by the repository's own branch convention, with the issue number at the start of the feature part: for example `claude/cloud/<issue-number>-<short-slug>` where the convention is `<agent>/<env>/<feature>`. If the repository states no convention, use `claude/<issue-number>-<short-slug>`.
 - Review your own diff, then run the verification commands listed in the repository's `.claude/rules/goal-driver.md`.
 - Clarification comments on the issue that stay within the goal are part of the goal. A request that changes the goal's scope is not: go to section 6.
 
