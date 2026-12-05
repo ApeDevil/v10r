@@ -1,0 +1,101 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { CRAWLABLE_QUERY, PUBLIC_ROUTE_PREFIX, WHOLE_QUERY } from './crawlable-address.ts';
+import { DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE } from './static-delivery.ts';
+
+/**
+ * A public page is a file unless `static-delivery.ts` says why not.
+ *
+ * `prerender = 'auto'` on the public layout makes every page below it a file. A route leaves that
+ * rule with `export const prerender = false`, and this gate fails unless the declaration names it
+ * with a reason: a page that silently became a function again is how a crawl becomes a bill
+ * (docs/stack/ops/cost-safety.md).
+ */
+const ROUTES = join(process.cwd(), 'src/routes');
+const PUBLIC_DIR = join(ROUTES, '[[locale=locale]]', '(public)');
+const OPTION_FILES = ['+page.server.ts', '+page.ts', '+layout.server.ts', '+layout.ts'];
+const PAGE_OPTIONS = OPTION_FILES.slice(0, 2);
+const LAYOUT_OPTIONS = OPTION_FILES.slice(2);
+
+/** The value of `export const prerender` in the first of these files that sets one. */
+function prerenderOption(dir: string, files: string[]): string | null {
+	for (const name of files) {
+		const path = join(dir, name);
+		if (!existsSync(path)) continue;
+		const option = /^export const prerender\s*=\s*([^;\n]+)/m.exec(readFileSync(path, 'utf8'))?.[1];
+		if (option) return option.trim();
+	}
+	return null;
+}
+
+/** Every public page with the prerender option that applies to it: its own, else the nearest layout's. */
+function pages(dir: string, inherited: string | null): { route: string; prerender: string | null }[] {
+	const fromLayout = prerenderOption(dir, LAYOUT_OPTIONS) ?? inherited;
+	const here = existsSync(join(dir, '+page.svelte'))
+		? [{ route: dir.slice(PUBLIC_DIR.length) || '/', prerender: prerenderOption(dir, PAGE_OPTIONS) ?? fromLayout }]
+		: [];
+	const below = readdirSync(dir)
+		.map((name) => join(dir, name))
+		.filter((path) => statSync(path).isDirectory())
+		.flatMap((path) => pages(path, fromLayout));
+	return [...here, ...below];
+}
+
+const declaredDynamic = (route: string) =>
+	Object.keys(DYNAMIC_PUBLIC_ROUTES).some((key) =>
+		key.endsWith('/*') ? route === key.slice(0, -2) || route.startsWith(key.slice(0, -1)) : route === key,
+	);
+
+describe('static delivery gate', () => {
+	const all = pages(PUBLIC_DIR, null);
+
+	it('the public layout makes its pages files', () => {
+		expect(prerenderOption(PUBLIC_DIR, LAYOUT_OPTIONS)).toBe("'auto'");
+		expect(all.length).toBeGreaterThan(100);
+	});
+
+	it('every server-rendered public page is declared, with its reason', () => {
+		const undeclared = all.filter((page) => page.prerender === 'false' && !declaredDynamic(page.route));
+		expect(
+			undeclared.map((page) => page.route),
+			'add these routes to DYNAMIC_PUBLIC_ROUTES',
+		).toEqual([]);
+	});
+
+	it('every declared route is server-rendered, and exists', () => {
+		const stale = all.filter((page) => page.prerender !== 'false' && declaredDynamic(page.route));
+		expect(
+			stale.map((page) => page.route),
+			'these routes are declared dynamic but do not say `prerender = false`',
+		).toEqual([]);
+		const missing = Object.keys(DYNAMIC_PUBLIC_ROUTES).filter(
+			(key) => !existsSync(join(PUBLIC_DIR, key.replace(/\/\*$/, ''))),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it('most public pages are files', () => {
+		const files = all.filter((page) => page.prerender !== 'false');
+		expect(files.length).toBeGreaterThan(all.length / 2);
+	});
+
+	it('a route that reads the query is server-rendered or declares the request state it reads', () => {
+		const unanswered = Object.keys(CRAWLABLE_QUERY).filter((id) => {
+			const route = id.slice(PUBLIC_ROUTE_PREFIX.length);
+			return !declaredDynamic(route) && !(id in REQUEST_STATE);
+		});
+		expect(unanswered, 'a file cannot read a query: declare these in REQUEST_STATE').toEqual([]);
+	});
+
+	it('request state names its parameters: a whole-query route cannot be a file', () => {
+		for (const [id, state] of Object.entries(REQUEST_STATE)) {
+			expect(existsSync(join(ROUTES, id.slice(1))), id).toBe(true);
+			expect(declaredDynamic(id.slice(PUBLIC_ROUTE_PREFIX.length)), id).toBe(false);
+			const crawlable = CRAWLABLE_QUERY[id];
+			expect(crawlable, id).not.toBe(WHOLE_QUERY);
+			// What a crawler may ask for is part of what the load reads.
+			for (const parameter of crawlable ?? []) expect(state.query, id).toContain(parameter);
+		}
+	});
+});

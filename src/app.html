@@ -30,14 +30,22 @@
 				if (isDark) document.documentElement.classList.add('dark');
 				// Style palette + typography + radius (prevents flash on client navigation)
 				const sm = document.cookie.match(/v10r_style=([^;]+)/);
-				if (sm) {
-					try {
-						const s = JSON.parse(decodeURIComponent(sm[1]));
-						if (s.pid) document.documentElement.dataset.palette = s.pid;
-						if (s.tid) document.documentElement.dataset.typography = s.tid;
-						if (s.rid) document.documentElement.dataset.radius = s.rid;
-					} catch {}
+				let s;
+				try {
+					s = sm && JSON.parse(decodeURIComponent(sm[1]));
+				} catch {}
+				if (!s) {
+					// A page served as a file has no server to pick the visitor's style: pick it here.
+					// MIRROR of generateRandomStyle() in src/lib/styles/random/generator.ts (held equal by device-shell.test.ts)
+					const pick = (count, first) => first + Math.floor(Math.random() * count);
+					s = { pid: `P${pick(8, 0)}`, tid: `T${pick(5, 1)}`, rid: `R${pick(3, 1)}`, v: 1 };
+					const secure = location.protocol === 'https:' ? '; secure' : '';
+					// biome-ignore lint/suspicious/noDocumentCookie: an inline script has no module to import
+					document.cookie = `v10r_style=${encodeURIComponent(JSON.stringify(s))}; path=/; max-age=31536000; samesite=lax${secure}`;
 				}
+				if (s.pid) document.documentElement.dataset.palette = s.pid;
+				if (s.tid) document.documentElement.dataset.typography = s.tid;
+				if (s.rid) document.documentElement.dataset.radius = s.rid;
 				const sw = Number(document.cookie.match(/sidebar-width=(\d+)/)?.[1]);
 				if (sw >= 160) {
 					const d = document.documentElement.style;

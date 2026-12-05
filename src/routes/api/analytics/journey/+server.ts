@@ -51,7 +51,7 @@ const JourneyBatch = v.object({
  * had one all along — and this one performs the heavier work of the two: an
  * INSERT per event plus a session UPSERT, up to 20 events per request.
  */
-const limiter = createLimiter('rl:analytics:journey', 30, '1 m', { onError: 'open' });
+const limiter = createLimiter('rl:analytics:journey', 30, '1 m');
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress, locals, url }) => {
 	// Same dev gate as the server hook: one database for every environment, so

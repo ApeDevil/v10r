@@ -76,3 +76,5 @@ export const actions: Actions = {
 		return { sent: true };
 	},
 };
+
+export const prerender = false;

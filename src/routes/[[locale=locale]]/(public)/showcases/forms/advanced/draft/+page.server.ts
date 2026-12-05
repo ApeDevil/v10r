@@ -16,3 +16,5 @@ export const actions: Actions = {
 		return message(form, 'sent');
 	},
 };
+
+export const prerender = false;

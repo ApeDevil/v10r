@@ -34,3 +34,5 @@ export const load: PageServerLoad = async () => {
 		),
 	};
 };
+
+export const prerender = false;

@@ -318,6 +318,7 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 						class:selected={record.id === selected}
 						class:match={matched?.has(record.id) ?? false}
 						href={recordHref(record.id)}
+						rel="nofollow"
 						aria-label="{record.title}, {record.kind}, {record.maturity}"
 						aria-current={record.id === selected ? 'true' : undefined}
 						data-id={record.id}

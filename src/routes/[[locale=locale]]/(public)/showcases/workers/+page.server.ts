@@ -68,3 +68,5 @@ export const load: PageServerLoad = async () => {
 		claimSql: await highlight(CLAIM_SQL, 'sql'),
 	};
 };
+
+export const prerender = false;

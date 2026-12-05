@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'vitest';
+import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
+import type { BuildOutputConfig } from './carry-vercel-json.ts';
+import { decide } from '../perf/serve-build-output.ts';
+import {
+	alternations,
+	MAX_ROUTES,
+	pagePatterns,
+	staticDeliveryRoutes,
+} from './static-delivery-routes.ts';
+
+const page = (path: string) => [
+	{ src: path, dest: `${path}/` },
+	{ src: `${path}/`, status: 308, headers: { Location: path } },
+];
+const functionRoute = (pattern: string, id: string) => ({
+	src: `^(?:/([^/]+))?${pattern}/?(?:/__data.json)?$`,
+	dest: `${PUBLIC_ROUTE_PREFIX}${id}`,
+});
+
+/** The shape adapter-vercel writes, reduced to one route of each kind. */
+const adapterConfig = (): BuildOutputConfig => ({
+	version: 3,
+	routes: [
+		{ src: '^/service-worker\\.js$', headers: { 'Cache-Control': 'no-cache' }, continue: true },
+		{ src: '/de/docs/stack/redis.md/?', status: 308, headers: { Location: '/docs/stack/redis.md' } },
+		{ src: '/showcases/ai/?', status: 303, headers: { Location: '/showcases/ai/chatbot' } },
+		...['/docs/stack/redis', '/de/docs/stack/redis', '/ru/docs/stack/redis', '/ontology', '/ontology/toasts', '/offline'].flatMap(
+			page,
+		),
+		{ src: '/_app/immutable/.+', headers: { 'cache-control': 'public, immutable, max-age=31536000' } },
+		{ handle: 'filesystem' },
+		functionRoute('/docs/stack/([^/]+?)', '/docs/stack/[slug]'),
+		functionRoute('/docs/pattern-library/explorer', '/docs/pattern-library/explorer'),
+		functionRoute('/ontology', '/ontology'),
+		functionRoute('/ontology/([^/]+?)', '/ontology/[id]'),
+		functionRoute('/search', '/search'),
+		{ src: '^/api/health/?$', dest: '/api/health' },
+		{ src: '/.*', dest: '/![-]/catchall' },
+	],
+	overrides: {},
+});
+
+const FILES = new Set([
+	'/docs/stack/redis',
+	'/de/docs/stack/redis',
+	'/ru/docs/stack/redis',
+	'/docs/stack/redis.md',
+	'/ontology',
+	'/ontology/toasts',
+	'/ontology/toasts/__data.json',
+	'/offline',
+]);
+const composed = staticDeliveryRoutes(adapterConfig(), { markdownDocs: ['/docs/stack/redis'] });
+
+function request(address: string, headers: Record<string, string> = {}) {
+	const url = new URL(address, 'http://v10r.test');
+	return decide(
+		composed,
+		{ path: url.pathname, query: url.searchParams, headers: new Headers(headers) },
+		(path) => (FILES.has(path.length > 1 ? path.replace(/\/$/, '') : path) ? path : null),
+		(path) => path.startsWith(PUBLIC_ROUTE_PREFIX) || path.startsWith('/api/'),
+	);
+}
+
+describe('staticDeliveryRoutes', () => {
+	it('answers a public page from its file, with the page security headers', () => {
+		const answer = request('/docs/stack/redis');
+		expect(answer.answeredBy).toBe('file');
+		expect(answer.headers['X-Frame-Options']).toBe('DENY');
+		expect(answer.headers.Link).toBe('</docs/stack/redis.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="llms-txt"');
+		expect(request('/de/docs/stack/redis').answeredBy).toBe('file');
+		expect(request('/ontology/toasts/__data.json').answeredBy).toBe('file');
+	});
+
+	it('redirects the trailing-slash address of a page file', () => {
+		const answer = request('/ru/docs/stack/redis/');
+		expect(answer).toMatchObject({ answeredBy: 'route', status: 308 });
+		expect(answer.headers.Location).toBe('/ru/docs/stack/redis');
+	});
+
+	it.each([
+		['a session', 'theme=dark; better-auth.session_token=abc'],
+		['a secure-prefixed session', '__Secure-better-auth.session_token=abc'],
+		['a debug pairing', 'v10r_debug_owner=1'],
+		['a custom palette', 'v10r_style=%7B%22pid%22%3A%22CP_ab12%22%7D'],
+	])('sends a visitor with %s to the function of the route', (_, cookie) => {
+		expect(request('/docs/stack/redis', { cookie })).toMatchObject({
+			answeredBy: 'function',
+			target: `${PUBLIC_ROUTE_PREFIX}/docs/stack/[slug]`,
+		});
+		expect(request('/ontology/toasts/__data.json', { cookie }).answeredBy).toBe('function');
+	});
+
+	it('keeps a visitor with only device cookies on the file', () => {
+		const cookie = 'v10r_style=%7B%22pid%22%3A%22P3%22%7D; theme=dark; PARAGLIDE_LOCALE=de; consent=analytics';
+		expect(request('/docs/stack/redis', { cookie }).answeredBy).toBe('file');
+	});
+
+	it('sends request state to the function, and only on the routes that declare it', () => {
+		expect(request('/ontology/toasts?cond=a.b').target).toBe(`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`);
+		expect(request('/ontology?perspective=wheel').answeredBy).toBe('function');
+		expect(request('/ontology', { cookie: 'atlas-perspective=wheel' }).answeredBy).toBe('function');
+		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('function');
+		expect(request('/ontology', { 'user-agent': 'Mozilla/5.0 (iPhone) Mobile Safari' }).answeredBy).toBe('function');
+		expect(request('/ontology', { 'sec-ch-ua-mobile': '?0' }).answeredBy).toBe('file');
+		// A parameter no load reads does not buy a render.
+		expect(request('/ontology/toasts?utm_source=x').answeredBy).toBe('file');
+		expect(request('/docs/stack/redis?cond=a.b').answeredBy).toBe('file');
+	});
+
+	it('keeps the docs Markdown contract', () => {
+		expect(request('/docs/stack/redis.md')).toMatchObject({ answeredBy: 'file' });
+		expect(request('/docs/stack/redis.md').headers).toMatchObject({
+			Link: '</docs/stack/redis>; rel="canonical", </llms.txt>; rel="llms-txt"',
+			Vary: 'Sec-Fetch-Dest',
+		});
+		expect(request('/docs/stack/redis.md').headers['X-Frame-Options']).toBeUndefined();
+		expect(request('/docs/stack/redis.md', { 'sec-fetch-dest': 'document' }).answeredBy).toBe('function');
+		expect(request('/docs/stack/redis', { accept: 'text/markdown, text/html;q=0.5' }).answeredBy).toBe('function');
+		expect(request('/docs/stack/redis', { accept: 'text/html' }).answeredBy).toBe('file');
+		expect(request('/ontology/toasts', { accept: 'text/markdown' }).answeredBy).toBe('file');
+		const localized = request('/de/docs/stack/redis.md');
+		expect(localized).toMatchObject({ answeredBy: 'route', status: 308 });
+		expect(localized.headers.Location).toBe('/docs/stack/redis.md');
+	});
+
+	it('leaves everything that was dynamic where it was', () => {
+		expect(request('/search?q=redis').target).toBe(`${PUBLIC_ROUTE_PREFIX}/search`);
+		expect(request('/api/health')).toMatchObject({ answeredBy: 'function', target: '/api/health' });
+		expect(request('/api/health').headers['X-Frame-Options']).toBeUndefined();
+		expect(request('/showcases/ai')).toMatchObject({ answeredBy: 'route', status: 303 });
+		expect(request('/service-worker.js').headers['Cache-Control']).toBe('no-cache');
+	});
+
+	it('folds the two routes per page file into a few', () => {
+		const pairs = (composed.routes ?? []).filter((route) => route.dest === '$1/');
+		expect(pairs.length).toBeLessThanOrEqual(2);
+		expect(composed.routes?.some((route) => route.src === '/docs/stack/redis')).toBe(false);
+	});
+
+	it('refuses a table it has already written, and one it does not recognise', () => {
+		expect(() => staticDeliveryRoutes(composed, { markdownDocs: [] })).toThrow(/already carries/);
+		expect(() => staticDeliveryRoutes({ version: 3, routes: [{ src: '/.*', dest: '/x' }] }, { markdownDocs: [] })).toThrow(
+			/no filesystem phase/,
+		);
+	});
+
+	it('refuses a table over the platform limit', () => {
+		const config = adapterConfig();
+		const many = Array.from({ length: MAX_ROUTES }, (_, index) => functionRoute(`/p${index}`, `/p${index}`));
+		config.routes?.splice(-1, 0, ...many);
+		expect(() => staticDeliveryRoutes(config, { markdownDocs: [] })).toThrow(/Vercel accepts/);
+	});
+});
+
+describe('pagePatterns', () => {
+	it('writes a page of every language once, and escapes what a path can hold', () => {
+		const [everyLanguage, single] = pagePatterns(['/a.b', '/de/a.b', '/ru/a.b', '/offline', '/de']);
+		expect(new RegExp(`^(${everyLanguage})$`).test('/ru/a.b')).toBe(true);
+		expect(new RegExp(`^(${everyLanguage})$`).test('/axb')).toBe(false);
+		expect(new RegExp(`^(${single})$`).test('/offline')).toBe(true);
+		expect(new RegExp(`^(${single})$`).test('/de/offline')).toBe(false);
+	});
+
+	it('splits long alternations', () => {
+		const chunks = alternations(Array.from({ length: 400 }, (_, index) => `/docs/pattern-library/record-${index}`));
+		expect(chunks.length).toBeGreaterThan(1);
+		for (const chunk of chunks) expect(chunk.length).toBeLessThanOrEqual(3000);
+	});
+});

@@ -51,3 +51,5 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		justGrantedKinds,
 	};
 };
+
+export const prerender = false;

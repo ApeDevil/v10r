@@ -21,3 +21,5 @@ export const actions: Actions = {
 		return message(form, 'Thank you for your feedback!');
 	},
 };
+
+export const prerender = false;

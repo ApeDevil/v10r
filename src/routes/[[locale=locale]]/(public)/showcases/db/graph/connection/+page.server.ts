@@ -47,3 +47,5 @@ export const actions: Actions = {
 		return measureConnection();
 	},
 };
+
+export const prerender = false;

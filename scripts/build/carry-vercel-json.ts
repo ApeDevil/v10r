@@ -26,14 +26,19 @@ export interface HeaderRule {
 
 export interface BuildOutputRoute {
 	src?: string;
+	dest?: string;
+	status?: number;
 	headers?: Record<string, string>;
+	has?: { type: 'header' | 'cookie' | 'query'; key: string; value?: string }[];
 	continue?: boolean;
+	handle?: string;
 	[key: string]: unknown;
 }
 
 export interface BuildOutputConfig {
 	version: number;
 	routes?: BuildOutputRoute[];
+	overrides?: Record<string, { path: string }>;
 	crons?: Cron[];
 	[key: string]: unknown;
 }

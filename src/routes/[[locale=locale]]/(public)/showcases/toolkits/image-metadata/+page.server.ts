@@ -121,3 +121,5 @@ export const actions: Actions = {
 		return message(form, 'Metadata saved.');
 	},
 };
+
+export const prerender = false;

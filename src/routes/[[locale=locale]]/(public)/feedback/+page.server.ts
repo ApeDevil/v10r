@@ -112,3 +112,5 @@ export const actions: Actions = {
 		redirect(303, localizeHref('/feedback/thanks'));
 	},
 };
+
+export const prerender = false;

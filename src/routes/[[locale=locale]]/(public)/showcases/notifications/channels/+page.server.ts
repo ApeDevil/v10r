@@ -58,3 +58,5 @@ export const load: PageServerLoad = async ({ locals }) => {
 		},
 	};
 };
+
+export const prerender = false;

@@ -22,3 +22,5 @@ export const actions: Actions = {
 		return message(form, `Thanks ${form.data.name}! Your message has been sent.`);
 	},
 };
+
+export const prerender = false;

@@ -22,30 +22,38 @@ import { initSessionRefresh } from '#lib/pwa/session-refresh.ts';
 import { initKeyboardHandler, registerShortcut } from '#lib/shortcuts/index.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { setConsentContext } from '#lib/state/consent.svelte.ts';
+import { deviceShell } from '#lib/state/device-shell.ts';
 import { setModalsContext } from '#lib/state/modals.svelte.ts';
 import { setSidebarContext } from '#lib/state/sidebar.svelte.ts';
 import { setStyleContext } from '#lib/state/style.svelte.ts';
 import { setThemeContext } from '#lib/state/theme.svelte.ts';
 import { setToastContext } from '#lib/state/toast.svelte.ts';
+import { browser } from '$app/env';
 import { afterNavigate, goto } from '$app/navigation';
 import { page } from '$app/state';
 
 let { children, data } = $props();
 
+// A page served as a file was written before any visitor existed, so its data carries no
+// preferences: the browser reads the same cookies the layout load reads for a rendered page.
+// svelte-ignore state_referenced_locally
+const device = browser && data.staticDelivery ? deviceShell(document.cookie) : null;
+
 // Initialize all shell contexts (SSR-safe, request-scoped)
 // svelte-ignore state_referenced_locally
-const theme = setThemeContext({ mode: data.themeMode });
+const theme = setThemeContext({ mode: device?.themeMode ?? data.themeMode });
 // svelte-ignore state_referenced_locally
-const sidebar = setSidebarContext(data.sidebarWidth);
+const sidebar = setSidebarContext(device?.sidebarWidth ?? data.sidebarWidth);
 const modals = setModalsContext();
 const toast = setToastContext();
 // svelte-ignore state_referenced_locally
-const styleState = setStyleContext(data.style);
+const styleState = setStyleContext(device?.style ?? data.style);
 const consent = setConsentContext();
 
-// Sync style state when server data changes (e.g. after navigation)
+// Sync style state when server data changes (e.g. after navigation). The data of a page served
+// as a file never changes and names no visitor's style, so there the state keeps its own.
 $effect(() => {
-	styleState.update(data.style);
+	if (!data.staticDelivery) styleState.update(data.style);
 });
 
 // SPA-navigation analytics beacon (idempotent, no-op when consent < 'analytics' is rejected server-side)

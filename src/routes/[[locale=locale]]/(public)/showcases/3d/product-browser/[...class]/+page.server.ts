@@ -66,3 +66,5 @@ function publicationOf(classId: string) {
 		markdown: paths.markdown,
 	};
 }
+
+export const prerender = false;

@@ -71,3 +71,16 @@ export function resolveStyle(config: StyleConfig): ResolvedStyle | null {
 		radiusName: radius.name,
 	};
 }
+
+/**
+ * The style of a page the build writes as a file, before any visitor exists: Ocean, Clean, Smooth.
+ * A reader without scripting keeps it; for everyone else `app.html` replaces it before first paint.
+ */
+export const STATIC_DELIVERY_STYLE: ResolvedStyle = {
+	paletteId: 'P1' as PaletteId,
+	typographyId: 'T1' as TypographyId,
+	radiusId: 'R2' as RadiusId,
+	paletteName: 'Ocean',
+	typographyName: 'Clean',
+	radiusName: 'Smooth',
+};

@@ -68,6 +68,8 @@ export const load: LayoutServerLoad = async ({ cookies, locals, depends, request
 		announcements,
 		debugOwnerActive: locals.debugOwnerId != null,
 		analyticsConfirmToken,
+		/** True in a page the build wrote as a file: the browser applies what the request would have said. */
+		staticDelivery: building,
 		/** Resolved request locale; consumed by formatters via page.data.locale to avoid SSR/CSR drift. */
 		locale: locals.locale,
 	};

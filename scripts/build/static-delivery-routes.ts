@@ -1,0 +1,238 @@
+/**
+ * Write static delivery into the deployment's routing table (`.vercel/output/config.json`).
+ *
+ * The build writes every public page as a file, and Vercel serves a file before it looks at any
+ * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves four things
+ * this step adds to the table, ahead of the file lookup:
+ *
+ *  1. A request the file cannot answer goes to the route's function: a visitor whose shell is
+ *     personal (`VISITOR_COOKIE_PATTERN`), or a page whose load reads something the request
+ *     carries (`REQUEST_STATE`).
+ *  2. A file leaves with the security headers the hook gives a rendered page.
+ *  3. The docs Markdown layer keeps its contract: an explicit `Accept: text/markdown` on a docs
+ *     page and a browser opening a `.md` address still reach the hook that answers them, and the
+ *     `Link` headers the hook adds travel with the files.
+ *  4. The table stays small. The adapter writes two routes per page file; a few thousand pages
+ *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
+ *     routes that match the same paths.
+ *
+ * Runs after `vite build` and `carry-vercel-json.ts`, as part of `bun run build`. It refuses a
+ * table it has already written, and a table whose shape it does not recognise.
+ */
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { BuildOutputConfig, BuildOutputRoute } from './carry-vercel-json.ts';
+import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
+import { REQUEST_STATE, type RequestState, VISITOR_COOKIE_PATTERN } from '../../src/lib/server/http/static-delivery.ts';
+import { PAGE_SECURITY_HEADERS } from '../../src/lib/server/security/page-security-headers.ts';
+
+type Route = BuildOutputRoute;
+
+/** Route sources stay well under Vercel's length limit for one pattern. */
+const MAX_PATTERN_CHARS = 3000;
+/** Routes per deployment that Vercel accepts; the table is refused above it. */
+export const MAX_ROUTES = 2048;
+
+/** Any page address: no dot in the path, not an API or an asset. */
+const PAGE = '(?!api/|_app/)[^.]*';
+export const PAGE_SRC = `^/${PAGE}$`;
+
+const LOCALES = ['de', 'ru'];
+const escape = (literal: string) => literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The adapter's pair for one page file: `/x` is rewritten to `/x/`, and `/x/` redirects to `/x`. */
+function pagePairAt(routes: Route[], index: number): string | null {
+	const [serve, redirect] = [routes[index], routes[index + 1]];
+	if (!serve?.src || !redirect?.src) return null;
+	const isPair =
+		Object.keys(serve).length === 2 &&
+		serve.dest === `${serve.src}/` &&
+		redirect.src === serve.dest &&
+		redirect.status === 308 &&
+		redirect.headers?.Location === serve.src;
+	return isPair ? serve.src : null;
+}
+
+/** `/de/docs/x.md` → `/docs/x.md`, which the build wrote as a redirect per file. */
+const isLocaleMarkdownRedirect = (route: Route) =>
+	route.status === 308 &&
+	/^\/(?:de|ru)\/docs\/.+\.md\/\?$/.test(route.src ?? '') &&
+	(route.src ?? '').replace(/^\/(?:de|ru)/, '').replace(/\/\?$/, '') === route.headers?.Location;
+
+/** Literal paths as alternations, each short enough to be one route source. */
+export function alternations(paths: readonly string[]): string[] {
+	const chunks: string[] = [];
+	let current: string[] = [];
+	let length = 0;
+	for (const path of [...paths].sort()) {
+		const literal = escape(path);
+		if (current.length > 0 && length + literal.length + 1 > MAX_PATTERN_CHARS) {
+			chunks.push(current.join('|'));
+			current = [];
+			length = 0;
+		}
+		current.push(literal);
+		length += literal.length + 1;
+	}
+	if (current.length > 0) chunks.push(current.join('|'));
+	return chunks;
+}
+
+/**
+ * The page paths as route-source bodies. A page that exists in every language is written once
+ * with an optional locale prefix, which is nearly all of them.
+ */
+export function pagePatterns(pages: readonly string[]): string[] {
+	const languages = new Map<string, Set<string>>();
+	for (const page of pages) {
+		const localized = /^\/(de|ru)(\/.*)?$/.exec(page);
+		const bare = localized ? (localized[2] ?? '') : page;
+		const seen = languages.get(bare) ?? new Set<string>();
+		seen.add(localized ? localized[1] : 'en');
+		languages.set(bare, seen);
+	}
+	const everyLanguage: string[] = [];
+	const single: string[] = [];
+	for (const [bare, seen] of languages) {
+		if (bare !== '' && seen.size === LOCALES.length + 1) everyLanguage.push(bare);
+		else for (const language of seen) single.push(language === 'en' ? bare : `/${language}${bare}`);
+	}
+	return [
+		...alternations(everyLanguage).map((body) => `(?:/(?:${LOCALES.join('|')}))?(?:${body})`),
+		...alternations(single.filter((path) => path !== '/' && path !== '')).map((body) => `(?:${body})`),
+	];
+}
+
+function requestStateRoutes(src: string, state: RequestState, dest: string): Route[] {
+	const has: NonNullable<Route['has']>[number][] = [
+		...state.query.map((key) => ({ type: 'query' as const, key })),
+		...(state.cookies ?? []).map((key) => ({ type: 'cookie' as const, key })),
+		...(state.compactScreen
+			? [
+					{ type: 'header' as const, key: 'sec-ch-ua-mobile', value: '\\?1' },
+					{ type: 'header' as const, key: 'user-agent', value: '.*(?:Mobi|Android).*' },
+				]
+			: []),
+	];
+	// Conditions in one route must all hold, so each gets a route of its own.
+	return has.map((condition) => ({ src, has: [condition], dest }));
+}
+
+export interface StaticDeliveryFacts {
+	/** Docs pages that have a Markdown file beside them, as page paths (`/docs/stack/redis`). */
+	markdownDocs: readonly string[];
+}
+
+/** A new config with static delivery written into its routes. */
+export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDeliveryFacts): BuildOutputConfig {
+	const routes = config.routes ?? [];
+	const filesystem = routes.findIndex((route) => route.handle === 'filesystem');
+	if (filesystem === -1) throw new Error('static-delivery-routes: the routing table has no filesystem phase');
+	if (routes.some((route) => route.src === PAGE_SRC && route.continue))
+		throw new Error('static-delivery-routes: this routing table already carries static delivery');
+	if (routes.at(-1)?.src !== '/.*') throw new Error('static-delivery-routes: the last route is not the catch-all');
+
+	// What the adapter wrote before the file lookup: keep it, except the per-file routes.
+	const before: Route[] = [];
+	const pages: string[] = [];
+	for (let index = 0; index < filesystem; index++) {
+		const page = pagePairAt(routes, index);
+		if (page) {
+			pages.push(page);
+			index++;
+		} else if (!isLocaleMarkdownRedirect(routes[index])) before.push(routes[index]);
+	}
+	const leading = before.findIndex((route) => !route.continue);
+	const always = before.slice(0, leading === -1 ? before.length : leading);
+	const adapters = before.slice(always.length);
+
+	// After the file lookup the adapter sends each route to the function that holds it. A request
+	// a file cannot answer takes the same step before the lookup, so the function is the one the
+	// route already had. (The catch-all function holds no route; it only answers "not found".)
+	const publicRoutes = routes
+		.slice(filesystem + 1)
+		.filter((route): route is Route & { src: string; dest: string } =>
+			Boolean(route.src && route.dest?.startsWith(PUBLIC_ROUTE_PREFIX)),
+		);
+	if (publicRoutes.length === 0) throw new Error('static-delivery-routes: no public route reaches a function');
+	const docsRoutes = publicRoutes.filter((route) => route.dest.startsWith(`${PUBLIC_ROUTE_PREFIX}/docs`));
+
+	// 1. Requests a file cannot answer.
+	const visitor = [{ type: 'header' as const, key: 'cookie', value: `.*(?:${VISITOR_COOKIE_PATTERN}).*` }];
+	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src, has: visitor, dest }));
+	for (const [routeId, state] of Object.entries(REQUEST_STATE)) {
+		const own = publicRoutes.find((route) => route.dest === routeId);
+		if (!own) throw new Error(`static-delivery-routes: no function route for ${routeId}`);
+		toFunction.push(...requestStateRoutes(own.src, state, own.dest));
+	}
+
+	// 3. The docs Markdown layer.
+	const markdown: Route[] = [
+		{ src: '^/(?:de|ru)(/docs/.+\\.md)$', status: 308, headers: { Location: '$1' } },
+		...docsRoutes.flatMap(({ src, dest }) => [
+			// An explicit request for Markdown at a page address is answered with a redirect, by the hook.
+			{ src, has: [{ type: 'header' as const, key: 'accept', value: '.*text/(?:x-)?markdown.*' }], dest },
+			// A browser that opens a `.md` address is sent to the rendered page, by the docs layout.
+			{
+				src: `^(?=/docs/.+\\.md$)${src.replace(/^\^/, '')}`,
+				has: [{ type: 'header' as const, key: 'sec-fetch-dest', value: 'document' }],
+				dest,
+			},
+		]),
+		{
+			src: '^/docs/(.+)\\.md$',
+			headers: { Link: '</docs/$1>; rel="canonical", </llms.txt>; rel="llms-txt"', Vary: 'Sec-Fetch-Dest' },
+			continue: true,
+		},
+		...alternations(facts.markdownDocs.map((path) => path.replace(/^\/docs\//, ''))).map((body) => ({
+			src: `^/docs/(${body})$`,
+			headers: { Link: '</docs/$1.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="llms-txt"' },
+			continue: true,
+		})),
+	];
+
+	// 2. The headers a rendered page gets from the hook.
+	const headers: Route[] = [{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true }];
+
+	// 4. The adapter's two routes per page file, folded.
+	const files: Route[] = pagePatterns(pages).flatMap((body) => [
+		{ src: `^(${body})$`, dest: '$1/' },
+		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
+	]);
+
+	const composed = [...always, ...headers, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	if (composed.length > MAX_ROUTES)
+		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
+	return { ...config, routes: composed };
+}
+
+function filesBelow(dir: string): string[] {
+	return readdirSync(dir).flatMap((name) => {
+		const path = join(dir, name);
+		return statSync(path).isDirectory() ? filesBelow(path) : [path];
+	});
+}
+
+if (import.meta.main) {
+	const output = '.vercel/output';
+	const configPath = `${output}/config.json`;
+	if (!existsSync(configPath)) throw new Error(`${configPath} is missing: run vite build with adapter-vercel first`);
+	const config = JSON.parse(readFileSync(configPath, 'utf-8')) as BuildOutputConfig;
+
+	const staticDir = `${output}/static`;
+	const files = filesBelow(staticDir).map((path) => path.slice(staticDir.length));
+	// A locale-prefixed `.md` address was written as one redirect file each; one route answers them all.
+	const redirectStubs = files.filter((file) => /^\/(?:de|ru)\/docs\/.+\.md\.html$/.test(file));
+	for (const stub of redirectStubs) rmSync(staticDir + stub);
+	const markdownDocs = files
+		.filter((file) => /^\/docs\/.+\.md$/.test(file) && files.includes(file.replace(/\.md$/, '.html')))
+		.map((file) => file.replace(/\.md$/, ''));
+
+	const before = config.routes?.length ?? 0;
+	const composed = staticDeliveryRoutes(config, { markdownDocs });
+	writeFileSync(configPath, `${JSON.stringify(composed, null, '\t')}\n`);
+	console.log(
+		`static-delivery-routes: ${Object.keys(config.overrides ?? {}).length} page file(s), ` +
+			`${before} → ${composed.routes?.length} route(s), ${markdownDocs.length} Markdown doc(s) in ${configPath}`,
+	);
+}

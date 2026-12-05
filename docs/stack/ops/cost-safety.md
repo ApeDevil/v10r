@@ -63,9 +63,25 @@ A page that is the same for every visitor is a file, not a function. Classify ev
 A static page may not depend on a cookie, a session, a random value or the query. What differs per
 visitor (theme, style, sign-in state) is applied in the browser.
 
-**State of this repository:** not yet true. The app shell reads the session, picks a random style
-and issues an analytics token on every render, so public pages cannot be cached or prerendered
-without changing the shell. That change is proposed, not made.
+**State of this repository:** true for public pages since December 2026. The build writes every
+public page as a file (`prerender = 'auto'` on the public layout); style, theme, sidebar width,
+the locale cookie and the pageview are applied or sent by the browser. The exceptions are declared
+in `#lib/server/http/static-delivery.ts`:
+
+- `DYNAMIC_PUBLIC_ROUTES`: pages that cannot be a file (a form, live data, a search), each with
+  its reason.
+- `REQUEST_STATE`: pages that are a file at their bare address and are rendered when the request
+  carries the listed query parameter or cookie.
+- `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
+  are rendered, whatever the page.
+
+`scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
+after the build, with the security headers and the Markdown negotiation a file would otherwise
+lose. `static-delivery.gate.test.ts` fails when a public page opts out without a declared reason.
+The discipline behind it: [Cost-Efficient Design](../../foundation/cost-efficient-design.md).
+
+A page served as a file is invisible to the server: a reader without scripting is not counted as a
+pageview, and the crawler record sees only what reaches a function.
 
 ### 3. A bounded address space
 
@@ -84,13 +100,16 @@ finite and small, whatever links it follows.
 
 ### 4. Bounded server work
 
-- Every function has a `maxDuration` no longer than its work needs.
+- Every function has a `maxDuration` no longer than its work needs: 30 s by default
+  (`vite.config.ts`), and a route that needs longer says so in its `config`.
 - A request does a bounded amount of work for an anonymous caller: no unbounded loops over
   caller input, no fan-out to other services per request.
 
 ### 5. Services the app depends on
 
 - When a service fails or runs out of quota, the app does less. It does not retry per request.
+- A limiter whose Redis is gone counts in the process instead (`onError: 'local'`, the default).
+  None of them stops counting.
 - Work that exists only for dashboards (crawler records, counters) is batched per instance and
   capped per interval, so its cost does not grow with traffic. The bot-hit buffer writes at most
   one command per instance every 30 seconds (`BOT_HIT_WRITE_INTERVAL_MS`).
@@ -123,7 +142,8 @@ Before a release that adds a public route, a query parameter or a link that chan
 1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it).
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
-3. `.vercel/output/config.json` shows the route where the table above says it belongs.
+3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
+   request the page: `x-answered-by` says `file` where the table above says static.
 
 ### 10. Stopping a project by hand
 

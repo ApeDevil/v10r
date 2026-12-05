@@ -27,3 +27,5 @@ export const actions: Actions = {
 		return message(form, 'All items have been permanently deleted.');
 	},
 };
+
+export const prerender = false;

@@ -56,3 +56,5 @@ export const actions: Actions = {
 		return verifyConnection();
 	},
 };
+
+export const prerender = false;

@@ -85,3 +85,5 @@ export const actions: Actions = {
 		return { recentNotifications };
 	},
 };
+
+export const prerender = false;

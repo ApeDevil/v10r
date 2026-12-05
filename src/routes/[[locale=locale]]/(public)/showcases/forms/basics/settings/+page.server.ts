@@ -32,3 +32,5 @@ export const actions: Actions = {
 		return message(form, 'Settings saved successfully.');
 	},
 };
+
+export const prerender = false;

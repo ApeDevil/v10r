@@ -19,3 +19,5 @@ export const actions: Actions = {
 		return message(form, `Registration submitted for ${form.data.username}.`);
 	},
 };
+
+export const prerender = false;

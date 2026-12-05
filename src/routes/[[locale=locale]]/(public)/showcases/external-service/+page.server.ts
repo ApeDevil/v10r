@@ -172,3 +172,5 @@ export const actions: Actions = {
 		return { kind: 'drill' as const, drill, call };
 	},
 };
+
+export const prerender = false;
