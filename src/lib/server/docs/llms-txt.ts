@@ -1,5 +1,9 @@
 import type { DocEntry, DocsManifest } from '#lib/docs/types.ts';
-import { PUBLICATION_INDEX_PATH, publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
+import {
+	PACKAGE_PATHS,
+	PUBLICATION_INDEX_PATH,
+	publicationPaths,
+} from '#lib/experiences/product-browser-publication-paths.ts';
 import { markdownHrefFor, ROOT_DOCS } from './markdown-urls';
 
 /**
@@ -98,6 +102,18 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 			'the entry: the top classes and their glyphs',
 		),
 		linkLine(origin, PUBLICATION_INDEX_PATH, 'Index of every class', 'the whole hierarchy with each glyph picture'),
+		linkLine(
+			origin,
+			PACKAGE_PATHS.document,
+			'The whole browser in one document',
+			'every class with its original SVG glyph and links to move; 3D turn with scripts',
+		),
+		linkLine(
+			origin,
+			PACKAGE_PATHS.description,
+			'The whole browser as data',
+			'classes, moves, pictures with click regions, glTF models',
+		),
 		'',
 		'## Optional',
 		'',

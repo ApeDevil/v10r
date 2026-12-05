@@ -2,6 +2,10 @@
 
 Every class of the Velociraptor (v10r) 3D Product Browser, with its functional glyph. Each class links to a text page with its pictures and its kinds, and to the interactive view. Start at the top: [heat pump classes](https://www.v10r.dev/showcases/3d/product-browser.md).
 
+![Every heat pump class as its v10r functional glyph, one picture](https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.png)
+
+The whole browser in one request: [experience.html](https://www.v10r.dev/showcases/3d/product-browser/experience.html) (a self-contained document: every class with its original SVG glyph, links to move, 3D turn with scripts) or [experience.json](https://www.v10r.dev/showcases/3d/product-browser/experience.json) (the same as data). 3D geometry of every glyph: [glyphs.glb](https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb) (glTF 2.0). The picture above is [glyph-plate.png](https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.png); its cells are listed in experience.json.
+
 - [Heat Pump](https://www.v10r.dev/showcases/3d/product-browser/heat-pump.md): A heat pump with no heat source implied: a housing, a control and the heating water pair. · glyph: https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.png
   - [Air-to-Water](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.md): Ambient air is the source: a fan in the housing front and a stream of air in front of it. · glyph: https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.glyph.png
     - [Outdoor Monobloc](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc.md): A monobloc outdoors: the refrigerant stays in the outdoor unit and only water pipes enter the building. · glyph: https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/outdoor-monobloc.glyph.png

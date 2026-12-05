@@ -22,6 +22,14 @@ describe('the product browser in the sitemap and robots.txt', () => {
 		expect(xml.match(/<loc>https:\/\/www\.v10r\.dev\/showcases\/3d\/product-browser<\/loc>/g)).toHaveLength(1);
 	});
 
+	it('lists the experience package document once, unlocalised, with the glyph plate', async () => {
+		const xml = await (await call(sitemap, '/sitemap.xml')).text();
+		expect(xml).toMatch(
+			/<loc>https:\/\/www\.v10r\.dev\/showcases\/3d\/product-browser\/experience\.html<\/loc>\s*<image:image><image:loc>[^<]*glyph-plate\.png</,
+		);
+		expect(xml).not.toContain('/de/showcases/3d/product-browser/experience.html');
+	});
+
 	it('lets every crawler read the experiences state and pictures, and still keeps the rest of /api out', async () => {
 		const text = await (await call(robots, '/robots.txt')).text();
 		const groups = text.split(/\n\n+/).filter((group) => group.includes('Disallow: /api/'));
