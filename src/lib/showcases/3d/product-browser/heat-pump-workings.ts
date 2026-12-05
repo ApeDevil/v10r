@@ -100,7 +100,7 @@ const tinted = <S extends GlyphSolid>(solid: S, state: RefrigerantState): S => (
 /**
  * An element that can be shown in section has a second representation, authored, not computed:
  * a feature `<id>-section` whose solids lie inside the element itself (its back half, and what
- * a cut through it shows). A picture that names the element among its `sections` hides the
+ * a cut through it shows). A picture that names the element in its `cut` hides the
  * section until the sectioned mode, which sets the element aside and shows the section in its
  * place. No clipping is done, and a still picture pays nothing for it.
  */

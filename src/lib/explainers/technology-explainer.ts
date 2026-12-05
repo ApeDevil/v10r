@@ -109,9 +109,10 @@ export interface ExplainerPicture {
 	/**
 	 * The features that can be shown cut through. Solids stated `inside` one of them are its
 	 * section, authored as part of the picture: hidden until the sectioned mode, which sets the
-	 * feature itself aside and shows its section in its place.
+	 * feature itself aside and shows its section in its place. (Not `sections`: those are the
+	 * explainer's prose.)
 	 */
-	sections?: readonly string[];
+	cut?: readonly string[];
 }
 
 export interface TechnologyExplainer {
@@ -156,10 +157,10 @@ export function explainerProblems(explainer: TechnologyExplainer, library: Glyph
 	for (const id of repeated(explainer.steps.map((step) => step.id))) problems.push(`step "${id}" is stated twice`);
 	for (const id of explainer.picture.enclosure ?? [])
 		if (!features.has(id)) problems.push(`enclosure names feature "${id}", which the picture does not have`);
-	for (const id of explainer.picture.sections ?? [])
-		if (!features.has(id)) problems.push(`sections name feature "${id}", which the picture does not have`);
-	if (explainer.picture.sections?.length && !explainer.picture.enclosure?.length)
-		problems.push('names sections but has no enclosure, so it has no modes to show them in');
+	for (const id of explainer.picture.cut ?? [])
+		if (!features.has(id)) problems.push(`cut names feature "${id}", which the picture does not have`);
+	if (explainer.picture.cut?.length && !explainer.picture.enclosure?.length)
+		problems.push('names features to cut but has no enclosure, so it has no modes to show them in');
 	const drawn = explainer.elements.flatMap((element) => element.features);
 	for (const id of repeated(drawn)) problems.push(`feature "${id}" belongs to two elements`);
 	for (const element of explainer.elements) {

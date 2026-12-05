@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { EXPLAINED } from '#lib/explainers/explainer-address.ts';
 import { experimentSetting, ROUND_COOKIE } from '#lib/experiences/experiment-rounds.ts';
+import { EXPLAINED } from '#lib/explainers/explainer-address.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { glyphsNeeded } from '#lib/glyphs/glyph-pose.ts';
 import { experiencesSurfaceOn } from '#lib/server/experiences/index.ts';
@@ -8,9 +8,8 @@ import { classExplainer } from '#lib/server/showcases/product-browser/index.ts';
 import { classView } from '#lib/showcases/3d/product-browser/class-view.ts';
 import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
-import { EXPERIENCES_SURFACE } from '$app/env/private';
-
 import { readUrlState } from '#lib/state/url-state.ts';
+import { EXPERIENCES_SURFACE } from '$app/env/private';
 
 const library = glyphLibrary(HEAT_PUMP_GLYPHS);
 

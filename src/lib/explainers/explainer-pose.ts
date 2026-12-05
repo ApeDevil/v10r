@@ -52,8 +52,8 @@ export function explainerPose(explainer: TechnologyExplainer, pose: GlyphPose, s
 			? pose
 			: poseInMotion(pose, (motion, feature) => (moving.has(feature) ? shown.elapsed / motion.period : 0));
 	const opened = shown.mode !== 'assembled' && enclosure.size > 0;
-	const sections = new Set(explainer.picture.sections ?? []);
-	const cut = shown.mode === 'sectioned';
+	const cuttable = new Set(explainer.picture.cut ?? []);
+	const sectioned = shown.mode === 'sectioned';
 	const focus = focusOf(explainer, shown);
 	const spread = shown.spread ?? (shown.mode === 'exploded' ? 1 : 0);
 	const offsets = new Map<string, Vec3>();
@@ -65,8 +65,8 @@ export function explainerPose(explainer: TechnologyExplainer, pose: GlyphPose, s
 	const apart = movedApart(atWork, (solid) => offsets.get(solid.feature));
 	return heldBack(apart, (solid) => {
 		// A section is authored inside what it cuts through: shown in place of it, and only then.
-		if (solid.inside !== undefined && sections.has(solid.inside) && !cut) return 0;
-		if (cut && sections.has(solid.feature)) return 0;
+		if (solid.inside !== undefined && cuttable.has(solid.inside) && !sectioned) return 0;
+		if (sectioned && cuttable.has(solid.feature)) return 0;
 		// An enclosure the reader picked is shown as what it is: closed.
 		if (enclosure.has(solid.feature)) return opened && !focus.has(solid.feature) ? ENCLOSURE_SHARE : 1;
 		// Closed, the enclosure hides what is inside it: nothing of it is drawn at all.

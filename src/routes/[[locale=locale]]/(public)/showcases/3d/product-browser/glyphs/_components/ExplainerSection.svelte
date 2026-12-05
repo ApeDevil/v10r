@@ -49,7 +49,7 @@ const qualified = $derived(
 );
 /** Every view the specimen's picture has: a sectioned one only where it authors sections. */
 const modes = $derived(
-	EXPLAINER_MODES.filter((mode) => mode !== 'sectioned' || (explained?.explainer.picture.sections?.length ?? 0) > 0),
+	EXPLAINER_MODES.filter((mode) => mode !== 'sectioned' || (explained?.explainer.picture.cut?.length ?? 0) > 0),
 );
 const bytes = (count: number) => `${(count / 1024).toFixed(1)} KB`;
 </script>

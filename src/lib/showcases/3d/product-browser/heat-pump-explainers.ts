@@ -333,7 +333,7 @@ function circuitExplainer(stated: CircuitSubject): TechnologyExplainer {
 		picture: {
 			glyph: stated.glyph,
 			enclosure: stated.enclosure ?? housing.flatMap((element) => element.features),
-			sections: airborne(stated.source) ? ['compressor', 'condenser'] : ['evaporator', 'compressor', 'condenser'],
+			cut: airborne(stated.source) ? ['compressor', 'condenser'] : ['evaporator', 'compressor', 'condenser'],
 		},
 		elements: [...circuitElements(stated.source, stated.heatingApart ?? [0.08, 0, 0]), ...housing],
 		steps: heatingCycle(stated.source),

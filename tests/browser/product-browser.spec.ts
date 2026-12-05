@@ -1482,7 +1482,10 @@ test.describe('technology explainers', () => {
 			const id = 'heat-pump/air-to-water';
 			// Where the compressor is drawn, found on the SVG picture; the 3D view at rest draws it there too.
 			await openExplained(page, id, id, '&paused=1');
-			await page.getByRole('button', { name: /reject all/i }).click({ timeout: 5_000 }).catch(() => {});
+			await page
+				.getByRole('button', { name: /reject all/i })
+				.click({ timeout: 5_000 })
+				.catch(() => {});
 			const target = await explainer(page).locator('svg path[data-feature="compressor"]').first().boundingBox();
 			if (!target) throw new Error('no compressor drawn');
 			if (render === '3d') {
@@ -1493,7 +1496,10 @@ test.describe('technology explainers', () => {
 			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
 			await expect(explainer(page)).toHaveAttribute('data-element', 'compressor');
 			await expect(explainer(page)).toHaveAttribute('data-step', 'compression');
-			await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveAttribute('aria-pressed', 'true');
+			await expect(explainer(page).locator('[data-element-choice="compressor"]')).toHaveAttribute(
+				'aria-pressed',
+				'true',
+			);
 			await expect(page.getByTestId('explainer-focus')).toContainText('Compressor');
 			// The same part again lets it go; picking from the list is the same pick.
 			await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);

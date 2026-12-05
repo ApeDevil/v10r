@@ -63,7 +63,7 @@ const enclosed = $derived((explainer.picture.enclosure ?? []).length > 0);
 /** The modes this picture can be seen in: a section only where the picture authors one. */
 const modes = $derived(
 	enclosed
-		? EXPLAINER_MODES.filter((option) => option !== 'sectioned' || (explainer.picture.sections ?? []).length > 0)
+		? EXPLAINER_MODES.filter((option) => option !== 'sectioned' || (explainer.picture.cut ?? []).length > 0)
 		: [],
 );
 const mode = $derived<ExplainerMode>(modes.includes(shown.values.mode) ? shown.values.mode : (modes[0] ?? 'assembled'));
@@ -449,14 +449,14 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 					<div class="group view" role="group" aria-label={m.showcase_3d_product_browser_explain_view_label()}>
 						{#if drawing3d}
 							<IconButton
-								icon="i-lucide-rotate-ccw-square"
+								icon="i-lucide-undo-2"
 								label={m.showcase_3d_product_browser_explain_turn_left()}
 								data-view="turn-left"
 								size="sm"
 								onclick={() => (turn -= Math.PI / 8)}
 							/>
 							<IconButton
-								icon="i-lucide-rotate-cw-square"
+								icon="i-lucide-redo-2"
 								label={m.showcase_3d_product_browser_explain_turn_right()}
 								data-view="turn-right"
 								size="sm"
@@ -464,7 +464,7 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 							/>
 						{/if}
 						<IconButton
-							icon="i-lucide-zoom-out"
+							icon="i-lucide-minus"
 							label={m.showcase_3d_product_browser_explain_zoom_out()}
 							data-view="zoom-out"
 							size="sm"
@@ -472,7 +472,7 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 							onclick={() => zoomBy(-1)}
 						/>
 						<IconButton
-							icon="i-lucide-zoom-in"
+							icon="i-lucide-plus"
 							label={m.showcase_3d_product_browser_explain_zoom_in()}
 							data-view="zoom-in"
 							size="sm"
@@ -506,7 +506,7 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 							/>
 							{#if explainer.steps.length > 0}
 								<IconButton
-									icon="i-lucide-skip-back"
+									icon="i-lucide-chevron-left"
 									label={m.showcase_3d_product_browser_explain_previous()}
 									data-play="previous"
 									onclick={() => stepBy(-1)}
@@ -523,7 +523,7 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 							/>
 							{#if explainer.steps.length > 0}
 								<IconButton
-									icon="i-lucide-skip-forward"
+									icon="i-lucide-chevron-right"
 									label={m.showcase_3d_product_browser_explain_next()}
 									data-play="next"
 									onclick={() => stepBy(1)}

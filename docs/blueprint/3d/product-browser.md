@@ -719,7 +719,7 @@ who never asks pays for none of it.
 |---|---|---|
 | 1 Recognition | the glyph (unchanged by this phase) | the page as before, plus one link per glyph |
 | 2 Understanding | summary, the elements of the picture, sections that say on what they rest | nothing: sent with `?explain=` only |
-| 3 Operation | the operating sequence, step by step, in three modes | nothing: the same request, the same lazily loaded component |
+| 3 Operation | the operating sequence, step by step, in up to four modes, with the parts picked in the picture | nothing: the same request, the same lazily loaded component |
 
 ### An explainer is data about a picture
 
@@ -750,10 +750,18 @@ The explainer's picture is a glyph. The kernel got one more **level**, `G4` (4,0
 120 solids), for **workings**: glyphs that show what is inside a housing
 (`heat-pump-workings.ts`). They are built from the same solids, features, relevance, look,
 motion and validation as every other glyph, are drawn by the same two render backends, and
-obey the same paint-order and intersection rules. There are five: the refrigerant circuit with
-no source implied, with an air, brine or groundwater source, and divided between an outdoor
-and an indoor unit. They are manufacturer-neutral by construction: a plate heat exchanger is
-seven plates, a compressor a cylinder that pulses, an expansion valve two cones.
+obey the same paint-order and intersection rules. There are six: the refrigerant circuit with
+no source implied, with an air, brine or groundwater source, divided between an outdoor and an
+indoor unit, and indoors with its air ducted through the wall (the indoor monobloc). They are
+manufacturer-neutral by construction and functional, not photographic: a plate heat exchanger
+is five plates with the channels between them, a finned coil a pair of sheets with fins and
+return bends, a compressor a hermetic can on a mount with a motor, shaft and compression stage
+inside, a fan a motor and blades inside its housing, an expansion valve a body, needle and
+head, and every pipe meets its component through a fitting.
+
+A solid may carry a **tint** (`GlyphTint`: an existing tone and a share): a tone mixed in for
+good, so that one tone can say more than one thing without a new token. The refrigerant lines
+use it for the **temperature convention** below.
 
 What the kernel did not have is two small pose transforms (`glyph-emphasis.ts`), both pure:
 
@@ -770,19 +778,53 @@ settings of that one function, not three renderers:
 |---|---|---|
 | `assembled` (Closed) | solid; what is inside it is not drawn | in place |
 | `revealed` (See-through, the default) | 14 % present | in place |
+| `sectioned` (Section) | 14 % present | the elements the picture names in its `cut` shown cut through |
 | `exploded` | 14 % present | moved apart |
 
-Cutaway, functional and component focus from the brief are covered by these: see-through
-stands in for a cutaway (a clipped solid would need a new solid kind and a new paint-order
-proof), a step is the functional view, and picking an element is component focus.
+**Sections are authored, not computed.** An element that can be shown in section has a second
+representation in the workings glyph: a feature `<id>-section` (`sectionOf`) whose solids lie
+`inside` the element itself: its back half, and what a cut through it shows (the plates and
+the fluid in a plate exchanger's channels, the motor, shaft and compression stage in a
+compressor). A picture names such elements in its `cut`; until the sectioned mode the section
+is held back to nothing, and in it the element is set aside and the section shown in its
+place. No clipping, no new solid kind, no paint-order proof beyond the existing one: `inside`
+is transitive (`liesInside`), so a section inside a compressor inside a housing is inside the
+housing too. A picture without a `cut` does not offer the mode, and a still picture pays
+nothing for it. A general clipping or geometry engine was not introduced.
+
+A step is the functional view, and picking an element is component focus.
+
+**Picking.** A press or tap on the picture picks the element under it, both ways linked with
+the list beside it: hovering either names the element in the other, choosing either focuses
+it, and a second press clears it. `featureAt(pose, point, turn)` (`glyph-picking.ts`) answers
+from the same faces both render backends draw, through the same isometric view turned by the
+3D yaw, so SVG and WebGL need no picking pass of their own; a face held back below 25 %
+(`PICKABLE_PRESENCE`, a see-through housing) does not catch a tap meant for what is behind it.
+
+**The camera** stays a yaw about the vertical with a zoom, not an orbit: the picture is fitted
+to the bounds of what is on show at the current turn, and pulls towards a focused element only
+when one is focused. A free orbit would bring views the paint order of an isometric glyph was
+never proven for.
 
 ### The operating sequence
 
-Each of the ten circuit explainers tells heating mode in four steps: evaporation,
+Each of the thirteen circuit explainers tells heating mode in four steps: evaporation,
 compression, condensation, expansion. The order, what changes state where, and which side is
 hot were checked against the references under [Sources](#sources) before any text or motion
 was written; the direction marks on the four refrigerant lines follow that order. Cooling by a
 reversing valve is mentioned as a variation and not drawn.
+
+Each step states the **medium condition** it starts from and ends in (`OperatingStep.medium`:
+pressure low or high, temperature cold, cool, warm or hot, phase mixture, vapour or liquid),
+which the dialog prints beside the step, and `explainerProblems` checks that one step ends
+where the next begins. These are relative and textbook-level, never a figure of a product.
+
+Two things in the picture are **conventions** (`ExplainerConvention`), stated beside it with
+basis `simplification` so they are never read as engineering facts: the refrigerant lines are
+tinted by relative temperature (hot gas, warm liquid, cold mixture, cool vapour, using the
+heating-flow and heating-return tones), and the moving channels, mechanism and valve show
+*where* something happens, not how fast or how much. The established facts are the order of
+the four stages, which side is at high pressure, and where the refrigerant changes phase.
 
 Playback is a pure state (`explainer-playback.ts`: `advanced`, `atStep`, `stepped`,
 `restarted`; 8 s a step, speeds 0.5, 1 and 2) on one clock (`PlaybackClock`). The clock
@@ -811,8 +853,16 @@ again, and a reload lands on the same picture.
   was opened on and puts the focus back on the control it was opened from.
 - **Without scripts**, and before hydration, the same explanation is a section of the page
   with its still picture, every step and every element in the HTML.
-- **Other languages** get the interface in their language and a note that the explanation
-  text is English only.
+- **Other languages** get the explanation itself in their language, without a second
+  definition: `translatedExplainer(explainer, catalog)` (`explainer-translation.ts`) replaces
+  each text by its entry in a catalog keyed by the English text (gettext style), so a changed
+  English sentence falls back to English instead of showing a stale translation. The catalogs
+  are `heat-pump-explainers.de.json` and `.ru.json`; a test keeps each one exactly the set of
+  texts the explainers have. Class titles (the navigation labels) and references stay as
+  published. A note says the text is translated; the translations wait for a native review.
+- **Persistent controls on a phone.** Below 48 rem the picture with its mode choice, view
+  controls and playback bar stays at the top while the text scrolls under it, and the close
+  control stays in the corner.
 
 ### Loading follows the question
 
@@ -820,7 +870,7 @@ again, and a reload lands on the same picture.
 |---|---|
 | Any browser address, no explanation asked for | one link per glyph; no explainer text, no workings glyph, none of the explanation's code |
 | The press | the dialog shell, already in the page |
-| The answer | the class's explainer and only the glyph definitions its picture needs (2 to 3 KB of text, under 2 KB of definitions, gzip), and the chunk of the component that shows it (`Explanation.svelte`) |
+| The answer | the class's explainer in the reader's language and only the glyph definitions its picture needs (at most 3 KB of English text, 3.5 KB German, 4.25 KB Russian, under 2.5 KB of definitions, gzip), and the chunk of the component that shows it (`Explanation.svelte`) |
 | Then | the still SVG; then, where the reader's rendering preference and a WebGL probe allow, the 3D render backend the page may already have |
 | While open | the stage gives up its canvas and its motion rests: one canvas at a time |
 | On close | the component is destroyed, its clock halted, its canvas released; the stage takes 3D back |
@@ -840,10 +890,14 @@ page of its own put the heaviest route 0.2 KB over its ceiling.
 
 ### What is explained, and what is held back
 
-All 19 classes have an explainer. Ten show workings (the root, the three sources, the outdoor
-monobloc and its outdoor unit, the split system, its two units and their combination); the
-other nine show the class's own glyph with text only, because their workings would be the same
-circuit behind a different wall, or because their meaning is not established. A class whose
+All 19 classes have an explainer. Thirteen show workings (the root, the three sources, the
+flexible heat source with no source drawn, the outdoor monobloc and its outdoor unit, the split
+system, its two units and their combination, the indoor monobloc and its indoor unit); the
+other six show the class's own glyph with text only, because what they would show is hydraulic
+or a reading only (the outdoor monobloc's indoor unit, its combination, the appliance
+interface), or because their meaning is not established (the indoor monobloc's outdoor unit
+and combination, the indoor installation). No missing taxonomy definition was invented to give
+them a picture. A class whose
 depiction is `provisional` or `unresolved` carries that as a qualification at the top of its
 explanation, and a section with basis `unresolved` instead of an invented account. Nothing
 states a capacity, an efficiency, a refrigerant, a temperature or any figure of a product.

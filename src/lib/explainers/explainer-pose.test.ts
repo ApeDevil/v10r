@@ -32,7 +32,7 @@ const explainer: TechnologyExplainer = {
 	subject: 'machine',
 	title: 'Machine',
 	summary: 'A machine.',
-	picture: { glyph: 'machine', enclosure: ['housing'], sections: ['pump'] },
+	picture: { glyph: 'machine', enclosure: ['housing'], cut: ['pump'] },
 	elements: [
 		{ id: 'pump', label: 'Pump', description: 'Pumps.', features: ['pump', 'pump-section'], apart: [0, 0.2, 0] },
 		{ id: 'valve', label: 'Valve', description: 'Throttles.', features: ['valve'] },
