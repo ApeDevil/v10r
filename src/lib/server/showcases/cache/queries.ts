@@ -65,10 +65,13 @@ async function showcaseRead(fresh = false, now = Date.now()): Promise<ShowcaseRe
 	if (lastRead && now - lastRead.readAt < interval) return lastRead;
 	// Concurrent views share one read.
 	const started = generation;
-	const pending = (reading ??= readShowcaseKeys().finally(() => {
-		if (reading === pending) reading = null;
-	}));
-	const read = await pending;
+	if (!reading) {
+		const pending: Promise<ShowcaseRead> = readShowcaseKeys().finally(() => {
+			if (reading === pending) reading = null;
+		});
+		reading = pending;
+	}
+	const read = await reading;
 	if (started === generation) lastRead = read;
 	return read;
 }
