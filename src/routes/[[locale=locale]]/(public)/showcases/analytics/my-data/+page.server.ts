@@ -48,3 +48,5 @@ export const load: PageServerLoad = async ({ request, cookies, getClientAddress,
 		},
 	};
 };
+
+export const prerender = false;

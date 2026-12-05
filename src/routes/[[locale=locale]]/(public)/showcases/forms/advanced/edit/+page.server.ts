@@ -29,3 +29,5 @@ export const actions: Actions = {
 		return message(form, `Profile updated for ${form.data.name}.`);
 	},
 };
+
+export const prerender = false;

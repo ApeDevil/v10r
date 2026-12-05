@@ -92,6 +92,10 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | A Neon branch-operation row | `dbops.operation` | `dbops.run` |
 | An overlay component | `Dialog` | `*Modal.svelte` |
 | Sending a notification | `sendNotification` | `NotificationService.send` |
+| Serving a public page as a file the build wrote | `static delivery` (`DYNAMIC_PUBLIC_ROUTES`, `staticDelivery` in layout data, `static-delivery-routes.ts`) | `SSG`, `static export` |
+| What a request carries that the file of a page cannot answer | `request state` (`REQUEST_STATE`, `requestQuery`) | `reader state` (that is what a crawler may not walk) |
+| What the browser applies to a file's shell from its own cookies | `device shell` (`deviceShell`) | `client theme` |
+| The pageview a file-served page sends | `landing ping` (`initLandingPing`, `/api/analytics/journey/landing`) | `confirm ping` (that confirms a rendered page) |
 | The part of a public page's address a non-interactive client may ask for | `crawlable address` (`CRAWLABLE_QUERY`, `crawlableAddress`, hook `crawlableAddressOnly`) | `canonical URL` (that is the `<link rel="canonical">` tag only) |
 | Crawler hits not yet in Postgres | `bot-hit buffer` (`bufferBotHit` / `flushBotHits`, Redis list) | per-hit `recordBotHit` |
 | The version of a file a plan step was proposed against | `reviewed baseline` (`ProposedTarget`, field `target`) | a live read inside the replay |

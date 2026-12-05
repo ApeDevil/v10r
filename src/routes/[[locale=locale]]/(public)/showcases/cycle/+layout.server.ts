@@ -7,3 +7,5 @@ export const load: LayoutServerLoad = async () => {
 	const history = await db.select().from(cycleRun).orderBy(desc(cycleRun.createdAt)).limit(20);
 	return { history };
 };
+
+export const prerender = false;

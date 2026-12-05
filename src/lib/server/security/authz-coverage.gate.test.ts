@@ -118,6 +118,8 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'analytics/journey/collect/+server.ts': 'Same beacon contract as its parent, plus an allowlist and a limiter.',
 	'analytics/journey/confirm/+server.ts':
 		'Consent-free human-confirmation ping (sendBeacon; cannot set headers). Constant payload, no identifier read or written client-side; Origin-checked, HMAC-nonce-validated, rate-limited; only ever sets human_confirmed_at on an existing session.',
+	'analytics/journey/landing/+server.ts':
+		'Consent-free pageview of a page served as a file (sendBeacon; cannot set headers). Empty payload, the page is read from the Referer header; Origin-checked, bot-filtered, rate-limited; writes what the pageview hook writes for a rendered page.',
 	'analytics/stream/+server.ts': 'Synthetic demo data only; connection-capped.',
 	'blog/assets/[id]/image/+server.ts': 'Public image proxy. Resolves only assets attached to published posts.',
 	'blog/media/[...path]/+server.ts':

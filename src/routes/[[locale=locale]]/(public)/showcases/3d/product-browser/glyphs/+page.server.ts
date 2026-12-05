@@ -15,3 +15,5 @@ export const load = ({ url, locals }) => ({
 	explainers: explainerSpecimens(),
 	explained: classExplainer(readUrlState(url.searchParams, EXPLAINED).explain, locals.locale),
 });
+
+export const prerender = false;

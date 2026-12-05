@@ -6,6 +6,7 @@ import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
+import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 
 const licenses = thirdPartyLicenses();
 
@@ -49,13 +50,36 @@ export default defineConfig({
 			// 2026-09-13 every function ran in Vercel's default `iad1` (measured: `x-vercel-id:
 			// fra1::iad1::…`), so each query crossed the Atlantic. Route-level `config` exports
 			// merge over these defaults, so the region holds for the AI routes too.
-			adapter: adapter({ runtime: 'nodejs22.x', regions: ['fra1'] }),
+			//
+			// `maxDuration: 30`: a function that hangs is stopped and stops billing. Without it a
+			// route runs to the platform default (minutes), and most routes export no `config` of
+			// their own. The longest work behind a route without one is the name check's 8 s
+			// fan-out; routes that need longer say so (AI and streams 60, the external service 90).
+			adapter: adapter({ runtime: 'nodejs22.x', regions: ['fra1'], maxDuration: 30 }),
 
 			// SvelteKit's cross-site form check is owned by the app (`crossSiteFormCheck` in
 			// hooks.server.ts, rule in #lib/server/security/csrf.ts): the framework's has no
 			// per-route exception and refused OAuth token exchanges, which are server-to-server form
 			// POSTs without an Origin. The hook applies the same rule to every other route.
 			csrf: { trustedOrigins: ['*'] },
+			// A file is written before any request exists, so what a prerendered page says about its own
+			// origin (the canonical link, the agent card's endpoints) comes from here. Not from an
+			// environment variable: the machine that builds a deployment may name a development origin.
+			// `static-delivery-routes.ts` refuses a build whose files still name the placeholder.
+			paths: { origin: SITE_ORIGIN },
+			// Public pages are written as files (#lib/server/http/static-delivery.ts), found by following
+			// links from the routes without parameters.
+			prerender: {
+				// Docs prose links to files of the repository that the site does not serve; those 404 as
+				// they do for a reader. Any other failure of a page that should be a file stops the build.
+				handleHttpError: ({ status, referrer, message }) => {
+					if (status === 404 && referrer !== null) return;
+					throw new Error(message);
+				},
+				// A record nobody links to is not written as a file; the function still renders it.
+				handleUnseenRoutes: 'ignore',
+				handleMissingId: 'warn',
+			},
 
 			// Deploy-accurate app version: powers `updated` polling (update prompts) and
 			// the service worker's cache names. Vercel injects the commit SHA at build.
@@ -72,7 +96,7 @@ export default defineConfig({
 					// If that script's body changes, recompute from the repo root with:
 					//   python3 -c "import re,hashlib,base64;b=re.search(r'<script[^>]*>(.*?)</script>',open('src/app.html').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(b.encode()).digest()).decode())"
 					// Dev never enforces CSP, so a stale hash only surfaces in production.
-					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-al9OxgvnoiGMgeEBumRinuyFJLr/j04PcxMRuIAmCNI='],
+					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-M/7uS1U9t8voKTou4rcGIak0RVwyUVgFUSRbwFq58Pw='],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': [
 						'self',

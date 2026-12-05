@@ -21,3 +21,5 @@ export const actions: Actions = {
 		return message(form, `Welcome ${form.data.firstName}! Your ${form.data.plan} plan is set up.`);
 	},
 };
+
+export const prerender = false;

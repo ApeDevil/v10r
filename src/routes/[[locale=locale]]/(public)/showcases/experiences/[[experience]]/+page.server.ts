@@ -74,3 +74,5 @@ function laboratory(origin: string) {
 		tools: experiencesRegistry(origin).tools.map(({ name, description }) => ({ name, description })),
 	};
 }
+
+export const prerender = false;

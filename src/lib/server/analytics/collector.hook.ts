@@ -9,34 +9,17 @@ import {
 	isSamePageDataReload,
 	userLaneSurface,
 } from '#lib/analytics/collect-policy.ts';
-import { normalizeIpKey } from '#lib/server/abuse/index.ts';
-import { recordEvent, upsertSession } from '#lib/server/db/analytics/mutations.ts';
 import { recordUserEvent } from '#lib/server/db/analytics/user-mutations.ts';
-import { createLimiter } from '#lib/server/http/rate-limit.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import { building, dev } from '$app/env';
 import { ANALYTICS_DEV_TRACKING } from '$app/env/private';
+import { recordAnonymousPageview } from './anonymous-pageview';
 import { classifyBot } from './bot-classify';
 import { bufferBotHit } from './bot-hit-buffer';
 import { CONSENT_COOKIE, SESSION_COOKIE, SESSION_TIMEOUT_MS } from './config';
-import { type ConsentTier, deriveCookielessSessionId, hasConsent, parseConsentTier } from './consent';
+import { type ConsentTier, hasConsent, parseConsentTier } from './consent';
 import { classifyUserAgent, geoFromHeaders } from './enrich';
 import { templateRoute } from './event-schema';
-import { deriveVisitorId } from './visitor';
-
-/**
- * Per-IP ceiling on anonymous pageview writes.
- *
- * Sized well above real browsing (a fast reader on a shared NAT is nowhere near
- * 120 pageviews a minute) and far below what a script can produce. Bucketed by
- * /64 at the call site — an IPv6 client rotating inside its own allocation would
- * otherwise get a fresh bucket per request and this would be decorative.
- *
- * The asymmetry this fixes: the LOWER-volume `api/analytics/journey/collect`
- * beacon has had a limiter all along, while the higher-volume entry point into
- * the same two tables had none.
- */
-const pageviewLimiter = createLimiter('rl:analytics:pageview', 120, '1 m', { onError: 'open' });
 
 /** Matches the bound enforced at the write chokepoint (db/analytics/mutations.ts). */
 const MAX_TRACKED_PATH_CHARS = 512;
@@ -248,52 +231,24 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		// loses an unbounded share of pageviews. `deferAfterResponse` owns that
 		// survival rule and the catch-before-handoff rule with it.
 		deferAfterResponse('analytics:pageview', async () => {
-			// Rate limit INSIDE the deferred block, never in front of resolve().
-			//
-			// The two writes below are already off the response path, so the only
-			// thing a limiter can protect here is the database — and the only thing
-			// it can cost is analytics rows. Putting the Upstash round trip ahead of
-			// resolve() would move a third network dependency onto TTFB to protect
-			// work that is not on TTFB. Here, a Redis outage degrades collection and
-			// cannot touch page rendering.
-			//
-			// onError: 'open' for the same reason, and it is load-bearing rather than
-			// defensive. createLimiter returns the fail-closed singleton at MODULE
-			// LOAD when Upstash is unconfigured in production — so with the default
-			// policy a missing UPSTASH_* would silently drop 100% of analytics
-			// forever, announced by one console.error at boot, inside a block whose
-			// .catch swallows everything. Failing closed here protects nothing and
-			// deletes the feature.
-			const { success } = await pageviewLimiter.limit(`ip:${normalizeIpKey(ip) ?? ip}`);
-			if (!success) return;
-
-			const visitorId = await deriveVisitorId(ip, ua);
-			const sessionId = preSessionId ?? (await deriveCookielessSessionId(visitorId));
-			await Promise.all([
-				recordEvent({
-					sessionId,
-					visitorId,
-					eventType: 'pageview',
-					path,
-					route,
-					referrer,
-					consentTier,
-					debugOwnerId,
-				}),
-				upsertSession({
-					id: sessionId,
-					visitorId,
-					entryPath: path,
-					exitPath: path,
-					country,
-					device,
-					browser,
-					consentTier,
-					pairedAdminUserId: debugOwnerId,
-					debugOwnerId,
-					clientIp: ip,
-				}),
-			]);
+			// The rate limit sits INSIDE the deferred block (in recordAnonymousPageview), never in
+			// front of resolve(): the writes are already off the response path, so the only thing a
+			// limiter can protect here is the database. Putting the Upstash round trip ahead of
+			// resolve() would move a third network dependency onto TTFB to protect work that is not
+			// on TTFB. Here, a Redis outage degrades collection and cannot touch page rendering.
+			await recordAnonymousPageview({
+				ip,
+				ua,
+				path,
+				route,
+				consentTier,
+				referrer,
+				country,
+				device,
+				browser,
+				sessionId: preSessionId,
+				debugOwnerId,
+			});
 		});
 	}
 

@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { requestQuery } from '#lib/server/http/request-query.ts';
 import { anatomyPage } from '#lib/server/patterns/atlas/anatomy-view.ts';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/server/patterns/atlas/atlas-view.ts';
 import { pageApplications } from '#lib/server/workflows/index.ts';
@@ -8,7 +9,7 @@ export const load = ({ params, url, cookies, request }) => {
 		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
 	const page = anatomyPage(
 		params.id,
-		url.searchParams,
+		requestQuery(url),
 		{ remembered: cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null, compact },
 		pageApplications,
 	);

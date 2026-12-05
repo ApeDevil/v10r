@@ -10,9 +10,12 @@ const SITEMAP_URL = 'https://www.v10r.dev/sitemap.xml';
  * (#lib/server/http/crawlable-address.ts). Repeated in every group, because a named group
  * replaces the `*` group.
  */
-const READER_STATE_DISALLOWS = ['cond', 'from', 'rel', 'kind', 'maturity', 'group', 'q'].map(
-	(parameter) => `Disallow: /*?*${parameter}=`,
-);
+const READER_STATE_DISALLOWS = [
+	...['cond', 'from', 'rel', 'kind', 'maturity', 'group', 'q'].map((parameter) => `Disallow: /*?*${parameter}=`),
+	// The Atlas marks a selected record with `id`: one address per record and perspective, each a
+	// drawing a crawler already has. Only there, because other pages name a record by `id`.
+	'Disallow: /*ontology?*id=',
+];
 
 export const GET: RequestHandler = async () => {
 	const vercelEnv = VERCEL_ENV ?? 'development';

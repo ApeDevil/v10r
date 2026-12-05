@@ -51,14 +51,15 @@ import { startRequestTiming, toServerTimingHeader } from '#lib/server/http/reque
 import { apiError } from '#lib/server/http/response.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
 import { platform } from '#lib/server/platform/index.ts';
-import { HSTS_MAX_AGE } from '#lib/server/security/config.ts';
 import { isCrossSiteFormSubmission, isSameHost, needsCsrf } from '#lib/server/security/csrf.ts';
+import { PAGE_SECURITY_HEADERS } from '#lib/server/security/page-security-headers.ts';
 import { getCustomPaletteById, scopeStyleCookie } from '#lib/server/style/index.ts';
 import { deriveAccentTokens } from '#lib/styles/random/accent.ts';
 import {
 	generateRandomStyle,
 	parseStyleCookie,
 	resolveStyle,
+	STATIC_DELIVERY_STYLE,
 	STYLE_COOKIE_NAME,
 	STYLE_COOKIE_OPTIONS,
 	serializeStyleCookie,
@@ -269,7 +270,7 @@ export const securityHeaders: Handle = async ({ event, resolve }) => {
 	// first one added must degrade to "no extra headers on that redirect", not
 	// take down the whole chain. (docs/system-abstraction.md documents this.)
 	try {
-		response.headers.set('X-Frame-Options', 'DENY');
+		for (const [name, value] of Object.entries(PAGE_SECURITY_HEADERS)) response.headers.set(name, value);
 		// The authorization page names its verified OAuth callback in form-action, so a native
 		// (no-JavaScript) Allow/Deny can follow its redirect to the application.
 		const callbackSource = event.locals.authorizationFormActionSource;
@@ -277,16 +278,6 @@ export const securityHeaders: Handle = async ({ event, resolve }) => {
 		if (callbackSource && policy) {
 			response.headers.set('Content-Security-Policy', permitFormActionSource(policy, callbackSource));
 		}
-		response.headers.set('X-Content-Type-Options', 'nosniff');
-		response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-		response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-		response.headers.set('Strict-Transport-Security', `max-age=${HSTS_MAX_AGE}; includeSubDomains; preload`);
-		// Cross-origin isolation (Spectre-class). same-origin-allow-popups keeps redirect/popup
-		// OAuth flows working. COEP is intentionally NOT set (would require a CORP audit of
-		// R2 / Carto / font origins). CORP same-site blocks cross-site resource hot-linking.
-		response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-		response.headers.set('Cross-Origin-Resource-Policy', 'same-site');
-		response.headers.set('X-DNS-Prefetch-Control', 'off');
 
 		// Never cache user-specific or API responses on shared/intermediary caches.
 		// The !has() guard preserves explicit Cache-Control set by a load/endpoint
@@ -381,6 +372,13 @@ const loadStyle: Handle = async ({ event, resolve }) => {
 	// palette lookup on API routes (never render HTML) and SSR subrequests (internal
 	// fetches that don't produce the app shell) — saves work on every such request.
 	if (event.url.pathname.startsWith('/api/') || event.isSubRequest) {
+		return resolve(event);
+	}
+
+	// A page written as a file has no visitor yet: it carries the first style of each registry, and
+	// the script in app.html puts the visitor's own (or a random one) on <html> before first paint.
+	if (building) {
+		event.locals.style = STATIC_DELIVERY_STYLE;
 		return resolve(event);
 	}
 

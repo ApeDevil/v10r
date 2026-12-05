@@ -41,7 +41,7 @@ const ConfirmBody = v.object({
 });
 
 /** One ping per document load — 30/min absorbs a tab-restoring session comfortably. */
-const limiter = createLimiter('rl:analytics:confirm', 30, '1 m', { onError: 'open' });
+const limiter = createLimiter('rl:analytics:confirm', 30, '1 m');
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress, locals, url }) => {
 	// Same dev gate as the other collectors: one database for every environment.

@@ -34,3 +34,5 @@ export const actions: Actions = {
 		return message(form, `Welcome! Invite code ${form.data.inviteCode} accepted.`);
 	},
 };
+
+export const prerender = false;

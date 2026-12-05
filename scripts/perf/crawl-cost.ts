@@ -100,6 +100,8 @@ let fetched = 0;
 let bytes = 0;
 let rendered = 0;
 let skippedByRobots = 0;
+/** Who answered, when the server says so (`serve-build-output.ts` does): a file costs no invocation. */
+const answeredBy: Record<string, number> = {};
 const cpuBefore = cpuSeconds();
 const startedAt = performance.now();
 
@@ -111,6 +113,8 @@ async function visit(address: string): Promise<void> {
 	const body = await response.text();
 	fetched++;
 	bytes += body.length;
+	const answered = response.headers.get('x-answered-by');
+	if (answered) answeredBy[answered] = (answeredBy[answered] ?? 0) + 1;
 	const path = address.split('?')[0];
 	const entry = family.get(path) ?? { addresses: 0, rendered: 0, redirected: 0, bytes: 0 };
 	entry.addresses++;
@@ -167,6 +171,7 @@ console.log(
 			respectRobots,
 			fetched,
 			rendered,
+			answeredBy: Object.keys(answeredBy).length > 0 ? answeredBy : undefined,
 			stillQueued: queue.length,
 			exhausted: queue.length === 0,
 			skippedByRobots,

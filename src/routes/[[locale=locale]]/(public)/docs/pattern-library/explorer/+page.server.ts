@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { requestQuery } from '#lib/server/http/request-query.ts';
 
 /**
  * The Pattern Explorer moved into the Ontology Atlas. This address stays, permanently redirected,
@@ -9,7 +10,7 @@ import { anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
  * same search and filters.
  */
 export const load = ({ url }) => {
-	const params = url.searchParams;
+	const params = requestQuery(url);
 	const narrowing = {
 		q: params.get('q'),
 		kind: params.get('kind'),

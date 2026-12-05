@@ -19,3 +19,5 @@ export const actions: Actions = {
 		return message(form, `Account created for ${form.data.username}!`);
 	},
 };
+
+export const prerender = false;

@@ -46,3 +46,5 @@ export const actions: Actions = {
 		return message(form, `Location selected: ${form.data.city}, ${form.data.state}, ${form.data.country}.`);
 	},
 };
+
+export const prerender = false;

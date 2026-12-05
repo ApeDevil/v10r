@@ -30,3 +30,5 @@ export const load: PageServerLoad = async ({ locals }) => {
 		resetsInMs: msUntilUtcMidnight(),
 	};
 };
+
+export const prerender = false;

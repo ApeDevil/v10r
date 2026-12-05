@@ -154,6 +154,14 @@ export function createLimiter(
 		);
 	}
 
+	let warnedSlow = 0;
+	/** The same once-a-minute rule for a slow answer: under load every request can be slow. */
+	function noteSlow(line: string): void {
+		if (Date.now() - warnedSlow < 60_000) return;
+		warnedSlow = Date.now();
+		console.error(line);
+	}
+
 	// Wrap so a HARD Redis failure at runtime (quota spent, ECONNREFUSED, or the
 	// client's own suspension) falls back instead of throwing and 500-ing.
 	return {
@@ -169,7 +177,7 @@ export function createLimiter(
 				]);
 
 				if (raced === timedOut) {
-					console.error(
+					noteSlow(
 						`[rate-limit] Upstash slow for ${prefix} — reason=timeout policy=${onTimeout}. ` +
 							`Limiting is ${onTimeout === 'closed' ? 'DENYING' : 'NOT enforced'} for this request.`,
 					);
@@ -193,7 +201,7 @@ export function createLimiter(
 					new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_DECISION_MS)),
 				]);
 				if (result === null) {
-					console.error(`[rate-limit] Upstash slow for ${prefix} (peek) — reason=timeout policy=${onTimeout}.`);
+					noteSlow(`[rate-limit] Upstash slow for ${prefix} (peek) — reason=timeout policy=${onTimeout}.`);
 					return onTimeout === 'closed' ? { remaining: 0, reset: Date.now() + 60_000 } : { remaining: max, reset: 0 };
 				}
 				return { remaining: result.remaining, reset: result.reset };
