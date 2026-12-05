@@ -13,8 +13,15 @@ let { data } = $props();
 const post = $derived(data.post);
 
 // Same ?from= contract as FeedbackBand: the admin feedback view shows which
-// post the critique came from.
-const feedbackHref = $derived(localizeHref(`/feedback?from=${encodeURIComponent(deLocalizeHref(page.url.pathname))}`));
+// post the critique came from. The server-rendered link is the plain form, so
+// a crawler finds one feedback address, not one per post.
+let inBrowser = $state(false);
+$effect(() => {
+	inBrowser = true;
+});
+const feedbackHref = $derived(
+	localizeHref(inBrowser ? `/feedback?from=${encodeURIComponent(deLocalizeHref(page.url.pathname))}` : '/feedback'),
+);
 
 const jsonLd = $derived({
 	'@context': 'https://schema.org',

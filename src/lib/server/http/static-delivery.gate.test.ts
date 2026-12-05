@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CRAWLABLE_QUERY, PUBLIC_ROUTE_PREFIX, WHOLE_QUERY } from './crawlable-address.ts';
-import { DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE } from './static-delivery.ts';
+import { DYNAMIC_PUBLIC_ROUTES, dynamicPublicRoute, REQUEST_STATE } from './static-delivery.ts';
 
 /**
  * A public page is a file unless `static-delivery.ts` says why not.
@@ -42,10 +42,7 @@ function pages(dir: string, inherited: string | null): { route: string; prerende
 	return [...here, ...below];
 }
 
-const declaredDynamic = (route: string) =>
-	Object.keys(DYNAMIC_PUBLIC_ROUTES).some((key) =>
-		key.endsWith('/*') ? route === key.slice(0, -2) || route.startsWith(key.slice(0, -1)) : route === key,
-	);
+const declaredDynamic = (route: string) => dynamicPublicRoute(route) !== null;
 
 describe('static delivery gate', () => {
 	const all = pages(PUBLIC_DIR, null);

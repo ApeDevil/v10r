@@ -19,27 +19,34 @@ function requireRedis() {
 	return redis;
 }
 
-export async function verifyConnection(): Promise<CacheConnectionInfo> {
+/**
+ * How often one instance reads the showcase's keys from Redis for a page view.
+ *
+ * Every view of these pages listed the keys (`KEYS`) and asked each one's type and TTL: about four
+ * commands per key per view, on an anonymous page, against a free quota that a crawl had already
+ * exhausted once (docs/stack/ops/cost-safety.md). One read per interval per instance shows the same
+ * thing; a write through this showcase forgets the read, so the writer sees their change at once.
+ */
+export const SHOWCASE_READ_INTERVAL_MS = 30_000;
+/** "Test again" asks for a fresh read, but not more often than this per instance. */
+export const SHOWCASE_FRESH_READ_INTERVAL_MS = 5_000;
+
+interface ShowcaseRead {
+	entries: CacheEntry[];
+	latencyMs: number;
+	readAt: number;
+}
+
+let lastRead: ShowcaseRead | null = null;
+let reading: Promise<ShowcaseRead> | null = null;
+
+async function readShowcaseKeys(): Promise<ShowcaseRead> {
 	const r = requireRedis();
 	const start = performance.now();
 	await r.ping();
 	const latencyMs = Math.round((performance.now() - start) * 100) / 100;
 
 	const keys = await r.keys(`${SHOWCASE_CACHE_PREFIX}*`);
-
-	return {
-		connected: true,
-		latencyMs,
-		keyCount: keys.length,
-		measuredAt: new Date().toISOString(),
-	};
-}
-
-export async function listShowcaseEntries(): Promise<CacheEntry[]> {
-	const r = requireRedis();
-	const keys = await r.keys(`${SHOWCASE_CACHE_PREFIX}*`);
-	if (keys.length === 0) return [];
-
 	// Parallel TYPE + TTL for each key (auto-pipelined by @upstash/redis)
 	const entries = await Promise.all(
 		keys.map(async (key) => {
@@ -47,8 +54,47 @@ export async function listShowcaseEntries(): Promise<CacheEntry[]> {
 			return { key, type, ttl };
 		}),
 	);
+	return { entries: entries.sort((a, b) => a.key.localeCompare(b.key)), latencyMs, readAt: Date.now() };
+}
 
-	return entries.sort((a, b) => a.key.localeCompare(b.key));
+/** The showcase's keys as last read on this instance, read again once the interval has passed. */
+async function showcaseRead(fresh = false, now = Date.now()): Promise<ShowcaseRead> {
+	const interval = fresh ? SHOWCASE_FRESH_READ_INTERVAL_MS : SHOWCASE_READ_INTERVAL_MS;
+	if (lastRead && now - lastRead.readAt < interval) return lastRead;
+	// Concurrent views share one read.
+	reading ??= readShowcaseKeys().finally(() => {
+		reading = null;
+	});
+	lastRead = await reading;
+	return lastRead;
+}
+
+/** A write through the showcase changed the keys: the next view reads them again. */
+export function forgetShowcaseRead(): void {
+	lastRead = null;
+}
+
+/** The entries of a read, their TTLs counted down by the time since it; expired ones dropped. */
+function agedEntries(read: ShowcaseRead, now = Date.now()): CacheEntry[] {
+	const elapsed = Math.floor((now - read.readAt) / 1000);
+	if (elapsed <= 0) return read.entries;
+	return read.entries
+		.map((entry) => (entry.ttl > 0 ? { ...entry, ttl: entry.ttl - elapsed } : entry))
+		.filter((entry) => entry.ttl === -1 || entry.ttl > 0);
+}
+
+export async function verifyConnection(fresh = false): Promise<CacheConnectionInfo> {
+	const read = await showcaseRead(fresh);
+	return {
+		connected: true,
+		latencyMs: read.latencyMs,
+		keyCount: agedEntries(read).length,
+		measuredAt: new Date(read.readAt).toISOString(),
+	};
+}
+
+export async function listShowcaseEntries(): Promise<CacheEntry[]> {
+	return agedEntries(await showcaseRead());
 }
 
 export async function getEntryDetail(key: string): Promise<CacheEntryDetail | null> {
@@ -90,8 +136,7 @@ export async function getEntryDetail(key: string): Promise<CacheEntryDetail | nu
 	return { key, type, ttl, value };
 }
 
-export async function getShowcaseStats(): Promise<CacheShowcaseStats> {
-	const entries = await listShowcaseEntries();
+export function showcaseStats(entries: readonly CacheEntry[]): CacheShowcaseStats {
 	const keysByType: Record<string, number> = {};
 
 	for (const entry of entries) {

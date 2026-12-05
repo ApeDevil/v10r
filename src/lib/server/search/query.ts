@@ -13,7 +13,7 @@
 import type { Locale } from '#lib/i18n/index.ts';
 import { getLocale, overwriteGetLocale } from '#lib/paraglide/runtime.js';
 import type { SearchRecord, SearchResult } from '#lib/search/types.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { searchBlog } from './adapters/blog';
 import { docTitleRecords, searchDocs } from './adapters/docs';
 import { pageRecords } from './adapters/pages';
@@ -40,7 +40,7 @@ export async function searchContent(query: string, ctx: SearchContext): Promise<
 			Promise.resolve()
 				.then(() => searchDocs(q, ctx.locale, limit))
 				.catch((err) => {
-					console.error(`[search] docs lane failed ${describeFailure(err)}`);
+					logRepeatedFailure('search:docs', () => `[search] docs lane failed ${describeFailure(err)}`);
 					return [];
 				}),
 		);
@@ -48,7 +48,7 @@ export async function searchContent(query: string, ctx: SearchContext): Promise<
 	if (scope === 'all' || scope === 'blog') {
 		tasks.push(
 			searchBlog(q, ctx.locale, limit).catch((err) => {
-				console.error(`[search] blog lane failed ${describeFailure(err)}`);
+				logRepeatedFailure('search:blog', () => `[search] blog lane failed ${describeFailure(err)}`);
 				return [];
 			}),
 		);

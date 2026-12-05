@@ -1,6 +1,8 @@
 // Relative, not `#lib/…`: the bare-Bun scripts reach this module and resolve no aliases.
 import { containsSecretShape } from '../../security/credential-shapes';
 
+export { logRepeatedFailure, REPEATED_FAILURE_INTERVAL_MS } from './repeated-failure';
+
 /**
  * Base error class for all server-side domain errors.
  *

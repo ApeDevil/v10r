@@ -9,10 +9,11 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async () => {
 	try {
 		const allEntries = await listShowcaseEntries();
-		// Filter to TTL entries (those with positive TTL or the ttl: namespace)
-		const ttlEntries = allEntries.filter((e) => e.key.includes(':ttl:') || e.ttl > 0);
-
-		const snapshots = await Promise.all(ttlEntries.map((e) => getTtlSnapshot(e.key)));
+		// Filter to TTL entries (those with positive TTL or the ttl: namespace). The listing already
+		// carries each TTL: no second command per key.
+		const snapshots = allEntries
+			.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
+			.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
 
 		return { title: 'Ephemeral - Cache - Showcases', snapshots };
 	} catch (err) {

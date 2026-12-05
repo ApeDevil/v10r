@@ -1,7 +1,7 @@
 import type { Decision } from '#lib/server/abuse/index.ts';
 import { allowed, denied } from '#lib/server/abuse/index.ts';
 import { redis } from '#lib/server/cache/index.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { DAILY_TOKEN_CAP } from './config';
 
 /**
@@ -57,7 +57,10 @@ async function spentToday(key: string): Promise<number> {
 		// matters when the shared one is missing.
 		return Math.max((await redis.get<number>(key)) ?? 0, local);
 	} catch (err) {
-		console.error(`[ai:budget] Redis unavailable — gating on this instance's count ${describeFailure(err)}`);
+		logRepeatedFailure(
+			'ai:budget:read',
+			() => `[ai:budget] Redis unavailable — gating on this instance's count ${describeFailure(err)}`,
+		);
 		return local;
 	}
 }
@@ -80,7 +83,10 @@ export async function chargeTokens(userId: string, tokens: number): Promise<void
 		// this runs on the answer path, between the last token and `finish`.
 		await redis.pipeline().incrby(key, tokens).expire(key, TTL_SECONDS).exec();
 	} catch (err) {
-		console.error(`[ai:budget] charge not recorded in Redis, kept locally ${describeFailure(err)}`);
+		logRepeatedFailure(
+			'ai:budget:charge',
+			() => `[ai:budget] charge not recorded in Redis, kept locally ${describeFailure(err)}`,
+		);
 	}
 }
 
