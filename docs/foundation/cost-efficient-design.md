@@ -38,7 +38,7 @@ A change produces no separate cost report. Its evidence is the declaration it ad
 the gate that holds it; a change that no existing contract covers adds one, or says in the
 [inventory](./cost-exposure-inventory.md) why it cannot. Rules for limits and stopping a project
 live in [cost-safety.md](../stack/ops/cost-safety.md), measured exposure in the inventory, prices in
-`scripts/cost/prices.json`; this page owns the method and points to them.
+`src/lib/ced/prices.json`; this page owns the method and points to them.
 
 What the application cannot do is named in [cost-safety.md](../stack/ops/cost-safety.md#what-this-does-not-guarantee):
 its limits bound what it asks for, not what a provider bills, and the outside limits listed
@@ -178,10 +178,13 @@ A **cost profile** says, for one pattern or one operation, provider-independent:
 
 Profiles are written in the pattern's documentation, not in a registry field: a field no gate reads
 drifts, and the gates are the profile's "verified by" row. Prices are kept apart, in one dated file
-(`scripts/cost/prices.json`, with sources and what it leaves out). `scripts/cost/workload-cost.ts`
-turns a measured walk of the built deployment into resource units and then money, scaled by demand;
+(`src/lib/ced/prices.json`, with sources and what it leaves out). One engine,
+`src/lib/ced/workload-cost.ts`, turns a walk into resource units and then money, scaled by demand;
 it applies no allowance, credit, tier or billing increment, so it compares designs and does not
-predict a bill.
+predict a bill. `scripts/cost/workload-cost.ts` runs it on a measured walk of the built deployment;
+the Cost Engineering Lab on `/ced` runs it in the browser on an illustrative one
+(`src/lib/ced/delivery-scenario.ts`: a file, a cached render, a render per view), with no request
+to the server.
 
 ## The patterns
 

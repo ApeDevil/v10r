@@ -20,6 +20,7 @@ let { data } = $props();
 const discipline = $derived(data.discipline);
 const principle = $derived(data.principle);
 const safetyDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-safety.md')));
+const disciplineDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md')));
 
 const title = (id: CedSectionId): string => CED_SECTIONS.find((section) => section.id === id)?.title() ?? id;
 
@@ -108,6 +109,17 @@ const TOOLS = [
 		<p class="note">{m.ced_complexity_note()}</p>
 	</section>
 
+	<section id="lab" aria-labelledby="lab-heading">
+		<h2 id="lab-heading">{title('lab')}</h2>
+		<!-- Loaded in the browser only: the lab's code and sliders stay out of the file and of the
+		     route table every page downloads. Without script, the engine runs on the command line. -->
+		{#await import('./_components/CostLab.svelte')}
+			<p class="note"><code>scripts/cost/workload-cost.ts</code> {m.ced_tool_workload()}</p>
+		{:then { default: CostLab }}
+			<CostLab locale={data.locale} prices={data.prices} records={data.labRecords} contractsHref={disciplineDoc?.href ?? null} />
+		{/await}
+	</section>
+
 	<section id="safety" aria-labelledby="safety-heading">
 		<h2 id="safety-heading">{title('safety')}</h2>
 		<p>{m.ced_safety_body()}</p>
@@ -161,7 +173,8 @@ const TOOLS = [
 		scroll-margin-top: var(--spacing-7);
 	}
 
-	#complexity {
+	#complexity,
+	#lab {
 		max-width: 100%;
 	}
 
