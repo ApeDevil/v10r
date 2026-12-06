@@ -13,4 +13,5 @@ Operations, deployment, and observability.
 | **[hosting.md](./hosting.md)** | • Domain strategy, • Subdomain setup, • Platform configuration |
 | **[logging.md](./logging.md)** | • Console-based logging (no Pino/Sentry), • `handleError` errorId envelope, • Vercel Logs, • What never to log |
 | **[cost-safety.md](./cost-safety.md)** | • No spend beyond the subscription, • December 2026 crawl incident, • static first, • crawlable address (bounded address space), • bounded service calls and logging, • spend watchdog, • stopping a project by hand |
+| **[production-acceptance.md](./production-acceptance.md)** | • Checks before a release (`vr dp --dry-run`, readiness probe), • the release and unpause order, • fifteen manual checks after it, • watching spend and usage, • when to pause, • rollback, • what local evidence cannot show |
 | **[caching.md](./caching.md)** | • Edge caching, • Redis/Upstash, • Cache strategies |

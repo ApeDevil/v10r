@@ -190,6 +190,9 @@ The prerequisites, each a person's step outside this repository:
 6. The Upstash database on its free plan with its budget at zero (it fails closed on quota, which
    the application survives).
 
+The release itself, its checks before and after, the watch on spend and the conditions to pause
+again: [production-acceptance.md](./production-acceptance.md).
+
 ## What this does not guarantee
 
 Vercel Pro has no hard cap. Spend Management is checked periodically and has failed here once;

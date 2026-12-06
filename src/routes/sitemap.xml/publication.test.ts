@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
-const feed = vi.hoisted(() => ({ reads: 0 }));
+const feed = vi.hoisted(() => ({ reads: 0, down: false }));
 vi.mock('#lib/server/blog/index.ts', () => ({
 	listPublishedPostsForFeed: async () => {
 		feed.reads++;
+		if (feed.down) throw new Error('database unreachable');
 		return [];
 	},
 }));
@@ -28,6 +29,26 @@ describe('the sitemap address', () => {
 		expect(feed.reads).toBe(0);
 		expect((await call(sitemap, '/sitemap.xml')).status).toBe(200);
 		expect(feed.reads).toBe(1);
+	});
+});
+
+describe('the sitemap without its database', () => {
+	it('still lists every other page, cached briefly, and logs once rather than per request', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+		feed.down = true;
+		try {
+			const first = await call(sitemap, '/sitemap.xml');
+			const second = await call(sitemap, '/sitemap.xml');
+			expect(first.status).toBe(200);
+			expect(second.status).toBe(200);
+			expect(first.headers.get('cache-control')).toBe('max-age=0, s-maxage=300');
+			expect(await first.text()).toContain('/showcases</loc>');
+			expect(log).toHaveBeenCalledTimes(1);
+		} finally {
+			feed.down = false;
+			log.mockRestore();
+		}
+		expect((await call(sitemap, '/sitemap.xml')).headers.get('cache-control')).toBe('max-age=0, s-maxage=3600');
 	});
 });
 

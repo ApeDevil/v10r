@@ -2,7 +2,8 @@
 
 Every operation of this repository, what starts it, what one call spends, what bounds it, and what
 was done about it. Written for the CED programme (issue #17, December 2026), hardened and reconciled
-with the code in #24 (CED-07) against the discipline
+with the code in #24 (CED-07), corrected in #38 (CED-R1) and checked for release readiness in #39
+(CED-08) against the discipline
 in [cost-efficient-design.md](./cost-efficient-design.md) and the rules in
 [cost-safety.md](../stack/ops/cost-safety.md). Production was paused throughout: nothing here was
 observed in production after 5 December 2026.
@@ -23,7 +24,8 @@ service were read in full; build-only and admin-only code by its entry points.
 Not covered, and why:
 
 - Vercel's own router, CDN and billing behaviour: the project is paused; only the routing table the
-  build writes was checked, against its own tests.
+  build writes was checked, against its own tests, and replayed locally with hostile requests in
+  #39 ([Local readiness evidence](#local-readiness-evidence)).
 - Production traffic after the pause: none exists.
 - Third-party quotas (Neon, Upstash, R2, Resend, Neo4j Aura) were taken from what the code
   assumes, not re-read from each provider. The AI providers' were re-read in #24 (below).
@@ -104,6 +106,9 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 25 | `?page=Infinity` on a public blog list produced a non-finite `OFFSET` | **low**: a 500 per request | Fixed with finding 14 |
 | 26 | Spend admitted during a Redis outage stayed in one instance's memory: once Redis returned the same day, shared admission read only the shared totals, so an account could spend its outage tokens on top of its whole cap (50,000 + 100,000 against 100,000), and the site total never saw them (Codex review of 121c8eb) | **medium** | Fixed in #38, verified: outage reservations and settlements, and settlements Redis refused, are held as unsynced and added to the shared account and site counts in the first round trip that reaches Redis, ahead of its own charge; taken before the trip and put back on failure (no double add from a race), a lost reply counts twice rather than never, refunds and earlier days are dropped, a full tally refuses new outage work (`budget.test.ts`, "after an outage"). Limit: an instance that stops before Redis returns takes its unsynced spend with it, bounded by `OUTAGE_INSTANCE_TOKEN_CAP` |
 | 27 | The anonymous request-cycle showcase refused its generation as optional work while Redis failed, but its query embedding inside `retrieve` was admitted as required work: anonymous traffic spent the outage allowance and called the embedding provider (Codex review of 121c8eb) | **medium** | Fixed in #38, verified: `RetrievalOptions.optional` carries the policy to the embedding; the showcase sets it; a Redis failure refuses it with zero provider calls and leaves the allowance untouched (`retrieval/optional-admission.test.ts`); the metered-call gate requires `optional: true` on every admission in the anonymous showcase sites |
+| 28 | `/sitemap.xml` reads the blog posts; with the database down it answered 500, which the CDN does not keep: every crawler fetch during an outage was a function run, a failed query and an error line (found by the CED-08 readiness probe) | **medium**: crawlers fetch the sitemap more than any page | Fixed in #39, verified: without the posts it serves every other page with `s-maxage=300` and logs once per minute per instance (`publication.test.ts`, the probe's `sitemap (database unset)`) |
+| 29 | `/ontology?perspective=<anything>` rendered the default stage for any made-up value (about 370 KB per render): the listed parameter was not a closed set, so a client inventing values got one render each, up to the render budget (CED-08 probe) | **low**: inside `RENDER_BUDGET`, nothing links to such addresses | Fixed in #39, verified: a perspective the Atlas does not have is a 308 to the address without it, before the render budget is asked (`ontology/perspective-address.test.ts`) |
+| 30 | Refusals and failures that SvelteKit answers with the error page carry the whole shell: the search limiter's 429 and the blog's 500 without a database are about 31 KB each, the render budgets' 503 is 44 B | **low**: origin transfer per refused request, bounded by the limiters | Open, recommended: answer limiter refusals on public pages with a short body like the render budgets do. Not changed here: the error page is shared, and the bytes are small next to an admitted render |
 
 ## Remaining exposure
 
@@ -136,6 +141,46 @@ Reconciled with the code in #24 (December 2026, production still paused).
   cheaper alternative (the stage files would carry every perspective to every reader).
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
   budgets are what bound them.
+
+## Boundaries (CED-08)
+
+What bounds spend at each boundary where a bill is made, and what kind of claim that is.
+*Provider constraint*: read from the provider's documentation (dates in the sources).
+*Repository bound*: held by code and a test here. *Assumption*: not verifiable from this repository.
+
+| Boundary | What bounds it | Kind | What it cannot stop |
+|---|---|---|---|
+| Invocations (functions) | the routing table sends 2,000 page files, Markdown and assets to the CDN; junk session cookies stay on files; render budgets, limiters and the crawlable-address redirect refuse before a load | repository bound, verified locally (§ Local readiness evidence) | each refusal is still an invocation; per instance only; Vercel's router is not replayed exactly |
+| CDN requests and transfer | 218 MB in 5,559 static files: one fetch of every file is about 0.22 GB; Pro's flat-rate CDN includes 1 M requests and 1 TB a month at its lowest tier | provider constraint (vercel.com/docs/plans/pro-plan, Sept 2026) + measured size | requests past the flat-rate tier are billed; no hard cap |
+| Origin transfer | file answers have none; a render sends 30 to 420 KB, a refusal 0 to 31 KB (finding 30) | measured locally | usage-based on Pro, no included amount stated |
+| Active CPU and memory | about 5 to 25 ms of local CPU per render; render budgets cap renders per page per instance | measured locally, not on Vercel hardware | the count of instances, which Vercel chooses |
+| Scale-out | every per-instance figure (render budgets, limiter fallbacks, `OUTAGE_INSTANCE_TOKEN_CAP`) multiplies by running instances | assumption: the instance count is not observable before release | nothing in this repository |
+| Third-party quotas | Upstash, Neon, R2, Resend, Neo4j Aura on free plans that refuse past quota; AI keys free tier (owner, 2026-12-06) | owner's statement + code assumptions; Groq and Gemini re-read (below) | a key or plan changed to paid outside this repository |
+| Spend as a whole | Spend Management pause (late, failed once), the watchdog (report-only, unarmed), the owner pausing by hand | external, owner-operated | Vercel Pro has no hard cap; no amount here is a guarantee |
+
+## Local readiness evidence
+
+CED-08 (#39), December 2026: the production build of this branch served by
+`scripts/perf/serve-build-output.ts` with `.env.placeholder` (every database, Redis, Neo4j and R2
+unreachable) and `VERCEL=1` (job schedulers off, as on the platform), replayed by
+`scripts/perf/readiness-probe.ts`. Local CPU and timings, one machine; the routing is the Build
+Output API as documented, not Vercel's router.
+
+| Group | Outcome |
+|---|---|
+| Files | home, Atlas, a pattern page, a German page, `/ced` and a crawler on the Atlas: files, no run. `llms.txt`, `robots.txt`: function, `s-maxage=3600` (one run per CDN hour) |
+| Cookies | `better-auth.session_token=junk` and a 4 KB junk value: the file. A forged value of the signed shape, under either name: one render, read as anonymous, no database read |
+| Canonical addresses | `/en/…`: 308, 0 B. `/en//evil.example`: 404, no redirect. Unknown query on a file: the file. Browser-read query (`view`): the file. Crawler with reader state: redirect to the crawlable address. Sitemap with a query: 308, cached |
+| Render budget | 61 Atlas perspective requests: 60 renders (about 418 KB and 25 ms of CPU each), then 307 to the file, 0 B |
+| Dynamic render budget | 61 searches: 19 renders, then the search limiter's 429 (in-process count, Redis down), the 503 of the budget at the 60th request |
+| Dependencies down | search, the relational, cache and graph showcases and `/feedback` render a degraded page (200); `/blog` answers 500 (inside the dynamic render budget); the sitemap answers without the posts (finding 28) |
+
+Not run, and what each needs: the healthy path with data (blog, search, showcases, sign-in, AI)
+needs Postgres reachable over the Neon serverless HTTP protocol, an Upstash-compatible REST
+Redis, Neo4j and R2. A cloud session has none and no container runtime; on maki the local stack
+uses the production database, which this work may not touch. A Neon development branch would be
+the owner's call. Database query budgets are held offline by the PGlite gate tests
+(`db/query-budget.gate.pglite.test.ts`).
 
 ## Provider quotas and the site AI allowance
 
