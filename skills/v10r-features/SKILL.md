@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 35 patterns, 8 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 36 patterns, 9 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "ddb7d78178242ff5"
+  registry-digest: "1dc3279d1856f619"
   generated: "true"
 ---
 
@@ -80,6 +80,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Agentic parametric modeling](references/agentic-parametric-modeling.md)** (**demonstrated** · needs conditional web-worker) — An assistant describes a solid as a typed feature graph — parameters, operations, outputs — never as code; one deterministic Manifold…
   - Use when an AI assistant should create or modify 3D geometry to view and export — parts, enclosures, procedural forms — and every result…
   - Avoid when: The geometry needs B-rep CAD (fillets, chamfers, STEP, tolerances) — put a CAD kernel (OpenCascade/replicad) behind the same contract
+- **[Adaptive spatial rendering](references/adaptive-spatial-rendering.md)** (**demonstrated**) — One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server…
+  - Use when a small spatial picture stands for a state the reader moves through (a class, a step, a configuration), must be readable without…
+  - Avoid when: The subject needs free meshes, curved surfaces, textures or real lighting: that is a scene with assets, not a picture of a few solids
 
 ### Content & Blog
 

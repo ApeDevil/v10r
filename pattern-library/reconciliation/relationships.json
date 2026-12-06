@@ -1707,6 +1707,43 @@
 				"type": "references"
 			},
 			"why": "Degradation without a second bill for the same outage. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "adaptive-spatial-rendering",
+			"to": "heavy-dependency-quarantine",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "required"
+			},
+			"why": "The WebGL backend and three.js are a dynamic import behind the capability probe, so the 3D engine never enters the shared baseline and an SVG visitor never requests it. Adaptive Spatial Rendering (#48, 2026-12-06): new record."
+		},
+		{
+			"from": "adaptive-spatial-rendering",
+			"to": "threlte-integration",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The rule for 3D scenes in this app; the glyph canvas is its one stated exception because it draws one buffer from a pure function with nothing for a scene graph to manage. Adaptive Spatial Rendering (#48, 2026-12-06): new record."
+		},
+		{
+			"from": "adaptive-spatial-rendering",
+			"to": "portable-experience",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The product browser is one of its experiences: the MCP App View, the static pictures and the glTF models are further presentations derived from this pattern's poses and faces, and its fallback-same-picture invariant is this pattern's fallback. Adaptive Spatial Rendering (#48, 2026-12-06): new record."
+		},
+		{
+			"from": "adaptive-spatial-rendering",
+			"to": "url-search-state",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where readers should link to a state, the address carries it and every picture is derived from the address; the product browser does this, the parcel route keeps its step in the page. Adaptive Spatial Rendering (#48, 2026-12-06): new record."
 		}
 	]
 }

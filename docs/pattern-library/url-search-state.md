@@ -73,6 +73,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Adaptive spatial rendering](/docs/pattern-library/adaptive-spatial-rendering)
 - [Portable interactive experience](/docs/pattern-library/portable-experience)
 - [Bounded address space](/docs/pattern-library/bounded-address-space)
 
