@@ -11758,6 +11758,286 @@
 			"risk": "medium — per-account CPU per call (bounded by schema, estimate, budget, deadline, per-account and surface limits); mesh checks prove closed manifolds, never printability or strength; not yet exercised in a real MCP host with authorization"
 		},
 		{
+			"id": "adaptive-spatial-rendering",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "3d",
+			"title": "Adaptive spatial rendering",
+			"summary": "One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server response, WebGL added only where a capability probe succeeds, both from one pose and one face list with the same shading, so transitions are pure functions drawn by either backend and a failed or lost GPU context falls back to the same picture in SVG.",
+			"when_to_use": "Use when a small spatial picture stands for a state the reader moves through (a class, a step, a configuration), must be readable without scripts or a GPU and inside hosts that refuse WebGL, and moving between states should show what changes.",
+			"avoid_when": [
+				"The subject needs free meshes, curved surfaces, textures or real lighting: that is a scene with assets, not a picture of a few solids",
+				"The reader must orbit or walk around the subject: the SVG baseline is one fixed isometric view",
+				"The pictures never change state and never need 3D: a plain SVG file is cheaper",
+				"Solids pass through each other at rest: the exact paint order holds only for solids that touch at most"
+			],
+			"alternatives": [
+				{
+					"approach": "A Threlte scene with glTF assets",
+					"prefer_when": "the subject needs real models, lights and a free camera, and no picture without a GPU is acceptable"
+				},
+				{
+					"approach": "Hand-drawn SVG icons",
+					"prefer_when": "the pictures are static and never transition or turn"
+				},
+				{
+					"approach": "Server-rendered raster pictures derived from the same model",
+					"prefer_when": "readers only need a still picture, such as a link preview or a chat attachment"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"one canonical spatial model",
+				"svg baseline",
+				"webgl enhancement by capability probe",
+				"shared transitions",
+				"context-loss fallback",
+				"bounded rendering",
+				"derived static presentations"
+			],
+			"keywords": [
+				"adaptive spatial rendering",
+				"progressive enhancement",
+				"svg and webgl",
+				"isometric",
+				"paint order",
+				"glyph",
+				"failIfMajorPerformanceCaveat",
+				"webglcontextlost",
+				"render backend",
+				"one model many pictures"
+			],
+			"builds_on": [],
+			"composes": [
+				{
+					"id": "heavy-dependency-quarantine",
+					"level": "required",
+					"why": "The WebGL backend and three.js are a dynamic import behind the capability probe, so the 3D engine never enters the shared baseline and an SVG visitor never requests it."
+				}
+			],
+			"specializes": null,
+			"references": [
+				{
+					"id": "threlte-integration",
+					"why": "The rule for 3D scenes in this app; the glyph canvas is its one stated exception because it draws one buffer from a pure function with nothing for a scene graph to manage."
+				},
+				{
+					"id": "portable-experience",
+					"why": "The product browser is one of its experiences: the MCP App View, the static pictures and the glTF models are further presentations derived from this pattern's poses and faces, and its fallback-same-picture invariant is this pattern's fallback."
+				},
+				{
+					"id": "url-search-state",
+					"why": "Where readers should link to a state, the address carries it and every picture is derived from the address; the product browser does this, the parcel route keeps its step in the page."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/3d/adaptive-spatial-rendering.md",
+					"note": "The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption"
+				},
+				{
+					"path": "docs/blueprint/3d/product-browser.md",
+					"note": "The reference implementation: design decisions, visual standard, full invariant list, measurements"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/glyphs/",
+					"kind": "dir",
+					"note": "The framework-free kernel: definition, pose, faces, shading, look, projection and paint order, SVG and WebGL geometry, transitions, validation, budgets"
+				},
+				{
+					"path": "src/lib/components/3d/glyphs/",
+					"kind": "dir",
+					"note": "The two render backends (GlyphSvg, GlyphCanvas) and the capability probe"
+				},
+				{
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts",
+					"kind": "file",
+					"note": "The second exhibit: a process, not a product hierarchy, drawn by the unchanged kernel"
+				}
+			],
+			"invariants": [
+				{
+					"key": "one-canonical-model",
+					"text": "Every presentation is derived from one definition and one state through one pose and one face list; no render backend holds geometry, meaning or state of its own."
+				},
+				{
+					"key": "svg-baseline-first",
+					"text": "The SVG picture is complete in the server response before any script runs, and the page works with it alone."
+				},
+				{
+					"key": "capability-probed",
+					"text": "The enhanced backend is chosen by asking the browser for the capability, never by its name, and its code is loaded only after the probe succeeds."
+				},
+				{
+					"key": "same-picture-both-backends",
+					"text": "Both backends draw the same faces with the same whole-percent shading and opacity; WebGL differs only where it adds what a paint order cannot."
+				},
+				{
+					"key": "pure-shared-transitions",
+					"text": "A transition is a pure function of two states and t, computed once per frame for whichever backend draws; t 0 and 1 are exactly the rest states, shared solids travel and the others fade where they lie."
+				},
+				{
+					"key": "exact-order-at-rest",
+					"text": "At rest, solids that touch at most have an exact paint order in the fixed view; a frame without one is counted, never hidden."
+				},
+				{
+					"key": "fallback-keeps-state",
+					"text": "When the enhanced backend is unavailable or loses its context, the same state is drawn in SVG and interaction continues."
+				},
+				{
+					"key": "no-idle-rendering",
+					"text": "Nothing is drawn while nothing changes, and repeated navigation does not grow GPU buffers."
+				}
+			],
+			"evidence": [
+				{
+					"id": "kernel-transitions",
+					"kind": "unit-test",
+					"path": "src/lib/glyphs/glyph-transition.test.ts",
+					"covers": [
+						{
+							"invariant": "pure-shared-transitions",
+							"partial": "blendPoses and layoutFrame are exact at 0 and 1, pure in any sampling order, reshape shared solids, reveal and conceal the rest and move nothing by a jump; on synthetic and heat pump poses, not every family"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "kernel-vertices",
+					"kind": "unit-test",
+					"path": "src/lib/glyphs/glyph-vertices.test.ts",
+					"covers": [
+						{
+							"invariant": "same-picture-both-backends",
+							"partial": "asserts the WebGL buffer layout, flat indicators and solid-before-see-through ordering; that SVG and WebGL use the same light and look is by construction (one faceLight, one faceAppearance), not compared here"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "kernel-paint-order",
+					"kind": "unit-test",
+					"path": "src/lib/glyphs/isometric-projection.test.ts",
+					"covers": [
+						{
+							"invariant": "exact-order-at-rest",
+							"partial": "orders a small solid on a large face, a solid inside another, and counts a passing pair as unordered; on synthetic solids"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "parcel-route-family",
+					"kind": "unit-test",
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.test.ts",
+					"covers": [
+						{
+							"invariant": "one-canonical-model",
+							"partial": "every feature of each step's pose reaches the SVG paths and every face the WebGL buffer; for the parcel route only"
+						},
+						{
+							"invariant": "pure-shared-transitions",
+							"partial": "the parcel travels between two steps by blendPoses, exact at both ends, and only the scan beam fades"
+						},
+						{
+							"invariant": "exact-order-at-rest",
+							"partial": "a full paint order at every step of the parcel route"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A process that is not a product hierarchy validates clean, fits the glyph transfer budgets and is drawn by the kernel without a change to it."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "product-browser-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/product-browser.spec.ts",
+					"routes": ["/showcases/3d/product-browser"],
+					"covers": [
+						{
+							"invariant": "svg-baseline-first",
+							"partial": "the stage's SVG is in the document with JavaScript disabled and navigation works through its links; in Chromium only"
+						},
+						{
+							"invariant": "capability-probed",
+							"partial": "the SVG preference never defines window.__THREE__ and a page without WebGL stays on SVG; the probe's software-renderer refusal is not exercised on real hardware"
+						},
+						{
+							"invariant": "same-picture-both-backends",
+							"partial": "screenshots of the SVG and WebGL stages differ in under 1 % of pixels for two classes, on SwiftShader"
+						},
+						{
+							"invariant": "fallback-keeps-state",
+							"partial": "a lost WebGL context shows the same class in SVG, navigation continues, and restoring returns to WebGL"
+						},
+						{
+							"invariant": "no-idle-rendering",
+							"partial": "the canvas frame count holds still at rest, and 100 navigation cycles keep one geometry; on SwiftShader, not a phone"
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "spatial-demo-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/adaptive-spatial-rendering.spec.ts",
+					"routes": ["/showcases/3d"],
+					"covers": [
+						{
+							"invariant": "capability-probed",
+							"partial": "without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here"
+						},
+						{
+							"invariant": "fallback-keeps-state",
+							"partial": "after a lost context the step still changes and the SVG keeps the picture"
+						},
+						{
+							"invariant": "no-idle-rendering",
+							"partial": "the canvas frame count holds still at rest and grows only across a step change"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium the 3D hub links the pattern beside the product browser and imports the parcel route demonstration only once its section is in view; a process step drives both pictures and returning to a step lands on exactly its first picture."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-3d-product-browser",
+					"kind": "showcase",
+					"path": "/showcases/3d/product-browser",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "product-browser-browser",
+					"note": "The first exhibit and reference implementation"
+				},
+				{
+					"id": "showcase-showcases-3d",
+					"kind": "showcase",
+					"path": "/showcases/3d",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "spatial-demo-browser",
+					"note": "The second exhibit: the parcel route, in the section Adaptive Spatial Rendering, beyond products"
+				}
+			],
+			"emulation_notes": [
+				"Copy the kernel, not the product browser: the definitions, taxonomy and pages are an example. Replace the tone list (written for heat pumps) with your own roles and tokens.",
+				"Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.",
+				"Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.",
+				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it."
+			],
+			"risk": "low — frontend only, public and read-only; three.js stays lazy"
+		},
+		{
 			"id": "blog-engine",
 			"kind": "pattern",
 			"tier": "light",

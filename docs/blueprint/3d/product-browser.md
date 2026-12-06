@@ -21,7 +21,7 @@ The Phase 2 family and the comparison of four directions that led here were remo
 code; they are in the history at `d9aa5f0` and in the review screenshots. Phase 5 added **technology explainers**: an information control on every glyph opens an
 explanation of how that class works, with a picture of its workings, an operating sequence
 and text that says on what each statement rests, loaded only when asked for. Not built: anything beyond class navigation and explanation (products,
-comparison, search). Nothing here is a pattern record yet.
+comparison, search). The reusable part is the pattern [Adaptive Spatial Rendering](adaptive-spatial-rendering.md).
 
 > The technology is the subject. The environment is its context.
 

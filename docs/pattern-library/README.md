@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-One page per pattern record — 178 patterns (68 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 179 patterns (69 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -196,6 +196,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Asset production engine**](./asset-production-engine.md)
 - [**Asset production pipeline**](./asset-production-pipeline.md)
 - [**Agentic parametric modeling**](./agentic-parametric-modeling.md)
+- [**Adaptive spatial rendering**](./adaptive-spatial-rendering.md)
 
 ### Content & Blog
 

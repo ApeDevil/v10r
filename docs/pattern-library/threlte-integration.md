@@ -60,6 +60,10 @@ Threlte 8 is wired into SvelteKit with SSR and prerendering disabled for the 3D 
 
 - [Full-screen model viewer and customizer](/docs/pattern-library/model-viewer-customizer)
 
+**Referenced by**
+
+- [Adaptive spatial rendering](/docs/pattern-library/adaptive-spatial-rendering)
+
 
 ---
 

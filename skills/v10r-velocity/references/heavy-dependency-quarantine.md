@@ -71,6 +71,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 - [Component-first UI system](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/component-system.md) — UI records are built from the layered component system (component-first); they assume it rather than build it.
 
+**Part of**
+
+- [Adaptive spatial rendering](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/adaptive-spatial-rendering.md) (required)
+
 
 ---
 

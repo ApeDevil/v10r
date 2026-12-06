@@ -1,1 +1,1 @@
-export const load = () => ({ title: '3D Showcase' });
+export const load = ({ data }) => ({ ...data, title: '3D Showcase' });
