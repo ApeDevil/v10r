@@ -146,7 +146,23 @@ function pageBlocks(origin: string, path: string, lastmod: string | null): strin
 		.join('\n');
 }
 
+/**
+ * The sitemap has one address. The CDN keys its cache on the query, so every new query string
+ * would otherwise be a function run and a database read; any query is sent to the bare address
+ * first, for every client, before anything is read. The redirect is cached like the sitemap.
+ */
+function bareAddress(url: URL): Response | null {
+	if (url.search === '') return null;
+	return new Response(null, {
+		status: 308,
+		headers: { Location: url.pathname, 'Cache-Control': 'max-age=3600, s-maxage=86400' },
+	});
+}
+
 export const GET: RequestHandler = async ({ url }) => {
+	const redirect = bareAddress(url);
+	if (redirect) return redirect;
+
 	// Prefer stable production origin; fall back to request origin in local dev
 	const origin = url.origin === 'http://localhost:5173' || url.origin.includes('localhost') ? PROD_ORIGIN : url.origin;
 

@@ -1,11 +1,12 @@
 import { tc } from '#lib/i18n/translate.ts';
 import { listPosts } from '#lib/server/blog/index.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { PageServerLoad } from './$types';
 
 const PAGE_SIZE = 12;
 
 export const load: PageServerLoad = async ({ url, locals }) => {
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const locale = locals.locale;
 
 	const { items, total } = await listPosts({
