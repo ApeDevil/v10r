@@ -99,6 +99,20 @@ Fast runtime, fast builds, fast DX — measured honestly, not asserted.
 
 ---
 
+### 8. Cost-efficient by design
+
+Eliminate unnecessary work. Minimize necessary work. Bound resource consumption. Verify cost efficiency.
+
+Always on, for every change that adds work at run time — not only for tool choices. *Free tier friendly* says where we start; this says how cost grows from there.
+
+- Judge a design by how its cost grows with demand, not by its price today
+- Every bound is a declaration next to the code with a gate that holds it
+- Efficiency is not safety: a limit outside the application caps the bill
+
+The method, the seven questions and the contracts: [cost-efficient-design.md](./cost-efficient-design.md).
+
+---
+
 ## Evaluating New Tools
 
 When considering a new dependency:
@@ -112,6 +126,7 @@ When considering a new dependency:
 | Is there a Svelte-native option? | Svelte-native first |
 | Is its codegen deterministic and staleness-gated? | No ungated code generation |
 | Is it fast? | Speed is a feature |
+| Does it add work per request, or a metered call, and what bounds it? | Cost-efficient by design |
 
 If a tool fails multiple checks, look for alternatives. If no alternative exists, document the exception.
 

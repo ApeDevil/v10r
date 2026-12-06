@@ -13,6 +13,37 @@ Two things are meant, and both are required:
 Efficient code does not fix an invoice. A host that bills per use and has no hard cap can bill
 any amount; only a limit outside the application bounds it.
 
+> **Eliminate unnecessary work. Minimize necessary work. Bound resource consumption. Verify cost
+> efficiency.**
+
+The credo is the seven questions below read in four steps: eliminate (1), minimize (2–4: reuse,
+placement, reduction), bound (5–6: containment, degradation), verify (7).
+
+## Always on
+
+This is an engineering discipline, not a phase or an audit. Every change that adds work at run time
+(a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry,
+a log line on a request path) answers the seven questions as part of its design. It is the
+[self-expressive project](./self-expressive-project.md) applied to economic behavior:
+
+| The project expresses… | For cost, that is… | Here |
+|---|---|---|
+| Behavior, in code | What one request does, and how it grows with demand | [Cost complexity](#cost-complexity-and-cost-profiles) |
+| Architecture, in structure | Where work runs: file, browser, build, function, database | Placement; [static delivery](../stack/ops/cost-safety.md#2-static-first) |
+| Rules, in constraints | The most it can do, declared next to the code | [Resource-consumption contracts](#a-resource-consumption-contract-is-a-declaration-with-a-gate) |
+| Facts, in executable checks | A gate that fails when a claim stops being true | The contracts' gates in `bun run validate`; the perf ratchet in `validate:build` |
+| The why, in documentation | Why the bound is where it is, what is left uncovered | This page; the pattern's cost profile; the [inventory](./cost-exposure-inventory.md) |
+
+A change produces no separate cost report. Its evidence is the declaration it adds or reuses and
+the gate that holds it; a change that no existing contract covers adds one, or says in the
+[inventory](./cost-exposure-inventory.md) why it cannot. Rules for limits and stopping a project
+live in [cost-safety.md](../stack/ops/cost-safety.md), measured exposure in the inventory, prices in
+`scripts/cost/prices.json`; this page owns the method and points to them.
+
+What the application cannot do is named in [cost-safety.md](../stack/ops/cost-safety.md#what-this-does-not-guarantee):
+its limits bound what it asks for, not what a provider bills, and the outside limits listed
+[before unpausing](../stack/ops/cost-safety.md#11-before-unpausing) are a person's steps, not code.
+
 ## The model
 
 ```
@@ -190,7 +221,6 @@ Model inference is the most expensive unit here and the easiest to reach by acci
 - Agents read this discipline through the existing surfaces: the pattern records above are in the
   MCP pattern tools, the Markdown layer and `llms.txt`, like every other record. No paid inference
   and no new service were added for it.
-
 - Every metered call reserves its tokens before it runs and settles to the reported usage after;
   a chat turn is admitted one step at a time (`step-admission.ts`). Unknown usage keeps the
   estimate. Optional work is refused when the shared budget cannot be read; required work runs on a
