@@ -41,6 +41,11 @@ Consult [docs/naming.md](docs/naming.md) before introducing names; comments expl
 the principle behind both is [docs/foundation/self-expressive-project.md](docs/foundation/self-expressive-project.md).
 Never name a prop `state`.
 
+Cost-efficient by design, always on: eliminate unnecessary work, minimize necessary work, bound
+resource consumption, verify cost efficiency. A change that adds run-time work answers the seven
+questions in [cost-efficient-design.md](docs/foundation/cost-efficient-design.md) and is bounded by
+a declared contract with a gate; limits are in [cost-safety.md](docs/stack/ops/cost-safety.md).
+
 Use existing components instead of raw buttons, inputs, selects, or textareas.
 Exceptions: hidden inputs, table-row checkboxes, numeric selects, and specially styled
 interactive regions. Colors use `src/app.css` tokens.

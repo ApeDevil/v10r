@@ -62,6 +62,7 @@ Before the edit, one question per kind of change:
 | a rule or constant | Who owns it? Does a domain policy file already? | `server/[domain]/config.ts`, never a shared constants module |
 | a comment | Does it say *why*? Would deleting it lose a constraint, an invariant, a decision? | If it only restates the line below it, delete it |
 | a doc | Is this the owner of the fact, or a summary of another owner? | Reference the owner; hubs route, they do not summarize |
+| work at run time — a page, an endpoint, a metered call, a retry, a log line | How does its cost grow with demand, and which declared limit with a gate bounds it? | [cost-efficient-design.md](./cost-efficient-design.md) — the same principle applied to economic behavior |
 
 ## Anti-patterns
 
@@ -80,4 +81,5 @@ Before the edit, one question per kind of change:
 - [naming.md](../naming.md) — the vocabulary: canonical term per concept, retired terms, spoken-for metaphors
 - [codebase-organization.md](../codebase-organization.md) — where code lives and the constraints behind non-obvious placements
 - [principles.md](./principles.md) — the decision constraints that drive stack choices
+- [cost-efficient-design.md](./cost-efficient-design.md) — cost as a quality: its claims are constraints with gates, like the facets above
 - [blueprint/data/README.md](../blueprint/data/README.md) — the schema workflow the data-model facet rests on

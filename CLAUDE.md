@@ -33,6 +33,12 @@ agent reads and adapts to a new project. Emulation, not cloning. What it is: `RE
 - **Self-expressive project and naming integrity.** The principle is
   `docs/foundation/self-expressive-project.md`; the credo and the naming rule are in the
   section below. They apply to every name, file, table and comment you write.
+- **Cost-efficient by design.** Eliminate unnecessary work, minimize necessary work, bound
+  resource consumption, verify cost efficiency. Any change that adds run-time work (a public
+  page, endpoint, query parameter, metered or free-tier call, retry, request-path log line)
+  answers the seven questions in `docs/foundation/cost-efficient-design.md` and is bounded by a
+  declared resource-consumption contract with a gate. Limits and what they cannot guarantee:
+  `docs/stack/ops/cost-safety.md`.
 - **Component-first.** Never use a raw `<button>`, `<input>`, `<select>` or `<textarea>` when
   a `#lib/components/` component exists. Exceptions: `docs/blueprint/design/components.md`.
 - **No backward compatibility.** Active development, no production users. No migration shims,
@@ -108,6 +114,7 @@ where to look after the docs.
 | Patterns / MCP | `pattern-library/README.md`, `docs/blueprint/architecture/pattern-mcp.md`, `hosted-mcp.md` | `pattern-library/registry.json`, `mcp/`, `src/lib/server/mcp/` |
 | Changing a pattern record (add, relate, specialize, revise an invariant, evidence, rename, split, merge, retire) | `pattern-library/README.md` → Authoring (skill `pattern-authoring`) | `pattern-library/authoring.test.ts`, `bun run patterns:validate` |
 | Showcases | `src/lib/server/showcases/README.md` | `src/routes/[[locale=locale]]/(public)/showcases/` |
+| Cost / resource consumption / free tiers | `docs/foundation/cost-efficient-design.md`, `docs/stack/ops/cost-safety.md`, `docs/foundation/cost-exposure-inventory.md` | `src/lib/server/http/static-delivery.ts`, `render-budget.ts`, `crawlable-address.ts`, `scripts/cost/` |
 | Security / abuse / privacy | `docs/blueprint/security/README.md`, `docs/blueprint/abuse/README.md`, `docs/stack/capabilities/gdpr.md` | `src/lib/server/security/`, `abuse/`, `privacy/` |
 | Any other feature area | `docs/blueprint/README.md` (analytics, desk, notifications, app-shell, …) | the like-named `src/lib/server/` domain |
 
