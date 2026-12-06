@@ -151,6 +151,7 @@ const I18N_AREAS = [
 	'attributes',
 	'auth',
 	'blog',
+	'ced',
 	'composites',
 	'consent',
 	'credits',

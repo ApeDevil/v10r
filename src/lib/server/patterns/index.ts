@@ -15,6 +15,7 @@ export {
 	servedAgentSkillDiscovery,
 } from './agent-skill-discovery';
 export { buildCatalog, type Catalog, type CatalogCategory, type CatalogGroup, type CatalogPattern } from './catalog';
+export { type PrincipleDoc, type PrincipleReference, type PrincipleView, principleView } from './principle-view';
 export {
 	CATEGORIES,
 	DEEP_PATTERNS,

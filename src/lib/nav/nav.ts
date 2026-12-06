@@ -60,6 +60,14 @@ export const navItems: NavItem[] = [
 		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
 	},
 	{
+		href: '/ced',
+		label: m.nav_ced,
+		icon: 'i-lucide-coins',
+		// One page, like the Ontology: its sections are the page's own contents list, not nav rows,
+		// which keeps their labels out of the shell every page loads.
+		keywords: ['CED', 'FinOps'],
+	},
+	{
 		href: '/showcases',
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',
