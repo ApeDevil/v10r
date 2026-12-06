@@ -1,7 +1,8 @@
 # Cost exposure inventory
 
 Every operation of this repository, what starts it, what one call spends, what bounds it, and what
-was done about it. Written for the CED programme (issue #17, December 2026) against the discipline
+was done about it. Written for the CED programme (issue #17, December 2026), hardened and reconciled
+with the code in #24 (CED-07) against the discipline
 in [cost-efficient-design.md](./cost-efficient-design.md) and the rules in
 [cost-safety.md](../stack/ops/cost-safety.md). Production was paused throughout: nothing here was
 observed in production after 5 December 2026.
@@ -24,8 +25,8 @@ Not covered, and why:
 - Vercel's own router, CDN and billing behaviour: the project is paused; only the routing table the
   build writes was checked, against its own tests.
 - Production traffic after the pause: none exists.
-- Third-party quotas (Groq, Neon, Upstash, R2, Resend, Neo4j Aura) were taken from what the code
-  assumes, not re-read from each provider.
+- Third-party quotas (Neon, Upstash, R2, Resend, Neo4j Aura) were taken from what the code
+  assumes, not re-read from each provider. The AI providers' were re-read in #24 (below).
 
 ## What runs where
 
@@ -56,11 +57,11 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | blog | anyone reads, authors write | Postgres, R2 | write and comment limiters; reads now under the dynamic render budget; feed now cached by the CDN | bounded |
 | cache, graph, db, http, platform, errors, schemas, security, retention, store | infrastructure | — | — | n/a |
 | content, workflows, docs, patterns, perf | build, files | — | — | n/a |
-| desk, preferences, privacy, pairing | signed in | Postgres, R2, Neo4j | 3 to 60/min per account; `page` offset unbounded (reported) | weak |
+| desk, preferences, privacy, pairing | signed in | Postgres, R2, Neo4j | 3 to 60/min per account; `page` at most `MAX_PAGE` (#24) | bounded |
 | experiences | anyone | CPU | per-client and per-instance gates, kill switch; one info line per MCP call | bounded |
 | external-operations | signed in via proposals | external HTTP | 20/min | bounded |
 | feedback | anyone | Postgres, email | 3/h per address, 10/day per account | bounded |
-| imagemeta | signed in | R2, model | AI guard, check-then-charge budget, one retry | bounded |
+| imagemeta | signed in | R2, model | AI guard, reserved before the call (optional work), no retry | bounded |
 | jobs | cron secret | everything | lease, 60 s, sequential | bounded |
 | mcp | anyone, token holders | CPU, Postgres telemetry | 60 to 300/min per address, daily and in-flight caps | bounded |
 | name-check | anyone | external APIs, Redis | 10/min, per-source daily quota and breaker | bounded |
@@ -85,35 +86,78 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 7 | `/blog/feed.xml` queried Postgres on every poll (`max-age` only) | **medium** | Fixed: `s-maxage=3600` |
 | 8 | Storage showcase listings looped over every listing page of a prefix that private uploads share | **low** | Fixed: at most five pages per view |
 | 9 | Showcase notification sends fan out to email and bots without a limit | **low**: signed in, to one's own channels | Fixed: 10/h per account |
-| 10 | Revocation-epoch read logs per request when Redis fails (`auth/revocation.ts`) | **medium** | Deferred: a protected path; same one-line change as finding 5, needs its own authorization |
-| 11 | The circuit breaker logs on every guarded call while Redis fails (`resilience/breaker.ts`) | **medium** | Deferred: five log sites inside a state machine; next change, same helper |
+| 10 | Revocation-epoch read logs per request when Redis fails (`auth/revocation.ts`) | **medium** | Fixed in #24, verified: `logRepeatedFailure`; 200 failing reads, one line (`revocation.test.ts`). A protected path: merges only with the `authorized` label |
+| 11 | The circuit breaker logs on every guarded call while Redis fails (`resilience/breaker.ts`) | **medium** | Fixed in #24, verified: the five Redis failure sites log once per policy and operation per minute; 900 failing operations, three lines (`breaker.outage.test.ts`) |
 | 12 | Retrieval ingest calls the model once per chunk (up to 50) without charging the token budget; SDK default retries sit inside a 6-attempt embedding wrapper (up to about 18 calls) | **medium**, signed in, 5 ingests/h | Fixed, verified: each context sentence, entity section and embedding batch reserves its estimate first (enrichments are optional and fall back when refused); the SDK's own retries are off under the wrapper, so at most 6 calls per batch |
 | 13 | Image kit embedding is budget-checked but not charged, and has no limiter | **low**, signed in | Fixed, verified: caption, image and corpus embeddings reserve against the viewer's budget, optional (refused when the budget cannot be read) |
-| 14 | `parsePagination` and the blog posts API accept any `page` (deep `OFFSET`) | **low**, signed in or author only | Deferred: a clamp changes API behaviour |
-| 15 | The sitemap answers any query string from the function (the CDN keys on it) | **low**: one 500-row read per new query string | Deferred: the crawlable-address hook does not cover non-page routes; next change |
+| 14 | `parsePagination` and the blog posts API accept any `page` (deep `OFFSET`) | **low**, signed in or author only; the public blog lists are anonymous | Fixed in #24, verified: `readPage` clamps to `MAX_PAGE` (500) on the signed-in APIs, the blog author API, the three public blog lists and account notifications; `?page=Infinity` no longer reaches SQL. Behaviour change: a deeper page answers the deepest page and says so in `pagination.page`. Admin lists keep their own parsing (admin only) |
+| 15 | The sitemap answers any query string from the function (the CDN keys on it) | **low**: one 500-row read per new query string | Fixed in #24, verified: any query is a cached 308 to the bare address before anything is read (`publication.test.ts`). Still one invocation per new query string: only the platform firewall could refuse for less |
 | 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **accepted**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open |
 | 17 | Every request that reaches a function is an invocation, including a refusal or a redirect | **accepted**: only the CDN or the firewall can refuse for less, and Pro has no hard cap |
 | 18 | Query embeddings (chat grounding, docs search tool, desk search, `/api/retrieval/search`) were never charged, and the anonymous request-cycle showcase was count-limited but not token-budgeted | **medium**: every grounded turn spends one embedding outside any budget | Fixed, verified: `generateEmbedding` requires a budget and reserves before the call, paid by the person asking; anonymous runs share one daily budget |
 | 19 | Per-account caps alone do not bound many accounts together | **medium**: the sum of the caps grows with sign-ups | Fixed: `SITE_DAILY_TOKEN_CAP` bounds every charge together; its value is provisional (a decision for ApeDevil) |
 | 20 | A cache showcase read in flight during a write could re-cache the pre-write keys for 30 s (Codex review of PR #22) | **low**: stale display, no extra spend | Fixed, verified: writes fence reads before and after; a regression test fails on the old code |
+| 21 | Chat and image analysis were checked, then charged: a parallel burst passed the gate before any charge landed, and a desk turn without a stored conversation was never charged | **medium**, signed in | Fixed in #24, verified: chat reserves each step in `prepareStep` before its model call and settles it in `onStepEnd` (`step-admission.ts`); image analysis reserves before the call; ten parallel turns against a nearly spent budget start at most the three that fit (`step-admission.test.ts`) |
+| 22 | A failed or cut chat attempt was charged as nothing (usage unknown), and a fallback provider's attempt ran on the same admission | **medium** | Fixed in #24, verified: a step that never ends keeps its reservation; each attempt reserves its own steps; image analysis no longer retries inside one reservation (`maxRetries: 0`) |
+| 23 | During a Redis outage, required AI work (chat) was admitted on each instance's own count against the full site cap: the cap multiplied by the instances | **medium** | Fixed in #24, verified: required work is admitted locally only up to `OUTAGE_INSTANCE_TOKEN_CAP` (50,000) per instance per day; optional work (now including image analysis) is refused (`budget.test.ts`) |
+| 24 | Any `better-auth.session_token` cookie, whatever its value, sent a public page to the function and to the session read | **medium**: one invocation per request for a trivial forgery | Fixed in #24, verified: the routing table and the session hook match only the shape Better Auth signs (`SESSION_COOKIE_PATTERN`, tested against its token generator and signer); other values get the file. A forgery of the right shape still costs one invocation and one HMAC check, no database read |
+| 25 | `?page=Infinity` on a public blog list produced a non-finite `OFFSET` | **low**: a 500 per request | Fixed with finding 14 |
 
 ## Remaining exposure
 
+Reconciled with the code in #24 (December 2026, production still paused).
+
 - **No hard cap.** Vercel Pro bills on demand; Spend Management pauses late and failed once. The
-  watchdog (`scripts/cost/spend-watchdog.ts`) is written and matched the bill in report-only mode,
-  but is neither scheduled nor armed. No zero-overage guarantee is claimed.
-- **Budgets are per instance.** Every budget counted in the process bounds one instance; the
-  platform starts more instances under load. The per-address limiters and the shared anonymous
-  limit on model calls count in Redis, and per instance only while Redis is gone.
-- **Token budgets are estimates until settled, and chat is not reserved.** A reservation is
-  conservative (one token per three characters, plus every output token allowed), but the site
-  cap is ours, not the provider's: no budget here is a commercial bound on the provider's bill.
-  Chat and image analysis are checked, then charged, so a parallel burst can pass the gate
-  before any charge lands. Required work falls back to a per-instance count when Redis is gone.
-- **A forged session cookie** sends any public page to the function and costs one session read
-  before any budget sees it; the visitor is then anonymous, so the render itself is counted.
+  watchdog (`scripts/cost/spend-watchdog.ts`) matched the bill in report-only mode and is neither
+  scheduled nor armed: it pauses nothing today. No zero-overage guarantee is claimed.
+- **Invocations below the application.** Every request that reaches a function is billed, its
+  refusal included: a redirect, a 429, a 503 from a render budget, a session cookie of the right
+  shape. Only the CDN (files, `s-maxage`), the routing table (what is routed to a function at all)
+  and the platform firewall refuse for less. The firewall is a provider setting, outside this
+  repository; adding rules there is a decision for the owner.
+- **Per-instance bounds.** The render budgets (60 per minute per instance, and per page for
+  declared-dynamic pages) and every limiter's fallback count in the process: under scale-out the
+  bound is that figure times the running instances, which the platform chooses. The shared
+  limiters count in Redis, one command per limited request, and fall back per instance only when
+  Redis is gone (`cache/client.ts` suspends the client after a quota error, so an outage does
+  not cost a round trip per request).
+- **AI budgets are this application's, not the provider's.** Reservations are conservative (one
+  token per three characters, every output token allowed), settled to reported usage; unknown
+  usage keeps the estimate. The site cap bounds what this application asks for; it does not bound
+  what a provider bills. During a Redis outage the bound is `OUTAGE_INSTANCE_TOKEN_CAP` per
+  running instance.
+- **Billing lag.** Vercel usage, Gemini spend caps (about ten minutes, experimental) and Groq's
+  own counters all trail the traffic; a limit that reacts to a bill reacts late.
+- **Atlas request state** (finding 16) stays rendered: inside the render budget, and no measured
+  cheaper alternative (the stage files would carry every perspective to every reader).
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
   budgets are what bound them.
+
+## Provider quotas and the site AI allowance
+
+Read on 2026-12-06 from the providers' own pages; nothing billable was called and no account was
+read (this repository has no access to the owner's provider consoles).
+
+| Provider | What applies | Charges | Source |
+|---|---|---|---|
+| Groq, `openai/gpt-oss-120b` | 30 req/min, 1,000 req/day, 8,000 tokens/min, **200,000 tokens/day**, per organization | none on the base plan; past the limit Groq answers 429 | console.groq.com/docs/rate-limits |
+| Gemini API, free tier | limits per **project** (not per key), shown only in AI Studio; daily quotas reset at midnight Pacific | none unless a billing account is linked | ai.google.dev/gemini-api/docs/rate-limits |
+| Gemini API, paid | project spend cap: monthly, experimental, about ten minutes late, overages possible; tier caps pause every project of the billing account | billed | ai.google.dev/gemini-api/docs/billing (now aistudio.google.com/docs/billing), Google blog 16 March 2026 |
+| OpenAI | rolling limits per account tier | billed per token whenever a key is connected | platform.openai.com/docs/guides/rate-limits |
+
+What follows:
+
+- **On free tiers the AI bill is zero by construction**: a provider past its quota refuses, it
+  does not charge. The financial risk is a *paid* key connected in the admin area (a Gemini
+  project with billing, an OpenAI key), which this application cannot see from its side.
+- Whether the connected Gemini project has billing, and what else shares the Groq organization
+  and the Gemini project, is **unverified**: only the owner's consoles show it.
+- **Proposed final site allowance: 200,000 tokens/day** (`SITE_DAILY_TOKEN_CAP`), the smallest
+  documented free daily quota of a connected chat provider (Groq). Above it, the application asks
+  for tokens the free tier will refuse anyway; below the provider's own counter, it fails with
+  this site's budget message instead of a provider error. It is a decision for the owner: it
+  lowers the provisional 1,000,000 and lets two accounts at their 100,000 cap spend the site's
+  day. Any paid key needs its own decision and, on Gemini, a project spend cap set in AI Studio.
 
 ## Evidence
 
@@ -124,7 +168,7 @@ headers of a real presigned URL; with the length in the command but no `signable
 `content-length;host`, so the type was never bound either);
 `repeated-failure.test.ts` (5: 501 failures, one line); `showcases/cache/queries.test.ts` again
 (20: a read stalled on `KEYS` across a write is answered but not kept, and a view during the
-write does not join it; both fail on the previous code); `ai/budget.test.ts` (19: reservation,
+write does not join it; both fail on the previous code); `ai/step-admission.test.ts` (21–23: the real SDK loop reserving per step, refusing before any model call, a parallel burst, a failed call keeping its estimate, the outage allowance); `http/session-cookie-shape.test.ts` (24); `http/pagination.test.ts` (14, 25); `auth/revocation.test.ts` and `resilience/breaker.outage.test.ts` (10, 11); `ai/budget.test.ts` (19: reservation,
 settlement, refusal and refund at the cap, ten parallel reservations admitting exactly four,
 the site cap, optional work refused and required work kept local when Redis fails);
 `retrieval/embed.test.ts` (12, 18: reserve before the call, no provider call when refused, one

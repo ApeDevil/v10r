@@ -84,7 +84,7 @@ upload (multipart, +page.server.ts action)
        │     fills metadata AND a crop hint in a single pass (image tokens paid once)
        ├─ re-validate result.output through canonical Valibot schema (drift → model_refused)
        ├─ snapToAspect per ratio  ← server re-derives exact crop rects (see below)
-       └─ chargeTokens + estimateCost  → { fields, confidence, crops, usage, cost }
+       └─ reserveTokens → settle + estimateCost  → { fields, confidence, crops, usage, cost }
   ↓
 adjust crops (CropStudio)         optionally → POST crop  (sharp derivative + attention baseline)
 optionally embed (EmbedViz)       → POST embed  (caption text default | image multimodal)

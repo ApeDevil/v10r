@@ -191,9 +191,12 @@ Model inference is the most expensive unit here and the easiest to reach by acci
   MCP pattern tools, the Markdown layer and `llms.txt`, like every other record. No paid inference
   and no new service were added for it.
 
-Not yet bounded the same way: retrieval ingest calls the model per chunk without charging the token
-budget, and the image kit's embeddings are checked against the budget but not charged
-([inventory](./cost-exposure-inventory.md), findings 12 and 13).
+- Every metered call reserves its tokens before it runs and settles to the reported usage after;
+  a chat turn is admitted one step at a time (`step-admission.ts`). Unknown usage keeps the
+  estimate. Optional work is refused when the shared budget cannot be read; required work runs on a
+  small per-instance allowance ([inventory](./cost-exposure-inventory.md), findings 12, 13, 21–23).
+- The budgets are the application's own. They bound what it asks a provider for, not what a
+  provider bills: a paid key needs a cap at the provider too.
 
 ## Applying it to a change
 

@@ -77,7 +77,8 @@ in `#lib/server/http/static-delivery.ts`:
   (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
   process); past it the request is redirected to the page's file.
 - `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
-  are rendered, whatever the page.
+  are rendered, whatever the page. A session cookie counts only in the shape Better Auth signs
+  (`SESSION_COOKIE_PATTERN`); any other value gets the file, and the hook skips the session read.
 
 A page declared dynamic has no file, so each request is a render. For visitors who are not signed in
 each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER_BUDGET`, hook
@@ -126,6 +127,11 @@ finite and small, whatever links it follows.
   once per view (the cache showcase: one read per 30 s).
 - An anonymous path to model inference has a per-address limit, a limit for all anonymous callers
   together and a prompt length cap. A presigned upload signs its length.
+- Every model call reserves its tokens before it runs and settles after (a chat turn per step).
+  While Redis is unreachable, optional AI work is refused and required work runs on a small
+  per-instance allowance (`OUTAGE_INSTANCE_TOKEN_CAP`), never on the full site cap per instance.
+- An endpoint with one address (the sitemap) redirects any query to it before reading anything.
+- A caller-chosen page number is clamped (`readPage`): `OFFSET` work is the database's.
 
 ### 6. Automated traffic
 
@@ -164,6 +170,23 @@ Before a release that adds a public route, a query parameter or a link that chan
 - While it is paused, set the firewall's Attack Challenge Mode on before unpausing if the cause is
   not yet removed.
 - Unpausing is a person's decision, made after the cause is fixed and the watchdog is running.
+
+### 11. Before unpausing
+
+The prerequisites, each a person's step outside this repository:
+
+1. A build of `main` that carries the hardening, deployed by `vr dp`.
+2. A spend limit set on the team, at a small amount (it pauses late; it is not the only line).
+3. The watchdog scheduled and armed on a machine the owner controls, with its limit and its
+   Vercel token, after one more report-only run against the current bill. Today it is report-only,
+   unscheduled and unarmed: it stops nothing.
+4. The firewall's bot challenge for non-browser traffic that is not a verified crawler, and Attack
+   Challenge Mode ready to switch on.
+5. Every connected AI key confirmed free-tier, or a spend cap set at the provider for each paid one,
+   and `SITE_DAILY_TOKEN_CAP` set to the value the owner accepts
+   ([inventory](../../foundation/cost-exposure-inventory.md#provider-quotas-and-the-site-ai-allowance)).
+6. The Upstash database on its free plan with its budget at zero (it fails closed on quota, which
+   the application survives).
 
 ## What this does not guarantee
 
