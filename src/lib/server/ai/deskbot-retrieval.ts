@@ -159,7 +159,7 @@ export async function retrieveDeskDocs(
 ): Promise<RetrievalResult> {
 	// `source: 'desk'` is the corpus boundary: the same user's web uploads or pasted text are
 	// theirs too, but they are not the desk the bot was asked about.
-	return retrieve(query, { userId, tiers: [1, 2], maxChunks, source: 'desk' });
+	return retrieve(query, { userId, budgetId: userId, tiers: [1, 2], maxChunks, source: 'desk' });
 }
 
 /** A retrieved chunk with the desk file it came from and how fresh that copy is. */

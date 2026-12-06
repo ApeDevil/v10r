@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('$app/env', () => ({ building: false, dev: false }));
 
 import { createLocalLimiter } from './rate-limit.ts';
-import { admitRender } from './render-budget.ts';
+import { admitDynamicRender, admitRender } from './render-budget.ts';
 
 describe('admitRender', () => {
 	it('renders within the budget, then sends a request with a query to the file', async () => {
@@ -22,5 +22,15 @@ describe('admitRender', () => {
 	it('does not count a signed-in visitor', async () => {
 		const limiter = createLocalLimiter(0, '1 m');
 		expect(await admitRender({ search: '?q=x' }, true, limiter)).toBe('render');
+	});
+});
+
+describe('admitDynamicRender', () => {
+	it('counts each page apart and never a signed-in visitor', async () => {
+		const limiter = createLocalLimiter(1, '1 m');
+		expect(await admitDynamicRender('/a', false, limiter)).toBe(true);
+		expect(await admitDynamicRender('/a', false, limiter)).toBe(false);
+		expect(await admitDynamicRender('/b', false, limiter)).toBe(true);
+		expect(await admitDynamicRender('/a', true, limiter)).toBe(true);
 	});
 });

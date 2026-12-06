@@ -94,6 +94,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Deadline propagation](/docs/pattern-library/deadline-propagation)
 - [Performance scenario harness](/docs/pattern-library/scenario-harness)
+- [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 
 
 ---

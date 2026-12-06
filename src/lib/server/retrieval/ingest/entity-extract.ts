@@ -5,6 +5,7 @@
 
 import type { GroqLanguageModelOptions } from '@ai-sdk/groq';
 import { generateText, type LanguageModel } from 'ai';
+import { reportedUsage, reserveGeneration } from '#lib/server/ai/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
 export interface ExtractedEntity {
@@ -66,18 +67,29 @@ Rules:
 JSON:`;
 
 /** Extract entities and relationships from a text chunk. */
-export async function extractEntities(text: string, model?: LanguageModel | null): Promise<ExtractionResult> {
+export async function extractEntities(
+	text: string,
+	model: LanguageModel | null | undefined,
+	budgetId: string,
+): Promise<ExtractionResult> {
 	if (!model) {
 		return { entities: [], relationships: [], failedSections: 0 };
 	}
 
+	const prompt = EXTRACTION_PROMPT.replace('{text}', text.slice(0, 3000));
+	// The graph is optional: a refused section leaves it partial and retryable.
+	const admission = await reserveGeneration(budgetId, prompt, EXTRACTION_MAX_OUTPUT_TOKENS, { optional: true });
+	if (!admission.admitted) return { entities: [], relationships: [], failedSections: 1 };
+
 	try {
 		const result = await generateText({
 			model,
-			prompt: EXTRACTION_PROMPT.replace('{text}', text.slice(0, 3000)),
+			prompt,
 			maxOutputTokens: EXTRACTION_MAX_OUTPUT_TOKENS,
 			providerOptions: EXTRACTION_PROVIDER_OPTIONS,
+			maxRetries: 1,
 		});
+		await admission.reservation.settle(reportedUsage(result.usage));
 
 		// Parse JSON from response (handle markdown code blocks)
 		let jsonStr = result.text.trim();
@@ -128,14 +140,15 @@ export async function extractEntities(text: string, model?: LanguageModel | null
  */
 export async function extractEntitiesFromSections(
 	sections: string[],
-	model?: LanguageModel | null,
+	model: LanguageModel | null | undefined,
+	budgetId: string,
 ): Promise<ExtractionResult> {
 	const allEntities = new Map<string, ExtractedEntity>();
 	const allRelationships: ExtractedRelationship[] = [];
 	let failedSections = 0;
 
 	for (const section of sections) {
-		const result = await extractEntities(section, model);
+		const result = await extractEntities(section, model, budgetId);
 		failedSections += result.failedSections;
 
 		for (const entity of result.entities) {

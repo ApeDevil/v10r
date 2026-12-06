@@ -1,5 +1,6 @@
 import { CacheError, redis } from '#lib/server/cache/index.ts';
 import { SHOWCASE_CACHE_PREFIX } from './guards';
+import { writeShowcaseKeys } from './queries';
 
 function requireRedis() {
 	if (!redis) throw new CacheError('credentials', 'Redis is not configured');
@@ -9,7 +10,10 @@ function requireRedis() {
 /** Delete all showcase keys and re-populate with seed data. */
 export async function reseedCache(): Promise<{ keyCount: number }> {
 	const r = requireRedis();
+	return writeShowcaseKeys(() => reseed(r));
+}
 
+async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: number }> {
 	// 1. Clear all existing showcase keys
 	const existing = await r.keys(`${SHOWCASE_CACHE_PREFIX}*`);
 	if (existing.length > 0) {

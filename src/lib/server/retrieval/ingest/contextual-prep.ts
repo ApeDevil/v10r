@@ -4,6 +4,7 @@
  */
 
 import { generateText, type LanguageModel } from 'ai';
+import { reportedUsage, reserveGeneration } from '#lib/server/ai/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import type { RawChunk } from '../types';
 
@@ -19,6 +20,8 @@ Document: "{title}"
 
 Context sentence:`;
 
+const CONTEXT_MAX_OUTPUT_TOKENS = 60;
+
 /**
  * Generate a context prefix for a single chunk. `fellBack` is true when a model was asked and
  * did not write it: the deterministic prefix stands in, and the derivation is degraded.
@@ -27,16 +30,24 @@ async function generateContextPrefix(
 	model: LanguageModel | null,
 	documentTitle: string,
 	chunkContent: string,
+	budgetId: string,
 ): Promise<{ prefix: string; fellBack: boolean }> {
 	const fallback = `From "${documentTitle}":`;
 	if (!model) return { prefix: fallback, fellBack: false };
 
+	const prompt = CONTEXT_PROMPT.replace('{title}', documentTitle).replace('{chunk}', chunkContent.slice(0, 1000));
+	// An enrichment, so optional: refused, it falls back and the copy stays retryable as degraded.
+	const admission = await reserveGeneration(budgetId, prompt, CONTEXT_MAX_OUTPUT_TOKENS, { optional: true });
+	if (!admission.admitted) return { prefix: fallback, fellBack: true };
+
 	try {
 		const result = await generateText({
 			model,
-			prompt: CONTEXT_PROMPT.replace('{title}', documentTitle).replace('{chunk}', chunkContent.slice(0, 1000)),
-			maxOutputTokens: 60,
+			prompt,
+			maxOutputTokens: CONTEXT_MAX_OUTPUT_TOKENS,
+			maxRetries: 1,
 		});
+		await admission.reservation.settle(reportedUsage(result.usage));
 
 		const text = result.text.trim();
 		return text ? { prefix: text, fellBack: false } : { prefix: fallback, fellBack: true };
@@ -54,11 +65,12 @@ export async function addContextPrefixes(
 	model: LanguageModel | null,
 	documentTitle: string,
 	chunks: RawChunk[],
+	budgetId: string,
 ): Promise<{ chunks: RawChunk[]; fellBack: number }> {
 	const results: RawChunk[] = [];
 	let fellBack = 0;
 	for (const chunk of chunks) {
-		const generated = await generateContextPrefix(model, documentTitle, chunk.content);
+		const generated = await generateContextPrefix(model, documentTitle, chunk.content, budgetId);
 		if (generated.fellBack) fellBack++;
 		results.push({ ...chunk, contextPrefix: generated.prefix });
 	}

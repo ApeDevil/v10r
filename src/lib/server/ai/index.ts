@@ -32,6 +32,16 @@ import {
 	resolveVisionProvider,
 } from './providers';
 
+export {
+	type BudgetRefusal,
+	estimateTextTokens,
+	reportedUsage,
+	reserveGeneration,
+	reserveTokens,
+	type TokenAdmission,
+	type TokenReservation,
+} from './budget';
+export { ANONYMOUS_BUDGET_ID } from './config';
 export type { EmbeddingConnection, ProviderEntry, ProviderRegistry, PublicProviderConnection } from './connections';
 export { EMBEDDING_UNAVAILABLE_MESSAGES, publicProviderConnection } from './connections';
 export { resealProviderKeys } from './provider-key-reseal';

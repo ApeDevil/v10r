@@ -12,14 +12,14 @@ import {
 	setHashField,
 	setString,
 } from '#lib/server/showcases/cache/mutations.ts';
-import { getEntryDetail, getShowcaseStats, listShowcaseEntries } from '#lib/server/showcases/cache/queries.ts';
+import { getEntryDetail, listShowcaseEntries, showcaseStats } from '#lib/server/showcases/cache/queries.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	try {
-		const [entries, stats] = await Promise.all([listShowcaseEntries(), getShowcaseStats()]);
+		const entries = await listShowcaseEntries();
 
-		return { title: 'Patterns - Cache - Showcases', entries, stats };
+		return { title: 'Patterns - Cache - Showcases', entries, stats: showcaseStats(entries) };
 	} catch (err) {
 		const cacheErr = classifyCacheError(err);
 		return {

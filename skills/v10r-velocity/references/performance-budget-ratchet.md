@@ -78,6 +78,8 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [AI eval regression suite](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-eval-regression-suite.md)
+- [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
+- [Resource-consumption contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-consumption-contract.md)
 
 
 ---

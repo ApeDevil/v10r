@@ -344,7 +344,9 @@ export async function composeTurn(
 	let embedLane: ReturnType<typeof settle<number[]>> | undefined;
 	const queryEmbedding = () => {
 		if (!embedLane) {
-			embedLane = settle(generateEmbedding(turn.userMsgText, { connection: turn.embeddingConnection }));
+			embedLane = settle(
+				generateEmbedding(turn.userMsgText, { connection: turn.embeddingConnection, budgetId: turn.userId }),
+			);
 			embedLane.promise.then(
 				() => {
 					embedMs = embedLane?.at.ms;

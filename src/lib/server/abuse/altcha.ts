@@ -1,7 +1,7 @@
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2';
 import { create } from 'altcha-lib/frameworks/sveltekit';
 import { redis } from '#lib/server/cache/index.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { ALTCHA_HMAC_KEY, BOT_DETECTION_MODE } from './config';
 import { allowed, denied } from './decision';
 import type { Decision } from './types';
@@ -44,7 +44,10 @@ const replayStore = {
 		try {
 			return (await redis.get(`${REPLAY_KEY_PREFIX}${key}`)) ?? seenLocally(key);
 		} catch (err) {
-			console.error(`[altcha] replay check is local only, Redis unavailable ${describeFailure(err)}`);
+			logRepeatedFailure(
+				'altcha:replay-read',
+				() => `[altcha] replay check is local only, Redis unavailable ${describeFailure(err)}`,
+			);
 			return seenLocally(key);
 		}
 	},
@@ -54,7 +57,10 @@ const replayStore = {
 		try {
 			await redis.set(`${REPLAY_KEY_PREFIX}${key}`, '1', { ex: REPLAY_TTL_SECONDS });
 		} catch (err) {
-			console.error(`[altcha] replay recorded locally only, Redis unavailable ${describeFailure(err)}`);
+			logRepeatedFailure(
+				'altcha:replay-write',
+				() => `[altcha] replay recorded locally only, Redis unavailable ${describeFailure(err)}`,
+			);
 		}
 	},
 };

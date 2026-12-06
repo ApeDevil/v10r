@@ -63,7 +63,13 @@ beforeEach(() => {
 describe('retrieveDeskDocs', () => {
 	it('asks the kernel for the desk corpus only, tiers 1–2', async () => {
 		await retrieveDeskDocs(USER, 'q');
-		expect(mockRetrieve).toHaveBeenCalledWith('q', { userId: USER, tiers: [1, 2], maxChunks: 5, source: 'desk' });
+		expect(mockRetrieve).toHaveBeenCalledWith('q', {
+			userId: USER,
+			budgetId: USER,
+			tiers: [1, 2],
+			maxChunks: 5,
+			source: 'desk',
+		});
 	});
 });
 

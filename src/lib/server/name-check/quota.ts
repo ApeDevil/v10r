@@ -11,7 +11,7 @@
  * instance only — it never pretends to be shared.
  */
 import { redis } from '#lib/server/cache/index.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 
 const localCounts = new Map<string, { count: number; day: string }>();
 
@@ -39,7 +39,10 @@ export async function takeDailyQuota(sourceId: string, limit: number, now: Date 
 			// Count in process memory instead of allowing unbounded: the quota guards a paid
 			// or rationed upstream, and Redis being out of its own quota is no reason to
 			// spend that one too.
-			console.error(`[name-check] quota counter unreadable for ${sourceId}, counting locally:`, describeFailure(err));
+			logRepeatedFailure(
+				`name-check:quota:${sourceId}`,
+				() => `[name-check] quota counter unreadable for ${sourceId}, counting locally: ${describeFailure(err)}`,
+			);
 		}
 	}
 

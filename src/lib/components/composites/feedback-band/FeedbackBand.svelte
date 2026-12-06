@@ -3,7 +3,10 @@
  * FeedbackBand — self-gating pre-footer band that prompts for feedback.
  * Mounted once in the (public) layout; renders nothing unless the current
  * route is a showcase or docs page (see `isFeedbackBandPath`). The CTA links
- * to /feedback with the current path (`?from=`) and route pattern (`?route=`).
+ * to /feedback with the current path (`?from=`) and route pattern (`?route=`)
+ * once the page runs in a browser. The page's file links to the plain form: a
+ * crawler then finds one feedback address for the whole site instead of one per
+ * page (docs/foundation/cost-efficient-design.md).
  */
 
 import PageContainer from '#lib/components/layout/PageContainer.svelte';
@@ -15,7 +18,11 @@ import { page } from '$app/state';
 
 const pathname = $derived(deLocalizeHref(page.url.pathname));
 const visible = $derived(isFeedbackBandPath(pathname));
-const feedbackHref = $derived(localizeHref(feedbackFormHref(pathname, page.route.id)));
+let inBrowser = $state(false);
+$effect(() => {
+	inBrowser = true;
+});
+const feedbackHref = $derived(localizeHref(inBrowser ? feedbackFormHref(pathname, page.route.id) : '/feedback'));
 </script>
 
 {#if visible}

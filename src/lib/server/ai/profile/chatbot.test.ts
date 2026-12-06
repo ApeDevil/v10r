@@ -144,7 +144,7 @@ describe('embed calls per turn', () => {
 		// a page question — receive that connection; neither falls back to a second row read.
 		const connection = { apiKey: 'request-key' } as never;
 		await turn(REAL_QUESTION, null, { embeddingConnection: connection });
-		expect(generateEmbedding.mock.calls[0][1]).toEqual({ connection });
+		expect(generateEmbedding.mock.calls[0][1]).toEqual({ connection, budgetId: 'user-1' });
 
 		await turn('How does this page work?', page, { embeddingConnection: connection });
 		expect(retrieve.mock.calls[1][1].embeddingConnection).toBe(connection);

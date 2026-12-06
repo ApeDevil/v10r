@@ -95,6 +95,20 @@ export const DYNAMIC_PUBLIC_ROUTES: Readonly<Record<string, DynamicReason>> = {
 	'/showcases/workers': 'live',
 };
 
+/**
+ * The `DYNAMIC_PUBLIC_ROUTES` key that covers a public route (`/blog/[slug]`, without the route-id
+ * prefix), or null when the route is a file.
+ */
+export function dynamicPublicRoute(route: string): string | null {
+	for (const key of Object.keys(DYNAMIC_PUBLIC_ROUTES)) {
+		const covers = key.endsWith('/*')
+			? route === key.slice(0, -2) || route.startsWith(key.slice(0, -1))
+			: route === key;
+		if (covers) return key;
+	}
+	return null;
+}
+
 /** What a request can carry that the file of a page cannot answer. */
 export interface RequestState {
 	/** Query parameters only the server can answer: a request that carries one is rendered. */

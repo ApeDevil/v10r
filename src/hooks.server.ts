@@ -40,13 +40,14 @@ import { startQueryCensus } from '#lib/server/db/query-census.ts';
 // The agent-facing `.md` layer over /docs. Lives in its own
 // module so its tests never import this file's heavy graph (schedulers, auth).
 import { docsMarkdown } from '#lib/server/docs/markdown.hook.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { MAX_REQUEST_BYTES, payloadTooLargeResponse } from '#lib/server/http/body.ts';
 import { crawlableAddressOnly } from '#lib/server/http/crawlable-address.hook.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { reportServerError } from '#lib/server/http/error-report.ts';
 import { readsGrants } from '#lib/server/http/guards.ts';
 import { createLimiter, isDocumentRequest, type Limiter } from '#lib/server/http/rate-limit.ts';
+import { dynamicRenderBudget } from '#lib/server/http/render-budget.hook.ts';
 import { startRequestTiming, toServerTimingHeader } from '#lib/server/http/request-timing.ts';
 import { apiError } from '#lib/server/http/response.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
@@ -718,7 +719,10 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 	// five minutes every signed-in request paid the Postgres session lookup again.
 	const sessionData = await event.locals.timing.span('auth', () =>
 		readRequestSession(event).catch((err) => {
-			console.error('[auth] getSession failed — degrading request to anonymous:', describeFailure(err));
+			logRepeatedFailure(
+				'auth:session',
+				() => `[auth] getSession failed — degrading request to anonymous: ${describeFailure(err)}`,
+			);
 			return null;
 		}),
 	);
@@ -745,7 +749,10 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 		// array avoids an async cascade across ~25 guard call sites.
 		needsGrants && su
 			? listActiveGrantKinds(su.id).catch((err) => {
-					console.error('[auth] grant lookup failed — treating as no grants:', describeFailure(err));
+					logRepeatedFailure(
+						'auth:grants',
+						() => `[auth] grant lookup failed — treating as no grants: ${describeFailure(err)}`,
+					);
 					return [] as Awaited<ReturnType<typeof listActiveGrantKinds>>;
 				})
 			: Promise.resolve([] as Awaited<ReturnType<typeof listActiveGrantKinds>>),
@@ -858,6 +865,7 @@ export const handle = sequence(
 	authHandler,
 	csrfProtection,
 	sessionPopulate,
+	dynamicRenderBudget,
 	consentLoader,
 	debugOwnerLoader,
 	devRouteGuard,

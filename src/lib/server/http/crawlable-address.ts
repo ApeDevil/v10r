@@ -38,8 +38,9 @@ export const CRAWLABLE_QUERY: Readonly<Record<string, readonly string[] | typeof
 	[`${PUBLIC_ROUTE_PREFIX}/blog/domain/[domain]`]: ['page'],
 	// Free text, but no page links to a query: nothing to walk.
 	[`${PUBLIC_ROUTE_PREFIX}/search`]: ['q'],
-	// Every page links here with itself as `from`: one address per page, and nothing for a crawler
-	// to read in any of them. A person keeps the parameters.
+	// Pages link here with themselves as `from` once they run in a browser; their files link to
+	// the plain form. A crawler that runs scripts still gets one address. A person keeps the
+	// parameters.
 	[`${PUBLIC_ROUTE_PREFIX}/feedback`]: [],
 	[`${PUBLIC_ROUTE_PREFIX}/showcases/analytics/overview`]: ['range'],
 	[`${PUBLIC_ROUTE_PREFIX}/showcases/analytics/funnels`]: ['range'],

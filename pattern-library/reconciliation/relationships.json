@@ -1518,6 +1518,195 @@
 				"type": "references"
 			},
 			"why": "The address carries the experience state the way url-search-state carries a page's view state; here it is also the handoff format between exposures and hosts. Phase II of portable interactive experiences (2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Elimination: a page that is the same for every visitor is a file, the largest single saving measured here. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "bounded-address-space",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Containment of the address space a crawler can make the server render; the defect behind the December 2026 incident. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "resource-consumption-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "How a cost claim is kept true: a typed declaration with a gate. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "bounded-observability",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Degradation without a second bill: failures that repeat per request are logged once per interval. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Containment per caller; a limiter that still counts when its store is gone. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "hierarchical-cache",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reuse: cache only where recomputing costs more than asking the cache. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "query-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reduction and verification of database round trips per operation. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "performance-budget-ratchet",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Verification: cost regression held by ratchets on the built output. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "resilience-policy",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Containment of retries, concurrency and deadlines toward dependencies. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "static-delivery",
+			"to": "prerendered-docs-site",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The documentation pages were the first files; this widens the rule from docs to every public page. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "static-delivery",
+			"to": "bounded-address-space",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A file answers any address; what still renders must have a finite address space. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "static-delivery",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Elimination, the first of its seven questions. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "bounded-address-space",
+			"to": "url-search-state",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "State in the address is what this bounds. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "bounded-address-space",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What the bound leaves to render is what static delivery could not make a file. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "bounded-address-space",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Containment: an unbounded address space is a defect in its growth classes. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its declarations are contracts of this kind. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "bounded-address-space",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "CRAWLABLE_QUERY is a contract of this kind. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "performance-budget-ratchet",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Ceilings on the built output are the contract for bytes per visitor. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "query-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Round trips per operation, measured over two data sizes. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Verification, the last of its seven questions. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
+		},
+		{
+			"from": "bounded-observability",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Degradation without a second bill for the same outage. Cost-Efficient Design programme (issue #17, 2026-12-05): new record."
 		}
 	]
 }

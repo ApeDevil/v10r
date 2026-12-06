@@ -1,10 +1,10 @@
 ---
 name: v10r-foundations
-description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 50 patterns, 16 with full emulation cards."
+description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 55 patterns, 18 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "bbe43ce4495905bc"
+  registry-digest: "9b047f452d0cb069"
   generated: "true"
 ---
 
@@ -63,6 +63,15 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[URL state](references/url-search-state.md)** (**demonstrated**) — Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing…
   - Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.
   - Avoid when: The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links
+- Cost-Efficient Design (`cost-efficient-design`, principle, **planned**) — Cost is a quality of software: the cost of an operation is demand × amplification × resources per…
+- **[Static delivery](references/static-delivery.md)** (**demonstrated**) — Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which…
+  - Use on any site hosted where a function invocation is billed per request, as soon as most public pages are the same for every anonymous…
+  - Avoid when: Every page is personal (behind sign-in) — there is nothing to serve as a file
+- **[Bounded address space](references/bounded-address-space.md)** (**demonstrated**) — The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route lists the…
+  - Use on any public page whose address carries state (filters, selections, planner conditions, pagination), before it is linked.
+  - Avoid when: The route is never linked and never read by crawlers — but a shared link is enough to make it linked
+- Resource-consumption contract (`resource-consumption-contract`, **implemented**) — A claim about what an operation costs ("this page runs no function", "this route renders at most…
+- Bounded observability (`bounded-observability`, **demonstrated**) — What the application logs and records for operators grows with time, not with traffic: a failure…
 
 ### App Shell & Navigation
 

@@ -200,7 +200,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		// 3. Add context prefixes to child chunks
 		emit(onEvent, 'contextual_prep', 'active');
 		const ctxStart = performance.now();
-		const prepared = await addContextPrefixes(chatModel, doc.title, children);
+		const prepared = await addContextPrefixes(chatModel, doc.title, children, ownerId);
 		const contextualizedChildren = prepared.chunks;
 		emit(onEvent, 'contextual_prep', 'done', {
 			durationMs: Math.round(performance.now() - ctxStart),
@@ -213,7 +213,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		const textsToEmbed = contextualizedChildren.map((c) =>
 			c.contextPrefix ? `${c.contextPrefix}\n${c.content}` : c.content,
 		);
-		const embeddings = await generateEmbeddings(textsToEmbed);
+		const embeddings = await generateEmbeddings(textsToEmbed, { budgetId: ownerId });
 		emit(onEvent, 'embed', 'done', {
 			durationMs: Math.round(performance.now() - embedStart),
 			detail: { vectors: embeddings.length, model: EMBEDDING_MODEL_ID },
@@ -422,7 +422,7 @@ async function deriveGraph(
 
 		emit(onEvent, 'entity_extract', 'active');
 		const entStart = performance.now();
-		const extraction = await extractEntitiesFromSections(input.sections, chatModel);
+		const extraction = await extractEntitiesFromSections(input.sections, chatModel, ownerId);
 		// A section the model failed on leaves the graph partial: nothing of it is published as
 		// derived, and the document stays retryable.
 		if (extraction.failedSections > 0) throw new GraphDerivationIncomplete();

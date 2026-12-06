@@ -82,6 +82,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Singleflight stampede protection](singleflight.md)
 - [Multi-source aggregation](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-source-aggregation.md)
 
+**Referenced by**
+
+- [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
+
 
 ---
 

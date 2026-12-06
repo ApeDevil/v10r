@@ -75,7 +75,7 @@ export const projectDocs: AssistantCapability = {
 			};
 		}
 		const query = docsQueryOf(turn, state);
-		const options = { userId: SYSTEM_DOCS_USER_ID, tiers: SYSTEM_DOCS_TIERS, maxChunks: pool };
+		const options = { userId: SYSTEM_DOCS_USER_ID, budgetId: turn.userId, tiers: SYSTEM_DOCS_TIERS, maxChunks: pool };
 		let result: RetrievalResult;
 		try {
 			// The bare question reuses the turn's shared vector; a page-seeded query embeds its own
@@ -137,6 +137,7 @@ export const projectDocs: AssistantCapability = {
 	tools: (turn, state) =>
 		createSearchDocsTool(turn.locale, catalogSink(state, 'project-docs'), {
 			embeddingConnection: turn.embeddingConnection,
+			budgetId: turn.userId,
 			seed: state.docsSeed,
 		}),
 };

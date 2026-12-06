@@ -60,6 +60,16 @@ export const MAX_TOKENS = 2048;
  */
 export const DAILY_TOKEN_CAP = 100_000;
 
+/**
+ * Daily AI token budget for the whole site: every account and the anonymous showcase pool
+ * together (input + output, embeddings included). The per-account cap bounds one caller; this
+ * bounds many. Provisional: ten accounts at their cap. Resets at the UTC day boundary.
+ */
+export const SITE_DAILY_TOKEN_CAP = 1_000_000;
+
+/** The one budget every anonymous showcase run draws from (`/showcases/cycle/ai`). */
+export const ANONYMOUS_BUDGET_ID = 'anonymous';
+
 export const MAX_CONVERSATIONS_PER_USER = 200;
 
 /** Conversation CRUD rate limit: requests per window */

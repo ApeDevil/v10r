@@ -1,0 +1,55 @@
+---
+title: "Cost-Efficient Design"
+description: "Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification…"
+category: "Architecture & Request Pipeline"
+---
+
+# Cost-Efficient Design
+
+> Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
+
+_Index card — the docs below are the canonical explanation; deep-tier pattern pages additionally carry invariants and emulation notes._
+
+**Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
+
+**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** planned · **Risk:** low — a review discipline; the patterns it references carry the code
+
+Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification and resources. Seven questions in order (eliminate, reuse, place, reduce, contain, degrade, verify) and a resource-consumption contract per claim; efficiency is not safety, which needs a limit outside the application.
+
+**When to use:** Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs.
+
+**Capabilities:** cost model · cost growth classes · seven-question review · resource-consumption contracts
+
+[Explore its composition, dependencies, evidence and adoption plan](/ontology/cost-efficient-design)
+
+## Docs
+
+- [docs/foundation/cost-efficient-design.md](/docs/foundation/cost-efficient-design) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design.md))
+- [docs/stack/ops/cost-safety.md](/docs/stack/cost-safety) — The rules, the incident and how to stop a project by hand ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/cost-safety.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/cost-safety.md))
+- [docs/foundation/cost-exposure-inventory.md](/docs/foundation/cost-exposure-inventory) — This repository audited against the principle (CED-02) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-exposure-inventory.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-exposure-inventory.md))
+
+## Relationships
+
+**References (context only, never a step)**
+
+- [Static delivery](/docs/pattern-library/static-delivery) — Elimination: a page that is the same for every visitor is a file, the largest single saving measured here.
+- [Bounded address space](/docs/pattern-library/bounded-address-space) — Containment of the address space a crawler can make the server render; the defect behind the December 2026 incident.
+- [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract) — How a cost claim is kept true: a typed declaration with a gate.
+- [Bounded observability](/docs/pattern-library/bounded-observability) — Degradation without a second bill: failures that repeat per request are logged once per interval.
+- [Rate limiting](/docs/pattern-library/rate-limiting) — Containment per caller; a limiter that still counts when its store is gone.
+- [Hierarchical cache](/docs/pattern-library/hierarchical-cache) — Reuse: cache only where recomputing costs more than asking the cache.
+- [Query budget and N+1 proof](/docs/pattern-library/query-budget) — Reduction and verification of database round trips per operation.
+- [Performance budget and ratchet](/docs/pattern-library/performance-budget-ratchet) — Verification: cost regression held by ratchets on the built output.
+- [Resilience policy](/docs/pattern-library/resilience-policy) — Containment of retries, concurrency and deadlines toward dependencies.
+
+**Referenced by**
+
+- [Static delivery](/docs/pattern-library/static-delivery)
+- [Bounded address space](/docs/pattern-library/bounded-address-space)
+- [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)
+- [Bounded observability](/docs/pattern-library/bounded-observability)
+
+
+---
+
+_Machine-readable record: `cost-efficient-design` in `pattern-library/registry.json`._

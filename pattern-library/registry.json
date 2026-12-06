@@ -21243,6 +21243,507 @@
 				"Assume office users have folders and Excel, not git: one job folder per supplier found by file name, a dated output folder per run as the history, and the tool shipped as a single compiled file."
 			],
 			"risk": "low — the engine is pure and every run is reproducible from input + recipe; the residual risk is a recipe that runs cleanly but maps a value wrongly (e.g. a colour), which the change log and a person's review are there to catch"
+		},
+		{
+			"id": "cost-efficient-design",
+			"kind": "principle",
+			"tier": "light",
+			"title": "Cost-Efficient Design",
+			"category": "architecture",
+			"summary": "Cost is a quality of software: the cost of an operation is demand × amplification × resources per unit × unit price, and the design work is on amplification and resources. Seven questions in order (eliminate, reuse, place, reduce, contain, degrade, verify) and a resource-consumption contract per claim; efficiency is not safety, which needs a limit outside the application.",
+			"when_to_use": "Read before adding a public page, an endpoint, a query parameter, a call to a metered or free-tier service, a retry, or a log line on a request path; and before choosing where a computation runs.",
+			"avoid_when": [],
+			"alternatives": [],
+			"needs": [],
+			"capabilities": ["cost model", "cost growth classes", "seven-question review", "resource-consumption contracts"],
+			"keywords": [
+				"cost",
+				"finops",
+				"free tier",
+				"quota",
+				"amplification",
+				"serverless",
+				"invocations",
+				"unit economics",
+				"cost safety"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "static-delivery",
+					"why": "Elimination: a page that is the same for every visitor is a file, the largest single saving measured here."
+				},
+				{
+					"id": "bounded-address-space",
+					"why": "Containment of the address space a crawler can make the server render; the defect behind the December 2026 incident."
+				},
+				{
+					"id": "resource-consumption-contract",
+					"why": "How a cost claim is kept true: a typed declaration with a gate."
+				},
+				{
+					"id": "bounded-observability",
+					"why": "Degradation without a second bill: failures that repeat per request are logged once per interval."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "Containment per caller; a limiter that still counts when its store is gone."
+				},
+				{
+					"id": "hierarchical-cache",
+					"why": "Reuse: cache only where recomputing costs more than asking the cache."
+				},
+				{
+					"id": "query-budget",
+					"why": "Reduction and verification of database round trips per operation."
+				},
+				{
+					"id": "performance-budget-ratchet",
+					"why": "Verification: cost regression held by ratchets on the built output."
+				},
+				{
+					"id": "resilience-policy",
+					"why": "Containment of retries, concurrency and deadlines toward dependencies."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/cost-efficient-design.md"
+				},
+				{
+					"path": "docs/stack/ops/cost-safety.md",
+					"note": "The rules, the incident and how to stop a project by hand"
+				},
+				{
+					"path": "docs/foundation/cost-exposure-inventory.md",
+					"note": "This repository audited against the principle (CED-02)"
+				}
+			],
+			"code": [],
+			"invariants": [],
+			"evidence": [],
+			"emulation_notes": [],
+			"risk": "low — a review discipline; the patterns it references carry the code"
+		},
+		{
+			"id": "static-delivery",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Static delivery",
+			"category": "architecture",
+			"summary": "Every public page is a file on the CDN unless a typed declaration says why it must be rendered, with what request state, and under which render budget. A request that carries only what the file can answer never reaches a function; what still renders is bounded per instance.",
+			"when_to_use": "Use on any site hosted where a function invocation is billed per request, as soon as most public pages are the same for every anonymous visitor.",
+			"avoid_when": [
+				"Every page is personal (behind sign-in) — there is nothing to serve as a file",
+				"The host bills nothing per request and has a hard cap — the saving is real but not a safety concern"
+			],
+			"alternatives": [
+				{
+					"approach": "A CDN cache in front of server renders (s-maxage)",
+					"prefer_when": "pages change per minute and cannot be rebuilt; it still renders once per cache key per region and leaks personal shells unless every cookie varies the key"
+				},
+				{
+					"approach": "Incremental static regeneration",
+					"prefer_when": "the host supports it and pages change between deploys"
+				}
+			],
+			"needs": [],
+			"capabilities": ["prerendered public pages", "declared dynamic routes", "request-state routing", "render budget"],
+			"keywords": [
+				"static",
+				"prerender",
+				"cdn",
+				"file",
+				"invocation",
+				"render budget",
+				"request state",
+				"crawl",
+				"cost",
+				"static first"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "prerendered-docs-site",
+					"why": "The documentation pages were the first files; this widens the rule from docs to every public page."
+				},
+				{
+					"id": "bounded-address-space",
+					"why": "A file answers any address; what still renders must have a finite address space."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "Elimination, the first of its seven questions."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/stack/ops/cost-safety.md",
+					"note": "Rule 2, static first"
+				},
+				{
+					"path": "docs/foundation/cost-efficient-design.md"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/http/static-delivery.ts",
+					"note": "DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE, VISITOR_COOKIE_PATTERN"
+				},
+				{
+					"path": "src/lib/server/http/render-budget.ts",
+					"note": "RENDER_BUDGET for request state, DYNAMIC_RENDER_BUDGET for dynamic pages"
+				},
+				{
+					"path": "src/lib/server/http/render-budget.hook.ts"
+				},
+				{
+					"path": "scripts/build/static-delivery-routes.ts",
+					"note": "Writes the declarations into the deployment routing table"
+				}
+			],
+			"invariants": [
+				{
+					"key": "file-unless-declared",
+					"text": "A public page is a file unless it is declared dynamic with a reason; a page cannot become a server render silently."
+				},
+				{
+					"key": "declared-state-only",
+					"text": "Only the request state a file-delivered route declares sends its requests to a function; everything else is answered by the file."
+				},
+				{
+					"key": "request-state-budgeted",
+					"text": "A render for request state spends a per-instance budget; past it the request is sent to the file, or refused when the file would have answered it."
+				},
+				{
+					"key": "dynamic-render-budgeted",
+					"text": "A declared dynamic page renders at most a fixed number of times per minute per instance for visitors who are not signed in; past that it is refused before its load runs."
+				}
+			],
+			"evidence": [
+				{
+					"id": "static-delivery-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/static-delivery.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "file-unless-declared",
+							"partial": "Reads every public route file: a route saying prerender = false must be declared, and a declared route must say it; the built output itself is checked by the routing-table test."
+						},
+						{
+							"invariant": "request-state-budgeted",
+							"partial": "Every REQUEST_STATE route load calls admitRender (source check); what happens past the budget is asserted in render-budget.test.ts."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "static-delivery-routes",
+					"kind": "unit-test",
+					"path": "scripts/build/static-delivery-routes.test.ts",
+					"covers": [
+						{
+							"invariant": "declared-state-only",
+							"partial": "The written routing table sends declared request state and visitor cookies to the function and answers device cookies and undeclared parameters from the file; checked on a synthetic table, not on Vercel's router."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "render-budget",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/render-budget.test.ts",
+					"covers": [
+						{
+							"invariant": "request-state-budgeted"
+						},
+						{
+							"invariant": "dynamic-render-budgeted",
+							"partial": "The per-page instance counter refuses past its limit and skips signed-in visitors; where it runs in the request is asserted by the hook test."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "dynamic-render-budget-hook",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/render-budget.hook.test.ts",
+					"covers": [
+						{
+							"invariant": "dynamic-render-budgeted",
+							"partial": "Past the budget the hook answers 503 without calling resolve; that it runs after sessionPopulate is held by the handle-chain gate."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Make the file the default and the render the declared exception, with a gate on both directions; a list of static pages drifts the other way.",
+				"Apply what differs per visitor (theme, style, sign-in state in the shell) in the browser, or the page cannot be a file.",
+				"A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter."
+			],
+			"risk": "medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that"
+		},
+		{
+			"id": "bounded-address-space",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Bounded address space",
+			"category": "architecture",
+			"summary": "The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route lists the query parameters a crawler may address, and any other request is redirected to that address before any rendering. A browser keeps the whole address.",
+			"when_to_use": "Use on any public page whose address carries state (filters, selections, planner conditions, pagination), before it is linked.",
+			"avoid_when": [
+				"The route is never linked and never read by crawlers — but a shared link is enough to make it linked"
+			],
+			"alternatives": [
+				{
+					"approach": "robots.txt and rel=nofollow alone",
+					"prefer_when": "never as the only bound: they bind polite crawlers, and the December 2026 crawl did not need to be impolite to find 50,000 addresses on one page"
+				},
+				{
+					"approach": "Move the state out of the address (fragment or client state)",
+					"prefer_when": "the state does not need to be shareable"
+				}
+			],
+			"needs": [],
+			"capabilities": ["crawlable address", "address-space bound", "crawl probe"],
+			"keywords": [
+				"crawler",
+				"faceted navigation",
+				"query parameters",
+				"address space",
+				"robots",
+				"nofollow",
+				"redirect",
+				"cost"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "url-search-state",
+					"why": "State in the address is what this bounds."
+				},
+				{
+					"id": "static-delivery",
+					"why": "What the bound leaves to render is what static delivery could not make a file."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "Containment: an unbounded address space is a defect in its growth classes."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/stack/ops/cost-safety.md",
+					"note": "Rule 3 and the incident it came from"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/http/crawlable-address.ts",
+					"note": "CRAWLABLE_QUERY"
+				},
+				{
+					"path": "src/lib/server/http/crawlable-address.hook.ts"
+				},
+				{
+					"path": "scripts/perf/crawl-cost.ts",
+					"note": "Walks a local build and reports whether the crawl ends"
+				}
+			],
+			"invariants": [
+				{
+					"key": "query-is-declared",
+					"text": "A public route that reads the query lists the parameters a non-interactive client may address."
+				},
+				{
+					"key": "redirect-before-work",
+					"text": "A non-interactive request for a public page off its crawlable address is redirected to it before any style, session or render work."
+				},
+				{
+					"key": "browser-keeps-address",
+					"text": "A browser navigation and a client-side data request keep the whole address."
+				}
+			],
+			"evidence": [
+				{
+					"id": "crawlable-address-gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/crawlable-address.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "query-is-declared",
+							"partial": "Finds the routes that read the query by a source scan; a read through an unrecognised helper would be missed."
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "crawlable-address-hook",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/crawlable-address.hook.test.ts",
+					"covers": [
+						{
+							"invariant": "redirect-before-work",
+							"partial": "The hook redirects without calling resolve; its place above style and session is held by the handle-chain gate."
+						},
+						{
+							"invariant": "browser-keeps-address"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				},
+				{
+					"id": "crawlable-address",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/crawlable-address.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every planner-condition state of a record collapses onto one crawlable address."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Give every listed parameter a small closed set of values, or no link that varies it.",
+				"Measure with a crawl of a local production build: it must end."
+			],
+			"risk": "low — a misjudged browser loses its query on one navigation (302, never cached)"
+		},
+		{
+			"id": "resource-consumption-contract",
+			"kind": "pattern",
+			"tier": "light",
+			"title": "Resource-consumption contract",
+			"category": "architecture",
+			"summary": "A claim about what an operation costs (\"this page runs no function\", \"this route renders at most 60 times a minute\") is a typed declaration next to the code with a gate that holds it equal to the code or the build. No contract framework: one declaration and one gate per kind of claim.",
+			"when_to_use": "Use when a cost property matters enough that its silent loss would be a bill: invocations per page, renders per minute, calls per request, bytes per visitor.",
+			"avoid_when": ["No test can hold the declaration true — then it is documentation, and belongs in a doc"],
+			"alternatives": [
+				{
+					"approach": "Cost metadata on every operation",
+					"prefer_when": "never by default: metadata no gate reads drifts silently"
+				}
+			],
+			"needs": [],
+			"capabilities": ["declared cost properties", "cost regression gates"],
+			"keywords": ["contract", "gate", "declaration", "cost", "drift", "ratchet"],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "static-delivery",
+					"why": "Its declarations are contracts of this kind."
+				},
+				{
+					"id": "bounded-address-space",
+					"why": "CRAWLABLE_QUERY is a contract of this kind."
+				},
+				{
+					"id": "performance-budget-ratchet",
+					"why": "Ceilings on the built output are the contract for bytes per visitor."
+				},
+				{
+					"id": "query-budget",
+					"why": "Round trips per operation, measured over two data sizes."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "Verification, the last of its seven questions."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/cost-efficient-design.md",
+					"note": "The table of contracts and their gates"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/http/static-delivery.ts"
+				},
+				{
+					"path": "src/lib/server/http/crawlable-address.ts"
+				},
+				{
+					"path": "src/lib/server/perf/budgets.json"
+				}
+			],
+			"invariants": [],
+			"evidence": [],
+			"emulation_notes": [],
+			"risk": "low — documentation of an existing practice"
+		},
+		{
+			"id": "bounded-observability",
+			"kind": "pattern",
+			"tier": "light",
+			"title": "Bounded observability",
+			"category": "architecture",
+			"summary": "What the application logs and records for operators grows with time, not with traffic: a failure that can repeat per request is logged once per channel per minute per instance with a count of what was held back, and dashboard-only records are batched per instance under a write budget. (The bot-hit buffer in the analytics domain is the batched example: one write per instance every 30 s.)",
+			"when_to_use": "Use on any request path whose failure can repeat for every request (a dependency down, a quota spent), and for any per-request record that exists only for dashboards.",
+			"avoid_when": [
+				"The event must be recorded individually (an audit event, a security event) — those are records, not logs"
+			],
+			"alternatives": [],
+			"needs": [],
+			"capabilities": ["throttled failure logging", "batched dashboard writes"],
+			"keywords": ["logging", "log flood", "observability", "cardinality", "metered logs", "quota", "cost"],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "cost-efficient-design",
+					"why": "Degradation without a second bill for the same outage."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/stack/ops/cost-safety.md",
+					"note": "Rule 7, logging; rule 5, batched dashboard writes"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/errors/index.ts",
+					"note": "logRepeatedFailure"
+				}
+			],
+			"invariants": [],
+			"evidence": [
+				{
+					"id": "repeated-failure",
+					"kind": "unit-test",
+					"path": "src/lib/server/errors/repeated-failure.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A channel logs once per interval and reports how many lines it held back; a held-back failure does not build its line."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [],
+			"risk": "low — an operator sees one line a minute instead of every occurrence"
 		}
 	]
 }

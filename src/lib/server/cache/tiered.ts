@@ -27,7 +27,7 @@
  * rate limiter — guarding something that breaks when unbounded — must not.
  */
 
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { redis } from './client';
 
 /** Which tier answered a read. `origin` means nothing was cached and it was computed. */
@@ -202,5 +202,7 @@ export async function writeTiered<T>(policy: CachePolicy, key: string, value: T)
 	// exactly the case where the origin cannot replace it.
 	await redis
 		.set(key, envelope, { ex: envelope.ttl + policy.staleFor })
-		.catch((err) => console.error(`[cache] write failed for ${key}:`, describeFailure(err)));
+		.catch((err) =>
+			logRepeatedFailure('cache:write', () => `[cache] write failed for ${key}: ${describeFailure(err)}`),
+		);
 }

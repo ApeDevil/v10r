@@ -3,7 +3,10 @@ import { embed, embedMany } from 'ai';
 import {
 	EMBEDDING_UNAVAILABLE_MESSAGES,
 	type EmbeddingConnection,
+	estimateTextTokens,
 	loadEmbeddingConnection,
+	reserveTokens,
+	type TokenReservation,
 } from '#lib/server/ai/index.ts';
 import { incrEmbeddingCalls } from '#lib/server/ai/provider-usage.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -26,9 +29,33 @@ async function getEmbeddingModel(supplied?: EmbeddingConnection) {
 	return createGoogle({ apiKey: connection.apiKey }).embedding(EMBEDDING_MODEL);
 }
 
-export interface EmbedOptions {
+/**
+ * Whose daily AI budget pays for an embedding. Required: no embedding runs before its estimate
+ * is reserved (`reserveTokens`), and it settles to the provider's reported tokens afterwards.
+ */
+export interface EmbeddingBudget {
+	/** The account (or `ANONYMOUS_BUDGET_ID`) that pays. */
+	budgetId: string;
+	/** Optional work is refused, not run on this instance's own count, when Redis is unreachable. */
+	optional?: boolean;
+}
+
+export interface EmbedOptions extends EmbeddingBudget {
 	/** The request's already-opened Google connection; absent → read the provider row. */
 	connection?: EmbeddingConnection;
+}
+
+/** Reserve the estimate for `texts`, or throw the budget's refusal. */
+export async function reserveEmbedding(texts: readonly string[], budget: EmbeddingBudget): Promise<TokenReservation> {
+	const estimate = texts.reduce((sum, text) => sum + estimateTextTokens(text), 0);
+	const admission = await reserveTokens(budget.budgetId, estimate, { optional: budget.optional });
+	if (!admission.admitted) throw new RetrievalError('budget', admission.decision.reason);
+	return admission.reservation;
+}
+
+/** The tokens an embedding call reported, when the provider reports them. */
+function reportedTokens(result: { usage?: { tokens?: number } }): number | undefined {
+	return result.usage?.tokens;
 }
 
 // Gemini embeddings are task-type-aware. Queries and documents must be embedded
@@ -89,9 +116,10 @@ async function withEmbedRetry<T>(
 }
 
 /** Generate a single embedding for a query string. */
-export async function generateEmbedding(text: string, options?: EmbedOptions): Promise<number[]> {
+export async function generateEmbedding(text: string, options: EmbedOptions): Promise<number[]> {
 	try {
-		const model = await getEmbeddingModel(options?.connection);
+		const model = await getEmbeddingModel(options.connection);
+		const reservation = await reserveEmbedding([text], options);
 		// Interactive path — tight retry budget so a grounded turn can't hang on backoff.
 		// `maxRetries: 0`: the SDK would otherwise retry 429s itself (2 attempts, 2 s + 4 s
 		// backoff) underneath this wrapper — invisible to the attempt log and to the turn's
@@ -104,6 +132,7 @@ export async function generateEmbedding(text: string, options?: EmbedOptions): P
 		// — invisible to model_call, so count it for the quota board. Counted
 		// once per SUCCESSFUL call, never per retry attempt.
 		void incrEmbeddingCalls(1);
+		await reservation.settle(reportedTokens(result));
 		return result.embedding;
 	} catch (err) {
 		if (err instanceof RetrievalError) throw err;
@@ -112,19 +141,22 @@ export async function generateEmbedding(text: string, options?: EmbedOptions): P
 }
 
 /** Generate embeddings for multiple texts in a single batch. */
-export async function generateEmbeddings(texts: string[]): Promise<number[][]> {
+export async function generateEmbeddings(texts: string[], budget: EmbeddingBudget): Promise<number[][]> {
 	if (texts.length === 0) return [];
 
 	try {
 		const model = await getEmbeddingModel();
+		const reservation = await reserveEmbedding(texts, budget);
 		// Batch / ingest path — generous retry budget; it can afford to wait out a 429.
+		// `maxRetries: 0`: one retry layer, so at most six provider calls, not six times three.
 		const result = await withEmbedRetry(
-			() => embedMany({ model, values: texts, providerOptions: documentEmbeddingOptions }),
+			() => embedMany({ model, values: texts, providerOptions: documentEmbeddingOptions, maxRetries: 0 }),
 			{ maxAttempts: 6, baseDelayMs: 4000 },
 		);
 		// One batch API call against the shared Google key (ingest path). Counted
 		// as a single request — what the provider's RPD ceiling actually meters.
 		void incrEmbeddingCalls(1);
+		await reservation.settle(reportedTokens(result));
 		return result.embeddings;
 	} catch (err) {
 		if (err instanceof RetrievalError) throw err;

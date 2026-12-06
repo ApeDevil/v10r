@@ -113,6 +113,8 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'asset-rights-manifest': 'Asset Rights',
 	'encryption-key-ring': 'Key Ring',
 	'url-search-state': 'URL State',
+	'static-delivery': 'Static',
+	'bounded-address-space': 'Address Bound',
 	'form-draft-recovery': 'Form Drafts',
 	'untrusted-content-boundary': 'Untrusted',
 	'agent-actions': 'Agent Actions',

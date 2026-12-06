@@ -4,9 +4,9 @@ import { reseedCache } from '#lib/server/showcases/cache/seed.ts';
 import { UPSTASH_REDIS_REST_URL } from '$app/env/private';
 import type { Actions, PageServerLoad } from './$types';
 
-async function measureConnection() {
+async function measureConnection(fresh = false) {
 	try {
-		const info = await verifyConnection();
+		const info = await verifyConnection(fresh);
 
 		return {
 			title: 'Connection - Cache - Showcases',
@@ -36,7 +36,7 @@ export const load: PageServerLoad = async () => {
 
 export const actions: Actions = {
 	retest: async () => {
-		return measureConnection();
+		return measureConnection(true);
 	},
 
 	reseed: async () => {

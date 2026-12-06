@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-One page per pattern record — 173 patterns (66 deep cards / 107 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 178 patterns (68 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -24,6 +24,11 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**External service runtime**](./external-service-runtime.md)
 - [**Architecture Engineering**](./architecture-engineering.md)
 - [**URL state**](./url-search-state.md)
+- [Cost-Efficient Design](./cost-efficient-design.md)
+- [**Static delivery**](./static-delivery.md)
+- [**Bounded address space**](./bounded-address-space.md)
+- [Resource-consumption contract](./resource-consumption-contract.md)
+- [Bounded observability](./bounded-observability.md)
 
 ### App Shell & Navigation
 

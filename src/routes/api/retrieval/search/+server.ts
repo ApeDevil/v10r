@@ -42,6 +42,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	try {
 		const result = await retrieve(parsed.output.query, {
 			userId: user.id,
+			budgetId: user.id,
 			tiers: parsed.output.tiers ?? [1],
 			maxChunks: parsed.output.maxChunks ?? 5,
 			graphDepth: parsed.output.graphDepth ?? 2,
