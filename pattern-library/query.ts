@@ -339,7 +339,8 @@ export const QUERY_WORKFLOW =
 	'prints, adopt optional parts with "select", describe the target with target_infra / target_lacks / target_has. ' +
 	'Patterns are implemented, workflows performed, principles applied (never steps). get_file_excerpt for exact evidence ' +
 	'(section = one heading or declaration); validate_snippet to check code you wrote (loop until clean); ' +
-	'explore_architecture for an explained architecture recommendation (unknown factors stay unknown) and ' +
+	'explore_architecture for an explained architecture recommendation (unknown factors stay unknown; include_cost ' +
+	"compares the alternatives' cost at scale) and " +
 	'check_architecture to check a model.';
 
 /**

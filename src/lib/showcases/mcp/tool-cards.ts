@@ -96,6 +96,7 @@ export const TOOL_CARDS: ToolCard[] = [
 			{ name: 'profile', detail: 'workload factors; an omitted factor stays unknown and is reported' },
 			{ name: 'example', detail: 'start from one of the ten example workloads' },
 			{ name: 'include_model', detail: 'also return a starting architecture model, default false' },
+			{ name: 'include_cost', detail: 'also compare the alternatives at scale, default false' },
 		],
 	},
 	{

@@ -2902,6 +2902,10 @@
 						{
 							"scope": "integration",
 							"claim": "include_model returns a model that check_architecture accepts, and an exported file and a bare model check to the same text."
+						},
+						{
+							"scope": "integration",
+							"claim": "include_cost matches the decisions to the Cost-Efficient Design comparisons as the Studio does, prices them with the shared engine at the dated list, lists every amplification example with the contract that holds it or none, and keeps estimates, prices, declared limits and external caps apart."
 						}
 					],
 					"environments": ["node"],

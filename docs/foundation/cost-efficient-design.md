@@ -193,7 +193,8 @@ examples enforce nothing, and the declared limits bound what the application ask
 provider bills. Architecture Engineering reads the same comparisons for its decisions
 (`src/lib/ced/decision-cost.ts`, "Cost at scale" on `/studio/architecture`): an alternative is matched
 to a delivery by where it runs and to an example by the records both name, or is said to be not
-compared.
+compared. Agents get the same comparison from the MCP tool `explore_architecture` with
+`include_cost`, for the decisions of their own workload profile.
 
 ## The patterns
 
@@ -231,8 +232,11 @@ Model inference is the most expensive unit here and the easiest to reach by acci
 - Output tokens, steps and retries are capped at the call (`maxOutputTokens`, step limits,
   `maxRetries`); retries are not stacked across layers.
 - Agents read this discipline through the existing surfaces: the pattern records above are in the
-  MCP pattern tools, the Markdown layer and `llms.txt`, like every other record. No paid inference
-  and no new service were added for it.
+  MCP pattern tools, the Markdown layer and `llms.txt`, like every other record, and
+  `explore_architecture` with `include_cost` applies it to a workload: per decision, which
+  alternatives grow less with demand and what ruled them out, priced by the one engine, each figure
+  labelled as an illustrative estimate, a dated price, a declared limit or an external cap. No paid
+  inference and no new service were added for it.
 - Every metered call reserves its tokens before it runs and settles to the reported usage after;
   a chat turn is admitted one step at a time (`step-admission.ts`). Unknown usage keeps the
   estimate. Optional work is refused when the shared budget cannot be read, before any provider

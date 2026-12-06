@@ -11,9 +11,24 @@
  * own literals; a refused model lists at most ten issues, each path and message length-bounded
  * and an unknown key reported at its parent, so caller text is never reflected at length.
  *
+ * `include_cost` adds the economic side of the same decisions, read from the Cost-Efficient Design
+ * engine (`src/lib/ced/`) exactly as the Studio's "Cost at scale" reads it: the one matching
+ * (`decision-cost.ts`), the one engine and the one dated price list. Nothing is computed a second time.
+ *
  * Framework-free and filesystem-free, like `query.ts`: the stdio server runs it under bare Bun.
  */
 
+import { AMPLIFICATION_BACKING, AMPLIFICATION_EXAMPLES, GROWTH, type Growth } from '../src/lib/ced/amplification.ts';
+import {
+	DELIVERY_GROWTH,
+	DEMAND_LEVELS,
+	decisionCosts,
+	deliveriesAtScale,
+	exampleAtDefaults,
+	type PricedMonth,
+} from '../src/lib/ced/decision-cost.ts';
+import { DEFAULT_SCENARIO } from '../src/lib/ced/delivery-scenario.ts';
+import prices from '../src/lib/ced/prices.json' with { type: 'json' };
 import {
 	ARCHITECTURE_MODEL_FORMAT,
 	type ArchitectureFinding,
@@ -84,6 +99,11 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 					type: 'boolean',
 					default: false,
 					description: 'Also return a starting model for check_architecture.',
+				},
+				include_cost: {
+					type: 'boolean',
+					default: false,
+					description: "Also compare the alternatives' cost at scale (Cost-Efficient Design).",
 				},
 			},
 		},
@@ -175,6 +195,112 @@ function renderOutcome(outcome: DecisionOutcome): string {
 	return lines.filter((line) => line.length > 0).join('\n');
 }
 
+/** The growth classes by position, named by their keys in `amplification.ts` (the canonical page's table order). */
+const GROWTH_NAMES = Object.fromEntries(Object.entries(GROWTH).map(([name, position]) => [position, name])) as Record<
+	Growth,
+	string
+>;
+
+const CANONICAL_PAGE = 'docs/foundation/cost-efficient-design.md';
+
+function compact(value: number): string {
+	return value === 0
+		? '0'
+		: new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3, notation: 'compact' }).format(value);
+}
+
+function money(value: number | null): string {
+	if (value === null) return 'no price';
+	return new Intl.NumberFormat('en-US', {
+		style: 'currency',
+		currency: prices.currency,
+		...(value >= 100 ? { maximumFractionDigits: 0 } : { maximumSignificantDigits: 3 }),
+	}).format(value);
+}
+
+function invocations(month: PricedMonth): number {
+	return month.lines.find((line) => line.unit === 'invocations')?.amount ?? 0;
+}
+
+/**
+ * The economic side of a recommendation: per decision, which alternatives stand for a delivery of the
+ * Cost Engineering Lab or an amplification example, the alternatives that would grow less with demand
+ * than the chosen one (and what ruled them out), then both comparisons priced. Every figure comes from
+ * `src/lib/ced/`; the closing list says what kind of fact each one is.
+ */
+function renderCostAtScale(outcomes: readonly DecisionOutcome[]): string {
+	const costs = new Map(decisionCosts(DECISION_CATALOG.decisions).map((cost) => [cost.decision, cost]));
+	const applied = new Map<string, string[]>();
+	const decisions = outcomes.map((outcome) => {
+		const cost = costs.get(outcome.decision);
+		if (!cost) return `- \`${outcome.decision}\`: not compared.`;
+		const byId = new Map(cost.alternatives.map((entry) => [entry.alternative, entry]));
+		const chosen = byId.get(outcome.chosen.id);
+		const compared = cost.alternatives.filter((entry) => entry.delivery !== null || entry.examples.length > 0);
+		for (const entry of compared)
+			for (const example of entry.examples)
+				applied.set(example, [...(applied.get(example) ?? []), `${outcome.decision}/${entry.alternative}`]);
+		const describe = (entry: (typeof compared)[number]) =>
+			[
+				entry.delivery ? `${entry.delivery} delivery (growth ${GROWTH_NAMES[DELIVERY_GROWTH[entry.delivery]]})` : '',
+				entry.examples.length > 0 ? `example ${entry.examples.join(', ')}` : '',
+			]
+				.filter((part) => part.length > 0)
+				.join('; ');
+		const lines = [
+			`- \`${outcome.decision}\`, chosen \`${outcome.chosen.id}\`: ${chosen && (chosen.delivery || chosen.examples.length > 0) ? describe(chosen) : 'not compared (its resources are not in the price list)'}`,
+			...compared
+				.filter((entry) => entry !== chosen)
+				.map((entry) => `  - \`${entry.alternative}\`: ${describe(entry)}`),
+		];
+		const chosenGrowth = chosen?.delivery ? DELIVERY_GROWTH[chosen.delivery] : null;
+		if (chosenGrowth !== null) {
+			for (const entry of compared) {
+				if (!entry.delivery || DELIVERY_GROWTH[entry.delivery] >= chosenGrowth) continue;
+				const lost = outcome.alternatives.find((alternative) => alternative.alternative.id === entry.alternative);
+				const reasons = lost?.contradicted_by.map((c) => `${c.factor}=${c.actual}, needs ${c.needs.join('/')}`) ?? [];
+				lines.push(
+					`  - Grows less with demand: \`${entry.alternative}\`${reasons.length > 0 ? ` — ruled out: ${reasons.join('; ')}` : lost?.reachable_with_more_information ? ' — reachable with more information' : ' — possible; an earlier rule chose another option'}`,
+				);
+			}
+		}
+		return lines.join('\n');
+	});
+
+	const deliveries = deliveriesAtScale(prices).map(
+		(entry) =>
+			`| ${entry.delivery} | ${GROWTH_NAMES[entry.growth]} | ${entry.months.map((month) => `${money(month.total)} (${compact(invocations(month))} inv.)`).join(' | ')} |`,
+	);
+	const examples = AMPLIFICATION_EXAMPLES.map((example) => {
+		const { designs } = exampleAtDefaults(example.id, prices);
+		const backing = AMPLIFICATION_BACKING[example.id];
+		const [grows, bounds] = designs.map(
+			(design) =>
+				`${GROWTH_NAMES[design.growth]}, ${compact(design.work.invocations)} inv. + ${compact(design.work.calls)} calls per ask, ${money(design.month.total)}`,
+		);
+		const where = applied.get(example.id);
+		return [
+			`- **${example.id}** at ${compact(designs[0].month.demand)} asks a month: grows ${grows} · bounded ${bounds}`,
+			`  Held here by: ${backing.contract ? `\`${backing.contract}\`` : 'no gate (documentation only)'}; records ${backing.records.join(', ')}. ${where ? `Applies to: ${where.join(', ')}.` : 'No alternative above applies it.'}`,
+		].join('\n');
+	});
+	const s = DEFAULT_SCENARIO;
+	return [
+		'## Cost at scale (Cost-Efficient Design)',
+		'cost = demand × amplification × resources per unit × unit price. An alternative is compared where it runs (a delivery: static file, cached render, render per ask) or by the amplification example whose records it applies; others are not in the price list.',
+		decisions.join('\n'),
+		`### Deliveries at scale\nIllustrative page: ${s.documentKb} KB document, ${s.assetRequests} assets of ${s.assetKb} KB in all, ${s.renderCpuMs} ms a render, ${s.cacheHitRatio * 100}% cache hits.\n\n| Delivery | Growth | ${DEMAND_LEVELS.map((level) => `${compact(level)} asks/month`).join(' | ')} |\n|---|---|${DEMAND_LEVELS.map(() => '---').join('|')}|\n${deliveries.join('\n')}`,
+		`### Amplification examples (one design lets an ask grow, one bounds it)\n${examples.join('\n')}`,
+		`### What each figure is\n${bulletList([
+			`Illustrative estimate: every amount above is the engine run on the lab's default inputs. Calls to a dependency (database, metered service, model) are counted per ask but have no price in the list, so a total understates the design that makes more of them. Nothing here is measured; measured walks of this repository are in ${CANONICAL_PAGE} ("What this repository measured").`,
+			`Dated provider price: ${prices.provider} ${prices.plan}, ${prices.region}, checked ${prices.checked} (${prices.currency}); no allowance, credit, tier or billing increment applied. Not a bill, a forecast or a cap.`,
+			`Declared resource limit: a contract named under "Held here by" is this repository's declaration with a gate (the contract table in ${CANONICAL_PAGE}). It bounds what the application asks for, not what a provider bills.`,
+			'External contractual cap: only a limit outside the application (a provider spend cap, a plan, a watchdog) bounds a bill; see docs/stack/ops/cost-safety.md. No figure here guarantees monetary safety.',
+			`Apply: answer the seven questions in order (get_file_excerpt ${CANONICAL_PAGE} section "The seven questions, in order"); growth classes callerInput, addressSpace and failure are defects. get_pattern cost-efficient-design for the records that hold each bound.`,
+		])}`,
+	].join('\n\n');
+}
+
 export function exploreArchitecture(_registry: Registry, args: Record<string, unknown>): QueryOutcome {
 	let base: WorkloadProfile | undefined;
 	if (args.example !== undefined) {
@@ -212,11 +338,14 @@ export function exploreArchitecture(_registry: Registry, args: Record<string, un
 		const model = modelFromRecommendation(recommendation);
 		sections.push(`## Starting model\n\n\`\`\`json\n${stringifyArchitectureFile({ model })}\n\`\`\``);
 	}
+	if (args.include_cost === true) sections.push(renderCostAtScale(recommendation.outcomes));
 	sections.push(
 		`---\n${bulletList([
 			'Deterministic: the same profile and engine revision always give this result. No scoring formula, no inference.',
 			'Preliminary: a recommendation names its rule and evidence kind; an estimate is not a measurement.',
-			'Next: check_architecture on a model, get_pattern for the patterns named above.',
+			args.include_cost === true
+				? 'Next: check_architecture on a model, get_pattern for the patterns named above.'
+				: 'Next: check_architecture on a model, get_pattern for the patterns named above, include_cost to compare the alternatives at scale.',
 		])}`,
 	);
 	return ok(sections.join('\n\n'));
