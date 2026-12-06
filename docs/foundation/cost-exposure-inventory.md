@@ -150,8 +150,10 @@ What follows:
 - **On free tiers the AI bill is zero by construction**: a provider past its quota refuses, it
   does not charge. The financial risk is a *paid* key connected in the admin area (a Gemini
   project with billing, an OpenAI key), which this application cannot see from its side.
-- Whether the connected Gemini project has billing, and what else shares the Groq organization
-  and the Gemini project, is **unverified**: only the owner's consoles show it.
+- **Every connected AI key is on a free tier** (the owner, 2026-12-06): no paid key is connected,
+  so no AI call here can be billed. Connecting a paid key would end that; it needs its own decision
+  and a provider-side spend cap. What else shares the Groq organization and the Gemini project's
+  free quota is not visible from here.
 - **Proposed final site allowance: 200,000 tokens/day** (`SITE_DAILY_TOKEN_CAP`), the smallest
   documented free daily quota of a connected chat provider (Groq). Above it, the application asks
   for tokens the free tier will refuse anyway; below the provider's own counter, it fails with
