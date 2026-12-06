@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
 	boundedScenario,
 	DEFAULT_SCENARIO,
-	DEMAND_LADDER,
 	type DeliveryScenario,
 	SCENARIO_BOUNDS,
 	walkOfScenario,
@@ -72,19 +71,19 @@ describe('delivery scenario', () => {
 			cacheHitRatio: 7,
 			renderCpuMs: 0,
 		});
-		expect(DEMAND_LADDER).toContain(wild.pageViews);
+		expect(wild.pageViews).toBe(SCENARIO_BOUNDS.pageViews.min);
 		expect(wild.documentKb).toBe(SCENARIO_BOUNDS.documentKb.min);
 		expect(wild.assetRequests).toBe(SCENARIO_BOUNDS.assetRequests.max);
 		expect(wild.assetKb).toBe(SCENARIO_BOUNDS.assetKb.min);
 		expect(wild.cacheHitRatio).toBe(1);
 		expect(wild.renderCpuMs).toBe(SCENARIO_BOUNDS.renderCpuMs.min);
-		expect(boundedScenario({ ...DEFAULT_SCENARIO, pageViews: 0 }).pageViews).toBe(DEMAND_LADDER[0]);
-		expect(boundedScenario({ ...DEFAULT_SCENARIO, pageViews: 2.9e5 }).pageViews).toBe(3e5);
+		expect(boundedScenario({ ...DEFAULT_SCENARIO, pageViews: 1e12 }).pageViews).toBe(SCENARIO_BOUNDS.pageViews.max);
+		expect(boundedScenario({ ...DEFAULT_SCENARIO, pageViews: 2_500.4 }).pageViews).toBe(2_500);
 	});
 
 	it('stays finite at the largest bounded input', () => {
 		const largest = boundedScenario({
-			pageViews: DEMAND_LADDER.at(-1) ?? 0,
+			pageViews: SCENARIO_BOUNDS.pageViews.max,
 			documentKb: SCENARIO_BOUNDS.documentKb.max,
 			assetRequests: SCENARIO_BOUNDS.assetRequests.max,
 			assetKb: SCENARIO_BOUNDS.assetKb.max,

@@ -41,18 +41,15 @@ export interface ScenarioBound {
 
 /**
  * The most each input may be: a reader cannot ask the page for unbounded work or an absurd number.
- * Page views are bounded by `DEMAND_LADDER`, the steps of its control.
  */
-export const SCENARIO_BOUNDS: Record<Exclude<keyof DeliveryScenario, 'pageViews'>, ScenarioBound> = {
+export const SCENARIO_BOUNDS: Record<keyof DeliveryScenario, ScenarioBound> = {
+	pageViews: { min: 1_000, max: 1_000_000_000, step: 1_000 },
 	documentKb: { min: 1, max: 500, step: 1 },
 	assetRequests: { min: 0, max: 50, step: 1 },
 	assetKb: { min: 0, max: 2000, step: 10 },
 	cacheHitRatio: { min: 0, max: 1, step: 0.01 },
 	renderCpuMs: { min: 1, max: 1000, step: 1 },
 };
-
-/** Page views a month, one step of the demand control each: three per decade, a thousand to a billion. */
-export const DEMAND_LADDER: readonly number[] = [1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6, 1e7, 3e7, 1e8, 3e8, 1e9];
 
 /**
  * An illustrative documentation page: 25 KB of compressed HTML, five uncached assets of 300 KB in
@@ -74,17 +71,10 @@ function clamp(value: number, { min, max }: ScenarioBound): number {
 	return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
 }
 
-/** The scenario with every input inside its bound; page views snap to the nearest ladder step. */
+/** The scenario with every input inside its bound; a count of views or requests is whole. */
 export function boundedScenario(scenario: DeliveryScenario): DeliveryScenario {
-	const views = Number.isFinite(scenario.pageViews) ? scenario.pageViews : DEMAND_LADDER[0];
-	const pageViews = DEMAND_LADDER.reduce((best, step) =>
-		Math.abs(Math.log10(step) - Math.log10(Math.max(1, views))) <
-		Math.abs(Math.log10(best) - Math.log10(Math.max(1, views)))
-			? step
-			: best,
-	);
 	return {
-		pageViews,
+		pageViews: Math.round(clamp(scenario.pageViews, SCENARIO_BOUNDS.pageViews)),
 		documentKb: clamp(scenario.documentKb, SCENARIO_BOUNDS.documentKb),
 		assetRequests: Math.round(clamp(scenario.assetRequests, SCENARIO_BOUNDS.assetRequests)),
 		assetKb: clamp(scenario.assetKb, SCENARIO_BOUNDS.assetKb),

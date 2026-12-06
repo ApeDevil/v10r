@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import prices from '#lib/ced/prices.json' with { type: 'json' };
 import type { DocEntry } from '#lib/docs/types.ts';
 import { costDiscipline } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
@@ -35,5 +36,7 @@ export const load = () => {
 		discipline: costDiscipline(),
 		principle,
 		labRecords: labRecords.filter((record) => record !== undefined),
+		// The lab's dated price list travels in the file's data, not in its script.
+		prices,
 	};
 };

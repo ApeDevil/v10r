@@ -15,7 +15,6 @@ import { Badge, Body, Cell, Header, HeaderCell, Row, Table } from '#lib/componen
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
-import CostLab from './_components/CostLab.svelte';
 
 let { data } = $props();
 const discipline = $derived(data.discipline);
@@ -112,7 +111,13 @@ const TOOLS = [
 
 	<section id="lab" aria-labelledby="lab-heading">
 		<h2 id="lab-heading">{title('lab')}</h2>
-		<CostLab records={data.labRecords} contractsHref={disciplineDoc?.href ?? null} />
+		<!-- Loaded in the browser only: the lab's code and sliders stay out of the file and of the
+		     route table every page downloads. Without script, the engine runs on the command line. -->
+		{#await import('./_components/CostLab.svelte')}
+			<p class="note"><code>scripts/cost/workload-cost.ts</code> {m.ced_tool_workload()}</p>
+		{:then { default: CostLab }}
+			<CostLab locale={data.locale} prices={data.prices} records={data.labRecords} contractsHref={disciplineDoc?.href ?? null} />
+		{/await}
 	</section>
 
 	<section id="safety" aria-labelledby="safety-heading">
