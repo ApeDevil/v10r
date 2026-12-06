@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import type { AmplificationExampleId } from '#lib/ced/amplification.ts';
+import { AMPLIFICATION_BACKING, type AmplificationExampleId } from '#lib/ced/amplification.ts';
 import prices from '#lib/ced/prices.json' with { type: 'json' };
 import { CED_SECTIONS } from '#lib/ced/sections.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
@@ -25,20 +25,6 @@ const LAB_RECORD_IDS = [
 	'resource-consumption-contract',
 	'performance-budget-ratchet',
 ];
-
-/**
- * What bounds each amplification example in this repository: the principle's references that
- * describe the bound, and the resource-consumption contract that holds it, named by a word of its
- * "where" cell in the canonical page's contract table; null where no gate holds it, which the page
- * says. The build stops when a record is no longer a reference or a contract is no longer in the table.
- */
-const AMPLIFICATION_BACKING: Record<AmplificationExampleId, { records: string[]; contract: string | null }> = {
-	'fan-out': { records: ['query-budget'], contract: null },
-	'address-space': { records: ['bounded-address-space', 'static-delivery'], contract: 'CRAWLABLE_QUERY' },
-	retries: { records: ['resilience-policy'], contract: null },
-	'scale-out': { records: ['rate-limiting', 'static-delivery'], contract: 'RENDER_BUDGET' },
-	quota: { records: ['rate-limiting', 'hierarchical-cache'], contract: 'createLimiter' },
-};
 
 // A file like every public page: everything here is read at build time from the canonical
 // documentation, the pattern registry and the declared limits, and the page reads no query, cookie

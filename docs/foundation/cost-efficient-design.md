@@ -190,7 +190,10 @@ retries, scale-out of a per-instance limit, an exhausted quota), price both with
 and name the record and the contract above that hold the bound here, or say that no gate does. The
 page shows them beside the limits this repository declares, read from the code at build time: the
 examples enforce nothing, and the declared limits bound what the application asks for, not what a
-provider bills.
+provider bills. Architecture Engineering reads the same comparisons for its decisions
+(`src/lib/ced/decision-cost.ts`, "Cost at scale" on `/studio/architecture`): an alternative is matched
+to a delivery by where it runs and to an example by the records both name, or is said to be not
+compared.
 
 ## The patterns
 

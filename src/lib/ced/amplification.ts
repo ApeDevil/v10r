@@ -203,6 +203,24 @@ export const AMPLIFICATION_EXAMPLES: readonly AmplificationExample[] = [
 	},
 ];
 
+/**
+ * What bounds each example in this repository: the registry records that describe the bound, and the
+ * resource-consumption contract that holds it, named by a word of its "where" cell in the canonical
+ * page's contract table; null where no gate holds it. One table for every reader: `/ced` checks each
+ * record is still a reference of the principle and each contract still in the table, and Architecture
+ * Engineering matches a decision's alternatives to an example by these records (`decision-cost.ts`).
+ */
+export const AMPLIFICATION_BACKING: Record<
+	AmplificationExampleId,
+	{ records: readonly string[]; contract: string | null }
+> = {
+	'fan-out': { records: ['query-budget'], contract: null },
+	'address-space': { records: ['bounded-address-space', 'static-delivery'], contract: 'CRAWLABLE_QUERY' },
+	retries: { records: ['resilience-policy'], contract: null },
+	'scale-out': { records: ['rate-limiting', 'static-delivery'], contract: 'RENDER_BUDGET' },
+	quota: { records: ['rate-limiting', 'hierarchical-cache'], contract: 'createLimiter' },
+};
+
 /** Every input inside its bound; a value that is not a number counts as the input's default. */
 export function boundedValues(
 	example: AmplificationExample,
