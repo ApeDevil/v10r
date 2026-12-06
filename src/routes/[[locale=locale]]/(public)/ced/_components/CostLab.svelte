@@ -29,10 +29,12 @@ import { Body, Button, Cell, Header, HeaderCell, Input, Row, Table } from '#lib/
 import { formatNumber, formatPercent } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
-import * as m from '#lib/paraglide/messages.js';
+import type { CedCopy } from '../page-copy.ts';
 
 interface Props {
 	locale: string;
+	/** The lab's words, resolved in the build for this locale. */
+	copy: CedCopy['lab'];
 	/** `#lib/ced/prices.json`, read at build time: its date, sources and assumptions travel with it. */
 	prices: PriceList & typeof priceList;
 	/** The principle's references the lab stands on, read from the registry at build time. */
@@ -41,7 +43,7 @@ interface Props {
 	contractsHref: string | null;
 }
 
-let { locale, prices, records, contractsHref }: Props = $props();
+let { locale, copy, prices, records, contractsHref }: Props = $props();
 
 /** What the reader typed, per input; the engine bounds it (`boundedScenario`) before it counts. */
 const initial = () => ({
@@ -82,13 +84,13 @@ const views = $derived(formatNumber(scenario.pageViews, locale, { notation: 'com
 type Field = keyof DeliveryScenario;
 
 /** Each input with its bound; the hit ratio is typed as a percentage. */
-const INPUTS: { key: Field; label: () => string; min: number; max: number; step: number }[] = [
-	{ key: 'pageViews', label: m.ced_lab_demand, ...SCENARIO_BOUNDS.pageViews },
-	{ key: 'documentKb', label: m.ced_lab_document, ...SCENARIO_BOUNDS.documentKb },
-	{ key: 'assetRequests', label: m.ced_lab_assets, ...SCENARIO_BOUNDS.assetRequests },
-	{ key: 'assetKb', label: m.ced_lab_asset_kb, ...SCENARIO_BOUNDS.assetKb },
-	{ key: 'cacheHitRatio', label: m.ced_lab_cache, min: 0, max: 100, step: 1 },
-	{ key: 'renderCpuMs', label: m.ced_lab_cpu, ...SCENARIO_BOUNDS.renderCpuMs },
+const INPUTS: { key: Field; label: keyof CedCopy['lab']; min: number; max: number; step: number }[] = [
+	{ key: 'pageViews', label: 'demand', ...SCENARIO_BOUNDS.pageViews },
+	{ key: 'documentKb', label: 'document', ...SCENARIO_BOUNDS.documentKb },
+	{ key: 'assetRequests', label: 'assets', ...SCENARIO_BOUNDS.assetRequests },
+	{ key: 'assetKb', label: 'assetKb', ...SCENARIO_BOUNDS.assetKb },
+	{ key: 'cacheHitRatio', label: 'cache', min: 0, max: 100, step: 1 },
+	{ key: 'renderCpuMs', label: 'cpu', ...SCENARIO_BOUNDS.renderCpuMs },
 ];
 
 /** The value the engine counts, which is what was typed unless it was out of bounds. */
@@ -99,18 +101,18 @@ const shown = (key: Field): string =>
 			? formatPercent(scenario.cacheHitRatio, locale)
 			: formatNumber(scenario[key], locale);
 
-const DELIVERY_NAME: Record<Delivery, () => string> = {
-	static: m.ced_lab_delivery_static,
-	cached: m.ced_lab_delivery_cached,
-	dynamic: m.ced_lab_delivery_dynamic,
+const DELIVERY_NAME: Record<Delivery, keyof CedCopy['lab']> = {
+	static: 'deliveryStatic',
+	cached: 'deliveryCached',
+	dynamic: 'deliveryDynamic',
 };
 
-const UNIT_NAME: Record<keyof WorkloadResources, () => string> = {
-	invocations: m.ced_lab_unit_invocations,
-	activeCpuHours: m.ced_lab_unit_cpu,
-	cdnRequests: m.ced_lab_unit_requests,
-	dataTransferGb: m.ced_lab_unit_transfer,
-	originTransferGb: m.ced_lab_unit_origin,
+const UNIT_NAME: Record<keyof WorkloadResources, keyof CedCopy['lab']> = {
+	invocations: 'unitInvocations',
+	activeCpuHours: 'unitCpu',
+	cdnRequests: 'unitRequests',
+	dataTransferGb: 'unitTransfer',
+	originTransferGb: 'unitOrigin',
 };
 
 const quantity = (line: WorkloadCostLine) =>
@@ -123,7 +125,7 @@ const quantity = (line: WorkloadCostLine) =>
 
 const moneyOf = (value: number | null) =>
 	value === null
-		? m.ced_lab_no_price()
+		? copy.noPrice
 		: formatNumber(value, locale, {
 				style: 'currency',
 				currency: prices.currency,
@@ -136,20 +138,20 @@ const moneyOf = (value: number | null) =>
 		<Table>
 			<Header>
 				<Row>
-					<HeaderCell>{m.ced_lab_unit()}</HeaderCell>
-					{#each results as result (result.delivery)}<HeaderCell class="num">{DELIVERY_NAME[result.delivery]()}</HeaderCell>{/each}
+					<HeaderCell>{copy.unit}</HeaderCell>
+					{#each results as result (result.delivery)}<HeaderCell class="num">{copy[DELIVERY_NAME[result.delivery]]}</HeaderCell>{/each}
 				</Row>
 			</Header>
 			<Body>
 				{#each results[0].lines as line, i (line.unit)}
 					<Row>
-						<Cell>{UNIT_NAME[line.unit]()}</Cell>
+						<Cell>{copy[UNIT_NAME[line.unit]]}</Cell>
 						{#each results as result (result.delivery)}<Cell class="num">{cell(result.lines[i])}</Cell>{/each}
 					</Row>
 				{/each}
 				{#if priced}
 					<Row>
-						<Cell><strong>{m.ced_lab_total()}</strong></Cell>
+						<Cell><strong>{copy.total}</strong></Cell>
 						{#each results as result (result.delivery)}<Cell class="num"><strong>{moneyOf(result.total)}</strong></Cell>{/each}
 					</Row>
 				{/if}
@@ -158,14 +160,14 @@ const moneyOf = (value: number | null) =>
 	</div>
 {/snippet}
 
-<p>{m.ced_lab_intro()}</p>
+<p>{copy.intro}</p>
 
 <fieldset class="inputs">
-	<legend>{m.ced_lab_inputs()}</legend>
+	<legend>{copy.inputs}</legend>
 	{#each INPUTS as input (input.key)}
 		<div class="field">
 			<div class="field-head">
-				<label for="lab-{input.key}">{input.label()}</label>
+				<label for="lab-{input.key}">{copy[input.label]}</label>
 				<output for="lab-{input.key}">{shown(input.key)}</output>
 			</div>
 			<Input
@@ -179,39 +181,34 @@ const moneyOf = (value: number | null) =>
 		</div>
 	{/each}
 	<div class="actions">
-		<Button variant="outline" size="sm" onclick={() => (typed = initial())}>{m.ced_lab_reset()}</Button>
+		<Button variant="outline" size="sm" onclick={() => (typed = initial())}>{copy.reset}</Button>
 	</div>
 </fieldset>
 
-<h3>{m.ced_lab_resources({ views })}</h3>
+<h3>{copy.resources.replace('{views}', views)}</h3>
 {@render lineTable(quantity, false)}
-<p class="note">{m.ced_lab_zero_invocations()}</p>
+<p class="note">{copy.zeroInvocations}</p>
 
-<h3>{m.ced_lab_money()}</h3>
+<h3>{copy.money}</h3>
 <p>
-	{m.ced_lab_money_intro({
-		provider: prices.provider,
-		plan: prices.plan,
-		region: prices.region,
-		date: prices.checked,
-	})}
+	{copy.moneyIntro}
 </p>
 {@render lineTable((line) => moneyOf(line.cost), true)}
-<p class="note">{m.ced_lab_omitted()}</p>
+<p class="note">{copy.omitted}</p>
 <details>
-	<summary>{m.ced_lab_assumptions()}</summary>
+	<summary>{copy.assumptions}</summary>
 	<ul class="plain" lang="en">
 		{#each prices.assumptions as assumption (assumption)}<li>{assumption}</li>{/each}
 		{#each prices.sources as source (source)}<li><a href={source} rel="external noopener">{source}</a></li>{/each}
 	</ul>
 </details>
 
-<h3>{m.ced_lab_records()}</h3>
+<h3>{copy.records}</h3>
 <ul class="plain">
 	{#each records as record (record.id)}
 		<li><a href={localizeHref(anatomyHref(record.id))} lang="en">{record.title}</a> <span class="note" lang="en">{record.why}</span></li>
 	{/each}
-	{#if contractsHref}<li><a href={localizeHref(contractsHref)}>{m.ced_lab_contracts()}</a></li>{/if}
+	{#if contractsHref}<li><a href={localizeHref(contractsHref)}>{copy.contracts}</a></li>{/if}
 </ul>
 
 <style>

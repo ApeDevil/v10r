@@ -184,7 +184,13 @@ it applies no allowance, credit, tier or billing increment, so it compares desig
 predict a bill. `scripts/cost/workload-cost.ts` runs it on a measured walk of the built deployment;
 the Cost Engineering Lab on `/ced` runs it in the browser on an illustrative one
 (`src/lib/ced/delivery-scenario.ts`: a file, a cached render, a render per view), with no request
-to the server.
+to the server. Beside it, the **amplification examples** (`src/lib/ced/amplification.ts`) put a design
+that lets one ask grow next to one that bounds it (input-dependent work, a crawler's address space,
+retries, scale-out of a per-instance limit, an exhausted quota), price both with the same engine,
+and name the record and the contract above that hold the bound here, or say that no gate does. The
+page shows them beside the limits this repository declares, read from the code at build time: the
+examples enforce nothing, and the declared limits bound what the application asks for, not what a
+provider bills.
 
 ## The patterns
 
