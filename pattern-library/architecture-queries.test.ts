@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { AMPLIFICATION_EXAMPLES } from '../src/lib/ced/amplification.ts';
+import { deliveriesAtScale } from '../src/lib/ced/decision-cost.ts';
+import prices from '../src/lib/ced/prices.json' with { type: 'json' };
 import {
 	createArchitectureModel,
 	evolutionExample,
@@ -48,6 +51,47 @@ describe('architecture MCP tools', () => {
 		const changed = exploreArchitecture(registry, { example: 'lightweight-rest-api', profile: { duration: 'hours' } });
 		expect(changed.ok).toBe(true);
 		expect(changed.text).not.toBe(base.text);
+	});
+
+	it('include_cost compares the decisions with the Cost-Efficient Design engine, deterministically and bounded', () => {
+		const args = { example: 'lightweight-rest-api', include_cost: true };
+		const result = exploreArchitecture(registry, args);
+		expect(result.ok).toBe(true);
+		expect(exploreArchitecture(registry, args).text).toBe(result.text);
+		const cost = result.text.slice(result.text.indexOf('## Cost at scale'));
+		expect(cost.length).toBeGreaterThan(0);
+		// Matched as the Studio matches: the chosen server render is a dynamic delivery, and the device
+		// alternatives that would grow less are named with what ruled them out.
+		expect(cost).toContain('`compute-placement`, chosen `server-request`: dynamic delivery (growth constant)');
+		expect(cost).toContain('Grows less with demand: `browser-worker` — ruled out: ');
+		expect(cost).toContain('`deployment-shape`, chosen `modular-monolith`: not compared');
+		// Every amplification example, with the declared contract that holds it or the absence of one.
+		for (const example of AMPLIFICATION_EXAMPLES) expect(cost).toContain(`**${example.id}**`);
+		expect(cost).toContain('Held here by: `RENDER_BUDGET`');
+		expect(cost).toContain('Held here by: no gate');
+		// Priced by the one engine at the one dated list, not a second computation.
+		const dynamic = deliveriesAtScale(prices).find((entry) => entry.delivery === 'dynamic');
+		const cell = cost.match(/^\| dynamic \| constant \| [^|]+ \| \$([\d.]+) /m)?.[1];
+		expect(Number(cell)).toBeCloseTo(dynamic?.months[1].total ?? Number.NaN, 1);
+		expect(cost).toContain(`checked ${prices.checked}`);
+		// The kinds of fact are kept apart, and no figure claims to be a bill or a safety guarantee.
+		for (const kind of [
+			'Illustrative estimate',
+			'Dated provider price',
+			'Declared resource limit',
+			'External contractual cap',
+		])
+			expect(cost).toContain(kind);
+		expect(cost).toContain('Not a bill, a forecast or a cap.');
+		expect(cost).toContain('No figure here guarantees monetary safety.');
+		// Well under the 10k-token warning threshold every response stays below.
+		expect(result.text.length).toBeLessThan(24_000);
+	});
+
+	it('leaves cost out unless asked, and says how to ask', () => {
+		const result = exploreArchitecture(registry, { example: 'lightweight-rest-api' });
+		expect(result.text).not.toContain('## Cost at scale');
+		expect(result.text).toContain('include_cost');
 	});
 
 	it('include_model returns a model that check_architecture accepts', () => {

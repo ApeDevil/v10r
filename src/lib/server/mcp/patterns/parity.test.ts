@@ -78,6 +78,7 @@ describe('hosted ↔ stdio pattern-tool parity', () => {
 			['recommend_emulation_plan', { capabilities: ['jobs'], target_infra: ['mysql'] }],
 			['explore_architecture', { example: 'background-media-conversion', include_model: true }],
 			['explore_architecture', { profile: { workload: 'numeric-compute' } }],
+			['explore_architecture', { example: 'lightweight-rest-api', include_cost: true }],
 			['check_architecture', { model: { format: 1 } }],
 		] as const) {
 			const { stdio, hosted } = both(tool, args);
