@@ -37,9 +37,9 @@ import {
 import { compactToolResults, DEFAULT_BUDGET, runWithCompaction } from '#lib/server/ai/loop/compact.ts';
 import { answerOnLastStep } from '#lib/server/ai/policy/index.ts';
 import { estimateTurnTokens, fitsTokenMinute } from '#lib/server/ai/provider-limits.ts';
-import { admittedSteps, createStepAdmission } from '#lib/server/ai/step-admission.ts';
 import { incrProvider429 } from '#lib/server/ai/provider-usage.ts';
 import { isCooledDown, markCooldown } from '#lib/server/ai/providers.ts';
+import { admittedSteps, createStepAdmission } from '#lib/server/ai/step-admission.ts';
 import type { DeskToolScope } from '#lib/server/ai/tools/index.ts';
 import type { PanelContextEntry } from '#lib/server/ai/types.ts';
 import {

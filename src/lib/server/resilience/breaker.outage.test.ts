@@ -19,7 +19,12 @@ afterEach(() => resetBreakers());
 describe('breaker during a Redis outage', () => {
 	it('keeps working on the local mirror and logs each failing operation once', async () => {
 		const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const breaker = defineBreaker({ name: 'outage', openForSeconds: 60, failureThreshold: 1_000, failureWindowSeconds: 60 });
+		const breaker = defineBreaker({
+			name: 'outage',
+			openForSeconds: 60,
+			failureThreshold: 1_000,
+			failureWindowSeconds: 60,
+		});
 
 		for (let i = 0; i < 300; i++) {
 			expect(await breaker.isOpen('groq')).toBe(false);

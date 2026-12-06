@@ -50,6 +50,7 @@ import { createLimiter, isDocumentRequest, type Limiter } from '#lib/server/http
 import { dynamicRenderBudget } from '#lib/server/http/render-budget.hook.ts';
 import { startRequestTiming, toServerTimingHeader } from '#lib/server/http/request-timing.ts';
 import { apiError } from '#lib/server/http/response.ts';
+import { SESSION_COOKIE_PATTERN } from '#lib/server/http/static-delivery.ts';
 import { clearOwnerCookie, PAIRING_COOKIE, verifyOwnerCookie } from '#lib/server/pairing/cookie.ts';
 import { platform } from '#lib/server/platform/index.ts';
 import { isCrossSiteFormSubmission, isSameHost, needsCsrf } from '#lib/server/security/csrf.ts';
@@ -696,13 +697,17 @@ const authHandler: Handle = async ({ event, resolve }) => {
 	return svelteKitHandler({ event, resolve, auth, building });
 };
 
+/** A session cookie in the shape Better Auth signs (`SESSION_COOKIE_PATTERN`). */
+const SESSION_COOKIE = new RegExp(SESSION_COOKIE_PATTERN);
+
 /**
  * Session populate — reads session from cookie/headers into event.locals
  *    CRITICAL: svelteKitHandler does NOT populate event.locals (Issue #2188)
  */
 const sessionPopulate: Handle = async ({ event, resolve }) => {
 	const cookies = event.request.headers.get('cookie');
-	if (!cookies?.includes('better-auth.session_token')) {
+	// A cookie that is not in the shape Better Auth signs cannot verify: no session read for it.
+	if (!cookies || !SESSION_COOKIE.test(cookies)) {
 		event.locals.user = null;
 		event.locals.session = null;
 		event.locals.grants = [];

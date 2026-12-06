@@ -79,9 +79,12 @@ describe('staticDeliveryRoutes', () => {
 		expect(answer.headers.Location).toBe('/ru/docs/stack/redis');
 	});
 
+	/** A session cookie in the shape Better Auth signs: 32-character token, dot, encoded signature. */
+	const signed = `${'T0k3n'.repeat(6)}ab.${'s1G/n+'.repeat(7).replace(/\//g, '%2F').replace(/\+/g, '%2B')}x%3D`;
+
 	it.each([
-		['a session', 'theme=dark; better-auth.session_token=abc'],
-		['a secure-prefixed session', '__Secure-better-auth.session_token=abc'],
+		['a session', `theme=dark; better-auth.session_token=${signed}`],
+		['a secure-prefixed session', `__Secure-better-auth.session_token=${signed}`],
 		['a debug pairing', 'v10r_debug_owner=1'],
 		['a custom palette', 'v10r_style=%7B%22pid%22%3A%22CP_ab12%22%7D'],
 	])('sends a visitor with %s to the function of the route', (_, cookie) => {
@@ -90,6 +93,13 @@ describe('staticDeliveryRoutes', () => {
 			target: `${PUBLIC_ROUTE_PREFIX}/docs/stack/[slug]`,
 		});
 		expect(request('/ontology/toasts/__data.json', { cookie }).answeredBy).toBe('function');
+	});
+
+	it.each([
+		['an unsigned value', 'better-auth.session_token=abc'],
+		['a truncated signature', `better-auth.session_token=${'a'.repeat(32)}.short%3D`],
+	])('serves the file to a session cookie with %s, which cannot verify', (_, cookie) => {
+		expect(request('/docs/stack/redis', { cookie }).answeredBy).toBe('file');
 	});
 
 	it('keeps a visitor with only device cookies on the file', () => {

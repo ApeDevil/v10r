@@ -106,7 +106,12 @@ const tools = {
 
 /** One turn as the orchestrator runs it: admitted steps, settled in `onStepEnd`. */
 async function runTurn(budgetId: string, m: MockLanguageModelV4) {
-	const admission = createStepAdmission({ budgetId, instructions: 'Be brief.', toolCount: 1, maxOutputTokens: MAX_OUTPUT });
+	const admission = createStepAdmission({
+		budgetId,
+		instructions: 'Be brief.',
+		toolCount: 1,
+		maxOutputTokens: MAX_OUTPUT,
+	});
 	const result = streamText({
 		model: m,
 		prompt: 'find it',

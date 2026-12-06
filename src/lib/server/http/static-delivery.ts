@@ -149,9 +149,21 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 };
 
 /**
- * What in a request's `Cookie` header makes the visitor's shell personal, as a regular expression
- * source: a session (under either name Better Auth gives its cookie), the owner's debug pairing,
- * and a custom palette, whose colours only the server can resolve. A request for a public page
- * that carries one of them is rendered, whatever the page.
+ * A session cookie in the only shape Better Auth writes, as a regular expression source: a
+ * 32-character token, a dot and its 44-character HMAC signature, URL-encoded (`=` as `%3D`, `+`
+ * and `/` as `%2B` and `%2F`). Matched under either name Better Auth gives the cookie. A value of
+ * any other shape cannot verify, so it is not worth a function run: the routing table serves such
+ * a request the page's file, and the hook skips the session read. A forgery of the right shape
+ * still costs one run, and one signature check, before it reads as anonymous.
+ * `session-cookie-shape.test.ts` holds it against cookies Better Auth's own signer writes.
  */
-export const VISITOR_COOKIE_PATTERN = 'better-auth\\.session_token=|v10r_debug_owner=|v10r_style=[^;]*CP_';
+export const SESSION_COOKIE_PATTERN =
+	'better-auth\\.session_token=[A-Za-z0-9]{32}\\.(?:[A-Za-z0-9]|%2[BbFf]|[+/]){43}(?:%3[Dd]|=)';
+
+/**
+ * What in a request's `Cookie` header makes the visitor's shell personal, as a regular expression
+ * source: a session cookie of the shape above, the owner's debug pairing, and a custom palette,
+ * whose colours only the server can resolve. A request for a public page that carries one of them
+ * is rendered, whatever the page.
+ */
+export const VISITOR_COOKIE_PATTERN = `${SESSION_COOKIE_PATTERN}|v10r_debug_owner=|v10r_style=[^;]*CP_`;
