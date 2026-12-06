@@ -87,7 +87,6 @@ export async function extractImageMetadata(
 	storageKey: string,
 	registry: ProviderRegistry,
 ): Promise<ExtractResult> {
-
 	const provider = getVisionProvider(registry, userId);
 	const model = provider?.getInstance() ?? null;
 	if (!provider || !model) {

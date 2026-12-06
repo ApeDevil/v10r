@@ -119,7 +119,6 @@ const visionJsonSchema = jsonSchema<ImageKitVision>({
 });
 
 export async function runVision(userId: string, bytes: Uint8Array): Promise<VisionResponse> {
-
 	// An unreadable settings table reads as "no provider" here: the showcase's failure
 	// envelope is the honest surface for it, and nothing else in the run depends on it.
 	let registry: ProviderRegistry | null = null;
