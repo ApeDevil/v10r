@@ -37,6 +37,13 @@ export interface CostGrowth {
 	defect: boolean;
 }
 
+/** One row of the canonical page's contract table: a cost claim declared next to the code, and its gate. */
+export interface CostContract {
+	declared: string;
+	where: string;
+	heldBy: string;
+}
+
 export interface CostDiscipline {
 	credo: string;
 	/** The cost of an operation, as the canonical page writes it. */
@@ -44,6 +51,8 @@ export interface CostDiscipline {
 	/** The growth classes, from no run-time work to amplified on failure. */
 	growth: CostGrowth[];
 	steps: CostStep[];
+	/** The resource-consumption contracts this repository declares, in the page's order. */
+	contracts: CostContract[];
 }
 
 const QUESTION_COUNT = 7;
@@ -85,20 +94,24 @@ function modelOf(markdown: string): string {
 
 const COUNT_WORDS: Readonly<Record<string, number>> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
+/** The rows of the first table in `body` that starts with `header`, as plain cells. */
+function tableRows(body: string, header: string): string[][] {
+	const start = body.indexOf(header);
+	if (start < 0) return [];
+	const lines = body.slice(start).split('\n');
+	const end = lines.findIndex((line) => !line.startsWith('|'));
+	return lines.slice(2, end < 0 ? undefined : end).map((line) =>
+		line
+			.slice(1, -1)
+			.split('|')
+			.map((cell) => plain(cell)),
+	);
+}
+
 /** The growth table under the model; the closing "The last N are defects" marks its last N rows. */
 function growthOf(markdown: string): CostGrowth[] {
 	const body = section(markdown, 'The model');
-	const table = body.slice(body.indexOf('| Growth |'));
-	const rows = table
-		.split('\n')
-		.filter((line) => line.startsWith('|'))
-		.slice(2)
-		.map((line) =>
-			line
-				.slice(1, -1)
-				.split('|')
-				.map((cell) => plain(cell)),
-		);
+	const rows = tableRows(body, '| Growth |');
 	const defects = COUNT_WORDS[body.match(/The last (\w+) are defects/)?.[1] ?? ''] ?? 0;
 	return rows.map(([growth = '', meaning = '', example = ''], index) => ({
 		growth,
@@ -106,6 +119,13 @@ function growthOf(markdown: string): CostGrowth[] {
 		example,
 		defect: index >= rows.length - defects,
 	}));
+}
+
+function contractsOf(markdown: string): CostContract[] {
+	return tableRows(
+		section(markdown, 'A resource-consumption contract is a declaration with a gate'),
+		'| What is declared |',
+	).map(([declared = '', where = '', heldBy = '']) => ({ declared, where, heldBy }));
 }
 
 function questionsOf(markdown: string): CostQuestion[] {
@@ -136,10 +156,13 @@ export function readCostDiscipline(markdown: string): CostDiscipline {
 	const model = modelOf(markdown);
 	const questions = questionsOf(markdown);
 	const growth = growthOf(markdown);
+	const contracts = contractsOf(markdown);
 	if (!credo) throw new Error(`${COST_DISCIPLINE_SOURCE}: the credo is missing`);
 	if (!model) throw new Error(`${COST_DISCIPLINE_SOURCE}: the cost model is missing`);
 	if (growth.length === 0 || growth.some((row) => !row.growth || !row.meaning) || !growth.some((row) => row.defect))
 		throw new Error(`${COST_DISCIPLINE_SOURCE}: the growth classes no longer read`);
+	if (contracts.length === 0 || contracts.some((row) => !row.declared || !row.where || !row.heldBy))
+		throw new Error(`${COST_DISCIPLINE_SOURCE}: the resource-consumption contracts no longer read`);
 	if (questions.length !== QUESTION_COUNT || questions.some((question, index) => question.position !== index + 1))
 		throw new Error(`${COST_DISCIPLINE_SOURCE}: expected the questions 1–${QUESTION_COUNT} in order`);
 
@@ -151,7 +174,7 @@ export function readCostDiscipline(markdown: string): CostDiscipline {
 	if (steps.some((step) => step.questions.length === 0) || grouped.join() !== questions.map((q) => q.position).join())
 		throw new Error(`${COST_DISCIPLINE_SOURCE}: the credo's steps no longer cover the seven questions once, in order`);
 
-	return { credo, model, growth, steps };
+	return { credo, model, growth, steps, contracts };
 }
 
 /** The discipline as the canonical page states it now. */

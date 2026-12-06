@@ -25,6 +25,14 @@ describe('readCostDiscipline', () => {
 		}
 		expect(discipline.growth[0]).toMatchObject({ growth: '0', defect: false });
 		expect(discipline.growth.filter((row) => row.defect)).toHaveLength(3);
+		const crawlable = discipline.contracts.find((row) => row.where.includes('CRAWLABLE_QUERY'));
+		expect(crawlable?.heldBy).toContain('crawlable-address.gate.test.ts');
+		expect(discipline.contracts.length).toBeGreaterThan(5);
+	});
+
+	it('refuses a page whose contract table no longer reads', () => {
+		const empty = canonical.replace('| What is declared |', '| Declared |');
+		expect(() => readCostDiscipline(empty)).toThrow(/contracts/);
 	});
 
 	it('refuses a page that no longer has seven questions', () => {

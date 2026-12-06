@@ -8,7 +8,7 @@
  * The canonical text is English; it carries `lang="en"` inside a page whose chrome is localized.
  */
 
-import { CED_SECTIONS, type CedSectionId } from '#lib/ced/sections.ts';
+import type { CedSectionId } from '#lib/ced/sections.ts';
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/index.ts';
@@ -17,52 +17,57 @@ import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
+/** The page's words, resolved in the build for this locale (`page-copy.ts`), not carried in its script. */
+const copy = $derived(data.copy.page);
 const discipline = $derived(data.discipline);
 const principle = $derived(data.principle);
 const safetyDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-safety.md')));
 const disciplineDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md')));
 
-const title = (id: CedSectionId): string => CED_SECTIONS.find((section) => section.id === id)?.title() ?? id;
+const title = (id: CedSectionId): string => data.sections.find((section) => section.id === id)?.title ?? id;
 
 /** Scripts that measure the built deployment locally; each is described in the canonical page. */
-const TOOLS = [
-	{ path: 'scripts/perf/serve-build-output.ts', describe: m.ced_tool_serve },
-	{ path: 'scripts/perf/crawl-cost.ts', describe: m.ced_tool_crawl },
-	{ path: 'scripts/cost/workload-cost.ts', describe: m.ced_tool_workload },
-];
+const tools = $derived([
+	{ path: 'scripts/perf/serve-build-output.ts', describe: copy.toolServe },
+	{ path: 'scripts/perf/crawl-cost.ts', describe: copy.toolCrawl },
+	{ path: 'scripts/cost/workload-cost.ts', describe: copy.toolWorkload },
+]);
+
+/** The page's lazily loaded parts share one chunk; without script, the static text stays. */
+const parts = () => import('./_components/interactive.ts');
 </script>
 
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
-		title={m.ced_title()}
-		description={m.ced_description()}
-		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.ced_title() }]}
+		title={copy.title}
+		description={copy.description}
+		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
 	/>
 
 	<blockquote class="credo" lang="en">
-		<span class="label">{m.ced_credo_label()}</span>
+		<span class="label">{copy.credoLabel}</span>
 		{discipline.credo}
 	</blockquote>
 
-	<nav class="contents" aria-label={m.ced_contents_aria()}>
+	<nav class="contents" aria-label={copy.contentsAria}>
 		<ol>
-			{#each CED_SECTIONS as section (section.id)}
-				<li><a href="#{section.id}">{section.title()}</a></li>
+			{#each data.sections as section (section.id)}
+				<li><a href="#{section.id}">{section.title}</a></li>
 			{/each}
 		</ol>
 	</nav>
 
 	<section id="purpose" aria-labelledby="purpose-heading">
 		<h2 id="purpose-heading">{title('purpose')}</h2>
-		<p>{m.ced_purpose_atlas()}</p>
-		<p>{m.ced_purpose_one_ontology()}</p>
-		<p>{m.ced_purpose_always_on()}</p>
-		<p><a href={localizeHref(anatomyHref(principle.id))}>{m.ced_open_principle()}</a></p>
+		<p>{copy.purposeAtlas}</p>
+		<p>{copy.purposeOneOntology}</p>
+		<p>{copy.purposeAlwaysOn}</p>
+		<p><a href={localizeHref(anatomyHref(principle.id))}>{copy.openPrinciple}</a></p>
 	</section>
 
 	<section id="discipline" aria-labelledby="discipline-heading">
 		<h2 id="discipline-heading">{title('discipline')}</h2>
-		<p>{m.ced_discipline_intro()}</p>
+		<p>{copy.disciplineIntro}</p>
 		<div class="steps" lang="en">
 			{#each discipline.steps as step (step.step)}
 				<div class="step">
@@ -84,13 +89,13 @@ const TOOLS = [
 	<section id="complexity" aria-labelledby="complexity-heading">
 		<h2 id="complexity-heading">{title('complexity')}</h2>
 		<p class="model" lang="en"><code>{discipline.model}</code></p>
-		<p>{m.ced_complexity_intro()}</p>
+		<p>{copy.complexityIntro}</p>
 		<Table>
 			<Header>
 				<Row>
-					<HeaderCell>{m.ced_complexity_growth()}</HeaderCell>
-					<HeaderCell>{m.ced_complexity_meaning()}</HeaderCell>
-					<HeaderCell>{m.ced_complexity_example()}</HeaderCell>
+					<HeaderCell>{copy.complexityGrowth}</HeaderCell>
+					<HeaderCell>{copy.complexityMeaning}</HeaderCell>
+					<HeaderCell>{copy.complexityExample}</HeaderCell>
 				</Row>
 			</Header>
 			<Body>
@@ -98,7 +103,7 @@ const TOOLS = [
 					<Row>
 						<Cell>
 							<span lang="en">{row.growth}</span>
-							{#if row.defect}<Badge variant="warning">{m.ced_complexity_defect()}</Badge>{/if}
+							{#if row.defect}<Badge variant="warning">{copy.complexityDefect}</Badge>{/if}
 						</Cell>
 						<Cell><span lang="en">{row.meaning}</span></Cell>
 						<Cell><span lang="en">{row.example}</span></Cell>
@@ -106,37 +111,87 @@ const TOOLS = [
 				{/each}
 			</Body>
 		</Table>
-		<p class="note">{m.ced_complexity_note()}</p>
+		<p class="note">{copy.complexityNote}</p>
 	</section>
 
 	<section id="lab" aria-labelledby="lab-heading">
 		<h2 id="lab-heading">{title('lab')}</h2>
 		<!-- Loaded in the browser only: the lab's code and sliders stay out of the file and of the
 		     route table every page downloads. Without script, the engine runs on the command line. -->
-		{#await import('./_components/CostLab.svelte')}
-			<p class="note"><code>scripts/cost/workload-cost.ts</code> {m.ced_tool_workload()}</p>
-		{:then { default: CostLab }}
-			<CostLab locale={data.locale} prices={data.prices} records={data.labRecords} contractsHref={disciplineDoc?.href ?? null} />
+		{#await parts()}
+			<p class="note"><code>scripts/cost/workload-cost.ts</code> {copy.toolWorkload}</p>
+		{:then { CostLab }}
+			<CostLab
+				locale={data.locale}
+				copy={data.copy.lab}
+				prices={data.prices}
+				records={data.labRecords}
+				contractsHref={disciplineDoc?.href ?? null}
+			/>
 		{/await}
+	</section>
+
+	<section id="amplification" aria-labelledby="amplification-heading">
+		<h2 id="amplification-heading">{title('amplification')}</h2>
+		<p>{data.copy.amplification.intro}</p>
+		{#await parts() then { AmplificationExamples }}
+			<AmplificationExamples
+				locale={data.locale}
+				copy={data.copy}
+				prices={data.prices}
+				examples={data.amplification}
+				growth={discipline.growth}
+				instanceLimit={data.instanceLimit}
+			/>
+		{/await}
+	</section>
+
+	<section id="limits" aria-labelledby="limits-heading">
+		<h2 id="limits-heading">{title('limits')}</h2>
+		<p>{data.copy.limits.intro}</p>
+		<div class="scroll">
+			<Table>
+				<Header>
+					<Row>
+						<HeaderCell>{data.copy.limits.limit}</HeaderCell>
+						<HeaderCell>{data.copy.limits.value}</HeaderCell>
+						<HeaderCell>{data.copy.limits.counted}</HeaderCell>
+						<HeaderCell>{data.copy.limits.where}</HeaderCell>
+					</Row>
+				</Header>
+				<Body>
+					{#each data.limits as limit (limit.where)}
+						<Row>
+							<Cell>{limit.name}</Cell>
+							<Cell class="num">{limit.value}</Cell>
+							<Cell>{limit.counted}</Cell>
+							<Cell><code>{limit.where}</code></Cell>
+						</Row>
+					{/each}
+				</Body>
+			</Table>
+		</div>
+		<p>{data.copy.limits.degrade}</p>
+		<p>{data.copy.limits.cap}</p>
 	</section>
 
 	<section id="safety" aria-labelledby="safety-heading">
 		<h2 id="safety-heading">{title('safety')}</h2>
-		<p>{m.ced_safety_body()}</p>
-		<p>{m.ced_safety_no_guarantee()}</p>
+		<p>{copy.safetyBody}</p>
+		<p>{copy.safetyNoGuarantee}</p>
 		{#if safetyDoc?.href}
-			<p><a href={localizeHref(safetyDoc.href)}>{m.ced_safety_link()}</a></p>
+			<p><a href={localizeHref(safetyDoc.href)}>{copy.safetyLink}</a></p>
 		{/if}
 	</section>
 
 	<section id="patterns" aria-labelledby="patterns-heading">
 		<h2 id="patterns-heading">{title('patterns')}</h2>
-		<p>{m.ced_patterns_intro()}</p>
+		<p>{copy.patternsIntro}</p>
 		<ul class="records">
 			{#each principle.references as record (record.id)}
 				<li>
 					<a href={localizeHref(anatomyHref(record.id))} lang="en">{record.title}</a>
-					<span class="meta">{record.kind} · {m.ced_patterns_maturity()} {record.maturity}</span>
+					<span class="meta">{record.kind} · {copy.patternsMaturity} {record.maturity}</span>
 					<p lang="en">{record.why}</p>
 				</li>
 			{/each}
@@ -145,7 +200,7 @@ const TOOLS = [
 
 	<section id="guidance" aria-labelledby="guidance-heading">
 		<h2 id="guidance-heading">{title('guidance')}</h2>
-		<h3>{m.ced_guidance_docs()}</h3>
+		<h3>{copy.guidanceDocs}</h3>
 		<ul class="docs">
 			{#each principle.docs as doc (doc.path)}
 				<li>
@@ -154,11 +209,11 @@ const TOOLS = [
 				</li>
 			{/each}
 		</ul>
-		<h3>{m.ced_guidance_measure()}</h3>
-		<p>{m.ced_guidance_measure_intro()}</p>
+		<h3>{copy.guidanceMeasure}</h3>
+		<p>{copy.guidanceMeasureIntro}</p>
 		<ul class="docs">
-			{#each TOOLS as tool (tool.path)}
-				<li><code>{tool.path}</code> <span class="meta">{tool.describe()}</span></li>
+			{#each tools as tool (tool.path)}
+				<li><code>{tool.path}</code> <span class="meta">{tool.describe}</span></li>
 			{/each}
 		</ul>
 	</section>
@@ -174,11 +229,15 @@ const TOOLS = [
 	}
 
 	#complexity,
-	#lab {
+	#lab,
+	#amplification,
+	#limits {
 		max-width: 100%;
 	}
 
-	#complexity > p {
+	#complexity > p,
+	#amplification > p,
+	#limits > p {
 		max-width: 72ch;
 	}
 
@@ -278,5 +337,15 @@ const TOOLS = [
 
 	code {
 		overflow-wrap: anywhere;
+	}
+
+	.scroll {
+		overflow-x: auto;
+	}
+
+	.scroll :global(.num) {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 </style>
