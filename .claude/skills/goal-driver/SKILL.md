@@ -32,7 +32,7 @@ A large goal can be split into piece issues under a program issue.
 1. Read the issue, its labels and every comment. If it names a program, read the program issue too.
 2. If the issue has `in-progress`, or has neither `go` nor `resume`, stop. Do not comment or change anything.
 3. If its `Depends on:` line names an issue that is still open, do not start. Remove `go` or `resume`, add `queued`, comment `Claude: Queued. Waiting for #<numbers>.`, and stop.
-4. Remove `go` or `resume`, and remove `blocked` if present. Add `in-progress`.
+4. Remove `go` or `resume`, and remove `blocked` and `needs-human` if present. Add `in-progress`.
 5. Comment: `Claude: Acknowledged. Plan: <one line>.`
 
 On `resume`, you are usually a new thread without the earlier thread's context. Start from the newest `Claude: Handoff.` comment on the issue (see Handoff note), then the rest of the issue history, the linked pull request and its branch. Do not redo what the handoff lists as done or retry what it lists as failed, unless the comments since then give a reason. Continue on the same branch and pull request. Never open a second pull request for the same issue.
