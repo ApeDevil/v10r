@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
-import { ATLAS_PERSPECTIVE_COOKIE, isStagePerspective } from '#lib/ontology/atlas-layout.ts';
+import { ATLAS_PERSPECTIVE_COOKIE, ATLAS_PERSPECTIVES, isStagePerspective } from '#lib/ontology/atlas-layout.ts';
 import { admitRender, RENDER_REFUSED } from '#lib/server/http/render-budget.ts';
 import { requestQuery } from '#lib/server/http/request-query.ts';
 import { atlasView } from '#lib/server/patterns/atlas/atlas-view.ts';
@@ -9,6 +9,16 @@ import { atlasView } from '#lib/server/patterns/atlas/atlas-view.ts';
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
 export const load = async ({ url, cookies, request, locals }) => {
+	// A perspective the Atlas does not have is no address of its own: every made-up value would be
+	// one more render of the default stage. It goes to the address without it before any render
+	// is admitted.
+	const asked = requestQuery(url).get('perspective');
+	if (asked !== null && !(ATLAS_PERSPECTIVES as readonly string[]).includes(asked)) {
+		const known = new URLSearchParams(url.searchParams);
+		known.delete('perspective');
+		redirect(308, known.size > 0 ? `${url.pathname}?${known}` : url.pathname);
+	}
+
 	const admission = await admitRender(url, Boolean(locals.user));
 	if (admission === 'file') redirect(307, url.pathname);
 	if (admission === 'refuse') error(503, RENDER_REFUSED);

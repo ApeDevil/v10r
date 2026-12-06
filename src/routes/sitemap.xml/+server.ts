@@ -1,6 +1,7 @@
 import { PACKAGE_PATHS, publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { REDIRECT_HREFS } from '#lib/server/search/adapters/_redirects.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
@@ -10,6 +11,9 @@ import { workflowHref, workflows } from '#lib/workflows/catalog.ts';
 import type { RequestHandler } from './$types';
 
 const PROD_ORIGIN = 'https://www.v10r.dev';
+
+/** How long the CDN keeps a sitemap written without the blog posts: short, so they return soon. */
+const POSTS_UNAVAILABLE_S_MAXAGE = 300;
 
 /** Non-showcase static public pages. */
 const BASE_PATHS = [
@@ -166,15 +170,23 @@ export const GET: RequestHandler = async ({ url }) => {
 	// Prefer stable production origin; fall back to request origin in local dev
 	const origin = url.origin === 'http://localhost:5173' || url.origin.includes('localhost') ? PROD_ORIGIN : url.origin;
 
-	// Fetch published posts for dynamic blog entries
-	const posts = await listPublishedPostsForFeed(500);
+	// Fetch published posts for dynamic blog entries. Without the database the sitemap still holds
+	// every other page, cached for a short while: a 500 is not cached, so each crawler fetch during
+	// an outage would otherwise be a function run, a failed query and a log line.
+	const posts = await listPublishedPostsForFeed(500).catch((error: unknown) => {
+		logRepeatedFailure(
+			'sitemap:posts',
+			() => `[sitemap] blog posts unavailable, served without them: ${describeFailure(error)}`,
+		);
+		return null;
+	});
 
 	// Static pages have no verifiable per-page modification date — omit <lastmod>
 	// rather than emit a volatile build/crawl date that poisons Google's trust.
 	const staticBlocks = STATIC_PATHS.map((path) => pageBlocks(origin, path, null)).join('\n');
 
 	// Blog post blocks
-	const postBlocks = posts
+	const postBlocks = (posts ?? [])
 		.map((p) => {
 			const lastmod = toDateStr(p.publishedAt);
 			return pageBlocks(origin, `/blog/${p.slug}`, lastmod);
@@ -191,7 +203,7 @@ ${postBlocks}
 	return new Response(xml.trim(), {
 		headers: {
 			'Content-Type': 'application/xml',
-			'Cache-Control': 'max-age=0, s-maxage=3600',
+			'Cache-Control': `max-age=0, s-maxage=${posts ? 3600 : POSTS_UNAVAILABLE_S_MAXAGE}`,
 		},
 	});
 };
