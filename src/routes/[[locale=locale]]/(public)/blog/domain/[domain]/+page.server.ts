@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { getDomainBySlug, listPosts } from '#lib/server/blog/index.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import type { PageServerLoad } from './$types';
 
 const PAGE_SIZE = 12;
 
 export const load: PageServerLoad = async ({ params, url }) => {
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 
 	// The domain lookup (for the 404 + display name) and the post list both key off
 	// params.domain independently — fetch them in parallel.

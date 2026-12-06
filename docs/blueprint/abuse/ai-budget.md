@@ -36,66 +36,50 @@ The `{YYYY-MM-DD}` segment is derived from `new Date().toISOString().slice(0, 10
 
 ## API (`#lib/server/ai/budget.ts`)
 
-### `checkUserBudget(userId)`
-
-Call at request entry — before any expensive model invocation:
-
-```typescript
-import { checkUserBudget } from '#lib/server/ai/budget.ts';
-
-const budget = await checkUserBudget(userId);
-if (!budget.allowed) return decisionResponse(budget);
-```
-
-Returns a `Decision`. On denial, `retryAfterMs` is set to milliseconds until UTC midnight so the client can show an accurate reset time.
-
-**Redis-unavailable behavior:**
-
-Every charge is also counted in process memory. When Redis is unconfigured, out of quota or unreachable, the gate reads that local count (any environment). It is per instance, so a user spread across instances can overshoot the cap, but the cap still binds and chat keeps working. Refusing every AI request because the free Upstash quota ran out would protect the bill by deleting the feature.
-
-### `chargeTokens(userId, tokens)`
-
-Call once the model is done, while the response is still open (the chatbot's post-text stage runs it alongside the message backfill, before `finish`):
-
-```typescript
-import { chargeTokens } from '#lib/server/ai/budget.ts';
-
-// After the model's total usage is known, before the stream closes:
-await chargeTokens(userId, usage.totalTokens);
-```
-
-One pipelined Redis round trip: `INCRBY` + `EXPIRE` (the TTL retires the key with its day). It sits on the answer path between the last token and `finish`, so it is one hop, not two.
-
----
-
 ### `reserveTokens(budgetId, estimate, { optional })`
 
-For a call whose size is known before it runs: an embedding (its text), a capped generation
-(its prompt plus `maxOutputTokens`, via `reserveGeneration`), an image (a fixed estimate). One
-pipelined round trip charges the estimate to the account and the site; if either total is now
-past its cap the charge is taken back and the call is refused. Parallel reservations see each
-other's charges, so they cannot overshoot. The returned reservation's `settle(actual)` moves
-the charge to the provider's reported usage; unknown usage keeps the estimate, and so does a
-call that failed (conservative: a failed call may still have been billed).
+The one way a metered call is admitted: reserve, then settle. One pipelined round trip charges
+the estimate to the account and the site; if either total is now past its cap the charge is
+taken back and the call is refused. Parallel reservations see each other's charges, so they
+cannot overshoot. The returned reservation's `settle(actual)` moves the charge to the provider's
+reported usage; unknown usage keeps the estimate, and so does a call that failed (conservative:
+a failed call may still have been billed).
 
-`optional: true` marks work the feature can do without (a showcase embedding, an ingest's
-context sentences or entity graph). When a configured Redis cannot be reached, optional work is
-refused rather than admitted on one instance's count; required work (a chat turn's grounding,
-an ingest's embeddings) is admitted on the local count, as chat is.
+Estimates: an embedding is its text; a capped generation is its prompt plus `maxOutputTokens`
+(`reserveGeneration`); image analysis is its prompts, `IMAGE_INPUT_TOKEN_ESTIMATE` for the
+picture and its output cap.
+
+### Chat: step admission (`#lib/server/ai/step-admission.ts`)
+
+A chat turn's size is known only when its loop ends, so each **step** is reserved instead:
+`admittedSteps(createStepAdmission(...))` is the turn's `prepareStep`, which the SDK runs right
+before every model call. It reserves the step's prompt as it is about to leave (instructions,
+messages so far, a fixed allowance per mounted tool) plus `MAX_TOKENS`, and the turn's
+`onStepEnd` settles it to that step's reported usage. A refused step throws `AiError('budget')`
+before the call: no provider request, no provider rotation, no cooldown, and the client shows
+the budget message (`ai_chat_error_budget`). A step that never ends (provider failure, timeout,
+a client that left) keeps its reservation; a fallback provider's attempt reserves its own steps.
+
+### `checkUserBudget(userId)`
+
+The AI door's cheap early refusal (`guardAiRequest`): one MGET, refused once today's spend is
+at either cap. It admits nothing; the reservations above do.
+
+### Without Redis
+
+Every charge is also counted in process memory.
+
+- Redis **not configured** (local development): the local count is the gate.
+- A configured Redis **cannot be reached**: **optional** work (showcases, image analysis, ingest
+  enrichments) is refused, because a per-instance count multiplies its budget by the number of
+  instances. **Required** work (chat steps, a turn's grounding embedding, an ingest's
+  embeddings) is admitted on the local count up to `OUTAGE_INSTANCE_TOKEN_CAP` per instance per
+  day. During an outage the site's AI spend is bounded by that allowance times the running
+  instances, not by the site cap.
 
 Retries stay inside one reservation and are bounded: embeddings pass `maxRetries: 0` to the SDK
-under the retrieval wrapper (2 attempts for a query, 6 for an ingest batch); generations pass
-`maxRetries: 1` or `0`.
-
----
-
-## Check-Then-Charge Caveat
-
-Chat cannot be reserved up front: its size is known only when the loop ends. The gate and charge
-are not atomic, so a burst of N parallel requests can each pass `checkUserBudget` before any
-has called `chargeTokens`, and the daily total can overshoot by up to `N × MAX_TOKENS` per step
-before the cap engages. The per-account rate limit bounds N. Image analysis (`imagemeta`, the
-image-kit vision call) uses the same pattern, with one call per request.
+under the retrieval wrapper (2 attempts for a query, 6 for an ingest batch); image analysis and
+chat pass `maxRetries: 0`; the ingest generations pass `maxRetries: 1` or `0`.
 
 ---
 
@@ -113,16 +97,20 @@ added. In summary:
 
 - **Reserved before the call:** retrieval query and batch embeddings (`retrieval/embed.ts`, paid
   by the person asking, not the corpus owner), ingest context sentences and entity extraction,
-  image-kit caption, image and corpus embeddings, the request-cycle AI showcase (signed-in
-  account or the shared anonymous budget).
-- **Checked, then charged:** chat and desk turns, image analysis.
+  image-kit caption, image and corpus embeddings, image analysis (`imagemeta`, the image-kit
+  vision call), the request-cycle AI showcase (signed-in account or the shared anonymous budget).
+- **Admitted step by step:** chat and desk turns (`chat-orchestrator.ts`, every `streamText`
+  call with an `admittedSteps` `prepareStep`).
 - **Exempt, with reasons:** the administrator's connection test; the PIM recipe proposal,
   which no route calls.
 
-- **Shared AI entry guard** (`src/lib/server/ai/guard.ts`, `guardAiRequest`): `checkUserBudget` runs in the auth → `aiConfigured` → (rate-limit ∥ budget) preamble shared by the AI routes (`/api/ai/chatbot`, `/api/ai/deskbot`, `/api/ai/images/[id]/analyze`), before the AI work starts. The limiter and the budget are read concurrently; when both deny, the rate-limit response answers. On a budget denial alone, returns `decisionResponse(budget)` (429).
-- **Chat orchestrator** (`#lib/server/ai/chat-orchestrator.ts`): `chargeTokens(userId, inputTokens + outputTokens)` in the chatbot's post-text stage (`afterText`, together with the message backfill and the token-total refresh, all awaited before `finish`) and in the deskbot/fallback `onFinish`.
+The entry guard (`src/lib/server/ai/guard.ts`, `guardAiRequest`) reads the limiter and
+`checkUserBudget` together for `/api/ai/chatbot`, `/api/ai/deskbot` and
+`/api/ai/images/[id]/analyze`; when both deny, the rate-limit response answers.
 
-The gate sits in the entry guard because the chatbot grounds every turn (forced tool-provider routing + per-turn retrieval), so the cost floor per request is higher — the budget is checked before any model work begins, and the single guard keeps the rejection identical across every AI route.
+**What this is not:** a bound on the provider's bill. The caps are this application's; the
+provider bills what it served. See [cost-exposure-inventory.md](../../foundation/cost-exposure-inventory.md)
+for the provider quotas these caps are set against.
 
 ---
 

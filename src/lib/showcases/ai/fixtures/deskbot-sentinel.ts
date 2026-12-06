@@ -34,7 +34,6 @@ export const deskbotSentinel: InspectedTurn = {
 			firstTokenMs: [840],
 			finalize: {
 				persistMs: 48,
-				budgetMs: 12,
 			},
 		},
 		awareness: {

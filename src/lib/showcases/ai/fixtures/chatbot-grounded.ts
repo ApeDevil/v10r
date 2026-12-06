@@ -42,7 +42,6 @@ export const chatbotGrounded: InspectedTurn = {
 			finalize: {
 				catalogMs: 11,
 				persistMs: 52,
-				budgetMs: 19,
 			},
 		},
 		awareness: {

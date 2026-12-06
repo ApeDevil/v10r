@@ -39,7 +39,6 @@ export const deskbotPlan: InspectedTurn = {
 			firstTokenMs: [980],
 			finalize: {
 				persistMs: 61,
-				budgetMs: 14,
 			},
 		},
 		awareness: {

@@ -67,6 +67,20 @@ export const DAILY_TOKEN_CAP = 100_000;
  */
 export const SITE_DAILY_TOKEN_CAP = 1_000_000;
 
+/**
+ * Tokens one instance may admit for required AI work in a day while a configured Redis cannot
+ * be reached (`budget.ts`). Optional work is refused instead. During an outage the site's AI
+ * spend is bounded by this times the number of running instances, not by the site cap.
+ */
+export const OUTAGE_INSTANCE_TOKEN_CAP = 50_000;
+
+/**
+ * Tokens one image sent to a vision model is reserved at before the call: the most any connected
+ * provider bills for an image at the 1024 px derivative the store keeps (Anthropic about 1,400,
+ * OpenAI high detail 765, Gemini 258 per 768 px tile), rounded up. Settled to the reported usage.
+ */
+export const IMAGE_INPUT_TOKEN_ESTIMATE = 1_600;
+
 /** The one budget every anonymous showcase run draws from (`/showcases/cycle/ai`). */
 export const ANONYMOUS_BUDGET_ID = 'anonymous';
 

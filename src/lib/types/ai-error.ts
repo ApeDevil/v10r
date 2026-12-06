@@ -1,5 +1,6 @@
 /**
- * The failure classes an AI turn can end in — one vocabulary for the server classifier
+ * The failure classes an AI turn can end in (`budget`: the daily AI budget refused the next model
+ * call — never a provider's limit, so it neither rotates providers nor cools one) — one vocabulary for the server classifier
  * (`#lib/server/ai/errors.ts`), the `[kind] message` text of a stream's `error` frame, the
  * `X-AI-Error-Kind` header of a turn that failed before streaming, and the `turnError` a partial
  * answer carries. A request the door refuses before any turn runs names an `AiRequestRefusal`
@@ -13,6 +14,7 @@ export const AI_ERROR_KINDS = [
 	'context_length',
 	'timeout',
 	'unavailable',
+	'budget',
 	'unknown',
 ] as const;
 

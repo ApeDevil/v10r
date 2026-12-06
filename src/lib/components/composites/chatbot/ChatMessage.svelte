@@ -109,6 +109,7 @@ const hasContent = $derived(
 // A turn error is the server's classification of the provider's failure mid-answer, so a
 // rate limit here is the model's, never this user's message rate.
 function turnErrorCopy(error: TurnError): string {
+	if (error.kind === 'budget') return m.ai_chat_error_budget();
 	if (error.kind === 'rate_limit') return m.ai_chat_error_provider_limited();
 	if (error.kind === 'unavailable' || error.kind === 'timeout') return m.ai_chat_error_unavailable();
 	return m.ai_chat_error_generic();

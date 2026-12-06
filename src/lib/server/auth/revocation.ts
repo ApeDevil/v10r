@@ -26,7 +26,7 @@
 
 import { createHash } from 'node:crypto';
 import { redis } from '#lib/server/cache/index.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
+import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 import { SESSION_EXPIRES_IN } from './config';
 
@@ -89,7 +89,8 @@ export async function isSessionRevoked(
 	try {
 		raw = await redis.get<string>(key(userId));
 	} catch (err) {
-		console.error(`[revocation] epoch read failed ${describeFailure(err)}`);
+		// Read on every signed-in request: an outage would otherwise log once per request.
+		logRepeatedFailure('auth:revocation:read', () => `[revocation] epoch read failed ${describeFailure(err)}`);
 		return false;
 	}
 	if (!raw) return false;

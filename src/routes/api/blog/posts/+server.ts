@@ -4,6 +4,7 @@ import { createPost, isSlugTaken, listPosts } from '#lib/server/blog/index.ts';
 import { getPostFolder } from '#lib/server/blog/post-folders.ts';
 import { CreatePostSchema } from '#lib/server/blog/schemas.ts';
 import { guardApiBlogAuthor } from '#lib/server/http/guards.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiCreated, apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
@@ -17,7 +18,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	if ('error' in guard) return guard.error;
 	const { user } = guard;
 
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const status = url.searchParams.get('status') as PostStatus | undefined;
 	const validStatuses = ['draft', 'published', 'archived'];
 

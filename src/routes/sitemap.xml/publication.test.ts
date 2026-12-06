@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('#lib/server/blog/index.ts', () => ({ listPublishedPostsForFeed: async () => [] }));
+const feed = vi.hoisted(() => ({ reads: 0 }));
+vi.mock('#lib/server/blog/index.ts', () => ({
+	listPublishedPostsForFeed: async () => {
+		feed.reads++;
+		return [];
+	},
+}));
 vi.mock('$app/env/private', async (original) => ({
 	...(await original<Record<string, unknown>>()),
 	VERCEL_ENV: 'production',
@@ -11,6 +17,19 @@ const { GET: robots } = await import('../robots.txt/+server');
 
 const call = (handler: unknown, path: string) =>
 	(handler as (event: { url: URL }) => Promise<Response>)({ url: new URL(`https://www.v10r.dev${path}`) });
+
+describe('the sitemap address', () => {
+	it('sends any query string to the bare address before reading the database', async () => {
+		feed.reads = 0;
+		const response = await call(sitemap, '/sitemap.xml?utm_source=x&n=1');
+		expect(response.status).toBe(308);
+		expect(response.headers.get('location')).toBe('/sitemap.xml');
+		expect(response.headers.get('cache-control')).toContain('s-maxage');
+		expect(feed.reads).toBe(0);
+		expect((await call(sitemap, '/sitemap.xml')).status).toBe(200);
+		expect(feed.reads).toBe(1);
+	});
+});
 
 describe('the product browser in the sitemap and robots.txt', () => {
 	it('lists every class page with its stage picture and its own glyph picture', async () => {

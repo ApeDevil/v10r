@@ -267,6 +267,7 @@
 	"ai_chat_error_heading": "Could not get a response.",
 	"ai_chat_error_rate_limited": "Too many messages. Please wait a moment.",
 	"ai_chat_error_provider_limited": "The AI provider is over its limit right now. Try again in a minute.",
+	"ai_chat_error_budget": "The daily AI budget is used up. Try again tomorrow.",
 	"ai_chat_error_unavailable": "The AI service is temporarily unavailable.",
 	"ai_chat_error_generic": "Something went wrong. Try again.",
 	"ai_chat_error_partial": "The answer stopped early.",

@@ -21,9 +21,27 @@ export interface PaginationParams {
 	offset: number;
 }
 
+/**
+ * The deepest page an offset list serves. `OFFSET` makes the database walk every row it skips,
+ * so a caller-chosen page is a caller-chosen amount of work; past this the list answers its
+ * deepest page (the response's `page` says which). 500 pages of the largest page size is 100,000
+ * rows, beyond any list an account here can hold.
+ */
+export const MAX_PAGE = 500;
+
+/**
+ * The `page` query parameter as a whole number from 1 to `MAX_PAGE`. Anything else (missing,
+ * negative, fractional, `Infinity`, text) reads as page 1, or the deepest page when too large.
+ */
+export function readPage(url: URL): number {
+	const raw = Math.floor(Number(url.searchParams.get('page')));
+	if (!Number.isFinite(raw)) return raw === Number.POSITIVE_INFINITY ? MAX_PAGE : 1;
+	return Math.min(MAX_PAGE, Math.max(1, raw));
+}
+
 /** Parse page/pageSize query params with bounds enforcement. */
 export function parsePagination(url: URL, defaultPageSize = DEFAULT_PAGE_SIZE): PaginationParams {
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, Number(url.searchParams.get('pageSize')) || defaultPageSize));
 	return { page, pageSize, offset: (page - 1) * pageSize };
 }

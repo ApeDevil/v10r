@@ -404,7 +404,7 @@ export interface TurnTimings {
 	/** Per model call, ms to its first streamed token. */
 	firstTokenMs?: number[];
 	/** Post-text work while the message is still open, per stage (absent = stage skipped). */
-	finalize?: { catalogMs?: number; persistMs?: number; budgetMs?: number };
+	finalize?: { catalogMs?: number; persistMs?: number };
 }
 
 /** Where the trace's bodies (block text, tool I/O) are. */

@@ -1,4 +1,5 @@
 import { getNotifications, getUnreadCount } from '#lib/server/db/notifications/queries.ts';
+import { readPage } from '#lib/server/http/pagination.ts';
 import { PAGE_SIZE } from '#lib/server/notifications/config.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import type { PageServerLoad } from './$types';
@@ -8,7 +9,7 @@ export const load: PageServerLoad = async ({ locals, url, depends }) => {
 	depends('app:notifications');
 	if (!locals.user) return { notifications: [], unreadCount: 0 };
 
-	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+	const page = readPage(url);
 	const offset = (page - 1) * PAGE_SIZE;
 
 	const [notifications, unreadCount] = await Promise.all([
