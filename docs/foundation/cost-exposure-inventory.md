@@ -2,8 +2,8 @@
 
 Every operation of this repository, what starts it, what one call spends, what bounds it, and what
 was done about it. Written for the CED programme (issue #17, December 2026), hardened and reconciled
-with the code in #24 (CED-07), corrected in #38 (CED-R1) and checked for release readiness in #39
-(CED-08) against the discipline
+with the code in #24 (CED-07), corrected in #38 (CED-R1), checked for release readiness in #39
+(CED-08) and consolidated at the close of the engineering programme in #42 (CED-10C) against the discipline
 in [cost-efficient-design.md](./cost-efficient-design.md) and the rules in
 [cost-safety.md](../stack/ops/cost-safety.md). Production was paused throughout: nothing here was
 observed in production after 5 December 2026.
@@ -209,6 +209,23 @@ What follows:
   this site's budget message instead of a provider error. It is a decision for the owner: it
   lowers the provisional 1,000,000 and lets two accounts at their 100,000 cap spend the site's
   day. Any paid key needs its own decision and, on Gemini, a project spend cap set in AI Studio.
+
+## Status at the close of the engineering programme
+
+Programme #37 (December 2026) ended with production still paused. What it is, by kind of claim:
+
+| Kind | Status | Where |
+|---|---|---|
+| Engineering in this repository | Complete: both review findings fixed (26, 27); readiness probe findings fixed (28, 29); cost comparisons in Architecture Engineering and in `explore_architecture`; adoption guidance | Findings above; [cost-efficient-design.md](./cost-efficient-design.md); [adoption](./cost-efficient-design-adoption.md) |
+| Application protection | Bounds what this application asks for (render budgets, limiters, token budgets), per instance where it counts in the process | [Remaining exposure](#remaining-exposure) |
+| External spending caps | None verified: Vercel Pro has no hard cap; Spend Management and the watchdog are owner steps, the watchdog unscheduled and unarmed | [cost-safety.md §11](../stack/ops/cost-safety.md#11-before-unpausing) |
+| Local evidence | Gates in `bun run validate` and `validate:build`; the readiness probe on the built output with every dependency unset | [Local readiness evidence](#local-readiness-evidence) |
+| Provider and production verification | Not done: the data-backed walk, Vercel's own router, instance counts and the bill are seen only after a release | [production-acceptance.md](../stack/ops/production-acceptance.md) |
+
+Open, each a decision for the owner and none implied by the programme: the site AI allowance
+(`SITE_DAILY_TOKEN_CAP` stays at the provisional 1,000,000; 200,000 proposed above); the
+prerequisites before unpausing (spend limit, watchdog, firewall, provider settings); the release
+and its acceptance; finding 30; adopting the discipline in other projects (CED-11, not started).
 
 ## Evidence
 
