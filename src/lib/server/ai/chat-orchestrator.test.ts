@@ -82,8 +82,20 @@ vi.mock('#lib/server/ai/provider-usage.ts', () => ({
 	incrEmbeddingCalls: vi.fn(),
 }));
 
-vi.mock('#lib/server/ai/budget.ts', () => ({
-	chargeTokens: vi.fn(async () => undefined),
+// Each step's admission and settlement against the daily budgets; the reservation arithmetic
+// and the real `prepareStep` loop are `step-admission.test.ts`'s.
+const stepAdmission = vi.hoisted(() => ({
+	admit: vi.fn(async () => undefined),
+	settle: vi.fn(async () => undefined),
+}));
+vi.mock('#lib/server/ai/step-admission.ts', () => ({
+	createStepAdmission: vi.fn(() => stepAdmission),
+	admittedSteps:
+		(admission: typeof stepAdmission, inner?: (o: { stepNumber: number }) => unknown) =>
+		async (o: { stepNumber: number; messages: unknown[] }) => {
+			await admission.admit();
+			return inner?.(o);
+		},
 }));
 
 vi.mock('#lib/server/retrieval/index.ts', () => ({
@@ -287,7 +299,6 @@ const getActiveProvider = providers.getActiveProvider as ReturnType<typeof vi.fn
 const getActiveProviderInfo = providers.getActiveProviderInfo as ReturnType<typeof vi.fn>;
 const getToolProvider = providers.getToolProvider as ReturnType<typeof vi.fn>;
 const markCooldown = providerRegistry.markCooldown as ReturnType<typeof vi.fn>;
-const { chargeTokens } = await import('#lib/server/ai/budget.ts');
 const convertToModelMessages = vi.mocked((await import('ai')).convertToModelMessages);
 
 /** The snapshot the guard would have loaded; the mocked facade ignores its contents. */
@@ -416,7 +427,7 @@ describe('chatbot turn timing', () => {
 		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
 		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
 		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
-		(chargeTokens as ReturnType<typeof vi.fn>).mockClear();
+		stepAdmission.settle.mockClear();
 		streamRun.onWrite = undefined;
 		streamRun.toolFinish = true;
 	});
@@ -443,7 +454,6 @@ describe('chatbot turn timing', () => {
 		expect(trace.timings.finalize).toEqual({
 			catalogMs: expect.any(Number),
 			persistMs: expect.any(Number),
-			budgetMs: expect.any(Number),
 		});
 		// The catalog stage always runs: the answer's paths are checked even when nothing was surfaced.
 		expect(trace.attempts).toEqual([
@@ -500,7 +510,7 @@ describe('chatbot turn persistence and framing', () => {
 		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
 		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
 		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
-		(chargeTokens as ReturnType<typeof vi.fn>).mockClear();
+		stepAdmission.settle.mockClear();
 		streamRun.onWrite = undefined;
 		streamRun.toolFinish = true;
 		streamRun.writes = [];
@@ -602,7 +612,7 @@ describe('chatbot turn persistence and framing', () => {
 			{ type: 'text', text: 'Hi' },
 		]);
 		expect(refreshConversationTokens).toHaveBeenCalledWith('conv-new');
-		expect(chargeTokens).toHaveBeenCalledWith('user-1', 15);
+		expect(stepAdmission.settle).toHaveBeenCalledWith({ inputTokens: 10, outputTokens: 5 });
 		expect(streamRun.writes.at(-1)).toEqual({ type: 'finish' });
 	});
 
@@ -684,7 +694,7 @@ describe('chatbot turn steps', () => {
 		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
 		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
 		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
-		(chargeTokens as ReturnType<typeof vi.fn>).mockClear();
+		stepAdmission.settle.mockClear();
 		streamRun.onWrite = undefined;
 		streamRun.toolFinish = true;
 		streamRun.writes = [];
@@ -708,12 +718,15 @@ describe('chatbot turn steps', () => {
 		await streamRun.done;
 
 		const opts = streamText.mock.calls[0][0] as {
-			prepareStep: (o: { stepNumber: number }) => unknown;
+			prepareStep: (o: { stepNumber: number; messages: unknown[] }) => Promise<unknown>;
 			providerOptions: unknown;
 		};
 		expect(opts.providerOptions).toBe(CHATBOT_GENERATION_OPTIONS);
-		expect(opts.prepareStep({ stepNumber: 0 })).toBeUndefined();
-		expect(opts.prepareStep({ stepNumber: CHATBOT_MAX_STEPS - 1 })).toEqual({ activeTools: [] });
+		stepAdmission.admit.mockClear();
+		expect(await opts.prepareStep({ stepNumber: 0, messages: [] })).toBeUndefined();
+		expect(await opts.prepareStep({ stepNumber: CHATBOT_MAX_STEPS - 1, messages: [] })).toEqual({ activeTools: [] });
+		// Every step is admitted against the budget before its model call.
+		expect(stepAdmission.admit).toHaveBeenCalledTimes(2);
 	});
 
 	// A navigation question is answered from `<catalog-results>`: the assembly searched the
@@ -910,7 +923,7 @@ describe('chatbot turn cancellation', () => {
 		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
 		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
 		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
-		(chargeTokens as ReturnType<typeof vi.fn>).mockReset();
+		stepAdmission.settle.mockReset();
 		markCooldown.mockReset();
 		streamRun.onWrite = undefined;
 		streamRun.toolFinish = true;
@@ -923,8 +936,9 @@ describe('chatbot turn cancellation', () => {
 
 	/**
 	 * Stop mid-answer, through the door the Node bridge uses (cancelling the response body): the
-	 * model call's signal fires, the partial text the client received is persisted and charged as
-	 * nothing, the message closes without an error frame, and nothing is cooled.
+	 * model call's signal fires, the partial text the client received is persisted, the message
+	 * closes without an error frame, and nothing is cooled. (A step that never ends keeps its
+	 * reservation; `step-admission.test.ts` holds that.)
 	 */
 	it('cancelling the response body aborts the model call and persists what streamed', async () => {
 		const streamed = new Promise<void>((resolve) => {
@@ -945,7 +959,6 @@ describe('chatbot turn cancellation', () => {
 		expect(JSON.stringify(streamRun.writes)).not.toContain('turnError');
 
 		expect(updateMessageContent).toHaveBeenCalledWith(expect.any(String), 'Half an answer', expect.any(Array));
-		expect(chargeTokens).toHaveBeenCalledWith('user-1', 0);
 		expect(markCooldown).not.toHaveBeenCalled();
 		expect(persistedTrace()).toMatchObject({ outcome: 'cancelled' });
 		expect(persistedTrace().attempts.at(-1)).toMatchObject({ outcome: 'cancelled', contentParts: 1 });
@@ -970,7 +983,7 @@ describe('chatbot turn cancellation', () => {
 
 	/**
 	 * The desk branch streams through the same helper as the chatbot: the cut step's text is
-	 * what the helper pumped, persisted through `afterText` and charged as nothing.
+	 * what the helper pumped, persisted through `afterText`; its budget stays at the reservation.
 	 */
 	it('a cut desk turn stores the text the client received, like a finished one would', async () => {
 		const request = new AbortController();
@@ -1039,7 +1052,7 @@ describe('desk turn streaming', () => {
 		saveTurnTrace.mockReset().mockResolvedValue(undefined as never);
 		updateMessageContent.mockReset().mockResolvedValue(undefined as never);
 		refreshConversationTokens.mockReset().mockResolvedValue(undefined as never);
-		(chargeTokens as ReturnType<typeof vi.fn>).mockReset();
+		stepAdmission.settle.mockReset();
 		markCooldown.mockReset();
 		const proposals = await import('#lib/server/db/ai/proposals.ts');
 		(proposals.createProposal as ReturnType<typeof vi.fn>)
@@ -1070,7 +1083,7 @@ describe('desk turn streaming', () => {
 		const [, , rows] = saveMessages.mock.calls[0] as [string, string, Array<{ id: string; role: string }>];
 		expect(rows.find((r) => r.role === 'assistant')?.id).toBe(start.messageId);
 		expect(updateMessageContent).toHaveBeenCalledWith(start.messageId, 'Done', expect.any(Array));
-		expect(chargeTokens).toHaveBeenCalledWith('user-1', 15);
+		expect(stepAdmission.settle).toHaveBeenCalledWith({ inputTokens: 10, outputTokens: 5 });
 		// The desk turn's trace carries the composed prompt blocks and every capability's verdict.
 		const trace = persistedTrace();
 		expect(trace.surface).toBe('deskbot');

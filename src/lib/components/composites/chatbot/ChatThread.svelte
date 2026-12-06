@@ -53,6 +53,8 @@ const errorText = $derived(session.lastError ?? session.chat?.error?.message ?? 
 function errorKindOf(text: string): AiErrorKind | null {
 	const kind = parseAiErrorKind(text);
 	if (kind) return kind;
+	// The door's budget refusal is a 429 like the message rate, but its reason names the budget.
+	if (text.includes('budget')) return 'budget';
 	if (text.includes('rate_limited') || text.includes('429')) return 'rate_limit';
 	if (text.includes('ai_unavailable') || text.includes('503')) return 'unavailable';
 	return null;
@@ -209,6 +211,8 @@ $effect(() => {
 				{m.ai_chat_error_surface_action_repeated()}
 			{:else if surfaceRefusalOf(errorText) === 'outdated'}
 				{m.ai_chat_error_surface_action_outdated()}
+			{:else if kind === 'budget'}
+				{m.ai_chat_error_budget()}
 			{:else if kind === 'rate_limit'}
 				{rateLimitCopy(errorText)}
 			{:else if kind === 'unavailable' || kind === 'timeout'}

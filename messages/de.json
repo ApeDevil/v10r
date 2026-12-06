@@ -267,6 +267,7 @@
 	"ai_chat_error_heading": "Keine Antwort erhalten.",
 	"ai_chat_error_rate_limited": "Zu viele Nachrichten. Bitte warten Sie einen Moment.",
 	"ai_chat_error_provider_limited": "Der KI-Anbieter hat sein Limit erreicht. Versuchen Sie es in einer Minute erneut.",
+	"ai_chat_error_budget": "Das tägliche KI-Budget ist aufgebraucht. Versuchen Sie es morgen erneut.",
 	"ai_chat_error_unavailable": "Der KI-Dienst ist vorübergehend nicht verfügbar.",
 	"ai_chat_error_generic": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
 	"ai_chat_error_partial": "Die Antwort wurde abgebrochen.",

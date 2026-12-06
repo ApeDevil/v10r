@@ -23,8 +23,8 @@ import {
 	type VisionResponse,
 	visionIsEmpty,
 } from '#lib/schemas/showcase/image-kit.ts';
-import { chargeTokens, checkUserBudget } from '#lib/server/ai/budget.ts';
-import { MAX_TOKENS } from '#lib/server/ai/config.ts';
+import { estimateTextTokens, reportedUsage, reserveTokens } from '#lib/server/ai/budget.ts';
+import { IMAGE_INPUT_TOKEN_ESTIMATE, MAX_TOKENS } from '#lib/server/ai/config.ts';
 import { getVisionProvider, loadProviderRegistry, type ProviderRegistry } from '#lib/server/ai/index.ts';
 import { estimateCost } from '#lib/server/ai/pricing.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -61,6 +61,12 @@ CROP — identify the single most important region to keep when cropping:
 Rules: describe only what you can actually see. Never invent names, brands, places, or text you cannot read. Approximate crop coordinates are fine — they will be snapped to exact aspect ratios server-side. If the image is blank, corrupt, or unreadable, return null for content fields, an empty keywords array, low confidence everywhere, subjectBox [0,0,0,0], and focalPoint [0.5,0.5].`;
 
 const USER_PROMPT = 'Analyse this image: fill the metadata and suggest the main crop region.';
+
+/**
+ * The reservation for one analysis: system and user prompt, the image, and every output token
+ * (thinking included: Gemini reports thinking inside `outputTokens`, which settles it).
+ */
+const VISION_TOKEN_ESTIMATE = estimateTextTokens(SYSTEM + USER_PROMPT) + IMAGE_INPUT_TOKEN_ESTIMATE + MAX_TOKENS;
 
 // The AI SDK's Output.object wants an SDK Schema (jsonSchema), not a Valibot schema directly.
 // Mirrors imageKitVisionSchema; the model output is re-validated against that canonical
@@ -113,10 +119,6 @@ const visionJsonSchema = jsonSchema<ImageKitVision>({
 });
 
 export async function runVision(userId: string, bytes: Uint8Array): Promise<VisionResponse> {
-	const budget = await checkUserBudget(userId);
-	if (!budget.allowed) {
-		return { ok: false, reason: 'budget', message: budget.reason };
-	}
 
 	// An unreadable settings table reads as "no provider" here: the showcase's failure
 	// envelope is the honest surface for it, and nothing else in the run depends on it.
@@ -145,13 +147,22 @@ export async function runVision(userId: string, bytes: Uint8Array): Promise<Visi
 		return { ok: false, reason: 'error', message: 'Could not read the image dimensions.' };
 	}
 
+	// Reserved before the call (prompt, image and every output token), settled to the reported
+	// usage after it. One provider call per reservation (`maxRetries: 0`); a call that fails keeps
+	// its estimate, since the provider may have billed it. Optional work: refused, not admitted
+	// on this instance's own count, when the shared budget cannot be read.
+	const admission = await reserveTokens(userId, VISION_TOKEN_ESTIMATE, { optional: true });
+	if (!admission.admitted) {
+		return { ok: false, reason: 'budget', message: admission.decision.reason };
+	}
+
 	const start = performance.now();
 	try {
 		const result = await generateText({
 			model,
 			instructions: SYSTEM,
 			maxOutputTokens: MAX_TOKENS,
-			maxRetries: 1,
+			maxRetries: 0,
 			abortSignal: AbortSignal.timeout(30_000),
 			output: Output.object({ schema: visionJsonSchema }),
 			messages: [
@@ -164,6 +175,7 @@ export async function runVision(userId: string, bytes: Uint8Array): Promise<Visi
 				},
 			],
 		});
+		await admission.reservation.settle(reportedUsage(result.usage));
 
 		const parsed = v.safeParse(imageKitVisionSchema, result.output);
 		if (!parsed.success) {
@@ -174,7 +186,6 @@ export async function runVision(userId: string, bytes: Uint8Array): Promise<Visi
 		const inputTokens = result.usage?.inputTokens ?? null;
 		const outputTokens = result.usage?.outputTokens ?? null;
 		const reasoningTokens = readThoughtsTokens(result.finalStep.providerMetadata);
-		await chargeTokens(userId, (inputTokens ?? 0) + (outputTokens ?? 0));
 
 		if (visionIsEmpty(a)) {
 			return { ok: false, reason: 'model_refused', message: 'The AI could not read this image. Try another.' };

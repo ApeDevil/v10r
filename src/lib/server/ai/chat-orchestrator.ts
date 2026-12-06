@@ -16,7 +16,6 @@ import {
 } from 'ai';
 import type { HarnessMetadata } from '#lib/components/composites/chatbot/harness-types.ts';
 import type { Locale } from '#lib/i18n/index.ts';
-import { chargeTokens } from '#lib/server/ai/budget.ts';
 import { CHATBOT_GENERATION_OPTIONS, MAX_TOKENS } from '#lib/server/ai/config.ts';
 import { getMessageText, windowMessages } from '#lib/server/ai/context/history.ts';
 import {
@@ -38,6 +37,7 @@ import {
 import { compactToolResults, DEFAULT_BUDGET, runWithCompaction } from '#lib/server/ai/loop/compact.ts';
 import { answerOnLastStep } from '#lib/server/ai/policy/index.ts';
 import { estimateTurnTokens, fitsTokenMinute } from '#lib/server/ai/provider-limits.ts';
+import { admittedSteps, createStepAdmission } from '#lib/server/ai/step-admission.ts';
 import { incrProvider429 } from '#lib/server/ai/provider-usage.ts';
 import { isCooledDown, markCooldown } from '#lib/server/ai/providers.ts';
 import type { DeskToolScope } from '#lib/server/ai/tools/index.ts';
@@ -574,16 +574,24 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					// cooled (`hasTools === false`) the turn must run genuinely tool-less. Mounting
 					// tools on a cooled-out turn is what produced "I searched the catalog…" answers
 					// with zero tool calls behind them. Paired with the honest-degrade NOTE above.
-					// `prepareStep` withholds the tools on the last allowed step, so the budget ends in an
-					// answer rather than on a tool call nothing will execute (`policy/step-budget.ts`).
 					const toolOpts = hasTools
 						? {
 								tools,
 								toolChoice: 'auto' as const,
 								stopWhen: isStepCount(stepBudget),
-								prepareStep: answerOnLastStep(stepBudget),
 							}
 						: {};
+					// Every step is admitted against the daily AI budgets before its model call and
+					// settled when it ends (`step-admission.ts`); on a tool-mounted turn `prepareStep`
+					// also withholds the tools on the last allowed step, so the budget ends in an
+					// answer rather than on a tool call nothing will execute (`policy/step-budget.ts`).
+					const admission = createStepAdmission({
+						budgetId: userId,
+						instructions: systemPrompt,
+						toolCount: hasTools ? Object.keys(tools).length : 0,
+						maxOutputTokens: MAX_TOKENS,
+					});
+					const prepareStep = admittedSteps(admission, hasTools ? answerOnLastStep(stepBudget) : undefined);
 					const blockIds = () => composition.blocks.map((b) => b.id);
 
 					// A fresh `streamText` per attempt — the call fires on invocation and its signal
@@ -598,6 +606,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							instructions: systemPrompt,
 							messages,
 							...toolOpts,
+							prepareStep,
 							providerOptions: CHATBOT_GENERATION_OPTIONS,
 							maxRetries: 0,
 							maxOutputTokens: MAX_TOKENS,
@@ -639,7 +648,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							},
 							// `step.usage` is the step's own model call (AI SDK 7 keeps it per step; only the
 							// result's `usage` sums the steps), so each trace row is one call's tokens.
-							onStepEnd: (step) => {
+							onStepEnd: async (step) => {
 								recorder.callEnd({
 									stepIndex: step.stepNumber,
 									usage: step.usage,
@@ -650,6 +659,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 									toolCalls: (step.toolCalls ?? []).map((tc) => ({ toolCallId: tc.toolCallId, toolName: tc.toolName })),
 									warnings: step.warnings?.map((w) => ('message' in w ? String(w.message) : w.type)),
 								});
+								await admission.settle(step.usage);
 							},
 							// The provider error is logged as its safe diagnostic only (never the raw object:
 							// its message, body, headers and URL can echo a credential). The trace never
@@ -681,7 +691,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							}
 						};
 						try {
-							await finalizeTurn(rawText, totalUsage, finalize, timed);
+							await finalizeTurn(rawText, finalize);
 						} finally {
 							recorder.timing({ finalize: { ...finalize } });
 							if (generateFailure) recorder.outcome('error', generateFailure);
@@ -705,7 +715,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 									`firstToken=[${(recorded.timings.firstTokenMs ?? []).join(',')}] reasoning=${ms(totalUsage?.outputTokenDetails?.reasoningTokens)} ` +
 									`tools=[${recorded.toolExecutions.map((t) => `${t.toolName}:${t.durationMs ?? '-'}`).join(',')}] ` +
 									`finalize={catalog:${ms(finalize.catalogMs)},` +
-									`persist:${ms(finalize.persistMs)},budget:${ms(finalize.budgetMs)}} ` +
+									`persist:${ms(finalize.persistMs)}} ` +
 									`queries=${observedQueryCount() ?? '-'}`,
 							);
 							// The last metadata frame must precede the `finish` the helper writes next.
@@ -713,12 +723,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							closed = true;
 						}
 					};
-					const finalizeTurn = async (
-						rawText: string,
-						totalUsage: LanguageModelUsage,
-						finalize: NonNullable<TurnTimings['finalize']>,
-						timed: (stage: keyof NonNullable<TurnTimings['finalize']>, work: () => Promise<void>) => Promise<void>,
-					) => {
+					const finalizeTurn = async (rawText: string, finalize: NonNullable<TurnTimings['finalize']>) => {
 						// Mirror the stream guard: if the whole turn was a textual tool-call
 						// leak (`<function=…>`), blank it before persistence / citation
 						// verification so the leak isn't saved or counted as an answer.
@@ -728,25 +733,17 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						// capability that ran it.
 						const verified = await composition.verify(text);
 						if (verified.stages.catalog !== undefined) finalize.catalogMs = verified.stages.catalog;
-						// The durable writes — backfill the assistant row (text + the parts a reload
-						// renders), charge the Redis budget — are independent of each other and run
-						// together. ALL of them are awaited, whatever fails: they must land before
-						// `finish` (a function is frozen once its response completes), and a failed
-						// write is logged, never allowed to cost the user an answer that already streamed.
-						// The trace and the cached totals follow in `afterText`, once the answer row exists.
-						const outcomes = await Promise.allSettled([
-							conversationId
-								? updateMessageContent(assistantMsgId, text, storedParts(text, recorder.trace().toolExecutions))
-								: Promise.resolve(),
-							totalUsage
-								? timed('budgetMs', () =>
-										chargeTokens(userId, (totalUsage.inputTokens ?? 0) + (totalUsage.outputTokens ?? 0)),
-									)
-								: Promise.resolve(),
-						]);
-						for (const outcome of outcomes) {
-							if (outcome.status === 'rejected')
-								console.error(`[ai:chat:chatbot] finalize failed ${describeFailure(outcome.reason, { requestId })}`);
+						// Backfill the assistant row (text + the parts a reload renders). Awaited, whatever
+						// fails: it must land before `finish` (a function is frozen once its response
+						// completes), and a failed write is logged, never allowed to cost the user an
+						// answer that already streamed. The budget was settled step by step as each model
+						// call ended. The trace and the cached totals follow in `afterText`.
+						if (conversationId) {
+							try {
+								await updateMessageContent(assistantMsgId, text, storedParts(text, recorder.trace().toolExecutions));
+							} catch (err) {
+								console.error(`[ai:chat:chatbot] finalize failed ${describeFailure(err, { requestId })}`);
+							}
 						}
 					};
 					// Current-turn provider rotation: primary first, then every configured fallback that
@@ -1020,9 +1017,18 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						toolCalls: (step.toolCalls ?? []).map((tc) => ({ toolCallId: tc.toolCallId, toolName: tc.toolName })),
 						warnings: step.warnings?.map((w) => w.message ?? w.type),
 					});
+					await admission.settle(step.usage);
 				};
 
 				const blockIds = () => deskComposition.blocks.map((b) => b.id);
+				// Every step is admitted against the daily AI budgets before its model call and settled
+				// when it ends (`step-admission.ts`), tool-less turns included.
+				const admission = createStepAdmission({
+					budgetId: userId,
+					instructions: systemPrompt,
+					toolCount: hasDeskTools ? Object.keys(deskTools).length : 0,
+					maxOutputTokens: MAX_TOKENS,
+				});
 				const makeStream = (attemptModel: LanguageModel) =>
 					pumpableTextResult(
 						streamText({
@@ -1048,13 +1054,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 										// narrates an "awaiting approval" the card already says and never queues a
 										// second plan. The last budgeted step runs tool-less so it ends on an answer.
 										stopWhen: [isStepCount(maxSteps), stoppedAtApproval],
-										prepareStep: answerOnLastStep(maxSteps),
+										prepareStep: admittedSteps(admission, answerOnLastStep(maxSteps)),
 										// Compaction does NOT hook `prepareStep` (AI SDK 6 dropped its message
 										// edits, #9631; see `loop/compact.ts`). It runs at tool-execute time via
 										// `wrapToolsWithCompaction` in the composition, with the whole request inside
 										// a `runWithCompaction` context so refs resolve consistently.
 									}
-								: {}),
+								: { prepareStep: admittedSteps(admission) }),
 							onToolExecutionEnd: (event) => {
 								recorder.tool({
 									toolCallId: event.toolCall.toolCallId,
@@ -1072,10 +1078,9 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					);
 
 				// The durable tail of a finished (or cut) turn: the answer's row (text + parts), the
-				// trace, then the totals (summed from the trace's model calls) and the budget charge.
-				// A cut turn arrives here with the partial text the client received and unknown
-				// usage, so it is stored but not charged.
-				const afterText = async (text: string, totalUsage: LanguageModelUsage) => {
+				// trace, then the totals (summed from the trace's model calls). The budget was settled
+				// step by step; a cut step never settled, so it stays charged at its reservation.
+				const afterText = async (text: string) => {
 					if (cancellation.signal.aborted) recorder.outcome('cancelled');
 					else if (recorder.trace().attempts.at(-1)?.outcome === 'started') recorder.attemptEnd('ok');
 					// The capabilities' verifiers: the desk chunks the search tool surfaced join the
@@ -1086,17 +1091,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						closed = true;
 						return;
 					}
-					const tokens = (totalUsage.inputTokens ?? 0) + (totalUsage.outputTokens ?? 0);
 					const persisted = await Promise.allSettled([
 						text || recorder.trace().toolExecutions.length
 							? updateMessageContent(assistantMsgId, text, storedParts(text, recorder.trace().toolExecutions))
 							: Promise.resolve(),
 						recorder.persist(),
 					]);
-					const outcomes = await Promise.allSettled([
-						refreshConversationTokens(conversationId),
-						tokens > 0 ? chargeTokens(userId, tokens) : Promise.resolve(),
-					]);
+					const outcomes = await Promise.allSettled([refreshConversationTokens(conversationId)]);
 					for (const outcome of [...persisted, ...outcomes]) {
 						if (outcome.status === 'rejected')
 							console.error(`[ai:chat:desk] finalize failed ${describeFailure(outcome.reason, { requestId })}`);

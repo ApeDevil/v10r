@@ -18,15 +18,18 @@ import { describe, expect, it } from 'vitest';
 type Budgeting =
 	/** `reserveTokens` / `reserveGeneration` / `reserveEmbedding` before the call, settled after. */
 	| { kind: 'reserve' }
-	/** `checkUserBudget` before (here or in the named guard), `chargeTokens` with the actuals after. */
-	| { kind: 'check-then-charge'; checkedIn?: string }
+	/**
+	 * A model loop admitted step by step: every `streamText` call carries an `admittedSteps`
+	 * `prepareStep` built on a `createStepAdmission` (reserve before each step, settle after).
+	 */
+	| { kind: 'step-admission' }
 	/** Not budgeted; the reason says what bounds it instead. */
 	| { kind: 'exempt'; reason: string };
 
 const METERED_CALL_SITES: Record<string, Budgeting> = {
-	'src/lib/server/ai/chat-orchestrator.ts': { kind: 'check-then-charge', checkedIn: 'src/lib/server/ai/guard.ts' },
-	'src/lib/server/imagemeta/extract.ts': { kind: 'check-then-charge' },
-	'src/lib/server/showcases/image-kit/vision.ts': { kind: 'check-then-charge' },
+	'src/lib/server/ai/chat-orchestrator.ts': { kind: 'step-admission' },
+	'src/lib/server/imagemeta/extract.ts': { kind: 'reserve' },
+	'src/lib/server/showcases/image-kit/vision.ts': { kind: 'reserve' },
 	'src/lib/server/retrieval/embed.ts': { kind: 'reserve' },
 	'src/lib/server/retrieval/ingest/contextual-prep.ts': { kind: 'reserve' },
 	'src/lib/server/retrieval/ingest/entity-extract.ts': { kind: 'reserve' },
@@ -47,8 +50,8 @@ const METERED_CALL =
 	/\b(?:embed|embedMany|generateText|streamText|generateObject|streamObject|generateImage|experimental_generateImage)\s*\(\s*\{/;
 const FROM_AI_SDK = /from 'ai';/;
 const RESERVES = /\breserve(?:Tokens|Generation|Embedding)\s*\(/;
-const CHECKS = /\bcheckUserBudget\s*\(/;
-const CHARGES = /\bchargeTokens\s*\(/;
+const ADMITS = /\bcreateStepAdmission\s*\(/;
+const count = (source: string, pattern: RegExp) => source.match(new RegExp(pattern.source, 'g'))?.length ?? 0;
 
 const ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 
@@ -91,9 +94,9 @@ describe('metered AI calls', () => {
 			case 'reserve':
 				expect(source).toMatch(RESERVES);
 				break;
-			case 'check-then-charge':
-				expect(source).toMatch(CHARGES);
-				expect(read(budgeting.checkedIn ?? path)).toMatch(CHECKS);
+			case 'step-admission':
+				expect(source).toMatch(ADMITS);
+				expect(count(source, /\badmittedSteps\s*\(/)).toBeGreaterThanOrEqual(count(source, /\bstreamText\s*\(\s*\{/));
 				break;
 			case 'exempt':
 				expect(budgeting.reason.length).toBeGreaterThan(20);

@@ -2,31 +2,33 @@ import type { Decision } from '#lib/server/abuse/index.ts';
 import { allowed } from '#lib/server/abuse/index.ts';
 import { redis } from '#lib/server/cache/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
-import { DAILY_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from './config';
+import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from './config';
 
 /**
  * Daily AI token budgets: one per account (`DAILY_TOKEN_CAP`) and one for the whole site
  * (`SITE_DAILY_TOKEN_CAP`), which every charge also counts against.
  *
- * Two ways to spend them:
+ * Every metered call is admitted the same way: **reserve, then settle** (`reserveTokens`). The
+ * call charges a conservative estimate first, atomically, and is refused if that would pass
+ * either cap. Afterwards it settles the difference to the provider's reported usage. Parallel
+ * calls cannot overshoot: each one's INCRBY sees the others'. A call whose usage is never
+ * reported (a provider failure, a cut stream) keeps its estimate: unknown is charged as the
+ * most it could have been, never as nothing.
  *
- * - **Reserve, then settle** (`reserveTokens`). A metered call whose size is known before it
- *   runs (an embedding, a capped generation) charges its estimate first, atomically, and is
- *   refused if that would pass either cap. Afterwards it settles the difference to the
- *   provider's reported usage. Parallel calls cannot overshoot: each one's INCRBY sees the
- *   others'.
- * - **Check, then charge** (`checkUserBudget` + `chargeTokens`). Chat, whose size is unknown
- *   until it ends, is admitted while today's spend is under the caps and charged its actuals
- *   afterwards. A burst of N parallel requests can each pass the gate before any has charged,
- *   so the total can overshoot by up to N × the per-request output cap before the gate closes.
+ * Chat, whose size is unknown until it ends, reserves one step at a time (`step-admission.ts`):
+ * each model call of a turn is admitted before it runs and settled when it ends.
+ * `checkUserBudget` is only the door's cheap early refusal; it admits nothing.
  *
  * ## Without Redis
  *
- * Every charge is also counted in process memory, and the gate reads that count whenever Redis
- * is unconfigured, out of quota or unreachable. Per-instance, so a caller spread across
- * instances can spend more than the cap, but the cap still binds and chat keeps working.
- * Optional metered work (a showcase embedding, an ingest enrichment) does not accept that
- * weaker bound: when a configured Redis cannot be reached it is refused instead.
+ * Every charge is also counted in process memory. When Redis is not configured (local
+ * development) that count is the gate. When a configured Redis cannot be reached:
+ *
+ * - **Optional** metered work (showcases, image analysis, ingest enrichments) is refused: a
+ *   per-instance count would multiply its budget by the number of instances.
+ * - **Required** work (chat steps, a turn's grounding embedding, an ingest's embeddings) is
+ *   admitted on this instance's count, but only up to `OUTAGE_INSTANCE_TOKEN_CAP` per instance
+ *   per day: during an outage the site spends at most that much per running instance.
  */
 const KEY_PREFIX = 'ai:budget:';
 const SITE_KEY_PREFIX = 'ai:budget-site:';
@@ -111,31 +113,6 @@ export async function checkUserBudget(userId: string): Promise<Decision> {
 	return allowed;
 }
 
-export async function chargeTokens(userId: string, tokens: number): Promise<void> {
-	if (tokens <= 0) return;
-	const key = dayKey(userId);
-	const site = siteKey();
-	chargeLocally(key, tokens);
-	chargeLocally(site, tokens);
-	if (!redis) return;
-	try {
-		// One round trip for both increments and the TTLs that retire the keys with their day —
-		// this runs on the answer path, between the last token and `finish`.
-		await redis
-			.pipeline()
-			.incrby(key, tokens)
-			.expire(key, TTL_SECONDS)
-			.incrby(site, tokens)
-			.expire(site, TTL_SECONDS)
-			.exec();
-	} catch (err) {
-		logRepeatedFailure(
-			'ai:budget:charge',
-			() => `[ai:budget] charge not recorded in Redis, kept locally ${describeFailure(err)}`,
-		);
-	}
-}
-
 /** A reserved estimate. `settle` moves the charge to what the provider reported. */
 export interface TokenReservation {
 	readonly tokens: number;
@@ -150,8 +127,8 @@ export type TokenAdmission =
 export interface ReserveOptions {
 	/**
 	 * Optional work: refused, not admitted on this instance's own count, when a configured Redis
-	 * cannot be reached. Required work (an ingest's embeddings, a chat turn's grounding) keeps
-	 * working on the local count, as chat does.
+	 * cannot be reached. Required work (a chat step, an ingest's embeddings, a chat turn's
+	 * grounding) keeps working on the local count, within `OUTAGE_INSTANCE_TOKEN_CAP`.
 	 */
 	optional?: boolean;
 }
@@ -168,6 +145,7 @@ export async function reserveTokens(
 	const tokens = Math.max(1, Math.ceil(estimate));
 	const key = dayKey(budgetId);
 	const site = siteKey();
+	let outage = false;
 
 	if (redis) {
 		try {
@@ -198,11 +176,15 @@ export async function reserveTokens(
 					decision: refusal('The AI budget cannot be checked right now. Try again shortly.', UNAVAILABLE_RETRY_MS),
 				};
 			}
+			outage = true;
 		}
 	}
 
+	// Gated on this instance's count: the whole budget without Redis, the outage allowance when
+	// a configured Redis failed (`outage` is only set on that path).
 	const [used, all] = [localSpend.get(key) ?? 0, localSpend.get(site) ?? 0];
-	if (all + tokens > SITE_DAILY_TOKEN_CAP) return { admitted: false, decision: exhausted(true) };
+	const siteCap = outage ? Math.min(SITE_DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP) : SITE_DAILY_TOKEN_CAP;
+	if (all + tokens > siteCap) return { admitted: false, decision: exhausted(true) };
 	if (used + tokens > DAILY_TOKEN_CAP) return { admitted: false, decision: exhausted(false) };
 	chargeLocally(key, tokens);
 	chargeLocally(site, tokens);

@@ -1,9 +1,8 @@
 /**
- * The daily token budgets' Redis shape and behaviour. The charge is ONE pipelined round trip
- * (INCRBY + EXPIRE for the account and for the site) — it runs on the answer path, between the
- * last token and `finish` — and the gate is one MGET. A reservation is one pipelined round trip
- * that charges before the call and refuses past either cap. Redis and `$app/env` are mocked;
- * nothing leaves the process.
+ * The daily token budgets' Redis shape and behaviour. A reservation is ONE pipelined round trip
+ * (INCRBY + EXPIRE for the account and for the site) that charges before the call and refuses
+ * past either cap; the door's early check is one MGET. Redis and `$app/env` are mocked; nothing
+ * leaves the process.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -47,8 +46,8 @@ const fake = vi.hoisted(() => {
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: fake.redis }));
 
-const { chargeTokens, checkUserBudget, clearLocalSpend, reserveTokens } = await import('./budget');
-const { DAILY_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } = await import('./config');
+const { checkUserBudget, clearLocalSpend, reserveTokens } = await import('./budget');
+const { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } = await import('./config');
 
 const today = new Date().toISOString().slice(0, 10);
 const userKey = (id: string) => `ai:budget:${id}:${today}`;
@@ -58,24 +57,6 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	fake.counts.clear();
 	clearLocalSpend();
-});
-
-describe('chargeTokens', () => {
-	it('charges the account and the site with one pipelined round trip', async () => {
-		await chargeTokens('user-1', 150);
-
-		expect(fake.redis.pipeline).toHaveBeenCalledTimes(1);
-		expect(fake.chain.incrby).toHaveBeenCalledWith(userKey('user-1'), 150);
-		expect(fake.chain.incrby).toHaveBeenCalledWith(siteKey, 150);
-		expect(fake.chain.expire).toHaveBeenCalledWith(userKey('user-1'), 25 * 60 * 60);
-		expect(fake.chain.expire).toHaveBeenCalledWith(siteKey, 25 * 60 * 60);
-		expect(fake.chain.exec).toHaveBeenCalledTimes(1);
-	});
-
-	it('spends no round trip on a zero charge', async () => {
-		await chargeTokens('user-1', 0);
-		expect(fake.redis.pipeline).not.toHaveBeenCalled();
-	});
 });
 
 describe('checkUserBudget', () => {
@@ -148,10 +129,23 @@ describe('reserveTokens', () => {
 			expect(!admission.admitted && admission.decision.retryAfterMs).toBe(60_000);
 		});
 
-		it("admits required work on this instance's own count, which still binds", async () => {
-			expect((await reserveTokens('user-1', DAILY_TOKEN_CAP)).admitted).toBe(true);
+		it("admits required work on this instance's own count, up to the outage allowance", async () => {
+			expect(OUTAGE_INSTANCE_TOKEN_CAP).toBeLessThan(DAILY_TOKEN_CAP);
+			expect((await reserveTokens('user-1', OUTAGE_INSTANCE_TOKEN_CAP)).admitted).toBe(true);
+			// The allowance is the instance's, not the account's: another account is refused too.
 			fake.chain.exec.mockRejectedValueOnce(new Error('ERR max requests limit exceeded'));
-			expect((await reserveTokens('user-1', 1)).admitted).toBe(false);
+			const other = await reserveTokens('user-2', 1);
+			expect(other.admitted).toBe(false);
+			expect(!other.admitted && other.decision.reason).toMatch(/site/);
+		});
+
+		it('refuses every one of a parallel burst of optional work', async () => {
+			// One failure is queued already; the other nine reservations fail the same way.
+			for (let i = 0; i < 9; i++) fake.chain.exec.mockRejectedValueOnce(new Error('ERR max requests limit exceeded'));
+			const admissions = await Promise.all(
+				Array.from({ length: 10 }, () => reserveTokens('user-1', 10, { optional: true })),
+			);
+			expect(admissions.some((a) => a.admitted)).toBe(false);
 		});
 	});
 });
@@ -161,12 +155,8 @@ describe('without Redis', () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		fake.redis.mget.mockRejectedValue(new Error('ERR max requests limit exceeded'));
-		fake.chain.exec.mockRejectedValueOnce(new Error('ERR max requests limit exceeded'));
 
 		expect((await checkUserBudget('user-2')).allowed).toBe(true);
-		await expect(chargeTokens('user-2', DAILY_TOKEN_CAP)).resolves.toBeUndefined();
-		expect((await checkUserBudget('user-2')).allowed).toBe(false);
-		expect((await checkUserBudget('user-3')).allowed).toBe(true);
 		fake.redis.mget.mockReset();
 	});
 });

@@ -10,12 +10,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  */
 
 const store = new Map<string, string>();
+/** Set to make every Redis read fail, as an Upstash over its quota does. */
+const outage = { reads: false };
 
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('./config', () => ({ SESSION_EXPIRES_IN: 604800 }));
 vi.mock('#lib/server/cache/index.ts', () => ({
 	redis: {
-		get: async (k: string) => store.get(k) ?? null,
+		get: async (k: string) => {
+			if (outage.reads) throw new Error('ERR max requests limit exceeded');
+			return store.get(k) ?? null;
+		},
 		set: async (k: string, v: string) => void store.set(k, v),
 		del: async (k: string) => void store.delete(k),
 	},
@@ -25,7 +30,10 @@ const { clearRevocation, isSessionRevoked, stampRevocation } = await import('./r
 
 const hash = (t: string) => createHash('sha256').update(t).digest('hex');
 
-beforeEach(() => store.clear());
+beforeEach(() => {
+	store.clear();
+	outage.reads = false;
+});
 
 describe('revocation epoch', () => {
 	it('treats a session as live when no epoch exists', async () => {
@@ -76,5 +84,15 @@ describe('revocation epoch', () => {
 		expect(await isSessionRevoked('u1', old, 'tok')).toBe(true);
 		await clearRevocation('u1');
 		expect(await isSessionRevoked('u1', old, 'tok')).toBe(false);
+	});
+
+	// Read on every signed-in request: an outage logs one line per minute per instance, not one per
+	// request, and still answers "not revoked" (the deliberate fail-open of this module).
+	it('logs a failing epoch read once, however many requests hit it', async () => {
+		const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+		outage.reads = true;
+		for (let i = 0; i < 200; i++) expect(await isSessionRevoked('u1', new Date(), 'tok')).toBe(false);
+		expect(errors).toHaveBeenCalledTimes(1);
+		errors.mockRestore();
 	});
 });

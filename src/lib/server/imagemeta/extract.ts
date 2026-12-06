@@ -15,8 +15,8 @@ import {
 	type ImageAnalysis,
 	imageAnalysisSchema,
 } from '#lib/schemas/image-metadata.ts';
-import { chargeTokens, checkUserBudget } from '#lib/server/ai/budget.ts';
-import { MAX_TOKENS } from '#lib/server/ai/config.ts';
+import { estimateTextTokens, reportedUsage, reserveTokens } from '#lib/server/ai/budget.ts';
+import { IMAGE_INPUT_TOKEN_ESTIMATE, MAX_TOKENS } from '#lib/server/ai/config.ts';
 import { getVisionProvider, type ProviderRegistry } from '#lib/server/ai/index.ts';
 import { estimateCost } from '#lib/server/ai/pricing.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -47,6 +47,12 @@ Fill these fields using ONLY what is visibly present in the image:
 Rules: describe only what you can actually see. Never invent names, brands, places, or text you cannot read. If the image is blank, corrupt, or unreadable, return null for every content field, an empty keywords array, and low confidence everywhere.`;
 
 const USER_PROMPT = 'Analyse this image and fill out the metadata form.';
+
+/**
+ * The reservation for one analysis: system and user prompt, the image, and every output token
+ * (thinking included: Gemini reports thinking inside `outputTokens`, which settles it).
+ */
+const VISION_TOKEN_ESTIMATE = estimateTextTokens(SYSTEM + USER_PROMPT) + IMAGE_INPUT_TOKEN_ESTIMATE + MAX_TOKENS;
 
 // The AI SDK's Output.object wants an SDK Schema (jsonSchema), not a Valibot schema directly.
 // This mirrors imageAnalysisSchema; the model output is still re-validated against the
@@ -81,10 +87,6 @@ export async function extractImageMetadata(
 	storageKey: string,
 	registry: ProviderRegistry,
 ): Promise<ExtractResult> {
-	const budget = await checkUserBudget(userId);
-	if (!budget.allowed) {
-		return { ok: false, reason: 'budget', message: budget.reason };
-	}
 
 	const provider = getVisionProvider(registry, userId);
 	const model = provider?.getInstance() ?? null;
@@ -99,13 +101,22 @@ export async function extractImageMetadata(
 		return { ok: false, reason: 'error', message: err instanceof Error ? err.message : 'Could not read the image.' };
 	}
 
+	// Reserved before the call (prompt, image and every output token), settled to the reported
+	// usage after it. One provider call per reservation (`maxRetries: 0`); a call that fails keeps
+	// its estimate, since the provider may have billed it. Optional work: refused, not admitted
+	// on this instance's own count, when the shared budget cannot be read.
+	const admission = await reserveTokens(userId, VISION_TOKEN_ESTIMATE, { optional: true });
+	if (!admission.admitted) {
+		return { ok: false, reason: 'budget', message: admission.decision.reason };
+	}
+
 	const start = performance.now();
 	try {
 		const result = await generateText({
 			model,
 			instructions: SYSTEM,
 			maxOutputTokens: MAX_TOKENS,
-			maxRetries: 1,
+			maxRetries: 0,
 			abortSignal: AbortSignal.timeout(30_000),
 			output: Output.object({ schema: analysisJsonSchema }),
 			messages: [
@@ -118,6 +129,7 @@ export async function extractImageMetadata(
 				},
 			],
 		});
+		await admission.reservation.settle(reportedUsage(result.usage));
 
 		// Re-validate the model output against the canonical schema (single source of truth).
 		const parsed = v.safeParse(imageAnalysisSchema, result.output);
@@ -132,9 +144,6 @@ export async function extractImageMetadata(
 		const inputTokens = result.usage?.inputTokens ?? null;
 		const outputTokens = result.usage?.outputTokens ?? null;
 		const reasoningTokens = readThoughtsTokens(result.finalStep.providerMetadata);
-		// Budget charges outputTokens as-is: with thinking ON, @ai-sdk/google reports it as
-		// the billed total (already including thinking), so this reflects true spend.
-		await chargeTokens(userId, (inputTokens ?? 0) + (outputTokens ?? 0));
 
 		// A structurally-valid all-null object means the model could not read the image.
 		if (analysisIsEmpty(analysis)) {

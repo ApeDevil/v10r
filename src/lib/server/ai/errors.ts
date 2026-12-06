@@ -177,6 +177,7 @@ const SAFE_AI_MESSAGES: Record<AiErrorKind, string> = {
 	context_length: 'Message too long for the AI to process. Try a shorter message.',
 	timeout: 'AI service timed out. Please try again.',
 	unavailable: 'AI service is temporarily unavailable.',
+	budget: 'The daily AI budget is used up. Try again tomorrow.',
 	unknown: 'An unexpected AI error occurred.',
 };
 
@@ -200,6 +201,7 @@ export function aiErrorToStatus(kind: AiErrorKind): number {
 		case 'authentication':
 			return 502;
 		case 'rate_limit':
+		case 'budget':
 			return 429;
 		case 'model':
 			return 502;

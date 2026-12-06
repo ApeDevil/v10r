@@ -45,7 +45,9 @@ vi.mock('#lib/server/ai/conversation-quota.ts', () => ({ checkConversationLimit:
 vi.mock('#lib/server/ai/providers.ts', () => ({ isCooledDown: vi.fn(() => false), markCooldown: vi.fn() }));
 vi.mock('#lib/server/ai/provider-usage.ts', () => ({ incrProvider429: vi.fn(), incrEmbeddingCalls: vi.fn() }));
 vi.mock('#lib/server/ai/budget.ts', () => ({
-	chargeTokens: vi.fn(async () => undefined),
+	reserveTokens: vi.fn(async () => ({ admitted: true, reservation: { tokens: 1, settle: async () => {} } })),
+	estimateTextTokens: (text: string) => Math.ceil(text.length / 3),
+	reportedUsage: () => undefined,
 	checkUserBudget: vi.fn(async () => ({ allowed: true })),
 }));
 vi.mock('#lib/server/http/rate-limit.ts', () => ({
