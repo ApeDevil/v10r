@@ -264,25 +264,9 @@ Model inference is the most expensive unit here and the easiest to reach by acci
 
 ## Adopting it in another project
 
-Recommendations only; nothing here changes another repository. In order of saving per hour spent:
-
-1. Copy this page and [cost-safety.md](../stack/ops/cost-safety.md). Put a hard limit outside the
-   application first: a plan with a cap, or a watchdog on a machine you control.
-2. Classify every route as file, personal or dynamic, and make the build prove it: a declaration of
-   the dynamic routes with reasons and a gate in both directions (`static-delivery.ts` and its gate).
-3. Give every function a time limit, every anonymous endpoint and form action that calls a metered
-   service a limiter that still counts when its store is gone, and every page rendered per request a
-   per-instance render budget.
-4. List the query parameters each public page reads; redirect a crawler off anything else before
-   any work.
-5. Treat free quotas as budgets: no metered call per request on a hot path; read once per interval
-   per instance where a demonstration needs live data.
-6. Route repeated failures through one throttled logger.
-7. Before the first release, serve the built output locally and walk it once
-   (`scripts/perf/serve-build-output.ts`, `scripts/perf/crawl-cost.ts`); price the walk with a dated
-   list (`scripts/cost/workload-cost.ts`) to compare designs, not to forecast a bill.
-8. Write the project's own [cost exposure inventory](./cost-exposure-inventory.md): every operation,
-   its trigger, resources, bound and verdict, and what was deferred with its risk.
+What to put in place first, the order, the smallest modules worth copying, what in them is this
+project's own choice, and how much verification is enough:
+[cost-efficient-design-adoption.md](./cost-efficient-design-adoption.md).
 
 ## References
 
