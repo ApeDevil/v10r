@@ -15,11 +15,13 @@ import { Badge, Body, Cell, Header, HeaderCell, Row, Table } from '#lib/componen
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
+import CostLab from './_components/CostLab.svelte';
 
 let { data } = $props();
 const discipline = $derived(data.discipline);
 const principle = $derived(data.principle);
 const safetyDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-safety.md')));
+const disciplineDoc = $derived(principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md')));
 
 const title = (id: CedSectionId): string => CED_SECTIONS.find((section) => section.id === id)?.title() ?? id;
 
@@ -108,6 +110,11 @@ const TOOLS = [
 		<p class="note">{m.ced_complexity_note()}</p>
 	</section>
 
+	<section id="lab" aria-labelledby="lab-heading">
+		<h2 id="lab-heading">{title('lab')}</h2>
+		<CostLab records={data.labRecords} contractsHref={disciplineDoc?.href ?? null} />
+	</section>
+
 	<section id="safety" aria-labelledby="safety-heading">
 		<h2 id="safety-heading">{title('safety')}</h2>
 		<p>{m.ced_safety_body()}</p>
@@ -161,7 +168,8 @@ const TOOLS = [
 		scroll-margin-top: var(--spacing-7);
 	}
 
-	#complexity {
+	#complexity,
+	#lab {
 		max-width: 100%;
 	}
 

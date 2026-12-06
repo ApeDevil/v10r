@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import prices from './prices.json' with { type: 'json' };
-import { type PriceList, resourcesOfWalk, workloadCost } from './workload-cost.ts';
+import { type PriceList, pricedTotal, resourcesOfWalk, workloadCost } from './workload-cost.ts';
 
 describe('workload cost', () => {
 	// Function runs, CPU and bytes of the December 2026 walk that honours nothing, after a record's
@@ -33,6 +33,15 @@ describe('workload cost', () => {
 	it('says when it has no price instead of counting zero', () => {
 		const lines = workloadCost(walk, { checked: 'x', currency: 'USD', units: {} });
 		expect(lines.every((line) => line.cost === null)).toBe(true);
+		expect(pricedTotal(lines)).toBeNull();
+	});
+
+	it('totals the priced lines and nothing else', () => {
+		const lines = workloadCost(walk, prices as PriceList);
+		expect(pricedTotal(lines)).toBeCloseTo(
+			lines.reduce((sum, line) => sum + (line.cost ?? 0), 0),
+			12,
+		);
 	});
 
 	it('names its date and sources', () => {
