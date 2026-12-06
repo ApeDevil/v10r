@@ -173,7 +173,10 @@ async function transfer() {
 					</details>
 
 					<PatternLinks ids={outcome.chosen.patterns} />
-					<a class="record-link" href={localizeHref(`/studio/architecture#decision-${outcome.decision}`)}>{m.studio_explore_full_record()}</a>
+					<p class="links">
+						<a class="record-link" href={localizeHref(`/studio/architecture#decision-${outcome.decision}`)}>{m.studio_explore_full_record()}</a>
+						<a class="record-link" href={localizeHref(`/studio/architecture#cost-${outcome.decision}`)}>{m.studio_cost_title()}</a>
+					</p>
 				</li>
 			{/each}
 		</ol>
@@ -330,6 +333,12 @@ async function transfer() {
 
 	.approach {
 		font-weight: 600;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-4);
 	}
 
 	.record-link {

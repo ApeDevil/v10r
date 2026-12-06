@@ -13,8 +13,11 @@ import {
 	EVIDENCE_KIND_LABELS,
 	EVIDENCE_LABS,
 } from '#patterns/architecture-engineering/index.ts';
+import CostAtScale from './_components/CostAtScale.svelte';
 import DecisionDetails from './_components/DecisionDetails.svelte';
 import PatternLinks from './_components/PatternLinks.svelte';
+
+let { data } = $props();
 
 const area = findStudioArea('architecture');
 
@@ -86,6 +89,11 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 				{/each}
 			</div>
 		{/each}
+	</section>
+
+	<section id="cost-at-scale" aria-labelledby="cost-title">
+		<h2 id="cost-title">{data.costAtScale.copy.title}</h2>
+		<CostAtScale cost={data.costAtScale} />
 	</section>
 
 	<section aria-labelledby="labs-title">

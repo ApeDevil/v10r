@@ -119,6 +119,17 @@ moving between them keeps every edit:
 - **Engineer** — findings grouped by category, the decisions behind the model, variants with
   their reason, and the comparison.
 
+The overview's **Cost at scale** section is the decision catalogue's economic side
+(`src/lib/ced/decision-cost.ts`). It computes nothing of its own: each alternative is matched to the
+Cost-Efficient Design comparisons that already exist on `/ced` (a delivery of the Cost Engineering
+Lab by where it runs: on the device = files, in a server request = a render per ask, behind
+`hierarchical-cache` = a cached render; an amplification example by the registry records both
+name), and the one engine prices them at the one dated price list, at three demand levels. An
+alternative that matches nothing says it is not compared rather than borrowing a number. It is
+built into the page's file (`cost-at-scale.ts`), so a visitor downloads markup, not the engine.
+The numbers are illustrative inputs, not measurements; measured evidence stays with the decision
+records and the labs.
+
 Drafts are local-first (`localStorage`, labelled as such); the file format is the contract, so
 a server store can come later without changing the model.
 
@@ -127,4 +138,8 @@ a server store can come later without changing the model.
 - The catalogue is seven decisions; it covers the choices v10r itself has evidence for.
 - Checks read structure and stated facts; they do not measure. A clean model is not a fast one.
 - Comparison is qualitative. Numbers belong to labs, cited as evidence with their conditions.
+- Cost at scale prices only what the dated price list has: invocations, CPU, CDN requests and
+  transfer. Hosts, background workers, connections, storage and the device's own CPU are not
+  priced; the alternatives that depend on them (a background job, a separate service, every
+  deployment shape and interaction style) are listed as not compared.
 - Decision content is English, like the registry; the Studio chrome is localized.
