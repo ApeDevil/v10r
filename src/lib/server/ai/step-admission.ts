@@ -71,10 +71,10 @@ export function createStepAdmission(input: StepAdmissionInput): StepAdmission {
  * turn mounts tools). Pass the result as the `prepareStep` option of every turn's call, tool-less
  * ones included.
  */
-export function admittedSteps<Options extends { stepNumber: number; messages: ModelMessage[] }, Result>(
+export function admittedSteps<Result = undefined>(
 	admission: StepAdmission,
-	inner?: (options: Options) => Result,
-): (options: Options) => Promise<Result | undefined> {
+	inner?: (options: { stepNumber: number }) => Result,
+): (options: { stepNumber: number; messages: ModelMessage[] }) => Promise<Result | undefined> {
 	return async (options) => {
 		await admission.admit(options.messages);
 		return inner?.(options);
