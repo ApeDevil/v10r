@@ -102,6 +102,8 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 23 | During a Redis outage, required AI work (chat) was admitted on each instance's own count against the full site cap: the cap multiplied by the instances | **medium** | Fixed in #24, verified: required work is admitted locally only up to `OUTAGE_INSTANCE_TOKEN_CAP` (50,000) per instance per day; optional work (now including image analysis) is refused (`budget.test.ts`) |
 | 24 | Any `better-auth.session_token` cookie, whatever its value, sent a public page to the function and to the session read | **medium**: one invocation per request for a trivial forgery | Fixed in #24, verified: the routing table and the session hook match only the shape Better Auth signs (`SESSION_COOKIE_PATTERN`, tested against its token generator and signer); other values get the file. A forgery of the right shape still costs one invocation and one HMAC check, no database read |
 | 25 | `?page=Infinity` on a public blog list produced a non-finite `OFFSET` | **low**: a 500 per request | Fixed with finding 14 |
+| 26 | Spend admitted during a Redis outage stayed in one instance's memory: once Redis returned the same day, shared admission read only the shared totals, so an account could spend its outage tokens on top of its whole cap (50,000 + 100,000 against 100,000), and the site total never saw them (Codex review of 121c8eb) | **medium** | Fixed in #38, verified: outage reservations and settlements, and settlements Redis refused, are held as unsynced and added to the shared account and site counts in the first round trip that reaches Redis, ahead of its own charge; taken before the trip and put back on failure (no double add from a race), a lost reply counts twice rather than never, refunds and earlier days are dropped, a full tally refuses new outage work (`budget.test.ts`, "after an outage"). Limit: an instance that stops before Redis returns takes its unsynced spend with it, bounded by `OUTAGE_INSTANCE_TOKEN_CAP` |
+| 27 | The anonymous request-cycle showcase refused its generation as optional work while Redis failed, but its query embedding inside `retrieve` was admitted as required work: anonymous traffic spent the outage allowance and called the embedding provider (Codex review of 121c8eb) | **medium** | Fixed in #38, verified: `RetrievalOptions.optional` carries the policy to the embedding; the showcase sets it; a Redis failure refuses it with zero provider calls and leaves the allowance untouched (`retrieval/optional-admission.test.ts`); the metered-call gate requires `optional: true` on every admission in the anonymous showcase sites |
 
 ## Remaining exposure
 
@@ -125,7 +127,9 @@ Reconciled with the code in #24 (December 2026, production still paused).
   token per three characters, every output token allowed), settled to reported usage; unknown
   usage keeps the estimate. The site cap bounds what this application asks for; it does not bound
   what a provider bills. During a Redis outage the bound is `OUTAGE_INSTANCE_TOKEN_CAP` per
-  running instance.
+  running instance. That spend joins the shared totals when Redis returns (finding 26), but not
+  before: instances do not see each other's outage spend, and an instance that stops before
+  Redis returns takes its unreconciled spend with it (still within its allowance).
 - **Billing lag.** Vercel usage, Gemini spend caps (about ten minutes, experimental) and Groq's
   own counters all trail the traffic; a limit that reacts to a bill reacts late.
 - **Atlas request state** (finding 16) stays rendered: inside the render budget, and no measured
@@ -172,7 +176,11 @@ headers of a real presigned URL; with the length in the command but no `signable
 (20: a read stalled on `KEYS` across a write is answered but not kept, and a view during the
 write does not join it; both fail on the previous code); `ai/step-admission.test.ts` (21–23: the real SDK loop reserving per step, refusing before any model call, a parallel burst, a failed call keeping its estimate, the outage allowance); `http/session-cookie-shape.test.ts` (24); `http/pagination.test.ts` (14, 25); `auth/revocation.test.ts` and `resilience/breaker.outage.test.ts` (10, 11); `ai/budget.test.ts` (19: reservation,
 settlement, refusal and refund at the cap, ten parallel reservations admitting exactly four,
-the site cap, optional work refused and required work kept local when Redis fails);
+the site cap, optional work refused and required work kept local when Redis fails; 26: outage
+spend reconciled before shared admission, 50,000 local + 100,000 shared refused against the
+100,000 cap, combined site totals, one add across a race and a failed retry, the day boundary);
+`retrieval/optional-admission.test.ts` (27: the showcase's embedding refused with zero provider
+calls, required retrieval still embedding);
 `retrieval/embed.test.ts` (12, 18: reserve before the call, no provider call when refused, one
 reservation per batch across retries, `maxRetries: 0`); `retrieval/ingest/enrichment-budget.test.ts` (12:
 a refused context sentence or entity section makes no model call and leaves the copy retryable); `ai/metered-calls.gate.test.ts` (every

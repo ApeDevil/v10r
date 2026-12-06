@@ -51,6 +51,12 @@ export interface RetrievalOptions {
 	 * corpus owner when a turn searches the system docs. Unused when `queryEmbedding` is given.
 	 */
 	budgetId: string;
+	/**
+	 * The query embedding is optional work (`EmbeddingBudget.optional`): refused, never run on this
+	 * instance's own count, when the shared budget cannot be read. An anonymous showcase sets it;
+	 * a chat turn's grounding does not. Unused when `queryEmbedding` is given.
+	 */
+	optional?: boolean;
 	maxChunks?: number;
 	tiers?: (1 | 2 | 3)[];
 	graphDepth?: number;

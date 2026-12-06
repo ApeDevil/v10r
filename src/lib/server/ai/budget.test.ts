@@ -35,6 +35,7 @@ const fake = vi.hoisted(() => {
 	};
 	return {
 		counts,
+		ops,
 		chain,
 		redis: {
 			mget: vi.fn(async (...keys: string[]) => keys.map((k) => counts.get(k) ?? null)),
@@ -158,5 +159,116 @@ describe('without Redis', () => {
 
 		expect((await checkUserBudget('user-2')).allowed).toBe(true);
 		fake.redis.mget.mockReset();
+	});
+});
+
+/**
+ * Codex review of 121c8eb (#38): what an instance admits while Redis fails must reach the shared
+ * counts before shared admission resumes, or an account spends its outage allowance on top of
+ * its whole shared cap.
+ */
+describe('after an outage', () => {
+	/** One round trip that fails before Redis applies any of it. */
+	const failNextRoundTrip = () =>
+		fake.chain.exec.mockImplementationOnce(async () => {
+			fake.ops.splice(0);
+			throw new Error('ERR max requests limit exceeded');
+		});
+
+	beforeEach(() => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+
+	it('counts outage spend in the shared totals before admitting anything after recovery', async () => {
+		failNextRoundTrip();
+		expect((await reserveTokens('user-1', 50_000)).admitted).toBe(true);
+		expect(fake.counts.get(userKey('user-1'))).toBeUndefined();
+
+		// Redis is back: 50,000 local + 100,000 shared would pass the 100,000 account cap.
+		const after = await reserveTokens('user-1', DAILY_TOKEN_CAP);
+		expect(after.admitted).toBe(false);
+		expect(!after.admitted && after.decision.reason).not.toMatch(/site/);
+		expect(fake.counts.get(userKey('user-1'))).toBe(50_000);
+		expect(fake.counts.get(siteKey)).toBe(50_000);
+
+		// The rest of the cap is still there, and no more.
+		expect((await reserveTokens('user-1', 50_000)).admitted).toBe(true);
+		expect((await reserveTokens('user-1', 1)).admitted).toBe(false);
+		expect(fake.counts.get(userKey('user-1'))).toBe(DAILY_TOKEN_CAP);
+	});
+
+	it("adds another account's outage spend to the site total once, on whoever's reservation comes first", async () => {
+		failNextRoundTrip();
+		expect((await reserveTokens('user-1', 30_000)).admitted).toBe(true);
+		failNextRoundTrip();
+		expect((await reserveTokens('user-2', 20_000)).admitted).toBe(true);
+
+		await Promise.all([reserveTokens('user-3', 100), reserveTokens('user-3', 100)]);
+		expect(fake.counts.get(userKey('user-1'))).toBe(30_000);
+		expect(fake.counts.get(userKey('user-2'))).toBe(20_000);
+		expect(fake.counts.get(siteKey)).toBe(50_200);
+
+		await reserveTokens('user-1', 100);
+		expect(fake.counts.get(userKey('user-1'))).toBe(30_100);
+		expect(fake.counts.get(siteKey)).toBe(50_300);
+	});
+
+	it('keeps the amount through a reconciliation that fails, and adds it once when one succeeds', async () => {
+		failNextRoundTrip();
+		await reserveTokens('user-1', 10_000);
+		failNextRoundTrip();
+		expect((await reserveTokens('user-1', 10, { optional: true })).admitted).toBe(false);
+		expect(fake.counts.get(userKey('user-1'))).toBeUndefined();
+
+		await reserveTokens('user-1', 10);
+		await reserveTokens('user-1', 10);
+		expect(fake.counts.get(userKey('user-1'))).toBe(10_020);
+	});
+
+	it('carries outage settlements and settlements Redis refused', async () => {
+		failNextRoundTrip();
+		const outage = await reserveTokens('user-1', 10_000);
+		if (outage.admitted) await outage.reservation.settle(4_000);
+
+		const shared = await reserveTokens('user-2', 1_000);
+		expect(fake.counts.get(userKey('user-1'))).toBe(4_000);
+		failNextRoundTrip();
+		if (shared.admitted) await shared.reservation.settle(3_000);
+		expect(fake.counts.get(userKey('user-2'))).toBe(1_000);
+
+		await reserveTokens('user-3', 1);
+		expect(fake.counts.get(userKey('user-2'))).toBe(3_000);
+		expect(fake.counts.get(siteKey)).toBe(4_000 + 3_000 + 1);
+	});
+
+	it('never refunds: an outage reservation settled below its estimate is not taken off the shared totals', async () => {
+		const shared = await reserveTokens('user-1', 1_000);
+		failNextRoundTrip();
+		if (shared.admitted) await shared.reservation.settle(200);
+		await reserveTokens('user-2', 1);
+		expect(fake.counts.get(userKey('user-1'))).toBe(1_000);
+	});
+
+	it("drops an earlier day's outage spend: it gates nothing once the day is over", async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			vi.setSystemTime(new Date('2026-12-06T23:59:00Z'));
+			failNextRoundTrip();
+			await reserveTokens('user-1', 10_000);
+			vi.setSystemTime(new Date('2026-12-07T00:01:00Z'));
+			await reserveTokens('user-1', 10);
+			expect(fake.counts.get('ai:budget:user-1:2026-12-06')).toBeUndefined();
+			expect(fake.counts.get('ai:budget:user-1:2026-12-07')).toBe(10);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("lets the door's early check see outage spend that has not reached Redis yet", async () => {
+		failNextRoundTrip();
+		await reserveTokens('user-1', 40_000);
+		fake.counts.set(userKey('user-1'), 60_000);
+		expect((await checkUserBudget('user-1')).allowed).toBe(false);
 	});
 });

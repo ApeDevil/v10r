@@ -46,6 +46,20 @@ const METERED_CALL_SITES: Record<string, Budgeting> = {
 	},
 };
 
+/**
+ * Sites whose callers are anonymous showcase visitors: every admission they make, the query
+ * embedding inside `retrieve` included, is optional work (`ReserveOptions.optional`), refused when
+ * the shared budget cannot be read so it never spends the outage allowance kept for required
+ * work (#38). The count is lexical: each admission call needs its own `optional: true`.
+ */
+const OPTIONAL_ONLY_SITES = [
+	'src/lib/server/showcases/cycle/ai-handlers.ts',
+	'src/lib/server/showcases/image-kit/embed.ts',
+	'src/lib/server/showcases/image-kit/vision.ts',
+];
+const ADMISSION_CALL = /\b(?:reserve(?:Tokens|Generation|Embedding)|generateEmbedding|retrieve)\(\s*[A-Za-z]/;
+const OPTIONAL = /\boptional:\s*true\b/;
+
 const METERED_CALL =
 	/\b(?:embed|embedMany|generateText|streamText|generateObject|streamObject|generateImage|experimental_generateImage)\s*\(\s*\{/;
 const FROM_AI_SDK = /from 'ai';/;
@@ -102,6 +116,12 @@ describe('metered AI calls', () => {
 				expect(budgeting.reason.length).toBeGreaterThan(20);
 				break;
 		}
+	});
+
+	it.each(OPTIONAL_ONLY_SITES)('%s admits every metered call as optional work', (path) => {
+		const source = read(path);
+		expect(count(source, ADMISSION_CALL)).toBeGreaterThan(0);
+		expect(count(source, OPTIONAL)).toBeGreaterThanOrEqual(count(source, ADMISSION_CALL));
 	});
 
 	it('names no route that calls the exempt recipe proposal', () => {

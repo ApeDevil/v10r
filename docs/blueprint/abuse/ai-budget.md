@@ -76,6 +76,21 @@ Every charge is also counted in process memory.
   embeddings) is admitted on the local count up to `OUTAGE_INSTANCE_TOKEN_CAP` per instance per
   day. During an outage the site's AI spend is bounded by that allowance times the running
   instances, not by the site cap.
+- Optional means the whole call chain: an anonymous showcase's `retrieve` passes `optional: true`
+  (`RetrievalOptions.optional`), so its query embedding is refused before any provider call.
+
+### After an outage
+
+What an instance charged while Redis failed (outage reservations, their settlements, and
+settlements Redis refused) is held as **unsynced**. The first reservation that reaches Redis
+again adds every unsynced amount of today to the shared account and site counts, in the same
+pipeline and ahead of its own charge, so shared admission resumes on the combined totals.
+Amounts are taken out of the tally before the round trip (no race adds one twice) and put back
+if it fails; a lost reply makes the totals count an amount twice, never zero times. Net refunds
+and earlier days are dropped. At most 1,000 budgets wait; past that, new outage work is refused.
+**Limit:** the tally is process memory. An instance that stops before Redis returns loses its
+unsynced spend (bounded by `OUTAGE_INSTANCE_TOKEN_CAP`), and instances do not see each other's
+outage spend until it is reconciled.
 
 Retries stay inside one reservation and are bounded: embeddings pass `maxRetries: 0` to the SDK
 under the retrieval wrapper (2 attempts for a query, 6 for an ingest batch); image analysis and
