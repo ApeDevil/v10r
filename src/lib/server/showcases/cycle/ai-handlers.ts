@@ -123,7 +123,13 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	}
 
 	try {
-		retrievalResult = await retrieve(query, { userId, budgetId: userId, tiers: [1], maxChunks: 3 }, emit);
+		// Optional work end to end: when the shared budget cannot be read, the query embedding is
+		// refused before any provider call, as the generation below is.
+		retrievalResult = await retrieve(
+			query,
+			{ userId, budgetId: userId, optional: true, tiers: [1], maxChunks: 3 },
+			emit,
+		);
 		retrievalOk = true;
 	} catch (err) {
 		// Real pipeline unavailable — fall back to a simulated trace so the showcase always works.

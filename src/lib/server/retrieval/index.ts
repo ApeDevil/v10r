@@ -29,7 +29,7 @@ import { searchParentChild } from './tiers/parent-child';
 import type { RankedChunk, RetrievalOptions, RetrievalResult } from './types';
 
 const DEFAULT_OPTIONS: Required<
-	Omit<RetrievalOptions, 'source' | 'userId' | 'budgetId' | 'queryEmbedding' | 'embeddingConnection'>
+	Omit<RetrievalOptions, 'source' | 'userId' | 'budgetId' | 'optional' | 'queryEmbedding' | 'embeddingConnection'>
 > = {
 	maxChunks: MAX_CONTEXT_CHUNKS,
 	tiers: [1],
@@ -69,7 +69,11 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 	try {
 		queryEmbedding =
 			opts.queryEmbedding ??
-			(await generateEmbedding(query, { connection: opts.embeddingConnection, budgetId: opts.budgetId }));
+			(await generateEmbedding(query, {
+				connection: opts.embeddingConnection,
+				budgetId: opts.budgetId,
+				optional: opts.optional,
+			}));
 		onEvent &&
 			emit(onEvent, 'embed', 'done', {
 				durationMs: Math.round(performance.now() - embedStart),

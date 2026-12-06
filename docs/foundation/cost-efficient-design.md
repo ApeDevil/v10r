@@ -232,8 +232,10 @@ Model inference is the most expensive unit here and the easiest to reach by acci
   and no new service were added for it.
 - Every metered call reserves its tokens before it runs and settles to the reported usage after;
   a chat turn is admitted one step at a time (`step-admission.ts`). Unknown usage keeps the
-  estimate. Optional work is refused when the shared budget cannot be read; required work runs on a
-  small per-instance allowance ([inventory](./cost-exposure-inventory.md), findings 12, 13, 21–23).
+  estimate. Optional work is refused when the shared budget cannot be read, before any provider
+  call, an anonymous showcase's query embedding included; required work runs on a small
+  per-instance allowance, and what it spent reaches the shared totals before shared admission
+  resumes ([inventory](./cost-exposure-inventory.md), findings 12, 13, 21–23, 26, 27).
 - The budgets are the application's own. They bound what it asks a provider for, not what a
   provider bills: a paid key needs a cap at the provider too.
 
