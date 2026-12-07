@@ -288,7 +288,10 @@ export const showcases: ShowcaseCard[] = [
 		title: m.showcase_3d_title,
 		description: m.showcase_3d_description,
 		domain: 'frontend',
-		docs: [{ href: '/docs/blueprint/3d/3d-integration', label: '3D Integration' }],
+		docs: [
+			{ href: '/docs/blueprint/3d/3d-integration', label: '3D Integration' },
+			{ href: '/docs/blueprint/3d/adaptive-spatial-rendering', label: 'Adaptive Spatial Rendering' },
+		],
 		sublinks: [
 			{
 				label: m.showcase_3d_tab_static_scene,
@@ -325,6 +328,11 @@ export const showcases: ShowcaseCard[] = [
 				label: m.showcase_3d_product_browser_tab,
 				href: '/showcases/3d/product-browser',
 				docs: [{ href: '/docs/blueprint/3d/product-browser', label: '3D Product Browser' }],
+			},
+			{
+				label: m.showcase_3d_narrative_title,
+				href: '/showcases/3d/intention-to-architecture',
+				docs: [{ href: '/docs/blueprint/3d/adaptive-spatial-rendering', label: 'Adaptive Spatial Rendering' }],
 			},
 		],
 	},

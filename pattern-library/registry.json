@@ -11793,11 +11793,14 @@
 				"shared transitions",
 				"context-loss fallback",
 				"bounded rendering",
-				"derived static presentations"
+				"derived static presentations",
+				"scroll-driven spatial narrative"
 			],
 			"keywords": [
 				"adaptive spatial rendering",
 				"progressive enhancement",
+				"scroll-driven narrative",
+				"narrative progress",
 				"svg and webgl",
 				"isometric",
 				"paint order",
@@ -11833,7 +11836,7 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/3d/adaptive-spatial-rendering.md",
-					"note": "The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption"
+					"note": "The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, the scroll-driven spatial narrative, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption"
 				},
 				{
 					"path": "docs/blueprint/3d/product-browser.md",
@@ -11855,6 +11858,16 @@
 					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts",
 					"kind": "file",
 					"note": "The second exhibit: a process, not a product hierarchy, drawn by the unchanged kernel"
+				},
+				{
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts",
+					"kind": "file",
+					"note": "The third exhibit: From Intention to Architecture, seven chapters and their interludes as one path of poses, read by scroll"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/3d/intention-to-architecture/",
+					"kind": "dir",
+					"note": "The third exhibit's showcase page: prerendered, its words and picture box resolved in the build for one locale"
 				}
 			],
 			"invariants": [
@@ -11889,6 +11902,10 @@
 				{
 					"key": "no-idle-rendering",
 					"text": "Nothing is drawn while nothing changes, and repeated navigation does not grow GPU buffers."
+				},
+				{
+					"key": "narrative-progress-is-state",
+					"text": "In a spatial narrative the reading place is the only state: each frame is a pure function of narrative progress, so forward, back and a jump to the same place draw the same frame, and a chapter at rest is exactly its still picture."
 				}
 			],
 			"evidence": [
@@ -12027,13 +12044,96 @@
 					"environments": ["browser"],
 					"verifiedBy": "spatial-demo-browser",
 					"note": "The second exhibit: the parcel route, in the section Adaptive Spatial Rendering, beyond products"
+				},
+				{
+					"id": "showcase-showcases-3d-intention-to-architecture",
+					"kind": "showcase",
+					"path": "/showcases/3d/intention-to-architecture",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "spatial-narrative-browser",
+					"note": "The third exhibit: the scroll-driven narrative From Intention to Architecture"
+				},
+				{
+					"id": "kernel-narrative",
+					"kind": "unit-test",
+					"path": "src/lib/glyphs/glyph-narrative.test.ts",
+					"covers": [
+						{
+							"invariant": "narrative-progress-is-state",
+							"partial": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
+						},
+						{
+							"invariant": "pure-shared-transitions",
+							"partial": "between two chapters with no interlude the narrative pose equals blendPoses of the two"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "intention-to-architecture-family",
+					"kind": "unit-test",
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts",
+					"covers": [
+						{
+							"invariant": "one-canonical-model",
+							"partial": "both backends draw the same faces for every station of the narrative; for this family only"
+						},
+						{
+							"invariant": "exact-order-at-rest",
+							"partial": "a full paint order at every 1/400 of the narrative's progress, moves and interludes included"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A seven-chapter narrative with eight interludes validates clean, keeps every station within the glyph transfer budget and its busiest frame within 64 solids and 2,500 triangles, drawn by the unchanged kernel."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "spatial-narrative-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/spatial-narrative.spec.ts",
+					"routes": ["/showcases/3d/intention-to-architecture"],
+					"covers": [
+						{
+							"invariant": "svg-baseline-first",
+							"partial": "the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
+						},
+						{
+							"invariant": "capability-probed",
+							"partial": "without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
+						},
+						{
+							"invariant": "fallback-keeps-state",
+							"partial": "after a lost context the SVG draws the same progress and scrolling carries on"
+						},
+						{
+							"invariant": "no-idle-rendering",
+							"partial": "the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
+						},
+						{
+							"invariant": "narrative-progress-is-state",
+							"partial": "forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, its blueprint loads none of it."
+						}
+					],
+					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
 				"Copy the kernel, not the product browser: the definitions, taxonomy and pages are an example. Replace the tone list (written for heat pumps) with your own roles and tokens.",
 				"Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.",
 				"Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.",
-				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it."
+				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it.",
+				"For a scroll-driven narrative, keep narrative progress the only state and derive every frame from it; sample the whole path for paint order and add interludes where a direct move would push solids through each other."
 			],
 			"risk": "low — frontend only, public and read-only; three.js stays lazy"
 		},
