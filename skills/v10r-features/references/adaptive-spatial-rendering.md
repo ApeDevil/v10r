@@ -4,13 +4,13 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/8 invariants verified, 7 partial · **Risk:** low — frontend only, public and read-only; three.js stays lazy
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run · 1 unverified-showcase) · 0/9 invariants verified, 9 partial · **Risk:** low — frontend only, public and read-only; three.js stays lazy
 
 One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server response, WebGL added only where a capability probe succeeds, both from one pose and one face list with the same shading, so transitions are pure functions drawn by either backend and a failed or lost GPU context falls back to the same picture in SVG.
 
 **When to use:** Use when a small spatial picture stands for a state the reader moves through (a class, a step, a configuration), must be readable without scripts or a GPU and inside hosts that refuse WebGL, and moving between states should show what changes.
 
-**Capabilities:** one canonical spatial model · svg baseline · webgl enhancement by capability probe · shared transitions · context-loss fallback · bounded rendering · derived static presentations
+**Capabilities:** one canonical spatial model · svg baseline · webgl enhancement by capability probe · shared transitions · context-loss fallback · bounded rendering · derived static presentations · scroll-driven spatial narrative
 
 [Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/adaptive-spatial-rendering)
 
@@ -29,7 +29,7 @@ One canonical spatial model (small solids as plain data) and one state are drawn
 
 ## Docs
 
-- `docs/blueprint/3d/adaptive-spatial-rendering.md` — The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/adaptive-spatial-rendering.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/adaptive-spatial-rendering.md))
+- `docs/blueprint/3d/adaptive-spatial-rendering.md` — The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, the scroll-driven spatial narrative, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/adaptive-spatial-rendering.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/adaptive-spatial-rendering.md))
 - `docs/blueprint/3d/product-browser.md` — The reference implementation: design decisions, visual standard, full invariant list, measurements ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/3d/product-browser.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/3d/product-browser.md))
 
 ## Code
@@ -37,6 +37,8 @@ One canonical spatial model (small solids as plain data) and one state are drawn
 - `src/lib/glyphs//` — The framework-free kernel: definition, pose, faces, shading, look, projection and paint order, SVG and WebGL geometry, transitions, validation, budgets ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/glyphs/) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/glyphs/))
 - `src/lib/components/3d/glyphs//` — The two render backends (GlyphSvg, GlyphCanvas) and the capability probe ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/3d/glyphs/) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/3d/glyphs/))
 - `src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts` — The second exhibit: a process, not a product hierarchy, drawn by the unchanged kernel ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts))
+- `src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts` — The third exhibit: From Intention to Architecture, seven chapters and their interludes as one path of poses, read by scroll ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts))
+- `src/routes/[[locale=locale]]/(public)/docs/blueprint/[...slug]/spatial-narrative.ts` — Renders the narrative into the blueprint document on the server, with its style and props, so the page needs no route of its own and other documents carry none of it ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/docs/blueprint/[...slug]/spatial-narrative.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/docs/blueprint/[...slug]/spatial-narrative.ts))
 
 ## Evidence
 
@@ -48,6 +50,9 @@ _What each check covers and its current result (generated ledger; proven = every
 - unit-test `src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.test.ts` — partially verifies (passed, current) · covers one-canonical-model (partly), pure-shared-transitions (partly), exact-order-at-rest (partly) · claims: A process that is not a product hierarchy validates clean, fits the glyph transfer budgets and is drawn by the kernel without a change to it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.test.ts))
 - browser-test `tests/browser/product-browser.spec.ts` — not executed · covers svg-baseline-first (partly), capability-probed (partly), same-picture-both-backends (partly), fallback-keeps-state (partly), no-idle-rendering (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/product-browser.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/product-browser.spec.ts))
 - browser-test `tests/browser/adaptive-spatial-rendering.spec.ts` — partially verifies (passed, current) · covers capability-probed (partly), fallback-keeps-state (partly), no-idle-rendering (partly) · claims: In Chromium the 3D hub links the pattern beside the product browser and imports the parcel route demonstration only once its section is in view; a process step drives both pictures and returning to a step lands on exactly its first picture. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/adaptive-spatial-rendering.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/adaptive-spatial-rendering.spec.ts))
+- unit-test `src/lib/glyphs/glyph-narrative.test.ts` — partially verifies (passed, current) · covers narrative-progress-is-state (partly), pure-shared-transitions (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/glyph-narrative.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/glyph-narrative.test.ts))
+- unit-test `src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts` — partially verifies (passed, current) · covers one-canonical-model (partly), exact-order-at-rest (partly) · claims: A seven-chapter narrative with eight interludes validates clean, keeps every station within the glyph transfer budget and its busiest frame within 64 solids and 2,500 triangles, drawn by the unchanged kernel. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts))
+- browser-test `tests/browser/spatial-narrative.spec.ts` — partially verifies (passed, current) · covers svg-baseline-first (partly), capability-probed (partly), fallback-keeps-state (partly), no-idle-rendering (partly), narrative-progress-is-state (partly) · claims: In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one, and other documentation pages load none of it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/spatial-narrative.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/spatial-narrative.spec.ts))
 
 ## Proof
 
@@ -57,13 +62,14 @@ _What each check covers and its current result (generated ledger; proven = every
 ## Invariants
 
 - `one-canonical-model` [partially verified] Every presentation is derived from one definition and one state through one pose and one face list; no render backend holds geometry, meaning or state of its own.
-- `svg-baseline-first` [not verified] The SVG picture is complete in the server response before any script runs, and the page works with it alone.
+- `svg-baseline-first` [partially verified] The SVG picture is complete in the server response before any script runs, and the page works with it alone.
 - `capability-probed` [partially verified] The enhanced backend is chosen by asking the browser for the capability, never by its name, and its code is loaded only after the probe succeeds.
 - `same-picture-both-backends` [partially verified] Both backends draw the same faces with the same whole-percent shading and opacity; WebGL differs only where it adds what a paint order cannot.
 - `pure-shared-transitions` [partially verified] A transition is a pure function of two states and t, computed once per frame for whichever backend draws; t 0 and 1 are exactly the rest states, shared solids travel and the others fade where they lie.
 - `exact-order-at-rest` [partially verified] At rest, solids that touch at most have an exact paint order in the fixed view; a frame without one is counted, never hidden.
 - `fallback-keeps-state` [partially verified] When the enhanced backend is unavailable or loses its context, the same state is drawn in SVG and interaction continues.
 - `no-idle-rendering` [partially verified] Nothing is drawn while nothing changes, and repeated navigation does not grow GPU buffers.
+- `narrative-progress-is-state` [partially verified] In a spatial narrative the reading place is the only state: each frame is a pure function of narrative progress, so forward, back and a jump to the same place draw the same frame, and a chapter at rest is exactly its still picture.
 
 ## Emulation notes
 
@@ -71,6 +77,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.
 - Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.
 - Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it.
+- For a scroll-driven narrative, keep narrative progress the only state and derive every frame from it; sample the whole path for paint order and add interludes where a direct move would push solids through each other.
 
 ## Relationships
 

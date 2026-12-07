@@ -14,13 +14,18 @@ import * as m from '#lib/paraglide/messages.js';
 import type { ModelPatch, ParametricModel } from '#lib/schemas/parametric-model.ts';
 import { EXAMPLE_MODELS, type ExampleModelId, exampleModel } from '#lib/showcases/3d/mcp/example-models.ts';
 
+let { data } = $props();
+
+/** The page's words, resolved in the build for this locale (`mcp-copy.ts`). */
+const copy = $derived(data.mcp3d);
+
 const CATEGORIES: { id: string; example: ExampleModelId; title: () => string; body: () => string }[] = [
-	{ id: 'A', example: 'primitives', title: m.showcase_3d_mcp_cat_a_title, body: m.showcase_3d_mcp_cat_a_body },
-	{ id: 'B', example: 'bracket', title: m.showcase_3d_mcp_cat_b_title, body: m.showcase_3d_mcp_cat_b_body },
-	{ id: 'C', example: 'organic', title: m.showcase_3d_mcp_cat_c_title, body: m.showcase_3d_mcp_cat_c_body },
-	{ id: 'D', example: 'enclosure', title: m.showcase_3d_mcp_cat_d_title, body: m.showcase_3d_mcp_cat_d_body },
-	{ id: 'R', example: 'perforated', title: m.showcase_3d_mcp_cat_r_title, body: m.showcase_3d_mcp_cat_r_body },
-	{ id: 'X', example: 'lamp', title: m.showcase_3d_mcp_cat_x_title, body: m.showcase_3d_mcp_cat_x_body },
+	{ id: 'A', example: 'primitives', title: () => copy.catATitle, body: () => copy.catABody },
+	{ id: 'B', example: 'bracket', title: () => copy.catBTitle, body: () => copy.catBBody },
+	{ id: 'C', example: 'organic', title: () => copy.catCTitle, body: () => copy.catCBody },
+	{ id: 'D', example: 'enclosure', title: () => copy.catDTitle, body: () => copy.catDBody },
+	{ id: 'R', example: 'perforated', title: () => copy.catRTitle, body: () => copy.catRBody },
+	{ id: 'X', example: 'lamp', title: () => copy.catXTitle, body: () => copy.catXBody },
 ];
 
 /** Category E: the patch an agent sends `modify_model`, applied by the same function the server uses. */
@@ -54,28 +59,28 @@ function applyPatch() {
 
 <div class="page">
 	<PageHeader
-		title={m.showcase_3d_mcp_title()}
-		description={m.showcase_3d_mcp_description()}
+		title={copy.title}
+		description={copy.description}
 		breadcrumbs={[
 			{ label: m.showcase_breadcrumb_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
-			{ label: m.showcase_3d_mcp_breadcrumb() },
+			{ label: copy.breadcrumb },
 		]}
 	>
 		<ShowcaseDocs />
 	</PageHeader>
 
-	<Alert variant="info" title={m.showcase_3d_mcp_scope_title()} description={m.showcase_3d_mcp_scope_body()} />
+	<Alert variant="info" title={copy.scopeTitle} description={copy.scopeBody} />
 
 	<section class="pick" aria-labelledby="mcp3d-categories">
-		<h2 id="mcp3d-categories" class="heading">{m.showcase_3d_mcp_categories_heading()}</h2>
+		<h2 id="mcp3d-categories" class="heading">{copy.categoriesHeading}</h2>
 		<ToggleGroup
 			bind:value={() => selected, pick}
 			size="sm"
 			items={CATEGORIES.map((c) => ({ value: c.example, label: `${c.id} · ${c.title()}` }))}
 		/>
-		<p class="lead">{patched ? m.showcase_3d_mcp_cat_e_body() : category.body()}</p>
+		<p class="lead">{patched ? copy.catEBody : category.body()}</p>
 	</section>
 
 	<ModelViewer {model} link={viewerHref ? `${typeof location === 'undefined' ? '' : location.origin}${viewerHref}` : null} onchange={(next) => (model = next)} />
@@ -83,54 +88,54 @@ function applyPatch() {
 	<div class="panels">
 		<Card>
 			{#snippet header()}
-				<h2 class="heading">E · {m.showcase_3d_mcp_cat_e_title()}</h2>
+				<h2 class="heading">E · {copy.catETitle}</h2>
 			{/snippet}
-			<p>{m.showcase_3d_mcp_cat_e_intro()}</p>
+			<p>{copy.catEIntro}</p>
 			<pre class="code"><code>{JSON.stringify({ tool: 'modify_model', arguments: { model: '…the enclosure…', patch: PATCH } }, null, 2)}</code></pre>
 			<div class="actions">
-				<Button variant="primary" size="sm" onclick={applyPatch}>{m.showcase_3d_mcp_cat_e_apply()}</Button>
+				<Button variant="primary" size="sm" onclick={applyPatch}>{copy.catEApply}</Button>
 				{#if patched}
-					<Button variant="outline" size="sm" onclick={() => pick('enclosure')}>{m.showcase_3d_mcp_cat_e_reset()}</Button>
+					<Button variant="outline" size="sm" onclick={() => pick('enclosure')}>{copy.catEReset}</Button>
 				{/if}
 			</div>
 		</Card>
 
 		<Card>
 			{#snippet header()}
-				<h2 class="heading">F · {m.showcase_3d_mcp_cat_f_title()}</h2>
+				<h2 class="heading">F · {copy.catFTitle}</h2>
 			{/snippet}
-			<p>{m.showcase_3d_mcp_cat_f_body()}</p>
+			<p>{copy.catFBody}</p>
 			<p class="muted">
-				{m.showcase_3d_mcp_cat_f_sizes({ definition: definition.length, link: payload?.length ?? 0 })}
+				{copy.catFSizes.replace('{definition}', String(definition.length)).replace('{link}', String(payload?.length ?? 0))}
 			</p>
 			{#if viewerHref}
 				<div class="actions">
-					<Button variant="outline" size="sm" href={viewerHref} target="_blank" rel="noopener">{m.showcase_3d_mcp_cat_f_open()}</Button>
+					<Button variant="outline" size="sm" href={viewerHref} target="_blank" rel="noopener">{copy.catFOpen}</Button>
 				</div>
 			{/if}
 		</Card>
 
 		<Card>
 			{#snippet header()}
-				<h2 class="heading">G · {m.showcase_3d_mcp_cat_g_title()}</h2>
+				<h2 class="heading">G · {copy.catGTitle}</h2>
 			{/snippet}
-			<p>{m.showcase_3d_mcp_cat_g_body()}</p>
+			<p>{copy.catGBody}</p>
 			<pre class="code"><code>{`claude mcp add --transport http v10r-3d ${endpoint}`}</code></pre>
-			<p class="muted">{m.showcase_3d_mcp_cat_g_tools()}</p>
-			<p class="muted">{m.showcase_3d_mcp_cat_g_hosts()}</p>
+			<p class="muted">{copy.catGTools}</p>
+			<p class="muted">{copy.catGHosts}</p>
 		</Card>
 
 		<Card>
 			{#snippet header()}
-				<h2 class="heading">H · {m.showcase_3d_mcp_cat_h_title()}</h2>
+				<h2 class="heading">H · {copy.catHTitle}</h2>
 			{/snippet}
-			<p>{m.showcase_3d_mcp_cat_h_body()}</p>
+			<p>{copy.catHBody}</p>
 		</Card>
 	</div>
 
 	<section class="connect" aria-labelledby="mcp3d-connect">
-		<h2 id="mcp3d-connect" class="heading">{m.showcase_3d_mcp_connect_heading()}</h2>
-		<p>{m.showcase_3d_mcp_connect_intro()}</p>
+		<h2 id="mcp3d-connect" class="heading">{copy.connectHeading}</h2>
+		<p>{copy.connectIntro}</p>
 		<pre class="code"><code>{endpoint}</code></pre>
 		<div class="panels">
 			<Card>
@@ -138,37 +143,37 @@ function applyPatch() {
 					<h3 class="heading">ChatGPT</h3>
 				{/snippet}
 				<ol class="steps">
-					<li>{m.showcase_3d_mcp_connect_chatgpt_step1()}</li>
-					<li>{m.showcase_3d_mcp_connect_chatgpt_step2()}</li>
-					<li>{m.showcase_3d_mcp_connect_chatgpt_step3()}</li>
-					<li>{m.showcase_3d_mcp_connect_chatgpt_step4()}</li>
+					<li>{copy.connectChatgptStep1}</li>
+					<li>{copy.connectChatgptStep2}</li>
+					<li>{copy.connectChatgptStep3}</li>
+					<li>{copy.connectChatgptStep4}</li>
 				</ol>
-				<p class="muted">{m.showcase_3d_mcp_connect_chatgpt_status()}</p>
+				<p class="muted">{copy.connectChatgptStatus}</p>
 			</Card>
 			<Card>
 				{#snippet header()}
 					<h3 class="heading">Claude</h3>
 				{/snippet}
 				<ol class="steps">
-					<li>{m.showcase_3d_mcp_connect_claude_step1()}</li>
-					<li>{m.showcase_3d_mcp_connect_claude_step2()}</li>
+					<li>{copy.connectClaudeStep1}</li>
+					<li>{copy.connectClaudeStep2}</li>
 				</ol>
-				<p class="muted">{m.showcase_3d_mcp_connect_claude_status()}</p>
+				<p class="muted">{copy.connectClaudeStatus}</p>
 			</Card>
 			<Card>
 				{#snippet header()}
 					<h3 class="heading">Claude Code</h3>
 				{/snippet}
 				<pre class="code"><code>{`claude mcp add --transport http v10r-3d ${endpoint}`}</code></pre>
-				<p>{m.showcase_3d_mcp_connect_code_step()}</p>
-				<p class="muted">{m.showcase_3d_mcp_connect_claude_status()}</p>
+				<p>{copy.connectCodeStep}</p>
+				<p class="muted">{copy.connectClaudeStatus}</p>
 			</Card>
 		</div>
-		<p><a class="link" href={localizeHref('/account/connections')}>{m.showcase_3d_mcp_connect_revoke()} →</a></p>
+		<p><a class="link" href={localizeHref('/account/connections')}>{copy.connectRevoke} →</a></p>
 	</section>
 
 	<details class="definition">
-		<summary>{m.showcase_3d_mcp_definition_heading({ bytes: definition.length })}</summary>
+		<summary>{copy.definitionHeading.replace('{bytes}', String(definition.length))}</summary>
 		<pre class="code"><code>{JSON.stringify(model, null, 2)}</code></pre>
 	</details>
 

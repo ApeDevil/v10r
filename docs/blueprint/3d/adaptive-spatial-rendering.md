@@ -5,10 +5,12 @@ complete in the server response, WebGL added where the browser shows it can run 
 same transitions, look and meaning in both. When the enhancement is missing or fails, the SVG
 draws the same state and the reader carries on.
 
-**Status: a pattern record (`adaptive-spatial-rendering`) with two exhibits.** The 3D Product
+**Status: a pattern record (`adaptive-spatial-rendering`) with three exhibits.** The 3D Product
 Browser (`/showcases/3d/product-browser`) is the first and the reference implementation; a
 parcel's route through a sorting hall on the 3D hub (`/showcases/3d`) is the second, there to
-show that nothing in the kernel is about products. The design, the visual standard and every
+show that nothing in the kernel is about products; *From Intention to Architecture*, the
+scroll-driven narrative at the top of this page, is the third, where the reader's place in the
+text is the state. The design, the visual standard and every
 measurement of the kernel are in [product-browser.md](product-browser.md); this page says what
 of it is the reusable pattern, how far it reaches, and how another project adopts it.
 
@@ -22,6 +24,7 @@ of it is the reusable pattern, how far it reaches, and how another project adopt
 - [The pipeline](#the-pipeline) - definition to pose to faces to pictures
 - [Choosing a backend](#choosing-a-backend) - progressive enhancement by capability
 - [Transitions](#transitions) - one pure function, drawn by either backend
+- [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative) - the reading place as the state
 - [Fallback and bounded work](#fallback-and-bounded-work)
 - [Invariants](#invariants) - what holds, and which check holds it
 - [Trade-offs and alternatives](#trade-offs-and-alternatives)
@@ -72,6 +75,7 @@ Avoid it when:
 | Fixed view and exact paint order | `isometric-projection.ts` | Technology explainers | `#lib/explainers/` |
 | SVG backend; WebGL vertex buffers | `svg-backend.ts`, `glyph-vertices.ts` | Motion policy and its settings | `motion-schedule.ts` (kernel), `motion-settings.ts` (browser) |
 | Transitions between poses and layouts | `glyph-transition.ts` | | |
+| Narrative progress: a reading place to a pose along a path | `glyph-narrative.ts` | | |
 | Validation and budgets | `glyph-validation.ts`, `glyph-budget.ts` | | |
 | The Svelte backends and the capability probe | `#lib/components/3d/glyphs/` | | |
 
@@ -85,11 +89,11 @@ roles, which is one type and one token table.
 ## The pipeline
 
 ```text
-definition (data, a few hundred bytes)        state (an address, a step)
+definition (data, a few hundred bytes)        state (an address, a step, a reading place)
         │                                              │
         └──── poseOf ──── pose (placed solids) ◄────────┘
                               │
-                 blendPoses / layoutFrame (transitions, pure in t)
+     blendPoses / layoutFrame / narrativePose (transitions, pure in t or progress)
                               │
                         facesOf (one face list, one light)
               ┌───────────────┼──────────────────────────┐
@@ -128,6 +132,41 @@ and handed to whichever backend is drawing: the two backends cannot animate diff
 This is the property the second exhibit exists for. The parcel keeps its key in every step, so
 choosing another step moves it through the hall; nothing about that motion is authored.
 
+## Scroll-driven spatial narrative
+
+The third exhibit turns the state into the reader's place in a text. Seven chapters (Intention,
+Ontology, Pattern selection, Composition, Cost-Efficient Design, Verification, Realization) each
+have a pose; one picture, pinned beside the text on a wide screen and above it on a phone, is
+drawn from where the reader is.
+
+- **Narrative progress is the state.** `narrativeProgress(anchors, line)` reads where a reading
+  line falls between the chapters' middles: a number from 0 to the last chapter, rounded to a
+  thousandth. Nothing else is kept, so scrolling back, a jump by the chapter list and a reload at
+  the same place give the same frame.
+- **One pure function draws it.** `narrativePose(path, progress)` holds each chapter's own pose for
+  a share of the way around its middle (`NARRATIVE_HOLD`), then walks to the next with
+  `blendPoses`. A chapter at rest is exactly its still picture.
+- **Interludes keep the paint order.** Where a direct blend would push solids through each other,
+  the path carries intermediate poses that are not chapters (`interlude: true`); the move goes
+  through them. The family's test samples the whole path every 1/400 and finds no frame without
+  a full paint order.
+- **SVG in the document, the rest earned.** The server renders the first frame and one still
+  picture per chapter into this page; without scripts the stills are the narrative and nothing
+  pinned or interactive is shown. The script that makes it move is imported only on this page,
+  WebGL only after the probe, and three.js never on SVG.
+- **Bounded work.** No scroll listener runs while the narrative is out of view; reading is
+  coalesced to one frame per animation frame; the canvas draws only when the progress changes
+  and is released offscreen. Scrolling sends no request.
+- **Reduced motion** shows each chapter's still pose and switches at chapter boundaries; the
+  reader can also choose still pictures in place of the moving one.
+- **No scroll hijacking.** The page scrolls as any page does; the picture follows, it never
+  takes the scroll.
+
+Files: `#lib/glyphs/glyph-narrative.ts` (kernel), the family in
+`#lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts`, the component
+`GlyphNarrative.svelte` with `glyph-narrative.css` and `glyph-narrative-hydration.ts`, and the
+server step that places it in this document, `spatial-narrative.ts` beside the blueprint route.
+
 ## Fallback and bounded work
 
 - **Context loss.** The canvas cancels `webglcontextlost`, tells its owner, and the owner draws
@@ -158,6 +197,9 @@ choosing another step moves it through the hall; nothing about that motion is au
 | At rest, solids that touch at most have an exact paint order; a frame without one is counted, never hidden | `isometric-projection.test.ts`, `glyph-validation.test.ts` |
 | A failed or lost enhancement leaves the same state drawn in SVG, and interaction continues | browser specs (context loss, no WebGL) |
 | Nothing is drawn while nothing changes; buffers do not grow over repeated navigation | browser spec (`nothing is rendered`, `100 navigation cycles`) |
+| A narrative frame is a pure function of the reading place: forward, back and jumps give the same frame, and a chapter at rest is its still picture | `glyph-narrative.test.ts`; browser spec (`spatial narrative`) |
+| A narrative path has a full paint order at every sampled progress, and every station fits the transfer budget | `intention-to-architecture-glyphs.test.ts` |
+| Out of view the narrative neither listens nor draws, and other pages load none of it | browser spec (`spatial narrative`) |
 
 The full list for the product browser, sixty-odd rows, is under
 [Invariants in product-browser.md](product-browser.md#invariants).
@@ -202,7 +244,8 @@ Alternatives, and when to prefer them:
 | Demonstrated in this repository | Possible, not built |
 |---|---|
 | A product hierarchy (product browser) and a process (parcel route) drawn by the unchanged kernel | Tones named by a project's own roles instead of the heat pump list |
-| SVG first, WebGL by probe, context-loss fallback, frames only on change (browser specs) | Scroll-driven storytelling, where scroll position is the state (a motivating application elsewhere, not implemented here) |
+| SVG first, WebGL by probe, context-loss fallback, frames only on change (browser specs) | A narrative whose chapters branch, or that a reader steers other than by reading |
+| A scroll-driven narrative whose reading place is the state (*From Intention to Architecture*) | |
 | Transitions between product classes (unfold, collapse) and between process steps (travel) | A kernel extracted into a package shared across repositories |
 | Build-time presentations: static PNG and SVG, glyph plate, glTF models, an MCP App view | More solid kinds (rings, curved pipes): each needs its own paint-order rule |
 | Motion stated on features, scheduled by a policy | Picking solids in the picture itself (explainers pick from a list) |
@@ -219,6 +262,9 @@ Alternatives, and when to prefer them:
   `#lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts`; the step is the state,
   both pictures follow it, and the parcel travels between steps by `blendPoses`. Its tests show
   it validates clean, fits the glyph budgets and has a full paint order at every step.
+- **From Intention to Architecture**: the scroll-driven narrative at the top of this page,
+  seven chapters from a single intention to a finished arch. See
+  [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative).
 
 ## Adopting it
 
@@ -238,3 +284,18 @@ Alternatives, and when to prefer them:
    loss is a switch to SVG and nothing more.
 8. **Derive any other presentation** (a static image, glTF, an AI host's view) from the same
    pose and faces, never from a screenshot.
+
+For a scroll-driven narrative, also:
+
+1. **Write the path first**: one definition per chapter, all sharing feature and solid ids, and
+   a test that samples the whole path for paint order. Where it finds a fault, add an interlude
+   rather than accept it.
+2. **Keep progress the only state.** Read it from chapter anchors and a reading line, round it,
+   and derive everything else; never accumulate scroll deltas.
+3. **Render the stills on the server** as the narrative for readers without scripts, and show
+   nothing pinned or interactive to them.
+4. **Listen only near the viewport**, draw only on change, and give reduced motion the chapter
+   poses alone.
+5. **Load it only where it is used.** On a page assembled from documents, as here, render it on
+   the server, put its style in the document and hydrate it from a dynamic import, so no other
+   page carries its weight.
