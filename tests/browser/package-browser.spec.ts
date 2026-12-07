@@ -193,12 +193,13 @@ test('with reduced motion a move settles at once', async ({ page }) => {
 	expect((await report(page)).frames - before).toBeLessThanOrEqual(3);
 });
 
-/** The guide's code block: the package browser document as a preview uses it. */
-async function guideDocument(page: Page): Promise<string> {
+/** A code block of the guide: `launch` is the compact launch (first), `document` the full document. */
+async function guideDocument(page: Page, which: 'launch' | 'document' = 'document'): Promise<string> {
 	const guide = await (await page.request.get(`${DIR}/package-browser.md`)).text();
-	const block = guide.match(/```html\n([\s\S]*?)\n```/);
-	if (!block) throw new Error('the guide has no html block');
-	return block[1];
+	const blocks = [...guide.matchAll(/```html\n([\s\S]*?)\n```/g)].map((block) => block[1]);
+	const block = which === 'launch' ? blocks[0] : blocks.at(-1);
+	if (blocks.length !== 2 || !block) throw new Error('the guide has not the two html blocks');
+	return block;
 }
 
 /** A block as a sandboxed preview: scripts only, opaque origin, no same-origin access. */
@@ -256,4 +257,50 @@ test('as a sandboxed preview, the document falls back to the second source, and 
 	expect(refused.stages.load.ok).toBe(false);
 	expect(refused.stages.load.detail).toContain('no source answered');
 	expect(refused.stages.render).toBeUndefined();
+});
+
+test('as a sandboxed preview, the compact launch runs the published script under SRI and is browsed by pressing (#59)', async ({
+	page,
+	baseURL,
+}) => {
+	const launch = await guideDocument(page, 'launch');
+	expect(launch.length).toBeLessThan(1024);
+	await page.goto(`${DIR}/classes.md`);
+	const origin = new URL(baseURL ?? '').origin;
+	// The launch names the script on v10r.dev; here the same path on the test server.
+	const frame = await preview(page, launch.replaceAll(SITE, origin));
+	const seen = await report(frame);
+	expect(seen.stages.retrieve.detail).toContain(`from ${origin}${DIR}/experience.json (www.v10r.dev)`);
+	expect(seen.stages.integrity.detail).toContain('= published');
+	expect(seen.stages.identity.ok).toBe(true);
+	expect(seen.stages.render.ok).toBe(true);
+	await walkThePath(page, frame);
+	await frame.locator('[data-act=up]').click();
+	await expect.poll(() => current(frame)).toContain('class heat-pump/air-to-water/split ');
+	await frame.locator('[data-act=back]').click();
+	await expect.poll(() => current(frame)).toContain('class heat-pump/air-to-water/split/indoor-unit ');
+});
+
+test('as a sandboxed preview, a compact launch whose script differs runs nothing and points to the full document (#59)', async ({
+	page,
+	baseURL,
+}) => {
+	const launch = await guideDocument(page, 'launch');
+	await page.goto(`${DIR}/classes.md`);
+	const origin = new URL(baseURL ?? '').origin;
+	const tampered = launch
+		.replaceAll(SITE, origin)
+		.replace(/integrity="sha384-[^"]+"/, `integrity="sha384-${'A'.repeat(64)}"`);
+	await page.evaluate((doc) => {
+		document.body.replaceChildren();
+		const frame = document.createElement('iframe');
+		frame.setAttribute('sandbox', 'allow-scripts');
+		frame.srcdoc = doc;
+		document.body.append(frame);
+	}, tampered);
+	await expect.poll(() => page.frames().length).toBe(2);
+	const frame = page.frames()[1];
+	await expect(frame.locator('body')).toContainText('did not load', { timeout: 30_000 });
+	await expect(frame.locator('body')).toContainText('package-browser.md');
+	expect(await frame.locator('#stage').count()).toBe(0);
 });

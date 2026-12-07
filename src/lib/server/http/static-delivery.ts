@@ -167,3 +167,11 @@ export const SESSION_COOKIE_PATTERN =
  * is rendered, whatever the page.
  */
 export const VISITOR_COOKIE_PATTERN = `${SESSION_COOKIE_PATTERN}|v10r_debug_owner=|v10r_style=[^;]*CP_`;
+
+/**
+ * Folders of published files that any origin may read (`Access-Control-Allow-Origin: *`): the
+ * portable experience package, which a sandboxed chat preview (an opaque origin) fetches and
+ * loads as a script with Subresource Integrity (issue #59). Public files without credentials;
+ * the header is written into the routing table, so the platform's default does not decide it.
+ */
+export const CROSS_ORIGIN_FILES: readonly string[] = ['/showcases/3d/product-browser/'];

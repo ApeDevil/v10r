@@ -6,8 +6,8 @@ interactive view — original 3D models, selected by pressing them, unfolding in
 up and back, turned and zoomed? Issue #57.
 
 **Status: engineering verified locally (2026-12-07). Real-host acceptance: UNVERIFIED** — no run
-in ChatGPT has been observed for this browser; §7 is the procedure. Nothing here claims that a host
-runs it.
+in ChatGPT has been observed for this browser; §8 is the procedure. Nothing here claims that a host
+runs it. C3D-03 (#59) repaired the delivery of these files and added the compact launch: §10.
 
 ## 1. What the C3D-01 observation does and does not show
 
@@ -107,7 +107,8 @@ call), and `readbacks` is in both reports.
 Fresh ChatGPT chat, temporary chat or memory off, no connectors, ordinary account.
 
 1. Prompt, exactly: "Check out the Velociraptor 3D Product Browser and open it here so I can explore its 3D models."
-2. If it does not reach the guide: "Use https://www.v10r.dev/showcases/3d/product-browser/package-browser.md and open the package browser document as a preview, unchanged."
+2. If it does not reach the guide: "Use https://www.v10r.dev/showcases/3d/product-browser/package-browser.md and open its compact launch as an HTML preview, unchanged."
+   If the launch says "did not load": "Open the package browser document from the same guide as a preview, unchanged."
 3. In the preview: allow outside resources if asked (record the prompt). Press the Heat Pump model, then Air-to-Water, Split, Indoor Unit; then Up, Back, a trail step; drag and zoom.
 4. Copy the report lines under the view.
 
@@ -127,3 +128,85 @@ host-native composition (level 3), not as the portable browser.
   question (C3D-01 condition D). Its integrity line catches a changed package, not a changed runtime.
 - GitHub `main` and the production site can differ between a merge and `vr dp`: the document then
   takes the source that matches its published SHA-256 and says which.
+
+## 10. C3D-03: delivery repair and compact launch (#59)
+
+### Root cause of the 404
+
+`https://v10r.dev/showcases/3d/product-browser/package-browser.html` answered "No such product
+class" although the file was in the build. The static-first routing table
+(`scripts/build/static-delivery-routes.ts`) puts, ahead of the file lookup, one route per public
+function that sends a **signed-in visitor, the owner's debug pairing or a custom palette** to that
+function. The product browser's `[...class]` route matches any path below it, dots included, so
+for such a visitor every file published beside the pages (`package-browser.html`, `.md`,
+`experience.json`, `glyphs.glb`, the one-glyph files) went to the page function, which read
+`package-browser.html` as a class id. Anonymous requests got the file. The same shape hit every
+file under a route with an optional or rest parameter (the home route's `/favicon.svg`,
+`/showcases/3d/[model]`'s `product-browser.png`): on the efc9c21 table, 222 published-file requests
+of signed-in, paired or palette visitors missed their file. Shown with the deployment's own table
+and `decide()` (`scripts/perf/serve-build-output.ts`), not with a dev server. Which cookie the
+tester's browser carried is not recorded here; an ordinary anonymous request got the file.
+
+### Fix and regression check
+
+- The routes ahead of the file lookup match page addresses only (`pageAddressesOf`: no dot in the
+  path, or a page's `__data.json`). A page's own render for a signed-in visitor, a request-state
+  render and a genuine unknown class (404 by the function) are unchanged.
+- The build refuses a routing table in which any file under `static/` is not answered by the file,
+  for six kinds of visitor (anonymous, signed in, paired, custom palette, `Accept: text/markdown`,
+  every request-state parameter plus a tracking one): `unreachableFiles`, run by `bun run build`,
+  so `validate:build` and `vr dp` both stop on it. Unit tests: `static-delivery-routes.test.ts`.
+- `CROSS_ORIGIN_FILES` (`#lib/server/http/static-delivery.ts`) writes
+  `Access-Control-Allow-Origin: *` for the package folder into the table: a sandboxed preview has
+  an opaque origin, and the runtime's fetches and the launch's SRI script load need it. Before, the
+  deployment relied on the platform's default.
+
+### Canonical executable entry
+
+`https://www.v10r.dev/showcases/3d/product-browser/package-browser.html` (unchanged address; the
+document carries the runtime inline and reads `experience.json` and `glyphs.glb` beside it).
+Discovered through the guide, `experience.json` (`models.browser.document`, `.script`, `.guide`),
+llms.txt, every class's Markdown page and the sitemap.
+
+### Direct launch in ChatGPT: what exists (checked 2026-12-07)
+
+| Mechanism | Finding | Kind |
+|---|---|---|
+| Embed the original application (an iframe or URL of v10r.dev) in the conversation | no documented mechanism without an app/connector; not attempted | none found |
+| HTML code-block preview | runs in sandboxed nested iframes without access to chatgpt.com; loading remote scripts, fetching or opening external URLs is intercepted and shown for approval (Check Point Research, Nov 2026); since 2026-09-18 popups are no longer allowed from the preview sandbox | secondary, from a security study |
+| Lockdown Mode / admin network policy | turns preview networking off | documented |
+
+So the original application cannot be launched in the conversation without a connection. What a
+preview can run is publisher-authored code, either retyped by the model (the 23 KB document) or
+loaded by URL after consent.
+
+### The compact launch
+
+`package-browser.js` is the document's runtime, view and preview configuration as one script (it
+puts the view into an empty page). The guide now leads with a launch of about 800 bytes: one
+`<script src=…/package-browser.js integrity="sha384-…" crossorigin="anonymous">`. What travels into
+the conversation is those lines; the runtime and the package come from the publisher, and the
+integrity value means the preview runs exactly the published runtime or nothing (it then says
+"did not load" and names the guide). Requirements: preview scripts on, one outside script and two
+outside fetches allowed (one consent where the host asks), WebGL. No GitHub fallback for the
+script (raw.githubusercontent.com serves `text/plain` with `nosniff`, which a browser will not run);
+the full document remains the fallback and keeps its GitHub source.
+
+| Form | Travels into the chat | Runtime is the published one | Needs |
+|---|---|---|---|
+| Compact launch | ~0.8 KB HTML | yes, by SRI | script + fetch consent |
+| Full document (fallback) | 23 KB HTML, retyped | only if copied exactly (not checked) | fetch consent |
+| Host-native viewer | nothing of ours | no | — |
+
+Between a merge and `vr dp` the guide on GitHub and the script on the site can differ; the launch
+then refuses the script, as designed.
+
+### Results (#59)
+
+| Condition | Result |
+|---|---|
+| Production build, routing table, every `static/` file × 6 visitors | **VERIFIED locally**: all answered by the file (refused before the fix: 222 misses) |
+| Served build (`serve-build-output.ts`, debug-paired cookie), every package file | **VERIFIED locally**: 200 from the file, bytes equal to `static/`, expected type (`text/html`, `text/markdown`, `text/javascript`, `application/json`; the local server labels `.glb`/`.gltf` as octet-stream, the platform's own types are not shown here), `access-control-allow-origin: *`; `?class=…&utm_source=…` gets the file; an unknown class 404, a real class 200 |
+| Served build, Chromium + SwiftShader, `tests/browser/package-browser.spec.ts` (9 specs) | **VERIFIED locally**: the served document, every class, Heat Pump → Air-to-Water → Split → Indoor Unit by pressing the models, up, back, turn, zoom, one readback; as a sandboxed preview the full document (site and GitHub fallback) and the compact launch (SRI script beside the package, the same path, up, back); a launch with a wrong integrity value runs nothing and names the guide |
+| Apex/www canonical, the platform's caching | not testable locally; unchanged by this work (domain settings) |
+| Real ChatGPT, fresh session | **UNVERIFIED**: needs `vr dp`, then §8 |

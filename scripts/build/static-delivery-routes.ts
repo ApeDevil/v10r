@@ -22,8 +22,14 @@
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BuildOutputConfig, BuildOutputRoute } from './carry-vercel-json.ts';
+import { decide } from '../perf/serve-build-output.ts';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
-import { REQUEST_STATE, type RequestState, VISITOR_COOKIE_PATTERN } from '../../src/lib/server/http/static-delivery.ts';
+import {
+	CROSS_ORIGIN_FILES,
+	REQUEST_STATE,
+	type RequestState,
+	VISITOR_COOKIE_PATTERN,
+} from '../../src/lib/server/http/static-delivery.ts';
 import { PAGE_SECURITY_HEADERS } from '../../src/lib/server/security/page-security-headers.ts';
 
 type Route = BuildOutputRoute;
@@ -36,6 +42,15 @@ export const MAX_ROUTES = 2048;
 /** Any page address: no dot in the path, not an API or an asset. */
 const PAGE = '(?!api/|_app/)[^.]*';
 export const PAGE_SRC = `^/${PAGE}$`;
+
+/**
+ * A function route's source narrowed to page addresses: a path without a dot, or a page's
+ * `__data.json`. A route with a rest parameter (`[...class]`) also matches the files published
+ * beside its pages (`package-browser.html`, `glyphs.glb`); sent to the function before the file
+ * lookup, those would be answered as an unknown page (issue #59). After the lookup the file wins,
+ * so only the routes this step puts ahead of it need the narrowing.
+ */
+export const pageAddressesOf = (src: string) => `^(?=[^.]*(?:/__data\\.json)?$)${src.replace(/^\^/, '')}`;
 
 const LOCALES = ['de', 'ru'];
 const escape = (literal: string) => literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -115,7 +130,7 @@ function requestStateRoutes(src: string, state: RequestState, dest: string): Rou
 			: []),
 	];
 	// Conditions in one route must all hold, so each gets a route of its own.
-	return has.map((condition) => ({ src, has: [condition], dest }));
+	return has.map((condition) => ({ src: pageAddressesOf(src), has: [condition], dest }));
 }
 
 export interface StaticDeliveryFacts {
@@ -159,7 +174,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 
 	// 1. Requests a file cannot answer.
 	const visitor = [{ type: 'header' as const, key: 'cookie', value: `.*(?:${VISITOR_COOKIE_PATTERN}).*` }];
-	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src, has: visitor, dest }));
+	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src: pageAddressesOf(src), has: visitor, dest }));
 	for (const [routeId, state] of Object.entries(REQUEST_STATE)) {
 		const own = publicRoutes.find((route) => route.dest === routeId);
 		if (!own) throw new Error(`static-delivery-routes: no function route for ${routeId}`);
@@ -192,7 +207,14 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 	];
 
 	// 2. The headers a rendered page gets from the hook.
-	const headers: Route[] = [{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true }];
+	const headers: Route[] = [
+		{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true },
+		...CROSS_ORIGIN_FILES.map((folder) => ({
+			src: `^${escape(folder)}.+\\.[A-Za-z0-9]+$`,
+			headers: { 'Access-Control-Allow-Origin': '*' },
+			continue: true,
+		})),
+	];
 
 	// 4. The adapter's two routes per page file, folded.
 	const files: Route[] = pagePatterns(pages).flatMap((body) => [
@@ -204,6 +226,57 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };
+}
+
+/** A Better Auth session cookie in the shape `SESSION_COOKIE_PATTERN` matches (not a real one). */
+const SESSION_SHAPED = `better-auth.session_token=${'a'.repeat(32)}.${'b'.repeat(43)}%3D`;
+
+/**
+ * Requests a published file must answer whoever sends them: anonymous, signed in, paired for
+ * debugging, with a custom palette, asking for Markdown, carrying every query parameter a route
+ * reads plus a harmless tracking one.
+ */
+export const FILE_VISITORS: readonly { name: string; query: string; headers: Record<string, string> }[] = [
+	{ name: 'anonymous', query: '', headers: {} },
+	{ name: 'signed in', query: '', headers: { cookie: SESSION_SHAPED } },
+	{ name: 'debug pairing', query: '', headers: { cookie: 'v10r_debug_owner=1' } },
+	{ name: 'custom palette', query: '', headers: { cookie: 'v10r_style=%7B%22pid%22%3A%22CP_ab%22%7D' } },
+	{ name: 'markdown reader', query: '', headers: { accept: 'text/markdown' } },
+	{
+		name: 'request state',
+		query: `?${[...new Set(Object.values(REQUEST_STATE).flatMap((state) => state.query))].map((key) => `${key}=x`).join('&')}&class=x&utm_source=x`,
+		headers: { 'sec-ch-ua-mobile': '?1', cookie: 'atlas-perspective=wheel' },
+	},
+];
+
+/**
+ * The published files (`static/`) a request does not reach, as `file (visitor) → where it went`.
+ * A route ahead of the file lookup can send a file's address to a function, which answers it as
+ * an unknown page: a signed-in visitor got "No such product class" for `package-browser.html`
+ * (issue #59). Checked on the table the deployment uploads, so a dev server cannot hide it.
+ */
+export function unreachableFiles(
+	config: BuildOutputConfig,
+	files: readonly string[],
+	functionAt: (path: string) => boolean,
+): string[] {
+	const published = new Set(files);
+	const fileAt = (path: string) => (published.has(path) ? path : null);
+	const missed: string[] = [];
+	for (const file of files) {
+		for (const visitor of FILE_VISITORS) {
+			const url = new URL(`${file}${visitor.query}`, 'https://v10r.test');
+			const answer = decide(
+				config,
+				{ path: url.pathname, query: url.searchParams, headers: new Headers(visitor.headers) },
+				fileAt,
+				functionAt,
+			);
+			if (answer.answeredBy !== 'file' || answer.target !== file)
+				missed.push(`${file} (${visitor.name}) → ${answer.answeredBy} ${answer.target ?? answer.status}`);
+		}
+	}
+	return missed;
 }
 
 function filesBelow(dir: string): string[] {
@@ -236,9 +309,15 @@ if (import.meta.main) {
 
 	const before = config.routes?.length ?? 0;
 	const composed = staticDeliveryRoutes(config, { markdownDocs });
+	// Every file the repository publishes (`static/`) is answered by itself, for every visitor.
+	const authored = existsSync('static') ? filesBelow('static').map((path) => path.slice('static'.length)) : [];
+	const missed = unreachableFiles(composed, authored, (path) => existsSync(`${output}/functions${path}.func`));
+	if (missed.length > 0)
+		throw new Error(`static-delivery-routes: ${missed.length} published file request(s) miss the file:\n${missed.join('\n')}`);
 	writeFileSync(configPath, `${JSON.stringify(composed, null, '\t')}\n`);
 	console.log(
 		`static-delivery-routes: ${Object.keys(config.overrides ?? {}).length} page file(s), ` +
-			`${before} → ${composed.routes?.length} route(s), ${markdownDocs.length} Markdown doc(s) in ${configPath}`,
+			`${before} → ${composed.routes?.length} route(s), ${markdownDocs.length} Markdown doc(s), ` +
+			`${authored.length} published file(s) × ${FILE_VISITORS.length} visitors answered by the file, in ${configPath}`,
 	);
 }
