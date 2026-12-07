@@ -26,7 +26,13 @@ import { GLYPH_TURNTABLE_LIBRARY } from './glyph-turntable-experience.ts';
 import { drawGlyph } from './glyph-turntable-picture.ts';
 import { classPathLabel, PRODUCT_BROWSER_EXPERIENCE, productBrowserPath } from './product-browser-experience.ts';
 import { drawStage } from './product-browser-picture.ts';
-import { PACKAGE_PATHS, PUBLICATION_INDEX_PATH, publicationPaths } from './product-browser-publication-paths.ts';
+import {
+	GLYPH_MODEL_CLASS,
+	glyphModelPaths,
+	PACKAGE_PATHS,
+	PUBLICATION_INDEX_PATH,
+	publicationPaths,
+} from './product-browser-publication-paths.ts';
 
 export const PACKAGE_FORMAT = 'v10r.experience-package/1';
 
@@ -237,6 +243,16 @@ export function packageDescription(sizes: PictureSizes, models: readonly GlyphMo
 			url: absolute(PACKAGE_PATHS.models),
 			format: 'model/gltf-binary',
 			nodes: models.map((node) => ({ glyph: node.glyph, triangles: node.triangles })),
+			oneGlyph: {
+				class: GLYPH_MODEL_CLASS,
+				about:
+					'One glyph alone in every form, with a self-contained interactive viewer (WebGL, turn and zoom) to use as an HTML preview.',
+				guide: absolute(glyphModelPaths(GLYPH_MODEL_CLASS).guide),
+				viewer: absolute(glyphModelPaths(GLYPH_MODEL_CLASS).viewer),
+				glb: absolute(glyphModelPaths(GLYPH_MODEL_CLASS).binary),
+				gltf: absolute(glyphModelPaths(GLYPH_MODEL_CLASS).text),
+				mesh: absolute(glyphModelPaths(GLYPH_MODEL_CLASS).mesh),
+			},
 		},
 		document: absolute(PACKAGE_PATHS.document),
 		entry: { children: (entry?.shown ?? []).map((shown) => shown.id), ...state('') },

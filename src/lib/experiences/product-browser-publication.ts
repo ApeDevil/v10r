@@ -21,7 +21,9 @@
 import { SITE_ORIGIN } from './experience-address.ts';
 import { classPathLabel, PRODUCT_BROWSER_EXPERIENCE } from './product-browser-experience.ts';
 import {
+	GLYPH_MODEL_CLASS,
 	GLYPH_PICTURE_WIDTH,
+	glyphModelPaths,
 	PACKAGE_PATHS,
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
@@ -144,6 +146,7 @@ export function publicationMarkdown(classId: string): string {
 		`- This state as JSON: ${stateJson(classId)}`,
 		`- The whole browser in one self-contained document (original SVG glyphs, links to move, 3D turn): ${absolute(PACKAGE_PATHS.document)}#${classId === '' ? 'entry' : classId}`,
 		`- The whole browser as data (classes, moves, pictures with click regions, 3D models): ${absolute(PACKAGE_PATHS.description)}`,
+		`- One original glyph as an interactive 3D model (self-contained HTML viewer for a chat preview, GLB, glTF): ${mdLink(`${classPathLabel(GLYPH_MODEL_CLASS)} in 3D`, glyphModelPaths(GLYPH_MODEL_CLASS).guide)}`,
 		'',
 		'## About these pictures',
 		'',
@@ -164,7 +167,7 @@ export function publicationIndexMarkdown(): string {
 		'',
 		mdImage('Every heat pump class as its v10r functional glyph, one picture', PACKAGE_PATHS.plate),
 		'',
-		`The whole browser in one request: ${mdLink('experience.html', PACKAGE_PATHS.document)} (a self-contained document: every class with its original SVG glyph, links to move, 3D turn with scripts) or ${mdLink('experience.json', PACKAGE_PATHS.description)} (the same as data). 3D geometry of every glyph: ${mdLink('glyphs.glb', PACKAGE_PATHS.models)} (glTF 2.0). The picture above is ${mdLink('glyph-plate.png', PACKAGE_PATHS.plate)}; its cells are listed in experience.json.`,
+		`The whole browser in one request: ${mdLink('experience.html', PACKAGE_PATHS.document)} (a self-contained document: every class with its original SVG glyph, links to move, 3D turn with scripts) or ${mdLink('experience.json', PACKAGE_PATHS.description)} (the same as data). 3D geometry of every glyph: ${mdLink('glyphs.glb', PACKAGE_PATHS.models)} (glTF 2.0); one glyph as an interactive 3D model with a self-contained viewer: ${mdLink(`${classPathLabel(GLYPH_MODEL_CLASS)} in 3D`, glyphModelPaths(GLYPH_MODEL_CLASS).guide)}. The picture above is ${mdLink('glyph-plate.png', PACKAGE_PATHS.plate)}; its cells are listed in experience.json.`,
 		'',
 	];
 	for (const entry of HEAT_PUMP_CLASSES) {

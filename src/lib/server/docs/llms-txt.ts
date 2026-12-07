@@ -1,5 +1,7 @@
 import type { DocEntry, DocsManifest } from '#lib/docs/types.ts';
 import {
+	GLYPH_MODEL_CLASS,
+	glyphModelPaths,
 	PACKAGE_PATHS,
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
@@ -113,6 +115,12 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 			PACKAGE_PATHS.description,
 			'The whole browser as data',
 			'classes, moves, pictures with click regions, glTF models',
+		),
+		linkLine(
+			origin,
+			glyphModelPaths(GLYPH_MODEL_CLASS).guide,
+			'One original glyph as an interactive 3D model',
+			'a self-contained HTML viewer (WebGL, turn and zoom) to use as a chat preview as is, plus the same geometry as GLB, glTF and plain JSON',
 		),
 		'',
 		'## Optional',

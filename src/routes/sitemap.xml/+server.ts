@@ -1,4 +1,9 @@
-import { PACKAGE_PATHS, publicationPaths } from '#lib/experiences/product-browser-publication-paths.ts';
+import {
+	GLYPH_MODEL_CLASS,
+	glyphModelPaths,
+	PACKAGE_PATHS,
+	publicationPaths,
+} from '#lib/experiences/product-browser-publication-paths.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { listPublishedPostsForFeed } from '#lib/server/blog/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
@@ -74,6 +79,9 @@ const PRODUCT_BROWSER_IMAGES = new Map<string, string[]>(
 const packageBlock = (origin: string) => `  <url>
     <loc>${origin}${PACKAGE_PATHS.document}</loc>
     <image:image><image:loc>${origin}${PACKAGE_PATHS.plate}</image:loc></image:image>
+  </url>
+  <url>
+    <loc>${origin}${glyphModelPaths(GLYPH_MODEL_CLASS).viewer}</loc>
   </url>`;
 
 const STATIC_PATHS = [
