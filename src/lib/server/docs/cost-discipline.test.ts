@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { COST_DISCIPLINE_SOURCE, readCostDiscipline } from './cost-discipline';
+import {
+	COST_DISCIPLINE_SOURCE,
+	COST_INVENTORY_SOURCE,
+	COST_SAFETY_SOURCE,
+	readCostDiscipline,
+	readFindings,
+	readIncident,
+	readMeasuredWalks,
+} from './cost-discipline';
 
 const canonical = readFileSync(COST_DISCIPLINE_SOURCE, 'utf8');
 
@@ -42,5 +50,33 @@ describe('readCostDiscipline', () => {
 
 	it('refuses a page without the credo', () => {
 		expect(() => readCostDiscipline(canonical.replace(/^> .*$/gm, ''))).toThrow(/credo/);
+	});
+});
+
+describe('the cost evidence', () => {
+	const read = (path: string) => readFileSync(path, 'utf8');
+
+	it('reads the local crawl measurement, carrying a walk down its rows', () => {
+		const walks = readMeasuredWalks(canonical);
+		expect(walks[0]).toMatchObject({ walk: 'Honours robots', phase: 'before', runs: 5688, cpuSeconds: 199.5 });
+		expect(walks.at(-1)).toMatchObject({ walk: 'Honours nothing', phase: 'after, readings in the file' });
+		expect(walks.every((walk) => walk.megabytes > 0)).toBe(true);
+	});
+
+	it('reads the incident as billed', () => {
+		const periods = readIncident(read(COST_SAFETY_SOURCE));
+		expect(periods[0]).toMatchObject({ invocations: 1_790_000, cpuHours: 19.9, transferGb: 40.9, billedUsd: 15.53 });
+		expect(periods.length).toBeGreaterThanOrEqual(4);
+	});
+
+	it('reads every finding of the inventory with its grade and state', () => {
+		const findings = readFindings(read(COST_INVENTORY_SOURCE));
+		expect(findings[0]).toMatchObject({ number: 1, severity: 'critical', state: 'fixed' });
+		expect(findings.map((finding) => finding.number)).toEqual(findings.map((_, index) => index + 1));
+		expect(new Set(findings.map((finding) => finding.state))).toEqual(new Set(['fixed', 'accepted', 'open']));
+	});
+
+	it('refuses a table of figures that no longer reads', () => {
+		expect(() => readIncident(read(COST_SAFETY_SOURCE).replace('$15.53', 'unknown'))).toThrow(/figures/);
 	});
 });

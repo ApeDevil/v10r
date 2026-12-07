@@ -8,6 +8,7 @@
  * A message with a placeholder the browser fills is resolved with the placeholder kept (`{views}`),
  * and the component replaces it.
  */
+import type { ContractKind, ExposureModeId } from '#lib/ced/exposure.ts';
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
@@ -48,7 +49,104 @@ const PAGE = {
 	toolServe: m.ced_tool_serve,
 	toolCrawl: m.ced_tool_crawl,
 	toolWorkload: m.ced_tool_workload,
+	tabsAria: m.ced_tabs_aria,
+	tabsNote: m.ced_tabs_note,
 };
+
+/** The words of the six perspectives, drawn in the build (`_perspectives/`). */
+const PERSPECTIVES = {
+	loopHeading: m.ced_ov_loop_heading,
+	loopAria: m.ced_ov_loop_aria,
+	feedback: m.ced_ov_feedback,
+	answer: m.ced_ov_answer,
+	model: m.ced_ov_model,
+	modelNote: m.ced_ov_model_note,
+	flowIntro: m.ced_flow_intro,
+	flowAria: m.ced_flow_aria,
+	demand: m.ced_flow_demand,
+	demandBody: m.ced_flow_demand_body,
+	routing: m.ced_flow_routing,
+	routingBody: m.ced_flow_routing_body,
+	admission: m.ced_flow_admission,
+	admissionBody: m.ced_flow_admission_body,
+	delivery: m.ced_flow_delivery,
+	staticBody: m.ced_flow_static_body,
+	cachedBody: m.ced_flow_cached_body,
+	dynamicBody: m.ced_flow_dynamic_body,
+	resources: m.ced_flow_resources,
+	resCdn: m.ced_flow_res_cdn,
+	resFunction: m.ced_flow_res_function,
+	resServices: m.ced_flow_res_services,
+	resTokens: m.ced_flow_res_tokens,
+	value: m.ced_flow_value,
+	valueBody: m.ced_flow_value_body,
+	before: m.ced_flow_before,
+	after: m.ced_flow_after,
+	flowFeedback: m.ced_flow_feedback,
+	expIntro: m.ced_exp_intro,
+	mode: m.ced_exp_mode,
+	growth: m.ced_exp_growth,
+	records: m.ced_exp_records,
+	contracts: m.ced_exp_contracts,
+	findings: m.ced_exp_findings,
+	noContract: m.ced_exp_no_contract,
+	example: m.ced_exp_example,
+	fixed: m.ced_exp_fixed,
+	accepted: m.ced_exp_accepted,
+	open: m.ced_exp_open,
+	expLegend: m.ced_exp_legend,
+	inventory: m.ced_exp_inventory,
+	ctrIntro: m.ced_ctr_intro,
+	declared: m.ced_ctr_declared,
+	where: m.ced_ctr_where,
+	held: m.ced_ctr_held,
+	enforced: m.ced_ctr_enforced,
+	outside: m.ced_ctr_outside,
+	outsideBody: m.ced_ctr_outside_body,
+	illustrated: m.ced_ctr_illustrated,
+	illustratedBody: m.ced_ctr_illustrated_body,
+	evIntro: m.ced_ev_intro,
+	kindObserved: m.ced_ev_kind_observed,
+	kindLocal: m.ced_ev_kind_local,
+	kindAudit: m.ced_ev_kind_audit,
+	kindUnknown: m.ced_ev_kind_unknown,
+	incident: m.ced_ev_incident,
+	period: m.ced_ev_period,
+	invocations: m.ced_ev_invocations,
+	cpu: m.ced_ev_cpu,
+	transfer: m.ced_ev_transfer,
+	billed: m.ced_ev_billed,
+	crawl: m.ced_ev_crawl,
+	walk: m.ced_ev_walk,
+	runs: m.ced_ev_runs,
+	fnCpu: m.ced_ev_fn_cpu,
+	bytes: m.ced_ev_bytes,
+	findingsByState: m.ced_ev_findings,
+	unknownBody: m.ced_ev_unknown_body,
+	source: m.ced_ev_source,
+	scale: m.ced_ev_scale,
+	labStatic: m.ced_lab_static_note,
+};
+
+const MODES = {
+	'address-space': m.ced_exp_mode_address_space,
+	renders: m.ced_exp_mode_renders,
+	'fan-out': m.ced_exp_mode_fan_out,
+	retries: m.ced_exp_mode_retries,
+	dependencies: m.ced_exp_mode_dependencies,
+	'scale-out': m.ced_exp_mode_scale_out,
+	'model-consumption': m.ced_exp_mode_model_consumption,
+	session: m.ced_exp_mode_session,
+	observability: m.ced_exp_mode_observability,
+} satisfies Record<ExposureModeId, Message>;
+
+const KINDS = {
+	admission: m.ced_ctr_kind_admission,
+	budget: m.ced_ctr_kind_budget,
+	rate: m.ced_ctr_kind_rate,
+	size: m.ced_ctr_kind_size,
+	degradation: m.ced_ctr_kind_degradation,
+} satisfies Record<ContractKind, Message>;
 
 /** Shared by the Cost Engineering Lab and the amplification examples. */
 const LAB = {
@@ -198,6 +296,9 @@ export function cedCopy(prices: PriceFacts, locale: Locale) {
 			[K in keyof typeof EXAMPLES]: Resolved<(typeof EXAMPLES)[K]>;
 		},
 		limits: resolve(LIMITS, locale),
+		perspectives: resolve(PERSPECTIVES, locale),
+		modes: resolve(MODES, locale),
+		kinds: resolve(KINDS, locale),
 	};
 }
 

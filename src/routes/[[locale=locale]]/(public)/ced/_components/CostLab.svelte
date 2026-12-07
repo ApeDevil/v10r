@@ -115,6 +115,12 @@ const UNIT_NAME: Record<keyof WorkloadResources, keyof CedCopy['lab']> = {
 	originTransferGb: 'unitOrigin',
 };
 
+/** A quantity's share of the largest delivery's on its line: the bar beside it. */
+const share = (line: number, amount: number) => {
+	const largest = Math.max(...results.map((result) => result.lines[line].amount));
+	return largest > 0 ? amount / largest : 0;
+};
+
 const quantity = (line: WorkloadCostLine) =>
 	line.amount === 0
 		? '0'
@@ -146,7 +152,12 @@ const moneyOf = (value: number | null) =>
 				{#each results[0].lines as line, i (line.unit)}
 					<Row>
 						<Cell>{copy[UNIT_NAME[line.unit]]}</Cell>
-						{#each results as result (result.delivery)}<Cell class="num">{cell(result.lines[i])}</Cell>{/each}
+						{#each results as result (result.delivery)}
+							<Cell class="num">
+								{#if !priced}<span class="bar" data-delivery={result.delivery} style="--share: {share(i, result.lines[i].amount)}"></span>{/if}
+								{cell(result.lines[i])}
+							</Cell>
+						{/each}
 					</Row>
 				{/each}
 				{#if priced}

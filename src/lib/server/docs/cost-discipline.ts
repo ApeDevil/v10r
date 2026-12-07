@@ -183,3 +183,112 @@ export function costDiscipline(): CostDiscipline {
 	if (markdown === null) throw new Error(`${COST_DISCIPLINE_SOURCE} is not in the docs bundle`);
 	return readCostDiscipline(markdown);
 }
+
+export const COST_SAFETY_SOURCE = 'docs/stack/ops/cost-safety.md';
+export const COST_INVENTORY_SOURCE = 'docs/foundation/cost-exposure-inventory.md';
+
+/** One walk of the local crawl measurement: a full-site walk of the built deployment, before or after a change. */
+export interface MeasuredWalk {
+	/** Which rules the walker honoured, as the canonical page names it. */
+	walk: string;
+	/** before, after, … as the canonical page names it. */
+	phase: string;
+	runs: number;
+	cpuSeconds: number;
+	megabytes: number;
+}
+
+/** One charge period of the December 2026 incident, as billed and recorded in the cost-safety page. */
+export interface IncidentPeriod {
+	period: string;
+	/** Function invocations. */
+	invocations: number;
+	cpuHours: number;
+	transferGb: number;
+	billedUsd: number;
+}
+
+export type FindingState = 'fixed' | 'accepted' | 'open';
+
+/** One finding of the cost-exposure audit of this repository. */
+export interface InventoryFinding {
+	number: number;
+	finding: string;
+	/** critical, high, medium, low, or accepted, as the inventory grades it. */
+	severity: string;
+	state: FindingState;
+}
+
+/** What has been measured, observed and found, each from the document that records it. */
+export interface CostEvidence {
+	measured: MeasuredWalk[];
+	incident: IncidentPeriod[];
+	findings: InventoryFinding[];
+}
+
+/** "5,688" → 5688, "1.79 M" → 1790000, "$15.53" → 15.53, "199.5 s" → 199.5; NaN when it is not a figure. */
+function figure(cell: string): number {
+	const value = Number.parseFloat(cell.replace(/[$,]/g, ''));
+	return / M$/.test(cell) ? value * 1e6 : value;
+}
+
+function figures<T>(source: string, rows: T[], numbers: (row: T) => number[]): T[] {
+	if (rows.length === 0 || rows.some((row) => numbers(row).some((value) => !Number.isFinite(value))))
+		throw new Error(`${source}: a table of figures no longer reads`);
+	return rows;
+}
+
+/** The local crawl measurement of the canonical page; a walk's name is carried down its empty cells. */
+export function readMeasuredWalks(markdown: string): MeasuredWalk[] {
+	let walk = '';
+	const rows = tableRows(section(markdown, 'What this repository measured (December 2026)'), '| Walk |').map(
+		([name = '', phase = '', runs = '', cpu = '', bytes = '']) => {
+			walk = name || walk;
+			return { walk, phase, runs: figure(runs), cpuSeconds: figure(cpu), megabytes: figure(bytes) };
+		},
+	);
+	return figures(COST_DISCIPLINE_SOURCE, rows, (row) => [row.runs, row.cpuSeconds, row.megabytes]);
+}
+
+/** The charge periods of the incident, from the cost-safety page. */
+export function readIncident(markdown: string): IncidentPeriod[] {
+	const rows = tableRows(section(markdown, 'What happened (December 2026)'), '| Charge period').map(
+		([period = '', invocations = '', cpu = '', transfer = '', billed = '']) => ({
+			period,
+			invocations: figure(invocations),
+			cpuHours: figure(cpu),
+			transferGb: figure(transfer),
+			billedUsd: figure(billed),
+		}),
+	);
+	return figures(COST_SAFETY_SOURCE, rows, (row) => [row.invocations, row.cpuHours, row.transferGb, row.billedUsd]);
+}
+
+/** The inventory's findings: the grade is the exposure cell's first word, the state its status cell's. */
+export function readFindings(markdown: string): InventoryFinding[] {
+	return tableRows(section(markdown, 'Findings'), '| # |').map(
+		([number = '', finding = '', exposure = '', status = '']) => {
+			const severity = exposure.split(':')[0].trim().toLowerCase();
+			const state: FindingState | null =
+				severity === 'accepted' ? 'accepted' : /^Fixed/.test(status) ? 'fixed' : /^Open/.test(status) ? 'open' : null;
+			if (!state || !Number.isInteger(Number(number)))
+				throw new Error(`${COST_INVENTORY_SOURCE}: finding "${number}" no longer reads as fixed, accepted or open`);
+			return { number: Number(number), finding, severity, state };
+		},
+	);
+}
+
+function markdownOf(source: string): string {
+	const markdown = getRawMarkdown(source);
+	if (markdown === null) throw new Error(`${source} is not in the docs bundle`);
+	return markdown;
+}
+
+/** The evidence as the three documents record it now. */
+export function costEvidence(): CostEvidence {
+	return {
+		measured: readMeasuredWalks(markdownOf(COST_DISCIPLINE_SOURCE)),
+		incident: readIncident(markdownOf(COST_SAFETY_SOURCE)),
+		findings: readFindings(markdownOf(COST_INVENTORY_SOURCE)),
+	};
+}
