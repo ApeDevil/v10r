@@ -8,8 +8,8 @@ draws the same state and the reader carries on.
 **Status: a pattern record (`adaptive-spatial-rendering`) with three exhibits.** The 3D Product
 Browser (`/showcases/3d/product-browser`) is the first and the reference implementation; a
 parcel's route through a sorting hall on the 3D hub (`/showcases/3d`) is the second, there to
-show that nothing in the kernel is about products; *From Intention to Architecture*, the
-scroll-driven narrative at the top of this page, is the third, where the reader's place in the
+show that nothing in the kernel is about products; *From Intention to Architecture*
+(`/showcases/3d/intention-to-architecture`), a scroll-driven narrative, is the third, where the reader's place in the
 text is the state. The design, the visual standard and every
 measurement of the kernel are in [product-browser.md](product-browser.md); this page says what
 of it is the reusable pattern, how far it reaches, and how another project adopts it.
@@ -134,7 +134,8 @@ choosing another step moves it through the hall; nothing about that motion is au
 
 ## Scroll-driven spatial narrative
 
-The third exhibit turns the state into the reader's place in a text. Seven chapters (Intention,
+The third exhibit, `/showcases/3d/intention-to-architecture`, turns the state into the reader's
+place in a text. Seven chapters (Intention,
 Ontology, Pattern selection, Composition, Cost-Efficient Design, Verification, Realization) each
 have a pose; one picture, pinned beside the text on a wide screen and above it on a phone, is
 drawn from where the reader is.
@@ -150,10 +151,10 @@ drawn from where the reader is.
   the path carries intermediate poses that are not chapters (`interlude: true`); the move goes
   through them. The family's test samples the whole path every 1/400 and finds no frame without
   a full paint order.
-- **SVG in the document, the rest earned.** The server renders the first frame and one still
-  picture per chapter into this page; without scripts the stills are the narrative and nothing
-  pinned or interactive is shown. The script that makes it move is imported only on this page,
-  WebGL only after the probe, and three.js never on SVG.
+- **SVG in the document, the rest earned.** The page is a prerendered file: the server renders
+  the first frame and one still picture per chapter into it; without scripts the stills are the
+  narrative and nothing pinned or interactive is shown. The words are resolved in the build for
+  one locale and travel as page data. WebGL loads only after the probe, three.js never on SVG.
 - **Bounded work.** No scroll listener runs while the narrative is out of view; reading is
   coalesced to one frame per animation frame; the canvas draws only when the progress changes
   and is released offscreen. Scrolling sends no request.
@@ -164,8 +165,9 @@ drawn from where the reader is.
 
 Files: `#lib/glyphs/glyph-narrative.ts` (kernel), the family in
 `#lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts`, the component
-`GlyphNarrative.svelte` with `glyph-narrative.css` and `glyph-narrative-hydration.ts`, and the
-server step that places it in this document, `spatial-narrative.ts` beside the blueprint route.
+`GlyphNarrative.svelte` with `glyph-narrative.css`, and the showcase route
+`/showcases/3d/intention-to-architecture`, whose `narrative-props.ts` resolves the words and the
+picture box in the build.
 
 ## Fallback and bounded work
 
@@ -199,7 +201,7 @@ server step that places it in this document, `spatial-narrative.ts` beside the b
 | Nothing is drawn while nothing changes; buffers do not grow over repeated navigation | browser spec (`nothing is rendered`, `100 navigation cycles`) |
 | A narrative frame is a pure function of the reading place: forward, back and jumps give the same frame, and a chapter at rest is its still picture | `glyph-narrative.test.ts`; browser spec (`spatial narrative`) |
 | A narrative path has a full paint order at every sampled progress, and every station fits the transfer budget | `intention-to-architecture-glyphs.test.ts` |
-| Out of view the narrative neither listens nor draws, and other pages load none of it | browser spec (`spatial narrative`) |
+| Out of view or in still pictures the narrative neither listens nor draws, and the blueprint loads none of it | browser spec (`spatial narrative`) |
 
 The full list for the product browser, sixty-odd rows, is under
 [Invariants in product-browser.md](product-browser.md#invariants).
@@ -262,8 +264,8 @@ Alternatives, and when to prefer them:
   `#lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts`; the step is the state,
   both pictures follow it, and the parcel travels between steps by `blendPoses`. Its tests show
   it validates clean, fits the glyph budgets and has a full paint order at every step.
-- **From Intention to Architecture**: the scroll-driven narrative at the top of this page,
-  seven chapters from a single intention to a finished arch. See
+- **From Intention to Architecture**: `/showcases/3d/intention-to-architecture`, a scroll-driven
+  narrative of seven chapters from a single intention to a finished arch. See
   [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative).
 
 ## Adopting it
@@ -296,6 +298,5 @@ For a scroll-driven narrative, also:
    nothing pinned or interactive to them.
 4. **Listen only near the viewport**, draw only on change, and give reduced motion the chapter
    poses alone.
-5. **Load it only where it is used.** On a page assembled from documents, as here, render it on
-   the server, put its style in the document and hydrate it from a dynamic import, so no other
-   page carries its weight.
+5. **Give it a page of its own**, prerendered, with its words resolved in the build for the
+   locale and its style a stylesheet of that page, so no other page carries its weight.

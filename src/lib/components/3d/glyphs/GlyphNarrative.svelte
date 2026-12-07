@@ -186,17 +186,13 @@ const notice = $derived(
 	bind:this={root}
 	class="glyph-narrative"
 	class:stills
-	aria-labelledby="narrative-title"
+	aria-label={copy.title}
 	data-glyph-narrative
 	data-progress={progress}
 	data-chapter={chapters[current]?.id}
 	data-backend={backend}
 >
-	<header class="intro">
-		<h2 id="narrative-title">{copy.title}</h2>
-		<p>{copy.lede}</p>
-		<p class="skip"><a href={`#${after}`}>{copy.skip}</a></p>
-	</header>
+	<p class="skip"><a href={`#${after}`}>{copy.skip}</a></p>
 
 	<div class="controls" data-narrative-controls>
 		{#if enhanced}

@@ -1,23 +1,12 @@
 /*
- * The spatial narrative's styles (GlyphNarrative.svelte). The server writes them into the page
- * beside the narrative's HTML, so they arrive with the document, before any script, and only on a
- * page that has a narrative. Every rule is under `.glyph-narrative`.
+ * The spatial narrative's styles (GlyphNarrative.svelte), imported by the page that shows it, so
+ * they are a stylesheet of that page alone, linked from its document before any script runs.
+ * Every rule is under `.glyph-narrative`.
  */
 .glyph-narrative {
-	margin: var(--spacing-6) 0 var(--spacing-7);
-	padding: var(--spacing-5) 0;
-	border-top: 1px solid var(--color-border);
+	margin: var(--spacing-4) 0 var(--spacing-7);
+	padding-bottom: var(--spacing-5);
 	border-bottom: 1px solid var(--color-border);
-}
-
-.glyph-narrative .intro h2 {
-	margin: 0 0 var(--spacing-2);
-}
-
-.glyph-narrative .intro p {
-	margin: 0 0 var(--spacing-2);
-	max-width: 65ch;
-	color: var(--color-muted);
 }
 
 .glyph-narrative .skip {

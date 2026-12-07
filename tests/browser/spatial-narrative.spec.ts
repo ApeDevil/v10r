@@ -1,8 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /**
- * "From Intention to Architecture", the spatial narrative that opens the Adaptive Spatial
- * Rendering blueprint (`docs/blueprint/3d/adaptive-spatial-rendering.md`): narrative progress,
+ * "From Intention to Architecture", the showcase of a scroll-driven spatial narrative
+ * (`docs/blueprint/3d/adaptive-spatial-rendering.md`, its third exhibit): narrative progress,
  * read from the scroll position, is the state; one pose per frame is drawn as SVG, or as WebGL
  * where a probe allows.
  *
@@ -10,7 +10,7 @@ import { expect, type Page, test } from '@playwright/test';
  * `data-chapter`, `data-backend`); the canvas counts its frames (`data-frames`).
  */
 
-const PAGE = '/docs/blueprint/3d/adaptive-spatial-rendering';
+const PAGE = '/showcases/3d/intention-to-architecture';
 const CHAPTERS = ['intention', 'ontology', 'selection', 'composition', 'cost', 'verification', 'realization'];
 
 const narrative = (page: Page) => page.locator('[data-glyph-narrative]');
@@ -70,7 +70,7 @@ async function scrollTo(page: Page, y: number) {
 }
 
 test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', () => {
-	test('without scripts every chapter is there, with its own still picture, and the documentation follows', async ({
+	test('without scripts every chapter is there, with its own still picture, and the way on follows', async ({
 		browser,
 	}) => {
 		const context = await browser.newContext({ javaScriptEnabled: false });
@@ -85,8 +85,8 @@ test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', (
 		// Nothing pinned that cannot move, no control that cannot work.
 		await expect(page.locator('[data-narrative-stage]')).toBeHidden();
 		await expect(page.locator('[data-narrative-controls]')).toBeHidden();
-		await expect(page.getByRole('heading', { name: 'Contents', level: 2 })).toBeAttached();
-		await expect(page.getByRole('link', { name: 'Skip the exhibit' })).toHaveAttribute('href', '#contents');
+		await expect(page.locator('#narrative-end')).toBeAttached();
+		await expect(page.getByRole('link', { name: 'Skip the exhibit' })).toHaveAttribute('href', '#narrative-end');
 		await context.close();
 	});
 
@@ -204,18 +204,21 @@ test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', (
 		await expect(narrative(page)).toHaveAttribute('data-chapter', 'composition');
 	});
 
-	test('out of view nothing listens or draws, and the 3D context is released', async ({ page }) => {
+	test('with still pictures nothing listens or draws, and the 3D context is released', async ({ page }) => {
+		// The narrative is the whole page, so it is never out of view while the page is open; the
+		// still pictures are the way to stop it, and leaving the page unmounts it.
 		await open(page);
 		await page.locator('[data-narrative-controls]').getByRole('radio', { name: '3D' }).click();
 		await readChapter(page, 2);
 		await expect(page.locator('[data-narrative-stage] canvas')).toHaveCount(1);
-		await page.getByRole('heading', { name: 'Adopting it', level: 2 }).scrollIntoViewIfNeeded();
+		await page.locator('[data-narrative-controls]').getByRole('radio', { name: 'Still pictures' }).click();
 		await expect(page.locator('[data-narrative-stage] canvas')).toHaveCount(0);
-		const away = await progress(page);
+		const resting = await progress(page);
 		await page.mouse.wheel(0, 400);
 		await page.waitForTimeout(300);
-		expect(await progress(page)).toBe(away);
-		// Coming back draws the current moment again, from the canvas or the SVG.
+		expect(await progress(page)).toBe(resting);
+		// Coming back draws the current moment again.
+		await page.locator('[data-narrative-controls]').getByRole('radio', { name: 'Moving picture' }).click();
 		await readChapter(page, 4);
 		await expect(page.locator('[data-narrative-stage] canvas')).toHaveCount(1);
 	});
@@ -241,10 +244,23 @@ test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', (
 		expect((await page.locator('[data-narrative-stage]').boundingBox())?.y).toBeLessThan(5);
 	});
 
-	test('other documentation pages load nothing of the narrative', async ({ page }) => {
+	test('the 3D hub offers it as a showcase card, and its documentation is a button of its own', async ({ page }) => {
+		await page.goto('/showcases/3d');
+		const card = page.getByRole('link', { name: /From Intention to Architecture/ });
+		await expect(card).toHaveAttribute('href', PAGE);
+		// The hub's cards lead to showcases only; documentation is behind the Documentation buttons.
+		await expect(page.locator('main a[href^="/docs/"]:not(.showcase-docs a)')).toHaveCount(0);
+		await page.goto(PAGE);
+		await expect(page.locator('.showcase-docs a')).toHaveAttribute(
+			'href',
+			'/docs/blueprint/3d/adaptive-spatial-rendering',
+		);
+	});
+
+	test('the blueprint documents the narrative and loads none of it', async ({ page }) => {
 		const requested: string[] = [];
 		page.on('request', (request) => requested.push(request.url()));
-		await page.goto('/docs/blueprint/3d/product-browser');
+		await page.goto('/docs/blueprint/3d/adaptive-spatial-rendering');
 		await page.waitForLoadState('load');
 		await page.waitForTimeout(1_000);
 		await expect(page.locator('[data-glyph-narrative]')).toHaveCount(0);

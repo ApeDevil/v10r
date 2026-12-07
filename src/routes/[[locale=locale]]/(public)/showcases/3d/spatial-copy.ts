@@ -13,8 +13,8 @@ import * as m from '#lib/paraglide/messages.js';
 type Message = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 
 const SPATIAL = {
-	cardTitle: m.showcase_3d_card_spatial_title,
-	cardDescription: m.showcase_3d_card_spatial_desc,
+	cardTitle: m.showcase_3d_narrative_title,
+	cardDescription: m.showcase_3d_card_narrative_desc,
 	heading: m.showcase_3d_spatial_heading,
 	lede: m.showcase_3d_spatial_lede,
 	loading: m.showcase_3d_spatial_loading,

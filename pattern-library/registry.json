@@ -11865,9 +11865,9 @@
 					"note": "The third exhibit: From Intention to Architecture, seven chapters and their interludes as one path of poses, read by scroll"
 				},
 				{
-					"path": "src/routes/[[locale=locale]]/(public)/docs/blueprint/[...slug]/spatial-narrative.ts",
-					"kind": "file",
-					"note": "Renders the narrative into the blueprint document on the server, with its style and props, so the page needs no route of its own and other documents carry none of it"
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/3d/intention-to-architecture/",
+					"kind": "dir",
+					"note": "The third exhibit's showcase page: prerendered, its words and picture box resolved in the build for one locale"
 				}
 			],
 			"invariants": [
@@ -12046,6 +12046,15 @@
 					"note": "The second exhibit: the parcel route, in the section Adaptive Spatial Rendering, beyond products"
 				},
 				{
+					"id": "showcase-showcases-3d-intention-to-architecture",
+					"kind": "showcase",
+					"path": "/showcases/3d/intention-to-architecture",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "spatial-narrative-browser",
+					"note": "The third exhibit: the scroll-driven narrative From Intention to Architecture"
+				},
+				{
 					"id": "kernel-narrative",
 					"kind": "unit-test",
 					"path": "src/lib/glyphs/glyph-narrative.test.ts",
@@ -12087,7 +12096,7 @@
 					"id": "spatial-narrative-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/spatial-narrative.spec.ts",
-					"routes": ["/docs/blueprint/[...slug]"],
+					"routes": ["/showcases/3d/intention-to-architecture"],
 					"covers": [
 						{
 							"invariant": "svg-baseline-first",
@@ -12103,7 +12112,7 @@
 						},
 						{
 							"invariant": "no-idle-rendering",
-							"partial": "the canvas frame count holds still while the progress does not change, and out of view the canvas is released; on SwiftShader"
+							"partial": "the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
 						},
 						{
 							"invariant": "narrative-progress-is-state",
@@ -12113,7 +12122,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one, and other documentation pages load none of it."
+							"claim": "In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, its blueprint loads none of it."
 						}
 					],
 					"environments": ["browser"]

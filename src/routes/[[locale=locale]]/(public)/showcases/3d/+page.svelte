@@ -72,7 +72,7 @@ function closeViewer() {
 	<h2 class="pages-heading">{m.showcase_3d_pages_heading()}</h2>
 	<NavGrid>
 		<LinkCard
-			href="/docs/blueprint/3d/adaptive-spatial-rendering"
+			href="/showcases/3d/intention-to-architecture"
 			icon="i-lucide-layers"
 			title={copy.cardTitle}
 			description={copy.cardDescription}
