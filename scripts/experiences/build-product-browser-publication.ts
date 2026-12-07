@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
+import { glyphModelFiles } from '#lib/experiences/glyph-model-files.ts';
 import { glyphModelsGlb, modelPalette } from '#lib/experiences/glyph-models.ts';
 import { pictureColors } from '#lib/experiences/glyph-picture.ts';
 import {
@@ -34,9 +35,10 @@ import {
 	publicationSvgs,
 	STAGE_PICTURE_WIDTH,
 } from '#lib/experiences/product-browser-publication.ts';
-import { PACKAGE_PATHS } from '#lib/experiences/product-browser-publication-paths.ts';
+import { GLYPH_MODEL_CLASS, PACKAGE_PATHS } from '#lib/experiences/product-browser-publication-paths.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
+import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { resolveColor, tokenBlock } from '#lib/styles/css-tokens.ts';
 
 const ROOT = join(import.meta.dir, '../..');
@@ -89,6 +91,18 @@ write(PACKAGE_PATHS.models, Buffer.from(models.glb));
 write(PACKAGE_PATHS.description, `${JSON.stringify(packageDescription(sizes, models.nodes), null, '\t')}\n`);
 write(PACKAGE_PATHS.document, packageDocument(colors, { standalone: false }));
 write(PACKAGE_PATHS.script, TURN_SCRIPT);
+// One glyph alone in every form (`glyph-model-files.ts`, C3D-01).
+const modelGlyph = HEAT_PUMP_CLASSES.find((entry) => entry.id === GLYPH_MODEL_CLASS)?.glyph ?? '';
+const one = glyphModelFiles(
+	GLYPH_MODEL_CLASS,
+	glyphModelsGlb(glyphLibrary(HEAT_PUMP_GLYPHS), [modelGlyph], modelPalette(colors)).glb,
+	colors,
+);
+write(one.paths.binary, Buffer.from(one.glb));
+write(one.paths.text, one.gltf);
+write(one.paths.mesh, one.meshJson);
+write(one.paths.viewer, one.viewer);
+write(one.paths.guide, one.guide);
 // The standalone document is a file to hand to a host, never served: written only on request.
 const standaloneAt = process.argv.indexOf('--standalone');
 if (standaloneAt > 0 && process.argv[standaloneAt + 1]) {

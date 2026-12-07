@@ -52,6 +52,7 @@ Explore: [Indoor Installation (text and pictures)](https://www.v10r.dev/showcase
 - This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fair-to-water
 - The whole browser in one self-contained document (original SVG glyphs, links to move, 3D turn): https://www.v10r.dev/showcases/3d/product-browser/experience.html#heat-pump/air-to-water
 - The whole browser as data (classes, moves, pictures with click regions, 3D models): https://www.v10r.dev/showcases/3d/product-browser/experience.json
+- One original glyph as an interactive 3D model (self-contained HTML viewer for a chat preview, GLB, glTF): [Heat Pump in 3D](https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.md)
 
 ## About these pictures
 
