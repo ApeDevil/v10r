@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import { glyphModelFiles } from '#lib/experiences/glyph-model-files.ts';
 import { glyphModelsGlb, modelPalette } from '#lib/experiences/glyph-models.ts';
 import { pictureColors } from '#lib/experiences/glyph-picture.ts';
+import { packageBrowserDocument, packageBrowserGuide } from '#lib/experiences/package-browser.ts';
 import {
 	PACKAGE_GLYPHS,
 	packageDescription,
@@ -35,7 +36,11 @@ import {
 	publicationSvgs,
 	STAGE_PICTURE_WIDTH,
 } from '#lib/experiences/product-browser-publication.ts';
-import { GLYPH_MODEL_CLASS, PACKAGE_PATHS } from '#lib/experiences/product-browser-publication-paths.ts';
+import {
+	GLYPH_MODEL_CLASS,
+	PACKAGE_BROWSER_PATHS,
+	PACKAGE_PATHS,
+} from '#lib/experiences/product-browser-publication-paths.ts';
 import { glyphLibrary } from '#lib/glyphs/glyph-definition.ts';
 import { HEAT_PUMP_GLYPHS } from '#lib/showcases/3d/product-browser/heat-pump-glyphs.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
@@ -88,9 +93,16 @@ await picture(PACKAGE_PATHS.plate, plate, Number(plate.match(/width="(\d+)"/)?.[
 write(PACKAGE_PATHS.plateSvg, plateSvg(colors, true));
 const models = glyphModelsGlb(glyphLibrary(HEAT_PUMP_GLYPHS), PACKAGE_GLYPHS, modelPalette(colors));
 write(PACKAGE_PATHS.models, Buffer.from(models.glb));
-write(PACKAGE_PATHS.description, `${JSON.stringify(packageDescription(sizes, models.nodes), null, '\t')}\n`);
+const description = `${JSON.stringify(packageDescription(sizes, models), null, '\t')}\n`;
+write(PACKAGE_PATHS.description, description);
 write(PACKAGE_PATHS.document, packageDocument(colors, { standalone: false }));
 write(PACKAGE_PATHS.script, TURN_SCRIPT);
+// The whole browser as one interactive 3D view over the package (`package-browser.ts`, C3D-02).
+write(PACKAGE_BROWSER_PATHS.document, packageBrowserDocument('served', sha(description), colors));
+write(
+	PACKAGE_BROWSER_PATHS.guide,
+	packageBrowserGuide(sha(description), createHash('sha256').update(models.glb).digest('hex'), colors),
+);
 // One glyph alone in every form (`glyph-model-files.ts`, C3D-01).
 const modelGlyph = HEAT_PUMP_CLASSES.find((entry) => entry.id === GLYPH_MODEL_CLASS)?.glyph ?? '';
 const one = glyphModelFiles(

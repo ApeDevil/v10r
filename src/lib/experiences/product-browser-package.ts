@@ -15,11 +15,15 @@
  *
  * The plate is what the brief calls a glyph atlas; "Atlas" already names the Ontology Atlas.
  */
+
+import { createHash } from 'node:crypto';
 import { GLYPH_VIEW_BOX } from '#lib/glyphs/svg-backend.ts';
+import { classStage, type StageBox, type StageWidth } from '#lib/showcases/3d/product-browser/class-stage.ts';
 import { classView } from '#lib/showcases/3d/product-browser/class-view.ts';
 import { HEAT_PUMP_CLASSES } from '#lib/showcases/3d/product-browser/heat-pump-taxonomy.ts';
 import { srgbHex } from '#lib/styles/css-tokens.ts';
 import { SITE_ORIGIN } from './experience-address.ts';
+import { geometryDigest, glbChunks, readGlyphMesh } from './glyph-model-files.ts';
 import type { GlyphModelNode } from './glyph-models.ts';
 import { escapeXml, type PictureColors, pathElement } from './glyph-picture.ts';
 import { GLYPH_TURNTABLE_LIBRARY } from './glyph-turntable-experience.ts';
@@ -29,6 +33,7 @@ import { drawStage } from './product-browser-picture.ts';
 import {
 	GLYPH_MODEL_CLASS,
 	glyphModelPaths,
+	PACKAGE_BROWSER_PATHS,
 	PACKAGE_PATHS,
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
@@ -138,14 +143,66 @@ function stageRegions(classId: string, size: readonly [number, number]) {
 	return regions;
 }
 
+/** The stage widths a package layout is published for: the website's `wide` and `narrow` stages. */
+export const LAYOUT_WIDTHS: readonly StageWidth[] = ['wide', 'narrow'];
+
+const percentBox = (box: StageBox) =>
+	[box.left, box.top, box.width, box.height].map((value) => Math.round(value * 100) / 100);
+
+/**
+ * Where each glyph of a state stands, as the website lays it out (`classStage`): per width, the
+ * stage's aspect (width / height) and every item with its glyph, its role (`trail` or `shown`),
+ * its square glyph box and, for a shown class, its control's box (glyph and label), in percent of
+ * the stage; `from` names the item it unfolds out of. A host places the models by these boxes.
+ */
+export function stageLayouts(classId: string) {
+	const view = classView(HEAT_PUMP_CLASSES, classId);
+	if (!view) return {};
+	return Object.fromEntries(
+		LAYOUT_WIDTHS.map((width) => {
+			const stage = classStage(view, GLYPH_TURNTABLE_LIBRARY, width);
+			return [
+				width,
+				{
+					aspect: Math.round((stage.box[2] / stage.box[3]) * 10000) / 10000,
+					items: stage.layout.items.map((item) => ({
+						key: item.key,
+						glyph: byId.get(item.key)?.glyph ?? '',
+						role: stage.trail.has(item.key) && !stage.shown.has(item.key) ? 'trail' : 'shown',
+						box: percentBox(stage.glyphs.get(item.key) as StageBox),
+						...(stage.shown.has(item.key) ? { label: percentBox(stage.shown.get(item.key) as StageBox) } : {}),
+						...(item.emerges ? { from: item.emerges.from } : {}),
+					})),
+				},
+			];
+		}),
+	);
+}
+
 function picture(path: string, sizes: PictureSizes, alt: string) {
 	const size = sizes.get(path) ?? [0, 0];
 	return { url: absolute(path), width: size[0], height: size[1], alt };
 }
 
-export function packageDescription(sizes: PictureSizes, models: readonly GlyphModelNode[]) {
+/** The glyph models as built: the GLB and its nodes (`glyphModelsGlb`). */
+export interface PackageModels {
+	glb: Uint8Array;
+	nodes: readonly GlyphModelNode[];
+}
+
+/** Each glyph's geometry digest in the package's GLB, by glyph id (as `geometryDigest`). */
+export function modelDigests(glb: Uint8Array): Map<string, string> {
+	const { json, bin } = glbChunks(glb);
+	return new Map(
+		json.nodes.map((node) => [node.name, geometryDigest(readGlyphMesh({ ...json, nodes: [node] }, bin).parts)]),
+	);
+}
+
+export function packageDescription(sizes: PictureSizes, built: PackageModels) {
 	const contract = PRODUCT_BROWSER_EXPERIENCE;
 	const plate = plateRegions();
+	const models = built.nodes;
+	const digests = modelDigests(built.glb);
 	const nodeOf = new Map(models.map((node) => [node.glyph, node]));
 	const state = (classId: string) => {
 		const paths = publicationPaths(classId);
@@ -157,6 +214,7 @@ export function packageDescription(sizes: PictureSizes, models: readonly GlyphMo
 				...picture(paths.stagePicture, sizes, ''),
 				regions: stageRegions(classId, stage),
 			},
+			layout: stageLayouts(classId),
 		};
 	};
 	const entry = classView(HEAT_PUMP_CLASSES, '');
@@ -175,7 +233,7 @@ export function packageDescription(sizes: PictureSizes, models: readonly GlyphMo
 			'This file is complete: every class, its glyph pictures and every move are here; no other request is needed to build a browser.',
 			'State = one class id (or "" for the entry). Moves: open a child (unfold), up (parent), any trail step. Same moves as the actions below and the website links.',
 			'Show the original pictures: the glyph plate (one image, crop by plateRegion) or each class glyphPicture, or a stage picture with its regions as click targets. Do not draw substitutes.',
-			'Interactive 3D: load models.url (glTF 2.0 binary); each glyph is the node named by the class "glyph"; materials are unlit, vertex colours are final.',
+			'Interactive 3D: load models.url (glTF 2.0 binary); each glyph is the node named by the class "glyph"; materials are unlit, vertex colours are final. Each state\'s layout places the glyphs as the website does; models.browser is a ready interactive 3D browser.',
 			'Continue on the website: open the class "page" address; it shows the same state.',
 		],
 		actions: contract.actions.map(({ name, description, inputSchema, readOnly }) => ({
@@ -228,6 +286,8 @@ export function packageDescription(sizes: PictureSizes, models: readonly GlyphMo
 				leaf: 'a class without kinds shows its glyph alone, with its depiction note when not settled',
 				continue: 'a link to classes[].page keeps the selected class on the website',
 				inspect: '3D turn of the current glyph from the models, when the host runs WebGL',
+				stage:
+					"layout[wide|narrow]: each glyph's box in percent of the stage (aspect = width / height); a model's origin stands at its box centre, isometric view, one glyph frame (1.5 units) across the box",
 			},
 		},
 		rendering: {
@@ -242,7 +302,15 @@ export function packageDescription(sizes: PictureSizes, models: readonly GlyphMo
 		models: {
 			url: absolute(PACKAGE_PATHS.models),
 			format: 'model/gltf-binary',
-			nodes: models.map((node) => ({ glyph: node.glyph, triangles: node.triangles })),
+			bytes: built.glb.length,
+			sha256: createHash('sha256').update(built.glb).digest('hex'),
+			nodes: models.map((node) => ({ glyph: node.glyph, triangles: node.triangles, digest: digests.get(node.glyph) })),
+			browser: {
+				about:
+					"The whole browser as one interactive 3D view: every glyph from this file and the models, placed by each state's layout, picked by its triangles to open a kind or go up. Use the guide's document as an HTML preview.",
+				guide: absolute(PACKAGE_BROWSER_PATHS.guide),
+				document: absolute(PACKAGE_BROWSER_PATHS.document),
+			},
 			oneGlyph: {
 				class: GLYPH_MODEL_CLASS,
 				about:

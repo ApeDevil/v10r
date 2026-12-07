@@ -39,6 +39,7 @@ Explore: [Outdoor Unit (text and pictures)](https://www.v10r.dev/showcases/3d/pr
 ## Navigate
 
 - Up: [Heat Pump › Air-to-Water](https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water.md)
+- Open the whole browser here as one interactive 3D view (select a model to unfold it into its kinds, up and back; the original 3D glyphs; an HTML document to preview as is): [3D Product Browser in one view](https://www.v10r.dev/showcases/3d/product-browser/package-browser.md)
 - Every class at once: [index of heat pump classes](https://www.v10r.dev/showcases/3d/product-browser/classes.md)
 - This view on the website (same state, interactive, SVG or WebGL): https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split
 - This state as JSON: https://www.v10r.dev/api/experiences/product-browser/state?class=heat-pump%2Fair-to-water%2Fsplit

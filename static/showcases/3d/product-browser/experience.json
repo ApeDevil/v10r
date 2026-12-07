@@ -13,7 +13,7 @@
 		"This file is complete: every class, its glyph pictures and every move are here; no other request is needed to build a browser.",
 		"State = one class id (or \"\" for the entry). Moves: open a child (unfold), up (parent), any trail step. Same moves as the actions below and the website links.",
 		"Show the original pictures: the glyph plate (one image, crop by plateRegion) or each class glyphPicture, or a stage picture with its regions as click targets. Do not draw substitutes.",
-		"Interactive 3D: load models.url (glTF 2.0 binary); each glyph is the node named by the class \"glyph\"; materials are unlit, vertex colours are final.",
+		"Interactive 3D: load models.url (glTF 2.0 binary); each glyph is the node named by the class \"glyph\"; materials are unlit, vertex colours are final. Each state's layout places the glyphs as the website does; models.browser is a ready interactive 3D browser.",
 		"Continue on the website: open the class \"page\" address; it shows the same state."
 	],
 	"actions": [
@@ -134,7 +134,8 @@
 			"back": "up = the parent; each trail step opens that ancestor",
 			"leaf": "a class without kinds shows its glyph alone, with its depiction note when not settled",
 			"continue": "a link to classes[].page keeps the selected class on the website",
-			"inspect": "3D turn of the current glyph from the models, when the host runs WebGL"
+			"inspect": "3D turn of the current glyph from the models, when the host runs WebGL",
+			"stage": "layout[wide|narrow]: each glyph's box in percent of the stage (aspect = width / height); a model's origin stands at its box centre, isometric view, one glyph frame (1.5 units) across the box"
 		}
 	},
 	"rendering": {
@@ -152,72 +153,95 @@
 	"models": {
 		"url": "https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb",
 		"format": "model/gltf-binary",
+		"bytes": 220176,
+		"sha256": "9821529c100615579522eaa127a910adac824adf2764a5615cd1c96455523588",
 		"nodes": [
 			{
 				"glyph": "heat-pump",
-				"triangles": 224
+				"triangles": 224,
+				"digest": "ea62bad6"
 			},
 			{
 				"glyph": "air-source",
-				"triangles": 456
+				"triangles": 456,
+				"digest": "9c4c6d6d"
 			},
 			{
 				"glyph": "outdoor-monobloc",
-				"triangles": 804
+				"triangles": 804,
+				"digest": "07886564"
 			},
 			{
 				"glyph": "monobloc-with-indoor-unit",
-				"triangles": 1176
+				"triangles": 1176,
+				"digest": "528b92a4"
 			},
 			{
 				"glyph": "monobloc-outdoor-unit",
-				"triangles": 504
+				"triangles": 504,
+				"digest": "50858d21"
 			},
 			{
 				"glyph": "hydraulic-indoor-unit",
-				"triangles": 516
+				"triangles": 516,
+				"digest": "68059b51"
 			},
 			{
 				"glyph": "appliance-interface",
-				"triangles": 64
+				"triangles": 64,
+				"digest": "5a3f7609"
 			},
 			{
 				"glyph": "split-system",
-				"triangles": 832
+				"triangles": 832,
+				"digest": "a5c0d017"
 			},
 			{
 				"glyph": "split-indoor-unit",
-				"triangles": 416
+				"triangles": 416,
+				"digest": "48d633be"
 			},
 			{
 				"glyph": "split-outdoor-unit",
-				"triangles": 356
+				"triangles": 356,
+				"digest": "b06846eb"
 			},
 			{
 				"glyph": "indoor-monobloc",
-				"triangles": 408
+				"triangles": 408,
+				"digest": "af5f0a10"
 			},
 			{
 				"glyph": "indoor-monobloc-unit",
-				"triangles": 324
+				"triangles": 324,
+				"digest": "1301813e"
 			},
 			{
 				"glyph": "indoor-installation",
-				"triangles": 260
+				"triangles": 260,
+				"digest": "90f327a8"
 			},
 			{
 				"glyph": "ground-source",
-				"triangles": 752
+				"triangles": 752,
+				"digest": "6196b234"
 			},
 			{
 				"glyph": "groundwater-source",
-				"triangles": 768
+				"triangles": 768,
+				"digest": "bcc1a1ba"
 			},
 			{
 				"glyph": "flexible-source",
-				"triangles": 368
+				"triangles": 368,
+				"digest": "088e1b02"
 			}
 		],
+		"browser": {
+			"about": "The whole browser as one interactive 3D view: every glyph from this file and the models, placed by each state's layout, picked by its triangles to open a kind or go up. Use the guide's document as an HTML preview.",
+			"guide": "https://www.v10r.dev/showcases/3d/product-browser/package-browser.md",
+			"document": "https://www.v10r.dev/showcases/3d/product-browser/package-browser.html"
+		},
 		"oneGlyph": {
 			"class": "heat-pump",
 			"about": "One glyph alone in every form, with a self-contained interactive viewer (WebGL, turn and zoom) to use as an HTML preview.",
@@ -246,6 +270,52 @@
 					117,
 					443,
 					475
+				]
+			}
+		},
+		"layout": {
+			"wide": {
+				"aspect": 2.0275,
+				"items": [
+					{
+						"key": "heat-pump",
+						"glyph": "heat-pump",
+						"role": "shown",
+						"box": [
+							32.68,
+							19.83,
+							34.65,
+							70.25
+						],
+						"label": [
+							31.52,
+							19.83,
+							36.96,
+							80.17
+						]
+					}
+				]
+			},
+			"narrow": {
+				"aspect": 0.8815,
+				"items": [
+					{
+						"key": "heat-pump",
+						"glyph": "heat-pump",
+						"role": "shown",
+						"box": [
+							10.16,
+							19.83,
+							79.69,
+							70.25
+						],
+						"label": [
+							7.5,
+							19.83,
+							85,
+							80.17
+						]
+					}
 				]
 			}
 		}
@@ -315,6 +385,184 @@
 						117,
 						261,
 						304
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.8527,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								5.23,
+								6.11,
+								17.44
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "shown",
+							"box": [
+								7.2,
+								27.91,
+								20.38,
+								58.14
+							],
+							"label": [
+								6.52,
+								27.91,
+								21.74,
+								72.09
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/brine-to-water",
+							"glyph": "ground-source",
+							"role": "shown",
+							"box": [
+								28.94,
+								27.91,
+								20.38,
+								58.14
+							],
+							"label": [
+								28.26,
+								27.91,
+								21.74,
+								72.09
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/water-to-water",
+							"glyph": "groundwater-source",
+							"role": "shown",
+							"box": [
+								50.68,
+								27.91,
+								20.38,
+								58.14
+							],
+							"label": [
+								50,
+								27.91,
+								21.74,
+								72.09
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/flexible-heat-source",
+							"glyph": "flexible-source",
+							"role": "shown",
+							"box": [
+								72.42,
+								27.91,
+								20.38,
+								58.14
+							],
+							"label": [
+								71.74,
+								27.91,
+								21.74,
+								72.09
+							],
+							"from": "heat-pump"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.7207,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "shown",
+							"box": [
+								1.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/brine-to-water",
+							"glyph": "ground-source",
+							"role": "shown",
+							"box": [
+								51.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/water-to-water",
+							"glyph": "groundwater-source",
+							"role": "shown",
+							"box": [
+								1.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump"
+						},
+						{
+							"key": "heat-pump/flexible-heat-source",
+							"glyph": "flexible-source",
+							"role": "shown",
+							"box": [
+								51.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump"
+						}
 					]
 				}
 			}
@@ -389,6 +637,206 @@
 						543,
 						391,
 						425
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 1.2391,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								2.27,
+								6.11,
+								7.58
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								2.27,
+								6.11,
+								7.58
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "shown",
+							"box": [
+								2.11,
+								12.12,
+								30.57,
+								37.88
+							],
+							"label": [
+								1.09,
+								12.12,
+								32.61,
+								43.94
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								34.71,
+								12.12,
+								30.57,
+								37.88
+							],
+							"label": [
+								33.7,
+								12.12,
+								32.61,
+								43.94
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								67.32,
+								12.12,
+								30.57,
+								37.88
+							],
+							"label": [
+								66.3,
+								12.12,
+								32.61,
+								43.94
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-installation",
+							"glyph": "indoor-installation",
+							"role": "shown",
+							"box": [
+								34.71,
+								56.06,
+								30.57,
+								37.88
+							],
+							"label": [
+								33.7,
+								56.06,
+								32.61,
+								43.94
+							],
+							"from": "heat-pump/air-to-water"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.7207,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "shown",
+							"box": [
+								1.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								51.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								1.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-installation",
+							"glyph": "indoor-installation",
+							"role": "shown",
+							"box": [
+								51.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water"
+						}
 					]
 				}
 			}
@@ -471,6 +919,228 @@
 						426
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.2102,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+							"glyph": "monobloc-with-indoor-unit",
+							"role": "shown",
+							"box": [
+								2.11,
+								21.62,
+								30.57,
+								67.57
+							],
+							"label": [
+								1.09,
+								21.62,
+								32.61,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+							"glyph": "monobloc-outdoor-unit",
+							"role": "shown",
+							"box": [
+								34.38,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								33.7,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+							"glyph": "hydraulic-indoor-unit",
+							"role": "shown",
+							"box": [
+								56.11,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								55.43,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+							"glyph": "appliance-interface",
+							"role": "shown",
+							"box": [
+								77.85,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								77.17,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.7207,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+							"glyph": "monobloc-with-indoor-unit",
+							"role": "shown",
+							"box": [
+								1.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+							"glyph": "monobloc-outdoor-unit",
+							"role": "shown",
+							"box": [
+								51.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+							"glyph": "hydraulic-indoor-unit",
+							"role": "shown",
+							"box": [
+								1.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+							"glyph": "appliance-interface",
+							"role": "shown",
+							"box": [
+								51.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -523,6 +1193,120 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+							"glyph": "monobloc-with-indoor-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit-and-indoor-unit",
+							"glyph": "monobloc-with-indoor-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -572,6 +1356,120 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+							"glyph": "monobloc-outdoor-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/outdoor-unit",
+							"glyph": "monobloc-outdoor-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
 					]
 				}
 			}
@@ -626,6 +1524,120 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+							"glyph": "hydraulic-indoor-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/indoor-unit",
+							"glyph": "hydraulic-indoor-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -676,6 +1688,120 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+							"glyph": "appliance-interface",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc",
+							"glyph": "outdoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/outdoor-monobloc/appliance-interface",
+							"glyph": "appliance-interface",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/outdoor-monobloc"
+						}
 					]
 				}
 			}
@@ -751,6 +1877,192 @@
 						426
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.2102,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								28.19,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								12.98,
+								21.62,
+								30.57,
+								67.57
+							],
+							"label": [
+								11.96,
+								21.62,
+								32.61,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/split"
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit",
+							"glyph": "split-indoor-unit",
+							"role": "shown",
+							"box": [
+								45.24,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								44.57,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/split"
+						},
+						{
+							"key": "heat-pump/air-to-water/split/outdoor-unit",
+							"glyph": "split-outdoor-unit",
+							"role": "shown",
+							"box": [
+								66.98,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								66.3,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.7207,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								1.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/split"
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit",
+							"glyph": "split-indoor-unit",
+							"role": "shown",
+							"box": [
+								51.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/split"
+						},
+						{
+							"key": "heat-pump/air-to-water/split/outdoor-unit",
+							"glyph": "split-outdoor-unit",
+							"role": "shown",
+							"box": [
+								26.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								25,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -801,6 +2113,120 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit-and-outdoor-unit",
+							"glyph": "split-system",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
 					]
 				}
 			}
@@ -854,6 +2280,120 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit",
+							"glyph": "split-indoor-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/indoor-unit",
+							"glyph": "split-indoor-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -903,6 +2443,120 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/outdoor-unit",
+							"glyph": "split-outdoor-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split",
+							"glyph": "split-system",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/split/outdoor-unit",
+							"glyph": "split-outdoor-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/split"
+						}
 					]
 				}
 			}
@@ -978,6 +2632,192 @@
 						426
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.2102,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								4.05,
+								6.11,
+								13.51
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								7.54,
+								21.62,
+								30.57,
+								67.57
+							],
+							"label": [
+								6.52,
+								21.62,
+								32.61,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+							"glyph": "indoor-monobloc-unit",
+							"role": "shown",
+							"box": [
+								39.81,
+								44.14,
+								20.38,
+								45.05
+							],
+							"label": [
+								39.13,
+								21.62,
+								21.74,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								61.89,
+								21.62,
+								30.57,
+								67.57
+							],
+							"label": [
+								60.87,
+								21.62,
+								32.61,
+								78.38
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.7207,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.04,
+								14.06,
+								10.14
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								1.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								0,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+							"glyph": "indoor-monobloc-unit",
+							"role": "shown",
+							"box": [
+								51.56,
+								16.22,
+								46.88,
+								33.78
+							],
+							"label": [
+								50,
+								16.22,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								26.56,
+								58.11,
+								46.88,
+								33.78
+							],
+							"label": [
+								25,
+								58.11,
+								50,
+								41.89
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -1028,6 +2868,120 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit-and-outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
 					]
 				}
 			}
@@ -1082,6 +3036,120 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+							"glyph": "indoor-monobloc-unit",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/indoor-unit",
+							"glyph": "indoor-monobloc-unit",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -1134,6 +3202,120 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								28.19,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc",
+							"glyph": "indoor-monobloc",
+							"role": "trail",
+							"box": [
+								64.84,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-monobloc/outdoor-unit",
+							"glyph": "indoor-monobloc",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water/indoor-monobloc"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -1180,6 +3362,98 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								14.33,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-installation",
+							"glyph": "indoor-installation",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump/air-to-water"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water",
+							"glyph": "air-source",
+							"role": "trail",
+							"box": [
+								32.97,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/air-to-water/indoor-installation",
+							"glyph": "indoor-installation",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump/air-to-water"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -1217,6 +3491,76 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/brine-to-water",
+							"glyph": "ground-source",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/brine-to-water",
+							"glyph": "ground-source",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump"
+						}
 					]
 				}
 			}
@@ -1258,6 +3602,76 @@
 						117
 					]
 				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/water-to-water",
+							"glyph": "groundwater-source",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/water-to-water",
+							"glyph": "groundwater-source",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump"
+						}
+					]
+				}
 			}
 		},
 		{
@@ -1296,6 +3710,76 @@
 						0,
 						166,
 						117
+					]
+				}
+			},
+			"layout": {
+				"wide": {
+					"aspect": 2.0275,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								0.48,
+								3.72,
+								6.11,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/flexible-heat-source",
+							"glyph": "flexible-source",
+							"role": "shown",
+							"box": [
+								32.68,
+								19.83,
+								34.65,
+								70.25
+							],
+							"label": [
+								31.52,
+								19.83,
+								36.96,
+								80.17
+							],
+							"from": "heat-pump"
+						}
+					]
+				},
+				"narrow": {
+					"aspect": 0.8815,
+					"items": [
+						{
+							"key": "heat-pump",
+							"glyph": "heat-pump",
+							"role": "trail",
+							"box": [
+								1.09,
+								3.72,
+								14.06,
+								12.4
+							]
+						},
+						{
+							"key": "heat-pump/flexible-heat-source",
+							"glyph": "flexible-source",
+							"role": "shown",
+							"box": [
+								10.16,
+								19.83,
+								79.69,
+								70.25
+							],
+							"label": [
+								7.5,
+								19.83,
+								85,
+								80.17
+							],
+							"from": "heat-pump"
+						}
 					]
 				}
 			}

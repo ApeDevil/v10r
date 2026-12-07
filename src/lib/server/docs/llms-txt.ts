@@ -2,6 +2,7 @@ import type { DocEntry, DocsManifest } from '#lib/docs/types.ts';
 import {
 	GLYPH_MODEL_CLASS,
 	glyphModelPaths,
+	PACKAGE_BROWSER_PATHS,
 	PACKAGE_PATHS,
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
@@ -104,6 +105,12 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 			'the entry: the top classes and their glyphs',
 		),
 		linkLine(origin, PUBLICATION_INDEX_PATH, 'Index of every class', 'the whole hierarchy with each glyph picture'),
+		linkLine(
+			origin,
+			PACKAGE_BROWSER_PATHS.guide,
+			'The whole browser as one interactive 3D view',
+			'open it in a chat preview as is: the original 3D glyphs, select a model to unfold it into its kinds, up, back, turn and zoom',
+		),
 		linkLine(
 			origin,
 			PACKAGE_PATHS.document,

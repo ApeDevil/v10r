@@ -78,6 +78,10 @@ ok    render: WebGL 1.0 (OpenGL ES 2.0 Chromium) on ANGLE (… SwiftShader …);
 ok    interact: 5 turn(s), 2 zoom step(s); now yaw -0.015, pitch 0.915, zoom 1.375
 ```
 
+Bounded work (#57, after the #55 review found 225 single-pixel readbacks per drawn frame): input
+is drawn once per animation frame, and the render check reads the frame back once, in one call,
+on the first frame; `readbacks` in the report counts it.
+
 A refused fetch reports `FAIL load: the request did not complete … no HTTP status reached the
 page` and draws nothing; a missing WebGL context reports `FAIL render: no WebGL context`. The
 render line reads back pixels, so "drawn" means pixels differ from the background, not that a
@@ -122,6 +126,7 @@ copying: a transfer failure, not a render failure.
 - Static `full` detail and pose; no unfolding, motion or day/night tones (as the GLB in Phase IV).
 - The self-contained viewer is 23 KB of text: copying it unchanged is the bottleneck we expect in D;
   a smaller glyph or quantised positions would shorten it, at the cost of exactness.
+- Followed by C3D-02, [the whole browser in one interactive 3D view](./connectionless-product-browser-3d.md).
 - Next recommended goal, depending on §6: if D passes, the whole browser as one self-contained
   preview (the standalone package document already carries everything); if only C passes, a
   consented single fetch of `glyphs.glb`; if neither, the boundary is the host's and the result is

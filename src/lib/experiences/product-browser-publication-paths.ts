@@ -74,3 +74,14 @@ export function glyphModelPaths(classId: string): GlyphModelPaths {
 		guide: `${page}.glyph.md`,
 	};
 }
+
+/**
+ * The **package browser** (`package-browser.ts`, C3D-02): the whole product browser as one
+ * interactive 3D view built from the experience package, and its guide. Site paths.
+ */
+export const PACKAGE_BROWSER_PATHS = {
+	/** The browser document: reads `experience.json` and `glyphs.glb` next to it. */
+	document: `${productBrowserPath('')}/package-browser.html`,
+	/** What it is, the exact prompt, and the document to use as a chat preview as is. */
+	guide: `${productBrowserPath('')}/package-browser.md`,
+} as const;

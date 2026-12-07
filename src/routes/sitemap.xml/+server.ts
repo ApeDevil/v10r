@@ -1,6 +1,7 @@
 import {
 	GLYPH_MODEL_CLASS,
 	glyphModelPaths,
+	PACKAGE_BROWSER_PATHS,
 	PACKAGE_PATHS,
 	publicationPaths,
 } from '#lib/experiences/product-browser-publication-paths.ts';
@@ -82,6 +83,9 @@ const packageBlock = (origin: string) => `  <url>
   </url>
   <url>
     <loc>${origin}${glyphModelPaths(GLYPH_MODEL_CLASS).viewer}</loc>
+  </url>
+  <url>
+    <loc>${origin}${PACKAGE_BROWSER_PATHS.document}</loc>
   </url>`;
 
 const STATIC_PATHS = [
