@@ -24,6 +24,7 @@ import {
 	GLYPH_MODEL_CLASS,
 	GLYPH_PICTURE_WIDTH,
 	glyphModelPaths,
+	PACKAGE_BROWSER_PATHS,
 	PACKAGE_PATHS,
 	PUBLICATION_INDEX_PATH,
 	publicationPaths,
@@ -141,6 +142,7 @@ export function publicationMarkdown(classId: string): string {
 		);
 	}
 	lines.push(
+		`- Open the whole browser here as one interactive 3D view (select a model to unfold it into its kinds, up and back; the original 3D glyphs; an HTML document to preview as is): ${mdLink('3D Product Browser in one view', PACKAGE_BROWSER_PATHS.guide)}`,
 		`- Every class at once: ${mdLink('index of heat pump classes', PUBLICATION_INDEX_PATH)}`,
 		`- This view on the website (same state, interactive, SVG or WebGL): ${absolute(paths.page)}`,
 		`- This state as JSON: ${stateJson(classId)}`,
@@ -166,6 +168,8 @@ export function publicationIndexMarkdown(): string {
 		`Every class of the Velociraptor (v10r) 3D Product Browser, with its functional glyph. Each class links to a text page with its pictures and its kinds, and to the interactive view. Start at the top: ${mdLink('heat pump classes', publicationPaths('').markdown)}.`,
 		'',
 		mdImage('Every heat pump class as its v10r functional glyph, one picture', PACKAGE_PATHS.plate),
+		'',
+		`Explore it here as one interactive 3D view: ${mdLink('3D Product Browser in one view', PACKAGE_BROWSER_PATHS.guide)} (select a model to unfold it into its kinds; an HTML document to preview as is, the original 3D glyphs from the package below).`,
 		'',
 		`The whole browser in one request: ${mdLink('experience.html', PACKAGE_PATHS.document)} (a self-contained document: every class with its original SVG glyph, links to move, 3D turn with scripts) or ${mdLink('experience.json', PACKAGE_PATHS.description)} (the same as data). 3D geometry of every glyph: ${mdLink('glyphs.glb', PACKAGE_PATHS.models)} (glTF 2.0); one glyph as an interactive 3D model with a self-contained viewer: ${mdLink(`${classPathLabel(GLYPH_MODEL_CLASS)} in 3D`, glyphModelPaths(GLYPH_MODEL_CLASS).guide)}. The picture above is ${mdLink('glyph-plate.png', PACKAGE_PATHS.plate)}; its cells are listed in experience.json.`,
 		'',

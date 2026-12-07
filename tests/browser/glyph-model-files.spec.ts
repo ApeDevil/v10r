@@ -34,6 +34,8 @@ test('the viewer renders the embedded glyph with no request, and turns and zooms
 	await expect(page.locator('body')).toHaveAttribute('data-glyph-ready', '3d');
 	expect(requests).toHaveLength(1);
 	await turnAndZoom(page, page);
+	// Input is drawn on the next animation frame.
+	await expect.poll(async () => (await report(page)).stages.interact?.ok).toBe(true);
 	const seen = await report(page);
 	for (const stage of ['retrieve', 'parse', 'identity', 'render', 'interact'])
 		expect(seen.stages[stage]?.ok, stage).toBe(true);
@@ -55,6 +57,33 @@ for (const source of ['glb', 'gltf', 'mesh']) {
 		expect(seen.stages.render.ok).toBe(true);
 	});
 }
+
+test('turning reads no pixels back: one readback on the first frame only (#55 P1)', async ({ page }) => {
+	await page.addInitScript(() => {
+		const counted = window as unknown as { readPixelsCalls: number };
+		counted.readPixelsCalls = 0;
+		const original = WebGLRenderingContext.prototype.readPixels;
+		WebGLRenderingContext.prototype.readPixels = function (...args: Parameters<typeof original>) {
+			counted.readPixelsCalls++;
+			return original.apply(this, args);
+		};
+	});
+	await page.goto(`${BASE}.html`);
+	await expect(page.locator('body')).toHaveAttribute('data-glyph-ready', '3d');
+	const box = await page.locator('#glyph').boundingBox();
+	if (!box) throw new Error('no canvas');
+	await page.mouse.move(box.x + 100, box.y + 100);
+	await page.mouse.down();
+	for (let step = 0; step < 60; step++) await page.mouse.move(box.x + 100 + step * 3, box.y + 100 + (step % 5));
+	await page.mouse.up();
+	await expect.poll(async () => (await report(page)).stages.interact?.ok).toBe(true);
+	const seen = await report(page);
+	expect(seen.turns).toBe(60);
+	expect(await page.evaluate(() => (window as unknown as { readPixelsCalls: number }).readPixelsCalls)).toBe(1);
+	// Sixty moves are drawn at most once per animation frame each, and usually fewer times.
+	expect(seen.frames).toBeLessThanOrEqual(61);
+	expect(seen.stages.render.ok).toBe(true);
+});
 
 /** The guide's `html` code blocks: the self-contained viewer, then the fetching one. */
 async function guideBlocks(page: Page): Promise<string[]> {
@@ -89,6 +118,7 @@ test('as a sandboxed preview, the self-contained block renders with no network a
 	});
 	const frame = await preview(page, selfContained);
 	await turnAndZoom(page, frame);
+	await expect.poll(async () => (await report(frame)).stages.interact?.ok).toBe(true);
 	const seen = await report(frame);
 	expect(seen.stages.render.ok).toBe(true);
 	expect(seen.stages.identity.ok).toBe(true);

@@ -42,7 +42,7 @@ const sizes = new Map(
 	].map((path) => [path, pngSize(path)] as const),
 );
 const models = glyphModelsGlb(glyphLibrary(HEAT_PUMP_GLYPHS), PACKAGE_GLYPHS, modelPalette(colors));
-const description = packageDescription(sizes, models.nodes);
+const description = packageDescription(sizes, models);
 
 describe('the product browser experience package', () => {
 	it('serves every package file exactly as the canonical sources derive it', () => {

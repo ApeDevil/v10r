@@ -10,12 +10,16 @@
  * kernel's), rendering (WebGL context, renderer, frames, pixels that differ from the background)
  * and interaction (turns, zoom). A reader that sees the report knows which stage failed, and why.
  *
+ * Bounded work: input only marks the view changed, and one frame per animation frame draws it; the
+ * render check reads the frame back once, in one call, on the first frame — never while turning
+ * (the #55 review found 225 single-pixel readbacks per drawn frame; `readbacks` counts them now).
+ *
  * Plain ES2017 in a string, no dependency, no `${` or backslash in its source (so it embeds as is).
  * Geometry digest: FNV-1a 32 over, per primitive, a blend byte, the float32 positions, the
  * RGBA bytes and the uint32 indices (little-endian) — the same as `geometryDigest`.
  */
 export const GLYPH_VIEWER_SCRIPT = `(function(){
-var R={stages:{},log:[],frames:0,turns:0,zooms:0};window.v10rGlyphReport=R;
+var R={stages:{},log:[],frames:0,turns:0,zooms:0,readbacks:0};window.v10rGlyphReport=R;
 var out=document.getElementById('report'),cv=document.getElementById('glyph'),cfg=JSON.parse(document.getElementById('glyph-config').textContent);
 function note(stage,ok,detail){R.stages[stage]={ok:ok,detail:detail};var line=(ok?'ok    ':'FAIL  ')+stage+': '+detail;var i=R.log.findIndex(function(l){return l.slice(6).indexOf(stage+':')===0;});if(i<0)R.log.push(line);else R.log[i]=line;if(out)out.textContent=R.log.join(String.fromCharCode(10));}
 window.addEventListener('error',function(e){note('error',false,String(e.message));});
@@ -40,7 +44,7 @@ function render(m){var tris=0,verts=0;m.parts.forEach(function(p){tris+=p.indice
 note('parse',true,m.format+', glyph "'+m.glyph+'", '+m.parts.length+' primitive(s), '+tris+' triangles, '+verts+' vertices');
 var d=digest(m);note('identity',d===cfg.geometryDigest&&m.glyph===cfg.glyph,'geometry digest '+d+(d===cfg.geometryDigest?' = kernel':' != kernel '+cfg.geometryDigest));
 var dpr=Math.min(window.devicePixelRatio||1,2),size=Math.round(cv.clientWidth*dpr)||480;cv.width=cv.height=size;
-var gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});if(!gl){note('render',false,'no WebGL context in this page (WebGL 2: '+(!!document.createElement('canvas').getContext('webgl2'))+')');return;}
+var gl=cv.getContext('webgl',{antialias:true});if(!gl){note('render',false,'no WebGL context in this page (WebGL 2: '+(!!document.createElement('canvas').getContext('webgl2'))+')');return;}
 var dbg=gl.getExtension('WEBGL_debug_renderer_info'),who=dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
 function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;}var pr=gl.createProgram();
 gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec4 c;uniform vec3 r,u,d,o;uniform float s;varying vec4 v;void main(){vec3 q=p-o;gl_Position=vec4(dot(q,r)/s,dot(q,u)/s,-dot(q,d)/(s*8.0),1.0);v=c;}'));
@@ -58,11 +62,12 @@ gl.uniform3fv(L('r'),r);gl.uniform3fv(L('u'),u);gl.uniform3fv(L('d'),d);gl.unifo
 parts.forEach(function(q){gl.depthMask(!q.blend);if(q.blend){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}else gl.disable(gl.BLEND);
 gl.bindBuffer(gl.ARRAY_BUFFER,q.p);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,q.c);gl.enableVertexAttribArray(ac);gl.vertexAttribPointer(ac,4,gl.UNSIGNED_BYTE,true,0,0);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.i);gl.drawElements(gl.TRIANGLES,q.n,q.t,0);});gl.depthMask(true);R.frames++;
-var px=new Uint8Array(4),hit=0,n=0;for(var y=1;y<16;y++)for(var x=1;x<16;x++){gl.readPixels(Math.floor(size*x/16),Math.floor(size*y/16),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);n++;if(Math.abs(px[0]-bg[0]*255)+Math.abs(px[1]-bg[1]*255)+Math.abs(px[2]-bg[2]*255)>12)hit++;}
-R.covered=hit;note('render',hit>0&&gl.getError()===gl.NO_ERROR,gl.getParameter(gl.VERSION)+' on '+who+'; frame '+R.frames+', '+hit+' of '+n+' sampled pixels show the glyph');
+if(!R.readbacks){var px=new Uint8Array(size*size*4),hit=0,n=0;gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,px);R.readbacks=1;for(var y=1;y<16;y++)for(var x=1;x<16;x++){var at=(Math.floor(size*y/16)*size+Math.floor(size*x/16))*4;n++;if(Math.abs(px[at]-bg[0]*255)+Math.abs(px[at+1]-bg[1]*255)+Math.abs(px[at+2]-bg[2]*255)>12)hit++;}R.covered=hit;R.sampled=n;R.drawn=hit>0&&gl.getError()===gl.NO_ERROR;}
+note('render',R.drawn,gl.getParameter(gl.VERSION)+' on '+who+'; frame '+R.frames+'; '+R.covered+' of '+R.sampled+' sampled pixels showed the glyph (one readback, first frame only)');
 R.view={yaw:+yaw.toFixed(3),pitch:+pitch.toFixed(3),zoom:+zoom.toFixed(3)};if(R.turns||R.zooms)note('interact',true,R.turns+' turn(s), '+R.zooms+' zoom step(s); now yaw '+R.view.yaw+', pitch '+R.view.pitch+', zoom '+R.view.zoom);}
-function turn(dy,dp){yaw+=dy;pitch=Math.max(-1.5,Math.min(1.5,pitch+dp));R.turns++;draw();}
-function scale(f){zoom=Math.max(0.5,Math.min(6,zoom*f));R.zooms++;draw();}
+var queued=0;function later(){if(!queued){queued=1;requestAnimationFrame(function(){queued=0;draw();});}}
+function turn(dy,dp){yaw+=dy;pitch=Math.max(-1.5,Math.min(1.5,pitch+dp));R.turns++;later();}
+function scale(f){zoom=Math.max(0.5,Math.min(6,zoom*f));R.zooms++;later();}
 var pts={},pinch=0;cv.addEventListener('pointerdown',function(e){pts[e.pointerId]=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
 function up(e){delete pts[e.pointerId];pinch=0;}cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('pointermove',function(e){var a=pts[e.pointerId];if(!a)return;var ids=Object.keys(pts);

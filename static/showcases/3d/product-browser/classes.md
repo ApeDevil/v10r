@@ -4,6 +4,8 @@ Every class of the Velociraptor (v10r) 3D Product Browser, with its functional g
 
 ![Every heat pump class as its v10r functional glyph, one picture](https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.png)
 
+Explore it here as one interactive 3D view: [3D Product Browser in one view](https://www.v10r.dev/showcases/3d/product-browser/package-browser.md) (select a model to unfold it into its kinds; an HTML document to preview as is, the original 3D glyphs from the package below).
+
 The whole browser in one request: [experience.html](https://www.v10r.dev/showcases/3d/product-browser/experience.html) (a self-contained document: every class with its original SVG glyph, links to move, 3D turn with scripts) or [experience.json](https://www.v10r.dev/showcases/3d/product-browser/experience.json) (the same as data). 3D geometry of every glyph: [glyphs.glb](https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb) (glTF 2.0); one glyph as an interactive 3D model with a self-contained viewer: [Heat Pump in 3D](https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.md). The picture above is [glyph-plate.png](https://www.v10r.dev/showcases/3d/product-browser/glyph-plate.png); its cells are listed in experience.json.
 
 - [Heat Pump](https://www.v10r.dev/showcases/3d/product-browser/heat-pump.md): A heat pump with no heat source implied: a housing, a control and the heating water pair. · glyph: https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.png
