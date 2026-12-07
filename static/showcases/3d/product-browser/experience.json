@@ -217,7 +217,16 @@
 				"glyph": "flexible-source",
 				"triangles": 368
 			}
-		]
+		],
+		"oneGlyph": {
+			"class": "heat-pump",
+			"about": "One glyph alone in every form, with a self-contained interactive viewer (WebGL, turn and zoom) to use as an HTML preview.",
+			"guide": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.md",
+			"viewer": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.html",
+			"glb": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.glb",
+			"gltf": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.gltf",
+			"mesh": "https://www.v10r.dev/showcases/3d/product-browser/heat-pump.glyph.mesh.json"
+		}
 	},
 	"document": "https://www.v10r.dev/showcases/3d/product-browser/experience.html",
 	"entry": {
