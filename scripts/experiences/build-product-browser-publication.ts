@@ -18,7 +18,7 @@ import sharp from 'sharp';
 import { glyphModelFiles } from '#lib/experiences/glyph-model-files.ts';
 import { glyphModelsGlb, modelPalette } from '#lib/experiences/glyph-models.ts';
 import { pictureColors } from '#lib/experiences/glyph-picture.ts';
-import { packageBrowserDocument, packageBrowserGuide } from '#lib/experiences/package-browser.ts';
+import { packageBrowserDocument, packageBrowserGuide, packageBrowserScript } from '#lib/experiences/package-browser.ts';
 import {
 	PACKAGE_GLYPHS,
 	packageDescription,
@@ -99,9 +99,11 @@ write(PACKAGE_PATHS.document, packageDocument(colors, { standalone: false }));
 write(PACKAGE_PATHS.script, TURN_SCRIPT);
 // The whole browser as one interactive 3D view over the package (`package-browser.ts`, C3D-02).
 write(PACKAGE_BROWSER_PATHS.document, packageBrowserDocument('served', sha(description), colors));
+const browserScript = packageBrowserScript(sha(description), colors);
+write(PACKAGE_BROWSER_PATHS.script, browserScript);
 write(
 	PACKAGE_BROWSER_PATHS.guide,
-	packageBrowserGuide(sha(description), createHash('sha256').update(models.glb).digest('hex'), colors),
+	packageBrowserGuide(sha(description), createHash('sha256').update(models.glb).digest('hex'), colors, browserScript),
 );
 // One glyph alone in every form (`glyph-model-files.ts`, C3D-01).
 const modelGlyph = HEAT_PUMP_CLASSES.find((entry) => entry.id === GLYPH_MODEL_CLASS)?.glyph ?? '';

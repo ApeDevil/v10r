@@ -86,7 +86,14 @@ each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER
 
 `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table
 after the build, with the security headers and the Markdown negotiation a file would otherwise
-lose. `static-delivery.gate.test.ts` fails when a public page opts out without a declared reason.
+lose. Those routes match page addresses only (no dot in the path, or a page's `__data.json`): a
+route with a rest parameter would otherwise hand the files published beside its pages to its
+function, which answered a signed-in visitor's `package-browser.html` as an unknown product class
+(#59). The build refuses a table in which any file under `static/` is not answered by the file,
+for an anonymous, signed-in, paired, palette, Markdown or request-state visitor
+(`unreachableFiles`). `CROSS_ORIGIN_FILES` (same file) names the folders any origin may read, for
+the portable experience package. `static-delivery.gate.test.ts` fails when a public page opts out
+without a declared reason.
 The discipline behind it: [Cost-Efficient Design](../../foundation/cost-efficient-design.md).
 
 A page served as a file is invisible to the server: a reader without scripting is not counted as a

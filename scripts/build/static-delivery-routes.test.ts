@@ -7,6 +7,7 @@ import {
 	MAX_ROUTES,
 	pagePatterns,
 	staticDeliveryRoutes,
+	unreachableFiles,
 } from './static-delivery-routes.ts';
 
 const page = (path: string) => [
@@ -35,6 +36,8 @@ const adapterConfig = (): BuildOutputConfig => ({
 		functionRoute('/ontology', '/ontology'),
 		functionRoute('/ontology/([^/]+?)', '/ontology/[id]'),
 		functionRoute('/search', '/search'),
+		functionRoute('/showcases/3d/product-browser(?:/([^]*))?', '/showcases/3d/product-browser/[...class]'),
+		{ src: '^(?:/([^/]+))?/?(?:/__data.json)?$', dest: `${PUBLIC_ROUTE_PREFIX}` },
 		{ src: '^/api/health/?$', dest: '/api/health' },
 		{ src: '/.*', dest: '/![-]/catchall' },
 	],
@@ -50,7 +53,18 @@ const FILES = new Set([
 	'/ontology/toasts',
 	'/ontology/toasts/__data.json',
 	'/offline',
+	'/favicon.svg',
+	'/showcases/3d/product-browser/package-browser.html',
+	'/showcases/3d/product-browser/package-browser.md',
+	'/showcases/3d/product-browser/glyphs.glb',
 ]);
+/** Files published beside a rest-parameter route's pages, and beside the home page. */
+const PUBLISHED = [
+	'/favicon.svg',
+	'/showcases/3d/product-browser/package-browser.html',
+	'/showcases/3d/product-browser/package-browser.md',
+	'/showcases/3d/product-browser/glyphs.glb',
+];
 const composed = staticDeliveryRoutes(adapterConfig(), { markdownDocs: ['/docs/stack/redis'] });
 
 function request(address: string, headers: Record<string, string> = {}) {
@@ -100,6 +114,47 @@ describe('staticDeliveryRoutes', () => {
 		['a truncated signature', `better-auth.session_token=${'a'.repeat(32)}.short%3D`],
 	])('serves the file to a session cookie with %s, which cannot verify', (_, cookie) => {
 		expect(request('/docs/stack/redis', { cookie }).answeredBy).toBe('file');
+	});
+
+	it.each([
+		['a session', `better-auth.session_token=${signed}`],
+		['a debug pairing', 'v10r_debug_owner=1'],
+	])('answers a file published beside a rest-parameter route by the file, for a visitor with %s (#59)', (_, cookie) => {
+		for (const file of PUBLISHED) expect(request(file, { cookie })).toMatchObject({ answeredBy: 'file', target: file });
+		expect(request('/showcases/3d/product-browser/package-browser.html?class=heat-pump&utm_source=x', { cookie }).answeredBy).toBe(
+			'file',
+		);
+		// The route's own pages, and an unknown class, still reach its function.
+		const own = `${PUBLIC_ROUTE_PREFIX}/showcases/3d/product-browser/[...class]`;
+		expect(request('/showcases/3d/product-browser/heat-pump/air-to-water', { cookie }).target).toBe(own);
+		expect(request('/showcases/3d/product-browser/no-such-class', { cookie }).target).toBe(own);
+		expect(request('/showcases/3d/product-browser/heat-pump/__data.json', { cookie }).target).toBe(own);
+	});
+
+	it('lets any origin read the experience package, and nothing else gains the header (#59)', () => {
+		expect(request('/showcases/3d/product-browser/glyphs.glb').headers['Access-Control-Allow-Origin']).toBe('*');
+		expect(request('/showcases/3d/product-browser/package-browser.html').headers['Access-Control-Allow-Origin']).toBe('*');
+		expect(request('/showcases/3d/product-browser/heat-pump').headers['Access-Control-Allow-Origin']).toBeUndefined();
+		expect(request('/docs/stack/redis.md').headers['Access-Control-Allow-Origin']).toBeUndefined();
+	});
+
+	it('finds no published file that a request misses, and names one a table would hide (#59)', () => {
+		const functionAt = (path: string) => path.startsWith(PUBLIC_ROUTE_PREFIX) || path.startsWith('/api/');
+		expect(unreachableFiles(composed, PUBLISHED, functionAt)).toEqual([]);
+		const shadowing: BuildOutputConfig = {
+			...composed,
+			routes: [
+				{
+					src: '^(?:/([^/]+))?/showcases/3d/product-browser(?:/([^]*))?/?$',
+					has: [{ type: 'header', key: 'cookie', value: '.*v10r_debug_owner=.*' }],
+					dest: `${PUBLIC_ROUTE_PREFIX}/showcases/3d/product-browser/[...class]`,
+				},
+				...(composed.routes ?? []),
+			],
+		};
+		expect(unreachableFiles(shadowing, ['/showcases/3d/product-browser/package-browser.html'], functionAt)).toEqual([
+			`/showcases/3d/product-browser/package-browser.html (debug pairing) → function ${PUBLIC_ROUTE_PREFIX}/showcases/3d/product-browser/[...class]`,
+		]);
 	});
 
 	it('keeps a visitor with only device cookies on the file', () => {

@@ -307,9 +307,10 @@ export function packageDescription(sizes: PictureSizes, built: PackageModels) {
 			nodes: models.map((node) => ({ glyph: node.glyph, triangles: node.triangles, digest: digests.get(node.glyph) })),
 			browser: {
 				about:
-					"The whole browser as one interactive 3D view: every glyph from this file and the models, placed by each state's layout, picked by its triangles to open a kind or go up. Use the guide's document as an HTML preview.",
+					"The whole browser as one interactive 3D view: every glyph from this file and the models, placed by each state's layout, picked by its triangles to open a kind or go up. In a browser open document. In a chat preview use the guide's compact launch, which loads script (the published runtime, checked by Subresource Integrity); where outside scripts are refused, the guide's full document.",
 				guide: absolute(PACKAGE_BROWSER_PATHS.guide),
 				document: absolute(PACKAGE_BROWSER_PATHS.document),
+				script: absolute(PACKAGE_BROWSER_PATHS.script),
 			},
 			oneGlyph: {
 				class: GLYPH_MODEL_CLASS,

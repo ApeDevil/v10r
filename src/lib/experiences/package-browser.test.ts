@@ -16,6 +16,9 @@ import {
 	PACKAGE_BROWSER_PROMPT,
 	packageBrowserDocument,
 	packageBrowserGuide,
+	packageBrowserLaunch,
+	packageBrowserScript,
+	scriptIntegrity,
 } from './package-browser.ts';
 import { PACKAGE_BROWSER_SCRIPT } from './package-browser-runtime.ts';
 import { LAYOUT_WIDTHS, modelDigests, PACKAGE_GLYPHS } from './product-browser-package.ts';
@@ -48,7 +51,12 @@ interface State {
 	page: string;
 }
 const description = JSON.parse(descriptionText) as {
-	models: { sha256: string; bytes: number; nodes: { glyph: string; digest: string }[]; browser: { guide: string } };
+	models: {
+		sha256: string;
+		bytes: number;
+		nodes: { glyph: string; digest: string }[];
+		browser: { guide: string; document: string; script: string };
+	};
 	entry: State;
 	classes: (State & { id: string; glyph: string })[];
 };
@@ -58,8 +66,10 @@ describe('the package browser (C3D-02)', () => {
 		expect(served(PACKAGE_BROWSER_PATHS.document).toString('utf8'), STALE).toBe(
 			packageBrowserDocument('served', descriptionSha, colors),
 		);
+		const script = packageBrowserScript(descriptionSha, colors);
+		expect(served(PACKAGE_BROWSER_PATHS.script).toString('utf8'), STALE).toBe(script);
 		expect(served(PACKAGE_BROWSER_PATHS.guide).toString('utf8'), STALE).toBe(
-			packageBrowserGuide(descriptionSha, sha256(glb), colors),
+			packageBrowserGuide(descriptionSha, sha256(glb), colors, script),
 		);
 	});
 
@@ -118,6 +128,27 @@ describe('the package browser (C3D-02)', () => {
 		// Small enough to copy into a preview and to serve: the runtime only, no data.
 		expect(Buffer.byteLength(preview)).toBeLessThan(24 * 1024);
 		expect(gzipSync(preview).length).toBeLessThan(10 * 1024);
+	});
+
+	it('launches compactly: the guide leads with a few lines that load the published script under SRI (#59)', () => {
+		const guide = served(PACKAGE_BROWSER_PATHS.guide).toString('utf8');
+		const script = served(PACKAGE_BROWSER_PATHS.script);
+		const launch = packageBrowserLaunch(scriptIntegrity(script.toString('utf8')));
+		expect(guide.indexOf(launch.trim())).toBeGreaterThan(0);
+		expect(guide.indexOf(launch.trim())).toBeLessThan(guide.indexOf('## Package browser document'));
+		expect(launch).toContain('src="https://www.v10r.dev/showcases/3d/product-browser/package-browser.js"');
+		expect(launch).toContain(`integrity="sha384-${createHash('sha384').update(script).digest('base64')}"`);
+		expect(launch).toContain('crossorigin="anonymous"');
+		expect(Buffer.byteLength(launch)).toBeLessThan(1024);
+		// The script is the document's runtime, view and preview configuration, nothing more.
+		const text = script.toString('utf8');
+		expect(text.endsWith(`${PACKAGE_BROWSER_SCRIPT}\n`)).toBe(true);
+		expect(text).toContain(`"descriptionSha256":"${descriptionSha}"`);
+		expect(text).toContain(`"base":"${GITHUB_PUBLICATION_BASE}"`);
+		expect(text).toContain('f.sources[0].base=u.slice(');
+		expect(() => new Function(text)).not.toThrow();
+		expect(description.models.browser.script).toBe(`https://www.v10r.dev${PACKAGE_BROWSER_PATHS.script}`);
+		expect(description.models.browser.document).toBe(`https://www.v10r.dev${PACKAGE_BROWSER_PATHS.document}`);
 	});
 
 	it('embeds as is: plain script with no template interpolation or backslash', () => {

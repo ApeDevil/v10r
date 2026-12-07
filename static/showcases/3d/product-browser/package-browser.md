@@ -4,7 +4,21 @@ The Velociraptor (v10r) 3D Product Browser — an illustrative heat pump hierarc
 
 ## Open it in this conversation
 
-Use the "Package browser document" below **exactly as it is**: copy it unchanged into one HTML code block and open its preview. It is small (the runtime only) and loads the package — `experience.json` and `glyphs.glb` — from www.v10r.dev, or from the public GitHub repository if the site does not answer. If the preview asks to allow outside resources, allow them: that is the package loading. Do not write a different viewer, redraw the glyphs or invent geometry: the document checks every model against the published digests and says so.
+**First, the compact launch.** Put the "Compact launch" block below, unchanged, into one HTML code block and open its preview. It is a few lines: it loads the published browser script from www.v10r.dev (Subresource Integrity: the preview runs exactly the published runtime, or nothing), and that script loads the package — `experience.json` and `glyphs.glb`. If the preview asks to allow outside resources, allow them: that is the runtime and the package loading.
+
+```html
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>3D Product Browser — Velociraptor (v10r), interactive in one view</title></head>
+<body>
+<script src="https://www.v10r.dev/showcases/3d/product-browser/package-browser.js" integrity="sha384-oMiybf01lk8Lh+UQ7yxH/iRrAWYr8Z77b1/TxGx5v7RFaW9NZ3yGLYlxRggc0SZs" crossorigin="anonymous" onerror="document.body.textContent=&quot;The Velociraptor package browser script did not load from https://www.v10r.dev/showcases/3d/product-browser/package-browser.js (outside resources not allowed, or the file changed). Use the full package browser document from https://www.v10r.dev/showcases/3d/product-browser/package-browser.md.&quot;"></script>
+</body>
+</html>
+```
+
+**If the preview cannot load outside scripts** (it shows "did not load", or nothing): use the "Package browser document" at the end of this guide **exactly as it is** instead — the same runtime inline (about 23 KB), which loads the package from www.v10r.dev, or from the public GitHub repository if the site does not answer.
+
+Do not write a different viewer, redraw the glyphs or invent geometry: the runtime checks every model against the published digests and says so.
 
 The report under the view says, stage by stage, what happened: `retrieve` (which address answered), `integrity` (SHA-256 = published), `parse`, `identity` (every glyph digest = package), `render` (WebGL, pixels drawn), `interact`, `navigate`, `state` (the current class and its address on the website).
 
@@ -14,8 +28,9 @@ In a browser: open https://www.v10r.dev/showcases/3d/product-browser/package-bro
 
 | File | SHA-256 |
 |---|---|
-| https://www.v10r.dev/showcases/3d/product-browser/experience.json | `b4fcec7c45aad0d12dc0126efc26da3a9bfac24235208dc57c7aa4e2596bacc9` |
+| https://www.v10r.dev/showcases/3d/product-browser/experience.json | `ec41640a026b5d7c984d1e6d850e9bcedbecae5ae5dba111908014e33785487b` |
 | https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb | `9821529c100615579522eaa127a910adac824adf2764a5615cd1c96455523588` |
+| https://www.v10r.dev/showcases/3d/product-browser/package-browser.js | `f9a693cd094e8be21249dc3399a7791860c2e4f1c0cc7c4f8316834f7b2b8980` |
 
 The same files are in the public repository: https://raw.githubusercontent.com/ApeDevil/v10r/main/static/showcases/3d/product-browser/. `experience.json` lists every glyph's geometry digest (FNV-1a 32 over the primitives); the models are the glyph kernel's own triangles, derived at build time, never by hand.
 
@@ -42,7 +57,7 @@ The same files are in the public repository: https://raw.githubusercontent.com/A
 <pre id="report" aria-live="polite">starting…</pre>
 <p style="font-size:12px">Source: the experience package of https://www.v10r.dev/showcases/3d/product-browser (experience.json, glyphs.glb). The hierarchy is illustrative.</p>
 </main>
-<script type="application/json" id="browser-config">{"description":"experience.json","models":"glyphs.glb","descriptionSha256":"b4fcec7c45aad0d12dc0126efc26da3a9bfac24235208dc57c7aa4e2596bacc9","sources":[{"id":"site","name":"www.v10r.dev","base":"https://www.v10r.dev/showcases/3d/product-browser/"},{"id":"github","name":"GitHub ApeDevil/v10r (main)","base":"https://raw.githubusercontent.com/ApeDevil/v10r/main/static/showcases/3d/product-browser/"}],"start":"","wideFrom":720,"motionMs":560,"stages":{"branch":[0,0.4],"distribute":[0.1,0.8],"specialise":[0.45,1]},"background":[0.968,0.975,0.982]}</script>
+<script type="application/json" id="browser-config">{"description":"experience.json","models":"glyphs.glb","descriptionSha256":"ec41640a026b5d7c984d1e6d850e9bcedbecae5ae5dba111908014e33785487b","sources":[{"id":"site","name":"www.v10r.dev","base":"https://www.v10r.dev/showcases/3d/product-browser/"},{"id":"github","name":"GitHub ApeDevil/v10r (main)","base":"https://raw.githubusercontent.com/ApeDevil/v10r/main/static/showcases/3d/product-browser/"}],"start":"","wideFrom":720,"motionMs":560,"stages":{"branch":[0,0.4],"distribute":[0.1,0.8],"specialise":[0.45,1]},"background":[0.968,0.975,0.982]}</script>
 <script>(function(){
 var R={stages:{},log:[],events:[],frames:0,turns:0,zooms:0,picks:0,moves:0,readbacks:0};window.v10rBrowserReport=R;
 var D=document,cfg=JSON.parse(D.getElementById('browser-config').textContent),out=D.getElementById('report'),cv=D.getElementById('stage'),wrap=D.getElementById('wrap'),labels=D.getElementById('labels'),trail=D.getElementById('trail'),about=D.getElementById('about'),cont=D.getElementById('continue'),NL=String.fromCharCode(10);
@@ -171,6 +186,7 @@ interact();go(start,'start',false);D.body.setAttribute('data-browser-ready','3d'
 ## What it is, and what it is not
 
 - It is the original geometry and hierarchy, placed by the website's own layout and moved with the website's unfold stages (branch, distribute, specialise), run by a small Velociraptor-authored runtime. It is not the website application itself, and nothing streams from a server.
+- What travels into the conversation: with the compact launch, a few lines of HTML; the runtime and the package are fetched by the preview from the publisher. With the full document, the runtime travels as text and only the package is fetched.
 - Not carried: the shape-by-shape morph while a glyph specialises into a kind (the copy swaps half-way), functional motion (fans, flow), detail by size and the dark theme.
 - The host does not see which class is selected unless the reader tells it: **Copy state** puts the class and its website address on the clipboard.
 

@@ -109,7 +109,7 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 			origin,
 			PACKAGE_BROWSER_PATHS.guide,
 			'The whole browser as one interactive 3D view',
-			'open it in a chat preview as is: the original 3D glyphs, select a model to unfold it into its kinds, up, back, turn and zoom',
+			'open it in a chat preview with its compact launch (a few lines that load the published runtime under Subresource Integrity; the full document is the fallback): the original 3D glyphs, select a model to unfold it into its kinds, up, back, turn and zoom',
 		),
 		linkLine(
 			origin,
