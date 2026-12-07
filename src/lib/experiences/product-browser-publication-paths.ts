@@ -48,3 +48,29 @@ export const PACKAGE_PATHS = {
 	/** Every glyph's resolved 3D geometry, one glTF 2.0 binary. */
 	models: `${productBrowserPath('')}/glyphs.glb`,
 } as const;
+
+/**
+ * The class whose glyph is published alone as 3D geometry in every form (`glyph-model-files.ts`,
+ * C3D-01): the top class, so the product browser's own identity, with a small mesh (224 triangles).
+ */
+export const GLYPH_MODEL_CLASS = 'heat-pump';
+
+/** One class's glyph model files, as site paths: next to its glyph picture (`<page>.glyph.png`). */
+export interface GlyphModelPaths {
+	binary: string;
+	text: string;
+	mesh: string;
+	viewer: string;
+	guide: string;
+}
+
+export function glyphModelPaths(classId: string): GlyphModelPaths {
+	const page = productBrowserPath(classId);
+	return {
+		binary: `${page}.glyph.glb`,
+		text: `${page}.glyph.gltf`,
+		mesh: `${page}.glyph.mesh.json`,
+		viewer: `${page}.glyph.html`,
+		guide: `${page}.glyph.md`,
+	};
+}

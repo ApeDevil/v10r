@@ -26,7 +26,8 @@
 			"!**/pattern-library/evidence/verification-projection.json",
 			"!**/mcp/server.bundle.js",
 			"!**/src/lib/server/mcp/apps/*.view.html",
-			"!**/static/showcases/3d/product-browser/experience.{json,js}"
+			"!**/static/showcases/3d/product-browser/experience.{json,js}",
+			"!**/static/showcases/3d/product-browser/*.glyph.{html,mesh.json}"
 		]
 	},
 	"formatter": {
