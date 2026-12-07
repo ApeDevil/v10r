@@ -28,7 +28,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/ontology':
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives of one ontology (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
 	'/ced':
-		'Cost-Efficient Design (CED), the always-on engineering discipline beside the Ontology: the credo, the cost model and its growth classes, the seven questions every change that adds run-time work answers, why efficiency is not financial safety, and the pattern records the principle leans on',
+		'Cost Efficiency: Cost-Efficient Design (CED), the always-on engineering discipline beside the Ontology, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence of the December 2026 incident and crawl measurements): the credo, the cost model and its growth classes, the seven questions every change that adds run-time work answers, why efficiency is not financial safety, and the pattern records the principle leans on',
 	'/showcases':
 		'live, working demos of the patterns, one per feature, grouped by domain; each links to the docs behind it',
 	'/workflows':

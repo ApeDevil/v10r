@@ -1,10 +1,10 @@
 /**
- * The sections of the Cost-Efficient Design page (`/ced`): its contents list, anchors and headings
- * read from ONE list, so they cannot drift. Order = display order. A later part of the page (an
- * interactive part) becomes an entry here when it exists, never before: the list names only what
- * the page shows. The main navigation links the page alone, like the Ontology, and keeps these
- * labels out of the shell every page loads. The page's server load resolves the titles in the
- * build, so no script carries them.
+ * The sections of the Cost-Efficient Design page (`/ced`) and the perspectives that hold them: the
+ * page's tabs, anchors and headings read from these two lists, so they cannot drift. Order = display
+ * order. A section keeps its anchor when it moves into a perspective, so an address like `/ced#lab`
+ * still opens what it named: the perspective that holds it. The main navigation links the page alone,
+ * like the Ontology, and keeps these labels out of the shell every page loads. The page's server load
+ * resolves the titles in the build, so no script carries them.
  */
 import * as m from '#lib/paraglide/messages.js';
 
@@ -34,4 +34,59 @@ export const CED_SECTIONS: readonly CedSection[] = [
 	{ id: 'safety', title: m.ced_section_safety },
 	{ id: 'patterns', title: m.ced_section_patterns },
 	{ id: 'guidance', title: m.ced_section_guidance },
+];
+
+export type CedPerspectiveId = 'overview' | 'flow' | 'exposure' | 'tradeoffs' | 'contracts' | 'evidence';
+
+/**
+ * One way of looking at the discipline: a tab of the page, addressed by its fragment (`/ced#flow`),
+ * never by a query, so the six are one file and no address is rendered per request. The first is
+ * the default. `sections` are the earlier sections it holds, by their anchors.
+ */
+export interface CedPerspective {
+	id: CedPerspectiveId;
+	title: typeof m.ced_section_purpose;
+	/** The question the perspective answers, shown under the tabs like the Atlas's. */
+	question: typeof m.ced_section_purpose;
+	icon: string;
+	sections: readonly CedSectionId[];
+}
+
+export const CED_PERSPECTIVES: readonly CedPerspective[] = [
+	{
+		id: 'overview',
+		title: m.ced_tab_overview,
+		question: m.ced_tab_overview_question,
+		icon: 'i-lucide-refresh-cw',
+		sections: ['purpose', 'discipline'],
+	},
+	{ id: 'flow', title: m.ced_tab_flow, question: m.ced_tab_flow_question, icon: 'i-lucide-workflow', sections: [] },
+	{
+		id: 'exposure',
+		title: m.ced_tab_exposure,
+		question: m.ced_tab_exposure_question,
+		icon: 'i-lucide-triangle-alert',
+		sections: ['complexity', 'amplification'],
+	},
+	{
+		id: 'tradeoffs',
+		title: m.ced_tab_tradeoffs,
+		question: m.ced_tab_tradeoffs_question,
+		icon: 'i-lucide-scale',
+		sections: ['lab'],
+	},
+	{
+		id: 'contracts',
+		title: m.ced_tab_contracts,
+		question: m.ced_tab_contracts_question,
+		icon: 'i-lucide-shield-check',
+		sections: ['limits', 'safety'],
+	},
+	{
+		id: 'evidence',
+		title: m.ced_tab_evidence,
+		question: m.ced_tab_evidence_question,
+		icon: 'i-lucide-bar-chart-3',
+		sections: [],
+	},
 ];

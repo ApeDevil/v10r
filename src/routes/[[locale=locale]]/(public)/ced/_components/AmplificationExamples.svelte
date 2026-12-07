@@ -32,7 +32,7 @@ import type { CedCopy } from '../page-copy.ts';
 
 interface Props {
 	locale: string;
-	copy: CedCopy;
+	copy: Pick<CedCopy, 'lab' | 'amplification' | 'examples'>;
 	prices: PriceList;
 	/** Per example, what bounds it here: the principle's references and the contract that holds it, or null. */
 	examples: {

@@ -1,15 +1,41 @@
 import { error } from '@sveltejs/kit';
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
 import { AMPLIFICATION_BACKING, type AmplificationExampleId } from '#lib/ced/amplification.ts';
 import prices from '#lib/ced/prices.json' with { type: 'json' };
-import { CED_SECTIONS } from '#lib/ced/sections.ts';
+import { CED_PERSPECTIVES, CED_SECTIONS, type CedPerspectiveId, type CedSectionId } from '#lib/ced/sections.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from '#lib/server/ai/config.ts';
-import { costDiscipline } from '#lib/server/docs/cost-discipline.ts';
+import { costDiscipline, costEvidence } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
+import Contracts from './_perspectives/Contracts.svelte';
+import Evidence from './_perspectives/Evidence.svelte';
+import Exposure from './_perspectives/Exposure.svelte';
+import Flow from './_perspectives/Flow.svelte';
+import Overview from './_perspectives/Overview.svelte';
+import References from './_perspectives/References.svelte';
+import Tradeoffs from './_perspectives/Tradeoffs.svelte';
+import { type CedView, cedView } from './_perspectives/view.ts';
 import { cedCopy } from './page-copy.ts';
+
+/**
+ * Each perspective is drawn here, in the build, with `svelte/server`, and placed by the page as
+ * HTML: its markup travels in the file and its data once, not as component code in the script every
+ * visitor of the page downloads. The page's script holds only the tabs and the lazily loaded lab.
+ */
+const DRAWN: Record<CedPerspectiveId, Component<{ view: CedView }>> = {
+	overview: Overview,
+	flow: Flow,
+	exposure: Exposure,
+	tradeoffs: Tradeoffs,
+	contracts: Contracts,
+	evidence: Evidence,
+};
 
 /** The registry record this page presents; the page is its public face beside the Ontology Atlas. */
 const PRINCIPLE_ID = 'cost-efficient-design';
@@ -63,35 +89,70 @@ export const load = ({ locals }) => {
 		where,
 	});
 
+	const titles = {} as Record<CedSectionId, string>;
+	for (const section of CED_SECTIONS) titles[section.id] = section.title({}, { locale });
+	const limits = [
+		limit(copy.limits.render, RENDER_BUDGET.renders, false, 'RENDER_BUDGET · src/lib/server/http/render-budget.ts'),
+		limit(
+			copy.limits.dynamic,
+			DYNAMIC_RENDER_BUDGET.renders,
+			false,
+			'DYNAMIC_RENDER_BUDGET · src/lib/server/http/render-budget.ts',
+		),
+		limit(copy.limits.accountTokens, DAILY_TOKEN_CAP, true, 'DAILY_TOKEN_CAP · src/lib/server/ai/config.ts'),
+		limit(copy.limits.siteTokens, SITE_DAILY_TOKEN_CAP, true, 'SITE_DAILY_TOKEN_CAP · src/lib/server/ai/config.ts'),
+		limit(
+			copy.limits.outageTokens,
+			OUTAGE_INSTANCE_TOKEN_CAP,
+			false,
+			'OUTAGE_INSTANCE_TOKEN_CAP · src/lib/server/ai/config.ts',
+		),
+	];
+	const contract = (word: string) => {
+		const row = discipline.contracts.find((entry) => entry.where.includes(word));
+		if (!row) error(500, `The contract table no longer declares ${word}`);
+		return row;
+	};
+	const view = cedView({
+		locale,
+		copy,
+		discipline,
+		evidence: costEvidence(),
+		principle,
+		titles,
+		prices,
+		limits,
+		referenced,
+		contract,
+	});
+	const href = (path: string) => localizeHref(path, { locale });
+	const disciplineDoc = principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md'))?.href;
+
 	return {
 		title: 'Cost-Efficient Design',
-		copy,
-		sections: CED_SECTIONS.map((section) => ({ id: section.id, title: section.title({}, { locale }) })),
-		discipline,
-		principle,
+		/** The page's own words, the lab's and the examples' (`page-copy.ts`); the perspectives carry theirs as drawn. */
+		copy: { page: copy.page, lab: copy.lab, amplification: copy.amplification, examples: copy.examples },
+		credo: discipline.credo,
+		growth: discipline.growth.map((row) => ({ growth: row.growth, defect: row.defect })),
+		perspectives: CED_PERSPECTIVES.map((perspective) => ({
+			id: perspective.id,
+			title: perspective.title({}, { locale }),
+			question: perspective.question({}, { locale }),
+			icon: perspective.icon,
+			sections: perspective.sections,
+			html: render(DRAWN[perspective.id], { props: { view } }).body,
+		})),
+		references: render(References, {
+			props: { view, recordHref: (id: string) => href(anatomyHref(id)), docHref: href },
+		}).body,
+		labTitle: titles.lab,
+		amplificationTitle: titles.amplification,
+		contractsHref: disciplineDoc ?? null,
 		labRecords: referenced(LAB_RECORD_IDS),
 		// The lab's dated price list travels in the file's data, not in its script.
 		prices,
 		amplification,
 		/** The per-instance limit the scale-out example starts from: the declared render budget. */
 		instanceLimit: RENDER_BUDGET.renders,
-		/** Declared and enforced by the application; shown beside the examples, which enforce nothing. */
-		limits: [
-			limit(copy.limits.render, RENDER_BUDGET.renders, false, 'RENDER_BUDGET · src/lib/server/http/render-budget.ts'),
-			limit(
-				copy.limits.dynamic,
-				DYNAMIC_RENDER_BUDGET.renders,
-				false,
-				'DYNAMIC_RENDER_BUDGET · src/lib/server/http/render-budget.ts',
-			),
-			limit(copy.limits.accountTokens, DAILY_TOKEN_CAP, true, 'DAILY_TOKEN_CAP · src/lib/server/ai/config.ts'),
-			limit(copy.limits.siteTokens, SITE_DAILY_TOKEN_CAP, true, 'SITE_DAILY_TOKEN_CAP · src/lib/server/ai/config.ts'),
-			limit(
-				copy.limits.outageTokens,
-				OUTAGE_INSTANCE_TOKEN_CAP,
-				false,
-				'OUTAGE_INSTANCE_TOKEN_CAP · src/lib/server/ai/config.ts',
-			),
-		],
 	};
 };
