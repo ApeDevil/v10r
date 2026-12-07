@@ -1,0 +1,203 @@
+/*
+ * The spatial narrative's styles (GlyphNarrative.svelte), imported by the page that shows it, so
+ * they are a stylesheet of that page alone, linked from its document before any script runs.
+ * Every rule is under `.glyph-narrative`.
+ */
+.glyph-narrative {
+	margin: var(--spacing-4) 0 var(--spacing-7);
+	padding-bottom: var(--spacing-5);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.glyph-narrative .skip {
+	font-size: var(--text-fluid-sm);
+}
+
+.glyph-narrative .controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--spacing-3);
+	/* Held open before the script arrives, so the controls appearing move nothing. */
+	min-height: 2.5rem;
+	margin: var(--spacing-3) 0;
+	font-size: var(--text-fluid-sm);
+	color: var(--color-muted);
+}
+
+.glyph-narrative .control {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-2);
+}
+
+.glyph-narrative .chapter-nav ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-1) var(--spacing-3);
+	list-style: none;
+	margin: 0 0 var(--spacing-4);
+	padding: 0;
+	font-size: var(--text-fluid-sm);
+}
+
+.glyph-narrative .chapter-nav li {
+	margin: 0;
+}
+
+.glyph-narrative .chapter-nav a {
+	color: var(--color-muted);
+}
+
+.glyph-narrative .chapter-nav a[aria-current="step"] {
+	color: var(--color-primary);
+	font-weight: 600;
+}
+
+.glyph-narrative .number {
+	display: inline-block;
+	min-width: 1.5em;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.glyph-narrative .body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Narrow screens: the picture is pinned above the text that scrolls under it. */
+.glyph-narrative .stage {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	padding: var(--spacing-2) 0;
+	background: var(--color-bg);
+}
+
+.glyph-narrative .picture {
+	position: relative;
+	width: min(100%, 36vh, 26rem);
+	aspect-ratio: 1;
+}
+
+.glyph-narrative .canvas {
+	position: absolute;
+	inset: 0;
+}
+
+.glyph-narrative .canvas.hidden {
+	visibility: hidden;
+}
+
+.glyph-narrative .chapters {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.glyph-narrative .chapter {
+	/* Enough room to read a chapter with its picture at rest, and no more. */
+	min-height: 45vh;
+	margin: 0;
+	padding: var(--spacing-4) 0;
+}
+
+.glyph-narrative .chapter h3 {
+	margin: 0 0 var(--spacing-2);
+	font-size: 1.15em;
+}
+
+.glyph-narrative .chapter p {
+	margin: 0;
+	max-width: 60ch;
+}
+
+.glyph-narrative .chapter:not(.current) {
+	color: var(--color-muted);
+}
+
+.glyph-narrative .still {
+	display: none;
+	width: min(100%, 18rem);
+	aspect-ratio: 1;
+	margin: var(--spacing-3) 0 0;
+}
+
+.glyph-narrative .note {
+	margin: var(--spacing-4) 0 0;
+	max-width: 65ch;
+	font-size: var(--text-fluid-sm);
+	color: var(--color-muted);
+}
+
+/* Still pictures: every chapter carries its own, nothing is pinned and nothing moves. */
+.glyph-narrative.stills .stage {
+	display: none;
+}
+
+.glyph-narrative.stills .still {
+	display: block;
+}
+
+.glyph-narrative.stills .chapter {
+	min-height: 0;
+}
+
+.glyph-narrative.stills .chapter:not(.current) {
+	color: inherit;
+}
+
+@media (min-width: 60rem) {
+	.glyph-narrative .body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--spacing-6);
+	}
+
+	/* Wide screens: the picture stays beside the chapters while they scroll past. */
+	.glyph-narrative .stage {
+		grid-column: 2;
+		grid-row: 1;
+		align-self: start;
+		top: max(var(--spacing-6), calc(50vh - 14rem));
+		padding: 0;
+		background: none;
+	}
+
+	.glyph-narrative .picture {
+		width: min(100%, 28rem);
+	}
+
+	.glyph-narrative .chapters {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.glyph-narrative .chapter {
+		min-height: 55vh;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.glyph-narrative.stills .body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media print {
+	.glyph-narrative .stage,
+	.glyph-narrative .controls {
+		display: none;
+	}
+
+	.glyph-narrative .still {
+		display: block;
+	}
+
+	.glyph-narrative .chapter {
+		min-height: 0;
+	}
+}

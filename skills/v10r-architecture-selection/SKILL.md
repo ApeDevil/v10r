@@ -4,7 +4,7 @@ description: "Choose which v10r SvelteKit reference patterns to emulate, and in 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "1dc3279d1856f619"
+  registry-digest: "1dcf5968c7b09147"
   generated: "true"
 ---
 
