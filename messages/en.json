@@ -4843,5 +4843,11 @@
 	"garden_tag_review": "review",
 	"garden_tag_illustrative": "illustrative",
 	"garden_tag_repository": "from this repository",
-	"garden_further_heading": "Read further"
+	"garden_further_heading": "Read further",
+	"composites_read_aloud_action": "Read aloud",
+	"composites_read_aloud_stop": "Stop",
+	"composites_read_aloud_no_voice": "No voice",
+	"composites_read_aloud_action_aria": "Read aloud: {section}",
+	"composites_read_aloud_stop_aria": "Stop reading: {section}",
+	"composites_read_aloud_no_voice_aria": "No voice on this device to read aloud: {section}"
 }

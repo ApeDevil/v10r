@@ -4,6 +4,7 @@
  * gates and what they fail on, and the few figures this build reads itself. A figure the doctrine
  * reports from an earlier date is shown as reported, never as measured here.
  */
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import type { GardenView } from './view.ts';
 
 let { view }: { view: GardenView } = $props();
@@ -12,8 +13,10 @@ const doctrine = $derived(view.doctrine);
 const [intro, ...rest] = $derived(doctrine.prose.health);
 </script>
 
-<section aria-labelledby="signals-heading">
-	<h2 id="signals-heading">{copy.signalsHeading}</h2>
+<section id="garden-signals" aria-labelledby="signals-heading">
+	<ReadAloud target={['garden-signals']} labels={view.readAloud(copy.signalsHeading)}>
+		<h2 id="signals-heading">{copy.signalsHeading}</h2>
+	</ReadAloud>
 	{#if intro}<p lang="en">{intro}</p>{/if}
 	<div class="scroll">
 		<table class="signals" lang="en">
@@ -59,12 +62,14 @@ const [intro, ...rest] = $derived(doctrine.prose.health);
 	</div>
 </section>
 
-<section aria-labelledby="evidence-heading">
-	<h2 id="evidence-heading">{copy.readInBuild}</h2>
+<section id="garden-evidence" aria-labelledby="evidence-heading">
+	<ReadAloud target={['garden-evidence']} labels={view.readAloud(copy.readInBuild)}>
+		<h2 id="evidence-heading">{copy.readInBuild}</h2>
+	</ReadAloud>
 	<ul class="figures">
-		<li><span class="tag" data-kind="measured">{copy.readInBuild}</span><strong>{view.measured.retentionRules}</strong> {copy.retentionRules}</li>
-		<li><span class="tag" data-kind="measured">{copy.readInBuild}</span><strong>{view.measured.gatesNamed}</strong> {copy.gatesNamed}</li>
-		<li><span class="tag" data-kind="reported">{copy.reported}</span><span lang="en">{view.reportedComments}</span></li>
+		<li><span class="tag" data-kind="measured" data-read-aloud-skip>{copy.readInBuild}</span><strong>{view.measured.retentionRules}</strong> {copy.retentionRules}</li>
+		<li><span class="tag" data-kind="measured" data-read-aloud-skip>{copy.readInBuild}</span><strong>{view.measured.gatesNamed}</strong> {copy.gatesNamed}</li>
+		<li><span class="tag" data-kind="reported" data-read-aloud-skip>{copy.reported}</span><span lang="en">{view.reportedComments}</span></li>
 	</ul>
 	{#each rest as paragraph (paragraph)}
 		<p lang="en">{paragraph}</p>

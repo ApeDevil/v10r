@@ -1870,6 +1870,15 @@
 				"type": "references"
 			},
 			"why": "Storage: what grows with use has an owner and a reclamation policy. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "read-aloud",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The pilot page stays a prerendered file; reading sends no request but its own script. Read aloud (#72, 2026-12-08)."
 		}
 	]
 }

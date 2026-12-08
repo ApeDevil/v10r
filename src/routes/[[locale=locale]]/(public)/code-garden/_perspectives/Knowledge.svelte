@@ -3,6 +3,7 @@
  * Knowledge: the four kinds of knowledge and where each usually lives, with its exception, then the
  * questions to ask before an edit. Drawn in the build (`+page.server.ts`).
  */
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import type { GardenView } from './view.ts';
 
 let { view }: { view: GardenView } = $props();
@@ -10,8 +11,10 @@ const copy = $derived(view.copy);
 const doctrine = $derived(view.doctrine);
 </script>
 
-<section aria-labelledby="knowledge-heading">
-	<h2 id="knowledge-heading">{copy.knowledgeHeading}</h2>
+<section id="garden-knowledge" aria-labelledby="knowledge-heading">
+	<ReadAloud target={['garden-knowledge']} labels={view.readAloud(copy.knowledgeHeading)}>
+		<h2 id="knowledge-heading">{copy.knowledgeHeading}</h2>
+	</ReadAloud>
 	{#each doctrine.prose.knowledge as paragraph (paragraph)}
 		<p lang="en">{paragraph}</p>
 	{/each}

@@ -4,6 +4,7 @@ import { render } from 'svelte/server';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
 import { SELF_EXPRESSIVE_SOURCE, selfExpressiveDoctrine } from '#lib/server/docs/self-expressive-doctrine.ts';
@@ -74,6 +75,7 @@ export const load = ({ locals }) => {
 			gatesNamed: formatNumber(gates.size, locale),
 		},
 		reportedComments,
+		readAloud: (section) => readAloudLabels(section, locale),
 	};
 
 	return {
@@ -88,6 +90,8 @@ export const load = ({ locals }) => {
 			furtherHeading: copy.furtherHeading,
 		},
 		credo: doctrine.gardenCredo,
+		/** The introduction's Read aloud control; the sections carry theirs as drawn. */
+		readAloudIntro: readAloudLabels(copy.title, locale),
 		perspectives: GARDEN_PERSPECTIVES.map((perspective) => ({
 			id: perspective.id,
 			title: perspective.title({}, { locale }),
