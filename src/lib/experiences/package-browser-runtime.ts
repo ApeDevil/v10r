@@ -51,7 +51,7 @@ return get(sources[i],cfg.description).then(function(r){return sha(r.buf).then(f
 function glb(buf){var dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546c67)throw new Error('glyphs.glb is not a GLB');var jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bin=28+jl;
 function get(i){var a=json.accessors[i],v=json.bufferViews[a.bufferView],T={5126:Float32Array,5121:Uint8Array,5123:Uint16Array,5125:Uint32Array}[a.componentType],o=bin+(v.byteOffset||0);return new T(buf.slice(o,o+a.count*{VEC3:3,VEC4:4,SCALAR:1}[a.type]*T.BYTES_PER_ELEMENT));}
 var meshes={};json.meshes.forEach(function(m){meshes[m.name]=m.primitives.map(function(q){return{blend:json.materials[q.material].alphaMode==='BLEND',positions:get(q.attributes.POSITION),colors:get(q.attributes.COLOR_0),indices:get(q.indices)};});});return{meshes:meshes,generator:json.asset.generator};}
-var desc,byId={},models={},gl,U,ap,ac,dpr=1,W=0,size='',cur=null,hist=[],anim=null,check=0,hoverAt=null,hover='',queued=0;
+var ready=0,desc,byId={},models={},gl,U,ap,ac,dpr=1,W=0,size='',cur=null,hist=[],anim=null,check=0,hoverAt=null,hover='',queued=0;
 var REST_YAW=Math.PI/4,REST_PITCH=Math.atan(1/Math.SQRT2),yaw=REST_YAW,pitch=REST_PITCH,zoom=1,ISO=Math.sqrt(1.5);
 function basis(y,p){var d=[Math.cos(p)*Math.sin(y),Math.sin(p),Math.cos(p)*Math.cos(y)],l=Math.hypot(d[2],d[0]),r=[d[2]/l,0,-d[0]/l];return{d:d,r:r,u:[d[1]*r[2]-d[2]*r[1],d[2]*r[0]-d[0]*r[2],d[0]*r[1]-d[1]*r[0]]};}
 var REST=basis(REST_YAW,REST_PITCH);function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
@@ -119,7 +119,7 @@ function go(id,how,push){if(id===cur||!(id===''||byId[id]))return;var prev=cur;i
 cur=id;R.moves++;event(how+': '+(prev||'(entry)')+' -> '+(id||'(entry)'));note('navigate',true,R.moves+' move(s); last: '+R.events[R.events.length-1]);if(H&&H.moved)H.moved(id,how);
 var A=prev===null?null:layoutOf(prev);cv.width=0;fit();anim=A&&!still()?{A:A,B:layoutOf(cur),start:0}:null;check=1;later();}
 function up(){if(cur)go(byId[cur].parent,'up',true);}
-R.open=function(id){if(!desc){cfg.start=id;return;}go(id,'host',true);};
+R.open=function(id){if(!ready){cfg.start=id;return;}go(id,'host',true);};
 function back(){if(hist.length)go(hist.pop(),'back',false);}
 function turn(dy,dp){yaw+=dy;pitch=Math.max(-1.45,Math.min(1.45,pitch+dp));R.turns++;later();}
 function scale(f){zoom=Math.max(0.6,Math.min(3,zoom*f));R.zooms++;later();}
@@ -153,5 +153,5 @@ note('parse',true,'glTF 2.0 binary, '+Object.keys(parsed.meshes).length+' glyph 
 note('identity',!bad.length,bad.length?bad.join('; '):desc.models.nodes.length+' of '+desc.models.nodes.length+' glyph geometry digests = package (kernel)');
 if(bad.length)throw new Error('the models are not the published ones');
 if(!setup())throw new Error('nothing can be drawn here');var q=new URLSearchParams(location.search).get('class'),start=q!==null&&(q===''||byId[q])?q:cfg.start;if(start!==''&&!byId[start])start='';
-interact();go(start,'start',false);D.body.setAttribute('data-browser-ready','3d');});});}).catch(fail);
+interact();ready=1;go(start,'start',false);D.body.setAttribute('data-browser-ready','3d');});});}).catch(fail);
 })();`;

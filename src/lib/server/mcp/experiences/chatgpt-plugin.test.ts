@@ -56,7 +56,9 @@ describe('ChatGPT plugin package', () => {
 		expect(positive).toHaveLength(5);
 		expect(negative).toHaveLength(3);
 		for (const testCase of positive) {
-			for (const tool of testCase.tools_triggered) expect(EXPERIENCES_TOOL_NAMES).toContain(tool);
+			// A string, tool names separated by commas (the submission field reference).
+			expect(typeof testCase.tools_triggered).toBe('string');
+			for (const tool of testCase.tools_triggered.split(',')) expect(EXPERIENCES_TOOL_NAMES).toContain(tool.trim());
 			const named = `${testCase.prompt} ${testCase.expected_behavior}`.match(/heat-pump[a-z/-]*/g) ?? [];
 			for (const classId of named)
 				expect(PRODUCT_BROWSER_EXPERIENCE.parseState({ classId }), classId).toEqual({ classId });

@@ -242,6 +242,10 @@ test('the MCP App opens in original 3D from its embedded package, navigates by t
 		.toMatch(/\/product-browser\/heat-pump\/air-to-water\/split\/indoor-unit$/);
 	await view.getByRole('button', { name: 'Ask about this' }).click();
 	await expect.poll(() => page.evaluate(() => window.mcpAppsHost.messages.length)).toBe(1);
+	// About the class shown now, not the one the tool result opened.
+	expect(JSON.stringify(await page.evaluate(() => window.mcpAppsHost.messages[0]))).toContain(
+		'heat-pump/air-to-water/split/indoor-unit',
+	);
 	// Bounded: one readback per settled state, never per frame.
 	expect((await browserReport(frame)).readbacks).toBeLessThanOrEqual(8);
 

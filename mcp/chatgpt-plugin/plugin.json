@@ -42,31 +42,31 @@
 						{
 							"description": "Open the browser by its name from a fresh chat",
 							"prompt": "Check out the v10r.dev 3D Product Browser and open it here.",
-							"tools_triggered": ["open_product_browser"],
+							"tools_triggered": "open_product_browser",
 							"expected_behavior": "Calls open_product_browser with no arguments. The 3D Product Browser view appears in the conversation showing the Heat Pump glyph as a 3D model with the label Heat Pump; selecting it unfolds it into its kinds."
 						},
 						{
 							"description": "Open a named class directly",
 							"prompt": "Open the v10r.dev 3D Product Browser at the split air-to-water heat pump.",
-							"tools_triggered": ["find_product_class", "open_product_browser"],
+							"tools_triggered": "find_product_class, open_product_browser",
 							"expected_behavior": "Finds the class heat-pump/air-to-water/split and opens the view there: the trail reads Product classes › Heat Pump › Air-to-Water › Split and its three kinds are shown as models: Indoor Unit & Outdoor Unit, Indoor Unit and Outdoor Unit."
 						},
 						{
 							"description": "Answer about a class with the view open",
 							"prompt": "In the v10r.dev product browser, which kinds of air-to-water heat pump are there?",
-							"tools_triggered": ["open_product_browser"],
+							"tools_triggered": "open_product_browser",
 							"expected_behavior": "Opens heat-pump/air-to-water and names its four kinds as the tool result lists them (Outdoor Monobloc, Split, Indoor Monobloc, Indoor Installation), without inventing kinds."
 						},
 						{
 							"description": "Search the hierarchy by name",
 							"prompt": "Find the brine heat pumps in the v10r.dev 3D Product Browser.",
-							"tools_triggered": ["find_product_class"],
+							"tools_triggered": "find_product_class",
 							"expected_behavior": "Returns the brine-to-water class with its classId and offers to open it in the product browser."
 						},
 						{
 							"description": "Continue from a shared website address",
 							"prompt": "Continue in the product browser from https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split",
-							"tools_triggered": ["open_product_browser"],
+							"tools_triggered": "open_product_browser",
 							"expected_behavior": "Calls open_product_browser with that address and opens the view at Split, the same class as the website page."
 						}
 					],

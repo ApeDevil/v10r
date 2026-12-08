@@ -273,7 +273,6 @@ function depictionBadge(entry: ProductClassSummary): Child {
 
 /** In 3D the runtime draws the stage, the trail and the controls; the View adds the host's actions. */
 function render3dBar(root: HTMLElement): void {
-	const snapshot = experience.snapshot(model.state);
 	root.replaceChildren(
 		el(
 			'div',
@@ -283,7 +282,8 @@ function render3dBar(root: HTMLElement): void {
 				{ class: 'bar' },
 				el('h1', {}, 'v10r.dev 3D Product Browser'),
 				el('span', { class: 'spacer' }),
-				button('Ask about this', { class: 'action' }, () => askAbout(snapshot)),
+				// The class of the moment, not of the last render: 3D moves do not redraw this bar.
+				button('Ask about this', { class: 'action' }, () => askAbout(experience.snapshot(model.state))),
 				button('Show as 2D picture', { class: 'action', 'data-mode': 'svg' }, () => show('svg')),
 			),
 			model.notice ? el('p', { class: 'notice', role: 'status' }, model.notice) : null,
