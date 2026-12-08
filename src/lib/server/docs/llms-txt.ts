@@ -133,6 +133,7 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		'## Optional',
 		'',
 		`- [Blog](${origin}/blog): Long-form notes on the patterns above.`,
+		`- [Self-Expressive Code Garden](${origin}/code-garden): How the codebase keeps explaining itself as it grows: structure, knowledge, expression, cultivation, health and the gates behind them.`,
 		`- [Cost-Efficient Design](${origin}/ced): The cost discipline in one page: credo, cost model, seven questions, the patterns it leans on.`,
 		`- [Showcases](${origin}/showcases): Every pattern proven live in a running page.`,
 		`- [Public MCP endpoint](${origin}/api/mcp/public): JSON-RPC 2.0 over HTTP; read-only pattern tools.`,

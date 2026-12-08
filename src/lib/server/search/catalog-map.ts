@@ -27,6 +27,8 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/': 'the landing page: what Velociraptor (v10r) is, a full-stack SvelteKit pattern library whose proven patterns an AI agent reads and adapts to a new project (emulation, not cloning), and its capability taxonomy',
 	'/ontology':
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives of one ontology (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
+	'/code-garden':
+		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, in six perspectives, and the gates that hold it',
 	'/ced':
 		'Cost Efficiency: Cost-Efficient Design (CED), the always-on engineering discipline beside the Ontology, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence of the December 2026 incident and crawl measurements): the credo, the cost model and its growth classes, the seven questions every change that adds run-time work answers, why efficiency is not financial safety, and the pattern records the principle leans on',
 	'/showcases':

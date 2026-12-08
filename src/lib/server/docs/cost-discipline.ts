@@ -8,6 +8,7 @@
  * so a public page that disagrees with its source fails the build instead of shipping.
  */
 import { getRawMarkdown } from './manifest';
+import { markdownTable, plainText as plain, markdownSection as section } from './markdown-sections';
 
 export const COST_DISCIPLINE_SOURCE = 'docs/foundation/cost-efficient-design.md';
 
@@ -57,24 +58,6 @@ export interface CostDiscipline {
 
 const QUESTION_COUNT = 7;
 
-/** The text of one `## ` section, without its heading; '' when the heading is not there. */
-function section(markdown: string, heading: string): string {
-	const start = markdown.indexOf(`\n## ${heading}\n`);
-	if (start < 0) return '';
-	const body = markdown.slice(start + heading.length + 5);
-	const end = body.search(/\n## /);
-	return end < 0 ? body : body.slice(0, end);
-}
-
-/** Markdown inline code and emphasis read as plain text; whitespace collapsed. */
-function plain(text: string): string {
-	return text
-		.replace(/`([^`]*)`/g, '$1')
-		.replace(/\*\*([^*]*)\*\*/g, '$1')
-		.replace(/\s+/g, ' ')
-		.trim();
-}
-
 function credoOf(markdown: string): string {
 	const quote = markdown
 		.split('\n')
@@ -96,16 +79,7 @@ const COUNT_WORDS: Readonly<Record<string, number>> = { one: 1, two: 2, three: 3
 
 /** The rows of the first table in `body` that starts with `header`, as plain cells. */
 function tableRows(body: string, header: string): string[][] {
-	const start = body.indexOf(header);
-	if (start < 0) return [];
-	const lines = body.slice(start).split('\n');
-	const end = lines.findIndex((line) => !line.startsWith('|'));
-	return lines.slice(2, end < 0 ? undefined : end).map((line) =>
-		line
-			.slice(1, -1)
-			.split('|')
-			.map((cell) => plain(cell)),
-	);
+	return markdownTable(body, header).map((row) => row.map(plain));
 }
 
 /** The growth table under the model; the closing "The last N are defects" marks its last N rows. */
