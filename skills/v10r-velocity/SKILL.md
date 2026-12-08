@@ -1,10 +1,10 @@
 ---
 name: v10r-velocity
-description: "v10r reference patterns for Velocity in SvelteKit + TypeScript apps (Interaction Velocity; Data Velocity; Runtime Velocity; Velocity Measurement). Use when designing, building or reviewing: optimistic UI, preloading, virtualization, idle work, caching, stale-while-revalidate, singleflight, concurrency, read model, query budget, deferred work, largest contentful paint, code splitting, tree shaking, web workers, circuit breaker, font loading, deployment locality, deadline propagation, tracing, performance budget, scenario testing — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 22 patterns, 19 with full emulation cards."
+description: "v10r reference patterns for Velocity in SvelteKit + TypeScript apps (Interaction Velocity; Data Velocity; Runtime Velocity; Velocity Measurement). Use when designing, building or reviewing: optimistic UI, preloading, virtualization, idle work, caching, stale-while-revalidate, singleflight, concurrency, read model, query budget, deferred work, largest contentful paint, code splitting, tree shaking, web workers, circuit breaker, bounded work coalescing, font loading, deployment locality, deadline propagation, tracing, performance budget — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 23 patterns, 20 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "ff27328c9306c990"
+  registry-digest: "4b49e12b8d8bfb78"
   generated: "true"
 ---
 
@@ -83,6 +83,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Resilience policy](references/resilience-policy.md)** (**demonstrated** · needs conditional key-value-store) — Four separate decisions about an unhealthy dependency — should we call it, how much of the pool may it hold, is this work worth doing…
   - Use around any dependency that can fail, throttle or slow down: AI providers, Redis, the database, external APIs, object storage.
   - Avoid when: No dependency actually throttles or stalls — breakers, bulkheads and shedding are listed for AI-heavy apps, not CRUD or static sites
+- **[Bounded work coalescing](references/bounded-work-coalescing.md)** (**demonstrated**) — Expensive work is admitted in one step: a request whose whole identity (every output-changing input and the owner's scope) matches a run…
+  - Use for work that costs a worker, seconds of CPU or a large memory peak per run (renders, exports, auditions, builds on request), where…
+  - Avoid when: The work is cheap: the bookkeeping costs more than an occasional duplicate run
 - **[Asset delivery pipeline](references/asset-delivery-pipeline.md)** (**demonstrated** · needs conditional object-storage) — Keeping images and fonts from dominating page load: metric-matched fallback faces generated from the font files, fonts deliberately not…
   - Use wherever fonts or media are served — the JavaScript budget usually gets the attention while the bytes and the layout shift are…
   - Avoid when: The face renders unlike its default metrics (bold display headings, optical-size axes), where a computed fallback makes the swap shift worse

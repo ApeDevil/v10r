@@ -125,6 +125,13 @@ const PERSPECTIVES = {
 	unknownBody: m.ced_ev_unknown_body,
 	source: m.ced_ev_source,
 	scale: m.ced_ev_scale,
+	adoption: m.ced_ev_adoption,
+	kindAdoption: m.ced_ev_kind_adoption,
+	adoptionBody: m.ced_ev_adoption_body,
+	case: m.ced_ev_case,
+	lesson: m.ced_ev_lesson,
+	measured: m.ced_ev_measured,
+	scope: m.ced_ev_scope,
 	labStatic: m.ced_lab_static_note,
 };
 

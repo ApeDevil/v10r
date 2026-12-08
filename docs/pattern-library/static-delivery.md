@@ -63,6 +63,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Make the file the default and the render the declared exception, with a gate on both directions; a list of static pages drifts the other way.
 - Apply what differs per visitor (theme, style, sign-in state in the shell) in the browser, or the page cannot be a file.
 - A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter.
+- Two adopting projects moved invariant pages and robots.txt to files independently and removed every function run for them; what stayed dynamic was declared with its reason. Security headers and personalized data must survive the move, and a redirect is still an invocation.
 
 ## Relationships
 

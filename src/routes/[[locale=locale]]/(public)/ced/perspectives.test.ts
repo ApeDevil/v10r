@@ -31,4 +31,11 @@ describe('the perspectives of /ced', () => {
 		expect(evidence).toContain('data-kind="local"');
 		expect(evidence).toContain('$15.53');
 	});
+
+	it('shows what adopting projects reported back, labelled, with only a public source linked', () => {
+		const evidence = page('en').perspectives.find((perspective) => perspective.id === 'evidence')?.html ?? '';
+		expect(evidence).toContain('data-kind="adoption"');
+		expect(evidence).toContain('bounded-work-coalescing');
+		expect(evidence.match(/href="https:\/\/github\.com\/[^"]+\/pull\//g)?.length).toBe(1);
+	});
 });

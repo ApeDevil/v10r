@@ -70,6 +70,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Resource-consumption contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-consumption-contract.md)
+
 
 ---
 

@@ -116,6 +116,7 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 | Critical / deferred / background | Implemented | `critical-path-deferred-tail` | one wrapper owns the platform rules |
 | Durable background work | Implemented | — | the jobs scheduler and durable step execution |
 | Breakers, bulkheads, shedding, retry | Implemented | `resilience-policy` | |
+| Equal expensive runs joined, distinct ones admitted under a budget | Incomplete | `bounded-work-coalescing` | rule held by a deterministic fixture; no production path here runs expensive work per request yet |
 | Deadlines | Incomplete | `deadline-propagation` | a background refresh inherits the finished request's deadline and can abort at once |
 | Deferred cost | Incomplete | `critical-path-deferred-tail` | anonymous page views write to Postgres after the response; the bot lane already buffers in Redis |
 

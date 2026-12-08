@@ -27,6 +27,7 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [docs/foundation/cost-efficient-design.md](/docs/foundation/cost-efficient-design) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design.md))
 - [docs/stack/ops/cost-safety.md](/docs/stack/cost-safety) — The rules, the incident and how to stop a project by hand ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/stack/ops/cost-safety.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/stack/ops/cost-safety.md))
 - [docs/foundation/cost-exposure-inventory.md](/docs/foundation/cost-exposure-inventory) — This repository audited against the principle (CED-02) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-exposure-inventory.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-exposure-inventory.md))
+- [docs/foundation/cost-efficient-design-adoption.md](/docs/foundation/cost-efficient-design-adoption) — Order, transfer and the evidence adopting projects reported back ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/cost-efficient-design-adoption.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/cost-efficient-design-adoption.md))
 
 ## Relationships
 
@@ -41,6 +42,11 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [Query budget and N+1 proof](/docs/pattern-library/query-budget) — Reduction and verification of database round trips per operation.
 - [Performance budget and ratchet](/docs/pattern-library/performance-budget-ratchet) — Verification: cost regression held by ratchets on the built output.
 - [Resilience policy](/docs/pattern-library/resilience-policy) — Containment of retries, concurrency and deadlines toward dependencies.
+- [Bounded work coalescing](/docs/pattern-library/bounded-work-coalescing) — Reuse and containment for expensive local work: equal requests join one run, distinct ones stay within a budget.
+- [Reproducible artifact build](/docs/pattern-library/reproducible-artifact-build) — Build and deployment: an input-derived identity lets an unchanged build change nothing.
+- [Adaptive spatial rendering](/docs/pattern-library/adaptive-spatial-rendering) — Client presentation: draw on demand, settle, and stop drawing when nothing changes.
+- [Asset delivery pipeline](/docs/pattern-library/asset-delivery-pipeline) — Transfer: optimized delivery representations derived from canonical originals.
+- [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — Storage: what grows with use has an owner and a reclamation policy.
 
 **Referenced by**
 

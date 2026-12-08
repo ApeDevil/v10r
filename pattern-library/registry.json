@@ -12107,7 +12107,8 @@
 				"Copy the kernel, not the product browser: the definitions, taxonomy and pages are an example. Replace the tone list (written for heat pumps) with your own roles and tokens.",
 				"Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.",
 				"Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.",
-				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it."
+				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it.",
+				"Beyond glyphs, a complex scene draws on demand: on input, an animation step or a state change, then it settles; once settled, at most a slow keep-alive draw, none while hidden. Measure frames and CPU over a still period and compare screenshots for an identical picture; an adopting 3D viewer measured this under software WebGL only, so a GPU saving stays an estimate until measured."
 			],
 			"risk": "low — frontend only, public and read-only; three.js stays lazy"
 		},
@@ -14456,7 +14457,8 @@
 				"Count round trips, not milliseconds. A logger that fires before execution has no duration to give, and EXPLAIN ANALYZE answers \"why is this slow\" far better than a wall clock around a network call.",
 				"Put the gate's control inside the gate. A detector that has never caught a failure is not known to work: include one deliberately N+1 access pattern and require the census to catch it.",
 				"Wrap the counter ABOVE authentication in the middleware chain. Auth is the request's least visible query, and a counter that starts below it reports every request as cheaper than it was.",
-				"Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved."
+				"Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved.",
+				"Trace amplification across service boundaries, not only inside one: a page that calls a backend may repeat session or deployment lookups at every hop. Tell N+1 (grows with data) from a repeated legitimate call (constant but duplicated); an adopting project found both and recorded them as open findings with tests to write, not as fixed."
 			],
 			"risk": "low — measurement and gating only; the runtime census changes no behaviour"
 		},
@@ -15207,6 +15209,147 @@
 			"risk": "medium — fail-open and fail-closed are both wrong somewhere"
 		},
 		{
+			"id": "bounded-work-coalescing",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Bounded work coalescing",
+			"category": "velocity-runtime",
+			"summary": "Expensive work is admitted in one step: a request whose whole identity (every output-changing input and the owner's scope) matches a run in flight joins it without a new allocation, distinct work takes a slot from a declared budget, and past the budget it is refused before anything is allocated. No implicit queue, no result across owners.",
+			"when_to_use": "Use for work that costs a worker, seconds of CPU or a large memory peak per run (renders, exports, auditions, builds on request), where both identical requests arrive together and unrelated requests can exhaust the machine.",
+			"avoid_when": [
+				"The work is cheap: the bookkeeping costs more than an occasional duplicate run",
+				"The caller cannot name every input that changes the output, or whose result it is: joining would hand someone another's answer",
+				"The work must outlive the request or retry after a crash: that is durable step execution or a job, not an in-flight join",
+				"The duplicate is a cache rebuild after expiry: singleflight already joins it, and a loser there should compute rather than be refused"
+			],
+			"alternatives": [
+				{
+					"approach": "Singleflight alone",
+					"prefer_when": "distinct keys are cheap enough to run without a concurrency budget"
+				},
+				{
+					"approach": "A bulkhead alone",
+					"prefer_when": "identical concurrent requests are rare, so running them twice costs little"
+				},
+				{
+					"approach": "A durable job queue with deduplication",
+					"prefer_when": "the caller can wait for a later result and the work must survive restarts"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"bounded work coalescing",
+				"work admission",
+				"duplicate work elimination",
+				"concurrency budget for expensive work"
+			],
+			"keywords": [
+				"coalesce",
+				"join in-flight work",
+				"admission",
+				"worker budget",
+				"duplicate render",
+				"concurrency cap",
+				"refuse not queue",
+				"cancellation",
+				"scope"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "singleflight",
+					"why": "Joins equal work too, but leaves distinct keys unbounded and lets a loser compute: right for cache rebuilds, not for expensive runs."
+				},
+				{
+					"id": "resilience-policy",
+					"why": "Its bulkhead caps concurrency but runs identical requests twice; this decides joining and admission in one step and refuses instead of queuing."
+				},
+				{
+					"id": "derivation-key",
+					"why": "The work identity is a derivation key: every input that changes the output, so a join is always a correct answer."
+				},
+				{
+					"id": "durable-step-execution",
+					"why": "Work that must survive the request or a crash belongs there; a join here ends with its participants."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/velocity/runtime.md#bounded-work-coalescing",
+					"note": "Join, admit or refuse in one step; cancellation and scope"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/resilience/work-coalescing.ts",
+					"note": "defineWorkCoalescing: in-process reference implementation and fixture"
+				}
+			],
+			"invariants": [
+				{
+					"key": "exact-identity-joins",
+					"text": "A request joins a run only when its whole identity matches: every input that changes the output and the owner or authorization scope. A result is never shared across scopes."
+				},
+				{
+					"key": "admission-atomic",
+					"text": "Lookup, admission and registration of a run are one step: equal work never starts twice and distinct work never exceeds the declared budget."
+				},
+				{
+					"key": "refuse-not-queue",
+					"text": "Past the budget, distinct work is refused before anything is allocated; there is no implicit queue and no unbounded waiting. Joining equal work takes no slot."
+				},
+				{
+					"key": "shared-outcome-not-memoized",
+					"text": "Every participant receives the run's own result or rejection, and nothing is kept once it settles: the next request after a failure starts fresh."
+				},
+				{
+					"key": "leave-without-cancelling",
+					"text": "A participant that leaves does not cancel the others; the work is signalled to stop only when the last participant has left, and its slot is released only when the work settles."
+				}
+			],
+			"evidence": [
+				{
+					"id": "work-coalescing-unit",
+					"kind": "unit-test",
+					"path": "src/lib/server/resilience/work-coalescing.test.ts",
+					"tests": ["defineWorkCoalescing"],
+					"covers": [
+						{
+							"invariant": "exact-identity-joins",
+							"partial": "asserts equal identities join and the same work for another scope runs apart; that the key names every output-changing input is the caller's derivation, not checked here"
+						},
+						{
+							"invariant": "admission-atomic"
+						},
+						{
+							"invariant": "refuse-not-queue"
+						},
+						{
+							"invariant": "shared-outcome-not-memoized"
+						},
+						{
+							"invariant": "leave-without-cancelling"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Three concurrent requests for one identity start the work once; a third distinct request at a budget of two is refused with bulkhead_full before its work starts."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Build the identity from the derivation inputs (source revision, parameters, toolchain) and the owner scope, then hash it; never from the request URL alone. An adopting audio renderer joined concurrent render and audition requests this way: three workers became one, and the master stayed sample-identical.",
+				"Set the budget from what one run measurably holds (workers, peak memory), and refuse with a status the caller can act on. A queue in front of the budget is a backlog nobody can see.",
+				"In-process this bounds one instance. Across processes the same rule needs a shared claim with an expiry and a lock around admission, and stale claims must be reclaimable after a crash."
+			],
+			"risk": "low — degrades to a refusal the caller sees, never to a duplicate expensive run or a stall"
+		},
+		{
 			"id": "asset-delivery-pipeline",
 			"kind": "pattern",
 			"tier": "deep",
@@ -15349,7 +15492,8 @@
 				"size-adjust = (web font average width / UPM) / (fallback average width / UPM); ascent, descent and line-gap overrides = web metric / UPM / size-adjust. The average width is the English-letter-frequency-weighted advance of a–z plus space.",
 				"Lab CLS stayed ≈ 0 with and without fallbacks because the reflow lands below the first viewport — measure text-block geometry with the woff2 files blocked vs loaded instead. Shipped fallbacks cut that shift 34–62% across v10r's five typography sets.",
 				"The serif display faces (Playfair, Fraunces) got no fallback: as bold headings, and Fraunces at a large optical size, their computed fallbacks made the shift worse. Isolate heading and body slots before shipping a fallback per family.",
-				"Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit."
+				"Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.",
+				"Optimized delivery representations (a lossless WebP beside the canonical PNG) are deterministic derived outputs; the original stays the canonical input that regenerates them. Evidence is bytes and pixel or quality equality, not an impression, and a runtime package carries neither when the CDN serves them."
 			],
 			"risk": "low — delivery concerns only; a wrong fallback is a cosmetic shift"
 		},
@@ -17058,7 +17202,8 @@
 				"Pin the transform's OUTPUT on a fixture next to its version constant; a behaviour change then fails a test and forces the bump-or-not decision instead of relying on memory.",
 				"Prefer a version constant over hashing the transform's source when re-derivation is expensive (embeddings against a daily quota): a comment edit must not re-embed a corpus.",
 				"Make the bulk re-derive resumable by construction: process per item and write each key with its output, so a run cut short leaves the rest keyed stale and the next run continues.",
-				"When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale."
+				"When a skip leaves an output untouched, re-stamp its index time if readers compare it with the source's edit time — otherwise the verified-current copy reports itself stale.",
+				"The same key decides reuse in builds and tests: a derivation computed once per run, a test group selected by the inputs it depends on. Count the saving only after showing the outcome equal: the same tests discovered, the same outputs written."
 			],
 			"risk": "medium — an undeclared input silently serves stale output; the fingerprint test is the guard"
 		},
@@ -17242,7 +17387,8 @@
 			"emulation_notes": [
 				"Choose the proof by asking whether the gate can run the generator; only fall back to a manifest when it cannot, because a manifest proves \"files match what was hashed\", not \"a rebuild would match\".",
 				"Write the manifest last, after every output is in place, so an interrupted build cannot leave a manifest describing outputs that never landed.",
-				"Say the limits in the check's own header, as kernel-manifest.test.ts does — the next reader will otherwise assume it proves semantics."
+				"Say the limits in the check's own header, as kernel-manifest.test.ts does — the next reader will otherwise assume it proves semantics.",
+				"A build's identity comes from its inputs (commit, lockfile, pinned toolchain), never from the clock: here the version stamp fell back to Date.now() unless the commit was pinned. Test it with a no-change rebuild and count the output files that changed; few changed files is not proof of bit-for-bit reproducibility or of smaller uploads."
 			],
 			"risk": "low — the check is cheap; the failure mode is a generator added without one"
 		},
@@ -21877,6 +22023,26 @@
 				{
 					"id": "resilience-policy",
 					"why": "Containment of retries, concurrency and deadlines toward dependencies."
+				},
+				{
+					"id": "bounded-work-coalescing",
+					"why": "Reuse and containment for expensive local work: equal requests join one run, distinct ones stay within a budget."
+				},
+				{
+					"id": "reproducible-artifact-build",
+					"why": "Build and deployment: an input-derived identity lets an unchanged build change nothing."
+				},
+				{
+					"id": "adaptive-spatial-rendering",
+					"why": "Client presentation: draw on demand, settle, and stop drawing when nothing changes."
+				},
+				{
+					"id": "asset-delivery-pipeline",
+					"why": "Transfer: optimized delivery representations derived from canonical originals."
+				},
+				{
+					"id": "data-retention",
+					"why": "Storage: what grows with use has an owner and a reclamation policy."
 				}
 			],
 			"docs": [
@@ -21890,6 +22056,10 @@
 				{
 					"path": "docs/foundation/cost-exposure-inventory.md",
 					"note": "This repository audited against the principle (CED-02)"
+				},
+				{
+					"path": "docs/foundation/cost-efficient-design-adoption.md",
+					"note": "Order, transfer and the evidence adopting projects reported back"
 				}
 			],
 			"code": [],
@@ -22059,7 +22229,8 @@
 			"emulation_notes": [
 				"Make the file the default and the render the declared exception, with a gate on both directions; a list of static pages drifts the other way.",
 				"Apply what differs per visitor (theme, style, sign-in state in the shell) in the browser, or the page cannot be a file.",
-				"A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter."
+				"A budget counted in the process is per instance: it bounds work per instance, not requests, and never needs a metered shared counter.",
+				"Two adopting projects moved invariant pages and robots.txt to files independently and removed every function run for them; what stayed dynamic was declared with its reason. Security headers and personalized data must survive the move, and a redirect is still an invocation."
 			],
 			"risk": "medium — a page that reads the request but is not declared serves a stale or generic file; the gates exist to catch that"
 		},
@@ -22192,28 +22363,54 @@
 			],
 			"emulation_notes": [
 				"Give every listed parameter a small closed set of values, or no link that varies it.",
-				"Measure with a crawl of a local production build: it must end."
+				"Measure with a crawl of a local production build: it must end.",
+				"An adopting media archive bounded minted addresses the same way: loader runs fell from one per minted address to one per declared address in its local measurement. Production routing and CDN behavior were not yet observed."
 			],
 			"risk": "low — a misjudged browser loses its query on one navigation (302, never cached)"
 		},
 		{
 			"id": "resource-consumption-contract",
 			"kind": "pattern",
-			"tier": "light",
+			"tier": "deep",
 			"title": "Resource-consumption contract",
 			"category": "architecture",
-			"summary": "A claim about what an operation costs (\"this page runs no function\", \"this route renders at most 60 times a minute\") is a typed declaration next to the code with a gate that holds it equal to the code or the build. No contract framework: one declaration and one gate per kind of claim.",
-			"when_to_use": "Use when a cost property matters enough that its silent loss would be a bill: invocations per page, renders per minute, calls per request, bytes per visitor.",
-			"avoid_when": ["No test can hold the declaration true — then it is documentation, and belongs in a doc"],
+			"summary": "A claim about what an operation costs (\"this page runs no function\", \"this route renders at most 60 times a minute\") is a typed declaration next to the code with a gate that holds it equal to the code or the build; and every meaningful resource area is accounted by construction: its unit, owner, trigger, evidence source and coverage, its bound and who may reclaim it. Unknown is not zero, units are not summed, a configured allowance is not consumption. No contract or accounting framework: one declaration and one gate per kind of claim.",
+			"when_to_use": "Use when a cost property matters enough that its silent loss would be a bill or a full disk: invocations per page, renders per minute, calls per request, bytes per visitor, workers per job, derived storage that grows with use.",
+			"avoid_when": [
+				"No test can hold the declaration true — then it is documentation, and belongs in a doc",
+				"A provider's billing export already answers the question exactly: reconcile against it instead of re-deriving it"
+			],
 			"alternatives": [
 				{
 					"approach": "Cost metadata on every operation",
 					"prefer_when": "never by default: metadata no gate reads drifts silently"
+				},
+				{
+					"approach": "A provider-specific ledger",
+					"prefer_when": "the question is what one provider billed, not what the design consumes"
 				}
 			],
 			"needs": [],
-			"capabilities": ["declared cost properties", "cost regression gates"],
-			"keywords": ["contract", "gate", "declaration", "cost", "drift", "ratchet"],
+			"capabilities": [
+				"declared cost properties",
+				"cost regression gates",
+				"resource accounting",
+				"unknown kept apart from zero"
+			],
+			"keywords": [
+				"contract",
+				"gate",
+				"declaration",
+				"cost",
+				"drift",
+				"ratchet",
+				"accounting",
+				"resource area",
+				"unknown is not zero",
+				"units",
+				"coverage",
+				"derived storage"
+			],
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
@@ -22237,12 +22434,28 @@
 				{
 					"id": "cost-efficient-design",
 					"why": "Verification, the last of its seven questions."
+				},
+				{
+					"id": "data-retention",
+					"why": "Removal of what an accounted area holds is a retention policy with an owner, not a side effect of accounting."
+				},
+				{
+					"id": "evidence-status-dimensions",
+					"why": "Measured, estimated, partial and unknown are separate dimensions of a reading, never one score."
+				},
+				{
+					"id": "ai-cost-monitoring",
+					"why": "A metered resource whose provider reports usage; the account here keeps the estimate when usage is unknown."
 				}
 			],
 			"docs": [
 				{
 					"path": "docs/foundation/cost-efficient-design.md",
 					"note": "The table of contracts and their gates"
+				},
+				{
+					"path": "docs/foundation/cost-efficient-design.md#accounting-a-resource-area",
+					"note": "The fields of an accounted resource area"
 				}
 			],
 			"code": [
@@ -22254,12 +22467,47 @@
 				},
 				{
 					"path": "src/lib/server/perf/budgets.json"
+				},
+				{
+					"path": "src/lib/ced/workload-cost.ts",
+					"note": "One line per resource unit; money null where nothing is billed"
 				}
 			],
-			"invariants": [],
-			"evidence": [],
-			"emulation_notes": [],
-			"risk": "low — documentation of an existing practice"
+			"invariants": [
+				{
+					"key": "unknown-not-zero",
+					"text": "A resource with no measurement or no price is reported as unknown, never as zero; a total over the known lines says it covers only them, so a partial total is a lower bound."
+				},
+				{
+					"key": "units-kept-apart",
+					"text": "Each resource is accounted in its own unit on its own line and never summed with or converted into another; money is derived last, and only for a resource that is billed."
+				}
+			],
+			"evidence": [
+				{
+					"id": "workload-cost-unit",
+					"kind": "unit-test",
+					"path": "src/lib/ced/workload-cost.test.ts",
+					"tests": ["workload cost"],
+					"covers": [
+						{
+							"invariant": "unknown-not-zero",
+							"partial": "asserts an unpriced unit costs null and a total sums only priced lines (null when none); measurement coverage of a resource area is not modelled here"
+						},
+						{
+							"invariant": "units-kept-apart"
+						}
+					],
+					"claims": [],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Declare each resource area with its identity, unit, owner or scope, trigger, evidence source, measurement coverage, bound or admission, and who may remove it. A simple project needs a short list and one gate, not a framework.",
+				"Report what kind each figure is: configured, documented, measured, estimated, partial or unknown. A configured allowance is neither measured consumption nor a provider's billing cap.",
+				"Derived caches and build outputs are resource areas too: declare and report them with their owner and removal authority, and reclaim by an explicit policy, never by default deletion."
+			],
+			"risk": "low — declarations and gates; the accounting reports, it never deletes"
 		},
 		{
 			"id": "bounded-observability",

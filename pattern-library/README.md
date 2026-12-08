@@ -65,6 +65,28 @@ clone. An agent: read this section, make the change, run `bun run patterns:valid
 `NEXT` lines, then the refresh order above; to spot candidates for a split or merge, run
 `bun run patterns:overlap` and treat its output as questions, not instructions.
 
+### Evolving a record from applied evidence
+
+When a project that adopted a record reports what it learned, the lesson comes back through the
+operations above, not through a second registry or a report format:
+
+1. **Observe.** A real adoption: its change, its measurement and what it left open.
+2. **Record provenance.** Where it came from, at which revision, and the evidence kind: local
+   measurement, merged change, production observation, or a proposal not yet verified.
+3. **Reconcile.** Is it a facet of an existing record (extend it), a constituent or narrower case
+   (compose, specialize), a new concept (add), or only evidence for what a record already says?
+   Run `bun run patterns:overlap` for candidates.
+4. **Generalize.** Keep the portable invariant and its limits; drop the project's paths, figures it
+   has not published, and choices that are its own.
+5. **Verify here.** A reference implementation or a deterministic fixture with evidence that covers
+   the new invariants. Without one the record stays `planned` or the lesson stays a note.
+6. **Publish** through the record, its documentation and the generated surfaces (refresh order
+   above).
+
+An adoption example is not a demonstrated implementation here, and a design proposal is not a
+verified solution: the derived maturity says which one a record is. First applied in issue #70
+(Cost-Efficient Design, December 2026).
+
 ## Why it lives outside `src/`
 
 `mcp/server.ts` runs under bare Bun in an ephemeral, network-less container with a

@@ -525,6 +525,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		--tag: var(--color-success);
 	}
 	.ced :global([data-kind='audit']),
+	.ced :global([data-kind='adoption']),
 	.ced :global([data-kind='shared']) {
 		--tag: var(--color-primary);
 	}

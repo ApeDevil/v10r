@@ -51,6 +51,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - Give every listed parameter a small closed set of values, or no link that varies it.
 - Measure with a crawl of a local production build: it must end.
+- An adopting media archive bounded minted addresses the same way: loader runs fell from one per minted address to one per declared address in its local measurement. Production routing and CDN behavior were not yet observed.
 
 ## Relationships
 
@@ -68,7 +69,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 - [Static delivery](static-delivery.md)
-- [Resource-consumption contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-consumption-contract.md)
+- [Resource-consumption contract](resource-consumption-contract.md)
 
 
 ---

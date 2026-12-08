@@ -60,6 +60,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Put the gate's control inside the gate. A detector that has never caught a failure is not known to work: include one deliberately N+1 access pattern and require the census to catch it.
 - Wrap the counter ABOVE authentication in the middleware chain. Auth is the request's least visible query, and a counter that starts below it reports every request as cheaper than it was.
 - Keep the per-request ceiling generous. It is a tripwire for the request that suddenly makes ninety queries, not a budget anyone is held to — those are per-operation and asserted where they can be proved.
+- Trace amplification across service boundaries, not only inside one: a page that calls a backend may repeat session or deployment lookups at every hop. Tell N+1 (grows with data) from a repeated legitimate call (constant but duplicated); an adopting project found both and recorded them as open findings with tests to write, not as fixed.
 
 ## Relationships
 
