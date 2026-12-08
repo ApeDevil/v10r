@@ -79,6 +79,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Read aloud](/docs/pattern-library/read-aloud)
 - [Scroll-driven spatial transformation](/docs/pattern-library/scroll-driven-spatial-transformation)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 - [Bounded address space](/docs/pattern-library/bounded-address-space)
