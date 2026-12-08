@@ -3,7 +3,9 @@
 **Status:** accepted 2026-11-26 for MCP 3D, on branch `claude/cloud/mcp-3d`; not shipped.
 **Supersedes:** the 2026-11-26 decision that MCP 3D is public and unauthenticated (not approved).
 
-Velociraptor runs specialized MCP services (first: MCP 3D at `/api/mcp/3d`) that require a
+Velociraptor runs specialized MCP services (first: MCP 3D at `/api/mcp/3d`; second: v10r Lab at
+`/api/mcp/v10r-lab`, which also requires the owner, see
+[mcp-distributions.md](../experiences/mcp-distributions.md)) that require a
 Velociraptor account. An MCP host (Claude, ChatGPT, Claude Code, MCP Inspector) acts **on
 behalf of a signed-in user** through standard OAuth 2.1. Velociraptor is its own
 authorization server, on the Better Auth it already runs. Each service is a protected resource

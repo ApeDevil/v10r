@@ -19,7 +19,7 @@
  * Pure: no framework, no database, no Better Auth instance (`auth/index.ts` imports this).
  */
 
-export type ProtectedMcpServiceId = '3d';
+export type ProtectedMcpServiceId = '3d' | 'lab';
 
 export interface ProtectedMcpService {
 	id: ProtectedMcpServiceId;
@@ -38,7 +38,20 @@ export const MCP_3D_SERVICE = {
 	scope: 'mcp:3d:use',
 } as const satisfies ProtectedMcpService;
 
-export const PROTECTED_MCP_SERVICES: readonly ProtectedMcpService[] = [MCP_3D_SERVICE];
+/**
+ * v10r Lab — the private development distribution of the experience tools
+ * (`mcp/experiences/distributions.ts`). The token admits a caller to the resource; the endpoint
+ * additionally admits only the site owner (`ADMIN_USER_ID`), so a consent by anyone else opens
+ * nothing. The scope string is `V10R_LAB_SCOPE` there (tested equal).
+ */
+export const V10R_LAB_SERVICE = {
+	id: 'lab',
+	name: 'v10r Lab',
+	path: '/api/mcp/v10r-lab',
+	scope: 'mcp:lab:use',
+} as const satisfies ProtectedMcpService;
+
+export const PROTECTED_MCP_SERVICES: readonly ProtectedMcpService[] = [MCP_3D_SERVICE, V10R_LAB_SERVICE];
 
 /**
  * Lets a client keep its authorization across access-token expiry (a refresh token). The

@@ -1,9 +1,9 @@
 /**
- * The experiences MCP — the tool registry of `/api/mcp/experiences`, an open (unauthenticated,
- * read-only) MCP server for portable interactive experiences. Experimental and isolated: its own
- * endpoint, identity (`v10r-experiences`), instructions, tools, `ui://v10r-experiences/…`
- * resources, rate limits and telemetry. The Pattern MCP and MCP 3D registries never see these
- * tools and this registry never sees theirs (`tools.test.ts` pins both directions).
+ * The experience tools — defined and implemented once, served by three MCP distributions
+ * (`distributions.ts`): v10r Lab (every tool, owner only), Velociraptor (the promoted tools,
+ * anonymous) and the legacy experiences MCP (its frozen set, anonymous). A distribution selects
+ * tools from here; it never defines or forks one. The Pattern MCP and MCP 3D registries never see
+ * these tools and these registries never see theirs (`tools.test.ts` pins both directions).
  *
  * The tools are exposures of one contract (`#lib/experiences/product-browser-experience.ts`); the
  * website and its WebMCP site tools run the same contract, so all three agree on every state.
@@ -39,12 +39,7 @@ import {
 	type ReferenceExperience,
 	referenceExperience,
 } from '#lib/experiences/reference-experiences.ts';
-import { EXPERIENCE_VIEW } from '../apps/experience.ts';
-import { PRODUCT_BROWSER_VIEW } from '../apps/product-browser.ts';
-import { errorResult, type ToolDef, type ToolRegistry, type ToolResult, withNextActions } from '../types';
-
-export const EXPERIENCES_MCP_INSTRUCTIONS =
-	'Open, read-only access to v10r portable interactive experiences: six reference experiences (a static image, a form, a calculator, an interactive SVG, a WebGL scene and the 3D Product Browser). Call list_experiences to see them. open_experience shows one of the first five (hosts with MCP Apps render it interactively); open_product_browser shows the product browser. act_on_experience runs an action (set parameters, submit a form, open a class) on a state you pass and returns the next state. Every answer carries the website address that reconstructs the state — pass such an address back as `address` to continue from a page someone shared. No sign-in, nothing is stored between calls.';
+import { errorResult, type ToolDef, type ToolResult, withNextActions } from '../types';
 
 export const OPEN_PRODUCT_BROWSER = 'open_product_browser';
 export const FIND_PRODUCT_CLASS = 'find_product_class';
@@ -68,7 +63,7 @@ const ADDRESS_INPUT = {
 	description: 'Instead of state: a v10r URL of the experience (any locale), e.g. from a page someone shared.',
 };
 
-const TOOLS: readonly ToolDef[] = [
+export const EXPERIENCE_TOOLS: readonly ToolDef[] = [
 	{
 		name: OPEN_PRODUCT_BROWSER,
 		description:
@@ -157,14 +152,14 @@ const TOOLS: readonly ToolDef[] = [
 ];
 
 /** Every tool here only reads public content; none reaches outside v10r. */
-const READ_ONLY: ToolAnnotations = {
+export const READ_ONLY: ToolAnnotations = {
 	readOnlyHint: true,
 	destructiveHint: false,
 	idempotentHint: true,
 	openWorldHint: false,
 };
 
-export const EXPERIENCES_TOOL_NAMES: readonly string[] = TOOLS.map((tool) => tool.name);
+export const EXPERIENCES_TOOL_NAMES: readonly string[] = EXPERIENCE_TOOLS.map((tool) => tool.name);
 
 /** The links every answer carries, on the deployment the request reached. */
 export function stateLinks<S>(contract: AnyExperienceContract, state: S, origin: string) {
@@ -414,23 +409,16 @@ function findTool(args: unknown, origin: string): ToolResult {
 	return { content: [{ type: 'text', text }], structuredContent: { matches } };
 }
 
-/** The registry for one request; `origin` is the deployment it reached, so links point back at it. */
-export function experiencesRegistry(origin: string): ToolRegistry {
-	return {
-		tools: TOOLS,
-		views: [PRODUCT_BROWSER_VIEW, EXPERIENCE_VIEW],
-		annotations: Object.fromEntries(TOOLS.map((tool) => [tool.name, READ_ONLY])),
-		// Open by design (see the route): every tool says so, so a host calls it without a sign-in.
-		securitySchemes: [{ type: 'noauth' }],
-		dispatch(name, args) {
-			if (name === OPEN_PRODUCT_BROWSER) return openTool(args, origin);
-			if (name === FIND_PRODUCT_CLASS) return findTool(args, origin);
-			if (name === LIST_EXPERIENCES) return listTool(origin);
-			if (name === OPEN_EXPERIENCE) return openExperienceTool(args, origin);
-			if (name === ACT_ON_EXPERIENCE) return actTool(args, origin);
-			return errorResult(`Unknown tool "${name}".`, 'unknown_tool', [
-				{ tool: LIST_EXPERIENCES, why: `The tools here are ${EXPERIENCES_TOOL_NAMES.join(', ')}.` },
-			]);
-		},
-	};
+/**
+ * Run one experience tool. Callers reach it only through a distribution's registry, whose
+ * dispatch admits the distribution's own tool names first: a name outside that selection never
+ * gets here.
+ */
+export function dispatchExperienceTool(name: string, args: unknown, origin: string): ToolResult {
+	if (name === OPEN_PRODUCT_BROWSER) return openTool(args, origin);
+	if (name === FIND_PRODUCT_CLASS) return findTool(args, origin);
+	if (name === LIST_EXPERIENCES) return listTool(origin);
+	if (name === OPEN_EXPERIENCE) return openExperienceTool(args, origin);
+	if (name === ACT_ON_EXPERIENCE) return actTool(args, origin);
+	return errorResult(`Unknown tool "${name}".`, 'unknown_tool', []);
 }

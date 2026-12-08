@@ -8,6 +8,12 @@ was built, what is verified and what only the owner can do.
 **Status (2026-12-08): engineering verified locally. Real ChatGPT host: UNVERIFIED. Public
 listing: NOT SUBMITTED** (owner action, §6). Nothing here claims a host ran it.
 
+**Superseded in part (2026-12-08):** the experiences-specific plugin is no longer the release
+path. The tools are now served as v10r Lab and Velociraptor
+([mcp-distributions.md](./mcp-distributions.md)); the package lives in
+`mcp/chatgpt-plugin/velociraptor/` and is generated. §5 and §6 below describe the earlier plan;
+the current Lab test and owner steps are mcp-distributions.md §5–§6.
+
 ## 1. What the platform offers (primary sources, read 2026-12-08)
 
 OpenAI's Apps SDK documentation now lives under "Plugins" on developers.openai.com

@@ -1,0 +1,16 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"mcpServers": {
+		"v10r-lab": {
+			"type": "streamable-http",
+			"url": "https://www.v10r.dev/api/mcp/v10r-lab",
+			"extensions": {
+				"com.openai": {
+					"auth": {
+						"type": "oauth"
+					}
+				}
+			}
+		}
+	}
+}

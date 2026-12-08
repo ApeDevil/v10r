@@ -9,12 +9,15 @@
  * public content, so nothing about a call is worth keeping beyond "who called what, did it work".
  */
 import type { McpCallObservation, McpCallObserver } from '../types';
+import type { DistributionId } from './distributions.ts';
 
 /** The tag every line carries: search the runtime logs for it. */
 export const EXPERIENCES_LOG_TAG = 'mcp.experiences';
 
 export type ExperiencesLogLine = {
 	tag: typeof EXPERIENCES_LOG_TAG;
+	/** Which distribution served the call (`distributions.ts`). */
+	distribution: DistributionId;
 	method: string | null;
 	tool: string | null;
 	stage: McpCallObservation['stage'];
@@ -30,9 +33,14 @@ export type ExperiencesLogLine = {
 	handleMs: number;
 };
 
-export function experiencesLogLine(observation: McpCallObservation, gateMs: number): ExperiencesLogLine {
+export function experiencesLogLine(
+	observation: McpCallObservation,
+	gateMs: number,
+	distribution: DistributionId = 'experiences',
+): ExperiencesLogLine {
 	return {
 		tag: EXPERIENCES_LOG_TAG,
+		distribution,
 		method: observation.method,
 		tool: observation.toolName,
 		stage: observation.stage,
@@ -53,6 +61,7 @@ export function experiencesLogLine(observation: McpCallObservation, gateMs: numb
 export function createExperiencesObserver(
 	gateMs: number,
 	write: (line: string) => void = console.info,
+	distribution: DistributionId = 'experiences',
 ): McpCallObserver {
-	return { observe: (observation) => write(JSON.stringify(experiencesLogLine(observation, gateMs))) };
+	return { observe: (observation) => write(JSON.stringify(experiencesLogLine(observation, gateMs, distribution))) };
 }

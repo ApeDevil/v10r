@@ -95,7 +95,9 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 		'A2A JSON-RPC for the deterministic architecture review agent. IP-rate-limited before parsing, body-capped; runs pure checks over the model in the request, reads and writes no stored data, keeps no task past the response (a fresh task store per request). GET is a bodiless 405.',
 	'mcp/public/+server.ts': 'Read-only pattern registry. Origin-validated and rate-limited; exposes no user data.',
 	'mcp/experiences/+server.ts':
-		'Open experiences MCP (experiment): five read-only, stateless tools over the bundled reference experiences. Origin-validated, per-client and per-instance local rate limits before any work; no database, no outbound request, no stored state; EXPERIENCES_SURFACE=off answers 404. GET is a bodiless 405.',
+		'Legacy anonymous experiences MCP: its frozen five read-only, stateless tools over the bundled reference experiences (LEGACY_EXPERIENCES_TOOLS), never a Lab tool. Origin-validated, the shared anonymous gate (per client and per instance, in process memory) before any work; no database, no outbound request, no stored state; EXPERIENCES_SURFACE=off answers 404. GET is a bodiless 405.',
+	'mcp/velociraptor/+server.ts':
+		'Velociraptor, the public anonymous distribution: only the owner-promoted read-only tools (VELOCIRAPTOR_PROMOTIONS; none promoted answers 404 not_released before any work). Origin-validated, the same shared anonymous gate as the legacy experiences MCP, so no added allowance; no database, no outbound request, no stored state; EXPERIENCES_SURFACE=off answers 404. GET is a bodiless 405.',
 	'mcp/experiences/server-card/+server.ts':
 		'MCP Server Card (SEP-2127) for the experiences MCP: static JSON from constants and the request origin. No data access.',
 	'experiences/[experience]/state/+server.ts':
@@ -151,6 +153,8 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'RFC 8414 authorization server metadata. Public by definition (a client reads it before it has any credential); static JSON derived from configuration — endpoint URLs, scopes, methods — no user data, no database.',
 	'.well-known/oauth-protected-resource/api/mcp/3d/+server.ts':
 		'RFC 9728 protected resource metadata for MCP 3D. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database.',
+	'.well-known/oauth-protected-resource/api/mcp/v10r-lab/+server.ts':
+		'RFC 9728 protected resource metadata for v10r Lab. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database. The endpoint it describes also requires the owner.',
 	// ── Dev-only diagnostics ─────────────────────────────────────────────────
 	'(dev)/keyboard-diagnostics/log/+server.ts':
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',

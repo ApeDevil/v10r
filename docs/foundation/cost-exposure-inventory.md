@@ -60,7 +60,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | cache, graph, db, http, platform, errors, schemas, security, retention, store | infrastructure | — | — | n/a |
 | content, workflows, docs, patterns, perf | build, files | — | — | n/a |
 | desk, preferences, privacy, pairing | signed in | Postgres, R2, Neo4j | 3 to 60/min per account; `page` at most `MAX_PAGE` (#24) | bounded |
-| experiences | anyone | CPU | per-client and per-instance gates, kill switch; one info line per MCP call | bounded |
+| experiences | anyone; v10r Lab: the owner | CPU | per-client and per-instance gates, one gate shared by every anonymous distribution (legacy experiences MCP, Velociraptor), kill switch; Lab behind OAuth and the owner check; one info line per MCP call | bounded |
 | external-operations | signed in via proposals | external HTTP | 20/min | bounded |
 | feedback | anyone | Postgres, email | 3/h per address, 10/day per account | bounded |
 | imagemeta | signed in | R2, model | AI guard, reserved before the call (optional work), no retry | bounded |

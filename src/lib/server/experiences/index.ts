@@ -5,6 +5,7 @@
  */
 export { pictureTokenColor } from './picture-palette.ts';
 export {
+	anonymousMcpGate,
 	createMcpGate,
 	createReadGate,
 	EXPERIENCES_LIMITS,

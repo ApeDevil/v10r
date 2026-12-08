@@ -105,8 +105,9 @@ export interface ToolRegistry<Result extends ToolCallResult = ToolCallResult> {
 	/**
 	 * How a host may call every tool of this registry, declared on each tool as
 	 * `_meta.securitySchemes` (OpenAI's per-tool auth declaration; ChatGPT reads it from `_meta`).
-	 * Only an open surface sets it, to `[{ type: 'noauth' }]`: callable without any credential.
-	 * A surface behind a credential leaves it out — never declare `noauth` for one.
+	 * An open surface sets `[{ type: 'noauth' }]`: callable without any credential. A surface behind
+	 * OAuth may declare `[{ type: 'oauth2', scopes }]` (v10r Lab); one behind a credential never
+	 * declares `noauth`.
 	 */
 	readonly securitySchemes?: readonly SecurityScheme[];
 	dispatch(name: string, args: unknown): Promise<Result> | Result;

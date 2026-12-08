@@ -50,6 +50,13 @@ export const createMcpGate = (): SurfaceGate =>
 		createLocalLimiter(EXPERIENCES_LIMITS.mcpPerInstance, '1 m'),
 	);
 
+/**
+ * The one gate in front of every anonymous experiences MCP distribution (Velociraptor and the
+ * legacy experiences MCP). Shared, so adding an anonymous endpoint does not add an allowance: a
+ * caller and an instance get `mcpPerClient` / `mcpPerInstance` across both together.
+ */
+export const anonymousMcpGate: SurfaceGate = createMcpGate();
+
 export const createReadGate = (): SurfaceGate =>
 	gate(
 		createLocalLimiter(EXPERIENCES_LIMITS.readsPerClient, '1 m'),
