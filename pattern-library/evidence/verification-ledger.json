@@ -14288,8 +14288,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-05T16:26:42.544Z",
-			"contentIdentity": "2172f79dc9e9cff3afb239dfc4c15946",
+			"executedAt": "2026-12-08T12:22:14.382Z",
+			"contentIdentity": "cc4096483e9e7ddbc0cbc8f8473c8346",
 			"packages": {},
 			"invariantDigests": {
 				"side-effect-free-components#bundle-ratchet-holds": "eed172e30146074c"
@@ -14298,7 +14298,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "1134f264-f640-4aae-9878-09c83d3ba564"
+			"run": "5a6168eb-0646-4f0f-9dfe-ec7024519eec"
 		},
 		{
 			"evidence": "singleflight/claim-refresh-no-redis",
