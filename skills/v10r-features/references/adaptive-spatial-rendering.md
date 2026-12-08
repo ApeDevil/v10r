@@ -75,6 +75,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.
 - Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.
 - Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it.
+- Beyond glyphs, a complex scene draws on demand: on input, an animation step or a state change, then it settles; once settled, at most a slow keep-alive draw, none while hidden. Measure frames and CPU over a still period and compare screenshots for an identical picture; an adopting 3D viewer measured this under software WebGL only, so a GPU saving stays an estimate until measured.
 
 ## Relationships
 
@@ -99,6 +100,10 @@ _What each check covers and its current result (generated ledger; proven = every
 **Specialized by**
 
 - [Scroll-driven spatial transformation](scroll-driven-spatial-transformation.md)
+
+**Referenced by**
+
+- [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 
 
 ---

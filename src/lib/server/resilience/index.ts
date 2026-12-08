@@ -31,3 +31,9 @@ export {
 	type ShedReason,
 	type WorkPriority,
 } from './shedding';
+export {
+	defineWorkCoalescing,
+	type WorkCoalescing,
+	type WorkCoalescingPolicy,
+	type WorkIdentity,
+} from './work-coalescing';

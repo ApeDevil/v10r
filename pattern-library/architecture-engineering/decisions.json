@@ -112,7 +112,12 @@
 					"prerequisites": ["A container host", "A typed contract and a failure model"],
 					"contraindications": ["Speed alone — the boundary is not a speed argument", "Low complexity tolerance"],
 					"prefer_when": "the work needs a different runtime, isolation, or independent scaling — and the team accepts a second deployment",
-					"patterns": ["external-service-runtime", "resilience-policy", "deadline-propagation"]
+					"patterns": [
+						"external-service-runtime",
+						"resilience-policy",
+						"deadline-propagation",
+						"bounded-work-coalescing"
+					]
 				}
 			],
 			"rules": [

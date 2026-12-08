@@ -72,6 +72,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Deskbot approval gate](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/deskbot-approval-gate.md) (required)
 
+**Referenced by**
+
+- [Bounded work coalescing](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/bounded-work-coalescing.md)
+
 
 ---
 

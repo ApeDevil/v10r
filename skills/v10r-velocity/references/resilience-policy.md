@@ -86,6 +86,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Bounded work coalescing](bounded-work-coalescing.md)
 - [Deadline propagation](deadline-propagation.md)
 - [Performance scenario harness](scenario-harness.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)

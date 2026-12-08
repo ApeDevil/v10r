@@ -57,12 +57,17 @@ _What each check covers and its current result (generated ledger; proven = every
 - Lab CLS stayed ≈ 0 with and without fallbacks because the reflow lands below the first viewport — measure text-block geometry with the woff2 files blocked vs loaded instead. Shipped fallbacks cut that shift 34–62% across v10r's five typography sets.
 - The serif display faces (Playfair, Fraunces) got no fallback: as bold headings, and Fraunces at a large optical size, their computed fallbacks made the shift worse. Isolate heading and body slots before shipping a fallback per family.
 - Known gaps in v10r itself: blog body images carry no dimensions or lazy loading, and unhashed static files (/logo, /favicon.svg at 121 KB gz, /models/*.glb) revalidate on every visit.
+- Optimized delivery representations (a lossless WebP beside the canonical PNG) are deterministic derived outputs; the original stays the canonical input that regenerates them. Evidence is bytes and pixel or quality equality, not an impression, and a runtime package carries neither when the CDN serves them.
 
 ## Relationships
 
 **Applies (principles to review the work against)**
 
 - [Design philosophy & three-tier theming](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/design-philosophy.md) — Visual design decisions and new tokens in these records follow its content-first, accessibility-driven principles and the three-tier token layering.
+
+**Referenced by**
+
+- [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 
 
 ---

@@ -117,6 +117,8 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'url-search-state': 'URL State',
 	'static-delivery': 'Static',
 	'bounded-address-space': 'Address Bound',
+	'resource-consumption-contract': 'Cost Contract',
+	'bounded-work-coalescing': 'Work Join',
 	'form-draft-recovery': 'Form Drafts',
 	'untrusted-content-boundary': 'Untrusted',
 	'agent-actions': 'Agent Actions',

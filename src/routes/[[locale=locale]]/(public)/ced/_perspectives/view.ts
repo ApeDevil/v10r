@@ -21,7 +21,13 @@ import { formatNumber } from '#lib/i18n/formatting.ts';
 import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { CostContract, CostDiscipline, CostEvidence, FindingState } from '#lib/server/docs/cost-discipline.ts';
+import type {
+	AdoptionCase,
+	CostContract,
+	CostDiscipline,
+	CostEvidence,
+	FindingState,
+} from '#lib/server/docs/cost-discipline.ts';
 import { CRAWLABLE_QUERY } from '#lib/server/http/crawlable-address.ts';
 import { RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE } from '#lib/server/http/static-delivery.ts';
@@ -52,7 +58,13 @@ export interface CedView {
 	titles: Record<CedSectionId, string>;
 	principle: PrincipleView;
 	/** Localized addresses of the principle's anatomy and its documents. */
-	hrefs: { principle: string; discipline: string | null; safety: string | null; inventory: string | null };
+	hrefs: {
+		principle: string;
+		discipline: string | null;
+		safety: string | null;
+		inventory: string | null;
+		adoption: string | null;
+	};
 	flow: { dynamic: string; state: string; crawlable: string; budget: string };
 	exposure: {
 		id: ExposureModeId;
@@ -76,6 +88,7 @@ export interface CedView {
 		incident: { period: string; invocations: Bar; cpu: Bar; transfer: Bar; billed: Bar }[];
 		walks: { walk: string; phase: string; runs: Bar; cpu: Bar; bytes: Bar }[];
 		states: { state: FindingState; name: string; count: number; share: number }[];
+		adoption: AdoptionCase[];
 	};
 	tools: { path: string; describe: string }[];
 }
@@ -220,6 +233,7 @@ export function cedView(sources: CedViewSources): CedView {
 			discipline: doc('cost-efficient-design.md'),
 			safety: doc('cost-safety.md'),
 			inventory: doc('cost-exposure-inventory.md'),
+			adoption: doc('cost-efficient-design-adoption.md'),
 		},
 		flow: {
 			dynamic: m.ced_flow_count_dynamic({ count: Object.keys(DYNAMIC_PUBLIC_ROUTES).length }, { locale }),
@@ -252,6 +266,7 @@ export function cedView(sources: CedViewSources): CedView {
 				bytes: bytes[index],
 			})),
 			states,
+			adoption: evidence.adoption,
 		},
 		tools: [
 			{ path: 'scripts/perf/serve-build-output.ts', describe: copy.page.toolServe },
