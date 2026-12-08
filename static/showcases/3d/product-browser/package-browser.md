@@ -11,7 +11,7 @@ The Velociraptor (v10r) 3D Product Browser — an illustrative heat pump hierarc
 <html lang="en">
 <head><meta charset="utf-8"><title>3D Product Browser — Velociraptor (v10r), interactive in one view</title></head>
 <body>
-<script src="https://www.v10r.dev/showcases/3d/product-browser/package-browser.js" integrity="sha384-oMiybf01lk8Lh+UQ7yxH/iRrAWYr8Z77b1/TxGx5v7RFaW9NZ3yGLYlxRggc0SZs" crossorigin="anonymous" onerror="document.body.textContent=&quot;The Velociraptor package browser script did not load from https://www.v10r.dev/showcases/3d/product-browser/package-browser.js (outside resources not allowed, or the file changed). Use the full package browser document from https://www.v10r.dev/showcases/3d/product-browser/package-browser.md.&quot;"></script>
+<script src="https://www.v10r.dev/showcases/3d/product-browser/package-browser.js" integrity="sha384-TKhCaQp5MSmmGxs+BQJ7JBfj5Uc6Ig80kLkfPY+jPeeZSwPhmfKBntzZtP4+WF53" crossorigin="anonymous" onerror="document.body.textContent=&quot;The Velociraptor package browser script did not load from https://www.v10r.dev/showcases/3d/product-browser/package-browser.js (outside resources not allowed, or the file changed). Use the full package browser document from https://www.v10r.dev/showcases/3d/product-browser/package-browser.md.&quot;"></script>
 </body>
 </html>
 ```
@@ -30,7 +30,7 @@ In a browser: open https://www.v10r.dev/showcases/3d/product-browser/package-bro
 |---|---|
 | https://www.v10r.dev/showcases/3d/product-browser/experience.json | `ec41640a026b5d7c984d1e6d850e9bcedbecae5ae5dba111908014e33785487b` |
 | https://www.v10r.dev/showcases/3d/product-browser/glyphs.glb | `9821529c100615579522eaa127a910adac824adf2764a5615cd1c96455523588` |
-| https://www.v10r.dev/showcases/3d/product-browser/package-browser.js | `f9a693cd094e8be21249dc3399a7791860c2e4f1c0cc7c4f8316834f7b2b8980` |
+| https://www.v10r.dev/showcases/3d/product-browser/package-browser.js | `3e87bbd0dfb9bde04a517add84d076e91e37c212c3d2e427d7636a897278bd3e` |
 
 The same files are in the public repository: https://raw.githubusercontent.com/ApeDevil/v10r/main/static/showcases/3d/product-browser/. `experience.json` lists every glyph's geometry digest (FNV-1a 32 over the primitives); the models are the glyph kernel's own triangles, derived at build time, never by hand.
 
@@ -64,13 +64,13 @@ var D=document,cfg=JSON.parse(D.getElementById('browser-config').textContent),ou
 function note(stage,ok,detail){R.stages[stage]={ok:ok,detail:detail};var line=(ok?'ok    ':'FAIL  ')+stage+': '+detail,i=R.log.findIndex(function(l){return l.slice(6).indexOf(stage+':')===0;});if(i<0)R.log.push(line);else R.log[i]=line;if(out)out.textContent=R.log.join(NL);}
 function event(text){R.events.push(text);if(R.events.length>12)R.events.shift();}
 window.addEventListener('error',function(e){note('error',false,String(e.message));});
-function fail(e){note('load',false,e.message);D.body.setAttribute('data-browser-ready','failed');}
+function fail(e){note('load',false,e.message);D.body.setAttribute('data-browser-ready','failed');if(H&&H.failed)H.failed(e.message);}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return('0'+x.toString(16)).slice(-2);}).join('');}
 function sha(buf){return crypto.subtle?crypto.subtle.digest('SHA-256',buf).then(hex):Promise.resolve('');}
 function fnv(h,b){for(var i=0;i<b.length;i++){h^=b[i];h=Math.imul(h,16777619)>>>0;}return h;}
 function digest(parts){var h=2166136261;parts.forEach(function(p){h=fnv(h,[p.blend?1:0]);h=fnv(h,new Uint8Array(p.positions.buffer,p.positions.byteOffset,p.positions.byteLength));h=fnv(h,p.colors);h=fnv(h,new Uint8Array(new Uint32Array(p.indices).buffer));});return('0000000'+h.toString(16)).slice(-8);}
-function get(src,file){var url=new URL(src.base+file,D.baseURI).href;return fetch(url).then(function(res){if(!res.ok)throw new Error('HTTP '+res.status+' for '+url);return res.arrayBuffer().then(function(buf){return{buf:buf,url:url,src:src,status:res.status,type:res.headers.get('content-type')||'no type'};});},function(e){throw new Error('the request for '+url+' did not complete ('+e.message+'): blocked here (network policy, consent, CORS) or unreachable');});}
-var only=new URLSearchParams(location.search).get('source'),sources=cfg.sources.filter(function(s){return!only||s.id===only;}),tried=[];
+function get(src,file){if(src.embedded){var b=E[file];return b?Promise.resolve({buf:b,url:file+' (embedded)',src:src,status:200,type:'embedded'}):Promise.reject(new Error(file+' is not embedded'));}var url=new URL(src.base+file,D.baseURI).href;return fetch(url).then(function(res){if(!res.ok)throw new Error('HTTP '+res.status+' for '+url);return res.arrayBuffer().then(function(buf){return{buf:buf,url:url,src:src,status:res.status,type:res.headers.get('content-type')||'no type'};});},function(e){throw new Error('the request for '+url+' did not complete ('+e.message+'): blocked here (network policy, consent, CORS) or unreachable');});}
+var E=window.v10rPackage||null,H=window.v10rBrowserHost||null,only=new URLSearchParams(location.search).get('source'),sources=E?[{id:'embedded',name:'the package embedded in this app',embedded:true}]:cfg.sources.filter(function(s){return!only||s.id===only;}),tried=[];
 function described(i,loose){if(i>=sources.length){if(loose)return Promise.resolve(loose);return Promise.reject(new Error('no source answered: '+tried.join('; ')));}
 return get(sources[i],cfg.description).then(function(r){return sha(r.buf).then(function(h){r.sha=h;if(!h||h===cfg.descriptionSha256)return r;tried.push(r.src.name+': experience.json sha256 '+h.slice(0,16)+' != published');return described(i+1,loose||r);});},function(e){tried.push(sources[i].name+': '+e.message);return described(i+1,loose);});}
 function glb(buf){var dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546c67)throw new Error('glyphs.glb is not a GLB');var jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bin=28+jl;
@@ -141,9 +141,10 @@ about.replaceChildren();if(cur===''){about.append(el('p',desc.experience.summary
 cont.href=s.page;D.querySelector('[data-act=up]').disabled=cur==='';D.querySelector('[data-act=back]').disabled=!hist.length;
 note('state',true,'class '+(cur||'(entry)')+' — '+(cur?path(cur):'Product classes')+'; continue at '+s.page);}
 function go(id,how,push){if(id===cur||!(id===''||byId[id]))return;var prev=cur;if(push&&prev!==null){hist.push(prev);if(hist.length>40)hist.shift();}
-cur=id;R.moves++;event(how+': '+(prev||'(entry)')+' -> '+(id||'(entry)'));note('navigate',true,R.moves+' move(s); last: '+R.events[R.events.length-1]);
+cur=id;R.moves++;event(how+': '+(prev||'(entry)')+' -> '+(id||'(entry)'));note('navigate',true,R.moves+' move(s); last: '+R.events[R.events.length-1]);if(H&&H.moved)H.moved(id,how);
 var A=prev===null?null:layoutOf(prev);cv.width=0;fit();anim=A&&!still()?{A:A,B:layoutOf(cur),start:0}:null;check=1;later();}
 function up(){if(cur)go(byId[cur].parent,'up',true);}
+R.open=function(id){if(!desc){cfg.start=id;return;}go(id,'host',true);};
 function back(){if(hist.length)go(hist.pop(),'back',false);}
 function turn(dy,dp){yaw+=dy;pitch=Math.max(-1.45,Math.min(1.45,pitch+dp));R.turns++;later();}
 function scale(f){zoom=Math.max(0.6,Math.min(3,zoom*f));R.zooms++;later();}
@@ -161,7 +162,7 @@ cv.addEventListener('pointerleave',function(){hover='';later();});
 cv.addEventListener('wheel',function(e){e.preventDefault();scale(e.deltaY<0?1.1:1/1.1);},{passive:false});
 cv.addEventListener('keydown',function(e){var k={ArrowLeft:[0.1,0],ArrowRight:[-0.1,0],ArrowUp:[0,0.1],ArrowDown:[0,-0.1]}[e.key];if(k){e.preventDefault();turn(k[0],k[1]);}else if(e.key==='+'||e.key==='=')scale(1.1);else if(e.key==='-')scale(1/1.1);else if(e.key==='0')reset();else if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();up();}});
 D.querySelectorAll('[data-zoom]').forEach(function(b){b.addEventListener('click',function(){scale(+b.getAttribute('data-zoom'));});});
-D.querySelector('[data-act=up]').addEventListener('click',up);D.querySelector('[data-act=back]').addEventListener('click',back);D.querySelector('[data-act=reset]').addEventListener('click',reset);
+cont.addEventListener('click',function(e){if(H&&H.openLink){e.preventDefault();H.openLink(cont.href);}});D.querySelector('[data-act=up]').addEventListener('click',up);D.querySelector('[data-act=back]').addEventListener('click',back);D.querySelector('[data-act=reset]').addEventListener('click',reset);
 D.querySelector('[data-act=copy]').addEventListener('click',function(){var text='v10r 3D Product Browser — '+(cur?path(cur):'Product classes')+' — '+stateOf(cur).page;
 (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject(new Error('no clipboard'))).then(function(){event('state copied');},function(){about.append(el('p',text));event('state shown to copy');});});
 if(window.ResizeObserver)new ResizeObserver(function(){later();}).observe(wrap);else window.addEventListener('resize',later);}
@@ -176,7 +177,7 @@ desc.classes.forEach(function(c){if(!models[c.glyph])bad.push(c.id+' has no mode
 note('parse',true,'glTF 2.0 binary, '+Object.keys(parsed.meshes).length+' glyph models, '+tris+' triangles; '+desc.classes.length+' classes; '+parsed.generator);
 note('identity',!bad.length,bad.length?bad.join('; '):desc.models.nodes.length+' of '+desc.models.nodes.length+' glyph geometry digests = package (kernel)');
 if(bad.length)throw new Error('the models are not the published ones');
-if(!setup())throw new Error('nothing can be drawn here');var q=new URLSearchParams(location.search).get('class'),start=q!==null&&(q===''||byId[q])?q:cfg.start;
+if(!setup())throw new Error('nothing can be drawn here');var q=new URLSearchParams(location.search).get('class'),start=q!==null&&(q===''||byId[q])?q:cfg.start;if(start!==''&&!byId[start])start='';
 interact();go(start,'start',false);D.body.setAttribute('data-browser-ready','3d');});});}).catch(fail);
 })();</script>
 </body>

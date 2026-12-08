@@ -102,8 +102,18 @@ export interface ToolRegistry<Result extends ToolCallResult = ToolCallResult> {
 	 * without `readOnlyHint`) sets them.
 	 */
 	readonly annotations?: Readonly<Record<string, ToolAnnotations>>;
+	/**
+	 * How a host may call every tool of this registry, declared on each tool as
+	 * `_meta.securitySchemes` (OpenAI's per-tool auth declaration; ChatGPT reads it from `_meta`).
+	 * Only an open surface sets it, to `[{ type: 'noauth' }]`: callable without any credential.
+	 * A surface behind a credential leaves it out — never declare `noauth` for one.
+	 */
+	readonly securitySchemes?: readonly SecurityScheme[];
 	dispatch(name: string, args: unknown): Promise<Result> | Result;
 }
+
+/** One per-tool auth scheme (OpenAI Apps/Plugins `securitySchemes`). */
+export type SecurityScheme = { type: 'noauth' } | { type: 'oauth2'; scopes?: readonly string[] };
 
 /** What a server says about itself, in either era. */
 export interface McpServerIdentity {
@@ -192,21 +202,29 @@ export function createToolServer<Result extends ToolCallResult>(
 			return toWire(result, description.meta);
 		};
 		const annotations = registry.annotations?.[tool.name];
+		const security = registry.securitySchemes ? { securitySchemes: registry.securitySchemes } : {};
 		const config = {
 			description: tool.description,
 			inputSchema: advertisedSchema(tool),
 			...(annotations ? { annotations } : {}),
+			...(registry.securitySchemes ? { _meta: security } : {}),
 		};
 		const view = registry.views?.find(
 			(candidate) => candidate.tool === tool.name || candidate.alsoRenders?.includes(tool.name),
 		);
 		const appView = registry.views?.find((candidate) => candidate.appTools?.includes(tool.name));
-		if (view) registerAppTool(server, tool.name, { ...config, _meta: { ui: { resourceUri: view.uri } } }, callback);
+		if (view)
+			registerAppTool(
+				server,
+				tool.name,
+				{ ...config, _meta: { ...security, ui: { resourceUri: view.uri } } },
+				callback,
+			);
 		else if (appView)
 			registerAppTool(
 				server,
 				tool.name,
-				{ ...config, _meta: { ui: { resourceUri: appView.uri, visibility: ['app'] } } },
+				{ ...config, _meta: { ...security, ui: { resourceUri: appView.uri, visibility: ['app'] } } },
 				callback,
 			);
 		else server.registerTool(tool.name, config, callback);

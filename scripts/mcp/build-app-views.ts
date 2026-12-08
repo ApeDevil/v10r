@@ -16,6 +16,12 @@
  * the official `applyDocumentTheme` sets from the host's theme). A name app.css does not define —
  * the host's standard MCP Apps variables — is left to the host.
  *
+ * A View may embed a published repository file as a string: `import text from 'embed-text:<path>'`
+ * (its exact characters) or `import base64 from 'embed-base64:<path>'` (its bytes in base64), the
+ * path relative to the repo root. That is how the Product Browser View carries the experience
+ * package — `experience.json`, `glyphs.glb` and the published `package-browser.js` — so its 3D
+ * stage makes no network request. Embedded files count as inputs of the provenance digest.
+ *
  * Provenance follows `build-stdio-bundle.ts`: the first line records an input digest (every file
  * the build read, repo and node_modules, plus package versions), the Bun version and an output
  * digest; `--check` fails on moved inputs, a hand edit, or — on the recording Bun — any byte of
@@ -128,6 +134,18 @@ async function build(view: ViewSource): Promise<Built> {
 					builder.onLoad({ filter: /.*/ }, (args) => {
 						loaded.add(args.path);
 						return undefined;
+					});
+					builder.onResolve({ filter: /^embed-(text|base64):/ }, (args) => ({
+						path: args.path,
+						namespace: 'embed',
+					}));
+					builder.onLoad({ filter: /.*/, namespace: 'embed' }, (args) => {
+						const [, encoding, path] = /^embed-(text|base64):(.+)$/.exec(args.path) ?? [];
+						const file = resolve(ROOT, path);
+						loaded.add(file);
+						const bytes = readFileSync(file);
+						const value = encoding === 'text' ? bytes.toString('utf8') : bytes.toString('base64');
+						return { contents: `export default ${JSON.stringify(value)};`, loader: 'js' };
 					});
 				},
 			},

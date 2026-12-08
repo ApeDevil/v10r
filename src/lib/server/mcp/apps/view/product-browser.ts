@@ -11,8 +11,19 @@
  * conversation (`ui/update-model-context`). "Ask about this" sends a chat message
  * (`ui/message`); "Open on v10r.dev" hands the same state back to the website (`ui/open-link`).
  *
- * SVG only: the host's sandbox may refuse WebGL, and the SVG backend is the browser's baseline.
+ * **3D first, SVG as the fallback** (C3D-04, issue #62). The View opens in the original 3D: it
+ * runs the published package browser (`package-browser.js`, C3D-02) on the experience package it
+ * carries — `experience.json` and `glyphs.glb`, embedded, checked by SHA-256 and per-glyph digest
+ * as on the website — so the glyphs are the kernel's own triangles, picked by pressing them, and
+ * nothing is fetched. Every 3D move reaches the conversation the same way as an SVG move. Where
+ * the host's sandbox gives no WebGL, or the package fails a check, the View says why and draws the
+ * SVG stage instead; the person can switch between the two. The SVG stage is a 2D picture, never a
+ * 3D result.
  */
+
+import packageModels from 'embed-base64:static/showcases/3d/product-browser/glyphs.glb';
+import packageDescription from 'embed-text:static/showcases/3d/product-browser/experience.json';
+import packageBrowserScript from 'embed-text:static/showcases/3d/product-browser/package-browser.js';
 import {
 	App,
 	applyDocumentTheme,
@@ -31,6 +42,20 @@ import {
 import { type DrawnStage, drawStage, stageFrame, stageMarkup } from '#lib/experiences/product-browser-picture.ts';
 import { NARROW_FROM, type StageWidth, WIDE_FROM } from '#lib/showcases/3d/product-browser/class-stage.ts';
 
+/** What the package browser runtime reads from the page (`package-browser-runtime.ts`). */
+interface PackageBrowserHost {
+	moved(classId: string, how: string): void;
+	failed(reason: string): void;
+	openLink(url: string): void;
+}
+declare global {
+	interface Window {
+		v10rPackage?: Record<string, ArrayBuffer>;
+		v10rBrowserHost?: PackageBrowserHost;
+		v10rBrowserReport?: { open?: (classId: string) => void };
+	}
+}
+
 interface ToolAnswer {
 	content?: { type: string; text?: string }[];
 	structuredContent?: unknown;
@@ -48,7 +73,19 @@ const model: {
 	query: string;
 	notice: string | null;
 	received: boolean;
-} = { state: experience.initialState, origin: SITE_ORIGIN, query: '', notice: null, received: false };
+	/** Which stage is shown: the original 3D, or the SVG picture. */
+	mode: '3d' | 'svg';
+	/** Why 3D cannot run here, once it failed; null while it can. */
+	unavailable: string | null;
+} = {
+	state: experience.initialState,
+	origin: SITE_ORIGIN,
+	query: '',
+	notice: null,
+	received: false,
+	mode: '3d',
+	unavailable: null,
+};
 
 const app = new App({ name: 'v10r-product-browser', version: '1.0.0' }, {}, { autoResize: true });
 
@@ -81,9 +118,73 @@ function stagePixels(): number {
 	return document.getElementById('app')?.clientWidth || window.innerWidth || 640;
 }
 
+// ── The 3D stage: the published package browser on the embedded package ──────────────────────
+
+let runtimeStyle: HTMLStyleElement | null = null;
+const runtimeView = () => document.querySelector<HTMLElement>('main:not(#app)');
+
+function mount3d(): void {
+	const bytes = Uint8Array.from(atob(packageModels), (char) => char.charCodeAt(0));
+	window.v10rPackage = {
+		'experience.json': new TextEncoder().encode(packageDescription).buffer as ArrayBuffer,
+		'glyphs.glb': bytes.buffer as ArrayBuffer,
+	};
+	window.v10rBrowserHost = {
+		moved(classId, how) {
+			model.state = { classId };
+			// A move the host asked for (a tool result) or the start is not news to the conversation.
+			if (how !== 'host' && how !== 'start') shareState();
+		},
+		failed(reason) {
+			model.unavailable = reason;
+			show('svg');
+		},
+		openLink(url) {
+			void app.openLink({ url }).catch(() => {
+				model.notice = `The host did not open the link. The address is ${url}`;
+				render(model.drawn);
+			});
+		},
+	};
+	const before = document.head.children.length;
+	const script = document.createElement('script');
+	script.textContent = packageBrowserScript;
+	document.body.append(script);
+	// The runtime adds its own sheet to the head; switched off while the SVG stage is shown.
+	const added = [...document.head.children].slice(before).filter((node) => node instanceof HTMLStyleElement);
+	runtimeStyle = (added[0] as HTMLStyleElement | undefined) ?? null;
+	window.v10rBrowserReport?.open?.(model.state.classId);
+}
+
+/** Show the 3D stage or the SVG picture, at the current class. */
+function show(mode: '3d' | 'svg', notice: string | null = null): void {
+	model.mode = mode;
+	const view = runtimeView();
+	if (view) view.hidden = mode !== '3d';
+	if (runtimeStyle) runtimeStyle.disabled = mode !== '3d';
+	if (mode === '3d') {
+		model.notice = notice;
+		window.v10rBrowserReport?.open?.(model.state.classId);
+		render(undefined);
+		return;
+	}
+	model.drawn = undefined;
+	go(model.state, false);
+	model.notice = notice;
+	render(model.drawn);
+}
+
 let animation = 0;
 /** Move to `state`, animating as the website does, and tell the conversation. */
 function go(state: ProductBrowserState, report = true): void {
+	if (model.mode === '3d') {
+		model.state = state;
+		model.notice = null;
+		window.v10rBrowserReport?.open?.(state.classId);
+		render(undefined);
+		if (report) shareState();
+		return;
+	}
 	const pixels = stagePixels();
 	const next = drawStage(state, stageWidthOf(pixels), pixels);
 	const from = model.drawn;
@@ -170,9 +271,33 @@ function depictionBadge(entry: ProductClassSummary): Child {
 		: el('span', { class: 'badge', 'data-depiction': entry.depiction }, entry.depiction);
 }
 
+/** In 3D the runtime draws the stage, the trail and the controls; the View adds the host's actions. */
+function render3dBar(root: HTMLElement): void {
+	const snapshot = experience.snapshot(model.state);
+	root.replaceChildren(
+		el(
+			'div',
+			{ class: 'browser' },
+			el(
+				'header',
+				{ class: 'bar' },
+				el('h1', {}, 'v10r.dev 3D Product Browser'),
+				el('span', { class: 'spacer' }),
+				button('Ask about this', { class: 'action' }, () => askAbout(snapshot)),
+				button('Show as 2D picture', { class: 'action', 'data-mode': 'svg' }, () => show('svg')),
+			),
+			model.notice ? el('p', { class: 'notice', role: 'status' }, model.notice) : null,
+		),
+	);
+}
+
 function render(frame: DrawnStage | undefined): void {
 	const root = document.getElementById('app');
 	if (!root) return;
+	if (model.mode === '3d') {
+		render3dBar(root);
+		return;
+	}
 	const snapshot = experience.snapshot(model.state);
 	const atRest = frame === model.drawn;
 
@@ -264,10 +389,20 @@ function render(frame: DrawnStage | undefined): void {
 				current ? depictionBadge(current) : null,
 				el('span', { class: 'spacer' }),
 				snapshot.up ? button('Up', { class: 'action' }, () => act('up')) : null,
+				model.unavailable === null
+					? button('Show in 3D', { class: 'action', 'data-mode': '3d' }, () => show('3d'))
+					: null,
 			),
 			stage,
 			current?.note ? el('p', { class: 'note' }, current.note) : null,
 			model.notice ? el('p', { class: 'notice', role: 'status' }, model.notice) : null,
+			model.unavailable !== null
+				? el(
+						'p',
+						{ class: 'notice', role: 'status' },
+						`The 3D view cannot run here (${model.unavailable}). This is the 2D picture.`,
+					)
+				: null,
 			search,
 			matchesList,
 			el(
@@ -329,17 +464,28 @@ let resizeTimer = 0;
 window.addEventListener('resize', () => {
 	clearTimeout(resizeTimer);
 	resizeTimer = window.setTimeout(() => {
+		if (model.mode === '3d') return;
 		const pixels = stagePixels();
 		model.drawn = drawStage(model.state, stageWidthOf(pixels), pixels);
 		render(model.drawn);
 	}, 120);
 });
 
-go(experience.initialState, false);
-app
-	.connect(new PostMessageTransport(window.parent, window.parent))
-	.then(() => applyContext(app.getHostContext()))
-	.catch(() => {
-		model.notice = 'This view runs inside an MCP Apps host; none answered. Showing the entry.';
-		render(model.drawn);
-	});
+render(undefined);
+mount3d();
+/**
+ * Greet the host once the document has loaded, one task later. A host may attach its bridge in
+ * its own `load` handler for the frame; the 3D package makes this document's script long enough
+ * that an earlier `ui/initialize` would reach the host before that and be lost.
+ */
+function connect(): void {
+	app
+		.connect(new PostMessageTransport(window.parent, window.parent))
+		.then(() => applyContext(app.getHostContext()))
+		.catch(() => {
+			model.notice = 'This view runs inside an MCP Apps host; none answered.';
+			render(model.drawn);
+		});
+}
+if (document.readyState === 'complete') setTimeout(connect, 0);
+else window.addEventListener('load', () => setTimeout(connect, 0), { once: true });

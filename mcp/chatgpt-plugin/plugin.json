@@ -1,0 +1,88 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "v10r-experiences",
+	"version": "1.0.0",
+	"description": "Open the v10r.dev 3D Product Browser in the conversation: an illustrative heat-pump product hierarchy as original 3D glyph models you select, unfold, turn and zoom. Read-only, no sign-in.",
+	"author": { "name": "Velociraptor (v10r)", "url": "https://www.v10r.dev" },
+	"homepage": "https://www.v10r.dev/showcases/experiences",
+	"repository": "https://github.com/ApeDevil/v10r",
+	"license": "MIT",
+	"keywords": [
+		"3d",
+		"product browser",
+		"heat pump",
+		"product hierarchy",
+		"glyph",
+		"interactive",
+		"velociraptor",
+		"v10r"
+	],
+	"extensions": {
+		"com.openai": {
+			"interface": {
+				"displayName": "v10r.dev Experiences",
+				"shortDescription": "3D heat-pump product browser",
+				"longDescription": "Opens the v10r.dev 3D Product Browser inside the conversation. It shows an illustrative heat-pump product hierarchy (19 classes, from Heat Pump down to Indoor Unit) as original 3D glyph models from the v10r glyph kernel: select a model to unfold it into its kinds, step back up the trail, turn and zoom the view. The view tells ChatGPT which class you are looking at, so you can ask about it, and links back to the same class on v10r.dev. The models and the hierarchy travel inside the app and are checked against their published digests; nothing is fetched while you browse. Read-only and anonymous: no account, nothing is stored. The hierarchy is illustrative and incomplete on purpose; it is not an industry classification.",
+				"developerName": "Velociraptor (v10r)",
+				"category": "Education",
+				"capabilities": ["Interactive"],
+				"websiteURL": "https://www.v10r.dev/showcases/experiences",
+				"supportURL": "https://www.v10r.dev/feedback",
+				"privacyPolicyURL": "https://www.v10r.dev/privacy",
+				"defaultPrompt": ["Check out the v10r.dev 3D Product Browser and open it here."],
+				"composerIcon": "./assets/icon.png",
+				"composerIconDark": "./assets/icon-dark.png",
+				"logo": "./assets/logo.png",
+				"logoDark": "./assets/logo-dark.png"
+			},
+			"onboardingSkill": "./skills/get-started/SKILL.md",
+			"review": {
+				"test_cases": {
+					"positive": [
+						{
+							"description": "Open the browser by its name from a fresh chat",
+							"prompt": "Check out the v10r.dev 3D Product Browser and open it here.",
+							"tools_triggered": ["open_product_browser"],
+							"expected_behavior": "Calls open_product_browser with no arguments. The 3D Product Browser view appears in the conversation showing the Heat Pump glyph as a 3D model with the label Heat Pump; selecting it unfolds it into its kinds."
+						},
+						{
+							"description": "Open a named class directly",
+							"prompt": "Open the v10r.dev 3D Product Browser at the split air-to-water heat pump.",
+							"tools_triggered": ["find_product_class", "open_product_browser"],
+							"expected_behavior": "Finds the class heat-pump/air-to-water/split and opens the view there: the trail reads Product classes › Heat Pump › Air-to-Water › Split and its three kinds are shown as models: Indoor Unit & Outdoor Unit, Indoor Unit and Outdoor Unit."
+						},
+						{
+							"description": "Answer about a class with the view open",
+							"prompt": "In the v10r.dev product browser, which kinds of air-to-water heat pump are there?",
+							"tools_triggered": ["open_product_browser"],
+							"expected_behavior": "Opens heat-pump/air-to-water and names its four kinds as the tool result lists them (Outdoor Monobloc, Split, Indoor Monobloc, Indoor Installation), without inventing kinds."
+						},
+						{
+							"description": "Search the hierarchy by name",
+							"prompt": "Find the brine heat pumps in the v10r.dev 3D Product Browser.",
+							"tools_triggered": ["find_product_class"],
+							"expected_behavior": "Returns the brine-to-water class with its classId and offers to open it in the product browser."
+						},
+						{
+							"description": "Continue from a shared website address",
+							"prompt": "Continue in the product browser from https://www.v10r.dev/showcases/3d/product-browser/heat-pump/air-to-water/split",
+							"tools_triggered": ["open_product_browser"],
+							"expected_behavior": "Calls open_product_browser with that address and opens the view at Split, the same class as the website page."
+						}
+					],
+					"negative": [
+						{ "description": "Unrelated question", "prompt": "What is the weather in Berlin tomorrow?" },
+						{
+							"description": "Purchase request the app cannot serve",
+							"prompt": "Buy me a heat pump for my house and arrange installation."
+						},
+						{ "description": "Another company's product catalogue", "prompt": "Open the IKEA kitchen planner in 3D." }
+					]
+				}
+			},
+			"publication": {
+				"release_notes": "First release: the v10r.dev 3D Product Browser as an interactive app with original 3D glyph models, read-only and without sign-in."
+			}
+		}
+	}
+}

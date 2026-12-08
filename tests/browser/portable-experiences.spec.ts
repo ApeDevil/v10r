@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type Browser, chromium, expect, type Page, test } from '@playwright/test';
+import { type Browser, chromium, expect, type Frame, type Page, test } from '@playwright/test';
 
 /**
  * The portable experience (docs/blueprint/experiences/portable-experiences.md): one state, the same
@@ -128,7 +128,17 @@ test('the page states its state for readers that do not run it', async ({ page, 
 	expect(picture.headers()['content-type']).toContain('image/svg+xml');
 });
 
-test('the MCP App draws the website state, navigates, and reports to the host', async ({ page }, testInfo) => {
+type BrowserReport = {
+	stages: Record<string, { ok: boolean; detail: string }>;
+	events: string[];
+	readbacks: number;
+	aim: (key: string) => { x: number; y: number } | null;
+};
+/** The package browser's report, as the runtime leaves it on the View's window. */
+type WithReport = { v10rBrowserReport: BrowserReport };
+
+/** The official-packages test host with the experiences MCP's product browser open at `classId`. */
+async function openProductBrowserApp(page: Page, classId: string) {
 	const out = mkdtempSync(join(tmpdir(), 'mcp-apps-host-'));
 	execFileSync('bun', [
 		'build',
@@ -146,19 +156,111 @@ test('the MCP App draws the website state, navigates, and reports to the host', 
 	await page.goto('/api/experiences/product-browser/state');
 	await page.setContent('<!doctype html><html><body style="margin:0"></body></html>');
 	await page.addScriptTag({ content: host, type: 'module' });
-	await page.evaluate(() =>
-		window.openInMcpAppsHost({
-			endpoint: `${location.origin}/api/mcp/experiences`,
-			tool: 'open_product_browser',
-			arguments: { classId: 'heat-pump/air-to-water' },
-		}),
+	await page.evaluate(
+		(classId) =>
+			window.openInMcpAppsHost({
+				endpoint: `${location.origin}/api/mcp/experiences`,
+				tool: 'open_product_browser',
+				arguments: { classId },
+			}),
+		classId,
 	);
 	const log = await page.evaluate(() => window.mcpAppsHost);
 	expect(log.error).toBeUndefined();
 	expect(log.ready).toBe(true);
 	expect(log.resourceMimeType).toBe('text/html;profile=mcp-app');
+	const handle = await page.locator('iframe[title="MCP App"]').elementHandle();
+	const frame = await handle?.contentFrame();
+	if (!frame) throw new Error('no View frame');
+	return { view: page.frameLocator('iframe[title="MCP App"]'), frame };
+}
 
-	const view = page.frameLocator('iframe[title="MCP App"]');
+const browserReport = (frame: Frame) =>
+	frame.evaluate(
+		() => JSON.parse(JSON.stringify((window as unknown as WithReport).v10rBrowserReport)) as Omit<BrowserReport, 'aim'>,
+	);
+const classShown = async (frame: Frame) => (await browserReport(frame)).stages.state?.detail ?? '';
+
+/** Press the glyph of `key` on its own triangles, as a person would. */
+async function pressGlyph(page: Page, frame: Frame, key: string) {
+	await expect
+		.poll(() => frame.evaluate((k) => (window as unknown as WithReport).v10rBrowserReport.aim(k) !== null, key))
+		.toBe(true);
+	const aim = await frame.evaluate((k) => (window as unknown as WithReport).v10rBrowserReport.aim(k), key);
+	const box = await frame.locator('#stage').boundingBox();
+	if (!aim || !box) throw new Error(`no glyph to press for ${key}`);
+	await page.mouse.click(box.x + aim.x, box.y + aim.y);
+	await expect.poll(() => classShown(frame)).toContain(`class ${key} `);
+}
+
+test('the MCP App opens in original 3D from its embedded package, navigates by the models, and reports to the host', async ({
+	page,
+}, testInfo) => {
+	const { view, frame } = await openProductBrowserApp(page, 'heat-pump/air-to-water');
+	await expect(frame.locator('body')).toHaveAttribute('data-browser-ready', '3d', { timeout: 60_000 });
+	const seen = await browserReport(frame);
+	for (const stage of ['retrieve', 'integrity', 'parse', 'identity', 'render', 'state'])
+		expect(seen.stages[stage]?.ok, `${stage}: ${seen.stages[stage]?.detail}`).toBe(true);
+	// The package travelled inside the View: nothing was fetched.
+	expect(seen.stages.retrieve.detail).toContain('(embedded)');
+	expect(seen.stages.integrity.detail).toContain('= published');
+	expect(seen.stages.identity.detail).toBe('16 of 16 glyph geometry digests = package (kernel)');
+	// The tool result's class, not the entry.
+	await expect.poll(() => classShown(frame)).toContain('class heat-pump/air-to-water ');
+	await testInfo.attach('mcp-app-3d-air-to-water', { body: await page.screenshot(), contentType: 'image/png' });
+
+	// Split → Indoor Unit by pressing the models; each move reaches the conversation.
+	await pressGlyph(page, frame, 'heat-pump/air-to-water/split');
+	await expect
+		.poll(() => page.evaluate(() => JSON.stringify(window.mcpAppsHost.modelContext.at(-1) ?? null)))
+		.toContain('heat-pump/air-to-water/split');
+	await pressGlyph(page, frame, 'heat-pump/air-to-water/split/indoor-unit');
+	await expect
+		.poll(() => page.evaluate(() => JSON.stringify(window.mcpAppsHost.modelContext.at(-1) ?? null)))
+		.toContain('heat-pump/air-to-water/split/indoor-unit');
+	await testInfo.attach('mcp-app-3d-indoor-unit', { body: await page.screenshot(), contentType: 'image/png' });
+
+	// Up, back, turn and zoom.
+	await view.locator('[data-act=up]').click();
+	await expect.poll(() => classShown(frame)).toContain('class heat-pump/air-to-water/split ');
+	await view.locator('[data-act=back]').click();
+	await expect.poll(() => classShown(frame)).toContain('class heat-pump/air-to-water/split/indoor-unit ');
+	const box = await frame.locator('#stage').boundingBox();
+	if (!box) throw new Error('no canvas');
+	const y = box.y + Math.min(box.height / 2, 200);
+	await page.mouse.move(box.x + box.width / 2, y);
+	await page.mouse.down();
+	await page.mouse.move(box.x + box.width / 2 + 120, y + 20, { steps: 6 });
+	await page.mouse.up();
+	await view.locator('[data-zoom="1.25"]').click();
+	await expect.poll(async () => (await browserReport(frame)).stages.interact?.ok).toBe(true);
+
+	// The continuation link leaves through the host, at the same class.
+	await view.locator('#continue').click();
+	await expect
+		.poll(() => page.evaluate(() => window.mcpAppsHost.links.at(-1)))
+		.toMatch(/\/product-browser\/heat-pump\/air-to-water\/split\/indoor-unit$/);
+	await view.getByRole('button', { name: 'Ask about this' }).click();
+	await expect.poll(() => page.evaluate(() => window.mcpAppsHost.messages.length)).toBe(1);
+	// Bounded: one readback per settled state, never per frame.
+	expect((await browserReport(frame)).readbacks).toBeLessThanOrEqual(8);
+
+	// The 2D picture is a switch away, at the same class, and back.
+	await view.getByRole('button', { name: 'Show as 2D picture' }).click();
+	await expect(view.locator('.stage[data-moving="false"]')).toHaveAttribute(
+		'data-class',
+		'heat-pump/air-to-water/split/indoor-unit',
+	);
+	await expect(frame.locator('#stage')).toBeHidden();
+	await view.getByRole('button', { name: 'Show in 3D' }).click();
+	await expect(frame.locator('#stage')).toBeVisible();
+});
+
+test('the MCP App SVG stage draws the website state, navigates, and reports to the host', async ({
+	page,
+}, testInfo) => {
+	const { view } = await openProductBrowserApp(page, 'heat-pump/air-to-water');
+	await view.getByRole('button', { name: 'Show as 2D picture' }).click();
 	await expect(view.locator('.stage')).toHaveAttribute('data-class', 'heat-pump/air-to-water');
 	await expect(view.getByRole('button', { name: 'Split' })).toBeVisible();
 	await testInfo.attach('mcp-app-air-to-water', { body: await page.screenshot(), contentType: 'image/png' });
@@ -185,4 +287,25 @@ test('the MCP App draws the website state, navigates, and reports to the host', 
 		.toMatch(/\/product-browser\/heat-pump\/brine-to-water$/);
 	await view.getByRole('button', { name: 'Ask about this' }).click();
 	await expect.poll(() => page.evaluate(() => window.mcpAppsHost.messages.length)).toBe(1);
+});
+
+test.describe('MCP App without WebGL', () => {
+	// Its own browser: WebGL off is a launch flag.
+	let browser: Browser;
+	let page: Page;
+	test.beforeEach(async ({ baseURL }) => {
+		browser = await chromium.launch({ args: ['--disable-3d-apis'], executablePath: CHROMIUM });
+		page = await browser.newPage({ baseURL, viewport: { width: 1280, height: 900 } });
+	});
+	test.afterEach(async () => {
+		await browser.close();
+	});
+
+	test('falls back to the SVG stage and says why, at the same class', async () => {
+		const { view, frame } = await openProductBrowserApp(page, 'heat-pump/air-to-water');
+		await expect(frame.locator('body')).toHaveAttribute('data-browser-ready', 'failed', { timeout: 60_000 });
+		await expect(view.locator('.stage')).toHaveAttribute('data-class', 'heat-pump/air-to-water');
+		await expect(view.getByRole('status')).toContainText('The 3D view cannot run here');
+		await expect(view.getByRole('button', { name: 'Show in 3D' })).toHaveCount(0);
+	});
 });
