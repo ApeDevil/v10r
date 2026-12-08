@@ -74,6 +74,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Stale-while-revalidate](stale-while-revalidate.md) (conditional)
 
+**Referenced by**
+
+- [Bounded work coalescing](bounded-work-coalescing.md)
+
 
 ---
 

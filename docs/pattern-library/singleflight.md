@@ -80,6 +80,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Stale-while-revalidate](/docs/pattern-library/stale-while-revalidate) (conditional)
 
+**Referenced by**
+
+- [Bounded work coalescing](/docs/pattern-library/bounded-work-coalescing)
+
 
 ---
 

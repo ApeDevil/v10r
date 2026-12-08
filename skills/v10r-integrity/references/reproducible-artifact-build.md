@@ -56,6 +56,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - Choose the proof by asking whether the gate can run the generator; only fall back to a manifest when it cannot, because a manifest proves "files match what was hashed", not "a rebuild would match".
 - Write the manifest last, after every output is in place, so an interrupted build cannot leave a manifest describing outputs that never landed.
 - Say the limits in the check's own header, as kernel-manifest.test.ts does — the next reader will otherwise assume it proves semantics.
+- A build's identity comes from its inputs (commit, lockfile, pinned toolchain), never from the clock: here the version stamp fell back to Date.now() unless the commit was pinned. Test it with a no-change rebuild and count the output files that changed; few changed files is not proof of bit-for-bit reproducibility or of smaller uploads.
 
 ## Relationships
 
@@ -63,6 +64,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Pattern Index](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/pattern-index.md)
 - [Agent Skills generated from the pattern registry](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-skills.md)
+
+**Referenced by**
+
+- [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 
 
 ---

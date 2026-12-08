@@ -415,6 +415,49 @@ the case where the first attempt may have succeeded unseen.
 **Implementation.** `src/lib/server/resilience/`, tests alongside each module. Measured at
 [`/showcases/velocity/runtime`](/showcases/velocity/runtime).
 
+## Bounded work coalescing
+
+**Problem.** Some work costs a worker, seconds of CPU or a large memory peak per run: a render,
+an export, an audition. Two things go wrong at once. Identical requests arrive together (a
+double click, a preview and a download, two tabs) and each starts its own run. Unrelated
+requests arrive together and, run without a limit, take the machine with them.
+
+[Singleflight](./data.md#singleflight--stampede-protection) solves the first and deliberately
+not the second: distinct keys run freely, and a caller with nothing to serve computes rather than
+waits. A [bulkhead](#bulkhead) solves the second and not the first: two identical requests take
+two slots. For expensive runs both are needed, and they must be one decision:
+
+| The request… | Then |
+|---|---|
+| matches a run in flight: the same output-changing inputs and the same owner scope | It joins that run. No new allocation, no slot |
+| is distinct, and a slot of the declared budget is free | It starts a run in that slot |
+| is distinct, and the budget is spent | It is refused before anything is allocated. There is no queue |
+
+Lookup, admission and registration happen in one step, so equal work cannot start twice and
+distinct work cannot pass the budget between a check and a claim. In one process that step is
+one synchronous turn; across processes it is a lock around a shared claim that carries an
+expiry, so a crashed holder's claim can be reclaimed.
+
+**Identity is the whole design.** The key names every input that changes the output (source
+revision, parameters, toolchain: a [derivation key](../integrity/derivation.md#derivation-key))
+and the scope whose result it is (owner, tenant, authorization). A key that leaves one out hands a
+caller someone else's answer. A key that leaves the scope out leaks results across owners.
+
+**Failure and cancellation.** Every participant receives the run's own result or rejection;
+nothing is kept after it settles, so the next request after a failure starts fresh. A
+participant that leaves does not cancel the others; when the last one leaves, the work is
+signalled to stop. The slot is released when the work settles, not when its participants leave,
+so abandoned work cannot be overtaken by more work than the budget allows.
+
+It is not [durable step execution](../integrity/execution.md#durable-step-execution): a join ends with its participants.
+Work that must survive the request, or retry after a crash, belongs in a job.
+
+**Evidence.** An adopting audio renderer joined concurrent render and audition requests on one
+identity and capped distinct ones at two workers: three workers became one for the same request,
+and the master stayed sample-identical (a local measurement in that project). Here the rule is
+held by `src/lib/server/resilience/work-coalescing.ts` and its test, a deterministic fixture: no
+production path in this repository runs expensive work per request yet.
+
 ## Deadline propagation
 
 **Problem.** Nested operations each consume their own full timeout window, so total latency

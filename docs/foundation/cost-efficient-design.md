@@ -116,6 +116,42 @@ is no contract framework; the existing ones are:
 A new kind of contract is added the same way: a declaration next to the code, and a gate. If no
 gate can be written, it is documentation and belongs in a doc.
 
+## Accounting a resource area
+
+A contract bounds one claim. Accounting answers the question before it: which resources does this
+project hold at all, and who answers for each? Every meaningful resource area (a function's runs, a
+worker pool, a cache directory, a build output, a bucket, a model budget) is declared with:
+
+| Field | Question |
+|---|---|
+| Identity | Which area, named once (one name, one concept) |
+| Unit | What it is counted in: runs, CPU seconds, peak bytes, stored bytes, draws, workers, runner minutes |
+| Owner or scope | Who it belongs to, and whose data is in it |
+| Trigger | What makes it grow: a request, a build, a change, time |
+| Evidence source | Where a reading comes from, and what kind it is |
+| Coverage | What the reading covers; what it leaves out |
+| Bound or admission | The declared limit, and where it is counted (process or shared) |
+| Lifecycle and removal | When it is reclaimed, and who may delete it |
+
+Four rules keep the account honest:
+
+- **Unknown is not zero.** A resource nobody measured is reported as unknown. A total over the
+  lines that are known says so: partial coverage is a lower bound, never the figure.
+- **Units are not summed.** CPU seconds, bytes, draws, workers and runner minutes stay on their own
+  lines. Money is derived last, from a dated price list, and only for resources that have a price.
+- **A configured allowance is not consumption.** A limit in the code is a declared figure, not a
+  measurement, and neither is a provider's billing cap. Each figure carries its kind: configured,
+  documented, measured, estimated, partial or unknown
+  ([evidence-status-dimensions](../pattern-library/evidence-status-dimensions.md)).
+- **Accounting reports; it does not delete.** Derived storage is declared with its owner and its
+  removal authority and reclaimed by an explicit [retention](../pattern-library/data-retention.md)
+  policy, never as a side effect of being counted.
+
+A small project needs a short list and one gate that fails when an area appears without its
+declaration; a provider's ledger is for reconciling a bill, not a replacement for the list. The
+record is [`resource-consumption-contract`](../pattern-library/resource-consumption-contract.md);
+`src/lib/ced/workload-cost.ts` keeps units apart and an unpriced line `null`, and its test holds it.
+
 ## Measuring it
 
 The deployment the build writes is the thing measured, not the source.
@@ -196,6 +232,43 @@ to a delivery by where it runs and to an example by the records both name, or is
 compared. Agents get the same comparison from the MCP tool `explore_architecture` with
 `include_cost`, for the decisions of their own workload profile.
 
+## Beyond hosting: every stage of the lifecycle
+
+The model and the seven questions are not about web hosting. They apply wherever work is done
+again and again: on a developer's machine, in a test run, in a build, in a deployment, in a
+function, in a visitor's browser, in a local worker, in storage. What changes per stage is the
+resource, and whether it has a per-use price at all:
+
+| Stage | Resources, in their own units | Per-use price | The equivalence to show before a saving counts |
+|---|---|---|---|
+| Development | Wall-clock and CPU of the loop, human waiting | Usually none | Same feedback: the same errors reported |
+| Build, test, CI | CPU seconds, runner minutes, peak memory, cache bytes | Runner minutes where billed | Same tests discovered and passed, named coverage requirements kept |
+| Deployment | Files and bytes uploaded, function package size | Sometimes, by transfer | Same routing, headers, fallbacks and error pages |
+| Runtime | Invocations, CPU, memory time, transfer, statements | Yes, on per-use hosts | Same response per request |
+| Client presentation | Bytes downloaded, frames drawn, main-thread CPU | None to us; the visitor's battery | Same picture (pixel comparison), same accessibility |
+| Local processing | Workers, CPU seconds, peak memory | None | Same output (bytes, samples, pixels) |
+| Storage | Stored bytes, objects, derived copies | Yes past a quota | Same canonical data; derived copies reproducible |
+
+Resource quantities come first. Wall-clock time, CPU time, peak memory, bytes, draws, worker count,
+runner minutes and human effort are different quantities: none is converted into another, and none
+is turned into money where nobody bills it. Where no price exists, the saving is stated in its own
+unit and the comparison is "less of this, same outcome". Without the equivalence column the
+saving is not evidence: a faster test run that discovers fewer tests, or a smaller package that
+breaks a fallback route, did not save anything.
+
+The records that carry the stages beyond hosting: an input-derived build identity and a no-change
+rebuild test ([`reproducible-artifact-build`](../pattern-library/reproducible-artifact-build.md),
+[`derivation-key`](../pattern-library/derivation-key.md)); delivery representations derived from
+canonical originals ([`asset-delivery-pipeline`](../pattern-library/asset-delivery-pipeline.md));
+drawing on demand and settling ([`adaptive-spatial-rendering`](../pattern-library/adaptive-spatial-rendering.md));
+equal expensive work joined and distinct work admitted within a budget
+([`bounded-work-coalescing`](../pattern-library/bounded-work-coalescing.md)); storage with an
+owner and a reclamation policy ([`data-retention`](../pattern-library/data-retention.md)).
+A deployment's built output partitioned by execution target (what each runtime package must carry,
+with negative checks on the rest) has adopting evidence but no implementation here yet: it is
+recorded in the [adoption guide](./cost-efficient-design-adoption.md#evidence-from-adopting-projects),
+not as a record.
+
 ## The patterns
 
 The nine research families (elimination, reuse, placement, demand management, containment,
@@ -210,8 +283,9 @@ one; new records were added only where a concept had no home and running code ex
 | `bounded-address-space` | pattern | Crawlable addresses and the redirect before any work |
 | `resource-consumption-contract` | pattern | A cost claim as a declaration with a gate |
 | `bounded-observability` | pattern | Repeated failures logged once per interval; dashboard records batched |
+| `bounded-work-coalescing` | pattern | Equal expensive work joined, distinct work admitted within a budget or refused; added from adopting evidence (December 2026) |
 
-Existing records cover the rest: request coalescing (`singleflight`), cache-aside and stale values
+Existing records cover the rest: request coalescing for cache rebuilds (`singleflight`), cache-aside and stale values
 (`hierarchical-cache`, `stale-while-revalidate`), retry, concurrency and deadline budgets
 (`resilience-policy`, `deadline-propagation`), rate limits and AI budgets (`rate-limiting`,
 `ai-token-budget`), round trips (`query-budget`), size ratchets (`performance-budget-ratchet`),

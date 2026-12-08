@@ -160,6 +160,7 @@ export function costDiscipline(): CostDiscipline {
 
 export const COST_SAFETY_SOURCE = 'docs/stack/ops/cost-safety.md';
 export const COST_INVENTORY_SOURCE = 'docs/foundation/cost-exposure-inventory.md';
+export const COST_ADOPTION_SOURCE = 'docs/foundation/cost-efficient-design-adoption.md';
 
 /** One walk of the local crawl measurement: a full-site walk of the built deployment, before or after a change. */
 export interface MeasuredWalk {
@@ -193,11 +194,26 @@ export interface InventoryFinding {
 	state: FindingState;
 }
 
+/**
+ * One case reported back by a project that adopted the discipline, as the adoption guide records it:
+ * anonymized unless the project is public (then `href` links its source), with how far the evidence
+ * reaches. Words, not figures: a private project's figures stay with it.
+ */
+export interface AdoptionCase {
+	case: string;
+	/** The public source, when there is one. */
+	href: string | null;
+	lesson: string;
+	measured: string;
+	scope: string;
+}
+
 /** What has been measured, observed and found, each from the document that records it. */
 export interface CostEvidence {
 	measured: MeasuredWalk[];
 	incident: IncidentPeriod[];
 	findings: InventoryFinding[];
+	adoption: AdoptionCase[];
 }
 
 /** "5,688" → 5688, "1.79 M" → 1790000, "$15.53" → 15.53, "199.5 s" → 199.5; NaN when it is not a figure. */
@@ -252,17 +268,34 @@ export function readFindings(markdown: string): InventoryFinding[] {
 	);
 }
 
+/** The adopting projects' cases; a case's link is kept only when it is a public https address. */
+export function readAdoptionCases(markdown: string): AdoptionCase[] {
+	const rows = markdownTable(section(markdown, 'Evidence from adopting projects'), '| Case |').map(
+		([name = '', lesson = '', measured = '', scope = '']) => ({
+			case: plain(name.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')),
+			href: name.match(/\]\((https:\/\/[^)\s]+)\)/)?.[1] ?? null,
+			lesson: plain(lesson),
+			measured: plain(measured),
+			scope: plain(scope),
+		}),
+	);
+	if (rows.length === 0 || rows.some((row) => !row.case || !row.lesson || !row.measured || !row.scope))
+		throw new Error(`${COST_ADOPTION_SOURCE}: the adopting projects' cases no longer read`);
+	return rows;
+}
+
 function markdownOf(source: string): string {
 	const markdown = getRawMarkdown(source);
 	if (markdown === null) throw new Error(`${source} is not in the docs bundle`);
 	return markdown;
 }
 
-/** The evidence as the three documents record it now. */
+/** The evidence as the four documents record it now. */
 export function costEvidence(): CostEvidence {
 	return {
 		measured: readMeasuredWalks(markdownOf(COST_DISCIPLINE_SOURCE)),
 		incident: readIncident(markdownOf(COST_SAFETY_SOURCE)),
 		findings: readFindings(markdownOf(COST_INVENTORY_SOURCE)),
+		adoption: readAdoptionCases(markdownOf(COST_ADOPTION_SOURCE)),
 	};
 }

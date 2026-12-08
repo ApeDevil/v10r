@@ -1,8 +1,8 @@
 <script lang="ts">
 /**
- * Evidence: the incident as billed, the local crawl before and after, and the audit's findings by
- * state, each labelled with its kind and its source, and what is not known. Every figure is read from
- * the document that records it, at build time.
+ * Evidence: the incident as billed, the local crawl before and after, the audit's findings by
+ * state and what adopting projects reported back, each labelled with its kind and its source, and
+ * what is not known. Every figure is read from the document that records it, at build time.
  */
 import type { CedView } from './view.ts';
 
@@ -78,6 +78,33 @@ const evidence = $derived(view.evidence);
 	<ul class="stack-key">
 		{#each evidence.states as state (state.state)}<li><span class="pip" data-state={state.state}>{state.count}</span> {state.name}</li>{/each}
 	</ul>
+</section>
+
+<section aria-labelledby="adoption-heading" class="evidence">
+	<h3 id="adoption-heading">{words.adoption}</h3>
+	<p><span class="tag" data-kind="adoption">{words.kindAdoption}</span> <span class="muted">{words.adoptionBody}{#if view.hrefs.adoption} {words.source}: <a href={view.hrefs.adoption}><code>docs/foundation/cost-efficient-design-adoption.md</code></a>{/if}</span></p>
+	<div class="scroll">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">{words.case}</th>
+					<th scope="col">{words.lesson}</th>
+					<th scope="col">{words.measured}</th>
+					<th scope="col">{words.scope}</th>
+				</tr>
+			</thead>
+			<tbody lang="en">
+				{#each evidence.adoption as row, index (index)}
+					<tr>
+						<th scope="row">{#if row.href}<a href={row.href} rel="noopener">{row.case}</a>{:else}{row.case}{/if}</th>
+						<td>{row.lesson}</td>
+						<td>{row.measured}</td>
+						<td>{row.scope}</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
 </section>
 
 <section aria-labelledby="unknown-heading" class="evidence">

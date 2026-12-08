@@ -1,10 +1,10 @@
 ---
 name: v10r-foundations
-description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 55 patterns, 18 with full emulation cards."
+description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 55 patterns, 19 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "ff27328c9306c990"
+  registry-digest: "4b49e12b8d8bfb78"
   generated: "true"
 ---
 
@@ -70,7 +70,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Bounded address space](references/bounded-address-space.md)** (**demonstrated**) — The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route lists the…
   - Use on any public page whose address carries state (filters, selections, planner conditions, pagination), before it is linked.
   - Avoid when: The route is never linked and never read by crawlers — but a shared link is enough to make it linked
-- Resource-consumption contract (`resource-consumption-contract`, **implemented**) — A claim about what an operation costs ("this page runs no function", "this route renders at most…
+- **[Resource-consumption contract](references/resource-consumption-contract.md)** (**demonstrated**) — A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed…
+  - Use when a cost property matters enough that its silent loss would be a bill or a full disk: invocations per page, renders per minute…
+  - Avoid when: No test can hold the declaration true — then it is documentation, and belongs in a doc
 - Bounded observability (`bounded-observability`, **demonstrated**) — What the application logs and records for operators grows with time, not with traffic: a failure…
 
 ### App Shell & Navigation

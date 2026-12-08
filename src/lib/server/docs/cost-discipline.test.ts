@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+	COST_ADOPTION_SOURCE,
 	COST_DISCIPLINE_SOURCE,
 	COST_INVENTORY_SOURCE,
 	COST_SAFETY_SOURCE,
+	readAdoptionCases,
 	readCostDiscipline,
 	readFindings,
 	readIncident,
@@ -74,6 +76,15 @@ describe('the cost evidence', () => {
 		expect(findings[0]).toMatchObject({ number: 1, severity: 'critical', state: 'fixed' });
 		expect(findings.map((finding) => finding.number)).toEqual(findings.map((_, index) => index + 1));
 		expect(new Set(findings.map((finding) => finding.state))).toEqual(new Set(['fixed', 'accepted', 'open']));
+	});
+
+	it('reads the adopting projects as cases, linking only a public source', () => {
+		const cases = readAdoptionCases(read(COST_ADOPTION_SOURCE));
+		expect(cases.length).toBeGreaterThanOrEqual(5);
+		expect(cases.every((entry) => entry.scope.length > 0 && !/\]\(/.test(entry.case))).toBe(true);
+		const linked = cases.filter((entry) => entry.href !== null);
+		expect(linked.every((entry) => entry.href?.startsWith('https://github.com/'))).toBe(true);
+		expect(linked.length).toBeLessThan(cases.length);
 	});
 
 	it('refuses a table of figures that no longer reads', () => {

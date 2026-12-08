@@ -1762,6 +1762,114 @@
 				"type": "references"
 			},
 			"why": "The reference exhibit is a prerendered file: its words, every chapter's still picture and the first frame are in the response, and scrolling sends no request. Scroll-Driven Spatial Transformation (#61, 2026-12-08): new record."
+		},
+		{
+			"from": "bounded-work-coalescing",
+			"to": "singleflight",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Joins equal work too, but leaves distinct keys unbounded and lets a loser compute: right for cache rebuilds, not for expensive runs. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "bounded-work-coalescing",
+			"to": "resilience-policy",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its bulkhead caps concurrency but runs identical requests twice; this decides joining and admission in one step and refuses instead of queuing. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "bounded-work-coalescing",
+			"to": "derivation-key",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The work identity is a derivation key: every input that changes the output, so a join is always a correct answer. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "bounded-work-coalescing",
+			"to": "durable-step-execution",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Work that must survive the request or a crash belongs there; a join here ends with its participants. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "data-retention",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Removal of what an accounted area holds is a retention policy with an owner, not a side effect of accounting. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "evidence-status-dimensions",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Measured, estimated, partial and unknown are separate dimensions of a reading, never one score. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "resource-consumption-contract",
+			"to": "ai-cost-monitoring",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A metered resource whose provider reports usage; the account here keeps the estimate when usage is unknown. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "bounded-work-coalescing",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reuse and containment for expensive local work: equal requests join one run, distinct ones stay within a budget. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "reproducible-artifact-build",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Build and deployment: an input-derived identity lets an unchanged build change nothing. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "adaptive-spatial-rendering",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Client presentation: draw on demand, settle, and stop drawing when nothing changes. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "asset-delivery-pipeline",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Transfer: optimized delivery representations derived from canonical originals. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "data-retention",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Storage: what grows with use has an owner and a reclamation policy. CED-12 (#70, 2026-12-08): pattern evolution from applied evidence."
 		}
 	]
 }
