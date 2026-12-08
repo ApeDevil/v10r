@@ -159,6 +159,7 @@ const I18N_AREAS = [
 	'errors',
 	'feedback',
 	'footer',
+	'garden',
 	'home',
 	'nav',
 	'notif',
