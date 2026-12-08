@@ -70,6 +70,9 @@ test('selecting a record lights its relationships, and Anatomy opens it and lead
 test('the relationship types drawn are a choice of their own', async ({ page }) => {
 	await page.goto(`${ATLAS}?perspective=strata`);
 	const all = await lines(page).count();
+	// The filters are folded under Refine until a reader asks for them.
+	await expect(page.getByRole('navigation', { name: 'Filters' })).toBeHidden();
+	await page.getByText('Refine', { exact: true }).click();
 	await page
 		.getByRole('navigation', { name: 'Filters' })
 		.getByRole('link', { name: 'references', exact: true })
@@ -77,6 +80,33 @@ test('the relationship types drawn are a choice of their own', async ({ page }) 
 	await expect(page).toHaveURL(/rel=/);
 	await expect(page.locator('svg.stage path.relationship.references')).toHaveCount(0);
 	expect(await lines(page).count()).toBeLessThan(all);
+});
+
+test('a first look starts at the landmarks, and the reader sets the pace', async ({ page }) => {
+	await page.goto(`${ATLAS}?perspective=strata`);
+	const landmarks = page.locator('svg.stage a.record.landmark');
+	await expect(landmarks).toHaveCount(3);
+	await expect(page.locator('svg.stage a.record.sharp')).toHaveCount(3);
+	expect(await page.locator('svg.stage a.record.previewed').count()).toBeGreaterThan(3);
+	const pace = page.getByRole('group', { name: 'How much to show' });
+	// A click before hydration changes nothing: choose until the control answers.
+	const choose = (name: string) =>
+		expect(async () => {
+			await pace.getByRole('button', { name }).click();
+			await expect(pace.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true', { timeout: 500 });
+		}).toPass();
+	await choose('Neighbourhood');
+	expect(await page.locator('svg.stage a.record.sharp').count()).toBeGreaterThan(3);
+	await choose('Everything');
+	await expect(page.locator('svg.stage')).not.toHaveClass(/tiered/);
+	// The pace is kept per device: a returning reader continues where they left off.
+	await page.reload();
+	await expect(pace.getByRole('button', { name: 'Everything' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(page.locator('svg.stage')).not.toHaveClass(/tiered/);
+	// A selection is a focus of its own: it and its neighbours sharp, the next ring previewed.
+	await page.goto(`${ATLAS}?perspective=strata&id=rate-limiting`);
+	await expect(page.locator('svg.stage a.record.selected')).toHaveClass(/sharp/);
+	await expect(pace).toHaveCount(0);
 });
 
 test('Anatomy without a record offers every record, and the chosen perspective is remembered', async ({ page }) => {

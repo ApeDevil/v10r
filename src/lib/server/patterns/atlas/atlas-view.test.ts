@@ -4,7 +4,7 @@ import { graphOf } from '#patterns/pattern-graph.ts';
 import { RELATIONSHIP_TYPES } from '#patterns/schema.ts';
 import { REGISTRY } from '../registry';
 import { anatomyPage } from './anatomy-view';
-import { atlasView } from './atlas-view';
+import { atlasLandmarks, atlasView } from './atlas-view';
 
 const view = (query = '', options = {}) => atlasView(new URLSearchParams(query), options);
 const graph = graphOf(REGISTRY);
@@ -142,5 +142,23 @@ describe('Anatomy: one record opened', () => {
 		expect(ground.flatMap((layer) => layer.records.map((step) => step.id)).sort()).toEqual(
 			opened?.reading.focus.prerequisites.map((step) => step.id).sort(),
 		);
+	});
+});
+
+describe('the Atlas landmarks: where a first look starts', () => {
+	it('are three connected records from three different groups, the best connected first', () => {
+		const { landmarks, atlas } = view();
+		expect(landmarks).toHaveLength(3);
+		const records = landmarks.map((id) => atlas.records.find((record) => record.id === id));
+		expect(records.every((record) => record && !record.freeStanding)).toBe(true);
+		expect(new Set(records.map((record) => record?.group)).size).toBe(3);
+		const degree = (id: string) =>
+			atlas.relationships.filter((relationship) => relationship.from === id || relationship.to === id).length;
+		expect(degree(landmarks[0])).toBe(Math.max(...atlas.records.map((record) => degree(record.id))));
+	});
+
+	it('are derived, so they are the same for every perspective and every narrowing', () => {
+		expect(view('perspective=wheel&q=agent').landmarks).toEqual(view().landmarks);
+		expect(atlasLandmarks(view().atlas, 2)).toEqual(view().landmarks.slice(0, 2));
 	});
 });

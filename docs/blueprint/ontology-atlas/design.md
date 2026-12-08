@@ -124,7 +124,17 @@ The stage sends a relationship's type, ends, level and provenance to the browser
 rationale on the server until a record is opened: the drawing never shows it, and it was the
 largest part of the page's data.
 
+## 5a. A first look, then the reader's pace
+
+A first look does not show everything at the same weight. It starts from three derived landmarks
+drawn sharp, with their neighbours previewed and the rest faint, and the reader goes deeper (landmarks,
+neighbourhood, everything) when ready. A selection centres the same focus tiers on the chosen record.
+The research, the rules and the code: [progressive-introduction.md](./progressive-introduction.md).
+
 ## 6. What is remembered
+
+The reader's pace is kept per device in `localStorage` (`atlas-pace`), never in the URL
+([progressive-introduction.md](./progressive-introduction.md)).
 
 A reader's choice of stage perspective is kept in the `atlas-perspective` cookie, set by the server
 when a URL names one. It is per device, like the sidebar width, because a drawing suits a screen;
