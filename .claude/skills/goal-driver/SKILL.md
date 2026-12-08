@@ -88,7 +88,8 @@ Report: <link to the report comment>
 Open items: <none, or a short list>
 ```
 
-5. Promote waiting pieces. Look at the open issues labeled `queued`. For each one whose `Depends on:` issues are now all closed, remove `queued` and add `go`. Do this only for issues that are `queued`; never apply `go` to any other issue.
+5. If Open items lists something only the human can do, notify them (see Human attention).
+6. Promote waiting pieces. Look at the open issues labeled `queued`. For each one whose `Depends on:` issues are now all closed, remove `queued` and add `go`. Do this only for issues that are `queued`; never apply `go` to any other issue.
 
 ## 5. Blocked
 
@@ -105,7 +106,8 @@ Evidence: <pull request, commit or failing check>
 ```
 
 4. Post a handoff note (see Handoff note).
-5. Stop watching the pull request, and stop working. Wait for `resume`.
+5. Notify the human (see Human attention).
+6. Stop watching the pull request, and stop working. Wait for `resume`.
 
 While an issue is `blocked`, reviews and comments from Codex or anyone else are advisory. Do not resume because one arrived. Pieces that depend on a blocked issue stay `queued`.
 
@@ -117,7 +119,8 @@ Use this when the change touches a protected path, when the work would exceed th
 2. Remove `in-progress`. Add `needs-human`.
 3. Comment: `Claude: Needs human. <the decision required, in one or two lines>`
 4. Post a handoff note (see Handoff note).
-5. Stop. Continue only after the human authorizes the change or resumes the goal (section 7), applies `resume`, or answers on the issue.
+5. Notify the human (see Human attention).
+6. Stop. Continue only after the human authorizes the change or resumes the goal (section 7), applies `resume`, or answers on the issue.
 
 ## 7. Authorization and resume by the human
 
@@ -153,6 +156,20 @@ Next: <the exact next step for whoever continues>
 Write it for a reader who has only the issue and the branch. Keep each line short; put nothing in it that the issue or the pull request already says. Push everything the note refers to before you post it.
 
 If you learned a pitfall that will matter to later goals in this repository, also save it to project memory. Project memory is for lasting lessons, never for the state of one goal.
+
+## Human attention
+
+ChatGPT is notified by pull request comments, not by issue activity. When the goal has a pull request, post one comment on it in these two cases:
+
+- After a stop as Blocked or Needs human, once the labels, the stop comment and the handoff note are on the issue.
+- After the completion comment, when Open items lists something only the human can do, such as `Deploy pending` or an acceptance check.
+
+```
+Claude: Human attention required. See issue #<number>.
+Needed: <the decision, blocker or manual action, in one line>
+```
+
+One comment per stop or completion. Do not copy the handoff into it; the issue stays the source of truth. Post none for progress, commits, passing checks or your own implementation decisions. Never open a pull request just to post one. A goal without a pull request gets no such comment.
 
 ## Rules that never bend
 
