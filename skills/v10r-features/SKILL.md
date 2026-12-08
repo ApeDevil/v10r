@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 36 patterns, 9 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 37 patterns, 10 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "1dcf5968c7b09147"
+  registry-digest: "ff27328c9306c990"
   generated: "true"
 ---
 
@@ -83,6 +83,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Adaptive spatial rendering](references/adaptive-spatial-rendering.md)** (**demonstrated**) — One canonical spatial model (small solids as plain data) and one state are drawn by derived render backends: SVG complete in the server…
   - Use when a small spatial picture stands for a state the reader moves through (a class, a step, a configuration), must be readable without…
   - Avoid when: The subject needs free meshes, curved surfaces, textures or real lighting: that is a scene with assets, not a picture of a few solids
+- **[Scroll-driven spatial transformation](references/scroll-driven-spatial-transformation.md)** (**demonstrated**) — The reader's scroll position, read as one rounded progress along a path of poses, continuously and reversibly drives the transformation…
+  - Use when a text or explanation moves through a few distinct spatial states (a process, an assembly, a narrative) and the reader should see…
+  - Avoid when: The reader must steer the picture other than by reading (pick, branch, orbit): that is an interactive view whose state is not a reading…
 
 ### Content & Blog
 

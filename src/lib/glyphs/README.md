@@ -16,7 +16,7 @@ The why, the invariants and the measurements: `docs/blueprint/3d/product-browser
 | `svg-backend.ts` | Faces → SVG path data, back to front, and the one statement of a path's fill |
 | `glyph-vertices.ts` | Faces → one position and RGBA buffer for a WebGL backend: solid triangles, then see-through ones back to front |
 | `glyph-transition.ts` | Blend of two poses, and the frame between two stage layouts (unfold, collapse, travel), as pure functions of `t` |
-| `glyph-narrative.ts` | Narrative progress read from a reading place, and the pose at any progress along a path of chapters and interludes (a spatial narrative) |
+| `glyph-narrative.ts` | Narrative progress read from a reading place, and the pose at any progress along a path of chapters and interludes (a spatial narrative; the pattern Scroll-Driven Spatial Transformation) |
 | `glyph-validation.ts` | Findings as data: references, cycles, bounds, intersections, budgets |
 | `glyph-budget.ts` | The level and transfer budgets |
 

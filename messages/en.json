@@ -4739,7 +4739,7 @@
 	"ced_ev_scale": "Bars compare rows within one column.",
 	"ced_lab_static_note": "The default scenario, computed in the build by the same engine. With script, the lab below lets you change it.",
 	"showcase_3d_narrative_title": "From Intention to Architecture",
-	"showcase_3d_narrative_lede": "One model, seven chapters. As you scroll, the same pieces move: an intention becomes an architecture, and the architecture a system at work. It is a picture of what Velociraptor is for, drawn by the Adaptive Spatial Rendering pattern. It is a metaphor, not a required method, and nothing in it has been verified.",
+	"showcase_3d_narrative_lede": "One model, seven chapters. As you scroll, the same pieces move: an intention becomes an architecture, and the architecture a system at work. It is a picture of what Velociraptor is for, drawn with the pattern Scroll-Driven Spatial Transformation, built on Adaptive Spatial Rendering. It is a metaphor, not a required method, and nothing in it has been verified.",
 	"showcase_3d_narrative_skip": "Skip the exhibit",
 	"showcase_3d_narrative_chapters": "Chapters",
 	"showcase_3d_narrative_stage": "Chapter {number} of {count}, {title}: {picture}",

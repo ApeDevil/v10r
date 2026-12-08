@@ -1,6 +1,7 @@
 /**
- * "From Intention to Architecture": the spatial narrative that opens the Adaptive Spatial
- * Rendering blueprint (`docs/blueprint/3d/adaptive-spatial-rendering.md`). It tells what
+ * "From Intention to Architecture": the reference exhibit of Scroll-Driven Spatial Transformation
+ * (`docs/blueprint/3d/scroll-driven-spatial-transformation.md`), which specializes Adaptive
+ * Spatial Rendering (`docs/blueprint/3d/adaptive-spatial-rendering.md`). It tells what
  * Velociraptor is for, in one picture that changes chapter by chapter: an intention unfolds into
  * the concepts it names, patterns are chosen for them, composed through explicit interfaces,
  * bounded, checked, and stand as an architecture that carries a flow.

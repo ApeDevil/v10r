@@ -39,8 +39,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "baa43bc1b9b01fd48dd60fc0a434e213",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "e6c7e3acbf25bae2ef45a967c226a293",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#one-canonical-model": "b62b8140ee8c83a8",
@@ -50,7 +50,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/kernel-narrative",
@@ -70,10 +70,6 @@
 			"failures": [],
 			"covers": [
 				{
-					"invariant": "narrative-progress-is-state",
-					"partial": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
-				},
-				{
 					"invariant": "pure-shared-transitions",
 					"partial": "between two chapters with no interlude the narrative pose equals blendPoses of the two"
 				}
@@ -89,18 +85,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "95ba4908c95b7c77a4736c902548f2ae",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "cb48cf1236a422ba3bfea75b07c47a0a",
 			"packages": {},
 			"invariantDigests": {
-				"adaptive-spatial-rendering#narrative-progress-is-state": "6da37bb2b52773f9",
 				"adaptive-spatial-rendering#pure-shared-transitions": "eecd87fd94e8b0bc"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/kernel-paint-order",
@@ -135,8 +130,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "eeaaa3cd9bd34361063b7071659363a1",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "e07e43ff05af7aff90e1e2db93ba7d32",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#exact-order-at-rest": "25f6276d7240250e"
@@ -145,7 +140,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/kernel-transitions",
@@ -180,8 +175,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "b1f6f20f71dbb24c61d5518546304840",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "4b0fcb5d57e98d2cfc908e6bc01a459e",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#pure-shared-transitions": "eecd87fd94e8b0bc"
@@ -190,7 +185,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/kernel-vertices",
@@ -225,8 +220,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "e61750bc2658413b6da3cdb1348107b0",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "ae23992b3282c3e41cea55b1cfaf386b",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#same-picture-both-backends": "ae2aadeb8a6e13af"
@@ -235,7 +230,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/parcel-route-family",
@@ -278,8 +273,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "6f6ee6fe36b6cca032357898a29f252b",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "d858a4e6bd9147e24b5a86408ff9ecca",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#one-canonical-model": "b62b8140ee8c83a8",
@@ -290,7 +285,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
@@ -334,8 +329,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-07T12:32:43.723Z",
-			"contentIdentity": "55eb3aa22646d29b249da406d7152c0a",
+			"executedAt": "2026-12-08T08:07:38.558Z",
+			"contentIdentity": "8b8208c7bae7ac9b7ec501f1e66b30b4",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#capability-probed": "3b5d47ba72929550",
@@ -346,7 +341,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "33f00c35-4b61-4d8d-a5c8-c1f2df8e4552"
+			"run": "3289cb98-0257-4321-aa38-67fe5dcc55c4"
 		},
 		{
 			"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
@@ -355,7 +350,7 @@
 			"lane": "playwright",
 			"result": "passed",
 			"counts": {
-				"passed": 13,
+				"passed": 14,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -380,10 +375,6 @@
 				{
 					"invariant": "no-idle-rendering",
 					"partial": "the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
-				},
-				{
-					"invariant": "narrative-progress-is-state",
-					"partial": "forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
 				}
 			],
 			"declaredEnvironments": [
@@ -398,21 +389,20 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-07T12:32:43.723Z",
-			"contentIdentity": "05d8ff5af88f9b9d6a1aafb39a448884",
+			"executedAt": "2026-12-08T08:07:38.558Z",
+			"contentIdentity": "356ba8f5b62f3297583d58729fb3e5ad",
 			"packages": {},
 			"invariantDigests": {
 				"adaptive-spatial-rendering#svg-baseline-first": "69c7d78826485496",
 				"adaptive-spatial-rendering#capability-probed": "3b5d47ba72929550",
 				"adaptive-spatial-rendering#fallback-keeps-state": "b5b0daae29e00a63",
-				"adaptive-spatial-rendering#no-idle-rendering": "f5336107863a7946",
-				"adaptive-spatial-rendering#narrative-progress-is-state": "6da37bb2b52773f9"
+				"adaptive-spatial-rendering#no-idle-rendering": "f5336107863a7946"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "33f00c35-4b61-4d8d-a5c8-c1f2df8e4552"
+			"run": "3289cb98-0257-4321-aa38-67fe5dcc55c4"
 		},
 		{
 			"evidence": "ag-ui-endpoint/browser-interop-lab",
@@ -9697,8 +9687,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-06T21:57:27.351Z",
-			"contentIdentity": "b7a0445e444a13e782b61bed00a50b30",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "e6fd5c77998e89aebf1789d65bc5ad1d",
 			"packages": {},
 			"invariantDigests": {
 				"mcp-app-provider#text-answer-complete": "366326a9585db2bc"
@@ -9707,7 +9697,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a3b0110f-337b-4541-b6cd-b230f6544821"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "mcp-app-provider/explorer-registry-wiring",
@@ -11108,8 +11098,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T16:07:13.797Z",
-			"contentIdentity": "4b0ad0cdd7cf59945cca51e3bd855cd8",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "1f49a14cf33f6434dae5b22493b06c9f",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -11118,7 +11108,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eba11bd3-f4fe-4bae-a03a-6b6ce79df672"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -11148,15 +11138,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T16:07:13.797Z",
-			"contentIdentity": "2f1f6da575013efb58b20b6af48a6bab",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "d8be018ac2b75bdaf584866cd24cf2ca",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eba11bd3-f4fe-4bae-a03a-6b6ce79df672"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -11186,15 +11176,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T16:07:13.797Z",
-			"contentIdentity": "edec7ae032d6f386e5cf24e4ae1d905a",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "a44c778265b6ccef60d677fcc451dc8d",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eba11bd3-f4fe-4bae-a03a-6b6ce79df672"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -11229,8 +11219,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T16:07:13.797Z",
-			"contentIdentity": "f83848c2a3200eba6e197ee692335ae2",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "67a4eee86be05abf39d05b1a31c8f09b",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -11239,7 +11229,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "eba11bd3-f4fe-4bae-a03a-6b6ce79df672"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -11730,8 +11720,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "4d0bda83741723cc6f128a531c9c5377",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "b5d0a44cc9babe221357be52b76e58a5",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#row-docs-code-proof": "9aa11a39eecdc6f1"
@@ -11740,7 +11730,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "pattern-index/explorer-browser",
@@ -11818,8 +11808,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T12:35:22.611Z",
-			"contentIdentity": "373638b919f73d0c372534add3f68cf8",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "e759f079536cd1765d2b8c1b3504d595",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#registry-generates-index": "489d4ce9afd0ead1",
@@ -11829,7 +11819,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0972fb32-d0cf-4da0-99c3-7b6ff64b2b06"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
@@ -11838,7 +11828,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 727,
+				"passed": 731,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -11864,8 +11854,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T13:14:10.658Z",
-			"contentIdentity": "073eb4c16d022f6bf5a4f08372ccd03e",
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "33b0a453f74963d546e2b9e52cb6f902",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#surfaces-agree": "df2e367674cea5d8"
@@ -11874,7 +11864,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "09e034cb-ce5b-4c80-ac43-9582b1e78313"
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
 		},
 		{
 			"evidence": "performance-budget-ratchet/budgets-unit",
@@ -14072,6 +14062,162 @@
 			"run": "fb82bfa1-ddb7-4e23-b14d-74b7eee7c15a"
 		},
 		{
+			"evidence": "scroll-driven-spatial-transformation/intention-to-architecture-family",
+			"record": "scroll-driven-spatial-transformation",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 7,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "stable-geometric-identities",
+					"partial": "the seed's stones and keystone are in every chapter of From Intention to Architecture; ids that persist across every station are not asserted for every feature"
+				},
+				{
+					"invariant": "paint-order-along-path",
+					"partial": "a full paint order at every 1/400 of this family's progress, moves and interludes included; for this family only"
+				},
+				{
+					"invariant": "bounded-scroll-work",
+					"partial": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "5ce27f4a28b4dde472a22169b5eae7a8",
+			"packages": {},
+			"invariantDigests": {
+				"scroll-driven-spatial-transformation#stable-geometric-identities": "a308249f7719fec6",
+				"scroll-driven-spatial-transformation#paint-order-along-path": "8a9f640e909b789a",
+				"scroll-driven-spatial-transformation#bounded-scroll-work": "b4ff00a80859d122"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
+		},
+		{
+			"evidence": "scroll-driven-spatial-transformation/kernel-narrative",
+			"record": "scroll-driven-spatial-transformation",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 9,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "narrative-progress-is-state",
+					"partial": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-08T08:09:49.107Z",
+			"contentIdentity": "94d7df6c9cf8542924ff9663bce02967",
+			"packages": {},
+			"invariantDigests": {
+				"scroll-driven-spatial-transformation#narrative-progress-is-state": "6da37bb2b52773f9"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9aede835-1145-4606-8998-763d91a9a9b5"
+		},
+		{
+			"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
+			"record": "scroll-driven-spatial-transformation",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 14,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "narrative-progress-is-state",
+					"partial": "forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
+				},
+				{
+					"invariant": "narrative-without-motion",
+					"partial": "without scripts every chapter and its still picture are in the document, reduced motion shows chapter poses only, and still pictures replace the moving one and can be left again; in Chromium only"
+				},
+				{
+					"invariant": "bounded-scroll-work",
+					"partial": "with still pictures nothing listens to the scroll or draws, and the canvas draws only while the progress changes; on SwiftShader, not a phone"
+				}
+			],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-08T08:07:38.558Z",
+			"contentIdentity": "35362f0a5990a013153d2ca2a37aedf0",
+			"packages": {},
+			"invariantDigests": {
+				"scroll-driven-spatial-transformation#narrative-progress-is-state": "6da37bb2b52773f9",
+				"scroll-driven-spatial-transformation#narrative-without-motion": "5b9929f3ed19f4d5",
+				"scroll-driven-spatial-transformation#bounded-scroll-work": "b4ff00a80859d122"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "3289cb98-0257-4321-aa38-67fe5dcc55c4"
+		},
+		{
 			"evidence": "service-worker-caching/sw-policy-predicates",
 			"record": "service-worker-caching",
 			"kind": "unit-test",
@@ -14374,7 +14520,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-07T13:59:21.966Z",
+			"executedAt": "2026-12-08T08:16:25.145Z",
 			"contentIdentity": "f7ebf3f5da35ea5330a3e3fe13ce4362",
 			"packages": {},
 			"invariantDigests": {
@@ -14384,7 +14530,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "8256affb-9614-489b-af59-eb3e00e91f26"
+			"run": "7a60e390-d41d-4664-bffa-439974cd0dd3"
 		},
 		{
 			"evidence": "source-of-truth-gate/provider-projection-and-reachability",

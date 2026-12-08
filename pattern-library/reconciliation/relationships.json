@@ -1744,6 +1744,24 @@
 				"type": "references"
 			},
 			"why": "Where readers should link to a state, the address carries it and every picture is derived from the address; the product browser does this, the parcel route keeps its step in the page. Adaptive Spatial Rendering (#48, 2026-12-06): new record."
+		},
+		{
+			"from": "scroll-driven-spatial-transformation",
+			"to": "adaptive-spatial-rendering",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The reader's place in the text is the state that Adaptive Spatial Rendering draws: one canonical model, SVG first, WebGL by probe, the shared transition between poses and the SVG fallback all hold unchanged; this record adds how a scroll position becomes that state and what holds along a whole path of poses. Scroll-Driven Spatial Transformation (#61, 2026-12-08): new record."
+		},
+		{
+			"from": "scroll-driven-spatial-transformation",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The reference exhibit is a prerendered file: its words, every chapter's still picture and the first frame are in the response, and scrolling sends no request. Scroll-Driven Spatial Transformation (#61, 2026-12-08): new record."
 		}
 	]
 }

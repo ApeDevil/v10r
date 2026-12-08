@@ -4739,7 +4739,7 @@
 	"ced_ev_scale": "Balken vergleichen Zeilen innerhalb einer Spalte.",
 	"ced_lab_static_note": "Das Standardszenario, im Build von derselben Engine berechnet. Mit Skript lässt es sich im Labor unten ändern.",
 	"showcase_3d_narrative_title": "Von der Absicht zur Architektur",
-	"showcase_3d_narrative_lede": "Ein Modell, sieben Kapitel. Beim Scrollen bewegen sich dieselben Teile: Aus einer Absicht wird eine Architektur und aus der Architektur ein arbeitendes System. Das Bild zeigt, wofür Velociraptor da ist, gezeichnet mit dem Muster Adaptive Spatial Rendering. Es ist eine Metapher, keine vorgeschriebene Methode, und nichts darin ist geprüft.",
+	"showcase_3d_narrative_lede": "Ein Modell, sieben Kapitel. Beim Scrollen bewegen sich dieselben Teile: Aus einer Absicht wird eine Architektur und aus der Architektur ein arbeitendes System. Das Bild zeigt, wofür Velociraptor da ist, gezeichnet mit dem Muster Scroll-Driven Spatial Transformation, das auf Adaptive Spatial Rendering aufbaut. Es ist eine Metapher, keine vorgeschriebene Methode, und nichts darin ist geprüft.",
 	"showcase_3d_narrative_skip": "Exponat überspringen",
 	"showcase_3d_narrative_chapters": "Kapitel",
 	"showcase_3d_narrative_stage": "Kapitel {number} von {count}, {title}: {picture}",
