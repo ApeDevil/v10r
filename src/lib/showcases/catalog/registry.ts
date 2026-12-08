@@ -332,7 +332,12 @@ export const showcases: ShowcaseCard[] = [
 			{
 				label: m.showcase_3d_narrative_title,
 				href: '/showcases/3d/intention-to-architecture',
-				docs: [{ href: '/docs/blueprint/3d/adaptive-spatial-rendering', label: 'Adaptive Spatial Rendering' }],
+				docs: [
+					{
+						href: '/docs/blueprint/3d/scroll-driven-spatial-transformation',
+						label: 'Scroll-Driven Spatial Transformation',
+					},
+				],
 			},
 		],
 	},

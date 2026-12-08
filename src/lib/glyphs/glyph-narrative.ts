@@ -1,6 +1,7 @@
 /**
  * A spatial narrative: one picture that changes as the reader moves through chapters, with
- * **narrative progress** as the state. Progress is a number from 0 to `chapters − 1`: a whole
+ * **narrative progress** as the state. The core of the pattern Scroll-Driven Spatial
+ * Transformation (`docs/blueprint/3d/scroll-driven-spatial-transformation.md`). Progress is a number from 0 to `chapters − 1`: a whole
  * number is a chapter at rest, anything between is a frame of the move from one chapter's pose
  * to the next. Where the number comes from (the scroll position, a chapter link, a key) is the
  * page's business; what it shows is a pure function of it here.

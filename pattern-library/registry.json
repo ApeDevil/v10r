@@ -11793,14 +11793,11 @@
 				"shared transitions",
 				"context-loss fallback",
 				"bounded rendering",
-				"derived static presentations",
-				"scroll-driven spatial narrative"
+				"derived static presentations"
 			],
 			"keywords": [
 				"adaptive spatial rendering",
 				"progressive enhancement",
-				"scroll-driven narrative",
-				"narrative progress",
 				"svg and webgl",
 				"isometric",
 				"paint order",
@@ -11836,7 +11833,7 @@
 			"docs": [
 				{
 					"path": "docs/blueprint/3d/adaptive-spatial-rendering.md",
-					"note": "The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, the scroll-driven spatial narrative, fallback, invariants, trade-offs, limitations, demonstrated vs possible, adoption"
+					"note": "The pattern: reusable kernel vs product-specific parts, pipeline, backend choice, transitions, fallback, invariants, trade-offs, limitations, demonstrated vs possible, the exhibits, adoption; its scroll-driven specialization is scroll-driven-spatial-transformation"
 				},
 				{
 					"path": "docs/blueprint/3d/product-browser.md",
@@ -11858,16 +11855,6 @@
 					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/parcel-route-glyphs.ts",
 					"kind": "file",
 					"note": "The second exhibit: a process, not a product hierarchy, drawn by the unchanged kernel"
-				},
-				{
-					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts",
-					"kind": "file",
-					"note": "The third exhibit: From Intention to Architecture, seven chapters and their interludes as one path of poses, read by scroll"
-				},
-				{
-					"path": "src/routes/[[locale=locale]]/(public)/showcases/3d/intention-to-architecture/",
-					"kind": "dir",
-					"note": "The third exhibit's showcase page: prerendered, its words and picture box resolved in the build for one locale"
 				}
 			],
 			"invariants": [
@@ -11902,10 +11889,6 @@
 				{
 					"key": "no-idle-rendering",
 					"text": "Nothing is drawn while nothing changes, and repeated navigation does not grow GPU buffers."
-				},
-				{
-					"key": "narrative-progress-is-state",
-					"text": "In a spatial narrative the reading place is the only state: each frame is a pure function of narrative progress, so forward, back and a jump to the same place draw the same frame, and a chapter at rest is exactly its still picture."
 				}
 			],
 			"evidence": [
@@ -12052,17 +12035,13 @@
 					"covers": [],
 					"environments": ["browser"],
 					"verifiedBy": "spatial-narrative-browser",
-					"note": "The third exhibit: the scroll-driven narrative From Intention to Architecture"
+					"note": "The third exhibit: From Intention to Architecture, the reference exhibit of its specialization scroll-driven-spatial-transformation"
 				},
 				{
 					"id": "kernel-narrative",
 					"kind": "unit-test",
 					"path": "src/lib/glyphs/glyph-narrative.test.ts",
 					"covers": [
-						{
-							"invariant": "narrative-progress-is-state",
-							"partial": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
-						},
 						{
 							"invariant": "pure-shared-transitions",
 							"partial": "between two chapters with no interlude the narrative pose equals blendPoses of the two"
@@ -12113,16 +12092,12 @@
 						{
 							"invariant": "no-idle-rendering",
 							"partial": "the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
-						},
-						{
-							"invariant": "narrative-progress-is-state",
-							"partial": "forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
 						}
 					],
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, its blueprint loads none of it."
+							"claim": "In Chromium the narrative draws the SVG first, loads WebGL only after the probe and keeps the moment across a lost context; its own promises are on scroll-driven-spatial-transformation."
 						}
 					],
 					"environments": ["browser"]
@@ -12132,10 +12107,222 @@
 				"Copy the kernel, not the product browser: the definitions, taxonomy and pages are an example. Replace the tone list (written for heat pumps) with your own roles and tokens.",
 				"Keep feature and solid ids stable across every state you want to move between; shared ids are what make a transition show what changed instead of cross-fading.",
 				"Make the family's validation a test (references, bounds, intersections, budgets, full paint order at rest), and measure unordered pairs during transitions instead of hiding them.",
-				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it.",
-				"For a scroll-driven narrative, keep narrative progress the only state and derive every frame from it; sample the whole path for paint order and add interludes where a direct move would push solids through each other."
+				"Device performance needs a real device: SwiftShader proves the code runs, not how fast a phone draws it."
 			],
 			"risk": "low — frontend only, public and read-only; three.js stays lazy"
+		},
+		{
+			"id": "scroll-driven-spatial-transformation",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "3d",
+			"title": "Scroll-driven spatial transformation",
+			"summary": "The reader's scroll position, read as one rounded progress along a path of poses, continuously and reversibly drives the transformation, assembly, disassembly and look of a spatial composition: each frame is a pure function of that progress, solids keep their identities across the path so the movement shows what changes, and the words with one still picture per chapter carry the whole of it without the moving picture.",
+			"when_to_use": "Use when a text or explanation moves through a few distinct spatial states (a process, an assembly, a narrative) and the reader should see each state grow out of the last at their own pace, forwards and backwards, on a page that still reads without scripts or a GPU.",
+			"avoid_when": [
+				"The reader must steer the picture other than by reading (pick, branch, orbit): that is an interactive view whose state is not a reading place",
+				"There is one picture or two unrelated ones: a still picture per section is cheaper and says the same",
+				"The movement itself is the content to be timed (a demonstration that must run at a fixed speed): time-driven motion fits, scroll would let the reader stop it anywhere",
+				"The page cannot be a file: the stills and the first frame belong in the prerendered response"
+			],
+			"alternatives": [
+				{
+					"approach": "One still picture per section, no movement",
+					"prefer_when": "the states do not share solids, or the reader gains nothing from seeing one become the next"
+				},
+				{
+					"approach": "A step control (previous and next) driving the same poses",
+					"prefer_when": "the states are discrete choices rather than a reading order, as the parcel route on the 3D hub"
+				},
+				{
+					"approach": "A time-driven animation started by the reader",
+					"prefer_when": "the movement must run at its own pace, for example a working cycle"
+				},
+				{
+					"approach": "CSS scroll-driven animations (animation-timeline: scroll())",
+					"prefer_when": "the transformation is a few transforms of HTML or SVG elements and needs no shared pose, paint order or second backend"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"scroll progress as state",
+				"deterministic reversible interpolation",
+				"stable geometric identities",
+				"spatial assembly and disassembly",
+				"interludes for paint order",
+				"still-picture fallback",
+				"reduced motion by chapter",
+				"bounded scroll reading"
+			],
+			"keywords": [
+				"scroll-driven spatial transformation",
+				"scroll-driven narrative",
+				"spatial narrative",
+				"narrative progress",
+				"chapter",
+				"station",
+				"interlude",
+				"reading line",
+				"scroll position",
+				"assembly",
+				"disassembly",
+				"explanatory geometry",
+				"storytelling"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": {
+				"id": "adaptive-spatial-rendering",
+				"why": "The reader's place in the text is the state that Adaptive Spatial Rendering draws: one canonical model, SVG first, WebGL by probe, the shared transition between poses and the SVG fallback all hold unchanged; this record adds how a scroll position becomes that state and what holds along a whole path of poses."
+			},
+			"references": [
+				{
+					"id": "static-delivery",
+					"why": "The reference exhibit is a prerendered file: its words, every chapter's still picture and the first frame are in the response, and scrolling sends no request."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/3d/scroll-driven-spatial-transformation.md",
+					"note": "The pattern: intent, applicability, progress as state, deterministic and reversible interpolation, stable identities, interludes, accessibility, static fallback, lazy WebGL and bounded work, invariants and their checks, demonstrated vs possible, adoption; the reference exhibit From Intention to Architecture"
+				},
+				{
+					"path": "docs/blueprint/3d/adaptive-spatial-rendering.md",
+					"note": "The rendering architecture it specializes: the kernel, backends, transitions and fallback it relies on"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/glyphs/glyph-narrative.ts",
+					"kind": "file",
+					"note": "The framework-free core: narrative progress from chapter anchors and a reading line, and the pose at a progress along a path of stations"
+				},
+				{
+					"path": "src/lib/components/3d/glyphs/GlyphNarrative.svelte",
+					"kind": "file",
+					"note": "The page-side component: reading the scroll near the viewport, pinning the picture, still pictures, reduced motion, handing each frame to the SVG or WebGL backend"
+				},
+				{
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts",
+					"kind": "file",
+					"note": "The reference exhibit's path: From Intention to Architecture, seven chapters and their interludes as one path of poses"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/3d/intention-to-architecture/",
+					"kind": "dir",
+					"note": "The reference exhibit's page: prerendered, its words, stills and first frame resolved in the build for one locale"
+				}
+			],
+			"invariants": [
+				{
+					"key": "narrative-progress-is-state",
+					"text": "In a spatial narrative the reading place is the only state: each frame is a pure function of narrative progress, so forward, back and a jump to the same place draw the same frame, and a chapter at rest is exactly its still picture."
+				},
+				{
+					"key": "stable-geometric-identities",
+					"text": "Every station of the path is a pose of one glyph family, and a solid that persists keeps its feature and solid id in every station, so a move shows what changed instead of cross-fading."
+				},
+				{
+					"key": "paint-order-along-path",
+					"text": "Sampled along the whole path, moves and interludes included, every frame has a full paint order; where a direct move would push solids through each other the path goes through an interlude instead."
+				},
+				{
+					"key": "narrative-without-motion",
+					"text": "The words and one still picture per chapter carry the whole narrative without the moving picture: in the response without scripts, under reduced motion, and when the reader chooses still pictures."
+				},
+				{
+					"key": "scroll-never-taken",
+					"text": "The page scrolls as any page does: the picture follows the reading place and never captures, snaps or paces the scroll."
+				},
+				{
+					"key": "bounded-scroll-work",
+					"text": "Out of view or in still pictures nothing listens to the scroll or draws; a frame is drawn only when the progress changes, the busiest frame of the path stays within its glyph level, and scrolling sends no request."
+				}
+			],
+			"evidence": [
+				{
+					"id": "showcase-showcases-3d-intention-to-architecture",
+					"kind": "showcase",
+					"path": "/showcases/3d/intention-to-architecture",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "spatial-narrative-browser",
+					"note": "The reference exhibit: From Intention to Architecture, seven chapters read by scroll"
+				},
+				{
+					"id": "kernel-narrative",
+					"kind": "unit-test",
+					"path": "src/lib/glyphs/glyph-narrative.test.ts",
+					"covers": [
+						{
+							"invariant": "narrative-progress-is-state",
+							"partial": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "intention-to-architecture-family",
+					"kind": "unit-test",
+					"path": "src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts",
+					"covers": [
+						{
+							"invariant": "stable-geometric-identities",
+							"partial": "the seed's stones and keystone are in every chapter of From Intention to Architecture; ids that persist across every station are not asserted for every feature"
+						},
+						{
+							"invariant": "paint-order-along-path",
+							"partial": "a full paint order at every 1/400 of this family's progress, moves and interludes included; for this family only"
+						},
+						{
+							"invariant": "bounded-scroll-work",
+							"partial": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A seven-chapter narrative with eight interludes validates clean, keeps every station within the glyph transfer budget and its busiest frame within 64 solids and 2,500 triangles, drawn by the unchanged kernel."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "spatial-narrative-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/spatial-narrative.spec.ts",
+					"routes": ["/showcases/3d/intention-to-architecture"],
+					"covers": [
+						{
+							"invariant": "narrative-progress-is-state",
+							"partial": "forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
+						},
+						{
+							"invariant": "narrative-without-motion",
+							"partial": "without scripts every chapter and its still picture are in the document, reduced motion shows chapter poses only, and still pictures replace the moving one and can be left again; in Chromium only"
+						},
+						{
+							"invariant": "bounded-scroll-work",
+							"partial": "with still pictures nothing listens to the scroll or draws, and the canvas draws only while the progress changes; on SwiftShader, not a phone"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, and neither blueprint loads any of it."
+						}
+					],
+					"environments": ["browser"]
+				}
+			],
+			"emulation_notes": [
+				"For a scroll-driven narrative, keep narrative progress the only state and derive every frame from it; sample the whole path for paint order and add interludes where a direct move would push solids through each other.",
+				"Write the path before the page: one definition per chapter in one family, persisting solids under the same ids, and a test that samples the whole path for paint order; fix a fault with an interlude, not by accepting it.",
+				"Never accumulate scroll deltas: derive progress from chapter anchors and a reading line each time it is read, so a jump, a reload and scrolling back all land on the same frame.",
+				"Render the first frame and every chapter's still on the server; a reader without scripts gets the stills and no pinned or interactive part.",
+				"Storytelling is one application: the same mechanism explains an assembly, a process or a configuration; keep the chapter words beside the picture, never only in it."
+			],
+			"risk": "low — frontend only, public and read-only; one prerendered page, three.js stays lazy"
 		},
 		{
 			"id": "blog-engine",

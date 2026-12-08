@@ -2,7 +2,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 /**
  * "From Intention to Architecture", the showcase of a scroll-driven spatial narrative
- * (`docs/blueprint/3d/adaptive-spatial-rendering.md`, its third exhibit): narrative progress,
+ * (`docs/blueprint/3d/scroll-driven-spatial-transformation.md`, its reference exhibit; the third
+ * exhibit of `docs/blueprint/3d/adaptive-spatial-rendering.md`): narrative progress,
  * read from the scroll position, is the state; one pose per frame is drawn as SVG, or as WebGL
  * where a probe allows.
  *
@@ -253,17 +254,19 @@ test.describe('spatial narrative on the Adaptive Spatial Rendering blueprint', (
 		await page.goto(PAGE);
 		await expect(page.locator('.showcase-docs a')).toHaveAttribute(
 			'href',
-			'/docs/blueprint/3d/adaptive-spatial-rendering',
+			'/docs/blueprint/3d/scroll-driven-spatial-transformation',
 		);
 	});
 
-	test('the blueprint documents the narrative and loads none of it', async ({ page }) => {
-		const requested: string[] = [];
-		page.on('request', (request) => requested.push(request.url()));
-		await page.goto('/docs/blueprint/3d/adaptive-spatial-rendering');
-		await page.waitForLoadState('load');
-		await page.waitForTimeout(1_000);
-		await expect(page.locator('[data-glyph-narrative]')).toHaveCount(0);
-		expect(requested.filter((url) => /narrative/i.test(url))).toEqual([]);
-	});
+	for (const blueprint of ['scroll-driven-spatial-transformation', 'adaptive-spatial-rendering']) {
+		test(`the ${blueprint} blueprint documents the narrative and loads none of it`, async ({ page }) => {
+			const requested: string[] = [];
+			page.on('request', (request) => requested.push(request.url()));
+			await page.goto(`/docs/blueprint/3d/${blueprint}`);
+			await page.waitForLoadState('load');
+			await page.waitForTimeout(1_000);
+			await expect(page.locator('[data-glyph-narrative]')).toHaveCount(0);
+			expect(requested.filter((url) => /narrative/i.test(url))).toEqual([]);
+		});
+	}
 });

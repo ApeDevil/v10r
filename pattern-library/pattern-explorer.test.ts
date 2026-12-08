@@ -191,9 +191,10 @@ describe('explorePatterns — perspectives (one graph, one projection, one plann
 	it('composition inverses are the graph inverses', () => {
 		for (const id of ids) {
 			const { composition } = focus(id).exploration.focus.perspectives;
+			// Effective, not authored: a specialization is part of what its generalization composes.
 			expect(composition.partOf.map((entry) => entry.id).sort(), id).toEqual(
 				graph
-					.edgesTo(id, 'composes')
+					.effectiveEdgesTo(id, 'composes')
 					.map((edge) => edge.from)
 					.sort(),
 			);

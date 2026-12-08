@@ -17,7 +17,7 @@ const record = (id: string) => {
 };
 
 describe('the reviewed specializations', () => {
-	it('are exactly the four reviewed in Slice 4', () => {
+	it('are the four reviewed in Slice 4 and the scroll-driven one (#61)', () => {
 		const pairs = REGISTRY.patterns
 			.filter((pattern) => pattern.specializes)
 			.map((pattern) => `${pattern.id} ⊂ ${pattern.specializes?.id}`)
@@ -26,6 +26,7 @@ describe('the reviewed specializations', () => {
 			'agentic-parametric-modeling ⊂ asset-production-engine',
 			'asset-rights-manifest ⊂ source-of-truth-gate',
 			'resource-anchor-integrity ⊂ source-of-truth-gate',
+			'scroll-driven-spatial-transformation ⊂ adaptive-spatial-rendering',
 			'url-search-state ⊂ state-management',
 		]);
 	});
@@ -82,5 +83,17 @@ describe('the reviewed specializations', () => {
 			expect(record(id).evidence.some((entry) => entry.kind.endsWith('-test'))).toBe(true);
 		}
 		expect(graph.inheritedInvariants('url-search-state')).toEqual([]);
+	});
+
+	it('scroll-driven spatial transformation keeps every rendering invariant and adds only its own', () => {
+		const rendering = record('adaptive-spatial-rendering');
+		const child = record('scroll-driven-spatial-transformation');
+		expect(graph.inheritedInvariants('scroll-driven-spatial-transformation')).toEqual([
+			{ from: 'adaptive-spatial-rendering', invariants: rendering.invariants },
+		]);
+		// The reading-place promise moved to the specialization; nothing is promised twice.
+		const own = new Set(child.invariants.map((rule) => rule.key));
+		expect(own.has('narrative-progress-is-state')).toBe(true);
+		expect(rendering.invariants.some((rule) => own.has(rule.key))).toBe(false);
 	});
 });

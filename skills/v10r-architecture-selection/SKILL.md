@@ -1,10 +1,10 @@
 ---
 name: v10r-architecture-selection
-description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 179 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
+description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 180 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "1dcf5968c7b09147"
+  registry-digest: "ff27328c9306c990"
   generated: "true"
 ---
 
@@ -44,6 +44,6 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 | `v10r-data` | Databases & Storage, Database Operations | 12 (0) |
 | `v10r-identity-safety` | Identity & Access, Anti-Abuse, Admin & Privacy | 18 (1) |
 | `v10r-intelligence` | AI, Office Workflows | 27 (14) |
-| `v10r-features` | Analytics, Notifications, Jobs & Scheduling, PWA, Data Viz, 3D, Content & Blog, Desk Workspace, External Integrations | 36 (9) |
+| `v10r-features` | Analytics, Notifications, Jobs & Scheduling, PWA, Data Viz, 3D, Content & Blog, Desk Workspace, External Integrations | 37 (10) |
 | `v10r-velocity` | Interaction Velocity, Data Velocity, Runtime Velocity, Velocity Measurement | 22 (19) |
 | `v10r-integrity` | Truth & Evidence, Derivation & Provenance, Durable Execution | 9 (8) |

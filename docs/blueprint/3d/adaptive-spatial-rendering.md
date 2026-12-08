@@ -9,8 +9,9 @@ draws the same state and the reader carries on.
 Browser (`/showcases/3d/product-browser`) is the first and the reference implementation; a
 parcel's route through a sorting hall on the 3D hub (`/showcases/3d`) is the second, there to
 show that nothing in the kernel is about products; *From Intention to Architecture*
-(`/showcases/3d/intention-to-architecture`), a scroll-driven narrative, is the third, where the reader's place in the
-text is the state. The design, the visual standard and every
+(`/showcases/3d/intention-to-architecture`) is the third, where the reader's place in the text is
+the state. That scroll-driven use is a pattern of its own that specializes this one:
+[Scroll-Driven Spatial Transformation](scroll-driven-spatial-transformation.md). The design, the visual standard and every
 measurement of the kernel are in [product-browser.md](product-browser.md); this page says what
 of it is the reusable pattern, how far it reaches, and how another project adopts it.
 
@@ -24,7 +25,7 @@ of it is the reusable pattern, how far it reaches, and how another project adopt
 - [The pipeline](#the-pipeline) - definition to pose to faces to pictures
 - [Choosing a backend](#choosing-a-backend) - progressive enhancement by capability
 - [Transitions](#transitions) - one pure function, drawn by either backend
-- [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative) - the reading place as the state
+- [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative) - the specialization: Scroll-Driven Spatial Transformation
 - [Fallback and bounded work](#fallback-and-bounded-work)
 - [Invariants](#invariants) - what holds, and which check holds it
 - [Trade-offs and alternatives](#trade-offs-and-alternatives)
@@ -75,7 +76,7 @@ Avoid it when:
 | Fixed view and exact paint order | `isometric-projection.ts` | Technology explainers | `#lib/explainers/` |
 | SVG backend; WebGL vertex buffers | `svg-backend.ts`, `glyph-vertices.ts` | Motion policy and its settings | `motion-schedule.ts` (kernel), `motion-settings.ts` (browser) |
 | Transitions between poses and layouts | `glyph-transition.ts` | | |
-| Narrative progress: a reading place to a pose along a path | `glyph-narrative.ts` | | |
+| Narrative progress: a reading place to a pose along a path ([the specialization](scroll-driven-spatial-transformation.md)) | `glyph-narrative.ts` | | |
 | Validation and budgets | `glyph-validation.ts`, `glyph-budget.ts` | | |
 | The Svelte backends and the capability probe | `#lib/components/3d/glyphs/` | | |
 
@@ -134,40 +135,18 @@ choosing another step moves it through the hall; nothing about that motion is au
 
 ## Scroll-driven spatial narrative
 
-The third exhibit, `/showcases/3d/intention-to-architecture`, turns the state into the reader's
-place in a text. Seven chapters (Intention,
-Ontology, Pattern selection, Composition, Cost-Efficient Design, Verification, Realization) each
-have a pose; one picture, pinned beside the text on a wide screen and above it on a phone, is
-drawn from where the reader is.
+When the state is the reader's place in a text, the pattern is
+**[Scroll-Driven Spatial Transformation](scroll-driven-spatial-transformation.md)**
+(`scroll-driven-spatial-transformation`), a specialization of this one. Everything on this page
+holds for it unchanged: one model, SVG first, WebGL by probe, `blendPoses` between poses, the SVG
+fallback, frames only on change. What it adds lives on its own page: narrative progress read from
+chapter anchors and a reading line as the only state, the pose at any progress along a path of
+chapters and interludes, stable solid ids across the path, a full paint order sampled along all of
+it, stills for readers without scripts or motion, and scroll reading bounded to the viewport.
 
-- **Narrative progress is the state.** `narrativeProgress(anchors, line)` reads where a reading
-  line falls between the chapters' middles: a number from 0 to the last chapter, rounded to a
-  thousandth. Nothing else is kept, so scrolling back, a jump by the chapter list and a reload at
-  the same place give the same frame.
-- **One pure function draws it.** `narrativePose(path, progress)` holds each chapter's own pose for
-  a share of the way around its middle (`NARRATIVE_HOLD`), then walks to the next with
-  `blendPoses`. A chapter at rest is exactly its still picture.
-- **Interludes keep the paint order.** Where a direct blend would push solids through each other,
-  the path carries intermediate poses that are not chapters (`interlude: true`); the move goes
-  through them. The family's test samples the whole path every 1/400 and finds no frame without
-  a full paint order.
-- **SVG in the document, the rest earned.** The page is a prerendered file: the server renders
-  the first frame and one still picture per chapter into it; without scripts the stills are the
-  narrative and nothing pinned or interactive is shown. The words are resolved in the build for
-  one locale and travel as page data. WebGL loads only after the probe, three.js never on SVG.
-- **Bounded work.** No scroll listener runs while the narrative is out of view; reading is
-  coalesced to one frame per animation frame; the canvas draws only when the progress changes
-  and is released offscreen. Scrolling sends no request.
-- **Reduced motion** shows each chapter's still pose and switches at chapter boundaries; the
-  reader can also choose still pictures in place of the moving one.
-- **No scroll hijacking.** The page scrolls as any page does; the picture follows, it never
-  takes the scroll.
-
-Files: `#lib/glyphs/glyph-narrative.ts` (kernel), the family in
-`#lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.ts`, the component
-`GlyphNarrative.svelte` with `glyph-narrative.css`, and the showcase route
-`/showcases/3d/intention-to-architecture`, whose `narrative-props.ts` resolves the words and the
-picture box in the build.
+Its reference exhibit, *From Intention to Architecture* (`/showcases/3d/intention-to-architecture`),
+is this pattern's third exhibit too: seven chapters from a single intention to a finished arch,
+drawn by the unchanged kernel. The kernel file is `#lib/glyphs/glyph-narrative.ts`.
 
 ## Fallback and bounded work
 
@@ -199,12 +178,11 @@ picture box in the build.
 | At rest, solids that touch at most have an exact paint order; a frame without one is counted, never hidden | `isometric-projection.test.ts`, `glyph-validation.test.ts` |
 | A failed or lost enhancement leaves the same state drawn in SVG, and interaction continues | browser specs (context loss, no WebGL) |
 | Nothing is drawn while nothing changes; buffers do not grow over repeated navigation | browser spec (`nothing is rendered`, `100 navigation cycles`) |
-| A narrative frame is a pure function of the reading place: forward, back and jumps give the same frame, and a chapter at rest is its still picture | `glyph-narrative.test.ts`; browser spec (`spatial narrative`) |
-| A narrative path has a full paint order at every sampled progress, and every station fits the transfer budget | `intention-to-architecture-glyphs.test.ts` |
-| Out of view or in still pictures the narrative neither listens nor draws, and the blueprint loads none of it | browser spec (`spatial narrative`) |
 
 The full list for the product browser, sixty-odd rows, is under
-[Invariants in product-browser.md](product-browser.md#invariants).
+[Invariants in product-browser.md](product-browser.md#invariants); the scroll-driven
+specialization's own invariants are under
+[Invariants in scroll-driven-spatial-transformation.md](scroll-driven-spatial-transformation.md#invariants).
 
 ## Trade-offs and alternatives
 
@@ -247,7 +225,7 @@ Alternatives, and when to prefer them:
 |---|---|
 | A product hierarchy (product browser) and a process (parcel route) drawn by the unchanged kernel | Tones named by a project's own roles instead of the heat pump list |
 | SVG first, WebGL by probe, context-loss fallback, frames only on change (browser specs) | A narrative whose chapters branch, or that a reader steers other than by reading |
-| A scroll-driven narrative whose reading place is the state (*From Intention to Architecture*) | |
+| A scroll-driven narrative whose reading place is the state (*From Intention to Architecture*; the pattern [Scroll-Driven Spatial Transformation](scroll-driven-spatial-transformation.md)) | |
 | Transitions between product classes (unfold, collapse) and between process steps (travel) | A kernel extracted into a package shared across repositories |
 | Build-time presentations: static PNG and SVG, glyph plate, glTF models, an MCP App view | More solid kinds (rings, curved pipes): each needs its own paint-order rule |
 | Motion stated on features, scheduled by a policy | Picking solids in the picture itself (explainers pick from a list) |
@@ -265,8 +243,8 @@ Alternatives, and when to prefer them:
   both pictures follow it, and the parcel travels between steps by `blendPoses`. Its tests show
   it validates clean, fits the glyph budgets and has a full paint order at every step.
 - **From Intention to Architecture**: `/showcases/3d/intention-to-architecture`, a scroll-driven
-  narrative of seven chapters from a single intention to a finished arch. See
-  [Scroll-driven spatial narrative](#scroll-driven-spatial-narrative).
+  narrative of seven chapters from a single intention to a finished arch, the reference exhibit of
+  [Scroll-Driven Spatial Transformation](scroll-driven-spatial-transformation.md).
 
 ## Adopting it
 
@@ -287,16 +265,6 @@ Alternatives, and when to prefer them:
 8. **Derive any other presentation** (a static image, glTF, an AI host's view) from the same
    pose and faces, never from a screenshot.
 
-For a scroll-driven narrative, also:
-
-1. **Write the path first**: one definition per chapter, all sharing feature and solid ids, and
-   a test that samples the whole path for paint order. Where it finds a fault, add an interlude
-   rather than accept it.
-2. **Keep progress the only state.** Read it from chapter anchors and a reading line, round it,
-   and derive everything else; never accumulate scroll deltas.
-3. **Render the stills on the server** as the narrative for readers without scripts, and show
-   nothing pinned or interactive to them.
-4. **Listen only near the viewport**, draw only on change, and give reduced motion the chapter
-   poses alone.
-5. **Give it a page of its own**, prerendered, with its words resolved in the build for the
-   locale and its style a stylesheet of that page, so no other page carries its weight.
+For a scroll-driven narrative, adopt
+[Scroll-Driven Spatial Transformation](scroll-driven-spatial-transformation.md#adopting-it) on top
+of these steps.
