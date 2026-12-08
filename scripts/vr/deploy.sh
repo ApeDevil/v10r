@@ -71,13 +71,14 @@ if project_running; then
 fi
 
 # Install first so the gate checks the lockfile's dependencies, not whatever the
-# node_modules volume last held; run_build_prebuilt installs again (a no-op then).
+# node_modules volume last held. The build reuses this install (--installed): nothing
+# between here and the build can change the lockfile or the volume.
 info "Install: bun install --frozen-lockfile"
 container_run bun install --frozen-lockfile
 run_deploy_gate || die "Gate failed on ${head_sha:0:9} — nothing built or uploaded; production unchanged."
 
 info "Build: bun run build (prebuilt output for deploy)"
-run_build_prebuilt
+run_build_prebuilt --installed
 ok "Built ${head_sha:0:9}."
 
 if [ "$DRY_RUN" -eq 1 ]; then

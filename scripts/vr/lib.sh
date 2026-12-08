@@ -278,7 +278,13 @@ run_build_prebuilt() {
 	# whatever the last `bun install` left there: a dependency added since then is
 	# missing, and the build or the gate fails on it (Densho, 2026-12-03:
 	# @modelcontextprotocol/ext-apps). Worse, an older version would still build.
-	container_run bun install --frozen-lockfile
+	# `--installed`: the caller already ran that install in this invocation (vr deploy does,
+	# before its gate). A second one is not free — the one-shot container starts again and the
+	# lifecycle scripts re-run (paraglide compile + svelte-kit sync, ~9 s measured, #65) — and
+	# it cannot change anything: same lockfile, same volume, nothing in between installs.
+	if [ "${1:-}" != "--installed" ]; then
+		container_run bun install --frozen-lockfile
+	fi
 	container_run "${env_flags[@]}" bun run build
 }
 
