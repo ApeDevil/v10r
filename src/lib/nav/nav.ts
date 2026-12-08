@@ -60,6 +60,13 @@ export const navItems: NavItem[] = [
 		keywords: ['Atlas', 'Pattern Explorer', 'graph'],
 	},
 	{
+		href: '/code-garden',
+		label: m.nav_code_garden,
+		icon: 'i-lucide-sprout',
+		// One page, like the Ontology and Cost Efficiency: its perspectives are the page's own tabs,
+		// and no keywords, since every byte of this list loads on every page.
+	},
+	{
 		href: '/ced',
 		label: m.nav_ced,
 		icon: 'i-lucide-coins',
