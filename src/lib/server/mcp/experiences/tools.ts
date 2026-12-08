@@ -72,7 +72,7 @@ const TOOLS: readonly ToolDef[] = [
 	{
 		name: OPEN_PRODUCT_BROWSER,
 		description:
-			'Show the v10r 3D Product Browser (heat pumps) at one product class: what it is, its place in the hierarchy and the kinds it unfolds into, drawn as functional glyphs. No arguments opens the entry. Read-only; nothing is stored.',
+			'Use this when the user wants to open, see or explore the v10r.dev 3D Product Browser (Velociraptor; heat pumps). Shows it at one product class: what it is, its place in the hierarchy and the kinds it unfolds into, as original 3D glyph models the user can select, turn and zoom (hosts with MCP Apps render it interactively). No arguments opens the entry. Read-only; nothing is stored.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -420,6 +420,8 @@ export function experiencesRegistry(origin: string): ToolRegistry {
 		tools: TOOLS,
 		views: [PRODUCT_BROWSER_VIEW, EXPERIENCE_VIEW],
 		annotations: Object.fromEntries(TOOLS.map((tool) => [tool.name, READ_ONLY])),
+		// Open by design (see the route): every tool says so, so a host calls it without a sign-in.
+		securitySchemes: [{ type: 'noauth' }],
 		dispatch(name, args) {
 			if (name === OPEN_PRODUCT_BROWSER) return openTool(args, origin);
 			if (name === FIND_PRODUCT_CLASS) return findTool(args, origin);

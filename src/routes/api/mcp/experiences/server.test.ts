@@ -71,6 +71,16 @@ describe('/api/mcp/experiences', () => {
 		);
 	});
 
+	it('declares every tool callable without a credential (noauth), and the View its widget domain', async () => {
+		const tools = (await (await rpc('tools/list')).json()).result.tools as {
+			_meta?: { securitySchemes?: unknown };
+		}[];
+		for (const tool of tools) expect(tool._meta?.securitySchemes).toEqual([{ type: 'noauth' }]);
+		const body = await (await rpc('resources/read', { uri: 'ui://v10r-experiences/product-browser.html' })).json();
+		expect(body.result.contents[0]._meta.ui.domain).toBe('https://www.v10r.dev');
+		expect(body.result.contents[0]._meta.ui.csp.connectDomains).toEqual([]);
+	});
+
 	it('serves both Views as MCP App resources', async () => {
 		for (const uri of ['ui://v10r-experiences/product-browser.html', 'ui://v10r-experiences/experience.html']) {
 			const body = await (await rpc('resources/read', { uri })).json();

@@ -8,6 +8,8 @@ up and back, turned and zoomed? Issue #57.
 **Status: engineering verified locally (2026-12-07). Real-host acceptance: UNVERIFIED** — no run
 in ChatGPT has been observed for this browser; §8 is the procedure. Nothing here claims that a host
 runs it. C3D-03 (#59) repaired the delivery of these files and added the compact launch: §10.
+C3D-04 (#62) runs the same published script inside the experiences MCP App on an embedded
+package: [anonymous-mcp-app.md](./anonymous-mcp-app.md).
 
 ## 1. What the C3D-01 observation does and does not show
 

@@ -36,6 +36,20 @@ describe('isolation', () => {
 		}
 	});
 
+	it('only this open surface declares noauth; the Pattern MCP and MCP 3D declare no scheme', () => {
+		expect(registry.securitySchemes).toEqual([{ type: 'noauth' }]);
+		for (const other of [patternRegistryWithExplorer(ORIGIN), modelingRegistry(ORIGIN)])
+			expect(other.securitySchemes).toBeUndefined();
+	});
+
+	it('the View carries the 3D package and the published runtime, so its 3D stage fetches nothing', () => {
+		expect(PRODUCT_BROWSER_VIEW.html).toContain('v10rPackage');
+		expect(PRODUCT_BROWSER_VIEW.html).toContain('v10r.experience-package/1');
+		expect(PRODUCT_BROWSER_VIEW.html).toContain(
+			'Velociraptor 3D Product Browser: heat pump classes as original 3D glyphs',
+		);
+	});
+
 	it('the View fetches nothing: every CSP list is empty', () => {
 		const csp = PRODUCT_BROWSER_VIEW.ui.csp ?? {};
 		for (const list of Object.values(csp)) expect(list).toEqual([]);

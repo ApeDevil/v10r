@@ -81,6 +81,7 @@
 		"mcp:apps:build": "bun run scripts/mcp/build-app-views.ts",
 		"experiences:publication:build": "bun run scripts/experiences/build-product-browser-publication.ts",
 		"mcp:apps:check": "bun run scripts/mcp/build-app-views.ts --check",
+		"mcp:plugin:icons": "bun run scripts/mcp/build-chatgpt-plugin-icons.ts",
 		"mcp:bench": "bun run scripts/mcp/retrieval-bench.ts",
 		"patterns:bench": "bun run scripts/patterns/composition-bench.ts",
 		"mcp:conformance": "bun run scripts/mcp/conformance.ts",
