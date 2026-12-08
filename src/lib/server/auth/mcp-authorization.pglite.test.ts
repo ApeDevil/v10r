@@ -56,12 +56,13 @@ vi.mock('@better-auth/cimd/node', () => ({
 const { auth } = await import('./index');
 const { db } = await import('#lib/server/db/index.ts');
 const { verifyResourceAccess, protectedResourceMetadata } = await import('./resource-access');
-const { MCP_3D_SERVICE, resourceIdentifier } = await import('./protected-mcp-services');
+const { MCP_3D_SERVICE, V10R_LAB_SERVICE, resourceIdentifier } = await import('./protected-mcp-services');
 const { listApplicationAuthorizations, revokeApplicationAuthorization, describeAuthorizationRequest } = await import(
 	'./application-authorizations'
 );
 
 const { POST: mcp3dPost } = await import('../../../routes/api/mcp/3d/+server');
+const { POST: labPost } = await import('../../../routes/api/mcp/v10r-lab/+server');
 const authorizationPage = await import('../../../routes/[[locale=locale]]/auth/authorize/+page.server');
 const { permitFormActionSource } = await import('./callback-destination');
 
@@ -314,7 +315,7 @@ describe('discovery', () => {
 		expect(metadata.code_challenge_methods_supported).toEqual(['S256']);
 		expect(metadata.token_endpoint_auth_methods_supported).toContain('none');
 		expect(metadata.client_id_metadata_document_supported).toBe(true);
-		expect(metadata.scopes_supported).toEqual(['mcp:3d:use', 'offline_access']);
+		expect(metadata.scopes_supported).toEqual(['mcp:3d:use', 'mcp:lab:use', 'offline_access']);
 		expect(metadata.grant_types_supported).toEqual(['authorization_code', 'refresh_token']);
 	});
 });
@@ -552,6 +553,75 @@ describe('the MCP 3D endpoint', () => {
 		const text = await response.text();
 		expect(text).toContain('generate_model');
 		expect(response.headers.get('cache-control') ?? '').not.toContain('public');
+	});
+});
+
+describe('the v10r Lab endpoint (owner only)', () => {
+	const LAB_RESOURCE = resourceIdentifier(V10R_LAB_SERVICE, ORIGIN);
+	type Event = Parameters<typeof labPost>[0];
+	const post = (token?: string) =>
+		labPost({
+			request: new Request(LAB_RESOURCE, {
+				method: 'POST',
+				headers: { ...MCP_CLIENT_HEADERS, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+				body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+			}),
+			getClientAddress: () => '203.0.113.8',
+		} as unknown as Event);
+	const labToken = async (who: { cookie: string }) =>
+		(
+			await authorize(who.cookie, dcrClient, DCR_REDIRECT, {
+				scope: 'mcp:lab:use offline_access',
+				resource: LAB_RESOURCE,
+			})
+		).tokens?.access_token;
+
+	it('challenges without a token, pointing at its own protected resource metadata', async () => {
+		const response = await post();
+		expect(response.status).toBe(401);
+		const header = response.headers.get('www-authenticate') ?? '';
+		expect(header).toContain(`resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/api/mcp/v10r-lab"`);
+		expect(header).toContain('scope="mcp:lab:use"');
+		expect(protectedResourceMetadata(V10R_LAB_SERVICE)).toMatchObject({
+			resource: LAB_RESOURCE,
+			scopes_supported: ['mcp:lab:use'],
+		});
+	});
+
+	it('refuses an MCP 3D token (audience), and MCP 3D refuses a Lab token', async () => {
+		const { tokens } = await authorize(alice.cookie, dcrClient, DCR_REDIRECT);
+		expect((await post(tokens?.access_token)).status).toBe(401);
+		const lab = await labToken(alice);
+		expect(lab).toBeTruthy();
+		const onThreeD = await verifyResourceAccess(mcpRequest(lab), MCP_3D_SERVICE);
+		expect(onThreeD.ok).toBe(false);
+	});
+
+	it('refuses a valid Lab token of anyone but the owner with 403 and no tool list', async () => {
+		const previous = process.env.ADMIN_USER_ID;
+		process.env.ADMIN_USER_ID = 'somebody-else';
+		try {
+			const response = await post(await labToken(alice));
+			expect(response.status).toBe(403);
+			expect(await response.text()).not.toContain('open_product_browser');
+		} finally {
+			process.env.ADMIN_USER_ID = previous;
+		}
+	});
+
+	it('serves the owner every experience tool', async () => {
+		const previous = process.env.ADMIN_USER_ID;
+		process.env.ADMIN_USER_ID = alice.userId;
+		try {
+			const response = await post(await labToken(alice));
+			expect(response.status).toBe(200);
+			const text = await response.text();
+			for (const tool of ['open_product_browser', 'find_product_class', 'list_experiences', 'act_on_experience'])
+				expect(text).toContain(tool);
+			expect(text).toContain('mcp:lab:use');
+		} finally {
+			process.env.ADMIN_USER_ID = previous;
+		}
 	});
 });
 

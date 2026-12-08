@@ -3,7 +3,7 @@ name: get-started
 description: Open and explore the v10r.dev 3D Product Browser, an illustrative heat-pump product hierarchy shown as original 3D glyph models.
 ---
 
-# v10r.dev Experiences: get started
+# Velociraptor: get started
 
 Use this when the person wants to open, see or explore the v10r.dev (Velociraptor) 3D Product
 Browser, or asks about the heat-pump classes it shows.

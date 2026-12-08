@@ -1,0 +1,16 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"mcpServers": {
+		"velociraptor": {
+			"type": "streamable-http",
+			"url": "https://www.v10r.dev/api/mcp/velociraptor",
+			"extensions": {
+				"com.openai": {
+					"auth": {
+						"type": "none"
+					}
+				}
+			}
+		}
+	}
+}

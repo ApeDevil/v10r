@@ -1,28 +1,33 @@
 {
 	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-	"name": "v10r-experiences",
+	"name": "velociraptor",
 	"version": "1.0.0",
-	"description": "Open the v10r.dev 3D Product Browser in the conversation: an illustrative heat-pump product hierarchy as original 3D glyph models you select, unfold, turn and zoom. Read-only, no sign-in.",
-	"author": { "name": "Velociraptor (v10r)", "url": "https://www.v10r.dev" },
+	"description": "Velociraptor (v10r.dev): open the v10r.dev 3D Product Browser in the conversation, an illustrative heat-pump product hierarchy as original 3D glyph models you select, unfold, turn and zoom. Read-only, no sign-in.",
+	"author": {
+		"name": "Velociraptor (v10r)",
+		"url": "https://www.v10r.dev"
+	},
 	"homepage": "https://www.v10r.dev/showcases/experiences",
 	"repository": "https://github.com/ApeDevil/v10r",
 	"license": "MIT",
 	"keywords": [
+		"velociraptor",
+		"v10r",
+		"v10r.dev",
 		"3d",
 		"product browser",
+		"3d product browser",
 		"heat pump",
 		"product hierarchy",
 		"glyph",
-		"interactive",
-		"velociraptor",
-		"v10r"
+		"interactive"
 	],
 	"extensions": {
 		"com.openai": {
 			"interface": {
-				"displayName": "v10r.dev Experiences",
-				"shortDescription": "3D heat-pump product browser",
-				"longDescription": "Opens the v10r.dev 3D Product Browser inside the conversation. It shows an illustrative heat-pump product hierarchy (19 classes, from Heat Pump down to Indoor Unit) as original 3D glyph models from the v10r glyph kernel: select a model to unfold it into its kinds, step back up the trail, turn and zoom the view. The view tells ChatGPT which class you are looking at, so you can ask about it, and links back to the same class on v10r.dev. The models and the hierarchy travel inside the app and are checked against their published digests; nothing is fetched while you browse. Read-only and anonymous: no account, nothing is stored. The hierarchy is illustrative and incomplete on purpose; it is not an industry classification.",
+				"displayName": "Velociraptor",
+				"shortDescription": "v10r.dev 3D Product Browser",
+				"longDescription": "Velociraptor brings interactive experiences from v10r.dev into the conversation. Its first experience is the v10r.dev 3D Product Browser. It shows an illustrative heat-pump product hierarchy (19 classes, from Heat Pump down to Indoor Unit) as original 3D glyph models from the v10r glyph kernel: select a model to unfold it into its kinds, step back up the trail, turn and zoom the view. The view tells ChatGPT which class you are looking at, so you can ask about it, and links back to the same class on v10r.dev. The models and the hierarchy travel inside the app and are checked against their published digests; nothing is fetched while you browse. The hierarchy is illustrative and incomplete on purpose; it is not an industry classification. Read-only and anonymous: no account, nothing is stored.",
 				"developerName": "Velociraptor (v10r)",
 				"category": "Education",
 				"capabilities": ["Interactive"],
@@ -71,12 +76,18 @@
 						}
 					],
 					"negative": [
-						{ "description": "Unrelated question", "prompt": "What is the weather in Berlin tomorrow?" },
+						{
+							"description": "Unrelated question",
+							"prompt": "What is the weather in Berlin tomorrow?"
+						},
 						{
 							"description": "Purchase request the app cannot serve",
 							"prompt": "Buy me a heat pump for my house and arrange installation."
 						},
-						{ "description": "Another company's product catalogue", "prompt": "Open the IKEA kitchen planner in 3D." }
+						{
+							"description": "Another company’s product catalogue",
+							"prompt": "Open the IKEA kitchen planner in 3D."
+						}
 					]
 				}
 			},

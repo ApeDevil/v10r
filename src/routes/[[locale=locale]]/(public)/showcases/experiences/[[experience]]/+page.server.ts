@@ -10,8 +10,8 @@ import {
 import type { ParameterExperience } from '#lib/experiences/parameter-experience.ts';
 import { REFERENCE_EXPERIENCES, referenceExperience } from '#lib/experiences/reference-experiences.ts';
 import { experiencesSurfaceOn } from '#lib/server/experiences/index.ts';
+import { distributionRegistry } from '#lib/server/mcp/experiences/distributions.ts';
 import { EXPERIENCES_MCP_PATH } from '#lib/server/mcp/experiences/server-card.ts';
-import { experiencesRegistry } from '#lib/server/mcp/experiences/tools.ts';
 import { EXPERIENCES_SURFACE } from '$app/env/private';
 
 /**
@@ -71,7 +71,7 @@ function laboratory(origin: string) {
 		endpoint,
 		serverCard: `${endpoint}/server-card`,
 		aiCatalog: `${origin}/.well-known/ai-catalog.json`,
-		tools: experiencesRegistry(origin).tools.map(({ name, description }) => ({ name, description })),
+		tools: distributionRegistry('experiences', origin).tools.map(({ name, description }) => ({ name, description })),
 	};
 }
 

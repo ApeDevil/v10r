@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { patternRegistryWithExplorer } from '../apps/pattern-explorer.ts';
 import { PRODUCT_BROWSER_VIEW, PRODUCT_BROWSER_VIEW_URI } from '../apps/product-browser.ts';
 import { modelingRegistry } from '../modeling/tools.ts';
-import { EXPERIENCES_TOOL_NAMES, experiencesRegistry, FIND_PRODUCT_CLASS, OPEN_PRODUCT_BROWSER } from './tools.ts';
+import { distributionRegistry } from './distributions.ts';
+import { EXPERIENCES_TOOL_NAMES, FIND_PRODUCT_CLASS, OPEN_PRODUCT_BROWSER } from './tools.ts';
 
 const ORIGIN = 'https://www.v10r.dev';
-const registry = experiencesRegistry(ORIGIN);
+/** The legacy distribution serves every experience tool today; the tool behaviour is the same in all three. */
+const registry = distributionRegistry('experiences', ORIGIN);
 const call = async (name: string, args: unknown) => registry.dispatch(name, args);
 
 describe('isolation', () => {
@@ -14,7 +16,9 @@ describe('isolation', () => {
 		for (const other of others) {
 			const names = new Set(other.tools.map((tool) => tool.name));
 			for (const name of EXPERIENCES_TOOL_NAMES) expect(names.has(name)).toBe(false);
-			for (const view of other.views ?? []) expect(view.uri.startsWith('ui://v10r-experiences/')).toBe(false);
+			for (const view of other.views ?? [])
+				for (const namespace of ['v10r-experiences', 'velociraptor', 'v10r-lab'])
+					expect(view.uri.startsWith(`ui://${namespace}/`)).toBe(false);
 		}
 		expect(PRODUCT_BROWSER_VIEW_URI.startsWith('ui://v10r-experiences/')).toBe(true);
 	});
@@ -36,8 +40,12 @@ describe('isolation', () => {
 		}
 	});
 
-	it('only this open surface declares noauth; the Pattern MCP and MCP 3D declare no scheme', () => {
+	it('the anonymous distributions declare noauth, Lab declares its OAuth scope; the Pattern MCP and MCP 3D declare no scheme', () => {
 		expect(registry.securitySchemes).toEqual([{ type: 'noauth' }]);
+		expect(distributionRegistry('velociraptor', ORIGIN).securitySchemes).toEqual([{ type: 'noauth' }]);
+		expect(distributionRegistry('v10r-lab', ORIGIN).securitySchemes).toEqual([
+			{ type: 'oauth2', scopes: ['mcp:lab:use'] },
+		]);
 		for (const other of [patternRegistryWithExplorer(ORIGIN), modelingRegistry(ORIGIN)])
 			expect(other.securitySchemes).toBeUndefined();
 	});

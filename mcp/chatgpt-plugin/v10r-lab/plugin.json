@@ -1,0 +1,35 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "v10r-lab",
+	"version": "0.1.0",
+	"description": "v10r Lab: the private development distribution of Velociraptor (v10r.dev) interactive experiences, for the site owner. Every experience tool, including ones not released publicly. Requires sign-in as the owner.",
+	"author": {
+		"name": "Velociraptor (v10r)",
+		"url": "https://www.v10r.dev"
+	},
+	"homepage": "https://www.v10r.dev/showcases/experiences",
+	"repository": "https://github.com/ApeDevil/v10r",
+	"license": "MIT",
+	"keywords": ["v10r", "v10r lab", "velociraptor", "development", "3d product browser"],
+	"extensions": {
+		"com.openai": {
+			"interface": {
+				"displayName": "v10r Lab",
+				"shortDescription": "Private v10r development",
+				"longDescription": "v10r Lab is where Velociraptor's interactive experiences are developed and tested in ChatGPT before any is released publicly. It serves every experience tool: the 3D Product Browser, the reference experiences and whatever is being developed. It shows an illustrative heat-pump product hierarchy (19 classes, from Heat Pump down to Indoor Unit) as original 3D glyph models from the v10r glyph kernel: select a model to unfold it into its kinds, step back up the trail, turn and zoom the view. The view tells ChatGPT which class you are looking at, so you can ask about it, and links back to the same class on v10r.dev. The models and the hierarchy travel inside the app and are checked against their published digests; nothing is fetched while you browse. The hierarchy is illustrative and incomplete on purpose; it is not an industry classification. Access needs a v10r.dev sign-in by the site owner; anyone else is refused.",
+				"developerName": "Velociraptor (v10r)",
+				"category": "Education",
+				"capabilities": ["Interactive"],
+				"websiteURL": "https://www.v10r.dev/showcases/experiences",
+				"supportURL": "https://www.v10r.dev/feedback",
+				"privacyPolicyURL": "https://www.v10r.dev/privacy",
+				"defaultPrompt": ["Check out the v10r.dev 3D Product Browser and open it here."],
+				"composerIcon": "./assets/icon.png",
+				"composerIconDark": "./assets/icon-dark.png",
+				"logo": "./assets/logo.png",
+				"logoDark": "./assets/logo-dark.png"
+			},
+			"onboardingSkill": "./skills/get-started/SKILL.md"
+		}
+	}
+}

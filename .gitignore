@@ -33,3 +33,4 @@ vite.config.ts.timestamp-*
 crates/kernel/target
 # services/runtime-lab builds in its own container (Containerfile) or with local cargo
 services/runtime-lab/target
+/mcp/chatgpt-plugin/*.zip
