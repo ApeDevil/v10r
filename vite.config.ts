@@ -5,6 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 
@@ -35,15 +36,18 @@ const COMPONENT_MODULE = /\/src\/lib\/components\/[^?]*\.(svelte|ts|js)$/;
  */
 const PARAGLIDE_MESSAGE_MODULE = /\/src\/lib\/paraglide\/messages(\.js$|\/)/;
 
+const PARAGLIDE = {
+	project: './project.inlang',
+	outdir: './src/lib/paraglide',
+	strategy: ['url', 'cookie', 'baseLocale'],
+} satisfies Parameters<typeof paraglideVitePlugin>[0];
+
 export default defineConfig({
 	plugins: [
 		a2uiZodDedupe(),
 		UnoCSS(),
-		paraglideVitePlugin({
-			project: './project.inlang',
-			outdir: './src/lib/paraglide',
-			strategy: ['url', 'cookie', 'baseLocale'],
-		}),
+		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).
+		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			// `fra1`: the functions sit next to the database. Neon runs in eu-central-1, and until
