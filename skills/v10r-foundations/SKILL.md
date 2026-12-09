@@ -1,10 +1,10 @@
 ---
 name: v10r-foundations
-description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 56 patterns, 20 with full emulation cards."
+description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 58 patterns, 22 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "c3bf6ea3a3ec0434"
+  registry-digest: "951a69960a3e5b78"
   generated: "true"
 ---
 
@@ -60,6 +60,12 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Architecture Engineering](references/architecture-engineering.md)** (**demonstrated**) — A deterministic decision discipline for where code runs, how parts talk, where data lives and how it ships. Versioned decision records…
   - Use when architecture choices (browser vs server compute, JS vs Rust/Wasm, monolith vs service, SQL vs application processing) need to be…
   - Avoid when: The decision has one obvious answer in this codebase — a record and a rule add ceremony without information
+- **[Data Movement Efficiency](references/data-movement-efficiency.md)** (principle, **demonstrated**) — Cost-Efficient Design read for the bytes that cross a boundary (browser and CDN, function and database, process and service, build and…
+  - Read before adding a resource to a page, a query or an API response, a parameter that carries a large value, or a cache in front of a…
+  - Avoid when: The bytes are a small share of an operation dominated by computation or by a person's wait: measure the whole operation first
+- **[Data Computation Efficiency](references/data-computation-efficiency.md)** (principle, **demonstrated**) — Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation…
+  - Read before adding a computation to a request path, a render or a query, before rewriting one for speed or cost, and before choosing…
+  - Avoid when: The work runs once per change in the build and nobody waits for it: the saving is a developer's minute, not a cost per use
 - **[URL state](references/url-search-state.md)** (**demonstrated**) — Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing…
   - Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.
   - Avoid when: The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links

@@ -17,7 +17,7 @@ const record = (id: string) => {
 };
 
 describe('the reviewed specializations', () => {
-	it('are the four reviewed in Slice 4 and the scroll-driven one (#61)', () => {
+	it('are the four reviewed in Slice 4, the scroll-driven one (#61) and the two cost lenses (#76)', () => {
 		const pairs = REGISTRY.patterns
 			.filter((pattern) => pattern.specializes)
 			.map((pattern) => `${pattern.id} ⊂ ${pattern.specializes?.id}`)
@@ -25,6 +25,8 @@ describe('the reviewed specializations', () => {
 		expect(pairs).toEqual([
 			'agentic-parametric-modeling ⊂ asset-production-engine',
 			'asset-rights-manifest ⊂ source-of-truth-gate',
+			'data-computation-efficiency ⊂ cost-efficient-design',
+			'data-movement-efficiency ⊂ cost-efficient-design',
 			'resource-anchor-integrity ⊂ source-of-truth-gate',
 			'scroll-driven-spatial-transformation ⊂ adaptive-spatial-rendering',
 			'url-search-state ⊂ state-management',

@@ -4,7 +4,7 @@ description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeS
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "c3bf6ea3a3ec0434"
+  registry-digest: "951a69960a3e5b78"
   generated: "true"
 ---
 

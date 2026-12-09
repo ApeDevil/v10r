@@ -47,6 +47,13 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [Adaptive spatial rendering](/docs/pattern-library/adaptive-spatial-rendering) — Client presentation: draw on demand, settle, and stop drawing when nothing changes.
 - [Asset delivery pipeline](/docs/pattern-library/asset-delivery-pipeline) — Transfer: optimized delivery representations derived from canonical originals.
 - [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — Storage: what grows with use has an owner and a reclamation policy.
+- [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency) — Movement: what crosses a boundary per useful operation, moved when used, selected at the source and under a ceiling per class of bytes.
+- [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency) — Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite.
+
+**Specialized by**
+
+- [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
+- [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
 
 **Referenced by**
 

@@ -80,6 +80,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
+- [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)
 

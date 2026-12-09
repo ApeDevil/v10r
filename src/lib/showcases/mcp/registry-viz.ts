@@ -120,6 +120,8 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'bounded-address-space': 'Address Bound',
 	'resource-consumption-contract': 'Cost Contract',
 	'bounded-work-coalescing': 'Work Join',
+	'data-movement-efficiency': 'Data Movement',
+	'data-computation-efficiency': 'Data Compute',
 	'form-draft-recovery': 'Form Drafts',
 	'untrusted-content-boundary': 'Untrusted',
 	'agent-actions': 'Agent Actions',

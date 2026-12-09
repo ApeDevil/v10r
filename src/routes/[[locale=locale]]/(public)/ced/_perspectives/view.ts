@@ -15,6 +15,7 @@ import {
 	EXPOSURE_MODES,
 	type ExposureModeId,
 } from '#lib/ced/exposure.ts';
+import { type ByteClass, readCensus } from '#lib/ced/movement-census.ts';
 import type { CedSectionId } from '#lib/ced/sections.ts';
 import { type PriceList, pricedTotal, resourcesOfWalk, workloadCost } from '#lib/ced/workload-cost.ts';
 import { formatNumber } from '#lib/i18n/formatting.ts';
@@ -26,6 +27,9 @@ import type {
 	CostContract,
 	CostDiscipline,
 	CostEvidence,
+	DataLenses,
+	DataLensRow,
+	DataTradeoff,
 	FindingState,
 } from '#lib/server/docs/cost-discipline.ts';
 import { CRAWLABLE_QUERY } from '#lib/server/http/crawlable-address.ts';
@@ -64,6 +68,8 @@ export interface CedView {
 		safety: string | null;
 		inventory: string | null;
 		adoption: string | null;
+		/** The canonical section the two data lenses share. */
+		lenses: string | null;
 	};
 	flow: { dynamic: string; state: string; crawlable: string; budget: string };
 	exposure: {
@@ -91,6 +97,22 @@ export interface CedView {
 		adoption: AdoptionCase[];
 	};
 	tools: { path: string; describe: string }[];
+	/** Data movement and data computation: the two lenses, one measured page view, the shared trade-offs. */
+	movement: {
+		lenses: DataLensRow[];
+		records: { id: string; title: string; kind: string; maturity: string; why: string; href: string }[];
+		census: {
+			name: string;
+			byteClass: ByteClass;
+			neededBy: string;
+			decoded: Bar;
+			encoded: string;
+			beforeUse: boolean;
+			bounded: boolean;
+		}[];
+		totals: string;
+		tradeoffs: DataTradeoff[];
+	};
 }
 
 /** Each value as text, with its share of the column's largest. */
@@ -122,7 +144,14 @@ export interface CedViewSources {
 	referenced: (ids: readonly string[]) => { id: string; title: string }[];
 	/** The canonical contract row whose "where" names this word, or a stopped build. */
 	contract: (word: string) => CostContract;
+	/** The two data lenses as the canonical page states them. */
+	lenses: DataLenses;
+	/** The classes of bytes the ratchets of `budgets.json` hold. */
+	bounded: ReadonlySet<ByteClass>;
 }
+
+/** The two lens records, each a reference of the principle and a specialization of it. */
+export const DATA_LENS_IDS = ['data-movement-efficiency', 'data-computation-efficiency'] as const;
 
 export function cedView(sources: CedViewSources): CedView {
 	const { locale, copy, discipline, evidence, principle } = sources;
@@ -223,6 +252,44 @@ export function cedView(sources: CedViewSources): CedView {
 		return { state, name: words[state], count, share: count / findings.length };
 	});
 
+	const disciplineHref = doc('cost-efficient-design.md');
+	const kb = (value: number) => number(value, { maximumFractionDigits: 1 });
+	const census = sources.lenses.census;
+	const reading = readCensus(census, sources.bounded);
+	const decoded = column(
+		census.map((row) => row.decodedKb),
+		kb,
+	);
+	const sum = (rows: readonly { decodedKb: number }[]) => rows.reduce((total, row) => total + row.decodedKb, 0);
+	const movement = {
+		lenses: sources.lenses.lenses,
+		records: DATA_LENS_IDS.map((id) => {
+			const record = principle.references.find((reference) => reference.id === id);
+			if (!record) throw new Error(`${principle.id} no longer references ${id}`);
+			const { title, kind, maturity, why } = record;
+			return { id, title, kind, maturity: String(maturity), why, href: href(anatomyHref(id)) };
+		}),
+		census: census.map((row, index) => ({
+			name: row.name,
+			byteClass: row.byteClass,
+			neededBy: row.neededBy === 'view' ? 'the view' : row.neededBy,
+			decoded: decoded[index],
+			encoded: row.encodedKb === null ? copy.movement.unknown : kb(row.encodedKb),
+			beforeUse: reading.movedBeforeUse.includes(row),
+			bounded: !reading.unbounded.includes(row.byteClass),
+		})),
+		totals: m.ced_mv_totals(
+			{
+				decoded: kb(reading.decodedKb),
+				before: kb(sum(reading.movedBeforeUse)),
+				unbounded: kb(sum(census.filter((row) => reading.unbounded.includes(row.byteClass)))),
+				encoded: kb(reading.encodedKnownKb),
+			},
+			{ locale },
+		),
+		tradeoffs: sources.lenses.tradeoffs,
+	};
+
 	return {
 		copy,
 		discipline,
@@ -230,10 +297,11 @@ export function cedView(sources: CedViewSources): CedView {
 		principle,
 		hrefs: {
 			principle: href(anatomyHref(principle.id)),
-			discipline: doc('cost-efficient-design.md'),
+			discipline: disciplineHref,
 			safety: doc('cost-safety.md'),
 			inventory: doc('cost-exposure-inventory.md'),
 			adoption: doc('cost-efficient-design-adoption.md'),
+			lenses: disciplineHref && `${disciplineHref}#data-movement-and-data-computation`,
 		},
 		flow: {
 			dynamic: m.ced_flow_count_dynamic({ count: Object.keys(DYNAMIC_PUBLIC_ROUTES).length }, { locale }),
@@ -273,5 +341,6 @@ export function cedView(sources: CedViewSources): CedView {
 			{ path: 'scripts/perf/crawl-cost.ts', describe: copy.page.toolCrawl },
 			{ path: 'scripts/cost/workload-cost.ts', describe: copy.page.toolWorkload },
 		],
+		movement,
 	};
 }

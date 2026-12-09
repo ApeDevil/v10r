@@ -80,6 +80,16 @@ export const SURVEY_REFS: ReadonlyArray<{ pattern: string; path: string; why: st
 		path: 'src/hooks.server.ts',
 		why: 'the pipeline composes handles from many domains; each handle belongs to its own pattern',
 	},
+	{
+		pattern: 'data-movement-efficiency',
+		path: 'src/lib/server/blog/queries.ts',
+		why: 'the blog reads are cited as where the principle is applied; their database belongs to the blog, a principle builds nothing',
+	},
+	{
+		pattern: 'data-computation-efficiency',
+		path: 'src/lib/server/blog/queries.ts',
+		why: 'the blog search is cited as where the principle is applied; its database belongs to the blog, a principle builds nothing',
+	},
 ];
 
 const SOURCE_FILE = /\.(ts|js|svelte)$/;

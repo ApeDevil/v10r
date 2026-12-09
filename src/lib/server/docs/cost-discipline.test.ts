@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { boundedClasses, readCensus } from '#lib/ced/movement-census.ts';
+import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
 import {
 	COST_ADOPTION_SOURCE,
 	COST_DISCIPLINE_SOURCE,
@@ -7,6 +9,7 @@ import {
 	COST_SAFETY_SOURCE,
 	readAdoptionCases,
 	readCostDiscipline,
+	readDataLenses,
 	readFindings,
 	readIncident,
 	readMeasuredWalks,
@@ -89,5 +92,28 @@ describe('the cost evidence', () => {
 
 	it('refuses a table of figures that no longer reads', () => {
 		expect(() => readIncident(read(COST_SAFETY_SOURCE).replace('$15.53', 'unknown'))).toThrow(/figures/);
+	});
+});
+
+describe('readDataLenses', () => {
+	it('reads the two lenses, the measured page view and the shared trade-offs from the canonical page', () => {
+		const { lenses, census, tradeoffs } = readDataLenses(canonical);
+		expect(lenses.map((row) => row.aspect)).toContain('Question');
+		expect(census.find((row) => row.byteClass === 'data')).toMatchObject({
+			neededBy: 'opening the palette',
+			encodedKb: null,
+		});
+		expect(tradeoffs.map((row) => row.tradeoff)).toContain('Compression level');
+	});
+
+	it('finds in the measured view what the inventory records: the shard before use, four classes under no ceiling', () => {
+		const reading = readCensus(readDataLenses(canonical).census, boundedClasses(budgets.ceilings));
+		expect(reading.movedBeforeUse.map((row) => row.name)).toEqual(['Search shard (/api/search-index/en)']);
+		expect(reading.unbounded).toEqual(['data', 'font', 'image', 'icon']);
+		expect(reading.encodedComplete).toBe(false);
+	});
+
+	it('refuses a measured size that no longer reads', () => {
+		expect(() => readDataLenses(canonical.replace('| 622.7 |', '| about 600 |'))).toThrow(/KB/);
 	});
 });
