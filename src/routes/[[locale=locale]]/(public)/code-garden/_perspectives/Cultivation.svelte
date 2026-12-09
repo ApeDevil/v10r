@@ -3,6 +3,7 @@
  * Cultivation: the five stages every change passes through, drawn as a cycle that returns to its
  * start, and the bound the doctrine puts on growth. Drawn in the build (`+page.server.ts`).
  */
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import type { GardenView } from './view.ts';
 
 let { view }: { view: GardenView } = $props();
@@ -12,8 +13,10 @@ const [intro, ...rest] = $derived(doctrine.prose.cultivation);
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 </script>
 
-<section aria-labelledby="cycle-heading">
-	<h2 id="cycle-heading">{copy.cycleHeading}</h2>
+<section id="garden-cycle" aria-labelledby="cycle-heading">
+	<ReadAloud target={['garden-cycle']} labels={view.readAloud(copy.cycleHeading)}>
+		<h2 id="cycle-heading">{copy.cycleHeading}</h2>
+	</ReadAloud>
 	{#if intro}<p lang="en">{intro}</p>{/if}
 	<div class="plate">
 		<ol class="cycle" aria-label={copy.cycleAria} lang="en">

@@ -9,11 +9,18 @@
  * no request. Without script the fragment alone chooses what shows (`:target`), and with none every
  * link still works; with script the same fragment drives the tabs. Nothing here moves on its own, so
  * there is no motion to reduce.
+ *
+ * Read aloud (`reading-targets.ts`): the introduction and the prose sections carry a control; the
+ * script reveals them, and the narration loads only when a reader first starts one. Changing the
+ * perspective or leaving the page stops it.
  */
 
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
+import { GARDEN_INTRO_TARGETS } from './reading-targets.ts';
 
 let { data } = $props();
 const copy = $derived(data.copy);
@@ -22,11 +29,13 @@ const first = $derived(data.perspectives[0].id);
 /** The perspective the address names: its own fragment, or one of the sections it holds. */
 let current = $state('');
 let scripted = $state(false);
+let reading: HTMLElement | undefined = $state();
 
 function follow() {
 	const id = decodeURIComponent(location.hash.slice(1));
 	const target = id ? document.getElementById(id) : null;
 	current = target?.closest('[data-perspective]')?.id ?? first;
+	stopReadAloud();
 }
 
 $effect(() => {
@@ -34,22 +43,29 @@ $effect(() => {
 	scripted = true;
 });
 
+$effect(() => (reading ? attachReadAloud(reading) : undefined));
+
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </script>
 
 <svelte:window onhashchange={follow} />
 
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title={copy.title}
-		description={copy.description}
-		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
-		compact
-	/>
+	<div bind:this={reading}>
+	<div id="garden-intro">
+		<PageHeader
+			title={copy.title}
+			description={copy.description}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
+			compact
+		>
+			<ReadAloud target={GARDEN_INTRO_TARGETS} labels={data.readAloudIntro} />
+		</PageHeader>
+	</div>
 
 	<div class="garden">
-		<blockquote class="credo" lang="en">
-			<span class="label">{copy.credoLabel}</span>
+		<blockquote id="garden-credo" class="credo" lang="en">
+			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
 			{data.credo}
 		</blockquote>
 
@@ -93,6 +109,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 				</ul>
 			</section>
 		{/if}
+	</div>
 	</div>
 
 	<BackLink href="/" label={m.nav_home()} />
@@ -198,6 +215,9 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	.garden :global(h2) {
 		margin: var(--spacing-5) 0 var(--spacing-2);
 		font-size: var(--text-lg);
+	}
+	.garden :global(.read-aloud-head) {
+		margin: var(--spacing-5) 0 var(--spacing-2);
 	}
 	.garden :global(h3) {
 		margin: 0;

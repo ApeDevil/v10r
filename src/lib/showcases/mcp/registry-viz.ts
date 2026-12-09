@@ -75,6 +75,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'component-system': 'UI System',
 	'explosive-discovery': 'Discovery',
 	'latent-cards': 'Latent Cards',
+	'read-aloud': 'Read Aloud',
 	'job-scheduling': 'Jobs',
 	'ai-tool-harness': 'Tool Harness',
 	'ai-surfaces': 'AI Surfaces',

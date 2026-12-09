@@ -3,6 +3,7 @@
  * Philosophy: the garden in the doctrine's own words, the three disciplines it stands beside, and the
  * five facets that say what a healthy codebase looks like. Drawn in the build (`+page.server.ts`).
  */
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import type { GardenView } from './view.ts';
 
 let { view }: { view: GardenView } = $props();
@@ -10,12 +11,14 @@ const copy = $derived(view.copy);
 const doctrine = $derived(view.doctrine);
 </script>
 
-<section aria-labelledby="garden-heading" class="lead">
-	<h2 id="garden-heading">{copy.garden}</h2>
+<section id="garden-lead" aria-labelledby="garden-heading" class="lead">
+	<ReadAloud target={['garden-lead']} labels={view.readAloud(copy.garden)}>
+		<h2 id="garden-heading">{copy.garden}</h2>
+	</ReadAloud>
 	{#each doctrine.prose.garden as paragraph (paragraph)}
 		<p lang="en">{paragraph}</p>
 	{/each}
-	<p class="muted">
+	<p class="muted" data-read-aloud-skip>
 		{copy.englishNote}
 		{#if view.hrefs.doctrine}<a href={view.hrefs.doctrine}>{copy.openDoctrine}</a>{/if}
 	</p>
@@ -40,8 +43,10 @@ const doctrine = $derived(view.doctrine);
 	</ul>
 </section>
 
-<section aria-labelledby="facets-heading">
-	<h2 id="facets-heading">{copy.facetsHeading}</h2>
+<section id="garden-facets" aria-labelledby="facets-heading">
+	<ReadAloud target={['garden-facets']} labels={view.readAloud(copy.facetsHeading)}>
+		<h2 id="facets-heading">{copy.facetsHeading}</h2>
+	</ReadAloud>
 	<blockquote class="quote" lang="en">{doctrine.credo}</blockquote>
 	<ol class="beds" lang="en">
 		{#each doctrine.facets as facet (facet.facet)}

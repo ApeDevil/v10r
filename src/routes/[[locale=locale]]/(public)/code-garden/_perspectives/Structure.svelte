@@ -4,6 +4,7 @@
  * the graph beside it: who imports the owner of that fact. Every edge is one the code has
  * (`self-expressive-doctrine.test.ts`). The drawing is static SVG; the list under it says the same.
  */
+import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import { type GardenView, shortPath } from './view.ts';
 
 let { view }: { view: GardenView } = $props();
@@ -20,14 +21,16 @@ const targetY = (index: number) => (height - targets.length * ROW) / 2 + index *
 const sourceY = (index: number) => index * ROW + ROW / 2;
 </script>
 
-<section aria-labelledby="levels-heading">
-	<h2 id="levels-heading">{copy.levelsHeading}</h2>
+<section id="garden-levels" aria-labelledby="levels-heading">
+	<ReadAloud target={['garden-levels']} labels={view.readAloud(copy.levelsHeading)}>
+		<h2 id="levels-heading">{copy.levelsHeading}</h2>
+	</ReadAloud>
 	{#if treeProse}<p lang="en">{treeProse}</p>{/if}
 	<ol class="levels" lang="en">
 		{#each doctrine.levels as level, index (level.level)}
 			<li style="--rung: {index}">
 				<span class="level-name">{level.level}</span>
-				<code>{level.example}</code>
+				<code data-read-aloud-skip>{level.example}</code>
 				<span class="muted">{level.tells}</span>
 			</li>
 		{/each}
