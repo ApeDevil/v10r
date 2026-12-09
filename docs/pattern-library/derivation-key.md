@@ -84,6 +84,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Bounded work coalescing](/docs/pattern-library/bounded-work-coalescing)
+- [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
 
 
 ---

@@ -10,7 +10,8 @@ describe('the perspectives of /ced', () => {
 		for (const locale of ['en', 'de', 'ru'] as const) {
 			const data = page(locale);
 			expect(data.perspectives.map((perspective) => perspective.id)).toEqual(CED_PERSPECTIVES.map((p) => p.id));
-			const html = data.perspectives.map((perspective) => perspective.html).join('') + data.references;
+			const html =
+				data.perspectives.map((perspective) => perspective.html + (perspective.after ?? '')).join('') + data.references;
 			for (const perspective of data.perspectives) expect(perspective.html.length, perspective.id).toBeGreaterThan(400);
 			expect(html).not.toMatch(/undefined|NaN|\[object Object\]/);
 			// lab and amplification are the page's own sections around the lazy parts
@@ -37,5 +38,22 @@ describe('the perspectives of /ced', () => {
 		expect(evidence).toContain('data-kind="adoption"');
 		expect(evidence).toContain('bounded-work-coalescing');
 		expect(evidence.match(/href="https:\/\/github\.com\/[^"]+\/pull\//g)?.length).toBe(1);
+	});
+});
+
+describe('data movement and data computation on /ced', () => {
+	it('draws both lenses after the lab, with the measured view read against the ceilings', () => {
+		for (const locale of ['en', 'de', 'ru'] as const) {
+			const after = page(locale).perspectives.find((perspective) => perspective.id === 'tradeoffs')?.after ?? '';
+			expect(after).toContain('id="movement"');
+			for (const id of ['data-movement-efficiency', 'data-computation-efficiency']) expect(after).toContain(id);
+			expect(after.match(/data-kind="defect"/g)?.length).toBe(5);
+			expect(after).toContain('opening the palette');
+		}
+	});
+
+	it('places what the measurement found among the exposure modes', () => {
+		const exposure = page('en').perspectives.find((perspective) => perspective.id === 'exposure')?.html ?? '';
+		expect(exposure).toContain('Work per view');
 	});
 });

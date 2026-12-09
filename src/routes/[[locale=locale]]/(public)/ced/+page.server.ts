@@ -2,6 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
 import { AMPLIFICATION_BACKING, type AmplificationExampleId } from '#lib/ced/amplification.ts';
+import { boundedClasses } from '#lib/ced/movement-census.ts';
 import prices from '#lib/ced/prices.json' with { type: 'json' };
 import { CED_PERSPECTIVES, CED_SECTIONS, type CedPerspectiveId, type CedSectionId } from '#lib/ced/sections.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
@@ -9,14 +10,16 @@ import { formatNumber } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from '#lib/server/ai/config.ts';
-import { costDiscipline, costEvidence } from '#lib/server/docs/cost-discipline.ts';
+import { costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
+import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
 import Contracts from './_perspectives/Contracts.svelte';
 import Evidence from './_perspectives/Evidence.svelte';
 import Exposure from './_perspectives/Exposure.svelte';
 import Flow from './_perspectives/Flow.svelte';
+import Movement from './_perspectives/Movement.svelte';
 import Overview from './_perspectives/Overview.svelte';
 import References from './_perspectives/References.svelte';
 import Tradeoffs from './_perspectives/Tradeoffs.svelte';
@@ -124,6 +127,8 @@ export const load = ({ locals }) => {
 		limits,
 		referenced,
 		contract,
+		lenses: dataLenses(),
+		bounded: boundedClasses(budgets.ceilings),
 	});
 	const href = (path: string) => localizeHref(path, { locale });
 	const disciplineDoc = principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md'))?.href;
@@ -141,6 +146,8 @@ export const load = ({ locals }) => {
 			icon: perspective.icon,
 			sections: perspective.sections,
 			html: render(DRAWN[perspective.id], { props: { view } }).body,
+			/** What the perspective shows after its lazily loaded part: Trade-offs' data lenses, after the lab. */
+			after: perspective.id === 'tradeoffs' ? render(Movement, { props: { view } }).body : null,
 		})),
 		references: render(References, {
 			props: { view, recordHref: (id: string) => href(anatomyHref(id)), docHref: href },

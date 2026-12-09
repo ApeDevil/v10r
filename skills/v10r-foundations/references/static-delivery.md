@@ -75,6 +75,8 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Read aloud](read-aloud.md)
 - [Scroll-driven spatial transformation](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/scroll-driven-spatial-transformation.md)
+- [Data Movement Efficiency](data-movement-efficiency.md)
+- [Data Computation Efficiency](data-computation-efficiency.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 - [Bounded address space](bounded-address-space.md)
 - [Resource-consumption contract](resource-consumption-contract.md)

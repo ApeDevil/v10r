@@ -4871,6 +4871,161 @@
 			"run": "330c59f4-6b94-4ab5-af53-7da327a0fbf8"
 		},
 		{
+			"evidence": "data-computation-efficiency/headline-after-limit",
+			"record": "data-computation-efficiency",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "expensive-output-after-limit",
+					"partial": "one statement, searchPublishedRevisions, planned by PGlite: no node at or below the sort computes ts_headline, a node above it does, under the limit. Neon runs the same planner rule; its plans are not checked here"
+				},
+				{
+					"invariant": "plan-before-rewrite",
+					"partial": "the hand-written headline-after-LIMIT rewrite returns the same rows while the plan already postpones the headline, so the rewrite removes nothing; that rewrites in general wait for a plan is a review rule"
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "bbfb051910a1e597b265df965203902c",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"data-computation-efficiency#expensive-output-after-limit": "d07f776fbd8e82da",
+				"data-computation-efficiency#plan-before-rewrite": "b90649dec88cc7bd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
+		},
+		{
+			"evidence": "data-movement-efficiency/latest-revision-projection",
+			"record": "data-movement-efficiency",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "selected-at-source",
+					"partial": "one operation, listPosts' latest-revision read, on a PGlite fixture; other reads are not checked"
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "875a068df34e472d4fcc431254b12aeb",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"data-movement-efficiency#selected-at-source": "b25c5c67fff3b889"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
+		},
+		{
+			"evidence": "data-movement-efficiency/movement-census-unit",
+			"record": "data-movement-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 4,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "moved-when-used",
+					"partial": "asserts the census reader reports a transfer that an interaction needs and that moved for the view; whether this repository's pages keep the rule is a measurement, and the search shard does not (inventory finding 31)"
+				},
+				{
+					"invariant": "every-class-bounded",
+					"partial": "asserts every ratchet of budgets.json declares the classes it holds and that a class no ceiling holds is reported; here fonts, icons, images and data have none (inventory finding 33)"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "eaae808528b2de4c262a9432d0aaadc6",
+			"packages": {},
+			"invariantDigests": {
+				"data-movement-efficiency#moved-when-used": "af776e3d7f6fe5d9",
+				"data-movement-efficiency#every-class-bounded": "f9b00ab2b8e0710c"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
+		},
+		{
 			"evidence": "deadline-propagation/deadline-unit",
 			"record": "deadline-propagation",
 			"kind": "unit-test",
@@ -11159,8 +11314,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-09T06:58:20.934Z",
-			"contentIdentity": "3ec87d6f1d3288215dfeba6a3c2cdb88",
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "e934f0d12036ea5661a58dbf750ca9d5",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -11169,7 +11324,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bb5b49dd-d41f-42e3-b6ef-0bc58fb4fbc2"
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -11199,15 +11354,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-09T06:58:20.934Z",
-			"contentIdentity": "ffc3bd7307a49c0037679e91a8ac5d46",
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "28e82a7ae46d2e7b771dc881e6b999c3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bb5b49dd-d41f-42e3-b6ef-0bc58fb4fbc2"
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -11237,15 +11392,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-09T06:58:20.934Z",
-			"contentIdentity": "74aa3b02a4e3191868351ce11f6d7122",
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "b5cec763e4f25d962c8355791071d46c",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bb5b49dd-d41f-42e3-b6ef-0bc58fb4fbc2"
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -11280,8 +11435,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-09T06:58:20.934Z",
-			"contentIdentity": "ad87f6b319607f9a53abd93291ccd959",
+			"executedAt": "2026-12-09T16:35:48.979Z",
+			"contentIdentity": "9cb69c69c01fc31ace99c53fafa470be",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -11290,7 +11445,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bb5b49dd-d41f-42e3-b6ef-0bc58fb4fbc2"
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -11889,7 +12044,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 739,
+				"passed": 747,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -11915,7 +12070,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-09T06:58:20.934Z",
+			"executedAt": "2026-12-09T16:35:48.979Z",
 			"contentIdentity": "94b74f24936801b6da50956da7960cd8",
 			"packages": {},
 			"invariantDigests": {
@@ -11925,7 +12080,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "bb5b49dd-d41f-42e3-b6ef-0bc58fb4fbc2"
+			"run": "a6ce24f3-2de5-4b46-b5be-c9deedee2347"
 		},
 		{
 			"evidence": "performance-budget-ratchet/budgets-unit",

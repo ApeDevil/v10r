@@ -269,6 +269,95 @@ with negative checks on the rest) has adopting evidence but no implementation he
 recorded in the [adoption guide](./cost-efficient-design-adoption.md#evidence-from-adopting-projects),
 not as a record.
 
+## Data movement and data computation
+
+"Resources per unit" in the model is two families. **Data movement** is every byte that crosses a
+boundary: browser and CDN, function and database, process and service, build and deployment.
+**Data computation** is every operation done on data: in the browser, the build, a function, the
+database. A design that moves less often computes more, and the other way round, so the two are
+read together and judged on the whole operation. Each is a principle of its own that narrows this
+one: [`data-movement-efficiency`](../pattern-library/data-movement-efficiency.md) and
+[`data-computation-efficiency`](../pattern-library/data-computation-efficiency.md). Their
+invariants, evidence and derived maturity are in the records; this section is the method they share.
+
+| Lens | Data movement efficiency | Data computation efficiency |
+|---|---|---|
+| Question | What crosses a boundary for this operation, and is any of it unused, repeated or larger than it must be? | What is computed for this operation, and is any of it repeated, done for rows nobody gets, or done where its inputs are not? |
+| Unit per useful operation | Requests, and decoded and encoded bytes, per class of bytes | CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements |
+| Eliminate and reuse | Do not move what the view does not use; reuse what moved while it is valid (immutable files, the client's cache) | Compute at build time or once per change; reuse a result keyed by every input that changes it |
+| Place and reduce | Select and limit at the source; send a large value once; encode for how often a body is served | Run where the inputs are and the output is smallest; evaluate expensive output after the limit |
+| Bound and verify | A ceiling per class of bytes on the built output | A budget per frame, render or statement; the plan or profile before a rewrite |
+| Found here | The search shard on every page load, a 407 KB favicon, no ceiling on fonts, icons, images or data | Style and layout outweigh script on file pages; every file page view still runs one function (the landing ping) |
+| Held here by | `listPosts` projection (`queries.pglite.test.ts`); the census reader (`src/lib/ced/movement-census.ts`) | The planner's postponement of `ts_headline` (`queries.pglite.test.ts`); static delivery's gate |
+
+Three rules hold for both:
+
+- **Per useful operation, across layers.** A page view, a search, a tool call: count everything
+  it moves and computes, in each layer's own unit. A saving in one layer that costs more in
+  another is not a saving: compare the operation, not the file or the function.
+- **Equivalence first.** An alternative counts only when the useful output is the same: the same
+  rows, the same pixels, the same answer. Rounding a favicon's coordinates to two decimals saved
+  21 % and changed pixels; it is not a candidate until a person accepts the picture.
+- **Measured, estimated and unknown stay apart.** An encoded size estimated by compressing a
+  captured body is an estimate; an encoding nobody observed is unknown, and a total over the known
+  lines is a lower bound. Local and PGlite figures are not production figures.
+
+### One page view, measured
+
+A cold view of `/ced` on the built deployment, by class of bytes: medians of five runs at `main`
+`3a7b167` (issue #75), served by `scripts/perf/serve-build-output.ts` in a cloud container to
+headless Chromium. Sizes in KB of 1,024 bytes. "Encoded" is estimated by compressing each captured
+body with brotli at level 4, because the local server sends no `Content-Encoding`; the fonts are
+woff2, already compressed. The search shard is extensionless and served as
+`application/octet-stream`, which the CDN's list of compressible types does not name, so its
+encoding in production is unknown.
+
+| Transfer | Class | Needed by | Requests | Decoded KB | Encoded KB |
+|---|---|---|---:|---:|---:|
+| Scripts | script | the view | 105 | 622.7 | 207.5 |
+| Stylesheets | style | the view | 16 | 305.1 | 42.0 |
+| Document | document | the view | 1 | 168.2 | 28.5 |
+| Fonts | font | the view | 3 | 108.3 | 108.3 |
+| Favicon (`static/favicon.svg`) | icon | the view | 1 | 407.0 | 108.4 |
+| Footer logo | image | the view | 1 | 51.5 | 23.2 |
+| Search shard (`/api/search-index/en`) | data | opening the palette | 1 | 286.6 | unknown |
+
+Read with `src/lib/ced/movement-census.ts` against the ceilings of `budgets.json`: the shard is
+moved before the interaction that needs it, and fonts, icons, images and data are held by no
+ceiling (the script ceilings count the stylesheets their chunks import, `doc_html_kb` the
+documents). The `/ced` page draws this table. The same view's computation, measured the same way
+(CDP `Performance.getMetrics`, no CPU throttling, software rendering): about 40 ms of script,
+97 ms of style and 46 ms of layout; on `/ontology` layout is about 200 ms and stays near 180 ms on a
+repeat visit, so it is per-render work, not download. GPU time, low-end devices and production
+cold starts were not measured.
+
+### Shared trade-offs
+
+| Trade-off | Moves less | Computes more, or elsewhere | When it pays here |
+|---|---|---|---|
+| Compression level | Brotli 11 moves 7–9 % less than level 4 on a cold page | Several times the CPU per KB | Once at build time for immutable files; not per request for dynamic bodies |
+| Caching | A repeat visit fetched 5 of about 130 resources | Validation, and memory or storage for the copy | Hashed files are immutable for a year; a remote cache only where recomputing costs more than asking it |
+| Filtering at the source | The projected latest-revision read moves about 250 times less on the test's fixture (970 B against 247,282 B) | The database selects and limits | Always, when the source can filter; the code already does it |
+| Readings in the file | Record pages carry all five Explorer readings (about 14 KB encoded) | No function renders `?view=` (237 s of crawl CPU to 9 s) | When the readings are small next to what a render costs |
+| Search placement | The palette sends a query and gets 4 KB back | About 20 ms of function CPU per query over the docs corpus | Full bodies stay on the server; only titles travel, in the shard, once the palette opens |
+| Raster icon | A 32 px PNG is 1.8 KB against 98 KB of brotli SVG | A raster per size | When the sizes shown are known; a vector icon at any size needs a simpler source |
+
+### Applying them to a change
+
+- A new resource on a page: who needs it, the view or an interaction? Fetch it when that runs.
+  What class is it, and which ceiling holds that class? If none does, say so in the
+  [inventory](./cost-exposure-inventory.md).
+- A new query: select the columns the caller uses, limit at the source, and look at the plan for
+  where expensive output is evaluated before rewriting anything.
+- A large parameter (a vector, a document): bind it once per statement.
+- A new computation on a hot path: where are its inputs, how often do they change, and what is its
+  output's size? Compute it per change where it can be; measure the layer that dominates before
+  choosing what to optimize.
+- A saving claimed: name the operation, the units, the equivalence check and the environment.
+
+What is open from the measurement is in the [inventory](./cost-exposure-inventory.md#findings),
+findings 31–35, each a candidate for its own change, not done here.
+
 ## The patterns
 
 The nine research families (elimination, reuse, placement, demand management, containment,
@@ -284,6 +373,8 @@ one; new records were added only where a concept had no home and running code ex
 | `resource-consumption-contract` | pattern | A cost claim as a declaration with a gate |
 | `bounded-observability` | pattern | Repeated failures logged once per interval; dashboard records batched |
 | `bounded-work-coalescing` | pattern | Equal expensive work joined, distinct work admitted within a budget or refused; added from adopting evidence (December 2026) |
+| `data-movement-efficiency` | principle | What crosses a boundary per useful operation: moved when used, selected at the source, every class of bytes under a ceiling; added from the measurements of issue #75 |
+| `data-computation-efficiency` | principle | What is computed per useful operation: expensive output after the limit, the plan before a rewrite, the dominant layer first; added from the same measurements |
 
 Existing records cover the rest: request coalescing for cache rebuilds (`singleflight`), cache-aside and stale values
 (`hierarchical-cache`, `stale-while-revalidate`), retry, concurrency and deadline budgets

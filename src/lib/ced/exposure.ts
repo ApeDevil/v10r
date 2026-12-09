@@ -19,7 +19,8 @@ export type ExposureModeId =
 	| 'scale-out'
 	| 'model-consumption'
 	| 'session'
-	| 'observability';
+	| 'observability'
+	| 'per-view';
 
 export interface ExposureMode {
 	id: ExposureModeId;
@@ -104,6 +105,15 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		records: ['bounded-observability'],
 		contracts: ['logRepeatedFailure'],
 		findings: [5, 10, 11, 28],
+		example: null,
+	},
+	{
+		// What every view moves and computes even when nothing grows: a constant, multiplied by demand.
+		id: 'per-view',
+		growth: GROWTH.constant,
+		records: ['data-movement-efficiency', 'data-computation-efficiency', 'performance-budget-ratchet'],
+		contracts: ['ceilings'],
+		findings: [31, 32, 33, 34, 35],
 		example: null,
 	},
 ];

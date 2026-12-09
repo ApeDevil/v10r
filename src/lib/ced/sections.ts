@@ -13,6 +13,7 @@ export type CedSectionId =
 	| 'discipline'
 	| 'complexity'
 	| 'lab'
+	| 'movement'
 	| 'amplification'
 	| 'limits'
 	| 'safety'
@@ -29,6 +30,7 @@ export const CED_SECTIONS: readonly CedSection[] = [
 	{ id: 'discipline', title: m.ced_section_discipline },
 	{ id: 'complexity', title: m.ced_section_complexity },
 	{ id: 'lab', title: m.ced_section_lab },
+	{ id: 'movement', title: m.ced_section_movement },
 	{ id: 'amplification', title: m.ced_section_amplification },
 	{ id: 'limits', title: m.ced_section_limits },
 	{ id: 'safety', title: m.ced_section_safety },
@@ -73,7 +75,7 @@ export const CED_PERSPECTIVES: readonly CedPerspective[] = [
 		title: m.ced_tab_tradeoffs,
 		question: m.ced_tab_tradeoffs_question,
 		icon: 'i-lucide-scale',
-		sections: ['lab'],
+		sections: ['lab', 'movement'],
 	},
 	{
 		id: 'contracts',

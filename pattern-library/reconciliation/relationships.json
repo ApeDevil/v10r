@@ -1879,6 +1879,177 @@
 				"type": "references"
 			},
 			"why": "The pilot page stays a prerendered file; reading sends no request but its own script. Read aloud (#72, 2026-12-08)."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The seven questions read for one family of resources per unit, the bytes that cross a boundary; it keeps the principle's model, order and contracts and adds the rules of movement. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "data-computation-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The complement: a design that moves less often computes more, so the two are judged together on the whole operation. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "performance-budget-ratchet",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where a ceiling per class of bytes lives; today it holds scripts with their stylesheets and documents. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "query-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Round trips per operation at the database boundary; this adds the bytes each one carries. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "asset-delivery-pipeline",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Delivery representations derived from canonical originals: the encoding and size of an asset chosen once, at build time. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A file is moved by the CDN and cached by the client, with no function between; immutable hashed files are the cheapest reuse. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "hierarchical-cache",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reuse of data already moved, where asking the cache costs less than moving it again. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-movement-efficiency",
+			"to": "resource-consumption-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Unknown is not zero: an encoding nobody observed is unknown, and a total over the known lines is a lower bound. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The seven questions read for one family of resources per unit, the work done on data; it keeps the principle's model, order and contracts and adds the rules of computation. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The complement: computing less often moves more, so the two are judged together on the whole operation. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Elimination: a page the same for every visitor is computed once, in the build; what remains per view is its floor. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "derivation-key",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reuse: a result keyed by every input that changes it is computed once per change, never per request. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "hierarchical-cache",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Reuse where recomputing costs more than asking the cache. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "bounded-work-coalescing",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Equal expensive work joined into one run; distinct work admitted within a budget. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "compute-locality",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Placement: computation runs where its inputs are and its output is smallest to move. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "main-thread-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The browser's layer: script, style and layout share one thread, and on file pages here style and layout cost more than script. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "data-computation-efficiency",
+			"to": "query-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The database layer counted in statements per operation; this adds where in the plan the work is done. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Movement: what crosses a boundary per useful operation, moved when used, selected at the source and under a ceiling per class of bytes. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "data-computation-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
 		}
 	]
 }

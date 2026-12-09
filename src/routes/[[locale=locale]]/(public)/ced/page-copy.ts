@@ -145,6 +145,7 @@ const MODES = {
 	'model-consumption': m.ced_exp_mode_model_consumption,
 	session: m.ced_exp_mode_session,
 	observability: m.ced_exp_mode_observability,
+	'per-view': m.ced_exp_mode_per_view,
 } satisfies Record<ExposureModeId, Message>;
 
 const KINDS = {
@@ -257,6 +258,30 @@ const EXAMPLES = {
 	},
 };
 
+/** The words of the data movement and computation section, drawn in the build (`_perspectives/Movement.svelte`). */
+const MOVEMENT = {
+	intro: m.ced_mv_intro,
+	lenses: m.ced_mv_lenses,
+	records: m.ced_mv_records,
+	census: m.ced_mv_census,
+	censusNote: m.ced_mv_census_note,
+	transfer: m.ced_mv_transfer,
+	byteClass: m.ced_mv_class,
+	needed: m.ced_mv_needed,
+	decoded: m.ced_mv_decoded,
+	encoded: m.ced_mv_encoded,
+	found: m.ced_mv_found,
+	beforeUse: m.ced_mv_before_use,
+	noCeiling: m.ced_mv_no_ceiling,
+	unknown: m.ced_mv_unknown,
+	tradeoffs: m.ced_mv_tradeoffs,
+	tradeoff: m.ced_mv_tradeoff,
+	movesLess: m.ced_mv_moves_less,
+	computesMore: m.ced_mv_computes_more,
+	pays: m.ced_mv_pays,
+	method: m.ced_mv_method,
+};
+
 const LIMITS = {
 	intro: m.ced_limits_intro,
 	limit: m.ced_limits_limit,
@@ -303,6 +328,7 @@ export function cedCopy(prices: PriceFacts, locale: Locale) {
 			[K in keyof typeof EXAMPLES]: Resolved<(typeof EXAMPLES)[K]>;
 		},
 		limits: resolve(LIMITS, locale),
+		movement: resolve(MOVEMENT, locale),
 		perspectives: resolve(PERSPECTIVES, locale),
 		modes: resolve(MODES, locale),
 		kinds: resolve(KINDS, locale),

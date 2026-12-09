@@ -7,6 +7,7 @@
  * whose structure no longer reads (no credo, not seven questions, a step without questions) throws,
  * so a public page that disagrees with its source fails the build instead of shipping.
  */
+import { BYTE_CLASSES, type ByteClass, type Transfer } from '#lib/ced/movement-census.ts';
 import { getRawMarkdown } from './manifest';
 import { markdownTable, plainText as plain, markdownSection as section } from './markdown-sections';
 
@@ -298,4 +299,80 @@ export function costEvidence(): CostEvidence {
 		findings: readFindings(markdownOf(COST_INVENTORY_SOURCE)),
 		adoption: readAdoptionCases(markdownOf(COST_ADOPTION_SOURCE)),
 	};
+}
+
+/** One row of the canonical page's comparison of the two lenses: a question asked of each. */
+export interface DataLensRow {
+	aspect: string;
+	movement: string;
+	computation: string;
+}
+
+/** One row of the shared trade-offs between moving and computing. */
+export interface DataTradeoff {
+	tradeoff: string;
+	movesLess: string;
+	computesMore: string;
+	pays: string;
+}
+
+/** Data movement and data computation as the canonical page states them, with its measured page view. */
+export interface DataLenses {
+	lenses: DataLensRow[];
+	census: Transfer[];
+	tradeoffs: DataTradeoff[];
+}
+
+const DATA_LENSES_SECTION = 'Data movement and data computation';
+
+/** "622.7" → 622.7; "unknown" → null; anything else stops the read. */
+function kilobytes(cell: string): number | null {
+	if (cell === 'unknown') return null;
+	const value = Number(cell.replace(/,/g, ''));
+	if (!Number.isFinite(value)) throw new Error(`${COST_DISCIPLINE_SOURCE}: "${cell}" is not a size in KB`);
+	return value;
+}
+
+/** The two lenses, the measured page view and the trade-offs. Throws when the section no longer reads. */
+export function readDataLenses(markdown: string): DataLenses {
+	const body = section(markdown, DATA_LENSES_SECTION);
+	const lenses = tableRows(body, '| Lens |').map(([aspect = '', movement = '', computation = '']) => ({
+		aspect,
+		movement,
+		computation,
+	}));
+	const census = tableRows(body, '| Transfer |').map(
+		([name = '', byteClass = '', neededBy = '', requests = '', decoded = '', encoded = '']): Transfer => {
+			if (!(BYTE_CLASSES as readonly string[]).includes(byteClass))
+				throw new Error(`${COST_DISCIPLINE_SOURCE}: "${byteClass}" is not a class of bytes`);
+			const decodedKb = kilobytes(decoded);
+			if (decodedKb === null) throw new Error(`${COST_DISCIPLINE_SOURCE}: ${name} has no decoded size`);
+			return {
+				name,
+				byteClass: byteClass as ByteClass,
+				neededBy: neededBy === 'the view' ? 'view' : neededBy,
+				requests: Number(requests),
+				decodedKb,
+				encodedKb: kilobytes(encoded),
+			};
+		},
+	);
+	const tradeoffs = tableRows(body, '| Trade-off |').map(
+		([tradeoff = '', movesLess = '', computesMore = '', pays = '']) => ({ tradeoff, movesLess, computesMore, pays }),
+	);
+	if (
+		lenses.length === 0 ||
+		lenses.some((row) => !row.movement || !row.computation) ||
+		census.length === 0 ||
+		census.some((row) => !Number.isInteger(row.requests)) ||
+		tradeoffs.length === 0 ||
+		tradeoffs.some((row) => !row.pays)
+	)
+		throw new Error(`${COST_DISCIPLINE_SOURCE}: "${DATA_LENSES_SECTION}" no longer reads`);
+	return { lenses, census, tradeoffs };
+}
+
+/** The two lenses as the canonical page states them now. */
+export function dataLenses(): DataLenses {
+	return readDataLenses(markdownOf(COST_DISCIPLINE_SOURCE));
 }

@@ -67,6 +67,13 @@ _What each check covers and its current result (generated ledger; proven = every
 - Pin the worker output format explicitly (`worker.format: 'es'`); a dev/prod format difference is a trap that only appears in the production build.
 - Vendor WASM artifacts rather than building them at install time: the toolchain is a much larger dependency than the output, and the build can run in an ephemeral container instead.
 
+## Relationships
+
+**Referenced by**
+
+- [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
+
+
 ---
 
 _Machine-readable record: `main-thread-budget` in `pattern-library/registry.json`._

@@ -70,6 +70,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Data Computation Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-computation-efficiency.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 
 

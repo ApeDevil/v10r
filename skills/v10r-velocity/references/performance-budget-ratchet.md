@@ -77,6 +77,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Data Movement Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-movement-efficiency.md)
 - [AI eval regression suite](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-eval-regression-suite.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 - [Resource-consumption contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-consumption-contract.md)

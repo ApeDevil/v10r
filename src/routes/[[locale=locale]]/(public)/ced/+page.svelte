@@ -105,6 +105,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 					{:else}
 						{@html perspective.html}
 					{/if}
+					{#if perspective.after}{@html perspective.after}{/if}
 					{#if perspective.id === 'exposure'}
 						<section id="amplification" aria-labelledby="amplification-heading">
 							<h2 id="amplification-heading">{data.amplificationTitle}</h2>
