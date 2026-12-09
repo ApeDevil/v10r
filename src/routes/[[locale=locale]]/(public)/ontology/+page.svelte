@@ -17,6 +17,7 @@ import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelt
 import AtlasStage from '#lib/components/viz/atlas/AtlasStage.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
 import { goto } from '$app/navigation';
 
 let { data } = $props();
@@ -32,6 +33,45 @@ const narrowing = $derived({
 });
 const titles = $derived(new Map(view.atlas.records.map((record) => [record.id, record.title])));
 const question = $derived(view.perspectives.find((perspective) => perspective.id === view.perspective)?.question);
+
+/**
+ * The reader's pace: a first look starts at the landmarks, and the reader goes deeper when ready.
+ * Kept per device, so a returning reader continues where they left off; never in the URL, so the
+ * page stays one file.
+ */
+let pace = $state<AtlasPace>('landmarks');
+let paceRead = false;
+$effect(() => {
+	const current = pace;
+	if (!paceRead) {
+		paceRead = true;
+		const kept = localStorage.getItem(ATLAS_PACE_KEY);
+		if (isAtlasPace(kept)) pace = kept;
+		return;
+	}
+	localStorage.setItem(ATLAS_PACE_KEY, current);
+});
+/** Without scripts the pace cannot change: the stage shows everything and offers no pace. */
+const WITHOUT_SCRIPTS =
+	'<style>.pace{display:none!important}.stage.guided .record,.stage.guided .record .label.far{opacity:1!important}.stage.guided .relationship{opacity:.5!important}.stage.guided .record.landmark .label{font-size:calc(var(--size) * var(--label-scale, 1))!important}</style>';
+const PACE_LABEL: Record<AtlasPace, string> = {
+	landmarks: 'Landmarks',
+	neighbourhood: 'Neighbourhood',
+	everything: 'Everything',
+};
+const drawnLinks = $derived(
+	view.atlas.relationships.filter((relationship) => view.relationshipTypes.includes(relationship.type)),
+);
+/** The pace leads while nothing is selected or searched; a selection or a search is a focus of its own. */
+const guided = $derived(!selected && !view.matches && pace !== 'everything');
+const tiers = $derived(
+	selected
+		? focusTiers([selected.id], drawnLinks, 1, selected.chain)
+		: guided && pace !== 'everything'
+			? focusTiers(view.landmarks, drawnLinks, PACE_REACH[pace])
+			: null,
+);
+const inFocus = $derived(tiers ? [...tiers.values()].filter((tier) => tier === 'sharp').length : 0);
 
 /** A link that changes only what it names and keeps the rest of the state. */
 function href(change: AtlasAddress = {}): string {
@@ -115,6 +155,28 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		</p>
 	</div>
 
+	<noscript>{@html WITHOUT_SCRIPTS}</noscript>
+	{#if view.layout && !selected && !view.matches}
+		<div class="pace" role="group" aria-label="How much to show">
+			<span class="label">Show</span>
+			{#each Object.entries(PACE_LABEL) as [id, text] (id)}
+				<Button
+					size="sm"
+					variant={pace === id ? 'default' : 'outline'}
+					aria-pressed={pace === id}
+					onclick={() => (pace = id as AtlasPace)}>{text}</Button
+				>
+			{/each}
+			{#if guided}
+				<p class="muted" aria-live="polite">
+					{inFocus} of {view.counts.records} in focus. Start at
+					{#each view.landmarks as id, index (id)}<a href={href({ id })} data-sveltekit-noscroll>{titles.get(id)}</a
+						>{index < view.landmarks.length - 2 ? ', ' : index === view.landmarks.length - 2 ? ' or ' : '.'}{/each}
+				</p>
+			{/if}
+		</div>
+	{/if}
+
 	{#if view.layout}
 		<div class="atlas" data-perspective={view.perspective}>
 			<div class="plate-frame">
@@ -127,6 +189,9 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 					chain={selected?.chain ?? []}
 					matches={view.matches}
 					relationshipTypes={view.relationshipTypes}
+					{tiers}
+					{guided}
+					landmarks={view.landmarks}
 					recordHref={(id) => href({ id })}
 					onopen={(id) => goto(open(id))}
 					label={`The ontology as ${view.perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
@@ -189,8 +254,11 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			{/if}
 		</div>
 
-		<p class="hint">Hover or focus a record for its relationships; select it to keep them lit, double-click to open it. Zoom with Ctrl or ⌘ and scroll, a pinch, or + and −; drag or use the arrow keys to pan; 0 resets.</p>
-		<AtlasKey />
+		<details class="fold key-fold">
+			<summary>Key and controls</summary>
+			<p class="hint">Hover or focus a record for its relationships; select it to keep them lit, double-click to open it. Zoom with Ctrl or ⌘ and scroll, a pinch, or + and −; drag or use the arrow keys to pan; 0 resets.</p>
+			<AtlasKey />
+		</details>
 	{:else}
 		<section class="choose" aria-labelledby="choose-heading">
 			<h2 id="choose-heading">Choose a record to open</h2>
@@ -201,6 +269,8 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		</section>
 	{/if}
 
+	<details class="fold" open={Boolean(narrowing.q || narrowing.kind || narrowing.maturity || narrowing.group || narrowing.rel.length > 0)}>
+	<summary>Refine</summary>
 	<nav class="filters" aria-label="Filters">
 		<div class="filter-row">
 			<span class="label">Kind</span>
@@ -242,6 +312,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			</div>
 		{/if}
 	</nav>
+	</details>
 
 	<section class="filed" aria-labelledby="filed-heading">
 		<h2 id="filed-heading">Every record, as filed</h2>
@@ -348,6 +419,34 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 
 	.atlas {
 		position: relative;
+	}
+	.pace {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-2) var(--spacing-2);
+		align-items: center;
+		margin: 0 0 var(--spacing-2);
+	}
+	.pace .muted {
+		margin: 0 0 0 var(--spacing-3);
+	}
+	.pace a {
+		color: var(--color-primary);
+	}
+	.fold {
+		margin: var(--spacing-3) 0;
+	}
+	.fold > summary {
+		cursor: pointer;
+		width: fit-content;
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	.fold[open] > summary {
+		margin-bottom: var(--spacing-2);
 	}
 	/* The stage is a plate in a book: a ruled frame, the drawing inside it. */
 	.plate-frame {
@@ -497,8 +596,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		}
 		/* On a phone the Plate is the list below: every record named, at reading size. */
 		.atlas[data-perspective='plate'] .plate-frame,
-		.atlas[data-perspective='plate'] ~ .hint,
-		.atlas[data-perspective='plate'] ~ :global(.key) {
+		.atlas[data-perspective='plate'] ~ .key-fold {
 			display: none;
 		}
 	}

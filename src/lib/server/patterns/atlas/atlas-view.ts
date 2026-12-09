@@ -70,6 +70,38 @@ export interface AtlasView {
 	notFound: string | null;
 	projectionRefused: string[] | null;
 	selected: AtlasSelection | null;
+	/** Where a first look starts (`atlasLandmarks`): the stage draws them sharp and the rest muted or faint. */
+	landmarks: string[];
+}
+
+/** How many landmarks a first look starts from: about what working memory holds, less one for the reader's question. */
+const LANDMARK_COUNT = 3;
+
+/**
+ * The Atlas landmarks: the best-connected record of each of the best-connected groups, so a first
+ * look lands on hubs that lead into different parts of the ontology. Derived, never hand-picked.
+ */
+export function atlasLandmarks(atlas: AtlasProjection, count = LANDMARK_COUNT): string[] {
+	const degree = new Map<string, number>();
+	for (const { from, to } of atlas.relationships) {
+		degree.set(from, (degree.get(from) ?? 0) + 1);
+		degree.set(to, (degree.get(to) ?? 0) + 1);
+	}
+	const ranked = atlas.records
+		.filter((record) => (degree.get(record.id) ?? 0) > 0)
+		.sort(
+			(a, b) =>
+				(degree.get(b.id) ?? 0) - (degree.get(a.id) ?? 0) || b.incoming - a.incoming || a.id.localeCompare(b.id),
+		);
+	const landmarks: string[] = [];
+	const groups = new Set<string>();
+	for (const record of ranked) {
+		if (groups.has(record.group)) continue;
+		groups.add(record.group);
+		landmarks.push(record.id);
+		if (landmarks.length === count) break;
+	}
+	return landmarks;
 }
 
 function perspectiveOf(params: URLSearchParams, options: AtlasViewOptions): { id: AtlasPerspective; chosen: boolean } {
@@ -89,6 +121,16 @@ function projectionOf(registry: Registry): AtlasProjection {
 		projections.set(registry, atlas);
 	}
 	return atlas;
+}
+
+const landmarkSets = new WeakMap<AtlasProjection, string[]>();
+function landmarksOf(atlas: AtlasProjection): string[] {
+	let landmarks = landmarkSets.get(atlas);
+	if (!landmarks) {
+		landmarks = atlasLandmarks(atlas);
+		landmarkSets.set(atlas, landmarks);
+	}
+	return landmarks;
 }
 
 export function atlasPerspectives(): AtlasView['perspectives'] {
@@ -171,5 +213,6 @@ export function atlasView(
 		notFound: explorer.notFound,
 		projectionRefused: explorer.projectionRefused,
 		selected,
+		landmarks: landmarksOf(atlas),
 	};
 }

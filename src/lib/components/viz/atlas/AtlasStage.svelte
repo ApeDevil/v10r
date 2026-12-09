@@ -13,6 +13,7 @@
 import { untrack } from 'svelte';
 import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { type AtlasLayout, recordRadius, STAGE } from '#lib/ontology/atlas-layout.ts';
+import type { FocusTier } from '#lib/ontology/atlas-pace.ts';
 import AtlasMarks from './AtlasMarks.svelte';
 
 interface StageRecord {
@@ -48,6 +49,15 @@ interface Props {
 	matches?: string[] | null;
 	/** The relationship types drawn. */
 	relationshipTypes: string[];
+	/**
+	 * Each record's focus tier (`#lib/ontology/atlas-pace.ts`); absent is faint. Null draws every
+	 * record alike.
+	 */
+	tiers?: Map<string, FocusTier> | null;
+	/** The tiers come from the reader's pace, not from a selection: without scripts everything is drawn. */
+	guided?: boolean;
+	/** Where a first look starts: marked while the pace leads. */
+	landmarks?: string[];
 	recordHref: (id: string) => string;
 	/** Opens a record (a double click on its mark). */
 	onopen?: (id: string) => void;
@@ -63,6 +73,9 @@ let {
 	chain = [],
 	matches = null,
 	relationshipTypes,
+	tiers = null,
+	guided = false,
+	landmarks = [],
 	recordHref,
 	onopen,
 	label,
@@ -103,6 +116,13 @@ const neighbourhood = $derived.by(() => {
 /** The drawn figure the lit record belongs to (Constellation): its other members stay in view. */
 const figure = $derived(lit ? layout.records[lit]?.figure : undefined);
 const matched = $derived(matches ? new Set(matches) : null);
+/** A relationship takes the fainter tier of its two ends. */
+function tierOf(relationship: StageRelationship): FocusTier | undefined {
+	const from = tiers?.get(relationship.from);
+	const to = tiers?.get(relationship.to);
+	if (!from || !to) return undefined;
+	return from === 'sharp' && to === 'sharp' ? 'sharp' : 'previewed';
+}
 const groupIndex = $derived(new Map(groups.map((id, index) => [id, index])));
 
 /** A relationship is lit when it touches the lit record, or links two records of the selection's chain. */
@@ -243,6 +263,8 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		bind:this={svg}
 		class="stage"
 		class:lit={neighbourhood !== null}
+		class:tiered={tiers !== null}
+		class:guided
 		class:narrowed={matched !== null}
 		class:few={matched !== null && matched.size <= 40}
 		class:mid={zoom.k >= MID}
@@ -299,6 +321,8 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 								class="relationship {relationship.type} {relationship.level ?? ''}"
 								class:inherited={relationship.inheritedFrom !== undefined}
 								class:hot={hot(relationship)}
+								class:sharp={tierOf(relationship) === 'sharp'}
+								class:previewed={tierOf(relationship) === 'previewed'}
 								class:kin={figure !== undefined && layout.records[relationship.from]?.figure === figure}
 								d={layout.paths[index]}
 							/>
@@ -314,6 +338,9 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 						class="record {record.kind} {record.tier} {record.maturity}"
 						class:free={record.freeStanding}
 						class:hot={neighbourhood?.has(record.id) ?? false}
+						class:sharp={tiers?.get(record.id) === 'sharp'}
+						class:previewed={tiers?.get(record.id) === 'previewed'}
+						class:landmark={guided && landmarks.includes(record.id)}
 						class:kin={figure !== undefined && placed.figure === figure}
 						class:selected={record.id === selected}
 						class:match={matched?.has(record.id) ?? false}
@@ -538,44 +565,113 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 	}
 
 	/* A lit neighbourhood: everything else steps back. */
-	.stage.lit .relationship {
+	.stage.lit:not(.tiered) .relationship {
 		opacity: 0.09;
 	}
-	.stage.lit .relationship.kin {
+	.stage.lit:not(.tiered) .relationship.kin {
 		opacity: 0.3;
 	}
-	.stage.lit .relationship.hot {
+	.stage.lit:not(.tiered) .relationship.hot {
 		opacity: 1;
 		stroke-width: 2;
 	}
-	.stage.lit .record {
+	.stage.lit:not(.tiered) .record {
 		opacity: 0.34;
 	}
-	.stage.lit .record.kin {
+	.stage.lit:not(.tiered) .record.kin {
 		opacity: 0.72;
 	}
 	/* The Wheel and the Plate name every record, so the context around a lit neighbourhood stays readable. */
-	[data-perspective='wheel'].lit .record:not(.hot),
-	[data-perspective='plate'].lit .record:not(.hot) {
+	[data-perspective='wheel'].lit:not(.tiered) .record:not(.hot),
+	[data-perspective='plate'].lit:not(.tiered) .record:not(.hot) {
 		opacity: 0.6;
 	}
-	[data-perspective='wheel'].lit .relationship:not(.hot) {
+	[data-perspective='wheel'].lit:not(.tiered) .relationship:not(.hot) {
 		opacity: 0.16;
 	}
-	.stage.lit .record:not(.hot) .label {
+	.stage.lit:not(.tiered) .record:not(.hot) .label {
 		opacity: 0;
 	}
-	.stage.lit .record.kin:not(.hot) .label.far,
-	[data-perspective='wheel'].lit .record:not(.hot) .label,
-	[data-perspective='plate'].lit .record:not(.hot) .label {
+	.stage.lit:not(.tiered) .record.kin:not(.hot) .label.far,
+	[data-perspective='wheel'].lit:not(.tiered) .record:not(.hot) .label,
+	[data-perspective='plate'].lit:not(.tiered) .record:not(.hot) .label {
 		opacity: 0.85;
 	}
-	.stage.lit .record.hot {
+	.stage.lit:not(.tiered) .record.hot {
 		opacity: 1;
 	}
-	.stage.lit .record.hot .label {
+	.stage.lit:not(.tiered) .record.hot .label {
 		opacity: 1;
 		font-weight: 600;
+	}
+
+	/*
+	 * Focus tiers (the reader's pace, or a selection): the focus sharp, the next ring previewed,
+	 * the rest faint but still there, so the overview is never lost. Hover lights a neighbourhood above it.
+	 */
+	.stage.tiered .record {
+		opacity: 0.1;
+	}
+	.stage.tiered .record.previewed {
+		opacity: 0.5;
+	}
+	.stage.tiered .record.sharp,
+	.stage.tiered .record.hot,
+	.stage.tiered .record:focus-visible {
+		opacity: 1;
+	}
+	.stage.tiered .record:not(.sharp, .hot) .label {
+		opacity: 0;
+	}
+	/* Sharp records keep their label's reach (dense bands name on zoom); a lit or chosen one is always named. */
+	.stage.tiered .record.sharp .label.far,
+	.stage.tiered.mid .record.sharp .label.mid,
+	.stage.tiered.near .record.sharp .label.near,
+	.stage.tiered .record.landmark .label,
+	.stage.tiered .record.selected .label,
+	.stage.tiered .record.hot .label,
+	.stage.tiered .record:hover .label,
+	.stage.tiered .record:focus-visible .label {
+		opacity: 1;
+	}
+	.stage.tiered .record.selected .label,
+	.stage.guided .record.landmark .label {
+		font-weight: 600;
+	}
+	/* While the pace leads, the landmarks carry a halo and a larger name: the place to start. */
+	.stage.guided .record.landmark .reach {
+		fill: color-mix(in srgb, var(--color-primary) 14%, transparent);
+		stroke: var(--color-primary);
+		stroke-width: 1.2;
+	}
+	.stage.guided .record.landmark .label {
+		font-size: calc(var(--size) * var(--label-scale, 1) * 1.45);
+	}
+	.stage.tiered .relationship {
+		opacity: 0.05;
+	}
+	.stage.tiered .relationship.previewed {
+		opacity: 0.16;
+	}
+	.stage.tiered .relationship.sharp {
+		opacity: 0.85;
+	}
+	.stage.tiered .relationship.hot {
+		opacity: 1;
+		stroke-width: 2;
+	}
+	/* The Wheel and the Plate name every record: the faint ones stay readable as context. */
+	[data-perspective='wheel'].tiered .record,
+	[data-perspective='plate'].tiered .record {
+		opacity: 0.4;
+	}
+	[data-perspective='wheel'].tiered .record.previewed,
+	[data-perspective='plate'].tiered .record.previewed {
+		opacity: 0.65;
+	}
+	.stage[data-perspective='wheel'].tiered .record .label,
+	.stage[data-perspective='plate'].tiered .record .label {
+		opacity: 0.8;
 	}
 
 	/* A search or filter: what it leaves stays, the rest steps back. */
