@@ -288,6 +288,8 @@ invariants, evidence and derived maturity are in the records; this section is th
 | Place and reduce | Select and limit at the source; send a large value once; encode for how often a body is served | Run where the inputs are and the output is smallest; evaluate expensive output after the limit |
 | Bound and verify | A ceiling per class of bytes on the built output | A budget per frame, render or statement; the plan or profile before a rewrite |
 | Found here | The search shard on every page load, a 407 KB favicon, no ceiling on fonts, icons, images or data | Style and layout outweigh script on file pages; every file page view still runs one function (the landing ping) |
+| Measured with | A request census per operation: the browser's network log against `scripts/perf/serve-build-output.ts`, encodings estimated where none was sent | CDP `Performance.getMetrics` per layer, `EXPLAIN (VERBOSE)` for where in a plan work is done, CPU per function run from the same server |
+| Risk when overdone | Moving less by computing more on a weak device; a cache that serves what changed; an encoding that breaks a fallback | Rewriting what a planner or compiler already does; trading the output for speed; optimizing the layer that is easy to see instead of the largest |
 | Held here by | `listPosts` projection (`queries.pglite.test.ts`); the census reader (`src/lib/ced/movement-census.ts`) | The planner's postponement of `ts_headline` (`queries.pglite.test.ts`); static delivery's gate |
 
 Three rules hold for both:

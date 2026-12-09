@@ -19,7 +19,7 @@ const movement = $derived(view.movement);
 
 	<h3>{words.lenses}</h3>
 	<div class="scroll">
-		<table class="bars" lang="en">
+		<table lang="en">
 			<thead>
 				<tr>
 					<td></td>
@@ -83,7 +83,7 @@ const movement = $derived(view.movement);
 
 	<h3>{words.tradeoffs}</h3>
 	<div class="scroll">
-		<table class="bars">
+		<table>
 			<thead>
 				<tr>
 					<th scope="col">{words.tradeoff}</th>
