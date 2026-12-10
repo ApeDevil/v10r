@@ -5,6 +5,9 @@
  * Design and progress record: `docs/blueprint/architecture-engineering/`.
  */
 export * from './architecture-model.ts';
+export * from './capacity-evidence.ts';
+export * from './capacity-laws.ts';
+export * from './capacity-transitions.ts';
 export * from './checks.ts';
 export * from './compare.ts';
 export * from './decision-catalog.ts';
@@ -15,5 +18,7 @@ export * from './explore.ts';
 export * from './findings.ts';
 export * from './model-from-recommendation.ts';
 export * from './model-operations.ts';
+export * from './reference-architectures.ts';
+export * from './scaling-strategies.ts';
 export * from './vocabulary.ts';
 export * from './workload-examples.ts';
