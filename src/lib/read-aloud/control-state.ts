@@ -21,8 +21,3 @@ export function showReadAloudState(control: HTMLElement, state: ReadAloudState):
 	if (state === 'unavailable') control.setAttribute('aria-disabled', 'true');
 	else control.removeAttribute('aria-disabled');
 }
-
-export function readAloudStateOf(control: HTMLElement): ReadAloudState {
-	const state = control.dataset.readAloudState;
-	return state === 'reading' || state === 'unavailable' ? state : 'idle';
-}

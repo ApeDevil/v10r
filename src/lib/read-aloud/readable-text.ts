@@ -13,11 +13,17 @@ const BLOCKS = PROSE_BLOCK_TAGS.join(', ');
 /** What is never read, nor anything inside it. */
 const UNSPOKEN = [...UNSPOKEN_TAGS, '[hidden]', '[aria-hidden="true"]', `[${SKIP_ATTRIBUTE}]`].join(', ');
 
+/** What a block may sit inside: another block (which reads it) or an unspoken part (which hides it). */
+const ENCLOSING = `${BLOCKS}, ${UNSPOKEN}`;
+
 /** The row a control shares with the heading it reads from (`ReadAloud.svelte`, the markdown pipeline). */
 const HEAD_ROW = '.read-aloud-head';
 
-/** Children that start a new thought inside a block: a pause goes between them and the text before. */
-const BREAKS = 'p, div, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, blockquote, figure, figcaption, br';
+/**
+ * Children that start a new thought inside a block: a pause goes between them and the text before.
+ * Every prose block does, and so do the containers and breaks around them.
+ */
+const BREAKS = `${BLOCKS}, div, ul, ol, dl, figure, br`;
 
 const ENDS_THOUGHT = /[.!?…:;。]$/u;
 
@@ -73,9 +79,9 @@ function blocksOf(target: Element): Element[] {
 	if (target.matches(UNSPOKEN)) return [];
 	if (target.matches(BLOCKS)) return [target];
 	return [...target.querySelectorAll(BLOCKS)].filter((block) => {
-		for (let up = block.parentElement; up && up !== target; up = up.parentElement)
-			if (up.matches(BLOCKS) || up.matches(UNSPOKEN)) return false;
-		return !block.matches(UNSPOKEN);
+		// The nearest block or unspoken part around it; inside the target, it holds this block.
+		const around = block.parentElement?.closest(ENCLOSING);
+		return !(around && target.contains(around)) && !block.matches(UNSPOKEN);
 	});
 }
 
@@ -88,9 +94,10 @@ function spokenText(block: Element): string {
 			else if (child.nodeType === 1) {
 				const element = child as Element;
 				if (element.matches(UNSPOKEN)) continue;
-				if (element.matches(BREAKS)) text = pause(text);
+				const breaks = element.matches(BREAKS);
+				if (breaks) text = pause(text);
 				walk(element);
-				if (element.matches(BREAKS)) text = pause(text);
+				if (breaks) text = pause(text);
 			}
 		}
 	};

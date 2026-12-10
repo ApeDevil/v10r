@@ -4147,7 +4147,9 @@
 				"narration eligibility policy",
 				"author narration overrides",
 				"whole-document listening",
-				"content-origin independent narration"
+				"content-origin independent narration",
+				"pause and resume",
+				"reading speed"
 			],
 			"keywords": [
 				"read aloud",
@@ -4165,7 +4167,9 @@
 				"adaptive narration",
 				"eligibility",
 				"listen to document",
-				"whole document"
+				"whole document",
+				"pause",
+				"reading speed"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -4259,6 +4263,10 @@
 				{
 					"key": "state-never-stuck",
 					"text": "Completion, failure, cancellation and a late voice list always leave every control in a true state with the accessible name of that state."
+				},
+				{
+					"key": "reading-controls-in-place",
+					"text": "While a reading plays, and only then, one group of reading controls sits beside its control: pause stops the voice and resume speaks on from the last word the voice reported (from its block's start when it reports none), and a new speed applies from that word at once or on resume, so nothing is skipped and nothing repeats beyond that word or block; normal speed is the default, kept for the page and never stored; every way a reading ends removes the group, and a focus inside it returns to the control."
 				}
 			],
 			"evidence": [
@@ -4378,6 +4386,10 @@
 						{
 							"invariant": "state-never-stuck",
 							"partial": "completion, an utterance failure, cancellation and a late voice list return the control to a true state and name"
+						},
+						{
+							"invariant": "reading-controls-in-place",
+							"partial": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
 						}
 					],
 					"claims": [
