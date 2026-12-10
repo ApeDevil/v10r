@@ -11,7 +11,8 @@ Goal Driver is how goals reach Claude and how results are reported. GitHub is th
 
 | Label | Meaning | Who sets it |
 |---|---|---|
-| `go` | Goal is authorized to start | Human or ChatGPT; Claude only when promoting a `queued` piece (section 4) |
+| `go` | Goal is authorized to start | Human or ChatGPT; Claude only when promoting a `queued` piece (section 4) or releasing a burn on the human's instruction (section 7) |
+| `backlog` | Goal is written and approved, parked until a burn releases it | Human or ChatGPT |
 | `resume` | A blocked goal may continue | Human or ChatGPT |
 | `queued` | Authorized, waiting for the issues it depends on | Human or ChatGPT; Claude when a claimed piece still has open dependencies |
 | `in-progress` | A Claude run owns this goal | Claude |
@@ -27,13 +28,29 @@ A large goal can be split into piece issues under a program issue.
 - A **piece issue** is one reviewable result. Near its top it carries `Program: #<number>` and `Depends on: #<number>, #<number>` (or `none`). The program issue's constraints and out-of-scope list apply to every piece, in addition to the piece's own.
 - Pieces with no open dependencies may run at the same time in separate threads. A piece with open dependencies waits as `queued`.
 
+## Burn mode
+
+A burn releases several parked goals at once, so they run in parallel threads. It changes how goals are started, nothing else: every released goal follows this skill exactly as any other goal does, and no rule is relaxed.
+
+- A parked goal carries `backlog` and no `go`. Never start an issue that has `backlog` but no `go`.
+- A burn issue, titled `Burn <date>`, collects one burn. Like a program issue it is never implemented and never carries `go`.
+- A released goal carries a comment with a line `Burn: #<burn issue number>`.
+- When your goal has such a line, post one line on the burn issue after your completion comment, or after you stop as Blocked or Needs human:
+
+```
+Claude: #<issue> <Completed | Blocked | Needs human>. <result or obstacle in one line>. Needs you: <none, or what>
+```
+
+The lines on the burn issue are the burn's digest. Write nothing else there.
+
 ## 1. Claim
 
 1. Read the issue, its labels and every comment. If it names a program, read the program issue too.
 2. If the issue has `in-progress`, or has neither `go` nor `resume`, stop. Do not comment or change anything.
 3. If its `Depends on:` line names an issue that is still open, do not start. Remove `go` or `resume`, add `queued`, comment `Claude: Queued. Waiting for #<numbers>.`, and stop.
-4. Remove `go` or `resume`, and remove `blocked` and `needs-human` if present. Add `in-progress`.
+4. Remove `go` or `resume`, and remove `blocked`, `needs-human` and `backlog` if present. Add `in-progress`.
 5. Comment: `Claude: Acknowledged. Plan: <one line>.`
+6. Read the issue's comments again. If another thread posted its own `Claude: Acknowledged.` after the latest `go` or `resume` and before yours, it holds the claim: delete your comment, leave the labels alone, and claim the next open issue that has `go` or `resume` and no `in-progress`, oldest first. If there is none, stop.
 
 On `resume`, you are usually a new thread without the earlier thread's context. Start from the newest `Claude: Handoff.` comment on the issue (see Handoff note), then the rest of the issue history, the linked pull request and its branch. Do not redo what the handoff lists as done or retry what it lists as failed, unless the comments since then give a reason. Continue on the same branch and pull request. Never open a second pull request for the same issue.
 
@@ -41,7 +58,7 @@ On `resume`, you are usually a new thread without the earlier thread's context. 
 
 - Work only on what the issue's objective and acceptance criteria ask for. Respect its constraints and out-of-scope list, and its program's.
 - Always work on a branch, never on the default branch itself. Name it by the repository's own branch convention, with the issue number at the start of the feature part: for example `claude/cloud/<issue-number>-<short-slug>` where the convention is `<agent>/<env>/<feature>`. If the repository states no convention, use `claude/<issue-number>-<short-slug>`.
-- Other threads may be working on other pieces at the same time. Stay on your own branch, and bring it up to date with the default branch before landing. If your change overlaps substantially with another piece that is in progress, stop as Blocked and name that issue.
+- Other threads may be working on other pieces or other goals of the same burn at the same time. Stay on your own branch, and bring it up to date with the default branch before landing. If your change overlaps substantially with another piece that is in progress, stop as Blocked and name that issue.
 - Review your own diff, then run the verification commands listed in the repository's `.claude/rules/goal-driver.md`.
 - Clarification comments on the issue that stay within the goal are part of the goal. A request that changes the goal's scope is not: go to section 6.
 
@@ -140,6 +157,16 @@ An authorization covers one pull request at the revision the human was told abou
 
 The human can resume a `blocked` or `needs-human` goal the same way, by saying so in this conversation. Then remove that label, add `in-progress`, comment `Claude: Resumed by the human in conversation on <date>: "<their words>"`, and continue. The same check applies: only the human's own words in this conversation count.
 
+A burn can be released the same way. When the human tells you in this conversation to burn, naming the repository and how many goals or which ones:
+
+1. Apply the same check: only the human's own words in this conversation count.
+2. Open a burn issue titled `Burn <date>`, quoting their words, unless they name an existing one.
+3. Choose that many open `backlog` issues, oldest first. Skip any whose `Depends on:` issue is open, and any whose `Area:` overlaps an issue already chosen or `in-progress`.
+4. For each chosen issue, one at a time and about a minute apart: comment `Claude: Released by the human in conversation on <date>.` with a second line `Burn: #<burn issue number>`, then remove `backlog` and add `go`.
+5. Tell the human which issues were released and which were skipped, and why.
+
+To stop a burn on the human's word, remove `go` and add `backlog` again on every released issue that has no `in-progress` yet. Issues already claimed run to their end.
+
 ## Handoff note
 
 A goal that continues after `resume` is normally picked up by a new thread that has none of your context. Whenever you stop before the goal is complete (sections 5 and 6, or any other stop that leaves the issue open), post this as its own comment on the issue, after the Blocked or Needs human comment:
@@ -175,7 +202,7 @@ One comment per stop or completion. Do not copy the handoff into it; the issue s
 
 - Start every comment with `Claude:`.
 - Never add the `authorized` label on your own judgment. Apply it only as section 7 describes, and never remove it.
-- Never apply `go` except to promote a `queued` piece as section 4 describes, and never apply `resume`.
+- Never apply `go` except to promote a `queued` piece as section 4 describes or to release a burn as section 7 describes, and never apply `resume`.
 - Never put a protected-path change on the default branch without the human's `authorized` label on its pull request.
 - Never change rulesets, branch protection, required checks, or the Goal Driver files to get a change through.
 - Never merge a pull request with a failing or missing check.
