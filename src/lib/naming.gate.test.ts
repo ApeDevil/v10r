@@ -131,6 +131,12 @@ function isScreamingSnake(name: string): boolean {
 	return !/[a-z]/.test(name);
 }
 
+/** The acronyms a mixed-case name shouts; none for SCREAMING_SNAKE, a different casing system. */
+function shoutedAcronyms(name: string): string[] {
+	if (isScreamingSnake(name)) return [];
+	return nameSegments(name).filter((segment) => WORD_CASED_ACRONYMS.includes(segment));
+}
+
 function declaredNames(source: string): string[] {
 	return [
 		...[...source.matchAll(EXPORTED_TYPE)].map((match) => match[1]),
@@ -213,6 +219,11 @@ const GENERIC_FILENAMES = [
 	'constants.ts',
 	'stuff.ts',
 ];
+
+/** A file is a bucket when its last path segment is one of the generic names. */
+function isBucketFilename(file: string): boolean {
+	return GENERIC_FILENAMES.some((generic) => file.endsWith(`/${generic}`));
+}
 
 /** `<Name>DTO` types: the repo says `Public<Name>` for a sanitized client-facing shape. */
 const DTO_SUFFIX = /\b[A-Z][A-Za-z0-9]*DTO\b/;
@@ -424,7 +435,7 @@ describe('naming gate', () => {
 	});
 
 	it('no file is named for a bucket instead of a responsibility', () => {
-		const offenders = CODE_FILES.filter((file) => GENERIC_FILENAMES.some((generic) => file.endsWith(`/${generic}`)));
+		const offenders = CODE_FILES.filter(isBucketFilename);
 		expect(offenders, 'name the file for what it owns').toEqual([]);
 	});
 
@@ -432,12 +443,70 @@ describe('naming gate', () => {
 		const offenders: string[] = [];
 		for (const file of CODE_FILES) {
 			for (const name of declaredNames(readFileSync(join(ROOT, file), 'utf8'))) {
-				if (isScreamingSnake(name)) continue;
-				const shouting = nameSegments(name).filter((segment) => WORD_CASED_ACRONYMS.includes(segment));
+				const shouting = shoutedAcronyms(name);
 				if (shouting.length > 0) offenders.push(`${name} (${file}) — write ${shouting.join(', ')} as a word`);
 			}
 		}
 		expect(offenders, 'AiError, not AIError').toEqual([]);
+	});
+
+	/**
+	 * PLANTED VIOLATIONS. A gate run on a clean tree passes whether its matcher works or not,
+	 * so each matcher is also run on names it must catch and names it must spare. The
+	 * fixtures are literal on purpose: deriving them from `GENERIC_FILENAMES` or
+	 * `WORD_CASED_ACRONYMS` would shrink with the list and catch nothing
+	 * (docs/blueprint/code-garden/research.md, E7).
+	 */
+	describe('planted violations', () => {
+		const BUCKET_FILES = [
+			'src/lib/server/notifications/service.ts',
+			'src/lib/server/admin/helpers.ts',
+			'src/lib/server/blog/utils.ts',
+			'src/lib/server/ai/constants.ts',
+			'src/lib/server/jobs/shared.ts',
+			'src/lib/server/mcp/core.ts',
+			'src/lib/server/http/handler.ts',
+			'scripts/ship/misc.ts',
+		];
+		const RESPONSIBILITY_FILES = [
+			'src/lib/server/notifications/send-notification.ts',
+			'src/lib/server/ai/user-service.ts',
+			'src/lib/server/blog/shared-drafts.ts',
+			'src/lib/utils/cn.ts',
+		];
+
+		it('catches a bucket filename anywhere in the tree, by its last segment', () => {
+			expect(BUCKET_FILES.filter((file) => !isBucketFilename(file))).toEqual([]);
+		});
+
+		it('spares a filename that only contains a bucket word', () => {
+			expect(RESPONSIBILITY_FILES.filter(isBucketFilename)).toEqual([]);
+		});
+
+		const SHOUTED = [
+			'AIError',
+			'RAGIndex',
+			'MCPClient',
+			'createMCPServer',
+			'APIRoute',
+			'parseURL',
+			'URIScheme',
+			'HTTPStatus',
+			'toJSON',
+			'SQLQuery',
+			'CSSToken',
+			'HTMLBlock',
+			'SSEStream',
+		];
+		const WORD_CASED = ['AiError', 'McpClient', 'createMcpServer', 'parseUrl', 'MCP_TIMEOUT_MS', 'AI_PAGE_SIZE'];
+
+		it('catches every listed acronym shouted inside a mixed-case name', () => {
+			expect(SHOUTED.filter((name) => shoutedAcronyms(name).length === 0)).toEqual([]);
+		});
+
+		it('spares word-cased acronyms and SCREAMING_SNAKE constants', () => {
+			expect(WORD_CASED.filter((name) => shoutedAcronyms(name).length > 0)).toEqual([]);
+		});
 	});
 
 	it('names no declaration after the retired `rag` vocabulary', () => {
