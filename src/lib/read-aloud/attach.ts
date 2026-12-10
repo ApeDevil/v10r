@@ -12,13 +12,10 @@ let narration: Promise<Narration> | undefined;
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 
-export function speechSynthesisSupported(): boolean {
-	return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-}
-
 /** Reveal and wire the controls under `root`; the returned function detaches and stops any reading. */
 export function attachReadAloud(root: HTMLElement): () => void {
-	const supported = speechSynthesisSupported();
+	// Called in the browser only (an effect), so `window` is there.
+	const supported = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 	// The section model first, the whole-document model second (`narrationTemplate`).
 	const models = (root.querySelector('template[data-read-aloud-template]') as HTMLTemplateElement | null)?.content
 		.children;

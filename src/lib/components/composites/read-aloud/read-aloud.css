@@ -1,10 +1,12 @@
 /*
  * The Read aloud control and the heading row it shares (ReadAloud.svelte). Global on purpose: most
  * controls are drawn in the build and placed as HTML (svelte/server, the markdown pipeline), where
- * no component scope reaches them. Loaded by ReadAloud.svelte and MarkdownProse.svelte.
+ * no component scope reaches them. Loaded by ReadAloud.svelte and MarkdownProse.svelte. The reading
+ * controls (ReadAloudPlayer.svelte) wrap onto their own line under the row while a reading plays.
  */
 .read-aloud-head {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--spacing-3);
 	container-type: inline-size;
@@ -31,10 +33,15 @@
 .read-aloud [data-when] {
 	display: none;
 }
-.read-aloud[data-read-aloud-state="idle"] [data-when~="idle"],
-.read-aloud[data-read-aloud-state="reading"] [data-when~="reading"],
-.read-aloud[data-read-aloud-state="unavailable"] [data-when~="unavailable"] {
+[data-read-aloud-state="idle"] [data-when~="idle"],
+[data-read-aloud-state="reading"] [data-when~="reading"],
+[data-read-aloud-state="unavailable"] [data-when~="unavailable"] {
 	display: inline-block;
+}
+/* A line of its own in a heading row; inline beside the control where it is not in a row. */
+.read-aloud-player {
+	flex-basis: 100%;
+	text-align: end;
 }
 /* Narrow text: the icon alone; the accessible name still says what it reads. */
 @container (max-width: 26rem) {
@@ -56,6 +63,7 @@
    at its end, its words always shown so it never reads as one more section control. */
 .read-aloud-whole {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: flex-end;
 	margin-bottom: var(--spacing-3);
 }

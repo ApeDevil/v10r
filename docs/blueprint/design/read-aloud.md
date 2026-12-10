@@ -215,6 +215,7 @@ document's controls speak its language, as the docs viewer's own chrome does.
 | Text | `src/lib/read-aloud/readable-text.ts` | The rendered prose blocks of a target in reading order, each with the language the page declares for it (`closest('[lang]')`); a heading target stands for its section |
 | Voice | `src/lib/read-aloud/local-voice.ts` | The best voice with `localService: true` for a language; null when there is none |
 | State | `src/lib/read-aloud/control-state.ts` | `idle`, `reading`, `unavailable` on `data-read-aloud-state`, with the matching accessible name |
+| Reading controls | `src/lib/components/composites/read-aloud/ReadAloudPlayer.svelte`, `src/lib/read-aloud/reading-rate.ts` | Pause/Resume and Speed while a reading plays, drawn once per page in the build as `<template data-read-aloud-player>` (`readingControlsTemplate`, `readingControlsHtml`); the narration places a copy beside the control that reads. `READING_RATES`: the speeds, normal first |
 
 A control names its targets by element id (`data-read-aloud="garden-intro garden-credo"`), so the
 reading is scoped to exactly those elements and read in that order; a heading's id stands for its
@@ -247,16 +248,63 @@ reading German with an English voice would be worse than not reading.
 - Starts only on activation (click, Enter, Space); nothing autoplays.
 - The same control stops it ("Stop", name "Stop reading: …"). Starting another control stops the
   first: one reading at a time.
+- While it reads, Pause/Resume and Speed appear beside it ("Pause, resume and speed" below) and
+  leave with the reading.
 - Changing the perspective, navigating away and `pagehide` stop it.
 - An utterance error, the end of the text, or a cancelled reading all return the control to idle.
 - Without script the controls stay hidden; prerendered text, fragment navigation and `:target`
   views are untouched.
 - Without `speechSynthesis` the controls show as unavailable.
 
+### Pause, resume and speed
+
+While a reading plays, a small group of reading controls appears on its own line under the control
+that reads, at its end: **Pause** (which turns into **Resume**) and **Speed**, which steps through
+1×, 1.25×, 1.5×, 0.75× and back to 1× (`READING_RATES`, `#lib/read-aloud/reading-rate.ts`). The control itself
+keeps offering **Stop**. When nothing is read, the page shows only its quiet Read aloud controls; the
+group is never in the page before a reading starts and leaves with it. Normal speed is the default;
+a chosen speed stays for the next reading on the same page and is never stored.
+
+The platform's own `speechSynthesis.pause()` and `resume()` are not used. Their support differs by
+engine ([compatibility data](https://caniuse.com/mdn-api_speechsynthesis_resume), with notes on
+engines where they do not work as specified; open engine bugs such as
+[Firefox 1751633](https://bugzilla.mozilla.org/show_bug.cgi?id=1751633)), a paused queue is engine
+state the page cannot inspect, and an utterance's `rate` is read when it starts speaking, so a new
+speed cannot reach the block already being spoken. Narration does instead the one thing every engine
+does the same way: it cancels the block being spoken and speaks it again from a known place. The
+real behaviour of each engine with this design is unverified here (no voices in headless Chromium):
+it is a manual check below.
+
+- **Pause** cancels the current block and remembers the last word the voice reported reaching
+  (`boundary` events, `charIndex`). **Resume** speaks the rest of that block from that word, then
+  goes on block by block. A word in progress when the reader paused is heard again from its start;
+  nothing is skipped.
+- **Speed** applies at once: the current block is cancelled and spoken again from the word reached,
+  at the new rate. While paused, a new speed speaks nothing; it applies on resume.
+- **A voice that reports no word boundaries** (some engines and voices) resumes, and changes speed,
+  from the start of the block it was in: that block's beginning is heard again. This is the one
+  repeat the design allows, and it is bounded by one block (a paragraph, a list item, a heading).
+- Stop, another control, a change of view, a client navigation and page hide end a paused reading
+  exactly as a playing one. A reading that ends while the focus is on Pause or Speed returns the
+  focus to the control that read.
+- Without a reading-controls template on the page (a blog post stored before this change, until its
+  next revision is rendered) a reading plays as before, without the group.
+
+The group is `ReadAloudPlayer.svelte`, drawn once per page in the build as
+`<template data-read-aloud-player>` in the content's language (`readingControlsTemplate`); its two
+buttons are the same ghost `Button` and `.read-aloud` look as the control, with the icons already in
+the root stylesheet (`i-lucide-pause`, `i-lucide-play`). Its names are its words ("Pause", "Resume",
+"Speed 1.25×"; the group is "Reading controls"), so on a narrow row, where only the icons and the
+speed show, the accessible names stay whole. The narration shows the true part of each pair with
+`hidden`; it carries no words.
+
 ### Layout
 
 The control sits at the end of the heading row (`.read-aloud-head`, a size container). Where the
-row is narrower than 26rem it shows the icon alone; the accessible name stays section-specific. On
+row is narrower than 26rem it shows the icon alone; the accessible name stays section-specific.
+While it reads, the rows wrap and the reading controls take a line of their own under it, at its end
+(`flex-basis: 100%`); where the control is not in a row (the landing page, Code Garden's header)
+they sit inline beside it. They are icon-only on a narrow row too, and 44 px on a coarse pointer. On
 a coarse pointer it is at least 44 px square. It uses the shared `Button` (ghost, small), its focus
 ring, and icons already in the root stylesheet (`i-lucide-play`, `i-lucide-square`).
 
@@ -313,6 +361,28 @@ control with the component in its script; that split the control into a chunk of
 the server instead. What it leaves: about 11 B of baseline and 0.1 KB of total script, which is why
 Studio's principles are a named candidate and not done here.
 
+Pause, resume and speed (#94), measured the same way against main 72c2e51: every ceiling unchanged
+and every gate passing.
+
+| Metric | main | branch | ceiling |
+|---|---|---|---|
+| `baseline_js_kb` | 99.339 | 99.341 | 99.3 (the gate rounds to 0.1) |
+| `total_client_js_kb` | 2,689.888 | 2,690.025 | 2,690 (the gate rounds to 0.1) |
+| `median_route_js_kb` | 246.624 | 246.626 | 252 |
+| `route_js_kb` | 533.035 | 533.021 | 546 |
+| `doc_html_kb` (largest page, `/ru/docs/blueprint/3d/product-browser`) | 97.088 | 97.426 | 99 |
+
+Nothing at startup: the controls' markup is a template in the HTML (about 0.3 KB gzip per page
+with narration), and their behaviour is in the lazy narration chunk. A first version cost 259 B of
+total script against about 110 B of headroom; it fits by doing less in script, not by raising the
+ceiling. The reading controls carry no words and no state of their own in script (the true part of
+each pair is shown with `hidden`, the speeds are formatted in the build); a control's own identity
+replaces reading its state back from the DOM (`readAloudStateOf` is gone); the voice wait settles
+with a one-shot listener; one selector finds the blocks that enclose another; and the player's
+buttons reuse the control's look (`.read-aloud`) instead of a style of their own. What is left: about
+25 B of total script (the gate rounds 2,690.025 to 2,690.0), so the next change to narration's script
+has to pay for itself. The largest page's HTML grows by 0.34 KB, the reading controls' template.
+
 The baseline grows by the narration's shared stylesheet and the attach chunk named in the route
 table of the pages that show pipeline content; the root stylesheet is unchanged (no new icon or
 utility). The trade-off is HTML on documents with many substantial sections: bytes every visitor
@@ -334,6 +404,7 @@ localized names); every ceiling unchanged.
 | `rendered-prose-only` | The text spoken is the rendered prose of the control's own targets in reading order, in each block's declared language; navigation, controls, tables, drawings, code listings, hidden and skipped parts are not | `tests/browser/read-aloud.spec.ts` |
 | `nothing-leaves-the-device` | Reading sends no request except the page's own narration script: no endpoint, upload, storage or network voice | `tests/browser/read-aloud.spec.ts` |
 | `reading-without-it` | Without script or speech synthesis the page reads and navigates exactly as before; the controls are hidden or marked unavailable | `reading-targets.test.ts`, `tests/browser/read-aloud.spec.ts` |
+| `reading-controls-in-place` | While a reading plays, and only then, one group of reading controls sits beside its control: pause stops the voice and resume speaks on from the last word the voice reported (from its block's start when it reports none), a new speed applies from that word at once or on resume, nothing is skipped and nothing beyond that word or block repeats; normal speed by default, kept for the page and never stored; every way a reading ends removes the group, and a focus inside it returns to the control | `tests/browser/read-aloud.spec.ts` |
 | `state-never-stuck` | Completion, failure, cancellation and late voice lists always leave each control in a true state with a matching accessible name | `tests/browser/read-aloud.spec.ts` |
 
 ## Evidence and its limits
@@ -354,7 +425,13 @@ check and stays unverified until someone records it:
    question reads Overview only; switch to System flow while it reads: it stops.
 3. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
    hit, and leaving the page stops the voice.
-4. A browser with only network voices (some Chrome builds list "Google …" voices with
+4. Pause, resume and speed (each desktop browser above, then a phone): start "Listen to document" on
+   `/docs/foundation/cost-efficient-design`, press Pause mid-sentence, wait ten seconds, press
+   Resume: the voice goes on from about the word it stopped at (or the paragraph's start, on a
+   voice without word boundaries), and nothing is skipped. Press Speed three times while it reads:
+   each step is heard at once (1.25×, 1.5×, 0.75×), then a fourth time back to 1×. Press Stop while
+   paused: silence, and the group disappears.
+5. A browser with only network voices (some Chrome builds list "Google …" voices with
    `localService: false`): the control says "No voice", and nothing is spoken.
 
 The coverage figures come from rendering every source through the pipeline in a test run, not from
@@ -393,6 +470,10 @@ component nor its words ship in its script):
    is in another language than the page.
 4. Call `attachReadAloud(root)` in an effect and return its cleanup; call `stopReadAloud()` when
    the view changes without a route change.
+5. Place the reading controls' template once, drawn on the server: `readingControlsHtml(locale)`
+   from `#lib/server/narration/` inside markup the page already places with `{@html}` (the landing
+   page appends it to its control, Code Garden to its first perspective). Without it a reading plays
+   without Pause and Speed. Pages narrated by the pipeline or `narrationTemplateHtml` have it.
 
 ## Related doctrine
 

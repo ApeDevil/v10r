@@ -17,6 +17,7 @@ interface Spoken {
 	text: string;
 	lang: string;
 	voice: string | undefined;
+	rate: number;
 }
 
 interface SpeechOptions {
@@ -46,6 +47,8 @@ function speech(page: Page, options: SpeechOptions = {}) {
 			text: string;
 			lang: string;
 			voice: { name: string } | null;
+			rate: number;
+			onboundary: ((event: unknown) => void) | null;
 			onend: ((event: unknown) => void) | null;
 			onerror: ((event: unknown) => void) | null;
 		};
@@ -68,6 +71,8 @@ function speech(page: Page, options: SpeechOptions = {}) {
 				record,
 				end: () => settle('end'),
 				fail: () => settle('fail'),
+				/** The voice reaches the word at this character of the utterance being spoken. */
+				boundary: (charIndex: number) => current?.onboundary?.({ name: 'word', charIndex }),
 				listVoices: (voices: SpeechOptions['voices']) => {
 					listed = voices ?? [];
 					fire('voiceschanged');
@@ -76,6 +81,8 @@ function speech(page: Page, options: SpeechOptions = {}) {
 			SpeechSynthesisUtterance: class {
 				lang = '';
 				voice = null;
+				rate = 1;
+				onboundary = null;
 				onend = null;
 				onerror = null;
 				constructor(public text: string) {}
@@ -86,7 +93,12 @@ function speech(page: Page, options: SpeechOptions = {}) {
 			value: {
 				getVoices: () => listed.map((voice) => ({ default: false, ...voice })),
 				speak(utterance: Utterance) {
-					record.spoken.push({ text: utterance.text, lang: utterance.lang, voice: utterance.voice?.name });
+					record.spoken.push({
+						text: utterance.text,
+						lang: utterance.lang,
+						voice: utterance.voice?.name,
+						rate: utterance.rate,
+					});
 					current = utterance;
 					record.speaking = true;
 					if (!options.hold)
@@ -595,6 +607,8 @@ test.describe('Listening to a whole document', () => {
 		await expect(whole(page)).toBeVisible();
 		await expect(page.locator('.read-aloud-head [data-read-aloud]')).toHaveCount(0);
 		await whole(page).click();
+		// The narration loads on this first activation: wait for the reading, then for its end.
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(whole(page)).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 15_000 });
 		const spoken = await texts(page);
 		for (const heading of await page.locator('.markdown-prose h2').allInnerTexts())
@@ -621,6 +635,7 @@ test.describe('Listening to a whole document', () => {
 		const page = await context.newPage();
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto(DOC);
+		await expect(whole(page)).toBeVisible();
 		const box = await whole(page).boundingBox();
 		expect(box?.height).toBeGreaterThanOrEqual(44);
 		expect(box && box.x + box.width).toBeLessThanOrEqual(360);
@@ -717,6 +732,242 @@ test.describe('Composed pages: /ced and the landing page', () => {
 				if (name === 'phone') expect(box?.height).toBeGreaterThanOrEqual(44);
 				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
 			}
+			await context.close();
+		});
+});
+
+test.describe('Pause, resume and reading speed', () => {
+	const DOC = '/docs/foundation/cost-efficient-design';
+	const section = (page: Page, heading: string) => page.locator(`.read-aloud-head:has(#${heading}) [data-read-aloud]`);
+	const controls = (page: Page) => page.locator('.read-aloud-player');
+	const pause = (page: Page) => controls(page).locator('[data-read-aloud-pause]');
+	const speed = (page: Page) => controls(page).locator('[data-read-aloud-speed]');
+	const say = {
+		end: (page: Page) => page.evaluate(() => (window as never as { __speech: { end(): void } }).__speech.end()),
+		boundary: (page: Page, at: number) =>
+			page.evaluate(
+				(at) => (window as never as { __speech: { boundary(at: number): void } }).__speech.boundary(at),
+				at,
+			),
+	};
+	const spoken = async (page: Page) => (await recordOf(page)).spoken;
+
+	async function startReading(page: Page, heading = 'the-model') {
+		await page.goto(DOC);
+		await section(page, heading).click();
+		await expect(section(page, heading)).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect.poll(async () => (await spoken(page)).length).toBe(1);
+	}
+
+	test('a quiet page shows no reading controls; a reading shows one group beside its control', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto(DOC);
+		await expect(section(page, 'the-model')).toBeVisible();
+		await expect(controls(page)).toHaveCount(0);
+		await section(page, 'the-model').click();
+		await expect(controls(page)).toHaveCount(1);
+		await expect(controls(page)).toHaveAccessibleName('Reading controls');
+		await expect(page.locator('.read-aloud-head:has(#the-model) .read-aloud-player')).toBeVisible();
+		await expect(pause(page)).toHaveAccessibleName('Pause');
+		await expect(speed(page)).toHaveAccessibleName('Speed 1×');
+		// Normal speed by default.
+		expect((await spoken(page))[0].rate).toBe(1);
+		await section(page, 'the-model').click();
+		await expect(controls(page)).toHaveCount(0);
+		expect((await recordOf(page)).speaking).toBe(false);
+	});
+
+	test('pause stops the voice; resume speaks on from the word it reached, skipping and repeating nothing', async ({
+		page,
+	}) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await startReading(page);
+		await say.end(page); // the heading
+		await expect.poll(async () => (await spoken(page)).length).toBe(2);
+		const block = (await spoken(page))[1].text;
+		const word = block.indexOf(' ', 20) + 1;
+		await say.boundary(page, word);
+
+		await pause(page).click();
+		await expect(pause(page)).toHaveAccessibleName('Resume');
+		await expect(pause(page)).toHaveAccessibleName('Resume');
+		// Still one reading: its control offers Stop, and nothing speaks.
+		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'reading');
+		expect((await recordOf(page)).speaking).toBe(false);
+		await page.waitForTimeout(100);
+		expect(await spoken(page)).toHaveLength(2);
+
+		await pause(page).click();
+		await expect(pause(page)).toHaveAccessibleName('Pause');
+		await expect.poll(async () => (await spoken(page)).length).toBe(3);
+		expect((await spoken(page))[2].text).toBe(block.slice(word));
+
+		// A second pause in the resumed part counts from where it resumed.
+		const again = (await spoken(page))[2].text.indexOf(' ', 5) + 1;
+		await say.boundary(page, again);
+		await pause(page).click();
+		await pause(page).click();
+		await expect.poll(async () => (await spoken(page)).length).toBe(4);
+		expect((await spoken(page))[3].text).toBe(block.slice(word + again));
+
+		// Then the reading goes on with the next block, from its start.
+		await say.end(page);
+		await expect.poll(async () => (await spoken(page)).length).toBe(5);
+		const texts = (await spoken(page)).map((utterance) => utterance.text);
+		expect(texts[4]).not.toBe(texts[3]);
+	});
+
+	test('a voice that reports no word boundaries resumes at the start of its block', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await startReading(page);
+		const heading = (await spoken(page))[0].text;
+		await pause(page).click();
+		await pause(page).click();
+		await expect.poll(async () => (await spoken(page)).length).toBe(2);
+		expect((await spoken(page))[1].text).toBe(heading);
+	});
+
+	test('the speed steps through a small range, applies at once from the word reached, and stays for the page', async ({
+		page,
+	}) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await startReading(page);
+		await say.end(page);
+		await expect.poll(async () => (await spoken(page)).length).toBe(2);
+		const block = (await spoken(page))[1].text;
+		const word = block.indexOf(' ', 10) + 1;
+		await say.boundary(page, word);
+
+		await speed(page).click();
+		await expect(speed(page)).toHaveAccessibleName('Speed 1.25×');
+		await expect.poll(async () => (await spoken(page)).length).toBe(3);
+		expect((await spoken(page))[2]).toMatchObject({ text: block.slice(word), rate: 1.25 });
+
+		// While paused, a new speed speaks nothing; it applies on resume.
+		await pause(page).click();
+		await speed(page).click();
+		await expect(speed(page)).toHaveAccessibleName('Speed 1.5×');
+		await page.waitForTimeout(100);
+		expect(await spoken(page)).toHaveLength(3);
+		await pause(page).click();
+		await expect.poll(async () => (await spoken(page)).length).toBe(4);
+		expect((await spoken(page))[3]).toMatchObject({ text: block.slice(word), rate: 1.5 });
+
+		await speed(page).click();
+		await expect(speed(page)).toHaveAccessibleName('Speed 0.75×');
+		await speed(page).click();
+		await expect(speed(page)).toHaveAccessibleName('Speed 1×');
+		await speed(page).click();
+
+		// The next reading on the page starts at the speed the reader chose.
+		await section(page, 'always-on').click();
+		await expect(speed(page)).toHaveAccessibleName('Speed 1.25×');
+		await expect.poll(async () => (await spoken(page)).at(-1)?.rate).toBe(1.25);
+	});
+
+	test('stop, another control, completion and navigation end a paused reading and its controls', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await startReading(page);
+		await pause(page).click();
+		await section(page, 'the-model').click(); // Stop
+		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(controls(page)).toHaveCount(0);
+
+		await section(page, 'the-model').click();
+		await pause(page).click();
+		await section(page, 'always-on').click();
+		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(section(page, 'always-on')).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(controls(page)).toHaveCount(1);
+		await expect(pause(page)).toHaveAccessibleName('Pause');
+		await expect(page.locator('.read-aloud-head:has(#always-on) .read-aloud-player')).toHaveCount(1);
+
+		// Completion with the focus on a reading control returns it to the control that read.
+		await speed(page).focus();
+		const blocks = (await spoken(page)).length;
+		for (let step = 0; step < 60 && (await controls(page).count()) > 0; step += 1) await say.end(page);
+		await expect(controls(page)).toHaveCount(0);
+		expect((await spoken(page)).length).toBeGreaterThan(blocks);
+		await expect(section(page, 'always-on')).toBeFocused();
+
+		await section(page, 'the-model').click();
+		await pause(page).click();
+		await page.goto('/docs/foundation/self-expressive-project');
+		expect((await recordOf(page)).speaking).toBe(false);
+		await expect(controls(page)).toHaveCount(0);
+	});
+
+	test('keyboard: the reading controls follow their control and work with Enter and Space', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto(DOC);
+		const model = section(page, 'the-model');
+		await expect(model).toBeVisible();
+		await model.focus();
+		await page.keyboard.press('Enter');
+		await expect(model).toHaveAttribute('data-read-aloud-state', 'reading');
+		await page.keyboard.press('Tab');
+		await expect(pause(page)).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(pause(page)).toHaveAccessibleName('Resume');
+		await page.keyboard.press('Space');
+		await expect(pause(page)).toHaveAccessibleName('Pause');
+		await page.keyboard.press('Tab');
+		await expect(speed(page)).toBeFocused();
+		await page.keyboard.press('Space');
+		await expect(speed(page)).toHaveAccessibleName('Speed 1.25×');
+	});
+
+	test('every narrated family carries the reading controls in its language', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		for (const [path, target, group, words] of [
+			['/de/workflows/ai-project-folder', null, 'Vorlesen steuern', 'Tempo 1×'],
+			['/code-garden', 'garden-intro garden-credo', 'Reading controls', 'Speed 1×'],
+			['/ru', 'home-instances-intro home-instances-description', 'Управление чтением', 'Скорость 1×'],
+			['/ced', 'overview', 'Reading controls', 'Speed 1×'],
+		] as const) {
+			await page.goto(path);
+			const start = target
+				? page.locator(`[data-read-aloud="${target}"]`)
+				: page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').first();
+			await start.click();
+			await expect(controls(page)).toHaveAccessibleName(group);
+			await expect(speed(page)).toHaveAccessibleName(words);
+			await start.click();
+			await expect(controls(page)).toHaveCount(0);
+		}
+	});
+
+	test('without speech synthesis there are no reading controls', async ({ page }) => {
+		await speech(page, { absent: true });
+		await page.goto(DOC);
+		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
+		await section(page, 'the-model').click({ force: true });
+		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
+		await expect(controls(page)).toHaveCount(0);
+	});
+
+	for (const [name, viewport, path] of [
+		['phone, German', { width: 320, height: 700 }, '/de/docs/foundation/cost-efficient-design'],
+		['phone, the whole document', { width: 360, height: 780 }, DOC],
+	] as const)
+		test(`on a ${name} the reading controls fit, are 44 px and never overflow`, async ({ browser }) => {
+			const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+			const page = await context.newPage();
+			await speech(page, { voices: ON_DEVICE, hold: true });
+			await page.goto(path);
+			const start = name.includes('whole') ? page.locator('[data-read-aloud-whole]') : section(page, 'the-model');
+			await start.click();
+			await expect(controls(page)).toBeVisible();
+			for (const button of [pause(page), speed(page)]) {
+				const box = await button.boundingBox();
+				expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
+				expect(box?.height).toBeGreaterThanOrEqual(44);
+				expect(box?.width).toBeGreaterThanOrEqual(44);
+			}
+			// Beneath the control it belongs to, never over it.
+			const [own, group] = [await start.boundingBox(), await controls(page).boundingBox()];
+			expect(group && own && group.y).toBeGreaterThanOrEqual((own?.y ?? 0) + (own?.height ?? 0) - 1);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
 			await context.close();
 		});
 });

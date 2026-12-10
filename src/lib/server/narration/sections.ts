@@ -21,6 +21,7 @@ import type { Element, ElementContent, Root, RootContent } from 'hast';
 import { toString as hastToString } from 'hast-util-to-string';
 import { render } from 'svelte/server';
 import ReadAloud from '#lib/components/composites/read-aloud/ReadAloud.svelte';
+import ReadAloudPlayer from '#lib/components/composites/read-aloud/ReadAloudPlayer.svelte';
 import type { Locale } from '#lib/i18n/index.ts';
 import {
 	type NarrationDecision,
@@ -29,7 +30,7 @@ import {
 	type ProseBlock,
 	parseNarrationOverride,
 } from '#lib/read-aloud/eligibility.ts';
-import { type ReadingMode, readAloudLabels } from '#lib/read-aloud/labels.ts';
+import { type ReadingMode, readAloudLabels, readingControlLabels } from '#lib/read-aloud/labels.ts';
 import {
 	HEADING_TAG,
 	PROSE_BLOCK_TAGS,
@@ -123,7 +124,10 @@ export function narrateTree(root: Root, options: NarrateOptions): NarrationRepor
 		if (whole.offered) root.children.unshift(wholePlace(options.whole));
 	}
 	if ((placed.section || report.whole?.offered) && options.template !== false)
-		root.children.push(narrationTemplate(options.lang, report.whole?.offered ? options.whole?.mode : undefined));
+		root.children.push(
+			narrationTemplate(options.lang, report.whole?.offered ? options.whole?.mode : undefined),
+			readingControlsTemplate(options.lang),
+		);
 	return report;
 }
 
@@ -140,10 +144,25 @@ export function narrationTemplate(lang: Locale, whole?: ReadingMode): Element {
 			props: { target: [], labels: readAloudLabels(SECTION_PLACEHOLDER, lang, mode), whole: mode === 'document' },
 		}).body;
 	const markup = [model('section'), ...(whole === 'document' ? [model('document')] : [])].join('');
+	return template({ dataReadAloudTemplate: '' }, markup);
+}
+
+/**
+ * The reading controls of a page (`ReadAloudPlayer.svelte`: pause and resume, the speed), in the
+ * content's language: the narration places a copy beside the control that reads while it plays.
+ */
+export function readingControlsTemplate(lang: Locale): Element {
+	return template(
+		{ dataReadAloudPlayer: '' },
+		render(ReadAloudPlayer, { props: { labels: readingControlLabels(lang) } }).body,
+	);
+}
+
+function template(properties: Element['properties'], markup: string): Element {
 	return {
 		type: 'element',
 		tagName: 'template',
-		properties: { dataReadAloudTemplate: '' },
+		properties,
 		children: [],
 		// A template's markup is its content (hast), not its children: the component's own markup,
 		// without the hydration markers a static control does not need.
