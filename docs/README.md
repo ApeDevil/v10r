@@ -36,6 +36,7 @@ Every `blueprint/` subdirectory, one line each. Flat blueprint files (api.md, au
 | [app-shell/](./blueprint/app-shell/) | Layout, sidebar, navigation, toasts, session lifecycle, settings |
 | [architecture-engineering/](./blueprint/architecture-engineering/) | Architecture Engineering + Architecture Studio: decision catalogue, deterministic engine, architecture model, engineering checks, comparison — plan, research, progress |
 | [architecture/](./blueprint/architecture/) | Multi-client core (hexagonal), background jobs, workers (Web Worker + claim-based queue worker), native-client seam |
+| [code-garden/](./blueprint/code-garden/) | Code Garden research: which codebase evolution techniques (navigation, context, locality, hotspots, pruning, property and mutation testing, structural refactoring) earn their cost here |
 | [data/](./blueprint/data/) | Drizzle schema workflow, Neon dev-branch refresh from prod |
 | [db/](./blueprint/db/) | Relational + graph database patterns, polyglot freshness |
 | [design/](./blueprint/design/) | Design tokens, tonal elevation, styling techniques, component layer system, Explosive Discovery (nested-depth review heuristic) |
