@@ -7,6 +7,8 @@ labels: ""
 
 Program: none
 Depends on: none
+Area: 
+<!-- Area: the folders or modules this goal changes. Goals with overlapping areas are not run in parallel. -->
 
 ## Objective
 <!-- The intended outcome and why it matters. -->
