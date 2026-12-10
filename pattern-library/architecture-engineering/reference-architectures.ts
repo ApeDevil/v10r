@@ -75,6 +75,34 @@ export interface SessionWork {
 	note: string;
 }
 
+/**
+ * The work of one unit of a workload class other than reading, in the session-work counters
+ * (one write action, one agent tool call, one crawler fetch), and whether the unit's useful
+ * outcome needs the relational database: a query that only records telemetry does not.
+ */
+export interface ClassWorkEntry {
+	work: SessionWork;
+	needsDatabase: boolean;
+}
+
+/**
+ * The workload classes beyond reading a profile can serve. `null` means it cannot: a static site
+ * has nowhere to write, so writes offered to it are unsupported, never served.
+ */
+export interface ClassWork {
+	/** Whether a reading session's useful outcome needs the database (false when its queries are telemetry). */
+	readingNeedsDatabase: boolean;
+	write: ClassWorkEntry | null;
+	agentCall: ClassWorkEntry | null;
+	crawlerFetch: ClassWorkEntry;
+	/**
+	 * Share (0–1) of the reading and crawler server work (function runs and CPU, host CPU, queries)
+	 * that is the same for every reader, so a shared edge cache could answer it. 0 when that work is
+	 * per-reader or a write (v10r's landing ping), or when public pages are files already.
+	 */
+	cacheableShare: number;
+}
+
 /** What runs whether or not anyone visits. */
 export interface StandingCapacity {
 	regions: number;
@@ -122,6 +150,8 @@ export interface ReferenceArchitecture {
 	/** Capabilities beyond reading (writes, sign-in, long jobs, offline). */
 	capabilities: string[];
 	sessionWork: SessionWork;
+	/** The other workload classes, per unit; read by the scale evaluation (`#lib/scalability/`). */
+	classWork: ClassWork;
 	standing: StandingCapacity;
 	/** Provider allowances the profile meets when hosted the way v10r is. */
 	allowances: ProviderAllowanceId[];
@@ -211,6 +241,34 @@ const PUBLIC_FILES: AcceptedFinding = {
 
 // ——— the six profiles ———
 
+/** Session-work counters with every count not named at zero. */
+function unitWork(
+	counts: Partial<Omit<SessionWork, 'basis' | 'note'>>,
+	basis: CapacityEvidenceKind,
+	note: string,
+): SessionWork {
+	return {
+		fileRequests: 0,
+		fileKb: 0,
+		invocations: 0,
+		functionCpuMs: 0,
+		functionKb: 0,
+		hostCpuMs: 0,
+		databaseQueries: 0,
+		cacheCommands: 0,
+		replicationKb: 0,
+		...counts,
+		basis,
+		note,
+	};
+}
+
+/** A crawler fetching one public page that is a file: the document only, no assets, no script run. */
+const fileDocumentFetch = (kb: number, note: string): ClassWorkEntry => ({
+	work: unitWork({ fileRequests: 1, fileKb: kb }, 'modelled', note),
+	needsDatabase: false,
+});
+
 function minimalStatic(): ReferenceArchitecture {
 	const model = build(
 		'minimal-static',
@@ -235,6 +293,13 @@ function minimalStatic(): ReferenceArchitecture {
 		],
 		misfits: ['Per-reader data, sign-in, writes, search over private data.', 'Content that changes every few minutes.'],
 		capabilities: ['Read'],
+		classWork: {
+			readingNeedsDatabase: false,
+			write: null,
+			agentCall: null,
+			crawlerFetch: fileDocumentFetch(25, 'One 25 KB document from the CDN.'),
+			cacheableShare: 0,
+		},
 		sessionWork: {
 			fileRequests: 8,
 			fileKb: 300,
@@ -335,6 +400,16 @@ function browserInteractive(): ReferenceArchitecture {
 			'Low-end devices for heavy work; data too large to download.',
 		],
 		capabilities: ['Read', 'Interact on the device', 'Work offline (with a service worker)'],
+		classWork: {
+			readingNeedsDatabase: false,
+			write: null,
+			agentCall: null,
+			crawlerFetch: fileDocumentFetch(
+				10,
+				'The 10 KB application shell; a crawler that runs no script sees little content.',
+			),
+			cacheableShare: 0,
+		},
 		sessionWork: {
 			fileRequests: 24,
 			fileKb: 600,
@@ -434,6 +509,27 @@ function fullStack(): ReferenceArchitecture {
 			'Traffic the operator does not control (crawlers): spend follows the crawler.',
 		],
 		capabilities: ['Read', 'Write', 'Sign in', 'Per-reader pages'],
+		classWork: {
+			readingNeedsDatabase: true,
+			write: {
+				work: unitWork(
+					{ invocations: 1, functionCpuMs: 40, functionKb: 2, databaseQueries: 3 },
+					'modelled',
+					'A form post: one function run (40 ms) with a read, a write and a session check.',
+				),
+				needsDatabase: true,
+			},
+			agentCall: null,
+			crawlerFetch: {
+				work: unitWork(
+					{ invocations: 1, functionCpuMs: 90, functionKb: 25, databaseQueries: 1 },
+					'modelled',
+					'One render of the document (90 ms, 25 KB, one query), as for a reader.',
+				),
+				needsDatabase: true,
+			},
+			cacheableShare: 0.75,
+		},
 		sessionWork: {
 			fileRequests: 10,
 			fileKb: 400,
@@ -667,6 +763,30 @@ function v10rHybrid(): ReferenceArchitecture {
 			'Jobs longer than a function may run.',
 		],
 		capabilities: ['Read', 'Write', 'Sign in', 'Agents (MCP)', 'AI chat within quotas', 'Interact on the device'],
+		classWork: {
+			readingNeedsDatabase: false,
+			write: {
+				work: unitWork(
+					{ invocations: 1, functionCpuMs: 30, functionKb: 2, databaseQueries: 3, cacheCommands: 2 },
+					'modelled',
+					'A form action: one function run (30 ms), a session read, a row write and an audit row, two limiter commands.',
+				),
+				needsDatabase: true,
+			},
+			agentCall: {
+				work: unitWork(
+					{ invocations: 1, functionCpuMs: 15, functionKb: 4, databaseQueries: 1, cacheCommands: 2 },
+					'modelled',
+					'One pattern MCP tool call: one function run reading the built registry, one telemetry row, two limiter commands. Not measured (#84 §6).',
+				),
+				needsDatabase: false,
+			},
+			crawlerFetch: fileDocumentFetch(
+				30,
+				'The prerendered document from the CDN; a crawler runs no script, so no landing ping (#84: pages are files).',
+			),
+			cacheableShare: 0,
+		},
 		sessionWork: {
 			fileRequests: 149,
 			fileKb: 1200,
@@ -924,6 +1044,27 @@ function independentlyScaled(): ReferenceArchitecture {
 			'A solo operator: patching, scaling and on-call fall on one person.',
 		],
 		capabilities: ['Read', 'Write', 'Sign in', 'Long jobs', 'Independent deployment of parts'],
+		classWork: {
+			readingNeedsDatabase: false,
+			write: {
+				work: unitWork(
+					{ hostCpuMs: 40, databaseQueries: 3, cacheCommands: 2 },
+					'modelled',
+					'A form post handled on a host (40 ms) with three statements and two cache commands.',
+				),
+				needsDatabase: true,
+			},
+			agentCall: null,
+			crawlerFetch: {
+				work: unitWork(
+					{ fileRequests: 1, fileKb: 25, hostCpuMs: 9, databaseQueries: 0.1, cacheCommands: 1 },
+					'modelled',
+					'One document: nine in ten from the CDN, the tenth rendered on a host (90 ms, one read).',
+				),
+				needsDatabase: false,
+			},
+			cacheableShare: 0,
+		},
 		sessionWork: {
 			fileRequests: 14,
 			fileKb: 500,
@@ -1141,6 +1282,27 @@ function multiRegion(): ReferenceArchitecture {
 			'Write-heavy workloads needing strong consistency everywhere.',
 		],
 		capabilities: ['Read', 'Write', 'Sign in', 'Long jobs', 'Survive a region outage', 'Regional data placement'],
+		classWork: {
+			readingNeedsDatabase: false,
+			write: {
+				work: unitWork(
+					{ hostCpuMs: 40, databaseQueries: 3, cacheCommands: 2, replicationKb: 2 },
+					'modelled',
+					'As the independently scaled platform, plus about 2 KB replicated to the other region.',
+				),
+				needsDatabase: true,
+			},
+			agentCall: null,
+			crawlerFetch: {
+				work: unitWork(
+					{ fileRequests: 1, fileKb: 25, hostCpuMs: 9, databaseQueries: 0.1, cacheCommands: 1 },
+					'modelled',
+					'One document: nine in ten from the CDN, the tenth rendered on a host (90 ms, one read).',
+				),
+				needsDatabase: false,
+			},
+			cacheableShare: 0,
+		},
 		sessionWork: {
 			fileRequests: 14,
 			fileKb: 500,

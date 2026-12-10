@@ -40,6 +40,10 @@ the gate that holds it; a change that no existing contract covers adds one, or s
 live in [cost-safety.md](../stack/ops/cost-safety.md), measured exposure in the inventory, prices in
 `src/lib/ced/prices.json`; this page owns the method and points to them.
 
+Choosing an architecture by its demand, and simplifying it when demand falls, is
+[Scale-Appropriate Architecture](./scale-appropriate-architecture.md); cost is one of its four
+constraints, priced by this page's engine.
+
 What the application cannot do is named in [cost-safety.md](../stack/ops/cost-safety.md#what-this-does-not-guarantee):
 its limits bound what it asks for, not what a provider bills, and the outside limits listed
 [before unpausing](../stack/ops/cost-safety.md#11-before-unpausing) are a person's steps, not code.

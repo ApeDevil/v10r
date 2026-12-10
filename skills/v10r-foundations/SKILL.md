@@ -1,10 +1,10 @@
 ---
 name: v10r-foundations
-description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 58 patterns, 22 with full emulation cards."
+description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 59 patterns, 23 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "87443c7cc4cb6aea"
+  registry-digest: "9f4b9097e42da924"
   generated: "true"
 ---
 
@@ -66,6 +66,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Data Computation Efficiency](references/data-computation-efficiency.md)** (principle, **demonstrated**) — Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation…
   - Read before adding a computation to a request path, a render or a query, before rewriting one for speed or cost, and before choosing…
   - Avoid when: The work runs once per change in the build and nobody waits for it: the saving is a developer's minute, not a cost per use
+- **[Scale-Appropriate Architecture](references/scale-appropriate-architecture.md)** (principle, **demonstrated**) — An architecture is appropriate when it serves the demand it actually has, within its constraints, at the least standing complexity, and…
+  - Read before adding standing infrastructure (a host, an always-on database, a queue, a replica, a region), before moving between…
+  - Avoid when: Demand is known, small and fixed, and the simplest profile serves it: choose it and stop
 - **[URL state](references/url-search-state.md)** (**demonstrated**) — Search params are read and written through one typed spec shared by loads and components — invalid input falls back instead of throwing…
   - Use when sort, paging, a search term or a view selection must survive reload, sharing and back/forward.
   - Avoid when: The state is private or sensitive — tokens, emails, anything that must not land in logs, referrers or shared links

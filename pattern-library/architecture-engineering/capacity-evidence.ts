@@ -32,6 +32,15 @@ export const CAPACITY_EVIDENCE_LABELS: Record<CapacityEvidenceKind, string> = {
 	unknown: 'Unknown (missing evidence, not guessed)',
 };
 
+/**
+ * What crossing an allowance does to readers, as a class the capacity model can act on:
+ * `billed` (served, paid on demand), `cut-off` (the one unit of work is stopped), `suspended`
+ * (the resource is gone until the period resets), `refused` (new requests are turned away until
+ * the window resets), `degraded` (served by a weaker fallback). The text stays in `whenSpent`.
+ */
+export const ALLOWANCE_CONSEQUENCES = ['billed', 'cut-off', 'suspended', 'refused', 'degraded'] as const;
+export type AllowanceConsequence = (typeof ALLOWANCE_CONSEQUENCES)[number];
+
 export interface ProviderAllowance {
 	id: string;
 	/** What is counted, in its own unit. */
@@ -42,6 +51,7 @@ export interface ProviderAllowance {
 	scope: string;
 	/** What happens when it is spent. */
 	whenSpent: string;
+	consequence: AllowanceConsequence;
 	kind: CapacityEvidenceKind;
 	source: string;
 	checked: string;
@@ -59,6 +69,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'requests/month',
 		scope: 'team',
 		whenSpent: 'billed on demand at the CDN request price; nothing fails',
+		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
 		checked: '2026-12-10',
@@ -70,6 +81,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'GB/month',
 		scope: 'team',
 		whenSpent: 'billed on demand; nothing fails',
+		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
 		checked: '2026-12-10',
@@ -81,6 +93,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'USD/month',
 		scope: 'team (shared by five projects)',
 		whenSpent: 'usage billed on demand; no hard stop configured in this repository',
+		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/plans/pro-plan',
 		checked: '2026-12-10',
@@ -92,6 +105,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'seconds per invocation',
 		scope: 'invocation',
 		whenSpent: 'the invocation is cut off',
+		consequence: 'cut-off',
 		kind: 'documented',
 		source: 'https://vercel.com/docs/functions/limitations',
 		checked: '2026-12-10',
@@ -103,6 +117,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'CU-hours/month',
 		scope: 'project',
 		whenSpent: 'compute suspended until the next period; every database-backed path fails (SQLSTATE 53000)',
+		consequence: 'suspended',
 		kind: 'documented',
 		source: 'https://neon.com/docs/introduction/plans',
 		checked: '2026-12-10',
@@ -114,6 +129,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'GB',
 		scope: 'project',
 		whenSpent: 'writes refused',
+		consequence: 'refused',
 		kind: 'documented',
 		source: 'https://neon.com/docs/introduction/plans',
 		checked: '2026-12-10',
@@ -125,6 +141,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'commands/month',
 		scope: 'database',
 		whenSpent: 'observed: commands refused; v10r limiters fall back to per-instance counting',
+		consequence: 'degraded',
 		kind: 'observed',
 		source: 'https://upstash.com/pricing/redis',
 		checked: '2026-12-10',
@@ -136,6 +153,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'GB-month',
 		scope: 'account (shared with another project)',
 		whenSpent: 'billed by Cloudflare',
+		consequence: 'billed',
 		kind: 'documented',
 		source: 'https://developers.cloudflare.com/r2/pricing/',
 		checked: '2026-12-10',
@@ -147,6 +165,7 @@ export const PROVIDER_ALLOWANCES = [
 		unit: 'tokens/day',
 		scope: 'organisation',
 		whenSpent: 'requests refused with 429 until the window resets',
+		consequence: 'refused',
 		kind: 'documented',
 		source: 'https://console.groq.com/docs/rate-limits',
 		checked: '2026-12-06',

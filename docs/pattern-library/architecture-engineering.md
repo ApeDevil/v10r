@@ -96,6 +96,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Agent to agent](/docs/pattern-library/agent-to-agent)
 
 

@@ -63,10 +63,13 @@ describe('ranking', () => {
 	});
 
 	it('does not let a category word in light ids bury the deep card', () => {
-		const ids = scorePatterns('architecture', PATTERNS)
-			.slice(0, 5)
-			.map((hit) => hit.pattern.id);
-		expect(ids).toContain('multi-client-core');
+		const hits = scorePatterns('architecture', PATTERNS);
+		const at = hits.findIndex((hit) => hit.pattern.id === 'multi-client-core');
+		// Deep records named for architecture (agentic, engineering, scale-appropriate) may lead;
+		// no light record may.
+		expect(at).toBeGreaterThanOrEqual(0);
+		expect(at).toBeLessThan(6);
+		expect(hits.slice(0, at).filter((hit) => hit.pattern.tier === 'light')).toEqual([]);
 	});
 
 	it('grades an uncovered capability weak instead of answering it confidently', () => {

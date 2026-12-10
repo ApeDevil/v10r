@@ -2052,6 +2052,87 @@
 			"why": "The database layer counted in statements per operation; this adds where in the plan the work is done. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
 		},
 		{
+			"from": "scale-appropriate-architecture",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Cost is one of the four constraints; money comes only from its engine, and its seven questions put eliminating work first, as removing work comes first here. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Fewer bytes per session move every allowance further away than an added part: the first lever of removing work. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "data-computation-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Less work per operation lowers duty cycle and CPU at once; it is removing work read for computation. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "architecture-engineering",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The reference architectures, scaling strategies and capacity transitions this discipline evaluates are architecture models in that engine. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Removing work by placement: a page the same for every reader is a file, the profile shift that makes high traffic cheap. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "hierarchical-cache",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The cache strategy: worth it only for server work that is the same for every reader. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Bounding demand nobody controls before adding capacity for it; a spent limiter store degrades rather than refuses. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "resilience-policy",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What a saturated or failed dependency does to callers: deadlines, retries and shedding instead of unbounded queues. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
+			"from": "scale-appropriate-architecture",
+			"to": "bounded-work-coalescing",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
+		},
+		{
 			"from": "cost-efficient-design",
 			"to": "data-movement-efficiency",
 			"before": "none",

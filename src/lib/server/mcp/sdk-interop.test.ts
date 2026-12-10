@@ -105,7 +105,7 @@ describe('MCP SDK interoperability (real client over HTTP)', () => {
 			const result = await client.callTool({ name: 'search_patterns', arguments: { query: 'architecture' } });
 			const content = result.content as Array<{ type: string; text: string }>;
 			expect(result.isError).toBeFalsy();
-			expect(content[0].text).toMatch(/multi-client-core/);
+			expect(content[0].text).toMatch(/architecture-engineering/);
 		} finally {
 			await transport.close();
 		}

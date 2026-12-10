@@ -77,6 +77,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Read aloud](read-aloud.md)
 - [Data Movement Efficiency](data-movement-efficiency.md)
+- [Scale-Appropriate Architecture](scale-appropriate-architecture.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 
 
