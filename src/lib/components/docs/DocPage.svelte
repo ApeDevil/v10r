@@ -1,6 +1,7 @@
 <script lang="ts">
 import { BackLink, createScrollSpy, MarkdownProse, NavSection, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
+import { DOCS_LANG } from '#lib/docs/language.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
 
@@ -20,9 +21,11 @@ interface Props {
 	backLabel: string;
 	/** Overrides the `/docs/<section>/<slug>.md` default alternate link. */
 	markdownHref?: string;
+	/** The language the document is written in; the documentation's own by default. */
+	lang?: string;
 }
 
-let { entry, html, toc, breadcrumbs, backHref, backLabel, markdownHref }: Props = $props();
+let { entry, html, toc, breadcrumbs, backHref, backLabel, markdownHref, lang = DOCS_LANG }: Props = $props();
 
 const mdHref = $derived(
 	markdownHref ?? (entry.section && entry.slug ? `/docs/${entry.section}/${entry.slug}.md` : null),
@@ -70,7 +73,7 @@ $effect(() => {
 	{/if}
 
 	<div class="leaf-layout">
-		<MarkdownProse {html} />
+		<MarkdownProse {html} {lang} />
 
 		{#if navToc.length > 0}
 			<aside class="toc-desktop" aria-label="On this page" bind:this={tocEl}>

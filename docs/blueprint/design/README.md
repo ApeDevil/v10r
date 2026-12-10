@@ -467,7 +467,7 @@ docs/blueprint/
 - [components.md](./components.md) - Component architecture, patterns, and showcase catalog coverage (meta-chrome exception)
 - [explosive-discovery.md](./explosive-discovery.md) - Nested Depth: the review heuristic for dense menus and pages (choice trigger, context promotion, projections, the five-part review output)
 - [latent-cards.md](./latent-cards.md) - Latent Cards: actions that rest neutral and wake on hover, focus or a touch tap; depth opens only on purpose
-- [read-aloud.md](./read-aloud.md) - Read aloud: on-demand narration of substantial prose with on-device voices only; the control, scoping, language, fallback and invariants
+- [read-aloud.md](./read-aloud.md) - Read aloud as Adaptive Content Narration: substantial sections of rendered content get a control automatically, by one language-weighed policy decided in the build; on-device voices only; the control, scoping, language, overrides, fallback and invariants
 - [app-shell/](../app-shell/README.md) - Layout structure and navigation
 
 ---

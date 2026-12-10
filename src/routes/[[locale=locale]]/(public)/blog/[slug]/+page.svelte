@@ -119,7 +119,7 @@ const jsonLdScript = $derived(
 		</header>
 
 		<div use:hydrateEmbeds={post.revision.embedDescriptors ?? []}>
-			<MarkdownProse html={post.revision.renderedHtml} />
+			<MarkdownProse html={post.revision.renderedHtml} lang={post.revision.locale} />
 		</div>
 
 		<div class="post-trailer">

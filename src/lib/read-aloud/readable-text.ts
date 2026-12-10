@@ -5,12 +5,16 @@
  * anything hidden and anything marked `data-read-aloud-skip`.
  */
 
+import { HEADING_TAG, PROSE_BLOCK_TAGS, SKIP_ATTRIBUTE, UNSPOKEN_TAGS } from './prose.ts';
+
 /** The blocks a target's prose is made of; one block becomes one utterance. */
-const BLOCKS = 'h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption';
+const BLOCKS = PROSE_BLOCK_TAGS.join(', ');
 
 /** What is never read, nor anything inside it. */
-const UNSPOKEN =
-	'pre, table, svg, nav, button, script, style, template, noscript, [hidden], [aria-hidden="true"], [data-read-aloud-skip]';
+const UNSPOKEN = [...UNSPOKEN_TAGS, '[hidden]', '[aria-hidden="true"]', `[${SKIP_ATTRIBUTE}]`].join(', ');
+
+/** The row a control shares with the heading it reads from (`ReadAloud.svelte`, the markdown pipeline). */
+const HEAD_ROW = '.read-aloud-head';
 
 /** Children that start a new thought inside a block: a pause goes between them and the text before. */
 const BREAKS = 'p, div, ul, ol, li, dl, dt, dd, h1, h2, h3, h4, h5, h6, blockquote, figure, figcaption, br';
@@ -23,9 +27,13 @@ export interface ReadableSegment {
 	text: string;
 }
 
-/** The segments of the given targets, in document order of the targets as given. */
+/**
+ * The segments of the given targets, in document order of the targets as given. A target that is a
+ * heading stands for its section: the heading and what follows it up to the next heading of the same
+ * or a higher rank, as the document outline reads it, so a section needs no wrapper of its own.
+ */
 export function readableSegments(targets: readonly Element[], fallbackLang: string): ReadableSegment[] {
-	return targets.flatMap((target) =>
+	return targets.flatMap(sectionOf).flatMap((target) =>
 		blocksOf(target).flatMap((block) => {
 			const text = spokenText(block);
 			if (!text) return [];
@@ -33,6 +41,26 @@ export function readableSegments(targets: readonly Element[], fallbackLang: stri
 			return [{ lang, text: ENDS_THOUGHT.test(text) ? text : `${text}.` }];
 		}),
 	);
+}
+
+/** A heading's section as the elements it is made of; any other target as itself. */
+function sectionOf(target: Element): Element[] {
+	const rank = headingRank(target);
+	if (rank === 0) return [target];
+	const start = target.parentElement?.matches(HEAD_ROW) ? target.parentElement : target;
+	const section: Element[] = [target];
+	for (let next = start.nextElementSibling; next; next = next.nextElementSibling) {
+		const heading = next.matches(HEAD_ROW) ? next.firstElementChild : next;
+		const nextRank = heading ? headingRank(heading) : 0;
+		if (nextRank > 0 && nextRank <= rank) break;
+		section.push(next);
+	}
+	return section;
+}
+
+function headingRank(element: Element): number {
+	const match = HEADING_TAG.exec(element.localName);
+	return match ? Number(match[1]) : 0;
 }
 
 /** The outermost prose blocks of a target that nothing unspoken encloses; the target itself when it is one. */

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { error } from '@sveltejs/kit';
 import { isLocale, locales } from '#lib/i18n/runtime.ts';
-import { renderBlogPost } from '#lib/server/blog/pipeline.ts';
+import { narrationFor, renderBlogPost } from '#lib/server/blog/pipeline.ts';
 import { getPreviewDrift, parseContentFile } from '#lib/server/content/index.ts';
 import { contentHash } from '#lib/server/db/content-hash.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -36,7 +36,10 @@ export const load: PageServerLoad = async ({ params }) => {
 
 	const parsed = parseContentFile(raw, path);
 	const fileHash = await contentHash(parsed.body);
-	const [render, drift] = await Promise.all([renderBlogPost(parsed.body), getPreviewDrift(db, slug, locale, fileHash)]);
+	const [render, drift] = await Promise.all([
+		renderBlogPost(parsed.body, narrationFor(locale)),
+		getPreviewDrift(db, slug, locale, fileHash),
+	]);
 
 	return {
 		slug,

@@ -7,7 +7,7 @@
 export type ReadAloudState = 'idle' | 'reading' | 'unavailable';
 
 /** The data attribute holding the accessible name for each state. */
-const NAME_FOR: Record<ReadAloudState, string> = {
+export const NAME_FOR: Readonly<Record<ReadAloudState, string>> = {
 	idle: 'readAloudName',
 	reading: 'readAloudStopName',
 	unavailable: 'readAloudUnavailableName',

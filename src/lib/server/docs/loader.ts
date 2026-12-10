@@ -1,3 +1,4 @@
+import { DOCS_LANG } from '#lib/docs/language.ts';
 import type { DocEntry, DocSection } from '#lib/docs/types.ts';
 import { renderBlogPost } from '#lib/server/blog/pipeline.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
@@ -32,7 +33,7 @@ export async function renderDoc(section: DocSection, slug: string): Promise<Rend
 	// Strip the leading "# Title" line if we derived title from it — avoids double rendering
 	// since DocPage displays the title via PageHeader already.
 	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
-	const result = await renderBlogPost(stripped);
+	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG } });
 	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc };
 	if (import.meta.env.PROD) renderCache.set(entry.sourcePath, rendered);
 	return rendered;
@@ -63,7 +64,7 @@ export async function renderRootDoc(slug: string): Promise<RenderedRootDoc | nul
 	if (raw === null) return null;
 
 	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
-	const result = await renderBlogPost(stripped);
+	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG } });
 	const rendered: RenderedRootDoc = { doc, html: result.html, toc: result.toc };
 	if (import.meta.env.PROD) rootRenderCache.set(doc.sourcePath, rendered);
 	return rendered;
