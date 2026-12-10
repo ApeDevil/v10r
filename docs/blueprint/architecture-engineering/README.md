@@ -10,4 +10,5 @@ compare an architecture. Overview page: `/studio/architecture`.
 |------|-------------|
 | [how-it-works.md](./how-it-works.md) | The five domains, decision records and rule evaluation (why ordered rules, not scores), evidence kinds and labs, the architecture model, static checks, comparison and variants, the Studio modes, MCP tools, limits |
 | [plan.md](./plan.md) | The plan and progress record: inventory, gaps, reused components, data contracts (decision record, engine, architecture model, checks, comparison, persistence), registry changes, navigation, phases, risks |
+| [reference-architectures.md](./reference-architectures.md) | Scale-Appropriate Architecture (SAA-02): six reference architectures as models, scaling strategies, capacity transitions with criteria and reverse paths, evidence kinds, pricing at equal sessions through the CED engine, degradation order, sensitivity, gaps |
 | [research.md](./research.md) | What v10r already had and the names already spoken for; ADR/MADR, C4, fitness functions, DDD/hexagonal, cloud decision frameworks, architecture-as-code, Wasm/Worker measurements, MonolithFirst |
