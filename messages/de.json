@@ -4872,5 +4872,9 @@
 	"composites_read_aloud_no_voice": "Keine Stimme",
 	"composites_read_aloud_action_aria": "Vorlesen: {section}",
 	"composites_read_aloud_stop_aria": "Vorlesen stoppen: {section}",
+	"composites_read_aloud_document_action": "Dokument anhören",
+	"composites_read_aloud_document_aria": "Ganzes Dokument anhören: {section}",
+	"composites_read_aloud_document_stop_aria": "Anhören des Dokuments stoppen: {section}",
+	"composites_read_aloud_document_no_voice_aria": "Keine Stimme auf diesem Gerät, um das Dokument anzuhören: {section}",
 	"composites_read_aloud_no_voice_aria": "Keine Stimme auf diesem Gerät zum Vorlesen: {section}"
 }

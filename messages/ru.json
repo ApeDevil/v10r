@@ -4872,5 +4872,9 @@
 	"composites_read_aloud_no_voice": "Нет голоса",
 	"composites_read_aloud_action_aria": "Читать вслух: {section}",
 	"composites_read_aloud_stop_aria": "Стоп, остановить чтение: {section}",
+	"composites_read_aloud_document_action": "Слушать документ",
+	"composites_read_aloud_document_aria": "Прослушать весь документ: {section}",
+	"composites_read_aloud_document_stop_aria": "Остановить прослушивание документа: {section}",
+	"composites_read_aloud_document_no_voice_aria": "Нет голоса на этом устройстве для прослушивания документа: {section}",
 	"composites_read_aloud_no_voice_aria": "Нет голоса на этом устройстве для чтения вслух: {section}"
 }

@@ -13,6 +13,7 @@ import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from
 import { costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
+import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
 import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
 import Contracts from './_perspectives/Contracts.svelte';
@@ -131,6 +132,15 @@ export const load = ({ locals }) => {
 		bounded: boundedClasses(budgets.ceilings),
 	});
 	const href = (path: string) => localizeHref(path, { locale });
+	// Read aloud decides from the drawn text itself (`#lib/server/narration/`): a substantial section
+	// gets a control beside its heading, and each perspective one that reads it whole. The page
+	// places the one template.
+	const narrated = (html: string, whole?: { id: string; title: string }) =>
+		narrateHtml(html, {
+			lang: locale,
+			template: false,
+			whole: whole && { targets: [whole.id], mode: 'section', label: whole.title },
+		}).html;
 	const disciplineDoc = principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md'))?.href;
 
 	return {
@@ -145,13 +155,19 @@ export const load = ({ locals }) => {
 			question: perspective.question({}, { locale }),
 			icon: perspective.icon,
 			sections: perspective.sections,
-			html: render(DRAWN[perspective.id], { props: { view } }).body,
+			html: narrated(render(DRAWN[perspective.id], { props: { view } }).body, {
+				id: perspective.id,
+				title: perspective.title({}, { locale }),
+			}),
 			/** What the perspective shows after its lazily loaded part: Trade-offs' data lenses, after the lab. */
-			after: perspective.id === 'tradeoffs' ? render(Movement, { props: { view } }).body : null,
+			after: perspective.id === 'tradeoffs' ? narrated(render(Movement, { props: { view } }).body) : null,
 		})),
-		references: render(References, {
-			props: { view, recordHref: (id: string) => href(anatomyHref(id)), docHref: href },
-		}).body,
+		references: narrated(
+			render(References, {
+				props: { view, recordHref: (id: string) => href(anatomyHref(id)), docHref: href },
+			}).body,
+		),
+		narrationTemplate: narrationTemplateHtml(locale),
 		labTitle: titles.lab,
 		amplificationTitle: titles.amplification,
 		contractsHref: disciplineDoc ?? null,

@@ -3,6 +3,7 @@ import { BackLink, createScrollSpy, MarkdownProse, NavSection, PageHeader } from
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { DOCS_LANG } from '#lib/docs/language.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
+import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
 
 interface Breadcrumb {
@@ -23,9 +24,15 @@ interface Props {
 	markdownHref?: string;
 	/** The language the document is written in; the documentation's own by default. */
 	lang?: string;
+	/** The language of the title and description, where they are not in the document's (a tutorial's card). */
+	headLang?: string;
 }
 
-let { entry, html, toc, breadcrumbs, backHref, backLabel, markdownHref, lang = DOCS_LANG }: Props = $props();
+let { entry, html, toc, breadcrumbs, backHref, backLabel, markdownHref, lang = DOCS_LANG, headLang }: Props = $props();
+
+// A whole reading of the document ("Listen to document", placed by the pipeline) starts at the
+// title block and runs through the text: these are its two targets.
+const [readingHead, readingBody] = DOCUMENT_TARGETS;
 
 const mdHref = $derived(
 	markdownHref ?? (entry.section && entry.slug ? `/docs/${entry.section}/${entry.slug}.md` : null),
@@ -64,7 +71,9 @@ $effect(() => {
 </svelte:head>
 
 <PageContainer width="wide">
-	<PageHeader title={entry.title} description={entry.description} {breadcrumbs} />
+	<div id={readingHead} lang={headLang ?? lang}>
+		<PageHeader title={entry.title} description={entry.description} {breadcrumbs} />
+	</div>
 
 	{#if chipSections.length > 0}
 		<div class="toc-mobile">
@@ -73,7 +82,7 @@ $effect(() => {
 	{/if}
 
 	<div class="leaf-layout">
-		<MarkdownProse {html} {lang} />
+		<MarkdownProse {html} {lang} id={readingBody} />
 
 		{#if navToc.length > 0}
 			<aside class="toc-desktop" aria-label="On this page" bind:this={tocEl}>

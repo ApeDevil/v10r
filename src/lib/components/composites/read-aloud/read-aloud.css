@@ -52,3 +52,13 @@
 		min-height: 2.75rem;
 	}
 }
+/* A whole reading (a document, a region of a page): a row of its own before the text, the control
+   at its end, its words always shown so it never reads as one more section control. */
+.read-aloud-whole {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: var(--spacing-3);
+}
+.read-aloud-whole:has(> [hidden]) {
+	display: none;
+}

@@ -19,10 +19,12 @@ interface Props {
 	/** The ids of the elements it reads, in reading order. */
 	target: readonly string[];
 	labels: ReadAloudLabels;
+	/** It reads a whole document from its title on ("Listen to document"), not one section. */
+	whole?: boolean;
 	children?: Snippet;
 }
 
-let { target, labels, children }: Props = $props();
+let { target, labels, whole = false, children }: Props = $props();
 </script>
 
 {#snippet control()}
@@ -33,6 +35,7 @@ let { target, labels, children }: Props = $props();
 		class="read-aloud"
 		hidden
 		data-read-aloud={target.join(' ')}
+		data-read-aloud-whole={whole ? '' : undefined}
 		data-read-aloud-name={labels.name}
 		data-read-aloud-stop-name={labels.stopName}
 		data-read-aloud-unavailable-name={labels.unavailableName}

@@ -42,7 +42,9 @@ export async function renderWorkflowTutorial(slug: string, locale: Locale): Prom
 	if (raw === undefined) return null;
 
 	// The page header shows the catalog title, so the file's own H1 is dropped.
-	const result = await renderBlogPost(raw.replace(/^\s*#\s+.+\n+/, ''), { narration: { lang: sourceLocale } });
+	const result = await renderBlogPost(raw.replace(/^\s*#\s+.+\n+/, ''), {
+		narration: { lang: sourceLocale, document: true },
+	});
 	const rendered: RenderedWorkflowTutorial = { card, locale: sourceLocale, html: result.html, toc: result.toc };
 	if (import.meta.env.PROD) renderCache.set(cacheKey, rendered);
 	return rendered;

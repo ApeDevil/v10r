@@ -12,6 +12,8 @@ import { page } from '$app/state';
 import { fadeIn } from './_components/fadeIn';
 import InstancesSection from './_sections/InstancesSection.svelte';
 
+let { data } = $props();
+
 const style = getStyle();
 const theme = getTheme();
 
@@ -234,7 +236,7 @@ v          10            r</pre>
 	<Divider motif="crosshair" width="content" />
 </div>
 
-<InstancesSection />
+<InstancesSection readAloud={data.readAloud} />
 
 <!-- ACT IV: Showcase Entry -->
 <div class="divider-wrap">

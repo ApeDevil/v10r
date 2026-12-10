@@ -33,12 +33,17 @@ export interface ReadableSegment {
  * or a higher rank, as the document outline reads it, so a section needs no wrapper of its own.
  */
 export function readableSegments(targets: readonly Element[], fallbackLang: string): ReadableSegment[] {
+	let previous = '';
 	return targets.flatMap(sectionOf).flatMap((target) =>
 		blocksOf(target).flatMap((block) => {
-			const text = spokenText(block);
-			if (!text) return [];
+			const said = spokenText(block);
+			const text = ENDS_THOUGHT.test(said) ? said : `${said}.`;
+			// A block that repeats the one before word for word (a document's description and a lead
+			// that opens with it) is heard once.
+			if (!said || text === previous) return [];
+			previous = text;
 			const lang = block.closest('[lang]')?.getAttribute('lang')?.trim() || fallbackLang;
-			return [{ lang, text: ENDS_THOUGHT.test(text) ? text : `${text}.` }];
+			return [{ lang, text }];
 		}),
 	);
 }
