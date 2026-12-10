@@ -31,6 +31,8 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, in six perspectives, and the gates that hold it',
 	'/ced':
 		'Cost Efficiency: Cost-Efficient Design (CED), the always-on engineering discipline beside the Ontology, in six perspectives (overview loop, system flow, cost exposure, trade-offs lab, contracts and limits, evidence of the December 2026 incident and crawl measurements): the credo, the cost model and its growth classes, the seven questions every change that adds run-time work answers, why efficiency is not financial safety, and the pattern records the principle leans on',
+	'/scalability':
+		'Scalability: Scale-Appropriate Architecture, from static site to multi-region, with a bottleneck laboratory and six perspectives',
 	'/showcases':
 		'live, working demos of the patterns, one per feature, grouped by domain; each links to the docs behind it',
 	'/workflows':

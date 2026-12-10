@@ -101,6 +101,7 @@ Browser-safe and framework-free, in `src/lib/scalability/`:
 | `demand-mix.ts` | Workload classes, the demand mix, architecture variant levers and their strategies, bounds, `demandProblems`, illustrative examples |
 | `scale-evaluation.ts` | `evaluateScale(architecture, mix, prices, variant)`: the six perspectives, limits stated |
 | `scale-comparison.ts` | All six profiles under one mix, variants of one profile, `breakEven` at the reader's hourly prices |
+| `bottleneck-laboratory.ts` | One laboratory setting (profile, illustrative mix grown by a factor, levers) read as one evaluation, beside the mitigations in the doctrine's order and the same mix on every profile; what the [/scalability](/scalability) page runs in the browser and in the build |
 
 It reads, and never copies: reference architectures with their per-class work
 (`classWork`) and standing capacity, provider allowances with their consequence, the capacity

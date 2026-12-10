@@ -167,6 +167,7 @@ const I18N_AREAS = [
 	'perf',
 	'primitives',
 	'pwa',
+	'scale',
 	'session',
 	'shell',
 	'showcase',
