@@ -17,15 +17,31 @@ export interface ReadAloudLabels {
 	unavailableName: string;
 }
 
+/**
+ * What a control reads: `section`, one section or region of a page ("Read aloud: …"), or `document`,
+ * a whole document from its title to its end ("Listen to document"), so the two never sound alike.
+ */
+export type ReadingMode = 'section' | 'document';
+
 /** The labels of a control that reads the text titled `section`. */
-export function readAloudLabels(section: string, locale: Locale): ReadAloudLabels {
+export function readAloudLabels(section: string, locale: Locale, mode: ReadingMode = 'section'): ReadAloudLabels {
 	const options = { locale };
+	const words = { section };
+	if (mode === 'document')
+		return {
+			action: m.composites_read_aloud_document_action({}, options),
+			stop: m.composites_read_aloud_stop({}, options),
+			noVoice: m.composites_read_aloud_no_voice({}, options),
+			name: m.composites_read_aloud_document_aria(words, options),
+			stopName: m.composites_read_aloud_document_stop_aria(words, options),
+			unavailableName: m.composites_read_aloud_document_no_voice_aria(words, options),
+		};
 	return {
 		action: m.composites_read_aloud_action({}, options),
 		stop: m.composites_read_aloud_stop({}, options),
 		noVoice: m.composites_read_aloud_no_voice({}, options),
-		name: m.composites_read_aloud_action_aria({ section }, options),
-		stopName: m.composites_read_aloud_stop_aria({ section }, options),
-		unavailableName: m.composites_read_aloud_no_voice_aria({ section }, options),
+		name: m.composites_read_aloud_action_aria(words, options),
+		stopName: m.composites_read_aloud_stop_aria(words, options),
+		unavailableName: m.composites_read_aloud_no_voice_aria(words, options),
 	};
 }

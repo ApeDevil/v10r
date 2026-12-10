@@ -1,6 +1,14 @@
 <script lang="ts">
+import '#lib/components/composites/read-aloud/read-aloud.css';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { fadeIn } from '../_components/fadeIn';
+import { HOME_READING } from './home-reading.ts';
+
+/** This section's Read aloud control, drawn on the server (`+page.server.ts`) and placed as HTML. */
+let { readAloud }: { readAloud: string } = $props();
+let section = $state<HTMLElement>();
+$effect(() => (section ? attachReadAloud(section) : undefined));
 
 const TOTAL_CAPABILITIES = 18;
 
@@ -53,10 +61,11 @@ const wildInstances: Instance[] = [
 ];
 </script>
 
-<section class="instances" use:fadeIn>
-	<header class="instances-header">
+<section class="instances" use:fadeIn bind:this={section}>
+	<header class="instances-header" id={HOME_READING[0]}>
 		<h2 class="instances-title">{m.home_instances_title()}</h2>
 		<p class="instances-subtitle">{m.home_instances_subtitle()}</p>
+		{@html readAloud}
 	</header>
 
 	<div class="instances-row">
@@ -104,7 +113,7 @@ const wildInstances: Instance[] = [
 		<span class="spectrum-end">{m.home_instances_spectrum_max()}</span>
 	</div>
 
-	<p class="instances-description">
+	<p class="instances-description" id={HOME_READING[1]}>
 		{m.home_instances_description()}
 	</p>
 
@@ -205,6 +214,10 @@ const wildInstances: Instance[] = [
 		font-size: var(--text-fluid-sm);
 		color: var(--color-muted);
 		margin: 0;
+	}
+
+	.instances-header :global(.read-aloud) {
+		margin-top: var(--spacing-3);
 	}
 
 	.instances-description {

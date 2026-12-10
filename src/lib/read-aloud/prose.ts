@@ -44,3 +44,9 @@ export const HEADING_TAG = /^h([1-6])$/;
  * control puts the text of its own heading in its place (`attach.ts`).
  */
 export const SECTION_PLACEHOLDER = '{section}';
+
+/**
+ * The reading targets of a whole document (`DocPage`): its title block and its text. A control that
+ * reads them reads the document from its title to its end.
+ */
+export const DOCUMENT_TARGETS = ['reading-head', 'reading-body'] as const;
