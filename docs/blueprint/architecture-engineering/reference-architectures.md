@@ -148,14 +148,20 @@ is where a cost step or failure mode begins under stated assumptions.
   profile exists.
 - Session shapes for the illustrative profiles are modelled; only v10r's is measured.
 - The CED list prices Vercel iad1 (checked 2026-12-05); v10r runs in fra1 (#84 lists both).
-- **Vocabulary gaps for #86**: the model has no first-class CDN, load balancer, queue or region
+- **Read by #86**: each profile also carries its **class work** (`classWork`: one write action,
+  one agent tool call, one crawler fetch, whether each needs the database, and the share of
+  server work a shared cache could answer), each allowance its **consequence** when spent, and
+  four transition criteria a **measure** the scale evaluation computes. The discipline and the
+  model that reads them: [Scale-Appropriate Architecture](../../foundation/scale-appropriate-architecture.md).
+- **Vocabulary gaps (still open after #86)**: the model has no first-class CDN, load balancer, queue or region
   kind. The profiles use object storage for the CDN, an external service for a managed queue and
   global routing, and extra zones for a second region. Public read-only files raise the
   `boundary.unauthenticated` error by design; each profile accepts it with a reason, and a test
   keeps the acceptance from going stale.
-- **Pricing gaps for #86**: hosts, database compute-hours, cache commands and inter-region
+- **Pricing gaps (still open after #86)**: hosts, database compute-hours, cache commands and inter-region
   transfer have no price in the dated list. Adding them belongs in `prices.json` with sources,
-  not in a second calculator.
+  not in a second calculator. Until then the scale comparison's `breakEven` takes the reader's
+  own hourly prices, labelled illustrative.
 - Unknowns carried from #84 §6 (usage by path, Neon daily trend, who wakes the database, R2,
   Aura and AI usage, database-backed latency, cold starts) still bound every modelled range.
 

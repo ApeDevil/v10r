@@ -83,6 +83,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Scroll-driven spatial transformation](/docs/pattern-library/scroll-driven-spatial-transformation)
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
+- [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 - [Bounded address space](/docs/pattern-library/bounded-address-space)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)

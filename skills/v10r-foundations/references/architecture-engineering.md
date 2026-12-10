@@ -90,6 +90,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Scale-Appropriate Architecture](scale-appropriate-architecture.md)
 - [Agent to agent](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-to-agent.md)
 
 

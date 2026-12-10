@@ -122,6 +122,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'bounded-work-coalescing': 'Work Join',
 	'data-movement-efficiency': 'Data Movement',
 	'data-computation-efficiency': 'Data Compute',
+	'scale-appropriate-architecture': 'Scale Fit',
 	'form-draft-recovery': 'Form Drafts',
 	'untrusted-content-boundary': 'Untrusted',
 	'agent-actions': 'Agent Actions',

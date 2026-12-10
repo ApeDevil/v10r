@@ -36,7 +36,7 @@ describe('publicPatternRegistry.dispatch', () => {
 		expect(res).not.toBeInstanceOf(Promise);
 		const result = res as { isError?: boolean; content: { text: string }[] };
 		expect(result.isError).toBeFalsy();
-		expect(textOf(result)).toMatch(/multi-client-core/);
+		expect(textOf(result)).toMatch(/architecture-engineering/);
 	});
 
 	it('get_pattern returns the full card for a valid id', () => {

@@ -92,6 +92,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
+- [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 
 

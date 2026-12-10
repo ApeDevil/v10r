@@ -15954,6 +15954,211 @@
 			"risk": "low — a review lens; the records it references carry the code"
 		},
 		{
+			"id": "scale-appropriate-architecture",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Scale-Appropriate Architecture",
+			"category": "architecture",
+			"summary": "An architecture is appropriate when it serves the demand it actually has, within its constraints, at the least standing complexity, and keeps a way back. Name the demand, find what binds first by kind (performance, safety, economic, capability), remove work before adding capacity, prefer the change cheapest to reverse, and simplify on the same signals that justify expansion. Every number carries its evidence kind; offered demand is never reported as served.",
+			"when_to_use": "Read before adding standing infrastructure (a host, an always-on database, a queue, a replica, a region), before moving between architecture profiles, and when a quota, a cost step or saturation appears; also when a part's demand has gone and it may be removed.",
+			"avoid_when": [
+				"Demand is known, small and fixed, and the simplest profile serves it: choose it and stop",
+				"The question is one slow operation: profile it instead of reasoning about architecture",
+				"A contract or regulation decides (residency, a recovery objective): that is a capability answered yes or no, not by modelled load"
+			],
+			"alternatives": [
+				{
+					"approach": "Load testing a candidate architecture",
+					"prefer_when": "the architecture exists, the test environment is paid for, and a measured peak is needed rather than a modelled one"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"demand mix by workload class",
+				"binding constraint by kind",
+				"served, refused, degraded and unsupported demand",
+				"transition criteria read both ways"
+			],
+			"keywords": [
+				"scalability",
+				"capacity",
+				"headroom",
+				"bottleneck",
+				"quota",
+				"scale to zero",
+				"horizontal scaling",
+				"vertical scaling",
+				"simplification",
+				"duty cycle",
+				"reference architecture"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "cost-efficient-design",
+					"why": "Cost is one of the four constraints; money comes only from its engine, and its seven questions put eliminating work first, as removing work comes first here."
+				},
+				{
+					"id": "data-movement-efficiency",
+					"why": "Fewer bytes per session move every allowance further away than an added part: the first lever of removing work."
+				},
+				{
+					"id": "data-computation-efficiency",
+					"why": "Less work per operation lowers duty cycle and CPU at once; it is removing work read for computation."
+				},
+				{
+					"id": "architecture-engineering",
+					"why": "The reference architectures, scaling strategies and capacity transitions this discipline evaluates are architecture models in that engine."
+				},
+				{
+					"id": "static-delivery",
+					"why": "Removing work by placement: a page the same for every reader is a file, the profile shift that makes high traffic cheap."
+				},
+				{
+					"id": "hierarchical-cache",
+					"why": "The cache strategy: worth it only for server work that is the same for every reader."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "Bounding demand nobody controls before adding capacity for it; a spent limiter store degrades rather than refuses."
+				},
+				{
+					"id": "resilience-policy",
+					"why": "What a saturated or failed dependency does to callers: deadlines, retries and shedding instead of unbounded queues."
+				},
+				{
+					"id": "bounded-work-coalescing",
+					"why": "Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/scale-appropriate-architecture.md"
+				},
+				{
+					"path": "docs/blueprint/architecture-engineering/reference-architectures.md",
+					"note": "The six reference architectures, strategies and transitions it reads"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/scalability/scale-evaluation.ts",
+					"note": "evaluateScale: one reference architecture under one demand mix, in six perspectives"
+				},
+				{
+					"path": "src/lib/scalability/scale-comparison.ts",
+					"note": "The same mix across profiles and variants; break-even at the reader's hourly prices"
+				}
+			],
+			"invariants": [
+				{
+					"key": "served-not-offered",
+					"text": "Demand beyond a spent or saturated resource is reported as refused, degraded or unsupported, never as served."
+				},
+				{
+					"key": "binding-constraint-named",
+					"text": "An evaluation names the resource that binds first and, where uncertainty bands overlap, every candidate."
+				},
+				{
+					"key": "evidence-on-every-number",
+					"text": "Every number carries its capacity evidence kind and uncertainty band; a result at a what-if demand is never stronger than modelled, and a missing limit stays unknown."
+				},
+				{
+					"key": "no-user-count",
+					"text": "No result is a maximum user count or a guaranteed throughput; headroom is a factor of the configured demand."
+				},
+				{
+					"key": "reversible-transitions",
+					"text": "Transition criteria are evaluated for simplifying and expanding moves alike, each with its reverse."
+				},
+				{
+					"key": "one-model-one-price-engine",
+					"text": "The evaluation reads the reference architectures and prices only through the Cost-Efficient Design engine; there is no second calculator."
+				},
+				{
+					"key": "bounded-local-evaluation",
+					"text": "The evaluation is deterministic and browser-local, does a fixed amount of work per call, and refuses out-of-range input instead of clamping it."
+				}
+			],
+			"evidence": [
+				{
+					"id": "scale-evaluation",
+					"kind": "unit-test",
+					"path": "src/lib/scalability/scale-evaluation.test.ts",
+					"tests": [
+						"scale evaluation: input bounds",
+						"scale evaluation: evidence and units",
+						"scale evaluation: served is not offered",
+						"scale evaluation: monotonicity and levers",
+						"scale evaluation: bottleneck and evolution"
+					],
+					"covers": [
+						{
+							"invariant": "served-not-offered"
+						},
+						{
+							"invariant": "binding-constraint-named"
+						},
+						{
+							"invariant": "evidence-on-every-number",
+							"partial": "kinds and bands are asserted on the v10r profile at one illustrative mix and on every profile at the bounds; that no view drops them is for the page (#87)"
+						},
+						{
+							"invariant": "no-user-count"
+						},
+						{
+							"invariant": "reversible-transitions",
+							"partial": "the v10r profile, which has both an expanding and a simplifying transition; other profiles read the same code"
+						},
+						{
+							"invariant": "one-model-one-price-engine",
+							"partial": "the priced lines equal the CED engine's for one mix on the full-stack profile; that no other module prices is a review rule"
+						},
+						{
+							"invariant": "bounded-local-evaluation",
+							"partial": "refusal of invalid input, determinism and completion at the bounds; the fixed amount of work is read from the code, not timed"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On the six reference architectures, offered demand is split into served, refused, degraded and unsupported; v10r's background floor is named as its first binding limit; bundling, batching, an edge cache, hosts and cores move the limits in the expected direction."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "scale-comparison",
+					"kind": "unit-test",
+					"path": "src/lib/scalability/scale-comparison.test.ts",
+					"tests": ["scale comparison"],
+					"covers": [
+						{
+							"invariant": "one-model-one-price-engine",
+							"partial": "standing hours are priced only at the reader's illustrative prices on top of the CED total; equal to the CED total without standing units"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "All six profiles evaluate under one mix; a break-even is found, refused or reported as never, and a profile that cannot do the work is not compared."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Describe demand by workload class before choosing an architecture: reading sessions, writes, agent calls and crawler fetches load different parts, and a class a profile cannot serve is unsupported, not slow.",
+				"Give every quota its consequence when spent (billed, cut-off, suspended, refused, degraded): a billed CDN allowance is a cost step, a suspended database is an outage for what needs it.",
+				"A scale-to-zero database is limited by duty cycle, not load: queries spread across the day keep it awake. Here the background floor (page-view rows, telemetry) spends the free quota before any visitor; batching it to a fifth brings it under without a plan change.",
+				"Report headroom as a multiple of the configured demand and keep uncertainty as a band; when two resources' bands overlap, name both as candidates rather than picking one.",
+				"Price standing capacity only at prices someone states; without them say the crossover is unknown instead of drawing one."
+			],
+			"risk": "low — a review discipline and a pure model; the patterns it references carry the code"
+		},
+		{
 			"id": "asset-delivery-pipeline",
 			"kind": "pattern",
 			"tier": "deep",

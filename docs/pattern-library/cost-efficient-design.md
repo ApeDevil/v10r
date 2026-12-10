@@ -57,6 +57,7 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 
 **Referenced by**
 
+- [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Static delivery](/docs/pattern-library/static-delivery)
 - [Bounded address space](/docs/pattern-library/bounded-address-space)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)

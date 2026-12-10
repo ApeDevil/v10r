@@ -23,10 +23,25 @@ export interface CapacityRange {
 	unit: string;
 }
 
+/**
+ * A quantity the scale evaluation (`#lib/scalability/scale-evaluation.ts`) computes for a demand
+ * mix, in the unit of a criterion's range, so the criterion can be read against a configured
+ * workload instead of only in words.
+ */
+export const TRANSITION_MEASURES = [
+	'database-queries-per-day',
+	'database-awake-percent',
+	'peak-renders-per-second',
+	'reading-sessions-per-month',
+] as const;
+export type TransitionMeasure = (typeof TRANSITION_MEASURES)[number];
+
 export interface TransitionCriterion {
 	constraint: CapacityConstraint;
 	/** The observable signal, in words. */
 	signal: string;
+	/** The computed quantity the range is read against, when a demand mix can produce one. */
+	measure?: TransitionMeasure;
 	/** Where a cost step or failure mode begins, when it can be derived; absent for a yes/no capability. */
 	range?: CapacityRange;
 	kind: CapacityEvidenceKind;
@@ -147,6 +162,7 @@ export function capacityTransitions(): CapacityTransition[] {
 				{
 					constraint: 'economic',
 					signal: 'Database queries spread across the day keep a scale-to-zero compute awake.',
+					measure: 'database-queries-per-day',
 					range: {
 						low: round(queriesADayAtQuota(NEON_QUOTA, 0.25, 5, 744)),
 						high: round(neonQuotaQueriesADay()),
@@ -179,6 +195,7 @@ export function capacityTransitions(): CapacityTransition[] {
 					constraint: 'economic',
 					signal:
 						'The database is awake most of the month anyway: a scale-to-zero plan no longer saves its idle time, and an always-on compute becomes the honest price.',
+					measure: 'database-awake-percent',
 					range: { low: neonAffordableAwakeShare() * 100, high: 100, unit: '% of the month awake' },
 					kind: 'modelled',
 					derivation: `${NEON_QUOTA} CU-h ÷ (${SCALE_TO_ZERO.minimumCu} CU × ${HOURS_PER_MONTH} h). v10r today: 59 % observed (#84), already above.`,
@@ -196,6 +213,7 @@ export function capacityTransitions(): CapacityTransition[] {
 				{
 					constraint: 'performance',
 					signal: 'Sustained request-state rendering above what render budgets admit, with demand that is legitimate.',
+					measure: 'peak-renders-per-second',
 					range: { low: 20, high: 90, unit: 'renders/s per core (measured)' },
 					kind: 'measured',
 					derivation:
@@ -281,6 +299,7 @@ export function capacityTransitions(): CapacityTransition[] {
 				{
 					constraint: 'economic',
 					signal: 'CDN requests per session drive the first cost step.',
+					measure: 'reading-sessions-per-month',
 					range: {
 						low: round(sessionsAtRequestAllowance(151 * 1.3)),
 						high: round(sessionsAtRequestAllowance(151 * 0.7)),
