@@ -1,0 +1,36 @@
+# Domain Lexicon — LE-0 doctrine package
+
+Lexicon Engineering (program #95) connects the words people and agents use with the registry's
+canonical concepts. This directory is LE-0 (#97): what exists today, what the standards offer,
+the doctrine later pieces follow, the measured baseline and a blind evaluation design.
+**Documentation only. Nothing here changes runtime behaviour.**
+
+Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records), 2026-12-10.
+
+## Files
+
+| File | What it answers |
+|---|---|
+| [inventory.md](./inventory.md) | Every existing terminology mechanism, its authority, its consumers, and the defects found by probing it |
+| [research.md](./research.md) | SKOS, SKOS-XL, OntoLex-Lemon and lightweight alternatives; what Velociraptor adopts, adapts and rejects |
+| [doctrine.md](./doctrine.md) | The bounded doctrine: label kinds, the canonical-reference adapter, resolution outcomes, evidence, normalization, security and resource bounds |
+| [evaluation.md](./evaluation.md) | The captured benchmark baseline and the fresh blind holdout design |
+| [plan.md](./plan.md) | Integration sequence for LE-1 to LE-6, risks, and the decisions left for ApeDevil |
+
+## Outcome in short
+
+- Five vocabularies already exist with five owners: technical synonyms (`synonyms.json`), contextual
+  keywords and declared capabilities (the registry), the technology-to-need map (`schema.ts`), the
+  naming vocabulary (`docs/naming.md`) and the translation term lock (`content/glossary.md`). A sixth,
+  multilingual one hides in the Vely navigation capability. None is wrong; they are not described as
+  one model, and the pattern search sees only the first three.
+- Probing found concrete defects: pattern search drops every non-ASCII letter (a Russian request yields
+  no tokens, `Übersetzung` becomes `bersetzung`), `signup` finds nothing, `sign up` and `sign in`
+  collapse to the same term, and `two-factor authentication` ranks the wrong records because `two` is a
+  stopword. 27 of the 218 synonym phrases lose a word to the stopword list.
+- The doctrine keeps the registry the only authority over concepts. The lexicon only says which
+  words point at which canonical reference, with which kind of label, in which language, and the
+  resolver returns one of six explicit outcomes with evidence. Lexical evidence never adopts a
+  pattern on its own; selection rules stay as Slice 4.1 set them.
+- The baseline drifted since Slice 4.1 as the registry grew: blind-set discovery Recall@5 is 88.2
+  (91.2 then). The new holdout must be frozen before any vocabulary work starts in LE-1.
