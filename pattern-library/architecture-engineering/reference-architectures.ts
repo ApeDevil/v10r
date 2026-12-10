@@ -182,7 +182,8 @@ const zone =
 	(id: string, label: string, kind: ArchitectureModel['zones'][number]['kind']): Step =>
 	(m) => ({ ok: true, model: { ...m, zones: [...m.zones, { id, label, kind }] } });
 
-const browser = node({ id: 'browser', kind: 'browser-app', label: 'Browser', responsibilities: ['Render pages'] });
+const browser = (): Step =>
+	node({ id: 'browser', kind: 'browser-app', label: 'Browser', responsibilities: ['Render pages'] });
 const files = (label = 'CDN + static files') =>
 	node({
 		id: 'files',
@@ -192,15 +193,16 @@ const files = (label = 'CDN + static files') =>
 		decisions: ['compute-placement'],
 		patterns: ['static-delivery', 'asset-delivery-pipeline'],
 	});
-const readFiles = link({
-	id: 'browser-reads-files',
-	from: 'browser',
-	to: 'files',
-	protocol: 'http-rest',
-	data_flow: 'HTML, Markdown, scripts, styles, images',
-	authenticated: 'no',
-	failure_handling: 'retry',
-});
+const readFiles = (): Step =>
+	link({
+		id: 'browser-reads-files',
+		from: 'browser',
+		to: 'files',
+		protocol: 'http-rest',
+		data_flow: 'HTML, Markdown, scripts, styles, images',
+		authenticated: 'no',
+		failure_handling: 'retry',
+	});
 const PUBLIC_FILES: AcceptedFinding = {
 	code: 'boundary.unauthenticated',
 	subject: 'connections/browser-reads-files',
@@ -214,7 +216,7 @@ function minimalStatic(): ReferenceArchitecture {
 		'minimal-static',
 		'Minimal static',
 		'Every page is a file built ahead of time and served by a CDN. No server code runs per request.',
-		[browser, files(), readFiles],
+		[browser(), files(), readFiles()],
 	);
 	return {
 		id: 'minimal-static',
@@ -277,9 +279,9 @@ function browserInteractive(): ReferenceArchitecture {
 		'Browser-interactive',
 		'Static files plus computation on the reader’s device: a client application, a worker, optionally a wasm kernel. Still no server per request.',
 		[
-			browser,
+			browser(),
 			files(),
-			readFiles,
+			readFiles(),
 			node({
 				id: 'compute-worker',
 				kind: 'browser-worker',
@@ -377,9 +379,9 @@ function fullStack(): ReferenceArchitecture {
 		'Full-stack, render per request',
 		'A conventional full-stack application: every page rendered by a server function that reads a database. Assets are files.',
 		[
-			browser,
+			browser(),
 			files('CDN + assets'),
-			readFiles,
+			readFiles(),
 			node({
 				id: 'app',
 				kind: 'app-server',
@@ -487,9 +489,9 @@ function v10rHybrid(): ReferenceArchitecture {
 		'Current Velociraptor (hybrid)',
 		'Static-first public pages, bounded serverless renders for request state, a scale-to-zero database and managed free-tier services. Observed and measured in #84.',
 		[
-			browser,
+			browser(),
 			files('Vercel CDN + static files'),
-			readFiles,
+			readFiles(),
 			node({
 				id: 'compute-worker',
 				kind: 'browser-worker',
@@ -739,9 +741,9 @@ function independentlyScaled(): ReferenceArchitecture {
 		'Independently scaled platform',
 		'Hypothetical: always-on application hosts behind a load balancer, a separately scaled API service, a queue and workers, a primary database with a read replica and a shared cache. Public pages stay files.',
 		[
-			browser,
+			browser(),
 			files('CDN + static files + cached pages'),
-			readFiles,
+			readFiles(),
 			node({
 				id: 'app',
 				kind: 'app-server',
@@ -969,9 +971,9 @@ function multiRegion(): ReferenceArchitecture {
 		[
 			zone('application-us', 'Application (second region)', 'application'),
 			zone('data-us', 'Data stores (second region)', 'data'),
-			browser,
+			browser(),
 			files('Global CDN + static files'),
-			readFiles,
+			readFiles(),
 			node({
 				id: 'routing',
 				kind: 'external-service',

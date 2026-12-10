@@ -15,9 +15,9 @@ import {
 } from './capacity-laws.ts';
 import {
 	backgroundComputeHours,
-	CAPACITY_TRANSITIONS,
-	NEON_AFFORDABLE_AWAKE_SHARE,
-	NEON_QUOTA_QUERIES_A_DAY,
+	capacityTransitions,
+	neonAffordableAwakeShare,
+	neonQuotaQueriesADay,
 	sessionsAtRequestAllowance,
 	transitionsOf,
 } from './capacity-transitions.ts';
@@ -136,7 +136,7 @@ describe('scaling strategies', () => {
 
 describe('capacity transitions', () => {
 	it('join existing profiles with existing strategies, and every criterion says how it was derived', () => {
-		for (const transition of CAPACITY_TRANSITIONS) {
+		for (const transition of capacityTransitions()) {
 			expect(REFERENCE_ARCHITECTURE_IDS).toContain(transition.from);
 			expect(REFERENCE_ARCHITECTURE_IDS).toContain(transition.to);
 			expect(transition.from).not.toBe(transition.to);
@@ -156,10 +156,10 @@ describe('capacity transitions', () => {
 	});
 
 	it('never states a user count or a guarantee', () => {
-		const text = JSON.stringify(CAPACITY_TRANSITIONS).toLowerCase();
+		const text = JSON.stringify(capacityTransitions()).toLowerCase();
 		for (const phrase of ['max users', 'maximum users', 'guaranteed', 'supports up to'])
 			expect(text).not.toContain(phrase);
-		for (const transition of CAPACITY_TRANSITIONS) {
+		for (const transition of capacityTransitions()) {
 			for (const criterion of transition.criteria) expect(criterion.range?.unit ?? '').not.toMatch(/\busers?\b/);
 		}
 	});
@@ -181,8 +181,8 @@ describe('capacity laws', () => {
 		expect(december).toBeGreaterThan(215);
 		expect(december).toBeLessThan(230);
 		expect(computeHoursAMonth(awakeShare(december), 0.25, 744)).toBeCloseTo(100, 6);
-		expect(NEON_QUOTA_QUERIES_A_DAY).toBeGreaterThan(december);
-		expect(NEON_AFFORDABLE_AWAKE_SHARE).toBeCloseTo(100 / (0.25 * 730), 10);
+		expect(neonQuotaQueriesADay()).toBeGreaterThan(december);
+		expect(neonAffordableAwakeShare()).toBeCloseTo(100 / (0.25 * 730), 10);
 	});
 
 	it('back the observed 59 % awake share out into a background floor that already exceeds the quota', () => {
