@@ -11314,8 +11314,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T11:59:18.420Z",
-			"contentIdentity": "9b9fca3fe01fb870998af57383d2139b",
+			"executedAt": "2026-12-10T12:39:48.094Z",
+			"contentIdentity": "982d5944c0b73a73b72a50cfc80e7520",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -11324,7 +11324,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "46375763-4faf-4550-bcc5-04695ceb7778"
+			"run": "c4480246-1601-4c73-bb7c-4f369612089a"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -15772,7 +15772,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 9,
+				"passed": 15,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -15793,15 +15793,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-05T14:48:34.385Z",
-			"contentIdentity": "2967ea207f379cccaaba9b6f2eb131e7",
+			"executedAt": "2026-12-10T12:39:48.094Z",
+			"contentIdentity": "2f1d640f435698abfdbc108b0ef3dac5",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "66679e2f-2a30-4a32-8e19-ab81926385f0"
+			"run": "c4480246-1601-4c73-bb7c-4f369612089a"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
@@ -15810,7 +15810,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 60,
+				"passed": 64,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -15831,15 +15831,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-08T11:52:04.978Z",
-			"contentIdentity": "497a8d75c9d68755758918d6788d995c",
+			"executedAt": "2026-12-10T12:39:48.094Z",
+			"contentIdentity": "d523d1b839023594ce1052c6926c9406",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "10eb4a92-b756-4d6e-984b-697359809149"
+			"run": "c4480246-1601-4c73-bb7c-4f369612089a"
 		},
 		{
 			"evidence": "turn-trace/inspector-projection",

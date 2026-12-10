@@ -70,18 +70,20 @@ function resolveSpecifier(fromFile: string, specifier: string): string | null {
 	return path.replace(/\.(ts|js)$/, '').replace(/\/index$/, '');
 }
 
-function edgesIn(root: string, extensions: RegExp): Edge[] {
+/** The edges one file's source declares; `file` is absolute, as the resolver needs it. */
+function edgesFromSource(file: string, source: string): Edge[] {
 	const edges: Edge[] = [];
-	for (const file of sourceFiles(root, extensions)) {
-		const source = readFileSync(file, 'utf8');
-		for (const match of source.matchAll(IMPORT_RE)) {
-			const specifier = match[1] ?? match[2];
-			if (!specifier) continue;
-			const to = resolveSpecifier(file, specifier);
-			edges.push({ from: relative(ROOT, file), to: to ?? '', specifier, statement: match[0].trim() });
-		}
+	for (const match of source.matchAll(IMPORT_RE)) {
+		const specifier = match[1] ?? match[2];
+		if (!specifier) continue;
+		const to = resolveSpecifier(file, specifier);
+		edges.push({ from: relative(ROOT, file), to: to ?? '', specifier, statement: match[0].trim() });
 	}
 	return edges;
+}
+
+function edgesIn(root: string, extensions: RegExp): Edge[] {
+	return sourceFiles(root, extensions).flatMap((file) => edgesFromSource(file, readFileSync(file, 'utf8')));
 }
 
 /**
@@ -114,6 +116,77 @@ function serverDomain(repoPath: string): string {
 		.split('/');
 	if (segments[0] === 'showcases' && segments.length > 1) return `showcases/${segments[1]}`;
 	return segments[0];
+}
+
+/**
+ * Cross-domain edges that reach past the target's barrel. Exclusions are explained at
+ * invariant 3 below.
+ */
+function deepCrossDomainImports(edges: readonly Edge[]): string[] {
+	const violations: string[] = [];
+	for (const edge of edges) {
+		if (!edge.to.startsWith('src/lib/server/')) continue;
+		const from = serverDomain(edge.from);
+		const to = serverDomain(edge.to);
+		if (from === to || from === 'db' || to === 'db' || to === 'http') continue;
+		const withinTarget = edge.to.replace(`src/lib/server/${to}`, '').replace(/^\//, '');
+		if (withinTarget === '' || withinTarget === 'index') continue;
+		if (withinTarget === 'config' || withinTarget.endsWith('-config')) continue;
+		violations.push(`${edge.from} -> ${to}/${withinTarget}`);
+	}
+	return violations;
+}
+
+/** Domains in a mutually-recursive cluster (a strongly-connected component of two or more), sorted. */
+function cyclicDomains(edges: readonly Edge[]): string[] {
+	const graph = new Map<string, Set<string>>();
+	for (const edge of edges) {
+		if (!edge.to.startsWith('src/lib/server/')) continue;
+		const from = serverDomain(edge.from);
+		const to = serverDomain(edge.to);
+		if (from === to) continue;
+		if (!graph.has(from)) graph.set(from, new Set());
+		graph.get(from)?.add(to);
+	}
+
+	let counter = 0;
+	const index = new Map<string, number>();
+	const lowlink = new Map<string, number>();
+	const onStack = new Set<string>();
+	const stack: string[] = [];
+	const components: string[][] = [];
+
+	const visit = (node: string) => {
+		index.set(node, counter);
+		lowlink.set(node, counter);
+		counter += 1;
+		stack.push(node);
+		onStack.add(node);
+		for (const next of graph.get(node) ?? []) {
+			if (!index.has(next)) {
+				visit(next);
+				lowlink.set(node, Math.min(lowlink.get(node) ?? 0, lowlink.get(next) ?? 0));
+			} else if (onStack.has(next)) {
+				lowlink.set(node, Math.min(lowlink.get(node) ?? 0, index.get(next) ?? 0));
+			}
+		}
+		if (lowlink.get(node) === index.get(node)) {
+			const component: string[] = [];
+			let popped: string | undefined;
+			do {
+				popped = stack.pop();
+				if (popped === undefined) break;
+				onStack.delete(popped);
+				component.push(popped);
+			} while (popped !== node);
+			if (component.length > 1) components.push(component.sort());
+		}
+	};
+
+	const nodes = new Set([...graph.keys(), ...[...graph.values()].flatMap((set) => [...set])]);
+	for (const node of nodes) if (!index.has(node)) visit(node);
+
+	return components.flat().sort();
 }
 
 const serverEdges = edgesIn(SERVER_ROOT, /\.ts$/);
@@ -197,18 +270,11 @@ describe('server domain boundaries', () => {
 	 * same reason `auth/admin-ids` is deep-imported on purpose.
 	 */
 	it('cross-domain imports resolve to the target barrel', () => {
-		const violations: string[] = [];
-		for (const edge of serverEdges) {
-			if (!edge.to.startsWith('src/lib/server/')) continue;
-			const from = serverDomain(edge.from);
-			const to = serverDomain(edge.to);
-			if (from === to || from === 'db' || to === 'db' || to === 'http') continue;
-			const withinTarget = edge.to.replace(`src/lib/server/${to}`, '').replace(/^\//, '');
-			if (withinTarget === '' || withinTarget === 'index') continue;
-			if (withinTarget === 'config' || withinTarget.endsWith('-config')) continue;
-			violations.push(`${edge.from} -> ${to}/${withinTarget}`);
-		}
-		expectRatchet(violations, KNOWN_DEEP_CROSS_DOMAIN_IMPORTS, 'invariant 3 (barrel-only cross-domain)');
+		expectRatchet(
+			deepCrossDomainImports(serverEdges),
+			KNOWN_DEEP_CROSS_DOMAIN_IMPORTS,
+			'invariant 3 (barrel-only cross-domain)',
+		);
 	});
 
 	/**
@@ -247,55 +313,92 @@ describe('server domain boundaries', () => {
 	 * while the component membership is stable and actually names the problem.
 	 */
 	it('domain graph has no growing mutually-recursive cluster', () => {
-		const graph = new Map<string, Set<string>>();
-		for (const edge of serverEdges) {
-			if (!edge.to.startsWith('src/lib/server/')) continue;
-			const from = serverDomain(edge.from);
-			const to = serverDomain(edge.to);
-			if (from === to) continue;
-			if (!graph.has(from)) graph.set(from, new Set());
-			graph.get(from)?.add(to);
-		}
+		expectRatchet(cyclicDomains(serverEdges), KNOWN_CYCLIC_DOMAINS, 'invariant 2 (acyclic domain graph)');
+	});
+});
 
-		let counter = 0;
-		const index = new Map<string, number>();
-		const lowlink = new Map<string, number>();
-		const onStack = new Set<string>();
-		const stack: string[] = [];
-		const components: string[][] = [];
+/**
+ * PLANTED VIOLATIONS. A gate run on a clean tree passes whether its scanner works or not:
+ * with dynamic imports or re-exports dropped from `IMPORT_RE`, every ratchet above still
+ * held (docs/blueprint/code-garden/research.md, E7). These fixtures feed the same parser
+ * and rules a file that is never written to disk, so each edge shape the rules depend on
+ * is asserted to be seen, and a shape that is not an edge is asserted to be ignored.
+ */
+describe('planted violations', () => {
+	const planted = (path: string, lines: string[]) => edgesFromSource(join(SERVER_ROOT, path), lines.join('\n'));
 
-		const visit = (node: string) => {
-			index.set(node, counter);
-			lowlink.set(node, counter);
-			counter += 1;
-			stack.push(node);
-			onStack.add(node);
-			for (const next of graph.get(node) ?? []) {
-				if (!index.has(next)) {
-					visit(next);
-					lowlink.set(node, Math.min(lowlink.get(node) ?? 0, lowlink.get(next) ?? 0));
-				} else if (onStack.has(next)) {
-					lowlink.set(node, Math.min(lowlink.get(node) ?? 0, index.get(next) ?? 0));
-				}
-			}
-			if (lowlink.get(node) === index.get(node)) {
-				const component: string[] = [];
-				let popped: string | undefined;
-				do {
-					popped = stack.pop();
-					if (popped === undefined) break;
-					onStack.delete(popped);
-					component.push(popped);
-				} while (popped !== node);
-				if (component.length > 1) components.push(component.sort());
-			}
-		};
+	const EVERY_SHAPE = [
+		"import { a } from './local.ts';",
+		"import type { B } from '#lib/server/blog/types.ts';",
+		'import {',
+		'\tc,',
+		'\td,',
+		"} from '#lib/server/admin/audit.ts';",
+		"export { e } from '#lib/server/blog/queries.ts';",
+		"export * from '../store/image.ts';",
+		"const lazy = await import('#lib/server/retrieval/ingest.ts');",
+	];
 
-		const nodes = new Set([...graph.keys(), ...[...graph.values()].flatMap((set) => [...set])]);
-		for (const node of nodes) if (!index.has(node)) visit(node);
+	it('sees static imports, type imports, multi-line imports, re-exports and dynamic imports', () => {
+		expect(planted('ai/planted.ts', EVERY_SHAPE).map((edge) => edge.specifier)).toEqual([
+			'./local.ts',
+			'#lib/server/blog/types.ts',
+			'#lib/server/admin/audit.ts',
+			'#lib/server/blog/queries.ts',
+			'../store/image.ts',
+			'#lib/server/retrieval/ingest.ts',
+		]);
+	});
 
-		const cyclic = components.flat().sort();
-		expectRatchet(cyclic, KNOWN_CYCLIC_DOMAINS, 'invariant 2 (acyclic domain graph)');
+	it('ignores what is not an edge: a computed import() and a local export', () => {
+		const edges = planted('ai/planted.ts', [
+			"const name = './local.ts';",
+			'const lazy = await import(name);',
+			'export const value = 1;',
+			'export function run() {}',
+		]);
+		expect(edges).toEqual([]);
+	});
+
+	it('reports a deep cross-domain edge whatever its shape, and spares barrels and policy leaves', () => {
+		const edges = planted('ai/planted.ts', [
+			...EVERY_SHAPE,
+			"import { f } from '#lib/server/blog/index.ts';",
+			"export { g } from '#lib/server/store';",
+			"const policy = await import('#lib/server/abuse/config.ts');",
+		]);
+		expect(deepCrossDomainImports(edges)).toEqual([
+			'src/lib/server/ai/planted.ts -> blog/types',
+			'src/lib/server/ai/planted.ts -> admin/audit',
+			'src/lib/server/ai/planted.ts -> blog/queries',
+			'src/lib/server/ai/planted.ts -> store/image',
+			'src/lib/server/ai/planted.ts -> retrieval/ingest',
+		]);
+	});
+
+	it('finds a cycle closed by a dynamic import', () => {
+		const edges = [
+			...planted('planted-a/run.ts', ["import { b } from '#lib/server/planted-b/index.ts';"]),
+			...planted('planted-b/run.ts', ["const a = await import('#lib/server/planted-a/index.ts');"]),
+		];
+		expect(cyclicDomains(edges)).toEqual(['planted-a', 'planted-b']);
+	});
+
+	it('finds a cycle closed by a re-export', () => {
+		const edges = [
+			...planted('planted-a/run.ts', ["import { b } from '#lib/server/planted-b/index.ts';"]),
+			...planted('planted-b/index.ts', ["export * from '../planted-a/index.ts';"]),
+		];
+		expect(cyclicDomains(edges)).toEqual(['planted-a', 'planted-b']);
+	});
+
+	it('finds no cycle in a one-way dependency', () => {
+		const edges = planted('planted-a/run.ts', [
+			"import { b } from '#lib/server/planted-b/index.ts';",
+			"export * from '#lib/server/planted-b/index.ts';",
+		]);
+		expect(edges).toHaveLength(2);
+		expect(cyclicDomains(edges)).toEqual([]);
 	});
 });
 
