@@ -19,8 +19,15 @@ import { type Processor, unified } from 'unified';
 import type { Node } from 'unist';
 import { visit } from 'unist-util-visit';
 import { remarkDirectiveHandlers } from '#lib/content-syntax/remark-adapter.ts';
+import { isLocale } from '#lib/i18n/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { getHighlighter } from '#lib/server/shiki.ts';
+import {
+	type NarrationOptions,
+	type NarrationReport,
+	rehypeNarration,
+	remarkNarrationOverrides,
+} from './rehype-narration';
 import { rehypeRewriteR2 } from './rehype-rewrite-r2';
 import { blogSanitizeSchema, rehypeSanitizeStyles } from './sanitize-schema';
 import type { EmbedDescriptor, TocEntry } from './types';
@@ -29,6 +36,13 @@ export interface RenderResult {
 	html: string;
 	embeds: EmbedDescriptor[];
 	toc: TocEntry[];
+	/** Each section's narration decision, when the render was asked for narration. */
+	narration?: NarrationReport;
+}
+
+export interface RenderOptions {
+	/** Offer Read aloud on the document's substantial sections, in the document's language. */
+	narration?: NarrationOptions;
 }
 
 // Custom rehype plugin: TOC extraction
@@ -61,22 +75,33 @@ let processorPromise: Promise<BlogProcessor> | null = null;
 async function buildProcessor(): Promise<BlogProcessor> {
 	const highlighter = await getHighlighter();
 
-	return unified()
-		.use(remarkParse)
-		.use(remarkGfm)
-		.use(remarkFrontmatter, ['yaml'])
-		.use(remarkDirective)
-		.use(remarkDirectiveHandlers)
-		.use(remarkRehype, { allowDangerousHtml: true })
-		.use(rehypeSlug)
-		.use(rehypeToc)
-		.use(rehypeShikiFromHighlighter, highlighter, {
-			themes: { light: 'github-light', dark: 'github-dark' },
-		})
-		.use(rehypeRewriteR2)
-		.use(rehypeSanitize, blogSanitizeSchema)
-		.use(rehypeSanitizeStyles)
-		.use(rehypeStringify) as unknown as BlogProcessor;
+	return (
+		unified()
+			.use(remarkParse)
+			.use(remarkGfm)
+			.use(remarkFrontmatter, ['yaml'])
+			.use(remarkDirective)
+			.use(remarkDirectiveHandlers)
+			.use(remarkNarrationOverrides)
+			.use(remarkRehype, { allowDangerousHtml: true })
+			.use(rehypeSlug)
+			.use(rehypeToc)
+			.use(rehypeShikiFromHighlighter, highlighter, {
+				themes: { light: 'github-light', dark: 'github-dark' },
+			})
+			.use(rehypeRewriteR2)
+			.use(rehypeSanitize, blogSanitizeSchema)
+			.use(rehypeSanitizeStyles)
+			.use(rehypeNarration)
+			// Raw nodes reach this point only from rehypeNarration, its own controls: sanitizing drops
+			// every raw node of the author's (rehype-narration.test.ts holds that).
+			.use(rehypeStringify, { allowDangerousHtml: true }) as unknown as BlogProcessor
+	);
+}
+
+/** The render options for a post written in `locale`: narration in that language, none for an unknown one. */
+export function narrationFor(locale: string): RenderOptions {
+	return isLocale(locale) ? { narration: { lang: locale } } : {};
 }
 
 function getProcessor(): Promise<BlogProcessor> {
@@ -86,15 +111,16 @@ function getProcessor(): Promise<BlogProcessor> {
 	return processorPromise;
 }
 
-export async function renderBlogPost(markdown: string): Promise<RenderResult> {
+export async function renderBlogPost(markdown: string, options: RenderOptions = {}): Promise<RenderResult> {
 	try {
 		const processor = await getProcessor();
-		const result = await processor.process(markdown);
+		const result = await processor.process({ value: markdown, data: { narrationOptions: options.narration } });
 
 		return {
 			html: String(result),
 			embeds: (result.data.embeds as EmbedDescriptor[]) ?? [],
 			toc: (result.data.toc as TocEntry[]) ?? [],
+			narration: result.data.narration as NarrationReport | undefined,
 		};
 	} catch (error) {
 		console.warn('[blog/pipeline] Render failed:', describeFailure(error));

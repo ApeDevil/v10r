@@ -1881,6 +1881,24 @@
 			"why": "The pilot page stays a prerendered file; reading sends no request but its own script. Read aloud (#72, 2026-12-08)."
 		},
 		{
+			"from": "read-aloud",
+			"to": "data-computation-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Eligibility is computed once, in the build, where the text is rendered; no browser measures text to decide. Adaptive Content Narration (#78, 2026-12-10)."
+		},
+		{
+			"from": "read-aloud",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "No text crosses a boundary to be read, and the bytes the controls add to each page are measured against the HTML ceilings. Adaptive Content Narration (#78, 2026-12-10)."
+		},
+		{
 			"from": "data-movement-efficiency",
 			"to": "cost-efficient-design",
 			"before": "none",

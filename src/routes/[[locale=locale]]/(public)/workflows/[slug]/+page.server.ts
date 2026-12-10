@@ -8,6 +8,8 @@ export const load = async ({ params, locals }) => {
 		title: `${rendered.card.title()} — Workflows`,
 		slug: rendered.card.slug,
 		html: rendered.html,
+		/** The tutorial's own language: the reader's locale, or English where it has no translation. */
+		lang: rendered.locale,
 		toc: rendered.toc,
 		/** The records this page declares it applies (`pattern-references.ts`), with derived maturity. */
 		patternsApplied: patternsAppliedBy(rendered.card.slug),

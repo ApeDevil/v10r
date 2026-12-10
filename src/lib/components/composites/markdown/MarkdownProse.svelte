@@ -3,22 +3,38 @@
   already-rendered, already-sanitized HTML — it does not render or sanitize anything,
   which is why it can sit in the cheap barrel while the sanitiser stays on the server.
 
-  Read by the blog, the docs viewer and the desk preview panel, which is why it lives
-  here rather than inside any one of them.
+  Read by the blog, the docs viewer, the workflow tutorials and the desk preview panel, which is
+  why it lives here rather than inside any one of them.
+
+  Adaptive Content Narration: the pipeline places a Read aloud control beside each substantial
+  section (`rehype-narration.ts`). This component only wires the controls the HTML already carries,
+  and only when it carries one: no scan, no observer, and the narration itself loads on the first
+  activation. Every page that shows pipeline HTML through it inherits narration without code of its own.
 -->
 <script lang="ts">
+import '../read-aloud/read-aloud.css';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { cn } from '#lib/utils/cn.ts';
 
 interface Props {
 	/** Pre-sanitized HTML from the server-side markdown pipeline (`renderBlogPost`). */
 	html: string;
+	/** The language the content is written in, where it differs from the page's (the docs on `/de`). */
+	lang?: string;
 	class?: string;
 }
 
-let { html, class: className }: Props = $props();
+let { html, lang, class: className }: Props = $props();
+let article = $state<HTMLElement>();
+
+$effect(() => {
+	// Re-runs when the HTML changes (a client navigation between two documents): the cleanup stops
+	// a reading of the previous one.
+	if (article && html.includes('data-read-aloud=')) return attachReadAloud(article);
+});
 </script>
 
-<article class={cn('markdown-prose', className)}>
+<article bind:this={article} class={cn('markdown-prose', className)} {lang}>
 	{@html html}
 </article>
 
@@ -49,6 +65,15 @@ let { html, class: className }: Props = $props();
 	.markdown-prose :global(h2) { font-size: 1.5em; }
 	.markdown-prose :global(h3) { font-size: 1.25em; }
 	.markdown-prose :global(h4) { font-size: 1.1em; }
+
+	/* A heading that shares its row with a Read aloud control: the row keeps the heading's spacing. */
+	.markdown-prose :global(.read-aloud-head) {
+		margin-top: 2em;
+		margin-bottom: 0.5em;
+	}
+	.markdown-prose :global(.read-aloud-head > :is(h1, h2, h3, h4, h5, h6)) {
+		margin-block: 0;
+	}
 
 	.markdown-prose :global(:first-child) {
 		margin-top: 0;

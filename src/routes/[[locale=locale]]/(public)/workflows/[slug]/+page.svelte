@@ -26,6 +26,7 @@ const applied = $derived(
 	<DocPage
 		entry={{ title: card.title(), description: card.description() }}
 		html={data.html}
+		lang={data.lang}
 		toc={data.toc}
 		breadcrumbs={[
 			{ label: m.nav_home(), href: '/' },

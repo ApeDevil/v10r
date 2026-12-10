@@ -18,7 +18,7 @@ import {
 import { assertOwnedDestination } from '#lib/server/db/shared/folder-tree.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import type { PostStatus } from '#lib/types/db-enums.ts';
-import { renderBlogPost } from './pipeline';
+import { narrationFor, renderBlogPost } from './pipeline';
 import type { BlogAsset, BlogDomain, BlogPost, BlogRevision, BlogTag } from './types';
 
 /** Create a new blog post (draft). */
@@ -107,7 +107,10 @@ export async function createRevision(
 	let embedDescriptors: unknown = null;
 
 	try {
-		const [hashResult, renderResult] = await Promise.all([contentHash(data.markdown), renderBlogPost(data.markdown)]);
+		const [hashResult, renderResult] = await Promise.all([
+			contentHash(data.markdown),
+			renderBlogPost(data.markdown, narrationFor(locale)),
+		]);
 		hash = hashResult;
 		renderedHtml = renderResult.html;
 		embedDescriptors = renderResult.embeds;

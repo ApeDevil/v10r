@@ -4113,12 +4113,12 @@
 			"tier": "deep",
 			"category": "ui",
 			"title": "Read aloud",
-			"summary": "On-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only: a quiet control in the corner of an inventoried text reads that text's rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before and the control says so.",
-			"when_to_use": "Use when a page has a few substantial prose sections a reader may want to hear, and the text must not leave the device: no speech service, key, upload or recorded audio.",
+			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build which sections of rendered content are offered a quiet control beside their heading, so new content inherits it without a hand-placed button; a control reads its section's rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before and the control says so.",
+			"when_to_use": "Use when content has substantial prose sections a reader may want to hear, rendered by a shared content pipeline (docs, tutorials, posts) or composed by hand on a few pages, and the text must not leave the device: no speech service, key, upload or recorded audio.",
 			"avoid_when": [
 				"Every device must be able to listen: on-device voices are missing on some browsers and languages, and this pattern refuses a cloud fallback",
 				"The narration must sound the same everywhere or carry its own performance: a recorded narration fits",
-				"The text is short labels, tables, code or a drawing: there is no prose to read",
+				"The text is short labels, cards, tables, code or a drawing: there is no prose to read, and the policy offers no control",
 				"Listening should start by itself: this pattern never autoplays"
 			],
 			"alternatives": [
@@ -4142,7 +4142,10 @@
 				"section narration",
 				"local voice selection",
 				"per-block language",
-				"speech unavailable state"
+				"speech unavailable state",
+				"adaptive content narration",
+				"narration eligibility policy",
+				"author narration overrides"
 			],
 			"keywords": [
 				"read aloud",
@@ -4156,7 +4159,9 @@
 				"localService",
 				"voice",
 				"accessibility",
-				"vorlesen"
+				"vorlesen",
+				"adaptive narration",
+				"eligibility"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -4164,33 +4169,55 @@
 			"references": [
 				{
 					"id": "static-delivery",
-					"why": "The pilot page stays a prerendered file: the controls are in the response, hidden until script runs, and reading sends no request but the page's own narration script."
+					"why": "Narrated pages stay prerendered files: the controls are in the response, decided in the build and hidden until script runs, and reading sends no request but the page's own narration script."
+				},
+				{
+					"id": "data-computation-efficiency",
+					"why": "Eligibility is computed once, at the cheapest stage that knows the text: while the pipeline renders the document in the build, never by scanning the page in every browser."
+				},
+				{
+					"id": "data-movement-efficiency",
+					"why": "Nothing crosses a boundary to narrate: no speech endpoint or network voice, and the bytes the controls add to each page are measured against the HTML ceilings."
 				}
 			],
 			"docs": [
 				{
 					"path": "docs/blueprint/design/read-aloud.md",
-					"note": "The pattern: intent, when not to use it, the control, text scoping, on-device voices, language, interaction, layout, cost, invariants, the limits of the evidence, adoption"
+					"note": "The pattern: Adaptive Content Narration (semantic ownership, sections, eligibility and its calibration, overrides, placement), the control, text scoping, on-device voices, language, interaction, layout, cost, invariants, the limits of the evidence, adoption"
 				}
 			],
 			"code": [
 				{
 					"path": "src/lib/read-aloud",
 					"kind": "dir",
-					"note": "Framework-free: attach and lazy narration, rendered-prose extraction, on-device voice choice, control state, labels"
+					"note": "Framework-free: the eligibility policy and prose vocabulary, attach and lazy narration, rendered-prose extraction with heading sections, on-device voice choice, control state, labels"
+				},
+				{
+					"path": "src/lib/server/blog/rehype-narration.ts",
+					"kind": "file",
+					"note": "The markdown pipeline's narration step: applies the policy to each section of a rendered document, reads authors' overrides, places the control beside the heading"
 				},
 				{
 					"path": "src/lib/components/composites/read-aloud/ReadAloud.svelte",
 					"kind": "file",
-					"note": "The control: a ghost Button in the corner of its heading, hidden until script runs, its names as data"
+					"note": "The control: a ghost Button in the corner of its heading, hidden until script runs, its names as data; drawn by pages and by the pipeline alike"
+				},
+				{
+					"path": "src/lib/components/composites/markdown/MarkdownProse.svelte",
+					"kind": "file",
+					"note": "Wires the controls in pipeline HTML, only when it carries one, so every page that shows it inherits narration"
 				},
 				{
 					"path": "src/routes/[[locale=locale]]/(public)/code-garden/reading-targets.ts",
 					"kind": "file",
-					"note": "The pilot's inventory: the introduction and seven prose sections of /code-garden, none for the code-led Expression perspective"
+					"note": "A hand-composed page's inventory: the introduction and seven prose sections of /code-garden, none for the code-led Expression perspective"
 				}
 			],
 			"invariants": [
+				{
+					"key": "section-eligibility",
+					"text": "Where content renders through the shared pipeline, each section whose counted prose reaches the policy's threshold in its language, or that its author marks always, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked never get none, and no two controls overlap."
+				},
 				{
 					"key": "reader-starts-reading",
 					"text": "Narration starts only on a reader's activation of a control and never by itself; the same control, another control, a change of view or route, and page hide stop it, and only one reading is active at a time."
@@ -4242,14 +4269,46 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "eligibility-policy",
+					"kind": "unit-test",
+					"path": "src/lib/read-aloud/eligibility.test.ts",
+					"covers": [
+						{
+							"invariant": "section-eligibility",
+							"partial": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "pipeline-narration",
+					"kind": "unit-test",
+					"path": "src/lib/server/blog/rehype-narration.test.ts",
+					"covers": [
+						{
+							"invariant": "section-eligibility",
+							"partial": "rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration"
+						},
+						{
+							"invariant": "reading-without-it",
+							"partial": "pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
 					"id": "read-aloud-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/read-aloud.spec.ts",
-					"routes": ["/code-garden"],
+					"routes": ["/code-garden", "/docs/foundation/[slug]", "/workflows/[slug]"],
 					"covers": [
 						{
+							"invariant": "section-eligibility",
+							"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; mocked speech, Chromium only"
+						},
+						{
 							"invariant": "reader-starts-reading",
-							"partial": "start, Stop, switching between controls, a perspective change and a client-side route change; with speechSynthesis mocked, in Chromium only"
+							"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only"
 						},
 						{
 							"invariant": "on-device-voice-only",
@@ -4257,7 +4316,7 @@
 						},
 						{
 							"invariant": "rendered-prose-only",
-							"partial": "the introduction in German and English blocks in reading order without breadcrumbs, control or label, and a section without code paths or notes; mocked playback"
+							"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback"
 						},
 						{
 							"invariant": "nothing-leaves-the-device",
@@ -4275,14 +4334,15 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls read only their own prose with on-device voices per language, sit beside their headings at 320, 360 and 1440 px without overflow, and are 44 px on touch screens; actual audio is not verified."
+							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls and the automatically placed controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings at 320, 360 and 1440 px without overflow, and are 44 px on touch screens; actual audio is not verified."
 						}
 					],
 					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
-				"Inventory the reading targets per page; a control per paragraph or label is noise, and a site-wide rollout is a separate decision.",
+				"Decide eligibility once, where the text is rendered (a content pipeline in the build), with one deterministic policy over the prose a reader would hear; hand-compose an inventory only where a page is not pipeline content. A control per paragraph or label is noise.",
+				"Let a heading's id stand for its section (heading to the next heading of the same or a higher rank), so the pipeline adds no wrapper and subsections are read with their section, never as overlapping controls.",
 				"Read the text the page already renders, scoped by element ids; never keep a second narration script beside the page.",
 				"Filter getVoices() by localService and refuse to speak without a match; a silent cloud fallback sends the page's text away.",
 				"Speak block by block with each block's declared lang and a voice of that language; mark mixed-language excerpts with lang in the markup.",

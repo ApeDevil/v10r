@@ -236,7 +236,7 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 			// Render and create the revision in one transaction (mirrors createRevision behavior).
 			const [hash, render] = await Promise.all([
 				Promise.resolve(fileHash),
-				renderBlogPost(body).catch((err) => {
+				renderBlogPost(body, { narration: { lang: file.locale } }).catch((err) => {
 					console.warn(`[content/push] render failed for ${ref.slug}/${file.locale}:`, describeFailure(err));
 					return null;
 				}),

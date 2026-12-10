@@ -178,9 +178,12 @@ test.describe('Read aloud on /code-garden', () => {
 		await speech(page, { voices: ON_DEVICE });
 		await open(page, `${PAGE}#structure`);
 		await control(page, 'garden-levels').click();
+		// The narration loads on this first activation: the control is still idle until it has, so
+		// wait for the reading itself, not for the state.
+		const spokenText = async () => (await recordOf(page)).spoken.map((utterance) => utterance.text).join(' ');
+		await expect.poll(spokenText).toMatch(/^Seven levels|^[^.]+\. Each level answers a narrower question/);
 		await expect(control(page, 'garden-levels')).toHaveAttribute('data-read-aloud-state', 'idle');
-		const levels = (await recordOf(page)).spoken.map((utterance) => utterance.text).join(' ');
-		expect(levels).toMatch(/^Seven levels|^[^.]+\. Each level answers a narrower question/);
+		const levels = await spokenText();
 		expect(levels).not.toMatch(/src\/|\.ts\b/);
 
 		await page.locator('a[href="#philosophy"]').click();
@@ -358,6 +361,159 @@ test.describe('Read aloud on /code-garden', () => {
 		await expect(page.locator('#health')).toBeVisible();
 		await expect(page.locator('#philosophy')).toBeHidden();
 		await expect(page.locator('#garden-signals p').first()).toBeVisible();
+		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
+		await context.close();
+	});
+});
+
+/**
+ * Adaptive Content Narration: the markdown pipeline offers a control on each substantial section of
+ * every document it renders (`src/lib/server/blog/rehype-narration.ts`), and `MarkdownProse` wires
+ * them. Docs are written in English on every locale; workflow tutorials in the reader's language.
+ */
+test.describe('Adaptive Content Narration on markdown pages', () => {
+	const DOC = '/docs/foundation/cost-efficient-design';
+	const TUTORIAL = '/de/workflows/ai-project-folder';
+	const sectionControl = (page: Page, heading: string) =>
+		page.locator(`.read-aloud-head:has(#${heading}) [data-read-aloud]`);
+
+	async function openDoc(page: Page, path = DOC) {
+		await page.goto(path);
+		await expect(page.locator('.markdown-prose [data-read-aloud]').first()).toBeVisible();
+	}
+
+	test('offers one control per substantial section, beside its heading, and none on a short one', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await openDoc(page);
+		const placed = await page.locator('.markdown-prose [data-read-aloud]').evaluateAll((controls) =>
+			controls.map((control) => ({
+				target: control.getAttribute('data-read-aloud'),
+				heading: control.parentElement?.firstElementChild?.id,
+				rank: control.parentElement?.firstElementChild?.localName,
+			})),
+		);
+		expect(placed.length).toBeGreaterThan(5);
+		for (const { target, heading, rank } of placed) {
+			expect(target).toBe(heading);
+			expect(rank).toBe('h2');
+		}
+		expect(new Set(placed.map((entry) => entry.target)).size).toBe(placed.length);
+		// "Adopting it in another project" is two sentences and a link: no control. Subsections never get one.
+		await expect(page.locator('.markdown-prose h2#adopting-it-in-another-project')).toBeVisible();
+		await expect(sectionControl(page, 'adopting-it-in-another-project')).toHaveCount(0);
+		await expect(page.locator('.markdown-prose .read-aloud-head > h3')).toHaveCount(0);
+		await expect(sectionControl(page, 'the-model')).toHaveAccessibleName('Read aloud: The model');
+	});
+
+	test('reads its section in order, subsections included, and stops before the next section', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await openDoc(page, '/de/docs/foundation/cost-efficient-design');
+		const movement = sectionControl(page, 'data-movement-and-data-computation');
+		// The document is English on /de too: its control and its voice are English.
+		await expect(movement).toHaveAccessibleName('Read aloud: Data movement and data computation');
+		await movement.click();
+		await expect(movement).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(movement).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 15_000 });
+		const { spoken } = await recordOf(page);
+		expect(spoken[0].text).toBe('Data movement and data computation.');
+		expect(spoken.every((utterance) => utterance.lang === 'en' && utterance.voice === 'Device English')).toBe(true);
+		const texts = spoken.map((utterance) => utterance.text);
+		expect(texts).toContain('One page view, measured.'); // its subsection, read with it
+		expect(texts).not.toContain('The patterns.'); // the next section is not
+		expect(texts.join(' ')).not.toMatch(/Read aloud|Vorlesen/);
+	});
+
+	test('a tutorial reads in its own language, with controls in that language', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await openDoc(page, TUTORIAL);
+		const first = page.locator('.markdown-prose [data-read-aloud]').first();
+		await expect(first).toHaveAccessibleName(/^Vorlesen: /);
+		await expect(first).toContainText('Vorlesen');
+		await first.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
+		expect((await recordOf(page)).spoken.every((utterance) => utterance.voice === 'Device German')).toBe(true);
+	});
+
+	test('one reading at a time, and a client navigation to another document stops it and wires the new one', async ({
+		page,
+	}) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await openDoc(page);
+		const [first, second] = [sectionControl(page, 'always-on'), sectionControl(page, 'the-model')];
+		await first.click();
+		await expect(first).toHaveAttribute('data-read-aloud-state', 'reading');
+		await second.click();
+		await expect(first).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
+
+		// A client navigation to another document of the same route: the same viewer, new HTML.
+		const before = (await recordOf(page)).cancels;
+		await page.evaluate(() => {
+			const link = Object.assign(document.createElement('a'), { href: '/docs/foundation/self-expressive-project' });
+			link.textContent = 'next document';
+			document.querySelector('.markdown-prose')?.prepend(link);
+		});
+		await page.getByRole('link', { name: 'next document' }).click();
+		await page.waitForURL('**/docs/foundation/self-expressive-project');
+		await expect.poll(async () => (await recordOf(page)).cancels).toBeGreaterThan(before);
+		expect((await recordOf(page)).speaking).toBe(false);
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(0);
+		const next = page.locator('.markdown-prose [data-read-aloud]').first();
+		await expect(next).toBeVisible();
+		await next.click();
+		await expect(next).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
+	});
+
+	test('without an on-device voice it says so and speaks nothing', async ({ page }) => {
+		await speech(page, { voices: [{ name: 'Cloud English', lang: 'en-US', localService: false, default: true }] });
+		await openDoc(page);
+		await sectionControl(page, 'the-model').click();
+		await expect(sectionControl(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
+		expect((await recordOf(page)).spoken).toEqual([]);
+	});
+
+	test('asks the network for nothing but its own script', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await openDoc(page);
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(1600);
+		const requests: string[] = [];
+		page.on('request', (request) => requests.push(request.url()));
+		await sectionControl(page, 'the-model').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
+		const origin = new URL(page.url()).origin;
+		for (const url of requests) expect(url).toMatch(new RegExp(`^${origin}/_app/immutable/.+\\.js$`));
+	});
+
+	test('keyboard and a phone: focusable, 44 px on touch, beside its heading without overflow', async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+		const page = await context.newPage();
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await openDoc(page, '/ru/workflows/ai-project-folder');
+		const first = page.locator('.markdown-prose [data-read-aloud]').first();
+		const box = await first.boundingBox();
+		const heading = await first.evaluate((control) =>
+			control.parentElement?.firstElementChild?.getBoundingClientRect().toJSON(),
+		);
+		expect(box?.height).toBeGreaterThanOrEqual(44);
+		expect(box?.width).toBeGreaterThanOrEqual(44);
+		expect(box && heading && box.x).toBeGreaterThanOrEqual(heading.x + heading.width - 1);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+		await first.focus();
+		await page.keyboard.press('Enter');
+		await expect(first).toHaveAttribute('data-read-aloud-state', 'reading');
+		await page.keyboard.press('Space');
+		await expect(first).toHaveAttribute('data-read-aloud-state', 'idle');
+		await context.close();
+	});
+
+	test('without script: no control, and the document reads as before', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(DOC);
+		await expect(page.locator('.markdown-prose h2#the-model')).toBeVisible();
+		await expect(page.locator('.markdown-prose p').first()).toBeVisible();
 		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
 		await context.close();
 	});

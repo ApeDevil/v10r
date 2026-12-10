@@ -81,6 +81,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Read aloud](/docs/pattern-library/read-aloud)
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 

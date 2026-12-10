@@ -446,6 +446,7 @@ state conventions behind them are in `docs/blueprint/state.md` ("State conventio
 | The one record whose details are shown | **active item** (a single key the feature owns: `StudioSelection`, `activeIndex`) | `selected` for a single detail target |
 | Where the keyboard is | **focus** — the DOM owns it | `active` |
 | A section-level tab set that navigates | **section tabs** (`SectionTab`, `sectionTabActive`, `adminSectionTabs`, `accountSections` in `#lib/nav/`) | page-local tab arrays |
+| Offering Read aloud on rendered content automatically, by policy, where narration fits | **Adaptive Content Narration** (record `read-aloud`, `docs/blueprint/design/read-aloud.md`); a section's **narration decision** (`narrationDecision`, `#lib/read-aloud/eligibility.ts`) under the author's **narration override** (`auto`, `always`, `never`); the text it reads is a **reading target** (an element id, or a heading standing for its section) | `TTS`, `voice-over`, `audio mode`, `auto-read` (nothing is read by itself: only the control is automatic) |
 | A generic container word | — | `workspace` outside the Desk (`desk` → `dock` → `workspace` → `panel`) |
 
 ## Words that carry a metaphor
