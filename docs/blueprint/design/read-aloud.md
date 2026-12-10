@@ -4,11 +4,12 @@ On-demand narration of substantial prose with the browser's own speech synthesis
 in the corner of a text reads that text, and only it, with a voice the device has on board. The
 pattern record is `read-aloud` (`pattern-library/registry.json`).
 
-It is **Adaptive Content Narration**: where content is rendered by the shared content
-architecture, the control is offered automatically on every section whose prose is substantial,
-decided once in the build by one policy. A new document, or a new section in one, inherits it
-without anyone placing a button. Only the availability of the control is automatic; a reading
-always starts with a reader.
+It is **Adaptive Content Narration**: wherever content is rendered in the build, the control is
+offered automatically on every section whose prose is substantial, decided once by one policy from
+the rendered content itself, whether it came from markdown or from a page's own components. A
+document also offers one control that reads it whole. A new document, a new section in one, or a
+new section a page draws, inherits it without anyone placing a button. Only the availability of the
+control is automatic; a reading always starts with a reader.
 
 ## Intent
 
@@ -31,31 +32,89 @@ the text away, which this pattern refuses).
 
 ## Adaptive Content Narration
 
+### Content-origin independence
+
+Whether a text is narrated is decided by what it says, not by where it came from. There is one
+server-side narration (`src/lib/server/narration/`): it walks a rendered hast tree, finds sections,
+applies the policy and places the controls. Two producers hand it a tree:
+
+- the **markdown pipeline** (`src/lib/server/blog/rehype-narration.ts`), for docs, workflow
+  tutorials and blog posts;
+- **markup a page drew in the build** with `svelte/server` (`narrateHtml`), for composed pages whose
+  sections are components. `html-fragment.ts` reads that markup into the same tree. It reads only
+  what Svelte itself wrote in the same build (well formed, every attribute quoted, every `<` and
+  `&` escaped), never an author's or a visitor's HTML, and writes every node it read back exactly
+  as it was, so the only change to the page is what narration adds.
+
+A section drawn in a `<section>` of its own is found like a markdown section: where a parent holds
+no heading of its own, narration looks into its children. So a page that passes its drawn markup
+through `narrateHtml` needs no inventory: a new substantial section it draws gets a control, a new
+caption does not (`narrate-html.test.ts` holds that).
+
 ### Semantic ownership
 
 The owner of a text decides whether it is offered narration, at the stage where that is cheapest:
 
 | Content family | Owner | How it is narrated |
 |---|---|---|
-| Docs: foundation, blueprint, stack, pattern library, the two root docs (`/docs/**`) | the markdown pipeline (`src/lib/server/blog/rehype-narration.ts`), called by `#lib/server/docs/loader.ts` | automatically, per section, in English on every locale (`#lib/docs/language.ts`) |
-| Workflow tutorials (`/workflows/[slug]`) | the same pipeline, called by `#lib/server/workflows/tutorial.ts` | automatically, in the tutorial's own language (the reader's, or English where it has no translation) |
-| Blog posts (`/blog/[slug]`) | the same pipeline, called when a revision is rendered (`content:push`, the editor) | automatically, in the post's language; stored with the revision |
+| Docs: foundation, blueprint, stack, pattern library, the two root docs (`/docs/**`) | the markdown pipeline, called by `#lib/server/docs/loader.ts` | automatically, per section, and one whole-document reading, in English on every locale (`#lib/docs/language.ts`) |
+| Workflow tutorials (`/workflows/[slug]`) | the same pipeline, called by `#lib/server/workflows/tutorial.ts` | automatically, per section and whole, in the tutorial's own language (the reader's, or English where it has no translation) |
+| Blog posts (`/blog/[slug]`) | the same pipeline, called when a revision is rendered (`content:push`, the editor) | automatically, per section, in the post's language; stored with the revision (no whole reading: the post page has no title block target) |
+| Cost Efficiency (`/ced`) | the page's server load (`ced/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template |
+| Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the Instantiate section's heading, line and explanation: about 50 words, an `always` reading (below) |
 | Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section |
 
-Everything else is out by default, with the reason: the landing page, hubs, showcases, Studio,
-Ontology Atlas and `/ced` are made of cards, controls, diagrams and short descriptions, where a
-section rarely holds two paragraphs (a page that grows real prose adopts it as below); the legal
-pages (`/privacy`, `/impressum`) are hydrated per-locale components, not pipeline content, and are
-a candidate for a page inventory; the desk preview and the blog editor preview render without
-narration on purpose (the editor's preview is not the published page).
+Code Garden keeps its inventory for now. Its perspectives are drawn in the build like `/ced`'s and
+could move to `narrateHtml` (their HTML would also shrink, one template instead of eight drawn
+controls); that would let the policy choose its sections where its inventory chose eight by hand,
+which its tests pin (`reading-targets.test.ts`). Changing which sections it offers is its own
+decision, not a side effect of this one.
+
+The rest, family by family, measured on the built site by running the same policy over each page's
+drawn markup (2026-12-10, en/de/ru):
+
+| Family | What the policy finds | Why it has no control |
+|---|---|---|
+| Ontology Atlas record pages (`/ontology/[id]`, 552 pages) | 433 "eligible" sections on 263 pages, all relation lists ("Holds 7", "Implemented in 5"): a linked record and its one-line why per item | Structured relations, not explanation; each record's prose is its documentation page, which is narrated whole and per section |
+| Ontology hub (`/ontology`) | one list, "Every record, as filed" | A catalogue of links |
+| Showcases (`/showcases/**`, 126 pages) | 4 sections, all "Patterns shown here" lists | Lists of records beside a working demo; the demos' prose is a caption or two |
+| Studio (`/studio/architecture`) | Principles (131 words), Evidence labs (289), Cost at scale (958, mostly tables), Decision records (the interactive catalogue) | The principles are real prose: a candidate for the landing page's treatment (a reading drawn on the server). Not done here: the page is hydrated and the client JS ratchet had about 150 B left after this change |
+| Credits (`/credits`) | Typefaces, Visualization & 3D, Models & Photos (60–176 words) | Attribution lists: names, licenses, links |
+| Hubs (`/docs`, `/workflows`, `/showcases`, `/studio`) | none | Cards and links |
+| Legal (`/privacy`, `/impressum`) | not measured: served per request, not as files | Rendered per request (their `X-Robots-Tag` needs a real response), so build-time narration does not reach them; narrating per request would put the policy on the request path. Hydrated per-locale components: the candidate is a reading drawn by their own load |
+
+The desk preview and the blog editor preview render without narration on purpose (the editor's
+preview is not the published page).
+
+### Two reading modes
+
+- **Section**: one control beside a section's heading reads that section.
+- **Whole**: one control before a document's text ("Listen to document") reads it from its title
+  block to its last section, lead and short sections included, without the reader starting each
+  one. A composed page's region is read whole the same way (each `/ced` perspective, named by the
+  perspective: "Read aloud: System flow").
+
+The whole reading encloses the sections' text, but it is one more reading, not a second engine:
+starting it stops any other, starting a section stops it, and each block is spoken once in it (a
+block that repeats the one before word for word, such as a description the lead opens with, is
+heard once). It never moves on to another document. Its targets are `DOCUMENT_TARGETS`
+(`#lib/read-aloud/prose.ts`): `DocPage` wraps the title block in `#reading-head` (with the
+document's language) and gives the article `#reading-body`.
+
+A document is offered a whole reading when its counted prose reaches the same threshold as a
+section, so a document of short sections has one; a document of tables or code does not (of the
+1,288 docs pages, 1,285 have one: `pattern-ontology-engineering/enforcement` and
+`edge-classification` are tables with a sentence each, and the pattern explorer is an app).
 
 ### Sections
 
 A section follows the document outline: a heading of the document's top section rank (h2, or the
 highest rank present below the stripped title) with everything up to the next heading of that
-rank or higher. Subsections are read with their section, heading and prose in order, so there is
-one control per meaningful section and no two controls ever overlap. The lead before the first
-heading has no heading to sit beside and is not narrated.
+rank or higher, among its siblings. Where a parent holds no heading (a page that draws each section
+in a `<section>`), its children are looked into. Subsections are read with their section, heading
+and prose in order, so there is one control per meaningful section and no two section controls ever
+overlap. The lead before the first heading has no heading to sit beside: it is read by the whole
+reading, not by a section control.
 
 The control's target is the heading's id. `readable-text.ts` reads a heading target as its section
 (`sectionOf`), so a section needs no wrapper element and the document's markup, spacing and anchors
@@ -74,7 +133,11 @@ One pure policy, `src/lib/read-aloud/eligibility.ts`, decides every section:
   against English: measured on the site's translated content (three workflow tutorials and the
   blog post, 3,246 English words), German has 0.99 and Russian 0.82 words per English word.
 - A section qualifies at **60 English-equivalent words**: about two paragraphs, half a minute of
-  listening. The starting hypothesis (about 60 words or 400 characters) held: on the site's
+  listening. Reconsidered for composed, structured content on `/ced` (2026-12-10): its drawn
+  sections fall in two groups with nothing between them, explanation at 77 to 421 words and
+  captions of tables or drawings at 0 to 40 (German and Russian the same within a few words). The
+  threshold separates them, so it stays one number for every family; a short explanation that
+  matters gets an `always`, not a lower threshold. The starting hypothesis (about 60 words or 400 characters) held: on the site's
   content it offers controls on 1,532 of 3,118 sections, with every workflow tutorial and the blog
   post narrated in all three languages. A section on the boundary can fall on different sides in
   two translations (one of 75 workflow sections, 63 English words against 59 German).
@@ -94,8 +157,9 @@ decision with its reason (`RenderResult.narration`).
 
 ### Overrides
 
-An author overrides the policy with a comment, invisible on every other surface the markdown
-reaches (GitHub, the `.md` alternates):
+In markdown, an author overrides the policy with a comment, invisible on every other surface the
+markdown reaches (GitHub, the `.md` alternates); a page's own markup says it on the heading
+(`<h2 data-narration="always">`) or leaves a part out of every reading with `data-read-aloud-skip`:
 
 ```markdown
 <!-- narration: never -->      before the first heading: the whole document
@@ -103,8 +167,9 @@ reaches (GitHub, the `.md` alternates):
 <!-- narration: always -->     directly under a heading: that section
 ```
 
-`never` always wins. `always` offers a control on a short section, but never on one with nothing
-to read. `auto` is the default and returns a section to the policy. An unknown value is ignored.
+`never` always wins, and is a word about the text, not only its control: the whole reading leaves
+that section out too (narration marks it `data-read-aloud-skip`). `always` offers a control on a
+short section, but never on one with nothing to read. `auto` is the default and returns a section to the policy. An unknown value is ignored.
 An override cannot make the narration read what it never reads: code, tables, hidden or skipped
 parts stay unspoken whatever the override.
 
@@ -119,6 +184,12 @@ from the template, puts its own heading's text into the names, and reveals it: o
 every control on the site, and a document with twenty sections carries the words and the
 `Button`'s classes once, not twenty times (on the largest docs page that saves about 1.5 KB gzip of
 HTML, twice: the page carries its HTML again as data).
+
+A whole reading's place is a row of its own before the text (`.read-aloud-whole`), its words shown
+at every width, dressed from the template's second model (`data-read-aloud-whole`), with the words
+"Listen to document" and names that say so ("Listen to the whole document: …"). A region's place
+names what it reads with `data-read-aloud-section`; otherwise a control is named by its first
+target's heading, or the first heading inside it (the document's title).
 
 It is the pipeline's own markup, added after sanitizing; the sanitizer drops every raw node of the
 author's before it (`rehype-narration.test.ts` holds that), and the template's content is never
@@ -136,7 +207,8 @@ document's controls speak its language, as the docs viewer's own chrome does.
 |---|---|---|
 | Control | `src/lib/components/composites/read-aloud/ReadAloud.svelte`, `read-aloud.css` | A ghost `Button` with an icon and the words "Read aloud" where there is room. With children (the heading) it draws heading and control on one row, the control in the corner. Starts `hidden`; carries its three localized accessible names as data, the matching one set as it appears. The styles are one shared sheet, loaded by the component and by `MarkdownProse` |
 | Policy | `src/lib/read-aloud/eligibility.ts`, `prose.ts` | Whether a section is offered a control: counted prose, language-weighed, overrides; and the one vocabulary of what is prose |
-| Pipeline | `src/lib/server/blog/rehype-narration.ts` | Applies the policy to each section of a rendered document and places the control beside its heading |
+| Narration | `src/lib/server/narration/` | The one server-side narration: sections and whole readings over a hast tree (`sections.ts`), `narrateHtml` for markup a page drew in the build, with its reader (`html-fragment.ts`) |
+| Pipeline | `src/lib/server/blog/rehype-narration.ts` | Reads the authors' comments and hands the rendered document to the narration, with a whole reading for docs and tutorials |
 | Labels | `src/lib/read-aloud/labels.ts` | The words for one control, resolved where the page or the document is rendered, for its language; each name names the section ("Read aloud: Cultivation") |
 | Attach | `src/lib/read-aloud/attach.ts` | Dresses the pipeline's controls from their document's template, reveals the controls once script runs, listens for activation on one root, loads the narration on the first activation, stops on `pagehide` and when detached. Called by `MarkdownProse` and by a hand-composed page |
 | Narration | `src/lib/read-aloud/narration.ts` | One reading at a time: collects the target's prose, finds an on-device voice per language, speaks block by block, and keeps the control's state true through Stop, switching, completion and failure |
@@ -218,6 +290,29 @@ its controls no longer carry an `aria-label` in the HTML, set from their data as
 `total_client_js_kb` grows by 0.59 KB (the attach code now in a chunk shared with `MarkdownProse`,
 the dressing of controls, the heading-section reading in the lazy narration chunk).
 
+Content-origin independence and whole-document reading (#81), measured the same way against main
+253e2b1: every ceiling unchanged and every gate passing.
+
+| Metric | main | branch | ceiling |
+|---|---|---|---|
+| `baseline_js_kb` | 99.332 | 99.339 | 99.3 (the gate rounds to 0.1) |
+| `total_client_js_kb` | 2,689.45 | 2,689.89 | 2,690 |
+| `median_route_js_kb` | 246.317 | 246.624 | 252 |
+| `route_js_kb` | 532.883 | 533.035 | 546 |
+| `doc_html_kb` (largest page, `/ru/docs/blueprint/3d/product-browser`) | 96.831 | 97.089 | 99 |
+
+HTML, gzip, every prerendered page against main: the 1,276 docs pages that exist on both grow by a
+median of 174 B (1.5 %; 90 % by at most 497 B): the whole reading's place and the template's second
+model. The landing page grows by 376 B (en), `/ced` by 0.9 to 1.1 KB (its eight section places, six
+perspective places and one template), the other 851 pages do not grow (median −97 B). The page that
+grows most is this document (+6.4 KB), whose text grew. Script: the dressing of a whole control and
+its name (+83 B in the attach chunk), the wiring on `/ced` and the landing page (+91 B, +108 B), a
+repeated block heard once (in the lazy narration chunk). A first attempt drew the landing page's
+control with the component in its script; that split the control into a chunk of its own, cost
+50 B of baseline and 0.75 KB of total script, and failed both ratchets, so the control is drawn on
+the server instead. What it leaves: about 11 B of baseline and 0.1 KB of total script, which is why
+Studio's principles are a named candidate and not done here.
+
 The baseline grows by the narration's shared stylesheet and the attach chunk named in the route
 table of the pages that show pipeline content; the root stylesheet is unchanged (no new icon or
 utility). The trade-off is HTML on documents with many substantial sections: bytes every visitor
@@ -232,7 +327,8 @@ localized names); every ceiling unchanged.
 
 | Key | Invariant | Checked by |
 |---|---|---|
-| `section-eligibility` | Where content renders through the shared pipeline, each section whose counted prose reaches the policy's threshold in its language, or that its author marks `always`, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked `never` get none, and no two controls overlap | `eligibility.test.ts`, `rehype-narration.test.ts`, `tests/browser/read-aloud.spec.ts` |
+| `section-eligibility` | Wherever content is narrated by the shared narration, from markdown or drawn in the build by a page's components, each section whose counted prose reaches the policy's threshold in its language, or that its author marks `always`, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked `never` get none, and no two section controls overlap | `eligibility.test.ts`, `rehype-narration.test.ts`, `narrate-html.test.ts`, `tests/browser/read-aloud.spec.ts` |
+| `whole-reading` | A document or region whose counted prose reaches the threshold, its lead and short sections included, offers exactly one whole-reading control before its text, named apart from its section controls; it reads from the first block of its targets to the last in document order, leaves out sections marked `never`, speaks no block twice in a row, and is one reading among the others | `narrate-html.test.ts`, `tests/browser/read-aloud.spec.ts` |
 | `reader-starts-reading` | Narration starts only on a reader's activation of a control and never by itself; the same control, another control, a change of view or route, and page hide stop it, and only one reading is active | `tests/browser/read-aloud.spec.ts` |
 | `on-device-voice-only` | Only voices the browser reports as on-device are used; without one for every language of the target, nothing is spoken and the control says it is unavailable | `local-voice.test.ts`, `tests/browser/read-aloud.spec.ts` |
 | `rendered-prose-only` | The text spoken is the rendered prose of the control's own targets in reading order, in each block's declared language; navigation, controls, tables, drawings, code listings, hidden and skipped parts are not | `tests/browser/read-aloud.spec.ts` |
@@ -249,11 +345,16 @@ check and stays unverified until someone records it:
 
 1. Desktop (Chrome or Edge with an installed system voice; Safari on macOS): open
    `/docs/foundation/cost-efficient-design`, press "Read aloud" beside "The model". Expect the
-   heading, then the list and paragraphs, no table and no code; press "Stop". Then
+   heading, then the list and paragraphs, no table and no code; press "Stop". Press "Listen to
+   document": the title, the description once, then every section to the last one without pressing
+   again; press "Read aloud" on a section while it reads: the document stops. Then
    `/de/workflows/ai-project-folder` with a German voice installed.
-2. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
+2. The landing page (`/`, `/de`, `/ru`): "Read aloud" under Instantiate reads the heading, its line
+   and the paragraph below the cards, nothing from the cards. `/ced`: "Read aloud" under Overview's
+   question reads Overview only; switch to System flow while it reads: it stops.
+3. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
    hit, and leaving the page stops the voice.
-3. A browser with only network voices (some Chrome builds list "Google …" voices with
+4. A browser with only network voices (some Chrome builds list "Google …" voices with
    `localService: false`): the control says "No voice", and nothing is spoken.
 
 The coverage figures come from rendering every source through the pipeline in a test run, not from
@@ -271,8 +372,18 @@ worth it. A new page that shows pipeline HTML does it through `MarkdownProse` (w
 the content's language differs from the page's) and passes `narration: { lang }` to
 `renderBlogPost`.
 
-**A hand-composed page** (Svelte sections, not pipeline content) adopts it with an inventory, as
-`/code-garden` does, deciding which of its sections are substantial prose:
+**A page that draws its content in the build** (`svelte/server`, placed with `{@html}`, as `/ced`
+does) needs no inventory: pass each drawn part through `narrateHtml(html, { lang, template: false })`
+(with `whole` for a part that should be read whole), place `narrationTemplateHtml(lang)` once,
+import `read-aloud.css`, call `attachReadAloud(root)` in an effect and `stopReadAloud()` when the
+view changes. Give each section's heading an id; mark a live, interactive part
+`data-read-aloud-skip`.
+
+**A hand-composed, hydrated page** (Svelte sections with no drawn markup) adopts it with an
+inventory, as `/code-garden` and the landing page do, deciding which of its sections are
+substantial prose. Draw the control on the server where the page is otherwise free of it (the
+landing page renders `ReadAloud` in `+page.server.ts` and places it as HTML, so neither the
+component nor its words ship in its script):
 
 1. Inventory the reading targets (`code-garden/reading-targets.ts` is the example): an id per
    substantial prose section, none for short or code-led ones.

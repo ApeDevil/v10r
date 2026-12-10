@@ -21,10 +21,12 @@ interface Props {
 	html: string;
 	/** The language the content is written in, where it differs from the page's (the docs on `/de`). */
 	lang?: string;
+	/** The article's id, where a reading names it as its target (a whole document, `DocPage`). */
+	id?: string;
 	class?: string;
 }
 
-let { html, lang, class: className }: Props = $props();
+let { html, lang, id, class: className }: Props = $props();
 let article = $state<HTMLElement>();
 
 $effect(() => {
@@ -34,7 +36,7 @@ $effect(() => {
 });
 </script>
 
-<article bind:this={article} class={cn('markdown-prose', className)} {lang}>
+<article bind:this={article} class={cn('markdown-prose', className)} {lang} {id}>
 	{@html html}
 </article>
 
@@ -75,7 +77,8 @@ $effect(() => {
 		margin-block: 0;
 	}
 
-	.markdown-prose :global(:first-child) {
+	.markdown-prose :global(:first-child),
+	.markdown-prose :global(.read-aloud-whole + *) {
 		margin-top: 0;
 	}
 

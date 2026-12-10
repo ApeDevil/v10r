@@ -4774,15 +4774,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T07:49:45.564Z",
-			"contentIdentity": "3a2fc46e55f1d0753e4870c4841f15c2",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "e9f76de2a1f90c0ab08c7f291b563048",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "57079d19-f4a9-4dbd-9cf4-3528a64f8705"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "compute-locality/locality-unit",
@@ -11314,8 +11314,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T10:52:55.662Z",
-			"contentIdentity": "8df10b3e0fe2d8943680a40a16a166e7",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "44bc32b043ac6155136bb531e6c3e36a",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -11324,7 +11324,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "80dd767f-2da1-45a0-ad5e-ef4430a31345"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -11354,15 +11354,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T10:52:55.662Z",
-			"contentIdentity": "a0ddc85f0146bf73d47b344dfd60e5a5",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "ddf9191b9b88ffbebb7e218bfeb7f096",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "80dd767f-2da1-45a0-ad5e-ef4430a31345"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -11392,15 +11392,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T10:52:55.662Z",
-			"contentIdentity": "78bc4e8790268788f812f25603bc37c7",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "c4b1dc19dc6d72e1622825e7dffa1f19",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "80dd767f-2da1-45a0-ad5e-ef4430a31345"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -11435,8 +11435,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T10:52:55.662Z",
-			"contentIdentity": "376f06db18a5d4471fae801e746d5d97",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "5bfc8023262385e22bc47268e8f33b7e",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -11445,7 +11445,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "80dd767f-2da1-45a0-ad5e-ef4430a31345"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -13745,6 +13745,61 @@
 			"run": "fb82bfa1-ddb7-4e23-b14d-74b7eee7c15a"
 		},
 		{
+			"evidence": "read-aloud/composed-narration",
+			"record": "read-aloud",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 11,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "section-eligibility",
+					"partial": "build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
+				},
+				{
+					"invariant": "whole-reading",
+					"partial": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
+				},
+				{
+					"invariant": "reading-without-it",
+					"partial": "whole and section places start hidden"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "342e017a8b84915fd4314996f1758e0a",
+			"packages": {},
+			"invariantDigests": {
+				"read-aloud#section-eligibility": "425dd4a09aaf4ca1",
+				"read-aloud#whole-reading": "cb8c0d85a993cce5",
+				"read-aloud#reading-without-it": "fb2e89abc22d9032"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
+		},
+		{
 			"evidence": "read-aloud/eligibility-policy",
 			"record": "read-aloud",
 			"kind": "unit-test",
@@ -13777,17 +13832,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T07:49:45.564Z",
-			"contentIdentity": "a9ccf70665de0015ce5765cb366edbb9",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "7e1eb7f9c2aedd100c2c0fb4fe564169",
 			"packages": {},
 			"invariantDigests": {
-				"read-aloud#section-eligibility": "a9c9afc2b94c3b26"
+				"read-aloud#section-eligibility": "425dd4a09aaf4ca1"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "57079d19-f4a9-4dbd-9cf4-3528a64f8705"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "read-aloud/garden-inventory",
@@ -13822,8 +13877,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T07:49:45.564Z",
-			"contentIdentity": "036d68e0cc5579fa02e986efa486d45f",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "5e5a6f9f57d84e4f4cc1f199b09199fb",
 			"packages": {},
 			"invariantDigests": {
 				"read-aloud#reading-without-it": "fb2e89abc22d9032"
@@ -13832,7 +13887,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "57079d19-f4a9-4dbd-9cf4-3528a64f8705"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "read-aloud/local-voice-choice",
@@ -13867,8 +13922,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T07:49:45.564Z",
-			"contentIdentity": "9764762792a94678f7cca328a79c6dde",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "4de8b955c066d0056d8dae8fce08276f",
 			"packages": {},
 			"invariantDigests": {
 				"read-aloud#on-device-voice-only": "be8ecf64c01073a9"
@@ -13877,7 +13932,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "57079d19-f4a9-4dbd-9cf4-3528a64f8705"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "read-aloud/pipeline-narration",
@@ -13916,18 +13971,18 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T07:49:45.564Z",
-			"contentIdentity": "f9f6723f9651b73960bb9cf1d756b52d",
+			"executedAt": "2026-12-10T10:17:05.565Z",
+			"contentIdentity": "1aea76833fcf6921791c0f6e07b9c2d6",
 			"packages": {},
 			"invariantDigests": {
-				"read-aloud#section-eligibility": "a9c9afc2b94c3b26",
+				"read-aloud#section-eligibility": "425dd4a09aaf4ca1",
 				"read-aloud#reading-without-it": "fb2e89abc22d9032"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "57079d19-f4a9-4dbd-9cf4-3528a64f8705"
+			"run": "97d9cae5-e5fe-4995-b416-3553c3df5628"
 		},
 		{
 			"evidence": "read-aloud/read-aloud-browser",
@@ -13936,7 +13991,7 @@
 			"lane": "playwright",
 			"result": "passed",
 			"counts": {
-				"passed": 23,
+				"passed": 36,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -13948,11 +14003,15 @@
 			"covers": [
 				{
 					"invariant": "section-eligibility",
-					"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; mocked speech, Chromium only"
+					"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+				},
+				{
+					"invariant": "whole-reading",
+					"partial": "a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
 				},
 				{
 					"invariant": "reader-starts-reading",
-					"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only"
+					"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
 				},
 				{
 					"invariant": "on-device-voice-only",
@@ -13960,7 +14019,7 @@
 				},
 				{
 					"invariant": "rendered-prose-only",
-					"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback"
+					"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
 				},
 				{
 					"invariant": "nothing-leaves-the-device",
@@ -13987,11 +14046,12 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-10T07:59:04.442Z",
-			"contentIdentity": "6bcedc504bd8cd7feecd08259a5792fa",
+			"executedAt": "2026-12-10T10:07:21.053Z",
+			"contentIdentity": "1db228c4c06cb9493e2f92495eaca059",
 			"packages": {},
 			"invariantDigests": {
-				"read-aloud#section-eligibility": "a9c9afc2b94c3b26",
+				"read-aloud#section-eligibility": "425dd4a09aaf4ca1",
+				"read-aloud#whole-reading": "cb8c0d85a993cce5",
 				"read-aloud#reader-starts-reading": "dbfe7519b2aec059",
 				"read-aloud#on-device-voice-only": "be8ecf64c01073a9",
 				"read-aloud#rendered-prose-only": "ed314ae2a2a200f1",
@@ -14003,7 +14063,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "79e99c0c-73fb-493a-be18-03666a1648b2"
+			"run": "fda553be-f161-4511-954d-77b56e7be331"
 		},
 		{
 			"evidence": "reproducible-artifact-build/mcp-excerpts",

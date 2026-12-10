@@ -4113,8 +4113,8 @@
 			"tier": "deep",
 			"category": "ui",
 			"title": "Read aloud",
-			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build which sections of rendered content are offered a quiet control beside their heading, so new content inherits it without a hand-placed button; a control reads its section's rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before and the control says so.",
-			"when_to_use": "Use when content has substantial prose sections a reader may want to hear, rendered by a shared content pipeline (docs, tutorials, posts) or composed by hand on a few pages, and the text must not leave the device: no speech service, key, upload or recorded audio.",
+			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build, from the rendered content itself and whatever produced it (a markdown pipeline or markup a page draws in the build), which sections are offered a quiet control beside their heading, and a document or region one control that reads it whole; new content inherits it without a hand-placed button. A control reads its own targets' rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before and the control says so.",
+			"when_to_use": "Use when content has substantial prose a reader may want to hear, rendered by a shared content pipeline (docs, tutorials, posts), drawn in the build by a page's own components, or composed by hand on a few pages, and the text must not leave the device: no speech service, key, upload or recorded audio.",
 			"avoid_when": [
 				"Every device must be able to listen: on-device voices are missing on some browsers and languages, and this pattern refuses a cloud fallback",
 				"The narration must sound the same everywhere or carry its own performance: a recorded narration fits",
@@ -4145,7 +4145,9 @@
 				"speech unavailable state",
 				"adaptive content narration",
 				"narration eligibility policy",
-				"author narration overrides"
+				"author narration overrides",
+				"whole-document listening",
+				"content-origin independent narration"
 			],
 			"keywords": [
 				"read aloud",
@@ -4161,7 +4163,9 @@
 				"accessibility",
 				"vorlesen",
 				"adaptive narration",
-				"eligibility"
+				"eligibility",
+				"listen to document",
+				"whole document"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -4193,9 +4197,14 @@
 					"note": "Framework-free: the eligibility policy and prose vocabulary, attach and lazy narration, rendered-prose extraction with heading sections, on-device voice choice, control state, labels"
 				},
 				{
+					"path": "src/lib/server/narration",
+					"kind": "dir",
+					"note": "The one server-side narration: sections and whole readings over a hast tree, decided by the policy, for the markdown pipeline and for markup a page drew in the build (narrateHtml, with a reader of Svelte's own build output that writes every parsed node back unchanged)"
+				},
+				{
 					"path": "src/lib/server/blog/rehype-narration.ts",
 					"kind": "file",
-					"note": "The markdown pipeline's narration step: applies the policy to each section of a rendered document, reads authors' overrides, places the control beside the heading"
+					"note": "The markdown pipeline's narration step: reads authors' overrides and hands the rendered tree to the shared narration, with a whole-document reading for docs and tutorials"
 				},
 				{
 					"path": "src/lib/components/composites/read-aloud/ReadAloud.svelte",
@@ -4210,13 +4219,22 @@
 				{
 					"path": "src/routes/[[locale=locale]]/(public)/code-garden/reading-targets.ts",
 					"kind": "file",
-					"note": "A hand-composed page's inventory: the introduction and seven prose sections of /code-garden, none for the code-led Expression perspective"
+					"note": "A hand-composed page's inventory: the introduction and seven prose sections of /code-garden, none for the code-led Expression perspective (the landing page's one reading is `_sections/home-reading.ts`)"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/ced/+page.server.ts",
+					"kind": "file",
+					"note": "Composed content narrated automatically: each perspective drawn with svelte/server is passed through narrateHtml, which places its section controls and one whole reading per perspective; the page places one template"
 				}
 			],
 			"invariants": [
 				{
 					"key": "section-eligibility",
-					"text": "Where content renders through the shared pipeline, each section whose counted prose reaches the policy's threshold in its language, or that its author marks always, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked never get none, and no two controls overlap."
+					"text": "Wherever content is narrated by the shared narration, whether it rendered from markdown or was drawn in the build by a page's components, each section whose counted prose reaches the policy's threshold in its language, or that its author marks always, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked never get none, and no two section controls overlap."
+				},
+				{
+					"key": "whole-reading",
+					"text": "A document or region whose counted prose reaches the threshold, its lead and short sections included, offers exactly one whole-reading control before its text, named apart from its section controls; it reads from the first block of its targets to the last in document order, leaves out sections marked never, speaks no block twice in a row, and is one reading among the others: starting it stops any other."
 				},
 				{
 					"key": "reader-starts-reading",
@@ -4297,18 +4315,49 @@
 					"environments": ["node"]
 				},
 				{
-					"id": "read-aloud-browser",
-					"kind": "browser-test",
-					"path": "tests/browser/read-aloud.spec.ts",
-					"routes": ["/code-garden", "/docs/foundation/[slug]", "/workflows/[slug]"],
+					"id": "composed-narration",
+					"kind": "unit-test",
+					"path": "src/lib/server/narration/narrate-html.test.ts",
 					"covers": [
 						{
 							"invariant": "section-eligibility",
-							"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; mocked speech, Chromium only"
+							"partial": "build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
+						},
+						{
+							"invariant": "whole-reading",
+							"partial": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
+						},
+						{
+							"invariant": "reading-without-it",
+							"partial": "whole and section places start hidden"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "read-aloud-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/read-aloud.spec.ts",
+					"routes": [
+						"/",
+						"/ced",
+						"/code-garden",
+						"/docs/foundation/[slug]",
+						"/docs/blueprint/[...slug]",
+						"/workflows/[slug]"
+					],
+					"covers": [
+						{
+							"invariant": "section-eligibility",
+							"partial": "a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+						},
+						{
+							"invariant": "whole-reading",
+							"partial": "a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
 						},
 						{
 							"invariant": "reader-starts-reading",
-							"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only"
+							"partial": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
 						},
 						{
 							"invariant": "on-device-voice-only",
@@ -4316,7 +4365,7 @@
 						},
 						{
 							"invariant": "rendered-prose-only",
-							"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback"
+							"partial": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
 						},
 						{
 							"invariant": "nothing-leaves-the-device",
@@ -4334,15 +4383,16 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls and the automatically placed controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings at 320, 360 and 1440 px without overflow, and are 44 px on touch screens; actual audio is not verified."
+							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls, the landing page's reading, /ced's perspective and section controls, and the automatically placed section and whole-document controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings or before their text without overflow at phone and desktop widths, and are 44 px on touch screens; actual audio is not verified."
 						}
 					],
 					"environments": ["browser"]
 				}
 			],
 			"emulation_notes": [
-				"Decide eligibility once, where the text is rendered (a content pipeline in the build), with one deterministic policy over the prose a reader would hear; hand-compose an inventory only where a page is not pipeline content. A control per paragraph or label is noise.",
+				"Decide eligibility once, where the text is rendered (a content pipeline or a component drawn in the build), with one deterministic policy over the prose a reader would hear, whatever produced the markup; hand-compose an inventory only where a page is hydrated and has no build-drawn markup. A control per paragraph or label is noise.",
 				"Let a heading's id stand for its section (heading to the next heading of the same or a higher rank), so the pipeline adds no wrapper and subsections are read with their section, never as overlapping controls.",
+				"Offer one whole reading per document (title block and text) beside the section controls, named differently (\"Listen to document\"), so a reader can listen through short sections without starting each one; it is one more reading, never a second engine or a queue of documents.",
 				"Read the text the page already renders, scoped by element ids; never keep a second narration script beside the page.",
 				"Filter getVoices() by localService and refuse to speak without a match; a silent cloud fallback sends the page's text away.",
 				"Speak block by block with each block's declared lang and a voice of that language; mark mixed-language excerpts with lang in the markup.",

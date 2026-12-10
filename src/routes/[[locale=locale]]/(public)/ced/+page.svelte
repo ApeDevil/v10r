@@ -11,9 +11,11 @@
  * load the first time their perspective opens.
  */
 
+import '#lib/components/composites/read-aloud/read-aloud.css';
 import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud, stopReadAloud } from '#lib/read-aloud/attach.ts';
 
 let { data } = $props();
 const copy = $derived(data.copy.page);
@@ -30,6 +32,8 @@ function follow() {
 	const target = id ? document.getElementById(id) : null;
 	current = target?.closest('[data-perspective]')?.id ?? first;
 	opened[current] = true;
+	// A reading belongs to the perspective it started in.
+	stopReadAloud();
 }
 
 $effect(() => {
@@ -39,6 +43,10 @@ $effect(() => {
 
 /** The page's lazily loaded parts share one chunk; without script, the drawn text stays. */
 const parts = () => import('./_components/interactive.ts');
+
+/** Read aloud: the controls the drawn perspectives carry (`+page.server.ts`), wired once. */
+let reading = $state<HTMLElement>();
+$effect(() => (reading ? attachReadAloud(reading) : undefined));
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </script>
 
@@ -52,7 +60,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		compact
 	/>
 
-	<div class="ced">
+	<div class="ced" bind:this={reading}>
 		<blockquote class="credo" lang="en">
 			<span class="label">{copy.credoLabel}</span>
 			{data.credo}
@@ -90,7 +98,8 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 							{@html perspective.html}
 							{#if opened.tradeoffs}
 								{#await parts() then { CostLab }}
-									<div class="lab-live">
+									<!-- Live, interactive: a reading of the perspective reads the drawn default above. -->
+									<div class="lab-live" data-read-aloud-skip>
 										<CostLab
 											locale={data.locale}
 											copy={data.copy.lab}
@@ -112,6 +121,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 							<p class="muted">{data.copy.amplification.intro}</p>
 							{#if opened.exposure}
 								{#await parts() then { AmplificationExamples }}
+									<div data-read-aloud-skip>
 									<AmplificationExamples
 										locale={data.locale}
 										copy={data.copy}
@@ -120,6 +130,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 										growth={data.growth}
 										instanceLimit={data.instanceLimit}
 									/>
+									</div>
 								{/await}
 							{/if}
 						</section>
@@ -129,6 +140,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		</div>
 
 		{@html data.references}
+		{@html data.narrationTemplate}
 	</div>
 
 	<BackLink href="/" label={m.nav_home()} />

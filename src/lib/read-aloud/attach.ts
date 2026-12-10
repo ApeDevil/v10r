@@ -10,6 +10,8 @@ import { SECTION_PLACEHOLDER } from './prose.ts';
 
 let narration: Promise<Narration> | undefined;
 
+const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+
 export function speechSynthesisSupported(): boolean {
 	return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 }
@@ -17,9 +19,11 @@ export function speechSynthesisSupported(): boolean {
 /** Reveal and wire the controls under `root`; the returned function detaches and stops any reading. */
 export function attachReadAloud(root: HTMLElement): () => void {
 	const supported = speechSynthesisSupported();
-	const template = root.querySelector('template[data-read-aloud-template]') as HTMLTemplateElement | null;
-	const model = template?.content.firstElementChild as HTMLElement | null | undefined;
+	// The section model first, the whole-document model second (`narrationTemplate`).
+	const models = (root.querySelector('template[data-read-aloud-template]') as HTMLTemplateElement | null)?.content
+		.children;
 	for (const control of root.querySelectorAll<HTMLElement>('[data-read-aloud]')) {
+		const model = models?.[control.dataset.readAloudWhole === undefined ? 0 : 1] as HTMLElement | undefined;
 		if (model && !control.firstChild) dress(control, model);
 		// The state, and with it the accessible name, is set as the control appears: a hidden control
 		// needs neither, so the HTML carries each name once, as data.
@@ -42,11 +46,16 @@ export function attachReadAloud(root: HTMLElement): () => void {
 }
 
 /**
- * A control placed by the markdown pipeline holds only its target; it takes its look, words and
- * names from the document's template, each name naming the section its heading titles.
+ * A control placed in the build holds only its target; it takes its look, words and names from the
+ * template, each name naming what it reads: the label it carries, or else its first target's
+ * heading (a section's own, a document's title).
  */
 function dress(control: HTMLElement, model: HTMLElement): void {
-	const heading = document.getElementById(control.dataset.readAloud?.split(' ')[0] ?? '')?.textContent?.trim() ?? '';
+	const first = document.getElementById(control.dataset.readAloud?.split(' ')[0] ?? '');
+	const heading =
+		control.dataset.readAloudSection ??
+		(first?.matches(HEADINGS) ? first : first?.querySelector(HEADINGS))?.textContent?.trim() ??
+		'';
 	control.className = model.className;
 	control.replaceChildren(...[...model.childNodes].map((node) => node.cloneNode(true)));
 	for (const key of Object.values(NAME_FOR)) {

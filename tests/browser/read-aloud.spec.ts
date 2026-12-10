@@ -379,13 +379,13 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 
 	async function openDoc(page: Page, path = DOC) {
 		await page.goto(path);
-		await expect(page.locator('.markdown-prose [data-read-aloud]').first()).toBeVisible();
+		await expect(page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').first()).toBeVisible();
 	}
 
 	test('offers one control per substantial section, beside its heading, and none on a short one', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
 		await openDoc(page);
-		const placed = await page.locator('.markdown-prose [data-read-aloud]').evaluateAll((controls) =>
+		const placed = await page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').evaluateAll((controls) =>
 			controls.map((control) => ({
 				target: control.getAttribute('data-read-aloud'),
 				heading: control.parentElement?.firstElementChild?.id,
@@ -426,7 +426,7 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 	test('a tutorial reads in its own language, with controls in that language', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
 		await openDoc(page, TUTORIAL);
-		const first = page.locator('.markdown-prose [data-read-aloud]').first();
+		const first = page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').first();
 		await expect(first).toHaveAccessibleName(/^Vorlesen: /);
 		await expect(first).toContainText('Vorlesen');
 		await first.click();
@@ -458,7 +458,7 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 		await expect.poll(async () => (await recordOf(page)).cancels).toBeGreaterThan(before);
 		expect((await recordOf(page)).speaking).toBe(false);
 		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(0);
-		const next = page.locator('.markdown-prose [data-read-aloud]').first();
+		const next = page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').first();
 		await expect(next).toBeVisible();
 		await next.click();
 		await expect(next).toHaveAttribute('data-read-aloud-state', 'reading');
@@ -491,7 +491,7 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 		const page = await context.newPage();
 		await speech(page, { voices: ON_DEVICE, hold: true });
 		await openDoc(page, '/ru/workflows/ai-project-folder');
-		const first = page.locator('.markdown-prose [data-read-aloud]').first();
+		const first = page.locator('.markdown-prose .read-aloud-head [data-read-aloud]').first();
 		const box = await first.boundingBox();
 		const heading = await first.evaluate((control) =>
 			control.parentElement?.firstElementChild?.getBoundingClientRect().toJSON(),
@@ -517,4 +517,206 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
 		await context.close();
 	});
+});
+
+test.describe('Listening to a whole document', () => {
+	const DOC = '/docs/foundation/cost-efficient-design';
+	const whole = (page: Page) => page.locator('[data-read-aloud-whole]');
+	const texts = async (page: Page) => (await recordOf(page)).spoken.map((utterance) => utterance.text);
+
+	test('reads the document from its title through its last section, once, without code or tables', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(DOC);
+		const control = whole(page);
+		await expect(control).toBeVisible();
+		await expect(control).toContainText('Listen to document');
+		await expect(control).toHaveAccessibleName(/^Listen to the whole document: Cost-Efficient Design/);
+		// Placed before the text, apart from the section controls beside their headings.
+		await expect(page.locator('.markdown-prose > .read-aloud-whole:first-child [data-read-aloud-whole]')).toHaveCount(
+			1,
+		);
+		await control.click();
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 30_000 });
+		const reading = await texts(page);
+		const title = await page.locator('#reading-head h1').innerText();
+		expect(reading[0]).toBe(`${title}.`.replace('..', '.'));
+		const headings = await page.locator('.markdown-prose h2').allInnerTexts();
+		// Every section, short ones and the last included, in document order.
+		const at = headings.map((heading) => reading.indexOf(heading.endsWith('.') ? heading : `${heading}.`));
+		expect(at.every((index) => index > 0)).toBe(true);
+		expect([...at].sort((a, b) => a - b)).toEqual(at);
+		expect(reading.join(' ')).not.toMatch(/Read aloud|Listen to document|```/);
+		// Table cells and code listings are never an utterance of their own.
+		const cells = await page.locator('.markdown-prose :is(td, th, pre)').allInnerTexts();
+		for (const cell of cells.filter((text) => text.trim().length > 3))
+			expect(reading).not.toContain(cell.trim().endsWith('.') ? cell.trim() : `${cell.trim()}.`);
+		// The description and a lead that repeats it word for word are spoken once.
+		for (const [index, text] of reading.entries()) if (index > 0) expect(text).not.toBe(reading[index - 1]);
+
+		// A section's reading is a part of the whole: each of its blocks is spoken exactly once in it.
+		await page.locator('.read-aloud-head:has(#the-model) [data-read-aloud]').click();
+		await expect(page.locator('.read-aloud-head:has(#the-model) [data-read-aloud]')).toHaveAttribute(
+			'data-read-aloud-state',
+			'idle',
+			{ timeout: 15_000 },
+		);
+		const section = (await texts(page)).slice(reading.length);
+		for (const block of section) expect(reading.filter((text) => text === block)).toHaveLength(1);
+	});
+
+	test('one reading at a time between the document and its sections, and leaving stops it', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto(DOC);
+		const control = whole(page);
+		const section = page.locator('.read-aloud-head:has(#the-model) [data-read-aloud]');
+		await control.click();
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(control).toHaveAccessibleName(/^Stop listening to the document: /);
+		await section.click();
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(section).toHaveAttribute('data-read-aloud-state', 'reading');
+		await control.click();
+		await expect(section).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
+		await control.click();
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(0);
+		expect((await recordOf(page)).speaking).toBe(false);
+		await control.click();
+		const before = (await recordOf(page)).cancels;
+		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
+		await expect.poll(async () => (await recordOf(page)).cancels).toBeGreaterThan(before);
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle');
+	});
+
+	test('a document whose sections are all short still offers it, and reads them all', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/docs/blueprint/app-shell/empty-states');
+		await expect(whole(page)).toBeVisible();
+		await expect(page.locator('.read-aloud-head [data-read-aloud]')).toHaveCount(0);
+		await whole(page).click();
+		await expect(whole(page)).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 15_000 });
+		const spoken = await texts(page);
+		for (const heading of await page.locator('.markdown-prose h2').allInnerTexts())
+			expect(spoken).toContain(heading.endsWith('.') ? heading : `${heading}.`);
+	});
+
+	test('on /de and /ru the English document speaks English, its title included; a tutorial its own language', async ({
+		page,
+	}) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(`/ru${DOC}`);
+		await expect(whole(page)).toHaveAccessibleName(/^Listen to the whole document: /);
+		await whole(page).click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(3);
+		expect((await recordOf(page)).spoken.every((utterance) => utterance.lang === 'en')).toBe(true);
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/de/workflows/ai-project-folder');
+		await expect(whole(page)).toHaveAccessibleName(/^Ganzes Dokument anhören: /);
+		await expect(whole(page)).toContainText('Dokument anhören');
+	});
+
+	test('a phone: the control fits, is 44 px, and the page does not overflow', async ({ browser }) => {
+		const context = await browser.newContext({ viewport: { width: 360, height: 780 }, hasTouch: true, isMobile: true });
+		const page = await context.newPage();
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(DOC);
+		const box = await whole(page).boundingBox();
+		expect(box?.height).toBeGreaterThanOrEqual(44);
+		expect(box && box.x + box.width).toBeLessThanOrEqual(360);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+		await context.close();
+	});
+
+	test('without script it is not there', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(DOC);
+		await expect(page.locator('#reading-head h1')).toBeVisible();
+		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
+		await context.close();
+	});
+});
+
+test.describe('Composed pages: /ced and the landing page', () => {
+	test('/ced: each perspective reads whole, only the open one, and switching stops it', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto('/ced');
+		const overview = page.locator('[data-read-aloud="overview"]');
+		await expect(overview).toBeVisible();
+		await expect(overview).toHaveAccessibleName('Read aloud: Overview');
+		// Sections decided from the drawn text: substantial ones carry a control, beside their heading.
+		const sections = page.locator('#overview .read-aloud-head [data-read-aloud]');
+		expect(await sections.count()).toBeGreaterThan(0);
+		await expect(page.locator('[data-read-aloud="flow"]')).toBeHidden();
+		await overview.click();
+		await expect(overview).toHaveAttribute('data-read-aloud-state', 'reading');
+		await page.locator('a[data-for="flow"]').click();
+		await expect(overview).toHaveAttribute('data-read-aloud-state', 'idle');
+		expect((await recordOf(page)).speaking).toBe(false);
+		const flow = page.locator('[data-read-aloud="flow"]');
+		await expect(flow).toBeVisible();
+		await flow.click();
+		await expect(flow).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
+	});
+
+	test('/ced: a perspective reading is its own text only, in each block’s language', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/de/ced#flow');
+		const flow = page.locator('[data-read-aloud="flow"]');
+		await expect(flow).toBeVisible();
+		await flow.click();
+		await expect(flow).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		const { spoken } = await recordOf(page);
+		const question = await page.locator('#flow .question').innerText();
+		expect(spoken[0].text.startsWith(question.slice(0, 20))).toBe(true);
+		const overviewText = await page.locator('#purpose p').first().textContent();
+		expect(spoken.map((u) => u.text).join(' ')).not.toContain((overviewText ?? '').slice(0, 40));
+		expect(spoken.map((u) => u.text).join(' ')).not.toContain('DYNAMIC_PUBLIC_ROUTES');
+		expect(new Set(spoken.map((u) => u.lang)).has('de')).toBe(true);
+	});
+
+	for (const [locale, name] of [
+		['', 'Read aloud: INSTANTIATE'],
+		['/de', /^Vorlesen: /],
+		['/ru', /^Читать вслух: /],
+	] as const)
+		test(`the landing page reads what v10r is (${locale || '/en'})`, async ({ page }) => {
+			await speech(page, { voices: ON_DEVICE });
+			await page.goto(locale || '/');
+			const control = page.locator('[data-read-aloud="home-instances-intro home-instances-description"]');
+			await expect(control).toBeVisible();
+			await expect(control).toHaveAccessibleName(name);
+			await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(1);
+			await control.click();
+			await expect.poll(async () => (await recordOf(page)).spoken.length).toBe(3);
+			await expect(control).toHaveAttribute('data-read-aloud-state', 'idle');
+			const spoken = (await recordOf(page)).spoken.map((u) => u.text);
+			expect(spoken[2]).toBe(await page.locator('#home-instances-description').innerText());
+			expect(spoken.join(' ')).not.toContain('v10r(');
+		});
+
+	for (const [name, viewport] of [
+		['phone', { width: 360, height: 780 }],
+		['desktop', { width: 1280, height: 900 }],
+	] as const)
+		test(`fits on a ${name}: /ced and the landing page`, async ({ browser }) => {
+			const context = await browser.newContext({ viewport, hasTouch: name === 'phone', isMobile: name === 'phone' });
+			const page = await context.newPage();
+			await speech(page, { voices: ON_DEVICE });
+			for (const [path, target] of [
+				['/ced', 'overview'],
+				['/', 'home-instances-intro home-instances-description'],
+			]) {
+				await page.goto(path);
+				const placed = page.locator(`[data-read-aloud="${target}"]`);
+				await expect(placed).toBeVisible();
+				const box = await placed.boundingBox();
+				expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
+				if (name === 'phone') expect(box?.height).toBeGreaterThanOrEqual(44);
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+			}
+			await context.close();
+		});
 });

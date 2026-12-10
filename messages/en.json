@@ -4872,5 +4872,9 @@
 	"composites_read_aloud_no_voice": "No voice",
 	"composites_read_aloud_action_aria": "Read aloud: {section}",
 	"composites_read_aloud_stop_aria": "Stop reading: {section}",
+	"composites_read_aloud_document_action": "Listen to document",
+	"composites_read_aloud_document_aria": "Listen to the whole document: {section}",
+	"composites_read_aloud_document_stop_aria": "Stop listening to the document: {section}",
+	"composites_read_aloud_document_no_voice_aria": "No voice on this device to listen to the document: {section}",
 	"composites_read_aloud_no_voice_aria": "No voice on this device to read aloud: {section}"
 }
