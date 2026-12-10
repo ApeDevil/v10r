@@ -5,6 +5,7 @@
  */
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { READING_RATES } from './reading-rate.ts';
 
 export interface ReadAloudLabels {
 	/** Shown beside the icon where there is room. */
@@ -43,5 +44,28 @@ export function readAloudLabels(section: string, locale: Locale, mode: ReadingMo
 		name: m.composites_read_aloud_action_aria(words, options),
 		stopName: m.composites_read_aloud_stop_aria(words, options),
 		unavailableName: m.composites_read_aloud_no_voice_aria(words, options),
+	};
+}
+
+/** The words of the reading controls beside a reading that plays (`ReadAloudPlayer.svelte`). */
+export interface ReadingControlLabels {
+	/** The group's accessible name. */
+	group: string;
+	pause: string;
+	resume: string;
+	speed: string;
+	/** Each speed of `READING_RATES`, formatted for the language ("1,25×"). */
+	rates: string[];
+}
+
+export function readingControlLabels(locale: Locale): ReadingControlLabels {
+	const options = { locale };
+	const number = new Intl.NumberFormat(locale);
+	return {
+		group: m.composites_read_aloud_controls_aria({}, options),
+		pause: m.composites_read_aloud_pause({}, options),
+		resume: m.composites_read_aloud_resume({}, options),
+		speed: m.composites_read_aloud_speed({}, options),
+		rates: READING_RATES.map((rate) => `${number.format(rate)}×`),
 	};
 }

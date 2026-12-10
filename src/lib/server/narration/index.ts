@@ -4,13 +4,18 @@
  * rehype-narration.ts`); a page that draws its content with `svelte/server` calls `narrateHtml`
  * over the markup it drew. The same policy, sections and markup either way.
  */
-import type { Element } from 'hast';
 import type { Locale } from '#lib/i18n/index.ts';
 import { parseFragment, serializeFragment } from './html-fragment.ts';
-import { type NarrateOptions, type NarrationReport, narrateTree, narrationTemplate } from './sections.ts';
+import {
+	type NarrateOptions,
+	type NarrationReport,
+	narrateTree,
+	narrationTemplate,
+	readingControlsTemplate,
+} from './sections.ts';
 
 export type { NarrateOptions, NarrationReport, WholeReading } from './sections.ts';
-export { narrateTree, narrationTemplate } from './sections.ts';
+export { narrateTree, narrationTemplate, readingControlsTemplate } from './sections.ts';
 
 /**
  * Narration for markup a page drew in the build (`svelte/server`): the same markup with a control
@@ -24,7 +29,18 @@ export function narrateHtml(html: string, options: NarrateOptions): { html: stri
 	return { html: serializeFragment(tree), narration };
 }
 
-/** The control template as markup, for a page that narrates several parts and places it once. */
+/**
+ * The control template and the reading controls' template as markup, for a page that narrates
+ * several parts and places them once.
+ */
 export function narrationTemplateHtml(lang: Locale): string {
-	return serializeFragment({ type: 'root', children: [narrationTemplate(lang) as Element] });
+	return serializeFragment({ type: 'root', children: [narrationTemplate(lang), readingControlsTemplate(lang)] });
+}
+
+/**
+ * The reading controls' template alone, for a hand-composed page that draws its own controls
+ * (`ReadAloud.svelte`) and needs no control template.
+ */
+export function readingControlsHtml(lang: Locale): string {
+	return serializeFragment({ type: 'root', children: [readingControlsTemplate(lang)] });
 }

@@ -3,17 +3,25 @@
  * synthesis and an on-device voice per language, and keeps every control's state true to it.
  * Loaded only when a reader first activates a control (`attach.ts`), so no page pays for it at
  * startup. Nothing leaves the device: no endpoint, no upload, no network voice, no storage.
+ *
+ * While a reading plays, the page's reading controls (`ReadAloudPlayer.svelte`, from its
+ * `template[data-read-aloud-player]`) sit beside the control: pause and resume, and the speed.
+ * Neither relies on the platform's own `pause()`, which some browsers ignore or end a reading
+ * with: pausing cancels the block being spoken and remembers the last word the voice reached
+ * (`boundary`), resuming speaks the block again from that word, and a new speed does the same at
+ * once. A voice that reports no word boundaries resumes at the start of its block.
  */
-import { readAloudStateOf, showReadAloudState } from './control-state.ts';
+import { showReadAloudState } from './control-state.ts';
 import { localVoiceFor } from './local-voice.ts';
 import { readableSegments } from './readable-text.ts';
+import { READING_RATES } from './reading-rate.ts';
 
 /** How long a first activation waits for a browser that lists its voices late (`voiceschanged`). */
 export const VOICE_WAIT_MS = 1500;
 
 /** The parts of the Web Speech API narration uses, injectable for tests. */
 export interface SpeechPlatform {
-	synth: Pick<SpeechSynthesis, 'speak' | 'cancel' | 'getVoices' | 'addEventListener' | 'removeEventListener'>;
+	synth: Pick<SpeechSynthesis, 'speak' | 'cancel' | 'getVoices' | 'addEventListener'>;
 	utterance: (text: string) => SpeechSynthesisUtterance;
 	document: Document;
 }
@@ -27,9 +35,20 @@ export interface Narration {
 
 export function createNarration(platform: SpeechPlatform): Narration {
 	const { synth, document } = platform;
-	/** Bumped by every start and stop, so callbacks of an earlier reading change nothing. */
-	let turn = 0;
+	/**
+	 * The control whose reading this is, from its activation on: a reading still waiting for voices
+	 * starts nothing once another control or a stop has taken its place.
+	 */
 	let reading: HTMLElement | null = null;
+	/** The one utterance being spoken; what any other reports changes nothing. */
+	let current: SpeechSynthesisUtterance | null = null;
+	let player: HTMLElement | undefined;
+	let blocks: Array<{ text: string; lang: string; voice: SpeechSynthesisVoice | null }> = [];
+	/** Where the reading is: the block, and the character of the last word the voice reached in it. */
+	let at = 0;
+	let mark = 0;
+	/** The speed, an index into `READING_RATES`, kept for the page's life. */
+	let rate = 0;
 
 	// A voice installed or listed later can serve a control that found none.
 	synth.addEventListener('voiceschanged', () => {
@@ -37,61 +56,116 @@ export function createNarration(platform: SpeechPlatform): Narration {
 			showReadAloudState(control, 'idle');
 	});
 
-	function stop() {
-		turn += 1;
-		if (reading) showReadAloudState(reading, 'idle');
-		reading = null;
+	function hush() {
+		current = null;
 		synth.cancel();
 	}
 
+	function stop() {
+		if (reading) {
+			// Focus on a reading control that goes away returns to the control that started it.
+			if (player?.contains(document.activeElement)) reading.focus();
+			showReadAloudState(reading, 'idle');
+		}
+		player?.remove();
+		reading = null;
+		hush();
+	}
+
+	/** Speak from the current block and word on, at the current speed. */
+	function speak() {
+		const block = blocks[at];
+		if (!block) return stop();
+		const from = mark;
+		const said = platform.utterance(block.text.slice(from));
+		said.lang = block.lang;
+		said.voice = block.voice;
+		said.rate = READING_RATES[rate];
+		said.onboundary = (event) => {
+			if (said === current) mark = from + event.charIndex;
+		};
+		said.onend = () => {
+			if (said !== current) return;
+			at += 1;
+			mark = 0;
+			speak();
+		};
+		// A failed utterance ends the reading; the control never stays on Stop.
+		said.onerror = () => {
+			if (said === current) stop();
+		};
+		current = said;
+		synth.speak(said);
+	}
+
 	async function activate(control: HTMLElement) {
-		if (readAloudStateOf(control) === 'reading') return stop();
+		// Its own control stops a reading (it shows Stop), or a start still waiting for voices.
+		if (control === reading) return stop();
 		stop();
-		const mine = turn;
 		const targets = (control.dataset.readAloud ?? '').split(/\s+/).flatMap((id) => document.getElementById(id) ?? []);
 		const segments = readableSegments(targets, document.documentElement.lang || 'en');
 		if (segments.length === 0) return;
 
-		const voices = await listedVoices();
-		if (mine !== turn) return;
-		const spoken = segments.map((segment) => ({ ...segment, voice: localVoiceFor(voices, segment.lang) }));
-		if (spoken.some((segment) => !segment.voice)) return showReadAloudState(control, 'unavailable');
-
 		reading = control;
-		showReadAloudState(control, 'reading');
-		const next = (index: number) => {
-			if (mine !== turn) return;
-			const segment = spoken[index];
-			if (!segment) return finish();
-			const utterance = platform.utterance(segment.text);
-			utterance.lang = segment.lang;
-			utterance.voice = segment.voice;
-			utterance.onend = () => next(index + 1);
-			// A failed utterance ends the reading; the control never stays on Stop.
-			utterance.onerror = () => finish();
-			synth.speak(utterance);
-		};
-		const finish = () => {
-			if (mine !== turn) return;
-			turn += 1;
-			showReadAloudState(control, 'idle');
+		const voices = await listedVoices();
+		if (reading !== control) return;
+		blocks = segments.map((segment) => ({ ...segment, voice: localVoiceFor(voices, segment.lang) }));
+		if (blocks.some((block) => !block.voice)) {
 			reading = null;
+			return showReadAloudState(control, 'unavailable');
+		}
+
+		at = 0;
+		mark = 0;
+		showReadAloudState(control, 'reading');
+		showPlayer(control);
+		speak();
+	}
+
+	/**
+	 * The page's reading controls, fresh from its template, beside the control reading; none without
+	 * one. Pause first, then the speed: its words, then one span per speed of `READING_RATES`.
+	 */
+	function showPlayer(control: HTMLElement) {
+		const shown = document
+			.querySelector<HTMLTemplateElement>('template[data-read-aloud-player]')
+			?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+		player = shown;
+		if (!shown) return;
+		const [pause, speed] = shown.children as HTMLCollectionOf<HTMLElement>;
+		const showRate = () => {
+			for (const [index, pace] of [...(speed.children as HTMLCollectionOf<HTMLElement>)].entries())
+				pace.hidden = index > 0 && index - 1 !== rate;
 		};
-		next(0);
+		showRate();
+		// Pause's parts come in pairs, one of each pair shown: pausing swaps them all.
+		const playing = () => !(pause.firstElementChild as HTMLElement).hidden;
+		pause.onclick = () => {
+			for (const part of pause.children as HTMLCollectionOf<HTMLElement>) part.hidden = !part.hidden;
+			if (playing()) speak();
+			else hush();
+		};
+		speed.onclick = () => {
+			rate = (rate + 1) % READING_RATES.length;
+			showRate();
+			// A new speed applies at once, from the word the voice reached; while paused, on resume.
+			if (playing()) {
+				hush();
+				speak();
+			}
+		};
+		control.after(shown);
 	}
 
 	/** The voices, waiting a moment for a browser that lists them only after asking. */
 	function listedVoices(): Promise<SpeechSynthesisVoice[]> {
 		const now = synth.getVoices();
 		if (now.length > 0) return Promise.resolve(now);
+		// Whichever comes first settles it; the other finds it settled and changes nothing.
 		return new Promise((resolve) => {
-			const done = () => {
-				clearTimeout(timer);
-				synth.removeEventListener('voiceschanged', done);
-				resolve(synth.getVoices());
-			};
-			const timer = setTimeout(done, VOICE_WAIT_MS);
-			synth.addEventListener('voiceschanged', done);
+			const done = () => resolve(synth.getVoices());
+			setTimeout(done, VOICE_WAIT_MS);
+			synth.addEventListener('voiceschanged', done, { once: true });
 		});
 	}
 

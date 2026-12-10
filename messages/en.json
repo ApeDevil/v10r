@@ -4876,5 +4876,9 @@
 	"composites_read_aloud_document_aria": "Listen to the whole document: {section}",
 	"composites_read_aloud_document_stop_aria": "Stop listening to the document: {section}",
 	"composites_read_aloud_document_no_voice_aria": "No voice on this device to listen to the document: {section}",
-	"composites_read_aloud_no_voice_aria": "No voice on this device to read aloud: {section}"
+	"composites_read_aloud_no_voice_aria": "No voice on this device to read aloud: {section}",
+	"composites_read_aloud_controls_aria": "Reading controls",
+	"composites_read_aloud_pause": "Pause",
+	"composites_read_aloud_resume": "Resume",
+	"composites_read_aloud_speed": "Speed"
 }
