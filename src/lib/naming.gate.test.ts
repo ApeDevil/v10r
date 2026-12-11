@@ -154,6 +154,7 @@ const I18N_AREAS = [
 	'account',
 	'admin',
 	'ai',
+	'assurance',
 	'attributes',
 	'auth',
 	'blog',

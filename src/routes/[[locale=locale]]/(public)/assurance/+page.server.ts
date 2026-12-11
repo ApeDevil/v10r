@@ -1,0 +1,110 @@
+import type { Component } from 'svelte';
+import { render } from 'svelte/server';
+import type { DocEntry } from '#lib/docs/types.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
+import { anatomyHref } from '#lib/ontology/atlas-address.ts';
+import {
+	ASSURANCE_SOURCE,
+	assuranceDoctrine,
+	FORMAL_VERIFICATION_SOURCE,
+} from '#lib/server/docs/assurance-doctrine.ts';
+import { getManifest } from '#lib/server/docs/loader.ts';
+import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
+import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
+import { docsUrlFor, PATTERN_BY_ID, REGISTRY } from '#lib/server/patterns/index.ts';
+import { maturityOf } from '#patterns/schema.ts';
+import Distinctions from './_perspectives/Distinctions.svelte';
+import Evidence from './_perspectives/Evidence.svelte';
+import Formal from './_perspectives/Formal.svelte';
+import Invariant from './_perspectives/Invariant.svelte';
+import Risk from './_perspectives/Risk.svelte';
+import type { AssuranceView } from './_perspectives/view.ts';
+import { assuranceCopy } from './page-copy.ts';
+import { ASSURANCE_PERSPECTIVES, type AssurancePerspectiveId } from './perspectives.ts';
+
+const DRAWN: Record<AssurancePerspectiveId, Component<{ view: AssuranceView }>> = {
+	distinctions: Distinctions,
+	evidence: Evidence,
+	invariant: Invariant,
+	risk: Risk,
+	formal: Formal,
+};
+
+const ASSURANCE_RECORDS = [
+	'software-assurance',
+	'risk-proportionate-assurance',
+	'formal-verification',
+	'testing-infrastructure',
+] as const;
+
+const FURTHER = [
+	ASSURANCE_SOURCE,
+	FORMAL_VERIFICATION_SOURCE,
+	'docs/blueprint/testing/strategy.md',
+	'docs/foundation/cost-efficient-design.md',
+];
+
+export const load = ({ locals }) => {
+	const locale = locals.locale;
+	const copy = assuranceCopy(locale);
+	const served = new Map<string, string>([
+		...Object.values(getManifest()).flatMap((entries: DocEntry[]) =>
+			entries.map((entry): [string, string] => [entry.sourcePath, entry.title]),
+		),
+		...ROOT_DOCS.map((doc): [string, string] => [doc.sourcePath, doc.title]),
+	]);
+	const docHref = (path: string) => {
+		const url = docsUrlFor(path, served.has(path));
+		return url ? localizeHref(url, { locale }) : null;
+	};
+
+	const view: AssuranceView = {
+		locale,
+		copy,
+		doctrine: assuranceDoctrine(),
+		records: ASSURANCE_RECORDS.map((id) => {
+			const record = PATTERN_BY_ID.get(id);
+			if (!record) throw new Error(`/assurance presents ${id}, which the registry no longer holds`);
+			return {
+				id,
+				title: record.title,
+				kind: record.kind,
+				maturity: maturityOf(REGISTRY, id),
+				href: localizeHref(anatomyHref(id), { locale }),
+			};
+		}),
+		hrefs: { doctrine: docHref(ASSURANCE_SOURCE), formal: docHref(FORMAL_VERIFICATION_SOURCE) },
+	};
+
+	return {
+		title: copy.title,
+		copy: {
+			title: copy.title,
+			description: copy.description,
+			credoLabel: copy.credoLabel,
+			tabsAria: copy.tabsAria,
+			tabsNote: copy.tabsNote,
+			furtherHeading: copy.furtherHeading,
+		},
+		credo: view.doctrine.credo,
+		perspectives: ASSURANCE_PERSPECTIVES.map((perspective) => {
+			const title = perspective.title({}, { locale });
+			return {
+				id: perspective.id,
+				title,
+				question: perspective.question({}, { locale }),
+				icon: perspective.icon,
+				html: narrateHtml(render(DRAWN[perspective.id], { props: { view } }).body, {
+					lang: locale,
+					template: false,
+					whole: { targets: [perspective.id], mode: 'section', label: title },
+				}).html,
+			};
+		}),
+		narrationTemplate: narrationTemplateHtml(locale),
+		further: FURTHER.flatMap((path) => {
+			const href = docHref(path);
+			return href ? [{ title: served.get(path) ?? path, href }] : [];
+		}),
+	};
+};

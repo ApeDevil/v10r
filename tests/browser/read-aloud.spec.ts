@@ -971,3 +971,40 @@ test.describe('Pause, resume and reading speed', () => {
 			await context.close();
 		});
 });
+
+test.describe('Composed pages: /assurance', () => {
+	test('each perspective reads whole and its sections are offered by the policy; switching stops it', async ({
+		page,
+	}) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto('/assurance');
+		const distinctions = page.locator('[data-read-aloud="distinctions"]');
+		await expect(distinctions).toBeVisible();
+		await expect(distinctions).toHaveAccessibleName('Read aloud: Distinctions');
+		await expect(page.locator('#distinctions [data-read-aloud="limits-heading"]')).toBeVisible();
+		await expect(page.locator('[data-read-aloud="factors-heading"]')).toHaveCount(0);
+		await distinctions.click();
+		await expect(distinctions).toHaveAttribute('data-read-aloud-state', 'reading');
+		await page.locator('nav a[href="#risk"]').click();
+		await expect(distinctions).toHaveAttribute('data-read-aloud-state', 'idle');
+		expect((await recordOf(page)).speaking).toBe(false);
+		await expect(page.locator('[data-read-aloud="risk"]')).toBeVisible();
+	});
+
+	test('a section reading is its own text, without the formula, in each block\u2019s language', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/ru/assurance#invariant');
+		const section = page.locator('[data-read-aloud="invariant-heading"]');
+		await expect(section).toBeVisible();
+		await section.click();
+		await expect(section).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		const spoken = (await recordOf(page)).spoken;
+		const text = spoken.map((u) => u.text).join(' ');
+		expect(text).toContain('Take the locale prefix of a path.');
+		expect(text).not.toContain('read(write(p, l))');
+		expect(text).not.toContain('Every page path the build emits');
+		const langs = new Set(spoken.map((u) => u.lang));
+		expect(langs.has('en')).toBe(true);
+		expect(langs.has('ru')).toBe(true);
+	});
+});

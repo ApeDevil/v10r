@@ -107,6 +107,8 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'name-check': 'Name Check',
 	'source-of-truth-gate': 'One Owner',
 	'evidence-status-dimensions': 'Evidence',
+	'software-assurance': 'Assurance',
+	'formal-verification': 'Formal Proof',
 	'derivation-key': 'Derive Key',
 	'reproducible-artifact-build': 'Repro Build',
 	'provenance-record': 'Provenance',
