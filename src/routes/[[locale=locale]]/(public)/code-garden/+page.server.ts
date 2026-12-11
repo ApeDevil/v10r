@@ -36,7 +36,12 @@ const DRAWN: Record<GardenPerspectiveId, Component<{ view: GardenView }>> = {
 };
 
 /** The documents a reader goes on to, each the owner of its subject. */
-const FURTHER = [SELF_EXPRESSIVE_SOURCE, 'docs/codebase-organization.md', 'docs/foundation/cost-efficient-design.md'];
+const FURTHER = [
+	SELF_EXPRESSIVE_SOURCE,
+	'docs/foundation/comment-free-codebase-adoption.md',
+	'docs/codebase-organization.md',
+	'docs/foundation/cost-efficient-design.md',
+];
 
 // A file like every public page: the doctrine is read in the build from its canonical page, the
 // figures from the code that owns them, and the page reads no query, cookie or database.

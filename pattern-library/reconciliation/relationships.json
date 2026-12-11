@@ -2257,6 +2257,33 @@
 				"type": "references"
 			},
 			"why": "The cheaper evidence to exhaust first, and the tests that keep checking the code against the model and the property against its use. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "comment-free-codebase",
+			"to": "source-of-truth-gate",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A comment that restates a rationale a name, test or document owns is a second copy of one fact; the same one-owner rule decides it. Comment-Free Codebase (#132, 2026-12-11): record authored from the WP-01 doctrine and WP-02 pruning evidence."
+		},
+		{
+			"from": "comment-free-codebase",
+			"to": "docs-nav-hubs",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where decisions go instead: documents reached through hubs, so the why has an owner an agent can find. Comment-Free Codebase (#132, 2026-12-11): record authored from the WP-01 doctrine and WP-02 pruning evidence."
+		},
+		{
+			"from": "comment-free-codebase",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Claims about the pass stay scoped: counts and the behaviour check are evidence, comprehension or token savings are unassessed until measured. Comment-Free Codebase (#132, 2026-12-11): record authored from the WP-01 doctrine and WP-02 pruning evidence."
 		}
 	]
 }

@@ -1,10 +1,10 @@
 ---
 name: v10r-foundations
-description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 59 patterns, 23 with full emulation cards."
+description: "v10r reference patterns for Foundations in SvelteKit + TypeScript apps (Architecture & Request Pipeline; App Shell & Navigation; UI Components & Design System; Forms & Validation; Internationalization (i18n); Docs & Agent Experience). Use when designing, building or reviewing: domain modules, request interception, rest endpoints, error classification, reactive state, deployment configuration, test isolation, pattern registry, hosted mcp, mcp protocol versioning, mcp authorization, agentic architecture, wasm compute offload — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 60 patterns, 24 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "76f18d499678b1cc"
+  registry-digest: "4198b1bc6d767c15"
   generated: "true"
 ---
 
@@ -153,3 +153,6 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Agent Skills generated from the pattern registry](references/agent-skills.md)** (**demonstrated**) — The canonical pattern registry is projected into spec-valid Agent Skills (one per registry group plus an architecture-selection skill…
   - Use when knowledge with a canonical machine-readable source should reach the agent products (editors, CLIs, assistants) that load Agent…
   - Avoid when: The knowledge has no canonical source yet — write that first
+- **[Comment-Free Codebase](references/comment-free-codebase.md)** (principle, **planned**) — Source code carries no comments by default: names, structure, types, schemas, constraints, tests and owning documents carry the meaning…
+  - Read before writing or keeping a comment, before a pruning pass over an existing codebase, and when writing the rules an agent follows in…
+  - Avoid when: Generated or vendored code: its generator or upstream owns the text

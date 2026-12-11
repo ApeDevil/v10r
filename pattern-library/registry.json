@@ -5893,6 +5893,125 @@
 			"risk": "low — generated files, gated"
 		},
 		{
+			"id": "comment-free-codebase",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Comment-Free Codebase",
+			"category": "docs-ax",
+			"summary": "Source code carries no comments by default: names, structure, types, schemas, constraints, tests and owning documents carry the meaning, and a comment stays only as an essential exception (a tool directive, a required legal notice, interface metadata a consumer reads, a local external constraint nothing nearer can hold). An existing codebase is cultivated by evidence-led pruning that preserves behaviour and essential knowledge; review holds the rule, and no count is a target.",
+			"when_to_use": "Read before writing or keeping a comment, before a pruning pass over an existing codebase, and when writing the rules an agent follows in a codebase that agents or newcomers learn from the source alone.",
+			"avoid_when": [
+				"Generated or vendored code: its generator or upstream owns the text",
+				"Teaching material whose purpose is narration, such as a tutorial listing or a kata",
+				"A project with no vocabulary, schema, tests or documents to receive what comments carry: build those owners first, or deleting a comment deletes the only copy"
+			],
+			"alternatives": [
+				{
+					"approach": "A documented commenting convention (explain the why, not the what)",
+					"prefer_when": "a team has no owners for rationale besides the source and accepts comments as its record of decisions"
+				},
+				{
+					"approach": "Literate programming",
+					"prefer_when": "the program is itself an explanation read in order, such as a published algorithm or a teaching text"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"comment-free default",
+				"essential comment exceptions",
+				"knowledge placement by owner",
+				"evidence-led pruning",
+				"behaviour-preserving comment removal"
+			],
+			"keywords": [
+				"comments",
+				"comment-free",
+				"self-documenting code",
+				"clean code",
+				"code comments",
+				"narration",
+				"dead comments",
+				"pruning",
+				"weed pruning",
+				"code garden",
+				"agent rules",
+				"review"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "source-of-truth-gate",
+					"why": "A comment that restates a rationale a name, test or document owns is a second copy of one fact; the same one-owner rule decides it."
+				},
+				{
+					"id": "docs-nav-hubs",
+					"why": "Where decisions go instead: documents reached through hubs, so the why has an owner an agent can find."
+				},
+				{
+					"id": "software-assurance",
+					"why": "Claims about the pass stay scoped: counts and the behaviour check are evidence, comprehension or token savings are unassessed until measured."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/self-expressive-project.md#comment-discipline",
+					"note": "The rule: alternatives in order, what never belongs, the essential exceptions"
+				},
+				{
+					"path": "docs/foundation/comment-free-codebase-adoption.md",
+					"note": "Adoption order, protecting essential knowledge, counterexamples, the evidence from this repository and its limits"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/generative-ui/policy.ts",
+					"note": "A retained directive: biome-ignore with its reason in one clause"
+				},
+				{
+					"path": "src/lib/server/analytics/enrich.ts",
+					"note": "A retained external constraint: a vendor behaviour no test can observe"
+				}
+			],
+			"invariants": [
+				{
+					"key": "absent-by-default",
+					"text": "Source carries no comment unless it is an essential exception: a directive a tool reads, a required legal notice, interface metadata a consumer reads with no other source, or a local external constraint the code cannot express or test cheaply."
+				},
+				{
+					"key": "alternatives-first",
+					"text": "A comment is kept only after a canonical name, a smaller function or clearer structure, a type, a schema or constraint, a test or gate, and the owning document have each failed to carry its knowledge, in that order."
+				},
+				{
+					"key": "never-narrate-or-remember",
+					"text": "No comment narrates what the code does, restates a rationale owned elsewhere, records history, provenance or a to-do, or holds commented-out code."
+				},
+				{
+					"key": "knowledge-preserved",
+					"text": "Pruning loses no essential knowledge: an indispensable comment stays, trimmed of history; a rationale in doubt stays until its owner is found; a comment a gate reads changes only with that gate."
+				},
+				{
+					"key": "behaviour-preserved",
+					"text": "A pruning change is comment-only, shown by identical compiled output with comments stripped before and after each changed file."
+				},
+				{
+					"key": "no-count-target",
+					"text": "No comment count is an objective: neither a removal share nor a remaining total; comprehension or token gains are claimed only when measured."
+				}
+			],
+			"evidence": [],
+			"emulation_notes": [
+				"State the rule once, in one doctrine section with the two tables, and make the agent instructions file point to it in one line; a second copy of the tables drifts like any comment.",
+				"Give every kind of knowledge an owner before pruning: vocabulary for names, declarations for domain facts, tests for rules, hub-routed documents for decisions.",
+				"Count comments with the language's parser and exclude generated, vendored, checksum-pinned and separately authorized files before the pass, each with its reason.",
+				"Judge unit by unit, by area, and record removed, trimmed, transferred and retained; prove each changed file comment-only by comparing compiled output with comments stripped.",
+				"Hold the rule in review against the tables; add a gate only where a measurement shows it separates narration from the exceptions. Here a to-do gate would have guarded zero occurrences and a history-note match mixed provenance with protocol versions.",
+				"Report findings the pass uncovers (a comment that contradicts the code) instead of deleting them."
+			],
+			"risk": "low — a review discipline; a careless strip can delete a directive or an external constraint, which the behaviour check and the exception table guard against"
+		},
+		{
 			"id": "postgres-connection",
 			"kind": "pattern",
 			"tier": "light",

@@ -63,6 +63,7 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
 	'agent-to-agent': 'A2A',
 	'generative-ui': 'Generative UI',
 	'agent-skills': 'Agent Skills',
+	'comment-free-codebase': 'Comment-Free',
 	'product-connection-engine': 'Compose 3D',
 	'asset-production-engine': '3D engine',
 	'asset-production-pipeline': 'Produce 3D',

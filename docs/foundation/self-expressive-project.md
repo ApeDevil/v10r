@@ -208,5 +208,6 @@ lives.
 - [naming.md](../naming.md) — the vocabulary: canonical term per concept, retired terms, spoken-for metaphors
 - [codebase-organization.md](../codebase-organization.md) — where code lives and the constraints behind non-obvious placements
 - [principles.md](./principles.md) — the decision constraints that drive stack choices
+- [comment-free-codebase-adoption.md](./comment-free-codebase-adoption.md) — carrying the comment discipline to another project: order, pruning, review, what the evidence here shows
 - [cost-efficient-design.md](./cost-efficient-design.md) — cost as a quality: its claims are constraints with gates, like the facets above
 - [blueprint/data/README.md](../blueprint/data/README.md) — the schema workflow the data-model facet rests on
