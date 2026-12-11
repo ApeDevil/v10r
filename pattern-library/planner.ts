@@ -3,7 +3,7 @@
  *
  * 1. **Discovery** (`discover`) — natural language in, candidates out. It reads names, ids,
  *    provided capabilities, keywords and the rest of a record's text through the one scorer
- *    (`search.ts`, with technical synonyms from `synonyms.json`) and says WHICH kind of evidence
+ *    (`search.ts`, with technical synonyms from the Domain Lexicon, `lexicon.json`) and says WHICH kind of evidence
  *    matched: a name (id or title), a capability the record declares it provides, a keyword (a
  *    contextual term, not a promise), other text, or — when a semantic lane ran — meaning.
  * 2. **Selection** (`select`) — one candidate per request, an explicit ambiguity, or not enough
@@ -58,7 +58,7 @@ export interface Candidate {
 	complete: boolean;
 	/** The request IS its id or title: a lookup, chosen over any other candidate. */
 	exact: boolean;
-	/** Request words that matched only through a technical synonym (`synonyms.json`), as "said → matched". */
+	/** Request words that matched only through a technical synonym (the lexicon's discovery projection), as "said → matched". */
 	synonyms: string[];
 	/** Cosine similarity from a semantic lane, when one ran (0-1). */
 	similarity?: number;
