@@ -2,10 +2,10 @@
 /**
  * "Cost at scale": the decision catalogue's economic side, computed in the build (`../cost-at-scale.ts`)
  * and shown as text: this component formats nothing and runs no engine, so it costs the page markup,
- * not script. The interactive version of the same comparisons is the lab on `/ced`.
+ * not script. Drawn in the build by `+page.server.ts` and placed as HTML, so its styles are the
+ * page's, under `.cost`. The interactive version of the same comparisons is the lab on `/ced`.
  */
 import { Body, Cell, Header, HeaderCell, Row, Table } from '#lib/components/primitives/index.ts';
-import { localizeHref } from '#lib/i18n/index.ts';
 import type { CostAtScale } from '../cost-at-scale.ts';
 import PatternLinks from './PatternLinks.svelte';
 
@@ -13,6 +13,7 @@ let { cost }: { cost: CostAtScale } = $props();
 const { copy } = $derived(cost);
 </script>
 
+<h2 id="cost-title">{copy.title}</h2>
 <p class="section-lead">{copy.lead}</p>
 <p class="note">{copy.illustrative}</p>
 
@@ -75,7 +76,7 @@ const { copy } = $derived(cost);
 		<li>
 			<strong>{example.title}:</strong>
 			{#if example.heldBy}{copy.heldBy} <code>{example.heldBy}</code>{:else}{copy.noGate}{/if}
-			<PatternLinks ids={example.records} />
+			<PatternLinks ids={example.records} locale={cost.locale} />
 		</li>
 	{/each}
 </ul>
@@ -84,7 +85,7 @@ const { copy } = $derived(cost);
 <h3>{copy.decisionsTitle}</h3>
 <p class="section-lead">{copy.decisionsLead}</p>
 {#each cost.decisions as decision (decision.id)}
-	<details class="decision" id={`cost-${decision.id}`}>
+	<details class="decision" id={`cost-${decision.id}`} data-read-aloud-skip>
 		<summary>{decision.title}</summary>
 		<ul>
 			{#each decision.alternatives as alternative (alternative.id)}
@@ -97,81 +98,11 @@ const { copy } = $derived(cost);
 	</details>
 {/each}
 
-<details>
+<details data-read-aloud-skip>
 	<summary>{copy.assumptions}</summary>
 	<ul class="plain" lang="en">
 		{#each cost.prices.assumptions as assumption}<li>{assumption}</li>{/each}
 		{#each cost.prices.sources as source}<li><a href={source} rel="noopener noreferrer" target="_blank">{source}</a></li>{/each}
 	</ul>
 </details>
-<p><a class="lab-link" href={localizeHref('/ced#lab')}>{copy.labLink}</a></p>
-
-<style>
-	h3 {
-		font-size: var(--text-fluid-base);
-		font-weight: 600;
-		margin: var(--spacing-3) 0 0;
-	}
-
-	p,
-	ul {
-		margin: 0;
-	}
-
-	.section-lead,
-	.note,
-	.detail,
-	.detail-inline {
-		color: var(--color-muted);
-		max-width: 70ch;
-	}
-
-	.note,
-	.detail,
-	.detail-inline,
-	.backing {
-		font-size: var(--text-fluid-sm);
-	}
-
-	.detail {
-		display: block;
-	}
-
-	.scroll {
-		overflow-x: auto;
-	}
-
-	.scroll :global(.num) {
-		text-align: end;
-	}
-
-	.backing,
-	.decision ul,
-	.plain {
-		padding-left: var(--spacing-5);
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
-	}
-
-	.decision {
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: var(--spacing-3);
-		background: var(--surface-1);
-	}
-
-	.decision summary {
-		cursor: pointer;
-		font-weight: 600;
-	}
-
-	.decision[open] summary {
-		margin-bottom: var(--spacing-2);
-	}
-
-	a {
-		color: var(--color-primary);
-		overflow-wrap: anywhere;
-	}
-</style>
+<p><a class="lab-link" href={cost.lab}>{copy.labLink}</a></p>
