@@ -55,8 +55,8 @@ export const load = ({ locals }) => {
 		const url = docsUrlFor(path, served.has(path));
 		return url ? localizeHref(url, { locale }) : null;
 	};
-	const reportedComments = doctrine.facets.find((facet) => facet.facet === 'Comments explain why')?.enforcedBy;
-	if (!reportedComments) error(500, `${SELF_EXPRESSIVE_SOURCE} no longer has the facet "Comments explain why"`);
+	const reportedComments = doctrine.facets.find((facet) => facet.facet === 'Comment-free by default')?.enforcedBy;
+	if (!reportedComments) error(500, `${SELF_EXPRESSIVE_SOURCE} no longer has the facet "Comment-free by default"`);
 	const gates = new Set([
 		...doctrine.gates.map((gate) => gate.gate),
 		...doctrine.health.flatMap((signal) => signal.heldBy ?? []),

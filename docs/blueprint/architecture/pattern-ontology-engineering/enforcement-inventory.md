@@ -47,7 +47,7 @@ The facet-to-gate map lives in [self-expressive-project.md § Five facets](../..
 | Self-expressive code | 3 | the naming gate holds retired terms, acronyms, namespaces, duplicate declarations and bucket names; whether a new name is good stays judgment |
 | System-reflective architecture | 1 | the architecture gate's four invariants, as a ratchet |
 | Self-expressive data model | 3 | schema-filter and enum-drift gates; whether a rule that could be a `CHECK` is one is judgment (Slice 8 inventories persistence vocabularies) |
-| Comments explain why | 5 | a practice, measured once (2026-08-17); no gate can tell why from what |
+| Comment-free by default | 5 | held by review against the doctrine's Comment discipline; no gate can tell an indispensable comment from narration (assessment in the doctrine) |
 | One source of truth | 3 | gated where a gate exists (doc filter, docs sections, retention schedule, the pattern registry and its projections); elsewhere a practice |
 
 ## Pattern library and POE rulings
