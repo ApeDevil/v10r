@@ -150,7 +150,6 @@ function run(menu: MenuBarMenu, item: MenuBarItem) {
 		background-color: color-mix(in srgb, var(--color-muted) 10%, transparent);
 	}
 
-	/* Sub-trigger arrow indicator */
 	:global(.dock-leaf-sub-trigger) {
 		justify-content: space-between;
 	}

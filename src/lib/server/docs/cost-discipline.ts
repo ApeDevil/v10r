@@ -177,7 +177,6 @@ export interface MeasuredWalk {
 /** One charge period of the December 2026 incident, as billed and recorded in the cost-safety page. */
 export interface IncidentPeriod {
 	period: string;
-	/** Function invocations. */
 	invocations: number;
 	cpuHours: number;
 	transferGb: number;
@@ -202,7 +201,6 @@ export interface InventoryFinding {
  */
 export interface AdoptionCase {
 	case: string;
-	/** The public source, when there is one. */
 	href: string | null;
 	lesson: string;
 	measured: string;

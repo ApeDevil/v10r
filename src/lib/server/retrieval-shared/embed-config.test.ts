@@ -1,7 +1,7 @@
 /**
  * The embedding width is declared where each layer needs it — the `vector(N)` column (the
  * sink imports no domain), the policy leaf, the corpora showcase text (client code) — and this
- * test holds the three to one value (R-9).
+ * test holds the three to one value.
  */
 import { describe, expect, it } from 'vitest';
 import { chunk } from '#lib/server/db/schema/retrieval/chunk.ts';

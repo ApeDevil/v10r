@@ -313,7 +313,6 @@ const totalCalls = $derived(data.unavailable ? 0 : data.health.external + data.h
 			</Card>
 		{/if}
 
-		<!-- CARD 2 — tool quality. Only meaningful once something has failed. -->
 		{#if data.tools.some((t) => t.empty + t.invalidArgs + t.notFound + t.threw > 0)}
 			<Card>
 				{#snippet header()}

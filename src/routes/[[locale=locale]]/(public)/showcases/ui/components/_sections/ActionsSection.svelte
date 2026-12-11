@@ -32,7 +32,6 @@ function simulateDelete() {
 	<p class="section-description">Interactive elements that trigger actions.</p>
 
 	<div class="demos">
-		<!-- Button Variants -->
 		<DemoCard title="Button Variants" description="Six visual weights — from filled primary down to ghost. Choose based on the action's importance on the page." doc={docs?.button}>
 			<VariantGrid layout="row">
 				<Button variant="primary">Primary</Button>
@@ -44,7 +43,6 @@ function simulateDelete() {
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Button Sizes -->
 		<DemoCard title="Button Sizes" description="Three sizes for different contexts. Icon is a square variant for toolbar and icon-only actions.">
 			<VariantGrid layout="row">
 				<Button size="sm">Small</Button>
@@ -56,7 +54,6 @@ function simulateDelete() {
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Common Patterns -->
 		<DemoCard title="Common Patterns" description="Pairing guide — which variants to reach for in typical dialog footers and action bars.">
 			<div class="patterns">
 				<div class="pattern-row">
@@ -85,7 +82,6 @@ function simulateDelete() {
 			</div>
 		</DemoCard>
 
-		<!-- Loading States -->
 		<DemoCard title="Loading States" description="Click to trigger a 2-second loading simulation. Disable the button during async work — never let users double-submit." doc={docs?.spinner}>
 			<VariantGrid layout="row">
 				<Button variant="default" disabled={isSaving} onclick={simulateSave}>
@@ -107,7 +103,6 @@ function simulateDelete() {
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Disabled States -->
 		<DemoCard title="Disabled States" description="All variants apply the same 50% opacity treatment — consistent regardless of which variant is used.">
 			<VariantGrid layout="row">
 				<Button variant="primary" disabled>Primary</Button>
@@ -148,7 +143,6 @@ function simulateDelete() {
 		gap: var(--spacing-6);
 	}
 
-	/* Common Patterns card internals */
 	.patterns {
 		display: flex;
 		flex-direction: column;

@@ -1,9 +1,3 @@
-/**
- * BLOG POST-FOLDER mutations + queries — mirror of desk/mutations.ts folder ops
- * scoped to the `blog.post_folder` table. Uses the shared cycle-check CTE and
- * typed errors so error handling, audit trails, and client error mapping stay
- * consistent across all three nestable domains.
- */
 import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { createId } from '#lib/server/db/id.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -24,7 +18,6 @@ import {
 /** Hard cap on folders returned by `listPostFolders`. Matches desk. */
 export const POST_FOLDER_LIST_CAP = 500;
 
-/** Get a single post folder scoped by user. Returns null when not found. */
 export async function getPostFolder(id: string, userId: string) {
 	const [row] = await db
 		.select()
@@ -70,7 +63,6 @@ export async function createPostFolder(userId: string, name = 'New Folder', pare
 }
 
 /**
- * Rename a post folder.
  * @throws FolderNotFoundError when the row doesn't exist.
  * @throws FolderNameConflictError on sibling name collision.
  */

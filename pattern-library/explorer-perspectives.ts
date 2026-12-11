@@ -1,5 +1,5 @@
 /**
- * The five perspectives of the Pattern Explorer (POE Slice 6): taxonomy, composition, dependencies,
+ * The five perspectives of the Pattern Explorer: taxonomy, composition, dependencies,
  * evidence and adoption. Each is a projection of the same three things every agent surface reads —
  * the canonical registry, its typed relationship graph (`pattern-graph.ts`) and the generated
  * verification projection (`verificationOf`) — and adoption is the planner's own plan
@@ -25,8 +25,6 @@ export {
 	PERSPECTIVE_TEXT,
 } from './explorer-vocabulary.ts';
 
-// ─── Taxonomy ─────────────────────────────────────────────────────────────────────────────────
-
 export interface TaxonomyPerspective {
 	kind: EntityKind;
 	group: { id: string; title: string };
@@ -49,8 +47,6 @@ export function taxonomyOf(registry: Registry, record: PatternRecord): TaxonomyP
 			.map((entry) => entry.id),
 	};
 }
-
-// ─── Composition ──────────────────────────────────────────────────────────────────────────────
 
 /**
  * One relationship as a perspective shows it. Perspectives show EFFECTIVE relationships — what
@@ -130,8 +126,6 @@ export function compositionOf(graph: PatternGraph, record: PatternRecord): Compo
 	};
 }
 
-// ─── Dependencies ─────────────────────────────────────────────────────────────────────────────
-
 export interface DependencyPerspective {
 	/**
 	 * Its direct effective foundations (`builds_on`, authored or inherited, with provenance); the
@@ -191,8 +185,6 @@ export function dependenciesOf(
 		appliedBy: [...appliedBy],
 	};
 }
-
-// ─── Evidence ─────────────────────────────────────────────────────────────────────────────────
 
 /** What a check's current state means, in one vocabulary (never a quality score). */
 
@@ -332,8 +324,6 @@ export function evidenceOf(registry: Registry, graph: PatternGraph, record: Patt
 		},
 	};
 }
-
-// ─── Adoption ─────────────────────────────────────────────────────────────────────────────────
 
 export interface AdoptionPerspective {
 	/** The plan's steps; `inheritedFrom` when the step is there only because a generalization requires it. */

@@ -23,12 +23,10 @@ let {
 	class: className,
 }: Props = $props();
 
-// Clamp value between 0 and max
 const clampedValue = $derived(value !== undefined ? Math.min(Math.max(value, 0), max) : undefined);
 
 const percentage = $derived(clampedValue !== undefined ? Math.round((clampedValue / max) * 100) : undefined);
 
-// Determine if indeterminate
 const isIndeterminate = $derived(value === undefined);
 </script>
 
@@ -63,7 +61,6 @@ const isIndeterminate = $derived(value === undefined);
 </div>
 
 <style>
-	/* Wrapper */
 	.progress-wrapper {
 		display: flex;
 		align-items: center;
@@ -76,7 +73,6 @@ const isIndeterminate = $derived(value === undefined);
 		align-items: flex-start;
 	}
 
-	/* Root / Track */
 	:global([data-progress-root]) {
 		position: relative;
 		width: 100%;
@@ -86,7 +82,6 @@ const isIndeterminate = $derived(value === undefined);
 		flex: 1;
 	}
 
-	/* Size variants */
 	:global(.progress-sm[data-progress-root]) {
 		height: 0.375rem;
 	}
@@ -99,14 +94,12 @@ const isIndeterminate = $derived(value === undefined);
 		height: 1rem;
 	}
 
-	/* Indicator */
 	.progress-indicator {
 		height: 100%;
 		border-radius: var(--radius-full);
 		transition: width var(--duration-normal) ease;
 	}
 
-	/* Variant colors */
 	.progress-default {
 		background: var(--color-primary);
 	}
@@ -123,7 +116,6 @@ const isIndeterminate = $derived(value === undefined);
 		background: var(--color-error);
 	}
 
-	/* Indeterminate animation */
 	.progress-indeterminate {
 		width: 33.333% !important;
 		animation: indeterminate 1.5s ease-in-out infinite;
@@ -144,7 +136,6 @@ const isIndeterminate = $derived(value === undefined);
 		}
 	}
 
-	/* Label */
 	.progress-label {
 		color: var(--color-muted);
 		font-variant-numeric: tabular-nums;

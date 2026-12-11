@@ -3,8 +3,7 @@
  *
  * The canonical instance id of a file panel is `<panelType>-<fileId>`; the Explorer's
  * "open in new panel" appends a timestamp for a second instance. Every reader of a panel
- * id goes through `fileIdOfPanel`, so the suffix is understood in exactly one place — an
- * `editor-` panel once sliced its id by hand and read `pst_x-1725` as a document id.
+ * id goes through `fileIdOfPanel`, so the suffix is understood in exactly one place.
  * AI effects that target a file find its OPEN instance through `findFilePanel` instead of
  * assuming the canonical id, so a file already open never opens a second time.
  */

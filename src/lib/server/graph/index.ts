@@ -71,7 +71,7 @@ export async function cypher<T = Record<string, unknown>>(
 	const url = `${host}/db/${getDatabase()}/query/v2`;
 	const timeoutMs = options?.timeoutMs ?? TIMEOUT_MS;
 
-	// The client's abort ends the HTTP request, not the server transaction (R-1): the server
+	// The client's abort ends the HTTP request, not the server transaction: the server
 	// bound is what stops a statement whose answer was lost. A server that does not know the
 	// field refuses the request (400 `Neo.ClientError.Request.Invalid`): never resent without it.
 	const body: Record<string, unknown> = { statement, maxExecutionTime: serverExecutionBoundSeconds(timeoutMs) };

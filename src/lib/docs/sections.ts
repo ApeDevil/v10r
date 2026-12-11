@@ -1,8 +1,7 @@
 /**
  * The docs hub's four sections — ONE list read by the hub page (cards) and the
  * navigation registry (the Docs flyout / drawer children), so the two cannot
- * drift: for two years the flyout listed one section while the hub showed five.
- * Order = display order.
+ * drift. Order = display order.
  */
 
 import type { LabelFn } from '#lib/nav/types.ts';

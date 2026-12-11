@@ -9,7 +9,6 @@ let { data } = $props();
 
 let refreshing = $state(false);
 
-// SSE connection state
 let sseStatus = $state<'connecting' | 'connected' | 'disconnected'>('disconnected');
 let unreadCount = $state(0);
 let lastEvent = $state<{ type: string; time: string } | null>(null);
@@ -79,7 +78,6 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
-	<!-- SSE Live -->
 	<Card id="pipeline-sse">
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_notifications_pipeline_card_sse()}</h2>
@@ -111,7 +109,6 @@ const sections = $derived([
 		</DiagGrid>
 	</Card>
 
-	<!-- Recent Deliveries -->
 	<Card id="pipeline-deliveries">
 		{#snippet header()}
 			<Cluster justify="between">

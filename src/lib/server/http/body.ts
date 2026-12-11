@@ -33,7 +33,6 @@ export const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
 /** Budget for a JSON-RPC envelope. Generous for a tool call, tiny next to the floor. */
 export const MAX_MCP_BODY_BYTES = 256 * 1024;
 
-/** Budget for the anonymous analytics beacons. */
 export const MAX_BEACON_BODY_BYTES = 64 * 1024;
 
 /** Budget for AI conversation payloads — the largest legitimate bodies in the app. */
@@ -83,7 +82,6 @@ async function readBounded(request: BodySource, maxBytes: number): Promise<strin
 	return out + decoder.decode();
 }
 
-/** Read the body as text, refusing anything over `maxBytes`. */
 export async function readTextBounded(request: BodySource, maxBytes: number): Promise<BoundedText> {
 	const text = await readBounded(request, maxBytes);
 	return text === null ? { ok: false, reason: 'too_large' } : { ok: true, value: text };

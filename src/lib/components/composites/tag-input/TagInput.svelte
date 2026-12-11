@@ -107,7 +107,6 @@ function handleKeydown(e: KeyboardEvent) {
 		return;
 	}
 
-	// Any other key resets pending delete
 	if (pendingDeleteIndex != null && e.key !== 'Backspace') {
 		pendingDeleteIndex = null;
 	}

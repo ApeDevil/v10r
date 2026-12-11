@@ -29,9 +29,6 @@ function unavailableMessage(registry: ProviderRegistry): string {
 }
 
 export async function guardAiRequest(locals: App.Locals): Promise<GuardResult> {
-	// Map guardApiUser's `{ error }` into this function's own `{ response }`
-	// shape. The exported contract is unchanged, so the three callers are
-	// untouched; only the status changes 500 → 401 for anonymous callers.
 	const auth = guardApiUser(locals);
 	if ('error' in auth) return { response: auth.error };
 	const { user } = auth;

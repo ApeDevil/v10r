@@ -14,17 +14,14 @@ interface Props {
 
 let { currentPage, totalPages, onPageChange, showFirstLast = true, maxPages = 7, class: className }: Props = $props();
 
-// Generate page numbers with ellipsis
 let pages = $derived(() => {
 	const result: (number | 'ellipsis')[] = [];
 
 	if (totalPages <= maxPages) {
-		// Show all pages
 		for (let i = 1; i <= totalPages; i++) {
 			result.push(i);
 		}
 	} else {
-		// Always show first page
 		result.push(1);
 
 		const leftSiblingIndex = Math.max(currentPage - 1, 2);
@@ -34,21 +31,18 @@ let pages = $derived(() => {
 		const showRightEllipsis = rightSiblingIndex < totalPages - 1;
 
 		if (!showLeftEllipsis && showRightEllipsis) {
-			// Show pages from start
 			const leftItemCount = 3 + 2;
 			for (let i = 2; i <= leftItemCount; i++) {
 				result.push(i);
 			}
 			result.push('ellipsis');
 		} else if (showLeftEllipsis && !showRightEllipsis) {
-			// Show pages from end
 			result.push('ellipsis');
 			const rightItemCount = 3 + 2;
 			for (let i = totalPages - rightItemCount + 1; i < totalPages; i++) {
 				result.push(i);
 			}
 		} else {
-			// Show ellipsis on both sides
 			result.push('ellipsis');
 			for (let i = leftSiblingIndex; i <= rightSiblingIndex; i++) {
 				result.push(i);
@@ -56,7 +50,6 @@ let pages = $derived(() => {
 			result.push('ellipsis');
 		}
 
-		// Always show last page
 		result.push(totalPages);
 	}
 

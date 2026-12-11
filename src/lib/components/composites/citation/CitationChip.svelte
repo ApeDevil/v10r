@@ -6,8 +6,7 @@
  * link to surfaces that actually exist. Native `<a>` so middle-click / open-in-
  * new-tab / screen-reader navigation all work. EN badge mirrors the ⌘K palette's
  * locale-fallback signal (WCAG 3.1.2); icon + text surface tag give a non-color
- * provenance cue (WCAG 1.4.1). Copy (surface labels, EN tooltip) is provisional —
- * CONY to localize en/de/ru.
+ * provenance cue (WCAG 1.4.1).
  */
 import { localizeHref } from '#lib/i18n/index.ts';
 import { cn } from '#lib/utils/cn.ts';

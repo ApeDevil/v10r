@@ -70,8 +70,6 @@ function stretch(id: string, from: Vec3, to: Vec3, diameter: number, tone: Glyph
 	return within(cylinder(id, AXES[index], diameter, exact(Math.abs(to[index] - from[index])), at, tone), holder);
 }
 
-// ── Temperature as a drawing convention ───────────────────────────────────────────────────────
-
 /**
  * Refrigerant is drawn in its own tone everywhere, mixed with the heating tones as a convention
  * for how warm it is: towards the flow tone where it is hot (the high-pressure side), towards the
@@ -94,8 +92,6 @@ const tinted = <S extends GlyphSolid>(solid: S, state: RefrigerantState): S => (
 	...solid,
 	tint: REFRIGERANT_STATE[state],
 });
-
-// ── Authored sections ─────────────────────────────────────────────────────────────────────────
 
 /**
  * An element that can be shown in section has a second representation, authored, not computed:
@@ -127,8 +123,6 @@ const halfCan = (
 	[x, y]: [number, number],
 	tone: GlyphTone,
 ) => prism(id, 'y', halfDisc(towards), [diameter, height, diameter / 2], [x, y, exact((towards * diameter) / 4)], tone);
-
-// ── Heat exchangers ───────────────────────────────────────────────────────────────────────────
 
 const PLATE: Vec3 = [0.025, EXCHANGER_HALF * 2, 0.1];
 /** Odd, so that both end plates are the light ones and the exchanger never shows a dark slab. */

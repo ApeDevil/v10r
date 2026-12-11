@@ -13,7 +13,6 @@ interface Props {
 
 let { children, content, side = 'top', delayDuration = 200, class: className }: Props = $props();
 
-// Type guard to check if content is a string
 const isString = (val: string | Snippet): val is string => typeof val === 'string';
 </script>
 

@@ -49,7 +49,6 @@ const overallConversion = $derived(
 			{/snippet}
 		</ChartSection>
 
-		<!-- Step details table -->
 		<ChartSection title={m.showcase_analytics_funnels_chart_breakdown()} description={m.showcase_analytics_funnels_desc_breakdown()}>
 			{#snippet chart()}
 				<table class="funnel-table" aria-label={m.showcase_analytics_funnels_aria_table()}>

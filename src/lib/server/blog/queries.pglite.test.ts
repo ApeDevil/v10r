@@ -1,7 +1,7 @@
 /**
  * What the blog's two hottest reads move and compute, on the real schema and the real query code.
  *
- * The evidence for two Cost-Efficient Design lenses (issue #76, from the measurements of #75):
+ * The evidence for two Cost-Efficient Design lenses:
  *
  * - Data movement: the latest-revision read of `listPosts` selects the three columns the list
  *   shows, at the source, so the bodies never cross the database boundary.
@@ -94,7 +94,6 @@ afterAll(async () => {
 	await testClient?.close();
 });
 
-/** The statements sent while `work` ran. */
 async function statementsOf(work: () => Promise<unknown>) {
 	const from = sent.length;
 	await work();

@@ -20,7 +20,7 @@ const toast = getToast();
 const totalCombinations = PALETTE_REGISTRY.length * TYPOGRAPHY_REGISTRY.length * RADIUS_REGISTRY.length;
 const signedIn = $derived(Boolean(data.session));
 
-// Workshop orchestration. `workshopKey` forces a remount when switching between
+// `workshopKey` forces a remount when switching between
 // crafting a new palette and editing a saved one, so the editor re-seeds.
 let workshopOpen = $state(false);
 let editing = $state<OwnedPalette | null>(null);
@@ -60,7 +60,6 @@ const sections = $derived([
 </script>
 <NavSection {sections} />
 
-<!-- Section 1: Theme -->
 <section class="demo-section" id="shell-style-theme">
 	<h2>{m.showcase_shell_style_section_theme()}</h2>
 	<p>Dark or light — your eyes decide.</p>
@@ -83,7 +82,6 @@ const sections = $derived([
 	</div>
 </section>
 
-<!-- Section 2: Style Randomizer — the automatic path -->
 <section class="demo-section" id="shell-style-randomizer">
 	<h2>{m.showcase_shell_style_section_randomizer()}</h2>
 	<p>
@@ -121,7 +119,6 @@ const sections = $derived([
 	</div>
 </section>
 
-<!-- Section 3: Pick Your Style — the manual path -->
 <section class="demo-section" id="shell-style-picker">
 	<h2>{m.showcase_shell_style_section_picker()}</h2>
 	<p>

@@ -61,7 +61,6 @@ export interface CapabilityManifest {
 	guidance: string | null;
 	/** The tools it mounts, with the descriptions and schemas the model receives. */
 	tools: ToolManifestEntry[];
-	/** The grounding sources it draws on. */
 	sources: GroundingSourceId[];
 }
 

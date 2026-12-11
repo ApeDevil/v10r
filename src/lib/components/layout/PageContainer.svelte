@@ -20,7 +20,6 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
 
 let { width = 'default', class: className, children, ...rest }: Props = $props();
 
-// Map width types to CSS custom properties
 const widthStyles: Record<Width, string> = {
 	content: layout.contentWidth,
 	default: layout.maxWidth,

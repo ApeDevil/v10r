@@ -195,7 +195,6 @@ describe('budgetAwareSerialize', () => {
 		const big = makePanelContext({ panelId: 'big', content: 'x'.repeat(1000), tokenEstimate: 250 });
 		const { entries } = budgetAwareSerialize([big], 'big', 10);
 		expect(entries).toHaveLength(1);
-		// Should be included at some level
 		expect(entries[0].status).toBe('focused');
 	});
 

@@ -1,11 +1,3 @@
-/**
- * Read-only Neon branch status for the Mirror tab.
- *
- * Mirrors the `monitoring/neon.ts` `fetchNeonMetrics` shape: a try/catch that
- * always resolves to a `DependencyResult<T>` envelope, degrading to `unavailable`
- * when the Management API is not configured (same as `monitoring/upstash.ts`).
- */
-
 import { describeFailure } from '#lib/server/errors/index.ts';
 import {
 	computePercentage,

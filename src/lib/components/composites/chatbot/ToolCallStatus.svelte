@@ -7,7 +7,6 @@
 interface Props {
 	/** The tool's localized label (`toolLabel()` — the manifest's one human label). */
 	label: string;
-	/** Not named `state` — that collides with the `$state` rune. */
 	phase: 'pending' | 'running' | 'done' | 'error';
 	/** The tool's output; a `done` call whose output carries an `error` envelope failed too. */
 	output?: unknown;

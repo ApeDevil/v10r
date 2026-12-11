@@ -1,9 +1,3 @@
-/**
- * Canonical version / build information so a caller can identify exactly which deployed v10r
- * instance answered. Surfaced in the `initialize` result, in the endpoint's GET metadata, and
- * (for the demo state) alongside every read/write.
- */
-
 import { REGISTRY } from '#lib/server/patterns/index.ts';
 import { registryDigest } from '#patterns/registry-digest.ts';
 import { VERCEL_ENV, VERCEL_GIT_COMMIT_SHA } from '$app/env/private';

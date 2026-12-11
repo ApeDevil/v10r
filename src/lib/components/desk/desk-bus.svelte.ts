@@ -17,7 +17,6 @@ export interface DeskEvents {
 		_nonce: string;
 	};
 
-	// AI-originated desk actions
 	'ai:refresh_file': { fileId: string };
 	/** The panel showing `fileId` answers `ai:refresh_file`: what it now shows, or that it could not reload. */
 	'ai:file_refreshed': { fileId: string; version: number | null; ok: boolean };
@@ -55,7 +54,6 @@ export function createDeskBus() {
 		}
 		subs.add(handler as (payload: DeskEvents[keyof DeskEvents]) => void);
 
-		// Replay last value if requested and available
 		if (options?.replayLast && lastPayload.has(channel)) {
 			handler(lastPayload.get(channel) as DeskEvents[K]);
 		}

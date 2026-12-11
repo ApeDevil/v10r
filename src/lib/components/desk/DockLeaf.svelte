@@ -69,7 +69,6 @@ const leafMenus = $derived<MenuBarMenu[]>(
 	}),
 );
 
-// Per-panel-type color override (inline CSS vars on the leaf element)
 const leafStyle = $derived.by(() => {
 	const panelType = dock.panels[leaf.activeTab]?.type ?? '';
 	const resolved = deskSettings.resolvePanel(panelType);

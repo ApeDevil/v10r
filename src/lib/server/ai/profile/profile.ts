@@ -252,9 +252,8 @@ interface LaneSettled {
 
 /**
  * Stamp a lane's own settle time. The lanes join at one `Promise.allSettled` barrier;
- * measuring after the barrier charges the slowest lane's wait to every lane, which is how
- * a 10 s cold turn read as "everything was slow". The returned promise settles exactly
- * like the input (a rejection is re-thrown), so consumers chain on it.
+ * measuring after the barrier charges the slowest lane's wait to every lane. The returned
+ * promise settles exactly like the input (a rejection is re-thrown), so consumers chain on it.
  */
 export function settle<T>(p: Promise<T>): { promise: Promise<T>; at: LaneSettled } {
 	const at: LaneSettled = { ms: 0, failed: false };
@@ -366,7 +365,6 @@ export async function composeTurn(
 
 	recorder?.awareness(profile.awareness(turn));
 
-	// 1. Activations — every capability's own rule.
 	const record = (id: CapabilityId, verdict: { active: boolean; reason?: string }) => {
 		const activation: Activation = verdict.reason === undefined ? { id, active: verdict.active } : { id, ...verdict };
 		state.activations.set(id, activation);
@@ -375,7 +373,7 @@ export async function composeTurn(
 	for (const capability of profile.capabilities) record(capability.id, capability.activates(turn));
 	const isActive = (id: CapabilityId) => state.activations.get(id)?.active === true;
 
-	// 2. Grounding lanes, in parallel. Each source is recorded the moment its lane settles,
+	// Grounding lanes, in parallel. Each source is recorded the moment its lane settles,
 	// with the lane's own clock; the barrier only orders the assembly. A source whose
 	// capability did not activate is recorded as skipped, with the rule's reason.
 	const recordSource = (source: GroundingSource) => {
@@ -424,7 +422,7 @@ export async function composeTurn(
 		});
 	await Promise.all(lanes);
 
-	// 3. The prompt, block by block. Identity first; then each active capability's guidance;
+	// The prompt, block by block. Identity first; then each active capability's guidance;
 	// the stable grounding; the awareness blocks; the dynamic grounding; the guides — each
 	// group in profile order, so the cache-stable prefix is the same across turns.
 	const drafts: { draft: BlockDraft; capability?: CapabilityId; index: number }[] = [];
@@ -481,7 +479,7 @@ export async function composeTurn(
 	}
 	const systemPrompt = blocks.map((b) => b.text).join('\n\n');
 
-	// 4. The tools — mounted by the capabilities that are active on a turn that has tools,
+	// The tools — mounted by the capabilities that are active on a turn that has tools,
 	// compaction-wrapped once (`compaction` sits last, so it sees what mounted before it), then
 	// bounded: a result carrying user content reaches the model wrapped in <untrusted-content>.
 	if (turn.hasTools) {

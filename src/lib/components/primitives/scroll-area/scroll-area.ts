@@ -1,11 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-/** Root container class for scroll area */
 export const SCROLL_AREA_CLASS = 'relative overflow-hidden';
 
-/**
- * Scrollbar track variants
- */
 export const scrollbarVariants = cva(
 	'flex touch-none select-none transition-colors duration-[var(--duration-fast)] ease-[var(--ease-default)]',
 	{
@@ -23,7 +19,6 @@ export const scrollbarVariants = cva(
 	},
 );
 
-/** Scrollbar thumb class */
 export const SCROLL_THUMB_CLASS =
 	'relative flex-1 rounded-full bg-border transition-colors duration-[var(--duration-fast)] hover:bg-muted';
 

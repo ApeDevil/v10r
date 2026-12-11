@@ -9,8 +9,7 @@
  *
  * What IS simulated is the dependency. `simulatedOrigin` sleeps for `ORIGIN_MS`
  * instead of querying Postgres, for three reasons: a public page must not be able to
- * put load on the database (Neon's free tier is 100 CU-h for the whole project, and a
- * showcase has taken it down before), a fixed cost makes the two arms comparable, and
+ * put load on the database (Neon's free tier is 100 CU-h for the whole project), a fixed cost makes the two arms comparable, and
  * a real query's variance would drown the effect being demonstrated. The mechanisms
  * under test — coalescing, the cache tiers, concurrency, deferral — are the genuine
  * article; only the thing they are wrapped around is a stand-in, and the page says so.
@@ -451,7 +450,6 @@ async function measureDeadline(timing: RequestTiming): Promise<VelocityMeasureme
 	};
 }
 
-/** Every measurement returns the same two-armed shape; the type is the contract. */
 const MEASUREMENTS: Record<VelocityMeasurementId, (timing: RequestTiming) => Promise<VelocityMeasurement>> = {
 	waterfall: measureWaterfall,
 	cache: measureCache,

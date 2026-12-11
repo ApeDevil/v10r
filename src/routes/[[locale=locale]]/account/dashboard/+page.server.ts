@@ -11,7 +11,6 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, localizeHref('/auth/login'));
 
-	// Fetch linked accounts for display + passkey count for the enrollment nudge
 	const [accounts, passkeyCount] = await Promise.all([
 		db
 			.select({

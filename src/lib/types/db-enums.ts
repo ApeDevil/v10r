@@ -2,10 +2,7 @@
  * Client-side mirror of the closed value sets the DATABASE owns.
  *
  * `#lib/server/db/schema/index.ts` is server-only by path, so a component can never import a
- * `pgEnum` directly and some mirror is unavoidable. What is avoidable is having ten of
- * them: before this file, `'draft' | 'published' | 'archived'` was retyped inline in ten
- * places and `'light' | 'dark' | 'system'` in seven, each free to drift from the column
- * that actually constrains the value.
+ * `pgEnum` directly and some mirror is unavoidable.
  *
  * One declaration per set, and `db-enums.drift.test.ts` asserts each equals its `pgEnum`,
  * order included. The database stays the source of truth; this is its shadow, and the
@@ -114,7 +111,7 @@ export const DESK_FILE_TYPES = ['spreadsheet', 'markdown', 'record'] as const;
 export type DeskFileType = (typeof DESK_FILE_TYPES)[number];
 
 /**
- * `retrieval.chunk_level`. `sentence` stays in the database type (D-45: removing it would
+ * `retrieval.chunk_level`. `sentence` stays in the database type (removing it would
  * rewrite the chunk table) but no chunker writes it; `ChunkLevel` is the produced set.
  */
 export const CHUNK_LEVELS = ['sentence', 'paragraph', 'section'] as const;

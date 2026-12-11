@@ -31,7 +31,6 @@ let { href, icon, label, children = [], forceExpanded = false, useFlyout = true,
 
 let isDropdownOpen = $state(false);
 
-// Check if current page matches this nav item or any of its children (including nested routes)
 const isActive = $derived.by(() => {
 	const path = deLocalizeHref(page.url.pathname);
 	if (path === href) return true;
@@ -51,7 +50,6 @@ function closeDropdown() {
 	isDropdownOpen = false;
 }
 
-// Close dropdown when navigating to a new route
 $effect(() => {
 	page.url.pathname; // tracked: re-runs on every route change
 	untrack(() => {
@@ -85,7 +83,6 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 
 <div class={cn('relative', className)}>
 	{#if hasFlyoutChildren}
-		<!-- Flyout mode: hover opens portal flyout -->
 		<NavFlyout items={children} {label} {forceExpanded}>
 			<div class="flex items-center gap-0 relative">
 				{@render navLink()}
@@ -126,7 +123,6 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 </div>
 
 <style>
-	/* Custom fadeIn animation */
 	@keyframes fadeIn {
 		to {
 			opacity: 1;
@@ -144,7 +140,6 @@ const hasDropdownChildren = $derived(children.length > 0 && !useFlyout);
 		}
 	}
 
-	/* Chevron button on active parent */
 	:global(.icon-button.nav-active-chevron) {
 		color: var(--color-on-primary);
 	}

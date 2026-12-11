@@ -45,9 +45,7 @@ export const BOT_RANGE_FEEDS: readonly BotRangeFeed[] = [
 			'https://openai.com/searchbot.json',
 		],
 	},
-	// One document covers ClaudeBot, Claude-User and Claude-SearchBot. Anthropic
-	// previously stated it did not publish ranges at all; this endpoint replaced
-	// that position, so treat a future shape change as plausible.
+	// One document covers ClaudeBot, Claude-User and Claude-SearchBot.
 	{ source: 'anthropic', urls: ['https://claude.com/crawling/bots.json'] },
 	{ source: 'google', urls: ['https://developers.google.com/static/search/apis/ipranges/googlebot.json'] },
 	{ source: 'bing', urls: ['https://www.bing.com/toolbox/bingbot.json'] },

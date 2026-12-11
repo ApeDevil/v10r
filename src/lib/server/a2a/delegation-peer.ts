@@ -30,7 +30,7 @@ export interface A2aDelegationPeer {
 	privateDestinations?: readonly PrivateDestination[];
 	/** The operator's word on undoing a delegation; `unknown` unless stated. */
 	reversibility?: ExternalReversibility;
-	/** Who may delegate to this peer; `admin` unless the operator says `user` (A-4, as MCP peers). */
+	/** Who may delegate to this peer; `admin` unless the operator says `user` (as MCP peers). */
 	audience?: ExternalPeerAudience;
 }
 

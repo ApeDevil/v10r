@@ -72,7 +72,6 @@ async function read(statement: string, extra: Record<string, unknown> = {}, clie
 
 const print = (section: string, value: unknown) => console.log(JSON.stringify({ section, ...(value as object) }));
 
-// 1. server
 const components = await read('CALL dbms.components() YIELD name, versions, edition RETURN name, versions, edition');
 if (components.observation.status === 0) {
 	console.error('[neo4j-release-check] the graph server could not be reached');
@@ -84,7 +83,6 @@ if (/Security|Unauthorized|Forbidden/.test(components.observation.code ?? '')) {
 }
 print('server', { observation: components.observation, components: components.rows });
 
-// 2. row 42
 const bound = { maxExecutionTime: EXECUTION_BOUND_PROBE.boundSeconds };
 const recognition = await read(EXECUTION_BOUND_PROBE.recognition, bound);
 const termination =
@@ -98,7 +96,7 @@ const termination =
 const verdict = judgeExecutionBound(recognition.observation, termination?.observation ?? null);
 print('row42', { verdict, recognition: recognition.observation, termination: termination?.observation ?? null });
 
-// 3. transactions (aggregates only; this request itself is one of them)
+// Aggregates only; this request itself is one of them.
 const settleSeconds = GRAPH_WRITE_SETTLE_MS / 1000;
 const transactions = await read(
 	`SHOW TRANSACTIONS YIELD username, status, elapsedTime
@@ -117,7 +115,6 @@ print('transactions', {
 	note: 'own includes this request; a refusal is not_visible, never "none running"',
 });
 
-// 4. constraints
 const constraints = await read('SHOW CONSTRAINTS YIELD name, type, labelsOrTypes RETURN name, type, labelsOrTypes');
 const EXISTENCE = ['technology_category_exists', 'layer_order_exists', 'showcase_path_exists'];
 const present = new Set(constraints.rows.map((r) => String(r.name)));

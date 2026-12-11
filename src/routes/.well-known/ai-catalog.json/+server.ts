@@ -1,8 +1,6 @@
 /**
- * `/.well-known/ai-catalog.json` — the domain-level AI Catalog (Agent-Card project draft) linking
- * the experiences MCP's Server Card. Static JSON from constants and the request origin.
+ * The domain-level AI Catalog (Agent-Card project draft) linking the experiences MCP's Server Card.
  */
-
 import { experiencesSurfaceOn } from '#lib/server/experiences/index.ts';
 import { aiCatalog } from '#lib/server/mcp/experiences/server-card.ts';
 import { EXPERIENCES_SURFACE } from '$app/env/private';

@@ -88,7 +88,6 @@ const computedAriaLabel = $derived(ariaLabel ?? `Gauge: ${value} out of ${max}${
 	aria-label={computedAriaLabel}
 	class={cn('gauge', className)}
 >
-	<!-- Background arc -->
 	<path
 		d={bgArc}
 		fill="none"
@@ -97,7 +96,6 @@ const computedAriaLabel = $derived(ariaLabel ?? `Gauge: ${value} out of ${max}${
 		stroke-linecap="round"
 	/>
 
-	<!-- Segment arcs (background indicators) -->
 	{#each segmentArcs as seg}
 		<path
 			d={seg.path}
@@ -109,7 +107,6 @@ const computedAriaLabel = $derived(ariaLabel ?? `Gauge: ${value} out of ${max}${
 		/>
 	{/each}
 
-	<!-- Value arc -->
 	{#if valueArc}
 		<path
 			d={valueArc}
@@ -120,12 +117,10 @@ const computedAriaLabel = $derived(ariaLabel ?? `Gauge: ${value} out of ${max}${
 		/>
 	{/if}
 
-	<!-- Center value text -->
 	<text x={cx} y={label ? cy - 4 : cy} class="gauge-value">
 		{value}
 	</text>
 
-	<!-- Label text -->
 	{#if label}
 		<text x={cx} y={cy + 16} class="gauge-label">
 			{label}

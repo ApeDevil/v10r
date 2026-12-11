@@ -31,7 +31,6 @@ let uploadResult = $state<{
 } | null>(null);
 let dragOver = $state(false);
 
-// Hold presigned URL info during upload flow
 let pendingUploadUrl = '';
 let pendingUploadKey = '';
 
@@ -72,7 +71,7 @@ function resetUpload() {
 	pendingUploadKey = '';
 }
 
-// Step 2: Upload file directly to R2 via XHR (for progress tracking)
+// XHR, not fetch: only XHR reports upload progress.
 function uploadToR2(url: string, file: File): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
@@ -98,7 +97,6 @@ function uploadToR2(url: string, file: File): Promise<void> {
 	});
 }
 
-// Handle the form action result for requestUploadUrl
 const actionResult = $derived(page.form);
 
 $effect(() => {
@@ -122,7 +120,6 @@ async function startDirectUpload() {
 	try {
 		await uploadToR2(pendingUploadUrl, selectedFile);
 
-		// Step 3: Confirm upload via form action
 		uploadState = 'confirming';
 		const confirmForm = document.getElementById('confirm-form') as HTMLFormElement;
 		const keyInput = confirmForm?.querySelector('input[name="key"]') as HTMLInputElement;
@@ -160,7 +157,6 @@ $effect(() => {
 				{/snippet}
 
 				{#if uploadState === 'idle' || uploadState === 'error'}
-					<!-- Drop zone -->
 					<label
 						class="drop-zone"
 						class:drag-over={dragOver}
@@ -272,7 +268,6 @@ $effect(() => {
 			</Card>
 		</section>
 
-		<!-- Hidden confirm form -->
 		<form
 			id="confirm-form"
 			method="POST"
@@ -530,7 +525,6 @@ fetch(url, &#123;
 		gap: var(--spacing-4);
 	}
 
-	/* Diag grid (shared) */
 	.diag-grid {
 		display: flex;
 		flex-direction: column;

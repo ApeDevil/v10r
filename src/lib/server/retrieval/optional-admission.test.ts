@@ -1,5 +1,5 @@
 /**
- * Codex review of 121c8eb (#38): an anonymous showcase's retrieval is optional work end to end.
+ * An anonymous showcase's retrieval is optional work end to end.
  * When a configured Redis cannot be reached, its query embedding is refused before any provider
  * call, and spends none of the outage allowance kept for required work. With the shared budget
  * reachable it embeds as before. Runs `retrieve`, `embed.ts` and the real `budget.ts`; Redis,

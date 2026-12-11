@@ -1,8 +1,3 @@
-/**
- * Desk settings persistence via localStorage.
- * Follows the same pattern as dock.persistence.ts.
- */
-
 import { browser } from '$app/env';
 import type { DeskPreset, DeskTheme } from './desk-settings.types';
 

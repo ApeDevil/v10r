@@ -1,5 +1,5 @@
 /**
- * Resource identity: the one function that names a public thing (D-47, R-5).
+ * Resource identity: the one function that names a public thing.
  *
  * - **Resource key** — the locale-bare identity of a public resource: `<surface>:<path><anchor>`,
  *   e.g. `doc:/docs/blueprint/ai/graph-rag`, `page:/workflows/pim-excel`,
@@ -24,7 +24,6 @@ export function resourceKey(surface: ResourceSurface, path: string, anchor?: str
 	return `${surface}:${tail(path, anchor)}`;
 }
 
-/** A pattern-registry record's resource key. */
 export const patternResourceKey = (id: string): string => resourceKey('pattern', id);
 
 /** The id of one locale's search record for a resource. */

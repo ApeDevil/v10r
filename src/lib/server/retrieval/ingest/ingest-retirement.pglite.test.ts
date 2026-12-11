@@ -33,7 +33,7 @@ vi.mock('#lib/server/retrieval/embed.ts', async () => {
 		},
 	};
 });
-/** How many sections the fake extraction fails on (R-2: a partial extraction). */
+/** How many sections the fake extraction fails on (a partial extraction). */
 const extraction = { failedSections: 0 };
 vi.mock('#lib/server/retrieval/ingest/entity-extract.ts', () => ({
 	extractEntitiesFromSections: async () => ({
@@ -225,7 +225,7 @@ describe('derivation identity (R-2, R-12)', () => {
 	});
 });
 
-/** R-1 (8D): how a failed graph write ended decides whether its settle deadline stands. */
+/** How a failed graph write ended decides whether its settle deadline stands. */
 describe('a failed graph write records what is known about it', () => {
 	const mirrorOf = async (documentId: string) =>
 		(

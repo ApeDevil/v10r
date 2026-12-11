@@ -3,7 +3,6 @@
  * per-user custom-palette cap.
  */
 
-/** Style roll rate limit: requests per window */
 export const ROLL_RATE_LIMIT_PREFIX = 'ratelimit:style:roll';
 
 export const ROLL_RATE_LIMIT_MAX = 10;

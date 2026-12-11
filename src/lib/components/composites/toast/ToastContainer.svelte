@@ -1,10 +1,4 @@
 <script lang="ts">
-/**
- * Toast notification container with auto-dismiss and transitions.
- * Position: Fixed top-right (desktop), top-center full-width (mobile)
- * Styled to match Alert variant colors (solid status backgrounds).
- */
-
 import { fly } from 'svelte/transition';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
@@ -20,10 +14,8 @@ let { class: className }: Props = $props();
 
 const toast = getToast();
 
-// Limit visible toasts to 5
 const visibleToasts = $derived(toast.items.slice(0, 5));
 
-// Toast icon classes
 const iconClasses: Record<string, string> = {
 	success: 'i-lucide-check-circle',
 	error: 'i-lucide-x-circle',
@@ -139,8 +131,6 @@ const iconClasses: Record<string, string> = {
 		height: 1rem;
 		display: block;
 	}
-
-	/* ── Variants (matches Alert token pattern) ── */
 
 	.toast-info {
 		border-color: var(--color-info);

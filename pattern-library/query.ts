@@ -81,7 +81,7 @@ const CARDS_BUDGET_CHARS = 36_000;
  * present, every step says whether the target has what it needs, its dependencies' needs included.
  */
 // The vocabulary is listed once, in target_infra's description, not as an enum on both lists:
-// the handler validates every word and names the vocabulary when one is wrong (Slice 4.1 trim).
+// the handler validates every word and names the vocabulary when one is wrong.
 const TARGET_INFRA_SCHEMA = {
 	type: 'array',
 	items: { type: 'string', maxLength: MAX_ARG_CHARS },
@@ -406,8 +406,7 @@ export function excerptRequest(
 
 /**
  * The universal fallback step: browsing with no filter returns the category map — every
- * category with its counts, from which any pattern is one filtered call away. (It used to be
- * `{query: "pattern"}`, which claimed to list the library and returned 14 of 175 records.)
+ * category with its counts, from which any pattern is one filtered call away.
  */
 export const LIST_EVERYTHING: NextAction = {
 	tool: 'search_patterns',
@@ -1109,7 +1108,7 @@ const PLAN_EXAMPLE: NextAction = {
 };
 
 /**
- * Optional discovery lanes a caller with more infrastructure can add (Slice 4.1). A semantic lane
+ * Optional discovery lanes a caller with more infrastructure can add. A semantic lane
  * contributes candidates per request; it never authorizes adoption. The offline MCP passes none.
  */
 export interface DiscoveryLanes {

@@ -61,7 +61,6 @@ const CollectBatch = v.object({
 // Generous but finite: a busy session legitimately produces several batches.
 const limiter = createLimiter('rl:analytics:collect', 60, '1 m');
 
-/** One validated row, ready for `recordEvent`. */
 interface CollectRow {
 	eventId: string;
 	path: string;
@@ -178,13 +177,10 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 
 		// A telemetry batch is JS corroboration too — redundancy for a lost confirm
 		// ping. Awaited alongside the batch insert rather than fired bare: on Vercel an
-		// un-awaited promise is killable the instant the 204 is returned, which silently
-		// undercounted confirmed visitors on this lane. Its sibling endpoint
-		// (journey/confirm) always awaited; this one now matches.
+		// un-awaited promise is killable the instant the 204 is returned.
 		//
 		// One batched INSERT instead of one per event — with poolQueryViaFetch each
-		// statement is its own HTTPS request to Neon, so a 50-event batch was 50 round
-		// trips from a single invocation.
+		// statement is its own HTTPS request to Neon.
 		writes.push(
 			confirmSession(sessionId).catch(() => {}),
 			recordEvents(
@@ -197,9 +193,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 					// Templated here, not stored verbatim. The client sends SvelteKit's raw
 					// `page.route.id` (`/[[locale=locale]]/(public)/docs/[...slug]`) while the
 					// server hook stores `templateRoute()` output (`/docs/[...slug]`) — same
-					// column, two formats, so every per-route aggregate was silently split
-					// across two keys. Measured at 738 client-verbatim rows against 1005
-					// templated ones. `templateRoute` is idempotent, so applying it here is
+					// column, one format. `templateRoute` is idempotent, so applying it here is
 					// safe whichever format arrives.
 					route: templateRoute(row.route),
 					metadata: row.metadata,

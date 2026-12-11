@@ -59,7 +59,6 @@ export interface ObservedThread {
 	answer: string;
 }
 
-/** A conversation as the picker lists it. */
 export interface ConversationOption {
 	id: string;
 	title: string | null;
@@ -138,7 +137,6 @@ export class TurnInspectorState {
 		this.fixtures = fixtures;
 	}
 
-	/** The fixture the recorded source shows. */
 	get recorded(): InspectedTurn {
 		return this.fixtures[this.fixtureIndex] ?? (this.fixtures[0] as InspectedTurn);
 	}
@@ -366,7 +364,6 @@ export class TurnInspectorState {
 		void this.inspect(conversationId, messageId, { follow: true, retries: 3 });
 	}
 
-	/** Back to the thread's newest turn. */
 	followLatest(): void {
 		this.follow = true;
 		if (this.#lastObserved) this.observeThread(this.#lastObserved);

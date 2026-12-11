@@ -1,5 +1,5 @@
 /**
- * One graph module (Slice 3): `pattern-graph.ts` is the only implementation of relationship
+ * One graph module: `pattern-graph.ts` is the only implementation of relationship
  * traversal, composition, need resolution and inheritance. Every other reader asks it.
  *
  * Enforced two ways. The retired walkers (`topoSort`, `adoptionNeeds`, `depends_on`) are gone
@@ -26,7 +26,7 @@ const DISPLAY_READERS = [
 	'src/lib/server/patterns/render.ts',
 	'src/lib/server/patterns/agent-skills.ts',
 	'src/lib/server/ai/tools/search-pattern-library.ts',
-	// A workflow page's own declared relationships (Slice 7), checked and listed, never walked.
+	// A workflow page's own declared relationships, checked and listed, never walked.
 	'src/lib/server/workflows/pattern-references.ts',
 ];
 /** Same spelling, different concept: an example relationship type in the GraphRAG extraction prompt. */

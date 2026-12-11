@@ -6,8 +6,7 @@ type FadeInOptions = {
 };
 
 /**
- * Svelte action: fade-in on scroll via IntersectionObserver.
- * Supports staggered translate entrance. Respects prefers-reduced-motion.
+ * Respects prefers-reduced-motion.
  *
  * The node arrives already painted by SSR, so it is never hidden up front: the
  * observer's first report (delivered after layout, without forcing one) decides.
@@ -41,9 +40,7 @@ export function fadeIn(node: HTMLElement, options: FadeInOptions = {}) {
 			if (entry.isIntersecting) {
 				// Apply transition only on reveal so the initial state isn't animated
 				const props = translate ? 'opacity, transform' : 'opacity';
-				const easing = translate
-					? 'cubic-bezier(0.16, 1, 0.3, 1)' // fast-settle, no bounce
-					: 'ease-out';
+				const easing = translate ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-out';
 				node.style.transition = `${props} var(--duration-slow) ${easing}`;
 				node.style.transitionDelay = `${delay}ms`;
 				node.style.opacity = '1';

@@ -2,7 +2,6 @@ import { ServerError } from '#lib/server/errors/index.ts';
 
 export type ImageMetaErrorKind = 'validation' | 'forbidden' | 'not_found' | 'unsupported' | 'too_large';
 
-/** Domain error for the Image Metadata Reader. Maps to HTTP status via toStatus(). */
 export class ImageMetaError extends ServerError {
 	constructor(
 		public readonly kind: ImageMetaErrorKind,

@@ -59,7 +59,7 @@ declare global {
 	}
 }
 
-// ── DOM helpers — text only; nothing from an answer is parsed as HTML ─────────────────────────
+// Text only; nothing from an answer is parsed as HTML.
 
 type Child = Node | string | null | false | undefined;
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -79,8 +79,6 @@ function button(label: string, attrs: Record<string, string>, onClick: () => voi
 }
 
 const contract = () => model.entry?.contract as ParameterExperience<unknown> | undefined;
-
-// ── Actions ───────────────────────────────────────────────────────────────────────────────────
 
 function act(name: string, input: Record<string, unknown> = {}): void {
 	const current = contract();
@@ -146,8 +144,6 @@ function openOnSite(): void {
 		render();
 	});
 }
-
-// ── Pictures ──────────────────────────────────────────────────────────────────────────────────
 
 function svgElement(viewBox: string, markup: string, label: string): SVGSVGElement {
 	const svg = document.createElementNS(SVG_NS, 'svg');
@@ -224,8 +220,6 @@ function picture(entry: ReferenceExperience, state: ParameterState): HTMLElement
 	}
 }
 
-// ── Fields ────────────────────────────────────────────────────────────────────────────────────
-
 function fieldControl(current: ParameterExperience<unknown>, name: string): HTMLElement {
 	const field = current.fields.find((candidate) => candidate.name === name);
 	const state = model.state as ParameterState;
@@ -295,8 +289,6 @@ function describeAsText(markdown: string): HTMLElement {
 	return box;
 }
 
-// ── Render ────────────────────────────────────────────────────────────────────────────────────
-
 function render(): void {
 	const root = document.getElementById('app');
 	if (!root) return;
@@ -354,7 +346,7 @@ function render(): void {
 	);
 }
 
-// ── Host wiring — handlers before connect, so no one-shot notification is missed ──────────────
+// Handlers before connect, so no one-shot notification is missed.
 
 function applyContext(context: McpUiHostContext | undefined): void {
 	if (!context) return;

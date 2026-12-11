@@ -44,7 +44,6 @@ let {
 		transition: background-color 150ms, color 150ms;
 	}
 
-	/* Default variant states */
 	.tag-selectable:global(.bg-muted) {
 		background-color: color-mix(in srgb, var(--color-muted) 15%, transparent);
 		color: var(--color-fg);
@@ -59,7 +58,6 @@ let {
 		color: var(--color-on-primary-container);
 	}
 
-	/* Outline variant states */
 	.tag-selectable:global(.border):global([data-state='on']) {
 		background-color: var(--color-primary);
 		color: var(--color-on-primary-container);
@@ -70,13 +68,11 @@ let {
 		background-color: color-mix(in srgb, var(--color-muted) 10%, transparent);
 	}
 
-	/* Disabled state */
 	.tag-selectable:global([disabled]) {
 		pointer-events: none;
 		opacity: 0.5;
 	}
 
-	/* Focus ring */
 	.tag-selectable:focus-visible {
 		outline: none;
 		box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary);

@@ -27,7 +27,6 @@ async function renderPreview(markdown: string) {
 	rendering = true;
 	error = '';
 
-	// Abort previous request
 	abortController?.abort();
 	abortController = new AbortController();
 
@@ -51,7 +50,6 @@ async function renderPreview(markdown: string) {
 	}
 }
 
-// Subscribe to editor content changes
 const unsubContent = bus.subscribe(
 	'editor:content',
 	(payload) => {
@@ -71,7 +69,6 @@ const unsubDocument = bus.subscribe('editor:document', (payload) => {
 	}
 });
 
-// Register menus for the global MenuBar
 const previewMenus: MenuBarMenu[] = [];
 
 $effect(() => {

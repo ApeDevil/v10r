@@ -81,7 +81,7 @@ export async function expandViaGraph(
 	 *  retrieval passes USER_TIMEOUT_MS so a slow Aura instance can't block a response. */
 	timeoutMs?: number,
 ): Promise<GraphChunkResult[]> {
-	const hops = Math.min(maxHops, 2); // Hard cap at 2
+	const hops = Math.min(maxHops, 2);
 	const hopPattern = HOP_PATTERNS[hops];
 	if (!hopPattern) throw new Error(`Invalid hops value: ${hops}. Must be 1 or 2.`);
 

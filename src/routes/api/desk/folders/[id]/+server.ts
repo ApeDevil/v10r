@@ -13,7 +13,7 @@ import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts
 import { apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import type { RequestHandler } from './$types';
 
-// Raised from 30/min — drag-drop bursts are legitimate user intent, not abuse.
+// Drag-drop bursts are legitimate user intent, not abuse.
 const limiter = createLimiter('rl:desk:folders:mutate', 60, '1 m');
 
 const UpdateFolderSchema = v.object({
@@ -72,8 +72,6 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 };
 
 /**
- * Delete a folder.
- *
  * Default (non-recursive) fails with 409 `folder_not_empty` if the folder has any children —
  * defense in depth against non-UI callers (AI tools, API clients). Pass `?recursive=true`
  * after explicit user confirmation in the UI.

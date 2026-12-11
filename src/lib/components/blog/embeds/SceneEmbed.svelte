@@ -60,7 +60,6 @@ function handleKeydown(e: KeyboardEvent) {
 	}
 }
 
-// Derive model path and config for the scene content
 const modelPath = $derived(
 	resolved.type === 'registry' ? resolved.model.path : resolved.type === 'url' ? resolved.path : null,
 );
@@ -221,7 +220,6 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 		background: var(--color-subtle);
 	}
 
-	/* Loading overlay */
 	.loading-overlay {
 		position: absolute;
 		inset: 0;
@@ -249,7 +247,6 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 		font-size: 0.75rem;
 	}
 
-	/* Click-to-activate overlay */
 	.activation-overlay {
 		position: absolute;
 		inset: 0;
@@ -282,7 +279,6 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 		height: 0.875rem;
 	}
 
-	/* Dismiss pill (active state) */
 	/* A small frosted pill over the canvas: the outline Button at overlay size. */
 	.canvas-wrapper :global(.dismiss-pill) {
 		position: absolute;
@@ -305,7 +301,6 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 		height: 0.75rem;
 	}
 
-	/* Error state */
 	.scene-error {
 		display: flex;
 		flex-direction: column;

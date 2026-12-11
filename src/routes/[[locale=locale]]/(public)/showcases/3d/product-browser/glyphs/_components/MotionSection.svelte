@@ -80,7 +80,6 @@ const shown = $derived.by(() => {
 	const viewBox = [-width / 2, -HEIGHT / 2, width, HEIGHT].map((value) => Math.round(value * SVG_UNITS)).join(' ');
 	return { parent, children, layout, viewBox, aspect: width / HEIGHT };
 });
-/** The glyphs that have something to show under the policy, in the order they stand. */
 const keys = $derived(shown.layout.items.filter((item) => movesUnder(item.pose, policy)).map((item) => item.key));
 
 const clock = new MotionClock();
@@ -113,8 +112,6 @@ const link = $derived.by(() => {
 	if (paused) asked.set('moment', String(moment[0] / 10));
 	return `?${asked}#motion-title`;
 });
-
-// ── What it costs, measured here ─────────────────────────────────────────────────────────────
 
 let webgl = $state.raw({ frames: 0, triangles: 0, drawCalls: 0, buffers: 0 });
 /** Counted apart from what is shown, so a frame does not depend on the count it updates. */

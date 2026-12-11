@@ -21,7 +21,6 @@ export const POST: RequestHandler = async ({ locals }) => {
 		return apiError(503, 'unavailable', 'Telegram not configured');
 	}
 
-	// Generate verification token (32-byte Base64URL)
 	const tokenBytes = new Uint8Array(32);
 	crypto.getRandomValues(tokenBytes);
 	const token = btoa(String.fromCharCode(...tokenBytes))
@@ -29,7 +28,6 @@ export const POST: RequestHandler = async ({ locals }) => {
 		.replace(/\//g, '_')
 		.replace(/=/g, '');
 
-	// 15 minute expiry
 	const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
 	await db.insert(telegramVerificationTokens).values({

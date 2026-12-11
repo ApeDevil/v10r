@@ -169,7 +169,6 @@ export const NODE_IDS = {
 	proposalStep: (index: number) => `proposal-step:${index}`,
 	citation: (index: number) => `citation:${index}`,
 	finalize: (stage: string) => `finalize:${stage}`,
-	// The turn graph's own nodes.
 	document: (source: string, id: string) => `document:${source}:${id}`,
 	parentChunk: (id: string) => `parent:${id}`,
 	omitted: (source: string) => `omitted:${source}`,
@@ -239,7 +238,6 @@ export function inspectedFromSnapshot(
 
 const children = (node: InspectorNode): InspectorNode[] => ('children' in node ? node.children : []);
 
-/** Find one node anywhere in the tree. */
 export function findInspectorNode(nodes: readonly InspectorNode[], id: string): InspectorNode | null {
 	for (const node of nodes) {
 		if (node.id === id) return node;
@@ -302,7 +300,6 @@ export function expandableIds(nodes: readonly InspectorNode[]): string[] {
 
 const citationKey = (source: string, itemId: string) => `${source}\0${itemId}`;
 
-/** The inspector tree of one turn. */
 export function inspectorTree(turn: InspectedTurn): InspectorNode[] {
 	const { trace, profile } = turn;
 	const nodes: InspectorNode[] = [];
@@ -597,8 +594,6 @@ export function servedBy(trace: TurnTrace): string | null {
 	return [attempt.providerId, attempt.modelId].filter(Boolean).join(' / ') || null;
 }
 
-/* ── The thread around a turn ───────────────────────────────────────────────────────────── */
-
 /** A message row of a conversation, as `GET /api/ai/conversations/[id]` lists it. */
 export interface ThreadMessage {
 	id: string;
@@ -629,8 +624,6 @@ export function turnOptions(messages: readonly ThreadMessage[], turns: readonly 
 		return { messageId: turn.messageId, question, createdAt: turn.createdAt, outcome: turn.outcome };
 	});
 }
-
-/* ── Fixture scrubbing ──────────────────────────────────────────────────────────────────── */
 
 const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 

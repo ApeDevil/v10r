@@ -26,7 +26,7 @@ export const DESK_PANELS: Record<string, PanelDefinition> = {
 
 /**
  * The two panels a writer opens and closes around the editor get a chord; the
- * rest are opened from a file or once per session (review #13). One
+ * rest are opened from a file or once per session. One
  * declaration — the bar tooltip, the View menu, the keyboard matcher, the About
  * table and the shift+/ dialog all read it from the item.
  */

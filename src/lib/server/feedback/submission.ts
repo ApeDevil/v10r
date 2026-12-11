@@ -1,6 +1,3 @@
-/**
- * The public write path (/feedback) and the submitter's own read path (/account/feedback).
- */
 import { count, desc, eq, sql } from 'drizzle-orm';
 import type { FeedbackCategory } from '#lib/feedback/category.ts';
 import type { FeedbackStatus, SubmitterStatus } from '#lib/feedback/status.ts';

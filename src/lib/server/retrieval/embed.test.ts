@@ -1,5 +1,5 @@
 /**
- * Unit tests for the embedding retry/backoff added in the retrieval foundation overhaul.
+ * Unit tests for the embedding retry/backoff.
  * A transient Gemini 429 must be retried (otherwise it silently ungrounds a chat turn);
  * a non-quota error or an unavailable Google connection must fail fast. Mocks the `ai`
  * SDK + the saved-connection loader + usage counter so nothing hits the network, the

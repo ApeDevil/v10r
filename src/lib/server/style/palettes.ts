@@ -23,8 +23,8 @@ export type CustomPaletteRow = typeof customPalettes.$inferSelect;
  * an update or delete made on another instance, visible here for at most
  * `PALETTE_CACHE_TTL_MS` (the writing instance invalidates its own entry at once).
  *
- * Least-recently-used eviction at the cap. The previous `clear()` let a burst of bogus
- * ids flush every real visitor's palette along with them.
+ * Least-recently-used eviction at the cap, so a burst of bogus ids cannot flush every real
+ * visitor's palette.
  */
 const PALETTE_CACHE_TTL_MS = 60_000;
 const PALETTE_CACHE_MAX = 1_000;

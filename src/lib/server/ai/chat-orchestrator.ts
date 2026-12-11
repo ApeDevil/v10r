@@ -1,9 +1,3 @@
-/**
- * Chat orchestration — domain module.
- * Handles conversation management, retrieval integration, streaming, and fallback rotation.
- * No SvelteKit imports — reusable from AI tools, REST, and background jobs.
- */
-
 import {
 	convertToModelMessages,
 	createUIMessageStream,
@@ -153,7 +147,7 @@ export interface ChatInput {
 	locale?: Locale;
 	/** Auth ceiling for catalog visibility (server-derived via `isAdmin()` — never a DB column). */
 	authCeiling?: ActorRole | null;
-	/** The request's id from the hook (`locals.requestId`, S-11); minted here only outside a request. */
+	/** The request's id from the hook (`locals.requestId`); minted here only outside a request. */
 	requestId?: string;
 	/**
 	 * Site-awareness (chatbot only): the page the user is asking from, ALREADY resolved
@@ -177,10 +171,6 @@ interface ChatError {
 	message: string;
 }
 
-// The system prompt is the surface's profile (`ai/profile/`); the history helpers are
-// `ai/context/history.ts`.
-
-/** Resolve or auto-create the conversation. Returns conversationId or error. */
 async function resolveConversation(
 	userId: string,
 	existingConvId: string | undefined,
@@ -237,9 +227,7 @@ function modelCallSignal(cancellation: Cancellation, deadline?: Deadline): Abort
 /**
  * Honest tool degrade — pick a tool-capable provider that can actually serve THIS turn.
  *
- * The previous check looked only at the resolved tool provider: one cooled provider silently
- * dropped every retrieval/desk tool for the turn even though another configured, tool-capable
- * provider sat idle. Scan in preference order (resolved tool provider first, then the configured
+ * Scan in preference order (resolved tool provider first, then the configured
  * fallbacks) and take the first that is configured, tool-capable, not cooled, and instantiable.
  *
  * Returns null ONLY when every tool-capable provider is cooled — the one case where the turn
@@ -306,12 +294,8 @@ function toolErrorMessage(error: unknown): string {
 }
 
 /**
- * Resolve conversation, optionally retrieve context, stream the response, persist
- * messages. Returns a streaming Response or error JSON.
- *
  * The whole request runs inside a compaction context so tool results above the
- * budget are replaced with refs the model pulls back via `resolve_ref` — the
- * AI SDK #9631 workaround.
+ * budget are replaced with refs the model pulls back via `resolve_ref`.
  */
 export async function orchestrateChat(input: ChatInput): Promise<Response> {
 	return runWithCompaction(DEFAULT_BUDGET, () => orchestrateChatInner(input));
@@ -341,9 +325,8 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	// call of the turn; what had streamed by then is persisted, not the answer nobody will read.
 	const cancellation = startCancellation(input.signal);
 
-	// Window conversation history to prevent context overflow in multi-turn chats. An approved
-	// plan's outcome reaches the model the same way as everything else: the approve door
-	// persists a deterministic receipt message the client carries in this history.
+	// An approved plan's outcome reaches the model the same way as everything else: the approve
+	// door persists a deterministic receipt message the client carries in this history.
 	const windowed = windowMessages(rawMessages);
 	// Client action results are the one tool result the server did not produce: read them
 	// through the contract before anything else sees the history (`client-action-results.ts`).
@@ -373,7 +356,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	// The turn's fallback pool is every configured connection; each consumer drops the one it is
 	// already running on. It is NOT `getFallbacksForUser` (which excludes the *chat* provider —
 	// the registry's first connection): on a tool-routed turn the chat provider is exactly the
-	// one left to rotate to, and excluding it left Google + Groq with no fallback at all.
+	// one left to rotate to.
 	const configuredProviders = registry.entries.filter((p) => p.configured);
 
 	if (!resolvedChatModel) {
@@ -384,7 +367,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	const lastRawMsg = windowedMessages[windowedMessages.length - 1];
 	const userMsgText = lastRawMsg?.role === 'user' ? getMessageText(lastRawMsg) : '';
 
-	// The surface is the route's (A-8): the door that received the request decides which
+	// The surface is the route's: the door that received the request decides which
 	// profile composes the turn and which surface a new conversation is stamped with — never the
 	// shape of the last message. The chatbot answers a fresh user message only; anything else
 	// at its door is refused rather than run under another surface's identity.
@@ -416,8 +399,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	let currentProviderId = hasTools ? (availableToolProvider?.provider.id ?? null) : (activeInfo?.id ?? null);
 	let currentModelId = hasTools ? (availableToolProvider?.provider.modelId ?? null) : (activeInfo?.model ?? null);
 
-	// Resolve conversation (pass raw messages for title extraction; stamp the surface on
-	// any newly-created conversation).
 	let conversationId: string | undefined;
 	{
 		const convResult = await resolveConversation(userId, existingConvId, windowedMessages, surface, storedConversation);
@@ -516,7 +497,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 			}
 		}
 
-		// chatbot path — primary answer surface: Vely, composed from the chatbot profile.
 		if (surface === 'chatbot') {
 			// Set once the assistant message is closed (or the stream ended on an error frame):
 			// no trace change may write a metadata frame after that.
@@ -571,9 +551,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					let awaitingFirstToken = true;
 
 					// Tools are SPREAD, not passed unconditionally: when every tool-capable provider is
-					// cooled (`hasTools === false`) the turn must run genuinely tool-less. Mounting
-					// tools on a cooled-out turn is what produced "I searched the catalog…" answers
-					// with zero tool calls behind them. Paired with the honest-degrade NOTE above.
+					// cooled (`hasTools === false`) the turn must run genuinely tool-less.
 					const toolOpts = hasTools
 						? {
 								tools,
@@ -757,8 +735,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						estimateTurnTokens(systemPrompt.length + promptHistoryChars, hasTools ? 2 : 1),
 					);
 
-					// Pump text into the open message, run afterText, then close — citation/persist
-					// metadata flushes BEFORE the finish frame (fixes the empty-answer / answer⟷trace desync).
 					// The same promise is handed to the platform: a client disconnect must not take the
 					// function down before the cancelled turn's tail has persisted what streamed.
 					const streamed = streamTextIntoOpenMessage(writer, attempts, afterText, {
@@ -773,7 +749,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 							);
 						},
 						onAttemptStart: (attempt) => {
-							// Re-point attribution at the provider actually running this attempt.
 							currentProviderId = attempt.providerId;
 							currentModelId = attempt.modelId;
 							stepsStarted = 0;
@@ -819,20 +794,16 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		}
 
 		// deskbot path — the surface === 'deskbot' fallthrough, which also takes any non-fresh
-		// turn. Streams through the same helper as the chatbot: one open message, provider
-		// rotation before the first content part, a classified error frame when nothing reached
-		// the client. The assistant row (`assistantMsgId`) is already persisted above. The desk
-		// profile has no retrieval lane, so the composition is ready before the stream opens.
+		// turn. The desk profile has no retrieval lane, so the composition is ready before the
+		// stream opens.
 		const deskComposition: TurnComposition = await composeTurn(profile, turn, recorder);
 		const { systemPrompt, tools: deskTools, stepBudget: maxSteps } = deskComposition;
 		const hasDeskTools = Object.keys(deskTools).length > 0;
 		let stepCounter = 0;
 
 		/**
-		 * Harness metadata accumulator — per SVEY's gotcha, `message-metadata`
-		 * events REPLACE (not merge) on the client, so every write must include
-		 * the full accumulated object. The chatbot path already does this for the
-		 * trace snapshot; here we do the same for `harness.proposal` events.
+		 * Harness metadata accumulator — `message-metadata` events REPLACE (not merge) on the
+		 * client, so every write must include the full accumulated object.
 		 */
 		const harnessMetadata: HarnessMetadata = {};
 		// See the chatbot branch: no metadata frame once the message is closed.
@@ -921,7 +892,7 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					} else if (conversationId && approval.steps.length > 0 && !harnessMetadata.proposal) {
 						const goal = approval.goal ?? approval.steps.map((s) => s.action).join('; ');
 						const prepared = external.kind === 'one' ? external.prepared : null;
-						// The external step carries the operation's own risk (A-5); card and tier read it.
+						// The external step carries the operation's own risk; card and tier read it.
 						if (prepared) {
 							for (const step of approval.steps) {
 								if (step.toolName === prepared.toolName) step.risk = prepared.risk;
@@ -980,7 +951,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 								message: 'The plan could not be saved for approval. Nothing was changed.',
 							};
 						}
-						// Always write the full accumulated object — metadata REPLACES on client.
 						flushPending = true;
 						flushNow();
 					}
@@ -1055,10 +1025,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 										// second plan. The last budgeted step runs tool-less so it ends on an answer.
 										stopWhen: [isStepCount(maxSteps), stoppedAtApproval],
 										prepareStep: admittedSteps(admission, answerOnLastStep(maxSteps)),
-										// Compaction does NOT hook `prepareStep` (AI SDK 6 dropped its message
-										// edits, #9631; see `loop/compact.ts`). It runs at tool-execute time via
-										// `wrapToolsWithCompaction` in the composition, with the whole request inside
-										// a `runWithCompaction` context so refs resolve consistently.
 									}
 								: { prepareStep: admittedSteps(admission) }),
 							onToolExecutionEnd: (event) => {
@@ -1127,7 +1093,6 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 						);
 					},
 					onAttemptStart: (attempt) => {
-						// Re-point attribution at the provider actually running this attempt.
 						currentProviderId = attempt.providerId;
 						currentModelId = attempt.modelId;
 						recorder.attemptStart({ providerId: attempt.providerId, modelId: attempt.modelId });
@@ -1160,9 +1125,9 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 		return createUIMessageStreamResponse({ stream: cancellation.body(stream), headers: responseHeaders });
 	} catch (err) {
 		// Error hygiene: a DB failure is NOT an AI failure. `classifyAiError`'s substring rules
-		// ('rate' → rate_limit, 'token' → context_length) cheerfully mislabel Postgres messages,
-		// which then cooled a perfectly healthy provider and burned a fallback turn on an outage
-		// no model can fix. Surface it honestly instead — no cooldown, no fallback.
+		// ('rate' → rate_limit, 'token' → context_length) mislabel Postgres messages, which would
+		// cool a healthy provider and burn a fallback turn on an outage no model can fix. Surface it
+		// honestly instead — no cooldown, no fallback.
 		if (err instanceof DbError) {
 			console.error(`[ai:chat] database failure before the stream ${describeFailure(err, { requestId })}`);
 			return Response.json({ error: { code: err.kind, message: safeDbMessage(err.kind) } }, { status: err.toStatus() });

@@ -60,8 +60,6 @@ const WOLF_MONOBLOC: ExplainerReference = {
 };
 const CYCLE = [IEA, BCCAMPUS];
 
-// ── The refrigerant circuit: elements and operating sequence, stated once ─────────────────────
-
 const SOURCE_FEATURES: Record<HeatSource, { element: ExplainerElement; moving: string[] }> = {
 	unspecified: {
 		element: {
@@ -377,8 +375,6 @@ const notEstablished = (paragraphs: string[]): ExplainerSection => ({
 	paragraphs,
 	basis: 'unresolved',
 });
-
-// ── Split: the same circuit in two housings ──────────────────────────────────────────────────
 
 const SPLIT_UNITS: ExplainerElement[] = [
 	{

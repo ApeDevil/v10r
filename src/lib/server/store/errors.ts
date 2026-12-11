@@ -39,7 +39,6 @@ export class StoreError extends ServerError {
 	}
 }
 
-/** Classify an S3/R2 error into a StoreErrorKind. */
 export function classifyS3Error(err: unknown): StoreError {
 	if (err instanceof StoreError) return err;
 

@@ -5,7 +5,6 @@ export { default as KnowledgeFilters } from './knowledge/KnowledgeFilters.svelte
 export { default as KnowledgeGraph } from './knowledge/KnowledgeGraph.svelte';
 export type { KnowledgeData, KnowledgeEdge, KnowledgeNode } from './knowledge/knowledge-types';
 export { default as NetworkGraph } from './network/NetworkGraph.svelte';
-// Re-export types
 export type { NetworkData, NetworkEdge, NetworkNode } from './network/types';
 export type { SankeyData, SankeyLinkData, SankeyNodeData } from './sankey';
 export { SankeyDiagram } from './sankey';

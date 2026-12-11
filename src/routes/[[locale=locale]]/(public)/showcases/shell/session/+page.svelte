@@ -167,9 +167,8 @@ function resetSession() {
 	}
 
 	/* Button paints its default variant with a scoped `:where(button, a).bg-fg` rule (two classes),
-	   which beat the `bg-warning` utility passed in: the warning button rendered as `fg` (found in
-	   the Stage 8E browser check). The filled warning pair is set here with the class doubled, one
-	   step more specific than that rule. (The success button keeps its previous rendering.) */
+	   which beats the `bg-warning` utility passed in. The filled warning pair is set here with the
+	   class doubled, one step more specific than that rule. */
 	:global(button.session-btn-warning.session-btn-warning) {
 		background-color: var(--color-warning);
 		color: var(--color-on-warning);

@@ -21,9 +21,7 @@ export interface WorkspaceOptions {
 	onSync?: (data: { save?: { id: string; layout: DockLayoutState }; activate: string }) => void;
 	/** Called to create a workspace on the server. Returns server-assigned ID. */
 	onCreate?: (data: { name: string; layout: DockLayoutState; sortOrder?: number }) => Promise<string | null>;
-	/** Called to update a workspace on the server. */
 	onUpdate?: (id: string, data: { name?: string; layout?: DockLayoutState; sortOrder?: number }) => Promise<void>;
-	/** Called to delete a workspace on the server. */
 	onDelete?: (id: string) => Promise<void>;
 }
 
@@ -67,14 +65,12 @@ export function createWorkspaceState(
 		const target = workspaces.find((w) => w.id === id);
 		if (!target) return;
 
-		// 1. Snapshot current layout into the departing workspace
 		const saveData = activeId ? { id: activeId, layout: captureLayout() } : undefined;
 		snapshotCurrent();
 
-		// 2. Guard persistence $effect during swap
+		// Guard persistence $effect during swap
 		isSwitching = true;
 
-		// 3. Apply target workspace's layout
 		dock.setRoot(target.layout.root);
 		dock.setPanels(target.layout.panels);
 		if (target.layout.activityBarPosition) {
@@ -89,16 +85,14 @@ export function createWorkspaceState(
 		const _previousActiveId = activeId;
 		activeId = id;
 
-		// 4. Reset version counters for the new workspace
 		savedVersion = 0;
 		currentVersion = 0;
 
-		// 5. Lower guard after effects settle
+		// Lower guard after effects settle
 		queueMicrotask(() => {
 			isSwitching = false;
 		});
 
-		// 6. Fire-and-forget sync to API
 		options.onSync?.({ save: saveData, activate: id });
 	}
 
@@ -122,11 +116,9 @@ export function createWorkspaceState(
 			updatedAt: now,
 		};
 
-		// Snapshot current before switching
 		snapshotCurrent();
 		workspaces = [...workspaces, workspace];
 
-		// Switch to the new workspace
 		isSwitching = true;
 		activeId = id;
 		savedVersion = 0;
@@ -182,7 +174,6 @@ export function createWorkspaceState(
 
 		const deleted = workspaces[idx];
 
-		// If deleting the active workspace, switch to next/prev
 		if (id === activeId) {
 			const nextIdx = idx === workspaces.length - 1 ? idx - 1 : idx + 1;
 			switchTo(workspaces[nextIdx].id);
@@ -210,7 +201,6 @@ export function createWorkspaceState(
 		const [moved] = reordered.splice(idx, 1);
 		reordered.splice(newIndex, 0, moved);
 
-		// Update sortOrder to match new array positions
 		workspaces = reordered.map((w, i) => ({ ...w, sortOrder: i }));
 	}
 

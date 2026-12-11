@@ -23,8 +23,6 @@ import { DESK_MUTATION_INPUTS, toolInputSchema } from './desk-mutation-inputs';
 import { applyMarkdownEdits } from './markdown-edits';
 import { readProposedTarget } from './proposed-target';
 
-// Tool metadata (name → risk/scope) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
-
 export function createWriteTools(userId: string) {
 	return {
 		desk_update_cells: tool({

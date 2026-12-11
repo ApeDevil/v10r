@@ -1,5 +1,5 @@
 /**
- * The semantic discovery lane (Slice 4.1): a REGENERABLE vector index over the registry, never a
+ * The semantic discovery lane: a REGENERABLE vector index over the registry, never a
  * second registry. The registry stays the only canonical authority; this module only says which
  * current records MEAN something close to a request, as discovery evidence for `planner.ts`
  * (`semantic`), never as proof that a record owns a capability.

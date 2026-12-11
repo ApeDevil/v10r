@@ -6,10 +6,9 @@ import { cosineSimilarity, neighborsFrom } from './embed';
  * The nearest-neighbour lookup behind the image-kit showcase.
  *
  * `l2Norm` and `cosineSimilarity` are textbook formulas, and `neighborsFrom` exercises
- * both on every call — so the ranking test below is the stronger witness and the
- * definitional cases (|(3,4)| = 5, cos of identical vectors = 1) were dropped. What is
- * kept is the part no formula dictates: the defensive branch for mismatched or empty
- * input, which returns 0 instead of NaN or a throw.
+ * both on every call — so the ranking test below is the stronger witness. Beyond it, the
+ * part no formula dictates: the defensive branch for mismatched or empty input, which
+ * returns 0 instead of NaN or a throw.
  */
 
 describe('cosineSimilarity', () => {

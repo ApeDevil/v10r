@@ -152,9 +152,7 @@ describe('embed calls per turn', () => {
 });
 
 /**
- * LANE TIMINGS — each lane reports its own settle time, not the barrier's. Measured after
- * the barrier, a 10 s cold turn read as "every lane took 10 s" and the cost could not be
- * attributed — which is the difference between fixing one lane and rewriting four.
+ * LANE TIMINGS — each lane reports its own settle time, not the barrier's.
  */
 describe('lane timings', () => {
 	const resolveAfter = <T>(ms: number, value: T) => new Promise<T>((r) => setTimeout(() => r(value), ms));
@@ -204,7 +202,7 @@ describe('lane timings', () => {
 		const { composition, trace } = await turn(REAL_QUESTION);
 
 		// The lane degrades — the turn proceeds without its context, the failure on record.
-		// The trace records the safe diagnostic, never the provider's words (Stage 8A, row 26).
+		// The trace records the safe diagnostic, never the provider's words.
 		expect(trace.grounding.find((g) => g.id === 'project-docs')?.error).toBe('type=Error');
 		expect(composition.systemPrompt).toContain('<catalog-map>');
 	});

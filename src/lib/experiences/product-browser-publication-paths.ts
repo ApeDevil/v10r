@@ -84,6 +84,6 @@ export const PACKAGE_BROWSER_PATHS = {
 	document: `${productBrowserPath('')}/package-browser.html`,
 	/** What it is, the exact prompt, and the document to use as a chat preview as is. */
 	guide: `${productBrowserPath('')}/package-browser.md`,
-	/** The same runtime and view as one script, which the compact launch loads by URL (#59). */
+	/** The same runtime and view as one script, which the compact launch loads by URL. */
 	script: `${productBrowserPath('')}/package-browser.js`,
 } as const;

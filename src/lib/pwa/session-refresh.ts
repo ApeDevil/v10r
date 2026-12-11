@@ -51,12 +51,12 @@ async function refresh(): Promise<void> {
 	if (now - lastRefresh < MIN_REFRESH_INTERVAL_MS) return;
 	lastRefresh = now;
 	await refreshAll();
-	if (page.data.session) clearAuthPendingMarker(); // login landed — done
+	if (page.data.session) clearAuthPendingMarker();
 }
 
 function onWake(): void {
 	if (page.data.session) {
-		clearAuthPendingMarker(); // already fresh
+		clearAuthPendingMarker();
 		return;
 	}
 	if (!markerFresh()) return; // no pending login → free path for anonymous users

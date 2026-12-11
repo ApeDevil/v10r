@@ -80,7 +80,6 @@ let evaluatePreset = $state<string>('fulfilled');
 let drillTarget = $state<string>('local');
 
 $effect.pre(() => {
-	// Default the selects to a configured target once the page knows which exist.
 	const first = configuredTargets[0];
 	if (first && !configuredTargets.includes(evaluateTarget as ServiceTargetId)) evaluateTarget = first;
 	if (first && !configuredTargets.includes(drillTarget as ServiceTargetId)) drillTarget = first;
@@ -173,7 +172,6 @@ const sections = $derived([
 
 {#snippet guard()}
 	<input type="hidden" name="renderedAt" value={data.renderedAt} />
-	<!-- Honeypot — visually hidden, must remain empty. -->
 	<div class="honeypot" aria-hidden="true">
 		<label>Bookmark <input name="bookmark" type="text" tabindex="-1" autocomplete="off" /></label>
 	</div>
@@ -206,7 +204,6 @@ const sections = $derived([
 			/>
 		{/if}
 
-		<!-- Targets -->
 		<Card id="es-targets">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{copy.section_targets}</h2>
@@ -302,7 +299,6 @@ const sections = $derived([
 			</Stack>
 		</Card>
 
-		<!-- Evaluate -->
 		<Card id="es-evaluate">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{copy.section_evaluate}</h2>
@@ -339,7 +335,6 @@ const sections = $derived([
 			</Stack>
 		</Card>
 
-		<!-- Drills -->
 		<Card id="es-drills">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{copy.section_drills}</h2>
@@ -375,7 +370,6 @@ const sections = $derived([
 			</Stack>
 		</Card>
 
-		<!-- History -->
 		<Card id="es-history">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{copy.section_history}</h2>
@@ -390,7 +384,6 @@ const sections = $derived([
 			</Stack>
 		</Card>
 
-		<!-- Boundary -->
 		<Card id="es-boundary">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{copy.section_boundary}</h2>
@@ -481,7 +474,6 @@ const sections = $derived([
 		list-style: disc;
 	}
 
-	/* Honeypot — keep accessible but invisible to humans + autofill blockers */
 	.honeypot {
 		position: absolute;
 		left: -10000px;

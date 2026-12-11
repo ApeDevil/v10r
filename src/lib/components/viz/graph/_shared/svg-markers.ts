@@ -1,5 +1,3 @@
-/** SVG marker definitions for directed graph edges */
-
 export interface MarkerConfig {
 	id: string;
 	viewBox: string;

@@ -49,7 +49,6 @@ const clipId = createDecorativeId('kamon');
 		</clipPath>
 	</defs>
 
-	<!-- Clipped petal circles -->
 	<g clip-path="url(#{clipId})">
 		{#each circles as { cx, cy }}
 			<circle
@@ -63,7 +62,6 @@ const clipId = createDecorativeId('kamon');
 		{/each}
 	</g>
 
-	<!-- Outer boundary -->
 	<circle
 		cx="50"
 		cy="50"
@@ -73,7 +71,6 @@ const clipId = createDecorativeId('kamon');
 		stroke-width={strokeWidth}
 	/>
 
-	<!-- Center dot -->
 	<circle
 		cx="50"
 		cy="50"

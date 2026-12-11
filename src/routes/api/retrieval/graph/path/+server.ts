@@ -10,7 +10,7 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:retrieval:graph:path', READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW);
 
-// Owner-scoped (Wave 2.1): path endpoints must be owned by the caller at every hop.
+// Owner-scoped: path endpoints must be owned by the caller at every hop.
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

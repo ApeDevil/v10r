@@ -29,14 +29,13 @@ const db = drizzle(pool);
 const LOCALE_CONFIGS = (['en', 'de', 'ru'] as const).map((loc) => [loc, localeRegconfig(loc)] as const);
 
 async function run() {
-	// 1. Ensure column + GIN index exist (idempotent; push normally does this).
+	// Idempotent; push normally does this.
 	await db.execute(sql`ALTER TABLE blog.revision ADD COLUMN IF NOT EXISTS search_vector tsvector`);
 	await db.execute(
 		sql`CREATE INDEX IF NOT EXISTS blog_revision_search_vector_idx ON blog.revision USING gin (search_vector)`,
 	);
 	console.log('[ok] column + GIN index ensured');
 
-	// 2. Backfill per locale with the matching regconfig.
 	for (const [loc, cfg] of LOCALE_CONFIGS) {
 		const res = await db.execute(sql`
 			UPDATE blog.revision SET search_vector =
@@ -48,7 +47,6 @@ async function run() {
 		console.log(`[ok] backfilled ${loc} (${res.rowCount ?? 0} rows)`);
 	}
 
-	// 3. Anything with an unrecognized locale → 'simple' (no stemming).
 	const rest = await db.execute(sql`
 		UPDATE blog.revision SET search_vector =
 			setweight(to_tsvector('simple', title), 'A')

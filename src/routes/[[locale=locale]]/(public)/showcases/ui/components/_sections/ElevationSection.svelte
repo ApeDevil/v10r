@@ -20,7 +20,6 @@ import { Button, Cluster, Dialog, Select, Surface, Switch, ToggleGroup } from '#
 import { ContrastReadout, DemoCard, RungStack } from '../_components';
 import type { Rung } from '../_components/RungStack.svelte';
 
-// Didactic layer mapping: 5 named surfaces across E0–E4
 const LADDER: Rung[] = [
 	{ e: 0, role: 'Background', token: 'surface-0' },
 	{ e: 1, role: 'Sidebar', token: 'surface-1' },
@@ -28,7 +27,6 @@ const LADDER: Rung[] = [
 	{ e: 3, role: 'Dialog', token: 'e3-bg' },
 	{ e: 4, role: 'Tooltip', token: 'surface-3' },
 ];
-// Never-skip mini-stages
 const SKIP: Rung[] = [
 	{ e: 0, role: 'Background', token: 'surface-0' },
 	{ e: 2, role: 'Card', token: 'surface-2' },
@@ -72,7 +70,6 @@ const RUNGS = [
 	{ value: '4', label: 'E4' },
 ];
 
-// Section-level control state (Svelte 5 runes)
 let dark = $state(false);
 let paletteSel = $state('auto');
 let rungStr = $state('2'); // string for ToggleGroup's bindable contract
@@ -95,7 +92,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 	</p>
 
 	<div class="demos">
-		<!-- Card 0 — Playground controls -->
 		<DemoCard
 			title="Elevation Playground"
 			description="Every widget writes shared state consumed by the stages below."
@@ -138,7 +134,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			</div>
 		</DemoCard>
 
-		<!-- Card 1 — Elevation Ladder (hero) -->
 		<DemoCard
 			title="Elevation Ladder"
 			description="Five surfaces nested one rung apart. Turn Rim off in dark mode to watch the staircase collapse."
@@ -165,7 +160,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			</div>
 		</DemoCard>
 
-		<!-- Card 2 — Rung Inspector: light vs dark, side by side -->
 		<DemoCard
 			title="Rung Inspector · Light vs Dark"
 			description="Two token-islands render simultaneously so the glow polarity flip is visible at once — pure CSS, no media-query hydration branch."
@@ -192,7 +186,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			</div>
 		</DemoCard>
 
-		<!-- Card 3 — Never skip levels -->
 		<DemoCard
 			title="Never Skip Levels"
 			description="A coverer must sit exactly one rung above what it covers. Toggle “Prefer correct stepping” to spotlight the right pattern."
@@ -222,7 +215,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			</div>
 		</DemoCard>
 
-		<!-- Card 4 — Palette gauntlet -->
 		<DemoCard
 			title="Palette Gauntlet"
 			description="The same five-rung stack across several hues — proof the rim and glow are tonal, not chromatic."
@@ -237,7 +229,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 			</div>
 		</DemoCard>
 
-		<!-- Card 5 — Relative auto-increment via the real <Surface> engine -->
 		<DemoCard
 			title="Relative Auto-Increment · real &lt;Surface&gt;"
 			description="No numbers anywhere. Each <Surface> renders one rung above its parent (parent + 1), resolved through Svelte context — the exact production engine. Nesting can never skip a level."
@@ -271,7 +262,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 ></Dialog>
 
 <style>
-	/* ── Section shell (mirrors LayoutSection's idiom) ── */
 	.section {
 		scroll-margin-top: 5rem;
 		margin-bottom: var(--spacing-8);
@@ -300,7 +290,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		gap: var(--spacing-6);
 	}
 
-	/* ── Card 0 controls ── */
 	.controls {
 		display: flex;
 		flex-direction: column;
@@ -333,7 +322,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		width: 100%;
 	}
 
-	/* ── Card 1 ladder ── */
 	.ladder-container {
 		container-type: inline-size;
 		width: 100%;
@@ -344,7 +332,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		width: 100%;
 	}
 	@container (min-width: 560px) {
-		/* When the DemoCard is wide, sit the ladder beside its notes. */
 		.ladder-wrap {
 			grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 			align-items: start;
@@ -371,7 +358,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		color: var(--color-fg);
 	}
 
-	/* ── Card 2 inspector ── */
 	.inspector {
 		container-type: inline-size;
 		width: 100%;
@@ -467,7 +453,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		white-space: nowrap;
 	}
 
-	/* ── Card 3 never-skip ── */
 	.skip-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
@@ -514,7 +499,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		color: var(--color-fg);
 	}
 
-	/* ── Card 4 gauntlet ── */
 	.gauntlet {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
@@ -532,7 +516,6 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		color: var(--color-muted);
 	}
 
-	/* ── Card 5 relative auto-increment (real <Surface>) ── */
 	.rel-demo {
 		container-type: inline-size;
 		display: flex;
@@ -582,8 +565,7 @@ const vision = $derived(visionSel as 'none' | 'grayscale' | 'blur' | 'forced');
 		color: var(--color-fg);
 	}
 
-	/* ── Channel-isolation + forced-colors sim overrides (section-scoped globals) ──
-	   Defined once here; RungStack stamps the trigger classes on each stage root.
+	/* Defined once here; RungStack stamps the trigger classes on each stage root.
 	   Specificity (0,3,x) intentionally out-ranks app.css's [data-elevation] (0,1,x). */
 	:global(.elevation-showcase .rim-off [data-elevation]) {
 		border-color: transparent;

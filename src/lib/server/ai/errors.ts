@@ -64,7 +64,7 @@ export function classifyAiError(err: unknown): AiError {
 	}
 	// "No output generated. Check the stream for errors." is the SDK's symptom of a failure it
 	// already reported through `onError`; the cause is classified there. The text itself says
-	// nothing — and its "gene-rate-d" once matched the rate-limit rule.
+	// nothing.
 	if (NoOutputGeneratedError.isInstance(err)) return classified('unknown');
 
 	// Raw fetch/undici errors report `status`; the SDK's `statusCode` was read above.
@@ -181,7 +181,6 @@ const SAFE_AI_MESSAGES: Record<AiErrorKind, string> = {
 	unknown: 'An unexpected AI error occurred.',
 };
 
-/** Get a user-safe error message that won't leak provider details. */
 export function safeAiMessage(kind: AiErrorKind): string {
 	return SAFE_AI_MESSAGES[kind];
 }
@@ -195,7 +194,6 @@ export function aiErrorFrameText(err: unknown): string {
 	return `[${kind}] ${safeAiMessage(kind)}`;
 }
 
-/** Map AiErrorKind to HTTP status code */
 export function aiErrorToStatus(kind: AiErrorKind): number {
 	switch (kind) {
 		case 'authentication':

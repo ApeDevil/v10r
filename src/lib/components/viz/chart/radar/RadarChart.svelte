@@ -97,12 +97,10 @@ $effect(() => {
 	{#if !ready}
 		<div class="skeleton" role="status">
 			<svg viewBox="0 0 300 300" class="skeleton-svg" aria-hidden="true">
-				<!-- Pentagon outline -->
 				<polygon
 					points="150,30 270,118 225,262 75,262 30,118"
 					class="skeleton-shape"
 				/>
-				<!-- Radial axes from center to each vertex -->
 				<line x1="150" y1="150" x2="150" y2="30" class="skeleton-axis" />
 				<line x1="150" y1="150" x2="270" y2="118" class="skeleton-axis" />
 				<line x1="150" y1="150" x2="225" y2="262" class="skeleton-axis" />

@@ -194,8 +194,8 @@ async function main() {
 	}
 	const manifest: Manifest = await manifestFile.json();
 
-	// A missing key used to be skipped, which shrank the baseline instead of failing when
-	// SvelteKit moved its generated files. A measurement of nothing is not a measurement.
+	// Skipping a missing key would shrink the baseline instead of failing when SvelteKit moves
+	// its generated files. A measurement of nothing is not a measurement.
 	const missing = BASELINE_ENTRIES.filter((k) => !manifest[k]);
 	if (missing.length > 0) throw new Error(`Baseline entries missing from ${CLIENT_MANIFEST}: ${missing.join(', ')}`);
 	// The runtime the entry imports on start is loaded on every route too, statically or not.

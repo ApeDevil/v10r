@@ -1,5 +1,5 @@
 /**
- * Live checks (POE Slice 5): read-only probes of a deployment, recorded in the ledger's `live` lane.
+ * Live checks: read-only probes of a deployment, recorded in the ledger's `live` lane.
  *
  *   bun run patterns:live                       probe https://www.v10r.dev and record the results
  *   bun run patterns:live --origin http://localhost:5173 --deployment "branch dev server"

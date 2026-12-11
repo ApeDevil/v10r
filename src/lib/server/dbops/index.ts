@@ -1,6 +1,3 @@
-/**
- * dbops domain — operate (mutating) layer over Neon branches. Public surface.
- */
 export {
 	advanceOperation,
 	cancelOperation,

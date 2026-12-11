@@ -38,11 +38,8 @@ const transforms: Record<string, string> = {
 	class={cn('absolute pointer-events-none', positionClasses[position], className)}
 	style:transform={transforms[position]}
 >
-	<!-- Inner curve -->
 	<path d="M2.5 26 Q2.5 2.5 26 2.5" />
-	<!-- Outer curve -->
 	<path d="M2.5 42 Q2.5 2.5 42 2.5" opacity="0.4" />
-	<!-- Corner dot -->
 	<circle cx="2.5" cy="2.5" r="1.5" fill={color} stroke="none" />
 </svg>
 

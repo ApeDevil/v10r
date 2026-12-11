@@ -1,11 +1,3 @@
-/**
- * Custom rehype-sanitize schema for blog content.
- * Extends the default GitHub schema to allow:
- * - Embed placeholder attributes (data-embed-*)
- * - Heading IDs from rehype-slug
- * - Shiki syntax highlighting classes/styles (safe properties only)
- */
-
 import type { Element, Root as HastRoot } from 'hast';
 import type { Schema } from 'hast-util-sanitize';
 import { defaultSchema } from 'rehype-sanitize';
@@ -31,7 +23,6 @@ const SAFE_CSS_PROPERTIES = new Set([
 	'opacity',
 ]);
 
-/** Sanitize inline style to only safe CSS properties. */
 export function sanitizeStyle(style: string): string {
 	return style
 		.split(';')
@@ -45,14 +36,12 @@ export function sanitizeStyle(style: string): string {
 				.slice(colonIdx + 1)
 				.trim()
 				.toLowerCase();
-			// Block url(), expression(), and other dangerous CSS values
 			if (/\b(url|expression|javascript)\s*\(/.test(value)) return false;
 			return SAFE_CSS_PROPERTIES.has(prop);
 		})
 		.join('; ');
 }
 
-/** Rehype plugin that sanitizes style attributes to safe CSS properties only. */
 export const rehypeSanitizeStyles: Plugin<[], HastRoot> = () => {
 	return (tree: HastRoot) => {
 		visit(tree, 'element', (node: Element) => {

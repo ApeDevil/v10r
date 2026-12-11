@@ -1,6 +1,4 @@
 /**
- * WASM showcase — pre-highlighted pattern snippets.
- *
  * The snippets are curated excerpts, not file reads: the page teaches the three
  * load-bearing moves (resident memory, Rust-free build, plugin-free loader), and
  * each excerpt is trimmed to exactly that move. The full sources are one docs

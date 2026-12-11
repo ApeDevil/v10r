@@ -75,8 +75,6 @@ export interface EndpointOptions {
 	requestImpl?: EgressRequestImpl;
 }
 
-// ── the URL and address checks ────────────────────────────────────────────────────────────
-
 /** The URL, parsed, when it passes rules 1 and 2; throws `PeerEndpointError` otherwise. */
 export function parsePeerUrl(raw: string, options: EndpointOptions = {}): URL {
 	let url: URL;
@@ -120,8 +118,6 @@ export async function checkPeerEndpoint(peer: McpPeer, options: EndpointOptions 
 	await resolvePeerAddress(url, peer, options);
 	return url;
 }
-
-// ── the guarded fetch ─────────────────────────────────────────────────────────────────────
 
 export interface McpPeerFetchOptions extends EndpointOptions {
 	resolveSecret: SecretResolver;

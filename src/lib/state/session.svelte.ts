@@ -1,8 +1,3 @@
-/**
- * Session lifecycle state management
- * Tracks session expiry and warns users before timeout
- */
-
 import { getContext, setContext } from 'svelte';
 import { browser } from '$app/env';
 
@@ -22,9 +17,6 @@ type SessionState = {
 	warningDismissed: boolean;
 };
 
-/**
- * Create session state instance
- */
 export function createSessionState(initialSession: Session | null) {
 	const expiresAt = initialSession?.expiresAt ? new Date(initialSession.expiresAt) : null;
 
@@ -35,7 +27,6 @@ export function createSessionState(initialSession: Session | null) {
 		warningDismissed: false,
 	});
 
-	// Timer for updating remaining time
 	let intervalId: ReturnType<typeof setInterval> | null = null;
 
 	function startTimer() {
@@ -59,17 +50,15 @@ export function createSessionState(initialSession: Session | null) {
 
 			state.timeRemaining = Math.max(0, remaining);
 
-			// Update status based on time remaining
 			if (remaining <= 0) {
 				state.status = 'expired';
 				stopTimer();
 			} else if (remaining <= 300 && !state.warningDismissed) {
-				// 5 minutes = 300 seconds
 				state.status = 'warning';
 			} else if (state.status === 'warning' && remaining > 300) {
 				state.status = 'valid';
 			}
-		}, 1000); // Update every second
+		}, 1000);
 	}
 
 	function stopTimer() {
@@ -79,7 +68,6 @@ export function createSessionState(initialSession: Session | null) {
 		}
 	}
 
-	// Start timer if session exists
 	if (expiresAt) {
 		startTimer();
 	}
@@ -136,7 +124,6 @@ export function createSessionState(initialSession: Session | null) {
 }
 
 /**
- * Set session context in component tree.
  * Call this in root layout or AppShell.
  */
 export function setSessionContext(session: Session | null) {
@@ -145,10 +132,6 @@ export function setSessionContext(session: Session | null) {
 	return sessionState;
 }
 
-/**
- * Get session state from context.
- * Use this in child components.
- */
 export function getSession() {
 	return getContext<ReturnType<typeof createSessionState>>(SESSION_CTX);
 }

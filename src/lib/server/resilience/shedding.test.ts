@@ -50,8 +50,6 @@ describe('budget', () => {
 		expect(shedder.admit('critical', { load: 0, remainingMs: 1 }).admit).toBe(true);
 	});
 
-	// A caller that forgot to pass a deadline must not silently lose all its optional
-	// work — absent means "no budget constraint", never "no budget".
 	it('treats a missing deadline as unconstrained', () => {
 		expect(shedder.admit('background', { load: 0 })).toMatchObject({
 			admit: true,

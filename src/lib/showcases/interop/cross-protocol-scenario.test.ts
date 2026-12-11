@@ -63,7 +63,6 @@ const call = async (name: string, args: unknown) => {
 };
 
 it('carries one architecture request through every protocol under one trace id', { timeout: 30_000 }, async () => {
-	// 1 ── the request ────────────────────────────────────────────────────────────────────────
 	const model = sampleReviewModel();
 	steps.push({
 		step: 1,
@@ -75,7 +74,6 @@ it('carries one architecture request through every protocol under one trace id',
 		facts: { nodes: model.nodes.length, connections: model.connections.length },
 	});
 
-	// 2 ── generative requirements ────────────────────────────────────────────────────────────
 	const example = CATALOG_EXAMPLES.find((e) => e.id === 'step-form');
 	if (!example?.express) throw new Error('the step-form catalog example has no Express source');
 	const surfaceId = 'setup';
@@ -93,7 +91,6 @@ it('carries one architecture request through every protocol under one trace id',
 			: { refusals: compiled.refusals.map((r) => r.code) },
 	});
 
-	// 3 ── retrieval ──────────────────────────────────────────────────────────────────────────
 	const search = await call('search_patterns', { query: 'approval gate for mutating AI tools' });
 	const hitIds = [...search.text.matchAll(/^\d+\. \*\*.*?\*\* \(`([a-z0-9-]+)`/gm)]
 		.map((m) => m[1] as string)
@@ -108,7 +105,6 @@ it('carries one architecture request through every protocol under one trace id',
 		facts: { hits: hitIds.length },
 	});
 
-	// 4 ── MCP capability ─────────────────────────────────────────────────────────────────────
 	const traced = await call('trace_capability', { capability: 'rate limiting' });
 	steps.push({
 		step: 4,
@@ -120,7 +116,6 @@ it('carries one architecture request through every protocol under one trace id',
 		facts: { answered: traced.text.length > 0 },
 	});
 
-	// 5-6 ── A2A delegation and its result ───────────────────────────────────────────────────
 	const peer = await serveA2aPeer(v10rReviewAgent);
 	try {
 		const adapter = createA2aDelegationAdapter({
@@ -206,7 +201,6 @@ it('carries one architecture request through every protocol under one trace id',
 		await peer.close();
 	}
 
-	// 7 ── MCP App visualization ──────────────────────────────────────────────────────────────
 	const focus = hitIds[0] ?? 'agent-actions';
 	const explored = await call('explore_patterns', { id: focus });
 	const view = registry.views?.find((v) => v.tool === 'explore_patterns');
@@ -224,7 +218,6 @@ it('carries one architecture request through every protocol under one trace id',
 		},
 	});
 
-	// 8 ── correlated evidence ────────────────────────────────────────────────────────────────
 	steps.push({
 		step: 8,
 		name: 'correlated evidence',

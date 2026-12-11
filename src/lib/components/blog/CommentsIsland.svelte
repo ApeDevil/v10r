@@ -97,7 +97,6 @@ async function loadMore() {
 	}
 }
 
-// Refresh on mount + when refreshTick changes
 $effect(() => {
 	refreshTick;
 	refresh();
@@ -197,7 +196,6 @@ function canEdit(c: PublicComment): boolean {
 		</p>
 	{/if}
 
-	<!-- Composer -->
 	{#if isSignedIn}
 		<form onsubmit={submitComment} class="composer" aria-label="Post a comment">
 			<Textarea
@@ -235,7 +233,6 @@ function canEdit(c: PublicComment): boolean {
 		</div>
 	{/if}
 
-	<!-- List -->
 	<Stack class="gap-4 mt-4">
 		{#if loading}
 			<Spinner label="Loading comments" />

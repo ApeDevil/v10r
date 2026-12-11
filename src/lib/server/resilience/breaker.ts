@@ -112,7 +112,6 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 
 	async function open(subject: string, openForSeconds: number): Promise<void> {
 		const retryAt = Date.now() + openForSeconds * 1000;
-		// Memory first: a Redis write that fails here must not leave the breaker closed.
 		openUntil.set(localKey(subject), retryAt);
 		if (!redis) return;
 		try {
@@ -139,8 +138,6 @@ export function defineBreaker(policy: BreakerPolicy): Breaker {
 					`resilience:breaker:${policy.name}:read`,
 					() => `[resilience:breaker] ${policy.name} could not read state for ${subject} ${describeFailure(err)}`,
 				);
-				// Fall through to the local mirror rather than reporting "closed" — see the
-				// module comment on which way an unreadable breaker should fail.
 			}
 		}
 		const retryAt = localRetryAt(subject);

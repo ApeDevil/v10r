@@ -21,13 +21,7 @@ interface Props {
 	 * Time in milliseconds before scrollbars hide
 	 */
 	scrollHideDelay?: number;
-	/**
-	 * Additional CSS classes for the root container
-	 */
 	class?: string;
-	/**
-	 * Content to render inside the scroll area
-	 */
 	children?: Snippet;
 }
 

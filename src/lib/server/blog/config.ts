@@ -1,8 +1,3 @@
-/**
- * Blog policy — rate limits for authoring writes and the CPU-intensive preview render.
- */
-
-/** Blog write operations rate limit: requests per window */
 export const WRITE_RATE_LIMIT_PREFIX = 'ratelimit:blog:write';
 
 export const WRITE_RATE_LIMIT_MAX = 30;

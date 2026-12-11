@@ -10,8 +10,6 @@
  *   Response: { items: T[], has_more: boolean, cursor?: string }
  */
 
-// Offset-based pagination
-
 const DEFAULT_PAGE_SIZE = 50;
 const MAX_PAGE_SIZE = 200;
 
@@ -46,7 +44,6 @@ export function parsePagination(url: URL, defaultPageSize = DEFAULT_PAGE_SIZE): 
 	return { page, pageSize, offset: (page - 1) * pageSize };
 }
 
-/** Return a standardized paginated JSON response. */
 export function apiPaginated<T>(items: T[], total: number, params: PaginationParams) {
 	return Response.json({
 		data: {
@@ -60,8 +57,6 @@ export function apiPaginated<T>(items: T[], total: number, params: PaginationPar
 		},
 	});
 }
-
-// Cursor-based pagination
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;

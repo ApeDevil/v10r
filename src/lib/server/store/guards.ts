@@ -27,7 +27,7 @@ export function isPublicShowcaseKey(key: string): boolean {
  * Call this before `requireS3()`, never after: `requireS3()` throws when R2 is
  * unconfigured, so guarding second makes the authorization check unreachable in
  * any environment without credentials — a config value would decide whether a
- * security control runs. See `store/blog/queries.ts:15-16` for the right order.
+ * security control runs.
  */
 export function assertShowcaseKey(key: string): void {
 	if (!key.startsWith(SHOWCASE_PREFIX)) {

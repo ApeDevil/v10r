@@ -16,17 +16,12 @@
  * approval card. It is not the only path to approval: a SINGLE write/overwrite/delete tool
  * call is hard-gated too — those tools return a `requiresApproval` sentinel instead of
  * mutating, and the orchestrator turns that into an equivalent single-step proposal.
- *
- * See `policy/governor.ts` → `shouldRequirePlan` (planning-prompt gate) and
- * `requiresApproval` (per-tool hard gate) for the predicates.
  */
 import { tool } from 'ai';
 import * as v from 'valibot';
 import { issueApprovalRequest } from '../proposals/approval-issue';
 import { MAX_PLAN_STEPS, validateProposedPlan } from '../proposals/plan-validation';
 import { toolInputSchema } from './desk-mutation-inputs';
-
-// Tool metadata (name → risk/scope) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
 
 const ProposedPlan = v.object({
 	goal: v.pipe(

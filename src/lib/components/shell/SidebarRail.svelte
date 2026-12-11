@@ -30,7 +30,6 @@ const sidebar = getSidebar();
 // until a full reload. page.data updates on every invalidation/navigation.
 const user = $derived(page.data.session?.user ?? null);
 
-// Detect if device supports hover
 const hasHover = new MediaQuery('(hover: hover)');
 const isDesktop = new MediaQuery('(min-width: 1024px)');
 
@@ -42,7 +41,6 @@ function handleMouseEnter() {
 }
 
 function handleMouseLeave() {
-	// Only auto-collapse if not pinned
 	if (!sidebar.pinned) {
 		sidebar.collapse();
 	}
@@ -119,7 +117,6 @@ $effect(() => {
 		height: var(--sidebar-item-size, 2.5rem);
 	}
 
-	/* Sidebar-specific noise glow positioning */
 	.grain-glow-right {
 		left: var(--sidebar-rail-width);
 		--grain-glow-offset: calc(var(--sidebar-expanded-width) - var(--sidebar-rail-width));

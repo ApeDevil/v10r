@@ -57,7 +57,6 @@ export interface ErrorDiagnostic {
 	readonly kind?: string;
 	/** A code of a closed shape: SQLSTATE, a Node errno (`ECONNRESET`), or our upper-case constants. */
 	readonly code?: string;
-	/** An HTTP status, when the error carries one. */
 	readonly status?: number;
 	/** Types of the nested causes, outermost first (at most five). */
 	readonly causes?: readonly string[];

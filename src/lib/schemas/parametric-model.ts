@@ -128,7 +128,6 @@ const id = { id: nameSchema };
 
 /** One operation of the feature graph. `op` is the discriminator; each shape is strict. */
 export const modelOperationSchema = v.variant('op', [
-	// Primitives
 	v.strictObject({ ...id, op: v.literal('box'), size: vec3Schema, center: v.optional(v.boolean()), ...placement }),
 	v.strictObject({
 		...id,
@@ -159,7 +158,6 @@ export const modelOperationSchema = v.variant('op', [
 		sides: v.optional(segmentsSchema),
 		...placement,
 	}),
-	// Profile solids
 	v.strictObject({
 		...id,
 		op: v.literal('extrude'),
@@ -181,12 +179,10 @@ export const modelOperationSchema = v.variant('op', [
 		segments: v.optional(segmentsSchema),
 		...placement,
 	}),
-	// Solid modeling
 	v.strictObject({ ...id, op: v.literal('union'), of: operandsSchema, ...placement }),
 	v.strictObject({ ...id, op: v.literal('subtract'), from: nameSchema, remove: operandsSchema, ...placement }),
 	v.strictObject({ ...id, op: v.literal('intersect'), of: operandsSchema, ...placement }),
 	v.strictObject({ ...id, op: v.literal('hull'), of: operandsSchema, ...placement }),
-	// Transformations
 	v.strictObject({ ...id, op: v.literal('transform'), of: nameSchema, ...placement }),
 	v.strictObject({
 		...id,
@@ -198,7 +194,6 @@ export const modelOperationSchema = v.variant('op', [
 		keep: v.optional(v.boolean()),
 		...placement,
 	}),
-	// Procedural
 	v.strictObject({
 		...id,
 		op: v.literal('pattern.linear'),

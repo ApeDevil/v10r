@@ -1,5 +1,5 @@
 /**
- * The verification projection (POE Slice 5): ONE derivation of maturity and verification health for
+ * The verification projection: ONE derivation of maturity and verification health for
  * every record, generated from the registry (authored), the ledger (generated observations) and
  * today's content identities. Every consumer — pages, skills, the hosted and offline MCP, search,
  * the explorer, the bundle — reads this projection; none derives maturity on its own.
@@ -26,7 +26,7 @@ import {
 import { globalEvidenceId, type PatternEvidence, validateLedger } from './evidence-model.ts';
 import { invariantDigestOf } from './invariant-digest.ts';
 
-/** 3 (Slice 7): `evidence` carries the derivation's decisions, serialized, never reconstructed. */
+/** 3: `evidence` carries the derivation's decisions, serialized, never reconstructed. */
 export const PROJECTION_FORMAT = 3;
 
 export interface RecordVerification {

@@ -132,7 +132,6 @@ for (const slug of slugs.sort()) {
 
 	const enHash = await contentHash(enParsed.body);
 
-	// 1+2: every non-en locale present
 	for (const locale of locales) {
 		if (locale === 'en') continue;
 		if (!localeFiles.has(locale)) {
@@ -173,7 +172,6 @@ for (const slug of slugs.sort()) {
 		}
 	}
 
-	// 3: DB drift for the EN file
 	if (!dbm) continue;
 	const [latestEn] = await dbm.db
 		.select({ hash: revision.contentHash })
@@ -202,7 +200,6 @@ for (const slug of slugs.sort()) {
 	}
 }
 
-// 5: orphan DB rows (sourcePath set, file gone)
 if (dbm) {
 	for (const orphan of await findOrphanedSourcePaths(dbm.db)) {
 		issues.push({
@@ -214,7 +211,6 @@ if (dbm) {
 	}
 }
 
-// ── Report ──
 if (flags.json) {
 	for (const issue of issues) console.log(JSON.stringify(issue));
 	console.log(

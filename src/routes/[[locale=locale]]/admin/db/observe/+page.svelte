@@ -68,8 +68,6 @@ function timeAgo(iso: string): string {
 	return m.admin_db_time_hours_ago({ hours });
 }
 
-// Alert visibility: any resolved provider in warning/error state
-
 const resolvedAlert = $derived.by(() => {
 	const providers = [data.upstash, data.r2];
 	for (const p of providers) {
@@ -114,7 +112,6 @@ const resolvedAlert = $derived.by(() => {
 
 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 
-	<!-- PostgreSQL (Neon) -->
 	{#await data.neon}
 		<Card>
 			{#snippet header()}

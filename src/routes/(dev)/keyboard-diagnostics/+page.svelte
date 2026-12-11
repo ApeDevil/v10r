@@ -206,8 +206,6 @@ onMount(() => {
 	window.addEventListener('touchend', onTouch, { passive: true });
 	window.addEventListener('touchcancel', onTouch, { passive: true });
 	window.addEventListener('click', onClick);
-	// The heartbeat proves the main thread is alive even when nothing renders:
-	// `hb` in the status bar keeps counting while the page is alive.
 	const heartbeat = setInterval(measure, 500);
 
 	measure();

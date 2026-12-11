@@ -1,18 +1,11 @@
-/**
- * Random style generation and resolution.
- */
-
 import { getPalette, PALETTE_IDS } from './palette-registry';
 import { getRadius, RADIUS_IDS } from './radius-registry';
 import type { PaletteId, RadiusId, ResolvedStyle, StyleConfig, TypographyId } from './types';
 import { getTypography, TYPOGRAPHY_IDS } from './typography-registry';
 
 interface GenerateOptions {
-	/** Exclude these palette IDs from selection */
 	excludePaletteIds?: PaletteId[];
-	/** Exclude these typography IDs from selection */
 	excludeTypographyIds?: TypographyId[];
-	/** Exclude these radius IDs from selection */
 	excludeRadiusIds?: RadiusId[];
 }
 
@@ -21,7 +14,6 @@ function pickRandom<T>(items: readonly T[]): T {
 }
 
 /**
- * Generate a random style config.
  * Excludes provided IDs to avoid same-style re-rolls.
  */
 export function generateRandomStyle(opts?: GenerateOptions): StyleConfig {
@@ -52,7 +44,6 @@ export function generateRandomStyle(opts?: GenerateOptions): StyleConfig {
 }
 
 /**
- * Resolve a StyleConfig into a ResolvedStyle with display names.
  * Returns null if palette, typography, or radius ID is not found in registries.
  */
 export function resolveStyle(config: StyleConfig): ResolvedStyle | null {

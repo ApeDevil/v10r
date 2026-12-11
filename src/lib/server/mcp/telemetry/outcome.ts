@@ -109,7 +109,6 @@ export function inferOutcome(
 	if (!observation.isError) return { stage: 'tool', outcome: 'ok' };
 	if (observation.diag !== null) return { stage: 'tool', outcome: outcomeForDiag(observation.diag) };
 
-	// No diag ⇒ the transport built this result, not a handler.
 	const name = observation.toolName;
 	if (name !== null && !knownTool(name)) return { stage: 'tool', outcome: 'unknown_tool' };
 	return { stage: 'tool', outcome: 'threw' };

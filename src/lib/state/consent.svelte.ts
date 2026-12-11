@@ -1,8 +1,3 @@
-/**
- * Consent state management (SSR-safe using context pattern)
- * Follows the same pattern as theme.svelte.ts — cookie-backed, context-scoped.
- */
-
 import { getContext, setContext } from 'svelte';
 import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '#lib/analytics/consent-cookie.ts';
 import type { ConsentTier } from '#lib/types/db-enums.ts';
@@ -13,16 +8,11 @@ export type { ConsentTier };
 
 const CONSENT_CTX = Symbol('consent');
 
-/**
- * Create consent state instance.
- * Reads existing cookie on mount, exposes tier + banner visibility.
- */
 export function createConsentState() {
 	let tier = $state<ConsentTier | null>(null);
 	let resolved = $state(false);
 	let bannerOpen = $state(false);
 
-	// Read cookie on client (mirrors theme.svelte.ts pattern)
 	$effect(() => {
 		if (!browser) return;
 		const raw = getCookie(CONSENT_COOKIE);
@@ -77,7 +67,6 @@ export function createConsentState() {
 }
 
 /**
- * Set consent context in component tree.
  * Call this in root layout alongside other contexts.
  */
 export function setConsentContext() {
@@ -86,10 +75,6 @@ export function setConsentContext() {
 	return consent;
 }
 
-/**
- * Get consent state from context.
- * Use this in child components.
- */
 export function getConsent() {
 	return getContext<ReturnType<typeof createConsentState>>(CONSENT_CTX);
 }

@@ -1,6 +1,6 @@
 /**
  * The ChatGPT plugin packages (`mcp/chatgpt-plugin/<distribution>/`, generated from
- * `plugin-packages.ts`; #62): the limits OpenAI's plugin submission states (checked 2026-12-08,
+ * `plugin-packages.ts`): the limits OpenAI's plugin submission states (checked 2026-12-08,
  * developers.openai.com/plugins, deploy/submission) and agreement with the distribution each one
  * describes. A package that names a tool its server does not serve, another endpoint, the wrong
  * auth, or a class the browser does not know fails here, not in review. That the committed files

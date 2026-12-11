@@ -101,8 +101,8 @@ describe('verifyPrivateMcpBearer', () => {
 });
 
 describe('realm isolation', () => {
-	// The exact failure the shared-verifier refactor could introduce: one realm's credential
-	// opening the other, or one env var configuring both.
+	// Two realms share one verifier: one realm's credential must never open the other, nor
+	// one env var configure both.
 	it('a valid ADMIN token never authenticates the private surface', () => {
 		process.env.MCP_ADMIN_TOKEN = TOKEN;
 		process.env.MCP_PRIVATE_TOKEN = PRIVATE_TOKEN;

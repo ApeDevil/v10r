@@ -9,8 +9,6 @@
 
 import type { DocumentSource } from './types';
 
-// Docs corpus (project documentation retrieval)
-
 export {
 	PATTERN_PAGES_DOCS_PATH,
 	PROJECT_DOCS_COLLECTION_ID,

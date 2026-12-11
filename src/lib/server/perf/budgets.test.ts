@@ -77,9 +77,6 @@ describe('field metric mapping', () => {
 		expect(fieldBudgetKey('')).toBeNull();
 	});
 
-	// The lab and field TTFB budgets measure different things — a warm local
-	// preview versus real users across the internet. Collapsing them to one
-	// number is what made the audit report a failure on every deployment.
 	it('keeps lab and field TTFB budgets distinct', () => {
 		expect(budgets.ttfb_ms.kind).toBe('lab');
 		expect(budgets.field_ttfb_ms.kind).toBe('field');

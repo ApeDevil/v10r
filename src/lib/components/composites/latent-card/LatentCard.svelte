@@ -330,7 +330,6 @@ $effect(() => {
 		border-top-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
 	}
 
-	/* The engaged action under the pointer or focus gets a quiet fill. */
 	.latent-card :global(.latent-action:hover),
 	.latent-card :global(.latent-action:focus-visible) {
 		background: var(--color-subtle);

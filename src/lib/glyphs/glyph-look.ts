@@ -34,7 +34,7 @@ export interface GlyphLook {
 
 const PLAIN: RelevanceLook = { opacity: 1, wash: 0, contrast: 1 };
 
-/** Everything solid and equally shaded: the Phase 2 picture, kept as the baseline to compare against. */
+/** Everything solid and equally shaded: the baseline to compare against. */
 export const UNIFORM_LOOK: GlyphLook = {
 	relevance: { function: PLAIN, subject: PLAIN, support: PLAIN, context: PLAIN },
 	contextTones: {},

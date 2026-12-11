@@ -14,7 +14,7 @@
  * approval authorizes one exact operation, and every remote answer is untrusted content and a
  * report, not a verified fact.
  *
- * This file is the contract (Phase III, 2026-11-24): types that the MCP and A2A work implement
+ * This file is the contract: types that the MCP and A2A work implement
  * against. Persistence lives in `#lib/server/db/schema/ai/external-operation.ts`, the execution
  * in `execution.ts`, the disclosure rule in `content-screen.ts`. An adapter is registered by
  * passing it in `ExternalOperationAdapters` — the domain imports no protocol.
@@ -108,7 +108,7 @@ export interface ExternalOperationBinding {
 /**
  * Who asks for an external operation, as the request's session says NOW. Built by the door that
  * receives the request (the turn proposing it, the approval executing it) — never read from a
- * stored row, so a role lost since the proposal is lost for the execution too (A-4).
+ * stored row, so a role lost since the proposal is lost for the execution too.
  */
 export interface ExternalOperationActor {
 	userId: string;
@@ -117,7 +117,7 @@ export interface ExternalOperationActor {
 
 /**
  * One external operation request. Its identity is the proposal that carries it (and through it
- * the conversation); the request itself names only who asks and what (A-12).
+ * the conversation); the request itself names only who asks and what.
  */
 export interface ExternalOperationRequest {
 	protocol: ExternalProtocol;
@@ -130,7 +130,7 @@ export interface ExternalOperationRequest {
 }
 
 /**
- * v10r's risk for one external operation (A-5): the operator's policy, raised (never lowered) by
+ * v10r's risk for one external operation: the operator's policy, raised (never lowered) by
  * what the peer declares about itself. The approval card's step risk and the proposal's
  * `riskTier` both read it, through `stepRisk` (`ai/proposals/approval-boundary.ts`).
  */
@@ -142,7 +142,7 @@ export type ExternalPreparation =
 
 /**
  * The four outcomes, each a reported outcome of different strength (`mcp-client/approved-call.ts`).
- * `claim` is reserved for taking work (the execution claim); what a peer says is a report (A-11).
+ * `claim` is reserved for taking work (the execution claim); what a peer says is a report.
  */
 export type ExternalOutcome = 'succeeded' | 'failed' | 'unknown' | 'refused';
 export type ExternalDelivery = 'not_sent' | 'sent' | 'possibly_sent';
@@ -157,7 +157,7 @@ export interface ExternalExecutionResult {
 	/**
 	 * The ids the peer gave the remote work (A2A task and context), recorded beside the turn
 	 * for trace correlation (`ToolExecutionRecord.remoteTask`). Peer-chosen: an id to look the
-	 * remote side up by, never an identity or a proof. Added 2026-11-24 for A2A delegation.
+	 * remote side up by, never an identity or a proof.
 	 */
 	remoteTask?: ExternalRemoteTask;
 }

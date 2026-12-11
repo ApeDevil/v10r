@@ -1,5 +1,5 @@
 /**
- * Structural and semantic checks of the evidence a registry record declares (POE Slice 5).
+ * Structural and semantic checks of the evidence a registry record declares.
  *
  * Run by `parseRegistry` for every record, so a registry with an unanchored, ambiguous or
  * self-promoting declaration never loads. File existence and route checks need the filesystem and

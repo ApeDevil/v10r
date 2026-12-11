@@ -40,7 +40,6 @@ let tagsError = $state<string[]>(['invalid']);
 	<p class="section-description">Form input elements for user data entry.</p>
 
 	<div class="demos">
-		<!-- Text Input -->
 		<DemoCard title="Text Input" description="Basic text input">
 			<VariantGrid layout="grid">
 				<Input bind:value={textValue} placeholder="Enter text" />
@@ -49,7 +48,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Input States -->
 		<DemoCard title="Input States" description="Error and validation states">
 			<VariantGrid layout="grid">
 				<Input placeholder="Normal state" />
@@ -57,7 +55,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Tag Input -->
 		<DemoCard title="Tag Input" description="Multi-value text input with tag chips">
 			<VariantGrid layout="grid">
 				<TagInput bind:value={tags} placeholder="Add a tag..." max={8} />
@@ -65,7 +62,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Tag Input States -->
 		<DemoCard title="Tag Input States" description="Error, disabled, and size variants">
 			<VariantGrid layout="grid">
 				<TagInput bind:value={tagsError} error placeholder="Error state" />
@@ -74,7 +70,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Select -->
 		<DemoCard title="Select" description="Dropdown selection">
 			<VariantGrid layout="grid">
 				<Select
@@ -89,7 +84,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Checkbox -->
 		<DemoCard title="Checkbox" description="Boolean selection">
 			<VariantGrid layout="row">
 				<Checkbox bind:checked={checkbox1} label="Unchecked" />
@@ -98,7 +92,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Switch -->
 		<DemoCard title="Switch" description="Toggle between on and off states">
 			<VariantGrid layout="row">
 				<Switch bind:checked={switchChecked} label="Notifications" />
@@ -107,7 +100,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Toggle -->
 		<DemoCard title="Toggle" description="Pressable toggle button">
 			<VariantGrid layout="row">
 				<Toggle bind:pressed={toggleBold}>
@@ -122,7 +114,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Toggle Group -->
 		<DemoCard title="Toggle Group" description="Group of exclusive toggle options">
 			<ToggleGroup
 				bind:value={toggleGroupValue}
@@ -134,7 +125,6 @@ let tagsError = $state<string[]>(['invalid']);
 			/>
 		</DemoCard>
 
-		<!-- Combobox -->
 		<DemoCard title="Combobox" description="Searchable dropdown selection">
 			<VariantGrid layout="grid">
 				<Combobox
@@ -151,7 +141,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Slider -->
 		<DemoCard title="Slider" description="Numeric value selection with drag interaction">
 			<VariantGrid layout="grid">
 				<div style="width: 100%;">
@@ -161,7 +150,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Slider Sizes -->
 		<DemoCard title="Slider Sizes" description="Small, medium, and large variants">
 			<VariantGrid layout="grid">
 				<div style="width: 100%;">
@@ -179,7 +167,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Slider Range -->
 		<DemoCard title="Slider Range" description="Two thumbs for range selection">
 			<VariantGrid layout="grid">
 				<div style="width: 100%;">
@@ -189,7 +176,6 @@ let tagsError = $state<string[]>(['invalid']);
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Calendar -->
 		<DemoCard title="Calendar" description="Date selection calendar">
 			<Calendar />
 		</DemoCard>

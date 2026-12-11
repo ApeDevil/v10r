@@ -1,6 +1,6 @@
 /**
  * Declaration checks that keep a registry from loading with evidence that could look more verified
- * than it is (POE Slice 6): combined groups of machine checks only, distinct members, runners only
+ * than it is: combined groups of machine checks only, distinct members, runners only
  * on unit tests.
  */
 import { describe, expect, it } from 'vitest';

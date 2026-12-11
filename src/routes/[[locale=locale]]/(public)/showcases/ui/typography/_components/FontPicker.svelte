@@ -50,7 +50,6 @@ function swapFonts() {
 </script>
 
 <div class="font-picker">
-	<!-- Mode toggle -->
 	<div class="mode-toggle">
 		<ToggleGroup
 			items={[
@@ -61,7 +60,6 @@ function swapFonts() {
 		/>
 	</div>
 
-	<!-- Category tabs -->
 	<div class="tabs" role="tablist">
 		{#each categories as cat}
 			<button
@@ -77,7 +75,6 @@ function swapFonts() {
 	</div>
 
 	{#if mode === 'single'}
-		<!-- Single mode: one font list -->
 		<div class="font-list" role="tabpanel">
 			{#each fontsInCategory as font}
 				{@const isSelected = selected === font.family}
@@ -106,7 +103,6 @@ function swapFonts() {
 			</div>
 		{/if}
 	{:else}
-		<!-- Pairing mode: dual font lists -->
 		<div class="pairing-sections">
 			<div class="pairing-section">
 				<div class="section-header">
@@ -166,7 +162,6 @@ function swapFonts() {
 			</div>
 		</div>
 
-		<!-- Preset pairings -->
 		<div class="presets">
 			<span class="presets-label">Presets</span>
 			<div class="preset-list">
@@ -196,13 +191,11 @@ function swapFonts() {
 		overflow: hidden;
 	}
 
-	/* Mode toggle */
 	.mode-toggle {
 		display: flex;
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	/* ToggleGroup restyled as the picker's full-width header bar. */
 	.mode-toggle :global(.toggle-group) {
 		display: flex;
 		width: 100%;
@@ -232,7 +225,6 @@ function swapFonts() {
 		font-weight: 600;
 	}
 
-	/* Category tabs */
 	.tabs {
 		display: flex;
 		border-bottom: 1px solid var(--color-border);
@@ -272,7 +264,6 @@ function swapFonts() {
 		border-radius: 1px 1px 0 0;
 	}
 
-	/* Font list */
 	.font-list {
 		display: flex;
 		flex-direction: column;
@@ -326,7 +317,6 @@ function swapFonts() {
 		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 
-	/* Font meta (single mode) */
 	.font-meta {
 		padding: var(--spacing-3) var(--spacing-5);
 		border-top: 1px solid var(--color-border);
@@ -358,7 +348,6 @@ function swapFonts() {
 		color: var(--color-error);
 	}
 
-	/* Pairing sections */
 	.pairing-sections {
 		display: flex;
 		flex-direction: column;
@@ -386,7 +375,6 @@ function swapFonts() {
 		letter-spacing: 0.05em;
 	}
 
-	/* Swap button */
 	.swap-row {
 		display: flex;
 		justify-content: center;
@@ -410,7 +398,6 @@ function swapFonts() {
 		border-color: var(--color-fg);
 	}
 
-	/* Presets */
 	.presets {
 		border-top: 1px solid var(--color-border);
 		padding: var(--spacing-3) var(--spacing-5);

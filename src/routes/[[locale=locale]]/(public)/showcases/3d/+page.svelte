@@ -11,7 +11,6 @@ import { page } from '$app/state';
 
 let { data } = $props();
 
-/** The section's words, resolved in the build for this locale (`spatial-copy.ts`). */
 const copy = $derived(data.spatial);
 
 const activeModel = $derived(page.state.modelId ? MODELS_BY_ID.get(page.state.modelId) : undefined);

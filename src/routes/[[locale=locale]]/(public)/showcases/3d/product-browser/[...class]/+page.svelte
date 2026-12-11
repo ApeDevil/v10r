@@ -37,8 +37,6 @@ let { data } = $props();
 const BASE = '/showcases/3d/product-browser';
 const hrefOf = (classId: string) => localizeHref(classId === '' ? BASE : `${BASE}/${classId}`);
 
-// ── The address is the state: a view per address, glyph definitions kept as they arrive ───────
-
 /** Every definition received so far. A transition needs the view being left as well. */
 const library = new Map<string, GlyphDefinition>();
 
@@ -170,8 +168,6 @@ $effect(() => {
 	untrack(() => arrive(next));
 });
 
-// ── The stage: one layout per view and width, one pose per frame ─────────────────────────────
-
 /**
  * Unknown until the browser says. Until then, and for good without JavaScript, each glyph is
  * drawn once on its own and CSS puts it where the width at hand wants it: the document carries
@@ -293,8 +289,6 @@ const announcement = $derived(
 			: m.showcase_3d_product_browser_announce_class({ label: view.current.label }),
 );
 
-// ── Explanations: a second control beside each glyph, never a detour through the hierarchy ───
-
 /** The class whose explanation was asked for and has not arrived yet: the dialog opens at once. */
 let asked = $state<string>();
 /** Closed by the reader while the address still catches up: the dialog goes at once too. */
@@ -358,8 +352,6 @@ const qualified = $derived(
 		: undefined,
 );
 
-// ── Rendering preference: SVG always works, 3D is added when asked for and possible ──────────
-
 type RenderChoice = 'auto' | '3d' | 'svg';
 const RENDER_CHOICES: { value: RenderChoice; label: () => string }[] = [
 	{ value: 'auto', label: m.showcase_3d_product_browser_render_auto },
@@ -415,8 +407,6 @@ const wants3d = $derived(choice !== 'svg' && probe === true && !explaining);
 const drawing3d = $derived(wants3d && canvasStatus === 'drawing');
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
-// ── Turning the 3D view: an optional look around, never during a transition ──────────────────
-
 const TURN_LIMIT = 0.5;
 let turn = $state(0);
 let drag: { x: number; moved: boolean } | undefined;
@@ -456,8 +446,6 @@ $effect(() => {
 	// A transition always runs in the fixed view: the depth layers it uses must not show.
 	if (moving) turn = 0;
 });
-
-// ── Motion: on unless the reader or their system says otherwise ──────────────────────────────
 
 const MOTION_KEY = 'product-browser-motion';
 /** The reader's own choice, once made; until then their system's reduced-motion setting decides. */
@@ -520,8 +508,6 @@ function attend(event: PointerEvent | FocusEvent, classId: string) {
 		return;
 	motion.attend(classId);
 }
-
-// ── Keyboard and focus ───────────────────────────────────────────────────────────────────────
 
 let stageElement = $state<HTMLElement>();
 $effect(() => (stageElement ? motion.watch(stageElement) : undefined));
@@ -831,7 +817,6 @@ afterNavigate(async (navigation) => {
 		gap: var(--spacing-5);
 	}
 
-	/* No card, no border: the glyphs are the interface. */
 	.stage {
 		width: 100%;
 		max-width: 68rem;
@@ -933,7 +918,6 @@ afterNavigate(async (navigation) => {
 		transition: opacity var(--duration-fast) var(--ease-default);
 	}
 
-	/* A class: its name under its glyph. */
 	.classes a,
 	.classes .current {
 		align-items: flex-end;
@@ -948,7 +932,6 @@ afterNavigate(async (navigation) => {
 		color: var(--color-heading);
 	}
 
-	/* An ancestor: its name beside its small glyph. */
 	.trail a {
 		align-items: center;
 		padding-left: 52%;
@@ -971,7 +954,6 @@ afterNavigate(async (navigation) => {
 		outline-offset: -2px;
 	}
 
-	/* Names wait for their glyphs to arrive. */
 	.moving li > a,
 	.moving li > .current {
 		opacity: 0;
@@ -1038,8 +1020,6 @@ afterNavigate(async (navigation) => {
 		min-height: 40dvh;
 	}
 
-	/* The explainer dialog: room for a picture and its explanation side by side; on a phone the
-	   whole screen, not a small window on one. */
 	:global(div.explainer-dialog) {
 		width: calc(100vw - 2rem);
 		max-width: 76rem;

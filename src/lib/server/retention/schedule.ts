@@ -4,9 +4,7 @@
  * One entry per dataset that ages out. This is the single authority: the cron sweeps read
  * their windows from here, the public privacy page renders the same rows, and
  * `schedule.gate.test.ts` fails if a sweep hard-codes a window or names a job that does not
- * exist. Before this existed the windows lived in a shared constants file, the sweeps each
- * hard-coded their own subset, and the published page showed four of them — three
- * representations of one promise, kept in step by hand.
+ * exist.
  *
  * Framework-free and dependency-free on purpose: policy is a leaf that `jobs/` reads, never
  * the other way round. Reader-facing wording is the adapter's job and lives in
@@ -16,7 +14,6 @@
 
 /** What the sweep does to a row once it passes the window. */
 export type RetentionAction =
-	/** The row is removed. */
 	| 'delete'
 	/** The row survives; caller-supplied columns are nulled. */
 	| 'redact'
@@ -142,7 +139,6 @@ export function retentionRule(id: RetentionRuleId): RetentionRule {
 	return rule;
 }
 
-/** Days for one rule, the form every sweep actually wants. */
 export function retentionDays(id: RetentionRuleId): number {
 	return retentionRule(id).days;
 }

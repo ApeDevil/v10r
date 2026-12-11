@@ -1,6 +1,6 @@
 /**
- * Print every hardcoded colour in `src/` as JSON (identity, line, literal, context), for the
- * Stage 8D colour inventory and for writing the colour-token gate's lists.
+ * Print every hardcoded colour in `src/` as JSON (identity, line, literal, context), for
+ * writing the colour-token gate's lists.
  * Usage: bun scripts/frontend/color-inventory.ts > colors.json
  */
 import { readdirSync, readFileSync } from 'node:fs';

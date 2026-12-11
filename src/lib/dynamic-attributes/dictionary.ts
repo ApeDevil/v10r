@@ -105,8 +105,6 @@ export function definitionLabel(definition: AttributeDefinition, locale: string,
 	return definition.labels[locale] ?? definition.labels[sourceLocale] ?? '';
 }
 
-// ── Changes ───────────────────────────────────────────────────────────────────────────────
-
 /** One change to the dictionary. Each accepted change writes exactly one new revision. */
 export type DictionaryChange =
 	| { op: 'add'; kind: string; label: string; config?: JsonObject; unit?: MeasureUnit }
@@ -283,8 +281,6 @@ function describeChange(change: DictionaryChange): string {
 	}
 }
 
-// ── Differences between revisions ─────────────────────────────────────────────────────────
-
 export type DefinitionChangePart = 'added' | 'labels' | 'kind' | 'config' | 'unit' | 'status';
 
 export interface DefinitionChange {
@@ -318,8 +314,6 @@ export function diffDictionaryRevisions(dictionary: AttributeDictionary, from: n
 	}
 	return out;
 }
-
-// ── Records bound to a dictionary ─────────────────────────────────────────────────────────
 
 /** An attribute of `definition`, as the record stores it: the definition's snapshot plus a value. */
 function boundAttribute(
@@ -553,8 +547,6 @@ export function promoteAttribute(
 		record: { ...record, attributes: record.attributes.map((a) => (a.id === attributeId ? bound : a)) },
 	};
 }
-
-// ── Codec ─────────────────────────────────────────────────────────────────────────────────
 
 export type DictionaryProblemCode =
 	| 'invalid_json'

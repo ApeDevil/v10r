@@ -15,7 +15,6 @@ const toast = getToast();
 
 const monitor = new BranchOperationMonitor();
 
-// Destructive op → gate the submit behind a typed confirmation dialog.
 let confirmOpen = $state(false);
 let formEl: HTMLFormElement;
 
@@ -89,7 +88,6 @@ function statusLabel(s: BranchOperationStatus): string {
 	/>
 {:else}
 	<Stack gap="6">
-		<!-- Hero: refresh dev from prod -->
 		<Card>
 			{#snippet header()}
 				<div class="flex items-center gap-2">

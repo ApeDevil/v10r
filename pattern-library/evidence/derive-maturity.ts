@@ -1,5 +1,5 @@
 /**
- * Derived maturity (POE Slice 5, D-08) — deterministic, from current applicable evidence only.
+ * Derived maturity — deterministic, from current applicable evidence only.
  *
  * An observation is APPLICABLE when it is valid (ledger validation), passed, fresh (its content
  * identity and every covered invariant's text digest equal today's), and no required file is missing.
@@ -31,7 +31,7 @@
  *
  * Verification HEALTH is reported beside maturity and never folded into it.
  *
- * Every declared evidence also gets ONE decision (`EvidenceDecision`, Slice 7), made here and nowhere
+ * Every declared evidence also gets ONE decision (`EvidenceDecision`), made here and nowhere
  * else: the projection serializes it and every surface reads it, so no consumer reconstructs
  * applicability from invariant coverage, health and observations.
  */
@@ -218,7 +218,7 @@ export function deriveMaturity(input: MaturityInput): MaturityDerivation {
 		applicable.add(evidence.ref);
 	}
 	// A showcase counts only through a check that itself counts: applicable AND scoped. A check that
-	// passes but declares no scope (Slice 7: previously enough) shows nothing about the route.
+	// passes but declares no scope shows nothing about the route.
 	const declaresScope = (evidence: PatternEvidence | undefined) =>
 		evidence !== undefined && (evidence.covers.length > 0 || (evidence.claims ?? []).length > 0);
 	for (const evidence of input.evidence) {

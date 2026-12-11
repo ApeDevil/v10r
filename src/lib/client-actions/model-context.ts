@@ -6,7 +6,6 @@
  * Detection, never a polyfill: a browser without WebMCP runs exactly the code it ran before.
  */
 
-/** The slice of `document.modelContext` v10r calls. */
 export interface WebMcpModelContext {
 	registerTool(
 		tool: {

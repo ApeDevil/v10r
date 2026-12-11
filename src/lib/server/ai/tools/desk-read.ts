@@ -27,8 +27,6 @@ import type { DeskLayoutEntry } from './_types';
 import { cancelledBefore } from './cancelled';
 import { toolInputSchema } from './desk-mutation-inputs';
 
-// Tool metadata (name → risk/scope) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
-
 /** Max output size per tool call (characters). Prevents prompt injection exfiltration. */
 const MAX_TOOL_OUTPUT_CHARS = DESK_READ_MAX_CHARS;
 

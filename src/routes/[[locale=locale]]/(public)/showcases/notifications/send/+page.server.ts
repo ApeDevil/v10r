@@ -5,7 +5,6 @@ import { sendNotification } from '#lib/server/notifications/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
- * Showcase preset → Paraglide message key mapping.
  * Each preset uses a stable `notif_*` key; render at viewer/delivery time
  * via `renderNotification` (`#lib/server/notifications/render-message.ts`).
  */

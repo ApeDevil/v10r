@@ -10,11 +10,6 @@ import { checkRatchets, isScoreable, type LabSnapshot, scoreSnapshot, snapshot, 
  * review (a one-line import can add 100 KB), deterministic (same source, same
  * number), and only catchable before shipping — by the time RUM reflects it,
  * users already downloaded it.
- *
- * It asserts CEILINGS, not targets. The heaviest route is 511 KB against a 250 KB
- * target, so a gate wired to the target would fail on the commit that introduced
- * it and be muted the same afternoon. Ceilings stop the number growing while the
- * target stays visible on /admin/perf as the thing still to fix.
  */
 describe('lab snapshot ratchet', () => {
 	it('was generated from a production build', () => {
@@ -45,8 +40,7 @@ describe('lab snapshot ratchet', () => {
 
 	it('carries the provenance needed to reproduce it', () => {
 		expect(snapshot.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-		// A number with no source revision cannot be reproduced or bisected. The
-		// container has no git, so this sat at `null` for two weeks unnoticed.
+		// A number with no source revision cannot be reproduced or bisected.
 		expect(snapshot.gitSha, 'regenerate with -e GIT_SHA=$(git rev-parse --short HEAD)').toMatch(
 			/^[0-9a-f]{7,40}(-dirty)?$/,
 		);

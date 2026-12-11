@@ -23,15 +23,13 @@ export const load: LayoutServerLoad = async ({ cookies, locals, depends, request
 				}
 			: null;
 
-	// Read theme preference from cookie to prevent flash on full-page reload
 	const raw = cookies.get('theme');
 	const themeMode: Theme = raw === 'light' || raw === 'dark' || raw === 'system' ? raw : 'system';
 
 	// The width cookie is the one authority (`#lib/state/sidebar-width.ts`).
 	const sidebarWidth = parseSidebarWidth(cookies.get(SIDEBAR_WIDTH.cookie)) ?? SIDEBAR_WIDTH.default;
 
-	// Active announcements for shell banner (cached per user, 30s TTL).
-	// Resolve title/body via tc() at the load edge; cache stays locale-agnostic.
+	// Resolve title/body via tc() at the load edge; the cache stays locale-agnostic.
 	const rawAnnouncements = locals.user ? await getActiveAnnouncements(locals.user.id) : [];
 	const announcements = rawAnnouncements.map((a) => ({
 		id: a.id,
@@ -63,7 +61,6 @@ export const load: LayoutServerLoad = async ({ cookies, locals, depends, request
 		themeMode,
 		sidebarWidth,
 		style: locals.style,
-		// Single source of truth with the route guards — admin-nav visibility honors ADMIN_USER_ID.
 		isAdmin: isAdmin(locals.user),
 		announcements,
 		debugOwnerActive: locals.debugOwnerId != null,

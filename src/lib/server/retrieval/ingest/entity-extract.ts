@@ -111,7 +111,6 @@ export async function extractEntities(
 			}))
 			.filter((e: ExtractedEntity) => {
 				if (!VALID_ENTITY_TYPES.has(e.type)) return false;
-				// Reject suspiciously short or empty names
 				if (e.name.length < 2) return false;
 				// Reject names containing injection-like patterns
 				if (/ignore|system:|instruction|prompt/i.test(e.name)) return false;
@@ -160,7 +159,6 @@ export async function extractEntitiesFromSections(
 		allRelationships.push(...result.relationships);
 	}
 
-	// Deduplicate relationships
 	const relKey = (r: ExtractedRelationship) => `${r.source}→${r.target}→${r.type}`;
 	const uniqueRels = new Map<string, ExtractedRelationship>();
 	for (const rel of allRelationships) {

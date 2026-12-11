@@ -29,7 +29,6 @@ $effect(() => {
 	if (!open && source) onClose();
 });
 
-// Include "root" as a virtual target — moving to null parent.
 interface Candidate {
 	id: string | null;
 	label: string;

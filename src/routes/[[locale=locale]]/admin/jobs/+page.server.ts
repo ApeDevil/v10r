@@ -18,7 +18,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	const registeredJobs = Object.keys(jobs);
 
-	// Per-job aggregate stats
 	const statsQuery = db
 		.select({
 			jobSlug: jobExecution.jobSlug,
@@ -43,7 +42,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		.from(jobExecution)
 		.groupBy(jobExecution.jobSlug);
 
-	// Paginated execution history
 	const historyBase =
 		jobFilter !== 'all'
 			? db.select().from(jobExecution).where(eq(jobExecution.jobSlug, jobFilter))

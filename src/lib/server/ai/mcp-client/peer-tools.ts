@@ -1,9 +1,8 @@
 /**
  * Connecting to an MCP peer and reading its tool list — bounded, fingerprinted, diffed.
  *
- * The official client (`@modelcontextprotocol/client`, the same major as the server v10r runs —
- * decision D10: official maintained implementations by default) owns the protocol: era
- * negotiation, the 2026-07-28 envelope, framing. This module owns what is v10r's: the guarded
+ * The official client (`@modelcontextprotocol/client`, the same major as the server v10r runs)
+ * owns the protocol: era negotiation, the 2026-07-28 envelope, framing. This module owns what is v10r's: the guarded
  * transport, the bounds on what a peer may send, and the fingerprint that makes a silently
  * changed tool (a "rug pull") visible.
  *

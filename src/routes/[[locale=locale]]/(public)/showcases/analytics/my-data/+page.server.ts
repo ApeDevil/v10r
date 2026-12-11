@@ -1,8 +1,3 @@
-/**
- * My Data — shows what the analytics system could collect about the current visitor.
- * Each data point is grouped by the consent tier that would enable it.
- */
-
 import { CONSENT_COOKIE, SESSION_COOKIE } from '#lib/server/analytics/config.ts';
 import { parseConsentTier } from '#lib/server/analytics/consent.ts';
 import { classifyUserAgent, geoFromHeaders } from '#lib/server/analytics/enrich.ts';

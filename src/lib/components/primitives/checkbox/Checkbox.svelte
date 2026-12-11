@@ -12,7 +12,6 @@ interface Props extends Omit<HTMLInputAttributes, 'type' | 'checked'> {
 
 let { checked = $bindable(false), indeterminate = false, label, class: className, ...restProps }: Props = $props();
 
-// Generate unique ID for label association
 const id = crypto.randomUUID();
 
 let input: HTMLInputElement | undefined = $state();
@@ -63,7 +62,6 @@ $effect(() => {
 </div>
 
 <style>
-	/* Hover on container (box or label) → highlight checkbox box */
 	.checkbox-container:hover :global(.checkbox-box) {
 		border-color: color-mix(in srgb, var(--color-fg) 70%, transparent);
 		background: color-mix(in srgb, var(--color-fg) 8%, transparent);
@@ -71,12 +69,10 @@ $effect(() => {
 		outline-offset: 1px;
 	}
 
-	/* Hover: underline label */
 	.checkbox-container:hover :global(.checkbox-label) {
 		text-decoration: underline;
 	}
 
-	/* Disabled: suppress hover */
 	.checkbox-container:has(input:disabled):hover :global(.checkbox-box) {
 		border-color: var(--color-input-border);
 		background: var(--color-subtle);
@@ -87,7 +83,6 @@ $effect(() => {
 		text-decoration: none;
 	}
 
-	/* Checked: keep primary colors on hover */
 	.checkbox-container:has(input:checked):hover :global(.checkbox-box) {
 		border-color: var(--color-primary);
 		background: var(--color-primary);

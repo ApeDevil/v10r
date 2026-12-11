@@ -23,7 +23,7 @@ import { EXPERIENCES_TOOL_NAMES, FIND_PRODUCT_CLASS, OPEN_PRODUCT_BROWSER } from
 export type PackagedDistributionId = 'velociraptor' | 'v10r-lab';
 export const PACKAGED_DISTRIBUTIONS: readonly PackagedDistributionId[] = ['velociraptor', 'v10r-lab'];
 
-/** The goal's acceptance prompt (#62), verbatim. */
+/** The goal's acceptance prompt, verbatim. */
 export const ACCEPTANCE_PROMPT = 'Check out the v10r.dev 3D Product Browser and open it here.';
 
 /**

@@ -35,7 +35,7 @@ export function delegationOperationAdapter() {
 	return createA2aDelegationAdapter({ peers, resolveSecret: a2aEnvironmentSecretResolver, wrapResult: wrapUntrusted });
 }
 
-/** Both protocols' adapters. They hold no actor: the executor names it at every step (A-4). */
+/** Both protocols' adapters. They hold no actor: the executor names it at every step. */
 export function externalOperationAdapters(): ExternalOperationAdapters {
 	const a2a = delegationOperationAdapter();
 	return { mcp: createMcpOperationAdapter(), ...(a2a ? { a2a } : {}) };

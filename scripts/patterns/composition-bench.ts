@@ -265,7 +265,7 @@ type PlanFormat = 'legacy' | 'levels' | 'planner';
 
 const LEVEL_ORDER: Level[] = ['required', 'conditional', 'optional', 'implementation'];
 
-/** Discovery and selection per request, against the scenario's `roots` (Slice 4.1). */
+/** Discovery and selection per request, against the scenario's `roots`. */
 function stagesOf(golden: Scenario, registry: Registry, semantic?: (request: string) => SemanticHits | undefined) {
 	const discovery: { request: string; answerable: boolean; rank: number | null; candidateShare: number | null }[] = [];
 	const selection: {

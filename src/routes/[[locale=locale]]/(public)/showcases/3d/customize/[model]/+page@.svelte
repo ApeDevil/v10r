@@ -31,7 +31,6 @@ $effect(() => {
 	}
 });
 
-// State management
 // svelte-ignore state_referenced_locally
 let custState = $state<CustomizationState>(
 	customization
@@ -43,7 +42,6 @@ let activePresetId = $state<string | undefined>(undefined);
 // `?preset=` is view state no load reads, so it is written shallow: no navigation, no load.
 const presetUrl = createUrlState({ preset: urlParam.token() }, { write: 'shallow' });
 
-// Apply preset from URL on load
 $effect(() => {
 	if (!customization?.presets) return;
 	const presetParam = untrack(() => presetUrl.values.preset);

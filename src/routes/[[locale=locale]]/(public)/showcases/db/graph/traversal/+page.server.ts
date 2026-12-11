@@ -11,7 +11,6 @@ import {
 } from '#lib/server/showcases/graph/queries.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-/** Block write operations in REPL */
 const WRITE_PATTERN = /\b(CREATE|MERGE|SET|DELETE|DETACH|REMOVE|DROP|CALL\s+\{)\b/i;
 
 export const load: PageServerLoad = async ({ locals }) => {

@@ -183,8 +183,6 @@ export const UNPRICED_COST_UNITS = [
 ] as const;
 export type CostUnit = (typeof PRICED_COST_UNITS)[number] | (typeof UNPRICED_COST_UNITS)[number];
 
-// ——— building ———
-
 type Step = (model: ArchitectureModel) => ModelOperation;
 
 function build(id: string, name: string, description: string, steps: Step[]): ArchitectureModel {
@@ -238,8 +236,6 @@ const PUBLIC_FILES: AcceptedFinding = {
 	subject: 'connections/browser-reads-files',
 	reason: 'Public, read-only files: anyone may read them by design; nothing behind the boundary is writable.',
 };
-
-// ——— the six profiles ———
 
 /** Session-work counters with every count not named at zero. */
 function unitWork(

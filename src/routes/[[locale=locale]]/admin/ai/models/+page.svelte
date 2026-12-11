@@ -27,7 +27,6 @@ type TestView = {
 	version: number;
 };
 
-// ── Drafts ─────────────────────────────────────────────────────────────────────
 // One draft per card, seeded from the saved connection and re-seeded whenever a save lands
 // (a new `version` arrives) so the password field never keeps a key past its submit.
 
@@ -61,7 +60,6 @@ function touched(provider: string) {
 	cardErrors[provider] = null;
 }
 
-// ── Project default ────────────────────────────────────────────────────────────
 // The selector names the default the DATABASE holds (`isDefault`), not the one resolution
 // would use: a default whose key stopped decrypting is still the row the swap must clear.
 
@@ -77,8 +75,6 @@ const defaultOptions = $derived([
 let defaultSubmitting = $state(false);
 let defaultError = $state<string | null>(null);
 
-// ── Cooldown ticker ────────────────────────────────────────────────────────────
-
 let now = $state(Date.now());
 $effect(() => {
 	const anyCooling = Object.values(data.cooldowns).some(Boolean);
@@ -93,8 +89,6 @@ function secondsLeft(cooldownUntil: string | null | undefined): number {
 	if (!cooldownUntil) return 0;
 	return Math.max(0, Math.ceil((new Date(cooldownUntil).getTime() - now) / 1000));
 }
-
-// ── Presentation helpers ───────────────────────────────────────────────────────
 
 function rolesFor(c: Connection): { label: string; variant: 'success' | 'secondary' | 'default' }[] {
 	const roles: { label: string; variant: 'success' | 'secondary' | 'default' }[] = [];
@@ -132,7 +126,6 @@ function testTarget(test: TestView): string {
 
 const noneConnected = $derived(!data.unavailable && data.connections.every((c) => !c.configured));
 
-// ── Form wiring ────────────────────────────────────────────────────────────────
 // One `<form>` per card serves both Save and Test: the Test button carries a `formaction`,
 // and the enhance callback tells the two apart by the action it was submitted to. A test
 // never reloads the page data (the draft must survive it); a save does.
@@ -225,7 +218,6 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		<Alert variant="info" description={m.admin_ai_models_none_connected()} />
 	{/if}
 
-	<!-- Provider connections -->
 	<div class="connection-grid">
 		{#each data.connections as c (c.provider)}
 			{@const draft = drafts[c.provider] ?? draftOf(c)}
@@ -394,7 +386,6 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		{/each}
 	</div>
 
-	<!-- Project default -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.admin_ai_models_default_title()}</h2>
@@ -419,7 +410,6 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		</form>
 	</Card>
 
-	<!-- Embeddings (read-only) -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.admin_ai_models_embedding_title()}</h2>
@@ -438,10 +428,8 @@ function isBusy(provider: string, kind: 'save' | 'test' | 'remove'): boolean {
 		</Stack>
 	</Card>
 
-	<!-- Resources & limits -->
 	<QuotaSummary resources={data.resources} />
 
-	<!-- Resolvers -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">Routing</h2>

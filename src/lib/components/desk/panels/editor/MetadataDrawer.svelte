@@ -94,13 +94,11 @@ function isTagSelected(tagId: string): boolean {
 
 <Drawer bind:open side={isDesktop.current ? 'right' : 'bottom'} title="Post Metadata">
 	<Stack gap="5">
-		<!-- Title -->
 		<div class="field">
 			<label class="field-label" for="meta-title">Title</label>
 			<Input id="meta-title" value={title} oninput={handleTitleInput} placeholder="Post title" />
 		</div>
 
-		<!-- Slug -->
 		<div class="field">
 			<div class="field-label-row">
 				<label class="field-label" for="meta-slug">Slug</label>
@@ -111,7 +109,6 @@ function isTagSelected(tagId: string): boolean {
 			<Input id="meta-slug" value={slug} oninput={handleSlugInput} placeholder="post-slug" />
 		</div>
 
-		<!-- Summary -->
 		<div class="field">
 			<label class="field-label" for="meta-summary">Summary</label>
 			<textarea
@@ -124,13 +121,11 @@ function isTagSelected(tagId: string): boolean {
 			></textarea>
 		</div>
 
-		<!-- Status -->
 		<div class="field">
 			<span class="field-label">Status</span>
 			<Badge variant={statusVariant(status)}>{status}</Badge>
 		</div>
 
-		<!-- Locale -->
 		<div class="field">
 			<label class="field-label" for="meta-locale">Locale</label>
 			<Input
@@ -141,7 +136,6 @@ function isTagSelected(tagId: string): boolean {
 			/>
 		</div>
 
-		<!-- Domain -->
 		<div class="field">
 			<span class="field-label">Domain</span>
 			{#if availableDomains.length === 0}
@@ -162,7 +156,6 @@ function isTagSelected(tagId: string): boolean {
 			{/if}
 		</div>
 
-		<!-- Categories -->
 		<div class="field">
 			<span class="field-label">Categories</span>
 			{#if availableTags.length === 0}

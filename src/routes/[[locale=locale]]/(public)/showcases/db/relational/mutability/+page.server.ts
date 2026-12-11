@@ -190,8 +190,6 @@ export const actions: Actions = {
 		}
 	},
 
-	// Append-Only
-
 	appendAuditEntry: async ({ request }) => {
 		const formData = await request.formData();
 		const action = formData.get('action');

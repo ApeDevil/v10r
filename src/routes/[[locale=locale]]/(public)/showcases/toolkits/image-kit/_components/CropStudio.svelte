@@ -12,7 +12,7 @@
  * The frame can never leave the image; geometry mirrors the server's snapToAspect.
  *
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { Alert } from '#lib/components/composites/index.ts';
 import { Badge, Button, Slider, Spinner, ToggleGroup } from '#lib/components/primitives/index.ts';
@@ -58,7 +58,6 @@ function clamp(n: number, lo: number, hi: number): number {
 	return Math.min(hi, Math.max(lo, n));
 }
 
-/** Build the editable per-ratio view from the AI suggestions. */
 function initialView(): Record<CropRatio, View> {
 	const out = {} as Record<CropRatio, View>;
 	for (const ratio of CROP_RATIOS) {
@@ -98,7 +97,6 @@ function rectFor(ratio: CropRatio): CropRect {
 
 const rect = $derived(rectFor(activeRatio));
 
-// Keep the bindable mirror in sync for the page (download / approve summary).
 $effect(() => {
 	const out: Partial<Record<CropRatio, CropRect>> = {};
 	for (const ratio of CROP_RATIOS) out[ratio] = rectFor(ratio);
@@ -111,7 +109,6 @@ const ratioItems = CROP_RATIOS.map((r) => ({ value: r, label: r }));
 let sizeValue = $state<number[]>([100]);
 let suppressSizeWrite = false;
 
-// active ratio → slider
 $effect(() => {
 	const pct = Math.round(view[activeRatio].scale * 100);
 	if (sizeValue[0] !== pct) {
@@ -120,7 +117,6 @@ $effect(() => {
 	}
 });
 
-// slider → active-ratio scale
 $effect(() => {
 	const pct = sizeValue[0];
 	if (suppressSizeWrite) {
@@ -140,7 +136,6 @@ function resetActive() {
 	announce();
 }
 
-// Drag-to-move
 let stageEl = $state<HTMLDivElement | null>(null);
 let dragging = false;
 let startX = 0;
@@ -184,7 +179,6 @@ let signY = 1; // corner extends +y (south) from the anchor?
 let anchorX = 0; // the opposite corner, fixed for the duration of the drag (image px)
 let anchorY = 0;
 
-/** Map a pointer event to image-pixel coordinates via the displayed <img> rect. */
 function clientToImagePx(e: PointerEvent): { x: number; y: number } {
 	const imgEl = stageEl?.querySelector('img');
 	if (!imgEl) return { x: view[activeRatio].cx, y: view[activeRatio].cy };
@@ -270,7 +264,6 @@ function announce() {
 	}, 350);
 }
 
-// Deterministic comparison (sharp attention)
 let comparing = $state(false);
 let compareError = $state('');
 let comparison = $state<Partial<Record<CropRatio, { aiCrop: string; attentionCrop: string }>>>({});

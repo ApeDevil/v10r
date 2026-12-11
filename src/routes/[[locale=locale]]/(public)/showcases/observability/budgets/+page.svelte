@@ -23,7 +23,6 @@ function verdictLabel(verdict: 'pass' | 'warn' | 'fail') {
 		<Alert variant="error" description={m.admin_perf_lab_devmode({ env: data.nodeEnv })} />
 	{/if}
 
-	<!-- Targets -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -58,7 +57,6 @@ function verdictLabel(verdict: 'pass' | 'warn' | 'fail') {
 		</Stack>
 	</Card>
 
-	<!-- Ratchets -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -95,7 +93,6 @@ function verdictLabel(verdict: 'pass' | 'warn' | 'fail') {
 		</Stack>
 	</Card>
 
-	<!-- The gate -->
 	<Card>
 		<Stack gap="3">
 			<Typography variant="h2">{m.showcase_obs_budgets_gate_title()}</Typography>

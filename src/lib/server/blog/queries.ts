@@ -25,7 +25,6 @@ import type {
 
 const DEFAULT_PAGE_SIZE = 20;
 
-/** List posts with filtering, pagination, and joined metadata. */
 export async function listPosts(options: ListPostsOptions = {}): Promise<{
 	items: PostListItem[];
 	total: number;
@@ -52,7 +51,6 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		conditions.push(eq(post.domainId, domainRow.id));
 	}
 
-	// If filtering by tag, find matching post IDs first
 	let tagFilterPostIds: string[] | undefined;
 	if (tagSlug) {
 		const tagRow = await db.select({ id: tag.id }).from(tag).where(eq(tag.slug, tagSlug)).limit(1);
@@ -178,7 +176,6 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
 		domainMap.set(d.id, d);
 	}
 
-	// Search filter (post-query for now; can optimize with search_vector later)
 	let items: PostListItem[] = posts.map((p) => {
 		const rev = revisionMap.get(p.id);
 		return {
@@ -205,9 +202,8 @@ export async function listPosts(options: ListPostsOptions = {}): Promise<{
  * Get a post by slug with its published revision for a locale.
  *
  * Two round trips, in order: the post with its revision, author and domain joined in,
- * then its tags. The domain used to be a third, serial read keyed on the first row; it is
- * at most one row, so a left join costs nothing. Tags stay separate because joining a
- * many-side would multiply the revision HTML across rows.
+ * then its tags. The domain is at most one row, so a left join costs nothing. Tags stay
+ * separate because joining a many-side would multiply the revision HTML across rows.
  */
 export async function getPublishedPostForSlug(slug: string, locale = 'en'): Promise<PublishedPost | null> {
 	const [row] = await db
@@ -294,7 +290,6 @@ export async function getPublishedPostForSlug(slug: string, locale = 'en'): Prom
 	};
 }
 
-/** Get a post by ID (for editing). */
 export async function getPostById(id: string) {
 	const [row] = await db
 		.select()
@@ -304,7 +299,6 @@ export async function getPostById(id: string) {
 	return row ?? null;
 }
 
-/** Get a post by slug (for editing). */
 export async function getPostBySlug(slug: string) {
 	const [row] = await db
 		.select()
@@ -314,7 +308,6 @@ export async function getPostBySlug(slug: string) {
 	return row ?? null;
 }
 
-/** Get the latest revision for a post/locale. */
 export async function getLatestRevision(postId: string, locale = 'en') {
 	const [row] = await db
 		.select()
@@ -325,7 +318,6 @@ export async function getLatestRevision(postId: string, locale = 'en') {
 	return row ?? null;
 }
 
-/** List all tags ordered by name. */
 export async function listTags(offset = 0, limit = 50): Promise<{ items: TagWithCount[]; total: number }> {
 	const [items, [countResult]] = await Promise.all([
 		db
@@ -351,7 +343,6 @@ export async function listTags(offset = 0, limit = 50): Promise<{ items: TagWith
 	return { items, total: countResult?.total ?? 0 };
 }
 
-/** List all domains ordered by name with post counts. */
 export async function listDomains(offset = 0, limit = 50): Promise<{ items: DomainWithCount[]; total: number }> {
 	const [items, [countResult]] = await Promise.all([
 		db
@@ -378,7 +369,6 @@ export async function listDomains(offset = 0, limit = 50): Promise<{ items: Doma
 	return { items, total: countResult?.total ?? 0 };
 }
 
-/** Get a single domain by slug. */
 export async function getDomainBySlug(slug: string): Promise<BlogDomain | null> {
 	const [row] = await db.select().from(domain).where(eq(domain.slug, slug)).limit(1);
 	return row ?? null;
@@ -441,7 +431,6 @@ export async function searchPublishedRevisions(
 		.limit(limit);
 }
 
-/** Get a single tag by slug. */
 export async function getTagBySlug(slug: string): Promise<BlogTag | null> {
 	const [row] = await db.select().from(tag).where(eq(tag.slug, slug)).limit(1);
 	return row ?? null;
@@ -473,13 +462,12 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 
 	const postSlugs = posts.map((p) => p.slug);
 
-	// Get latest revision title/summary for each post via slug -> post_id lookup
 	const postRows = await db.select({ id: post.id, slug: post.slug }).from(post).where(inArray(post.slug, postSlugs));
 
 	const slugToId = new Map(postRows.map((p) => [p.slug, p.id]));
 	const postIds = [...slugToId.values()];
 
-	// One row per post via DISTINCT ON + the composite index (was: read all revisions, dedup in JS).
+	// One row per post via DISTINCT ON + the composite index.
 	const latestRevisions = await db
 		.selectDistinctOn([revision.postId], {
 			postId: revision.postId,
@@ -508,7 +496,6 @@ export async function listPublishedPostsForFeed(limit = 20): Promise<
 	});
 }
 
-/** Get tags for a specific post. */
 export async function getTagsForPost(postId: string) {
 	return db
 		.select({ id: tag.id, slug: tag.slug, name: tag.name, icon: tag.icon, color: tag.color, glyph: tag.glyph })
@@ -517,7 +504,6 @@ export async function getTagsForPost(postId: string) {
 		.where(eq(postTag.postId, postId));
 }
 
-/** Check if a slug is already taken. */
 export async function isSlugTaken(slug: string, excludePostId?: string): Promise<boolean> {
 	const conditions = [eq(post.slug, slug), isNull(post.deletedAt)];
 	if (excludePostId) conditions.push(sql`${post.id} != ${excludePostId}`);
@@ -530,7 +516,6 @@ export async function isSlugTaken(slug: string, excludePostId?: string): Promise
 	return !!row;
 }
 
-/** List all assets, optionally filtered by uploader. */
 export async function listAssets(
 	uploaderId?: string,
 	offset = 0,
@@ -563,7 +548,7 @@ export async function getAssetById(id: string): Promise<BlogAsset | null> {
  *
  * `blog.asset` has no `published` flag of its own, so reachability has to be
  * derived through the `post_asset` link. Without this, the public image proxy
- * presigned ANY asset by id — including images belonging to unpublished drafts
+ * would presign ANY asset by id — including images belonging to unpublished drafts
  * and to other authors — to anonymous callers.
  */
 export async function getPublicAssetById(id: string): Promise<BlogAsset | null> {

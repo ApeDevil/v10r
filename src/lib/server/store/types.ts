@@ -1,5 +1,3 @@
-/** Core types for the R2 object store layer. */
-
 export interface ObjectInfo {
 	key: string;
 	size: number;
@@ -38,7 +36,6 @@ export interface RangeResult {
 	contentLength: number;
 }
 
-/** Format bytes into a human-readable string. */
 export function formatBytes(bytes: number): string {
 	if (bytes === 0) return '0 B';
 	const units = ['B', 'KB', 'MB', 'GB', 'TB'];

@@ -60,7 +60,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return apiError(400, 'invalid_slug', 'Invalid slug format');
 	}
 
-	// Check if post with this slug already exists
 	const existingPost = await getPostBySlug(slug);
 
 	if (existingPost) {
@@ -68,7 +67,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		// returned value is discarded rather than re-bound.
 		const owned = guardPostOwnership(existingPost, user);
 		if ('error' in owned) return owned.error;
-		// Create new revision on existing post
 		const revision = await createRevision(existingPost.id, {
 			title,
 			summary,
@@ -79,7 +77,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return apiOk({ post: existingPost, revision, created: false });
 	}
 
-	// Create new post + first revision
 	const post = await createPost(user.id, { slug });
 	const revision = await createRevision(post.id, {
 		title,

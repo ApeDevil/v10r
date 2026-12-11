@@ -6,10 +6,8 @@
  * globbed into the server bundle), so full-text doc search costs no DB round-trip
  * and is always fresh on deploy.
  *
- * Docs are English-only today; for de/ru they surface as `localeFallback`
- * records. The corpus is built once (EN) and stamped with the request locale —
- * when native de/ru markdown is authored later, only the manifest needs a locale
- * dimension; this adapter and the query layer are unchanged.
+ * Docs are English-only; for de/ru they surface as `localeFallback`
+ * records. The corpus is built once (EN) and stamped with the request locale.
  */
 
 import type { Locale } from '#lib/i18n/index.ts';
@@ -28,7 +26,6 @@ const SECTION_LABEL: Record<string, string> = {
 /** Strip frontmatter + common markdown syntax down to searchable plain text. */
 function markdownToText(raw: string): string {
 	let text = raw;
-	// Frontmatter
 	if (text.startsWith('---\n')) {
 		const end = text.indexOf('\n---', 4);
 		if (end !== -1) text = text.slice(end + 4);

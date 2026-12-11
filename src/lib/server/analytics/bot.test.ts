@@ -133,8 +133,6 @@ describe('isAgentSurface', () => {
 
 describe('parsePrefixes', () => {
 	it('reads the shape every operator publishes', () => {
-		// Google defined this format for Googlebot verification and OpenAI,
-		// Microsoft, Anthropic and Perplexity all adopted it — hence one parser.
 		expect(
 			parsePrefixes({
 				creationTime: '2026-08-01T00:00:00.000000',

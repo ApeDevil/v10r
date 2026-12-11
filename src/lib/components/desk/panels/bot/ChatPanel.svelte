@@ -295,7 +295,6 @@ $effect(() => {
 </script>
 
 <div class="chat-panel-container">
-	<!-- Messages area -->
 	<div bind:this={scrollContainer} class="chat-messages-area">
 		{#if messages.length === 0}
 			<div class="chat-empty">
@@ -345,7 +344,6 @@ $effect(() => {
 		{/if}
 	</div>
 
-	<!-- Error display -->
 	{#if session?.chat.error}
 		<div class="chat-error" role="alert" aria-live="polite">
 			<span class="font-medium">{m.ai_chat_error_heading()}</span>
@@ -358,7 +356,6 @@ $effect(() => {
 		</div>
 	{/if}
 
-	<!-- Input -->
 	<ChatInput
 		bind:value={inputValue}
 		loading={busy}
@@ -368,7 +365,6 @@ $effect(() => {
 		onopensettings={() => openManagerToTab()}
 	/>
 
-	<!-- Bot Manager Dialog -->
 	<BotManagerDialog bind:open={managerOpen} initialTab={managerInitialTab} />
 </div>
 
@@ -433,7 +429,6 @@ $effect(() => {
 		cursor: pointer;
 	}
 
-	/* Typing indicator */
 	.chat-typing {
 		display: flex;
 		align-items: center;

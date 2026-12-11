@@ -46,7 +46,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	const { range, days } = parseAnalyticsRange(url);
 
-	// Eager: headline stats + consent breakdown + cleanup status + live-feed seed
 	const [overview, consentSplit, lastCleanup, rollupLatestDate, recentEvents, pairedActive] = await Promise.all([
 		getOverviewMetrics(days),
 		getConsentSplit(days),
@@ -57,10 +56,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	]);
 
 	// Engagement metrics (avg duration, bounce rate) and the top-pages table come
-	// from the rollup; traffic volume no longer does. Yesterday is the newest day
-	// the job can ever have computed, so anything older than that means runs are
-	// being missed — which went unnoticed for four days in production because
-	// nothing on this page said how old the numbers were.
+	// from the rollup. Yesterday is the newest day the job can ever have computed,
+	// so anything older than that means runs are being missed.
 	const yesterday = new Date();
 	yesterday.setDate(yesterday.getDate() - 1);
 	const rollupStale = rollupLatestDate === null || rollupLatestDate < yesterday.toISOString().slice(0, 10);
@@ -75,7 +72,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		rollupStale,
 		recentEvents,
 		pairedActive,
-		// Deferred: chart + table data (streams in)
 		composition: safeDeferPromise(getTrafficComposition(days), {
 			confirmed: { pageviews: 0, visitors: 0 },
 			unconfirmed: { pageviews: 0, visitors: 0, byIpClass: { datacenter: 0, icloudRelay: 0, unclassified: 0 } },

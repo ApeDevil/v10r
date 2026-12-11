@@ -233,7 +233,6 @@ describe('conformance fixture equivalents on real tools (2025-11-25 era)', () =>
 	});
 });
 
-/** One line per POST the v2 client sent: what it asked for and what it got back. */
 interface WireExchange {
 	method: string | null;
 	headerVersion: string | null;
@@ -291,7 +290,6 @@ describe('MCP SDK v2 client interoperability (HTTP)', () => {
 			expect(tools.map((t) => t.name).sort()).toEqual(PATTERN_TOOL_NAMES);
 			const result = await client.callTool({ name: 'get_pattern', arguments: { id: 'singleflight' } });
 			expect(result.isError).toBeFalsy();
-			// Every modern request went out under the modern header and was answered 200.
 			expect(wire.every((exchange) => exchange.headerVersion === '2026-07-28' && exchange.status === 200)).toBe(true);
 		} finally {
 			await transport.close();

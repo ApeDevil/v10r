@@ -22,7 +22,6 @@ let { items, open, onClose, class: className }: Props = $props();
 let accordionRef: HTMLElement | undefined = $state();
 let focusedIndex = $state(-1);
 
-// Handle keyboard navigation
 function handleKeydown(e: KeyboardEvent) {
 	if (!open) return;
 
@@ -55,7 +54,6 @@ function focusLink(index: number) {
 	link?.focus();
 }
 
-// Reset focused index when accordion opens
 $effect(() => {
 	if (open) {
 		focusedIndex = -1;
@@ -93,7 +91,6 @@ function isActive(href: string): boolean {
 {/if}
 
 <style>
-	/* Custom slideDown animation */
 	@keyframes slideDown {
 		from {
 			opacity: 0;

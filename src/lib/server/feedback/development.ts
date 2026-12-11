@@ -1,5 +1,5 @@
 /**
- * The feedback lifecycle's development half (Slice 2): Gate 1 (development approval), the
+ * The feedback lifecycle's development half: Gate 1 (development approval), the
  * implementation report, Gate 2 (release approval), rework, return for analysis and the
  * release confirmation. Same discipline as triage: each is one transaction that locks the
  * item, checks its state, writes the item, its development record and one audit row
@@ -133,8 +133,6 @@ async function run(work: (tx: DbHandle) => Promise<DevelopmentResult>): Promise<
 	}
 }
 
-// ── Gate 1 ────────────────────────────────────────────────────────────────────
-
 export interface ApproveDevelopmentInput {
 	scope: string;
 	agent: DevelopmentAgent;
@@ -198,8 +196,6 @@ export async function approveDevelopment(
 	return result;
 }
 
-// ── The implementation report ─────────────────────────────────────────────────
-
 const REPORTABLE: readonly FeedbackStatus[] = ['in_development', 'ready_for_review', 'release_approved'];
 
 /**
@@ -253,8 +249,6 @@ export async function recordImplementationReport(
 		return { ok: true, from: row.status, to: 'ready_for_review' };
 	});
 }
-
-// ── Gate 2 ────────────────────────────────────────────────────────────────────
 
 export const RELEASE_BLOCKERS = [
 	'validate_not_passed',
@@ -399,8 +393,6 @@ export async function returnForAnalysis(id: string, actor: FeedbackActor): Promi
 		return { ok: true, from: row.status, to: 'accepted' };
 	});
 }
-
-// ── Release confirmation ──────────────────────────────────────────────────────
 
 export interface ConfirmReleaseInput {
 	receipt: string;

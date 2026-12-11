@@ -1,5 +1,5 @@
 /**
- * The development half of the feedback lifecycle (Slice 2): Gate 1, the implementation
+ * The development half of the feedback lifecycle: Gate 1, the implementation
  * report, Gate 2, rework, return for analysis and the release confirmation, plus the
  * synthetic end-to-end lifecycle from submission to the submitter's coarse status.
  *

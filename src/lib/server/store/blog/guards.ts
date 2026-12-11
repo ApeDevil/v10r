@@ -5,7 +5,6 @@ import { BUCKET, s3 } from '../index';
 
 export const BLOG_PREFIX = 'blog/';
 
-/** Ensure a key is within the blog namespace. */
 export function assertBlogKey(key: string): void {
 	if (!key.startsWith(BLOG_PREFIX)) {
 		throw new StoreError('forbidden', `Key must start with "${BLOG_PREFIX}": ${key}`);

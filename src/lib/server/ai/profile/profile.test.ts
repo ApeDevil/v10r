@@ -91,7 +91,6 @@ describe('the profiles as declarations', () => {
 		}
 	});
 
-	// P2: the chatbot ran on a prompt that called it a workspace assistant with desk context.
 	it('names Vely as the read-only v10r expert, never the workspace operator', () => {
 		const vely = identityBlock(CHATBOT_PROFILE.identity);
 		expect(vely).toContain('You are Vely');

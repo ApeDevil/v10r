@@ -155,7 +155,6 @@ console.log(
 	`  conditions: ${new Date().toISOString()} · commit ${commit} · bun ${Bun.version} · ${process.platform} · concurrency ${concurrency}`,
 );
 
-// ── First call: cold start, if the host was idle ────────────────────────────────────
 console.log('\nfirst call');
 const first = await callService(target, SERVICE_OPERATIONS.live, undefined, { deadline: startDeadline(120_000) });
 check('liveness answers', first.ok, `${first.timing.totalMs} ms total, ${first.timing.attempts} attempt(s)`);
@@ -177,7 +176,6 @@ if (status.ok) {
 	);
 }
 
-// ── Warm series ─────────────────────────────────────────────────────────────────────
 console.log(`\nwarm series — ${samples} × evaluate(fulfilled), ${concurrency} lane(s)`);
 const roundTrip: number[] = [];
 const service: number[] = [];
@@ -211,7 +209,6 @@ console.log(`  client overhead    ${describe(client)}`);
 console.log(`  client total       ${describe(total)}`);
 console.log(`  throughput         ${(samples / seriesSeconds).toFixed(1)} calls/s over ${seriesSeconds.toFixed(2)} s`);
 
-// ── Idle gaps: what a call costs after quiet, and whether a quiet connection survives ──
 if (idleSamples > 0) {
 	console.log(`\nidle gaps — ${idleSamples} × evaluate, each after ${idleGapMs} ms of quiet`);
 	let gapFailures = 0;
@@ -228,7 +225,6 @@ if (idleSamples > 0) {
 	check(`${idleSamples - gapFailures}/${idleSamples} calls after a quiet gap succeeded`, gapFailures === 0);
 }
 
-// ── Negative paths against the real service ─────────────────────────────────────────
 console.log('\nnegative paths');
 const evaluate = SERVICE_OPERATIONS.evaluate;
 // An operation without a request schema sends whatever it is given — the lab's drill.
@@ -255,7 +251,6 @@ check('oversized body → too_large (413 from the service)', !oversized.ok && ov
 const rejected = await callService(target, evaluate, UNVALIDATED_DRILL_REQUEST, budget());
 check('client rejects invalid input without sending', !rejected.ok && rejected.httpStatus === null);
 
-// ── Every preset's stated answer, against the real rules ────────────────────────────
 console.log('\npresets');
 for (const [id, preset] of Object.entries(EVALUATION_PRESETS)) {
 	const call = await callService(target, evaluate, preset.request, budget());
@@ -271,7 +266,6 @@ for (const [id, preset] of Object.entries(EVALUATION_PRESETS)) {
 	check(`${id} → ${JSON.stringify(expected)}`, matches, call.ok ? '' : call.kind);
 }
 
-// ── Failure detection ───────────────────────────────────────────────────────────────
 console.log('\nfailure detection');
 const slowSamples = 20;
 let raced = 0;

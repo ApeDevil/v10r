@@ -34,7 +34,6 @@ let tabValue = $state('account');
 	<p class="section-description">Components that appear above other content.</p>
 
 	<div class="demos">
-		<!-- Accordion -->
 		<DemoCard title="Accordion" description="Collapsible content sections">
 			<div class="accordion-demo">
 				<Accordion
@@ -47,7 +46,6 @@ let tabValue = $state('account');
 			</div>
 		</DemoCard>
 
-		<!-- Dialog -->
 		<DemoCard title="Dialog" description="Modal dialog">
 			<Button onclick={() => (dialogOpen = true)}>Open Dialog</Button>
 
@@ -62,7 +60,6 @@ let tabValue = $state('account');
 			</Dialog>
 		</DemoCard>
 
-		<!-- Info Dialog -->
 		<DemoCard title="Info Dialog" description="Icon-triggered information dialog with flexible content modes">
 			<div class="info-dialog-demo">
 				<InfoDialog title="Feature Overview" description="What the Info Dialog can do">
@@ -103,7 +100,6 @@ let tabValue = $state('account');
 			</div>
 		</DemoCard>
 
-		<!-- Drawer -->
 		<DemoCard title="Drawer" description="Slide-in panel">
 			<Button onclick={() => (drawerOpen = true)}>Open Drawer</Button>
 
@@ -115,14 +111,12 @@ let tabValue = $state('account');
 			</Drawer>
 		</DemoCard>
 
-		<!-- Tooltip -->
 		<DemoCard title="Tooltip" description="Hover hint">
 			<Tooltip content="This is a tooltip">
 				<Button variant="outline">Hover me</Button>
 			</Tooltip>
 		</DemoCard>
 
-		<!-- Popover -->
 		<DemoCard title="Popover" description="Click-triggered overlay">
 			<Popover>
 				{#snippet trigger()}
@@ -138,7 +132,6 @@ let tabValue = $state('account');
 			</Popover>
 		</DemoCard>
 
-		<!-- Tabs -->
 		<DemoCard title="Tabs" description="Tabbed interface">
 			<div class="tabs-demo">
 				<Tabs

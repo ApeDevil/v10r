@@ -35,11 +35,9 @@ $effect(() => {
 	else rotationTask.stop();
 });
 
-// Load model (useGltf returns a store)
 // svelte-ignore state_referenced_locally
 const gltf = useGltf(model.path);
 
-// Animation support
 let mixer: AnimationMixer | undefined;
 
 let hasMixer = $state(false);

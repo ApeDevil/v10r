@@ -1,13 +1,13 @@
 /**
- * Advisory overlap report (POE Slice 7, D-27): deterministic, explainable REVIEW CANDIDATES where two
+ * Advisory overlap report: deterministic, explainable REVIEW CANDIDATES where two
  * records may describe one concept, one record may carry several, or a record's place in the graph
  * looks unintended. It decides nothing: no record is merged, renamed or failed because of it, there
  * is no one-capability-one-owner rule, and isolation is allowed. Every candidate names its rule, the
  * records, the measured facts and the threshold, so a reviewer can disagree with it precisely.
  *
  * Text comparison uses the registry's one tokenizer (`patternTerms`, `search.ts`); relationships come
- * from the graph (`graphOf`), never a second walker. Lexical only: no embeddings (Slice 7 defers
- * semantic search), no network, no randomness. Same registry, same report.
+ * from the graph (`graphOf`), never a second walker. Lexical only: no embeddings, no network, no
+ * randomness. Same registry, same report.
  */
 import { graphOf } from './pattern-graph.ts';
 import type { PatternRecord, Registry } from './schema.ts';
@@ -76,7 +76,6 @@ export function overlapCandidates(registry: Registry): OverlapCandidate[] {
 	const records = registry.patterns;
 	const out: OverlapCandidate[] = [];
 
-	// Capability collisions and generic capabilities.
 	const byCapability = new Map<string, { phrase: string; ids: string[] }>();
 	for (const record of records) {
 		for (const capability of record.capabilities ?? []) {

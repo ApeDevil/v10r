@@ -16,7 +16,6 @@ const sections = $derived([
 <NavSection {sections} />
 
 <main class="content">
-	<!-- Basic Horizontal Example -->
 	<section id="splits-resizable-horizontal">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_horizontal()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -55,7 +54,6 @@ const sections = $derived([
 		</Card>
 	</section>
 
-	<!-- Vertical Layout Example -->
 	<section id="splits-resizable-vertical">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_vertical()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -91,7 +89,6 @@ const sections = $derived([
 		</Card>
 	</section>
 
-	<!-- Three Panel Example -->
 	<section id="splits-resizable-three-pane">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_three_pane()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -140,7 +137,6 @@ const sections = $derived([
 		</Card>
 	</section>
 
-	<!-- Persistent Layout -->
 	<section id="splits-resizable-persistent">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_persistent()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -170,7 +166,6 @@ const sections = $derived([
 		</Card>
 	</section>
 
-	<!-- Collapsible Pane -->
 	<section id="splits-resizable-collapsible">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_collapsible()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -202,7 +197,6 @@ const sections = $derived([
 		</Card>
 	</section>
 
-	<!-- Without Handle Indicator -->
 	<section id="splits-resizable-minimal">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_resizable_section_minimal()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">

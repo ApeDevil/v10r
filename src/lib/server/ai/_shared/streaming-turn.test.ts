@@ -74,7 +74,6 @@ function makeResult(opts: {
 	} as unknown as PumpableTextResult;
 }
 
-/** A single-attempt chain — the shape every pre-rotation call site used to have. */
 function only(result: PumpableTextResult, providerId = 'groq'): TurnAttempt[] {
 	return [{ providerId, modelId: 'm-1', run: () => result }];
 }
@@ -101,8 +100,6 @@ function makeHooks(extra: Partial<Parameters<typeof streamTextIntoOpenMessage>[3
 const rateLimited = () => new AiError('rate_limit', 'You exceeded your current quota, retry in 33.5s', '429');
 
 describe('streamTextIntoOpenMessage', () => {
-	// success path (unchanged contract)
-
 	it('writes text parts → afterText metadata → exactly one finish, with NO metadata after finish', async () => {
 		const { rec, writer, writes } = makeWriter();
 		let streamOpts: { sendStart: boolean; sendFinish: boolean } | null = null;
@@ -159,8 +156,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(seen.usage?.inputTokens).toBe(7);
 		expect(failures).toHaveLength(0);
 	});
-
-	// rotation — decided on the captured error, never on the SDK's generic rejection
 
 	it('rotates to the next provider when the primary fails with ZERO content parts', async () => {
 		const { writer, writes } = makeWriter();
@@ -284,8 +279,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(failures[0].willRetry).toBe(true);
 	});
 
-	// after content: no rotation, no error frame — the message closes with what happened
-
 	it('after a content part: no rotation, no error frame — turnError metadata, then finish', async () => {
 		const { writer, writes } = makeWriter();
 		const boom = rateLimited();
@@ -361,8 +354,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(failures).toEqual([{ providerId: 'groq', error: boom, willRetry: false }]);
 	});
 
-	// zero content, final: rethrow without finish (the caller writes the one error frame)
-
 	it("rethrows the captured error on kind 'unknown' even with attempts remaining", async () => {
 		const { writer, writes } = makeWriter();
 		const boom = new AiError('unknown', 'tool schema is malformed');
@@ -387,8 +378,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(writes).toHaveLength(0);
 		expect(failures[0].willRetry).toBe(false);
 	});
-
-	// abort: the attempt's abortSignal fired — the turn's cancellation, or its own deadline
 
 	/** The SDK's abort shape: an `abort` part closes the stream; `text`/`usage` reject with the
 	 * reason (pre-caught: the helper must never ask for them after an abort). */
@@ -507,7 +496,7 @@ describe('streamTextIntoOpenMessage', () => {
 
 	it("an abort nobody asked for is the attempt's deadline: a timeout failure that rotates before content", async () => {
 		const { writer, writes } = makeWriter();
-		const cancel = cancellation(); // never aborted
+		const cancel = cancellation();
 		const secondary = vi.fn(() => makeResult({ parts: [{ type: 'text-delta', delta: 'from groq' }] }));
 		const { hooks, failures } = makeHooks({ signal: cancel.signal });
 
@@ -582,8 +571,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(persisted).toEqual(['The auth showcase']);
 	});
 
-	// skip (circuit breaker)
-
 	it('never runs a skipped attempt', async () => {
 		const { writer, writes } = makeWriter();
 		const cooled = vi.fn(() => makeResult({ parts: [{ type: 'text-delta', delta: 'cooled' }] }));
@@ -648,8 +635,6 @@ describe('streamTextIntoOpenMessage', () => {
 		expect(writes).toHaveLength(0);
 		expect(failures).toHaveLength(0);
 	});
-
-	// afterText is best-effort, generation failure is not
 
 	it('still closes with a single finish when afterText itself fails', async () => {
 		const { writer, writes } = makeWriter();
@@ -717,7 +702,6 @@ describe('streamTextIntoOpenMessage against the real SDK', () => {
 	/** A provider whose transport fails before any token. */
 	const refusing = () => new MockLanguageModelV4({ doStream: async () => Promise.reject(quota429()) });
 
-	/** A provider that answers. */
 	const answering = (text: string) =>
 		new MockLanguageModelV4({
 			doStream: async () => ({
@@ -947,8 +931,8 @@ describe('streamTextIntoOpenMessage against the real SDK', () => {
 	});
 
 	/**
-	 * The usage contract the trace and the budget rest on (AI SDK 7 changed the result's `usage`
-	 * to the sum over steps): `onStepEnd` sees each model call's own usage — one trace row per
+	 * The usage contract the trace and the budget rest on (the result's `usage` is the sum over
+	 * steps): `onStepEnd` sees each model call's own usage — one trace row per
 	 * call — and the helper hands `afterText` the whole attempt's sum, which is what is charged.
 	 */
 	it('step usage is per model call; the usage afterText charges is the sum of the steps', async () => {

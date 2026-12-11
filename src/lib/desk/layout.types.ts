@@ -35,7 +35,6 @@ export interface LeafNode {
 
 export type LayoutNode = SplitNode | LeafNode;
 
-/** Drop zone position within a leaf */
 export type DropZone = 'center' | 'left' | 'right' | 'top' | 'bottom';
 
 /** Where a dragged panel will land */
@@ -44,17 +43,14 @@ export interface DropTarget {
 	zone: DropZone;
 }
 
-/** Drag-in-progress state */
 export interface DragState {
 	panelId: string;
 	sourceLeafId: string;
 	target: DropTarget | null;
 }
 
-/** Activity bar position within the dock layout */
 export type ActivityBarPosition = 'left' | 'right' | 'top' | 'bottom';
 
-/** Activity bar entry */
 export interface ActivityBarItem {
 	panelType: string;
 	icon: string;

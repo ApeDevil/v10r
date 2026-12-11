@@ -19,7 +19,6 @@ let { panes, direction = 'horizontal', persistId, children, class: className }: 
 
 let paneMap = $derived(Object.fromEntries(panes.map((p) => [p.id, p])) as Record<string, PaneDefinition>);
 
-// State: order + sizes keyed by panel ID
 // svelte-ignore state_referenced_locally
 let order = $state<string[]>(panes.map((p) => p.id));
 // svelte-ignore state_referenced_locally
@@ -40,7 +39,6 @@ onMount(() => {
 	}
 });
 
-// Persistence: debounced save
 let persistTimeout: ReturnType<typeof setTimeout> | null = null;
 
 $effect(() => {

@@ -79,7 +79,7 @@ export const projectDocs: AssistantCapability = {
 		let result: RetrievalResult;
 		try {
 			// The bare question reuses the turn's shared vector; a page-seeded query embeds its own
-			// (the rare deixis case — the same two-embed cost as before).
+			// (the rare deixis case).
 			result =
 				query === turn.userMsgText
 					? await retrieve(query, { ...options, queryEmbedding: await state.queryEmbedding() })

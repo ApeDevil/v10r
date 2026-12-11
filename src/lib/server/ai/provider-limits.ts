@@ -89,7 +89,7 @@ export const PROVIDER_LIMITS: Record<string, ProviderLimit> = {
 	},
 };
 
-/** The prompt-size estimate the whole AI domain shares: 4 chars ≈ 1 token (`windowMessages`). */
+/** The prompt-size estimate the whole AI domain shares: 4 chars ≈ 1 token. */
 export const CHARS_PER_TOKEN = 4;
 
 /**

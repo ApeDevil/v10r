@@ -1,6 +1,6 @@
 /**
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { redirect } from '@sveltejs/kit';
 import { fail, message, superValidate } from 'sveltekit-superforms';
@@ -49,7 +49,6 @@ function parseProvenance(raw: FormDataEntryValue | null): FieldProvenance {
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, localizeHref('/auth/login'));
 
-	// Seed the always-usable manual form with blank defaults (no image yet).
 	const form = await superValidate(emptyImageMetadata(''), valibot(imageMetadataSaveSchema));
 
 	return {

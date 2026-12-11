@@ -12,9 +12,7 @@ import { describe, expect, it } from 'vitest';
  * start constructing a real Neon pool, and the failure reads as an unrelated connection error
  * rather than as the boundary violation it is.
  *
- * This gate replaces the weaker convention it grew out of ("keep these files byte-identical"),
- * which was really protecting the import list, not the bytes. Editing the code here is free;
- * acquiring a module edge is not.
+ * Editing the code here is free; acquiring a module edge is not.
  *
  * The protocol itself is the official SDK's; the files checked are v10r's wiring of it — the HTTP
  * adapter, the shared types, and the SDK bridge both transports use (`mcp/tool-server.ts`).
@@ -38,21 +36,18 @@ function readProtocolFile(name: string): string {
 }
 
 /**
- * `#lib/server/http/*` (the shared adapter kit, formerly `server/api/`) used to be
- * banned as a whole directory. The reason given was "pulls Upstash +
- * $app/env" — but that is a property of `rate-limit.ts`, not of the
- * directory, and a directory-shaped rule states the wrong invariant. `http/body.ts`
- * (bounded request readers) has no such edge and the protocol layer has a real need
- * for it.
+ * "Pulls Upstash + $app/env" is a property of `rate-limit.ts`, not of the
+ * `#lib/server/http/*` directory (the shared adapter kit): `http/body.ts` (bounded
+ * request readers) has no such edge and the protocol layer has a real need for it.
  *
- * So the rule is now: an `#lib/server/http/*` import is allowed only if the
- * imported module — and everything it reaches inside that directory — is itself
- * free of the forbidden edges. VERIFIED, not trusted: if `http/body.ts` ever
+ * So an `#lib/server/http/*` import is allowed only if the imported module — and
+ * everything it reaches inside that directory — is itself free of the forbidden
+ * edges. VERIFIED, not trusted: if `http/body.ts` ever
  * acquires a Redis import, this test fails here, naming the boundary, instead of
  * surfacing as an unrelated Neon connection error inside a protocol test.
  *
  * This also narrows the "does not walk the graph" limit noted above — for this
- * one directory, it now does.
+ * one directory, it does.
  */
 const HTTP_KIT_DIR = join(process.cwd(), 'src', 'lib', 'server', 'http');
 

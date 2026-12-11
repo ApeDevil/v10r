@@ -1,5 +1,4 @@
 <script lang="ts">
-/** The header every reference experience page shares: its code, title and summary, and the way back to the lab. */
 import { PageHeader, ShowcaseDocs } from '#lib/components/composites/index.ts';
 import { Badge } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';

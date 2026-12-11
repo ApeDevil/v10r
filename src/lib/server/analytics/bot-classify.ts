@@ -50,18 +50,15 @@ const BOT_FAMILIES: ReadonlyArray<{
 	category: BotCategory;
 	source: BotRangeSource | null;
 }> = [
-	// ── OpenAI ── most specific first; see the ordering note above.
 	{ match: 'oai-searchbot', family: 'oai-searchbot', category: 'ai_search', source: 'openai' },
 	{ match: 'chatgpt-user', family: 'chatgpt-user', category: 'ai_agent', source: 'openai' },
 	{ match: 'gptbot', family: 'gptbot', category: 'ai_training', source: 'openai' },
 
-	// ── Anthropic ── one feed covers all three families.
 	{ match: 'claude-searchbot', family: 'claude-searchbot', category: 'ai_search', source: 'anthropic' },
 	{ match: 'claude-user', family: 'claude-user', category: 'ai_agent', source: 'anthropic' },
 	{ match: 'claudebot', family: 'claudebot', category: 'ai_training', source: 'anthropic' },
 	{ match: 'anthropic-ai', family: 'claudebot', category: 'ai_training', source: 'anthropic' },
 
-	// ── Other AI ──
 	{ match: 'perplexity-user', family: 'perplexity-user', category: 'ai_agent', source: 'perplexity' },
 	{ match: 'perplexitybot', family: 'perplexitybot', category: 'ai_search', source: 'perplexity' },
 	{ match: 'ccbot', family: 'ccbot', category: 'ai_training', source: null },
@@ -76,7 +73,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'diffbot', family: 'diffbot', category: 'ai_training', source: null },
 	{ match: 'youbot', family: 'youbot', category: 'ai_search', source: null },
 
-	// ── Classic search ──
 	{ match: 'googlebot', family: 'googlebot', category: 'search', source: 'google' },
 	{ match: 'bingbot', family: 'bingbot', category: 'search', source: 'bing' },
 	{ match: 'duckduckbot', family: 'duckduckbot', category: 'search', source: null },
@@ -85,7 +81,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'applebot', family: 'applebot', category: 'search', source: null },
 	{ match: 'slurp', family: 'slurp', category: 'search', source: null },
 
-	// ── Commercial SEO ──
 	{ match: 'ahrefs', family: 'ahrefs', category: 'seo', source: null },
 	{ match: 'semrush', family: 'semrush', category: 'seo', source: null },
 	{ match: 'mj12bot', family: 'mj12bot', category: 'seo', source: null },
@@ -93,7 +88,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'petalbot', family: 'petalbot', category: 'seo', source: null },
 	{ match: 'blexbot', family: 'blexbot', category: 'seo', source: null },
 
-	// ── Link-preview unfurlers ──
 	{ match: 'facebookexternalhit', family: 'facebook', category: 'social', source: null },
 	{ match: 'twitterbot', family: 'twitter', category: 'social', source: null },
 	{ match: 'linkedinbot', family: 'linkedin', category: 'social', source: null },
@@ -104,7 +98,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'embedly', family: 'embedly', category: 'social', source: null },
 	{ match: 'mastodon', family: 'mastodon', category: 'social', source: null },
 
-	// ── Uptime / synthetic monitoring ──
 	{ match: 'uptimerobot', family: 'uptimerobot', category: 'monitor', source: null },
 	{ match: 'pingdom', family: 'pingdom', category: 'monitor', source: null },
 	{ match: 'statuscake', family: 'statuscake', category: 'monitor', source: null },
@@ -114,7 +107,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'site24x7', family: 'site24x7', category: 'monitor', source: null },
 	{ match: 'lighthouse', family: 'lighthouse', category: 'monitor', source: null },
 
-	// ── Scanners and internet-wide measurement ──
 	{ match: 'zgrab', family: 'scanner', category: 'scanner', source: null },
 	{ match: 'masscan', family: 'scanner', category: 'scanner', source: null },
 	{ match: 'nuclei', family: 'scanner', category: 'scanner', source: null },
@@ -131,7 +123,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 	{ match: 'paloaltonetworks', family: 'expanse', category: 'scanner', source: null },
 	{ match: 'l9explore', family: 'scanner', category: 'scanner', source: null },
 
-	// ── Human-driven HTTP clients ──
 	{ match: 'curl', family: 'curl', category: 'tool', source: null },
 	{ match: 'wget', family: 'wget', category: 'tool', source: null },
 	{ match: 'httpie', family: 'httpie', category: 'tool', source: null },
@@ -154,8 +145,6 @@ const BOT_FAMILIES: ReadonlyArray<{
 const OTHER: BotIdentity = { family: 'other', category: 'unclassified', rangeSource: null };
 
 /**
- * Classify a caller.
- *
  * Returns `other`/`unclassified` for anything unrecognised — including an empty
  * User-Agent, which is itself a strong non-browser signal. The caller decides
  * whether a request reaches here at all; this function does not re-litigate it.

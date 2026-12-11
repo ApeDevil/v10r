@@ -6,7 +6,6 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:desk:theme:presets', 30, '1 m');
 
-/** Delete a user preset. */
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

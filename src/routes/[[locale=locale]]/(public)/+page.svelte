@@ -120,7 +120,6 @@ const zones: Array<{
 	},
 ];
 </script>
-<!-- ACT I: Hero -->
 <section class="hero">
 	<div class="hero-grid">
 		<div class="hero-identity">
@@ -196,7 +195,6 @@ v          10            r</pre>
 	</div>
 </section>
 
-<!-- ACT II: Capability Taxonomy -->
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />
 </div>
@@ -231,14 +229,12 @@ v          10            r</pre>
 	</div>
 </section>
 
-<!-- ACT III: Instances -->
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />
 </div>
 
 <InstancesSection readAloud={data.readAloud} />
 
-<!-- ACT IV: Showcase Entry -->
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />
 </div>
@@ -293,7 +289,6 @@ v          10            r</pre>
 		font-family: var(--font-body, system-ui, sans-serif);
 	}
 
-	/* ACT I: HERO */
 	.hero {
 		min-height: 100svh;
 		display: flex;
@@ -318,7 +313,6 @@ v          10            r</pre>
 		}
 	}
 
-	/* Block 1: Identity */
 	.hero-identity {
 		display: flex;
 		flex-direction: column;
@@ -326,7 +320,6 @@ v          10            r</pre>
 		min-width: 0;
 	}
 
-	/* Block 2: Experience */
 	.hero-experience {
 		display: flex;
 		flex-direction: column;
@@ -345,7 +338,6 @@ v          10            r</pre>
 		margin: 0 0 var(--spacing-4);
 	}
 
-	/* Specimen name */
 	.specimen-name {
 		font-size: clamp(2rem, 5.5vw, 6rem);
 		font-weight: 700;
@@ -356,9 +348,7 @@ v          10            r</pre>
 		color: var(--color-fg);
 	}
 
-	/* Hero entrance is CSS-only and starts at first paint. It used to wait for a
-	   hydration-flipped class, which kept the hero (and so LCP) invisible until the
-	   page's JS had loaded — and forever without JS. Hydration adopts these nodes
+	/* Hero entrance is CSS-only and starts at first paint. Hydration adopts these nodes
 	   as-is, so the running animations are not restarted. `both` fill holds each
 	   element at its `from` frame through its delay. */
 	.char {
@@ -379,7 +369,6 @@ v          10            r</pre>
 		}
 	}
 
-	/* Hero entrance choreography — four legs converging on the title. */
 	@keyframes hero-enter-from-top {
 		from { opacity: 0; transform: translateY(-16px); }
 		to   { opacity: 1; transform: translateY(0); }
@@ -456,7 +445,6 @@ v          10            r</pre>
 		font-weight: 400;
 	}
 
-	/* Roll block */
 	.roll-block {
 		display: flex;
 		flex-direction: column;
@@ -470,8 +458,6 @@ v          10            r</pre>
 		flex-shrink: 0;
 	}
 
-	/* Split button: roll (primary) + theme toggle (aux), fused under one shared border. The
-	   SplitButton composite is restyled to the hero's outlined monospace pill. */
 	.roll-block :global(.split-button.hero-split) {
 		min-height: 44px;
 		border: 1px solid var(--color-primary);
@@ -522,7 +508,6 @@ v          10            r</pre>
 		flex-shrink: 0;
 	}
 
-	/* Language dropdown trigger: outlined to match split-btn aux side */
 	.lang-btn {
 		display: inline-flex;
 		align-items: center;
@@ -565,7 +550,6 @@ v          10            r</pre>
 		margin: 0;
 	}
 
-	/* Etymology + license cards share the notched-fieldset frame */
 	.etymology-card,
 	.license-card {
 		position: relative;
@@ -633,7 +617,6 @@ v          10            r</pre>
 		color: var(--color-fg);
 	}
 
-	/* Raptor */
 	.hero-raptor {
 		width: 100%;
 		max-width: 280px;
@@ -645,7 +628,6 @@ v          10            r</pre>
 		justify-content: center;
 	}
 
-	/* ACT II: TAXONOMY */
 	.taxonomy {
 		padding: var(--spacing-5) var(--spacing-fluid-3) var(--spacing-8);
 		max-width: 80rem;
@@ -688,7 +670,6 @@ v          10            r</pre>
 		}
 	}
 
-	/* Zone cards */
 	.zone-card {
 		border: 1px solid var(--color-border);
 		padding: var(--spacing-5);
@@ -750,7 +731,6 @@ v          10            r</pre>
 		margin-left: var(--spacing-2);
 	}
 
-	/* ACT IV: SHOWCASE ENTRY */
 	.showcase-entry {
 		padding: var(--spacing-7) var(--spacing-fluid-3) var(--spacing-8);
 		display: flex;
@@ -803,8 +783,6 @@ v          10            r</pre>
 		}
 	}
 
-	/* Chip cloud — every showcase, one hop from the finale. Chip anatomy mirrors
-	   the hero's .split-btn/.lang-btn pill vocabulary so the page bookends. */
 	.chip-cloud-nav {
 		width: 100%;
 		display: flex;
@@ -852,7 +830,6 @@ v          10            r</pre>
 		flex-shrink: 0;
 	}
 
-	/* Pattern library — the catalog behind the demos, one step below the cloud. */
 	.pattern-library-entry {
 		display: flex;
 		flex-direction: column;

@@ -22,7 +22,7 @@ export class Neo4jError extends ServerError {
 		 * Whether the statement is known to have ended: the server answered (an error in its
 		 * response rolls the auto-commit transaction back), or the statement was never sent. False
 		 * when the answer was lost (a client timeout, a dropped connection, a gateway error): the
-		 * statement may still be running, and may still commit (R-1).
+		 * statement may still be running, and may still commit.
 		 */
 		public readonly answered = false,
 	) {
@@ -58,8 +58,7 @@ export class Neo4jError extends ServerError {
  * Client-safe message per kind — the Neo4j mirror of `safeDbMessage`.
  *
  * A driver message can carry fragments of the Cypher that produced it, i.e.
- * label and property names. The Postgres path already launders its errors this
- * way; the graph path was returning `err.message` verbatim to the client.
+ * label and property names.
  */
 const SAFE_GRAPH_MESSAGES: Record<Neo4jErrorKind, string> = {
 	authentication: 'Graph database access denied.',
@@ -78,7 +77,6 @@ export function safeGraphMessage(kind: Neo4jErrorKind): string {
 	return SAFE_GRAPH_MESSAGES[kind];
 }
 
-/** Classify a Neo4j error code into a kind */
 export function classifyGraphError(code: string): Neo4jErrorKind {
 	if (code.startsWith('Neo.ClientError.Security')) return 'authentication';
 	if (code.startsWith('Neo.ClientError.Statement')) return 'syntax';

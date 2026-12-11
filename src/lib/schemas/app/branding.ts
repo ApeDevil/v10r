@@ -1,12 +1,10 @@
 import * as v from 'valibot';
 
-/** OKLCH color string validator */
 const oklchColor = v.pipe(
 	v.string(),
 	v.regex(/^oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+\s*\)$/, 'Must be a valid oklch() color'),
 );
 
-/** All 20 palette color tokens */
 export const paletteColorsSchema = v.object({
 	bg: oklchColor,
 	fg: oklchColor,

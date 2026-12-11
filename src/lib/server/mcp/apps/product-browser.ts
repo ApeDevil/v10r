@@ -22,7 +22,7 @@ export const PRODUCT_BROWSER_VIEW: AppView = {
 	html: viewDocument,
 	ui: {
 		csp: { connectDomains: [], resourceDomains: [], frameDomains: [], baseUriDomains: [] },
-		// The site's own origin: ChatGPT requires a widget domain for a submitted app (C3D-04, #62).
+		// The site's own origin: ChatGPT requires a widget domain for a submitted app.
 		domain: SITE_ORIGIN,
 		permissions: {},
 		prefersBorder: true,

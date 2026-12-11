@@ -17,7 +17,6 @@ const tierVariant = $derived(
 
 const tierLabel = $derived(latencyTier === 'warm' ? 'Warm' : latencyTier === 'waking' ? 'Pool Wake' : 'Cold Start');
 
-// Client-side latency history (last 5 results)
 let history = $state<{ ms: number; tier: string; variant: 'success' | 'warning' | 'error' }[]>([]);
 
 function recordHistory(ms: number) {
@@ -34,7 +33,6 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
-		<!-- Status -->
 		<Card id="rel-conn-status">
 			{#snippet header()}
 				<Cluster justify="between">
@@ -99,7 +97,6 @@ const sections = $derived([
 		</Card>
 
 		{#if data.connected}
-			<!-- Database Info -->
 			<Card id="rel-conn-db-info">
 				{#snippet header()}
 					<h2 class="text-fluid-lg font-semibold">{m.showcase_db_relational_connection_card_db_info()}</h2>
@@ -133,7 +130,6 @@ const sections = $derived([
 				</div>
 			</Card>
 
-			<!-- Latency Explanation -->
 			<Card id="rel-conn-latency">
 				{#snippet header()}
 					<h2 class="text-fluid-lg font-semibold">{m.showcase_db_relational_connection_card_latency()}</h2>
@@ -159,7 +155,6 @@ const sections = $derived([
 				</div>
 			</Card>
 		{:else}
-			<!-- Error State -->
 			<Alert variant="error" title="Connection Error">
 				{#snippet children()}
 					<code class="diag-mono">{data.error}</code>

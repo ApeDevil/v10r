@@ -8,7 +8,6 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:desk:theme', 30, '1 m');
 
-/** Save the user's active desk theme. */
 export const PATCH: RequestHandler = async ({ locals, request }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

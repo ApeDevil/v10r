@@ -11,7 +11,6 @@ import type { LayoutData } from './$types';
 let { children, data }: { children: Snippet; data: LayoutData } = $props();
 
 const tabs = adminSectionTabs['/admin/access'];
-/** The display text of a tab: the requests tab carries the pending count. */
 const tabText = (t: (typeof tabs)[number]) =>
 	t.href === '/admin/access/requests' ? `${t.label()} (${data.pendingRequestsCount})` : t.label();
 

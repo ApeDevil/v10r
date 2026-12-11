@@ -51,7 +51,6 @@ export const DESKBOT_PROFILE: AssistantProfile = {
 		compaction,
 	],
 	wantsTools: (turn) => turn.scopes.length > 0,
-	// One extra hop for the plan-propose → execute step when a mutating scope is granted.
 	stepBudget: (turn) => (hasMutatingScope(turn.scopes) ? DESK_MUTATE_MAX_STEPS : DESK_READ_MAX_STEPS),
 	awareness: (turn) => ({
 		locale: turn.locale,

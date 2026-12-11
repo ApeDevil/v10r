@@ -20,7 +20,6 @@ const currentPage = $derived(
 	allItems.find((item) => deLocalizeHref(page.url.pathname).startsWith(item.href)) ?? allItems[0],
 );
 
-// Close mobile nav on navigation
 $effect(() => {
 	page.url.pathname;
 	mobileNavOpen = false;
@@ -29,12 +28,10 @@ $effect(() => {
 
 <AppShell session={data.session} isAdmin={data.isAdmin} announcements={data.announcements}>
 <div class="admin-layout">
-	<!-- Desktop sidebar -->
 	<div class="admin-desktop-sidebar">
 		<AdminSidebar {groups} />
 	</div>
 
-	<!-- Mobile nav -->
 	<div class="admin-mobile-nav">
 		<Button
 			type="button"
@@ -56,7 +53,6 @@ $effect(() => {
 		{/if}
 	</div>
 
-	<!-- Content -->
 	<div class="admin-content">
 		<PageContainer class="py-7">
 			{@render children()}
@@ -71,12 +67,10 @@ $effect(() => {
 		min-height: 0;
 	}
 
-	/* Desktop sidebar: hidden on mobile */
 	.admin-desktop-sidebar {
 		display: none;
 	}
 
-	/* Mobile nav: visible on mobile only */
 	.admin-mobile-nav {
 		position: relative;
 		padding: var(--spacing-3) var(--spacing-4);
@@ -131,7 +125,6 @@ $effect(() => {
 		box-shadow: 0 4px 12px color-mix(in srgb, var(--color-fg) 8%, transparent);
 	}
 
-	/* Override sidebar styles when used in mobile dropdown */
 	.mobile-menu :global(.mobile-sidebar) {
 		width: 100%;
 		position: static;
@@ -159,7 +152,6 @@ $effect(() => {
 		}
 	}
 
-	/* Mobile: stack vertically */
 	@media (max-width: 767px) {
 		.admin-layout {
 			flex-direction: column;

@@ -1,10 +1,3 @@
-/**
- * Unit tests for the tool-result compaction module.
- *
- * Focus: pure-function correctness, context isolation across concurrent
- * requests, ref round-trip via `resolveRef`, and the message-walker path
- * for loaded history.
- */
 import { describe, expect, it } from 'vitest';
 import {
 	compactToolResult,

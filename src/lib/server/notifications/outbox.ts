@@ -42,7 +42,6 @@ export interface DeliveryClaimRef {
 	attempts: number;
 }
 
-/** Create delivery records for a notification's target channels */
 export async function createDeliveries(notificationId: string, channels: Channel[]) {
 	if (channels.length === 0) return [];
 
@@ -63,10 +62,9 @@ export async function createDeliveries(notificationId: string, channels: Channel
  *
  * ONE statement, deliberately: `poolQueryViaFetch` only redirects single stateless
  * Pool.query() calls to HTTP — db.transaction() takes the WebSocket path that Bun
- * mishandles (see the comment in #lib/server/db/index.ts). Same reasoning as
- * #lib/server/mcp/demo/state.ts. A single statement is its own transaction, so the
- * row locks taken by the subquery are held for the statement and released at commit,
- * which is exactly the window the UPDATE needs.
+ * mishandles (see the comment in #lib/server/db/index.ts). A single statement is its own
+ * transaction, so the row locks taken by the subquery are held for the statement and released
+ * at commit, which is exactly the window the UPDATE needs.
  *
  * SKIP LOCKED means a concurrent claimer never blocks; it also means a claimer may
  * return FEWER than batchSize rows under contention (LIMIT applies before skipping).

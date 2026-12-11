@@ -1,11 +1,4 @@
 /**
- * Bucket keys for IP-keyed rate limiters.
- *
- * Framework-free by design: the same key must be derivable from a job, an AI tool, or a
- * request. Reading the address off a request is the adapter's job (`http/client-ip.ts`).
- */
-
-/**
  * Collapse an address to the unit we are willing to rate-limit.
  *
  * A raw address string is the wrong bucket key for IPv6. Residential IPv6
@@ -24,15 +17,9 @@
 /**
  * The bucket key an IP-keyed limiter should actually use.
  *
- * Two things every call site was getting wrong on its own:
- *
- *  1. Passing the raw address, which makes the limiter decorative against an
- *     IPv6 client (see `normalizeIpKey`).
- *  2. Skipping the limiter entirely when the address is unknown — several
- *     routes wrapped the call in `if (ip)`, so "no IP" meant "no limit", which
- *     is the wrong way round. An unknown origin is the one you least want to
- *     serve without a bound. They now share a single `anon` bucket: coarse, and
- *     coarse is correct, because we cannot tell those callers apart.
+ * An unknown address is never a reason to skip the limiter: an unknown origin is
+ * the one you least want to serve without a bound. Those callers share a single
+ * `anon` bucket: coarse, and coarse is correct, because we cannot tell them apart.
  *
  * The `ip:` prefix keeps the namespace distinct from user-id buckets on the
  * routes that key by either.

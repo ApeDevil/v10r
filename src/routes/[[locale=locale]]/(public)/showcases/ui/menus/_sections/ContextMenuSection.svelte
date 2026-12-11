@@ -127,7 +127,6 @@ import { DemoCard } from '../../components/_components';
 		gap: var(--spacing-6);
 	}
 
-	/* Context zone */
 	.context-zone {
 		display: flex;
 		flex-direction: column;
@@ -149,7 +148,6 @@ import { DemoCard } from '../../components/_components';
 		color: var(--color-fg);
 	}
 
-	/* Context cards */
 	.context-cards {
 		display: flex;
 		gap: var(--spacing-4);

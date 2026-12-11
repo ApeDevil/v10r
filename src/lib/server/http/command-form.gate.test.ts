@@ -1,5 +1,5 @@
 /**
- * COMMAND-FORM GATE (Stage 8D, F-10).
+ * COMMAND-FORM GATE.
  *
  * A form action that names its target (`id`, `userId`, `key`, …) reads it through
  * `commandFields` / `readCommandFields` (`./command-form.ts`), or through `superValidate` when

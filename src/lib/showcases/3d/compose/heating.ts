@@ -71,8 +71,6 @@ const along = {
 };
 const flat = (position: Vec3) => frameFromAxisAngle(position, X, Math.PI / 2);
 
-// ── Primitive builders: a tone (colour role) and a finish (surface role) on every part ─────────
-
 type Look = { tone: string; finish?: string };
 const ENAMEL: Look = { tone: 'enamel', finish: 'satin' };
 const COPPER: Look = { tone: 'copper', finish: 'brushed' };
@@ -130,8 +128,6 @@ const bus = (frame: ProductPort['frame']): ProductPort => ({
 const WALL = -0.2;
 const PIPE_PLANE = 0.07;
 
-// ── Boiler ────────────────────────────────────────────────────────────────────────────────────
-
 const BOILER_SIZE: Vec3 = [0.44, 0.72, 0.34];
 /** The flow and return tails leave the boiler's underside, in the pipe plane. */
 const BOILER_FLOW: Vec3 = [-0.1, -0.42, PIPE_PLANE];
@@ -178,8 +174,6 @@ const boiler: ProductDefinition = {
 		passages: [['return-in', 'flow-out']],
 	},
 };
-
-// ── Pump and zone valve, joined into the hydraulic unit ──────────────────────────────────────
 
 const PUMP_PORT = 0.09;
 const pump: ProductDefinition = {
@@ -271,8 +265,6 @@ const hydraulicUnit: ProductDefinition = {
 	},
 };
 
-// ── Buffer tank ───────────────────────────────────────────────────────────────────────────────
-
 const TANK_RADIUS = 0.24;
 /** From the tank's middle to its floor: half the shell, the plinth and the feet. */
 const TANK_HEIGHT = 0.62;
@@ -330,8 +322,6 @@ const tank: ProductDefinition = {
 		],
 	},
 };
-
-// ── Radiators ─────────────────────────────────────────────────────────────────────────────────
 
 /** How far a radiator's back stands off the wall on its brackets. */
 const RADIATOR_STANDOFF = 0.04;
@@ -444,8 +434,6 @@ const towelRadiator = (id: string, label: string, dn: number, size: Vec3): Produ
 	};
 };
 
-// ── Controls and fixings ──────────────────────────────────────────────────────────────────────
-
 const THERMOSTAT_DEPTH = 0.024;
 const thermostat: ProductDefinition = {
 	id: 'room-thermostat',
@@ -497,8 +485,6 @@ export const HEATING_DEFINITIONS: ProductDefinition[] = [
 	thermostat,
 	bracket,
 ];
-
-// ── Placement: everything on the wall or the floor ────────────────────────────────────────────
 
 const BOILER = at([0, 1.5, 0]);
 /** The hydraulic unit hangs from the boiler's flow outlet: its exposed inlet is the pump's. */

@@ -1,11 +1,6 @@
 /**
- * Remark plugin that transforms directive nodes into embed placeholders.
- * Consumes the canonical syntax definitions from ./index.ts.
- *
- * For each recognized directive:
- * 1. Validates required attributes
- * 2. Extracts an EmbedDescriptor and pushes it to vfile.data.embeds
- * 3. Transforms the mdast node into an HTML placeholder div
+ * Remark plugin that transforms directive nodes into embed placeholders and pushes each
+ * EmbedDescriptor to vfile.data.embeds.
  */
 
 import type { Root } from 'mdast';
@@ -28,7 +23,6 @@ const directiveTypeMap: Record<SyntaxDefinition['directive'], string> = {
 	container: 'containerDirective',
 };
 
-/** Build a lookup: mdast node type + name -> SyntaxDefinition */
 const syntaxLookup = new Map<string, SyntaxDefinition>();
 for (const def of Object.values(syntaxes)) {
 	const key = `${directiveTypeMap[def.directive]}:${def.name}`;
@@ -70,7 +64,6 @@ export function remarkDirectiveHandlers() {
 
 			const missing = def.requiredAttrs.filter((a) => !attrs[a]);
 			if (missing.length > 0) {
-				// Produce a warning placeholder
 				if (!directive.data) directive.data = {};
 				const data = directive.data;
 				data.hName = 'div';
@@ -104,7 +97,6 @@ export function remarkDirectiveHandlers() {
 
 			embeds.push(descriptor);
 
-			// Transform to HTML placeholder via hast properties
 			if (!directive.data) directive.data = {};
 			const data = directive.data;
 			data.hName = 'div';

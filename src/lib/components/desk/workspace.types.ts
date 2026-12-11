@@ -5,7 +5,6 @@
  */
 import type { DockLayoutState } from '#lib/desk/layout.types.ts';
 
-/** A saved workspace with its full layout snapshot */
 export interface Workspace {
 	id: string;
 	name: string;

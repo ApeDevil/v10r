@@ -61,13 +61,11 @@ const id = propId ?? `switch-${Math.random().toString(36).slice(2, 9)}`;
 {/if}
 
 <style>
-	/* Off state: transparent pill with fg inset ring */
 	.switch-wrap :global([data-state="unchecked"]) {
 		background: transparent;
 		box-shadow: inset 0 0 0 1px var(--color-fg);
 	}
 
-	/* Off state thumb: transparent with fg inset ring, no outer shadow */
 	.switch-wrap :global([data-state="unchecked"] [data-state="unchecked"]) {
 		background: transparent;
 		box-shadow: inset 0 0 0 1px var(--color-fg);

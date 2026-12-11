@@ -1,4 +1,3 @@
-/** Ingestion pipeline step identifiers (write-path) */
 export type IngestStepId =
 	| 'insert'
 	| 'chunk'

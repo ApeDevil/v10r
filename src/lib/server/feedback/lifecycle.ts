@@ -3,7 +3,7 @@
  * and the on-demand purge. Each runs as one transaction that locks the row, checks the
  * from-state, writes the change and its audit row together — a double click or two admins
  * racing change the row once and leave one audit entry. The development half (Gate 1, the
- * implementation report, Gate 2) is Slice 2 and is not here.
+ * implementation report, Gate 2) is in `development.ts`.
  *
  * Audit rows carry ids, states and reasons only, never the submitter's subject, body or the
  * note's text: the audit log outlives an account erasure and must not keep its words.
@@ -34,7 +34,7 @@ export type TriageActionKind = TriageAction['kind'];
 /**
  * The triage transitions: action → the states it may start from. The target is fixed per
  * action. Development states are absent on purpose — no triage action may move an item into
- * or out of the development slot; that is Slice 2's Gate 1 and its explicit decisions.
+ * or out of the development slot; that is Gate 1 and its explicit decisions.
  */
 export const TRIAGE_TRANSITIONS = {
 	accept: { from: ['received', 'deferred'], to: 'accepted' },

@@ -1,6 +1,6 @@
 /**
  * The **glyph model files**: one glyph's original 3D geometry in the forms a host might be able to
- * use, each derived from the kernel through `glyphModelsGlb` (C3D-01, issue #53). They test where
+ * use, each derived from the kernel through `glyphModelsGlb` (C3D-01). They test where
  * the boundary lies between public information, a transferable original asset and an interactive
  * 3D experience inside a chat host — which form a model can retrieve, which a preview can load,
  * which it can carry inside itself.

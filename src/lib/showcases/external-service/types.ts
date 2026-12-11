@@ -96,7 +96,6 @@ export interface PublicServiceCall<T = unknown> {
 	measuredAt: string;
 }
 
-/** A target check: liveness (public), then status (authenticated) once liveness answered. */
 /**
  * A running service's contract relative to the one this app was built against
  * (`contract-skew.ts`). A diagnosis shown beside the release — calls are never refused on it.
@@ -104,6 +103,7 @@ export interface PublicServiceCall<T = unknown> {
 export const CONTRACT_SKEWS = ['none', 'service_ahead', 'service_behind', 'breaking', 'unknown'] as const;
 export type ContractSkew = (typeof CONTRACT_SKEWS)[number];
 
+/** A target check: liveness (public), then status (authenticated) once liveness answered. */
 export interface PublicTargetCheck {
 	live: PublicServiceCall<ServiceLiveness>;
 	status: PublicServiceCall<ServiceStatus> | null;

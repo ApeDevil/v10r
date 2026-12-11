@@ -36,9 +36,7 @@ describe('ConfirmUploadSchema', () => {
 		});
 		expect(result.success).toBe(true);
 		// Stripped rather than rejected, so an older client keeps working — but
-		// nothing downstream can read the values it sent. fileName joined the list
-		// once it started coming from the signed ticket: the docblock claimed it
-		// was "the name declared at issuance" while re-reading it from the body.
+		// nothing downstream can read the values it sent.
 		expect(result.output).not.toHaveProperty('fileSize');
 		expect(result.output).not.toHaveProperty('mimeType');
 		expect(result.output).not.toHaveProperty('fileName');

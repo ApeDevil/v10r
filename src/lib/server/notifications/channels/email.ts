@@ -8,7 +8,7 @@ import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
  *
  * `notif_custom` is literally `"{text}"` and carries free user input, so
  * without this a notification message is an HTML injection into every
- * recipient's inbox. Matches the helper telegram.ts already applies.
+ * recipient's inbox.
  */
 export function escapeHtml(text: string): string {
 	return text
@@ -21,8 +21,7 @@ export function escapeHtml(text: string): string {
 
 /**
  * `body` may be several lines — a digest is one line per notification. Multi-line
- * bodies render as a list; a single line stays a paragraph so ordinary sends look
- * exactly as before.
+ * bodies render as a list; a single line stays a paragraph.
  */
 function buildHtml(subject: string, body: string): string {
 	const lines = body.split('\n').filter((l) => l.trim() !== '');

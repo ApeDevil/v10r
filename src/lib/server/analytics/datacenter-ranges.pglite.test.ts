@@ -77,8 +77,6 @@ describe('feed parsers', () => {
 	});
 });
 
-// Write-time containment (PGlite)
-
 describe('upsertSession ip_class containment', () => {
 	beforeEach(async () => {
 		await db.delete(sessions);

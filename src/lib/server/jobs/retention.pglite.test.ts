@@ -54,8 +54,6 @@ beforeEach(async () => {
 	await db.insert(user).values({ id: USER_ID, name: 'Retention Tester', email: 'retention@example.com' });
 });
 
-// retrieval-retention: empties the RAG trash, chunks cascade
-
 describe('retrievalRetention — never touches a live document', () => {
 	it('deletes only the expired tombstone and its chunks; live and recently-retired documents stay', async () => {
 		const doc = (id: string, deletedAt: Date | null) => ({
@@ -98,8 +96,6 @@ describe('retrievalRetention — never touches a live document', () => {
 		expect(deleted).toBe(1);
 	});
 });
-
-// desk-retention: the destructive one
 
 describe('deskRetention — never touches a live file', () => {
 	it('keeps a live file (deletedAt NULL) and a recently-trashed one; deletes only the expired soft-delete', async () => {
@@ -177,8 +173,6 @@ describe('deskRetention — never touches a live file', () => {
 		expect(ids).toEqual(['drv_recent']); // old pruned, recent kept
 	});
 });
-
-// ai-telemetry-retention: redact bodies, then age-cap rows; parents untouched
 
 describe('aiTelemetryRetention — redacts turn bodies at 30 d, deletes rows at 180 d, leaves conversation/message', () => {
 	const turnRow = (messageId: string, createdAt: Date) => ({
@@ -282,8 +276,6 @@ describe('aiTelemetryRetention — redacts turn bodies at 30 d, deletes rows at 
 	});
 });
 
-// audit-log-retention: age-cap
-
 describe('auditLogRetention — age-caps admin.audit_log', () => {
 	it('deletes rows past the window and keeps recent ones', async () => {
 		await db.insert(adminAuditLog).values([
@@ -308,8 +300,6 @@ describe('auditLogRetention — age-caps admin.audit_log', () => {
 		expect(actions).toEqual(['flag.toggle']);
 	});
 });
-
-// mcp-telemetry-retention: two speeds, column before row
 
 describe('mcpTelemetryRetention — minimises by column before minimising by row', () => {
 	/** A tool row that still carries both caller-supplied values. */

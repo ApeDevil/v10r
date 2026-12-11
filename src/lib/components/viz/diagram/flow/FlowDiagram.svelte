@@ -279,7 +279,6 @@ onMount(async () => {
 		opacity: 1;
 	}
 
-	/* Svelte Flow theme overrides using design tokens */
 	.flow-wrapper :global(.svelte-flow) {
 		--xy-background-color: var(--surface-1);
 		--xy-node-border-radius: var(--radius-md);

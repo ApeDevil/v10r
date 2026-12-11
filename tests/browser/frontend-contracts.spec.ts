@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /**
- * Stage 8D frontend contracts, driven as a person would: the overlay contract (Escape peels one
+ * Frontend contracts, driven as a person would: the overlay contract (Escape peels one
  * layer, focus returns to the trigger, a dialog over the mobile drawer returns to the drawer),
  * the selection authority (count, mixed header state, details in step), the sortable header,
  * section navigation and a server-refused form with accessible errors.

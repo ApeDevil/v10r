@@ -1,5 +1,5 @@
 /**
- * GRAPH VOCABULARY GATE (R-4, R-6, R-9).
+ * GRAPH VOCABULARY GATE.
  *
  * `graph/schema.ts` is the one declaration of what Neo4j holds. This gate fails when Cypher in
  * the codebase names a label or relationship type the schema does not declare (or one it

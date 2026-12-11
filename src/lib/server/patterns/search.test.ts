@@ -7,8 +7,7 @@ import { scorePatterns, tokenizePatternQuery } from '#patterns/search.ts';
 
 /**
  * Scoring is purely lexical — no embeddings, only crude suffix folding, no synonym table — so a
- * keyword that does not survive tokenization is dead weight that looks like coverage. `n+1` was
- * exactly that for two records, including the one whose whole subject it is.
+ * keyword that does not survive tokenization is dead weight that looks like coverage.
  */
 describe('tokenizePatternQuery', () => {
 	it('keeps a `+` that joins two alphanumerics', () => {
@@ -26,8 +25,8 @@ describe('tokenizePatternQuery', () => {
 });
 
 describe('registry recall', () => {
-	// The anti-rot rule the `n+1` defect earned: a keyword nobody can match is worse than a
-	// missing one, because the registry reads as if the term were covered.
+	// A keyword nobody can match is worse than a missing one, because the registry reads as if
+	// the term were covered.
 	it('has no keyword that tokenizes to nothing', () => {
 		const inert = PATTERNS.flatMap((pattern) =>
 			pattern.keywords
@@ -52,7 +51,6 @@ describe('ranking', () => {
 	});
 
 	it('treats an exact id as a lookup, ranked first whatever the scores', () => {
-		// Before: "layered-rag" returned graph-rag first — its title repeats "rag" louder.
 		expect(top('layered-rag')?.pattern.id).toBe('layered-rag');
 		expect(top('layered-rag')?.strength).toBe('strong');
 	});
@@ -138,8 +136,6 @@ describe('relevance floors', () => {
 		expect(weakOnMissing(holdoutQueries.queries)).toBe(true);
 	});
 
-	// Labelled after the ranking work and first scored once, untuned: 52.9% → 79.4% Acc@1 against
-	// the previous engine. One of its six uncovered requests still tops out partial, not weak.
 	it('second blind holdout set', () => {
 		expect(accuracyAt1(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.79);
 		expect(recallAt3(holdout2Queries.queries)).toBeGreaterThanOrEqual(0.83);
@@ -147,8 +143,7 @@ describe('relevance floors', () => {
 });
 
 /**
- * Plan precision over the dev plans: every required step present and nothing unrequested — a
- * partial runner-up per capability used to drag its own dependency chain into the plan. Platform
+ * Plan precision over the dev plans: every required step present and nothing unrequested. Platform
  * assumptions are named on the plan's Assumes line, never as steps.
  */
 describe('plan precision', () => {

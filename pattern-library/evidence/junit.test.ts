@@ -1,4 +1,4 @@
-/** `bun test` JUnit → reported modules (POE Slice 6), on bun 1.4's actual output shape. */
+/** `bun test` JUnit → reported modules, on bun 1.4's actual output shape. */
 import { describe, expect, it } from 'vitest';
 import { aggregate } from './aggregate.ts';
 import { modulesFromJunit } from './junit.ts';

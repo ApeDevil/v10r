@@ -1,5 +1,5 @@
 /**
- * COLOUR-TOKEN GATE (Stage 8D). Every presentation colour is a token in `src/app.css`; a literal
+ * COLOUR-TOKEN GATE. Every presentation colour is a token in `src/app.css`; a literal
  * colour anywhere else in `src/` fails here, unless it is not a presentation colour at all and
  * is listed as such: palette definitions, data and visualization encodings, 3D materials,
  * sample content, measurement probes, and email (mail clients get no CSS variables).

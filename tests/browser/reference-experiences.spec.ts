@@ -6,7 +6,7 @@ import { type Browser, chromium, expect, type Page, test } from '@playwright/tes
 
 /**
  * The reference experiences E1–E5, the experimental rounds and the lab
- * (docs/blueprint/experiences/portable-experiences.md, Phase II).
+ * (docs/blueprint/experiences/portable-experiences.md).
  *
  * - WebMCP runs on Chromium's own implementation (`--enable-features=WebMCP`), imperative and
  *   declarative, in a browser launched for it; everything else runs without it.

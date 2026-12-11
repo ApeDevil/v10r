@@ -1,11 +1,6 @@
 /**
  * The PUBLIC read-only tool registry: the eight Pattern tools, exposed by `/api/mcp/public` and
  * `/api/mcp/private`. Structurally read-only — there is no mutation tool here to dispatch.
- *
- * The tool contract and the four registry tools live once in `pattern-library/query.ts`, shared
- * with the stdio server. This file adds only what is hosted-specific: `get_file_excerpt` over the
- * build-time snapshot and its allowlist (`excerpts.ts`), the shared snippet engine, and the mapping
- * of an outcome to a wire result that keeps `diag` for telemetry.
  */
 
 import { REGISTRY } from '#lib/server/patterns/index.ts';
@@ -66,7 +61,6 @@ const TRANSPORT_HANDLERS: Record<string, (args: Record<string, unknown>) => Tool
 	validate_snippet: validateSnippetTool,
 };
 
-/** The public read-only Pattern MCP registry. */
 export const publicPatternRegistry: ToolRegistry = {
 	tools: PATTERN_TOOLS,
 	dispatch(name, args) {

@@ -43,7 +43,7 @@ const PUBLIC_SECTIONS: readonly DocSection[] = ['foundation', 'blueprint', 'stac
 
 /**
  * Sections generated from another authority. They render at /docs but never enter the
- * retrieval corpus: an embedded copy cannot follow its source (R-3; the pattern pages are
+ * retrieval corpus: an embedded copy cannot follow its source (the pattern pages are
  * built from `pattern-library/registry.json`, served live by the pattern tools).
  */
 export const GENERATED_DOCS_SECTIONS: ReadonlySet<DocSection> = new Set(['pattern-library']);

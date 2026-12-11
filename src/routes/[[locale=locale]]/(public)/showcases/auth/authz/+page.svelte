@@ -89,7 +89,6 @@ const sections = $derived([
 <Stack gap="6">
 	<p class="intro">{m.showcase_auth_authz_intro()}</p>
 
-	<!-- Role simulator -->
 	<Card id="authz-sim">
 		{#snippet header()}
 			<div class="card-head">
@@ -106,7 +105,6 @@ const sections = $derived([
 		</div>
 	</Card>
 
-	<!-- Decision matrix -->
 	<Card id="authz-matrix">
 		{#snippet header()}
 			<div class="card-head">
@@ -141,7 +139,6 @@ const sections = $derived([
 		</Table>
 	</Card>
 
-	<!-- Always-visible invariant -->
 	<Alert variant="info" title={m.showcase_auth_authz_callout()}>
 		{#snippet children()}
 			<p>
@@ -151,7 +148,6 @@ const sections = $derived([
 		{/snippet}
 	</Alert>
 
-	<!-- Recorded guard source -->
 	<Card id="authz-guards">
 		{#snippet header()}
 			<div class="card-head">

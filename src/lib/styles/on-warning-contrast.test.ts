@@ -2,7 +2,7 @@
  * `--color-on-warning` is content on a filled warning surface, as `on-primary` is on primary;
  * `--color-warning-fg` is warning text on a neutral or tinted surface (`warning-bg`,
  * `warning-light`). The two may resolve to the same value in a theme and still be different
- * concepts (`docs/blueprint/design/tokens.md`, Stage 8E). This test reads both themes from
+ * concepts (`docs/blueprint/design/tokens.md`). This test reads both themes from
  * `src/app.css` and holds the contrast each pair is used for: WCAG AA for text (4.5:1), 3:1 for
  * icons and other non-text content.
  */

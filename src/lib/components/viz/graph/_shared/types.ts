@@ -1,5 +1,3 @@
-/** Base types shared by all graph visualization components */
-
 export interface GraphNode {
 	id: string;
 	label?: string;

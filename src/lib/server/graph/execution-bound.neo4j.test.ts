@@ -1,5 +1,5 @@
 /**
- * Row 42 on a real Query API: the bound `cypher()` sends ends a write on the SERVER and rolls it
+ * On a real Query API, the bound `cypher()` sends ends a write on the SERVER and rolls it
  * back, after the client has already given up. Runs only in the `neo4j` lane against a disposable
  * loopback Neo4j (2026.x for the Query API's `maxExecutionTime`).
  */

@@ -54,7 +54,6 @@ export const POST: RequestHandler = async ({ params, locals, request }) => {
 	}
 };
 
-/** DELETE /api/ai/proposals/[id]/approve — deny a pending proposal. */
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

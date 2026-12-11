@@ -87,7 +87,6 @@ export const POST: RequestHandler = async ({ request, cookies, locals, getClient
 
 	cookies.set(STYLE_COOKIE_NAME, serializeStyleCookie(next), STYLE_COOKIE_OPTIONS);
 
-	// Fire-and-forget DB persistence for authenticated users, as in roll.
 	if (locals.user) {
 		saveStyleToDb(locals.user.id, next).catch(() => {});
 	}

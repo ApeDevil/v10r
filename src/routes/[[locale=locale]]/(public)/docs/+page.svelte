@@ -11,7 +11,6 @@ import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs' }]}
 	/>
 
-	<!-- Same list as the Docs flyout (nav.ts) — one source, two projections. -->
 	<nav class="docs-nav">
 		{#each DOCS_SECTIONS as section (section.href)}
 			<LinkCard href={section.href} icon={section.icon} title={section.title()} description={section.description()} />

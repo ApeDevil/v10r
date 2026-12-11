@@ -1,26 +1,9 @@
-/**
- * Analytics system tests.
- *
- * Surfaces:
- * 1. consent.ts — parseConsentTier, hasConsent, hashVisitorId contracts
- * 2. #lib/analytics/collect-policy.ts — the shared admission rules for the
- *    anonymous lane, shared with the browser collectors (authenticated-surface
- *    exclusion incl. locale prefixes, bot detection, prefetch/prerender)
- * 3. hook.ts — session cookie is consent-gated (TDDDG §25), IP never written
- * 4. mutations.ts — upsertSession entryPath preservation + batch increment
- * 5. analytics-cleanup.ts — retention window is a pinned compliance commitment
- * 6. consent state (svelte) — default is null/denied, never 'granted' accidentally
- * 7. silent swallow — DB errors are observable via console.error, not rethrown
- */
-
 import type { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { consentEvents, events, sessions, userEvents } from '#lib/server/db/schema/analytics/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import type { ConsentTier } from '#lib/types/db-enums.ts';
-
-// DB setup (PGlite)
 
 let testClient: PGlite;
 
@@ -88,8 +71,6 @@ afterAll(async () => {
 	await testClient?.close();
 });
 
-// 1. consent.ts — parseConsentTier contracts
-
 describe('parseConsentTier', () => {
 	it('returns necessary when cookie is undefined — deny-by-default', () => {
 		expect(parseConsentTier(undefined)).toBe('necessary');
@@ -120,8 +101,6 @@ describe('parseConsentTier', () => {
 	});
 });
 
-// 2. consent.ts — hasConsent contracts
-
 describe('hasConsent', () => {
 	it('necessary tier does NOT satisfy analytics requirement — GDPR gate', () => {
 		expect(hasConsent('necessary', 'analytics')).toBe(false);
@@ -139,8 +118,6 @@ describe('hasConsent', () => {
 		expect(hasConsent('analytics', 'necessary')).toBe(true);
 	});
 });
-
-// 3. consent.ts — hashVisitorId: IP never in output
 
 describe('hashVisitorId', () => {
 	const SALT = 'test-analytics-visitor-salt';
@@ -171,8 +148,8 @@ describe('hashVisitorId', () => {
 	/**
 	 * The property that matters: without the key, an attacker holding a database
 	 * dump cannot sweep the IPv4 space against a small set of real UA strings and
-	 * recover (IP, UA) pairs. An unkeyed digest — what this was — inverts on a
-	 * laptop, which is the finding this construction closes.
+	 * recover (IP, UA) pairs. An unkeyed digest inverts on a
+	 * laptop.
 	 */
 	it('is KEYED — a different salt yields a different id for the same visitor', async () => {
 		const input = '203.0.113.7:Mozilla/5.0';
@@ -218,7 +195,7 @@ describe('deriveVisitorId — the salt every lane actually uses', () => {
 
 	it('agrees across lanes for the same visitor', async () => {
 		// The four write paths and the visitor-facing GDPR page must all land on
-		// the same id; two of them previously differed in how they sourced the IP.
+		// the same id.
 		const a = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0');
 		const b = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0');
 		expect(a).toBe(b);
@@ -229,8 +206,6 @@ describe('deriveVisitorId — the salt every lane actually uses', () => {
 		expect(await deriveUaHash(ua)).not.toBe(await deriveVisitorId('203.0.113.4', ua));
 	});
 });
-
-// 3b. consent.ts — deriveCookielessSessionId (no-consent fallback)
 
 describe('deriveCookielessSessionId', () => {
 	it('returns a session id in the same s_ + 16 hex format as cookie ids', async () => {
@@ -265,8 +240,6 @@ describe('deriveCookielessSessionId', () => {
 	});
 });
 
-// 4. collect-policy.ts — the shared anonymous-lane admission rules
-
 describe('isExcludedPath', () => {
 	it.each([
 		'/admin',
@@ -275,10 +248,8 @@ describe('isExcludedPath', () => {
 		'/account/data',
 		'/showcases/desk',
 		'/showcases/desk/workspace',
-		// Locale-prefixed variants are the SAME surfaces. These were admitted into
-		// the anonymous lane until the prefix strip landed — a German-locale visit
-		// to /account matched neither the exclusion list nor the user-lane list,
-		// so it fell through into the lane it is specifically barred from.
+		// Locale-prefixed variants are the SAME surfaces: a German-locale visit
+		// to /account must not fall through into the lane it is barred from.
 		'/de/admin',
 		'/de/account/data',
 		'/ru/showcases/desk',
@@ -341,7 +312,7 @@ describe('userLaneSurface', () => {
 		['/account/security', 'account'],
 		['/de/account', 'account'],
 		['/ru/account/data', 'account'],
-		// The desk joined the identified lane on 2026-09-18 so its command_invoked
+		// The desk is in the identified lane so its command_invoked
 		// events have somewhere to land; the anonymous lane still refuses it above.
 		['/showcases/desk', 'desk'],
 		['/de/showcases/desk', 'desk'],
@@ -423,9 +394,7 @@ describe('isBrowserNavigation', () => {
 		[{ accept: '*/*' }],
 		// Asks for HTML but sends no language — the shape scripted clients produce.
 		[{ accept: 'text/html' }],
-		// Language but no HTML in Accept.
 		[{ 'accept-language': 'en-US' }],
-		// Nothing at all.
 		[{}],
 	])('refuses the header-poor request %j', (headers) => {
 		expect(isBrowserNavigation(new Headers(headers as Record<string, string>))).toBe(false);
@@ -465,8 +434,6 @@ describe('isPrefetch', () => {
 		expect(isPrefetch(new Headers({ 'sec-fetch-dest': 'document' }))).toBe(false);
 	});
 });
-
-// 4d. event-schema.ts — the cardinality budget
 
 describe('templateRoute', () => {
 	it.each([
@@ -555,8 +522,6 @@ describe('isKnownEvent', () => {
 	});
 });
 
-// 4c. enrich.ts — session enrichment
-
 describe('geoFromHeaders', () => {
 	it('reads and upper-cases the Vercel edge country header', () => {
 		expect(geoFromHeaders(new Headers({ 'x-vercel-ip-country': 'de' }))).toBe('DE');
@@ -622,12 +587,10 @@ describe('classifyUserAgent', () => {
 	});
 });
 
-// 4b. hook.ts — _v10r_sid Set-Cookie is consent-gated (TDDDG §25)
-
 /**
  * The header shape a real browser sends on a top-level navigation.
  *
- * Every hook fixture must carry it: the collector now requires
+ * Every hook fixture must carry it: the collector requires
  * `isBrowserNavigation`, so a stub with only a User-Agent is refused before any
  * consent logic runs — and would make these tests pass for the wrong reason.
  */
@@ -694,13 +657,6 @@ describe('analyticsCollector — session cookie requires analytics consent', () 
 	});
 });
 
-// 4b. hook.ts — a miss must not buy a database write
-
-/**
- * `isExcludedPath` filters by prefix and by "contains a dot", so before this
- * gate every unmatched URL — every scanner probe, every typo — bought an INSERT
- * plus an UPSERT keyed on a path the caller chose.
- */
 describe('analyticsCollector — misses write nothing', () => {
 	function makeEvent(routeId: string | null) {
 		const jar = new Map<string, string>([[CONSENT_COOKIE, 'analytics']]);
@@ -756,13 +712,11 @@ describe('analyticsCollector — misses write nothing', () => {
 	});
 });
 
-// 4b. hook.ts — page-data fetches are navigations, not bots, and count once
-
 /**
  * Every client-side navigation fetches `__data.json` with `Sec-Fetch-Mode: cors`, and
  * SvelteKit strips the suffix before the hook sees the path — so the bot lane's
- * header-shape test used to file each human click as a bot hit. The user lane had the
- * opposite problem: a page refetching its own data counted as a second view.
+ * header-shape test would file each human click as a bot hit, and in the user lane
+ * a page refetching its own data would count as a second view.
  */
 describe('analyticsCollector — page-data requests', () => {
 	const USER_ID = 'usr_data_request_lane';
@@ -922,11 +876,9 @@ describe('isSamePageDataReload', () => {
 	});
 });
 
-// 4b. hook.ts + beacon endpoints — dev is muted without the override
-
 /**
  * There is exactly one database across environments (NEON_DATABASE_URL_PROD by
- * construction), so before this gate a dev server wrote localhost browsing into
+ * construction), so a dev server would write localhost browsing into
  * production analytics. vitest runs with dev:true, which is what makes the
  * refusal assertable here at all.
  */
@@ -972,10 +924,8 @@ describe('dev gate — collectors refuse in dev without ANALYTICS_DEV_TRACKING',
 	});
 });
 
-// 4c. journey endpoint — 'enter' events are never pageview rows
-
 /**
- * The server half of the double-count fix. The initial hydration firing is the
+ * The initial hydration firing is the
  * server hook's row; a client (current, or a stale cached bundle predating the
  * skip) must not be able to add a second one through the beacon.
  */
@@ -1033,8 +983,6 @@ describe('journey endpoint — navigationType filter', () => {
 		expect(await db.select().from(sessions)).toHaveLength(0);
 	});
 });
-
-// 4e. collect endpoint — one batch, two lanes
 
 describe("collect endpoint — a signed-in user's desk events take the identified lane", () => {
 	const USER_ID = 'usr_collect_lane_1';
@@ -1147,8 +1095,6 @@ describe("collect endpoint — a signed-in user's desk events take the identifie
 		]);
 	});
 });
-
-// 4d. confirm endpoint — corroboration at every tier
 
 describe('confirm endpoint — sessions get human_confirmed_at at every tier', () => {
 	const UA = 'Mozilla/5.0 (Test) Gecko/20100101';
@@ -1316,8 +1262,6 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 	});
 });
 
-// 5. mutations.ts — recordEvent
-
 describe('recordEvent', () => {
 	beforeEach(async () => {
 		await db.delete(events);
@@ -1356,12 +1300,11 @@ describe('recordEvent', () => {
 	/**
 	 * The `Referer` header carries the FULL previous URL, and the URLs people
 	 * arrive from include magic-link, email-OTP, password-reset and OAuth
-	 * callbacks. Storing it whole put live credentials in a table with 60-day
+	 * callbacks. Storing it whole puts live credentials in a table with 60-day
 	 * retention that renders into the admin live-events panel.
 	 *
 	 * Asserted at the write chokepoint rather than in the hook on purpose: three
-	 * lanes write this column, and the one that had the rule was not the one that
-	 * needed it.
+	 * lanes write this column.
 	 */
 	describe('referrer is reduced to an origin before storage', () => {
 		async function storedReferrer(referrer: string): Promise<string | null> {
@@ -1427,12 +1370,9 @@ describe('recordEvent', () => {
 			path: '/test',
 		});
 		const rows = await db.select().from(events);
-		// Confirm stored value matches the hashed format contract
 		expect(rows[0].visitorId).toMatch(/^v_[0-9a-f]{16}$/);
 	});
 });
-
-// 6. mutations.ts — upsertSession
 
 describe('upsertSession', () => {
 	beforeEach(async () => {
@@ -1547,13 +1487,10 @@ describe('upsertSession', () => {
 
 		await upsertSession({ id: 'sess-end', visitorId: 'v_11223344556677ff', entryPath: '/next' });
 		rows = await db.select().from(sessions);
-		// Active-session counting and session duration both read endedAt; before the
-		// beacon advanced session state this stayed null for every SPA visitor.
+		// Active-session counting and session duration both read endedAt.
 		expect(rows[0].endedAt).toBeInstanceOf(Date);
 	});
 });
-
-// 7. analytics-cleanup.ts — retention drift
 
 describe('analyticsCleanup — retention constant', () => {
 	it('keeps raw events for 60 days — GDPR Art. 5(1)(e) storage limitation', () => {
@@ -1655,8 +1592,6 @@ describe('analyticsCleanup — functional behaviour', () => {
 		expect(remaining[0].path).toBe('/new');
 	});
 });
-
-// 8. aggregations.ts — audience breakdown counts people, not sessions
 
 describe('aggregations — debug-owned traffic is not audience', () => {
 	beforeEach(async () => {

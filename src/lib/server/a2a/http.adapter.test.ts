@@ -34,7 +34,6 @@ function send(data: unknown, metadata?: Record<string, unknown>, extraParts: unk
 	};
 }
 
-/** Proto-JSON as it arrives on the wire; the tests walk it by path. */
 // biome-ignore lint/suspicious/noExplicitAny: wire JSON is read by path in assertions, typed by the expectations
 type WireTask = Record<string, any>;
 

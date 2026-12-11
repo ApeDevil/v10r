@@ -13,7 +13,6 @@ interface Props extends TypographyVariants {
 
 let { as, variant = 'body', class: className, children }: Props = $props();
 
-// Map variant to default element when 'as' is not provided
 const elementMap: Record<NonNullable<typeof variant>, Element> = {
 	h1: 'h1',
 	h2: 'h2',

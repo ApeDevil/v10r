@@ -18,8 +18,6 @@
 
 import type { DeskToolScope } from '#lib/server/ai/tools/_types.ts';
 
-// Module-level state
-
 /**
  * Scopes the user has explicitly opted into.
  *
@@ -37,7 +35,6 @@ let optInScopes = $state(new Set<Exclude<DeskToolScope, 'desk:read' | 'desk:crea
  */
 const effectiveScopes = $derived<DeskToolScope[]>(['desk:read', 'desk:create', ...[...optInScopes]]);
 
-/** Get enabled scopes as an array for request serialization. */
 export function getEnabledScopes(): DeskToolScope[] {
 	return effectiveScopes;
 }
@@ -64,7 +61,6 @@ export function enableScope(scope: DeskToolScope): void {
 	optInScopes = new Set([...optInScopes, scope]);
 }
 
-/** Disable a user-toggleable scope. */
 export function disableScope(scope: DeskToolScope): void {
 	if (scope === 'desk:read' || scope === 'desk:create') return;
 	if (!optInScopes.has(scope)) return;

@@ -66,7 +66,6 @@ export const actions: Actions = {
 		const { userId } = command.fields;
 		const confirmed = fd.get('confirmed') === 'true';
 
-		// Count drafts owned by this user
 		const drafts = await db
 			.select({ count: sql<number>`count(*)::int` })
 			.from(post)

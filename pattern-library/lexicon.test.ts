@@ -1,5 +1,5 @@
 /**
- * The Domain Lexicon gates (LE-1 #98): the shipped `lexicon.json` passes every integrity rule against
+ * The Domain Lexicon gates: the shipped `lexicon.json` passes every integrity rule against
  * the live registry, the naming vocabulary and the translation term lock; each rule fails on a planted
  * violation; and the discovery projection pattern search reads is exactly the migrated Slice 4.1 set.
  */
@@ -96,7 +96,7 @@ describe('the shipped lexicon', () => {
 		expect(groups).toHaveLength(65);
 		expect(groups[0]).toEqual(['rate limit', 'rate limiting', 'throttle', 'throttling', 'request quota']);
 		const projected = new Set(groups.flat());
-		expect(projected.has('registration')).toBe(false); // added in LE-1: lexicon data, not yet search
+		expect(projected.has('registration')).toBe(false); // lexicon data, not yet search
 		expect(projected.has('Übersetzung')).toBe(false); // de: the pattern tokenizer is ASCII-only (D1)
 	});
 

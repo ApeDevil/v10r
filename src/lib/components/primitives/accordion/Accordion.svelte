@@ -20,15 +20,12 @@ interface AccordionItem {
 interface Props extends AccordionVariants {
 	/** The open item's value; one item open at a time, and it can be collapsed again. */
 	value?: string;
-	/** Array of accordion items with value, title, and content */
 	items: AccordionItem[];
-	/** Additional class for root container */
 	class?: string;
 }
 
 let { value = $bindable(''), items, variant = 'default', size = 'md', class: className }: Props = $props();
 
-// Type guard to check if content is a snippet
 function isSnippet(content: string | Snippet): content is Snippet {
 	return typeof content === 'function';
 }

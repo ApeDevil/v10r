@@ -124,11 +124,7 @@ const datasets: Record<string, DatasetMap> = {
 
 const d = $derived(datasets[dataset]);
 
-// SimpleChart data (static, not affected by dataset picker)
-
 const simpleData = $derived(d.labels.map((label, i) => ({ label, value: d.values[i] })));
-
-// Chart.js data shapes
 
 const barData = $derived({
 	labels: d.labels,
@@ -309,8 +305,6 @@ const sparklineTable = $derived([
 	{ label: 'Visitors', values: d.sparklineValues.map((v) => v * 1.2 - 5).map(Math.round), type: 'area' as const },
 ]);
 
-// Treemap data (static, not dataset-dependent)
-
 const treemapFlat: TreemapNode = {
 	id: 'root',
 	label: 'Budget',
@@ -377,7 +371,6 @@ const treemapNested: TreemapNode = {
 
 	<svelte:boundary>
 	<main class="content">
-		<!-- Simple Chart (zero-dep SVG) -->
 		<section id="simple-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_simple()}</h2>
 			<p class="section-description">Built-in SVG chart with no external dependencies. Supports bar, line, and area types.</p>
@@ -412,7 +405,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Bar Chart (Chart.js) -->
 		<section id="bar-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_bar()}</h2>
 			<p class="section-description">Chart.js bar charts with tree-shaken imports. Vertical, grouped, and stacked variants.</p>
@@ -492,7 +484,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Line Chart (Chart.js) -->
 		<section id="line-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_line()}</h2>
 			<p class="section-description">Chart.js line charts for trends and comparisons.</p>
@@ -536,7 +527,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Area Chart (Chart.js) -->
 		<section id="area-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_area()}</h2>
 			<p class="section-description">Filled line charts showing magnitude and trends.</p>
@@ -571,7 +561,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Pie Chart (Chart.js) -->
 		<section id="pie-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_pie()}</h2>
 			<p class="section-description">Pie and doughnut charts for part-to-whole relationships.</p>
@@ -615,7 +604,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Radar Chart (Chart.js) -->
 		<section id="radar-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_radar()}</h2>
 			<p class="section-description">Chart.js radar charts for multi-dimensional comparisons. Uses radial scales instead of Cartesian axes.</p>
@@ -672,7 +660,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Bubble Chart (Chart.js) -->
 		<section id="bubble-chart" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_bubble()}</h2>
 			<p class="section-description">Chart.js bubble charts for multi-variable analysis. Each point encodes x, y position and radius as a third variable.</p>
@@ -723,7 +710,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Sparkline (Pure SVG) -->
 		<section id="sparkline" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_sparkline()}</h2>
 			<p class="section-description">Lightweight inline micro-charts. Pure SVG, zero dependencies. Ideal for embedding in tables and dashboards.</p>
@@ -773,7 +759,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Gauge (Pure SVG) -->
 		<section id="gauge" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_gauge()}</h2>
 			<p class="section-description">Single-value radial meters. Pure SVG, zero dependencies. 270-degree arc sweep with optional color segments.</p>
@@ -830,7 +815,6 @@ const treemapNested: TreemapNode = {
 			</div>
 		</section>
 
-		<!-- Treemap (d3-hierarchy) -->
 		<section id="treemap" class="section">
 			<h2 class="section-title">{m.showcase_viz_charts_section_treemap()}</h2>
 			<p class="section-description">Nested rectangles showing hierarchical data proportions. Uses d3-hierarchy for layout. Click to zoom into nested categories.</p>

@@ -1,6 +1,3 @@
-/**
- * dbops domain types — the operate (mutating) layer over Neon branches.
- */
 export type BranchOperationStatus = 'queued' | 'running' | 'succeeded' | 'failed' | 'canceled';
 export type BranchOperationKind = 'reset_from_parent';
 export type BranchOperationTrigger = 'manual' | 'scheduled';

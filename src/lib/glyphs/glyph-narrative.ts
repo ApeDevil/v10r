@@ -32,7 +32,6 @@ export interface NarrativeStation {
  */
 export const NARRATIVE_HOLD = 0.4;
 
-/** How many chapters a path has. */
 export const chapterCount = (path: readonly NarrativeStation[]): number =>
 	path.filter((station) => !station.interlude).length;
 

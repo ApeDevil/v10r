@@ -8,7 +8,6 @@ import { DemoCard } from '../_components';
 	<p class="section-description">Primitives for composing page structure and spatial relationships.</p>
 
 	<div class="demos">
-		<!-- Stack -->
 		<DemoCard title="Stack" description="Vertical layout with consistent gaps">
 			<div class="layout-demo">
 				<div class="demo-group">
@@ -38,7 +37,6 @@ import { DemoCard } from '../_components';
 			</div>
 		</DemoCard>
 
-		<!-- Cluster -->
 		<DemoCard title="Cluster" description="Horizontal layout with wrapping and alignment">
 			<div class="layout-demo-vertical">
 				<div class="demo-group">

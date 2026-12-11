@@ -15,7 +15,6 @@ import { browser } from '$app/env';
 const DEFAULT_KEY = 'dock-layout';
 const CURRENT_VERSION = 1;
 
-/** Save dock state to localStorage */
 export function saveDockState(
 	root: LayoutNode,
 	panels: Record<string, PanelDefinition>,
@@ -43,7 +42,6 @@ export function loadDockState(storageKey = DEFAULT_KEY): DockLayoutState | null 
 		if (!state || state.version !== CURRENT_VERSION) return null;
 		if (!isValidNode(state.root)) return null;
 
-		// Prune tabs referencing unknown panels
 		pruneInvalidTabs(state.root, state.panels);
 
 		return state;
@@ -52,7 +50,6 @@ export function loadDockState(storageKey = DEFAULT_KEY): DockLayoutState | null 
 	}
 }
 
-/** Validate layout node structure */
 function isValidNode(node: unknown): node is LayoutNode {
 	if (!node || typeof node !== 'object') return false;
 	const n = node as Record<string, unknown>;

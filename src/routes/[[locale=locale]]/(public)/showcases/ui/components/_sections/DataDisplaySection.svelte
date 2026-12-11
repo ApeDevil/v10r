@@ -37,7 +37,6 @@ let groupItems = $state([
 	<p class="section-description">Components for presenting data and status information.</p>
 
 	<div class="demos">
-		<!-- Badge Variants -->
 		<DemoCard title="Badge Variants" description="Status indicators">
 			<VariantGrid layout="row">
 				<Badge variant="default">Default</Badge>
@@ -49,7 +48,6 @@ let groupItems = $state([
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Tag -->
 		<DemoCard title="Tag" description="Dismissible tags and toggle-based filters">
 			<div class="tag-demos">
 				<div class="tag-group">
@@ -135,7 +133,6 @@ let groupItems = $state([
 			</div>
 		</DemoCard>
 
-		<!-- Avatar -->
 		<DemoCard title="Avatar" description="User profile images with fallback">
 			<VariantGrid layout="row">
 				<Avatar size="sm" fallback="AB" />
@@ -144,7 +141,6 @@ let groupItems = $state([
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Kbd -->
 		<DemoCard title="Keyboard Shortcut" description="Keyboard key indicators">
 			<VariantGrid layout="row">
 				<Kbd keys="Ctrl+C" />
@@ -155,7 +151,6 @@ let groupItems = $state([
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Progress -->
 		<DemoCard title="Progress" description="Progress indicator bar">
 			<div class="progress-demos">
 				<div class="progress-row">
@@ -177,7 +172,6 @@ let groupItems = $state([
 			</div>
 		</DemoCard>
 
-		<!-- Spinner -->
 		<DemoCard title="Spinner" description="Loading indicator">
 			<VariantGrid layout="row">
 				<Spinner size="sm" />
@@ -187,7 +181,6 @@ let groupItems = $state([
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Skeleton -->
 		<DemoCard title="Skeleton" description="Loading placeholders">
 			<div class="skeleton-demo">
 				<SkeletonCard />
@@ -201,7 +194,6 @@ let groupItems = $state([
 			</div>
 		</DemoCard>
 
-		<!-- Scroll Area -->
 		<DemoCard title="Scroll Area" description="Custom scrollbar overlay for scrollable content">
 			<VariantGrid>
 				<div class="scroll-area-demo">

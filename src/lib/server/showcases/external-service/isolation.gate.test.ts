@@ -51,8 +51,7 @@ describe('external service isolation', () => {
 
 	it('ships copy as resolved strings, not per-locale message modules', () => {
 		// A Paraglide message bundles all three locales into the client; the lab resolves its
-		// copy in `load` instead (`labels.ts`). A component importing either would undo that —
-		// it is what pushed the client-JS ratchet over its ceiling once.
+		// copy in `load` instead (`labels.ts`). A component importing either would undo that.
 		const svelte = files.filter((path) => path.endsWith('.svelte') && OWN_DIRS.some((dir) => path.startsWith(dir)));
 		expect(svelte.length).toBeGreaterThan(0);
 		// Value imports only: `import type { ExternalServiceCopy }` is erased and ships nothing.

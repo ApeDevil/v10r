@@ -9,7 +9,7 @@
  * honored by gating the enter/exit animation classes on the motion query.
  *
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { Dialog } from 'bits-ui';
 import { Button } from '#lib/components/primitives/index.ts';
@@ -36,7 +36,6 @@ let { open = $bindable(), rows, includeLocation, gps, onconfirm, oncancel }: Pro
 // Relative elevation — one rung above the plane that owns the trigger (page → E1; the scrim carries separation).
 const s = useSurface();
 
-// placeholder for an empty cell.
 const EMPTY = '—';
 </script>
 

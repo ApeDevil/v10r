@@ -29,7 +29,6 @@ let { active = false, children, class: className, ...rest }: Props = $props();
 </a>
 
 <style>
-	/* Active state: primary bg with on-primary text */
 	a:global(.nav-active) {
 		background-color: var(--color-primary);
 		color: var(--color-on-primary);

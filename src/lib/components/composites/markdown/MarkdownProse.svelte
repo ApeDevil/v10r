@@ -46,7 +46,6 @@ $effect(() => {
 		color: var(--color-fg);
 	}
 
-	/* Headings */
 	.markdown-prose :global(h1),
 	.markdown-prose :global(h2),
 	.markdown-prose :global(h3),
@@ -82,7 +81,6 @@ $effect(() => {
 		margin-top: 0;
 	}
 
-	/* Paragraphs */
 	.markdown-prose :global(p) {
 		margin-bottom: 1.25em;
 	}
@@ -91,7 +89,6 @@ $effect(() => {
 		margin-bottom: 0;
 	}
 
-	/* Links */
 	.markdown-prose :global(a) {
 		color: var(--color-primary);
 		text-decoration: none;
@@ -101,7 +98,6 @@ $effect(() => {
 		text-decoration: underline;
 	}
 
-	/* Lists */
 	.markdown-prose :global(ul),
 	.markdown-prose :global(ol) {
 		padding-left: 1.75em;
@@ -121,7 +117,6 @@ $effect(() => {
 		margin-bottom: 0;
 	}
 
-	/* Blockquotes */
 	.markdown-prose :global(blockquote) {
 		border-left: 3px solid var(--color-primary);
 		padding-left: 1em;
@@ -134,7 +129,6 @@ $effect(() => {
 		margin-bottom: 0;
 	}
 
-	/* Inline code */
 	.markdown-prose :global(code) {
 		font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 		font-size: 0.875em;
@@ -143,7 +137,6 @@ $effect(() => {
 		padding: 0.15em 0.4em;
 	}
 
-	/* Code blocks (Shiki) */
 	.markdown-prose :global(pre) {
 		margin: 1.5em 0;
 		border-radius: var(--radius-md, 8px);
@@ -160,7 +153,6 @@ $effect(() => {
 		line-height: 1.6;
 	}
 
-	/* Tables */
 	.markdown-prose :global(table) {
 		border-collapse: collapse;
 		margin: 1.5em 0;
@@ -180,7 +172,6 @@ $effect(() => {
 		background-color: color-mix(in srgb, var(--color-muted) 8%, transparent);
 	}
 
-	/* Images */
 	.markdown-prose :global(img) {
 		max-width: 100%;
 		height: auto;
@@ -188,14 +179,12 @@ $effect(() => {
 		margin: 1.5em 0;
 	}
 
-	/* Horizontal rules */
 	.markdown-prose :global(hr) {
 		border: none;
 		border-top: 1px solid var(--color-border);
 		margin: 2em 0;
 	}
 
-	/* Strong / emphasis */
 	.markdown-prose :global(strong) {
 		font-weight: 600;
 		color: var(--color-heading);
@@ -206,7 +195,6 @@ $effect(() => {
 		opacity: 0.7;
 	}
 
-	/* Task lists (GFM) */
 	.markdown-prose :global(ul:has(> li > input[type="checkbox"])) {
 		list-style: none;
 		padding-left: 0.5em;
@@ -216,7 +204,6 @@ $effect(() => {
 		margin-right: 0.5em;
 	}
 
-	/* Embed placeholders */
 	.markdown-prose :global([data-embed-kind]) {
 		margin: 1.5em 0;
 		padding: 1.5em;
@@ -234,7 +221,6 @@ $effect(() => {
 		text-transform: capitalize;
 	}
 
-	/* Embed warnings */
 	.markdown-prose :global(.embed-warning) {
 		margin: 1.5em 0;
 		padding: 1em;

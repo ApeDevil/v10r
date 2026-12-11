@@ -17,14 +17,12 @@ let { panes, order, direction = 'horizontal', onReorder, class: className }: Pro
 
 let paneMap = $derived(Object.fromEntries(panes.map((p) => [p.id, p])) as Record<string, PaneDefinition>);
 
-// Drag state
 let dragId = $state<string | null>(null);
 let ghostEl = $state<HTMLElement | null>(null);
 let dropIndex = $state<number | null>(null);
 let barEl = $state<HTMLElement | null>(null);
 let mounted = $state(false);
 
-// Announcement for screen readers
 let announcement = $state('');
 
 onMount(() => {

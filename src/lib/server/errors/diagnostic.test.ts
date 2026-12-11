@@ -1,9 +1,9 @@
 /**
- * Safe diagnostics (POE Slice 8, release blocker row 26). A credential-like sentinel planted in
+ * Safe diagnostics. A credential-like sentinel planted in
  * every place an external error carries data — message, headers, body, URL, request values, code,
  * nested and cyclic causes, a non-Error object — never reaches the diagnostic, its log line or its
  * stack frames. Each case first shows the raw error DOES carry it (what `console.error(label, err)`
- * used to print), so a pass is never vacuous.
+ * would print), so a pass is never vacuous.
  */
 import { inspect } from 'node:util';
 import { describe, expect, it } from 'vitest';
@@ -86,9 +86,9 @@ describe('stackFrames', () => {
 });
 
 /**
- * Stage 8A: a permitted FIELD is not a safe VALUE. Each sentinel below has the exact shape the
- * Slice 8 rules accepted (an upper-case "constant", a 5-character "SQLSTATE", a word-character
- * "identifier", a frame-shaped line, a `kind`), so it would have been logged verbatim.
+ * A permitted FIELD is not a safe VALUE. Each sentinel below has a shape a field rule alone
+ * would accept (an upper-case "constant", a 5-character "SQLSTATE", a word-character
+ * "identifier", a frame-shaped line, a `kind`), so a shape check alone would log it verbatim.
  */
 describe('adversarial values in accepted shapes', () => {
 	const fromDriver = (code: string) => Object.assign(new Error(SENTINEL), { name: 'NeonDbError', code });

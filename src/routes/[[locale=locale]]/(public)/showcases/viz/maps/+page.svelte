@@ -14,7 +14,6 @@ const sections = [
 	{ id: 'choropleth', label: 'Choropleth' },
 ];
 
-// Section 2: Markers data
 const markers = [
 	{ city: 'San Francisco', lnglat: { lng: -122.42, lat: 37.78 }, description: 'Silicon Valley hub' },
 	{ city: 'London', lnglat: { lng: -0.12, lat: 51.51 }, description: 'European fintech center' },
@@ -24,7 +23,6 @@ const markers = [
 	{ city: 'Singapore', lnglat: { lng: 103.85, lat: 1.29 }, description: 'Asia-Pacific gateway' },
 ];
 
-// Section 3: Choropleth (dynamic imports)
 const STATES_GEOJSON = 'https://maplibre.org/maplibre-gl-js/docs/assets/us_states.geojson';
 
 type AnyComponent = Component<Record<string, unknown>, Record<string, unknown>, string>;
@@ -76,7 +74,6 @@ const choroplethRegions = [
 
 	<svelte:boundary>
 	<main class="content">
-		<!-- Basic Map -->
 		<section id="basic-map" class="section">
 			<h2 class="section-title">{m.showcase_viz_maps_section_basic()}</h2>
 			<p class="section-description">A simple interactive map centered on Europe. Includes zoom/pan controls and scale bar. Tile theme auto-switches with dark mode.</p>
@@ -132,7 +129,6 @@ const choroplethRegions = [
 			</div>
 		</section>
 
-		<!-- Markers & Popups -->
 		<section id="markers-popups" class="section">
 			<h2 class="section-title">{m.showcase_viz_maps_section_markers()}</h2>
 			<p class="section-description">Map markers at global tech hubs. Click a marker to open its popup with location details.</p>
@@ -195,7 +191,6 @@ const choroplethRegions = [
 			</div>
 		</section>
 
-		<!-- GeoJSON Choropleth -->
 		<section id="choropleth" class="section">
 			<h2 class="section-title">{m.showcase_viz_maps_section_choropleth()}</h2>
 			<p class="section-description">US states rendered from GeoJSON with data-driven fill colors. Uses GeoJSONSource, FillLayer, and LineLayer from svelte-maplibre-gl directly.</p>

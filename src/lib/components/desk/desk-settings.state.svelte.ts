@@ -95,7 +95,6 @@ export function createDeskSettings(initial: DeskTheme, options: DeskSettingsOpti
 
 	async function deletePreset(presetId: string) {
 		if (!draft) return;
-		// Try to delete from DB
 		await options.onDeletePreset?.(presetId);
 		draft.presets = draft.presets.filter((p) => p.id !== presetId || p.builtIn);
 		if (draft.activePresetId === presetId) draft.activePresetId = null;
@@ -108,11 +107,7 @@ export function createDeskSettings(initial: DeskTheme, options: DeskSettingsOpti
 		draft.activePresetId = null;
 	}
 
-	// ── Derived: active source (draft for live preview, committed otherwise) ──
-
 	const activeDraft = $derived<DeskTheme>(draft ?? committed);
-
-	// Derived: CSS variable map
 
 	const cssVarsMap = $derived.by(() => {
 		const vars = new Map<string, string>();
@@ -123,8 +118,6 @@ export function createDeskSettings(initial: DeskTheme, options: DeskSettingsOpti
 		if (ws.tabActiveIndicator) vars.set('--desk-tab-active-indicator', ws.tabActiveIndicator);
 		return vars;
 	});
-
-	// Resolution: merge type override for a given panel type
 
 	function resolvePanel(panelType: string): PanelColorOverride {
 		const typeOverride = activeDraft.typeStyles[panelType];

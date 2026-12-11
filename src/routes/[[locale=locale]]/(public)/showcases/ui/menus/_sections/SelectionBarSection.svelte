@@ -19,7 +19,6 @@ const people: ListItem[] = [
 	{ id: '5', name: 'Linus Torvalds', email: 'linus@example.com' },
 ];
 
-// F-12: the selection authority for this list (feature-owned, keys only).
 const selection = createSelection<string>();
 const ids = people.map((p) => p.id);
 

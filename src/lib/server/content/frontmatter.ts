@@ -1,9 +1,3 @@
-/**
- * Frontmatter parsing/serialization for content files.
- * Thin wrapper over `gray-matter` that asserts our schema and produces
- * a strongly-typed `FrontmatterMeta` (see ./types.ts).
- */
-
 import matter from 'gray-matter';
 import { isLocale, type Locale } from '#lib/i18n/runtime.ts';
 import { SLUG_PATTERN } from '#lib/server/schemas/index.ts';
@@ -97,7 +91,6 @@ export function localeFromFilename(filename: string): Locale | null {
 	return isLocale(stem) ? stem : null;
 }
 
-/** Serialize body + frontmatter back to a markdown string with YAML frontmatter. */
 export function serializeContentFile(frontmatter: Record<string, unknown>, body: string): string {
 	return matter.stringify(body, frontmatter);
 }

@@ -81,7 +81,6 @@ function getItemClasses(index: number) {
 		opacity: 0.5;
 	}
 
-	/* Focus ring */
 	.toggle-group-item:focus-visible {
 		outline: none;
 		box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary);

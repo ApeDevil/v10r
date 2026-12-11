@@ -1,5 +1,5 @@
 /**
- * "Every specialization must satisfy the invariants of its generalization" (Slice 4), on the
+ * "Every specialization must satisfy the invariants of its generalization", on the
  * committed registry. The structural half — no specialization weakens an inherited obligation — is
  * refused by the schema (`relationships.test.ts`); this file pins the reviewed outcome of each of
  * the four specializations, so a future edit that re-points one at a parent whose obligations it

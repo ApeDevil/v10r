@@ -12,7 +12,6 @@ let mixer: AnimationMixer | null = null;
 let clips: AnimationClip[] = [];
 let scene: Group | null = null;
 
-// Load model and create mixer once
 gltf.then((data) => {
 	scene = data.scene;
 	clips = data.animations;
@@ -29,7 +28,6 @@ function playAnimation(name: string) {
 	}
 }
 
-// React to animation changes
 $effect(() => {
 	playAnimation(currentAnimation);
 });

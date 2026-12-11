@@ -69,7 +69,6 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 		display: flex;
 		gap: var(--spacing-2);
 	}
-	/* ToggleGroup restyled as separate pills floating over the canvas. */
 	.controls :global(.toggle-group) {
 		gap: var(--spacing-2);
 	}

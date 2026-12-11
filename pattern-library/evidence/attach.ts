@@ -1,5 +1,5 @@
 /**
- * Attaching the verification projection to the registry (POE Slice 6). Every loader goes through
+ * Attaching the verification projection to the registry. Every loader goes through
  * here — `load.ts` (off disk: the offline MCP, scripts, gates) and the app's static import
  * (`src/lib/server/patterns/registry.ts`) — so no reader can pair a registry with a projection made
  * from another version of it.
@@ -9,7 +9,7 @@
  * - name the registry it was derived from (`registry`), and that digest must equal the digest of the
  *   registry being loaded (`registryDigest`, over the authored records only — never a circular digest);
  * - cover exactly the registry's records, each with a derived maturity;
- * - correspond to each record (Slice 7): exactly its own and inherited invariant ids (inherited flag
+ * - correspond to each record: exactly its own and inherited invariant ids (inherited flag
  *   right, a recognized status, `by` naming only the record's evidence), exactly its declared
  *   evidence in order with the declared kinds, recognized decisions, results and health states, and
  *   summary counts equal to the records'. A digest only says which registry it claims to be about;

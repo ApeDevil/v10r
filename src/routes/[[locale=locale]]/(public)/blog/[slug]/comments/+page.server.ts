@@ -1,6 +1,4 @@
 /**
- * Sub-route action target for comment writes.
- *
  * Lives at /blog/[slug]/comments so the parent slug page keeps its ISR
  * config unchanged — actions on the slug page would force it dynamic.
  *

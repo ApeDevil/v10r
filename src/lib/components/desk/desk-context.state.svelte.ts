@@ -27,7 +27,6 @@ import {
 	type SerializedRequestContext,
 } from './desk-context.pure';
 
-// Re-export pure types so existing consumers keep working
 export type { ContentLevel, PanelStatus, SerializedContext, SerializedRequestContext };
 export { CONTEXT_TOKEN_BUDGET };
 
@@ -40,7 +39,6 @@ export interface PanelContext {
 	content: string;
 	/** Approximate token count (content.length / 4) */
 	tokenEstimate: number;
-	/** When this context was last updated */
 	updatedAt: number;
 	/** Content type hint for viewer rendering in Bot Manager */
 	contentType?: 'structured' | 'code' | 'plaintext';
@@ -69,15 +67,12 @@ export interface ContextChip {
 	stale: boolean;
 }
 
-// Module-level state
-
 /** Reactive registry version — bumped on every register/unregister/update */
 let registryVersion = $state(0);
 
 /** Non-reactive storage for panel contexts */
 const registry = new Map<string, PanelContext>();
 
-/** Which panels the user has explicitly pinned */
 let pinnedIds = $state(new Set<string>());
 
 /** Which panels the user has explicitly dismissed (excluded from implicit focus) */
@@ -115,7 +110,6 @@ function scheduleVersionBump(): void {
 export function registerPanelContext(entry: PanelContext): () => void {
 	registry.set(entry.panelId, entry);
 	queueMicrotask(() => {
-		// Auto-focus the first context provider if nothing is focused
 		if (focusedPanelId === null) {
 			focusedPanelId = entry.panelId;
 		}
@@ -211,8 +205,6 @@ const activeContexts = $derived.by((): PanelContext[] => {
 	void registryVersion;
 	return computeActiveContexts(registry, focusedPanelId, pinnedIds, dismissedIds);
 });
-
-/** Total estimated tokens across all active (implicit + pinned) entries */
 
 // Public getters (must be called in reactive context)
 

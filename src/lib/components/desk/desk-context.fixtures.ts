@@ -1,8 +1,3 @@
-/**
- * Test fixtures for desk context tests.
- * Factory functions for PanelContext, mock bus, and mock dock.
- */
-
 import type { Mock } from 'vitest';
 import type { PanelContext } from './desk-context.state.svelte';
 import type { EffectActions } from './dispatch-desk-effect';
@@ -24,13 +19,10 @@ export function makePanelContext(overrides?: Partial<PanelContext>): PanelContex
 	};
 }
 
-/** Build a Map registry from an array of PanelContexts. */
 export function makeRegistry(...panels: PanelContext[]): Map<string, PanelContext> {
 	return new Map(panels.map((p) => [p.panelId, p]));
 }
 
-/** Create a mock EffectActions object with vi.fn() stubs.
- *  `panelInTree` controls what focusPanel reports: true = target exists. */
 /**
  * `panelInTree` plays the open instance of the targeted file: `findFilePanel` returns the
  * canonical id and `focusPanel` succeeds; with `false` nothing shows the file.
@@ -47,7 +39,6 @@ export function makeMockActions(vi: { fn: () => Mock }, panelInTree = false): Ef
 	};
 }
 
-/** Pre-built sample contexts for common panel types. */
 export const SAMPLES = {
 	spreadsheet: () =>
 		makePanelContext({

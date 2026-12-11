@@ -1,6 +1,6 @@
 /**
  * `v10r-implementation-report/1` — the structured block a coding agent ends its report with,
- * pasted by the admin into the feedback detail page (Slice 2, docs/blueprint/feedback/
+ * pasted by the admin into the feedback detail page (docs/blueprint/feedback/
  * request-driven-development.md §R.6). Untrusted input: it is only read, validated against
  * this schema and stored as plain data; unknown keys are refused, text is length-bounded and
  * stripped of invisible controls, and nothing in it is executed or rendered as markup.

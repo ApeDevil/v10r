@@ -111,7 +111,6 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		pending = { ip, ua, consentTier, referrer, country, device, browser, sessionId };
 	}
 
-	//
 	// The complement of the human lane, and the reason it exists: everything
 	// `shouldTrack` refuses for being non-human would otherwise be discarded,
 	// leaving the only traffic that reads /llms.txt and the .md docs layer with no
@@ -148,8 +147,8 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 	// One page view per page arrived at. This lane has no beacon, so it sees a full load as
 	// the document request and a client-side navigation as that page's `__data.json` — but
 	// a page also refetches its OWN data: the hydration fetch after an `ssr = false`
-	// document (the whole desk), `invalidate()`, a form action's refresh. Those used to
-	// count again; isSamePageDataReload tells them apart by `Referer`.
+	// document (the whole desk), `invalidate()`, a form action's refresh.
+	// isSamePageDataReload tells them apart by `Referer`.
 	const userSurface = userLaneSurface(path);
 	const userLane =
 		!building &&
@@ -165,8 +164,8 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 
 	const response = await resolve(event);
 
-	// A miss writes nothing. `isExcludedPath` is a prefix/dot filter, so before
-	// this every unmatched URL — every scanner probe, every typo — bought an
+	// A miss writes nothing. `isExcludedPath` is a prefix/dot filter, so otherwise
+	// every unmatched URL — every scanner probe, every typo — would buy an
 	// INSERT plus an UPSERT keyed on an attacker-chosen path.
 	//
 	// Both conditions are needed and they catch different misses. A null route id
@@ -224,8 +223,6 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		// has matched the request to a route. Optional-chained so the hook stays
 		// callable with a minimal event object in unit tests.
 		const route = templateRoute(event.route?.id ?? null);
-		// Deferred AFTER resolve — visitor hash + DB writes, no cookie ops here.
-		//
 		// Deferring is load-bearing, not decoration: on Vercel the function may be
 		// frozen the moment the response is returned, so a bare un-awaited promise
 		// loses an unbounded share of pageviews. `deferAfterResponse` owns that

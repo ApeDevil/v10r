@@ -1,6 +1,5 @@
 /**
- * Custom-palette injection allowlist — extracted from hooks.server.ts so it is
- * unit-testable. The i18n hook injects a `<style>` block built from a user/admin
+ * Custom-palette injection allowlist. The i18n hook injects a `<style>` block built from a user/admin
  * custom palette into every page <head>; these guards are the only thing between
  * attacker-controlled palette JSON and an HTML/CSS injection. Keep them strict.
  */

@@ -50,7 +50,7 @@ export const agentDelegation: AssistantCapability = {
 		return { active: true };
 	},
 	tools: (turn, state): ToolSet => ({
-		// No session role, no actor: the tool refuses every proposal (A-4).
+		// No session role, no actor: the tool refuses every proposal.
 		delegate_architecture_review: createDelegateReviewTool(
 			turn.authCeiling ? { userId: turn.userId, role: turn.authCeiling } : null,
 			turn.delegation ?? unconfiguredDelegation(),

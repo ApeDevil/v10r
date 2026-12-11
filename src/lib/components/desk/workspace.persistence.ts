@@ -1,7 +1,3 @@
-/**
- * Workspace persistence via localStorage.
- * Follows desk-settings.persistence.ts pattern.
- */
 import { browser } from '$app/env';
 import type { Workspace } from './workspace.types';
 
@@ -40,9 +36,6 @@ export function loadWorkspaceStore(storageKey = DEFAULT_KEY): WorkspacesPersiste
 	}
 }
 
-/**
- * Build workspace list from server-provided data (DB rows).
- */
 export function buildWorkspacesFromServer(
 	serverWorkspaces: Array<{
 		id: string;

@@ -1,8 +1,3 @@
-/**
- * Telegram account linking — verifies start tokens and upserts user↔chat associations.
- * Used by the webhook route handler and potentially AI tools or background jobs.
- */
-
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { telegramVerificationTokens, userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
@@ -12,7 +7,6 @@ export type LinkResult = { status: 'invalid_token' } | { status: 'expired' } | {
 
 /**
  * Validate a verification token and link a Telegram chat to the owning user.
- * Returns a discriminated result so the caller can choose the appropriate response.
  */
 export async function linkTelegramAccount(opts: {
 	token: string;
@@ -21,7 +15,6 @@ export async function linkTelegramAccount(opts: {
 }): Promise<LinkResult> {
 	const { token, chatId, username } = opts;
 
-	// Validate token: must exist, not expired, not already used
 	const [verification] = await db
 		.select()
 		.from(telegramVerificationTokens)
@@ -43,7 +36,6 @@ export async function linkTelegramAccount(opts: {
 		.set({ usedAt: new Date() })
 		.where(eq(telegramVerificationTokens.id, verification.id));
 
-	// Upsert telegram account
 	await db
 		.insert(userTelegramAccounts)
 		.values({

@@ -1,8 +1,3 @@
-/**
- * Notification router — determines which channels a notification should be delivered to
- * based on user settings and notification type.
- */
-
 import type { NotificationType } from '#lib/types/db-enums.ts';
 
 const emailSettingsMap: Record<NotificationType, string> = {
@@ -35,33 +30,27 @@ export function channelsForSettings(settings: RoutableSettings, type: Notificati
 	const isSecurity = type === 'security';
 
 	if (!isSecurity) {
-		// Global mute — a time-boxed "all quiet" switch.
 		if (settings.mutedUntil && settings.mutedUntil > new Date()) return [];
 		// `digestFrequency: 'never'` is a permanent opt-out of external delivery.
-		// It was settable in the UI and read by nothing.
 		if (settings.digestFrequency === 'never') return [];
 	}
 
-	// Email routing — security is always forced
 	const emailKey = emailSettingsMap[type];
 	if (isSecurity || settings[emailKey] === true) {
 		channels.push('email');
 	}
 
-	// Telegram routing
 	const telegramKey = `telegram${type.charAt(0).toUpperCase() + type.slice(1)}`;
 	if (telegramKey in settings && settings[telegramKey] === true) {
 		channels.push('telegram');
 	}
 
-	// Discord routing
 	const discordKey = `discord${type.charAt(0).toUpperCase() + type.slice(1)}`;
 	if (discordKey in settings && settings[discordKey] === true) {
 		channels.push('discord');
 	}
 
-	// Web push routing — same convention; types without a push column
-	// (success/follow) simply never route here
+	// Types without a push column (success/follow) never route here.
 	const pushKey = `push${type.charAt(0).toUpperCase() + type.slice(1)}`;
 	if (pushKey in settings && settings[pushKey] === true) {
 		channels.push('push');

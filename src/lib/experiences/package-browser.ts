@@ -1,5 +1,5 @@
 /**
- * The **package browser** (C3D-02, issue #57): the whole product browser as one interactive 3D
+ * The **package browser** (C3D-02): the whole product browser as one interactive 3D
  * view, built from the experience package and nothing else — `experience.json` (classes, moves,
  * the website's stage layout per state, model digests) and `glyphs.glb` (the kernel's triangles).
  * A chat host that can preview HTML runs it as is; a browser opens it from the site.
@@ -114,7 +114,7 @@ export function packageBrowserDocument(
 }
 
 /**
- * The package browser script (`package-browser.js`, issue #59): the same runtime, view and
+ * The package browser script (`package-browser.js`): the same runtime, view and
  * configuration as the document, as one file a page loads by URL. It puts the view into an empty
  * page and runs; it reads the package beside itself, then on GitHub. This is
  * what the compact launch loads, so the runtime that runs is the published one, not a copy.
@@ -138,7 +138,7 @@ export function packageBrowserScript(descriptionSha256: string, colors: PictureC
 export const scriptIntegrity = (script: string) => `sha384-${createHash('sha384').update(script).digest('base64')}`;
 
 /**
- * The compact launch (issue #59): an HTML preview of a few hundred bytes that loads the published
+ * The compact launch: an HTML preview of a few hundred bytes that loads the published
  * script by URL, checked by Subresource Integrity, instead of the model retyping the 23 KB
  * document. It needs the host's preview to run scripts and to load one outside script (one
  * consent where the host asks); where it cannot, it says so and the full document remains.

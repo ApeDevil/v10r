@@ -3,8 +3,7 @@
  *
  * Nav labels are genuinely localized (Paraglide), so these are NOT fallback
  * records. Only PUBLIC pages are indexed: `/account/*` and `/admin/*` are excluded
- * so anonymous search never reveals their existence (fixes a prior leak where
- * the old `searchPages` exposed them to everyone).
+ * so anonymous search never reveals their existence.
  */
 
 import type { Locale } from '#lib/i18n/index.ts';

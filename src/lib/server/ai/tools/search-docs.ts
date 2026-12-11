@@ -32,8 +32,6 @@ import { retrieve } from '#lib/server/retrieval/index.ts';
 import type { EmbeddingConnection } from '../connections';
 import type { CatalogSink } from './search-catalog';
 
-// Tool metadata (name → risk) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
-
 interface ToolInput {
 	query: string;
 	limit?: number;

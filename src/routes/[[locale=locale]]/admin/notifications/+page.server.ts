@@ -27,8 +27,7 @@ import type { Actions, PageServerLoad } from './$types';
 /**
  * `getDeliveryLog`/`getDeadDeliveries` return raw `messageKey`/`messageParams` —
  * the db layer stays framework/i18n-agnostic. Rendering into a locale-specific
- * title is the route adapter's job (this is the "move it to the caller"
- * resolution for the db→notifications sideways import).
+ * title is the route adapter's job.
  */
 function withRenderedTitle<T extends { messageKey: string; messageParams: Record<string, string | number> }>(
 	row: T,
@@ -45,7 +44,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const status = url.searchParams.get('status') || 'all';
 	const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
 
-	// Eager: fast aggregate queries
 	const [healthStats, deadEntriesRaw, announcements, connectedAccounts] = await Promise.all([
 		getChannelHealthStats(),
 		getDeadDeliveries(),
@@ -64,7 +62,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		filters: { channel, status, page },
 		// Deferred: live probes (external API, may be slow)
 		liveProbes: safeDeferPromise(probeChannels(), { discord: null, telegram: null }),
-		// Deferred: paginated delivery log
 		deliveryLog: safeDeferPromise(
 			getDeliveryLog({ channel, status, page, pageSize: DELIVERY_PAGE_SIZE }).then((result) => ({
 				...result,

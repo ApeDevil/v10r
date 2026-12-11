@@ -1,5 +1,5 @@
 /**
- * Draw the icons of the ChatGPT plugin package (`mcp/chatgpt-plugin/assets/`, C3D-04, issue #62):
+ * Draw the icons of the ChatGPT plugin package (`mcp/chatgpt-plugin/assets/`):
  * the Heat Pump class's original glyph, the product browser's entry, on the glyph stage of each
  * theme — the same kernel path and tokens as the published glyph pictures, so the listing shows
  * what the app shows.

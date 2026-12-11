@@ -66,7 +66,6 @@ const coverageNote = $derived.by(() => {
 		Tokens are the stored fact; cost is derived at read.
 	</p>
 
-	<!-- Image Metadata Reader — feature health (heartbeat only, no $) -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">Image Metadata Reader</h2>
@@ -91,7 +90,6 @@ const coverageNote = $derived.by(() => {
 			</div>
 		</div>
 
-		<!-- Conversion funnel (deferred — cross-schema LEFT JOIN) -->
 		{#await data.funnel}
 			<div class="skeleton-funnel"></div>
 		{:then funnel}
@@ -133,7 +131,6 @@ const coverageNote = $derived.by(() => {
 		</p>
 	</Card>
 
-	<!-- Cross-surface usage by model -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -204,7 +201,6 @@ const coverageNote = $derived.by(() => {
 		{/if}
 	</Card>
 
-	<!-- Image analysis volume -->
 	{#await data.volume then volume}
 		{#if volume.length > 0}
 			<Card>
@@ -232,7 +228,6 @@ const coverageNote = $derived.by(() => {
 		max-width: 70ch;
 	}
 
-	/* KPI tiles */
 	.stat-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -264,7 +259,6 @@ const coverageNote = $derived.by(() => {
 		font-size: var(--text-fluid-md);
 	}
 
-	/* Conversion funnel */
 	.funnel {
 		margin-top: var(--spacing-4);
 	}
@@ -320,7 +314,6 @@ const coverageNote = $derived.by(() => {
 		animation: pulse 1.5s ease-in-out infinite;
 	}
 
-	/* Tables */
 	.table-wrap {
 		overflow-x: auto;
 	}

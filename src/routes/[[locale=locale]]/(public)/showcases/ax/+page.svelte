@@ -130,7 +130,6 @@ async function runDirect() {
 	}
 }
 
-// /llms.txt
 interface LlmsResult {
 	lines: number;
 	docUrls: number;
@@ -159,7 +158,6 @@ async function runLlms() {
 	}
 }
 
-// Self-correcting errors
 interface BadIdResult {
 	body: string;
 	actions: string[];
@@ -299,7 +297,6 @@ function restoreExample() {
 	<main class="content">
 		<p class="lead">{m.showcase_ax_intro_lead()}</p>
 
-		<!-- The four surfaces -->
 		<section id="ax-surfaces" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_surfaces()}</h2>
 			<div class="surface-grid">
@@ -317,7 +314,6 @@ function restoreExample() {
 			</div>
 		</section>
 
-		<!-- Markdown negotiation -->
 		<section id="ax-markdown" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_markdown()}</h2>
 			<p class="section-description">{m.showcase_ax_markdown_lead()}</p>
@@ -353,7 +349,6 @@ function restoreExample() {
 			</div>
 		</section>
 
-		<!-- llms.txt -->
 		<section id="ax-llms" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_llms()}</h2>
 			<p class="section-description">{m.showcase_ax_llms_lead()}</p>
@@ -382,7 +377,6 @@ function restoreExample() {
 			</div>
 		</section>
 
-		<!-- Self-correcting errors -->
 		<section id="ax-errors" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_errors()}</h2>
 			<p class="section-description">{m.showcase_ax_errors_lead()}</p>
@@ -420,7 +414,6 @@ function restoreExample() {
 			</div>
 		</section>
 
-		<!-- validate_snippet loop -->
 		<section id="ax-validate" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_validate()}</h2>
 			<p class="section-description">{m.showcase_ax_validate_lead()}</p>
@@ -449,7 +442,6 @@ function restoreExample() {
 			</div>
 		</section>
 
-		<!-- AGENTS.md -->
 		<section id="ax-agents" class="section">
 			<h2 class="section-title">{m.showcase_ax_section_agents()}</h2>
 			<p class="section-description">{m.showcase_ax_agents_lead()}</p>

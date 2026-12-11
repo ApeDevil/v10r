@@ -81,7 +81,6 @@ interface LoadedPost {
 	files: { locale: Locale; parsed: ParsedContentFile; absolutePath: string }[];
 }
 
-/** Read every locale file for a slug from disk into memory. */
 export async function loadPost(slug: string, domain: 'blog' = 'blog'): Promise<LoadedPost> {
 	const dir = join(process.cwd(), 'content', domain, slug);
 	const entries = await readdir(dir);
@@ -190,7 +189,6 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 
 			const fileHash = file.locale === 'en' && body === file.parsed.body ? enHash : await contentHash(body);
 
-			// Check latest revision for this (post, locale).
 			const [latest] = await db
 				.select({ id: revision.id, hash: revision.contentHash })
 				.from(revision)
@@ -301,7 +299,6 @@ export async function pushPost(slug: string, options: PushOptions): Promise<Push
 	return actions;
 }
 
-/** Aggregate per-action results into a `PushReport`. */
 export function summarizeActions(actions: PushAction[]): PushReport {
 	const report: PushReport = { created: [], updated: [], skipped: [], failed: [] };
 	for (const a of actions) {

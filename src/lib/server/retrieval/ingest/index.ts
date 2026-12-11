@@ -117,7 +117,7 @@ export interface StoredDerivation {
 }
 
 /**
- * What a stored copy needs (R-2, R-12): nothing (`current`), a full derivation (`derive`: the
+ * What a stored copy needs: nothing (`current`), a full derivation (`derive`: the
  * inputs moved, the copy is degraded, or there is no ready copy), or only its graph again
  * (`derive_graph`: the chunks are current but the graph derivation failed). The key holds the
  * intended inputs only; the outcome never enters it, so it decides nothing about execution.
@@ -163,7 +163,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 	// stamps both the Postgres row and every Neo4j chunk/entity for tenant scoping.
 	const ownerId = doc.userId ?? SYSTEM_DOCS_USER_ID;
 
-	// 1. Create document record
 	emit(onEvent, 'insert', 'active');
 	const insertStart = performance.now();
 	const documentId = `doc_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
@@ -187,7 +186,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 	});
 
 	try {
-		// 2. Chunk the document
 		emit(onEvent, 'chunk', 'active');
 		const chunkStart = performance.now();
 		const { parents, children: allChildren } = await chunkDocument(doc.content);
@@ -197,7 +195,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { parents: parents.length, children: children.length },
 		});
 
-		// 3. Add context prefixes to child chunks
 		emit(onEvent, 'contextual_prep', 'active');
 		const ctxStart = performance.now();
 		const prepared = await addContextPrefixes(chatModel, doc.title, children, ownerId);
@@ -207,7 +204,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { childrenProcessed: contextualizedChildren.length, fellBack: prepared.fellBack },
 		});
 
-		// 4. Generate embeddings for all child chunks (batch)
 		emit(onEvent, 'embed', 'active');
 		const embedStart = performance.now();
 		const textsToEmbed = contextualizedChildren.map((c) =>
@@ -219,7 +215,6 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { vectors: embeddings.length, model: EMBEDDING_MODEL_ID },
 		});
 
-		// 5. Store chunks in Postgres
 		emit(onEvent, 'pg_upsert', 'active');
 		const pgStart = performance.now();
 		const allChunks: Array<{
@@ -308,7 +303,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 			detail: { chunks: allChunks.length, totalTokens },
 		});
 
-		// 6–7. The graph derivation (only for a corpus with a graph consumer), recorded apart from
+		// The graph derivation (only for a corpus with a graph consumer), recorded apart from
 		// the document's own outcome: a failed or partial graph is `failed`, never `written`.
 		let entityCount = 0;
 		if (mirrored) {
@@ -345,7 +340,7 @@ async function runIngest(doc: IngestableDocument, plan: IngestPlan, onEvent?: In
 		// Mark document as errored AND remove any partial chunks: an errored document
 		// keeps no chunks (retrieval also reads only ready, live documents). A graph write that
 		// never finished is recorded as such (`failed`), never left reading `writing`; its lease is
-		// kept, because nothing here proves its statements stopped (R-1).
+		// kept, because nothing here proves its statements stopped.
 		await db.delete(chunk).where(eq(chunk.documentId, documentId));
 		await db
 			.update(document)
@@ -478,7 +473,7 @@ export async function retryGraphDerivation(documentId: string): Promise<IngestRe
 		.from(document)
 		.where(eq(document.id, documentId));
 	if (!row || !MIRRORED.has(row.source) || !graphConfigured()) return null;
-	// Never while a previous attempt's statements may still land (R-1).
+	// Never while a previous attempt's statements may still land.
 	if (!(await reopenFailedGraphWrite(documentId, GRAPH_WRITE_SETTLE_MS))) return null;
 	const rows = await db
 		.select({ id: chunk.id, level: chunk.level, content: chunk.content })

@@ -1,6 +1,4 @@
 /**
- * CLIENT ACTIONS GATE.
- *
  * A client action is executed by the user's browser, and its result is the browser's word.
  * That is fine for rearranging panels and wrong for anything that changes stored data: the
  * approval gate replays a mutation ON THE SERVER, against a reviewed baseline, and records

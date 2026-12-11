@@ -35,7 +35,7 @@ export function windowStart(window: McpWindow, now = new Date()): Date {
 /**
  * How many DISTINCT callers must have asked a question before its text is shown.
  *
- * Double duty, and it is the reason the caller key survived at all:
+ * Double duty:
  *  - **k-anonymity** over text that may describe a third party's project;
  *  - **anti-poisoning** — without it, the highest-value panel in the design is literally
  *    "attacker-supplied text ranked by attacker-controlled frequency", and anyone with a loop can
@@ -156,7 +156,6 @@ export async function getHealthSummary(since: Date) {
 			external: sql<number>`sum(${mcpCallLog.observedCount}) FILTER (WHERE ${mcpCallLog.traffic} = 'external')::int`,
 			selfTraffic: sql<number>`sum(${mcpCallLog.observedCount}) FILTER (WHERE ${mcpCallLog.traffic} <> 'external')::int`,
 			distinctClients: sql<number>`count(distinct ${mcpCallLog.clientKey}) FILTER (WHERE ${mcpCallLog.traffic} = 'external')::int`,
-			// A spec-compliant client probing a capability we do not expose — a feature request.
 			unknownMethod: sql<number>`sum(${mcpCallLog.observedCount}) FILTER (WHERE ${mcpCallLog.outcome} = 'unknown_method')::int`,
 			// gate_ms > 1000 means the limiter FAIL-OPENED: the rate limit was NOT enforced. A
 			// percentile would smooth over exactly this tail event, so it is counted, not averaged.
@@ -223,8 +222,6 @@ export async function getUnsupportedVersionRequests(since: Date) {
 }
 
 /**
- * The private lane
- *
  * These queries filter on `surface`, NEVER on `traffic`. Private rows are non-external by
  * construction (`classifyTraffic` + `mcp_call_private_not_external`), so `externalOnly` would
  * return the empty set here — and depending on how the call was made a private row's traffic can

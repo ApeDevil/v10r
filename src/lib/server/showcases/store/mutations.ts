@@ -45,7 +45,6 @@ export async function generateUploadUrl(
 		throw new StoreError('limit', limitMsg);
 	}
 
-	// Generate key with UUID
 	const ext = fileName.includes('.') ? fileName.split('.').pop()?.toLowerCase() : 'bin';
 	const key = `${UPLOAD_PREFIX}${crypto.randomUUID()}.${ext}`;
 
@@ -78,7 +77,7 @@ export async function generateUploadUrl(
  */
 export async function confirmUpload(key: string): Promise<UploadResult> {
 	// Guard before requireS3(): an unconfigured bucket must not be what decides
-	// whether the namespace check runs. See store/blog/queries.ts:15-16.
+	// whether the namespace check runs.
 	assertShowcaseKey(key);
 	const client = requireS3();
 

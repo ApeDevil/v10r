@@ -1,8 +1,3 @@
-/**
- * Client-side cookie helpers.
- * Wrapped to satisfy biome's noDocumentCookie rule.
- */
-
 export function setCookie(
 	name: string,
 	value: string,

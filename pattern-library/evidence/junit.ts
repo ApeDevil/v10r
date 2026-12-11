@@ -1,5 +1,5 @@
 /**
- * `bun test`'s JUnit report as the modules the aggregation reads (POE Slice 6). Pure.
+ * `bun test`'s JUnit report as the modules the aggregation reads. Pure.
  *
  * Bun's JUnit reporter nests one `<testsuite>` per file, then one per `describe`, then `<testcase>`
  * elements; a failing test has a `<failure>` child, a skipped or todo test a `<skipped>` child. The

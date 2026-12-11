@@ -73,7 +73,6 @@ export interface Anatomy {
 	partCount: number;
 	/** What adopting it builds beneath it, nearest first, by hops. */
 	ground: { hops: number; records: { id: string; relation: 'builds_on' | 'composes' }[] }[];
-	/** Wholes that contain it. */
 	wholes: RelationshipEntry[];
 	/** Its generalization chain, nearest first, and the records that specialize it. */
 	generalizations: string[];

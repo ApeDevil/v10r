@@ -119,7 +119,6 @@ export interface TurnGraphOptions {
 	profile?: AssistantProfileManifest | null;
 }
 
-/** The turn graph of one trace. */
 export function turnGraph(trace: TurnTrace, options: TurnGraphOptions = {}): TurnGraph {
 	const nodes: TurnGraphNode[] = [];
 	const edges: TurnGraphEdge[] = [];
@@ -127,7 +126,6 @@ export function turnGraph(trace: TurnTrace, options: TurnGraphOptions = {}): Tur
 		edges.push({ id: `${kind}:${source}>${target}`, source, target, kind });
 	};
 
-	// ── Sources: source → document → (parent) → item; the omitted candidates folded away. ──
 	for (const source of trace.grounding) {
 		const sourceId = NODE_IDS.source(source.id);
 		const inPrompt = source.items.filter((item) => item.state !== 'considered');
@@ -242,7 +240,6 @@ export function turnGraph(trace: TurnTrace, options: TurnGraphOptions = {}): Tur
 		}
 	}
 
-	// ── Context: the prompt (its blocks in cache order, folded), the history, the calls, the answer. ──
 	const blockIds = new Set(trace.blocks.map((block) => block.id));
 	const promptId = NODE_IDS.group('prompt');
 	const blockNodes: InspectorNode[] = trace.blocks.map((block) => ({
@@ -383,7 +380,6 @@ export function turnGraph(trace: TurnTrace, options: TurnGraphOptions = {}): Tur
 		}
 	}
 
-	// ── Tools: the inventory, then one execution per tool call. ──
 	const executionsByTool = new Map<string, ToolExecutionRecord[]>();
 	for (const execution of trace.toolExecutions) {
 		const list = executionsByTool.get(execution.toolName) ?? [];
@@ -460,7 +456,6 @@ export function turnGraph(trace: TurnTrace, options: TurnGraphOptions = {}): Tur
 		}
 	}
 
-	// ── The selected call: what its request was made of. ──
 	if (selected) {
 		const selectedId = NODE_IDS.call(selected.id);
 		const fed = new Set<string>();

@@ -30,7 +30,6 @@ let canScrollLeft = $state(false);
 const isActive = (tab: Tab) =>
 	sectionTabActive(deLocalizeHref(page.url.pathname), { ...tab, href: deLocalizeHref(tab.href) });
 
-// Track horizontal scroll overflow for fade indicators
 $effect(() => {
 	if (!browser || !chipsEl) return;
 
@@ -115,7 +114,6 @@ $effect(() => {
 		overflow-x: auto;
 		scrollbar-width: none;
 		-ms-overflow-style: none;
-		/* Fade masks for overflow indicators */
 		mask-image: linear-gradient(to right, transparent 0%, black 0%, black 100%, transparent 100%);
 		-webkit-mask-image: linear-gradient(
 			to right,

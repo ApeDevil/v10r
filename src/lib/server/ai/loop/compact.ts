@@ -1,16 +1,7 @@
 /**
- * Tool-result compaction — works around AI SDK #9631.
- *
- * AI SDK v6's `prepareStep` mutation to `messages` is silently dropped on
- * subsequent iterations ("by design" per maintainer). Trying to compact
- * oversized tool results inside `prepareStep` looks like it's working but
- * the SDK re-reads the original `response.messages` accumulator each step.
- * AI SDK 7 carries a `prepareStep` messages override forward, so that reason
- * is gone; the execute-time pattern stays because it bounds the result once,
- * for the model, the stream and the trace alike (`docs/blueprint/ai/ai-sdk-v7.md`).
- *
- * Correct pattern: compact tool results at **execute time** by wrapping
- * each tool's `execute` return value. Oversized results are stored in a
+ * Tool-result compaction at **execute time**: each tool's `execute` return value is wrapped,
+ * so a result is bounded once for the model, the stream and the trace alike
+ * (`docs/blueprint/ai/ai-sdk-v7.md`). Oversized results are stored in a
  * request-scoped `refs` map and replaced in the model's view with a
  * `{ ref, summary, truncated, originalBytes }` projection. The model
  * can pull the full value back via the `resolve_ref` tool when needed.
@@ -34,7 +25,6 @@ export const DEFAULT_BUDGET: CompactionBudget = {
 	summaryChars: 400,
 };
 
-/** Per-request compaction state. */
 interface CompactionState {
 	budget: CompactionBudget;
 	refs: Map<string, unknown>;
@@ -72,7 +62,6 @@ export interface CompactedResult {
 	hint: string;
 }
 
-/** Serialize a value to a stable length estimate. */
 function serializedLength(value: unknown): number {
 	try {
 		return JSON.stringify(value)?.length ?? 0;
@@ -121,9 +110,8 @@ export function compactToolResult(toolName: string, value: unknown): unknown {
  * Used for **loaded history** (resumed conversations) where large tool
  * results already sit in the message array before `streamText` runs.
  *
- * Pure function — does not touch compaction context. Returns a new array;
- * the input is not mutated. When a compaction context is active, refs are
- * stored there so the model can resolve them.
+ * Returns a new array; the input is not mutated. When a compaction context is active, refs
+ * are stored there so the model can resolve them.
  */
 export function compactToolResults(messages: ModelMessage[]): ModelMessage[] {
 	return messages.map((msg) => {

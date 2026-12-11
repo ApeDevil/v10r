@@ -52,7 +52,6 @@ export function parseDelegationPeers(raw: string | undefined): A2aDelegationPeer
 	return peers;
 }
 
-/** The deployment's delegation peers. */
 export function loadDelegationPeers(env: Record<string, string | undefined> = process.env): A2aDelegationPeer[] {
 	return parseDelegationPeers(env[A2A_DELEGATION_PEERS_ENV]);
 }

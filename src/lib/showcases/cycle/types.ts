@@ -1,5 +1,4 @@
 /**
- * Cycle showcase — shared types and constants.
  * These are used by both server and client code, so they live here
  * outside #lib/server/ to avoid SvelteKit's server-only guard.
  */
@@ -52,7 +51,6 @@ export type SimulateError = 'validation' | 'domain' | 'db';
 /** Which error to simulate (AI path). */
 export type SimulateAiError = 'embed' | 'retrieve' | 'generate';
 
-/** Labels for every known stage. */
 export const STAGE_LABELS: Record<CycleStageId, string> = {
 	browser: 'Browser',
 	network: 'Network',

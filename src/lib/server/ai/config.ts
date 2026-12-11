@@ -1,9 +1,7 @@
 import type { GoogleLanguageModelOptions } from '@ai-sdk/google';
 
 /**
- * Agent-loop step budgets (AI SDK `stopWhen: isStepCount(n)`). Externalized here so
- * the quota-discipline ceilings live in one place instead of as literals scattered across
- * the orchestrator + tool factory. Numbers match the prior inline behavior exactly.
+ * Agent-loop step budgets (AI SDK `stopWhen: isStepCount(n)`).
  *
  * - `CHATBOT_MAX_STEPS` — read-only grounded Q&A: retrieve → answer, plus search tool hops.
  * - `DESK_READ_MAX_STEPS` — deskbot with only read/ask scopes (no mutation).

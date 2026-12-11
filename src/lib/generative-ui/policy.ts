@@ -517,7 +517,6 @@ export function checkGenerativeSurfaceBatch(
 			inspectComponents(body.components, `${where}/components`, components, refusals);
 			return;
 		}
-		// updateDataModel
 		const path = body.path ?? '/';
 		if (!isSurfaceDataPath(path, { allowRoot: true })) {
 			refusals.add('bad_binding_path', `${where}/path`, 'path must be an absolute path of plain segments');

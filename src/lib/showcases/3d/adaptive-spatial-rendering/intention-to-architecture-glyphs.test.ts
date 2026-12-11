@@ -17,10 +17,6 @@ import {
 	narrativeGlyph,
 } from './intention-to-architecture-glyphs.ts';
 
-// The third exhibit of Adaptive Spatial Rendering: a narrative whose state is narrative progress.
-// These tests hold that it is drawn by the unchanged kernel, within its budgets, and that every
-// frame of every move between chapters has an exact paint order, not only the chapters at rest.
-
 const library = glyphLibrary(INTENTION_TO_ARCHITECTURE_GLYPHS);
 const gzipBytes = (text: string) => gzipSync(text, { level: 9 }).byteLength;
 const path: NarrativeStation[] = NARRATIVE_PATH.map((station) => ({

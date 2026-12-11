@@ -59,9 +59,6 @@ describe('/admin/mcp/usage load', () => {
 	});
 
 	it('reports "not provisioned" rather than "no traffic" when the table is unreachable', async () => {
-		// These two states look identical on screen — an empty dashboard — and the telemetry writer
-		// swallows its own errors by design, so without this probe a missing db:push reads as
-		// "nobody used the MCP". That is the wrong conclusion to reach by accident.
 		telemetry.reachable = false;
 		try {
 			const data = await loadData(event());

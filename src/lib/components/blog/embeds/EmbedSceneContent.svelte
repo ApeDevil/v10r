@@ -41,14 +41,12 @@ let rotation = $state(0);
 let mixer: AnimationMixer | undefined;
 let notified = false;
 
-// Auto-rotation
 useTask((delta) => {
 	if (autoRotate) {
 		rotation += delta * 0.5;
 	}
 });
 
-// Notify parent when model loads
 $effect(() => {
 	if ($gltf && !notified) {
 		notified = true;
@@ -56,7 +54,6 @@ $effect(() => {
 	}
 });
 
-// Animation support
 $effect(() => {
 	const data = $gltf;
 	if (!data || !defaultAnimation) return;

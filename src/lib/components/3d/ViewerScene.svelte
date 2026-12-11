@@ -33,8 +33,6 @@ let {
 }: Props = $props();
 
 const interactive = !!parts?.length;
-// Enable pointer-event raycasting only for interactive models (sofa). No-op for
-// every other model, so their behavior is unchanged.
 if (interactive) interactivity();
 
 // svelte-ignore state_referenced_locally
@@ -48,7 +46,6 @@ let mixer: AnimationMixer | undefined;
 // svelte-ignore state_referenced_locally
 const hasMorphCustomization = (model.customization?.morphTargetGroups?.length ?? 0) > 0;
 
-// Create mixer and react to animation changes
 $effect(() => {
 	const data = $gltf;
 	if (!data || !model.animations) return;
@@ -71,8 +68,6 @@ useTask((delta) => {
 	mixer?.update(delta);
 });
 
-// Part picking + camera fly-to (interactive mode only)
-
 /** Minimal shape of a Threlte interactivity intersection event we rely on. */
 interface PickEvent {
 	object: { name: string };
@@ -92,7 +87,6 @@ function handlePointerMove(e: PickEvent) {
 	hoveredId = resolvePartId(e.object.name, parts ?? []);
 }
 
-// Frame the camera from the model preset once CameraControls is ready.
 $effect(() => {
 	if (!interactive || !controls || framedOnce) return;
 	framedOnce = true;

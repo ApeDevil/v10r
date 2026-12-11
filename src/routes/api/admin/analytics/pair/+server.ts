@@ -1,7 +1,3 @@
-/**
- * Admin pairing endpoint — generate a pairing code (+ its QR) for the current admin.
- */
-
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';

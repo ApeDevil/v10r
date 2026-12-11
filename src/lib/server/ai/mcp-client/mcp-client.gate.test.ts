@@ -105,8 +105,6 @@ describe('1 — risk is the operator’s, not the peer’s', () => {
 	});
 });
 
-// ── a synthetic listing, projected under every policy ──
-
 const PEER: McpPeer = {
 	id: 'acmedocs',
 	url: 'https://mcp.acme.example/mcp',

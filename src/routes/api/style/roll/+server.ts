@@ -46,7 +46,6 @@ export const POST: RequestHandler = async ({ cookies, locals, getClientAddress }
 
 	cookies.set(STYLE_COOKIE_NAME, serializeStyleCookie(config), STYLE_COOKIE_OPTIONS);
 
-	// Fire-and-forget DB persistence for authenticated users
 	if (locals.user) {
 		saveStyleToDb(locals.user.id, config).catch(() => {});
 	}

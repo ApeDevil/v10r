@@ -30,7 +30,6 @@ function recordHistory(ms: number) {
 }
 </script>
 <Stack gap="6">
-		<!-- Status -->
 		<Card>
 			{#snippet header()}
 				<Cluster justify="between">
@@ -95,7 +94,6 @@ function recordHistory(ms: number) {
 		</Card>
 
 		{#if data.connected}
-			<!-- Instance Info -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_instance()}</Typography>
@@ -119,7 +117,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 
-			<!-- About Redis Latency -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_cache_connection_card_latency()}</Typography>
@@ -145,7 +142,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 		{:else}
-			<!-- Error State -->
 			<Alert variant="error" title="Connection Error" description={data.error}>
 				{#snippet children()}
 					<p class="alert-text">Check that the following environment variables are set in <code>.env</code>:</p>

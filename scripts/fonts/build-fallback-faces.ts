@@ -50,8 +50,6 @@ interface Metrics {
 	avgWidth: number;
 }
 
-// ── sfnt / woff2 table access ────────────────────────────────────────────────
-
 /** woff2 known-table tags, in spec order — the 6-bit index in each directory entry. */
 const WOFF2_TAGS =
 	'cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill'.split(
@@ -210,18 +208,16 @@ export function measure(file: string): Metrics {
 	};
 }
 
-// ── what gets generated ──────────────────────────────────────────────────────
-
 /** Measured from Liberation Sans and Mono Regular (see header). */
 const FALLBACKS = {
 	sans: { local: ['Arial', 'Liberation Sans', 'Arimo'], metrics: { unitsPerEm: 2048, avgWidth: 915.53 } },
 	mono: { local: ['Courier New', 'Liberation Mono', 'Cousine'], metrics: { unitsPerEm: 2048, avgWidth: 1229 } },
 } as const;
 
-/** Each web family this app loads, its fontsource package, and the fallback class it imitates. */
 /** Loaded web families that deliberately get no fallback face (see header). */
 export const SERIF_DISPLAY_WITHOUT_FALLBACK = ['playfair-display', 'fraunces'] as const;
 
+/** Each web family this app loads, its fontsource package, and the fallback class it imitates. */
 export const FAMILIES = [
 	{ family: 'Inter Variable', file: 'inter', fallback: 'sans' },
 	{ family: 'Space Grotesk Variable', file: 'space-grotesk', fallback: 'sans' },

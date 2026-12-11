@@ -33,9 +33,7 @@ describe('tool diag — every registry error is classified', () => {
 		// Deliberately realistic "capability we do not cover" queries rather than gibberish. Note
 		// that scoring prefix-matches at half weight (search.ts), so a query containing registry
 		// meta-vocabulary — the literal word "capability", say — scores a weak hit and is NOT a
-		// no-match. Fixtures here must be domain terms that appear nowhere in the registry
-		// ("subscription" burned a previous fixture by prefix-matching "subscriptions"; "operator"
-		// entered the registry with the operator-managed peers of the external operations).
+		// no-match. Fixtures here must be domain terms that appear nowhere in the registry.
 		for (const [tool, args] of [
 			['search_patterns', { query: 'stripe billing webhooks' }],
 			['trace_capability', { capability: 'kubernetes helm chart' }],

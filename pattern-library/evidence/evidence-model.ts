@@ -1,5 +1,5 @@
 /**
- * The evidence model (POE Slice 5, D-08): what a record claims, what could show it, what actually ran.
+ * The evidence model: what a record claims, what could show it, what actually ran.
  *
  * A test reference is not proof that a pattern works. A passing test is evidence only for the
  * behaviour it asserts, in the implementation and environment it ran against. So nine facets stay
@@ -149,8 +149,6 @@ export interface PatternEvidence extends RegEvidence {
 export const globalEvidenceId = (record: string, id: string) => `${record}/${id}`;
 /** `asset-production-engine#same-bytes` for an own key of that record, or the inherited id as written. */
 export const globalInvariantId = (record: string, key: string) => (key.includes('#') ? key : `${record}#${key}`);
-
-// ─── The generated ledger ──────────────────────────────────────────────────────────────────────
 
 export const LEDGER_RESULTS = [
 	'passed',

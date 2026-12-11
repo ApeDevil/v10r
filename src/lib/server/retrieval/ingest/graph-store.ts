@@ -8,7 +8,7 @@ import type { ExtractionResult } from './entity-extract';
 /**
  * Mirror a document's chunks as `:Chunk` nodes, the anchors `MENTIONS` edges hang from.
  * Chunk hierarchy and order stay in Postgres (`parent_id`, `position`), where tier 2 reads
- * them; the graph carries no copy nobody reads (R-4/R-6).
+ * them; the graph carries no copy nobody reads.
  */
 export async function storeChunkNodes(
 	documentId: string,

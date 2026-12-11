@@ -1,11 +1,3 @@
-/**
- * The inspector state's decisions — what a browser pass cannot pin reliably:
- *   - a live turn that is not there is null, never the fixture standing in;
- *   - `inspect()` re-reads the thread even for the conversation already selected;
- *   - a response that arrives after a newer request is dropped;
- *   - a row that has not landed yet is read again, then gives up honestly;
- *   - following the thread: a running turn renders from its snapshot, a finished one is read.
- */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chatbotGrounded } from '#lib/showcases/ai/fixtures/chatbot-grounded.ts';
 import { NODE_IDS } from '#lib/showcases/ai/inspector.ts';

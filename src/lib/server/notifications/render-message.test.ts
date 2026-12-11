@@ -50,8 +50,6 @@ describe('renderDigest', () => {
 });
 
 describe('escapeHtml', () => {
-	// `notif_custom` is literally "{text}" and carries free user input, so an
-	// unescaped body was an HTML injection into every recipient's inbox.
 	it('neutralises markup', () => {
 		expect(escapeHtml('<script>alert(1)</script>')).toBe('&lt;script&gt;alert(1)&lt;/script&gt;');
 	});

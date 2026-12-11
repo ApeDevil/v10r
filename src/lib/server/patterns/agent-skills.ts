@@ -57,7 +57,6 @@ const PATTERN_MCP_URL = 'https://www.v10r.dev/api/mcp/public';
 const MATURITY_LEGEND =
 	'Maturity is evidence, not opinion: **proven** = a linked test or showcase, verified at a recorded date; **implemented** = the code exists but no proof surface is linked; **planned** = design only. Treat implemented and planned rows as unverified.';
 
-/** The agent skill directory name for a registry group. */
 export function agentSkillNameFor(groupId: string): string {
 	return `v10r-${groupId}`;
 }

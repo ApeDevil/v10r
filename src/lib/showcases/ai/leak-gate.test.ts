@@ -4,21 +4,15 @@
  * Scans the client-bundled showcase modules (`#lib/showcases/ai`) and the public route
  * tree (`showcases/ai/**`) for anything that must never reach a public page:
  * server imports, the live prompt constants (the recorded fixture carries prompt TEXT on
- * purpose — decision D1 of `docs/ai-ref-plan.md` — but never imports the constant, which
- * would make the page a second source of truth), abuse thresholds, real ids (UUIDs and the
+ * purpose, but never imports the constant, which would make the page a second source of
+ * truth), abuse thresholds, real ids (UUIDs and the
  * `{prefix}_{12 hex}` ids `createId` mints), provider-key shapes, real emails.
  * Also asserts the zero-server invariant: no `+page.server.ts` anywhere under
  * `showcases/ai/` — both pages render entirely from client-safe projections.
  *
- * ── Why each root is asserted separately ─────────────────────────────────────
- *
- * This gate spent its life scanning `src/lib/showcase/ai` — singular, a directory
- * that has never existed. `walk()` threw ENOENT, the per-root catch swallowed it,
- * and the whole `#lib/showcases/ai` tree went unscanned: `topology.ts`, `replay.ts`
- * and the five recorded-turn fixtures, i.e. exactly the modules most likely to
- * carry a prompt constant. A single `files.length > 0` sentinel could not catch
- * that — the *other* root satisfied it. Non-emptiness is therefore asserted per
- * root, so one vanished root fails loudly instead of being covered for.
+ * A single `files.length > 0` sentinel cannot catch a vanished root — the *other* root
+ * satisfies it. Non-emptiness is therefore asserted per root, so one vanished root fails
+ * loudly instead of being covered for.
  *
  * Offenders are collected and asserted once rather than emitting an `it()` per
  * file: the rule count is what matters, and a failure should name every offending
@@ -79,7 +73,7 @@ const sources = files.map((file) => ({ file, source: readFileSync(file, 'utf8') 
 
 describe('ai showcase leak gate', () => {
 	// walk() is deliberately NOT wrapped in try/catch: a missing root must throw at
-	// collection time. It is the swallowed ENOENT that hid this gate's own bug.
+	// collection time.
 	it.each(scanned)('scans a non-empty tree under $label', ({ files: found }) => {
 		expect(found.length).toBeGreaterThan(0);
 	});

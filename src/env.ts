@@ -16,7 +16,6 @@ import { defineEnvVars } from '@sveltejs/kit/env';
 const optional = (value: string | undefined) => value;
 
 export const variables = defineEnvVars({
-	// Auth and the secrets derived from it
 	BETTER_AUTH_SECRET: { schema: optional },
 	BETTER_AUTH_URL: { schema: optional },
 	GITHUB_CLIENT_ID: { schema: optional },
@@ -31,10 +30,8 @@ export const variables = defineEnvVars({
 	AG_UI_RESULT_TICKET_SECRET: { schema: optional },
 	ENCRYPTION_KEY: { schema: optional },
 	ENCRYPTION_KEY_PREVIOUS: { schema: optional },
-	// Abuse controls
 	ALTCHA_HMAC_KEY: { schema: optional },
 	BOT_DETECTION_MODE: { schema: optional },
-	// Databases and storage
 	NEON_DATABASE_URL_PROD: { schema: optional },
 	NEON_API_KEY: { schema: optional },
 	NEON_PROJECT_ID: { schema: optional },
@@ -54,7 +51,6 @@ export const variables = defineEnvVars({
 	R2_SECRET_ACCESS_KEY: { schema: optional },
 	R2_BUCKET_NAME: { schema: optional },
 	CLOUDFLARE_ANALYTICS_TOKEN: { schema: optional },
-	// Notification channels
 	RESEND_API_KEY: { schema: optional },
 	RESEND_FROM_EMAIL: { schema: optional },
 	TELEGRAM_BOT_TOKEN: { schema: optional },
@@ -69,7 +65,6 @@ export const variables = defineEnvVars({
 	// A2A delegation: the operator's peer list (JSON; a2a/delegation-directory.ts). Peer
 	// credentials are `A2A_PEER_SECRET_*` references, read by name where they are used.
 	A2A_DELEGATION_PEERS: { schema: optional },
-	// MCP server
 	MCP_ADMIN_TOKEN: { schema: optional },
 	MCP_PRIVATE_TOKEN: { schema: optional },
 	MCP_ALLOWED_ORIGINS: { schema: optional },
@@ -78,13 +73,11 @@ export const variables = defineEnvVars({
 	// Portable experiences (experimental): `off` withdraws the experiences MCP, its state and
 	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
 	EXPERIENCES_SURFACE: { schema: optional },
-	// Jobs and cron
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },
 	DELIVERY_INTERVAL_MS: { schema: optional },
 	DBOPS_AUTO_REFRESH_ENABLED: { schema: optional },
-	// Analytics, privacy and showcases
 	ANALYTICS_DEV_TRACKING: { schema: optional },
 	EXTERNAL_SERVICE_LOCAL_URL: { schema: optional },
 	EXTERNAL_SERVICE_LOCAL_TOKEN: { schema: optional },

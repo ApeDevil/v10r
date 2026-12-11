@@ -20,8 +20,7 @@ import type { RequestHandler } from './$types';
 /**
  * Stated rather than inherited. Deferred telemetry shares this budget with the request that
  * spawned it — Vercel cancels `waitUntil` promises when the function times out — so the number
- * being written down is the point. Sharing a budget you have written down is engineering; sharing
- * one you inherited is luck.
+ * being written down is the point.
  */
 export const config = { runtime: 'nodejs22.x', maxDuration: 10 };
 

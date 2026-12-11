@@ -8,7 +8,6 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:blog:revisions', 10, '1 m');
 
-/** Save a new revision. */
 export const POST: RequestHandler = async ({ params, request, locals }) => {
 	const guard = guardApiBlogAuthor(locals);
 	if ('error' in guard) return guard.error;

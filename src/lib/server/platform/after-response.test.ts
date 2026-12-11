@@ -30,7 +30,7 @@ describe('deferAfterResponse', () => {
 		// takes the serverless process down (SvelteKit #9785), so awaiting what was
 		// handed over must resolve, not reject.
 		await expect(handedOver.mock.calls[0][0]).resolves.toBeUndefined();
-		// The safe diagnostic, never the error object (row 26).
+		// The safe diagnostic, never the error object.
 		expect(console.error).toHaveBeenCalledWith('[after-response] outbox:route failed:', 'type=Error');
 	});
 

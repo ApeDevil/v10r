@@ -1,4 +1,3 @@
-/** Valibot schemas for desk API endpoints. */
 import * as v from 'valibot';
 
 const WorkspaceColorsSchema = v.object({

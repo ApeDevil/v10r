@@ -6,15 +6,14 @@
  * Crawlers arrive around the clock — 130 to 4,600 hits a day in August 2026, most of
  * them at night — and every INSERT woke the Neon endpoint, which then stayed up for its
  * 5-minute minimum. That was ~30 wakes a night with nobody on the site and a real share
- * of the month's compute quota. The human lanes are unchanged: a visitor's page load
+ * of the month's compute quota. The human lanes write directly: a visitor's page load
  * already queries the database, so their writes ride a compute that is awake anyway.
  *
  * ## What is buffered
  *
  * The finished row. Verification is computed HERE, at buffer time, against the prefixes
  * the `bot-ranges-refresh` job publishes to Redis (`publishedBotRanges`), so the source
- * IP is compared once and never enters the buffer — the same lifetime contract the
- * per-hit INSERT had.
+ * IP is compared once and never enters the buffer.
  *
  * ## Draining
  *

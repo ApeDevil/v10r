@@ -1,6 +1,6 @@
 /**
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { fail, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';

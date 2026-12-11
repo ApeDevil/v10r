@@ -7,13 +7,10 @@ import { ensureConstraints } from './constraints';
  * This is idempotent — safe to call repeatedly.
  */
 export async function reseedGraph(): Promise<void> {
-	// 1. Clear all existing data
 	await cypher('MATCH (n) WHERE any(l IN labels(n) WHERE l IN $demo) DETACH DELETE n', { demo: graphLabels('demo') });
 
-	// 2. Ensure constraints + indexes exist
 	await ensureConstraints();
 
-	// 3. Create all nodes and relationships in a single statement
 	await cypher(`
 		CREATE (lRuntime:Layer {name: 'Runtime', description: 'JavaScript/TypeScript execution environment', order: 1})
 		CREATE (lFramework:Layer {name: 'Framework', description: 'Application framework and component model', order: 2})

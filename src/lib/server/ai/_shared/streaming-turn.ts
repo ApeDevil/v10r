@@ -2,12 +2,11 @@
  * Shared streaming-turn frame ordering + current-turn provider rotation for the
  * chatbot and deskbot surfaces.
  *
- * ## Frame ordering (the original contract)
+ * ## Frame ordering
  *
  * Both surfaces open ONE assistant message manually (`writer.write({ type:'start', messageId })`)
  * before emitting any `message-metadata`, then stream the model text into it. The load-bearing
- * invariant — and the one that silently drifted, causing the "empty answer / answer⟷trace desync"
- * bug — is the CLOSE:
+ * invariant is the CLOSE:
  *
  *   text/tool parts (sendStart:false, sendFinish:false) → afterText(...) → exactly one `finish`
  *
@@ -53,7 +52,7 @@
  * user nothing; treated as a content-less failure it rotates like one, or ends in the one error
  * frame when no provider is left. AI SDK 7 reports one variant of it as an error of its own — a
  * model stream that ended with no output and no `finish` part arrives as an `error` part carrying
- * `NoOutputGeneratedError` (v6 recorded an empty step) — and the helper reads that as the same
+ * `NoOutputGeneratedError` — and the helper reads that as the same
  * empty answer, so it still rotates instead of landing in the non-retryable `unknown` bucket.
  *
  * ## Abort shapes (the attempt's `abortSignal` fired)
@@ -98,11 +97,10 @@ export interface PumpableTextResult {
 	}): AsyncIterable<InferUIMessageChunk<UIMessage>>;
 	/** The final step's text — what the client read last (AI SDK 7: `text` stays final-step). */
 	readonly text: PromiseLike<string>;
-	/** The whole attempt's usage, summed over its steps (AI SDK 7 `usage`; v6 `totalUsage`). */
+	/** The whole attempt's usage, summed over its steps (AI SDK 7 `usage`). */
 	readonly usage: PromiseLike<LanguageModelUsage>;
 }
 
-/** What `pumpableTextResult` reads from a `streamText` result. */
 interface StreamedText<TOOLS extends ToolSet> {
 	readonly stream: ReadableStream<TextStreamPart<TOOLS>>;
 	readonly text: PromiseLike<string>;
@@ -209,7 +207,6 @@ function isContentPart(type: string): boolean {
 	);
 }
 
-/** Does any attempt at or after `from` survive the skip check? */
 async function anyEligible(attempts: TurnAttempt[], from: number, isSkipped: TurnHooks['isSkipped']): Promise<boolean> {
 	for (let i = from; i < attempts.length; i++) {
 		if (!isSkipped || !(await isSkipped(attempts[i].providerId))) return true;
@@ -306,7 +303,6 @@ export async function streamTextIntoOpenMessage(
 		// from a hang — and since nothing was pumped, the next provider may still answer.
 		if (!aborted && !cancelled && failure === undefined && contentParts === 0)
 			failure = new AiError('unavailable', 'The model returned no answer.', 'EMPTY_ANSWER');
-		// A partial answer is persisted as the client received it, whatever ended the attempt.
 		if (!outcome && contentParts > 0) outcome = { text: stepText, usage: UNKNOWN_USAGE };
 
 		if (failure !== undefined) {

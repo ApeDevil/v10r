@@ -30,7 +30,6 @@ const sections = $derived([
 	{ id: 'properties', label: m.showcase_db_graph_model_nav_properties() },
 ]);
 
-// Derive property info client-side by grouping nodes
 const propertyGroups = $derived.by(() => {
 	const groups = new Map<string, Set<string>>();
 	for (const node of data.graphData.nodes) {
@@ -79,7 +78,6 @@ function handleActionResult() {
 		<NavSection {sections} ariaLabel="Model sections" />
 
 		<Stack gap="6">
-			<!-- NODE LABELS -->
 			<section id="labels">
 				<Card>
 					{#snippet header()}
@@ -120,7 +118,6 @@ function handleActionResult() {
 				</Card>
 			</section>
 
-			<!-- RELATIONSHIPS -->
 			<section id="relationships">
 				<Card>
 					{#snippet header()}
@@ -161,7 +158,6 @@ function handleActionResult() {
 				</Card>
 			</section>
 
-			<!-- GRAPH SCHEMA -->
 			<section id="graph">
 				<Card>
 					{#snippet header()}
@@ -194,7 +190,6 @@ function handleActionResult() {
 				</Card>
 			</section>
 
-			<!-- PROPERTIES -->
 			<section id="properties">
 				<Card>
 					{#snippet header()}

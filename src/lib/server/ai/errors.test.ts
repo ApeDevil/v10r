@@ -15,16 +15,11 @@ import {
  * The provider-error classifier.
  *
  * `classifyAiError` is one status-then-substring chain and `aiErrorToStatus` is a lookup
- * table, so both are tested AS tables — the old shape restated each branch as its own
- * `it()`, which made the two cases that carry real information (the status-over-message
- * priority, and the fact that nothing leaks a credential) indistinguishable from the
- * eighteen that restate a `String.includes`.
+ * table, so both are tested AS tables.
  *
  * The SDK's own errors are classified by what they know, never by their prose: an
- * `APICallError` by the provider's status, a `NoOutputGeneratedError` as `unknown` — its
- * "gene-rate-d" once matched the rate-limit substring, so every pre-text failure cooled the
- * provider and told the user "Too many AI requests". The remaining substring rules are still
- * lax ('token' is enough), which is why `chat-orchestrator.test.ts` asserts a DbError is never
+ * `APICallError` by the provider's status, a `NoOutputGeneratedError` as `unknown`. The
+ * remaining substring rules are still lax ('token' is enough), which is why `chat-orchestrator.test.ts` asserts a DbError is never
  * routed through here.
  */
 

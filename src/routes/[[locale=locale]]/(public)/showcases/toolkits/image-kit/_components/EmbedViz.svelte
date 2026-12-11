@@ -7,7 +7,7 @@
  * (multimodal, preview model). Re-embedding is explicit (no spend on toggle).
  *
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 
 import { Alert } from '#lib/components/composites/index.ts';
@@ -38,7 +38,6 @@ function mix(a: Rgb, b: Rgb, t: number): string {
 	return `rgb(${r}, ${g}, ${bl})`;
 }
 
-// Draw the heatmap whenever the vector or the canvas changes.
 $effect(() => {
 	if (!browser || !canvasEl || !embed?.vector?.length) return;
 	const vec = embed.vector;
@@ -74,7 +73,6 @@ $effect(() => {
 	}
 });
 
-// Strongest dimensions for the table alternative.
 const topDims = $derived.by(() => {
 	if (!embed?.vector?.length) return [];
 	return embed.vector
@@ -138,7 +136,6 @@ function barWidth(n: number): number {
 			</p>
 		{/if}
 
-		<!-- ── Cosine similarity to the fixed corpus ── -->
 		<section class="embed-block" aria-labelledby="embed-neighbors-h">
 			<h4 id="embed-neighbors-h" class="text-fluid-sm font-semibold">
 				Closest concepts (cosine similarity)
@@ -163,7 +160,6 @@ function barWidth(n: number): number {
 			</ul>
 		</section>
 
-		<!-- ── Per-dimension heatmap (decorative; table below is the SR view) ── -->
 		<section class="embed-block" aria-labelledby="embed-heatmap-h">
 			<h4 id="embed-heatmap-h" class="text-fluid-sm font-semibold">
 				The vector, dimension by dimension

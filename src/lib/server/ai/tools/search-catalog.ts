@@ -28,8 +28,6 @@ import { describeAiFailure } from '#lib/server/ai/errors.ts';
 import { buildSearchIndex, searchContent } from '#lib/server/search/index.ts';
 import type { ActorRole } from '#lib/types/actor-role.ts';
 
-// Tool metadata (name → risk) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
-
 /**
  * Side-channel that captures the full `SearchResult` rows surfaced this turn — with the
  * tool call that returned them when a tool did the surfacing (a lane records without one).
@@ -106,16 +104,10 @@ export async function searchCatalogRecords(query: string, options: CatalogSearch
 	const q = query.trim();
 	const scopes = allowedScopes(authCeiling);
 
-	// Static lane — page/showcase/section/doc titles, the only lane carrying authScope.
 	const records = buildSearchIndex(locale).filter(
 		(r) => scopes.has(r.authScope) && (!surface || r.surface === surface),
 	);
 
-	// Browse / enumerate mode — empty query or a list-all token (e.g. "*").
-	// The keyword matcher scores by substring overlap and would return nothing
-	// for "*", so we bypass match() AND the FTS lane and return the static index
-	// directly (filtered by scope + surface), sliced to the browse cap. This is
-	// what answers "what showcases/pages/docs does this project have?".
 	if (isBrowseIntent(q)) {
 		const browseCap = Math.min(Math.max(1, limit ?? BROWSE_LIMIT), BROWSE_LIMIT);
 		// Project records to the wire `SearchResult` shape (score 0 — browse is
@@ -128,11 +120,9 @@ export async function searchCatalogRecords(query: string, options: CatalogSearch
 	const cap = Math.min(Math.max(1, limit ?? DEFAULT_LIMIT), MAX_LIMIT);
 	const staticHits = match(records, q, cap);
 
-	// Server lane — doc bodies + live blog FTS (snippets). Skipped for page/showcase/section.
 	const needsServer = surface === null || surface === 'doc' || surface === 'blog';
 	const serverHits = needsServer ? await searchContent(q, { locale, limit: cap, scope: scopeFor(surface) }) : [];
 
-	// Merge: server hit wins (richer snippet), mirroring the palette/`/search` merge.
 	const byKey = new Map<string, SearchResult>();
 	for (const r of staticHits) byKey.set(dedupeKey(r), r);
 	for (const r of serverHits) byKey.set(dedupeKey(r), r);

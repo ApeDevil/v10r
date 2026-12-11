@@ -47,7 +47,6 @@ let { parts, visibility, ontoggle }: Props = $props();
 		gap: var(--spacing-1);
 	}
 
-	/* A part row: soft surface, muted while hidden, full colour while shown. */
 	.toggle-items :global(.toggle-item[data-state]) {
 		justify-content: flex-start;
 		gap: var(--spacing-2);

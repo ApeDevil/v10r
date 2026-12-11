@@ -1,8 +1,3 @@
-/**
- * Type definitions for the Style Randomizer system.
- * Branded types for palette/typography/radius IDs, palette color maps, and resolved style configs.
- */
-
 /** Branded palette identifier (e.g. "P0", "P1") */
 export type PaletteId = string & { readonly __brand: 'PaletteId' };
 
@@ -41,7 +36,6 @@ export interface PaletteColors {
 	'surface-3': string;
 }
 
-/** A complete palette definition with light + dark mode colors */
 export interface Palette {
 	id: PaletteId;
 	name: string;
@@ -52,7 +46,6 @@ export interface Palette {
 	dark: PaletteColors;
 }
 
-/** A typography set definition */
 export interface TypographySet {
 	id: TypographyId;
 	name: string;
@@ -62,7 +55,6 @@ export interface TypographySet {
 	mono: string;
 }
 
-/** A radius preset definition */
 export interface RadiusSet {
 	id: RadiusId;
 	name: string;
@@ -81,7 +73,6 @@ export interface StyleConfig {
 	radiusId: RadiusId;
 }
 
-/** Fully resolved style with display names */
 export interface ResolvedStyle {
 	paletteId: PaletteId;
 	typographyId: TypographyId;

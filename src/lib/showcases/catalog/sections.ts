@@ -1,11 +1,6 @@
 /**
  * Showcase section registry — the in-page "showcase elements" that quick-search
  * can deep-link to (`/showcases/…#anchor`).
- *
- * Seeded from the `const sections = [...]` arrays already declared in the
- * showcase `+page.svelte` files (which drive `<NavSection>` and match the
- * `<section id="…">` anchors the section components already render). This is a
- * curated projection — extend it as more showcase pages gain `_sections`.
  */
 export interface ShowcaseSection {
 	/** Owning page, locale-bare (e.g. `/showcases/ui/menus`). */
@@ -17,7 +12,6 @@ export interface ShowcaseSection {
 }
 
 export const showcaseSections: ShowcaseSection[] = [
-	// Velocity
 	{
 		pageHref: '/showcases/velocity/overview',
 		anchorId: 'vel-ladder',
@@ -104,7 +98,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['deadline', 'timeout budget', 'abortsignal', 'tail latency'],
 	},
 
-	// UI / Menus
 	{
 		pageHref: '/showcases/ui/menus',
 		anchorId: 'menu-command-palette',
@@ -116,7 +109,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/ui/menus', anchorId: 'menu-context', title: 'Context Menu' },
 	{ pageHref: '/showcases/ui/menus', anchorId: 'menu-menubar', title: 'Menu Bar' },
 
-	// UI / Tokens
 	{ pageHref: '/showcases/ui/tokens', anchorId: 'tok-typography', title: 'Typography Tokens' },
 	{ pageHref: '/showcases/ui/tokens', anchorId: 'tok-spacing', title: 'Spacing Tokens' },
 	{ pageHref: '/showcases/ui/tokens', anchorId: 'tok-colors', title: 'Color Tokens' },
@@ -131,7 +123,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/ui/tokens', anchorId: 'tok-duration', title: 'Duration Tokens' },
 	{ pageHref: '/showcases/ui/tokens', anchorId: 'tok-layout', title: 'Layout Tokens' },
 
-	// UI / Tables
 	{ pageHref: '/showcases/ui/tables', anchorId: 'tbl-ledger', title: 'Ledger Table' },
 	{ pageHref: '/showcases/ui/tables', anchorId: 'tbl-manifest', title: 'Manifest Table' },
 	{ pageHref: '/showcases/ui/tables', anchorId: 'tbl-specimen', title: 'Specimen Table' },
@@ -139,7 +130,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/ui/tables', anchorId: 'tbl-folio', title: 'Folio Table' },
 	{ pageHref: '/showcases/ui/tables', anchorId: 'tbl-cartograph', title: 'Cartograph Table' },
 
-	// UI / Decorative — Backgrounds
 	{ pageHref: '/showcases/ui/decorative/backgrounds', anchorId: 'bg-dot-pattern', title: 'Dot Pattern' },
 	{ pageHref: '/showcases/ui/decorative/backgrounds', anchorId: 'bg-grid-pattern', title: 'Grid Pattern' },
 	{ pageHref: '/showcases/ui/decorative/backgrounds', anchorId: 'bg-retro-grid', title: 'Retro Grid' },
@@ -149,7 +139,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/ui/decorative/backgrounds', anchorId: 'bg-fade-mask', title: 'Fade Mask' },
 	{ pageHref: '/showcases/ui/decorative/backgrounds', anchorId: 'bg-line-fill', title: 'Line Fill' },
 
-	// UI / Decorative — Ornaments
 	{ pageHref: '/showcases/ui/decorative/ornaments', anchorId: 'dec-geometric-mark', title: 'Geometric Mark' },
 	{ pageHref: '/showcases/ui/decorative/ornaments', anchorId: 'dec-divider', title: 'Divider' },
 	{ pageHref: '/showcases/ui/decorative/ornaments', anchorId: 'dec-asterism', title: 'Asterism' },
@@ -161,7 +150,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/ui/decorative/ornaments', anchorId: 'dec-tick-marks', title: 'Tick Marks' },
 	{ pageHref: '/showcases/ui/decorative/ornaments', anchorId: 'dec-marquee', title: 'Marquee' },
 
-	// Viz / Charts
 	{ pageHref: '/showcases/viz/charts', anchorId: 'bar-chart', title: 'Bar Chart' },
 	{ pageHref: '/showcases/viz/charts', anchorId: 'line-chart', title: 'Line Chart' },
 	{ pageHref: '/showcases/viz/charts', anchorId: 'area-chart', title: 'Area Chart' },
@@ -172,13 +160,11 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/viz/charts', anchorId: 'gauge', title: 'Gauge' },
 	{ pageHref: '/showcases/viz/charts', anchorId: 'treemap', title: 'Treemap' },
 
-	// Viz / Plots
 	{ pageHref: '/showcases/viz/plots', anchorId: 'scatter-plot', title: 'Scatter Plot' },
 	{ pageHref: '/showcases/viz/plots', anchorId: 'activity-heatmap', title: 'Activity Heatmap' },
 	{ pageHref: '/showcases/viz/plots', anchorId: 'correlation-matrix', title: 'Correlation Matrix' },
 	{ pageHref: '/showcases/viz/plots', anchorId: 'server-load', title: 'Server Load Plot' },
 
-	// Viz / Graphs
 	{ pageHref: '/showcases/viz/graphs', anchorId: 'network-graph', title: 'Network Graph' },
 	{ pageHref: '/showcases/viz/graphs', anchorId: 'directed-graph', title: 'Directed Graph' },
 	{ pageHref: '/showcases/viz/graphs', anchorId: 'tree-graph', title: 'Tree Graph' },
@@ -186,17 +172,14 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/viz/graphs', anchorId: 'sankey-diagram', title: 'Sankey Diagram' },
 	{ pageHref: '/showcases/viz/graphs', anchorId: 'knowledge-graph', title: 'Knowledge Graph' },
 
-	// Viz / Diagrams
 	{ pageHref: '/showcases/viz/diagrams', anchorId: 'auth-flow', title: 'Auth Flow Diagram' },
 	{ pageHref: '/showcases/viz/diagrams', anchorId: 'order-state', title: 'Order State Diagram' },
 	{ pageHref: '/showcases/viz/diagrams', anchorId: 'cicd-pipeline', title: 'CI/CD Pipeline Diagram' },
 
-	// Viz / Maps
 	{ pageHref: '/showcases/viz/maps', anchorId: 'basic-map', title: 'Basic Map' },
 	{ pageHref: '/showcases/viz/maps', anchorId: 'markers-popups', title: 'Map Markers & Popups' },
 	{ pageHref: '/showcases/viz/maps', anchorId: 'choropleth', title: 'Choropleth Map' },
 
-	// Toolkits / Image Kit
 	{
 		pageHref: '/showcases/toolkits/image-kit',
 		anchorId: 'kit-metadata',
@@ -216,7 +199,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['embedding', 'vector', 'rag', 'cosine', 'heatmap'],
 	},
 
-	// Pattern MCP
 	{
 		pageHref: '/showcases/mcp',
 		anchorId: 'registry-dag',
@@ -236,7 +218,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['json-rpc', 'handshake', 'tools', 'mcp'],
 	},
 
-	// App Shell
 	{ pageHref: '/showcases/shell/sidebar', anchorId: 'shell-sidebar-state', title: 'Sidebar State' },
 	{ pageHref: '/showcases/shell/sidebar', anchorId: 'shell-sidebar-breakpoints', title: 'Sidebar Breakpoints' },
 	{ pageHref: '/showcases/shell/sidebar', anchorId: 'shell-sidebar-navigation', title: 'Sidebar Navigation' },
@@ -262,7 +243,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['palette', 'typography', 'radius', 'shape', 'custom palette'],
 	},
 
-	// UI / Layouts
 	{ pageHref: '/showcases/ui/layouts', anchorId: 'layout', title: 'Layout Primitives' },
 	{
 		pageHref: '/showcases/ui/layouts',
@@ -271,11 +251,9 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['rim', 'glow', 'grain', 'tonal', 'surface'],
 	},
 
-	// UI / Workbench
 	{ pageHref: '/showcases/ui/dock', anchorId: 'dock-interactive', title: 'Interactive Dock' },
 	{ pageHref: '/showcases/ui/dock', anchorId: 'dock-features', title: 'Dock Features' },
 
-	// UI / Splits
 	{ pageHref: '/showcases/ui/splits/resizable', anchorId: 'splits-resizable-horizontal', title: 'Horizontal Layout' },
 	{ pageHref: '/showcases/ui/splits/resizable', anchorId: 'splits-resizable-vertical', title: 'Vertical Layout' },
 	{ pageHref: '/showcases/ui/splits/resizable', anchorId: 'splits-resizable-three-pane', title: 'Three-Pane Layout' },
@@ -302,7 +280,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['keyboard', 'screen reader', 'motion'],
 	},
 
-	// i18n
 	{ pageHref: '/showcases/i18n', anchorId: 'i18n-switcher', title: 'Language Switcher' },
 	{ pageHref: '/showcases/i18n', anchorId: 'i18n-messages', title: 'Translated Messages' },
 	{ pageHref: '/showcases/i18n', anchorId: 'i18n-pluralization', title: 'Pluralization' },
@@ -316,7 +293,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/i18n', anchorId: 'i18n-error-codes', title: 'Error Codes' },
 	{ pageHref: '/showcases/i18n', anchorId: 'i18n-type-safety', title: 'Type Safety' },
 
-	// Abuse
 	{ pageHref: '/showcases/abuse/captcha', anchorId: 'captcha-mode', title: 'Captcha Mode' },
 	{ pageHref: '/showcases/abuse/captcha', anchorId: 'captcha-config', title: 'Captcha Config' },
 	{ pageHref: '/showcases/abuse/captcha', anchorId: 'captcha-demo', title: 'Captcha Demo' },
@@ -327,13 +303,11 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/abuse/ai-budget', anchorId: 'budget-cap', title: 'AI Budget Cap' },
 	{ pageHref: '/showcases/abuse/ai-budget', anchorId: 'budget-usage', title: 'AI Budget Usage' },
 
-	// Jobs
 	{ pageHref: '/showcases/jobs', anchorId: 'jobs-how', title: 'How Jobs Work' },
 	{ pageHref: '/showcases/jobs', anchorId: 'jobs-registered', title: 'Registered Jobs' },
 	{ pageHref: '/showcases/jobs', anchorId: 'jobs-recent', title: 'Recent Job Runs' },
 	{ pageHref: '/showcases/jobs', anchorId: 'jobs-files', title: 'Job Files' },
 
-	// Workers
 	{
 		pageHref: '/showcases/workers',
 		anchorId: 'workers-meanings',
@@ -359,7 +333,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['job', 'trigger', 'queue', 'cron'],
 	},
 
-	// WebAssembly
 	{
 		pageHref: '/showcases/wasm',
 		anchorId: 'wasm-pattern',
@@ -391,7 +364,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		keywords: ['performance', 'simd', 'gc', 'strings', 'decision'],
 	},
 
-	// Notifications
 	{ pageHref: '/showcases/notifications/channels', anchorId: 'channels-providers', title: 'Channel Providers' },
 	{ pageHref: '/showcases/notifications/channels', anchorId: 'channels-user', title: 'User Channel Preferences' },
 	{ pageHref: '/showcases/notifications/channels', anchorId: 'channels-system', title: 'System Channels' },
@@ -406,7 +378,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/notifications/send', anchorId: 'send-quick', title: 'Quick Send' },
 	{ pageHref: '/showcases/notifications/send', anchorId: 'send-custom', title: 'Custom Notification' },
 
-	// Auth
 	{ pageHref: '/showcases/auth/authn', anchorId: 'authn-signin', title: 'Sandbox Sign-In' },
 	{ pageHref: '/showcases/auth/authn', anchorId: 'authn-flow', title: 'Authentication Flow' },
 	{ pageHref: '/showcases/auth/authn', anchorId: 'authn-middleware', title: 'Auth Middleware' },
@@ -417,17 +388,14 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/auth/users', anchorId: 'users-audit', title: 'Audit Log' },
 	{ pageHref: '/showcases/auth/users', anchorId: 'users-erd', title: 'User ERD & Cascades' },
 
-	// PWA
 	{ pageHref: '/showcases/pwa', anchorId: 'pwa-install', title: 'Install State' },
 	{ pageHref: '/showcases/pwa', anchorId: 'pwa-policy', title: 'PWA Policy' },
 	{ pageHref: '/showcases/pwa', anchorId: 'pwa-update', title: 'Service Worker Update' },
 
-	// DB / Relational connection
 	{ pageHref: '/showcases/db/relational/connection', anchorId: 'rel-conn-status', title: 'Connection Status' },
 	{ pageHref: '/showcases/db/relational/connection', anchorId: 'rel-conn-db-info', title: 'Database Info' },
 	{ pageHref: '/showcases/db/relational/connection', anchorId: 'rel-conn-latency', title: 'Connection Latency' },
 
-	// Forms / Settings
 	{ pageHref: '/showcases/forms/basics/settings', anchorId: 'settings-profile', title: 'Profile Settings' },
 	{ pageHref: '/showcases/forms/basics/settings', anchorId: 'settings-preferences', title: 'Preference Settings' },
 	{
@@ -436,11 +404,9 @@ export const showcaseSections: ShowcaseSection[] = [
 		title: 'Notification Settings',
 	},
 
-	// Admin
 	{ pageHref: '/showcases/admin', anchorId: 'admin-guarantees', title: 'Admin Guarantees' },
 	{ pageHref: '/showcases/admin', anchorId: 'admin-capabilities', title: 'Admin Capabilities' },
 
-	// Privacy
 	{
 		pageHref: '/showcases/privacy',
 		anchorId: 'privacy-controller',
@@ -452,7 +418,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/privacy/retention', anchorId: 'retention-table', title: 'Per-table Retention' },
 	{ pageHref: '/showcases/privacy/retention', anchorId: 'retention-cron', title: 'Retention Cron Status' },
 
-	// Agent Experience
 	{ pageHref: '/showcases/ax', anchorId: 'ax-surfaces', title: 'Four Agent Surfaces', keywords: ['agents.md', 'ax'] },
 	{
 		pageHref: '/showcases/ax',
@@ -475,7 +440,6 @@ export const showcaseSections: ShowcaseSection[] = [
 	},
 	{ pageHref: '/showcases/ax', anchorId: 'ax-agents', title: 'AGENTS.md', keywords: ['agent contract'] },
 
-	// ── AI surfaces (chatbot + deskbot) — both open the turn inspector; the rest is shared ──
 	{
 		pageHref: '/showcases/ai/chatbot',
 		anchorId: 'spine',
@@ -584,7 +548,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		title: 'Desk-Awareness',
 		keywords: ['panels', 'desk context', 'location'],
 	},
-	// Name check
 	{
 		pageHref: '/showcases/name-check',
 		anchorId: 'nc-check',
@@ -597,7 +560,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		title: 'Search coverage',
 		keywords: ['registries searched', 'euipo', 'gleif', 'rdap', 'manual review'],
 	},
-	// Dynamic attributes
 	{
 		pageHref: '/showcases/dynamic-attributes',
 		anchorId: 'da-record',
@@ -616,7 +578,6 @@ export const showcaseSections: ShowcaseSection[] = [
 		title: 'Import and the codec',
 		keywords: ['validation', 'prototype pollution', 'untrusted json'],
 	},
-	// External service lab
 	{
 		pageHref: '/showcases/external-service',
 		anchorId: 'es-targets',

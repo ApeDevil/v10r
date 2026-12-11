@@ -489,7 +489,6 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		opacity: 0.62;
 	}
 
-	/* Records. */
 	.record {
 		cursor: pointer;
 		outline: none;
@@ -685,7 +684,6 @@ const step = (factor: number) => zoomAt(STAGE.width / 2, STAGE.height / 2, zoom.
 		opacity: 1;
 	}
 
-	/* Guides. */
 	.guides {
 		pointer-events: none;
 	}

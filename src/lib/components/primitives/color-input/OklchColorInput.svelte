@@ -45,7 +45,6 @@ function oklchToHex(oklchStr: string): string {
 	}
 }
 
-// Sync from external value changes
 $effect(() => {
 	if (value === lastSyncedValue) return;
 	const parsed = parseOklchString(value);
@@ -57,7 +56,6 @@ $effect(() => {
 	lastSyncedValue = value;
 });
 
-// Rebuild string and propagate whenever sliders change
 function onSliderChange() {
 	const next = buildOklchString(l, c, h);
 	hexInput = oklchToHex(next);
@@ -66,7 +64,6 @@ function onSliderChange() {
 	onchange?.(next);
 }
 
-// Handle hex input
 function onHexChange(raw: string) {
 	hexInput = raw;
 	const normalised = raw.startsWith('#') ? raw : `#${raw}`;
@@ -86,7 +83,6 @@ function onHexChange(raw: string) {
 	}
 }
 
-// Gradient helpers for slider tracks
 const lGradient = $derived(
 	`linear-gradient(to right, oklch(0 ${c.toFixed(3)} ${h.toFixed(0)}), oklch(1 ${c.toFixed(3)} ${h.toFixed(0)}))`,
 );
@@ -100,7 +96,6 @@ const hGradient = $derived(
 const currentColor = $derived(buildOklchString(l, c, h));
 </script>
 
-<!-- Collapsed row -->
 <div class="oklch-input">
 	<button
 		type="button"
@@ -120,10 +115,8 @@ const currentColor = $derived(buildOklchString(l, c, h));
 		</span>
 	</button>
 
-	<!-- Expanded sliders -->
 	{#if expanded}
 		<div class="sliders">
-			<!-- L slider -->
 			<div class="slider-row">
 				<span class="axis-label">L</span>
 				<div class="track-wrap" style="background: {lGradient};">
@@ -141,7 +134,6 @@ const currentColor = $derived(buildOklchString(l, c, h));
 				<span class="axis-value">{l.toFixed(2)}</span>
 			</div>
 
-			<!-- C slider -->
 			<div class="slider-row">
 				<span class="axis-label">C</span>
 				<div class="track-wrap" style="background: {cGradient};">
@@ -159,7 +151,6 @@ const currentColor = $derived(buildOklchString(l, c, h));
 				<span class="axis-value">{c.toFixed(3)}</span>
 			</div>
 
-			<!-- H slider -->
 			<div class="slider-row">
 				<span class="axis-label">H</span>
 				<div class="track-wrap" style="background: {hGradient};">
@@ -177,7 +168,6 @@ const currentColor = $derived(buildOklchString(l, c, h));
 				<span class="axis-value">{h.toFixed(0)}°</span>
 			</div>
 
-			<!-- Hex input -->
 			<div class="hex-row">
 				<span class="axis-label">Hex</span>
 				<input
@@ -257,7 +247,6 @@ const currentColor = $derived(buildOklchString(l, c, h));
 		transform: rotate(180deg);
 	}
 
-	/* Sliders panel */
 	.sliders {
 		display: flex;
 		flex-direction: column;
@@ -373,7 +362,6 @@ const currentColor = $derived(buildOklchString(l, c, h));
 		outline-offset: 2px;
 	}
 
-	/* Dark mode thumb */
 	:global(.dark) .range-input::-webkit-slider-thumb {
 		background: var(--color-fg);
 	}

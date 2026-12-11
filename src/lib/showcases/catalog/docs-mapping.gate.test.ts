@@ -135,8 +135,8 @@ describe('showcase → docs mapping gate', () => {
 
 	describe('COVERAGE — every leaf showcase route resolves to >= 1 doc link', () => {
 		/**
-		 * Explicit, commented exception list. Empty as of this writing: every
-		 * top-level card in `registry.ts` now carries its own `docs`, so
+		 * Explicit, commented exception list. Empty: every
+		 * top-level card in `registry.ts` carries its own `docs`, so
 		 * `resolveShowcaseDocs`'s ancestor-fallback guarantees every leaf resolves
 		 * to at least the owning card's docs, even leaves with no `docs` of their
 		 * own. A future leaf under a card that forgets to seed `docs` must fail

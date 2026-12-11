@@ -40,7 +40,6 @@ export function snapToAspect(
 ): { rect: PixelRect; fallback: boolean } {
 	const { width: cropW, height: cropH } = largestRatioRect(CROP_RATIO_VALUE[ratio], W, H);
 
-	// ── Subject box: [ymin, xmin, ymax, xmax], 0..1000, y-first ──
 	let boxUsable = false;
 	let boxCx = W / 2;
 	let boxCy = H / 2;
@@ -56,7 +55,6 @@ export function snapToAspect(
 		}
 	}
 
-	// ── Focal point: [x, y], 0..1 ──
 	const fxRaw = focalPoint?.[0];
 	const fyRaw = focalPoint?.[1];
 	const fx = isFiniteNum(fxRaw) ? fxRaw : Number.NaN;
@@ -65,7 +63,6 @@ export function snapToAspect(
 	// The model emits [0.5, 0.5] when it has no clear subject — treat that as "no signal".
 	const focalIsCenter = focalUsable && Math.abs(fx - 0.5) < 1e-3 && Math.abs(fy - 0.5) < 1e-3;
 
-	// Fallback only when there is no usable signal at all.
 	const fallback = !boxUsable && (!focalUsable || focalIsCenter);
 
 	let cx: number;

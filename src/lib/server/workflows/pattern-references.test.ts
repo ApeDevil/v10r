@@ -1,5 +1,5 @@
 /**
- * Negative controls for the workflow-page declarations (POE Slice 7): each broken declaration is
+ * Negative controls for the workflow-page declarations: each broken declaration is
  * reported by name, page and rule; nothing is dropped or repaired.
  */
 import { describe, expect, it } from 'vitest';

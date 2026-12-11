@@ -8,8 +8,6 @@ const PAGE_SIZE = 12;
 export const load: PageServerLoad = async ({ params, url }) => {
 	const page = readPage(url);
 
-	// The tag lookup (for the 404 + display name) and the post list both key off
-	// params.tag independently — fetch them in parallel.
 	const [tagRow, { items, total }] = await Promise.all([
 		getTagBySlug(params.tag),
 		listPosts({

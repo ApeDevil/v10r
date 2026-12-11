@@ -16,8 +16,7 @@
  *
  *   An unhandled rejection can take the serverless process down (SvelteKit #9785), so
  *   the `.catch` must be attached BEFORE the promise is handed over — not inside the
- *   work, not afterwards. Six call sites each restated that rule in a comment; one of
- *   them getting it wrong is invisible until a provider has an outage.
+ *   work, not afterwards.
  *
  * Deferred failures are logged, never rethrown: the response has already been sent
  * and there is no one left to tell. Because delivery is best-effort and the platform

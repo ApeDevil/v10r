@@ -19,7 +19,6 @@ import { persistedCell, rawText, type SpreadsheetCells } from '#lib/desk/spreads
 export interface SpreadsheetCell {
 	/** What the user typed (may be a formula like "=SUM(A1:A3)") */
 	raw: string;
-	/** Evaluated result */
 	value: CellValue;
 	/** Error string if formula evaluation failed */
 	error: string | null;
@@ -157,7 +156,6 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 		editing = false;
 	}
 
-	/** Check if a cell is in the current selection range */
 	function isInSelection(col: number, row: number): boolean {
 		if (!selectionRange) return false;
 		const minCol = Math.min(selectionRange.startCol, selectionRange.endCol);
@@ -283,7 +281,6 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 		lines.push(`## Spreadsheet: ${sheetName} [Selection: ${selLabel}]`);
 		lines.push('');
 
-		// Header row
 		const colHeaders = [''];
 		for (let c = minCol; c <= maxCol; c++) {
 			colHeaders.push(colLabel(c));
@@ -291,7 +288,6 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 		lines.push(`| ${colHeaders.join(' | ')} |`);
 		lines.push(`|${colHeaders.map(() => '---').join('|')}|`);
 
-		// Data rows
 		const formulas: string[] = [];
 		for (let r = minRow; r <= maxRow; r++) {
 			const rowCells = [String(r + 1)];

@@ -1,5 +1,5 @@
 /**
- * Historical lineage of pattern identities, for ANALYTICS ONLY (Slice 4, release checklist row 1).
+ * Historical lineage of pattern identities, for ANALYTICS ONLY.
  *
  * Stored telemetry (`mcp.call_log.subject`) keeps the identity a call was answered with: rows are
  * evidence of what happened and are never rewritten. This module reads them at query time and says

@@ -10,7 +10,7 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:retrieval:graph', READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW);
 
-// Owner-scoped (Wave 2.1): a user sees only their own retrieval graph plus the shared
+// Owner-scoped: a user sees only their own retrieval graph plus the shared
 // system-docs corpus.
 export const GET: RequestHandler = async ({ locals }) => {
 	const guard = guardApiUser(locals);

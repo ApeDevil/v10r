@@ -133,8 +133,6 @@ function reset() {
 	}
 }
 
-// ── Dictionary ──────────────────────────────────────────────────────────────────────────
-
 const latest = $derived(dictionary ? latestRevision(dictionary) : null);
 /** The revision being looked at; null means the latest, which is also the one edits go to. */
 let viewing = $state<number | null>(null);
@@ -219,8 +217,6 @@ function partsText(parts: string[]): string {
 function label(definition: AttributeDefinition): string {
 	return dictionary ? definitionLabel(definition, 'en', dictionary.sourceLocale) : '';
 }
-
-// ── Products ────────────────────────────────────────────────────────────────────────────
 
 const product = $derived(products.find((p) => p.id === selected));
 const editor = $derived(product?.session.editor);
@@ -309,8 +305,6 @@ function syncText(change: BindingSync): string {
 			return m.showcase_dynamic_attributes_sync_updated({ label: name, from: change.from, to: change.to });
 	}
 }
-
-// ── Consumers ───────────────────────────────────────────────────────────────────────────
 
 const consumers = $derived(
 	CONSUMERS.map((c) => ({ ...c, dictionaryRevision: pins[c.consumer] ?? c.dictionaryRevision })),

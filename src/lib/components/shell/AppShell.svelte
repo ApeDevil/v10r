@@ -28,17 +28,14 @@ import SessionMonitor from './session/SessionMonitor.svelte';
 type Props = {
 	children?: import('svelte').Snippet;
 	session?: Session;
-	/** Whether the current user has admin privileges. */
 	isAdmin?: boolean;
 	/** Immersive mode: hides the footer for full-viewport layouts like the desk. */
 	immersive?: boolean;
-	/** Active system announcements to display as banners. */
 	announcements?: ResolvedAnnouncement[];
 };
 
 let { children, session = null, isAdmin = false, immersive = false, announcements = [] }: Props = $props();
 
-// Initialize session context so child components can use getSession()
 // svelte-ignore state_referenced_locally
 const sessionContext = setSessionContext(session);
 // The context owns a 1 s expiry timer. The public, account, admin and desk layouts
@@ -202,10 +199,8 @@ const searchItems = $derived<CommandPaletteItem[]>([
 ]);
 </script>
 
-<!-- Navigation progress bar -->
 <NavigationProgress />
 
-<!-- Skip link for accessibility -->
 <a href="#main-content" class="absolute -top-full left-0 py-2 px-4 bg-primary text-on-primary z-modal no-underline focus:top-0">{m.shell_skip_to_main()}</a>
 
 <!-- 100svh, not 100vh/min-h-screen: vh is the LARGE viewport, so with mobile
@@ -237,13 +232,10 @@ const searchItems = $derived<CommandPaletteItem[]>([
 	</main>
 </div>
 
-<!-- Consent banner -->
 <ConsentBanner />
 
-<!-- Toast notifications -->
 <ToastContainer />
 
-<!-- Command palette: universal two-lane search -->
 {#if CommandPalette}
 	<CommandPalette
 		bind:open={modals.quickSearchOpen}
@@ -261,10 +253,8 @@ const searchItems = $derived<CommandPaletteItem[]>([
 	<svelte:component this={ChatbotComponent} />
 {/if}
 
-<!-- Shortcuts modal -->
 <ShortcutsDialog />
 
-<!-- Session lifecycle monitor -->
 {#if session}
 	<SessionMonitor {session} />
 {/if}

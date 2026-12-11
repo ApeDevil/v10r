@@ -169,7 +169,6 @@ const dimmedOf = (node: TurnGraphNode): boolean =>
 		border-radius: var(--radius-md);
 	}
 
-	/* The expand control stretches to the card's height on a raised surface. */
 	.row-head :global(.expand) {
 		height: auto;
 		background: var(--surface-2);

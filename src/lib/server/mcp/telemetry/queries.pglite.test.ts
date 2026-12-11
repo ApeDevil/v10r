@@ -223,7 +223,6 @@ describe('the private lane', () => {
 		expect(calls).toHaveLength(2);
 		expect(calls[0].queryText).toBe('newer question');
 		expect(calls[0].workspace).toBe('densho');
-		// The page payload carries the preview, never the full column.
 		expect(calls[0].responsePreview).toHaveLength(400);
 		expect(Number(calls[0].responseChars)).toBe(900);
 	});
@@ -289,10 +288,8 @@ describe('reachability probe', () => {
  * Producer-satisfies-constraints for the PRIVATE surface — the 2026-07-28-shaped test.
  *
  * The schema tests prove the table rejects bad rows; `observer.test.ts` proves the builder
- * produces the intended values. Neither proves the two AGREE — and that exact gap once dropped
- * every admin row in production for an hour (two individually-correct halves of one invariant,
- * no test spanning them, a writer that fails open). Here the REAL `buildCallLogRow` output is
- * inserted through the REAL schema. It lives in this file rather than its own so it shares this
+ * produces the intended values. Neither proves the two AGREE. Here the REAL `buildCallLogRow`
+ * output is inserted through the REAL schema. It lives in this file rather than its own so it shares this
  * suite's database instead of paying for a second full schema push.
  */
 describe('the private producer satisfies the constraints', () => {

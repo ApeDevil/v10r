@@ -173,7 +173,6 @@ function loopCap(): string {
 		padding-left: var(--spacing-4);
 	}
 
-	/* CSS connector — a vertical line; no SVG, reflows free at any zoom. */
 	.row::before {
 		content: '';
 		position: absolute;

@@ -1,5 +1,5 @@
 <!--
-  Cycle-showcase timing bars — now a thin adapter over the generic viz `Waterfall`.
+  Cycle-showcase timing bars — a thin adapter over the generic viz `Waterfall`.
   Maps CycleStageState → WaterfallRow (color from STAGE_COLORS); the generic primitive
   owns the absolute %-geometry, a11y, and reduced-motion handling.
 -->

@@ -51,7 +51,6 @@ export interface TrafficInput {
 	surface: 'public' | 'admin' | 'private';
 	/** `VERCEL_ENV`. Anything other than 'production' shares the prod database. */
 	vercelEnv: string | undefined;
-	/** The self-traffic secret, if configured. */
 	selfSecret: string | undefined;
 }
 

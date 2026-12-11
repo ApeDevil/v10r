@@ -113,7 +113,6 @@ async function selectBodyFont(family: string, mirror = true) {
 function handleModeChange(newMode: 'single' | 'pairing') {
 	mode = newMode;
 	if (newMode === 'pairing') {
-		// Trigger loading both fonts
 		selectHeadingFont(headingFamily);
 		selectBodyFont(bodyFamily);
 	}
@@ -221,7 +220,6 @@ if (mode === 'pairing') {
 		width: fit-content;
 	}
 
-	/* ToggleGroup restyled as the borderless segments inside the framed view switch. */
 	.preview-area .view-toggle :global(.toggle-group-item) {
 		height: auto;
 		padding: var(--spacing-2) var(--spacing-5);

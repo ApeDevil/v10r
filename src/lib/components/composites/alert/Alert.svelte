@@ -104,7 +104,6 @@ function handleClose() {
 		padding-top: var(--spacing-1);
 	}
 
-	/* The close action takes the variant's text colour, dimmed until hovered. */
 	.alert :global(.alert-close) {
 		opacity: 0.7;
 		color: inherit;
@@ -122,28 +121,24 @@ function handleClose() {
 		display: block;
 	}
 
-	/* Variant: info */
 	.alert-info {
 		border-color: var(--color-info);
 		background: var(--color-info-bg);
 		color: var(--color-info-fg);
 	}
 
-	/* Variant: success */
 	.alert-success {
 		border-color: var(--color-success);
 		background: var(--color-success-bg);
 		color: var(--color-success-fg);
 	}
 
-	/* Variant: warning */
 	.alert-warning {
 		border-color: var(--color-warning);
 		background: var(--color-warning-bg);
 		color: var(--color-warning-fg);
 	}
 
-	/* Variant: error */
 	.alert-error {
 		border-color: var(--color-error);
 		background: var(--color-error-bg);

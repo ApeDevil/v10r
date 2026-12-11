@@ -1,5 +1,5 @@
 /**
- * Derived maturity and verification health (POE Slice 5) against synthetic negative fixtures. Each
+ * Derived maturity and verification health against synthetic negative fixtures. Each
  * fixture is one way a record could look more verified than it is; each must NOT come out proven.
  */
 import { describe, expect, it } from 'vitest';
@@ -358,7 +358,7 @@ describe('derived maturity: principles', () => {
 });
 
 /**
- * Slice 7: the derivation decides each evidence once; the projection serializes the decision. These
+ * The derivation decides each evidence once; the projection serializes the decision. These
  * fixtures pin each decision, positive and negative, so no surface has to reconstruct it.
  */
 describe('evidence decisions', () => {

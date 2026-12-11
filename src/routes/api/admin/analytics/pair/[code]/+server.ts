@@ -1,7 +1,3 @@
-/**
- * Admin revokes one of their own pairing codes / paired sessions.
- */
-
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { apiError, apiNoContent } from '#lib/server/http/response.ts';
 import { revokePairing } from '#lib/server/pairing/index.ts';

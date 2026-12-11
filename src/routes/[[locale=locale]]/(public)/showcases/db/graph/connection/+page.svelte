@@ -26,7 +26,6 @@ function recordHistory(ms: number) {
 }
 </script>
 <Stack gap="6">
-		<!-- Status -->
 		<Card>
 			{#snippet header()}
 				<Cluster justify="between">
@@ -91,7 +90,6 @@ function recordHistory(ms: number) {
 		</Card>
 
 		{#if data.connected}
-			<!-- Instance Info -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_graph_connection_card_instance()}</Typography>
@@ -130,7 +128,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 
-			<!-- Latency Explanation -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_graph_connection_card_latency()}</Typography>
@@ -156,7 +153,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 		{:else}
-			<!-- Error State -->
 			<Alert variant="error" title="Connection Error">
 				<code>{data.error}</code>
 				<p>Check that <code>NEO4J_URI</code>, <code>NEO4J_USERNAME</code>, and <code>NEO4J_PASSWORD</code> are set in <code>.env</code> and point to a valid Neo4j Aura instance.</p>

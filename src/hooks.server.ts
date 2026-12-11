@@ -89,7 +89,6 @@ logAdminConfig();
 
 const ALLOWED_LOCALES = new Set<string>(locales);
 
-/** Upstash rate limiter for auth endpoints */
 const authRatelimit = createLimiter('ratelimit:auth', RATE_LIMIT_MAX, RATE_LIMIT_WINDOW);
 
 /**
@@ -174,7 +173,7 @@ const TWO_FACTOR_VERIFY_PATHS = new Set([
 const requestTiming: Handle = async ({ event, resolve }) => {
 	const timing = startRequestTiming();
 	event.locals.timing = timing;
-	// The one request id (S-11). Minted here, never per domain; read from locals downstream.
+	// The one request id. Minted here, never per domain; read from locals downstream.
 	event.locals.requestId = crypto.randomUUID();
 
 	const response = await resolve(event);
@@ -388,7 +387,6 @@ const loadStyle: Handle = async ({ event, resolve }) => {
 	let config = parseStyleCookie(cookieValue);
 	let resolved: ResolvedStyle | null = null;
 
-	// Resolve: CP_ path (async DB lookup) vs registry path (sync)
 	if (config?.paletteId?.startsWith('CP_')) {
 		try {
 			const cp = await getCustomPaletteById(config.paletteId);
@@ -418,7 +416,6 @@ const loadStyle: Handle = async ({ event, resolve }) => {
 		resolved = resolveStyle(config);
 	}
 
-	// Fallback: no valid resolution → random
 	if (!resolved) {
 		config = generateRandomStyle();
 		const fallback = resolveStyle(config);
@@ -651,10 +648,6 @@ function authRateLimited(event: RequestEvent, reset: number, message: string): R
 	return authDecisionResponse(denied('rate-limit', message, 429, Math.max(0, reset - Date.now())));
 }
 
-/**
- * Auth API handler — intercepts /api/auth/* routes
- *    Includes Upstash rate limiting on all auth endpoints
- */
 const authHandler: Handle = async ({ event, resolve }) => {
 	// During prerender there is no client. Skip rate-limit. clientIp is null.
 	if (building) {
@@ -740,10 +733,8 @@ const sessionPopulate: Handle = async ({ event, resolve }) => {
 	// Postgres for up to SESSION_COOKIE_MAX_AGE. Deleting session rows — what a
 	// ban and `revokeSiblings` both do — would otherwise not bite for 5 minutes.
 	// `banned` short-circuits only for BANNED users — `false || await …` still awaits.
-	// (An earlier comment here claimed the common case skipped Redis; it never did.)
-	// So every authenticated request paid an Upstash round trip, and the grant lookup
-	// was then awaited serially after it despite being completely independent. Both
-	// now run concurrently, and a banned user still costs no Redis call at all.
+	// The grant lookup is independent, so both run concurrently, and a banned user costs
+	// no Redis call at all.
 	const su = event.locals.user;
 	const ss = event.locals.session;
 	const needsGrants = !!su && readsGrants(event.url.pathname);

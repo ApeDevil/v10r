@@ -1,5 +1,5 @@
 /**
- * Vitest reporter for the verification ledger (POE Slices 5–6).
+ * Vitest reporter for the verification ledger.
  *
  * Added to the validation run (`bun run test`) beside the default reporter, so the evidence ledger is
  * built from the run that already happens — the suite never runs twice. It records what the runner

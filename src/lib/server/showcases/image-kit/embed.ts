@@ -62,7 +62,6 @@ export interface EmbedRun {
 	neighbors: EmbedNeighbor[];
 }
 
-/** Embed the AI caption (text). Throws on provider/quota failure; the RPC maps it. */
 /**
  * Every embedding here is a showcase, so optional: each is charged to the viewer's daily AI
  * budget before it runs, and refused (`RetrievalError('budget')`) when the budget is spent or

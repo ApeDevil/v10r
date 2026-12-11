@@ -88,7 +88,6 @@ function couldBeLeak(lead: string): { decided: boolean; isLeak: boolean } {
  */
 export function createToolLeakGuard(onLeak?: (lead: string) => void) {
 	return () => {
-		// Per-step state.
 		let lead = ''; // accumulated leading text while still ambiguous
 		let buffered: unknown[] = []; // text parts held back during the ambiguous window
 		let mode: 'sniffing' | 'passthrough' | 'suppressing' = 'sniffing';
@@ -122,11 +121,9 @@ export function createToolLeakGuard(onLeak?: (lead: string) => void) {
 					return;
 				}
 				if (mode === 'suppressing') {
-					// Drop all text for the rest of this step.
 					return;
 				}
 
-				// mode === 'sniffing' — hold the part and grow the lead.
 				buffered.push(part);
 				if (part.type === 'text-delta' && typeof part.text === 'string') {
 					lead += part.text;
@@ -134,31 +131,26 @@ export function createToolLeakGuard(onLeak?: (lead: string) => void) {
 
 				const trimmed = lead.replace(/^\s+/, '');
 				if (trimmed.length === 0) {
-					// Pure whitespace so far — keep sniffing without committing.
 					return;
 				}
 
 				const { decided, isLeak } = couldBeLeak(trimmed);
 				if (!decided && trimmed.length < MAX_MARKER_LEN) {
-					// Still a viable marker prefix and short enough — keep buffering.
 					return;
 				}
 
 				if (isLeak) {
-					// Confirmed textual tool-call. Discard the buffer and gag the rest.
 					onLeak?.(trimmed.slice(0, MAX_MARKER_LEN));
 					buffered = [];
 					mode = 'suppressing';
 					return;
 				}
 
-				// Confirmed normal text — release everything we held and pass through.
 				mode = 'passthrough';
 				for (const held of buffered) controller.enqueue(held as { type: string; text?: string });
 				buffered = [];
 			},
 			flush(controller) {
-				// If we ended mid-sniff with a non-leak buffer, release it.
 				if (mode === 'sniffing') {
 					for (const held of buffered) controller.enqueue(held as { type: string; text?: string });
 				}

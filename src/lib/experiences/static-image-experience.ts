@@ -7,7 +7,6 @@
 import { GLYPH_TURNTABLE_LIBRARY, glyphName } from './glyph-turntable-experience.ts';
 import { parameterExperience } from './parameter-experience.ts';
 
-/** The glyph the image shows. */
 export const STATIC_IMAGE_GLYPH = 'heat-pump';
 
 export interface StaticImageResult {

@@ -41,7 +41,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 <NavSection {sections} />
 
 <main class="content">
-	<!-- GeometricMark -->
 	<section id="dec-geometric-mark" class="section">
 		<h2 class="section-title">GeometricMark</h2>
 		<p class="section-description">Simple geometric shapes as small accents. Bullet replacements, list markers, card accents.</p>
@@ -86,7 +85,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- Divider -->
 	<section id="dec-divider" class="section">
 		<h2 class="section-title">Divider</h2>
 		<p class="section-description">Decorative horizontal rule replacement with optional center motif.</p>
@@ -121,7 +119,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- Asterism -->
 	<section id="dec-asterism" class="section">
 		<h2 class="section-title">Asterism</h2>
 		<p class="section-description">Typographic section break. Classic article and book section separators.</p>
@@ -148,7 +145,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- Kamon -->
 	<section id="dec-kamon" class="section">
 		<h2 class="section-title">Kamon</h2>
 		<p class="section-description">Japanese kamon-inspired geometric marks with rotational symmetry. Hero accents, empty states, auth pages.</p>
@@ -193,7 +189,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- Flourish -->
 	<section id="dec-flourish" class="section">
 		<h2 class="section-title">Flourish</h2>
 		<p class="section-description">Corner bezier curves. Absolutely positioned within a relative parent.</p>
@@ -240,7 +235,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- WaveDivider -->
 	<section id="dec-wave-divider" class="section">
 		<h2 class="section-title">WaveDivider</h2>
 		<p class="section-description">Full-width SVG section separator. Stretches to fill container width with preserveAspectRatio="none".</p>
@@ -310,7 +304,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- CornerFrame -->
 	<section id="dec-corner-frame" class="section">
 		<h2 class="section-title">CornerFrame</h2>
 		<p class="section-description">Decorative corner brackets. Absolutely positioned within a relative parent. Certificates, pull quotes, menus.</p>
@@ -382,7 +375,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- ConcentricRings -->
 	<section id="dec-concentric-rings" class="section">
 		<h2 class="section-title">ConcentricRings</h2>
 		<p class="section-description">Expanding concentric shapes from center. Ripple, radar, and crystalline patterns for section headers and accents.</p>
@@ -446,7 +438,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- TickMarks -->
 	<section id="dec-tick-marks" class="section">
 		<h2 class="section-title">TickMarks</h2>
 		<p class="section-description">Ruled-edge measuring tape aesthetic. Decorative ticks for timelines, footers, and technical UI.</p>
@@ -499,7 +490,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		</div>
 	</section>
 
-	<!-- Marquee -->
 	<section id="dec-marquee" class="section">
 		<h2 class="section-title">Marquee</h2>
 		<p class="section-description">Continuously scrolling text strip. CSS-only animation. Hover to pause. Hero textures, skill banners, ticker tapes.</p>
@@ -695,7 +685,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		color: var(--color-on-primary);
 	}
 
-	/* CornerFrame */
 	.frame-demo-item {
 		display: flex;
 		flex-direction: column;
@@ -729,7 +718,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		height: 200px;
 	}
 
-	/* TickMarks */
 	.tick-stack {
 		display: flex;
 		flex-direction: column;
@@ -744,7 +732,6 @@ const ringCounts = [2, 3, 4, 5, 6, 7, 8] as const;
 		width: 100%;
 	}
 
-	/* Marquee */
 	.marquee-stack {
 		display: flex;
 		flex-direction: column;

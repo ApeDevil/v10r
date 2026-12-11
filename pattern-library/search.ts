@@ -66,11 +66,10 @@ export function patternTerms(text: string): string[] {
 
 /**
  * Technical synonyms: groups of phrases naming one engineering concept — the Domain Lexicon's
- * discovery projection (`discoveryGroups` over `lexicon.json`, unchanged from Slice 4.1 until the
- * resolver is integrated in LE-3). When a request contains a member phrase, the terms of every other
- * member become alternatives for the request's terms of that phrase — "throttle" may match a record
- * that says "rate limit". A synonym widens what matches; it never names a record, and the hit says
- * it came through one.
+ * discovery projection (`discoveryGroups` over `lexicon.json`). When a request contains a member
+ * phrase, the terms of every other member become alternatives for the request's terms of that
+ * phrase — "throttle" may match a record that says "rate limit". A synonym widens what matches; it
+ * never names a record, and the hit says it came through one.
  */
 
 export interface SynonymUse {

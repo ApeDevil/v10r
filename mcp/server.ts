@@ -6,8 +6,7 @@
  * The server is the official MCP SDK's, wired up in `stdio-server.ts`. The container mounts the
  * repo read-only and has no node_modules, so this entry imports nothing that needs installing: it
  * starts the self-contained bundle built from `stdio-server.ts` (`bun run mcp:bundle:build`, kept
- * current by `mcp:bundle:check` in the gate). One implementation, one stable path — registrations
- * made before the SDK migration keep working unchanged.
+ * current by `mcp:bundle:check` in the gate). One implementation, one stable path.
  *
  * The import path is a runtime value so type checkers never descend into the generated bundle;
  * the type comes from the source it was built from.

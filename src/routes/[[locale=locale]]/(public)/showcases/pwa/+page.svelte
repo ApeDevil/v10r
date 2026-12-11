@@ -1,6 +1,5 @@
 <script lang="ts">
 /**
- * PWA showcase — documentation, test surface, and reusable pattern in one.
  * The live cards read the real install/service-worker state of this very page;
  * the tables document the caching contract implemented in src/service-worker/index.ts
  * and #lib/pwa/sw-policy.ts.
@@ -58,7 +57,6 @@ const sections = $derived([
 	<NavSection {sections} />
 
 	<Stack gap="6">
-		<!-- Live install state -->
 		<Card id="pwa-install">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_pwa_section_install()}</h2>
@@ -88,7 +86,6 @@ const sections = $derived([
 			</div>
 		</Card>
 
-		<!-- Caching contract -->
 		<Card id="pwa-policy">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_pwa_section_policy()}</h2>
@@ -124,7 +121,6 @@ const sections = $derived([
 			</div>
 		</Card>
 
-		<!-- Updates -->
 		<Card id="pwa-update">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_pwa_section_update()}</h2>

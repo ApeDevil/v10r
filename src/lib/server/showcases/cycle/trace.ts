@@ -5,7 +5,6 @@
 
 import type { CycleSpan, CycleStageId, CycleTrace } from '#lib/showcases/cycle/types.ts';
 
-/** Create a new trace for a cycle execution. */
 export function createTrace(trigger: 'form' | 'api' | 'ai'): {
 	trace: CycleTrace;
 	traceStart: number;
@@ -31,14 +30,12 @@ export function startSpan(trace: CycleTrace, stage: CycleStageId, traceStart: nu
 	return span;
 }
 
-/** Mark a span as successfully completed. */
 export function endSpan(span: CycleSpan, traceStart: number, detail?: Record<string, unknown>): void {
 	span.durationMs = round(performance.now() - traceStart - span.startMs);
 	span.status = 'done';
 	if (detail) span.detail = detail;
 }
 
-/** Mark a span as failed. */
 export function failSpan(span: CycleSpan, traceStart: number, error: string): void {
 	span.durationMs = round(performance.now() - traceStart - span.startMs);
 	span.status = 'error';

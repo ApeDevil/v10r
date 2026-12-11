@@ -1,11 +1,5 @@
 /**
  * The pattern library as the app sees it.
- *
- * The registry is the product; `mcp/` (stdio) and `server/mcp/` (hosted HTTP) are two
- * transports over it, and the generated `/docs/pattern-library` pages are a third reader.
- * All of them share one type declaration in `$patterns/schema` — the app used to re-declare
- * `PatternRecord` here, which is the kind of copy that silently drifts.
- *
  * The JSON enters as a build-time static import (Vite inlines it): Vercel-safe, no runtime
  * filesystem access. This module is under `#lib/server`, so it never reaches a client bundle.
  */

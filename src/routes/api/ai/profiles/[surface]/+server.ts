@@ -5,7 +5,7 @@
  * viewer (`#lib/types/assistant-profile.ts`).
  *
  * The "available" side of a turn, read from the profile rather than reconstructed from a
- * second run. Signed-in only (decision D7): the desk inventory is the viewer's
+ * second run. Signed-in only: the desk inventory is the viewer's
  * own, and the guidance text is the pattern library's subject, not a secret. Provider
  * keys and internals never enter a profile.
  */

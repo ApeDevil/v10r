@@ -81,7 +81,6 @@ function handleResult(successMsg?: string) {
 		<NavSection {sections} ariaLabel="Ephemeral sections" />
 
 		<Stack gap="6">
-			<!-- TTL COUNTDOWN -->
 			<section id="ttl-countdown">
 				<Card>
 					{#snippet header()}
@@ -133,7 +132,6 @@ function handleResult(successMsg?: string) {
 				</Card>
 			</section>
 
-			<!-- SLIDING EXPIRY -->
 			<section id="sliding-expiry">
 				<Card>
 					{#snippet header()}
@@ -181,7 +179,6 @@ function handleResult(successMsg?: string) {
 				</Card>
 			</section>
 
-			<!-- RATE LIMITING -->
 			<section id="rate-limiting">
 				<Card>
 					{#snippet header()}
@@ -198,12 +195,6 @@ function handleResult(successMsg?: string) {
 								return handleResult();
 							}}
 						>
-							<!--
-								The bucket key, limit and window used to be posted from here. They are
-								server-decided now: a limiter whose parameters the caller picks is not one,
-								and the shared "showcase-demo" key meant every visitor filled the same
-								window. Each caller now gets their own bucket, keyed by /64.
-							-->
 							<Button type="submit" variant="outline" size="sm" disabled={rateLoading}>
 								{#if rateLoading}<Spinner size="xs" class="mr-1" />{/if}
 								<span class="i-lucide-send h-4 w-4 mr-1" ></span>
@@ -243,7 +234,6 @@ function handleResult(successMsg?: string) {
 				</Card>
 			</section>
 
-			<!-- CACHE VS DB -->
 			<section id="cache-vs-db">
 				<Card>
 					{#snippet header()}

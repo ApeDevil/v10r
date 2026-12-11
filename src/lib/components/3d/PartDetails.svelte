@@ -4,7 +4,6 @@ import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import PartPhotoGallery from './PartPhotoGallery.svelte';
 
 interface Props {
-	/** The selected part shown here */
 	part: PartDef;
 	/** Link to the customizer page (shown when the part hints at customization) */
 	customizeHref?: string;
@@ -137,7 +136,6 @@ let { part, customizeHref, onclose }: Props = $props();
 		text-decoration: underline;
 	}
 
-	/* Bottom sheet on small viewports */
 	@media (max-width: 767px) {
 		.part-details {
 			top: auto;

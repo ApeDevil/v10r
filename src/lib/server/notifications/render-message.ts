@@ -1,11 +1,4 @@
 /**
- * Render a notification message in a specific locale.
- *
- * Used by both:
- *   - The delivery worker (locale = recipient's preferences.locale).
- *   - Read-side queries that need a pre-rendered string for the requesting user
- *     (locale = event.locals.locale).
- *
  * Paraglide v2 message functions accept an options bag with `locale` to
  * override the ambient resolution per call. Index access by string key is
  * narrowed with a runtime check + sensible fallback.

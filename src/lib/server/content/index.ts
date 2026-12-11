@@ -1,8 +1,3 @@
-/**
- * Public surface of the file-as-source content module.
- * Cross-domain primitives for content/<domain>/<slug>/{en,de,ru}.md → DB sync.
- */
-
 export { getPreviewDrift } from './drift';
 export {
 	FrontmatterError,

@@ -25,7 +25,6 @@ function handleReset() {
 <NavSection {sections} />
 
 <div class="sections">
-	<!-- Section 1: Live Component Boundary -->
 	<section class="demo-section" id="shell-errors-boundary">
 		<h2>{m.showcase_shell_errors_section_boundary()}</h2>
 		<p>
@@ -60,7 +59,6 @@ function handleReset() {
 		</div>
 	</section>
 
-	<!-- Section 2: BoundaryFallback Variants -->
 	<section class="demo-section" id="shell-errors-variants">
 		<h2>{m.showcase_shell_errors_section_variants()}</h2>
 		<p>
@@ -87,7 +85,6 @@ function handleReset() {
 		</div>
 	</section>
 
-	<!-- Section 3: Route Error Pages -->
 	<section class="demo-section" id="shell-errors-routes">
 		<h2>{m.showcase_shell_errors_section_routes()}</h2>
 		<p>

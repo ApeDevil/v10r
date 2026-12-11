@@ -8,9 +8,6 @@
  * - `isolated-process` — a child process per run (`isolated-process.ts`): its own heap, a
  *   hard wall-clock kill, a capped output, no inherited secrets. The same entrypoint is what
  *   a container image would run; a container adds the memory and network limits.
- *
- * A GPU environment would be a third implementation of this interface. None is built: no
- * operation here needs one.
  */
 import type { AssetBudget, AssetEnvironmentId, AssetRunMeasurements, EngineRun } from '#lib/asset-production/index.ts';
 
@@ -22,7 +19,6 @@ export interface AssetEnvironmentRun {
 
 export interface AssetExecutionContext {
 	budget: AssetBudget;
-	/** Wall-clock budget for the whole run, milliseconds. */
 	runMs: number;
 	signal?: AbortSignal;
 }

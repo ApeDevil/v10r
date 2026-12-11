@@ -6,9 +6,7 @@ import type { McpCallObservation } from '../types';
  *
  * Two concerns, one function, one fixture: the private lane's asymmetry (query text on
  * every outcome, answer text on private tool calls only, workspace validate-or-drop,
- * traffic never 'external') and the validate_snippet privacy barrier. They were three
- * files repeating the same three-line mock preamble and the same 20-line observation
- * factory verbatim.
+ * traffic never 'external') and the validate_snippet privacy barrier.
  *
  * Mocked edges keep the database and the Vercel platform out of the module graph; the row
  * builder itself is the real production code. Insertability of what it produces is proven

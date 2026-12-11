@@ -19,14 +19,12 @@ function requireS3() {
 
 export const IMAGEMETA_PREFIX = 'showcase/imagemeta/';
 
-/** Ensure a key is within the imagemeta namespace. */
 export function assertImagemetaKey(key: string): void {
 	if (!key.startsWith(IMAGEMETA_PREFIX)) {
 		throw new StoreError('forbidden', `Key must start with "${IMAGEMETA_PREFIX}": ${key}`);
 	}
 }
 
-/** Build a per-user object key for an image derivative. */
 export function buildImagemetaKey(userId: string, imageId: string, ext: string): string {
 	return `${IMAGEMETA_PREFIX}${userId}/${imageId}.${ext}`;
 }
@@ -67,7 +65,6 @@ export async function getImagemetaReadUrl(key: string, expiresIn = PRESIGNED_URL
 	}
 }
 
-/** Delete a stored image derivative. */
 export async function deleteImagemetaObject(key: string): Promise<void> {
 	assertImagemetaKey(key);
 	const client = requireS3();

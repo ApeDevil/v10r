@@ -17,8 +17,8 @@ export const PROJECT_DOCS_COLLECTION_ID = 'project-docs';
 /**
  * Canonical path prefix of the generated pattern pages (`docs/pattern-library/`, built from the
  * registry). They render for humans at /docs but are not part of the docs corpus: an embedded
- * copy cannot follow the registry digest, so it would answer with obsolete pattern text
- * (finding R-3). Pattern questions go to the live registry tool (`search_pattern_library`). The
+ * copy cannot follow the registry digest, so it would answer with obsolete pattern text.
+ * Pattern questions go to the live registry tool (`search_pattern_library`). The
  * docs ingest leaves them out (`GENERATED_DOCS_SECTIONS`), and the docs read path refuses rows
  * still carrying this path or its resource key.
  */

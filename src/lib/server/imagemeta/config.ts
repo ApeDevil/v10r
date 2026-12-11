@@ -1,7 +1,3 @@
-/**
- * Image ingest policy — accepted input types and the bounds applied before any vision call.
- */
-
 /** Max original image upload size (bytes, 8 MB) — server-proxied; rejected before processing. */
 export const MAX_UPLOAD_SIZE = 8 * 1024 * 1024;
 

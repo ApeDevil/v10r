@@ -1,6 +1,6 @@
 /**
  * The **package browser** runtime: the script of the package browser document
- * (`package-browser.ts`, C3D-02, issue #57). It is the product browser rebuilt from the experience
+ * (`package-browser.ts`, C3D-02). It is the product browser rebuilt from the experience
  * package alone — `experience.json` (classes, moves, the website's own stage layouts, model
  * digests) and `glyphs.glb` (the kernel's triangles) — small enough to travel inside a chat preview.
  *
@@ -24,7 +24,7 @@
  *   one frame per animation frame draws; hover picks at most once per frame; the render check reads
  *   the canvas back once per settled state, in one call; the event log keeps the last few moves.
  *
- * - **Embedded package and host** (C3D-04, issue #62): when the page defines `window.v10rPackage`
+ * - **Embedded package and host** (C3D-04): when the page defines `window.v10rPackage`
  *   (file name → bytes) the runtime reads the package from it and nothing else — the MCP App View
  *   carries it, so no network request is made — and runs the same integrity checks. A page that
  *   defines `window.v10rBrowserHost` hears every move (`moved(classId, how)`), a failure

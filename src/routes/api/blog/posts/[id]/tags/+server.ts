@@ -8,7 +8,6 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:blog:tags', 30, '1 m');
 
-/** Set tags for a post. */
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	const guard = guardApiBlogAuthor(locals);
 	if ('error' in guard) return guard.error;

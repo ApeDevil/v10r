@@ -83,7 +83,6 @@ export class WebPushChannel implements DeliveryChannel {
 				touchPushSubscription(subscription.endpoint).catch(() => {});
 			} catch (err) {
 				const statusCode = (err as { statusCode?: number }).statusCode ?? 0;
-				// 404/410: the push service says this endpoint is gone — prune it.
 				if (statusCode === 404 || statusCode === 410) {
 					pruned++;
 					deletePushSubscriptionByEndpoint(subscription.endpoint).catch(() => {});
@@ -99,7 +98,6 @@ export class WebPushChannel implements DeliveryChannel {
 		}
 
 		if (sent > 0) {
-			// Aggregate result — providerMessageId records the fan-out outcome.
 			return { success: true, providerMessageId: `${sent}/${subscriptions.length} devices` };
 		}
 		if (pruned === subscriptions.length) {

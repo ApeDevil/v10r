@@ -43,12 +43,10 @@ let { pressed = $bindable(false), disabled = false, variant = 'default', class: 
 		opacity: 0.5;
 	}
 
-	/* Outline variant border */
 	.toggle:global(.border) {
 		border: 1px solid var(--color-border);
 	}
 
-	/* Focus ring */
 	.toggle:focus-visible {
 		outline: none;
 		box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary);

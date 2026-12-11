@@ -1,7 +1,3 @@
-/**
- * Style persistence — read/write style preferences to/from the database.
- */
-
 import type { StyleConfig } from '#lib/styles/random/types.ts';
 import { updatePreferences } from '../db/preferences/mutations';
 

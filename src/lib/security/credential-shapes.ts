@@ -1,7 +1,5 @@
 /**
- * What a credential looks like, decided once (finding S-5). Four modules used to keep their
- * own lists — and drifted: one matched `sk-` without a word boundary, so it redacted the middle
- * of "desk-awareness". Every redaction and every refusal now asks this module.
+ * What a credential looks like, decided once. Every redaction and every refusal asks this module.
  *
  * Two tiers, because their precision differs:
  *  - `CREDENTIAL_SHAPES`: structured, well-known formats (vendor prefixes, PEM, JWT, a URL with

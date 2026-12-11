@@ -39,7 +39,6 @@ const sections = $derived([
 	<NavSection {sections} />
 
 	<Stack gap="6">
-		<!-- How it works -->
 		<Card id="jobs-how">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_jobs_section_how()}</h2>
@@ -64,7 +63,6 @@ const sections = $derived([
 			</div>
 		</Card>
 
-		<!-- Registered Jobs -->
 		<Card id="jobs-registered">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_jobs_section_registered()}</h2>
@@ -82,7 +80,6 @@ const sections = $derived([
 			</div>
 		</Card>
 
-		<!-- Recent Executions -->
 		<Card id="jobs-recent">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_jobs_section_recent()}</h2>
@@ -130,7 +127,6 @@ const sections = $derived([
 			{/if}
 		</Card>
 
-		<!-- Architecture -->
 		<Card id="jobs-files">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_jobs_section_files()}</h2>
@@ -224,7 +220,6 @@ const sections = $derived([
 		padding: var(--spacing-2) var(--spacing-3);
 	}
 
-	/* History Table */
 	.history-table-wrap {
 		overflow-x: auto;
 	}

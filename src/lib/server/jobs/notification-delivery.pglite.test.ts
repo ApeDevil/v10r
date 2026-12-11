@@ -96,8 +96,8 @@ describe('notificationDelivery worker', () => {
 	});
 
 	it('holds a failed row back until its backoff elapses', async () => {
-		// The end-to-end proof of the original bug: before backoff, the very next
-		// tick re-picked the row and burned the whole budget in seconds.
+		// Without backoff, the very next tick would re-pick the row and burn the
+		// whole budget in seconds.
 		const id = await seedDelivery('email', notificationId);
 		nextResult = { success: false, errorCode: 'SMTP_ERR', errorMessage: 'refused', retryable: true };
 
@@ -110,8 +110,8 @@ describe('notificationDelivery worker', () => {
 	});
 
 	it('counts the attempt when no channel is registered', async () => {
-		// Previously markFailed ran before markProcessing, so this path never
-		// incremented attempts — a row could fail forever at attempts = 0.
+		// Were markFailed to run before markProcessing, this path would never
+		// increment attempts — a row could fail forever at attempts = 0.
 		knownChannels = new Set(['telegram']);
 		const id = await seedDelivery('email', notificationId);
 

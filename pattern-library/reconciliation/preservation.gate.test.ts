@@ -1,6 +1,5 @@
 /**
- * Knowledge-preservation gate for the record reconciliation (Slice 2, D-04, D-10; strengthened in
- * Slice 3).
+ * Knowledge-preservation gate for the record reconciliation.
  *
  * Retiring, merging, splitting or renaming a record must not delete knowledge. For every entry of
  * `manifest.json`, every item of the record as it was must survive on its target record(s) with

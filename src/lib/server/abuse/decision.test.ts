@@ -138,19 +138,6 @@ describe('verifyAltcha — configuration and bypass modes', () => {
 	});
 });
 
-/**
- * The check that stands between `dry_run` and production.
- *
- * `verifyAltcha` in `dry_run` converts every denial into an allow — a complete captcha
- * bypass, pinned above. Nothing stops that mode reaching production except this assertion,
- * which runs once at module load.
- *
- * It is gated on `dev`, Vite's build-mode constant, rather than on `NODE_ENV`: an env var can
- * arrive wrong in the direction that SKIPS the check, and this repo has already shipped a
- * container that builds with `NODE_ENV=development`. The gate had no test at all before,
- * because a module that throws on import cannot be re-imported under a second config — hence
- * the injectable parameters.
- */
 describe('assertProductionConfig', () => {
 	const KEY = 'k'.repeat(32);
 

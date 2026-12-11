@@ -1,7 +1,7 @@
 import { expect, type Frame, type Page, test } from '@playwright/test';
 
 /**
- * The package browser (C3D-02, `package-browser.ts`): the whole product browser as one interactive
+ * The package browser (`package-browser.ts`): the whole product browser as one interactive
  * 3D view built from the experience package. Real WebGL (SwiftShader), real pointer input:
  * a glyph is selected by pressing on its triangles, never by calling the runtime's moves. The
  * preview specs put the guide's code block into a sandboxed `srcdoc` frame with an opaque origin —

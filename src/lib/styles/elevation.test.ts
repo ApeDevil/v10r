@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ELEVATION_CEILING, elevationAttr, resolveLevel } from './elevation';
 
 // Pure level algebra only — useSurface/getParentLevel touch Svelte context (getContext),
-// so they are exercised E2E in the showcase, not here (see project memory: vitest node env
-// runs the SSR build; component context isn't available in a bare unit test).
+// so they are exercised E2E in the showcase, not here (vitest's node env runs the SSR build;
+// component context isn't available in a bare unit test).
 
 describe('resolveLevel', () => {
 	it('is pure relative: parent + 1', () => {

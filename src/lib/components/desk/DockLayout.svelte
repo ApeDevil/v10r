@@ -195,10 +195,8 @@ $effect(() => {
 	setContextFocus(id);
 });
 
-// DeskBus: typed pub/sub available to all panels via context
 const bus = setDeskBusContext();
 
-// Desk settings: panel color customization via context
 // Priority: server data (DB) > localStorage cache > defaults
 // svelte-ignore state_referenced_locally
 const hasServerData = authenticated && serverTheme !== null;
@@ -231,7 +229,6 @@ const deskSettings = setDeskSettingsContext(initialTheme, {
 	onCommit: (theme) => {
 		// Always cache to localStorage for instant next-load
 		saveDeskSettings(theme);
-		// If authenticated, also persist to DB
 		if (authenticated) saveThemeToApi(theme);
 	},
 	onCreatePreset: async (name, workspace, typeStyles) => {
@@ -345,7 +342,6 @@ function trackDeep(value: unknown): void {
 if (persist && browser) {
 	let timer: ReturnType<typeof setTimeout>;
 	$effect(() => {
-		// Skip saving during workspace switches
 		if (workspace.isSwitching) return;
 		trackDeep(dock.root);
 		trackDeep(dock.panels);
@@ -356,13 +352,11 @@ if (persist && browser) {
 			const root = $state.snapshot(dock.root) as LayoutNode;
 			const panels = $state.snapshot(dock.panels) as Record<string, PanelDefinition>;
 			saveDockState(root, panels, persistKey, dock.activityBarPosition, dock.focusedLeafId ?? undefined);
-			// Bump workspace modification tracking
 			if (workspace.activeId) workspace.onDockChange();
 		}, 300);
 	});
 }
 
-// Workspace store persistence (localStorage cache)
 if (browser) {
 	let wsTimer: ReturnType<typeof setTimeout>;
 	$effect(() => {
@@ -435,9 +429,7 @@ if (browser && authenticated && !hasServerData) {
 			.then((res) => {
 				if (res.ok)
 					res.json().then((d) => {
-						// `apiOk` wraps in `{ data }` — reading `d.migrated` was always
-						// undefined, so the local cache was never cleared and the
-						// migration re-fired on every desk load.
+						// `apiOk` wraps in `{ data }`.
 						if (d.data?.migrated) clearDeskSettings();
 					});
 			})
@@ -577,7 +569,6 @@ $effect(() => {
 		background: var(--color-bg);
 	}
 
-	/* Grid layouts for each bar position */
 	.dock-layout[data-bar-position='left'] {
 		grid-template-areas: 'bar content';
 		grid-template-columns: auto 1fr;

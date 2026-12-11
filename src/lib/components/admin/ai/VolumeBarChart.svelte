@@ -24,7 +24,6 @@ const maxCount = $derived(data.length ? Math.max(...data.map((d) => d.count)) : 
 	<span class="chart-label">{data[data.length - 1]?.date ?? ''}</span>
 </Cluster>
 
-<!-- Text equivalent of the bar chart (the bars are decorative/mouse-only). -->
 <table class="sr-only">
 	<caption>{caption}</caption>
 	<thead>

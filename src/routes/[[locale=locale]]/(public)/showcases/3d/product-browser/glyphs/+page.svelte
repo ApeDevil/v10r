@@ -37,15 +37,12 @@ const { glyphs, classes } = data;
 const asked = page.url.searchParams;
 const library = glyphLibrary(glyphs);
 
-// ── The look under review ────────────────────────────────────────────────────────────────────
-
 // `?wall=…&detail=…` opens the sheet on one look, so what a reviewer saw can be shown again.
 const opened = settingsFromQuery(asked);
 let settings = $state<LookSettings>({ ...opened });
 const look = $derived(lookOf(settings));
 const link = $derived(`?${queryOf(settings)}`);
 
-/** Every glyph of the family, posed once. */
 const poses = new Map<string, GlyphPose>([...library.keys()].map((id) => [id, poseOf(library, id)]));
 /**
  * A glyph as it is drawn `side` CSS pixels across: with the detail that size gets, unless the
@@ -106,8 +103,6 @@ const DEPICTION_LABEL: Record<DepictionStatus, () => string> = {
 };
 const DEPICTION_VARIANT = { settled: 'success', provisional: 'warning', unresolved: 'error' } as const;
 
-// ── Unfolding a class into its children ──────────────────────────────────────────────────────
-
 const parents = classes.filter((productClass) => childClasses(classes, productClass.id).length > 0);
 // `?class=…&at=…` opens the sheet on one moment of one unfold, so a frame can be linked and compared.
 const askedAt = Number(asked.get('at') ?? 100);
@@ -130,7 +125,6 @@ const family = $derived.by(() => {
 	};
 	const after: GlyphLayout = {
 		items: [
-			// Recede: the parent steps back to where an ancestor trail would hold it.
 			{
 				key: parent.id,
 				pose: poseOfGlyph(parent.glyph, STAGE_SIDE * 0.32),
@@ -178,8 +172,6 @@ function play() {
 	requestAnimationFrame(step);
 }
 
-// ── The WebGL backend, loaded only after a successful probe ──────────────────────────────────
-
 let Canvas = $state<typeof GlyphCanvas>();
 let webgl = $state<GlyphCanvasStatus | 'loading'>('loading');
 let lastFrame = $state({ triangles: 0, drawCalls: 0 });
@@ -199,8 +191,6 @@ $effect(() => {
 		},
 	);
 });
-
-// ── One glyph at every size ──────────────────────────────────────────────────────────────────
 
 let ladderGlyph = $state('air-source');
 const LADDER_ROWS: { stage: Stage; grayscale: boolean; label: () => string }[] = [

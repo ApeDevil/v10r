@@ -85,7 +85,6 @@ const loginHref = $derived(
 	`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(page.url.pathname + page.url.search)}`,
 );
 
-// Auto-scroll to the latest message (only while the host shows it).
 $effect(() => {
 	const len = session.chat?.messages.length ?? 0;
 	if (len && scrollContainer && visible) {
@@ -116,7 +115,6 @@ $effect(() => {
 </script>
 
 <div class={cn('flex min-h-0 flex-1 flex-col', className)}>
-	<!-- Messages -->
 	<div bind:this={scrollContainer} class="flex-1 overflow-y-auto">
 		{#if messages.length > 0}
 			<div class="flex flex-col gap-1 py-2">
@@ -236,7 +234,6 @@ $effect(() => {
 		color: var(--color-error-fg);
 	}
 
-	/* Typing indicator dots */
 	.chatbot-typing {
 		padding: 8px 12px;
 		border-radius: 8px;

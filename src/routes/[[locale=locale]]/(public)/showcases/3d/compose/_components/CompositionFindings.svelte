@@ -19,7 +19,6 @@ const findings = $derived(validateComposition(composition, registry));
 const problems = $derived(findings.filter((finding) => finding.severity !== 'info'));
 const openPorts = $derived(findings.filter((finding) => finding.code === 'port.open'));
 const networks = $derived(portNetworks(composition));
-/** `ports/tank-1#spare-out` → `tank-1 · spare-out`. */
 const portName = (subject: string) => subject.replace(/^ports\//, '').replace('#', ' · ');
 const SMALL_NETWORK = 3;
 </script>

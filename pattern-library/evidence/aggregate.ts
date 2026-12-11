@@ -1,5 +1,5 @@
 /**
- * How one evidence entry's tests become one ledger result (POE Slice 5). Pure: the reporter
+ * How one evidence entry's tests become one ledger result. Pure: the reporter
  * (`scripts/patterns/evidence-reporter.ts`) captures what Vitest knows, this decides what it means.
  *
  * Six outcomes are kept apart, never folded into a pass: ordinary passes, ordinary failures,

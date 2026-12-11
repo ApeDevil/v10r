@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { tick } from 'svelte';
 import { superForm } from 'sveltekit-superforms';
@@ -37,7 +37,6 @@ import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
 
-// Manual form (always usable, even with AI off)
 // svelte-ignore state_referenced_locally
 const {
 	form,
@@ -51,7 +50,6 @@ const {
 	resetForm: false,
 });
 
-// Upload result state (drives preview + GPS row + analyze gating)
 let imageId = $state('');
 let previewUrl = $state('');
 let exifGps = $state<{ lat: number; lng: number } | null>(null);
@@ -59,7 +57,6 @@ let exifDate = $state<string | null>(null);
 let uploadError = $state('');
 let uploading = $state(false);
 
-// Per-field provenance + AI metadata
 let provenance = $state<FieldProvenance>({
 	title: 'empty',
 	caption: 'empty',
@@ -100,8 +97,6 @@ let analyzeCost = $state<{ usage: AnalyzeUsage; cost: CostEstimate | null } | nu
 
 const canAnalyze = $derived(data.aiAvailable && !!imageId && !analyzing);
 
-// Cost/token formatting. Hardcoded 'en-US' below — the active locale still
-// needs threading in here.
 const tokenFmt = new Intl.NumberFormat('en-US');
 function fmtTokens(n: number | null): string {
 	return n == null ? '—' : tokenFmt.format(n);
@@ -118,15 +113,12 @@ function fmtDuration(ms: number): string {
 	return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`;
 }
 
-// Category options for Select (string-keyed)
-// labels are humanized enum keys for now.
 const categoryOptions = IMAGE_CATEGORIES.map((c) => ({
 	value: c,
 	label: c.charAt(0).toUpperCase() + c.slice(1),
 }));
 
 // Provenance affordance: TEXT + ICON + aria, never color alone
-// (Avoids the repo's logged WCAG 1.4.1 color-only defect.)
 const PROVENANCE_META: Record<ProvenanceState, { label: string; icon: string }> = {
 	empty: { label: 'Empty', icon: 'i-lucide-circle-dashed' },
 	'ai-draft': { label: 'AI draft', icon: 'i-lucide-sparkles' },
@@ -140,12 +132,6 @@ function markHuman(field: MetadataFieldKey) {
 	delete conflicts[field];
 }
 
-// Detect user-driven keyword edits (TagInput has no change callback). Programmatic
-// writes (AI merge, conflict-accept) set `keywordsProgrammatic` to skip the mark.
-// keywordsKey is a $derived of the keyword CONTENT. Because $derived is memoized, the
-// effect below only re-runs when the keywords actually change — never on unrelated
-// $form field edits (title/caption/etc.). Subscribing to `$form` directly previously
-// fired this effect on every field change and mis-marked keywords as human-edited.
 const keywordsKey = $derived($form.keywords.join('\u0000'));
 $effect(() => {
 	void keywordsKey;
@@ -160,7 +146,6 @@ $effect(() => {
 	markHuman('keywords');
 });
 
-// Upload (use:enhance)
 function resetForNewImage() {
 	provenance = {
 		title: 'empty',
@@ -176,7 +161,6 @@ function resetForNewImage() {
 	analyzeCost = null;
 }
 
-// Analyze (POST /api/ai/images/[id]/analyze; never auto-fired)
 interface AnalyzeData {
 	fields: {
 		title: string | null;
@@ -194,7 +178,6 @@ type AnalyzeEnvelope =
 	| { data: AnalyzeData; error?: never }
 	| { data?: never; error: { code: string; message: string } };
 
-/** Apply one AI-proposed value with taint guarding. */
 function mergeField(field: MetadataFieldKey, value: string | string[] | null, tier: ConfidenceTier) {
 	const isEmpty = value === null || (Array.isArray(value) && value.length === 0);
 	if (isEmpty) return;
@@ -211,7 +194,6 @@ function mergeField(field: MetadataFieldKey, value: string | string[] | null, ti
 	provenance[field] = 'ai-draft';
 }
 
-/** Write a value into $form for a given field (keywords is an array). */
 function applyValue(field: MetadataFieldKey, value: string | string[] | null) {
 	if (value === null) return;
 	switch (field) {
@@ -292,7 +274,6 @@ async function analyze() {
 	}
 }
 
-// Approval dialog + atomic save
 let showApproval = $state(false);
 let formRef = $state<HTMLFormElement | null>(null);
 let provenanceJson = $state('{}');
@@ -300,7 +281,6 @@ let provenanceJson = $state('{}');
 const CATEGORY_LABEL = new Map(categoryOptions.map((o) => [o.value, o.label]));
 
 const approvalRows = $derived([
-	// field labels
 	{ field: 'Title', aiProposed: conflicts.title ?? '', saving: $form.title },
 	{ field: 'Caption', aiProposed: conflicts.caption ?? '', saving: $form.caption ?? '' },
 	{ field: 'Alt text', aiProposed: conflicts.altText ?? '', saving: $form.altText },
@@ -326,7 +306,6 @@ async function confirmSave() {
 	// Flush the hidden `fieldProvenance` value into the DOM before submitting —
 	// requestSubmit reads the live attribute, which Svelte updates asynchronously.
 	await tick();
-	// Mirror the forms/advanced/confirm precedent: commit the hidden field, then submit.
 	formRef?.requestSubmit();
 }
 
@@ -512,7 +491,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 			{/if}
 		</Stack>
 
-		<!-- Screen-reader announcement for analyze completion -->
 		<div aria-live="polite" class="sr-only">{liveStatus}</div>
 	</Card>
 
@@ -525,10 +503,8 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 		<form method="POST" action="?/save" use:saveEnhance bind:this={formRef}>
 			<Stack gap="5">
 				<input type="hidden" name="imageId" value={$form.imageId} />
-				<!-- Provenance ships as a JSON hidden field, NOT a Superforms nested field. -->
 				<input type="hidden" name="fieldProvenance" value={provenanceJson} />
 
-				<!-- Title -->
 				<FormField label="Title" error={$errors.title?.[0]} required>
 					{#snippet children({ fieldId, describedBy })}
 						<Stack gap="2">
@@ -547,7 +523,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					{/snippet}
 				</FormField>
 
-				<!-- Caption -->
 				<FormField label="Caption" error={$errors.caption?.[0]}>
 					{#snippet children({ fieldId, describedBy })}
 						<Stack gap="2">
@@ -566,7 +541,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					{/snippet}
 				</FormField>
 
-				<!-- Alt text -->
 				<FormField label="Alt text" error={$errors.altText?.[0]} required>
 					{#snippet children({ fieldId, describedBy })}
 						<Stack gap="2">
@@ -585,7 +559,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					{/snippet}
 				</FormField>
 
-				<!-- Keywords (array) -->
 				<FormField label="Keywords" error={$errors.keywords?._errors?.[0]}>
 					{#snippet children({ fieldId, describedBy })}
 						<Stack gap="2">
@@ -609,7 +582,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					{/snippet}
 				</FormField>
 
-				<!-- Category -->
 				<FormField label="Category" error={$errors.category?.[0]}>
 					{#snippet children({ fieldId })}
 						<Stack gap="2">
@@ -626,7 +598,6 @@ const hasAnyValue = $derived(!!$form.title || !!$form.altText || !!$form.caption
 					{/snippet}
 				</FormField>
 
-				<!-- GPS opt-in (sensitive) -->
 				<div class="gps-row">
 					<Switch
 						bind:checked={$form.includeLocation}

@@ -246,8 +246,6 @@ function measureScrollDepth(): void {
 	}
 }
 
-// Rage + dead clicks
-
 /**
  * A short, stable description of an element — tag, id, and up to two classes.
  * Never text content, never a value, never an index path: enough to find the

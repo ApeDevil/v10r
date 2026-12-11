@@ -37,7 +37,6 @@ interface Props {
 	standards: readonly PortStandard[];
 	/** The room the catalogue's products are set in: scenery, not part of the document. */
 	room?: RoomLayout;
-	/** What each port family's conduits are drawn as. */
 	conduitSurfaces?: Readonly<Record<string, ConduitSurface>>;
 }
 
@@ -59,8 +58,6 @@ const DIRECTIONS: { label: string; axis: 0 | 1 | 2; sign: 1 | -1 }[] = [
 /** Positive is anticlockwise seen from above (a right-handed turn about +Y). */
 const TURNS = [-90, -15, 15, 90];
 
-// ── Announcements ─────────────────────────────────────────────────────────────
-
 /** What the status region says: the last success or refusal. Cleared first, so a repeat is read again. */
 let message = $state('');
 async function say(text: string) {
@@ -71,7 +68,6 @@ async function say(text: string) {
 const refusal = (diagnostics: CompositionDiagnostic[]) =>
 	m.showcase_3d_compose_notice_refused({ reasons: diagnostics.map(diagnosticText).join(' ') });
 
-/** Apply an operation; say the refusal, or `success` when it applied. */
 function run(result: OperationResult, success?: string): boolean {
 	if (!editor.apply(result)) {
 		void say(refusal(editor.notice));
@@ -86,8 +82,6 @@ async function focusInspector() {
 	await tick();
 	inspectorHeading?.focus();
 }
-
-// ── Labels ────────────────────────────────────────────────────────────────────
 
 const occurrenceOf = (id: string) => editor.composition.occurrences.find((occurrence) => occurrence.id === id);
 const definitionOf = (id: string) =>
@@ -122,8 +116,6 @@ function selectionText(selection: CompositionSelection): string {
 	return m.showcase_3d_compose_selection_none();
 }
 
-// ── Coupling ──────────────────────────────────────────────────────────────────
-
 const options = $derived(editor.couplingOptions());
 const candidates = $derived(options.filter((option) => option.diagnostics.length === 0));
 const portHints = $derived(
@@ -137,7 +129,6 @@ function couple(to: PortRef): boolean {
 	const result = connect(editor.composition, registry, { a: from, b: to, mode: editor.coupleMode });
 	if (!run(result, m.showcase_3d_compose_announce_coupled({ a: endLabel(from), b: endLabel(to) }))) return false;
 	const added = result.composition.couplings.at(-1);
-	// A pipe opens for routing; a mate lands on the product that moved, with its couplings listed.
 	editor.select(
 		added?.mode === 'conduit' ? { kind: 'conduit', coupling: added.id } : { kind: 'occurrence', id: to.occurrence },
 	);
@@ -146,12 +137,10 @@ function couple(to: PortRef): boolean {
 	return true;
 }
 
-/** A click on a second port, with one selected, couples them; any other click selects. */
 function onselect(next: CompositionSelection) {
 	const current = editor.selection;
 	if (next?.kind === 'port' && next.ref && current?.kind === 'port' && current.ref && next.key !== current.key) {
 		if (couple(next.ref)) return;
-		// Refused: keep the reason on screen, and let the clicked port become the new start.
 		const reason = message;
 		editor.select(next);
 		void say(reason);
@@ -166,8 +155,6 @@ function selectFromPanel(next: CompositionSelection) {
 	void say(selectionText(next));
 	void focusInspector();
 }
-
-// ── Moving ────────────────────────────────────────────────────────────────────
 
 const gizmo: GizmoHandlers = {
 	onstart: () => editor.beginGesture(),
@@ -254,8 +241,6 @@ function onkeydown(event: KeyboardEvent) {
 	}
 }
 
-// ── Conduits ──────────────────────────────────────────────────────────────────
-
 const conduitOf = (coupling: string) => editor.composition.conduits.find((conduit) => conduit.coupling === coupling);
 
 function addWaypoint(coupling: string) {
@@ -289,8 +274,6 @@ function dropWaypoint(coupling: string) {
 	}
 }
 
-// ── Files ─────────────────────────────────────────────────────────────────────
-
 function exportFile() {
 	const url = URL.createObjectURL(new Blob([editor.exportJson()], { type: 'application/json' }));
 	const link = document.createElement('a');
@@ -314,8 +297,6 @@ async function importFile(event: Event) {
 	void say(m.showcase_3d_compose_announce_imported({ id: editor.composition.id }));
 }
 
-// ── Read-outs ─────────────────────────────────────────────────────────────────
-
 const selection = $derived(editor.selection);
 const selectedCoupling = $derived(
 	selection?.kind === 'conduit' ? editor.composition.couplings.find((c) => c.id === selection.coupling) : undefined,
@@ -328,7 +309,6 @@ const occurrenceCouplings = $derived(
 			)
 		: [],
 );
-/** The selected product's ports, as the top level addresses them — the keyboard way to pick a port. */
 const occurrencePorts = $derived.by(() => {
 	if (selection?.kind !== 'occurrence') return [];
 	const id = selection.id;

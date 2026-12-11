@@ -33,7 +33,6 @@ const tabs = getShowcaseTabs('/showcases/ui');
 	</div>
 </PageContainer>
 
-<!-- Fixed theme toggle FAB -->
 <IconButton
 	variant="solid"
 	class="showcase-theme-fab"

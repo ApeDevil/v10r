@@ -1,6 +1,6 @@
 /**
- * Print every native control in `src/` as JSON (identity, line, signature, allowance), for the
- * Stage 8D control inventory and for writing the component-first exception list.
+ * Print every native control in `src/` as JSON (identity, line, signature, allowance), for
+ * writing the component-first exception list.
  * Usage: bun scripts/frontend/control-inventory.ts > controls.json
  */
 import { readdirSync, readFileSync } from 'node:fs';

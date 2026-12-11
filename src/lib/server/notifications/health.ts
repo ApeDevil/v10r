@@ -1,8 +1,3 @@
-/**
- * Live channel health probes — pings external APIs to verify connectivity.
- * Used by the admin notifications page for real-time health status.
- */
-
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { DISCORD_BOT_TOKEN, TELEGRAM_BOT_TOKEN } from '$app/env/private';
 

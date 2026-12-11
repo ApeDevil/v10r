@@ -1,6 +1,4 @@
 <script lang="ts">
-// Adaptive Spatial Rendering beyond products: one canonical model (the parcel route glyphs), one
-// state (the process step), one pose per frame, drawn by both render backends side by side.
 // The page imports this component only once its section scrolls into view, and this component
 // imports the canvas only after a probe says WebGL can run.
 import type GlyphCanvas from '#lib/components/3d/glyphs/GlyphCanvas.svelte';
@@ -20,7 +18,6 @@ import {
 import type { SpatialCopy } from '../spatial-copy.ts';
 
 const library = glyphLibrary(PARCEL_ROUTE_GLYPHS);
-/** Each step posed once: the canonical model the two pictures are derived from. */
 const poses = new Map<ParcelStep, GlyphPose>(
 	PARCEL_STEPS.map((step) => [step, poseOf(library, parcelStepGlyph(step))]),
 );
@@ -34,9 +31,7 @@ const STEP_LABEL: Record<ParcelStep, () => string> = {
 	stored: () => copy.stepStored,
 };
 
-/** The one state both pictures follow. */
 let step = $state<ParcelStep>('inbound');
-/** What is on screen: a rest pose, or a frame of the move between two. */
 let frame = $state<GlyphPose>(restPose('inbound'));
 let moving = $state(false);
 /** Long enough to follow the parcel; a frame is computed only while it runs. */
@@ -62,8 +57,6 @@ function moveTo(next: ParcelStep) {
 	};
 	requestAnimationFrame(tick);
 }
-
-// ── WebGL: probed, then loaded; the SVG beside it never waits for it ──────────────────────────
 
 let Canvas = $state<typeof GlyphCanvas>();
 let webgl = $state<GlyphCanvasStatus | 'loading'>('loading');

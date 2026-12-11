@@ -12,9 +12,7 @@ const AVATAR_PREFIX = 'avatars/';
  *
  * The extension is derived from the validated MIME type, never from the
  * uploaded filename. `file.name.split('.').pop()` is caller-controlled and
- * unbounded — it can carry slashes, so a filename like `a.png/../../evil` used
- * to compose an object key outside the shape this namespace is supposed to
- * have, and that key then became a URL stored on the user record.
+ * unbounded — it can carry slashes.
  */
 const EXTENSION_BY_TYPE: Record<string, string> = {
 	'image/png': 'png',
@@ -23,14 +21,14 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
 	'image/webp': 'webp',
 };
 const ALLOWED_IMAGE_TYPES = new Set(Object.keys(EXTENSION_BY_TYPE));
-const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2 MB
+const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
 
 /**
  * Ensure a key is a well-formed avatar key.
  *
  * Called before `requireS3()`, never after — guarding second would make the
  * check unreachable wherever R2 is unconfigured, letting a config value decide
- * whether a security control runs. See `store/showcase/guards.ts`.
+ * whether a security control runs. See `store/guards.ts`.
  */
 export function assertAvatarKey(key: string): void {
 	if (!key.startsWith(AVATAR_PREFIX)) {
@@ -60,7 +58,6 @@ export function validateAvatar(file: File | null): AvatarValidationError | null 
 	return null;
 }
 
-/** User-facing error messages for avatar validation failures. */
 export const AVATAR_ERROR_MESSAGES: Record<AvatarValidationError, string> = {
 	no_file: 'No file selected',
 	invalid_type: 'Only PNG, JPEG, GIF, and WebP images are allowed',

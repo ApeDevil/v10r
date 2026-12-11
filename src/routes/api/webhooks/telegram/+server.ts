@@ -29,7 +29,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return Response.json({ ok: false }, { status: 503 });
 	}
 
-	// Verify request originates from Telegram via secret token
 	const webhookSecret = TELEGRAM_WEBHOOK_SECRET;
 	if (!webhookSecret) {
 		return Response.json({ ok: false }, { status: 503 });
@@ -55,7 +54,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const text = body.message.text;
 	const username = body.message.from?.username ?? null;
 
-	// Only handle /start TOKEN command
 	if (!text.startsWith('/start ')) {
 		return Response.json({ ok: true });
 	}

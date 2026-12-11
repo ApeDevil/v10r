@@ -139,7 +139,6 @@ export function templateRoute(routeId: string | null): string {
 	const segments = routeId
 		.split('/')
 		.filter(Boolean)
-		// Drop route groups `(public)` and the optional locale matcher.
 		.filter((seg) => !(seg.startsWith('(') && seg.endsWith(')')))
 		.filter((seg) => !seg.startsWith('[[locale'))
 		// Normalise param matchers: `[slug=string]` and `[slug]` are one key.

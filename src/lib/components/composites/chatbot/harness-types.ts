@@ -1,9 +1,6 @@
 /**
  * Shared types for harness-aware chat UI components.
  *
- * Imported by `PlanCard.svelte`, `ChatPanel.svelte`, and any other
- * component that needs to read the `message.metadata.harness.*` shape.
- *
  * A rendered plan step is `ProposalCardStep` (`#lib/types/ai-proposal.ts`) — the same shape the
  * showcase fixtures build. The server's `ProposedToolCall` is a different type on purpose: it
  * carries the `args` the approve replay runs, which never reach the client.

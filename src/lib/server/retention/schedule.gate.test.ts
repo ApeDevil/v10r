@@ -1,10 +1,7 @@
 /**
- * RETENTION GATE.
- *
  * The retention schedule is a published promise: `/showcases/privacy/retention` renders it,
- * and the cron sweeps enforce it. Those two used to be separate hand-kept lists — the page
- * showed four windows while seven jobs enforced fourteen — so this file is what keeps the
- * promise and its enforcement from drifting apart again.
+ * and the cron sweeps enforce it. This file keeps the promise and its enforcement from
+ * drifting apart.
  *
  * What is NOT asserted here, because the type system already does it: that every rule has
  * reader-facing copy. `showcases/privacy/retention-copy.ts` is typed
@@ -46,8 +43,7 @@ describe('retention schedule', () => {
 
 	/**
 	 * The load-bearing one. A job that computes its own cutoff from a local constant is a
-	 * second source of truth for a published number, which is exactly the state this
-	 * schedule replaced.
+	 * second source of truth for a published number.
 	 */
 	it('no job hard-codes a retention window', () => {
 		const offenders: string[] = [];
@@ -59,7 +55,7 @@ describe('retention schedule', () => {
 			try {
 				source = readFileSync(join(JOBS_DIR, `${slug}.ts`), 'utf8');
 			} catch {
-				// A job the scan cannot read is a job it did not check: fail loudly (POE Slice 6).
+				// A job the scan cannot read is a job it did not check: fail loudly.
 				unreadable.push(slug);
 				continue;
 			}
@@ -93,7 +89,6 @@ describe('retention schedule', () => {
 		expect(stale, 'remove these from EXPIRY_DRIVEN_SWEEPS').toEqual([]);
 	});
 
-	/** Every job the schedule points at must actually consult it. */
 	it('every job named by a rule reads the schedule', () => {
 		const missing: string[] = [];
 		for (const slug of [...new Set(retentionSchedule.map((r) => r.job))]) {

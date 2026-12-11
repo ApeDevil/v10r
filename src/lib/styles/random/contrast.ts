@@ -1,8 +1,3 @@
-/**
- * WCAG 2.x contrast validation using culori for OKLCH→sRGB conversion.
- * Uses the corrected linearization threshold (0.04045 per CSS Color Level 4).
- */
-
 import { converter } from 'culori';
 import { parseOklch } from './oklch';
 import type { PaletteColors } from './types';
@@ -33,7 +28,6 @@ export function contrastRatio(color1: string, color2: string): number {
 	return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** Critical text/background pairs to validate */
 const CRITICAL_PAIRS: Array<{ fg: keyof PaletteColors; bg: keyof PaletteColors; minRatio: number }> = [
 	{ fg: 'fg', bg: 'bg', minRatio: 4.5 },
 	{ fg: 'body', bg: 'bg', minRatio: 4.5 },

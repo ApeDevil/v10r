@@ -1,9 +1,3 @@
-/**
- * GET /api/account/data — machine-readable personal data report (GDPR Art 15).
- * Same aggregator as the /account/data page and the export download —
- * one definition of "all my data" across every surface.
- */
-
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiOk } from '#lib/server/http/response.ts';

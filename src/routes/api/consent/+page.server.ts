@@ -35,12 +35,10 @@ export const actions: Actions = {
 
 		const tier = parseConsentTier(raw);
 
-		// Determine previous tier for audit trail
 		const previousRaw = cookies.get(CONSENT_COOKIE);
 		const previousTier = previousRaw ? parseConsentTier(previousRaw) : null;
 		const action = previousTier === null ? 'grant' : 'change';
 
-		// Set cookie (server-side, matches client-side cookie)
 		cookies.set(CONSENT_COOKIE, tier, {
 			path: '/',
 			httpOnly: false,

@@ -7,7 +7,6 @@
  */
 import { type CellValue, cellLabel, createGridResolver, parseCellRef } from './formula';
 
-/** One cell as the sheet stores it. */
 export interface PersistedCell {
 	/** The cell's value; for a formula, its last derived result. */
 	v: CellValue;

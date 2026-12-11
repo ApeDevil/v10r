@@ -1,5 +1,5 @@
 /**
- * COMPONENT-FIRST GATE (Stage 8D).
+ * COMPONENT-FIRST GATE.
  *
  * CLAUDE.md: never use a raw `<button>`, `<input>`, `<select>` or `<textarea>` when a
  * `#lib/components/` component exists. This gate makes that rule executable: every native control

@@ -1,9 +1,7 @@
 /**
- * Approval requests are ISSUED by server code, never recognised by their shape (finding A-1).
+ * Approval requests are ISSUED by server code, never recognised by their shape.
  *
- * Before Stage 8A any tool output whose top level read `{ requiresApproval: true, … }` became a
- * proposal: a tool that relays a peer's JSON, or a fixture, could mint a card the user might
- * approve. Now a gated tool issues its request through `issueApprovalRequest`, which freezes the
+ * A gated tool issues its request through `issueApprovalRequest`, which freezes the
  * object and records, in a module-private WeakMap, the server-side facts it was issued under: the
  * tool, the tool call, the acting user and the approval policy. `approval-boundary.ts` accepts an
  * output only when it is such an issued object AND those facts agree with the step that carries

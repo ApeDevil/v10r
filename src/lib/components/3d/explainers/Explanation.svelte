@@ -56,8 +56,6 @@ interface Props {
 
 let { explainer, glyphs, qualified, rendering = 'auto' }: Props = $props();
 
-// ── What is on show: in the address, so a link reproduces it ─────────────────────────────────
-
 const shown = createUrlState(EXPLAINER_SHOWN, { write: 'shallow' });
 const enclosed = $derived((explainer.picture.enclosure ?? []).length > 0);
 /** The modes this picture can be seen in: a section only where the picture authors one. */
@@ -112,8 +110,6 @@ function pick(id: string) {
 		...(mode === 'assembled' && enclosed && inside ? { mode: 'revealed' as const } : {}),
 	});
 }
-
-// ── The picture: one pose per moment, on either render backend ───────────────────────────────
 
 const library = $derived(glyphLibrary(glyphs));
 const rest = $derived(poseOf(library, explainer.picture.glyph));
@@ -206,8 +202,6 @@ const viewBox = $derived.by(() => {
 	return [x - size / 2, y - size / 2, size, size].map((value) => Math.round(value * 10) / 10).join(' ');
 });
 
-// ── 3D: added once the still picture is on screen, where it can run ──────────────────────────
-
 let Canvas = $state<typeof GlyphCanvas>();
 let canvasStatus = $state<GlyphCanvasStatus>();
 let probe = $state<boolean>();
@@ -231,8 +225,6 @@ $effect(() => {
 const wants3d = $derived(rendering !== 'svg' && probe === true);
 const drawing3d = $derived(wants3d && canvasStatus === 'drawing');
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
-
-// ── Pointer: drag turns the 3D view, two fingers zoom; a vertical swipe still scrolls ────────
 
 const pointers = new Map<number, { x: number; y: number }>();
 let pinch: { distance: number; zoom: number } | undefined;
@@ -307,8 +299,6 @@ const resetView = () => {
 	zoom = 1;
 	turn = 0;
 };
-
-// ── Playing: only while the reader lets it, and only while it can be seen ────────────────────
 
 let pictureElement = $state<HTMLElement>();
 $effect(() => (pictureElement ? clock.watch(pictureElement) : undefined));
@@ -393,7 +383,6 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 
 	<div class="layout">
 		<div class="visual">
-			<!-- What stays in sight on a small screen: the picture, how it is viewed and how it plays. -->
 			<div class="stage">
 				{#if modes.length > 1}
 					<div
@@ -447,7 +436,6 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 					{#if named && named.id !== element?.id}
 						<p class="hover-label" aria-hidden="true">{named.label}</p>
 					{/if}
-					<!-- Viewing the picture, apart from playing it: zoom, turn, back to the start. -->
 					<div class="group view" role="group" aria-label={m.showcase_3d_product_browser_explain_view_label()}>
 						{#if drawing3d}
 							<IconButton
@@ -572,7 +560,6 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 				{/if}
 			</div>
 
-			<!-- What the picture shows now, in words: the step on show and the part picked. -->
 			<div class="now">
 				{#if explainer.steps.length > 0}
 					<div class="step" aria-live="polite" data-testid="explainer-step">
@@ -808,7 +795,6 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 		inset: 0;
 	}
 
-	/* Viewing sits on the picture; playing sits under it. */
 	.view {
 		position: absolute;
 		right: var(--spacing-1);
@@ -849,7 +835,6 @@ const speedLabel = (speed: PlaybackSpeed) => `${speed}×`;
 		background: var(--color-bg);
 	}
 
-	/* The sequence as a row of segments: the step on show fills as it runs. */
 	.progress {
 		flex: 1;
 		display: flex;

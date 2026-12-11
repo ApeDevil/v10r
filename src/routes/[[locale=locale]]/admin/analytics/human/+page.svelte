@@ -58,7 +58,6 @@ function clientLabel(key: string): string {
 	return key === UNKNOWN_CLIENT ? m.admin_analytics_audience_unknown() : key;
 }
 
-// Consent rate as percentage
 const totalSessions = $derived(data.consentSplit.reduce((sum, s) => sum + Number(s.count), 0));
 const consentedSessions = $derived(
 	data.consentSplit.filter((s) => s.tier === 'analytics').reduce((sum, s) => sum + Number(s.count), 0),
@@ -169,7 +168,6 @@ const ranges = [
 		{/await}
 	</Card>
 
-	<!-- Headline Stats -->
 	<div class="stat-grid">
 		<div class="stat-card">
 			<span class="stat-label">{m.admin_analytics_stat_pageviews({ range: data.range })}</span>
@@ -196,7 +194,6 @@ const ranges = [
 		</div>
 	</div>
 
-	<!-- Traffic composition: three separately-counted buckets -->
 	<Card>
 		{#snippet header()}
 			<Stack gap="1">
@@ -290,7 +287,6 @@ const ranges = [
 		{/await}
 	</Card>
 
-	<!-- Consent caveat -->
 	{#if totalSessions > 0}
 		<p class="consent-caveat">
 			<span class="i-lucide-info caveat-icon" aria-hidden="true"></span>
@@ -298,7 +294,6 @@ const ranges = [
 		</p>
 	{/if}
 
-	<!-- Retention cleanup status -->
 	<p class="consent-caveat">
 		<span class="i-lucide-broom caveat-icon" aria-hidden="true"></span>
 		{m.admin_analytics_cleanup_last()} {formatRelativeAge(cleanupAgeMs)}{#if data.lastCleanup.resultCount != null}
@@ -314,8 +309,7 @@ const ranges = [
 	<!--
 		Rollup freshness. Traffic volume is counted from raw events and is always
 		current; engaged time and bounce rate come from the nightly rollup and are
-		only as fresh as its last run. Saying so is the whole point — this page
-		presented four-day-old numbers as current because nothing declared their age.
+		only as fresh as its last run.
 	-->
 	<p class="consent-caveat">
 		<span class="i-lucide-layers caveat-icon" aria-hidden="true"></span>
@@ -328,9 +322,7 @@ const ranges = [
 		{/if}
 	</p>
 
-	<!-- Bottom two-column: Top Pages + Consent Breakdown -->
 	<div class="bottom-grid">
-		<!-- Top Pages -->
 		<Card>
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.admin_analytics_top_pages()}</h2>
@@ -371,7 +363,6 @@ const ranges = [
 			{/await}
 		</Card>
 
-		<!-- Consent Breakdown -->
 		<Card>
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.admin_analytics_consent_breakdown()}</h2>
@@ -393,7 +384,6 @@ const ranges = [
 		</Card>
 	</div>
 
-	<!-- Audience: distinct visitors by origin and client -->
 	<Card>
 		{#snippet header()}
 			<Stack gap="1">
@@ -435,7 +425,6 @@ const ranges = [
 	</Card>
 
 	<div class="bottom-grid">
-		<!-- Friction: rage + dead clicks -->
 		<Card>
 			{#snippet header()}
 				<Stack gap="1">
@@ -465,7 +454,6 @@ const ranges = [
 			{/await}
 		</Card>
 
-		<!-- Authenticated lane -->
 		<Card>
 			{#snippet header()}
 				<Stack gap="1">
@@ -535,7 +523,6 @@ const ranges = [
 		{/await}
 	</Card>
 
-	<!-- Live Activity Feed -->
 	<LiveFeed initialEvents={data.recentEvents} bind:pairedActive />
 </Stack>
 
@@ -566,7 +553,6 @@ const ranges = [
 {/snippet}
 
 <style>
-	/* Stat cards grid */
 	.stat-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
@@ -603,7 +589,6 @@ const ranges = [
 		font-variant-numeric: tabular-nums;
 	}
 
-	/* Consent caveat */
 	.consent-caveat {
 		display: flex;
 		align-items: center;
@@ -619,7 +604,6 @@ const ranges = [
 		flex-shrink: 0;
 	}
 
-	/* Filter bar (same as jobs) */
 	.filter-bar {
 		display: flex;
 		gap: var(--spacing-1);
@@ -644,12 +628,10 @@ const ranges = [
 		color: var(--color-bg);
 	}
 
-	/* Chart skeleton */
 	.chart-skeleton {
 		min-height: 300px;
 	}
 
-	/* Bottom grid */
 	.bottom-grid {
 		display: grid;
 		grid-template-columns: 1.5fr 1fr;
@@ -662,7 +644,6 @@ const ranges = [
 		}
 	}
 
-	/* Audience breakdown */
 	.audience-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -735,7 +716,6 @@ const ranges = [
 		margin-top: var(--spacing-1);
 	}
 
-	/* Top pages */
 	.top-pages {
 		display: flex;
 		flex-direction: column;

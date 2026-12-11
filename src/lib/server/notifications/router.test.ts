@@ -119,10 +119,6 @@ describe('channelsForSettings', () => {
 	});
 
 	describe('mutedUntil vs security', () => {
-		// Before this change `mutedUntil` was checked BEFORE the security
-		// force-send, so a global mute suppressed security alerts while an
-		// explicit `emailSecurity: false` did not. The two mutes disagreed about
-		// the one category that matters most; security now always wins.
 		it('an active global mute does NOT suppress a security alert', () => {
 			const settings = {
 				emailSecurity: false,

@@ -1,8 +1,3 @@
-/**
- * Shared OKLCH parsing and formatting utilities.
- * Used by contrast validation, accent derivation, and color input components.
- */
-
 import type { Oklch } from 'culori';
 
 /** Parse an OKLCH string like "oklch(0.55 0.18 260)" into a culori Oklch object */
@@ -17,7 +12,6 @@ export function parseOklch(value: string): Oklch {
 	};
 }
 
-/** Format an Oklch object back to an OKLCH string with consistent precision */
 export function formatOklch(color: Oklch): string {
 	const l = clamp(color.l, 0, 1);
 	const c = clamp(color.c, 0, 0.4);

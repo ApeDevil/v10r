@@ -1,9 +1,7 @@
 /**
  * What a generation model can do, derived from its id — not from its vendor.
  *
- * Capabilities used to be booleans on the provider entry, which was fine while the model
- * was hardcoded beside them. Once an administrator can type any model id, "OpenAI"
- * saying nothing about whether *this* model accepts images: a text-only id on a
+ * A vendor says nothing about whether *this* model accepts images: a text-only id on a
  * vision-capable vendor must not keep receiving image parts. So the flags hang off the
  * model id, matched against the families the code has actually been exercised with.
  *

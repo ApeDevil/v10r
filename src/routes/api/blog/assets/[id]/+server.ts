@@ -38,7 +38,6 @@ export const PATCH: RequestHandler = async ({ params, request, locals }) => {
 	return apiOk({ asset: updated });
 };
 
-/** Delete asset from R2 and DB. */
 export const DELETE: RequestHandler = async ({ params, locals }) => {
 	const guard = guardApiBlogAuthor(locals);
 	if ('error' in guard) return guard.error;
@@ -51,7 +50,6 @@ export const DELETE: RequestHandler = async ({ params, locals }) => {
 	if ('error' in owned) return owned.error;
 	const { asset } = owned;
 
-	// Delete from R2 first
 	try {
 		await deleteBlogObject(asset.storageKey);
 	} catch (err) {

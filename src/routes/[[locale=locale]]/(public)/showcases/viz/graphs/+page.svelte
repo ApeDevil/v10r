@@ -16,7 +16,6 @@ const sections = [
 	{ id: 'layout-comparison', label: 'Comparison' },
 ];
 
-// Sample Data: Social Network (undirected)
 const socialNetwork: NetworkData = {
 	nodes: [
 		{ id: 'alice', label: 'Alice', group: 'engineering', size: 8 },
@@ -47,7 +46,6 @@ const socialNetwork: NetworkData = {
 	],
 };
 
-// Sample Data: Citation Network (directed)
 const citationNetwork: NetworkData = {
 	nodes: [
 		{ id: 'paper-a', label: 'Paper A', group: 'ml', size: 9 },
@@ -74,7 +72,6 @@ const citationNetwork: NetworkData = {
 	],
 };
 
-// Sample Data: Weighted Network
 const weightedNetwork: NetworkData = {
 	nodes: [
 		{ id: 'server-1', label: 'Server 1', group: 'frontend', size: 8 },
@@ -100,7 +97,6 @@ const weightedNetwork: NetworkData = {
 	],
 };
 
-// Sample Data: Org Chart Tree
 const orgChart: TreeData = {
 	id: 'ceo',
 	label: 'CEO',
@@ -161,7 +157,6 @@ const orgChart: TreeData = {
 	],
 };
 
-// Sample Data: File System Tree
 const fileSystem: TreeData = {
 	id: 'src',
 	label: 'src/',
@@ -211,7 +206,6 @@ const fileSystem: TreeData = {
 	],
 };
 
-// Sample Data: Package Dependencies DAG
 const packageDeps: DagData = {
 	nodes: [
 		{ id: 'app', label: 'App' },
@@ -237,7 +231,6 @@ const packageDeps: DagData = {
 	],
 };
 
-// Sample Data: Task Pipeline DAG
 const taskPipeline: DagData = {
 	nodes: [
 		{ id: 'fetch', label: 'Fetch', group: 'input' },
@@ -259,7 +252,6 @@ const taskPipeline: DagData = {
 	],
 };
 
-// Sample Data: Energy Flow Sankey
 const energyFlow: SankeyData = {
 	nodes: [
 		{ id: 'solar', label: 'Solar', category: 'source' },
@@ -286,7 +278,6 @@ const energyFlow: SankeyData = {
 	],
 };
 
-// Sample Data: User Funnel Sankey
 const userFunnel: SankeyData = {
 	nodes: [
 		{ id: 'visit', label: 'Visit', category: 'top' },
@@ -306,7 +297,6 @@ const userFunnel: SankeyData = {
 	],
 };
 
-// Sample Data: Movie Knowledge Graph
 const movieKG: KnowledgeData = {
 	entityTypes: ['Person', 'Movie', 'Genre'],
 	relationshipTypes: ['ACTED_IN', 'DIRECTED', 'HAS_GENRE'],
@@ -347,7 +337,6 @@ const movieKG: KnowledgeData = {
 	],
 };
 
-// Layout Comparison: same data for network, tree, DAG
 const comparisonNetwork: NetworkData = {
 	nodes: [
 		{ id: 'a', label: 'A', group: 'root' },
@@ -439,7 +428,6 @@ function flattenTree(
 
 	<svelte:boundary>
 	<main class="content">
-		<!-- Network Graph -->
 		<section id="network-graph" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_network()}</h2>
 			<p class="section-description">Force-directed layout using D3-force. Drag nodes, click to select and highlight connections. Ctrl/Cmd+scroll to zoom.</p>
@@ -516,7 +504,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- Directed Graph -->
 		<section id="directed-graph" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_directed()}</h2>
 			<p class="section-description">Same NetworkGraph component with <code>directed</code> prop. Adds arrow markers to edges showing direction.</p>
@@ -576,7 +563,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- Tree Graph -->
 		<section id="tree-graph" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_tree()}</h2>
 			<p class="section-description">Hierarchical layout using D3-hierarchy. Click nodes to expand/collapse branches. Supports horizontal and vertical orientations.</p>
@@ -644,7 +630,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- DAG Graph -->
 		<section id="dag-graph" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_dag()}</h2>
 			<p class="section-description">Directed acyclic graph layout using d3-dag Sugiyama algorithm. Nodes arranged in layers with minimized edge crossings.</p>
@@ -723,7 +708,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- Sankey Diagram -->
 		<section id="sankey-diagram" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_sankey()}</h2>
 			<p class="section-description">Flow visualization using d3-sankey. Width of flows proportional to value. Hover nodes to highlight connected flows.</p>
@@ -792,7 +776,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- Knowledge Graph -->
 		<section id="knowledge-graph" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_knowledge()}</h2>
 			<p class="section-description">Filtered network graph with entity and relationship type controls. Wraps NetworkGraph with domain-specific filtering.</p>
@@ -858,7 +841,6 @@ function flattenTree(
 			</div>
 		</section>
 
-		<!-- Layout Comparison -->
 		<section id="layout-comparison" class="section">
 			<h2 class="section-title">{m.showcase_viz_graphs_section_comparison()}</h2>
 			<p class="section-description">Same data rendered with three different layout algorithms. Force-directed (physics), tree (hierarchy), and DAG (layered).</p>

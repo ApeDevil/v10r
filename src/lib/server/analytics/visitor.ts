@@ -5,8 +5,7 @@
  * it stays a pure function — this is the one place that decides what that key
  * is. Every lane goes through here, so the four write paths (server pageview
  * hook, both SPA beacons, the consent audit log) and the visitor-facing GDPR
- * page cannot drift apart in construction, which is precisely how the previous
- * two-standards situation arose.
+ * page cannot drift apart in construction.
  */
 import { deriveSubkey, SUBKEY_PURPOSES } from '#lib/server/security/index.ts';
 import { hashVisitorId } from './consent';

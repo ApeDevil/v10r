@@ -19,7 +19,6 @@ const sizes = {
 	lg: 'h-12 w-12 text-fluid-base',
 };
 
-// Generate initials from fallback
 let initials = $derived(
 	fallback
 		.split(' ')

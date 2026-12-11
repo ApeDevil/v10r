@@ -156,7 +156,7 @@ describe('stoppedAtApproval', () => {
 });
 
 /**
- * A-1 (Stage 8A): an approval request is recognised by WHO issued it, for which call, actor and
+ * An approval request is recognised by WHO issued it, for which call, actor and
  * policy, never by its shape. Each imitation below is field-for-field identical to a real request.
  */
 describe('only an issued request is an approval request', () => {

@@ -1,8 +1,3 @@
-// 3D Model Configuration
-// Static registry of all 3D models available in the showcase.
-// Viewer components (SceneCard, ViewerScene, ViewerOverlay, ViewerDialog)
-// consume this config to set up camera, lights, controls, and rendering.
-//
 // Scene content (the actual Threlte snippet) is NOT referenced here.
 // Pages import scenes by model ID via route-level mapping to avoid
 // circular dependencies and preserve code-splitting.
@@ -11,15 +6,9 @@ import type { AssetRights } from '#lib/credits/asset-rights.ts';
 import type { CustomizationConfig } from './customization';
 import { FOX_CUSTOMIZATION, ROBOT_CUSTOMIZATION, SOFA_CUSTOMIZATION } from './customization';
 
-/** Euler-style rotation axis */
 export type RotationAxis = 'x' | 'y' | 'z';
 
-/** Threlte render mode */
-
-// Camera
-
 export interface CameraPreset {
-	/** Camera position [x, y, z] */
 	position: [number, number, number];
 	/** Orbit target / lookAt point [x, y, z] */
 	target: [number, number, number];
@@ -32,15 +21,10 @@ export interface CameraPreset {
 }
 
 export interface CardCameraOverrides {
-	/** Override position for card thumbnail view */
 	position?: [number, number, number];
-	/** Override target for card thumbnail view */
 	target?: [number, number, number];
-	/** Override fov for card thumbnail view */
 	fov?: number;
 }
-
-// Controls
 
 export interface OrbitControlsConfig {
 	/** Enable zoom (default: true for viewport, false for card) */
@@ -48,8 +32,6 @@ export interface OrbitControlsConfig {
 	/** Enable pan (default: true for viewport, false for card) */
 	enablePan?: boolean;
 }
-
-// Auto-rotation (card view)
 
 export interface AutoRotationConfig {
 	/** Enable auto-rotation (default: true for cards) */
@@ -62,10 +44,7 @@ export interface AutoRotationConfig {
 	pauseOnHover?: boolean;
 }
 
-// Lighting
-
 export interface LightConfig {
-	/** Directional light position [x, y, z] */
 	directionalPosition: [number, number, number];
 	/** Directional light intensity (default: 1) */
 	directionalIntensity?: number;
@@ -73,21 +52,15 @@ export interface LightConfig {
 	ambientIntensity?: number;
 }
 
-// Animation
-
 export interface AnimationConfig {
 	/** Available animation clip names (from GLTF) */
 	clips: string[];
-	/** Default clip to play on load */
 	defaultClip: string;
 }
-
-// Model3D — the main config type
 
 export interface Model3D {
 	/** Unique identifier, used for route matching and scene lookup */
 	id: string;
-	/** Display name */
 	name: string;
 	/** Short description for cards and page headers */
 	description: string;
@@ -98,7 +71,6 @@ export interface Model3D {
 	/** Tags for filtering in the card grid */
 	tags: string[];
 
-	/** Base camera preset. */
 	camera: CameraPreset;
 	/** Overrides for card thumbnail camera. Merged over base camera. */
 	cardCamera?: CardCameraOverrides;
@@ -119,7 +91,6 @@ export interface Model3D {
 	/** Grid size and divisions [size, divisions] (default: [10, 10]) */
 	gridArgs?: [number, number];
 
-	/** Runtime customization config (material variants, morph targets, etc.) */
 	customization?: CustomizationConfig;
 
 	/** Icon class for LinkCard / badge (UnoCSS icon) */
@@ -127,8 +98,6 @@ export interface Model3D {
 	/** Author, SPDX license and source — the one record `/credits` and the gate read. */
 	rights: AssetRights;
 }
-
-// Model registry
 
 export const MODELS: Model3D[] = [
 	{
@@ -314,12 +283,7 @@ export const MODELS: Model3D[] = [
 	},
 ];
 
-// Lookup helpers
-
-/** Map of model ID to config for O(1) lookup */
 export const MODELS_BY_ID = new Map(MODELS.map((m) => [m.id, m]));
-
-// Defaults — consumed by the viewer components to fill gaps
 
 export const CARD_DEFAULTS = {
 	autoRotation: {
@@ -349,8 +313,6 @@ export const VIEWPORT_DEFAULTS = {
 		ambientIntensity: 0.5,
 	},
 } as const;
-
-// Resolved config helpers — merge model config with defaults
 
 export interface ResolvedCardConfig {
 	camera: CameraPreset;

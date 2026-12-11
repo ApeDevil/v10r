@@ -91,7 +91,6 @@ function replayHistory(traceData: string) {
 let selectedError = $state('');
 </script>
 <Stack gap="6">
-	<!-- Trigger Zone -->
 	<Card>
 		{#snippet header()}
 			<div class="flex items-center justify-between">
@@ -158,7 +157,6 @@ let selectedError = $state('');
 		{/if}
 	</Card>
 
-	<!-- Visualization Zone — always visible; ghost pills invite interaction -->
 	<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 		<CycleVizCard title="Pipeline" subtitle="order & status">
 			<CyclePipeline
@@ -183,7 +181,6 @@ let selectedError = $state('');
 		</CycleVizCard>
 	</div>
 
-	<!-- Detail Zone -->
 	{#if cycle.selectedStage && lastTrace}
 		<CycleDetail
 			stage={cycle.selectedStage}

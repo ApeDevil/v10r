@@ -40,7 +40,6 @@ function handleDrop(e: DragEvent) {
 		value = `${before + (needsNewline ? '\n' : '') + markdown}\n${after}`;
 		oninput?.(value);
 
-		// Move cursor after inserted text
 		const newPos = pos + (needsNewline ? 1 : 0) + markdown.length + 1;
 		requestAnimationFrame(() => {
 			textarea.selectionStart = newPos;

@@ -21,7 +21,6 @@ let connectionStatus = $state<'connecting' | 'connected' | 'disconnected'>('conn
 
 const formattingLocale = $derived(getFormattingLocale(extractLocaleFromUrl(page.url.href) ?? baseLocale));
 
-// Rolling count of events per minute (last 10 minutes)
 let minuteBuckets = $state<number[]>(new Array(10).fill(0));
 const eventsPerMinute = $derived([...minuteBuckets]);
 
@@ -93,7 +92,6 @@ const eventTypeIcon: Record<string, string> = {
 </script>
 
 <div class="live-layout">
-	<!-- Connection status -->
 	<div class="connection-status" class:connecting={connectionStatus === 'connecting'} class:connected={connectionStatus === 'connected'} class:disconnected={connectionStatus === 'disconnected'} aria-live="polite" role="status">
 		<span class="status-dot"></span>
 		{#if connectionStatus === 'connecting'}
@@ -105,7 +103,6 @@ const eventTypeIcon: Record<string, string> = {
 		{/if}
 	</div>
 
-	<!-- Live metrics -->
 	<div class="live-metrics">
 		<MetricCard
 			title={m.showcase_analytics_live_metric_sessions()}
@@ -122,7 +119,6 @@ const eventTypeIcon: Record<string, string> = {
 		/>
 	</div>
 
-	<!-- Live event feed -->
 	<ChartSection
 		title={m.showcase_analytics_live_chart_feed()}
 		description={m.showcase_analytics_live_desc_feed()}

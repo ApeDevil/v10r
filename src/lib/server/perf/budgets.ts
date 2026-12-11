@@ -93,7 +93,6 @@ export function fieldBudgetKey(metric: string): BudgetKey | null {
  */
 export const MIN_SAMPLES_FOR_P75 = 20;
 
-/** Is this sample count large enough for the percentile to mean anything? */
 export function hasEnoughSamples(samples: number): boolean {
 	return samples >= MIN_SAMPLES_FOR_P75;
 }

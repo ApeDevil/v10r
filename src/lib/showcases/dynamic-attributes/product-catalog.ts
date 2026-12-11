@@ -321,8 +321,6 @@ export const CONSUMERS: readonly AttributeProjection[] = [
 	},
 ];
 
-// ── Browser storage ───────────────────────────────────────────────────────────────────────
-
 export function productKey(id: string): string {
 	return `${PREFIX}:product:${id}`;
 }

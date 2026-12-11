@@ -3,7 +3,6 @@ import type { GalleryCardItem } from '#lib/components/index.ts';
 import { GalleryCard } from '#lib/components/index.ts';
 import { DemoCard } from '../_components';
 
-// Offline SVG placeholder helpers
 // bg values are pixel data inside generated SVG images — literal colors here
 // are unavoidable for image fixture data and are NOT component/section CSS.
 const slide = (label: string, bg: string): string =>
@@ -16,7 +15,6 @@ const animated: string = `data:image/svg+xml,${encodeURIComponent(
 	`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='#1e3a8a'/><circle cy='150' r='40' fill='#f59e0b'><animate attributeName='cx' values='60;340;60' dur='2s' repeatCount='indefinite'/></circle></svg>`,
 )}`;
 
-// Demo A: fixed copy, 4 items
 const itemsFixed: GalleryCardItem[] = [
 	{ src: slide('Alpine', '#2563eb'), alt: 'Alpine mountain landscape' },
 	{ src: slide('Forest', '#16a34a'), alt: 'Dense green forest' },
@@ -24,7 +22,6 @@ const itemsFixed: GalleryCardItem[] = [
 	{ src: slide('Ocean', '#0891b2'), alt: 'Deep blue ocean' },
 ];
 
-// Demo B: synced copy, 3 items
 const itemsSynced: GalleryCardItem[] = [
 	{
 		src: slide('Model A', '#7c3aed'),
@@ -46,7 +43,6 @@ const itemsSynced: GalleryCardItem[] = [
 	},
 ];
 
-// Demo C: autoplay + animated, 3 items
 const itemsAutoplay: GalleryCardItem[] = [
 	{ src: animated, alt: 'Animated yellow circle bouncing across a dark-blue background' },
 	{ src: slide('Slide 2', '#9333ea'), alt: 'Purple slide' },
@@ -64,7 +60,6 @@ const itemsAutoplay: GalleryCardItem[] = [
 	</p>
 
 	<div class="demos">
-		<!-- Demo A: fixed copy -->
 		<DemoCard
 			title="Default — fixed copy"
 			description="Selecting thumbnails swaps only the image. Title and body text stay fixed."
@@ -79,7 +74,6 @@ const itemsAutoplay: GalleryCardItem[] = [
 			</div>
 		</DemoCard>
 
-		<!-- Demo B: synced copy -->
 		<DemoCard
 			title="Synced copy (text follows thumbnail)"
 			description="Each item carries its own title and body text that replace the base copy when selected."
@@ -95,7 +89,6 @@ const itemsAutoplay: GalleryCardItem[] = [
 			</div>
 		</DemoCard>
 
-		<!-- Demo C: autoplay + animated media -->
 		<DemoCard
 			title="Autoplay + animated media"
 			description="Cycles every 3 s. Pauses on hover, focus, or the pause button. The first slide is an animated SVG (SMIL), proving animated-media support via <img>."

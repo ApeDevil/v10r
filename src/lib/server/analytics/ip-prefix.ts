@@ -1,11 +1,7 @@
 /**
- * IP-in-prefix containment for bot verification, in JS.
- *
- * The containment test used to be Postgres' `$ip::inet <<= prefix::cidr`, evaluated
- * inside the per-hit INSERT. That was one operator and always right — and it meant
- * every crawler request woke the database. Bot hits now go through a Redis buffer
- * (`bot-hit-buffer.ts`), so the comparison happens here, against the prefixes the
- * ranges job publishes to Redis.
+ * IP-in-prefix containment for bot verification, in JS, against the prefixes the
+ * ranges job publishes to Redis: bot hits go through a Redis buffer
+ * (`bot-hit-buffer.ts`) and never reach the database per hit.
  *
  * Both families are compared as integers over their full width. An IPv4 address
  * therefore never matches an IPv6 prefix and vice versa — the same rule Postgres

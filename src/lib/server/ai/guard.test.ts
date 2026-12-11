@@ -92,9 +92,6 @@ describe('guardAiRequest', () => {
 		expect(budget.checkUserBudget).toHaveBeenCalledWith('user-1');
 	});
 
-	// The limiter and the budget are two Redis round trips with no data dependency; they are
-	// issued together (the budget read no longer waits for the limiter's answer) and read in
-	// the precedence order the sequential version had.
 	it('issues the rate-limit and budget reads together; when both deny, the rate limit answers', async () => {
 		registryLoader.loadProviderRegistry.mockResolvedValue(registryOf([entry(true)]));
 		limiter.limit.mockResolvedValueOnce({ success: false, reset: 0 });

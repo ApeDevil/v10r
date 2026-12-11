@@ -22,7 +22,6 @@ import * as m from '#lib/paraglide/messages.js';
 
 let { data } = $props();
 
-// ── Evidence kinds ────────────────────────────────────────────────────────────
 // Every section says which of five things the reader is looking at; nothing on this page
 // is a mock dressed as an integration.
 type Evidence = 'live' | 'recorded' | 'authored' | 'simulated' | 'unsupported';
@@ -72,7 +71,6 @@ const evidenceRows: { section: string; id: string; evidence: Evidence; what: str
 	{ section: 'OTel GenAI', id: 'otel', evidence: 'authored', what: m.showcase_interop_row_otel() },
 ];
 
-// ── Generative UI ─────────────────────────────────────────────────────────────
 const surfaceLabels = localizedGenerativeSurfaceLabels();
 
 // The four measured scenarios, then one example per job of the catalog's newer components.
@@ -107,7 +105,6 @@ function selectAdversarial(id: string) {
 	refusals = [];
 }
 
-// ── A2A: a live review against this deployment's own endpoint ─────────────────
 type ReviewRun =
 	| { phase: 'idle' }
 	| { phase: 'running' }
@@ -158,7 +155,6 @@ async function runReview() {
 
 const agentCardJson = $derived(JSON.stringify(data.agentCard, null, 2));
 
-// ── WebMCP: progressive enhancement, detected in this browser ─────────────────
 const LAB_FOCUS_SECTION: ClientActionContract<{ section: string }> = {
 	name: 'lab_focus_section',
 	input: v.strictObject({ section: v.picklist(sections.map((s) => s.id)) }),
@@ -210,7 +206,6 @@ $effect(() => {
 	};
 });
 
-// ── AG-UI and OTel: authored fixtures through the real projections ─────────────
 function eventDetail(event: Record<string, unknown>): string {
 	const { type: _type, timestamp: _timestamp, threadId: _thread, runId: _run, ...rest } = event;
 	const text = JSON.stringify(rest);

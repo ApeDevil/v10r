@@ -5,10 +5,8 @@
 
 export const PAGE_SIZE = 20;
 
-/** SSE heartbeat interval (ms) */
 export const SSE_HEARTBEAT_MS = 25_000;
 
-/** Max SSE connections per user */
 export const SSE_MAX_PER_USER = 3;
 
 /**
@@ -18,7 +16,6 @@ export const SSE_MAX_PER_USER = 3;
  */
 export const DISCORD_OAUTH_CALLBACK_PATH = '/account/notifications/settings/discord/callback';
 
-/** Delivery worker interval (ms) */
 export const DEFAULT_DELIVERY_INTERVAL_MS = 15_000;
 
 /**
@@ -41,7 +38,6 @@ export const DELIVERY_RETRY_BASE_MS = 30_000;
 /** Exponential growth factor per attempt: 30s → 2m → 8m → 32m. */
 export const DELIVERY_RETRY_FACTOR = 4;
 
-/** Backoff ceiling (ms). */
 export const DELIVERY_RETRY_MAX_MS = 60 * 60_000;
 
 /** Retry-delay jitter band (±fraction) so a recovered channel isn't hit by a herd. */

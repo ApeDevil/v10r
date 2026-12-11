@@ -1,5 +1,5 @@
 /**
- * The graph tier's seed query binds the query embedding once (#107). Against the real tier SQL
+ * The graph tier's seed query binds the query embedding once. Against the real tier SQL
  * on PGlite: the rendered query carries one vector parameter, the seeds it returns (ids, order,
  * scores, limit) equal those of the former two-vector shape, the owner and corpus boundary hold,
  * an empty corpus yields nothing, the HNSW index stays usable, and the traversal stays capped at
@@ -62,7 +62,7 @@ function blend(a: number[], b: number[], weight: number): number[] {
 
 const QUERY = fixtureVector(1);
 
-/** The seed query as it stood before #107: the vector bound in the select list and again in ORDER BY. */
+/** The seed query in its legacy form: the vector bound in the select list and again in ORDER BY. */
 function legacySeedQuery(queryEmbedding: number[], seedCount: number, userId: string, source?: DocumentSource): SQL {
 	const embeddingStr = `[${queryEmbedding.join(',')}]`;
 	return sql`

@@ -8,8 +8,7 @@
  *   it returns a `requiresApproval` sentinel carrying the reviewed baseline, and the
  *   orchestrator routes it through the server-verified proposal flow
  *   (createProposal → PlanCard → POST /approve). The actual delete runs only via the
- *   approve replay, which records a genuine `approvedBy`/`approvedAt` — replacing the
- *   old self-serve `confirmed=false → confirmed=true` handshake the model could satisfy itself.
+ *   approve replay, which records a genuine `approvedBy`/`approvedAt`.
  */
 import { tool } from 'ai';
 import { issueApprovalRequest } from '../proposals/approval-issue';
@@ -17,8 +16,6 @@ import { cancelledBefore } from './cancelled';
 import { executeDeskToolCall } from './desk-execute';
 import { DESK_MUTATION_INPUTS, toolInputSchema } from './desk-mutation-inputs';
 import { readProposedTarget } from './proposed-target';
-
-// Tool metadata (name → risk/scope) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
 
 export function createCreateTools(userId: string) {
 	const inLoop = { userId, scopes: ['desk:create' as const] };

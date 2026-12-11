@@ -4,8 +4,7 @@ import { file, fileRevision } from '#lib/server/db/schema/desk/index.ts';
 import { retentionCutoff } from '#lib/server/retention/index.ts';
 
 /**
- * Sweep soft-deleted desk content and prune stale revisions — the retention job the
- * `deleteFile` mutation's "stays until a retention sweep runs" comment referred to.
+ * Sweep soft-deleted desk content and prune stale revisions.
  *
  *   - `file`: hard-deleted once the `desk-trash` window elapses after soft-delete. Its
  *     `spreadsheet` / `markdown` detail row is removed by FK `ON DELETE CASCADE`.

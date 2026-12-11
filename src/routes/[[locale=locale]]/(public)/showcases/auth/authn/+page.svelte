@@ -65,7 +65,6 @@ const sections = $derived([
 <Stack gap="6">
 	<p class="intro">{m.showcase_auth_authn_intro()}</p>
 
-	<!-- Sandbox sign-in -->
 	<Card id="authn-signin">
 		{#snippet header()}
 			<div class="card-head">
@@ -140,7 +139,6 @@ const sections = $derived([
 		</details>
 	</Card>
 
-	<!-- Recorded flow -->
 	<Card id="authn-flow">
 		{#snippet header()}
 			<div class="card-head">
@@ -162,7 +160,6 @@ const sections = $derived([
 		{/if}
 	</Card>
 
-	<!-- Recorded middleware order -->
 	<Card id="authn-middleware">
 		{#snippet header()}
 			<div class="card-head">

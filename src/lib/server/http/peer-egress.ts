@@ -2,9 +2,8 @@
  * Peer egress — the one secured outbound `fetch` to an operator-configured peer, shared by the
  * MCP client (`ai/mcp-client/endpoint-guard.ts`) and the A2A client (`a2a/guarded-fetch.ts`).
  *
- * Both protocols face the same outbound responsibilities, and each used to hold its own copy:
- * one copy pinned the socket, the other resolved and then fetched by name. They now live here
- * once, in this order, for every request:
+ * Both protocols face the same outbound responsibilities. They live here once, in this order,
+ * for every request:
  *
  *  1. **Admission** — the protocol's own policy (`admit`): its allowlist or origin rule, its
  *     scheme rule, the private destinations the operator listed for this peer. Protocol policy

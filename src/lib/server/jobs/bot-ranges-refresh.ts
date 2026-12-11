@@ -41,12 +41,10 @@ const DC_INSERT_CHUNK = 5_000;
 /**
  * Total budget for one run, under the cron route's `maxDuration: 60`.
  *
- * The per-fetch timeouts above bound one document; nothing bounded the SUM of them,
- * and ten feeds at 10–30s each is a worst case comfortably past sixty seconds. What
- * happened then was not a timeout but a kill: the platform ends the function, the
- * sources fetched so far are already committed, and the ones that were not appear
- * nowhere — no failure, no log line, just a job that quietly stopped doing half its
- * work. Bounding the whole run turns that into the outcome this file already knows
+ * The per-fetch timeouts above bound one document, not their SUM: ten feeds at 10–30s
+ * each is a worst case comfortably past sixty seconds. Past it comes not a timeout but
+ * a kill: the platform ends the function, the sources fetched so far are already
+ * committed, and the ones that were not appear nowhere — no failure, no log line. Bounding the whole run turns that into the outcome this file already knows
  * how to produce: the reachable sources refresh, the rest keep their previous rows,
  * and the runner is told which ones and why.
  */
@@ -116,8 +114,6 @@ export async function botRangesRefresh(): Promise<number> {
 		await publishBotRanges(feed.source, prefixes);
 	}
 
-	// Datacenter / relay feeds (sessions.ip_class)
-	//
 	// Same per-source swap semantics as the crawler feeds above, and for the
 	// same reason: a failed fetch keeps the previous rows, because an emptied
 	// source silently downgrades every new session toward NULL/unknown.

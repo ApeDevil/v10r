@@ -1,6 +1,4 @@
 /**
- * Rule loading for the hosted validate_snippet tool.
- *
  * The rules and their fixtures live in `mcp/snippet-rules.json`, shared with the stdio
  * server the same way `registry.json` is: one JSON, two runtimes, zero cross-
  * imports of `.ts` between `mcp/` and `src/`. The `{{COLOR_TOKENS}}` placeholder in the

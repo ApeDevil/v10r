@@ -68,7 +68,6 @@ const config: KnipConfig = {
 	// Exports consumed within the same file (barrel re-exports, CVA variants)
 	ignoreExportsUsedInFile: true,
 
-	// Treat entry file exports as intentional public API
 	includeEntryExports: true,
 
 	// Exclude export/type analysis from default runs — too noisy with Svelte templates.

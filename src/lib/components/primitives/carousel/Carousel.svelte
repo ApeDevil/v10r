@@ -35,7 +35,6 @@ let isHovering = $state(false);
 let isPlaying = $state(true);
 let autoplayTimer: ReturnType<typeof setInterval> | null = null;
 
-// Track active slide using IntersectionObserver
 $effect(() => {
 	if (typeof window === 'undefined' || !scrollContainer) return;
 
@@ -64,7 +63,6 @@ $effect(() => {
 	return () => observer.disconnect();
 });
 
-// Autoplay functionality
 $effect(() => {
 	if (!autoplay || !isPlaying || isHovering || !scrollContainer) {
 		if (autoplayTimer) {
@@ -85,7 +83,6 @@ $effect(() => {
 	};
 });
 
-// Navigate to specific slide
 function goToSlide(index: number) {
 	if (!scrollContainer || !slides[index]) return;
 
@@ -189,7 +186,6 @@ function toggleAutoplay() {
 		</div>
 	{/if}
 
-	<!-- Live region for screen reader slide announcements -->
 	{#if slides.length > 0}
 		<div class="sr-only" aria-live="polite" aria-atomic="true">
 			{m.primitives_carousel_slide_status({ current: currentSlide + 1, total: slides.length })}

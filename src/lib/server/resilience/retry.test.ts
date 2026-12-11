@@ -115,8 +115,6 @@ describe('the budget', () => {
 });
 
 describe('backoff', () => {
-	// Full jitter is the point of the backoff, not a refinement of it: clients that
-	// failed together retry together unless something spreads them.
 	it('draws each delay from [0, capped) rather than using the cap', async () => {
 		const delays: number[] = [];
 		// Driven to both extremes rather than sampled, so the spread is asserted and not

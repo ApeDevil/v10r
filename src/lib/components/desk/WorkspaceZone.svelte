@@ -33,7 +33,6 @@ const popoverSide = $derived<'top' | 'bottom' | 'left' | 'right'>(
 				: 'right',
 );
 
-// Display mode
 const mode = $derived(deskSettings.theme.workspaceSwitcherMode ?? 'auto');
 const useNumbers = $derived(
 	mode === 'numbers' || (mode === 'auto' && workspace.workspaces.length <= VISIBLE_WORKSPACE_BUTTONS),
@@ -42,11 +41,9 @@ const useNumbers = $derived(
 let createOpen = $state(false);
 let newName = $state('');
 
-// Rename popover
 let renamingId = $state<string | null>(null);
 let renameValue = $state('');
 
-// Undo state
 let pendingDelete = $state<{ workspace: Workspace; timer: ReturnType<typeof setTimeout> } | null>(null);
 
 function handleCreate() {
@@ -67,7 +64,6 @@ function handleDelete(id: string) {
 	const deleted = workspace.deleteWorkspace(id);
 	if (!deleted) return;
 
-	// Start undo timer
 	const timer = setTimeout(() => {
 		workspace.confirmDelete(id);
 		pendingDelete = null;
@@ -207,14 +203,12 @@ function startRename(ws: Workspace) {
 	</div>
 {/if}
 
-<!-- Undo strip -->
 {#if pendingDelete}
 	<div class="dock-ws-undo">
 		<button class="dock-ws-undo-btn" onclick={handleUndo}>Undo</button>
 	</div>
 {/if}
 
-<!-- Rename popover (renders when renaming) -->
 {#if renamingId}
 	{@const renameWs = workspace.workspaces.find((w) => w.id === renamingId)}
 	{#if renameWs}
@@ -240,7 +234,6 @@ function startRename(ws: Workspace) {
 	{/if}
 {/if}
 
-<!-- Create button -->
 {#if workspace.workspaces.length < MAX_WORKSPACES}
 	<Popover.Root bind:open={createOpen}>
 		<Popover.Trigger>
@@ -311,7 +304,6 @@ function startRename(ws: Workspace) {
 		flex-direction: row;
 	}
 
-	/* Workspace number button */
 	.dock-ws-btn {
 		font-size: 12px;
 		font-weight: 500;
@@ -324,7 +316,6 @@ function startRename(ws: Workspace) {
 		line-height: 1;
 	}
 
-	/* Modified indicator dot */
 	.dock-ws-modified {
 		position: absolute;
 		top: 3px;
@@ -335,12 +326,10 @@ function startRename(ws: Workspace) {
 		background: var(--color-warning);
 	}
 
-	/* Overflow button */
 	.dock-ws-overflow {
 		font-size: 11px;
 	}
 
-	/* Popover shared styles */
 	.dock-ws-popover {
 		min-width: 160px;
 		overflow: hidden;
@@ -380,7 +369,6 @@ function startRename(ws: Workspace) {
 		min-width: 16px;
 	}
 
-	/* Create form */
 	.dock-ws-create-form {
 		display: flex;
 		flex-direction: column;
@@ -417,7 +405,6 @@ function startRename(ws: Workspace) {
 		opacity: 0.9;
 	}
 
-	/* Undo strip */
 	.dock-ws-undo {
 		display: flex;
 		justify-content: center;
@@ -437,7 +424,6 @@ function startRename(ws: Workspace) {
 		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 
-	/* Rename overlay */
 	.dock-ws-rename-overlay {
 		position: absolute;
 		left: 44px;

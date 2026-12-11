@@ -108,7 +108,7 @@ export interface DeskExecContext {
 	/**
 	 * The client's consent scopes in force for this execution (the proposal's frozen `consentScopes`
 	 * on replay). Consent, not privilege: the client chose them, and they can only narrow what the
-	 * session's identity and the tool policy already allow (A-2).
+	 * session's identity and the tool policy already allow.
 	 */
 	scopes: DeskToolScope[];
 	/**

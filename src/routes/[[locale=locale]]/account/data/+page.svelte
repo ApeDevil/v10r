@@ -34,7 +34,6 @@ function formatTimestamp(iso: string): string {
 </script>
 
 <Stack gap="6">
-	<!-- Heading + the one unambiguous exit, always visible at the top -->
 	<div class="page-head">
 		<div>
 			<h2 class="text-fluid-lg font-semibold" tabindex="-1" bind:this={heading}>
@@ -68,7 +67,7 @@ function formatTimestamp(iso: string): string {
 				</div>
 			</Card>
 		{:then report}
-			<!-- 1. Emptiness first: what we DON'T have reads as reassurance -->
+			<!-- Emptiness first: what we DON'T have reads as reassurance -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_empty()}</h3>
@@ -133,7 +132,6 @@ function formatTimestamp(iso: string): string {
 				</div>
 			</Card>
 
-			<!-- 2. What already exists: your account record -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_identity()}</h3>
@@ -166,7 +164,6 @@ function formatTimestamp(iso: string): string {
 				{/if}
 			</Card>
 
-			<!-- 3. Sign-in sessions: security framing, current full / prior masked -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_sessions()}</h3>
@@ -216,7 +213,6 @@ function formatTimestamp(iso: string): string {
 				{/if}
 			</Card>
 
-			<!-- 4. Connected providers: scopes, token presence only -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_oauth()}</h3>
@@ -243,7 +239,6 @@ function formatTimestamp(iso: string): string {
 			</Card>
 		{/await}
 
-		<!-- 5. Cookies on this device + the live connection (instant, no DB) -->
 		<Card>
 			{#snippet header()}
 				<h3 class="text-fluid-base font-semibold">{m.account_data_heading_cookies()}</h3>
@@ -290,7 +285,7 @@ function formatTimestamp(iso: string): string {
 			<p class="text-xs text-muted mt-3">{m.account_data_no_trail_note()}</p>
 		</Card>
 
-		<!-- 6. Consent: a felt action with immediate visible state -->
+		<!-- Consent: a felt action with immediate visible state -->
 		<Card>
 			{#snippet header()}
 				<h3 class="text-fluid-base font-semibold">{m.account_data_heading_consent()}</h3>
@@ -313,7 +308,6 @@ function formatTimestamp(iso: string): string {
 			{/if}
 		</Card>
 
-		<!-- 7. Your rights: take it or erase it -->
 		<Card>
 			{#snippet header()}
 				<h3 class="text-fluid-base font-semibold">{m.account_data_heading_actions()}</h3>

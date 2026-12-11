@@ -135,7 +135,6 @@ const sections = $derived([
 					<input type="hidden" name="nonce" value={$form.nonce} />
 					<input type="hidden" name="renderedAt" value={$form.renderedAt} />
 
-					<!-- Honeypot — visually hidden, must remain empty. -->
 					<div class="honeypot" aria-hidden="true">
 						<label for="name-check-bookmark">Bookmark</label>
 						<input
@@ -262,7 +261,6 @@ const sections = $derived([
 	scroll-margin-top: 5rem;
 }
 
-/* Honeypot — keep accessible but invisible to humans + autofill blockers */
 .honeypot {
 	position: absolute;
 	left: -10000px;

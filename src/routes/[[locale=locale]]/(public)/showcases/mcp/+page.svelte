@@ -46,7 +46,6 @@ function adoptedBy(id: string): string {
 	);
 }
 
-// Architecture: one tool call's journey (FlowDiagram)
 const archNodes: Node[] = [
 	{
 		id: 'client',
@@ -123,7 +122,6 @@ const handshakeEdges: Edge[] = [
 
 	<svelte:boundary>
 	<main class="content">
-		<!-- Live registry stats -->
 		<div class="stats-grid" role="group" aria-label="Registry statistics">
 			<div class="stat-card">
 				<span class="stat-value">{stats.patternCount}</span>
@@ -160,7 +158,6 @@ const handshakeEdges: Edge[] = [
 			MCP server reads.
 		</p>
 
-		<!-- Pattern dependency DAG -->
 		<section id="registry-dag" class="section">
 			<h2 class="section-title">{m.showcase_mcp_section_dag()}</h2>
 			<p class="section-description">
@@ -223,7 +220,6 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 			</div>
 		</section>
 
-		<!-- Ephemeral container architecture -->
 		<section id="architecture" class="section">
 			<h2 class="section-title">{m.showcase_mcp_section_architecture()}</h2>
 			<p class="section-description">
@@ -256,7 +252,6 @@ const dagData = toDagData(registry); // deep-tier subgraph only
 			</div>
 		</section>
 
-		<!-- Tools & protocol -->
 		<section id="tools-protocol" class="section">
 			<h2 class="section-title">{m.showcase_mcp_section_tools()}</h2>
 			<p class="section-description">

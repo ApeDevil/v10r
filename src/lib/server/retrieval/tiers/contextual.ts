@@ -176,7 +176,6 @@ export async function searchContextual(
 		fullTextSearch(query, overfetch, userId, source),
 	]);
 
-	// Fuse via reciprocal rank fusion
 	const fused = reciprocalRankFusion([vectorHits, bm25Hits], (chunk) => chunk.chunkId);
 	return fused.slice(0, limit);
 }
