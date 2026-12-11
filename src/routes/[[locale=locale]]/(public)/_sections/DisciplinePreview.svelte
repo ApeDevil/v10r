@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { DisciplineHref } from './home-gateways.ts';
+import type { DisciplineHref } from './discipline-hrefs.ts';
 
 let { href }: { href: DisciplineHref } = $props();
 </script>

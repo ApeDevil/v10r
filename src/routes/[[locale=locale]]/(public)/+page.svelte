@@ -3,11 +3,13 @@ import { Divider, DropdownMenu, SplitButton } from '#lib/components/index.ts';
 import { LogoHero } from '#lib/components/primitives/index.ts';
 import { cookieMaxAge, cookieName, type Locale, locales, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { getStyle } from '#lib/state/style.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
+import './_sections/emergence-narrative.css';
 import './_sections/home-gateways.css';
 import InstancesSection from './_sections/InstancesSection.svelte';
 
@@ -60,6 +62,40 @@ const localeItems = $derived(
 );
 
 const specimenName = 'Velociraptor';
+
+let emergence = $state<HTMLElement>();
+
+$effect(() => {
+	const root = emergence?.querySelector<HTMLElement>('[data-emergence]');
+	if (!root) return;
+	const detach = attachReadAloud(root);
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return detach;
+	let stop: (() => void) | undefined;
+	let gone = false;
+	const start = () => {
+		observer.disconnect();
+		removeEventListener('scroll', start);
+		import('./_sections/emergence-motion.ts').then((module) => {
+			if (!gone) stop = module.driveEmergence(root);
+		});
+	};
+	const observer = new IntersectionObserver(
+		([entry]) => {
+			if (!entry.isIntersecting) return;
+			if (scrollY > 0) start();
+			else addEventListener('scroll', start, { once: true, passive: true });
+		},
+		{ rootMargin: '50% 0px' },
+	);
+	observer.observe(root);
+	return () => {
+		gone = true;
+		observer.disconnect();
+		removeEventListener('scroll', start);
+		stop?.();
+		detach();
+	};
+});
 </script>
 <section class="hero">
 	<div class="hero-grid">
@@ -135,6 +171,12 @@ v          10            r</pre>
 		</div>
 	</div>
 </section>
+
+<div class="divider-wrap">
+	<Divider motif="crosshair" width="content" />
+</div>
+
+<div bind:this={emergence}>{@html data.emergence}</div>
 
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />

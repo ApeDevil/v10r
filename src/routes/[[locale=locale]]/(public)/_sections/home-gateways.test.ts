@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { locales } from '#lib/i18n/index.ts';
 import { navItems } from '#lib/nav/nav.ts';
 import { showcases } from '#lib/showcases/catalog/registry.ts';
-import { DISCIPLINE_HREFS, homeGateways } from './home-gateways.ts';
+import { DISCIPLINE_HREFS } from './discipline-hrefs.ts';
+import { homeGateways } from './home-gateways.ts';
 
 describe('landing gateways', () => {
 	it('presents every discipline as a main navigation entry, in navigation order', () => {
