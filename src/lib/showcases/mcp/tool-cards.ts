@@ -97,6 +97,7 @@ export const TOOL_CARDS: ToolCard[] = [
 			{ name: 'example', detail: 'start from one of the ten example workloads' },
 			{ name: 'include_model', detail: 'also return a starting architecture model, default false' },
 			{ name: 'include_cost', detail: 'also compare the alternatives at scale, default false' },
+			{ name: 'demand', detail: 'a monthly demand mix: fit the six reference architectures to it' },
 		],
 	},
 	{

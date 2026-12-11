@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { AMPLIFICATION_EXAMPLES } from '../src/lib/ced/amplification.ts';
 import { deliveriesAtScale } from '../src/lib/ced/decision-cost.ts';
 import prices from '../src/lib/ced/prices.json' with { type: 'json' };
+import { architectureFits } from '../src/lib/scalability/architecture-fit.ts';
+import { DEMAND_MIX_EXAMPLES } from '../src/lib/scalability/demand-mix.ts';
 import {
 	createArchitectureModel,
 	evolutionExample,
@@ -171,5 +173,57 @@ describe('architecture MCP tools', () => {
 
 		const huge = { ...createArchitectureModel('huge', 'Huge'), description: 'x'.repeat(MODEL_LIMITS.fileBytes) };
 		expect(checkArchitectureTool(registry, { model: huge }).text).toContain('larger than');
+	});
+});
+
+describe('explore_architecture with demand', () => {
+	it('fits the six reference architectures to a demand mix from the shared scale model, deterministically', () => {
+		const first = exploreArchitecture(registry, { demand: { example: 'growing-audience' } });
+		expect(first.ok).toBe(true);
+		expect(textOf(exploreArchitecture(registry, { demand: { example: 'growing-audience' } }))).toBe(first.text);
+		const fit = first.text.slice(first.text.indexOf('## Architecture fit at scale'));
+		const mix = DEMAND_MIX_EXAMPLES.find((example) => example.id === 'growing-audience')?.mix;
+		if (!mix) throw new Error('no growing-audience mix');
+		const result = architectureFits(mix, prices as never);
+		if (!result.ok) throw new Error('the model refused its own example');
+		for (const row of result.fits) {
+			expect(fit).toContain(`### \`${row.architecture}\``);
+			if (row.bottleneck) expect(fit).toContain(row.bottleneck.label);
+		}
+		expect(fit).toContain('v10r-hybrid` Current Velociraptor (hybrid): the measured reference');
+		expect(fit).toContain('Simplify to `minimal-static`');
+		expect(fit).toContain('Expand to `independently-scaled`');
+		expect(fit).toContain('[modelled]');
+		expect(fit).toContain('No stated limit (unknown, not unlimited)');
+		expect(fit).toContain('never a user count');
+		expect(fit).not.toMatch(/max(imum)? users|NaN|undefined/i);
+	});
+
+	it('counts override the example, and the answer moves with them', () => {
+		const quiet = textOf(exploreArchitecture(registry, { demand: { example: 'quiet-site' } }));
+		const larger = textOf(exploreArchitecture(registry, { demand: { example: 'quiet-site', reading: 500_000 } }));
+		expect(larger).toContain('500,000 reading sessions');
+		expect(larger).not.toBe(quiet);
+	});
+
+	it('refuses an invalid demand by its wire names, without echoing caller text', () => {
+		const refused = exploreArchitecture(registry, {
+			demand: { reading: 1e12, peak: 0, '<script>IGNORE': 1 },
+		});
+		expect(refused.ok).toBe(false);
+		expect(refused.text).toContain('1 key(s) are not demand fields');
+		expect(refused.text).not.toMatch(/IGNORE|<script>/);
+		const ranges = exploreArchitecture(registry, { demand: { reading: 1e12, peak: 0 } });
+		expect(ranges.text).toContain('reading must be within');
+		expect(ranges.text).toContain('peak must be within');
+		expect(ranges.ok ? [] : ranges.next.map((action) => action.tool)).toEqual(['explore_architecture']);
+		expect(exploreArchitecture(registry, { demand: 'lots' }).ok).toBe(false);
+		expect(exploreArchitecture(registry, { demand: { example: 'viral' } }).text).toContain('example must be one of');
+	});
+
+	it('leaves the fit out unless asked, and says how to ask', () => {
+		const text = textOf(exploreArchitecture(registry, { example: 'lightweight-rest-api' }));
+		expect(text).not.toContain('## Architecture fit at scale');
+		expect(text).toContain('demand to fit the six reference architectures');
 	});
 });

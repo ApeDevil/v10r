@@ -96,6 +96,10 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		<CostAtScale cost={data.costAtScale} />
 	</section>
 
+	<section id="fit-at-scale" class="fit" aria-labelledby="fit-title">
+		{@html data.fitAtScale}
+	</section>
+
 	<section aria-labelledby="labs-title">
 		<h2 id="labs-title">{m.studio_overview_labs_title()}</h2>
 		<p class="section-lead">{m.studio_overview_labs_lead()}</p>
@@ -259,7 +263,57 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		font-size: var(--text-fluid-sm);
 	}
 
-	.lab-links a {
+	.lab-links a,
+	.fit :global(a) {
 		color: var(--color-primary);
+	}
+
+	.fit :global(p),
+	.fit :global(ul) {
+		margin: 0;
+	}
+
+	.fit :global(.note),
+	.fit :global(.detail),
+	.fit :global(.detail-inline) {
+		color: var(--color-muted);
+		font-size: var(--text-fluid-sm);
+	}
+
+	.fit :global(.detail) {
+		display: block;
+	}
+
+	.fit :global(.scroll) {
+		overflow-x: auto;
+		margin-top: var(--spacing-2);
+	}
+
+	.fit :global(.num) {
+		text-align: end;
+	}
+
+	.fit :global(.mix) {
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+		padding: var(--spacing-3);
+		background: var(--surface-1);
+	}
+
+	.fit :global(.mix summary) {
+		cursor: pointer;
+	}
+
+	.fit :global(.moves-title) {
+		font-weight: 600;
+		margin-top: var(--spacing-3);
+	}
+
+	.fit :global(.moves),
+	.fit :global(.moves ul) {
+		padding-left: var(--spacing-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
 	}
 </style>
