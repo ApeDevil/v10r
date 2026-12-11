@@ -73,6 +73,7 @@
 		"attributes:bench": "bun run scripts/dynamic-attributes/bench.ts",
 		"genui:bench": "bun run scripts/generative-ui/bench.ts",
 		"pwa:icons": "bun run scripts/pwa/generate-icons.ts",
+		"pwa:favicon": "bun run scripts/pwa/rasterize-favicon.ts",
 		"patterns:validate": "bun run pattern-library/validate.ts",
 		"mcp:excerpts:build": "bun run scripts/mcp/build-public-excerpts.ts",
 		"mcp:excerpts:check": "bun run scripts/mcp/build-public-excerpts.ts --check",

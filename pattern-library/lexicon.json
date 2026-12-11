@@ -1,0 +1,2004 @@
+{
+	"format": 1,
+	"note": "The Domain Lexicon (LE-1 #98): which words point at which canonical concept, as which kind of label, in which language. The registry defines concepts; this file only says which words point at them, and is never evidence of a fact, an ownership or a permission. Targets are record ids, declared capability phrases, infrastructure needs or technologies; titles, ids, capabilities and technologies are derived, never copied (a label may restate one with the same kind). Doctrine and gates: docs/blueprint/architecture/domain-lexicon/ and pattern-library/lexicon.ts. Replaces synonyms.json: its groups are the entries with provenance synonyms-4.1, and pattern search still widens with exactly those English labels until the resolver is integrated (LE-3).",
+	"entries": [
+		{
+			"target": {
+				"kind": "record",
+				"id": "rate-limiting"
+			},
+			"context": "anti-abuse",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "rate limit",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "rate limiting",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "throttle",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "throttling",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "request quota",
+					"lang": "en",
+					"kind": "related",
+					"note": "a quota is a budget over a period; rate limiting enforces one, but the words name the budget"
+				},
+				{
+					"text": "Ratenbegrenzung",
+					"lang": "de",
+					"kind": "equivalent",
+					"note": "compound, listed whole (no compound splitting)",
+					"provenance": "le-1"
+				},
+				{
+					"text": "ограничение скорости",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "le-1"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "passkeys"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "passkey",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "webauthn",
+					"lang": "en",
+					"kind": "related",
+					"note": "the W3C API passkeys are built on, not the credential"
+				},
+				{
+					"text": "fido2",
+					"lang": "en",
+					"kind": "related",
+					"note": "the FIDO Alliance standard family passkeys implement"
+				},
+				{
+					"text": "face id",
+					"lang": "en",
+					"kind": "narrower",
+					"note": "a platform authenticator product"
+				},
+				{
+					"text": "touch id",
+					"lang": "en",
+					"kind": "narrower",
+					"note": "a platform authenticator product"
+				},
+				{
+					"text": "windows hello",
+					"lang": "en",
+					"kind": "narrower",
+					"note": "a platform authenticator product"
+				},
+				{
+					"text": "security key",
+					"lang": "en",
+					"kind": "narrower",
+					"note": "a roaming authenticator"
+				},
+				{
+					"text": "hardware key",
+					"lang": "en",
+					"kind": "narrower",
+					"note": "a roaming authenticator"
+				},
+				{
+					"text": "biometric sign in",
+					"lang": "en",
+					"kind": "related",
+					"note": "biometrics unlock a passkey on many devices but are not the passkey"
+				},
+				{
+					"text": "biometric login",
+					"lang": "en",
+					"kind": "related",
+					"note": "biometrics unlock a passkey on many devices but are not the passkey"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "magic link"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "magic link",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "email link login",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "sign in without password",
+					"lang": "en",
+					"kind": "broader",
+					"refers": {
+						"kind": "capability",
+						"id": "passwordless login"
+					},
+					"note": "passwordless sign-in also covers OTP and passkeys"
+				},
+				{
+					"text": "passwordless login",
+					"lang": "en",
+					"kind": "broader",
+					"refers": {
+						"kind": "capability",
+						"id": "passwordless login"
+					},
+					"note": "passwordless sign-in also covers OTP and passkeys"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "otp"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "one-time code",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "otp",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "verification code",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "step-up totp"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "totp",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "authenticator app",
+					"lang": "en",
+					"kind": "related",
+					"note": "the app that produces TOTP codes, not the code"
+				},
+				{
+					"text": "authenticator code",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "time-based one-time password",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "step-up-verification"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "two-factor",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "2fa",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "mfa",
+					"lang": "en",
+					"kind": "broader",
+					"note": "multi-factor authentication: two or more factors; 2FA is its two-factor case"
+				},
+				{
+					"text": "multi-factor",
+					"lang": "en",
+					"kind": "broader",
+					"note": "multi-factor authentication: two or more factors; 2FA is its two-factor case"
+				},
+				{
+					"text": "second factor",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			],
+			"note": "MFA/2FA separated (#98): two factors are one case of multi-factor authentication."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "step-up-verification"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "step-up",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "re-authentication",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "re-authentication"
+					},
+					"note": "signing in again after a session expires; step-up re-verifies a live session before a sensitive action"
+				},
+				{
+					"text": "reauthenticate",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "re-authentication"
+					},
+					"note": "signing in again after a session expires; step-up re-verifies a live session before a sensitive action"
+				},
+				{
+					"text": "sudo mode",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "auth-forms"
+			},
+			"context": "forms",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "sign in",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "login",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "log in",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "signin",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "anmelden",
+					"lang": "de",
+					"kind": "equivalent",
+					"note": "locked in content/glossary.md",
+					"provenance": "le-1"
+				},
+				{
+					"text": "Anmeldung",
+					"lang": "de",
+					"kind": "equivalent",
+					"provenance": "le-1"
+				},
+				{
+					"text": "войти",
+					"lang": "ru",
+					"kind": "equivalent",
+					"note": "locked in content/glossary.md",
+					"provenance": "le-1"
+				},
+				{
+					"text": "вход",
+					"lang": "ru",
+					"kind": "equivalent",
+					"provenance": "le-1"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "auth-forms"
+			},
+			"context": "forms",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "sign up",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "signup",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "registration",
+					"lang": "en",
+					"kind": "equivalent",
+					"provenance": "le-1"
+				},
+				{
+					"text": "create account",
+					"lang": "en",
+					"kind": "equivalent",
+					"provenance": "le-1"
+				}
+			],
+			"note": "Passwordless and OAuth sign-in create the account on first use, so sign-up lives in the auth forms (D2)."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "toasts"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "toast",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "snackbar",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "flash message",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "comments"
+			},
+			"context": "content",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "comment",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "remark",
+					"lang": "en",
+					"kind": "related",
+					"note": "also the name of the markdown processor (markdown-pipeline); never a stand-in"
+				},
+				{
+					"text": "reader comment",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "translated-messages"
+			},
+			"context": "i18n",
+			"status": "provisional",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "translation",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "i18n",
+					"lang": "en",
+					"kind": "broader",
+					"note": "internationalization: making software translatable, broader than translating"
+				},
+				{
+					"text": "internationalization",
+					"lang": "en",
+					"kind": "broader",
+					"note": "making software translatable, broader than translating"
+				},
+				{
+					"text": "localization",
+					"lang": "en",
+					"kind": "broader",
+					"note": "adapting to a locale: translation plus formats"
+				},
+				{
+					"text": "multilingual",
+					"lang": "en",
+					"kind": "related",
+					"note": "a property of the result, not the activity"
+				},
+				{
+					"text": "Übersetzung",
+					"lang": "de",
+					"kind": "equivalent",
+					"note": "locked in content/glossary.md",
+					"provenance": "le-1"
+				},
+				{
+					"text": "перевод",
+					"lang": "ru",
+					"kind": "equivalent",
+					"note": "locked in content/glossary.md",
+					"provenance": "le-1"
+				}
+			],
+			"note": "Translation spans translated-messages, translated-database-content and locale-routing; the UI-message record is the anchor until LE-2 resolves the span."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "file-uploads"
+			},
+			"context": "forms",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "file upload",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "upload a file",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "attachment upload",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "object storage"
+			},
+			"context": "databases",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "object storage",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "bucket",
+					"lang": "en",
+					"kind": "related",
+					"note": "a container inside object storage"
+				},
+				{
+					"text": "s3",
+					"lang": "en",
+					"kind": "technology",
+					"refers": {
+						"kind": "need",
+						"id": "object-storage"
+					},
+					"note": "the S3 API, a technology of the object-storage need"
+				},
+				{
+					"text": "blob storage",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "data-retention"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "data retention",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "retention policy",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "purge old data",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "delete old data",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "wipe old data",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "expire old records",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "job-scheduling"
+			},
+			"context": "jobs",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "cron",
+					"lang": "en",
+					"kind": "technology",
+					"refers": {
+						"kind": "need",
+						"id": "scheduler"
+					},
+					"note": "a technology of the scheduler need"
+				},
+				{
+					"text": "scheduled job",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "recurring job",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "periodic job",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "web-app-manifest"
+			},
+			"context": "pwa",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "pwa",
+					"lang": "en",
+					"kind": "broader",
+					"note": "a progressive web app is more than its manifest (service worker, updates)"
+				},
+				{
+					"text": "progressive web app",
+					"lang": "en",
+					"kind": "broader",
+					"note": "a progressive web app is more than its manifest (service worker, updates)"
+				},
+				{
+					"text": "installable web app",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "add to home screen",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "home screen",
+					"lang": "en",
+					"kind": "related",
+					"note": "where an installed app appears"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "offline fallback"
+			},
+			"context": "pwa",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "offline",
+					"lang": "en",
+					"kind": "related",
+					"note": "a condition, not the fallback"
+				},
+				{
+					"text": "no connection",
+					"lang": "en",
+					"kind": "related",
+					"note": "a condition, not the fallback"
+				},
+				{
+					"text": "connection drops",
+					"lang": "en",
+					"kind": "related",
+					"note": "a condition, not the fallback"
+				},
+				{
+					"text": "loses connection",
+					"lang": "en",
+					"kind": "related",
+					"note": "a condition, not the fallback"
+				},
+				{
+					"text": "offline page",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "web-push"
+			},
+			"context": "pwa",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "push notification",
+					"lang": "en",
+					"kind": "broader",
+					"note": "push notifications also exist outside the web (native apps)"
+				},
+				{
+					"text": "web push",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "pageview-collector"
+			},
+			"context": "analytics",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "pageview",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "page view",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "pageview-collector"
+			},
+			"context": "analytics",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "first-party analytics",
+					"lang": "en",
+					"kind": "broader",
+					"note": "first-party analytics is more than pageviews"
+				},
+				{
+					"text": "self-hosted analytics",
+					"lang": "en",
+					"kind": "broader",
+					"note": "self-hosted analytics is more than pageviews"
+				},
+				{
+					"text": "without third-party tracking",
+					"lang": "en",
+					"kind": "related",
+					"note": "a property of the collector, not its name"
+				}
+			],
+			"note": "Attached instead of removed (D5): no record says these words, but first-party pageview collection is the concept."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "funnels"
+			},
+			"context": "analytics",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "funnel",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "conversion funnel",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "step-by-step conversion",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "consent-cookies"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "cookie consent",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "cookie banner",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "consent banner",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "erasure"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "account deletion",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "erasure",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "right to be forgotten",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "delete my account",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "data access request"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "data export",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "download my data",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "data access request",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "subject access request",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "audit-log"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "audit log",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "audit trail",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "audit trail"
+					},
+					"note": "the provenance record declares an audit trail of its own"
+				},
+				{
+					"text": "activity log",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "embeddings search"
+			},
+			"context": "ai",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "semantic search",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "vector search",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "need",
+						"id": "vector-search"
+					},
+					"note": "the vector-search infrastructure need, an implementation of semantic search"
+				},
+				{
+					"text": "embeddings search",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "similarity search",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			],
+			"note": "Vector/semantic search separated (#98): vector search is the infrastructure need that implements meaning-based search."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "layered-rag"
+			},
+			"context": "ai",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "rag",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "retrieval-augmented generation",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "grounded answers",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "answer from my documents",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "chat with my docs",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			],
+			"note": "graph-rag is a further retrieval record; the grounded-answer layer is the anchor."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "ai-surfaces"
+			},
+			"context": "ai",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "chatbot",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "ai chat",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "ai assistant",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "thundering herd"
+			},
+			"context": "velocity-data",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "cache stampede",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "thundering herd",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "dogpile",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "singleflight"
+			},
+			"context": "velocity-data",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "request coalescing",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "singleflight",
+					"lang": "en",
+					"kind": "identifier"
+				},
+				{
+					"text": "deduplicate concurrent requests",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "stale-while-revalidate"
+			},
+			"context": "velocity-data",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "stale-while-revalidate",
+					"lang": "en",
+					"kind": "identifier"
+				},
+				{
+					"text": "serve stale",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "bounded retry"
+			},
+			"context": "velocity-runtime",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "retry",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "retries",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "backoff",
+					"lang": "en",
+					"kind": "related",
+					"note": "the delay strategy between retries, not a retry"
+				}
+			],
+			"note": "Retry/backoff separated (#98): backoff is the delay strategy between retries."
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "circuit breaker"
+			},
+			"context": "ai",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "circuit breaker",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "stop calling a failing service",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "idempotency"
+			},
+			"context": "velocity-interaction",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "idempotency",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "idempotent",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "double submit",
+					"lang": "en",
+					"kind": "related",
+					"note": "a failure idempotency prevents"
+				},
+				{
+					"text": "duplicate submission",
+					"lang": "en",
+					"kind": "related",
+					"note": "a failure idempotency prevents"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "optimistic UI"
+			},
+			"context": "velocity-interaction",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "optimistic update",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "optimistic ui",
+					"lang": "en",
+					"kind": "preferred"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "prefetch"
+			},
+			"context": "velocity-interaction",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "prefetch",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "preload",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "preloading",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "code splitting"
+			},
+			"context": "velocity-runtime",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "code splitting",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "dynamic import",
+					"lang": "en",
+					"kind": "narrower",
+					"refers": {
+						"kind": "capability",
+						"id": "dynamic import"
+					},
+					"note": "the mechanism code splitting uses"
+				},
+				{
+					"text": "lazy load code",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "loading skeletons"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "loading skeleton",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "skeleton screen",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "loading placeholder",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "empty state ui"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "empty state",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "nothing here yet",
+					"lang": "en",
+					"kind": "related",
+					"note": "typical empty-state copy, not the pattern"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "virtualized-rendering"
+			},
+			"context": "velocity-interaction",
+			"status": "provisional",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "infinite scroll",
+					"lang": "en",
+					"kind": "related",
+					"note": "loads more rows as you scroll; virtualization renders only the visible ones"
+				},
+				{
+					"text": "load more",
+					"lang": "en",
+					"kind": "related",
+					"note": "loads more rows on demand; virtualization renders only the visible ones"
+				}
+			],
+			"note": "No record owns infinite scroll; long lists are its nearest concept."
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "windowing"
+			},
+			"context": "velocity-interaction",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "virtual list",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "virtualized list",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "windowing",
+					"lang": "en",
+					"kind": "preferred"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "data table"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "data table",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "data grid",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "form-draft-recovery"
+			},
+			"context": "forms",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "form draft",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "autosave",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "autosave"
+					},
+					"note": "continuous saving of a document; draft recovery restores an unsent form"
+				},
+				{
+					"text": "restore unsaved form",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "draft recovery",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "multi-step wizard"
+			},
+			"context": "forms",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "multi-step form",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "wizard",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "stepper",
+					"lang": "en",
+					"kind": "related",
+					"note": "the progress component of a wizard"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "modal-layer-stack"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "modal",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "dialog",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "command-palette"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "command palette",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "cmd+k",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "quick switcher",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "keyboard-shortcuts"
+			},
+			"context": "app-shell",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "keyboard shortcut",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "hotkey",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "key binding",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "design-tokens"
+			},
+			"context": "ui",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "design tokens",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "theme variables",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "unified file tree"
+			},
+			"context": "desk",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "file tree",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "file explorer",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "file manager",
+					"lang": "en",
+					"kind": "related",
+					"note": "an application that manages files; the tree is its view"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "markdown-pipeline"
+			},
+			"context": "content",
+			"status": "provisional",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "markdown",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "md",
+					"lang": "en",
+					"kind": "hidden"
+				},
+				{
+					"text": "mdx",
+					"lang": "en",
+					"kind": "related",
+					"note": "markdown with JSX, a different format"
+				}
+			],
+			"note": "markdown-editor also works with markdown; the pipeline is the anchor."
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "proof-of-work-captcha"
+			},
+			"context": "anti-abuse",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "captcha",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "human verification",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "honeypot"
+			},
+			"context": "anti-abuse",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "honeypot",
+					"lang": "en",
+					"kind": "identifier"
+				},
+				{
+					"text": "hidden field trap",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "spam protection"
+			},
+			"context": "anti-abuse",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "spam protection",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "anti-spam",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "stop bots",
+					"lang": "en",
+					"kind": "related",
+					"note": "bot defence is broader than spam"
+				},
+				{
+					"text": "bot protection",
+					"lang": "en",
+					"kind": "related",
+					"note": "bot defence is broader than spam"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "envelope encryption"
+			},
+			"context": "admin-privacy",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "envelope encryption",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "encryption at rest",
+					"lang": "en",
+					"kind": "broader",
+					"note": "envelope encryption is one way to encrypt at rest"
+				},
+				{
+					"text": "encrypt stored secrets",
+					"lang": "en",
+					"kind": "broader",
+					"note": "envelope encryption is one way to encrypt stored secrets"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "oauth-sign-in"
+			},
+			"context": "identity",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "oauth sign-in",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "social login",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "sign in with google",
+					"lang": "en",
+					"kind": "narrower"
+				},
+				{
+					"text": "sign in with github",
+					"lang": "en",
+					"kind": "narrower"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "external-service-runtime"
+			},
+			"context": "architecture",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "openapi",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "openapi type generation"
+					},
+					"note": "the contract format the runtime generates types from"
+				},
+				{
+					"text": "swagger",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "openapi type generation"
+					},
+					"note": "the tooling and former name of OpenAPI"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "after-response execution"
+			},
+			"context": "velocity-runtime",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "after response",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "fire and forget",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "deferred work",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "url-search-state"
+			},
+			"context": "architecture",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "url state",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "search params",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "query params",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "shareable filters",
+					"lang": "en",
+					"kind": "related",
+					"note": "a use of URL state"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "human in the loop"
+			},
+			"context": "ai",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "human in the loop",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "human approval",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "confirm before acting",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "schema migration workflow"
+			},
+			"context": "db-ops",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "schema migration",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "database migration",
+					"lang": "en",
+					"kind": "equivalent"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "database-branch-refresh"
+			},
+			"context": "db-ops",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "database branch",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "preview database",
+					"lang": "en",
+					"kind": "related",
+					"note": "one use of a database branch"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "capability",
+				"id": "bundle size"
+			},
+			"context": "velocity-runtime",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "bundle size",
+					"lang": "en",
+					"kind": "preferred"
+				},
+				{
+					"text": "javascript size",
+					"lang": "en",
+					"kind": "equivalent"
+				},
+				{
+					"text": "js budget",
+					"lang": "en",
+					"kind": "related",
+					"refers": {
+						"kind": "capability",
+						"id": "bundle budget"
+					},
+					"note": "a ceiling on the size, not the size"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "performance-budget-ratchet"
+			},
+			"context": "velocity-measurement",
+			"status": "reviewed",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "web vitals",
+					"lang": "en",
+					"kind": "related",
+					"note": "browser metrics a performance budget may bound"
+				},
+				{
+					"text": "core web vitals",
+					"lang": "en",
+					"kind": "related",
+					"note": "browser metrics a performance budget may bound"
+				}
+			]
+		},
+		{
+			"target": {
+				"kind": "record",
+				"id": "mcp-protocol-evolution"
+			},
+			"context": "architecture",
+			"status": "provisional",
+			"provenance": "synonyms-4.1",
+			"labels": [
+				{
+					"text": "model context protocol",
+					"lang": "en",
+					"kind": "related",
+					"note": "the protocol, not its evolution"
+				},
+				{
+					"text": "mcp",
+					"lang": "en",
+					"kind": "related",
+					"note": "the protocol, not its evolution"
+				}
+			],
+			"note": "No record is the protocol itself; the protocol-evolution record is its nearest anchor."
+		}
+	],
+	"ambiguities": [
+		{
+			"text": "object storage",
+			"lang": "en",
+			"targets": [
+				{
+					"kind": "capability",
+					"id": "object storage"
+				},
+				{
+					"kind": "need",
+					"id": "object-storage"
+				}
+			],
+			"note": "The words name both the infrastructure need (a bucket store the target project runs) and the adapter capability that wraps it; a request saying them may mean either."
+		}
+	],
+	"removed": [
+		{
+			"phrases": ["avatar", "profile picture", "profile photo"],
+			"provenance": "synonyms-4.1",
+			"reason": "Dead group (D5): no record names avatars or profile pictures, so the phrases matched nothing. Re-add with a target when a record covers them."
+		},
+		{
+			"phrases": ["dark mode", "dark theme"],
+			"provenance": "synonyms-4.1",
+			"reason": "Dead group: no record names dark mode or a dark theme, so the phrases matched nothing. Re-add with a target when a record covers them."
+		}
+	]
+}

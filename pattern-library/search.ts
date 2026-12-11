@@ -14,8 +14,10 @@
  * registry does not cover reads as "weak" instead of as a confident answer.
  * `pattern-library/bench/` holds the relevance sets this was measured against.
  */
+
+import lexiconJson from './lexicon.json';
+import { discoveryGroups, type Lexicon } from './lexicon.ts';
 import type { PatternRecord } from './schema.ts';
-import synonymsJson from './synonyms.json';
 
 /** Query noise: function words and the filler of a typed request ("should", "want", "using"). */
 const STOPWORDS = new Set(
@@ -63,10 +65,12 @@ export function patternTerms(text: string): string[] {
 }
 
 /**
- * Technical synonyms (`synonyms.json`): groups of phrases naming one engineering concept. When a
- * request contains a member phrase, the terms of every other member become alternatives for the
- * request's terms of that phrase — "throttle" may match a record that says "rate limit". A
- * synonym widens what matches; it never names a record, and the hit says it came through one.
+ * Technical synonyms: groups of phrases naming one engineering concept — the Domain Lexicon's
+ * discovery projection (`discoveryGroups` over `lexicon.json`, unchanged from Slice 4.1 until the
+ * resolver is integrated in LE-3). When a request contains a member phrase, the terms of every other
+ * member become alternatives for the request's terms of that phrase — "throttle" may match a record
+ * that says "rate limit". A synonym widens what matches; it never names a record, and the hit says
+ * it came through one.
  */
 
 export interface SynonymUse {
@@ -89,8 +93,8 @@ const rawTerms = (text: string) =>
 		.filter((token) => token.length > 0)
 		.map(stem);
 
-const SYNONYM_PHRASES: { raw: string[]; terms: string[] }[][] = (synonymsJson as { groups: string[][] }).groups.map(
-	(group) => group.map((phrase) => ({ raw: rawTerms(phrase), terms: patternTerms(phrase) })),
+const SYNONYM_PHRASES: { raw: string[]; terms: string[] }[][] = discoveryGroups(lexiconJson as Lexicon).map((group) =>
+	group.map((phrase) => ({ raw: rawTerms(phrase), terms: patternTerms(phrase) })),
 );
 
 /** Which synonym groups a request uses (whole phrases, word for word), and which of its terms each covers. */

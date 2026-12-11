@@ -9,8 +9,13 @@
 		<meta name="theme-color" content="#0c1014" media="(prefers-color-scheme: dark)" />
 		<!-- The icon lives here, not in the root layout's <svelte:head>: a route with `ssr = false`
 		     (the 3D showcases) is served as this bare shell, and without a declared icon the browser
-		     falls back to /favicon.ico, which does not exist (a 404 on every direct visit). -->
-		<link rel="icon" href="/favicon.svg" />
+		     falls back to /favicon.ico, which does not exist (a 404 on every direct visit).
+		     PNGs, not /favicon.svg: the SVG is a 407 KB drawing for a 16 px tab icon. These are
+		     Chromium's own rasters of it at 1x, 2x and 3x (`bun run pwa:favicon`); the browser
+		     fetches the one size it needs. -->
+		<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
 		<link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
