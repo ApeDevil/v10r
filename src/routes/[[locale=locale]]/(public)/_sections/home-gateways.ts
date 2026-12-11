@@ -8,10 +8,7 @@ import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import { navItems } from '#lib/nav/nav.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { groupByDomain, showcases } from '#lib/showcases/catalog/registry.ts';
-
-/** The published main pages the landing presents as engineering disciplines, in navigation order. */
-export const DISCIPLINE_HREFS = ['/ontology', '/code-garden', '/ced', '/scalability', '/assurance'] as const;
-export type DisciplineHref = (typeof DISCIPLINE_HREFS)[number];
+import { DISCIPLINE_HREFS, type DisciplineHref } from './discipline-hrefs.ts';
 
 type Words = (inputs: Record<string, never>, options: { locale: Locale }) => string;
 

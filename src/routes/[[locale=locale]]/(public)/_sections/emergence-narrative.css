@@ -1,0 +1,284 @@
+/*
+ * The landing page's spatial narrative (EmergenceNarrative.svelte), drawn in the build and placed as
+ * HTML. Without script, under reduced motion and in print every chapter shows its own still
+ * picture; `.moving` is set by `emergence-motion.ts` when it pins one picture beside the text.
+ */
+.emergence {
+	padding: var(--spacing-5) var(--spacing-fluid-3) var(--spacing-5);
+	max-width: 80rem;
+	margin: 0 auto;
+}
+
+.em-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--spacing-3) var(--spacing-5);
+	margin-bottom: var(--spacing-4);
+}
+
+.em-skip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--spacing-2);
+	min-height: 44px;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-fluid-xs);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--color-primary);
+	text-decoration: none;
+}
+
+.em-nav ol {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0 var(--spacing-4);
+	list-style: none;
+	margin: 0 0 var(--spacing-5);
+	padding: 0;
+}
+
+.em-nav a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	font-size: var(--text-fluid-sm);
+	color: var(--color-muted);
+	text-decoration: none;
+}
+
+.em-nav a:hover,
+.em-nav a[aria-current="step"] {
+	color: var(--color-primary);
+}
+
+.em-number {
+	display: inline-block;
+	min-width: 1.75em;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-muted);
+}
+
+.em-body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.em-chapters {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.em-chapter {
+	margin: 0;
+	padding: var(--spacing-4) 0;
+	scroll-margin-top: var(--spacing-6);
+}
+
+.em-chapter h3 {
+	margin: 0 0 var(--spacing-2);
+	font-family: var(--font-heading, system-ui, sans-serif);
+	font-size: var(--text-fluid-lg);
+}
+
+.em-chapter p {
+	margin: 0;
+	max-width: 60ch;
+	line-height: 1.6;
+}
+
+.em-still {
+	margin: var(--spacing-4) 0 0;
+	max-width: 36rem;
+}
+
+.em-picture {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 320 / 152;
+	background-image: radial-gradient(var(--color-border) 0.6px, transparent 0.6px);
+	background-size: 8px 8px;
+}
+
+.em-net {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.em-net :is(line, path) {
+	fill: none;
+	stroke-width: 0.9;
+	stroke-linecap: round;
+}
+
+.em-net .em-faint {
+	stroke: var(--color-border);
+}
+
+.em-net .em-ink {
+	stroke: var(--color-fg);
+}
+
+.em-net .em-accent,
+.em-net .em-limit {
+	stroke: var(--color-primary);
+}
+
+.em-net .em-dashed,
+.em-net .em-limit {
+	stroke-dasharray: 3 3;
+}
+
+.em-net path.em-dots {
+	stroke: none;
+}
+
+.em-net .em-dots-ink {
+	marker: url(#em-dot-ink);
+}
+
+.em-net .em-dots-faint {
+	marker: url(#em-dot-faint);
+}
+
+.em-net .em-dots-accent {
+	marker: url(#em-dot-accent);
+}
+
+.em-net circle,
+.em-marks circle {
+	stroke-width: 1;
+	fill: var(--color-bg);
+	stroke: var(--color-fg);
+}
+
+.em-net circle.em-faint,
+.em-mark-faint circle {
+	stroke: var(--color-muted);
+}
+
+.em-net circle.em-accent,
+.em-mark-accent circle {
+	fill: var(--color-primary);
+	stroke: var(--color-primary);
+}
+
+.em-marks {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+.em-plates {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.em-plate {
+	position: absolute;
+}
+
+.em-plate .gw-plate {
+	background: none;
+}
+
+.em-stage {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: var(--spacing-2) 0;
+	background: var(--color-bg);
+}
+
+.em-stage[hidden] {
+	display: none;
+}
+
+.em-stage .em-picture {
+	width: min(100%, 36rem);
+	margin: 0 auto;
+}
+
+.emergence.moving .em-still {
+	display: none;
+}
+
+.emergence.moving .em-chapter {
+	min-height: 45vh;
+}
+
+.emergence.moving .em-chapter:not(.current) {
+	color: var(--color-muted);
+}
+
+.em-identity {
+	margin: var(--spacing-6) 0 0;
+	text-align: center;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: var(--text-fluid-sm);
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	color: var(--color-primary);
+}
+
+@media (min-width: 60rem) {
+	.em-chapter {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
+		column-gap: var(--spacing-7);
+		align-items: start;
+	}
+
+	.em-chapter .em-still {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		margin: 0;
+	}
+
+	.emergence.moving .em-body {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: var(--spacing-7);
+	}
+
+	.emergence.moving .em-stage {
+		grid-column: 2;
+		grid-row: 1;
+		align-self: start;
+		top: max(var(--spacing-6), calc(50vh - 9rem));
+		padding: 0;
+		background: none;
+	}
+
+	.emergence.moving .em-chapters {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.emergence.moving .em-chapter {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 60vh;
+	}
+}
+
+@media print {
+	.em-stage,
+	.em-tools {
+		display: none;
+	}
+
+	.emergence .em-still {
+		display: block;
+	}
+}

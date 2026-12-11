@@ -5,6 +5,8 @@ import { readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { readingControlsHtml } from '#lib/server/narration/index.ts';
 import CapabilityTaxonomy from './_sections/CapabilityTaxonomy.svelte';
 import DisciplineGateways from './_sections/DisciplineGateways.svelte';
+import EmergenceNarrative from './_sections/EmergenceNarrative.svelte';
+import { EMERGENCE_READING, emergenceStory } from './_sections/emergence-story.ts';
 import { homeGateways } from './_sections/home-gateways.ts';
 import { HOME_READING } from './_sections/home-reading.ts';
 import ShowcaseOverview from './_sections/ShowcaseOverview.svelte';
@@ -21,9 +23,14 @@ const drawn = (body: string) => body.replace(/<!--[\s\S]*?-->/g, '');
  * The discipline gateways, the showcase overview and the stack are static links and drawings: they
  * are drawn here too and placed as HTML, so they cost the page no script and their words travel
  * once, in the locale being built.
+ *
+ * So is the spatial narrative between the hero and the gateways (`_sections/emergence-narrative.ts`):
+ * every chapter with its still picture is in the document; the page loads the moving picture only
+ * when a reader comes near it.
  */
 export const load = ({ locals }) => {
 	const sections = homeGateways(locals.locale);
+	const story = emergenceStory(locals.locale);
 	return {
 		readAloud:
 			drawn(
@@ -34,6 +41,18 @@ export const load = ({ locals }) => {
 					},
 				}).body,
 			) + readingControlsHtml(locals.locale),
+		emergence: drawn(
+			render(EmergenceNarrative, {
+				props: {
+					story,
+					readAloud: drawn(
+						render(ReadAloud, {
+							props: { target: EMERGENCE_READING, labels: readAloudLabels(story.title, locals.locale) },
+						}).body,
+					),
+				},
+			}).body,
+		),
 		disciplines: drawn(render(DisciplineGateways, { props: { disciplines: sections.disciplines } }).body),
 		showcases: drawn(render(ShowcaseOverview, { props: { showcases: sections.showcases } }).body),
 		taxonomy: drawn(render(CapabilityTaxonomy, { props: { taxonomy: sections.taxonomy } }).body),

@@ -703,7 +703,7 @@ test.describe('Composed pages: /ced and the landing page', () => {
 			const control = page.locator('[data-read-aloud="home-instances-intro home-instances-description"]');
 			await expect(control).toBeVisible();
 			await expect(control).toHaveAccessibleName(name);
-			await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(1);
+			await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(2);
 			await control.click();
 			await expect.poll(async () => (await recordOf(page)).spoken.length).toBe(3);
 			await expect(control).toHaveAttribute('data-read-aloud-state', 'idle');
@@ -711,6 +711,22 @@ test.describe('Composed pages: /ced and the landing page', () => {
 			expect(spoken[2]).toBe(await page.locator('#home-instances-description').innerText());
 			expect(spoken.join(' ')).not.toContain('v10r(');
 		});
+
+	test('the landing narrative reads its lede and every step, in order', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto('/');
+		const control = page.locator('[data-emergence] [data-read-aloud]');
+		await expect(control).toBeVisible();
+		await expect(control).toHaveAccessibleName('Read aloud: FROM COMPLEXITY TO ORDER');
+		await control.click();
+		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		const spoken = (await recordOf(page)).spoken.map((u) => u.text).join(' ');
+		const first = await page.locator('#emergence-complexity-body').innerText();
+		const last = await page.locator('#emergence-foundations-body').innerText();
+		expect(spoken.startsWith(await page.locator('#emergence-lede').innerText())).toBe(true);
+		expect(spoken.indexOf(first.slice(0, 40))).toBeLessThan(spoken.indexOf(last.slice(0, 40)));
+		expect(spoken).not.toContain('·');
+	});
 
 	for (const [name, viewport] of [
 		['phone', { width: 360, height: 780 }],
