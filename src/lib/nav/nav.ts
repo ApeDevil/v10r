@@ -75,6 +75,13 @@ export const navItems: NavItem[] = [
 		keywords: ['CED', 'FinOps'],
 	},
 	{
+		href: '/scalability',
+		label: m.nav_scalability,
+		icon: 'i-lucide-expand',
+		// One page with its own perspective tabs, like Cost Efficiency: no keywords, since every byte
+		// of this list loads on every page.
+	},
+	{
 		href: '/showcases',
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',
