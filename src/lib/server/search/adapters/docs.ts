@@ -2,16 +2,17 @@
  * Docs adapter — indexes the build-time markdown corpus.
  *
  * The static shard gets title + description records (no bodies, to stay small).
- * The server lane scans the FULL body in-memory (the 132 docs are already eager-
- * globbed into the server bundle), so full-text doc search costs no DB round-trip
- * and is always fresh on deploy.
+ * The server lane scans the FULL body in-memory (the docs are already eager-globbed
+ * into the server bundle), so full-text doc search costs no DB round-trip and is
+ * always fresh on deploy. Lowercased match text is derived once per instance; only
+ * documents containing every query token reach the scorer.
  *
  * Docs are English-only; for de/ru they surface as `localeFallback`
  * records. The corpus is built once (EN) and stamped with the request locale.
  */
 
 import type { Locale } from '#lib/i18n/index.ts';
-import { extractSnippet, scoreRecords, toResult } from '#lib/search/match.ts';
+import { extractSnippet, scoreRecords, tokenize, toResult } from '#lib/search/match.ts';
 import { searchRecordId } from '#lib/search/resource-key.ts';
 import type { SearchRecord, SearchResult } from '#lib/search/types.ts';
 import { getManifest, getRawMarkdown } from '#lib/server/docs/manifest.ts';
@@ -44,19 +45,37 @@ function markdownToText(raw: string): string {
 	return text;
 }
 
-let corpusCache: SearchRecord[] | null = null;
+interface DocCorpus {
+	records: SearchRecord[];
+	matchTexts: string[];
+}
+
+let corpusCache: DocCorpus | null = null;
+
+function matchText(record: SearchRecord): string {
+	return [
+		record.title.toLowerCase(),
+		...(record.keywords ?? []).map((keyword) => keyword.toLowerCase()),
+		record.breadcrumb.join(' ').toLowerCase(),
+		record.body ? record.body.toLowerCase() : '',
+	].join('\n');
+}
+
+export function toDocCorpus(records: SearchRecord[]): DocCorpus {
+	return { records, matchTexts: records.map(matchText) };
+}
 
 /** EN corpus with full bodies, built once per server instance. */
-function buildCorpus(): SearchRecord[] {
+export function docCorpus(): DocCorpus {
 	if (corpusCache) return corpusCache;
 	const manifest = getManifest();
-	const out: SearchRecord[] = [];
+	const records: SearchRecord[] = [];
 
 	for (const section of ['foundation', 'blueprint', 'stack', 'pattern-library'] as const) {
 		for (const entry of manifest[section]) {
 			const raw = getRawMarkdown(entry.sourcePath) ?? '';
 			const sub = entry.layer ?? entry.group;
-			out.push({
+			records.push({
 				id: searchRecordId('doc', 'en', `/docs/${entry.section}/${entry.slug}`),
 				surface: 'doc',
 				locale: 'en',
@@ -73,20 +92,25 @@ function buildCorpus(): SearchRecord[] {
 		}
 	}
 
-	corpusCache = out;
-	return out;
+	corpusCache = toDocCorpus(records);
+	return corpusCache;
+}
+
+export function recordsContainingEveryToken(corpus: DocCorpus, query: string): SearchRecord[] {
+	const tokens = tokenize(query);
+	return corpus.records.filter((_, index) => tokens.every((token) => corpus.matchTexts[index].includes(token)));
 }
 
 /** Static-shard records: title + description, NO body. */
 export function docTitleRecords(locale: Locale): SearchRecord[] {
 	const fallback = locale !== 'en';
-	return buildCorpus().map((r) => ({ ...r, locale, localeFallback: fallback, body: undefined }));
+	return docCorpus().records.map((r) => ({ ...r, locale, localeFallback: fallback, body: undefined }));
 }
 
 /** Server lane: full-body lexical search with snippets. */
 export function searchDocs(query: string, locale: Locale, limit = 10): SearchResult[] {
 	const fallback = locale !== 'en';
-	return scoreRecords(buildCorpus(), query)
+	return scoreRecords(recordsContainingEveryToken(docCorpus(), query), query)
 		.slice(0, limit)
 		.map(({ record, score }) => {
 			const { snippet, highlight } = extractSnippet(record.body ?? '', query);
