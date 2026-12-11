@@ -14,7 +14,7 @@ describe('readSelfExpressiveDoctrine', () => {
 			'Self-expressive code',
 			'System-reflective architecture',
 			'Self-expressive data model',
-			'Comments explain why',
+			'Comment-free by default',
 			'One source of truth',
 		]);
 		expect(doctrine.gates.length).toBeGreaterThanOrEqual(5);
