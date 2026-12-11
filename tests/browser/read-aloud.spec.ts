@@ -1006,6 +1006,9 @@ test.describe('Composed pages: /assurance', () => {
 		const langs = new Set(spoken.map((u) => u.lang));
 		expect(langs.has('en')).toBe(true);
 		expect(langs.has('ru')).toBe(true);
+	});
+});
+
 test.describe('Composed pages: the Architecture Studio overview', () => {
 	const STUDIO = '/studio/architecture';
 	const DRAWN = ['principles-title', 'cost-title', 'fit-title', 'labs-title'];
