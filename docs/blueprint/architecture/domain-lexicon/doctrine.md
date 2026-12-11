@@ -69,6 +69,10 @@ The resolver (*provisional* `resolveTerms`, LE-2) returns exactly one outcome pe
 
 Unknown and refused are answers, not errors, and are never turned into a guess.
 
+As built (LE-2): `resolveTerms` in `pattern-library/lexicon-resolver.ts` returns the first four per
+span and a request `status` of `resolved`, `ambiguous`, `insufficient`, `unmatched` (no label matches,
+the `unknown` above) or `refused`, in the planner's vocabulary; see [resolver.md](./resolver.md).
+
 ## 6. Evidence
 
 Every outcome carries its evidence: the span as written, its normalized form, the matched label and its
