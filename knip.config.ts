@@ -17,10 +17,10 @@ const config: KnipConfig = {
 	// Entry points Knip can't trace.
 	// mcp/ = standalone Pattern MCP server, spawned by MCP clients outside the app graph.
 	// pattern-library/ = the registry + its schema, read by that server under bare Bun.
-	// The three scripts/ entries are documented manual diagnostics with no package.json script
-	// (docs/stack/data/postgres.md, scripts/perf/README.md; the tap is pasted into a browser
-	// console). Scripts wired to a package.json script are already treated as entries, so do
-	// NOT broaden this to scripts/**/* — that would hide genuinely orphaned one-off scripts.
+	// The scripts/, static/ and tests/ entries are documented manual diagnostics, spawned
+	// entrypoints and generated browser scripts that no package.json script names; each one's
+	// evidence is in docs/blueprint/code-garden/knip-triage.md. List them one by one: never
+	// scripts/**/*, which would hide genuinely orphaned one-off scripts.
 	entry: [
 		// SvelteKit 3's framework entry points. Knip's SvelteKit plugin (6.3) reads them only from
 		// `svelte.config.js`, which SvelteKit 3 removed; it also predates `src/params.ts` and
@@ -36,9 +36,28 @@ const config: KnipConfig = {
 		// MCP Apps View entries: compiled by scripts/mcp/build-app-views.ts, never imported.
 		'src/lib/server/mcp/apps/view/*.ts',
 		'pattern-library/*.ts',
+		'scripts/asset-production/modeling-bench.ts',
+		'scripts/asset-production/modeling-tokens.ts',
+		'scripts/asset-production/worker.ts',
+		'scripts/cost/workload-cost.ts',
+		'scripts/db/changes/poe-stage-8/a2a-audience.preflight.ts',
+		'scripts/db/neo4j-reconcile.ts',
+		'scripts/db/neo4j-release-check.ts',
+		'scripts/db/operator/neon-fence-rehearsal.ts',
 		'scripts/db/verify-tx-rollback.ts',
+		'scripts/frontend/control-inventory.ts',
+		'scripts/mcp/claude-code-compat/annotated-server.ts',
+		'scripts/patterns/agent-eval.ts',
+		'scripts/patterns/composition-replay.ts',
+		'scripts/perf/browser-compute.ts',
+		'scripts/perf/crawl-cost.ts',
 		'scripts/perf/db-explain.ts',
+		'scripts/perf/readiness-probe.ts',
+		'scripts/perf/spatial-render-probe.ts',
 		'scripts/perf/vely-turn-tap.js',
+		'static/showcases/3d/product-browser/experience.js',
+		'static/showcases/3d/product-browser/package-browser.js',
+		'tests/browser/mcp-apps-host/host.ts',
 	],
 
 	// SvelteKit's virtual `$app/*` modules exist only inside Vite; `./$types` is generated into
@@ -57,6 +76,12 @@ const config: KnipConfig = {
 	// Dependencies that Knip can't trace through barrel re-exports or Vite plugins
 	ignoreDependencies: [
 		'uno.css', // virtual import from UnoCSS Vite plugin
+		// Loaded by path from project.inlang/settings.json `modules`
+		'@inlang/plugin-message-format',
+		'@inlang/plugin-m-function-matcher',
+		// Virtual modules of scripts/mcp/build-app-views.ts (embedded-files.d.ts)
+		'embed-text',
+		'embed-base64',
 		// Sub-packages of installed unified/remark/rehype ecosystem
 		'vfile',
 		'mdast',
