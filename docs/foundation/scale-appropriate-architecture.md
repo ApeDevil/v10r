@@ -101,6 +101,7 @@ Browser-safe and framework-free, in `src/lib/scalability/`:
 | `demand-mix.ts` | Workload classes, the demand mix, architecture variant levers and their strategies, bounds, `demandProblems`, illustrative examples |
 | `scale-evaluation.ts` | `evaluateScale(architecture, mix, prices, variant)`: the six perspectives, limits stated |
 | `scale-comparison.ts` | All six profiles under one mix, variants of one profile, `breakEven` at the reader's hourly prices |
+| `architecture-fit.ts` | `architectureFits(mix, prices)`: every profile under one mix, read down to a choice (classes served, share served, bottleneck, list-price month, standing parts, transition criteria both ways, limits nobody states); what the Studio and the MCP tool show |
 | `bottleneck-laboratory.ts` | One laboratory setting (profile, illustrative mix grown by a factor, levers) read as one evaluation, beside the mitigations in the doctrine's order and the same mix on every profile; what the [/scalability](/scalability) page runs in the browser and in the build |
 
 It reads, and never copies: reference architectures with their per-class work
@@ -164,9 +165,56 @@ $0.05 a host-hour and $0.10 a CU-hour, the independently scaled platform costs t
 near 62 × 10,000 reading sessions a month, because v10r pays for 151 CDN requests per session;
 requests per session, not hosts, decide where that crossing lies.
 
+## Where to use it
+
+One model, three surfaces, the same answer for the same mix:
+
+| Surface | For | What it adds |
+|---|---|---|
+| [/scalability](/scalability) | a person learning or testing a design | the spectrum, the bottleneck laboratory with free levers and growth, six perspectives on one setting |
+| [Studio → Fit at scale](/studio/architecture#fit-at-scale) | a person choosing between profiles beside the decision records and Cost at scale | the three illustrative mixes across the six profiles, drawn in the build |
+| Pattern MCP `explore_architecture` with `demand` | an agent choosing or reviewing an architecture | the same fit for any mix the agent states, next to the decision records of its workload profile |
+
+The record `scale-appropriate-architecture` (`get_pattern`, `search_patterns` "scalability",
+the `v10r-foundations` agent skill) carries the rules, invariants and evidence.
+
+### One case, a person and an agent (modelled, CED list of 2026-12-05)
+
+From a quiet site to a launch, the question is the same: name the demand, read what binds first,
+remove work before adding parts.
+
+| Mix | Minimal static | Current Velociraptor | Independently scaled |
+|---|---|---|---|
+| Quiet site | writes and agent calls unsupported; CDN requests bind at ≈ 36× | everything served; Neon compute already binding (0×: the background floor) | agent calls unsupported; CDN requests at ≈ 29×; 5 standing parts |
+| Growing audience | CDN request allowance reached (1×, billed beyond) | ≈ 99 % served; Neon compute binding; the simplifying criterion is above its range, so no way back to files | CDN requests binding (≈ 0.63×, billed); list month ≈ $11 as a floor with host and database hours unpriced |
+| Launch spike | CDN requests at ≈ 0.37× (billed) | list month ≈ $147 as a floor | CDN requests at ≈ 0.22× |
+
+A person reads it in the Studio, then moves the background-queries lever in the laboratory: at a
+fifth of the background writes v10r stops binding on Neon (the table in "What the model shows").
+An agent asks the same with
+`explore_architecture {"demand": {"example": "growing-audience", "agent_call": 200000}}` and gets
+the same rows for its own mix, each number with its band and evidence kind, and the limits it
+cannot state. Neither gets a user count, and neither gets a recommendation to add a platform:
+the cheapest move is removing work.
+
 ## Adopting it elsewhere
 
 Bring your own reference architectures (or adapt the six), your own allowances with their
 consequences, and your own price list into the same shapes; keep the evidence kinds and the
 rule that unknown stays unknown. The rules and invariants above are general; the numbers are
 Velociraptor's.
+
+In order:
+
+1. List the workload classes your system serves and the work one unit of each does per tier
+   (files, function runs, host CPU, database queries, cache commands). Measure what you can;
+   mark the rest `modelled`.
+2. Write each provider allowance with its amount, unit, date read and consequence when spent.
+   A limit no source states stays `null`.
+3. Describe your current architecture and its simpler and larger neighbours as reference
+   architectures with standing capacity, and the transitions between them with their criteria.
+4. Evaluate your demand mix against all of them before changing anything; act on the first
+   binding limit with the cheapest reversible move, and re-read the simplifying criteria
+   whenever demand falls.
+5. Keep the gates: input bounds refused by name, results never stronger than `modelled`, no
+   user counts, one price engine.

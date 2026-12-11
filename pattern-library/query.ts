@@ -204,7 +204,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
 					description:
-						'Repo-relative path from a pattern card, e.g. "src/lib/server/ai/tools/index.ts"; a "#heading" suffix reads that section. Absolute, ".." and secret paths are rejected.',
+						'Repo-relative path from a pattern card; a "#heading" suffix reads that section. Absolute, ".." and secret paths are rejected.',
 				},
 				section: {
 					type: 'string',

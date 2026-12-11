@@ -40,6 +40,7 @@ A read-only local stdio MCP server that exposes v10r's curated pattern registry 
 
 - [Hosted MCP](/docs/pattern-library/hosted-mcp)
 - [Architecture Engineering](/docs/pattern-library/architecture-engineering)
+- [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 
 
 ---

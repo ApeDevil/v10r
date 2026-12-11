@@ -2133,6 +2133,15 @@
 			"why": "Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound. SAA-03 (#86, 2026-12-10): the discipline authored from the evidence of #84 and the models of #85."
 		},
 		{
+			"from": "scale-appropriate-architecture",
+			"to": "pattern-mcp",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Agents read the same architecture fit through explore_architecture with demand, from the same model as the Studio and /scalability. SAA-05 (#88, 2026-12-11): the discipline made discoverable through the existing MCP tool."
+		},
+		{
 			"from": "cost-efficient-design",
 			"to": "data-movement-efficiency",
 			"before": "none",

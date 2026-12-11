@@ -15989,7 +15989,8 @@
 				"demand mix by workload class",
 				"binding constraint by kind",
 				"served, refused, degraded and unsupported demand",
-				"transition criteria read both ways"
+				"transition criteria read both ways",
+				"architecture fit across reference architectures"
 			],
 			"keywords": [
 				"scalability",
@@ -16043,6 +16044,10 @@
 				{
 					"id": "bounded-work-coalescing",
 					"why": "Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound."
+				},
+				{
+					"id": "pattern-mcp",
+					"why": "Agents read the same architecture fit through explore_architecture with demand, from the same model as the Studio and /scalability."
 				}
 			],
 			"docs": [
@@ -16056,12 +16061,32 @@
 			],
 			"code": [
 				{
+					"path": "src/lib/scalability/demand-mix.ts",
+					"note": "Workload classes, the demand mix, variant levers and bounds; illustrative mixes"
+				},
+				{
 					"path": "src/lib/scalability/scale-evaluation.ts",
 					"note": "evaluateScale: one reference architecture under one demand mix, in six perspectives"
 				},
 				{
 					"path": "src/lib/scalability/scale-comparison.ts",
 					"note": "The same mix across profiles and variants; break-even at the reader's hourly prices"
+				},
+				{
+					"path": "src/lib/scalability/architecture-fit.ts",
+					"note": "architectureFits: every reference architecture under one mix, read down to a choice"
+				},
+				{
+					"path": "src/lib/scalability/bottleneck-laboratory.ts",
+					"note": "The /scalability laboratory: a setting read into one evaluation, mitigations and alternatives"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts",
+					"note": "Studio's Fit at scale, drawn in the build from architectureFits"
+				},
+				{
+					"path": "pattern-library/architecture-queries.ts",
+					"note": "explore_architecture with demand: the architecture fit for agents, both MCP transports"
 				}
 			],
 			"invariants": [
@@ -16159,6 +16184,154 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "architecture-fit",
+					"kind": "unit-test",
+					"path": "src/lib/scalability/architecture-fit.test.ts",
+					"tests": ["architecture fit"],
+					"covers": [
+						{
+							"invariant": "one-model-one-price-engine",
+							"partial": "the fit equals the scale comparison's bottleneck, month total and unsupported classes for every profile under every illustrative mix; nothing is computed apart"
+						},
+						{
+							"invariant": "served-not-offered",
+							"partial": "refused and unsupported demand count as not served in the served share, on the quiet-site mix"
+						},
+						{
+							"invariant": "reversible-transitions",
+							"partial": "the current profile is placed against an expanding and a simplifying transition under one mix"
+						},
+						{
+							"invariant": "bounded-local-evaluation",
+							"partial": "an out-of-range peak is refused by name, not clamped"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every reference architecture is read under one demand mix in spectrum order, with served share, bottleneck, list-price month, transitions in both directions and limits no source states."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "bottleneck-laboratory",
+					"kind": "unit-test",
+					"path": "src/lib/scalability/bottleneck-laboratory.test.ts",
+					"tests": ["the bottleneck laboratory"],
+					"covers": [
+						{
+							"invariant": "served-not-offered",
+							"partial": "overload refuses or degrades demand on the laboratory's profiles"
+						},
+						{
+							"invariant": "bounded-local-evaluation",
+							"partial": "an out-of-range setting is refused by name"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The laboratory starts on current Velociraptor, names what binds first, tries each mitigation and compares the same mix on all six profiles."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "scalability-page",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/scalability/page.test.ts",
+					"tests": ["the /scalability page"],
+					"covers": [
+						{
+							"invariant": "evidence-on-every-number",
+							"partial": "the rendered page shows modelled, documented and observed kinds beside its numbers in English; other languages are checked only for unresolved words"
+						},
+						{
+							"invariant": "no-user-count",
+							"partial": "no maximum user count in the rendered English page"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The page draws the spectrum, the laboratory's first picture and six perspectives in the build in three languages, with current Velociraptor as the one measured reference."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "studio-fit-at-scale",
+					"kind": "unit-test",
+					"path": "src/routes/[[locale=locale]]/(public)/studio/architecture/page.test.ts",
+					"tests": ["Fit at scale on the Studio overview"],
+					"covers": [
+						{
+							"invariant": "no-user-count",
+							"partial": "no maximum user count in the English section"
+						},
+						{
+							"invariant": "binding-constraint-named",
+							"partial": "the English section names Neon Free compute with its evidence kind under the illustrative mixes"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The Studio overview draws every illustrative mix across the six reference architectures in the build, in three languages, and links the laboratory."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "architecture-mcp-fit",
+					"kind": "unit-test",
+					"path": "pattern-library/architecture-queries.test.ts",
+					"tests": ["explore_architecture with demand"],
+					"covers": [
+						{
+							"invariant": "one-model-one-price-engine",
+							"partial": "the tool's text names every profile and bottleneck architectureFits returns for one mix"
+						},
+						{
+							"invariant": "bounded-local-evaluation",
+							"partial": "out-of-range and unknown demand fields are refused by wire name without echoing caller text"
+						},
+						{
+							"invariant": "reversible-transitions",
+							"partial": "the answer for one mix lists an expanding and a simplifying move"
+						},
+						{
+							"invariant": "no-user-count",
+							"partial": "the answer says headroom is never a user count and contains none"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "explore_architecture with demand serves the architecture fit to agents on both MCP transports, deterministically; counts override an example."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "showcase-scalability",
+					"kind": "showcase",
+					"path": "/scalability",
+					"covers": [],
+					"environments": ["browser"],
+					"appRoute": true
+				},
+				{
+					"id": "showcase-studio-fit-at-scale",
+					"kind": "showcase",
+					"path": "/studio/architecture",
+					"covers": [],
+					"environments": ["browser"],
+					"appRoute": true,
+					"note": "Fit at scale section of the Studio overview"
 				}
 			],
 			"emulation_notes": [

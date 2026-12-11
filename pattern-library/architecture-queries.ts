@@ -29,6 +29,16 @@ import {
 } from '../src/lib/ced/decision-cost.ts';
 import { DEFAULT_SCENARIO } from '../src/lib/ced/delivery-scenario.ts';
 import prices from '../src/lib/ced/prices.json' with { type: 'json' };
+import type { PriceList } from '../src/lib/ced/workload-cost.ts';
+import { type ArchitectureFit, architectureFits } from '../src/lib/scalability/architecture-fit.ts';
+import {
+	DEMAND_MIX_EXAMPLES,
+	type DemandMix,
+	WORKLOAD_CLASS_UNITS,
+	WORKLOAD_CLASSES,
+	type WorkloadClass,
+} from '../src/lib/scalability/demand-mix.ts';
+import { EVALUATION_LIMITS, type Quantity } from '../src/lib/scalability/scale-evaluation.ts';
 import {
 	ARCHITECTURE_MODEL_FORMAT,
 	type ArchitectureFinding,
@@ -67,8 +77,7 @@ const EXAMPLE_IDS = WORKLOAD_EXAMPLES.map((example) => example.id);
 const PROFILE_SCHEMA = {
 	type: 'object',
 	additionalProperties: false,
-	description:
-		'Workload factors. Omit a factor (or pass "unknown") when it is not known — it is reported, never guessed.',
+	description: 'Workload factors; omit one (or pass "unknown") when not known: it is reported, never guessed.',
 	properties: Object.fromEntries(
 		WORKLOAD_FACTOR_IDS.map((factor) => [
 			factor,
@@ -80,11 +89,32 @@ const PROFILE_SCHEMA = {
 	),
 };
 
+const DEMAND_EXAMPLE_IDS = DEMAND_MIX_EXAMPLES.map((example) => example.id);
+
+/** Wire names of the workload classes, in `WORKLOAD_CLASSES` order. */
+const DEMAND_FIELDS: Record<WorkloadClass, string> = {
+	reading: 'reading',
+	write: 'write',
+	'agent-call': 'agent_call',
+	'crawler-fetch': 'crawler_fetch',
+};
+
+const DEMAND_SCHEMA = {
+	type: 'object',
+	additionalProperties: false,
+	description: 'Units a month per class, peak ÷ average: fit to six reference architectures.',
+	properties: {
+		example: { type: 'string', enum: DEMAND_EXAMPLE_IDS },
+		...Object.fromEntries(WORKLOAD_CLASSES.map((workloadClass) => [DEMAND_FIELDS[workloadClass], { type: 'number' }])),
+		peak: { type: 'number' },
+	},
+};
+
 export const ARCHITECTURE_TOOLS: ToolDef[] = [
 	{
 		name: 'explore_architecture',
 		description:
-			'Recommend an architecture for a workload as deterministic decision records (compute placement, runtime, interaction, data store, locality, deployment, acceleration): each with its choice, the rule that chose it, rejected alternatives and why, missing information and patterns to emulate. Unknown factors stay unknown.',
+			'Recommend an architecture for a workload as deterministic decision records (placement, runtime, interaction, data, deployment, acceleration): choice, rule, rejected alternatives, missing information, patterns.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -93,32 +123,31 @@ export const ARCHITECTURE_TOOLS: ToolDef[] = [
 				example: {
 					type: 'string',
 					enum: EXAMPLE_IDS,
-					description: 'A preset workload; profile factors override it.',
+					description: 'Preset; profile overrides it.',
 				},
 				include_model: {
 					type: 'boolean',
-					default: false,
-					description: 'Also return a starting model for check_architecture.',
+					description: 'Add a model for check_architecture.',
 				},
 				include_cost: {
 					type: 'boolean',
-					default: false,
-					description: "Also compare the alternatives' cost at scale (Cost-Efficient Design).",
+					description: "Add the alternatives' cost at scale.",
 				},
+				demand: DEMAND_SCHEMA,
 			},
 		},
 	},
 	{
 		name: 'check_architecture',
 		description:
-			'Statically check an architecture model with deterministic rules (exposed secrets, unauthenticated boundaries, main-thread CPU, long work in requests, protocol mismatch, missing failure handling, shared ownership, unjustified services). Each finding: severity, constraint, fix, patterns; security apart.',
+			'Check an architecture model with deterministic rules (exposed secrets, unauthenticated boundaries, main-thread CPU, long requests, protocols, failure handling, shared ownership, needless services): severity, constraint, fix, patterns.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
 			properties: {
 				model: {
 					type: 'object',
-					description: `An architecture model (format ${ARCHITECTURE_MODEL_FORMAT}), or an exported file { model, layout }. explore_architecture with include_model returns a valid one to start from.`,
+					description: `An architecture model (format ${ARCHITECTURE_MODEL_FORMAT}) or an exported file { model, layout }; explore_architecture include_model returns one.`,
 				},
 			},
 			required: ['model'],
@@ -132,6 +161,11 @@ const EXPLORE_RECOVERY: NextAction = {
 	tool: 'explore_architecture',
 	args: { example: 'lightweight-rest-api', include_model: true },
 	why: 'returns a valid profile result and a starting model to adapt.',
+};
+
+const DEMAND_RECOVERY: NextAction = {
+	tool: 'explore_architecture',
+	why: 'call again with demand {"example": "growing-audience"}, or counts and a peak within the ranges named above.',
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -301,6 +335,117 @@ function renderCostAtScale(outcomes: readonly DecisionOutcome[]): string {
 	].join('\n\n');
 }
 
+/** Read the demand without echoing caller text: an example, then counts and the peak over it. */
+function readDemand(input: unknown): { ok: true; mix: DemandMix } | { ok: false; issues: string[] } {
+	if (!isRecord(input)) return { ok: false, issues: ['demand must be an object'] };
+	const fields = [...Object.values(DEMAND_FIELDS), 'peak', 'example'];
+	const issues: string[] = [];
+	const unknownKeys = Object.keys(input).filter((key) => !fields.includes(key)).length;
+	if (unknownKeys > 0) issues.push(`${unknownKeys} key(s) are not demand fields (fields: ${fields.join(', ')})`);
+	let base: DemandMix = {
+		monthly: Object.fromEntries(WORKLOAD_CLASSES.map((workloadClass) => [workloadClass, 0])) as DemandMix['monthly'],
+		peakToAverage: 1,
+	};
+	if (input.example !== undefined) {
+		const example = DEMAND_MIX_EXAMPLES.find((entry) => entry.id === input.example);
+		if (example) base = example.mix;
+		else issues.push(`example must be one of: ${DEMAND_EXAMPLE_IDS.join(', ')}`);
+	}
+	const number = (field: string, fallback: number): number => {
+		const value = input[field];
+		if (value === undefined) return fallback;
+		if (typeof value === 'number') return value;
+		issues.push(`${field} must be a number`);
+		return fallback;
+	};
+	const mix: DemandMix = {
+		monthly: Object.fromEntries(
+			WORKLOAD_CLASSES.map((workloadClass) => [
+				workloadClass,
+				number(DEMAND_FIELDS[workloadClass], base.monthly[workloadClass]),
+			]),
+		) as DemandMix['monthly'],
+		peakToAverage: number('peak', base.peakToAverage),
+	};
+	return issues.length > 0 ? { ok: false, issues } : { ok: true, mix };
+}
+
+/** Demand problems name the model's fields; the caller wrote the wire names. */
+function wireField(field: string): string {
+	if (field === 'peakToAverage') return 'peak';
+	const workloadClass = field.replace(/^monthly\./, '') as WorkloadClass;
+	return DEMAND_FIELDS[workloadClass] ?? field;
+}
+
+function figure(value: number): string {
+	if (!Number.isFinite(value)) return '∞';
+	return value === 0 ? '0' : new Intl.NumberFormat('en-US', { maximumSignificantDigits: 3 }).format(value);
+}
+
+function band(quantity: Quantity, write: (value: number) => string = figure): string {
+	const [low, value, high] = [quantity.low, quantity.value, quantity.high].map(write);
+	return low === high ? value : `${value} (${low}–${high})`;
+}
+
+const percent = (value: number) => `${figure(value * 100)} %`;
+
+function renderFit(fit: ArchitectureFit): string {
+	const bottleneck = fit.bottleneck;
+	const binds = bottleneck
+		? `${bottleneck.label}: ×${band(bottleneck.headroomFactor)}${bottleneck.binding ? ', binding now' : ''}${bottleneck.consequence ? `, ${bottleneck.consequence} when reached` : ''}${bottleneck.candidates.length > 1 ? `; bands overlap with ${bottleneck.candidates.slice(1).join(', ')}` : ''}`
+		: 'nothing the mix meets has a known limit';
+	const counted = fit.month.counted
+		.filter((line) => line.amount > 0)
+		.map((line) => `${figure(line.amount)} ${line.unit}`)
+		.join(', ');
+	const criteria = fit.criteria.map((criterion) => {
+		const now = criterion.value ? `${band(criterion.value)} ${criterion.value.unit}` : 'not computed';
+		const range = criterion.range
+			? `${figure(criterion.range.low)}–${figure(criterion.range.high)} ${criterion.range.unit}`
+			: 'no range';
+		return `  - ${criterion.direction === 'expands' ? 'Expand' : 'Simplify'} to \`${criterion.to}\` (${criterion.constraint}): now ${now}, **${criterion.position}** ${range} [${criterion.criterionKind}]. ${criterion.signal}`;
+	});
+	return [
+		`### \`${fit.architecture}\` ${fit.title}${fit.current ? ': the measured reference' : ': illustrative'}`,
+		`- Serves: ${fit.unsupported.length > 0 ? `not ${fit.unsupported.join(', ')} (unsupported)` : 'every offered class'}; ${band(fit.servedShare, percent)} of offered units served [${fit.servedShare.kind}]`,
+		`- Binds first: ${binds} [${bottleneck?.headroomFactor.kind ?? fit.kind}]`,
+		`- Month at list price: ${money(fit.month.total)}${fit.month.coverage === 'partial' ? ` (a floor; counted, not priced: ${counted})` : ''}; ${fit.standingUnits} standing units`,
+		criteria.length > 0
+			? `- Transition criteria:\n${criteria.join('\n')}`
+			: '- Transition criteria: none this mix can be placed against',
+		fit.unknownLimits.length > 0 ? `- No stated limit (unknown, not unlimited): ${fit.unknownLimits.join('; ')}` : '',
+	]
+		.filter((line) => line.length > 0)
+		.join('\n');
+}
+
+/** The fit of the six reference architectures to one demand mix, from the shared scale model. */
+function renderArchitectureFit(mix: DemandMix): QueryOutcome | string {
+	const result = architectureFits(mix, prices as PriceList);
+	if (!result.ok) {
+		return {
+			ok: false,
+			text: `Invalid demand:\n${bulletList(result.problems.map((problem) => problem.message.replace(problem.field, wireField(problem.field))))}`,
+			diag: 'invalid_args',
+			next: [DEMAND_RECOVERY],
+		};
+	}
+	const offered = WORKLOAD_CLASSES.map(
+		(workloadClass) => `${figure(mix.monthly[workloadClass])} ${WORKLOAD_CLASS_UNITS[workloadClass]}`,
+	);
+	return [
+		'## Architecture fit at scale (Scale-Appropriate Architecture)',
+		`Demand mix a month: ${offered.join('; ')}. Busiest hour: ${figure(mix.peakToAverage)} × the average. A what-if: every result is modelled at best, with its band.`,
+		...result.fits.map(renderFit),
+		`### What it cannot say\n${bulletList([
+			...EVALUATION_LIMITS,
+			'Headroom is a multiple of this mix before the resource binds, never a user count.',
+			`Prices: ${prices.provider} ${prices.plan}, ${prices.region}, checked ${prices.checked}, before any allowance or credit.`,
+			'Apply: name the demand, find what binds first, remove work before adding parts, and simplify on the same signals (get_pattern scale-appropriate-architecture; levers in the /scalability laboratory).',
+		])}`,
+	].join('\n\n');
+}
+
 export function exploreArchitecture(_registry: Registry, args: Record<string, unknown>): QueryOutcome {
 	let base: WorkloadProfile | undefined;
 	if (args.example !== undefined) {
@@ -327,6 +472,21 @@ export function exploreArchitecture(_registry: Registry, args: Record<string, un
 			next: [EXPLORE_RECOVERY],
 		};
 	}
+	let fit: string | null = null;
+	if (args.demand !== undefined) {
+		const demand = readDemand(args.demand);
+		if (!demand.ok) {
+			return {
+				ok: false,
+				text: `Invalid demand:\n${bulletList(demand.issues)}`,
+				diag: 'invalid_args',
+				next: [DEMAND_RECOVERY],
+			};
+		}
+		const rendered = renderArchitectureFit(demand.mix);
+		if (typeof rendered !== 'string') return rendered;
+		fit = rendered;
+	}
 	const recommendation = exploreWorkload(DECISION_CATALOG, read.profile);
 	const known = WORKLOAD_FACTOR_IDS.length - recommendation.unknown_factors.length;
 	const sections = [
@@ -339,13 +499,12 @@ export function exploreArchitecture(_registry: Registry, args: Record<string, un
 		sections.push(`## Starting model\n\n\`\`\`json\n${stringifyArchitectureFile({ model })}\n\`\`\``);
 	}
 	if (args.include_cost === true) sections.push(renderCostAtScale(recommendation.outcomes));
+	if (fit) sections.push(fit);
 	sections.push(
 		`---\n${bulletList([
 			'Deterministic: the same profile and engine revision always give this result. No scoring formula, no inference.',
 			'Preliminary: a recommendation names its rule and evidence kind; an estimate is not a measurement.',
-			args.include_cost === true
-				? 'Next: check_architecture on a model, get_pattern for the patterns named above.'
-				: 'Next: check_architecture on a model, get_pattern for the patterns named above, include_cost to compare the alternatives at scale.',
+			`Next: check_architecture on a model, get_pattern for the patterns named above${args.include_cost === true ? '' : ', include_cost to compare the alternatives at scale'}${fit ? '' : ', demand to fit the six reference architectures to a demand mix'}.`,
 		])}`,
 	);
 	return ok(sections.join('\n\n'));

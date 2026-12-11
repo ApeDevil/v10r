@@ -42,7 +42,7 @@ The records, their schema, and the drift guard (`bun run patterns:validate`) liv
 3. `get_file_excerpt` — bounded line-numbered read of referenced repo files (max 250 lines; secrets denied); `section` (or a `#heading` on the path) reads one heading or declaration
 4. `trace_capability` — concept → docs → code → tests → showcase trail
 5. `recommend_emulation_plan` — deterministic, dependency-ordered plan assembly (no inference); `target_infra` marks steps the target cannot support, `detail: "outline"` drops the per-step depth
-6. `explore_architecture` — the Studio's Architecture Engineering engine: a workload profile and/or an example workload in, per decision record the chosen approach, the rule that chose it and why each alternative lost; `include_cost` adds the same decisions' cost at scale from the Cost-Efficient Design engine (`src/lib/ced/`)
+6. `explore_architecture` — the Studio's Architecture Engineering engine: a workload profile and/or an example workload in, per decision record the chosen approach, the rule that chose it and why each alternative lost; `include_cost` adds the same decisions' cost at scale from the Cost-Efficient Design engine (`src/lib/ced/`); `demand` (a monthly demand mix) adds the fit of the six reference architectures from the Scale-Appropriate Architecture model (`src/lib/scalability/`)
 7. `check_architecture` — a Studio architecture model in, the fail-closed parser's static findings out (security apart from design)
 8. `validate_snippet` — checks a Svelte/TS snippet against v10r conventions (runes, component-first, tokens, Valibot); returns line-numbered findings with fixes — call it in a loop until clean
 

@@ -130,6 +130,18 @@ built into the page's file (`cost-at-scale.ts`), so a visitor downloads markup, 
 The numbers are illustrative inputs, not measurements; measured evidence stays with the decision
 records and the labs.
 
+The overview's **Fit at scale** section is the workload side: the six
+[reference architectures](./reference-architectures.md) under each illustrative demand mix, read by
+the Scale-Appropriate Architecture model (`architectureFits`, `src/lib/scalability/architecture-fit.ts`)
+down to what a choice needs: the classes a profile cannot serve, the share of the offered demand it
+serves, what binds first with its headroom factor, band and evidence kind, the month at list price
+(a floor where hosts or database hours are counted but not priced), its standing parts, and where
+the mix sits against each transition that leaves it, expanding and simplifying alike. It is drawn
+in the build (`fit-at-scale.ts`, rendered with `svelte/server`), so the page ships no model. Free
+input and the levers live in the [/scalability](/scalability) bottleneck laboratory; agents get
+the same projection from `explore_architecture` with `demand`. Doctrine:
+[Scale-Appropriate Architecture](../../foundation/scale-appropriate-architecture.md).
+
 Drafts are local-first (`localStorage`, labelled as such); the file format is the contract, so
 a server store can come later without changing the model.
 

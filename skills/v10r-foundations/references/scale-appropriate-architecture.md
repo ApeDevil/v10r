@@ -4,13 +4,13 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 3/7 invariants verified, 4 partial · **Risk:** low — a review discipline and a pure model; the patterns it references carry the code
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · 3/7 invariants verified, 4 partial · **Risk:** low — a review discipline and a pure model; the patterns it references carry the code
 
 An architecture is appropriate when it serves the demand it actually has, within its constraints, at the least standing complexity, and keeps a way back. Name the demand, find what binds first by kind (performance, safety, economic, capability), remove work before adding capacity, prefer the change cheapest to reverse, and simplify on the same signals that justify expansion. Every number carries its evidence kind; offered demand is never reported as served.
 
 **When to use:** Read before adding standing infrastructure (a host, an always-on database, a queue, a replica, a region), before moving between architecture profiles, and when a quota, a cost step or saturation appears; also when a part's demand has gone and it may be removed.
 
-**Capabilities:** demand mix by workload class · binding constraint by kind · served, refused, degraded and unsupported demand · transition criteria read both ways
+**Capabilities:** demand mix by workload class · binding constraint by kind · served, refused, degraded and unsupported demand · transition criteria read both ways · architecture fit across reference architectures
 
 [Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/scale-appropriate-architecture)
 
@@ -31,8 +31,13 @@ An architecture is appropriate when it serves the demand it actually has, within
 
 ## Code
 
+- `src/lib/scalability/demand-mix.ts` — Workload classes, the demand mix, variant levers and bounds; illustrative mixes ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/demand-mix.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/demand-mix.ts))
 - `src/lib/scalability/scale-evaluation.ts` — evaluateScale: one reference architecture under one demand mix, in six perspectives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-evaluation.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-evaluation.ts))
 - `src/lib/scalability/scale-comparison.ts` — The same mix across profiles and variants; break-even at the reader's hourly prices ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-comparison.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-comparison.ts))
+- `src/lib/scalability/architecture-fit.ts` — architectureFits: every reference architecture under one mix, read down to a choice ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/architecture-fit.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/architecture-fit.ts))
+- `src/lib/scalability/bottleneck-laboratory.ts` — The /scalability laboratory: a setting read into one evaluation, mitigations and alternatives ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/bottleneck-laboratory.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/bottleneck-laboratory.ts))
+- `src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts` — Studio's Fit at scale, drawn in the build from architectureFits ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/fit-at-scale.ts))
+- `pattern-library/architecture-queries.ts` — explore_architecture with demand: the architecture fit for agents, both MCP transports ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-queries.ts))
 
 ## Evidence
 
@@ -40,6 +45,16 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/scalability/scale-evaluation.test.ts` (5 selected test groups) — verifies (passed, current) · covers served-not-offered, binding-constraint-named, evidence-on-every-number (partly), no-user-count, reversible-transitions (partly), one-model-one-price-engine (partly), bounded-local-evaluation (partly) · claims: On the six reference architectures, offered demand is split into served, refused, degraded and unsupported; v10r's background floor is named as its first binding limit; bundling, batching, an edge cache, hosts and cores move the limits in the expected direction. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-evaluation.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-evaluation.test.ts))
 - unit-test `src/lib/scalability/scale-comparison.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-model-one-price-engine (partly) · claims: All six profiles evaluate under one mix; a break-even is found, refused or reported as never, and a profile that cannot do the work is not compared. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/scale-comparison.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/scale-comparison.test.ts))
+- unit-test `src/lib/scalability/architecture-fit.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-model-one-price-engine (partly), served-not-offered (partly), reversible-transitions (partly), bounded-local-evaluation (partly) · claims: Every reference architecture is read under one demand mix in spectrum order, with served share, bottleneck, list-price month, transitions in both directions and limits no source states. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/architecture-fit.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/architecture-fit.test.ts))
+- unit-test `src/lib/scalability/bottleneck-laboratory.test.ts` (1 selected test group) — partially verifies (passed, current) · covers served-not-offered (partly), bounded-local-evaluation (partly) · claims: The laboratory starts on current Velociraptor, names what binds first, tries each mitigation and compares the same mix on all six profiles. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/scalability/bottleneck-laboratory.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/scalability/bottleneck-laboratory.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/scalability/page.test.ts` (1 selected test group) — partially verifies (passed, current) · covers evidence-on-every-number (partly), no-user-count (partly) · claims: The page draws the spectrum, the laboratory's first picture and six perspectives in the build in three languages, with current Velociraptor as the one measured reference. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/scalability/page.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/scalability/page.test.ts))
+- unit-test `src/routes/[[locale=locale]]/(public)/studio/architecture/page.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · covers no-user-count (partly), binding-constraint-named (partly) · claims: The Studio overview draws every illustrative mix across the six reference architectures in the build, in three languages, and links the laboratory. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/page.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/studio/architecture/page.test.ts))
+- unit-test `pattern-library/architecture-queries.test.ts` (1 selected test group) — partially verifies (passed, current) · covers one-model-one-price-engine (partly), bounded-local-evaluation (partly), reversible-transitions (partly), no-user-count (partly) · claims: explore_architecture with demand serves the architecture fit to agents on both MCP transports, deterministically; counts override an example. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/pattern-library/architecture-queries.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/pattern-library/architecture-queries.test.ts))
+
+## Proof
+
+- `/scalability` (app route, no showcase)
+- `/studio/architecture` (app route, no showcase) — Fit at scale section of the Studio overview
 
 ## Invariants
 
@@ -72,6 +87,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — Bounding demand nobody controls before adding capacity for it; a spent limiter store degrades rather than refuses.
 - [Resilience policy](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resilience-policy.md) — What a saturated or failed dependency does to callers: deadlines, retries and shedding instead of unbounded queues.
 - [Bounded work coalescing](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/bounded-work-coalescing.md) — Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound.
+- [Pattern MCP](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/pattern-mcp.md) — Agents read the same architecture fit through explore_architecture with demand, from the same model as the Studio and /scalability.
 
 
 ---
