@@ -47,6 +47,12 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Software Assurance](/docs/pattern-library/software-assurance)
+- [Risk-Proportionate Assurance](/docs/pattern-library/risk-proportionate-assurance)
+- [Formal verification](/docs/pattern-library/formal-verification)
+
 
 ---
 

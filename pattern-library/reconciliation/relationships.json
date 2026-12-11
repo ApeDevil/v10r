@@ -2158,6 +2158,105 @@
 				"type": "references"
 			},
 			"why": "Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite. DME/DCE (#76, 2026-12-09): patterns authored from the measurements of #75."
+		},
+		{
+			"from": "software-assurance",
+			"to": "testing-infrastructure",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The lanes and gates that produce most verification evidence here; assurance says what each result is evidence of. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "software-assurance",
+			"to": "evidence-status-dimensions",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Keeps a claim's evidence status apart from its other dimensions, so a verified claim and a true one are never the same field. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "software-assurance",
+			"to": "formal-verification",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The strongest rung of the evidence ladder, performed for the few properties whose risk earns its cost. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "software-assurance",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Assurance has a build, run and maintenance cost; the least costly sufficient evidence is chosen like any other resource. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "software-assurance",
+			"to": "performance-budget-ratchet",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Verification of a resource contract on the built output, the evidence a byte ceiling leaves on every build. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "risk-proportionate-assurance",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The discipline's rule for choosing evidence: it keeps every invariant of scoped, fresh evidence and adds how much of it a change needs, read from its risk. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "risk-proportionate-assurance",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Evidence is a resource with a lifecycle cost; the least costly sufficient combination is the seven questions applied to assurance. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "risk-proportionate-assurance",
+			"to": "testing-infrastructure",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The lower rungs of the ladder: example tests, database tests and source-scanning gates. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "risk-proportionate-assurance",
+			"to": "formal-verification",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The top rung, reached only when the risk of an unbounded, severe and silent failure earns its cost. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "formal-verification",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Says what a proof is evidence of and what it leaves open; this is its strongest method of verification. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
+		},
+		{
+			"from": "formal-verification",
+			"to": "testing-infrastructure",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The cheaper evidence to exhaust first, and the tests that keep checking the code against the model and the property against its use. Assurance (#127, 2026-12-11): records authored with the Software Assurance doctrine."
 		}
 	]
 }

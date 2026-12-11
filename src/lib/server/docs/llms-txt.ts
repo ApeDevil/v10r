@@ -136,6 +136,7 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		`- [Self-Expressive Code Garden](${origin}/code-garden): How the codebase keeps explaining itself as it grows: structure, knowledge, expression, cultivation, health and the gates behind them.`,
 		`- [Cost-Efficient Design](${origin}/ced): The cost discipline in one page: credo, cost model, seven questions, the patterns it leans on.`,
 		`- [Scale-Appropriate Architecture](${origin}/scalability): Choose, simplify and evolve an architecture by its demand: the spectrum from static to multi-region, a local bottleneck laboratory, six perspectives with evidence kinds. Agents: the MCP tool explore_architecture with demand.`,
+		`- [Software Assurance](${origin}/assurance): Verification and validation told apart from testing, formal verification and evidence; risk-proportionate assurance with a decision guide. Agents: the records software-assurance, risk-proportionate-assurance and formal-verification.`,
 		`- [Showcases](${origin}/showcases): Every pattern proven live in a running page.`,
 		`- [Public MCP endpoint](${origin}/api/mcp/public): JSON-RPC 2.0 over HTTP; read-only pattern tools.`,
 		'',
