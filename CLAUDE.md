@@ -33,6 +33,11 @@ agent reads and adapts to a new project. Emulation, not cloning. What it is: `RE
 - **Self-expressive project and naming integrity.** The principle is
   `docs/foundation/self-expressive-project.md`; the credo and the naming rule are in the
   section below. They apply to every name, file, table and comment you write.
+- **Comment-free by default.** Write no comment in source code unless a name, structure, type,
+  schema, constraint, test and the owning doc have all failed to carry it and it is one of the
+  essential exceptions. Never narrate what or how, repeat a rationale, or leave history notes.
+  Review every diff against `docs/foundation/self-expressive-project.md` § Comment discipline
+  before handing it off.
 - **Cost-efficient by design.** Eliminate unnecessary work, minimize necessary work, bound
   resource consumption, verify cost efficiency. Any change that adds run-time work (a public
   page, endpoint, query parameter, metered or free-tier call, retry, request-path log line)
