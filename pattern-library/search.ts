@@ -48,7 +48,7 @@ export function tokenizePatternQuery(input: string): string[] {
  * Light suffix folding so "jobs" meets "job" and "caching" meets "cache". Deliberately crude —
  * applied identically to query and registry, so it only has to be consistent, not linguistic.
  */
-function stem(token: string): string {
+export function stem(token: string): string {
 	let term = token;
 	if (term.length > 4 && term.endsWith('ies')) term = `${term.slice(0, -3)}y`;
 	else if (term.length > 4 && term.endsWith('sses')) term = term.slice(0, -2);
