@@ -1591,6 +1591,41 @@ describe('analyticsCleanup — functional behaviour', () => {
 		expect(remaining).toHaveLength(1);
 		expect(remaining[0].path).toBe('/new');
 	});
+
+	it('clears a paired session exactly when the pairing domain stops counting it as active', async () => {
+		const { PAIRED_SESSION_TTL_MS, hasActivePairedSession } = await import('#lib/server/pairing/index.ts');
+		await db.insert(user).values({ id: 'admin-ttl', name: 'Admin', email: 'ttl@example.com' }).onConflictDoNothing();
+
+		const minute = 60 * 1000;
+		await db.insert(sessions).values([
+			{
+				id: 'sess-paired-active',
+				visitorId: 'v_pairedactive001',
+				entryPath: '/',
+				pairedAdminUserId: 'admin-ttl',
+				pairedAt: new Date(Date.now() - PAIRED_SESSION_TTL_MS + minute),
+			},
+			{
+				id: 'sess-paired-stale',
+				visitorId: 'v_pairedstale0001',
+				entryPath: '/',
+				pairedAdminUserId: 'admin-ttl',
+				pairedAt: new Date(Date.now() - PAIRED_SESSION_TTL_MS - minute),
+			},
+		]);
+
+		await analyticsCleanup();
+
+		const tags = await db
+			.select({ id: sessions.id, pairedAdminUserId: sessions.pairedAdminUserId })
+			.from(sessions)
+			.orderBy(sessions.id);
+		expect(tags).toEqual([
+			{ id: 'sess-paired-active', pairedAdminUserId: 'admin-ttl' },
+			{ id: 'sess-paired-stale', pairedAdminUserId: null },
+		]);
+		expect(await hasActivePairedSession('admin-ttl')).toBe(true);
+	});
 });
 
 describe('aggregations — debug-owned traffic is not audience', () => {
