@@ -62,6 +62,7 @@ The owner of a text decides whether it is offered narration, at the stage where 
 | Blog posts (`/blog/[slug]`) | the same pipeline, called when a revision is rendered (`content:push`, the editor) | automatically, per section, in the post's language; stored with the revision (no whole reading: the post page has no title block target) |
 | Cost Efficiency (`/ced`) | the page's server load (`ced/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template |
 | Software Assurance (`/assurance`) | the page's server load (`assurance/+page.server.ts`) passes each drawn perspective through `narrateHtml` | automatically, per section, and one reading per perspective, named by it; the page places one template. Tables, the invariant formula and the record list are not read; the policy offers 16 section controls and 5 perspective readings (en, de and ru alike) |
+| Architecture Studio overview (`/studio/architecture`) | the page's server load (`studio/architecture/+page.server.ts`) draws Principles, Cost at scale, Fit at scale and Evidence labs and passes each through `narrateHtml` | automatically, per section, in the page's language with the registry's English text marked `lang="en"`; the page places one template |
 | Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the Instantiate section's heading, line and explanation: about 50 words, an `always` reading (below) |
 | Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section |
 
@@ -71,6 +72,15 @@ controls); that would let the policy choose its sections where its inventory cho
 which its tests pin (`reading-targets.test.ts`). Changing which sections it offers is its own
 decision, not a side effect of this one.
 
+The Studio overview inherits narration the way `/ced` does: its sections hold no control of their
+own, and the policy, run over the drawn text, decides (`page.test.ts` holds that). Measured en/de/ru
+(2026-12-11): Principles 131/129/134 words, Cost at scale 307/297/336, Fit at scale 680/678/806,
+Evidence labs 289/287/305; each gets one control beside its heading. Cost at scale marks its closed
+per-decision price lists and its assumptions `data-read-aloud-skip`: numbers and sources, not
+explanation. The lead and the three roles above the first heading, the modes' cards and the
+decision records have none (the lead has no heading and the page no whole reading; the rest below).
+A new substantial section the server load draws gets a control with no other change.
+
 The rest, family by family, measured on the built site by running the same policy over each page's
 drawn markup (2026-12-10, en/de/ru):
 
@@ -79,7 +89,8 @@ drawn markup (2026-12-10, en/de/ru):
 | Ontology Atlas record pages (`/ontology/[id]`, 552 pages) | 433 "eligible" sections on 263 pages, all relation lists ("Holds 7", "Implemented in 5"): a linked record and its one-line why per item | Structured relations, not explanation; each record's prose is its documentation page, which is narrated whole and per section |
 | Ontology hub (`/ontology`) | one list, "Every record, as filed" | A catalogue of links |
 | Showcases (`/showcases/**`, 126 pages) | 4 sections, all "Patterns shown here" lists | Lists of records beside a working demo; the demos' prose is a caption or two |
-| Studio (`/studio/architecture`) | Principles (131 words), Evidence labs (289), Cost at scale (958, mostly tables), Decision records (the interactive catalogue) | The principles are real prose: a candidate for the landing page's treatment (a reading drawn on the server). Not done here: the page is hydrated and the client JS ratchet had about 150 B left after this change |
+| Studio decision records (`/studio/architecture`, "Decision records") | 7 records of 495 to 1,129 words each (5,071 in all), every one a closed `<details>`: alternatives, benefit and drawback lists, rules written as conditions | A catalogue of closed records, like the Atlas record pages; one control would read about five thousand words of text nobody opened. The catalogue stays in the page's script because the Studio's modes read it in the browser; drawing it in the build would carry its markup twice (page and data) for the same text |
+| Studio modes (`/studio/architecture/explore`, `design`, `engineer`) | not measured: their results are computed in the browser from the visitor's own workload or draft | Controls and live results, not text in the build; build-time narration cannot reach them |
 | Credits (`/credits`) | Typefaces, Visualization & 3D, Models & Photos (60–176 words) | Attribution lists: names, licenses, links |
 | Hubs (`/docs`, `/workflows`, `/showcases`, `/studio`) | none | Cards and links |
 | Legal (`/privacy`, `/impressum`) | not measured: served per request, not as files | Rendered per request (their `X-Robots-Tag` needs a real response), so build-time narration does not reach them; narrating per request would put the policy on the request path. Hydrated per-locale components: the candidate is a reading drawn by their own load |
@@ -360,7 +371,7 @@ repeated block heard once (in the lazy narration chunk). A first attempt drew th
 control with the component in its script; that split the control into a chunk of its own, cost
 50 B of baseline and 0.75 KB of total script, and failed both ratchets, so the control is drawn on
 the server instead. What it leaves: about 11 B of baseline and 0.1 KB of total script, which is why
-Studio's principles are a named candidate and not done here.
+Studio's principles were left for #96 (below).
 
 Pause, resume and speed (#94), measured the same way against main 72c2e51: every ceiling unchanged
 and every gate passing.
@@ -383,6 +394,26 @@ with a one-shot listener; one selector finds the blocks that enclose another; an
 buttons reuse the control's look (`.read-aloud`) instead of a style of their own. What is left: about
 25 B of total script (the gate rounds 2,690.025 to 2,690.0), so the next change to narration's script
 has to pay for itself. The largest page's HTML grows by 0.34 KB, the reading controls' template.
+
+The Architecture Studio overview (#96), measured the same way against main fcd56b7: every ceiling
+unchanged and every gate passing.
+
+| Metric | main | branch | ceiling |
+|---|---|---|---|
+| `baseline_js_kb` | 99.405 | 99.404 | 99.5 |
+| `total_client_js_kb` | 2,718.146 | 2,712.937 | 2,720 |
+| `median_route_js_kb` | 246.768 | 246.767 | 252 |
+| `route_js_kb` | 533.152 | 533.151 | 546 |
+| `doc_html_kb` (largest page, unchanged) | 97.643 | 97.643 | 99 |
+| `/studio/architecture` route JS | 296.216 | 290.829 | (median and heaviest above) |
+
+It pays for itself by drawing more in the build: Principles, Cost at scale and Evidence labs moved
+from the page's script to the server load beside Fit at scale, so the page no longer ships the
+principles' words in three locales, the cost component or the labs; the wiring costs one effect and
+the attach chunk the page already shared. Script falls by 5.2 KB. The trade-off is HTML: the drawn
+sections travel in the page and again as its data, so the overview's document grows by 3.3 KB (en,
+34.5 → 37.7 KB gzip), 3.4 KB (de) and 3.7 KB (ru), and its `__data.json` by 2.1 to 2.5 KB; no other
+page changes.
 
 The baseline grows by the narration's shared stylesheet and the attach chunk named in the route
 table of the pages that show pipeline content; the root stylesheet is unchanged (no new icon or
@@ -424,6 +455,9 @@ check and stays unverified until someone records it:
 2. The landing page (`/`, `/de`, `/ru`): "Read aloud" under Instantiate reads the heading, its line
    and the paragraph below the cards, nothing from the cards. `/ced`: "Read aloud" under Overview's
    question reads Overview only; switch to System flow while it reads: it stops.
+   `/studio/architecture` (and `/de`): "Read aloud" beside Principles reads the heading, its line
+   and the ten rules, and stops before Decision records; Evidence labs on `/de` speaks the German
+   labels in German and the English lab text in English; opening Explore while it reads stops it.
 3. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
    hit, and leaving the page stops the voice.
 4. Pause, resume and speed (each desktop browser above, then a phone): start "Listen to document" on
