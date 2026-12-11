@@ -1,9 +1,11 @@
 /**
  * Universal search engine (client).
  *
- * Lane A (instant): matches a lazy-fetched per-locale shard in-browser — zero
- * network per keystroke, immune to DB cold-start. Lane B (debounced): hits
- * `GET /api/search` for full-body docs + live blog, aborting stale requests.
+ * Lane A (instant): matches a per-locale shard in-browser — zero network per
+ * keystroke, immune to DB cold-start. The shard moves only once the palette is
+ * used (`ensureLoaded`, or a non-empty query), so a page load never fetches it.
+ * Lane B (debounced): hits `GET /api/search` for full-body docs + live blog,
+ * aborting stale requests.
  *
  * Paths in the shard are locale-bare; consumers localize hrefs at render.
  */
@@ -21,21 +23,32 @@ export function createSearchEngine() {
 	let asyncResults = $state.raw<SearchResult[]>([]);
 	let status = $state<SearchStatus>('idle');
 
-	let shardLocale: string | null = null;
+	let shard: { locale: Locale; controller: AbortController } | null = null;
 	let controller: AbortController | null = null;
 	let timer: ReturnType<typeof setTimeout> | null = null;
 
 	const instant = $derived(query.trim().length > 0 ? match(records, query, 24) : []);
 
-	async function loadShard(loc: Locale) {
-		if (shardLocale === loc) return;
-		shardLocale = loc;
-		try {
-			const res = await fetch(`/api/search-index/${loc}`);
-			if (res.ok) records = await res.json();
-		} catch {
-			/* shard fetch failed → instant lane stays empty; server lane still works */
-		}
+	function loadShard(loc: Locale) {
+		if (shard?.locale === loc) return;
+		shard?.controller.abort();
+		const request = { locale: loc, controller: new AbortController() };
+		shard = request;
+		fetch(`/api/search-index/${loc}`, { signal: request.controller.signal })
+			.then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+			.then((body: SearchRecord[]) => {
+				if (shard !== request) return;
+				records = body;
+			})
+			.catch(() => {
+				if (shard === request) shard = null;
+			});
+	}
+
+	function dropShard() {
+		shard?.controller.abort();
+		shard = null;
+		records = [];
 	}
 
 	function runAsync(q: string) {
@@ -65,17 +78,16 @@ export function createSearchEngine() {
 		get status() {
 			return status;
 		},
-		/** Prefetch the shard (e.g. on first palette open). */
 		ensureLoaded() {
-			void loadShard(locale);
+			loadShard(locale);
 		},
 		setLocale(loc: Locale) {
+			if (shard && shard.locale !== loc) dropShard();
 			locale = loc;
-			void loadShard(loc);
 		},
 		setQuery(q: string) {
 			query = q;
-			void loadShard(locale);
+			if (q.trim()) loadShard(locale);
 			if (timer) clearTimeout(timer);
 			if (!q.trim()) {
 				controller?.abort();
