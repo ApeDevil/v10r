@@ -74,6 +74,7 @@ export function patternLibraryRow(pattern: PatternRecord, candidate?: Candidate)
 						owns: candidate.complete && (candidate.evidence === 'name' || candidate.evidence === 'capability'),
 						matched: candidate.matched.slice(0, 3),
 						strength: candidate.strength,
+						...(candidate.synonyms.length > 0 ? { lexicon: candidate.synonyms.slice(0, 3) } : {}),
 					},
 				}
 			: {}),

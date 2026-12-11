@@ -8,7 +8,7 @@ and pattern search reads exactly what it read before (LE-3 changes that).
 | Piece | Where | What it does |
 |---|---|---|
 | The lexicon | `pattern-library/lexicon.json` | The one authored vocabulary. Replaced `synonyms.json` in the same change. 65 entries, 223 labels, 1 declared ambiguity, 2 removed groups with reasons |
-| Its model and gates | `pattern-library/lexicon.ts` | Types (`Lexicon`, `LexiconEntry`, `LexiconLabel`, `LexiconTarget`), `normalizeLabel`, the canonical-reference adapter `resolveTarget`, `derivedLabels`, the integrity gates `lexiconProblems`, the discovery projection `discoveryGroups` |
+| Its model and gates | `pattern-library/lexicon.ts` | Types (`Lexicon`, `LexiconEntry`, `LexiconLabel`, `LexiconTarget`), `normalizeLabel`, the canonical-reference adapter `resolveTarget`, `derivedLabels`, the integrity gates `lexiconProblems` |
 | The gate | `pattern-library/lexicon.test.ts` | Runs the gates on the shipped file against the live registry, `docs/naming.md` and `content/glossary.md`; plants one violation per rule |
 | The frozen holdout | `pattern-library/bench/lexicon-holdout.json` | Committed first, before any vocabulary; SHA-256 pinned by `lexicon-holdout.test.ts` ([evaluation.md](./evaluation.md) §2) |
 
@@ -63,9 +63,9 @@ All 218 phrases of the 67 Slice 4.1 groups are accounted for (gated): 213 as lab
 
 ## Search behaviour
 
-`discoveryGroups` projects each entry's English `synonyms-4.1` labels, in authored order, and
-`synonymsOf` widens requests with them as before. The projection equals the 65 live Slice 4.1 groups
+As built in LE-1, `discoveryGroups` projected each entry's English `synonyms-4.1` labels, in authored
+order, and `synonymsOf` widened requests with them as before. The projection equals the 65 live Slice 4.1 groups
 exactly (the removed groups matched nothing). Measured against `main` at `3d6da80`: `mcp:bench`,
 `patterns:bench` and `patterns:bench --scenarios composition-fresh-2.json` print identical results
 (dev Acc@1 100, holdout MRR 0.912, holdout2 MRR 0.828; composition precision and recall 100; fresh-2
-selection precision 100, abstention 73.5). LE-3 replaces the projection with resolver outcomes.
+selection precision 100, abstention 73.5). LE-3 replaced the projection with resolver outcomes and removed it ([discovery.md](./discovery.md)).

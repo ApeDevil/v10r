@@ -1,14 +1,13 @@
 /**
  * The Domain Lexicon gates: the shipped `lexicon.json` passes every integrity rule against
  * the live registry, the naming vocabulary and the translation term lock; each rule fails on a planted
- * violation; and the discovery projection pattern search reads is exactly the migrated Slice 4.1 set.
+ * violation.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import lexiconJson from './lexicon.json';
 import {
 	derivedLabels,
-	discoveryGroups,
 	type Lexicon,
 	type LexiconEntry,
 	type LexiconGateContext,
@@ -19,7 +18,7 @@ import {
 import manifestJson from './reconciliation/manifest.json';
 import registryJson from './registry.json';
 import type { Registry } from './schema.ts';
-import { patternTerms, synonymsOf } from './search.ts';
+import { patternTerms } from './search.ts';
 
 const lexicon = lexiconJson as Lexicon;
 const registry = registryJson as unknown as Registry;
@@ -89,22 +88,6 @@ describe('the shipped lexicon', () => {
 		expect(new Set([...migrated, ...removed]).size).toBe(218);
 		expect(lexicon.entries.filter((entry) => entry.provenance === 'synonyms-4.1')).toHaveLength(65);
 		for (const entry of lexicon.removed) expect(entry.reason.length).toBeGreaterThan(20);
-	});
-
-	it('keeps the discovery projection to migrated English labels, in authored order', () => {
-		const groups = discoveryGroups(lexicon);
-		expect(groups).toHaveLength(65);
-		expect(groups[0]).toEqual(['rate limit', 'rate limiting', 'throttle', 'throttling', 'request quota']);
-		const projected = new Set(groups.flat());
-		expect(projected.has('registration')).toBe(false); // lexicon data, not yet search
-		expect(projected.has('Übersetzung')).toBe(false); // de: the pattern tokenizer is ASCII-only (D1)
-	});
-
-	it('leaves pattern search widening as it was', () => {
-		expect(synonymsOf('throttle my api').get('throttl')?.[0]?.means).toContainEqual(['rat', 'limit']);
-		// A stopword-lossy phrase is recognized in a request but never stands in ("sign up" is not "sign"): D3.
-		expect(synonymsOf('signup').get('signup')).toBeUndefined();
-		expect(synonymsOf('sign up').get('sign')?.[0]?.means).toEqual([['signup']]);
 	});
 
 	it('separates related and non-equivalent concepts named by #98', () => {
