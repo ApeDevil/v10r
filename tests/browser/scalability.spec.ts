@@ -26,6 +26,9 @@ test('the first picture needs no model; the first change loads it, and no change
 	const verdict = page.locator('#laboratory [aria-live="polite"]');
 	await expect(verdict).toContainText('Current Velociraptor (hybrid)');
 	await expect(verdict).toContainText('Neon Free compute');
+	// The shell's own start-up requests (search shard, landing ping) settle first;
+	// only what follows a change in the laboratory is counted.
+	await page.waitForLoadState('networkidle');
 	const before = requests.length;
 
 	await page.getByRole('button', { name: '×100' }).click();
