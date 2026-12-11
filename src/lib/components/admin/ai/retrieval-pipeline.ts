@@ -8,7 +8,7 @@
  *
  * The CORPUS axis (`RetrievalCorpus`/`RETRIEVAL_CORPORA`) lives in the shared
  * `#lib/types/retrieval-corpora.ts` so this admin diagram and the AI showcase consume one
- * taxonomy. Re-exported here for existing call sites.
+ * taxonomy.
  */
 
 export { RETRIEVAL_CORPORA, type RetrievalCorpus, type RetrievalCorpusId } from '#lib/types/retrieval-corpora.ts';

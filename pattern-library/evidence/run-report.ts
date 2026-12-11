@@ -1,5 +1,5 @@
 /**
- * A runner's report, and how it becomes ledger observations (POE Slice 6). Pure: the reporters
+ * A runner's report, and how it becomes ledger observations. Pure: the reporters
  * (`scripts/patterns/evidence-reporter.ts` for Vitest, `scripts/patterns/bun-evidence.ts` for
  * `bun test`, `scripts/patterns/playwright-evidence-reporter.ts` for Playwright) write a report, `scripts/patterns/verify-evidence.ts` reads it, and this module decides
  * what may be recorded.

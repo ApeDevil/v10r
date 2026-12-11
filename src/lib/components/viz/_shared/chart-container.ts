@@ -1,6 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-/** CVA variants for viz container sizing and aspect ratios */
 export const chartContainerVariants = cva('relative w-full', {
 	variants: {
 		aspect: {

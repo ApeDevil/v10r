@@ -11,8 +11,8 @@
  * conversation (`ui/update-model-context`). "Ask about this" sends a chat message
  * (`ui/message`); "Open on v10r.dev" hands the same state back to the website (`ui/open-link`).
  *
- * **3D first, SVG as the fallback** (C3D-04, issue #62). The View opens in the original 3D: it
- * runs the published package browser (`package-browser.js`, C3D-02) on the experience package it
+ * **3D first, SVG as the fallback**. The View opens in the original 3D: it
+ * runs the published package browser (`package-browser.js`) on the experience package it
  * carries — `experience.json` and `glyphs.glb`, embedded, checked by SHA-256 and per-glyph digest
  * as on the website — so the glyphs are the kernel's own triangles, picked by pressing them, and
  * nothing is fetched. Every 3D move reaches the conversation the same way as an SVG move. Where
@@ -89,7 +89,7 @@ const model: {
 
 const app = new App({ name: 'v10r-product-browser', version: '1.0.0' }, {}, { autoResize: true });
 
-// ── DOM helpers — text only; nothing from an answer is parsed as HTML ─────────────────────────
+// Text only; nothing from an answer is parsed as HTML.
 
 type Child = Node | string | null | false | undefined;
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -108,8 +108,6 @@ function button(label: string, attrs: Record<string, string>, onClick: () => voi
 	return element;
 }
 
-// ── The stage ─────────────────────────────────────────────────────────────────────────────────
-
 const stageWidthOf = (pixels: number): StageWidth =>
 	pixels >= WIDE_FROM ? 'wide' : pixels < NARROW_FROM ? 'slim' : 'narrow';
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -117,8 +115,6 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 function stagePixels(): number {
 	return document.getElementById('app')?.clientWidth || window.innerWidth || 640;
 }
-
-// ── The 3D stage: the published package browser on the embedded package ──────────────────────
 
 let runtimeStyle: HTMLStyleElement | null = null;
 const runtimeView = () => document.querySelector<HTMLElement>('main:not(#app)');
@@ -256,8 +252,6 @@ function openOnSite(): void {
 		render(model.drawn);
 	});
 }
-
-// ── Render ────────────────────────────────────────────────────────────────────────────────────
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -416,7 +410,7 @@ function render(frame: DrawnStage | undefined): void {
 	);
 }
 
-// ── Host wiring — handlers before connect, so no one-shot notification is missed ──────────────
+// Handlers before connect, so no one-shot notification is missed.
 
 function applyContext(context: McpUiHostContext | undefined): void {
 	if (!context) return;

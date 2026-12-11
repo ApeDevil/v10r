@@ -2,8 +2,7 @@
  * EXPLORER UPLOADS — image upload pipeline + drop-zone state.
  *
  * Owns the reactive `uploading` queue and `dragOver` flag so the panel doesn't
- * have to. The R2 presign → PUT → confirm flow lives here unchanged from when
- * it was inlined in `ExplorerPanel.svelte`. The panel passes an `ActionContext`
+ * have to. The R2 presign → PUT → confirm flow lives here. The panel passes an `ActionContext`
  * for refresh + error reporting (same pattern as `dispatchMove`).
  */
 import { apiFetch } from '#lib/api.ts';

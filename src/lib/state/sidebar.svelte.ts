@@ -1,7 +1,3 @@
-/**
- * Sidebar state management (SSR-safe using context pattern)
- */
-
 import { getContext, setContext } from 'svelte';
 import { apiFetch } from '#lib/api.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
@@ -30,7 +26,6 @@ function storedLayout(): { expanded?: boolean; pinned?: boolean } | null {
 }
 
 /**
- * Create sidebar state instance.
  * Use via context to ensure SSR safety. `initialWidth` is the server's read of the width cookie,
  * the one width authority, so SSR, the pre-hydration script and the hydrated state agree.
  */
@@ -56,7 +51,6 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 		}
 	});
 
-	// Sync CSS custom properties (expanded + rail)
 	$effect(() => {
 		if (browser) {
 			const el = document.documentElement;
@@ -68,7 +62,6 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 		}
 	});
 
-	// Multi-tab sync via BroadcastChannel
 	$effect(() => {
 		if (!browser) return;
 		const bc = new BroadcastChannel(BROADCAST_CHANNEL);
@@ -100,7 +93,6 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 		},
 
 		collapse() {
-			// Only collapse if not pinned
 			if (!state.pinned) {
 				state.expanded = false;
 			}
@@ -126,12 +118,10 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 				// The owner: the width cookie (read by the server and by app.html before hydration)
 				setCookie(SIDEBAR_WIDTH.cookie, String(clamped), { maxAge: 31536000 });
 
-				// Broadcast to other tabs
 				const bc = new BroadcastChannel(BROADCAST_CHANNEL);
 				bc.postMessage(clamped);
 				bc.close();
 
-				// Write-through to the account's copy (fire-and-forget)
 				apiFetch('/api/preferences', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
@@ -143,7 +133,6 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 }
 
 /**
- * Set sidebar context in component tree.
  * Call this in root layout.
  */
 export function setSidebarContext(initialWidth?: number) {
@@ -152,10 +141,6 @@ export function setSidebarContext(initialWidth?: number) {
 	return sidebar;
 }
 
-/**
- * Get sidebar state from context.
- * Use this in child components.
- */
 export function getSidebar() {
 	return getContext<ReturnType<typeof createSidebarState>>(SIDEBAR_CTX);
 }

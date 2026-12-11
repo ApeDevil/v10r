@@ -46,8 +46,6 @@ function textLine(label: string, text: string): string {
 	return `${label}: ${text.includes('\n') ? `\n  ${text.split('\n').join('\n  ')}` : text}`;
 }
 
-// ── The projection document ───────────────────────────────────────────────────────────────
-
 export const ATTRIBUTE_PROJECTION_FORMAT = 1;
 
 /** What shape a consumer receives: a nested JSON object, one flat row (CSV, Excel), or text lines. */
@@ -96,8 +94,6 @@ export interface AttributeProjection {
 	output: ProjectionOutput;
 	fields: ProjectionField[];
 }
-
-// ── Projecting ────────────────────────────────────────────────────────────────────────────
 
 export type ProjectionFindingCode =
 	| 'unknown_revision'
@@ -317,8 +313,6 @@ function setPath(target: JsonObject, path: string, value: JsonValue): void {
 	node[keys[keys.length - 1]] = value;
 }
 
-// ── Impact of moving the pin ──────────────────────────────────────────────────────────────
-
 export type ProjectionImpactCode =
 	| 'label_changed'
 	| 'unit_changed'
@@ -426,8 +420,6 @@ export function repinProjection(projection: AttributeProjection, revision: numbe
 	return { ...projection, dictionaryRevision: revision };
 }
 
-// ── Codec ─────────────────────────────────────────────────────────────────────────────────
-
 export interface ProjectionProblem {
 	path: string;
 	message: string;
@@ -437,7 +429,6 @@ export type AttributeProjectionParse =
 	| { ok: true; projection: AttributeProjection }
 	| { ok: false; problems: ProjectionProblem[] };
 
-/** Bounds of a projection document. */
 export const PROJECTION_LIMITS = Object.freeze({ fields: 200, steps: 8, pathDepth: 4, mapEntries: 100, separator: 5 });
 
 const SEGMENT = /^[A-Za-z_][A-Za-z0-9_-]{0,39}$/;

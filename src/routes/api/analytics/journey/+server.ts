@@ -36,8 +36,7 @@ const JourneyEvent = v.object({
 	referrer: v.nullish(v.pipe(v.string(), v.maxLength(512))),
 	occurredAt: v.pipe(v.string(), v.isoTimestamp()),
 	/**
-	 * 'enter' events are dropped below: the initial load is the server hook's row, and
-	 * counting it here again was the double-count bug.
+	 * 'enter' events are dropped below: the initial load is the server hook's row.
 	 */
 	navigationType: v.picklist(['enter', 'spa']),
 });
@@ -46,11 +45,6 @@ const JourneyBatch = v.object({
 	events: v.pipe(v.array(JourneyEvent), v.minLength(1), v.maxLength(20)),
 });
 
-/**
- * The batch beacon had NO limiter, while its own sibling `collect` endpoint has
- * had one all along — and this one performs the heavier work of the two: an
- * INSERT per event plus a session UPSERT, up to 20 events per request.
- */
 const limiter = createLimiter('rl:analytics:journey', 30, '1 m');
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress, locals, url }) => {
@@ -60,7 +54,6 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 		return apiNoContent();
 	}
 
-	// Origin check — same-origin only.
 	const origin = request.headers.get('origin');
 	if (origin && origin !== url.origin) {
 		return apiError(403, 'forbidden', 'Cross-origin beacon rejected');

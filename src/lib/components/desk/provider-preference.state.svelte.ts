@@ -25,8 +25,6 @@ interface ProviderState {
 	error: string | null;
 }
 
-// Module-level state
-
 const state = $state<ProviderState>({
 	providers: [],
 	activeId: null,
@@ -35,7 +33,6 @@ const state = $state<ProviderState>({
 	error: null,
 });
 
-/** Get the full reactive provider state. */
 export function getProviderState(): ProviderState {
 	return state;
 }

@@ -15,7 +15,6 @@ import {
 import type { CommandGroup, CommandItem } from './types';
 
 interface Props {
-	/** Grouped items with headings */
 	groups?: CommandGroup[];
 	placeholder?: string;
 	emptyMessage?: string;

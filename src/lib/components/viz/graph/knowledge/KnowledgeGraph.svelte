@@ -34,7 +34,6 @@ let activeRelationshipTypes = $state(new Set(data.relationshipTypes));
 let filteredData = $derived.by((): NetworkData => {
 	const searchLower = searchQuery.toLowerCase();
 
-	// Filter nodes by entity type + search
 	const filteredNodes = data.nodes.filter((node) => {
 		if (!activeEntityTypes.has(node.entityType)) return false;
 		if (searchLower && !(node.label ?? node.id).toLowerCase().includes(searchLower)) {

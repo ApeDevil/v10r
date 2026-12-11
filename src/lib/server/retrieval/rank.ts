@@ -8,7 +8,7 @@ import type { RankedChunk } from './types';
  * Generic over the item: the chunk layer fuses by `chunkId`, and `identify` is the only
  * thing a second, differently keyed consumer would need to supply.
  *
- * Two properties are load-bearing and were both violated by the previous implementation:
+ * Two properties are load-bearing:
  *
  *  1. **Inputs are never mutated.** The map holds the first-seen item by reference and the
  *     accumulated score beside it; the only write is the spread on the way out. Callers
@@ -44,9 +44,6 @@ export function reciprocalRankFusion<T extends { score: number }>(
 		.map(({ item, score }) => ({ ...item, score }));
 }
 
-/**
- * Deduplicate chunks by ID and cap at maxChunks.
- */
 export function deduplicateAndCap(chunks: RankedChunk[], maxChunks: number): RankedChunk[] {
 	const seen = new Set<string>();
 	const result: RankedChunk[] = [];
@@ -61,11 +58,7 @@ export function deduplicateAndCap(chunks: RankedChunk[], maxChunks: number): Ran
 	return result;
 }
 
-/**
- * Fuse results from multiple tiers, deduplicate, and cap.
- */
 export function fuseAndRank(allChunks: RankedChunk[], maxChunks: number): { chunks: RankedChunk[] } {
-	// Group by tier for RRF
 	const tierGroups = new Map<number, RankedChunk[]>();
 	for (const chunk of allChunks) {
 		const group = tierGroups.get(chunk.tier) ?? [];
@@ -73,12 +66,10 @@ export function fuseAndRank(allChunks: RankedChunk[], maxChunks: number): { chun
 		tierGroups.set(chunk.tier, group);
 	}
 
-	// Sort each tier group by score
 	for (const group of tierGroups.values()) {
 		group.sort((a, b) => b.score - a.score);
 	}
 
-	// Fuse all tier groups
 	const lists = Array.from(tierGroups.values());
 	const fused =
 		lists.length > 1

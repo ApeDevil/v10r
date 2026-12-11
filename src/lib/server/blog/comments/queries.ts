@@ -1,7 +1,3 @@
-/**
- * Comment read paths — list with cursor pagination + cross-locale counts.
- */
-
 import { and, count, desc, eq, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
@@ -72,7 +68,6 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 	];
 
 	if (viewerId) {
-		// visible OR (own AND any status)
 		conds.push(or(eq(comment.status, 'visible'), eq(comment.authorId, viewerId)));
 	} else {
 		conds.push(eq(comment.status, 'visible'));
@@ -127,7 +122,6 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 	const last = items[items.length - 1];
 	const nextCursor = hasMore && last ? encodeCursor(new Date(last.createdAt), last.id) : null;
 
-	// Cross-locale totals: one GROUP BY locale query.
 	const totalsRows = await db
 		.select({ locale: comment.locale, count: sql<number>`count(*)::int` })
 		.from(comment)
@@ -140,9 +134,6 @@ export async function listComments(params: ListParams): Promise<ListResult> {
 	return { items, nextCursor, crossLocaleTotals };
 }
 
-/**
- * Admin moderation queue — paginated list filtered by status/post/search.
- */
 interface ModerationListParams {
 	status?: CommentStatus | 'all';
 	postId?: string;

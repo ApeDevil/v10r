@@ -52,8 +52,6 @@ function connectionSubject(connection: ArchitectureConnection): string {
 	return `connections/${connection.id}`;
 }
 
-// ── Security ────────────────────────────────────────────────────────────────
-
 function secretsOnClient(context: Context): ArchitectureFinding[] {
 	return context.model.nodes
 		.filter((node) => node.traits.holds_secrets && isClient(node))
@@ -126,8 +124,6 @@ export function checkSecurity(model: ArchitectureModel): ArchitectureFinding[] {
 	const context = contextOf(model);
 	return sortFindings([...secretsOnClient(context), ...boundaryAuthentication(context), ...clientDirectData(context)]);
 }
-
-// ── Runtime, communication, data, structure ─────────────────────────────────
 
 function mainThreadCpu(context: Context): ArchitectureFinding[] {
 	return context.model.nodes

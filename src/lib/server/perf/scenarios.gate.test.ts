@@ -1,5 +1,5 @@
 /**
- * SCENARIO GATE — and the door the committed results are written through.
+ * The door the committed results are written through.
  *
  * The harness needs the application's module graph: it drives the real cache and
  * resilience modules, and those reach `$app/env/private`, which only Vite resolves.

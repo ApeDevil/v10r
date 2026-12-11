@@ -7,7 +7,6 @@ const configuredProviders = $derived(state.providers.filter((p) => p.configured)
 const unconfiguredProviders = $derived(state.providers.filter((p) => !p.configured));
 const hasToolScopes = $derived(getEnabledScopes().length > 0);
 
-// Fetch on first render if not already loaded
 $effect(() => {
 	if (state.providers.length === 0 && !state.loading) {
 		fetchProviders();
@@ -42,7 +41,6 @@ function formatCooldown(isoString: string): string {
 			<span>{state.error}</span>
 		</div>
 	{:else}
-		<!-- Configured providers -->
 		{#if configuredProviders.length > 0}
 			<div class="scope-group">
 				<div class="group-header">Available providers</div>
@@ -80,7 +78,6 @@ function formatCooldown(isoString: string): string {
 			</div>
 		{/if}
 
-		<!-- Tool compatibility warning -->
 		{#if state.activeId}
 			{@const activeProvider = state.providers.find((p) => p.id === state.activeId)}
 			{#if activeProvider && !activeProvider.supportsTools && hasToolScopes}
@@ -92,7 +89,6 @@ function formatCooldown(isoString: string): string {
 			{/if}
 		{/if}
 
-		<!-- Unconfigured providers -->
 		{#if unconfiguredProviders.length > 0}
 			<div class="scope-group">
 				<div class="group-header">Not configured</div>
@@ -109,7 +105,6 @@ function formatCooldown(isoString: string): string {
 			</div>
 		{/if}
 
-		<!-- Reset to default -->
 		{#if state.preference !== null}
 			<button class="reset-link" type="button" onclick={handleReset}>
 				<span class="i-lucide-rotate-ccw" style="font-size: 12px;"></span>

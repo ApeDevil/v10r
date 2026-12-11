@@ -1,9 +1,6 @@
 /**
  * Sending a notification: create the in-app row, push it over SSE, and route it to the
  * user's external channels.
- *
- * One function, not a service object. The domain layer is plain functions everywhere else, and
- * the single-method wrapper this replaced said nothing the verb does not.
  */
 
 import { eq } from 'drizzle-orm';
@@ -41,8 +38,8 @@ async function routeExternal(notificationId: string, userId: string, type: Notif
 	if (channels.length === 0) return;
 
 	// Recipient preferences, read ONCE here rather than inside sendPushNow —
-	// quiet hours needs the timezone and push needs the locale, and they came
-	// from the same row all along. Quiet hours therefore costs no extra query.
+	// quiet hours needs the timezone and push needs the locale, from the same
+	// row. Quiet hours therefore costs no extra query.
 	const [prefs] = await db
 		.select({ locale: userPreferences.locale, timeZone: userPreferences.timezone })
 		.from(userPreferences)

@@ -1,4 +1,3 @@
-/** Valibot schemas for blog API endpoints. */
 import * as v from 'valibot';
 import { LocaleParam, Markdown, SlugParam } from '#lib/server/schemas/index.ts';
 
@@ -29,8 +28,6 @@ export const PublishSchema = v.object({
 	locale: LocaleParam,
 });
 
-// Assets ─────���
-
 export const RequestUploadSchema = v.object({
 	fileName: v.pipe(v.string(), v.minLength(1), v.maxLength(255)),
 	mimeType: v.pipe(v.string(), v.regex(/^[\w-]+\/[\w.+-]+$/)),
@@ -52,7 +49,7 @@ export const ConfirmUploadSchema = v.object({
 	key: v.pipe(v.string(), v.regex(/^blog\/[0-9a-f-]{36}\.\w{1,10}$/)),
 	/**
 	 * The signed ticket handed back at issuance. It binds the key to the user it
-	 * was issued to, so one blog author can no longer confirm another's key —
+	 * was issued to, so one blog author cannot confirm another's key —
 	 * which mattered because `storage_key` is globally unique and first-write
 	 * wins, making the theft permanent.
 	 */

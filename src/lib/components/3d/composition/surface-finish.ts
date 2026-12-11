@@ -39,8 +39,6 @@ export const DEFAULT_FINISH = 'satin';
 export const surfaceFinish = (finish: string | undefined): SurfaceFinish =>
 	FINISHES[finish ?? DEFAULT_FINISH] ?? FINISHES[DEFAULT_FINISH];
 
-// ── Procedural maps ───────────────────────────────────────────────────────────
-
 /**
  * `grain` and `brushed` vary a product's roughness. The room's surfaces: `plaster` (relief and
  * roughness), and one glazed floor tile in three maps — `tile` (brightness), `tile-roughness`

@@ -29,10 +29,9 @@ let sortDir = $state<SortDirection>('asc');
 let currentPage = $state(1);
 const PAGE_SIZES = [4, 6, 8, 12];
 let pageSize = $state(6);
-// F-12: the selection authority for this table; the header speaks for the visible page.
+// The selection authority for this table; the header speaks for the visible page.
 const selection = createSelection<string>();
 
-// Filter → Sort → Paginate pipeline
 let filtered = $derived.by(() => {
 	let result = EMPLOYEES;
 	if (departmentFilter) {
@@ -64,7 +63,6 @@ let paginated = $derived(sorted.slice((currentPage - 1) * pageSize, currentPage 
 let rangeStart = $derived(sorted.length === 0 ? 0 : (currentPage - 1) * pageSize + 1);
 let rangeEnd = $derived(Math.min(currentPage * pageSize, sorted.length));
 
-// Reset page on filter/sort/pageSize change
 $effect(() => {
 	search;
 	departmentFilter;

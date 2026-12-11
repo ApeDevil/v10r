@@ -93,7 +93,6 @@ let hasActiveFilters = $derived(
 </script>
 
 <div class="knowledge-filters {className ?? ''}">
-	<!-- Search -->
 	<div class="filter-section">
 		<label class="filter-label" for="kg-search">Search</label>
 		<Input
@@ -106,7 +105,6 @@ let hasActiveFilters = $derived(
 		/>
 	</div>
 
-	<!-- Entity types -->
 	<fieldset class="filter-section">
 		<legend class="filter-label">Entity types</legend>
 		<div class="checkbox-group">
@@ -121,7 +119,6 @@ let hasActiveFilters = $derived(
 		</div>
 	</fieldset>
 
-	<!-- Relationship types -->
 	<fieldset class="filter-section">
 		<legend class="filter-label">Relationships</legend>
 		<div class="checkbox-group">

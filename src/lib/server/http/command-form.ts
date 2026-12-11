@@ -2,7 +2,7 @@
  * Command forms: the canonical reader for a form action that names its targets and carries
  * nothing else to validate (delete this row, approve that request, revoke one session).
  *
- * Three form responsibilities, one approach each (Stage 8D, F-10; `docs/blueprint/forms.md`):
+ * Three form responsibilities, one approach each (`docs/blueprint/forms.md`):
  * - **simple native**: browser constraint validation (`required`, `type`, `maxlength`) for the
  *   person's convenience only; the server never trusts it;
  * - **structured validated**: Superforms + a Valibot schema (`superValidate`), field errors
@@ -10,9 +10,6 @@
  * - **server-authoritative command**: this reader. The server is the only judge; a missing or
  *   malformed target is a 400 the adapter answers with `fail`, never a cast (`get('id') as
  *   string` turned a missing field into the string "null" or `null` passed on as a string).
- *
- * Framework-free on purpose: it returns a result and the adapter decides the response, so
- * `fail` stays in the adapter (architecture gate).
  */
 
 /** The longest target value accepted: ids here are UUIDs, nanoids or slugs, never prose. */

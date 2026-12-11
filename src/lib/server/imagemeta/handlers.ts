@@ -5,8 +5,6 @@
  * saveImageMetadata:  ownership-check → upsert metadata + materialise tags (atomic)
  * recordProposal:     append-only AI run snapshot + telemetry
  * getUserImage:       ownership-scoped lookup (every entry point gates on this)
- *
- * No @sveltejs/kit / $app imports: thin route adapters call into here.
  */
 
 import { and, eq, sql } from 'drizzle-orm';
@@ -29,7 +27,6 @@ export async function getUserImage(userId: string, imageId: string) {
 	return row ?? null;
 }
 
-/** Validate, strip+resize, store the derivative, and create the asset row. */
 export async function ingestImage(userId: string, file: File): Promise<IngestResult> {
 	if (!file || file.size === 0) {
 		throw new ImageMetaError('validation', 'No image file was provided.');

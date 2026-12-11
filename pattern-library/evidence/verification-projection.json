@@ -11,14 +11,14 @@
 		},
 		"health": {
 			"not-run": 7,
-			"stale": 7,
+			"stale": 20,
 			"unscoped": 14,
-			"unverified-showcase": 180
+			"unverified-showcase": 185
 		},
 		"invariants": {
 			"verified": 29,
-			"partial": 239,
-			"unverified": 101,
+			"partial": 229,
+			"unverified": 111,
 			"failing": 0
 		}
 	},
@@ -827,9 +827,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "agentic-architecture/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "agentic-architecture/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agentic-architecture/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check agentic-architecture/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -882,15 +887,12 @@
 				{
 					"evidence": "agentic-architecture/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -901,7 +903,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agentic-architecture/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -1078,6 +1080,11 @@
 					"detail": "no recorded execution"
 				},
 				{
+					"evidence": "external-service-runtime/showcase-failure-reporting",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "external-service-runtime/container-smoke",
 					"state": "not-run",
 					"detail": "no recorded execution"
@@ -1096,6 +1103,11 @@
 					"evidence": "external-service-runtime/supply-chain-audit",
 					"state": "not-run",
 					"detail": "no recorded execution"
+				},
+				{
+					"evidence": "external-service-runtime/showcase-showcases-external-service",
+					"state": "unverified-showcase",
+					"detail": "its check external-service-runtime/showcase-failure-reporting has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -1219,15 +1231,12 @@
 				{
 					"evidence": "external-service-runtime/showcase-failure-reporting",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -1308,12 +1317,12 @@
 				{
 					"evidence": "external-service-runtime/showcase-showcases-external-service",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "external-service-runtime/showcase-failure-reporting",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2285,57 +2294,45 @@
 					"by": [
 						"read-aloud/eligibility-policy",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments; a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
 				},
 				{
 					"invariant": "read-aloud#whole-reading",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents; a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
+					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
 				},
 				{
 					"invariant": "read-aloud#reader-starts-reading",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#on-device-voice-only",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/local-voice-choice"
 					],
-					"gap": "the choice itself: only localService voices, exact tag before language, null when none; on synthetic voice lists; a network-only voice list speaks nothing and shows the unavailable state, recovering on voiceschanged; mocked voices"
+					"gap": "the choice itself: only localService voices, exact tag before language, null when none; on synthetic voice lists"
 				},
 				{
 					"invariant": "read-aloud#rendered-prose-only",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#nothing-leaves-the-device",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no request after activation except same-origin scripts; with speechSynthesis mocked, so a real engine's own traffic is not observed"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-without-it",
@@ -2344,31 +2341,30 @@
 					"by": [
 						"read-aloud/garden-inventory",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden; no visible control and fragment navigation intact without script; unavailable controls without speechSynthesis"
+					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden"
 				},
 				{
 					"invariant": "read-aloud#state-never-stuck",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "completion, an utterance failure, cancellation and a late voice list return the control to a true state and name"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-controls-in-place",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "read-aloud/read-aloud-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "read-aloud/local-voice-choice",
@@ -2451,25 +2447,12 @@
 				{
 					"evidence": "read-aloud/read-aloud-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"read-aloud#section-eligibility",
-						"read-aloud#whole-reading",
-						"read-aloud#reader-starts-reading",
-						"read-aloud#on-device-voice-only",
-						"read-aloud#rendered-prose-only",
-						"read-aloud#nothing-leaves-the-device",
-						"read-aloud#reading-without-it",
-						"read-aloud#state-never-stuck",
-						"read-aloud#reading-controls-in-place"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -3054,6 +3037,11 @@
 					"evidence": "pattern-index/explorer-browser",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "pattern-index/atlas-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
 				}
 			],
 			"evidence": [
@@ -3117,15 +3105,12 @@
 				{
 					"evidence": "pattern-index/atlas-browser",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -3366,9 +3351,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "agent-skills/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "agent-skills/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agent-skills/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check agent-skills/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -3422,15 +3412,12 @@
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -3441,7 +3428,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agent-skills/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -6047,10 +6034,9 @@
 						"product-connection-engine/frame",
 						"product-connection-engine/operations-connect",
 						"product-connection-engine/operations-cluster",
-						"product-connection-engine/compose-scenario",
-						"product-connection-engine/compose-browser"
+						"product-connection-engine/compose-scenario"
 					],
-					"gap": "The matedPlacement / framesMate primitives only (face-to-face placement, fixed vs free clocking); cluster snapping, moves and rings are not exercised here.; A mated connect moves the other side's whole cluster face to face (positions asserted) and leaves no error findings.; Rigid cluster move and rotation, 200 moves with no mate.misaligned finding, and a ring that closes only where its mate already holds (1 mm off is refused); the spanning-tree mechanism is not observed and drift is judged by the validator tolerance.; Moving the boiler carries the mated hydraulic unit by the same delta, and the shelving ring moves as one piece without errors.; In Chromium, three keyboard nudges and a gizmo drag move the mated hydraulic unit by the boiler's delta; rings and refusal of misaligned mates are not exercised."
+					"gap": "The matedPlacement / framesMate primitives only (face-to-face placement, fixed vs free clocking); cluster snapping, moves and rings are not exercised here.; A mated connect moves the other side's whole cluster face to face (positions asserted) and leaves no error findings.; Rigid cluster move and rotation, 200 moves with no mate.misaligned finding, and a ring that closes only where its mate already holds (1 mm off is refused); the spanning-tree mechanism is not observed and drift is judged by the validator tolerance.; Moving the boiler carries the mated hydraulic unit by the same delta, and the shelving ring moves as one piece without errors."
 				},
 				{
 					"invariant": "product-connection-engine#coupling-integrity",
@@ -6070,7 +6056,18 @@
 					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "product-connection-engine/compose-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "product-connection-engine/showcase-showcases-3d-compose",
+					"state": "unverified-showcase",
+					"detail": "its check product-connection-engine/compose-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "product-connection-engine/frame",
@@ -6312,28 +6309,23 @@
 				{
 					"evidence": "product-connection-engine/compose-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"product-connection-engine#mates-hold"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "product-connection-engine/showcase-showcases-3d-compose",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "product-connection-engine/compose-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -7008,21 +7000,14 @@
 				{
 					"invariant": "adaptive-spatial-rendering#svg-baseline-first",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the first frame and every chapter's still picture are in the document, and with JavaScript disabled the stills carry the narrative; in Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#capability-probed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "without WebGL the demonstration draws SVG alone and makes no canvas; the hub's own model cards load three.js anyway, so the engine's absence is asserted on the product browser, not here; without WebGL no three.js or canvas module is requested and asking for 3D says it is not available"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#same-picture-both-backends",
@@ -7058,22 +7043,14 @@
 				{
 					"invariant": "adaptive-spatial-rendering#fallback-keeps-state",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "after a lost context the step still changes and the SVG keeps the picture; after a lost context the SVG draws the same progress and scrolling carries on"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#no-idle-rendering",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"adaptive-spatial-rendering/spatial-demo-browser",
-						"adaptive-spatial-rendering/spatial-narrative-browser"
-					],
-					"gap": "the canvas frame count holds still at rest and grows only across a step change; the canvas frame count holds still while the progress does not change, and choosing still pictures releases the canvas and stops reading the scroll; on SwiftShader"
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
@@ -7083,9 +7060,29 @@
 					"detail": "no recorded execution"
 				},
 				{
+					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-product-browser",
 					"state": "unverified-showcase",
 					"detail": "its check adaptive-spatial-rendering/product-browser-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-demo-browser has no applicable passing result"
+				},
+				{
+					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check adaptive-spatial-rendering/spatial-narrative-browser has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -7165,19 +7162,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -7198,12 +7188,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-demo-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -7213,12 +7203,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -7259,20 +7249,12 @@
 				{
 					"evidence": "adaptive-spatial-rendering/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"adaptive-spatial-rendering#svg-baseline-first",
-						"adaptive-spatial-rendering#capability-probed",
-						"adaptive-spatial-rendering#fallback-keeps-state",
-						"adaptive-spatial-rendering#no-idle-rendering"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -7286,10 +7268,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/kernel-narrative",
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
+						"scroll-driven-spatial-transformation/kernel-narrative"
 					],
-					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses; forward and back return to the identical first frame, the same scroll place reached two ways draws the same frame, and a chapter reached by scroll or by the chapter list equals its still; reduced motion shows chapter poses only"
+					"gap": "progress from a reading line is clamped and monotonic, each chapter holds its own pose, and sampling forward, backward or out of order gives the same pose with no jump; on synthetic poses"
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#stable-geometric-identities",
@@ -7312,11 +7293,8 @@
 				{
 					"invariant": "scroll-driven-spatial-transformation#narrative-without-motion",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
-					],
-					"gap": "without scripts every chapter and its still picture are in the document, reduced motion shows chapter poses only, and still pictures replace the moving one and can be left again; in Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "scroll-driven-spatial-transformation#scroll-never-taken",
@@ -7329,10 +7307,9 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"scroll-driven-spatial-transformation/intention-to-architecture-family",
-						"scroll-driven-spatial-transformation/spatial-narrative-browser"
+						"scroll-driven-spatial-transformation/intention-to-architecture-family"
 					],
-					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget; with still pictures nothing listens to the scroll or draws, and the canvas draws only while the progress changes; on SwiftShader, not a phone"
+					"gap": "the busiest frame of the whole path stays a G3 glyph (64 solids, 2,500 triangles) and every station fits the glyph transfer budget"
 				},
 				{
 					"invariant": "adaptive-spatial-rendering#one-canonical-model",
@@ -7383,17 +7360,28 @@
 					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
+					"state": "unverified-showcase",
+					"detail": "its check scroll-driven-spatial-transformation/spatial-narrative-browser has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "scroll-driven-spatial-transformation/showcase-showcases-3d-intention-to-architecture",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
-						"decision": "partially-verifies"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -7435,19 +7423,12 @@
 				{
 					"evidence": "scroll-driven-spatial-transformation/spatial-narrative-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"scroll-driven-spatial-transformation#narrative-progress-is-state",
-						"scroll-driven-spatial-transformation#narrative-without-motion",
-						"scroll-driven-spatial-transformation#bounded-scroll-work"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -12011,9 +11992,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "mcp-client/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "mcp-client/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check mcp-client/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check mcp-client/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -12169,15 +12155,12 @@
 				{
 					"evidence": "mcp-client/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -12188,7 +12171,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "mcp-client/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -12518,6 +12501,11 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "agent-to-agent/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "agent-to-agent/live-agent-card",
 					"state": "stale",
 					"detail": "observed against https://www.v10r.dev/.well-known/agent-card.json (production, origin/main 5720c963 at the time of the check (x-vercel-id iad1::fra1::nxjhk-1795954003091-a7091e8813c6)): a deployment's result does not verify these files"
@@ -12525,7 +12513,7 @@
 				{
 					"evidence": "agent-to-agent/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check agent-to-agent/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check agent-to-agent/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -12664,15 +12652,12 @@
 				{
 					"evidence": "agent-to-agent/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -12683,7 +12668,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "agent-to-agent/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -12776,9 +12761,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "generative-ui/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "generative-ui/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check generative-ui/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check generative-ui/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -12992,15 +12982,12 @@
 				{
 					"evidence": "generative-ui/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -13011,7 +12998,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "generative-ui/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -13092,9 +13079,14 @@
 					"detail": "unscoped: exercises the /showcases/interop showcase this record is demonstrated on; no invariant of this record is asserted by it"
 				},
 				{
+					"evidence": "ag-ui-endpoint/browser-interop-lab",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
 					"evidence": "ag-ui-endpoint/showcase-showcases-interop",
 					"state": "unverified-showcase",
-					"detail": "its check ag-ui-endpoint/browser-interop-lab passed but declares no scope (no covers, no claims), so it shows nothing about the route"
+					"detail": "its check ag-ui-endpoint/browser-interop-lab has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -13140,15 +13132,12 @@
 				{
 					"evidence": "ag-ui-endpoint/browser-interop-lab",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "stale",
 					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -13159,7 +13148,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "ag-ui-endpoint/browser-interop-lab",
-						"decision": "unscoped"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],

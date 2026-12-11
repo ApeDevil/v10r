@@ -14,7 +14,6 @@ export class TelegramChannel implements DeliveryChannel {
 			};
 		}
 
-		// payload.to is the Telegram chat ID
 		const chatId = payload.to;
 
 		try {
@@ -35,12 +34,10 @@ export class TelegramChannel implements DeliveryChannel {
 				return { success: true, providerMessageId: String(data.result.message_id) };
 			}
 
-			// 403 = bot blocked by user
 			if (data.error_code === 403) {
 				return { success: false, errorCode: '403', errorMessage: 'Bot blocked by user', retryable: false };
 			}
 
-			// 429 = rate limited
 			if (data.error_code === 429) {
 				return { success: false, errorCode: '429', errorMessage: 'Rate limited', retryable: true };
 			}

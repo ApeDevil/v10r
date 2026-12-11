@@ -1,7 +1,7 @@
 /**
  * The product browser's **experience package**: the whole browser in a few static files, for a
  * reader that should get the hierarchy, the original glyphs and the navigation in one or two
- * fetches instead of one page per class (Phase IV, connectionless). Everything is derived from
+ * fetches instead of one page per class (connectionless). Everything is derived from
  * the canonical sources — the taxonomy, the experience contract, the glyph library and kernel,
  * the `app.css` tokens — and written at build time
  * (`scripts/experiences/build-product-browser-publication.ts`); nothing is drawn or written by hand.
@@ -50,8 +50,6 @@ const intentOf = (glyph: string) => GLYPH_TURNTABLE_LIBRARY.get(glyph)?.intent ?
 
 /** The glyphs the hierarchy draws, each once, in hierarchy order: the models' node order. */
 export const PACKAGE_GLYPHS: readonly string[] = [...new Set(HEAT_PUMP_CLASSES.map((entry) => entry.glyph))];
-
-// ── Glyph plate ────────────────────────────────────────────────────────────────────────────────
 
 export const PLATE_COLUMNS = 5;
 export const PLATE_CELL = 240;
@@ -119,8 +117,6 @@ export function plateSvg(colors: PictureColors, linked: boolean): string {
 		'</svg>',
 	].join('');
 }
-
-// ── Package description (experience.json) ─────────────────────────────────────────────────────
 
 /** What the build measured: each published picture's pixel size, by site path. */
 export type PictureSizes = ReadonlyMap<string, readonly [number, number]>;
@@ -350,8 +346,6 @@ export function packageDescription(sizes: PictureSizes, built: PackageModels) {
 		}),
 	};
 }
-
-// ── Package document (experience.html) ────────────────────────────────────────────────────────
 
 const ENTRY = 'entry';
 const sectionId = (classId: string) => (classId === '' ? ENTRY : classId);

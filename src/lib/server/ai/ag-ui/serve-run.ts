@@ -61,7 +61,6 @@ interface AgUiRunOptions {
 
 const encoder = new TextEncoder();
 
-/** One AG-UI event as an SSE frame. */
 function encodeAgUiEvent(event: AgUiEvent): Uint8Array {
 	return encoder.encode(`data: ${JSON.stringify(event)}\n\n`);
 }

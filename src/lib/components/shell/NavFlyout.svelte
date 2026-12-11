@@ -43,7 +43,6 @@ let closeTimer: ReturnType<typeof setTimeout> | null = null;
 let top = $state(0);
 let left = $state(0);
 
-// Touch device detection via media query
 const isTouchDevice = typeof window !== 'undefined' ? window.matchMedia('(hover: none)').matches : false;
 
 function updatePosition() {
@@ -143,7 +142,6 @@ function handleTriggerKeydown(e: KeyboardEvent) {
 	}
 }
 
-// Close on route change
 $effect(() => {
 	page.url.pathname;
 	isOpen = false;
@@ -157,7 +155,6 @@ $effect(() => {
 	}
 });
 
-// Close on Escape and keyboard nav
 function handleKeydown(e: KeyboardEvent) {
 	if (!isOpen) return;
 
@@ -205,7 +202,6 @@ function handleDocumentClick(e: MouseEvent) {
 	isOpen = false;
 }
 
-// Portal action
 function portal(node: HTMLElement) {
 	document.body.appendChild(node);
 	return {
@@ -283,7 +279,6 @@ function portal(node: HTMLElement) {
 		color: var(--color-fg);
 	}
 
-	/* Subtle entrance animation */
 	.flyout-panel {
 		animation: flyoutIn var(--duration-fast) ease-out;
 	}

@@ -47,7 +47,7 @@ export const PAGE_SRC = `^/${PAGE}$`;
  * A function route's source narrowed to page addresses: a path without a dot, or a page's
  * `__data.json`. A route with a rest parameter (`[...class]`) also matches the files published
  * beside its pages (`package-browser.html`, `glyphs.glb`); sent to the function before the file
- * lookup, those would be answered as an unknown page (issue #59). After the lookup the file wins,
+ * lookup, those would be answered as an unknown page. After the lookup the file wins,
  * so only the routes this step puts ahead of it need the narrowing.
  */
 export const pageAddressesOf = (src: string) => `^(?=[^.]*(?:/__data\\.json)?$)${src.replace(/^\^/, '')}`;
@@ -172,7 +172,6 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 	if (publicRoutes.length === 0) throw new Error('static-delivery-routes: no public route reaches a function');
 	const docsRoutes = publicRoutes.filter((route) => route.dest.startsWith(`${PUBLIC_ROUTE_PREFIX}/docs`));
 
-	// 1. Requests a file cannot answer.
 	const visitor = [{ type: 'header' as const, key: 'cookie', value: `.*(?:${VISITOR_COOKIE_PATTERN}).*` }];
 	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src: pageAddressesOf(src), has: visitor, dest }));
 	for (const [routeId, state] of Object.entries(REQUEST_STATE)) {
@@ -181,7 +180,6 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		toFunction.push(...requestStateRoutes(own.src, state, own.dest));
 	}
 
-	// 3. The docs Markdown layer.
 	const markdown: Route[] = [
 		{ src: '^/(?:de|ru)(/docs/.+\\.md)$', status: 308, headers: { Location: '$1' } },
 		...docsRoutes.flatMap(({ src, dest }) => [
@@ -206,7 +204,6 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		})),
 	];
 
-	// 2. The headers a rendered page gets from the hook.
 	const headers: Route[] = [
 		{ src: PAGE_SRC, headers: { ...PAGE_SECURITY_HEADERS }, continue: true },
 		...CROSS_ORIGIN_FILES.map((folder) => ({
@@ -216,7 +213,6 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		})),
 	];
 
-	// 4. The adapter's two routes per page file, folded.
 	const files: Route[] = pagePatterns(pages).flatMap((body) => [
 		{ src: `^(${body})$`, dest: '$1/' },
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
@@ -252,8 +248,8 @@ export const FILE_VISITORS: readonly { name: string; query: string; headers: Rec
 /**
  * The published files (`static/`) a request does not reach, as `file (visitor) → where it went`.
  * A route ahead of the file lookup can send a file's address to a function, which answers it as
- * an unknown page: a signed-in visitor got "No such product class" for `package-browser.html`
- * (issue #59). Checked on the table the deployment uploads, so a dev server cannot hide it.
+ * an unknown page: a signed-in visitor got "No such product class" for `package-browser.html`.
+ * Checked on the table the deployment uploads, so a dev server cannot hide it.
  */
 export function unreachableFiles(
 	config: BuildOutputConfig,

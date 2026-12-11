@@ -17,8 +17,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		dir: 'desc',
 	});
 
-	// Resolve translatable tag/domain names per active locale.
-	// Track whether any field fell back to EN (for the LocaleFallbackBanner).
 	let localeFallback = false;
 	const posts = items.map((p) => ({
 		...p,

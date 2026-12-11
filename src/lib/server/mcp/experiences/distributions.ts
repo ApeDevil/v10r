@@ -1,7 +1,7 @@
 /**
  * MCP DISTRIBUTIONS of the experience tools — one implementation (`tools.ts`, the Views in
  * `../apps/`), several endpoints that differ only in who may call them and which tools they serve.
- * Decision record: docs/blueprint/experiences/mcp-distributions.md (#62).
+ * Decision record: docs/blueprint/experiences/mcp-distributions.md.
  *
  * | Distribution | Endpoint | Access | Tools |
  * |---|---|---|---|
@@ -81,7 +81,7 @@ export const PROMOTION_CANDIDATES: readonly string[] = [OPEN_PRODUCT_BROWSER, FI
 
 /**
  * The public release ledger. Empty until the owner approves a promotion after v10r Lab
- * acceptance in ChatGPT (#62 step 7). Every entry must also be a candidate (tested).
+ * acceptance in ChatGPT. Every entry must also be a candidate (tested).
  */
 export const VELOCIRAPTOR_PROMOTIONS: readonly Promotion[] = [];
 
@@ -130,7 +130,6 @@ export const DISTRIBUTIONS: Readonly<Record<DistributionId, McpDistribution>> = 
 	},
 };
 
-/** The tool names a distribution serves. */
 export function distributionToolNames(
 	id: DistributionId,
 	promotions: readonly Promotion[] = VELOCIRAPTOR_PROMOTIONS,

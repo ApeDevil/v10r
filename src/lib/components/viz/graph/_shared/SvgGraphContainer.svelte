@@ -62,13 +62,11 @@ onMount(async () => {
 
 	if (!svgEl || !containerEl) return;
 
-	// Initial sizing
 	const rect = containerEl.getBoundingClientRect();
 	width = rect.width;
 	height = rect.height;
 	onResize?.(width, height);
 
-	// ResizeObserver for responsive sizing
 	resizeObserver = new ResizeObserver((entries) => {
 		for (const entry of entries) {
 			const cr = entry.contentRect;
@@ -84,13 +82,11 @@ onMount(async () => {
 		.zoom<SVGSVGElement, unknown>()
 		.scaleExtent([0.1, 8])
 		.filter((event: Event) => {
-			// Allow drag (mousedown) for panning
 			if (event.type === 'mousedown' || event.type === 'touchstart') return true;
 			// For wheel events, require Ctrl/Cmd modifier (prevents page scroll hijack)
 			if (event.type === 'wheel') {
 				return (event as WheelEvent).ctrlKey || (event as WheelEvent).metaKey;
 			}
-			// Allow dblclick for zoom reset
 			if (event.type === 'dblclick') return true;
 			return false;
 		})
@@ -99,7 +95,6 @@ onMount(async () => {
 			transform = `translate(${t.x},${t.y}) scale(${t.k})`;
 			zoomLevel = t.k;
 
-			// Show zoom indicator briefly
 			showZoomIndicator = true;
 			clearTimeout(zoomIndicatorTimeout);
 			zoomIndicatorTimeout = setTimeout(() => {
@@ -179,7 +174,6 @@ function handleKeydown(event: KeyboardEvent) {
 		</svg>
 	</div>
 
-	<!-- Zoom controls -->
 	{#if ready}
 		<div class="zoom-controls" aria-label="Zoom controls">
 			<IconButton

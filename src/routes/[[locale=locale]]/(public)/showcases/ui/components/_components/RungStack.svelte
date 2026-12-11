@@ -143,7 +143,6 @@ let {
 		padding: clamp(10px, 3vw, 18px);
 	}
 
-	/* Nested rungs: padding scales with the stage width and tightens inward. */
 	.band:not(.root) {
 		padding: max(6px, calc(clamp(10px, 3cqi, 22px) - (var(--depth) - 1) * 2px));
 	}

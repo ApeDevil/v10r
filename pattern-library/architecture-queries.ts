@@ -81,7 +81,7 @@ const PROFILE_SCHEMA = {
 	properties: Object.fromEntries(
 		WORKLOAD_FACTOR_IDS.map((factor) => [
 			factor,
-			// The factor's name says what it is; a label is sent only where it adds meaning (Slice 4.1 trim).
+			// The factor's name says what it is; a label is sent only where it adds meaning.
 			factor === 'dataOrigin'
 				? { type: 'string', enum: [UNKNOWN, ...WORKLOAD_FACTORS[factor]], description: WORKLOAD_FACTOR_LABELS[factor] }
 				: { type: 'string', enum: [UNKNOWN, ...WORKLOAD_FACTORS[factor]] },

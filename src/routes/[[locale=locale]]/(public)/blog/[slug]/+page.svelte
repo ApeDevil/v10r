@@ -222,7 +222,6 @@ const jsonLdScript = $derived(
 		user-select: none;
 	}
 
-	/* Trailer — Asterism ornament + single text link. Quiet peer-critique invite at the end of authored opinion. Not an act, no divider. */
 	.post-trailer {
 		margin-top: var(--spacing-7);
 		display: flex;

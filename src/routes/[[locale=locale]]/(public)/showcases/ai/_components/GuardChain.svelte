@@ -102,7 +102,6 @@ function stateOf(id: string): GuardStageState | undefined {
 		line-height: 1.5;
 	}
 
-	/* One lateral failure edge per gate — a terminating stub, drawn even at rest. */
 	.gate-exit {
 		display: flex;
 		align-items: center;

@@ -15,7 +15,6 @@ const entries = $derived(getIOLogEntries());
 
 let scrollEl: HTMLDivElement | undefined = $state();
 
-// Auto-scroll to bottom on new entries
 $effect(() => {
 	const count = entries.length;
 	if (count && scrollEl) {

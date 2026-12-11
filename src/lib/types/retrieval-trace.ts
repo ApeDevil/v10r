@@ -15,7 +15,6 @@ export type RetrievalStepStatus = 'active' | 'done' | 'error';
 /** RETRIEVER axis — which retriever produced a step's/chunk's results (tierChunks keys). */
 export type RetrieverId = 'tier-1' | 'tier-2' | 'tier-3';
 
-/** Step-specific metadata (discriminated union) */
 export type StepDetail = EmbedDetail | TierDetail | RankDetail | ContextDetail;
 
 export interface EmbedDetail {
@@ -48,7 +47,6 @@ export interface ContextDetail {
 	chunkCount: number;
 }
 
-/** Event emitted by the instrumented retrieval pipeline */
 export interface RetrievalStepEvent {
 	type: 'pipeline:step';
 	step: RetrievalStepId;

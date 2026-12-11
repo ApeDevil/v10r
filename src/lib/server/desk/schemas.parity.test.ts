@@ -1,5 +1,5 @@
 /**
- * Schema-parity gate (invariant P3): every field of the client's
+ * Schema-parity gate: every field of the client's
  * DockLayoutState must survive the server's valibot parse — `v.object`
  * strips unknown keys SILENTLY, so a field missing from
  * DockLayoutStateSchema silently diverges the DB workspace lane from

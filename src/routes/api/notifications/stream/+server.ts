@@ -31,10 +31,8 @@ export const GET: RequestHandler = async ({ locals }) => {
 	let released = false;
 
 	// Drop the registry slot and clear timers exactly once, whether the client
-	// disconnects (cancel) or the lifetime cap closes the stream. Previously only
-	// cancel() unregistered, so the self-close path — the one EVERY stream takes
-	// at 55s — leaked a slot per reconnect until the user hit their own
-	// too_many_connections cap. Mirrors api/analytics/stream's release().
+	// disconnects (cancel) or the lifetime cap closes the stream — the self-close
+	// path is the one EVERY stream takes. Mirrors api/analytics/stream's release().
 	function release() {
 		if (released) return;
 		released = true;
@@ -84,7 +82,6 @@ export const GET: RequestHandler = async ({ locals }) => {
 				controller.enqueue(encoder.encode(`event: init\ndata: ${JSON.stringify({ unreadCount: 0 })}\n\n`));
 			}
 
-			// Heartbeat to keep connection alive
 			heartbeatTimer = setInterval(() => {
 				try {
 					controller.enqueue(encoder.encode(': heartbeat\n\n'));

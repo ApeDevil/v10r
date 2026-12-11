@@ -81,7 +81,6 @@ let { href, title, description, icon, sublinks, children, class: className, ...r
 		outline-offset: 2px;
 	}
 
-	/* Card hover effect */
 	.card-wrapper:hover {
 		border-color: var(--color-primary);
 		box-shadow: var(--shadow-md);

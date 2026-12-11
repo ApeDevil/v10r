@@ -53,7 +53,6 @@ $effect(() => {
 	chip?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
 });
 
-// Track horizontal scroll overflow for fade indicators
 $effect(() => {
 	if (!browser || !chipsEl) return;
 
@@ -75,7 +74,6 @@ $effect(() => {
 
 	chipsEl.addEventListener('scroll', updateOverflow, { passive: true });
 	chipsEl.addEventListener('wheel', handleWheel, { passive: false });
-	// Also check on resize
 	const ro = new ResizeObserver(updateOverflow);
 	ro.observe(chipsEl);
 	updateOverflow();
@@ -87,7 +85,6 @@ $effect(() => {
 	};
 });
 
-// Screen reader scroll position announcement
 let scrollState = $derived.by(() => {
 	if (!canScrollLeft && !canScrollRight) return '';
 	if (!canScrollLeft) return 'Viewing first sections, scroll right for more';
@@ -98,7 +95,6 @@ let scrollState = $derived.by(() => {
 function scrollToSection(id: string) {
 	isUserClick = true;
 	document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-	// Reset after scroll settles
 	setTimeout(() => {
 		isUserClick = false;
 	}, 1000);
@@ -173,7 +169,6 @@ function scrollToSection(id: string) {
 		padding: var(--spacing-2) var(--spacing-1);
 		scrollbar-width: thin;
 		scrollbar-color: var(--color-border) transparent;
-		/* Fade masks for overflow indicators */
 		mask-image: linear-gradient(
 			to right,
 			transparent 0%,

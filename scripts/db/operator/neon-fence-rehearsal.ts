@@ -103,7 +103,7 @@ function check(section: string, name: string, observed: unknown, expected: unkno
 }
 const note = (section: string, text: string) => console.log(`  note [${section}] ${text}`);
 
-// ── Neon API (the key is sent only as a header; responses are never printed) ──
+// The key is sent only as a header; responses are never printed.
 async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
 	const res = await fetch(`https://console.neon.tech/api/v2${path}`, {
 		method,
@@ -129,7 +129,6 @@ async function settle(operations: Operation[] = []) {
 	}
 }
 
-// ── connections ──
 const directHost = (ep: string) => ep;
 const pooledHost = (ep: string) => ep.replace(/^([^.]+)/, '$1-pooler');
 const url = (user: string, password: string, host: string) =>
@@ -227,7 +226,6 @@ function psqlCommand(sql: string, password: string, host: string, user = OWNER_R
 
 let branchId: string | undefined;
 try {
-	// ── 0. identity ──
 	const { project } = await api<{ project: { id: string; name: string; pg_version: number } }>(
 		'GET',
 		`/projects/${PROJECT}`,
@@ -292,7 +290,6 @@ try {
 		if (!ok) throw new Error(`identity re-check failed before ${mutation}: refusing`);
 	};
 
-	// ── 1. owner credential (branch-scoped) and guard ──
 	await assertDisposable('owner password reset');
 	const reset = await api<{ role: { password: string }; operations: Operation[] }>(
 		'POST',
@@ -303,7 +300,6 @@ try {
 	const guard = psqlCommand('CREATE TABLE public.__poe_operator_marker (); SELECT 1', ownerPassword, DIRECT);
 	check('owner', 'guard marker on the new branch', guard.out, '1');
 
-	// ── 2. Variant B ──
 	const sequence = spawnSync('bash', [resolve(DIR, 'sequence.sh'), '--defer', 'M6'], { encoding: 'utf8' })
 		.stdout.split('\n')
 		.filter(Boolean);
@@ -342,7 +338,6 @@ try {
 		note('migrate', `${base.split('/').pop()} ${Math.round(performance.now() - started)} ms`);
 	}
 
-	// ── 3. runtime role ──
 	const runtimePassword = randomBytes(24).toString('hex');
 	const create = psql(
 		resolve(DIR, 'runtime-role.create.sql'),
@@ -367,7 +362,6 @@ try {
 				.join('\n'),
 		);
 
-	// ── 4. application paths ──
 	const runtimeUrl = (host: string) => url(RUNTIME_ROLE, runtimePassword, host);
 	const paths = {
 		'direct tcp': () => tcp(runtimeUrl(DIRECT)),
@@ -455,7 +449,6 @@ try {
 		await pool.end();
 	}
 
-	// ── 5. privilege fence through every path ──
 	const before = {
 		direct: tcp(runtimeUrl(DIRECT)),
 		pooled: tcp(runtimeUrl(POOLED)),
@@ -579,7 +572,6 @@ try {
 		'0',
 	);
 
-	// ── 6. owner credential rotation ──
 	const oldPassword = ownerPassword;
 	const ownerBefore = {
 		direct: tcp(url(OWNER_ROLE, oldPassword, DIRECT)),
@@ -678,7 +670,6 @@ try {
 	note('rotation', `old pooled TCP client, owner write after termination: ${pooledWrite} (client side)`);
 	note('rotation', `old pooled WebSocket client, owner write after termination: ${wsWrite} (client side)`);
 
-	// ── 6a. endpoint restart (disposable endpoint only) ──
 	const marker = psqlCommand(
 		"SELECT count(*) FROM jobs.job_claim WHERE job_slug LIKE 'op-%'",
 		ownerPassword,
@@ -733,7 +724,6 @@ try {
 		await overHttp(() => ownerBefore.ws.query(claim('op-r-http'))),
 		'auth-failed',
 	);
-	// new connections with the retired password
 	const retired = (host: string) => url(OWNER_ROLE, oldPassword, host);
 	for (const [label, host] of [
 		['direct', DIRECT],
@@ -798,7 +788,6 @@ try {
 		'restart',
 		`owner writes after termination and before the restart (for the record): ${psqlCommand("SELECT count(*) FROM jobs.job_claim WHERE job_slug IN ('op-old-pooled-write', 'op-old-ws-write')", ownerPassword, DIRECT).out}`,
 	);
-	// administrative recovery access, state, grants, fence
 	check('restart', 'new owner password, direct', psqlCommand('SELECT 1', ownerPassword, DIRECT).out, '1');
 	check('restart', 'new owner password, pooled', psqlCommand('SELECT 1', ownerPassword, POOLED).out, '1');
 	check(

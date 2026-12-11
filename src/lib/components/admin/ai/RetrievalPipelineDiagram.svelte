@@ -71,7 +71,6 @@ function fmt(v: number | null | undefined): string {
 		gap: var(--spacing-5);
 	}
 
-	/* Decorative flow */
 	.flow {
 		display: flex;
 		align-items: center;
@@ -118,7 +117,6 @@ function fmt(v: number | null | undefined): string {
 		color: var(--color-muted);
 	}
 
-	/* Layers table */
 	.table-wrap {
 		overflow-x: auto;
 	}
@@ -174,7 +172,6 @@ function fmt(v: number | null | undefined): string {
 		font-weight: 700;
 	}
 
-	/* Read path */
 	.read-path .sub {
 		margin: 0 0 var(--spacing-2);
 		font-size: var(--text-fluid-sm);

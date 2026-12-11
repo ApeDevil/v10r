@@ -105,13 +105,9 @@ export function guardApiAdmin(locals: App.Locals): ApiGuardResult {
 	return { user: locals.user, session: locals.session };
 }
 
-// Ownership guards.
-//
-// These replace assertion functions (`asserts post is ...`). The generic is
-// load-bearing: the old signature narrowed `Post | null` to `Post` by filtering
-// the union, so callers went straight on to `post.domainId`. Returning `T`
-// hands that same narrowed value back under a required key, and the caller
-// re-binds it — so every downstream field access typechecks unchanged.
+// The generic is load-bearing: returning `T` hands the narrowed value back
+// under a required key, and the caller re-binds it — so every downstream field
+// access typechecks.
 //
 // "Not yours" and "doesn't exist" both answer 404 on purpose: a 403 would
 // confirm the row exists to someone who cannot see it.

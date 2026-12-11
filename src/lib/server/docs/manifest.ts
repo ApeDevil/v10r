@@ -30,7 +30,6 @@ function deriveDescription(body: string): string {
 		.replace(/\s+/g, ' ')
 		.trim();
 	if (text.length <= 180) return text;
-	// Prefer the first sentence, or the first two sentences if the first is very short.
 	const firstEnd = text.search(/[.!?](\s|$)/);
 	if (firstEnd !== -1 && firstEnd <= 180) {
 		if (firstEnd >= 60) return text.slice(0, firstEnd + 1);
@@ -41,7 +40,6 @@ function deriveDescription(body: string): string {
 		}
 		return text.slice(0, firstEnd + 1);
 	}
-	// Fall back to word-boundary truncation.
 	const slice = text.slice(0, 180);
 	const lastSpace = slice.lastIndexOf(' ');
 	const cut = lastSpace > 120 ? slice.slice(0, lastSpace) : slice;

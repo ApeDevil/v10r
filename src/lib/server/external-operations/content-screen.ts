@@ -91,7 +91,6 @@ export interface ScreenOptions {
 	secrets?: readonly string[];
 }
 
-/** The screen's verdict on one operation's arguments. */
 export function screenExternalArguments(args: unknown, options: ScreenOptions = {}): ContentScreen {
 	const leaves = stringLeaves(args);
 	const secrets = (options.secrets ?? deploymentSecretValues()).filter((s) => s.length >= MIN_SECRET_CHARS);

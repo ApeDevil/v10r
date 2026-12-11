@@ -100,7 +100,6 @@ export async function markCooldown(providerId: string, durationMs = 60_000): Pro
 	await providerBreaker.trip(providerId, Math.ceil(durationMs / 1000));
 }
 
-/** Check if a provider is currently in cooldown. */
 export async function isCooledDown(providerId: string): Promise<boolean> {
 	return providerBreaker.isOpen(providerId);
 }
@@ -111,7 +110,7 @@ export async function getCooldownResumeAt(providerId: string): Promise<string | 
 	return retryAt === null ? null : new Date(retryAt).toISOString();
 }
 
-// ── User provider preferences (in-memory, resets on server restart) ──
+// User provider preferences live in memory and reset on server restart.
 //
 // A preference names a provider; whether it is honoured is decided at resolution time
 // against the registry, so disabling a provider in the admin form retires every stored
@@ -125,7 +124,6 @@ export function getUserPreference(userId: string): string | null {
 	return userPreferences.get(userId) ?? null;
 }
 
-/** Set a user's preferred provider. */
 export function setUserPreference(userId: string, providerId: string): void {
 	if (userPreferences.size >= MAX_PREFERENCES) {
 		// Evict oldest entry (Map maintains insertion order)

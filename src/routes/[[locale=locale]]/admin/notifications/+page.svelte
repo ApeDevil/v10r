@@ -17,7 +17,6 @@ let expandedDelivery = $state<string | null>(null);
 let deactivatingId = $state<string | null>(null);
 let confirmDeactivate = $state(false);
 
-// Compose form state
 let composeTitle = $state('');
 let composeBody = $state('');
 let composeSeverity = $state<'info' | 'warning' | 'critical'>('info');
@@ -53,7 +52,6 @@ const channels = [
 	{ key: 'email', label: 'Email', icon: 'i-lucide-mail' },
 ];
 
-// Preview announcement for live preview
 const previewAnnouncement = $derived(
 	composeTitle.trim()
 		? [
@@ -82,7 +80,6 @@ function resetComposeForm() {
 </script>
 <Stack gap="6">
 
-	<!-- Section 1: Channel Health -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -142,7 +139,6 @@ function resetComposeForm() {
 						{/if}
 					</div>
 
-					<!-- Live probe status (streamed) -->
 					{#await data.liveProbes}
 						<div class="probe-status">
 							<Skeleton variant="text" width="6rem" height="1rem" />
@@ -170,9 +166,6 @@ function resetComposeForm() {
 		</div>
 	</Card>
 
-	<!-- Section 2: Delivery Log -->
-
-	<!-- Needs Attention -->
 	{#if data.deadEntries.length > 0}
 		<Card>
 			{#snippet header()}
@@ -210,7 +203,6 @@ function resetComposeForm() {
 		</Card>
 	{/if}
 
-	<!-- Delivery Log Table -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -222,7 +214,6 @@ function resetComposeForm() {
 			</Cluster>
 		{/snippet}
 
-		<!-- Filters -->
 		<form method="GET" class="filter-form">
 			<Select
 				name="channel"
@@ -343,7 +334,6 @@ function resetComposeForm() {
 					</table>
 				</div>
 
-				<!-- Pagination -->
 				{#if log.totalPages > 1}
 					<div class="pagination">
 						{#if log.page > 1}
@@ -367,13 +357,11 @@ function resetComposeForm() {
 		{/await}
 	</Card>
 
-	<!-- Section 3: Broadcast Announcements -->
 	<div class="section-divider"></div>
 
 	<h2 class="text-fluid-xl font-semibold">{m.admin_notifications_broadcast_heading()}</h2>
 
 	<div class="announcements-grid">
-		<!-- Compose Form -->
 		<Card>
 			{#snippet header()}
 				<h3 class="text-fluid-lg font-semibold">{m.admin_notifications_compose_heading()}</h3>
@@ -451,7 +439,6 @@ function resetComposeForm() {
 					</div>
 					<span class="field-hint">{m.admin_notifications_field_schedule_hint()}</span>
 
-					<!-- Live preview -->
 					{#if previewAnnouncement.length > 0}
 						<div>
 							<span class="detail-section-title">{m.admin_notifications_preview_label()}</span>
@@ -471,7 +458,6 @@ function resetComposeForm() {
 			</form>
 		</Card>
 
-		<!-- Active Announcements List -->
 		<Card>
 			{#snippet header()}
 				<Cluster gap="2" align="center">
@@ -530,7 +516,6 @@ function resetComposeForm() {
 	</div>
 </Stack>
 
-<!-- Deactivate confirmation -->
 <ConfirmDialog
 	bind:open={confirmDeactivate}
 	title={m.admin_notifications_deactivate_dialog_title()}
@@ -553,7 +538,6 @@ function resetComposeForm() {
 />
 
 <style>
-	/* Channel Health Cards */
 	.channel-cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -618,7 +602,6 @@ function resetComposeForm() {
 		border-top: 1px solid var(--color-border);
 	}
 
-	/* Dead Entries */
 	.dead-entries {
 		display: flex;
 		flex-direction: column;
@@ -643,7 +626,6 @@ function resetComposeForm() {
 		min-width: 0;
 	}
 
-	/* Filter Form */
 	.filter-form {
 		display: flex;
 		align-items: center;
@@ -657,7 +639,6 @@ function resetComposeForm() {
 		min-width: 11rem;
 	}
 
-	/* Delivery Table (same pattern as jobs) */
 	.delivery-table-wrap {
 		overflow-x: auto;
 	}
@@ -720,7 +701,6 @@ function resetComposeForm() {
 		margin-top: 2px;
 	}
 
-	/* Pagination (same as jobs) */
 	.pagination {
 		display: flex;
 		justify-content: center;
@@ -755,13 +735,11 @@ function resetComposeForm() {
 		}
 	}
 
-	/* Section Divider */
 	.section-divider {
 		border-top: 1px solid var(--color-border);
 		margin: var(--spacing-2) 0;
 	}
 
-	/* Announcements Grid */
 	.announcements-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -774,7 +752,6 @@ function resetComposeForm() {
 		}
 	}
 
-	/* Compose Form */
 	.field-label {
 		display: block;
 		font-size: var(--text-fluid-xs);
@@ -794,7 +771,6 @@ function resetComposeForm() {
 		float: right;
 	}
 
-	/* Severity Radio Group */
 	.severity-group {
 		display: flex;
 		gap: 0;
@@ -839,7 +815,6 @@ function resetComposeForm() {
 		color: var(--color-error);
 	}
 
-	/* Schedule */
 	.schedule-row {
 		display: flex;
 		gap: var(--spacing-3);
@@ -849,7 +824,6 @@ function resetComposeForm() {
 		flex: 1;
 	}
 
-	/* Preview */
 	.detail-section-title {
 		display: block;
 		font-size: var(--text-fluid-xs);
@@ -866,7 +840,6 @@ function resetComposeForm() {
 		overflow: hidden;
 	}
 
-	/* Active Announcement Cards */
 	.announcement-card {
 		display: flex;
 		flex-direction: column;

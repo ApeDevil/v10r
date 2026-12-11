@@ -31,7 +31,7 @@ export async function getConversationQuota(userId: string) {
  * Users approaching the cap, with how far along they are.
  *
  * `threshold` is expressed as a fraction of the cap rather than a row count, so the two
- * cannot drift apart the way a hard-coded 40-against-200 did.
+ * cannot drift apart.
  */
 export async function getUsersNearConversationLimit(threshold = 0.2) {
 	const rows = await getUsersNearLimit(Math.ceil(MAX_CONVERSATIONS_PER_USER * threshold));

@@ -93,8 +93,6 @@ export const ErrorEnvelopeSchema = v.object({
 	}),
 });
 
-// ── Compile-time pins: each mirror's output type IS the generated type ───────────────
-
 /** True only when A and B are mutually identical (including optionality). */
 type Exact<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Pin<T extends true> = T;
@@ -116,8 +114,6 @@ export const CONTRACT_MIRRORS = {
 	StatusResponse: StatusResponseSchema,
 	ErrorEnvelope: ErrorEnvelopeSchema,
 } as const;
-
-// ── Runtime drift check ─────────────────────────────────────────────────────────────
 
 type JsonSchema = Record<string, unknown>;
 

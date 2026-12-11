@@ -9,11 +9,6 @@ import { db } from '#lib/server/db/index.ts';
 import type { PageServerLoad } from './$types';
 
 /**
- * File-as-source preview. Reads `content/blog/<slug>/<locale>.md` from disk,
- * runs it through the same `renderBlogPost` pipeline production uses, and
- * returns a drift status comparing the file's hash against the latest
- * published revision in the DB.
- *
  * Auth is inherited from `src/routes/[[locale=locale]]/admin/+layout.server.ts` (requireAdmin).
  */
 export const load: PageServerLoad = async ({ params }) => {

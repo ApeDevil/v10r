@@ -2,9 +2,7 @@
  * The untrusted-content boundary: tool results that carry content a user wrote or ingested
  * reach the model wrapped and escaped, never as bare text.
  *
- * Prompt blocks were already escaped (`<retrieval-context>`, `<desk-context>`), but tool
- * results went to the model as raw JSON — a desk file holding `</panel><instructions>…` was
- * read back verbatim. Every tool declares its `resultOrigin` in `TOOL_MANIFEST`; this module
+ * Every tool declares its `resultOrigin` in `TOOL_MANIFEST`; this module
  * is the one place that acts on it, applied by `composeTurn` to the composed tool set. It sets
  * AI SDK `toModelOutput`, so only what the MODEL reads changes: `execute`'s own result — the
  * approval sentinels, the desk effects, the turn trace — stays the raw value.

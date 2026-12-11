@@ -39,10 +39,9 @@ describe('minutesOfDayInTz', () => {
 });
 
 describe('isQuietNow', () => {
-	const at = (utcHour: number, min = 0) => new Date(Date.UTC(2026, 7, 10, utcHour, min)); // 2026-08-10
+	const at = (utcHour: number, min = 0) => new Date(Date.UTC(2026, 7, 10, utcHour, min));
 
 	it('a same-day window contains only its own span', () => {
-		// 09:00 → 17:00 UTC
 		expect(isQuietNow('09:00', '17:00', 'UTC', at(8, 59))).toBe(false);
 		expect(isQuietNow('09:00', '17:00', 'UTC', at(9))).toBe(true);
 		expect(isQuietNow('09:00', '17:00', 'UTC', at(12))).toBe(true);
@@ -51,7 +50,6 @@ describe('isQuietNow', () => {
 	});
 
 	it('a wrap-around window spans midnight — the common configuration', () => {
-		// 22:00 → 08:00 UTC
 		expect(isQuietNow('22:00', '08:00', 'UTC', at(21, 59))).toBe(false);
 		expect(isQuietNow('22:00', '08:00', 'UTC', at(22))).toBe(true);
 		expect(isQuietNow('22:00', '08:00', 'UTC', at(23, 30))).toBe(true);

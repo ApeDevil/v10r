@@ -3,8 +3,7 @@
  *
  * Owns `loading` and `error` reactive state plus the `fetchAll` orchestration
  * (blog posts/folders, assets/folders, desk files/folders → unified
- * `ExplorerNode` array). Pulled out of `ExplorerPanel.svelte` so the panel
- * shell stays small and `fetchAll` is independently callable from the dock
+ * `ExplorerNode` array). `fetchAll` is independently callable from the dock
  * `ai:refresh_explorer` bus event without re-mounting the component.
  */
 import { apiFetch } from '#lib/api.ts';
@@ -48,13 +47,7 @@ export class ExplorerData {
 				apiFetch('/api/desk/folders'),
 			]);
 
-			const nodes: ExplorerNode[] = [
-				// Virtual roots — `virtual:images` is gone; an "Images only" filter chip
-				// on the assets root replaces the separate tree.
-				blogRootNode(),
-				assetsRootNode(),
-				dataRootNode(),
-			];
+			const nodes: ExplorerNode[] = [blogRootNode(), assetsRootNode(), dataRootNode()];
 
 			if (postsRes.ok) {
 				const { data } = await postsRes.json();

@@ -7,12 +7,6 @@
  * `csrf_failed` and never reaches the endpoint, so the endpoint's own tests keep
  * passing while the feature is dead in the browser.
  *
- * That is not hypothetical: eight calls in `DockLayout.svelte` shipped this way.
- * Desk theme saves, preset create/delete, and all four workspace mutations were
- * silently 403ing, three of them behind a bare `catch {}`. Nothing caught it —
- * not typecheck, not lint, not the test suite — because every one of them is
- * *syntactically* fine.
- *
  * ── Honest limits ────────────────────────────────────────────────────────────
  *
  * Only STRING-LITERAL urls are visible. A `fetch(endpoint, …)` where `endpoint`

@@ -72,7 +72,6 @@ export async function writeCallLog(row: McpCallLogInsert): Promise<boolean> {
 		}
 		return true;
 	} catch (cause) {
-		// SQLSTATE + constraint name, never the row (writeFailureContext).
 		logRepeatedFailure(
 			'mcp-telemetry:write',
 			() => `[mcp-telemetry] write failed: ${describeFailure(cause, writeFailureContext(cause))}`,

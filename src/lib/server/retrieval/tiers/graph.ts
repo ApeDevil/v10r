@@ -67,13 +67,12 @@ export async function searchGraph(
 	userId: string,
 	source?: DocumentSource,
 ): Promise<RankedChunk[]> {
-	// Step 1: Get seed chunks via vector search
 	const seeds = await getSeeds(queryEmbedding, 3, userId, source);
 	if (seeds.length === 0) return [];
 
 	const seedIds = seeds.map((s) => s.chunkId);
 
-	// Step 2: Expand via graph traversal. Scope entity traversal to the same owner
+	// Scope entity traversal to the same owner
 	// as the seeds (the user's own corpus) — defense-in-depth on top of the PG
 	// re-scope in fetchChunksByIds below.
 	let graphResults: Array<{ pgId: string; entityName: string; entityType: string; relType: string }> = [];
@@ -84,12 +83,10 @@ export async function searchGraph(
 		// Graph unavailable — graceful degradation to seeds only
 	}
 
-	// Step 3: Fetch content for graph-discovered chunks
 	const graphChunkIds = graphResults.map((r) => r.pgId);
 	const allChunkIds = [...new Set([...seedIds, ...graphChunkIds])];
 	const chunkContent = await fetchChunksByIds(allChunkIds, userId, source);
 
-	// Step 4: Build ranked results
 	const results: RankedChunk[] = [];
 
 	// Seeds get their original vector scores

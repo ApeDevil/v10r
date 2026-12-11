@@ -4,12 +4,6 @@
  * Tests call `verifyUploadTicket` directly rather than driving the route. A
  * route-level check would satisfy an API test while leaving the domain function
  * unbound, and the domain function is what any second caller would reach.
- *
- * What this closes: confirmation used to check only the blog-author grant, so
- * any author could confirm any well-formed `blog/<uuid>.<ext>` key — including
- * one another author had uploaded but not yet confirmed. `storage_key` carries a
- * global unique index and first write wins, so the theft was permanent and the
- * rightful uploader's own confirm came back as a 409.
  */
 import { describe, expect, it } from 'vitest';
 import { SUBKEY_PURPOSES } from '#lib/server/security/subkey.ts';

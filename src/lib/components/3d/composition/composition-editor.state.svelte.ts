@@ -26,7 +26,6 @@ import {
 } from '#lib/product-composition/index.ts';
 import type { CompositionSelection } from './CompositionScene.svelte';
 
-/** Snapshots kept for undo. */
 const HISTORY_LIMIT = 100;
 
 /** How another port reads against the selected one: it would couple, or it would be refused (and why). */
@@ -58,7 +57,6 @@ export class CompositionEditor {
 		return this.#history.length > 0;
 	}
 
-	/** Apply an operation's result. Returns whether it applied. */
 	apply(result: OperationResult): boolean {
 		if (result.diagnostics.length > 0) {
 			this.notice = result.diagnostics;

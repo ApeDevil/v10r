@@ -16,7 +16,6 @@ function showToast(type: 'success' | 'error' | 'warning' | 'info') {
 	<p class="section-description">Components that communicate status and information.</p>
 
 	<div class="demos">
-		<!-- Alert Variants -->
 		<DemoCard title="Alert Variants" description="Different alert types">
 			<div class="alert-grid">
 				<Alert variant="info" title="Information" description="This is an informational message." />
@@ -26,7 +25,6 @@ function showToast(type: 'success' | 'error' | 'warning' | 'info') {
 			</div>
 		</DemoCard>
 
-		<!-- Closable Alert -->
 		<DemoCard title="Closable Alert" description="Alert with close button">
 			<Alert
 				variant="info"
@@ -36,7 +34,6 @@ function showToast(type: 'success' | 'error' | 'warning' | 'info') {
 			/>
 		</DemoCard>
 
-		<!-- Toast -->
 		<DemoCard title="Toast" description="Temporary notifications">
 			<VariantGrid layout="row">
 				<Button variant="outline" onclick={() => showToast('success')}>Success Toast</Button>
@@ -46,7 +43,6 @@ function showToast(type: 'success' | 'error' | 'warning' | 'info') {
 			</VariantGrid>
 		</DemoCard>
 
-		<!-- Empty State -->
 		<DemoCard title="Empty State" description="No content indicator">
 			<EmptyState
 				icon="lucide:inbox"

@@ -1,5 +1,5 @@
 /**
- * Unsafe-logging gate (POE row 26, Stage 8A). A server log line may say what `describeFailure`,
+ * Unsafe-logging gate. A server log line may say what `describeFailure`,
  * `describeAiFailure`, `errorDiagnostic` or `stackFrames` say about a failure — never the failure
  * itself. Syntax-aware (TypeScript AST, not a regex over text): inside every `console.*` call in
  * server code it flags

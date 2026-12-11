@@ -39,7 +39,6 @@ let { children, data } = $props();
 // svelte-ignore state_referenced_locally
 const device = browser && data.staticDelivery ? deviceShell(document.cookie) : null;
 
-// Initialize all shell contexts (SSR-safe, request-scoped)
 // svelte-ignore state_referenced_locally
 const theme = setThemeContext({ mode: device?.themeMode ?? data.themeMode });
 // svelte-ignore state_referenced_locally
@@ -56,7 +55,6 @@ $effect(() => {
 	if (!data.staticDelivery) styleState.update(data.style);
 });
 
-// SPA-navigation analytics beacon (idempotent, no-op when consent < 'analytics' is rejected server-side)
 $effect(() => {
 	initJourneyBeacon();
 	// The templated route is the cardinality-bounded grouping key; page.route.id
@@ -100,7 +98,6 @@ $effect(() => {
 	initSessionRefresh();
 });
 
-// Keyboard shortcuts
 $effect(() => {
 	const cleanup = initKeyboardHandler();
 
@@ -205,7 +202,6 @@ $effect(() => {
 	phones). Outside the locale {#key} so a minimized thread survives a locale switch. -->
 <VelyMinimizedBubble />
 
-<!-- New-build detection: silent update-on-navigation + idle reload prompt. -->
 <UpdatePrompt />
 
 <div class="sr-only" aria-live="polite" aria-atomic="true">

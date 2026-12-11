@@ -4,7 +4,7 @@
  * (`#lib/server/ai/errors.ts`), the `[kind] message` text of a stream's `error` frame, the
  * `X-AI-Error-Kind` header of a turn that failed before streaming, and the `turnError` a partial
  * answer carries. A request the door refuses before any turn runs names an `AiRequestRefusal`
- * in the same header instead (S-2): the two vocabularies are declared, never free strings. Framework-free so the chat components can read it without crossing the
+ * in the same header instead: the two vocabularies are declared, never free strings. Framework-free so the chat components can read it without crossing the
  * server boundary.
  */
 export const AI_ERROR_KINDS = [

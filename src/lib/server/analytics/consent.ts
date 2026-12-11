@@ -1,8 +1,3 @@
-/**
- * Consent-tier filtering for analytics data.
- * Fields are masked based on the visitor's consent level.
- */
-
 import type { ConsentTier } from '#lib/types/db-enums.ts';
 
 export type { ConsentTier };
@@ -23,31 +18,24 @@ export function parseConsentTier(raw: string | undefined): ConsentTier {
 	return 'necessary';
 }
 
-/** Check if a consent tier meets the required minimum */
 export function hasConsent(actual: ConsentTier, required: ConsentTier): boolean {
 	return CONSENT_LEVELS[actual] >= CONSENT_LEVELS[required];
 }
 
-/** Visitor-id width in hex chars. 128 bits — the previous 64 was brute-forceable on its own. */
 const VISITOR_HEX_LENGTH = 32;
 
 /**
  * Derive a pseudonymous visitor identifier from IP + User-Agent.
  *
- * KEYED, deliberately. The previous construction was a bare SHA-256 truncated
- * to 64 bits, which this repository had already ruled against in writing for a
- * lower-volume subsystem — `docs/blueprint/architecture/hosted-mcp.md`: "A bare
- * digest over the IPv4 space plus real UA strings inverts on a laptop — that is
- * obfuscation, not pseudonymisation." The IPv4 space is 2^32 and the population
- * of real UA strings is small, so an unkeyed digest is a lookup table away from
- * plaintext on a read-only database leak. Two subsystems, two standards, and
- * the weaker one carried orders of magnitude more rows.
+ * KEYED, deliberately. The IPv4 space is 2^32 and the population of real UA
+ * strings is small, so an unkeyed digest is a lookup table away from plaintext
+ * on a read-only database leak.
  *
  * The salt is a parameter rather than an env read so this stays a pure function
  * and the caller owns the resolution — the same shape as the MCP sibling in
  * `mcp/telemetry/client-key.ts`. There is no unsalted fallback: `visitor_id` is
- * NOT NULL, and a degradation branch would make the shipped default the exact
- * construction this replaces.
+ * NOT NULL, and a degradation branch would make an unkeyed digest the shipped
+ * default.
  *
  * NOT rotated per day, unlike that sibling — and this is the one place the two
  * deliberately diverge. `aggregations.ts` counts distinct visitors across a
@@ -67,9 +55,7 @@ export async function hashVisitorId(raw: string, salt: string): Promise<string> 
 	const hex = Array.from(new Uint8Array(mac))
 		.map((b) => b.toString(16).padStart(2, '0'))
 		.join('');
-	// `v1_` marks the construction, not a version to migrate between. Rows under
-	// the old `v_` prefix are unlinkable to any subject and age out with the
-	// 60-day retention window.
+	// `v1_` marks the construction, not a version to migrate between.
 	return `v1_${hex.slice(0, VISITOR_HEX_LENGTH)}`;
 }
 

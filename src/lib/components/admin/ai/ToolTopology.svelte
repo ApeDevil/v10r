@@ -45,7 +45,6 @@ const riskMeta: Record<ToolRow['risk'], { icon: string; variant: 'secondary' | '
 		</Badge>
 	{/snippet}
 
-	<!-- Retrieval branch -->
 	<section class="group">
 		<h3 class="group-title">
 			<span class="i-lucide-search h-4 w-4" aria-hidden="true"></span>
@@ -78,7 +77,6 @@ const riskMeta: Record<ToolRow['risk'], { icon: string; variant: 'secondary' | '
 		</div>
 	</section>
 
-	<!-- Desk branch -->
 	<section class="group">
 		<h3 class="group-title">
 			<span class="i-lucide-panel-top h-4 w-4" aria-hidden="true"></span>

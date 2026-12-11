@@ -13,10 +13,7 @@ import type { RequestHandler } from './$types';
 const connectLimiter = createLimiter('rl:analytics:stream', 10, '1 m');
 const MAX_CONCURRENT_STREAMS = 100;
 // Must stay UNDER the function's maxDuration (60) so the stream closes itself
-// gracefully. At the previous 300_000 the in-code close never fired: Vercel killed
-// the function at 60s, the client saw `onerror` instead of a clean end, and
-// reconnected after a 3s gap — every minute, per open tab. Matches the
-// notifications stream, which already used 55_000 for this reason.
+// gracefully; a platform kill reaches the client as `onerror` and a reconnect.
 const MAX_STREAM_DURATION_MS = 55_000;
 let activeStreams = 0;
 
@@ -45,8 +42,7 @@ function randomEvent(id: number) {
 	};
 }
 
-// Pin to the max billable window so the stream isn't cut at the platform default.
-// (60 = Hobby ceiling; raise to 300 on Pro to honour the 5-min in-code cap.)
+// Pin to the max billable window (60 = Hobby ceiling) so the stream isn't cut at the platform default.
 export const config = { runtime: 'nodejs22.x', maxDuration: 60 };
 
 export const GET: RequestHandler = async ({ locals, getClientAddress }) => {
@@ -79,7 +75,6 @@ export const GET: RequestHandler = async ({ locals, getClientAddress }) => {
 		start(controller) {
 			activeStreams++;
 
-			// Hard cap on stream lifetime — bounds serverless function time.
 			durationTimer = setTimeout(() => {
 				try {
 					controller.close();
@@ -89,11 +84,9 @@ export const GET: RequestHandler = async ({ locals, getClientAddress }) => {
 				release();
 			}, MAX_STREAM_DURATION_MS);
 
-			// Send init with simulated active sessions
 			const activeSessions = Math.floor(Math.random() * 15) + 5;
 			controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'init', activeSessions })}\n\n`));
 
-			// Emit simulated events at random intervals (1-5 seconds)
 			function scheduleNext() {
 				const delay = 1000 + Math.random() * 4000;
 				eventTimer = setTimeout(() => {
@@ -102,7 +95,6 @@ export const GET: RequestHandler = async ({ locals, getClientAddress }) => {
 						const event = randomEvent(eventId);
 						controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'event', event })}\n\n`));
 
-						// Occasionally update active sessions count
 						if (eventId % 5 === 0) {
 							const count = Math.floor(Math.random() * 15) + 5;
 							controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'sessions', count })}\n\n`));
@@ -117,7 +109,6 @@ export const GET: RequestHandler = async ({ locals, getClientAddress }) => {
 
 			scheduleNext();
 
-			// Heartbeat
 			heartbeatTimer = setInterval(() => {
 				try {
 					controller.enqueue(encoder.encode(': heartbeat\n\n'));

@@ -305,7 +305,6 @@ onMount(() => {
 		align-items: center;
 		gap: var(--spacing-3);
 	}
-	/* A compact filter field: the Input's look at the header's dense size. */
 	.filter-row :global(.path-input) {
 		flex: 1;
 		min-width: 0;

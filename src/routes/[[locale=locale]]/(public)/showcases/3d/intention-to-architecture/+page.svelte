@@ -12,10 +12,6 @@ let { data } = $props();
 
 const narrative = $derived(data.narrative);
 
-/**
- * Without scripts nothing is pinned or moving: each chapter shows its own still picture and the
- * controls, which need a script, are not shown.
- */
 const WITHOUT_SCRIPTS =
 	'<style>[data-narrative-stage],[data-narrative-controls]{display:none!important}' +
 	'[data-narrative-still]{display:block!important}[data-narrative-chapter]{min-height:0!important}</style>';

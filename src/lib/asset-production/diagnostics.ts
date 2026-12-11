@@ -18,7 +18,6 @@ export const ASSET_DIAGNOSTIC_SEVERITY = {
 	'model.limit': 'error',
 	'model.empty-result': 'error',
 	'model.kernel-error': 'error',
-	// Mesh inspection.
 	'mesh.empty': 'error',
 	'mesh.non-finite': 'error',
 	'mesh.index-out-of-range': 'error',
@@ -30,10 +29,8 @@ export const ASSET_DIAGNOSTIC_SEVERITY = {
 	'mesh.outside-envelope': 'error',
 	'mesh.normal-not-unit': 'warning',
 	'mesh.estimate-mismatch': 'warning',
-	// Export and read-back.
 	'budget.bytes': 'error',
 	'glb.malformed': 'error',
-	// Execution.
 	'run.cancelled': 'error',
 	'run.deadline': 'error',
 	'run.failed': 'error',

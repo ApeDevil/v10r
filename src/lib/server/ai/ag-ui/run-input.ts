@@ -195,7 +195,6 @@ function toHistory(
 	return history.filter((m) => m.role === 'user' || m.parts.some((p) => p.type !== 'step-start'));
 }
 
-/** Read one AG-UI run request for the deskbot surface. */
 export function readAgUiRunInput(body: unknown, ctx: { userId: string; surface: 'deskbot' }): AgUiRunInputReading {
 	const parsed = RunAgentInputSchema.safeParse(body);
 	if (!parsed.success) return refuse('invalid_run_input', 'The body is not an AG-UI RunAgentInput.', 400);

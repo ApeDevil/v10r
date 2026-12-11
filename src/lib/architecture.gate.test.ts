@@ -2,18 +2,14 @@
  * ARCHITECTURE GATE.
  *
  * CLAUDE.md and docs/codebase-organization.md declare four invariants for the server
- * tree and one layer order for components. Nothing ever executed them, so both
- * documents drifted from the code they describe: the framework-import exception list
- * named a module that no longer imports the framework while omitting three that do,
- * and "the import graph is a DAG" was false for 20 of the 41 server domains.
+ * tree and one layer order for components.
  *
  * A rule that only a human re-reading Markdown can check is not an invariant, it is a
  * hope. This file is the executable form.
  *
  * Where the counts stand: framework imports 0 · environment reads 26 · cross-domain deep
  * imports 57 · `db/`-upward imports 0 · mutually-recursive domains 3 · component layer
- * inversions 3. The environment axis is newly measured rather than newly broken — `$env`
- * was invisible to this file until it got a rule of its own.
+ * inversions 3.
  *
  * RATCHET, NOT A CLIFF. Each rule carries the violations that existed when it was
  * written. A NEW violation fails; so does a STALE allowance — an entry that no longer
@@ -109,7 +105,7 @@ function serverDomain(repoPath: string): string {
 	// The extension is stripped first so a file is named the same whether it is the importer
 	// (`shiki.ts`) or the target (`shiki`, as the resolver returns it). Without this a
 	// root-level module is two different nodes and cycles through it are invisible to the
-	// SCC check — which is how `config.ts` went unmeasured for as long as it did.
+	// SCC check.
 	const segments = repoPath
 		.replace(/^src\/lib\/server\//, '')
 		.replace(/\.ts$/, '')
@@ -282,9 +278,7 @@ describe('server domain boundaries', () => {
 	 *
 	 * One thing sits beneath the sink: `errors/`, the base class every domain's errors
 	 * extend. `DbError` reaching it is not a flow back out — provided `errors/` imports
-	 * nothing of its own, which the second assertion keeps true. Everything else `db/`
-	 * once reached up for — result shapes, a hash, an IP shape check, a locale's
-	 * regconfig — was a primitive that belonged to the sink and now lives in it.
+	 * nothing of its own, which the second assertion keeps true.
 	 */
 	it('db imports no sibling domain', () => {
 		const violations: string[] = [];
@@ -439,9 +433,7 @@ describe('component layering', () => {
 	/**
 	 * The default barrel is the cheap surface: anything pulling a heavy or optional
 	 * dependency (viz engines, Three.js, the markdown sanitiser) or app-specific
-	 * chrome must be deep-imported instead. The prose version of this list named two
-	 * of the fourteen exclusions and omitted `3d/` entirely, so the set is asserted
-	 * here rather than described there.
+	 * chrome must be deep-imported instead.
 	 */
 	it('default barrel re-exports only the cheap layers', () => {
 		const barrel = readFileSync(join(COMPONENT_ROOT, 'index.ts'), 'utf8');
@@ -480,8 +472,6 @@ describe('component layering', () => {
 /** Composite directories whose dependency graph is too heavy for the default barrel. */
 const HEAVY_COMPOSITES = ['chatbot', 'generative-surface', 'info-dialog'] as const;
 
-// ─── Recorded allowances (see the RATCHET note at the top of this file) ───
-
 /**
  * Empty, and it must stay that way. Every adapter now lives under `server/http/` or
  * carries a `*.hook.ts` / `*.adapter.ts` suffix, so this rule holds with no exceptions.
@@ -502,8 +492,8 @@ const KNOWN_ENV_IMPORTS: readonly string[] = [
 	'src/lib/server/abuse/config.ts -> $app/env/private',
 	'src/lib/server/auth/index.ts -> $app/env/private',
 	'src/lib/server/auth/send-auth-email.ts -> $app/env/private',
-	// Moved from cache/index.ts, unchanged in kind: the Upstash client was split out of
-	// the barrel so the barrel can re-export the cache modules that need it. Same one read.
+	// The Upstash client is split out of the barrel so the barrel can re-export the cache
+	// modules that need it.
 	'src/lib/server/cache/client.ts -> $app/env/private',
 	'src/lib/server/db/index.ts -> $app/env/private',
 	'src/lib/server/graph/index.ts -> $app/env/private',
@@ -523,20 +513,17 @@ const KNOWN_ENV_IMPORTS: readonly string[] = [
 	'src/lib/server/notifications/channels/telegram.ts -> $app/env/private',
 	'src/lib/server/notifications/channels/web-push.ts -> $app/env/private',
 	'src/lib/server/platform/index.ts -> $app/env/private',
-	// The one read of ENCRYPTION_KEY. It replaced notifications/crypto.ts's read when the
-	// AES-GCM primitive became caller-keyed so the bare-Bun ingest scripts can decrypt the
-	// stored AI provider connection; the app threads the key in from here.
+	// The one read of ENCRYPTION_KEY. The AES-GCM primitive is caller-keyed so the bare-Bun
+	// ingest scripts can decrypt the stored AI provider connection; the app threads the key
+	// in from here.
 	'src/lib/server/security/encryption-key.ts -> $app/env/private',
 	'src/lib/server/security/subkey.ts -> $app/env/private',
 	'src/lib/server/store/index.ts -> $app/env/private',
 ];
 
 /**
- * Three domains still have no `index.ts` at all — `docs`, `mcp`, `test` — so for those the rule is not merely broken but unfollowable, and giving them a
- * public surface is the next step. Four of the original nine are done: `schemas` and `style`
- * gained barrels, `branding` was absorbed into `style`, and `security` gained one when the
- * pairing cookie became its fourth caller — which retired four entries from this list.
- * (`http/` and `showcases/` are excluded: the first is a sink reached by file, the second
+ * Three domains still have no `index.ts` at all — `docs`, `mcp`, `test` — so for those the
+ * rule is not merely broken but unfollowable. (`http/` and `showcases/` are excluded: the first is a sink reached by file, the second
  * a container whose subdirectories are the real domains.) The rest reach past a barrel
  * that already exports the symbol.
  *
@@ -591,10 +578,7 @@ const KNOWN_DEEP_CROSS_DOMAIN_IMPORTS: readonly string[] = [
 ];
 
 /**
- * Empty, and it must stay that way. The last three — `db/analytics` reaching up for its
- * own result shapes and an IP shape check, `db/errors` for `ServerError` — were resolved
- * by moving the shapes and the check into the sink and by naming `errors/` the floor
- * beneath it (invariant 4 above). A `db/` module that needs a domain has found a
+ * Empty, and it must stay that way. A `db/` module that needs a domain has found a
  * primitive that belongs in `db/`, not a reason to reopen this list.
  */
 const KNOWN_DB_UPWARD_IMPORTS: readonly string[] = [];
@@ -607,23 +591,11 @@ const KNOWN_DB_UPWARD_IMPORTS: readonly string[] = [];
  * injecting the model into `ingest()` at its three call sites and letting `retrieval` own
  * the embedding-call counter that `ai/quota` reads — a signature change, not a file move,
  * so it is recorded rather than done on the way past.
- *
- * The fifteen domains that used to ride along in one 18-domain cluster were freed by
- * four primitive moves: analytics result shapes and the IP shape check into
- * `db/analytics`, `contentHash` and `localeRegconfig` into `db/`, and
- * `deferAfterResponse` out of the HTTP toolkit into `platform/`. The cluster's third
- * member, the wiki pointer layer, was retired outright (docs/ai-ref-plan.md, Phase 4).
  */
 const KNOWN_CYCLIC_DOMAINS: readonly string[] = ['ai', 'retrieval'];
 
 /**
- * Two composites reaching into `layout/`, and one showcase reaching into `viz/`.
- *
- * The other three were the same shape — a shared component parked inside the first feature
- * that needed it — and were fixed by moving the shared piece down a layer: the prose
- * renderer the blog, docs viewer and desk preview all use became
- * `composites/markdown/MarkdownProse`, and the brand marks the footer and homepage draw
- * became `primitives/logo/`. `viz/` is the remaining case of the same kind: a chart
+ * Two composites reaching into `layout/`, and one showcase reaching into `viz/`: a chart
  * library that a showcase reaches sideways for.
  */
 const KNOWN_LAYER_INVERSIONS: readonly string[] = [

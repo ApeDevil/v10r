@@ -9,11 +9,8 @@ export interface SyntaxDefinition {
 	directive: 'text' | 'leaf' | 'container';
 	/** Directive name used in markdown (e.g., `::scene` or `:::callout`) */
 	name: string;
-	/** Attributes that must be present */
 	requiredAttrs: string[];
-	/** Attributes that may be present */
 	optionalAttrs?: string[];
-	/** Whether the directive wraps child content */
 	hasContent: boolean;
 	/** Maps to EmbedDescriptor.kind for client-side hydration */
 	embedKind: string;

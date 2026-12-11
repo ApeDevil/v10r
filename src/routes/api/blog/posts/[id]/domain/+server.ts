@@ -8,7 +8,6 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:blog:domain', 30, '1 m');
 
-/** Set domain for a post. */
 export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	const guard = guardApiBlogAuthor(locals);
 	if ('error' in guard) return guard.error;

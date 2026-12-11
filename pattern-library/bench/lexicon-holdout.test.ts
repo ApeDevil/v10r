@@ -1,5 +1,5 @@
 /**
- * The Domain Lexicon's fresh blind holdout (`lexicon-holdout.json`, LE-1 #98) is frozen: written by an
+ * The Domain Lexicon's fresh blind holdout (`lexicon-holdout.json`) is frozen: written by an
  * evaluator who saw only the public pattern pages and record titles, committed before any lexicon
  * vocabulary, and never edited to fit a result. This test fails if a byte of it changes. Its design:
  * `docs/blueprint/architecture/domain-lexicon/evaluation.md` §2.

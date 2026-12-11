@@ -30,7 +30,6 @@ function recordHistory(ms: number) {
 }
 </script>
 <Stack gap="6">
-		<!-- Status -->
 		<Card>
 			{#snippet header()}
 				<Cluster justify="between">
@@ -95,7 +94,6 @@ function recordHistory(ms: number) {
 		</Card>
 
 		{#if data.connected}
-			<!-- Bucket Info -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_storage_connection_card_bucket()}</Typography>
@@ -129,7 +127,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 
-			<!-- About R2 Latency -->
 			<Card>
 				{#snippet header()}
 					<Typography variant="h5" as="h2">{m.showcase_db_storage_connection_card_latency()}</Typography>
@@ -155,7 +152,6 @@ function recordHistory(ms: number) {
 				</div>
 			</Card>
 		{:else}
-			<!-- Error State -->
 			<Alert variant="error" title="Connection Error">
 				{#snippet children()}
 					<code class="alert-code">{data.error}</code>

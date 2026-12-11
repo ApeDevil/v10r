@@ -22,14 +22,12 @@ function requireS3() {
 
 export const IMAGEKIT_PREFIX = 'showcase/imagekit/';
 
-/** Ensure a key is within the imagekit namespace. */
 export function assertImagekitKey(key: string): void {
 	if (!key.startsWith(IMAGEKIT_PREFIX)) {
 		throw new StoreError('forbidden', `Key must start with "${IMAGEKIT_PREFIX}": ${key}`);
 	}
 }
 
-/** Build a per-user object key for an ephemeral image derivative. */
 export function buildImagekitKey(userId: string, imageId: string, ext: string): string {
 	return `${IMAGEKIT_PREFIX}${userId}/${imageId}.${ext}`;
 }

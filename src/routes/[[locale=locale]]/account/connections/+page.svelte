@@ -1,7 +1,5 @@
 <script lang="ts">
 /**
- * Connected applications: what each authorized external application can reach, how its
- * identity was established, and a revoke action with its consequence stated before it runs.
  * Token values never reach this page (they are hashed server-side and never projected).
  */
 import { Card, ConfirmDialog, EmptyState } from '#lib/components/composites/index.ts';

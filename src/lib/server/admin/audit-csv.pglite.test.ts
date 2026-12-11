@@ -38,7 +38,6 @@ describe('streamAuditLogCsv', () => {
 		for await (const chunk of streamAuditLogCsv()) csv += chunk;
 		const dataLine = csv.split('\n')[1];
 
-		// Every formula-leading value is prefixed with a quote
 		expect(dataLine).toContain(`'=HYPERLINK`);
 		expect(dataLine).toContain(`'@usr_1`);
 		// The detail JSON itself starts with { — not formula-leading — but a

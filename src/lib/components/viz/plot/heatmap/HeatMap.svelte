@@ -37,7 +37,6 @@ let cw = $state(0);
 let ch = $state(0);
 let observer: ResizeObserver | undefined;
 
-// Hover state
 let hoverRow = $state(-1);
 let hoverCol = $state(-1);
 
@@ -102,7 +101,6 @@ function draw() {
 	const labelColor = getCssVar('chart-label') || getCssVar('color-muted');
 	const valueColor = readableTextOn();
 
-	// Cells
 	for (let r = 0; r < rows; r++) {
 		for (let c = 0; c < cols; c++) {
 			const val = data.values[r]?.[c] ?? 0;
@@ -116,14 +114,12 @@ function draw() {
 			ctx.fillStyle = `rgb(${fill[0]}, ${fill[1]}, ${fill[2]})`;
 			ctx.fillRect(x, y, w, h);
 
-			// Highlight hovered cell
 			if (r === hoverRow && c === hoverCol) {
 				ctx.strokeStyle = labelColor;
 				ctx.lineWidth = 2;
 				ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
 			}
 
-			// Value text
 			if (showValues && cellW > 32 && cellH > 22) {
 				ctx.fillStyle = valueColor(fill);
 				ctx.font = VALUE_FONT;
@@ -134,7 +130,6 @@ function draw() {
 		}
 	}
 
-	// Y-axis labels
 	ctx.fillStyle = labelColor;
 	ctx.font = FONT;
 	ctx.textAlign = 'right';
@@ -143,7 +138,6 @@ function draw() {
 		ctx.fillText(data.yLabels[r], PAD.left - 8, PAD.top + r * cellH + (cellH - GAP) / 2);
 	}
 
-	// X-axis labels (rotated -45deg)
 	ctx.fillStyle = labelColor;
 	ctx.font = FONT;
 	for (let c = 0; c < cols; c++) {
@@ -185,7 +179,6 @@ function handleMouseLeave() {
 	hoverCol = -1;
 }
 
-// Tooltip positioning (derived from hover state)
 let tooltipPos = $derived.by(() => {
 	if (hoverRow < 0 || hoverCol < 0) return { x: 0, y: 0 };
 	const { cellW, cellH } = cells();
@@ -227,7 +220,6 @@ onMount(() => {
 	ready = true;
 });
 
-// Reactive redraw
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	// Track all dependencies that affect rendering
@@ -244,7 +236,6 @@ $effect(() => {
 	}
 });
 
-// Reset hover state when data dimensions change
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const _data = data;

@@ -24,8 +24,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const { success } = await limiter.limit(ipLimitKey(locals.clientIp));
 	if (!success) error(429, 'Too many searches. Try again in a moment.');
 
-	// Full results = client static lane (pages/showcases/sections/doc titles,
-	// matched server-side here for SSR) + server lane (full-body docs + live blog).
 	const [serverHits, staticHits] = await Promise.all([
 		searchContent(q, { locale, limit: 50, scope: 'all' }),
 		Promise.resolve(match(buildSearchIndex(locale), q, 50)),

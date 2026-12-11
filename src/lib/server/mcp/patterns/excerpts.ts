@@ -22,7 +22,7 @@ import { EXCERPT_ALLOWLIST, isAllowlisted } from './allowlist';
 export { EXCERPT_ALLOWLIST, isAllowlisted };
 
 interface ExcerptSnapshot {
-	/** `registryDigest(REGISTRY)` of the registry the snapshot was built from (R-10). */
+	/** `registryDigest(REGISTRY)` of the registry the snapshot was built from. */
 	registryDigest: string;
 	files: Record<string, string>;
 }

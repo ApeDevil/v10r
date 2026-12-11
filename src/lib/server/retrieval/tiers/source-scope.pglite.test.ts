@@ -100,7 +100,7 @@ describe('sourceScope in the tier SQL', () => {
 		await seed('guide', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/blueprint/state');
 		await seed('pattern', SYSTEM_DOCS_USER_ID, 'docs', null, '/docs/pattern-library/sveltekit-hooks');
 		// Each representation on its own: a row whose page path alone names a pattern page
-		// (the legacy representation, the only one before M8), and one whose resource key alone does.
+		// (the legacy representation), and one whose resource key alone does.
 		await seed(
 			'legacy',
 			SYSTEM_DOCS_USER_ID,

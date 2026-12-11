@@ -1,5 +1,5 @@
 /**
- * The emulation planner in three stages with one contract each (Slice 4):
+ * The emulation planner in three stages with one contract each:
  *
  * 1. **Discovery** (`discover`) — natural language in, candidates out. It reads names, ids,
  *    provided capabilities, keywords and the rest of a record's text through the one scorer
@@ -9,7 +9,7 @@
  * 2. **Selection** (`select`) — one candidate per request, an explicit ambiguity, or not enough
  *    evidence. Only a name or a declared capability (or a keyword said in full) may authorize
  *    automatic adoption; a description or semantic match yields candidates and a recovery call,
- *    never a step (Slice 4.1). Every tier and kind is eligible; no runner-up is adopted because
+ *    never a step. Every tier and kind is eligible; no runner-up is adopted because
  *    its score is close. Canonical ids skip discovery: validated, never resolved through aliases.
  * 3. **Assembly** (`assemble`) — canonical ids in, a plan out, deterministically, through the
  *    shared graph (`pattern-graph.ts`) and nothing else: prerequisites, constituents at every
@@ -32,14 +32,12 @@ import {
 import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.ts';
 import { patternTerms, type Scored, scorePatterns, synonymsOf } from './search.ts';
 
-// ── Discovery ────────────────────────────────────────────────────────────────
-
 /**
  * What matched, strongest first: a name is a lookup; a capability a promise the record makes;
  * `overlap` most of the request in the record's own name and capabilities, though no whole phrase
  * ("crash-safe multi-step work" in "Durable step execution" / "crash recovery"); a keyword a
  * contextual term; text a description that mentions the words; `semantic` a meaning
- * match from an embedding lane (Slice 4.1) — discovery evidence only, never ownership.
+ * match from an embedding lane — discovery evidence only, never ownership.
  */
 export const EVIDENCE = ['name', 'capability', 'overlap', 'keyword', 'text', 'semantic'] as const;
 export type Evidence = (typeof EVIDENCE)[number];
@@ -235,8 +233,6 @@ export function discover(
 	return [...lexical, ...meaningOnly].slice(0, limit);
 }
 
-// ── Selection ────────────────────────────────────────────────────────────────
-
 /**
  * A runner-up within this share of the best score, with evidence as strong, makes the request
  * ambiguous — unless one already adopts the other (asking for a part names the whole's need).
@@ -252,7 +248,7 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 	);
 
 /**
- * Evidence that may authorize automatic adoption (Slice 4.1): the record's own name or a
+ * Evidence that may authorize automatic adoption: the record's own name or a
  * capability it declares (literally or through a technical synonym), or a contextual keyword the
  * request says in full. A description match or a semantic match is a candidate, never an owner.
  */
@@ -279,7 +275,7 @@ function byEvidence(a: Candidate, b: Candidate): number {
 }
 
 /**
- * The order candidates are offered in — the ranking discovery is measured on (Slice 4.1): records
+ * The order candidates are offered in — the ranking discovery is measured on: records
  * whose evidence may authorize adoption first (strongest evidence, then score), then the rest by
  * lexical score interleaved with semantic candidates by similarity.
  */
@@ -391,8 +387,6 @@ function evidenceText(candidate: Candidate): string {
 			return 'its description';
 	}
 }
-
-// ── Assembly ─────────────────────────────────────────────────────────────────
 
 export interface TargetDescription {
 	/** Infrastructure the target has (need ids or technologies); null = not described, everything unknown. */

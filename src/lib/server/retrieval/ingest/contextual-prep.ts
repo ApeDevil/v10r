@@ -59,7 +59,7 @@ async function generateContextPrefix(
 
 /**
  * Add context prefixes to child chunks, in sequence to respect rate limits. `fellBack` counts
- * the prefixes the model was asked for and did not write (R-12): the derivation's outcome.
+ * the prefixes the model was asked for and did not write: the derivation's outcome.
  */
 export async function addContextPrefixes(
 	model: LanguageModel | null,

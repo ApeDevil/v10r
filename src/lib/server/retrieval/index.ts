@@ -89,7 +89,6 @@ export async function retrieve(query: string, options: RetrievalOptions, onEvent
 		throw err;
 	}
 
-	// Run requested tiers in parallel
 	const tierPromises = opts.tiers.map(async (tier) => {
 		const stepId = `tier-${tier}` as const;
 		const tierStart = performance.now();
@@ -202,9 +201,6 @@ const MAX_CONTEXT_CHARS = 16_000;
  * would read as prompt rather than as data — to a model that is about to answer
  * on the strength of it.
  *
- * `<desk-context>` has escaped for exactly this reason for a while; this block
- * carries the same class of content and did not.
- *
  * Escaping stops the delimiter breakout. It does NOT stop instructions embedded
  * in prose — that is what the "data, not instructions" framing in the system
  * prompt is for, and neither measure substitutes for the other.
@@ -229,7 +225,7 @@ export function contextChunkCut(result: RetrievalResult, maxChars = MAX_CONTEXT_
 
 /**
  * One passage of the prompt block: its title and, for a chunk of a public resource, the page it
- * supports, so a path the answer names from the passage is a citation the turn can verify (R-11).
+ * supports, so a path the answer names from the passage is a citation the turn can verify.
  */
 function formatContextChunk(c: RetrievalResult['chunks'][number], index: number): string {
 	const path = c.resourceKey ? resourcePath(c.resourceKey) : null;

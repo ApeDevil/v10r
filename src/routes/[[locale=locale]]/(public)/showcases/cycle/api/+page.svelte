@@ -57,7 +57,6 @@ function handleSubmit() {
 }
 </script>
 <Stack gap="6">
-	<!-- Trigger Zone -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_cycle_api_card_title()}</h2>
@@ -113,7 +112,6 @@ function handleSubmit() {
 		{/if}
 	</Card>
 
-	<!-- Visualization Zone — always visible -->
 	<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 		<CycleVizCard title="Pipeline" subtitle="order & status">
 			<CyclePipeline
@@ -138,7 +136,6 @@ function handleSubmit() {
 		</CycleVizCard>
 	</div>
 
-	<!-- Detail Zone -->
 	{#if cycle.selectedStage && lastTrace}
 		<CycleDetail
 			stage={cycle.selectedStage}

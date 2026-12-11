@@ -33,7 +33,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 <NavSection {sections} />
 
 <main class="content">
-	<!-- DotPattern -->
 	<section id="bg-dot-pattern" class="section">
 		<h2 class="section-title">DotPattern</h2>
 		<p class="section-description">Repeating dots via SVG pattern. Subtle texture for hero sections, cards, and empty states.</p>
@@ -68,7 +67,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- GridPattern -->
 	<section id="bg-grid-pattern" class="section">
 		<h2 class="section-title">GridPattern</h2>
 		<p class="section-description">Grid lines via SVG pattern with optional highlighted cells. Technical and engineering aesthetics.</p>
@@ -101,7 +99,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- RetroGrid -->
 	<section id="bg-retro-grid" class="section">
 		<h2 class="section-title">RetroGrid</h2>
 		<p class="section-description">Perspective grid with vanishing point effect. Pure CSS gradients and transforms. Retro-futuristic aesthetic.</p>
@@ -133,7 +130,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- GradientBlob -->
 	<section id="bg-gradient-blob" class="section">
 		<h2 class="section-title">GradientBlob</h2>
 		<p class="section-description">Radial gradient blobs with blur and optional animation. Organic, ambient atmosphere.</p>
@@ -173,7 +169,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- NoiseTexture -->
 	<section id="bg-noise-texture" class="section">
 		<h2 class="section-title">NoiseTexture</h2>
 		<p class="section-description">SVG feTurbulence film grain. Desaturated noise blended over content for tactile, analog texture.</p>
@@ -220,7 +215,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- RadialGlow -->
 	<section id="bg-radial-glow" class="section">
 		<h2 class="section-title">RadialGlow</h2>
 		<p class="section-description">Pure CSS radial-gradient spotlight. Focal-point backgrounds for hero sections and cards.</p>
@@ -271,7 +265,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- FadeMask -->
 	<section id="bg-fade-mask" class="section">
 		<h2 class="section-title">FadeMask</h2>
 		<p class="section-description">CSS mask-image gradients that fade content edges. Pure CSS, no JS animation.</p>
@@ -322,7 +315,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- LineFill -->
 	<section id="bg-line-fill" class="section">
 		<h2 class="section-title">LineFill</h2>
 		<p class="section-description">Repeating line patterns via SVG. Scanlines, hatching, and crosshatching for editorial and technical textures.</p>
@@ -401,7 +393,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- CSS Utilities -->
 	<section id="bg-utilities" class="section">
 		<h2 class="section-title">CSS Utilities</h2>
 		<p class="section-description">Lightweight UnoCSS shortcuts for simple dot and grid patterns. No component wrapper needed.</p>
@@ -417,7 +408,6 @@ const lineVariants = ['scanline', 'hatch', 'crosshatch'] as const;
 		</div>
 	</section>
 
-	<!-- Composition -->
 	<section id="bg-composition" class="section">
 		<h2 class="section-title">Composition</h2>
 		<p class="section-description">Combining backgrounds with content for real-world layouts.</p>

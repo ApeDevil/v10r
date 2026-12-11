@@ -55,7 +55,6 @@ let { withHandle = false, disabled, onDraggingChange, class: className }: Props 
 		height: 3px;
 	}
 
-	/* Grip dots */
 	.grip-container {
 		position: absolute;
 		inset: 0;

@@ -87,8 +87,6 @@ describe('maskIp', () => {
 	});
 });
 
-// collectUserData — secret projection
-
 describe('collectUserData — no secrets cross out', () => {
 	it('report never contains token values or raw prior IPs anywhere', async () => {
 		await seedUser();
@@ -124,8 +122,6 @@ describe('collectUserData — no secrets cross out', () => {
 		expect(gh && 'accessToken' in gh).toBe(false);
 	});
 });
-
-// collectUserData — shape + degrade
 
 describe('collectUserData — report shape', () => {
 	it('produces a full report with zero counts for a fresh user', async () => {

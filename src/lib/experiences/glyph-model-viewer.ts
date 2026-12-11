@@ -11,8 +11,7 @@
  * and interaction (turns, zoom). A reader that sees the report knows which stage failed, and why.
  *
  * Bounded work: input only marks the view changed, and one frame per animation frame draws it; the
- * render check reads the frame back once, in one call, on the first frame — never while turning
- * (the #55 review found 225 single-pixel readbacks per drawn frame; `readbacks` counts them now).
+ * render check reads the frame back once, in one call, on the first frame — never while turning.
  *
  * Plain ES2017 in a string, no dependency, no `${` or backslash in its source (so it embeds as is).
  * Geometry digest: FNV-1a 32 over, per primitive, a blend byte, the float32 positions, the

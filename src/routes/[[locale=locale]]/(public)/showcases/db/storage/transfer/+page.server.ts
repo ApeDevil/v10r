@@ -64,7 +64,6 @@ export const actions: Actions = {
 		const start = Number(formData.get('start') || 0);
 		const end = Number(formData.get('end') || 63);
 
-		// Limit range to 1024 bytes
 		if (end - start > 1024) {
 			return fail(400, { message: 'Range too large (max 1024 bytes)' });
 		}

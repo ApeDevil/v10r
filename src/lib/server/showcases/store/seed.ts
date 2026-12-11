@@ -119,7 +119,7 @@ const SEED_OBJECTS: SeedObject[] = [
 	},
 	{
 		key: 'showcase/large/padded.bin',
-		body: generatePaddedBinary(1024 * 1024), // 1 MB
+		body: generatePaddedBinary(1024 * 1024),
 		contentType: 'application/octet-stream',
 	},
 ];
@@ -128,7 +128,6 @@ const SEED_OBJECTS: SeedObject[] = [
 export async function reseedBucket(): Promise<{ objectCount: number }> {
 	const client = requireS3();
 
-	// 1. Delete all existing showcase objects
 	let continuationToken: string | undefined;
 	do {
 		const list = await client.send(
@@ -153,7 +152,6 @@ export async function reseedBucket(): Promise<{ objectCount: number }> {
 		continuationToken = list.IsTruncated ? list.NextContinuationToken : undefined;
 	} while (continuationToken);
 
-	// 2. Upload seed objects
 	for (const obj of SEED_OBJECTS) {
 		const body = typeof obj.body === 'string' ? new TextEncoder().encode(obj.body) : obj.body;
 

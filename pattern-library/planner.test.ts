@@ -1,5 +1,5 @@
 /**
- * The planner's contracts (discovery → selection → assembly) and the Slice 4 adversarial
+ * The planner's contracts (discovery → selection → assembly) and the adversarial
  * fixtures, on the committed registry through the tool both MCP transports serve. A passing
  * suite here is necessary, not sufficient: the composition benchmark measures plan quality, and
  * a fresh evaluation the implementation was never tuned against measures generalization.

@@ -22,7 +22,7 @@ const library = glyphLibrary(HEAT_PUMP_GLYPHS);
 /**
  * One address, one slice: the classes this view shows (ancestors, the class, its children) and
  * only the glyph definitions those need. The page never receives the whole hierarchy. Also the
- * experimental round this request renders under, for the page's exposure (E6), and the class's
+ * experimental round this request renders under, for the page's exposure, and the class's
  * static publication (its pictures and markdown page) for the document head and the caption.
  *
  * An explanation travels only when the address asks for one (`?explain=<class>`): an ordinary
@@ -50,7 +50,6 @@ export const load = ({ params, cookies, url, locals }) => {
 	};
 };
 
-/** What the document head and the caption say about this class's static publication. */
 function publicationOf(classId: string) {
 	const view = classView(HEAT_PUMP_CLASSES, classId);
 	const paths = publicationPaths(classId);

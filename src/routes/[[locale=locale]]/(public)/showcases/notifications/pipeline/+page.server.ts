@@ -41,7 +41,6 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 		.orderBy(desc(notifications.createdAt))
 		.limit(100);
 
-	// Group by notification ID
 	const map = new Map<string, GroupedNotification>();
 
 	for (const row of rows) {

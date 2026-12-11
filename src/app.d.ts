@@ -1,5 +1,3 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
 declare global {
 	namespace App {
 		interface Error {
@@ -28,7 +26,7 @@ declare global {
 			locale: import('#lib/i18n/index.ts').Locale;
 			/** Canonical client IP. Stamped in securityHeaders (handler #2) from event.getClientAddress(). NULL during prerender/build. */
 			clientIp: string | null;
-			/** The request id (S-11): minted once by requestTiming (handler #1); every log line and downstream call of this request carries it. */
+			/** The request id: minted once by requestTiming (handler #1); every log line and downstream call of this request carries it. */
 			requestId: string;
 			/** Span recorder for this request. Stamped by requestTiming (handler #1), so it is always present; every layer records into it and Server-Timing renders it. */
 			timing: import('#lib/server/http/request-timing.ts').RequestTiming;
@@ -50,7 +48,6 @@ declare global {
 			viewerOpen?: boolean;
 			modelId?: string;
 		}
-		// interface Platform {}
 	}
 }
 

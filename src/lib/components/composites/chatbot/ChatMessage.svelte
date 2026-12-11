@@ -78,7 +78,6 @@ const uniqueSources = $derived.by((): CatalogSource[] => {
 	return out;
 });
 
-/** Resolve display parts: prefer parts array, fall back to wrapping content as a text part */
 const displayParts = $derived.by((): MessagePart[] => {
 	if (parts?.length) return parts;
 	if (content) return [{ type: 'text', text: content }];

@@ -18,7 +18,6 @@ export const ASSET_GENERATORS: { [Id in AssetGeneratorId]: AssetGenerator<Parame
 	'parametric-model': parametricModelGenerator,
 };
 
-/** The generator for a request, typed to its parameters. */
 export function generatorFor(request: AssetRequest): AssetGenerator<AssetRequest['parameters']> {
 	return ASSET_GENERATORS[request.generator];
 }

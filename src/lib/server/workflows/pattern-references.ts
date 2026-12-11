@@ -1,5 +1,5 @@
 /**
- * Workflow pages ↔ pattern records (POE Slice 7, D-25).
+ * Workflow pages ↔ pattern records (D-25).
  *
  * A concrete workflow page (`#lib/workflows/catalog.ts`) is not a registry record: `kind: workflow`
  * records are the patterns of reusable procedures, and a record's own tutorial is one of its `docs`.

@@ -178,7 +178,7 @@
 		if (turn.tFirstPaint === undefined && turn.tFirstText !== undefined && last && last.textContent.trim()) {
 			turn.tFirstPaint = t;
 		}
-		// The composer stays typeable while the answer streams (slice 3); what flips is the
+		// The composer stays typeable while the answer streams; what flips is the
 		// primary button — Send becomes Stop for the turn's duration. Ready is only read once
 		// the wire says the turn is over: the `start` frame re-renders the composer for a moment
 		// and a Stop-less sample taken then would end the turn at its first byte.

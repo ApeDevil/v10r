@@ -163,7 +163,7 @@ describe('without Redis', () => {
 });
 
 /**
- * Codex review of 121c8eb (#38): what an instance admits while Redis fails must reach the shared
+ * What an instance admits while Redis fails must reach the shared
  * counts before shared admission resumes, or an account spends its outage allowance on top of
  * its whole shared cap.
  */

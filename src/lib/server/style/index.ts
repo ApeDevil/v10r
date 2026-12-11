@@ -3,9 +3,7 @@
  * custom palettes they author.
  *
  * Named for the product word: the routes are `/api/style/*`, the client state is
- * `state/style.svelte.ts`, and the showcase is `/showcases/shell/style`. Palette CRUD
- * used to sit in a separate `branding/` directory, which was the only place in the stack
- * that called this concept something else.
+ * `state/style.svelte.ts`, and the showcase is `/showcases/shell/style`.
  */
 
 export { scopeStyleCookie } from './cookie-scope';

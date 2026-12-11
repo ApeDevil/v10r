@@ -6,8 +6,6 @@ describe('normalizeIpKey', () => {
 		expect(normalizeIpKey('203.0.113.7')).toBe('203.0.113.7');
 	});
 
-	// The bug: every address in a client's own /64 used to get its own bucket,
-	// so a single residential allocation had 2^64 of them.
 	it('collapses an entire IPv6 /64 to one bucket', () => {
 		const sameAllocation = [
 			'2001:db8:abcd:1234::1',
@@ -75,9 +73,6 @@ describe('ipLimitKey', () => {
 	});
 
 	it('gives an unknown address a real bucket instead of no limit at all', () => {
-		// Several routes previously wrapped the limiter in `if (ip)`, so a missing
-		// address meant unlimited requests — exactly backwards. Coarse is correct
-		// here: we cannot tell those callers apart.
 		expect(ipLimitKey(null)).toBe('ip:anon');
 		expect(ipLimitKey(undefined)).toBe('ip:anon');
 		expect(ipLimitKey('')).toBe('ip:anon');

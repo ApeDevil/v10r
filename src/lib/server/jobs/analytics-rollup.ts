@@ -36,8 +36,7 @@ const ENGAGED_BOUNCE_THRESHOLD_SEC = 10;
  * The parameter exists because cron delivery is best-effort — Vercel documents
  * that a scheduled run can be skipped entirely — and this job only ever computes
  * a single day, so a skipped run leaves a permanent hole that the next run does
- * NOT fill. Without a way to name the day, repairing that hole meant editing the
- * job. `ON CONFLICT DO UPDATE` already makes it idempotent, so re-running a day
+ * NOT fill. `ON CONFLICT DO UPDATE` already makes it idempotent, so re-running a day
  * that exists simply recomputes it.
  */
 export async function analyticsRollup(day?: string): Promise<number> {
@@ -128,7 +127,7 @@ export async function analyticsRollup(day?: string): Promise<number> {
 	`);
 
 	// RETURNING + rowCountOf, not a raw `.rowCount` read: that property exists
-	// only on the pg QueryResult shape and is undefined on pglite, so the old
-	// form silently reported 0 under test. See #lib/server/db/rows.
+	// only on the pg QueryResult shape and is undefined on pglite, so it would
+	// silently report 0 under test. See #lib/server/db/rows.
 	return rowCountOf(result);
 }

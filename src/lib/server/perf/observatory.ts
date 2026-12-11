@@ -95,9 +95,7 @@ export async function getOriginHealth(days: number): Promise<OriginHealth> {
  * Whether the idle-gap panel has enough data to be read as a shape at all.
  *
  * Guarded because this panel is the one most likely to be over-read: three bars
- * of two samples each will happily draw a convincing curve, and a curve drawn
- * from n=2 is how the audit that motivated this observatory reached a conclusion
- * it had to retract.
+ * of two samples each will happily draw a convincing curve.
  */
 export function idleGapIsReadable(rows: IdleGapRow[]): boolean {
 	const populated = rows.filter((row) => row.samples > 0);

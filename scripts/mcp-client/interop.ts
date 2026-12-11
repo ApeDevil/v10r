@@ -111,8 +111,6 @@ interface PeerSummary {
 
 const summaries: PeerSummary[] = [];
 
-// ── peer 1: the official Python SDK ─────────────────────────────────────────────────────────
-
 async function pythonPeer(): Promise<void> {
 	const port = await freePort();
 	const url = `http://127.0.0.1:${port}/mcp`;
@@ -289,8 +287,6 @@ async function pythonPeer(): Promise<void> {
 		child.kill('SIGTERM');
 	}
 }
-
-// ── peer 2: v10r's own pattern tools, in-process ────────────────────────────────────────────
 
 async function v10rPeer(): Promise<void> {
 	const loaded = loadRegistry(join(ROOT, 'pattern-library'));

@@ -2,9 +2,7 @@
  * Folder-tree semantics for BOTH blog folder kinds.
  *
  * `post-folders.ts` and `asset-folders.ts` are the same tree operations over two
- * tables, and their suites were byte-identical modulo the words "post"/"asset" —
- * two files, two full PGlite schema pushes, one set of guarantees. Parameterising
- * over the pair keeps every assertion and makes a divergence between the two
+ * tables. Parameterising over the pair keeps every assertion and makes a divergence between the two
  * surfaces impossible to introduce silently: a rule added here is a rule for both.
  */
 import type { PGlite } from '@electric-sql/pglite';

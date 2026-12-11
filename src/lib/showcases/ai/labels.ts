@@ -61,7 +61,6 @@ const ROLE_LINES_BY_SURFACE: Partial<Record<AiLayerId, Record<AiSurface, LabelFn
 	gate: { chatbot: m.showcase_ai_role_gate_chatbot, deskbot: m.showcase_ai_role_gate_deskbot },
 };
 
-/** Resolve the role line for a layer on a surface. */
 export function layerRole(layer: AiLayerId, surface: AiSurface): string {
 	const bySurface = ROLE_LINES_BY_SURFACE[layer];
 	if (bySurface) return bySurface[surface]();

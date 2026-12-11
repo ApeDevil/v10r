@@ -22,7 +22,6 @@ export type KbdVariants = VariantProps<typeof kbdVariants>;
  * Map common key names to their display labels (Linux/Windows style)
  */
 export const keySymbols: Record<string, string> = {
-	// Modifiers
 	cmd: 'Ctrl',
 	meta: 'Ctrl',
 	command: 'Ctrl',
@@ -33,23 +32,18 @@ export const keySymbols: Record<string, string> = {
 	shift: '⇧',
 	enter: '⏎',
 	return: '⏎',
-	// Backspace/Delete
 	backspace: '⌫',
 	delete: 'Del',
 	escape: 'Esc',
 	esc: 'Esc',
 	tab: '⇥',
 	space: 'Space',
-	// Arrows
 	up: '↑',
 	down: '↓',
 	left: '←',
 	right: '→',
 };
 
-/**
- * Convert a key string to its display symbol
- */
 export function getKeySymbol(key: string): string {
 	const normalized = key.toLowerCase();
 	return keySymbols[normalized] ?? key;

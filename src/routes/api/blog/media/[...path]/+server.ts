@@ -17,10 +17,8 @@ const limiter = createLimiter('rl:blog:media', 60, '1 m');
  * URL pattern: /api/blog/media/blog/uuid.ext
  * The [...path] param becomes the R2 storage key.
  *
- * The key must resolve to an asset attached to a published post. The prefix
- * check alone was not an access control: it accepted any `blog/`-prefixed
- * string and presigned it without ever consulting the database, so it could not
- * distinguish a real published asset from a draft's or a guessed key.
+ * The key must resolve to an asset attached to a published post: a `blog/` prefix
+ * check alone cannot distinguish a real published asset from a draft's or a guessed key.
  */
 export const GET: RequestHandler = async ({ params, setHeaders, locals }) => {
 	const { success, reset } = await limiter.limit(ipLimitKey(locals.clientIp));

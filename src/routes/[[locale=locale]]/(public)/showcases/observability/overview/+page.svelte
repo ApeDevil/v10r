@@ -35,7 +35,6 @@ const LANE_LABEL: Record<string, () => string> = {
 <Stack gap="6">
 	<p class="lead">{m.showcase_obs_overview_lead()}</p>
 
-	<!-- Field half -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -67,7 +66,6 @@ const LANE_LABEL: Record<string, () => string> = {
 		</Stack>
 	</Card>
 
-	<!-- Lane split: the reason the numbers above can be trusted at all -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -99,7 +97,6 @@ const LANE_LABEL: Record<string, () => string> = {
 		</Stack>
 	</Card>
 
-	<!-- Lab half -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">

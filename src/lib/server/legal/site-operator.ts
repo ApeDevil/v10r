@@ -23,8 +23,7 @@ export interface SiteOperator {
 	/**
 	 * Contact mailbox for the Impressum, the DSA contact point and data-protection
 	 * requests. A personal mailbox: it will be harvested off the Impressum, the cost of
-	 * § 5 DDG requiring it in plain text. Moving it to an own-domain alias later is a
-	 * one-line change here.
+	 * § 5 DDG requiring it in plain text.
 	 */
 	email: string;
 	/** Languages the contact point answers in (DSA Art. 12(1)). */

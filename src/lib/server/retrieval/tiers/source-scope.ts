@@ -4,7 +4,7 @@
  * documents of that source, alive. Empty when no source was asked for — user queries keep
  * their exact shape (and plan), only the deskbot pays the subquery.
  *
- * The system docs corpus also refuses the generated pattern pages (R-3): an embedded copy
+ * The system docs corpus also refuses the generated pattern pages: an embedded copy
  * cannot follow the registry, so rows an older ingest left behind are never returned, even
  * before the next ingest retires them. Both representations are refused: a legacy row knows
  * only its page path (`source_uri`), a current one also its resource key.

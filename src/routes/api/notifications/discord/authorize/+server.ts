@@ -17,7 +17,6 @@ export const GET: RequestHandler = async ({ locals, cookies }) => {
 		return apiError(503, 'unavailable', 'Discord not configured');
 	}
 
-	// Generate CSRF state token
 	const state = crypto.randomUUID();
 	cookies.set('discord_oauth_state', state, {
 		path: '/',

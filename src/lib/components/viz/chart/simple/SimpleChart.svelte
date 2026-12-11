@@ -24,13 +24,11 @@ interface Props {
 
 let { type = 'bar', data, width = 600, height = 400, class: className }: Props = $props();
 
-// Tooltip state
 let tooltipVisible = $state(false);
 let tooltipContent = $state('');
 let tooltipX = $state(0);
 let tooltipY = $state(0);
 
-// Default colors from CSS custom properties
 const defaultColors = [
 	'var(--chart-1)',
 	'var(--chart-2)',
@@ -42,7 +40,6 @@ const defaultColors = [
 	'var(--chart-8)',
 ];
 
-// Chart dimensions with padding
 const padding = { top: 20, right: 20, bottom: 40, left: 50 };
 const chartWidth = $derived(width - padding.left - padding.right);
 const chartHeight = $derived(height - padding.top - padding.bottom);
@@ -63,7 +60,6 @@ const series = $derived.by(() => {
 });
 
 const allLabels = $derived.by(() => {
-	// Extract from first series
 	const firstSeries = series[0];
 	if (!firstSeries) return [];
 
@@ -74,7 +70,6 @@ const allLabels = $derived.by(() => {
 		}
 	}
 
-	// Generate numeric labels
 	return Array.from({ length: firstSeries.data.length }, (_, i) => String(i + 1));
 });
 
@@ -89,7 +84,6 @@ const maxValue = $derived.by(() => {
 	return max || 1;
 });
 
-// Scale functions
 const scaleY = (value: number) => {
 	return chartHeight - (value / maxValue) * chartHeight;
 };
@@ -109,7 +103,6 @@ const gridLines = $derived.by(() => {
 	return lines;
 });
 
-// Handle tooltip
 function handleMouseMove(event: MouseEvent, seriesIndex: number, _dataIndex: number, value: number) {
 	const target = event.currentTarget as SVGElement;
 	const rect = target.getBoundingClientRect();
@@ -137,7 +130,6 @@ function handleFocus(event: FocusEvent, seriesIndex: number, _dataIndex: number,
 	tooltipY = rect.top - svgRect.top - 10;
 }
 
-// Bar chart rendering
 function renderBar(seriesIndex: number, dataIndex: number, value: number) {
 	const barWidth = chartWidth / allLabels.length / (series.length + 1);
 	const x = scaleX(dataIndex) - (barWidth * series.length) / 2 + barWidth * seriesIndex;
@@ -156,7 +148,6 @@ function renderBar(seriesIndex: number, dataIndex: number, value: number) {
 	};
 }
 
-// Line/Area chart rendering
 function renderPath(seriesIndex: number) {
 	const s = series[seriesIndex];
 	let points = '';
@@ -171,7 +162,6 @@ function renderPath(seriesIndex: number) {
 	const color = s.color || defaultColors[seriesIndex % defaultColors.length];
 
 	if (type === 'area') {
-		// Close the path for area
 		const lastX = scaleX(s.data.length - 1);
 		points += `L ${lastX},${chartHeight} L 0,${chartHeight} Z`;
 
@@ -183,7 +173,6 @@ function renderPath(seriesIndex: number) {
 		};
 	}
 
-	// Line
 	return {
 		d: points,
 		fill: 'none',
@@ -227,14 +216,12 @@ function getDataPoints(seriesIndex: number) {
 		</desc>
 
 		<g transform="translate({padding.left}, {padding.top})">
-			<!-- Grid lines -->
 			<g class={chartGridVariants()}>
 				{#each gridLines as line}
 					<line x1="0" y1={line.y} x2={chartWidth} y2={line.y} />
 				{/each}
 			</g>
 
-			<!-- Axes -->
 			<line
 				x1="0"
 				y1={chartHeight}
@@ -245,7 +232,6 @@ function getDataPoints(seriesIndex: number) {
 			/>
 			<line x1="0" y1="0" x2="0" y2={chartHeight} class="stroke-border" stroke-width="2" />
 
-			<!-- Y-axis labels -->
 			<g class={chartAxisVariants()}>
 				{#each gridLines as line}
 					<text x="-10" y={line.y} text-anchor="end" dominant-baseline="middle">
@@ -254,7 +240,6 @@ function getDataPoints(seriesIndex: number) {
 				{/each}
 			</g>
 
-			<!-- Area gradients -->
 			{#if type === 'area'}
 				<defs>
 					{#each series as s, i}
@@ -274,9 +259,7 @@ function getDataPoints(seriesIndex: number) {
 				</defs>
 			{/if}
 
-			<!-- Data rendering -->
 			{#if type === 'bar'}
-				<!-- Bar chart -->
 				{#each series as s, seriesIndex}
 					{#each s.data as point, dataIndex}
 						{@const value = typeof point === 'number' ? point : point.value}
@@ -295,12 +278,10 @@ function getDataPoints(seriesIndex: number) {
 					{/each}
 				{/each}
 			{:else}
-				<!-- Line/Area chart -->
 				{#each series as s, seriesIndex}
 					{@const pathProps = renderPath(seriesIndex)}
 					<path {...pathProps} class="chart-animate-line" />
 
-					<!-- Data point circles -->
 					{#each getDataPoints(seriesIndex) as point}
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 						<circle
@@ -320,7 +301,6 @@ function getDataPoints(seriesIndex: number) {
 				{/each}
 			{/if}
 
-			<!-- X-axis labels -->
 			<g class={chartAxisVariants()}>
 				{#each allLabels as label, i}
 					<text x={scaleX(i)} y={chartHeight + 25} text-anchor="middle">
@@ -331,7 +311,6 @@ function getDataPoints(seriesIndex: number) {
 		</g>
 	</svg>
 
-	<!-- Accessible data table (visually hidden, available to screen readers) -->
 	<table class="sr-only">
 		<caption>{type === 'bar' ? 'Bar chart' : type === 'line' ? 'Line chart' : 'Area chart'} data</caption>
 		<thead>
@@ -355,7 +334,6 @@ function getDataPoints(seriesIndex: number) {
 		</tbody>
 	</table>
 
-	<!-- Tooltip -->
 	{#if tooltipVisible}
 		<div
 			class={chartTooltipVariants()}

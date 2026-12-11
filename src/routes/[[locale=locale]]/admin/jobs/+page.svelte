@@ -43,7 +43,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 }
 </script>
 <Stack gap="6">
-	<!-- Registered Jobs -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between">
@@ -133,7 +132,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 		{/if}
 	</Card>
 
-	<!-- Execution History -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -251,7 +249,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 				</table>
 			</div>
 
-			<!-- Pagination -->
 			{#if data.totalPages > 1}
 				<div class="pagination">
 					{#if data.page > 1}
@@ -272,7 +269,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 </Stack>
 
 <style>
-	/* Job Cards */
 	.job-cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -347,7 +343,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 		margin: 0;
 	}
 
-	/* History Table */
 	.history-table-wrap {
 		overflow-x: auto;
 	}
@@ -421,7 +416,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 		white-space: pre-wrap;
 	}
 
-	/* Filter */
 	.filter-bar {
 		display: flex;
 		gap: var(--spacing-1);
@@ -447,7 +441,6 @@ function triggerVariant(trigger: string): 'default' | 'secondary' | 'warning' {
 		color: var(--color-bg);
 	}
 
-	/* Pagination */
 	.pagination {
 		display: flex;
 		justify-content: center;

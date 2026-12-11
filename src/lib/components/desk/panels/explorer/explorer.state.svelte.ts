@@ -95,17 +95,14 @@ export class ExplorerState {
 		return filtered.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 	}
 
-	/** Get root-level nodes (parentId === null). */
 	getRoots(): ExplorerNode[] {
 		return this.getChildren(null);
 	}
 
-	/** Get node by ID. */
 	getNode(id: string): ExplorerNode | undefined {
 		return this.nodes.get(id);
 	}
 
-	/** Toggle expanded state of a folder. */
 	toggleExpanded(nodeId: string): void {
 		if (this.expanded.has(nodeId)) this.expanded.delete(nodeId);
 		else this.expanded.add(nodeId);
@@ -153,7 +150,6 @@ export class ExplorerState {
 		this.renamingId = id;
 	}
 
-	/** Exit rename mode. */
 	cancelRename(): void {
 		this.renamingId = null;
 	}
@@ -164,12 +160,10 @@ export class ExplorerState {
 		this.deletingId = id;
 	}
 
-	/** Exit delete confirmation mode. */
 	cancelDelete(): void {
 		this.deletingId = null;
 	}
 
-	/** Count all descendants of a node (recursive). */
 	countDescendants(nodeId: string): number {
 		let count = 0;
 		for (const node of this.nodes.values()) {
@@ -238,7 +232,6 @@ export class ExplorerState {
 		return out;
 	}
 
-	/** Check if a node is pinned to AI context. */
 	isAiPinned(nodeId: string): boolean {
 		return this.nodes.get(nodeId)?.aiContext ?? false;
 	}

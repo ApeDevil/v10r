@@ -1,5 +1,5 @@
 /**
- * The remediation register (POE Slice 6), DERIVED from the Slice 5 inventory's findings
+ * The remediation register, DERIVED from the Slice 5 inventory's findings
  * (`slice-5-inventory.json`, the one copy of the finding text) and an authored classification of
  * the judgment calls (`remediation-classification.json`, no finding text). Nothing here is a
  * second list of findings: change a finding in the inventory and the register follows.
@@ -107,7 +107,7 @@ const CONSEQUENCES: { id: string; label: string; records: string[]; pattern: Reg
 		id: 'stale-security-state',
 		label: 'security decisions on stale state',
 		records: [],
-		// Slice 8: "a stale value is never mistaken for authoritative security state" (the SWR record) fell
+		// "a stale value is never mistaken for authoritative security state" (the SWR record) fell
 		// through to none; the rule now names security state read from a cache.
 		pattern: /revoc|revoked|liveness|suspend|stale (?:session|grant|token)|security state/i,
 	},

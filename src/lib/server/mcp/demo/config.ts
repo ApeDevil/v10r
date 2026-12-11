@@ -7,11 +7,10 @@ import { MCP_DEMO_STATE_ID } from '#lib/server/db/schema/mcp/index.ts';
 
 export { MCP_DEMO_STATE_ID };
 
-/** Plain-text message upper bound. Documented default from the task contract. */
 export const MAX_MESSAGE_LENGTH = 500;
 
 /**
- * Semantic color allowlist for the MVP. The color box is driven by these names, never by
+ * Semantic color allowlist. The color box is driven by these names, never by
  * an arbitrary CSS value — this keeps the surface injection-proof and the palette curated.
  */
 export const DEMO_COLORS = ['blue', 'red', 'green', 'yellow', 'orange', 'purple'] as const;

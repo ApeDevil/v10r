@@ -13,7 +13,6 @@ import PropsTable from './PropsTable.svelte';
 import type { ComponentDoc } from './types';
 
 interface Props {
-	/** Dialog title */
 	title: string;
 	/** Optional subtitle */
 	description?: string;
@@ -25,7 +24,6 @@ interface Props {
 	doc?: ComponentDoc;
 	/** Simple content mode */
 	children?: Snippet;
-	/** Custom tabbed mode */
 	/** Additional dialog classes */
 	class?: string;
 	/** Externally controlled open state */
@@ -126,7 +124,6 @@ const useDocMode = $derived(doc && hasDocContent);
 				className
 			)}
 		>
-			<!-- Header -->
 			<div class="dialog-header">
 				<div>
 					<Dialog.Title class="text-fluid-lg font-semibold text-fg">
@@ -144,7 +141,6 @@ const useDocMode = $derived(doc && hasDocContent);
 				</Dialog.Close>
 			</div>
 
-			<!-- Content -->
 			<ScrollArea class="dialog-scroll">
 				{#if useDocMode}
 					{@const tabItems = docTabs.map((t) => {

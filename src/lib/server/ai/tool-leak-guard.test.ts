@@ -43,7 +43,6 @@ async function run(parts: Array<{ type: string; text?: string }>): Promise<Array
 	return out;
 }
 
-/** Helper: concatenate the text of all `text-delta` parts. */
 const textOf = (parts: Array<{ type: string; text?: string }>) =>
 	parts
 		.filter((p) => p.type === 'text-delta')

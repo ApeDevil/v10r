@@ -22,7 +22,7 @@ const gzipBytes = (text: string) => gzipSync(text, { level: 9 }).byteLength;
 /** What one explainer may add to a page that asked for it, compressed: its content and its picture's definitions. */
 const EXPLAINER_TRANSFER_BUDGET = { contentBytes: 3072, glyphBytes: 2560, svgBytes: 6144 } as const;
 /**
- * The content budget in each translated language (agreed 2026-12-05): the same words cost more
+ * The content budget in each translated language: the same words cost more
  * in German (longer) and in Russian (two bytes a Cyrillic letter, which gzip does not win back).
  */
 const TRANSLATED_CONTENT_BYTES: Readonly<Record<string, number>> = { de: 3584, ru: 4352 };

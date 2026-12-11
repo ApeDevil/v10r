@@ -163,7 +163,6 @@ function reconcile(newData: NetworkData) {
 		}
 	}
 
-	// Commit node changes into the stable array
 	simNodes.length = 0;
 	simNodes.push(...nextSimNodes);
 
@@ -188,7 +187,6 @@ function reconcile(newData: NetworkData) {
 	simEdges.length = 0;
 	simEdges.push(...nextSimEdges);
 
-	// Recompute groups for coloring
 	groups = [...new Set(simNodes.map((n) => n.group).filter(Boolean))] as string[];
 
 	// Re-attach arrays and warm-restart — d3-force uses current refs,
@@ -241,7 +239,6 @@ function getNodeOpacity(node: SimNode): number {
 	}
 	if (!selectedNodeId && !hoveredNodeId) return 1;
 	if (selectedNodeId === node.id || hoveredNodeId === node.id) return 1;
-	// Show connected nodes
 	const connected = edges.some((e) => {
 		const src = typeof e.source === 'string' ? e.source : e.source.id;
 		const tgt = typeof e.target === 'string' ? e.target : e.target.id;
@@ -268,7 +265,6 @@ function handleNodeMousedown(event: MouseEvent, node: SimNode) {
 	if (event.button !== 0) return;
 	event.stopPropagation();
 
-	// Clean up previous drag if exists
 	dragCleanup?.();
 
 	dragNode = node;
@@ -306,7 +302,6 @@ function handleNodeMousedown(event: MouseEvent, node: SimNode) {
 	window.addEventListener('mousemove', handleMousemove);
 	window.addEventListener('mouseup', handleMouseup);
 
-	// Track for cleanup on navigation/destroy
 	dragCleanup = () => {
 		window.removeEventListener('mousemove', handleMousemove);
 		window.removeEventListener('mouseup', handleMouseup);
@@ -330,7 +325,6 @@ function handleNodeKeydown(event: KeyboardEvent, node: SimNode, idx: number) {
 	}
 }
 
-// Focus management: when focusedNodeIdx changes, focus the corresponding element
 $effect(() => {
 	if (focusedNodeIdx >= 0 && focusedNodeIdx < nodes.length) {
 		const el = document.querySelector(`.network-graph .graph-node[data-idx="${focusedNodeIdx}"]`) as HTMLElement | null;
@@ -338,7 +332,6 @@ $effect(() => {
 	}
 });
 
-// Announcement for screen readers
 let announcement = $derived.by(() => {
 	if (selectedNodeId) {
 		const node = nodes.find((n) => n.id === selectedNodeId);
@@ -391,7 +384,6 @@ let announcement = $derived.by(() => {
 			</defs>
 		{/if}
 
-		<!-- Edges -->
 		{#each edges as edge}
 			<line
 				x1={edgeX1(edge)}
@@ -405,7 +397,6 @@ let announcement = $derived.by(() => {
 			/>
 		{/each}
 
-		<!-- Nodes -->
 		{#each nodes as node, idx}
 			<g
 				class="graph-node"
@@ -445,7 +436,6 @@ let announcement = $derived.by(() => {
 	{/snippet}
 </SvgGraphContainer>
 
-<!-- Screen reader announcement -->
 <div class="sr-only" aria-live="polite" aria-atomic="true">
 	{announcement}
 </div>

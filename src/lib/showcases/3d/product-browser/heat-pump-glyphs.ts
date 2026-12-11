@@ -343,8 +343,6 @@ export function housing(
 const seam = (size: [number, number], x: number, y: number, front: number): GlyphFeature =>
 	feature('seam', 'panel seam', [box('line', [...size, 0.006], [x, y, front + 0.003], 'trim')], { detail: true });
 
-// ── The generic heat pump and its four heat sources ──────────────────────────────────────────
-
 const heatPump: GlyphDefinition = {
 	id: 'heat-pump',
 	level: 'G1',
@@ -506,8 +504,6 @@ const flexibleSource: GlyphDefinition = {
 	),
 };
 
-// ── Units of an air-to-water system ──────────────────────────────────────────────────────────
-
 const monoblocOutdoorUnit: GlyphDefinition = {
 	id: 'monobloc-outdoor-unit',
 	level: 'G2',
@@ -630,8 +626,6 @@ const applianceInterface: GlyphDefinition = {
 		}),
 	],
 };
-
-// ── Systems: units placed in a building cut open ─────────────────────────────────────────────
 
 const GROUND_LEVEL = -0.2;
 /** Members are drawn smaller than alone; a unit of height `h` stands on the ground at this `y`. */

@@ -13,7 +13,6 @@ interface Props {
 
 let { photos, partLabel }: Props = $props();
 
-// Lightbox state: index of the opened photo, or null when closed.
 let lightboxIndex = $state<number | null>(null);
 const lightboxPhoto = $derived(lightboxIndex === null ? null : (photos[lightboxIndex] ?? null));
 

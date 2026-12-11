@@ -31,13 +31,10 @@ async function parseError(res: Response): Promise<ApiErrorBody['error']> {
 export interface ActionContext {
 	/** Clear optimistic UI + trigger a full re-fetch from the server. */
 	refresh: () => Promise<void>;
-	/** Set the inline error banner text. */
 	setError: (msg: string) => void;
 	/** Announce to the aria-live region. */
 	announce: (msg: string) => void;
 }
-
-// Cross-root rules
 
 /**
  * Which virtual root each node source belongs to. Null for the `virtual`
@@ -287,8 +284,6 @@ export async function dispatchRename(_state: ExplorerState, node: ExplorerNode, 
 	}
 }
 
-// Leaf delete dispatch (non-folder)
-
 type LeafDeleteSpec = {
 	url: (id: string) => string;
 	/** When true, parse error body and throw on !ok (legacy strict endpoint — blog-asset). */
@@ -323,8 +318,6 @@ export async function dispatchDeleteLeaf(_state: ExplorerState, node: ExplorerNo
 	}
 }
 
-// Duplicate dispatch (desk-file only)
-
 /**
  * Duplicate a desk file. Refreshes, then enters rename mode on the copy so the
  * user can immediately retitle it.
@@ -343,8 +336,6 @@ export async function dispatchDuplicate(state: ExplorerState, node: ExplorerNode
 		ctx.setError(e instanceof Error ? e.message : 'Duplicate failed');
 	}
 }
-
-// AI context toggle dispatch
 
 /**
  * Toggle a node's AI context pin. Optimistic: shown at once as a pending intent,
@@ -433,11 +424,6 @@ export async function dispatchNewFolder(state: ExplorerState, node: ExplorerNode
 	}
 }
 
-/**
- * Create a new spreadsheet under the given anchor (folder or virtual root).
- * The created file is passed back via `onCreated` so the panel can open it in
- * the dock — keeps DOM/dock concerns out of this module.
- */
 /** Create an empty desk file of `type` in the node's folder, then hand it to `onCreated` to open. */
 export async function dispatchNewDeskFile(
 	_state: ExplorerState,

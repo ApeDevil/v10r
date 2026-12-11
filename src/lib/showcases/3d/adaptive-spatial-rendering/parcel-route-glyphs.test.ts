@@ -12,9 +12,6 @@ import { svgPaths } from '#lib/glyphs/svg-backend.ts';
 import { glyphSvgMarkup } from '#lib/server/showcases/product-browser/index.ts';
 import { PARCEL_ROUTE_GLYPHS, PARCEL_STEPS, parcelStepGlyph } from './parcel-route-glyphs.ts';
 
-// The second exhibit of Adaptive Spatial Rendering: a process, not a product hierarchy, drawn by
-// the unchanged kernel. These tests hold that it needs nothing the kernel does not already have.
-
 const library = glyphLibrary(PARCEL_ROUTE_GLYPHS);
 const gzipBytes = (text: string) => gzipSync(text, { level: 9 }).byteLength;
 const poses = PARCEL_STEPS.map((step) => poseOf(library, parcelStepGlyph(step)));

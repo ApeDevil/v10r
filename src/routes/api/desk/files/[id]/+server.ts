@@ -35,7 +35,7 @@ const CellAddress = v.pipe(
 	v.string(),
 	v.check((label) => parseCellRef(label.toUpperCase()) !== null, 'Not a cell address'),
 );
-const MAX_CELLS_JSON = 500_000; // ~500KB max
+const MAX_CELLS_JSON = 500_000;
 /** Cells plus column meta at their caps, with room for the envelope; a record is far smaller (256 KB). */
 const MAX_BODY_BYTES = 2 * MAX_CELLS_JSON + 64 * 1024;
 
@@ -135,27 +135,24 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 		return apiOk({ file: result.file, version: result.version });
 	}
 
-	// Handle move
 	if (folderId !== undefined) {
 		const row = await moveFile(params.id, user.id, folderId);
 		if (!row) return apiError(404, 'not_found', 'Not found.');
 	}
 
-	// Handle AI context toggle — the retrieval index follows the pin, after the response.
+	// The retrieval index follows the pin, after the response.
 	if (aiContext !== undefined) {
 		const row = await toggleFileAiContext(params.id, user.id, aiContext);
 		if (!row) return apiError(404, 'not_found', 'Not found.');
 		followAiContextChange(user.id, row.id, row.type, aiContext);
 	}
 
-	// Handle rename (no cell data)
 	if (name !== undefined && !hasCellUpdate) {
 		const row = await renameFile(params.id, user.id, name);
 		if (!row) return apiError(404, 'not_found', 'Not found.');
 		return apiOk({ file: row });
 	}
 
-	// If only moved or toggled AI context, re-fetch
 	if (folderId !== undefined || aiContext !== undefined) {
 		const row = await getFile(params.id, user.id);
 		return apiOk({ file: row });
@@ -164,7 +161,6 @@ export const PUT: RequestHandler = async ({ params, request, locals }) => {
 	return apiError(400, 'no_fields', 'No update fields provided.');
 };
 
-/** Duplicate a file. */
 export const POST: RequestHandler = async ({ params, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

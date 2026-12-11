@@ -22,7 +22,6 @@ type Props = {
 
 let { session }: Props = $props();
 
-// Create session state with initial session
 // svelte-ignore state_referenced_locally
 const sessionState = setSessionContext(session);
 const modals = getModals();
@@ -42,11 +41,9 @@ $effect(() => {
 
 let extending = $state(false);
 
-// Derived states
 const showWarning = $derived(sessionState.status === 'warning' && !sessionState.warningDismissed);
 const showExpiryModal = $derived(sessionState.status === 'expired');
 
-// Auto-open expiry modal when session expires
 $effect(() => {
 	if (showExpiryModal && !modals.isOpen('sessionExpiry')) {
 		modals.open('sessionExpiry');
@@ -104,7 +101,6 @@ function switchUser() {
 
 onMount(() => {
 	return () => {
-		// Cleanup timer on unmount
 		sessionState.destroy();
 	};
 });
@@ -120,7 +116,6 @@ onMount(() => {
 	/>
 {/if}
 
-<!-- Expiry modal (shown when session expired) -->
 {#if session?.user}
 	<SessionExpiryDialog
 		email={session.user.email}

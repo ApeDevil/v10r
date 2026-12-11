@@ -31,7 +31,6 @@ const toast = getToast();
 
 let submitting = $state('');
 
-// Tag editing modal
 let showTagModal = $state(false);
 let editTagId = $state('');
 let editTagName = $state('');
@@ -49,7 +48,6 @@ let deleteTagName = $state('');
 let deletePostCount = $state(0);
 let deleteTagFormEl: HTMLFormElement;
 
-// Domain editing modal
 let showDomainModal = $state(false);
 let editDomainId = $state('');
 let editDomainName = $state('');
@@ -218,7 +216,6 @@ function handleDeleteDomainEnhance() {
 	};
 }
 </script>
-<!-- Hidden delete forms with proper enhance -->
 <form
 	bind:this={deleteTagFormEl}
 	method="POST"
@@ -240,7 +237,6 @@ function handleDeleteDomainEnhance() {
 </form>
 
 <Stack gap="6">
-	<!-- Domain Management -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -310,7 +306,6 @@ function handleDeleteDomainEnhance() {
 		{/if}
 	</Card>
 
-	<!-- Category Management -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -370,7 +365,6 @@ function handleDeleteDomainEnhance() {
 	</Card>
 </Stack>
 
-<!-- Domain Edit/Create Dialog -->
 <Dialog
 	bind:open={showDomainModal}
 	title={editDomainId ? m.admin_tags_dialog_edit_domain_title() : m.admin_tags_dialog_create_domain_title()}
@@ -412,12 +406,10 @@ function handleDeleteDomainEnhance() {
 				{/snippet}
 			</FormField>
 
-			<!-- Live Preview -->
 			<div class="preview-row">
 				<BlogTag tag={previewTag} tier="domain" size="md" />
 			</div>
 
-			<!-- Icon Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_icon()}</legend>
 				<input type="hidden" name="icon" value={editDomainIcon ?? ''} />
@@ -441,7 +433,6 @@ function handleDeleteDomainEnhance() {
 				</div>
 			</fieldset>
 
-			<!-- Color Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_color()}</legend>
 				<SwatchPicker
@@ -477,7 +468,6 @@ function handleDeleteDomainEnhance() {
 	</form>
 </Dialog>
 
-<!-- Category Edit/Create Dialog -->
 <Dialog
 	bind:open={showTagModal}
 	title={editTagId ? m.admin_tags_dialog_edit_category_title() : m.admin_tags_dialog_create_category_title()}
@@ -533,7 +523,6 @@ function handleDeleteDomainEnhance() {
 				</FormField>
 			{/if}
 
-			<!-- Live Preview -->
 			<div class="preview-row">
 				<BlogTag tag={previewCategoryTag} tier="category" size="md" />
 			</div>
@@ -544,7 +533,6 @@ function handleDeleteDomainEnhance() {
 				{/snippet}
 			</FormField>
 
-			<!-- Icon Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_icon_overrides()}</legend>
 				<input type="hidden" name="icon" value={editTagIcon ?? ''} />
@@ -568,7 +556,6 @@ function handleDeleteDomainEnhance() {
 				</div>
 			</fieldset>
 
-			<!-- Color Picker -->
 			<fieldset class="flex flex-col gap-1">
 				<legend class="text-fluid-sm font-medium text-fg mb-1">{m.admin_tags_legend_color()}</legend>
 				<SwatchPicker
@@ -612,7 +599,6 @@ function handleDeleteDomainEnhance() {
 />
 
 <style>
-	/* Dialog form structure (matches showcase pattern) */
 	.dialog-form {
 		display: flex;
 		flex-direction: column;
@@ -672,7 +658,6 @@ function handleDeleteDomainEnhance() {
 		border-radius: var(--spacing-2);
 	}
 
-	/* Icon picker grid */
 	.icon-grid {
 		display: grid;
 		grid-template-columns: repeat(6, 1fr);
@@ -684,7 +669,6 @@ function handleDeleteDomainEnhance() {
 		-webkit-mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent);
 	}
 
-	/* 36 px cells and a bordered selection, as before the IconButton swap. */
 	.icon-grid :global(.icon-button) {
 		width: 36px;
 		height: 36px;

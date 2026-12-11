@@ -146,7 +146,6 @@ function submitMessage() {
 	{...s.attrs}
 	class={cn(
 		'fixed z-panel text-fg',
-		// mobile: bottom sheet
 		'inset-x-2 bottom-0 max-h-[85svh] rounded-t-lg border',
 		'pb-[max(env(safe-area-inset-bottom),12px)]',
 		// desktop: full-height right-docked column (content reflows via main's md:pr)
@@ -156,8 +155,7 @@ function submitMessage() {
 		session.phase === 'open' ? 'flex flex-col' : 'hidden'
 	)}
 >
-	<!-- Header.
-	     The "AI assistant" wording is the PERSISTENT half of the AI Act Art. 50(1)
+	<!-- The "AI assistant" wording is the PERSISTENT half of the AI Act Art. 50(1)
 	     disclosure — it stays visible for resumed conversations, where the empty
 	     state below never renders. Real text, not a badge image, because Art. 50(5)
 	     requires the disclosure to meet accessibility requirements. Do not shorten
@@ -200,7 +198,6 @@ function submitMessage() {
 	</div>
 
 	<div class="flex flex-1 overflow-hidden">
-		<!-- History sidebar -->
 		{#if showSidebar}
 			<div class="chatbot-sidebar flex w-48 shrink-0 flex-col border-r border-border">
 				<div class="flex-1 overflow-y-auto">
@@ -256,7 +253,7 @@ function submitMessage() {
 			</div>
 		{/if}
 
-		<!-- Chat area. Minimize when the user follows one of Vely's links so the destination
+		<!-- Minimize when the user follows one of Vely's links so the destination
 		     page renders unobstructed (the thread reports the click before navigation). -->
 		<div class="flex flex-1 flex-col overflow-hidden">
 			<ChatThread visible={session.phase === 'open'} onfollowlink={() => session.minimize()} />
@@ -290,7 +287,6 @@ function submitMessage() {
 				</div>
 			{/if}
 
-			<!-- Input -->
 			<ChatInput
 				bind:value={inputValue}
 				loading={isLoading}

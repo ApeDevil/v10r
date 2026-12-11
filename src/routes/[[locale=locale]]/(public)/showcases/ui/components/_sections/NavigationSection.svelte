@@ -41,7 +41,6 @@ const navSectionDoc: ComponentDoc = {
 	<p class="section-description">Components for navigating between pages and sections.</p>
 
 	<div class="demos">
-		<!-- PageHeader -->
 		<DemoCard title="Page Header" description="Page title and breadcrumbs">
 			<div class="page-header-demo">
 				<PageHeader
@@ -56,7 +55,6 @@ const navSectionDoc: ComponentDoc = {
 			</div>
 		</DemoCard>
 
-		<!-- NavSection (scroll-spy) — static facsimile; the live one is this page's top bar -->
 		<DemoCard
 			title="Section Navigation"
 			description="Sticky scroll-spy chip bar — like the one pinned at the top of this page"
@@ -132,7 +130,6 @@ const navSectionDoc: ComponentDoc = {
 		padding: var(--spacing-2) var(--spacing-3);
 		border-radius: var(--radius-md);
 		background: var(--color-bg);
-		/* Elevated "stuck" treatment */
 		border-bottom: 1px solid var(--color-border);
 		box-shadow: var(--shadow-sm);
 		/* Right-edge fade evoking horizontal overflow */

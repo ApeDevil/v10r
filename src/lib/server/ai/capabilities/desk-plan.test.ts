@@ -1,7 +1,6 @@
 /**
- * The desk-plan rules: `shouldRequirePlan` — WIDENED: fires whenever a mutating scope is
- * granted AND the turn shows destructive/overwrite intent (single-target included); the old
- * three-condition AND let every single-target destructive op skip the gate. And what the
+ * The desk-plan rules: `shouldRequirePlan` fires whenever a mutating scope is granted AND
+ * the turn shows destructive/overwrite intent (single-target included). And what the
  * `<planning>` guide tells the model.
  */
 import { describe, expect, it, vi } from 'vitest';

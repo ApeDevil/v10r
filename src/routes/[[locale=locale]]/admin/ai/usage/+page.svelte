@@ -25,7 +25,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 }
 </script>
 <Stack gap="6">
-	<!-- Users Near Limit -->
 	{#if data.usersNearLimit.length > 0}
 		<Card>
 			{#snippet header()}
@@ -62,7 +61,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		</Card>
 	{/if}
 
-	<!-- Top Users -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -107,7 +105,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		{/if}
 	</Card>
 
-	<!-- Message Volume -->
 	{#await data.messageVolume}
 		<Card>
 			{#snippet header()}
@@ -134,7 +131,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		</Card>
 	{/await}
 
-	<!-- Conversations List -->
 	{#await data.conversations}
 		<Card>
 			{#snippet header()}
@@ -229,7 +225,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 </Stack>
 
 <style>
-	/* Tables */
 	.table-wrap {
 		overflow-x: auto;
 	}
@@ -294,7 +289,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		color: var(--color-muted);
 	}
 
-	/* Skeleton */
 	.skeleton-chart {
 		height: 120px;
 		background: var(--color-subtle);
@@ -328,7 +322,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		margin: 0;
 	}
 
-	/* Filter */
 	.filter-link {
 		padding: var(--spacing-1) var(--spacing-2);
 		border-radius: var(--radius-sm);
@@ -348,7 +341,6 @@ function limitBadgeVariant(pct: number): 'success' | 'warning' | 'error' {
 		color: var(--color-bg);
 	}
 
-	/* Pagination */
 	.pagination {
 		display: flex;
 		justify-content: center;

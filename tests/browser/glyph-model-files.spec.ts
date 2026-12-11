@@ -1,7 +1,7 @@
 import { expect, type Frame, type Page, test } from '@playwright/test';
 
 /**
- * One original glyph as an interactive 3D model (C3D-01, `glyph-model-files.ts`): the viewer
+ * One original glyph as an interactive 3D model (`glyph-model-files.ts`): the viewer
  * document renders the kernel's geometry with WebGL from every published form, turns and zooms,
  * and reports each stage. The last two specs put the guide's code blocks into a sandboxed
  * `srcdoc` frame with an opaque origin — the shape of a chat host's HTML preview — with the

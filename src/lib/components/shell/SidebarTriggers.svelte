@@ -81,7 +81,7 @@ const velyLabel = $derived(
 <style>
 	/* Active-conversation indicator on the Vely trigger. Non-color encoding: an active
 	 * thread is an 8px dot; an unseen reply is a larger 10px dot with a ping halo —
-	 * size + motion, not hue alone. (arty owns final visual polish.) */
+	 * size + motion, not hue alone. */
 	.vely-dot {
 		position: absolute;
 		top: -3px;

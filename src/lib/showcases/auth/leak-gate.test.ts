@@ -5,7 +5,7 @@
  * The auth showcase is `(public)`, has no `+page.server.ts`, and must
  * never import `#lib/server/*` nor render real secrets/PII. This test is
  * the durable enforcement so the self-documenting architecture cannot
- * silently re-introduce the leaks the redesign removed.
+ * silently introduce a leak.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,7 +53,7 @@ describe('Identity & Access showcase leak-gate', () => {
 	});
 
 	// One assertion per RULE, not per file × rule. A failure names every offending path
-	// on one line; the previous shape emitted ~56 cases carrying the same 9 rules.
+	// on one line.
 	it.each(FORBIDDEN)('no file contains: $label', ({ re }) => {
 		const offenders = sources.filter(({ src }) => re.test(src)).map(({ file }) => rel(file));
 		expect(offenders).toEqual([]);

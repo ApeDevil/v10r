@@ -17,7 +17,7 @@ export function getMessageText(msg: UIMessage): string {
 
 /**
  * Window conversation history to last N turns to stay within token budget.
- * Always keeps the most recent messages. Rough estimate: 4 chars ≈ 1 token.
+ * Always keeps the most recent messages.
  */
 export function windowMessages(messages: UIMessage[], maxTurns = 5): UIMessage[] {
 	const maxMessages = maxTurns * 2;

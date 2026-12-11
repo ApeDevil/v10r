@@ -1,6 +1,6 @@
 /**
  * Hrefs that only redirect to a child (hub pages) — excluded from the index so
- * search never lands a user on a bounce. Mirrors the old `nav/search-pages` set.
+ * search never lands a user on a bounce.
  */
 export const REDIRECT_HREFS = new Set([
 	'/account',
@@ -26,7 +26,5 @@ export const REDIRECT_HREFS = new Set([
 	'/showcases/ui/splits',
 	'/showcases/ui/decorative',
 	'/showcases/velocity',
-	// Missing since the observatory shipped: its `+page.ts` has redirected to
-	// /overview all along, so search has been landing people on a bounce.
 	'/showcases/observability',
 ]);

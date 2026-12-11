@@ -1,5 +1,4 @@
 /**
- * Style cookie serialization/deserialization.
  * Cookie is non-httpOnly so the app.html blocking script can read it.
  */
 
@@ -12,10 +11,9 @@ export const STYLE_COOKIE_OPTIONS = {
 	httpOnly: false,
 	secure: typeof process !== 'undefined' ? process.env.NODE_ENV === 'production' : true,
 	sameSite: 'lax' as const,
-	maxAge: 60 * 60 * 24 * 365, // 1 year
+	maxAge: 60 * 60 * 24 * 365,
 };
 
-/** Serialize a StyleConfig into a cookie value string */
 export function serializeStyleCookie(config: StyleConfig): string {
 	const cookie: StyleCookie = {
 		pid: config.paletteId,

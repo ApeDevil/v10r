@@ -1,12 +1,8 @@
-// 3D Part Explorer Configuration
 // Logical-part registry for the interactive "part explorer" (click a part of a
 // model to surface info + highlight + camera framing). Keys are STABLE logical
 // part IDs; each maps to one or more GLTF mesh-name patterns. Never key logic on
 // raw artist mesh names — they drift across re-exports and split into multiple
 // primitives. Resolve a raycast hit → logical part via prefix-match traversal.
-//
-// Pure module: no Three.js scene construction, no WebGL. `resolvePartId` is
-// unit-tested in parts.test.ts.
 
 import type { Mesh, Object3D } from 'three';
 import type { AssetRights } from '#lib/credits/asset-rights.ts';
@@ -14,7 +10,6 @@ import type { AssetRights } from '#lib/credits/asset-rights.ts';
 export interface PartPhoto {
 	/** Static asset path (under /images/parts/). */
 	src: string;
-	/** Alt text for the image */
 	alt: string;
 	/** Short caption shown under the photo in the lightbox */
 	caption: string;
@@ -36,8 +31,6 @@ export interface PartDef {
 	/** When true, the panel offers a cross-link to the material customizer */
 	customizeHint?: boolean;
 }
-
-// Model-specific registries
 
 /**
  * Glam Velvet Sofa — the GLB exposes exactly three meshes:
@@ -166,8 +159,6 @@ export const SOFA_PARTS: PartDef[] = [
 
 /** Map of model id → its part registry. Absent = model is not a part explorer. */
 export const PART_EXPLORERS_BY_MODEL = new Map<string, PartDef[]>([['glam-velvet-sofa', SOFA_PARTS]]);
-
-// Resolution helpers (prefix-match — robust to multi-primitive splits)
 
 /** Exact match, or a multi-primitive split where Three.js appends "_0"/"_1". */
 function matchesPattern(name: string, pattern: string): boolean {

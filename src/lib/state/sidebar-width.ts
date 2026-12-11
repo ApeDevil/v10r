@@ -8,7 +8,7 @@
  *   (`sidebar.svelte.ts`, seeded from the server's read of the cookie), other tabs (a broadcast
  *   of each change), and the account's copy in `user_preferences.sidebar_width`, written through on
  *   every change and shown in account settings only when this device has no cookie yet.
- * - `localStorage` holds no width (it held a second copy until Stage 8D, F-6).
+ * - `localStorage` holds no width.
  */
 export const SIDEBAR_WIDTH = { min: 160, max: 320, default: 240, cookie: 'sidebar-width' } as const;
 

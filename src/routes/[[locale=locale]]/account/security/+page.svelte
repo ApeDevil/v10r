@@ -209,7 +209,6 @@ function requestStepUp(action: 'disable' | 'regenerate') {
 }
 
 async function onStepUpVerified() {
-	// Form-action path (session revoke): replay the intercepted submit.
 	if (pendingStepUpForm) {
 		pendingStepUpForm.requestSubmit();
 		pendingStepUpForm = null;
@@ -261,7 +260,6 @@ function formatPasskeyDate(iso: string | null): string {
 
 <Stack gap="6">
 	{#if data.passkeysEnabled}
-		<!-- Passkeys -->
 		<Card>
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.account_security_heading_passkeys()}</h2>
@@ -345,7 +343,6 @@ function formatPasskeyDate(iso: string | null): string {
 		</Card>
 	{/if}
 
-	<!-- Two-step verification (TOTP) -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_security_heading_totp()}</h2>
@@ -470,7 +467,6 @@ function formatPasskeyDate(iso: string | null): string {
 		{/if}
 	</Card>
 
-	<!-- Active Sessions -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_heading_sessions()}</h2>

@@ -13,7 +13,6 @@ const card = getShowcaseCard('/showcases/forms');
 </ShowcaseLayout>
 
 <style>
-	/* Shared form styles for all leaf pages */
 	:global(.forms-showcase .form-grid) {
 		display: flex;
 		flex-direction: column;

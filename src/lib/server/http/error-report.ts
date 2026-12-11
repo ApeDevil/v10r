@@ -8,7 +8,7 @@ import { errorDiagnostic, stackFrames } from '#lib/server/errors/index.ts';
  * Only `unknown` is a fault in our code: `app` errors are thrown on purpose with `error()` (a
  * 403 from a guard, a 404 for a missing post), `validation` errors are bad remote-function
  * input, and `framework` errors are SvelteKit's own responses (an unmatched route's 404, a
- * 405). Before SvelteKit 3 the hook never saw `app` errors at all; logging them now would put
+ * 405). Logging `app` errors would put
  * every intended 404 into the error log with an id nobody needs.
  *
  * The log line is the error's safe diagnostic and its stack FRAMES, never its message: an

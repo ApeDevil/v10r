@@ -34,8 +34,7 @@ interface RetiredTerm {
 
 /**
  * The retired terms, read from the canonical authority: the "Retired terms the gate enforces" table
- * of `docs/naming.md` (POE Slice 7; this file used to keep its own copy, and the doc claimed it
- * enforced the doc). A section that is missing, or a row that does not parse, is a FAILED read and
+ * of `docs/naming.md`. A section that is missing, or a row that does not parse, is a FAILED read and
  * throws; it never reads as an empty list.
  */
 const AUTHORITY = 'docs/naming.md';
@@ -343,11 +342,6 @@ describe('naming gate', () => {
 		});
 	});
 
-	/**
-	 * The check that found most of what this refactor fixed: `Session`, `feedbackSchema`,
-	 * `Registry`, `ChatMessage`, `CycleInput`, `MetadataFieldKey` were all a second
-	 * declaration of an existing shape rather than an import of it.
-	 */
 	it('declares each exported type name in exactly one file', () => {
 		const where = new Map<string, string[]>();
 		for (const file of CODE_FILES) {
@@ -392,19 +386,12 @@ describe('naming gate', () => {
 
 	/**
 	 * The member area is `account` everywhere: the route, the API group and the i18n prefix.
-	 * `/api/me` was the last place still calling it something else.
 	 */
 	it('does not reintroduce /api/me', () => {
 		const offenders = FILES.filter((file) => /\/api\/me\b/.test(readFileSync(join(ROOT, file), 'utf8')));
 		expect(offenders).toEqual([]);
 	});
 
-	/**
-	 * Same rule as the type check, for functions and constants. The second round of the audit
-	 * found `iconSize` here — a design token map and a sidebar width calculation sharing one
-	 * name — and `formatDate`, which had six implementations, three of them locale-blind in a
-	 * trilingual app because nothing said the canonical one already existed.
-	 */
 	it('declares each exported function and constant in exactly one file', () => {
 		const where = new Map<string, string[]>();
 		for (const file of CODE_FILES) {
@@ -528,7 +515,7 @@ describe('naming gate', () => {
 		expect(offenders, 'prefix the key with its area — the key space is flat and global').toEqual([]);
 	});
 
-	/** The package scripts are vocabulary too — `db:rag-*` outlived the schema it named. */
+	/** The package scripts are vocabulary too. */
 	it('no package script names a retired subsystem', () => {
 		const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
 		const offenders = Object.keys(pkg.scripts).filter((name) => /\brag\b/.test(name));
@@ -558,10 +545,10 @@ describe('test lane naming', () => {
 });
 
 /**
- * Frontend state files (Stage 8D, F-7). A `.svelte.ts` module under `src/lib/components/` or
+ * Frontend state files. A `.svelte.ts` module under `src/lib/components/` or
  * `src/routes/` is feature-owned state and says so with `.state.svelte.ts`, or it is a reactive
  * adapter (a rune wrapper around a browser or render API) listed here with its reason. The Desk
- * keeps its names until its refactor (D-14). `docs/blueprint/state.md`, "State conventions".
+ * keeps its names. `docs/blueprint/state.md`, "State conventions".
  */
 const REACTIVE_ADAPTERS: Readonly<Record<string, string>> = {
 	'src/lib/components/3d/composition/theme-colors.svelte.ts': 'reads resolved theme colours for three.js materials',
@@ -594,7 +581,7 @@ describe('frontend state file naming', () => {
 		const named = [...stateFiles, ...walk('src/lib/state')].filter(
 			(f) => /session/i.test(f.split('/').pop() ?? '') && !f.includes('/desk/'),
 		);
-		// The auth session store, and the Desk's two registries that live in state/ (D-14: they move with the refactor).
+		// The auth session store, and the Desk's two registries that live in state/.
 		expect(
 			named.filter((f) => !/state\/session\.svelte|desk-bot-session-registry|document-sessions|\.test\.ts$/.test(f)),
 		).toEqual([]);
@@ -602,7 +589,7 @@ describe('frontend state file naming', () => {
 });
 
 /**
- * Frontend vocabulary and placement (Stage 8D, F-1, F-15, F-16). `panel` is a Desk dock leaf,
+ * Frontend vocabulary and placement. `panel` is a Desk dock leaf,
  * `View` is the MCP Apps View, and a route directory holds only SvelteKit `+*` files and
  * `_`-prefixed folders (`_components/`, `_sections/`, `_state/`). `docs/naming.md`, "Frontend
  * vocabulary"; `docs/codebase-organization.md`, "Routes".

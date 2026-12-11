@@ -7,12 +7,10 @@ import type { DropZone, LayoutNode, LeafNode, PanelDefinition, SplitNode } from 
 
 let counter = 0;
 
-/** Generate a unique ID for layout nodes */
 export function generateId(prefix: string): string {
 	return `${prefix}-${Date.now()}-${counter++}`;
 }
 
-/** Find a node by ID in the tree */
 export function findNode(root: LayoutNode, id: string): LayoutNode | null {
 	if (root.id === id) return root;
 	if (root.type === 'split') {
@@ -21,8 +19,6 @@ export function findNode(root: LayoutNode, id: string): LayoutNode | null {
 	return null;
 }
 
-/** Find the parent split of a node by ID */
-/** Find the leaf containing a panel ID */
 export function findLeafWithPanel(root: LayoutNode, panelId: string): LeafNode | null {
 	if (root.type === 'leaf') {
 		return root.tabs.includes(panelId) ? root : null;
@@ -41,7 +37,6 @@ export function replaceNode(root: LayoutNode, targetId: string, replacement: Lay
 	const left = root.children[0].id === targetId ? replacement : replaceNode(root.children[0], targetId, replacement);
 	const right = root.children[1].id === targetId ? replacement : replaceNode(root.children[1], targetId, replacement);
 
-	// If one child was removed, promote the other
 	if (left === null) return right;
 	if (right === null) return left;
 
@@ -59,7 +54,6 @@ export function removePanelFromLeaf(leaf: LeafNode, panelId: string): LeafNode |
 	return { ...leaf, tabs, activeTab };
 }
 
-/** Add a panel as a tab in a leaf */
 export function addPanelToLeaf(leaf: LeafNode, panelId: string): LeafNode {
 	if (leaf.tabs.includes(panelId)) {
 		return { ...leaf, activeTab: panelId };
@@ -94,13 +88,11 @@ export function splitLeaf(existingLeaf: LeafNode, newPanelId: string, zone: Excl
 	};
 }
 
-/** Get tree depth */
 export function getDepth(node: LayoutNode): number {
 	if (node.type === 'leaf') return 0;
 	return 1 + Math.max(getDepth(node.children[0]), getDepth(node.children[1]));
 }
 
-/** Resolve which drop zone the pointer is in, given a bounding rect */
 export function resolveDropZone(
 	rect: { left: number; top: number; width: number; height: number },
 	clientX: number,
@@ -118,7 +110,6 @@ export function resolveDropZone(
 	return 'center';
 }
 
-/** Collect all leaf nodes in the tree */
 export function collectLeaves(node: LayoutNode): LeafNode[] {
 	if (node.type === 'leaf') return [node];
 	return [...collectLeaves(node.children[0]), ...collectLeaves(node.children[1])];
@@ -137,7 +128,6 @@ export function collapseEmptyLeaves(node: LayoutNode): LayoutNode | null {
 	return { ...node, children: [left, right] };
 }
 
-/** Check if a panel type exists anywhere in the tree */
 export function hasPanelType(root: LayoutNode, panelType: string, panels: Record<string, PanelDefinition>): boolean {
 	const leaves = collectLeaves(root);
 	return leaves.some((leaf) => leaf.tabs.some((tabId) => panels[tabId]?.type === panelType));

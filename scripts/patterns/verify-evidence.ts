@@ -1,5 +1,5 @@
 /**
- * The verification ledger and projection (POE Slices 5–6). Four modes, four contracts:
+ * The verification ledger and projection. Four modes, four contracts:
  *
  *   bun run patterns:evidence           RECORD. Reads the runner reports the last `bun run test`
  *                                       (Vitest), `bun run test:mcp` (bun) and, when one exists,

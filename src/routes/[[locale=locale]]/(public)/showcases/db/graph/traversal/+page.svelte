@@ -31,7 +31,6 @@ const sections = $derived([
 	{ id: 'vs-sql', label: m.showcase_db_graph_traversal_nav_vs_sql() },
 ]);
 
-// Node options for selects
 const nodeOptions = $derived(data.nodes.map((n) => ({ value: n.elementId, label: `${n.name} (${n.label})` })));
 
 let browseNodeId = $state('');
@@ -94,7 +93,6 @@ function formatValue(val: unknown): string {
 		<NavSection {sections} ariaLabel="Traversal sections" />
 
 		<Stack gap="6">
-			<!-- BROWSE -->
 			<section id="browse">
 				<Card>
 					{#snippet header()}
@@ -175,7 +173,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- SHORTEST PATH -->
 			<section id="shortest-path">
 				<Card>
 					{#snippet header()}
@@ -231,7 +228,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- RECOMMENDATIONS -->
 			<section id="recommendations">
 				<Card>
 					{#snippet header()}
@@ -280,7 +276,6 @@ function formatValue(val: unknown): string {
 			</section>
 
 			{#if data.isAdmin}
-			<!-- CYPHER REPL (arbitrary Cypher over a shared graph → admin-only) -->
 			<section id="repl">
 				<Card>
 					{#snippet header()}
@@ -348,7 +343,6 @@ function formatValue(val: unknown): string {
 			</section>
 			{/if}
 
-			<!-- VS SQL -->
 			<section id="vs-sql">
 				<Card>
 					{#snippet header()}

@@ -108,7 +108,6 @@ const prefixLabels = $derived<Record<string, string>>({
 });
 </script>
 <Stack gap="6">
-	<!-- Stats -->
 	{#if data.overview}
 		<Card>
 			{#snippet header()}
@@ -194,7 +193,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		</Card>
 	{/if}
 
-	<!-- In-Process Caches -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -238,7 +236,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		</div>
 	</Card>
 
-	<!-- Key Browser -->
 	{#await data.keys}
 		<Card>
 			{#snippet header()}
@@ -382,7 +379,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		</Card>
 	{/await}
 
-	<!-- Flush Actions -->
 	{#if data.overview}
 		<Card>
 			{#snippet header()}
@@ -451,7 +447,6 @@ const prefixLabels = $derived<Record<string, string>>({
 />
 
 <style>
-	/* Stat Grid */
 	.stat-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -484,7 +479,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		color: var(--color-muted);
 	}
 
-	/* Breakdown */
 	.breakdown-section {
 		margin-top: var(--spacing-4);
 		padding-top: var(--spacing-4);
@@ -513,7 +507,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		font-family: ui-monospace, monospace;
 	}
 
-	/* In-Process */
 	.in-process-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -544,7 +537,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		color: var(--color-muted);
 	}
 
-	/* Tables */
 	.table-wrap {
 		overflow-x: auto;
 	}
@@ -589,7 +581,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		color: var(--color-muted);
 	}
 
-	/* Detail Row */
 	.detail-row td {
 		padding: 0 var(--spacing-3) var(--spacing-3);
 		border-bottom: 1px solid var(--color-border);
@@ -609,7 +600,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		overflow-y: auto;
 	}
 
-	/* Flush Actions */
 	.flush-actions {
 		display: flex;
 		flex-direction: column;
@@ -647,7 +637,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		color: var(--color-muted);
 	}
 
-	/* Filter */
 	.filter-bar {
 		display: flex;
 		gap: var(--spacing-1);
@@ -673,7 +662,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		color: var(--color-bg);
 	}
 
-	/* Skeleton & Error */
 	.skeleton-table {
 		height: 200px;
 		background: var(--color-subtle);
@@ -692,7 +680,6 @@ const prefixLabels = $derived<Record<string, string>>({
 		margin: 0;
 	}
 
-	/* Pagination */
 	.pagination {
 		display: flex;
 		justify-content: center;

@@ -5,10 +5,7 @@ import { EXPLORER_SURFACE_TOOL_NAMES } from '#lib/server/mcp/apps/pattern-explor
  * The two bearer-authenticated MCP routes, held to ONE contract.
  *
  * `/api/mcp/private` and `/api/mcp/admin` are the same gate over different realms and
- * registries, and their suites had drifted: private asserted the `www-authenticate`
- * realm, the error code and cross-realm token rejection; admin asserted none of the
- * three, though its route emits all of them. Parameterising makes the weaker surface
- * inherit the stronger surface's checks, and makes a future third realm one row.
+ * registries. Parameterising holds both to every check, and makes a future third realm one row.
  *
  * The dispatch/protocol paths themselves are NOT re-tested here — `mcp/http.test.ts`
  * drives `respondToMcpPost` unmocked, and these routes call it unchanged. What is

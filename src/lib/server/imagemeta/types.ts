@@ -30,7 +30,6 @@ export interface IngestResult {
 
 export type ExtractFailureReason = 'no_provider' | 'budget' | 'model_refused' | 'timeout' | 'error';
 
-/** Outcome of a vision extraction run. */
 export type ExtractResult =
 	| {
 			ok: true;

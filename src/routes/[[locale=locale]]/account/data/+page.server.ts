@@ -1,14 +1,6 @@
 /**
  * YOUR DATA — the authenticated transparency mirror (GDPR Art 15 surface).
  *
- * First page after first sign-up (account/+layout.server.ts redirects here once
- * with ?welcome=1) and permanently re-visitable afterwards.
- *
- * Instant data (no DB cost): cookies on the device, the live connection the
- * server sees right now. The cross-domain PersonalDataReport is returned as
- * an UNAWAITED promise — SvelteKit streams it and the page renders each
- * section as it resolves.
- *
  * Deliberately absent: the anonymous pre-signup analytics trail. Linking the
  * hashed visitorId to an identified user is re-identification without a
  * documented Art 6(4) basis — see #lib/server/privacy/report.ts.

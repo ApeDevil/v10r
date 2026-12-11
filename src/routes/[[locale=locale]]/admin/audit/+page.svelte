@@ -65,7 +65,6 @@ function actionVariant(action: string): 'default' | 'secondary' | 'warning' | 'e
 			</Cluster>
 		{/snippet}
 
-		<!-- Filter Bar -->
 		<form method="GET" class="filter-bar">
 			<div class="filter-field">
 				<label class="filter-label" for="filter-action">{m.admin_audit_filter_action_label()}</label>

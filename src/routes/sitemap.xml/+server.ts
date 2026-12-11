@@ -179,7 +179,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	const redirect = bareAddress(url);
 	if (redirect) return redirect;
 
-	// Prefer stable production origin; fall back to request origin in local dev
 	const origin = url.origin === 'http://localhost:5173' || url.origin.includes('localhost') ? PROD_ORIGIN : url.origin;
 
 	// Fetch published posts for dynamic blog entries. Without the database the sitemap still holds
@@ -197,7 +196,6 @@ export const GET: RequestHandler = async ({ url }) => {
 	// rather than emit a volatile build/crawl date that poisons Google's trust.
 	const staticBlocks = STATIC_PATHS.map((path) => pageBlocks(origin, path, null)).join('\n');
 
-	// Blog post blocks
 	const postBlocks = (posts ?? [])
 		.map((p) => {
 			const lastmod = toDateStr(p.publishedAt);

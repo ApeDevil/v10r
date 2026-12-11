@@ -1,7 +1,7 @@
 /**
- * The projection is attached only to the registry it was derived from (POE Slice 6): another
+ * The projection is attached only to the registry it was derived from: another
  * registry version, a wrong format or a different record set never silently supplies maturity.
- * Slice 7: nor does a body that does not correspond to the records, under the right digest.
+ * Nor does a body that does not correspond to the records, under the right digest.
  */
 import { describe, expect, it } from 'vitest';
 import { graphOf } from '../pattern-graph.ts';

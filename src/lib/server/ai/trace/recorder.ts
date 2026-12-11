@@ -380,7 +380,7 @@ export function createTurnRecorder(init: TurnRecorderInit): TurnRecorder {
 		callEnd(input) {
 			let call = openCall();
 			if (!call) {
-				// The middleware did not see this call (a mocked or non-v3 model): open it here so
+				// The middleware did not see this call (a mocked or unwrappable model): open it here so
 				// the usage ledger is complete even without the request outline.
 				const attempt = currentAttempt();
 				const id = createId.modelCall();

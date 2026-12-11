@@ -122,7 +122,7 @@ export function peerToolName(peerId: string, remoteName: string): string {
 /**
  * The description the model reads: who the tool belongs to, the gate actually applied, then the
  * peer's words as data. Every mounted external tool is approval-gated (`external-tools.ts`), a
- * `read` one too, so the description says so whatever the risk (A-12).
+ * `read` one too, so the description says so whatever the risk.
  */
 export function peerToolDescription(peerId: string, tool: Pick<PeerTool, 'description'>): string {
 	return (

@@ -1,10 +1,5 @@
 /**
  * The history helpers: message-text extraction and the context window.
- *
- * These cases lived inside `chat-orchestrator.test.ts` behind eighteen `vi.mock`
- * calls — not because any of them needed a mock, but because they shared a file with
- * an import whose graph reaches Neon, Redis, retrieval and the AI SDK. `history.ts`
- * is edge-free, so here it is exercised directly, with none.
  */
 
 import type { UIMessage } from 'ai';
@@ -16,8 +11,6 @@ const msg = (role: 'user' | 'assistant', text: string): UIMessage => ({
 	role,
 	parts: [{ type: 'text', text }],
 });
-
-// 1. getMessageText
 
 describe('getMessageText', () => {
 	it('extracts text from UIMessage with a single text part', () => {
@@ -62,8 +55,6 @@ describe('getMessageText', () => {
 		expect(getMessageText(msg)).toBe('');
 	});
 });
-
-// 2. windowMessages
 
 describe('windowMessages', () => {
 	it('returns all messages when count is within maxTurns * 2', () => {

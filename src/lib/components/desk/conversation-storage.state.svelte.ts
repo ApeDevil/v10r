@@ -31,8 +31,6 @@ interface StorageState {
 	error: string | null;
 }
 
-// Module-level state
-
 const state = $state<StorageState>({
 	conversations: [],
 	meta: null,
@@ -41,7 +39,6 @@ const state = $state<StorageState>({
 	error: null,
 });
 
-/** Get the reactive storage state. */
 export function getStorageState(): StorageState {
 	return state;
 }
@@ -74,7 +71,6 @@ export async function deleteSingleConversation(id: string): Promise<boolean> {
 			state.error = 'Delete failed';
 			return false;
 		}
-		// Success — remove from list and update meta
 		state.conversations = state.conversations.filter((c) => c.id !== id);
 		if (state.meta) {
 			state.meta = {
@@ -101,7 +97,6 @@ export async function deleteConversations(ids: string[]): Promise<boolean> {
 	const snapshot = [...state.conversations];
 	const idSet = new Set(ids);
 
-	// Optimistic: mark as deleting
 	state.deleting = new Set([...state.deleting, ...ids]);
 
 	try {
@@ -116,7 +111,6 @@ export async function deleteConversations(ids: string[]): Promise<boolean> {
 			return false;
 		}
 		const { data } = await res.json();
-		// Remove deleted conversations and update meta from server response
 		state.conversations = state.conversations.filter((c) => !idSet.has(c.id));
 		if (data.meta) state.meta = data.meta;
 		return true;

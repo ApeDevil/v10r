@@ -33,7 +33,6 @@ async function server(): Promise<void> {
 
 const toggle = (id: string) => (tasks: Task[]) => tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
 
-// ── Naive arm: the interface waits for the round trip ────────────────────────
 let naive = $state<Task[]>(seed());
 let naiveBusy = $state<string | null>(null);
 
@@ -49,7 +48,6 @@ async function toggleNaive(id: string): Promise<void> {
 	}
 }
 
-// ── Velocity arm: the interface applies the intent, the server catches up ────
 let optimistic = $state(new OptimisticValue<Task[]>(seed()));
 
 function toggleOptimistic(id: string): void {

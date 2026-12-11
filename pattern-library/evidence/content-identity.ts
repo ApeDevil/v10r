@@ -1,5 +1,5 @@
 /**
- * Content identity of a piece of evidence (POE Slice 5): what a recorded result is about.
+ * Content identity of a piece of evidence: what a recorded result is about.
  *
  * The bounded set:
  * - files: the record's `code` refs (a directory expands to its source files, test files excluded —

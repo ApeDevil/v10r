@@ -1,5 +1,5 @@
 /**
- * Authored, inherited and effective relationships in the explorer perspectives (POE Slice 7).
+ * Authored, inherited and effective relationships in the explorer perspectives.
  * A perspective shows what adopting a record OBLIGES — its own relationships plus those inherited
  * from its generalization — and names the generalization of each inherited one. Synthetic registry:
  *

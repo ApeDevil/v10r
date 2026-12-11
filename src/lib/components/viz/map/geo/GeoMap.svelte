@@ -217,7 +217,6 @@ onMount(async () => {
 		height: 100%;
 	}
 
-	/* MapLibre GL control overrides using design tokens */
 	.map-wrapper :global(.maplibregl-ctrl-group) {
 		background: var(--surface-1);
 		border: 1px solid var(--color-border);
@@ -250,7 +249,6 @@ onMount(async () => {
 		line-height: 18px;
 	}
 
-	/* Popup theming */
 	.map-wrapper :global(.maplibregl-popup-content) {
 		background: var(--surface-1);
 		color: var(--color-fg);
@@ -288,7 +286,6 @@ onMount(async () => {
 		border-left-color: var(--color-border);
 	}
 
-	/* Dark mode: invert control icons */
 	:global(.dark) .map-wrapper :global(.maplibregl-ctrl-group button .maplibregl-ctrl-icon) {
 		filter: invert(1);
 	}

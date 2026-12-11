@@ -1,7 +1,3 @@
-/**
- * Toast notification state management (SSR-safe using context pattern)
- */
-
 import { getContext, setContext } from 'svelte';
 
 type ToastType = 'success' | 'error' | 'warning' | 'info';
@@ -29,9 +25,6 @@ export interface ToastOptions {
 
 const TOAST_CTX = Symbol('toast');
 
-/**
- * Create toast state instance.
- */
 export function createToastState() {
 	let toasts = $state<Toast[]>([]);
 
@@ -65,7 +58,6 @@ export function createToastState() {
 }
 
 /**
- * Set toast context in component tree.
  * Call this in root layout.
  */
 export function setToastContext() {
@@ -74,10 +66,6 @@ export function setToastContext() {
 	return toast;
 }
 
-/**
- * Get toast state from context.
- * Use this in child components.
- */
 export function getToast() {
 	return getContext<ReturnType<typeof createToastState>>(TOAST_CTX);
 }

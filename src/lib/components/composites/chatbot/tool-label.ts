@@ -1,7 +1,6 @@
 /**
  * The one human label of a tool: the status row's verb ("Searching the catalog"), read
- * from the i18n message the manifest's `toolLabelKey` names. The chatbot and the desk
- * once kept two hand-written tables (one localized, one not); this is the only lookup,
+ * from the i18n message the manifest's `toolLabelKey` names. It is the only lookup,
  * and `tool-label.gate.test.ts` proves it covers every manifest tool in every locale.
  *
  * The map references each message function by name on purpose: a dynamic

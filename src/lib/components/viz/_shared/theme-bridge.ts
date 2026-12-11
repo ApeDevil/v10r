@@ -158,7 +158,6 @@ export function resolveDatasetColors<T extends { datasets: unknown[] }>(chartDat
 	type AnyDataset = Record<string, unknown>;
 	const datasets = chartData.datasets as AnyDataset[];
 
-	// Collect all color strings for batch resolution
 	const colorEntries: { dsIdx: number; key: string; arrIdx?: number; value: string }[] = [];
 
 	for (let dsIdx = 0; dsIdx < datasets.length; dsIdx++) {
@@ -181,7 +180,6 @@ export function resolveDatasetColors<T extends { datasets: unknown[] }>(chartDat
 
 	const resolved = resolveColors(colorEntries.map((e) => e.value));
 
-	// Build new datasets with resolved colors
 	const newDatasets = datasets.map((ds) => ({ ...ds }));
 	for (let i = 0; i < colorEntries.length; i++) {
 		const { dsIdx, key, arrIdx } = colorEntries[i];
@@ -199,7 +197,6 @@ export function resolveDatasetColors<T extends { datasets: unknown[] }>(chartDat
 	return { ...chartData, datasets: newDatasets } as T;
 }
 
-/** Get chart infrastructure colors */
 export function getChartInfraColors() {
 	return {
 		grid: getCssVar('chart-grid'),

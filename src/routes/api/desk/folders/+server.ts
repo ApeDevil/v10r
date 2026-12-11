@@ -29,7 +29,6 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return apiOk({ folders: items, overflow });
 };
 
-/** Create a new folder. */
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

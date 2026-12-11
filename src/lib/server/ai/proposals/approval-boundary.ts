@@ -123,7 +123,7 @@ export function collectApprovalRequests(
 }
 
 /**
- * A step's risk — the one function the card and the proposal's `riskTier` read (A-5): the
+ * A step's risk — the one function the card and the proposal's `riskTier` read: the
  * external operation's own risk when the step is one (operator policy, raised by the peer, never
  * lowered), otherwise the manifest's; `write` for a name neither knows.
  */

@@ -6,7 +6,7 @@ import { DOCUMENT_REMOVAL_STATEMENTS } from './statements';
 /**
  * The authorization window of one graph-write phase: the time its write lease
  * (`claimGraphWrite`) grants. No statement is dispatched once it has ended, and each statement's
- * client timeout ends with it, so every statement a phase sends starts inside its lease (R-1).
+ * client timeout ends with it, so every statement a phase sends starts inside its lease.
  * Measured on this process's monotonic clock from just before the claim was requested, so it
  * never outlasts the lease the database granted.
  */
@@ -68,8 +68,7 @@ export async function batchCreateChunks(
  * Batch-create entities, relationships, and mentions for a document.
  *
  * Entities are per-tenant: the MERGE key is `{name, ownerId}` so one user's
- * ingest can never read or overwrite another user's entity description (the
- * cross-tenant integrity bug that name-only MERGE allowed).
+ * ingest can never read or overwrite another user's entity description.
  *
  * Every derived fact records each document's contribution, because one fact can be supported
  * by several documents of the same owner, and its attributes are derived from those

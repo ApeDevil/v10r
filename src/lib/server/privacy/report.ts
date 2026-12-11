@@ -2,9 +2,8 @@
  * PERSONAL DATA REPORT — the single source of truth for "all data we hold
  * about this user" (GDPR Art 15 access / Art 20 portability).
  *
- * One aggregator, many consumers: the /account/data page load, the
- * /api/account/data + /api/account/data/export endpoints, and a future AI
- * `get_my_data` tool. Surfaces must never
+ * One aggregator, many consumers: the /account/data page load and the
+ * /api/account/data + /api/account/data/export endpoints. Surfaces must never
  * hand-assemble this — they call collectUserData() so the definition of
  * "all my data" cannot drift between them.
  *
@@ -315,7 +314,6 @@ export async function collectUserData(
 			const { userId: _omit, ...rest } = row;
 			return rest as Record<string, unknown>;
 		}),
-		// portable: false — a count is not the data. See the `ai` field comment.
 		settle('consent', false, async () => {
 			const [[row], [turns]] = await Promise.all([
 				db

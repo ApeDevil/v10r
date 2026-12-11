@@ -2,7 +2,7 @@
  * graph-execution-bound — the verdict on release condition row 42: does the graph server END a
  * statement at the `maxExecutionTime` the application sends with it (`graph/index.ts`)? Only a
  * server-side end bounds a late graph write: the client's abort ends the HTTP request, not the
- * transaction (R-1), so "lease end + settle margin" holds only when the server terminates the
+ * transaction, so "lease end + settle margin" holds only when the server terminates the
  * statement within the margin (`GRAPH_WRITE_SETTLE_MS`).
  *
  * Observed on a real Neo4j 2026.10.2 Query API (recorded in `release-checklist.md` row 42):

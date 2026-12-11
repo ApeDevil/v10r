@@ -109,7 +109,6 @@ function computeLayout(w = containerWidth, h = containerHeight) {
 	}
 }
 
-// Recompute when data changes
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const _data = data;
@@ -208,15 +207,12 @@ let announcement = $derived.by(() => {
 <SvgGraphContainer {aspect} {ariaLabel} onResize={handleResize} class={cn('sankey-diagram', className)}>
 	{#snippet skeleton()}
 		<svg viewBox="0 0 400 300" class="skeleton-svg" aria-hidden="true">
-			<!-- Source rects -->
 			<rect x="30" y="20" width="24" height="100" rx="3" class="skeleton-node pulse-1" />
 			<rect x="30" y="140" width="24" height="60" rx="3" class="skeleton-node pulse-2" />
 			<rect x="30" y="220" width="24" height="60" rx="3" class="skeleton-node pulse-3" />
-			<!-- Target rects -->
 			<rect x="346" y="30" width="24" height="80" rx="3" class="skeleton-node pulse-4" />
 			<rect x="346" y="130" width="24" height="70" rx="3" class="skeleton-node pulse-1" />
 			<rect x="346" y="220" width="24" height="60" rx="3" class="skeleton-node pulse-2" />
-			<!-- Flows -->
 			<path d="M54,50 C200,50 200,50 346,50" class="skeleton-flow pulse-3" />
 			<path d="M54,100 C200,100 200,155 346,155" class="skeleton-flow pulse-4" />
 			<path d="M54,170 C200,170 200,240 346,240" class="skeleton-flow pulse-1" />
@@ -224,7 +220,6 @@ let announcement = $derived.by(() => {
 	{/snippet}
 
 	{#snippet children({ width: w, height: h })}
-		<!-- Gradient defs for flows -->
 		<defs>
 			{#each layoutLinks as link, idx}
 				{@const srcId = typeof link.source === 'object' ? link.source.id : link.source}
@@ -238,7 +233,6 @@ let announcement = $derived.by(() => {
 			{/each}
 		</defs>
 
-		<!-- Flow links -->
 		{#each layoutLinks as link, idx}
 			<path
 				d={getLinkPath(link)}
@@ -250,7 +244,6 @@ let announcement = $derived.by(() => {
 			/>
 		{/each}
 
-		<!-- Node rects -->
 		{#each layoutNodes as node, idx}
 			<g
 				class="sankey-node"

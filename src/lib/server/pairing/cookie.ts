@@ -6,9 +6,9 @@
  * The value is a `security/ticket` over `{ adminUserId }`, so the wire format,
  * the MAC and the expiry check all belong to that primitive rather than being
  * restated here. Note the payload is base64url — encoding, not encryption: the
- * admin's user id is still readable by anyone who can read the cookie. That was
- * true of the previous dotted format too, and is acceptable only because the
- * cookie is `HttpOnly` and grants attribution rather than authority.
+ * admin's user id is still readable by anyone who can read the cookie, which is
+ * acceptable only because the cookie is `HttpOnly` and grants attribution rather
+ * than authority.
  *
  * There is deliberately no revocation list. The cookie grants analytics
  * ATTRIBUTION only — `locals.debugOwnerId` never feeds an authz decision — so a

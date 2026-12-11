@@ -89,7 +89,6 @@ export async function getCacheOverview(): Promise<CacheOverview> {
 	);
 
 	for (const { key, type } of typeResults) {
-		// Prefix grouping: take first segment before ':'
 		const prefix = key.includes(':') ? `${key.split(':')[0]}:` : 'other';
 		keysByPrefix[prefix] = (keysByPrefix[prefix] ?? 0) + 1;
 		keysByType[type] = (keysByType[type] ?? 0) + 1;

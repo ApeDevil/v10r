@@ -22,7 +22,6 @@ let chart: ChartJS<'line'> | undefined = $state();
 let ready = $state(false);
 let unsub: (() => void) | undefined;
 
-/** Ensure each dataset has fill enabled */
 function applyFill(chartData: ChartData<'line'>): ChartData<'line'> {
 	return {
 		...chartData,

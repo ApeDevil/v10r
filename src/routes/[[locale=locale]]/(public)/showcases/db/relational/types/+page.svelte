@@ -52,7 +52,6 @@ function formatValue(val: unknown): string {
 		<NavSection {sections} ariaLabel="Type categories" />
 
 		<Stack gap="7">
-			<!-- NUMERIC TYPES -->
 			<section id="numeric">
 				<Card>
 					{#snippet header()}
@@ -94,7 +93,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- TEXT TYPES -->
 			<section id="text">
 				<Card>
 					{#snippet header()}
@@ -126,7 +124,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- TEMPORAL TYPES -->
 			<section id="temporal">
 				<Card>
 					{#snippet header()}
@@ -164,7 +161,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- BOOLEAN -->
 			<section id="boolean">
 				<Card>
 					{#snippet header()}
@@ -186,7 +182,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- UUID -->
 			<section id="uuid">
 				<Card>
 					{#snippet header()}
@@ -206,7 +201,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- JSON TYPES -->
 			<section id="json">
 				<Card>
 					{#snippet header()}
@@ -242,7 +236,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- ARRAYS -->
 			<section id="arrays">
 				<Card>
 					{#snippet header()}
@@ -286,7 +279,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- RANGES -->
 			<section id="ranges">
 				<Card>
 					{#snippet header()}
@@ -324,7 +316,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- NETWORK -->
 			<section id="network">
 				<Card>
 					{#snippet header()}
@@ -362,7 +353,6 @@ function formatValue(val: unknown): string {
 				</Card>
 			</section>
 
-			<!-- ENUMS -->
 			<section id="enums">
 				<Card>
 					{#snippet header()}
@@ -407,7 +397,6 @@ function formatValue(val: unknown): string {
 		</Stack>
 	{/if}
 
-	<!-- Reset button -->
 	<Stack gap="2" class="items-center mt-6 mb-4">
 		<Button variant="outline" size="sm" onclick={() => resetDialogOpen = true}>
 			<span class="i-lucide-rotate-ccw h-4 w-4 mr-1" ></span>
@@ -453,7 +442,6 @@ function formatValue(val: unknown): string {
 		overflow-x: auto;
 	}
 
-	/* Boolean grid */
 	.bool-grid {
 		display: flex;
 		flex-wrap: wrap;
@@ -474,7 +462,6 @@ function formatValue(val: unknown): string {
 		font-weight: 500;
 	}
 
-	/* UUID list */
 	.uuid-list {
 		display: flex;
 		flex-direction: column;
@@ -504,7 +491,6 @@ function formatValue(val: unknown): string {
 		color: var(--color-muted);
 	}
 
-	/* JSON grid */
 	.json-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -553,7 +539,6 @@ function formatValue(val: unknown): string {
 		font-weight: 500;
 	}
 
-	/* Tag list */
 	.tag-list {
 		display: flex;
 		flex-wrap: wrap;

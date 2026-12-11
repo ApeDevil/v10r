@@ -104,9 +104,7 @@ describe('retrieve', () => {
 	 * — and only when — the graph tier actually contributed a chunk that survived fusion.
 	 *
 	 * Provenance is read from the pre-fusion lists rather than from the surviving chunk's own
-	 * `tier`, because fusion collapses a chunk found by two tiers into one object. When that
-	 * decision hung on which copy won, a tier-1 result carrying tier 3's metadata triggered the
-	 * call for nothing — the exact cost the guard exists to avoid.
+	 * `tier`, because fusion collapses a chunk found by two tiers into one object.
 	 */
 	describe('graph entity lookup', () => {
 		it('fetches entities when a graph-only chunk survives', async () => {

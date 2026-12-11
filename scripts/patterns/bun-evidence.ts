@@ -1,5 +1,5 @@
 /**
- * `test:mcp`: the `bun test` run of `mcp/`, recorded for the verification ledger (POE Slice 6).
+ * `test:mcp`: the `bun test` run of `mcp/`, recorded for the verification ledger.
  *
  * The stdio MCP server's tests run under Bun because the server they test is a Bun program. That is
  * a different runner, not an absence of testing: this wrapper IS the existing `test:mcp` execution

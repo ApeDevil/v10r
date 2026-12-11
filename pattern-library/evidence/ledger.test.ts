@@ -1,5 +1,5 @@
 /**
- * Ledger validation (POE Slice 5): an observation that is malformed, about undeclared evidence,
+ * Ledger validation: an observation that is malformed, about undeclared evidence,
  * self-contradictory or in conflict with another is never used, and says why.
  */
 import { describe, expect, it } from 'vitest';

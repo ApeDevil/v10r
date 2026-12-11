@@ -1,8 +1,3 @@
-/**
- * Static palette registry — OKLCH color definitions for each palette.
- * Build-time WCAG validation runs at import.
- */
-
 import { validatePaletteContrast } from './contrast';
 import type { Palette, PaletteColors, PaletteId } from './types';
 
@@ -10,9 +5,6 @@ function defineColors(c: PaletteColors): PaletteColors {
 	return c;
 }
 
-/**
- * P0 — High Contrast (WCAG AAA)
- */
 const P0: Palette = {
 	id: 'P0' as PaletteId,
 	name: 'High Contrast',
@@ -74,9 +66,6 @@ const P0: Palette = {
 	}),
 };
 
-/**
- * P1 — Ocean
- */
 const P1: Palette = {
 	id: 'P1' as PaletteId,
 	name: 'Ocean',
@@ -138,9 +127,6 @@ const P1: Palette = {
 	}),
 };
 
-/**
- * P2 — Sunset
- */
 const P2: Palette = {
 	id: 'P2' as PaletteId,
 	name: 'Sunset',
@@ -202,9 +188,6 @@ const P2: Palette = {
 	}),
 };
 
-/**
- * P3 — Forest
- */
 const P3: Palette = {
 	id: 'P3' as PaletteId,
 	name: 'Forest',
@@ -266,9 +249,6 @@ const P3: Palette = {
 	}),
 };
 
-/**
- * P4 — Neon Lime (high-chroma ~130° green)
- */
 const P4: Palette = {
 	id: 'P4' as PaletteId,
 	name: 'Neon Lime',
@@ -330,9 +310,6 @@ const P4: Palette = {
 	}),
 };
 
-/**
- * P5 — Deep Violet (high-chroma ~290° purple)
- */
 const P5: Palette = {
 	id: 'P5' as PaletteId,
 	name: 'Deep Violet',
@@ -394,9 +371,6 @@ const P5: Palette = {
 	}),
 };
 
-/**
- * P6 — Terracotta (high-chroma ~25° warm clay)
- */
 const P6: Palette = {
 	id: 'P6' as PaletteId,
 	name: 'Terracotta',
@@ -458,9 +432,6 @@ const P6: Palette = {
 	}),
 };
 
-/**
- * P7 — Midnight (high-chroma ~260° cyberpunk, dark-biased)
- */
 const P7: Palette = {
 	id: 'P7' as PaletteId,
 	name: 'Midnight',

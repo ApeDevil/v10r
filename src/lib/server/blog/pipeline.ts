@@ -1,9 +1,3 @@
-/**
- * Blog markdown rendering pipeline.
- * Converts raw markdown into cached HTML + embed descriptors + TOC.
- * Lazy-initialized — the unified processor is built on first call and cached.
- */
-
 import rehypeShikiFromHighlighter from '@shikijs/rehype/core';
 import type { Element, Root as HastRoot } from 'hast';
 import { toString as hastToString } from 'hast-util-to-string';
@@ -44,8 +38,6 @@ export interface RenderOptions {
 	/** Offer Read aloud on the document's substantial sections, in the document's language. */
 	narration?: NarrationOptions;
 }
-
-// Custom rehype plugin: TOC extraction
 
 function rehypeToc() {
 	return (tree: HastRoot, file: { data: Record<string, unknown> }) => {

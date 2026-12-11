@@ -1,7 +1,4 @@
 /**
- * The authorization page — where a signed-in user decides whether an external application
- * (an MCP host such as Claude or ChatGPT) may use a Velociraptor service on their behalf.
- *
  * Better Auth's authorization endpoint redirects here with the signed authorization request
  * (`consentPage`). The page shows what the server can actually establish about the application
  * (`describeAuthorizationRequest`: a verified domain, or a self-declared name), which services

@@ -1,7 +1,3 @@
-/**
- * Style Randomizer — public API
- */
-
 export type { AccentTokens } from './accent';
 export { deriveAccentTokens } from './accent';
 export { contrastRatio, luminance, validatePaletteContrast } from './contrast';

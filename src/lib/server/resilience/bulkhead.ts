@@ -32,7 +32,6 @@ import { ResilienceError } from './errors';
 
 export interface BulkheadPolicy {
 	name: string;
-	/** Calls allowed to run at once. */
 	maxConcurrent: number;
 	/** Calls allowed to wait for a slot. Beyond this, callers are refused immediately. */
 	maxQueued: number;
@@ -40,9 +39,7 @@ export interface BulkheadPolicy {
 
 export interface Bulkhead {
 	readonly name: string;
-	/** Calls running right now. */
 	readonly active: number;
-	/** Calls waiting for a slot. */
 	readonly queued: number;
 	/**
 	 * How full the compartment is, 0–1, counting waiters.

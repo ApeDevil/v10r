@@ -2,8 +2,7 @@
  * The composition root for MCP telemetry: turns one observed exchange into one `mcp.call_log` row.
  *
  * This is the only place that knows about surfaces, caller keys, traffic classification, and the
- * database. `respondToMcpPost` receives an `McpCallObserver` and never learns any of it — which is
- * why the seam survived the question of whether a caller key would exist at all.
+ * database. `respondToMcpPost` receives an `McpCallObserver` and never learns any of it.
  *
  * ## Ordering guarantees
  *
@@ -105,7 +104,7 @@ export function buildCallLogRow(
 	// data-minimisation argument for third-party callers); the private surface keeps it on every
 	// outcome, because there the pair (question, answer) IS the artefact and the caller is the
 	// operator. `extractQuery` STAYS CLOSED — query / capability / capabilities and nothing else.
-	// Widening it to `snippet`, `path` or `id` would defeat observer.snippet.test.ts and the
+	// Widening it to `snippet`, `path` or `id` would defeat observer.test.ts and the
 	// tool-argument minimisation it pins. Do not add a key to "make the private lane richer".
 	const queryText =
 		isPrivate || (outcome === 'empty' && context.surface === 'public')
@@ -151,7 +150,6 @@ export function buildCallLogRow(
 	};
 }
 
-/** Pull the caller's free-text query out of tool arguments, whichever tool it came from. */
 function extractQuery(args: unknown): unknown {
 	if (typeof args !== 'object' || args === null) return null;
 	const record = args as Record<string, unknown>;
@@ -172,8 +170,6 @@ export function createMcpObserver(context: McpObserverContext): McpCallObserver 
 	return {
 		observe(observation) {
 			deferAfterResponse('mcp-telemetry:call-log', async () => {
-				// Everything from here runs AFTER the response. A throw while building the row would
-				// otherwise 500 a tool call that already succeeded.
 				const row = buildCallLogRow(observation, context, new Date());
 				if (await overBudget()) return;
 				await writeCallLog(row);
@@ -223,7 +219,6 @@ export function recordMcpGateRejection(context: McpObserverContext, reason: McpG
 			clientName: null,
 			clientVersion: null,
 			traceId: resolveTraceId(context.body, context.headers),
-			// No caller identifier on a rejection row — see the schema's key-scope CHECK.
 			clientKey: null,
 			registryDigest: cap(context.registryDigest, 32) ?? 'unknown',
 			totalMs: Math.max(0, context.gateMs),

@@ -7,11 +7,6 @@
  * policy. Same door as the deskbot route: the session guard, the AI rate limit and daily
  * budget (`guardAiRequest`), the AI body cap, the hook's CSRF check (an AG-UI client sends
  * `X-Requested-With` as a configured header). See `docs/blueprint/ai/agent-user-interaction.md`.
- *
- * The deskbot first, alone: it is the surface whose loop has client actions (AG-UI's
- * frontend tools) and the approval boundary, the two semantics the protocol has to carry.
- * The chatbot's route does work at its boundary (page context, surface-action admission)
- * that would need its own mapping before it could take an AG-UI run.
  */
 import { readAgUiRunInput } from '#lib/server/ai/ag-ui/run-input.ts';
 import { serveAgUiRun } from '#lib/server/ai/ag-ui/serve-run.ts';

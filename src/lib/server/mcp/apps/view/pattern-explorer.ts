@@ -58,8 +58,7 @@ const model: ViewModel = {
 
 const app = new App({ name: 'v10r-pattern-explorer', version: '1.0.0' }, {}, { autoResize: true });
 
-// ---------------------------------------------------------------------------------------------
-// DOM helpers — text only; nothing from an answer is ever parsed as HTML.
+// Text only; nothing from an answer is ever parsed as HTML.
 
 type Child = Node | string | null | false;
 
@@ -83,9 +82,6 @@ function chip(id: string, current: boolean): HTMLButtonElement {
 	button.addEventListener('click', () => void explore(id));
 	return button;
 }
-
-// ---------------------------------------------------------------------------------------------
-// Answers
 
 function isExploration(value: unknown): value is PatternExploration {
 	if (typeof value !== 'object' || value === null) return false;
@@ -161,9 +157,6 @@ async function loadCatalog(): Promise<void> {
 	if (overview.kind === 'overview') model.catalog = overview.categories.flatMap((category) => category.patterns);
 	render();
 }
-
-// ---------------------------------------------------------------------------------------------
-// Rendering
 
 function picker(): HTMLElement {
 	const focusId = model.exploration?.kind === 'focus' ? model.exploration.focus.id : null;
@@ -515,8 +508,7 @@ function render(): void {
 	);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Host wiring — handlers are registered before connect so no one-shot notification is missed.
+// Handlers are registered before connect so no one-shot notification is missed.
 
 function applyContext(context: McpUiHostContext | undefined): void {
 	if (!context) return;

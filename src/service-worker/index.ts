@@ -82,7 +82,6 @@ sw.addEventListener('activate', (event) => {
 	}
 	event.waitUntil(
 		(async () => {
-			// Drop caches from previous deploys.
 			for (const key of await caches.keys()) {
 				if (key !== CACHE) await caches.delete(key);
 			}

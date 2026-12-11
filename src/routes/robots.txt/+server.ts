@@ -93,16 +93,14 @@ export const GET: RequestHandler = async () => {
 			'',
 		].join('\n');
 	} else {
-		// preview & development — block all crawlers
 		body = ['User-agent: *', 'Disallow: /', ''].join('\n');
 	}
 
 	return new Response(body, {
 		headers: {
 			'Content-Type': 'text/plain',
-			// Content is frozen per environment and this is bot-hit by definition, so
-			// every fetch was needlessly invoking the function. Matches the other agent
-			// surfaces (/llms.txt, /sitemap.xml, /docs/**.md), which already do this.
+			// Content is frozen per environment and this is bot-hit by definition, so the CDN
+			// answers it, as for the other agent surfaces (/llms.txt, /sitemap.xml, /docs/**.md).
 			'Cache-Control': 'public, max-age=0, s-maxage=3600',
 		},
 	});

@@ -6,10 +6,10 @@
  * ROUND TRIP rather than once per request — and the hops below show that a single page
  * render makes several.
  *
- * v10r's regions were recorded nowhere, which is the gap this closes. They are read from
- * the environment instead of written into a table on purpose: a hand-typed region list is
- * a claim that was true once, and the failure mode is silent — nothing breaks when the
- * database moves, it just gets slower, which is the one class of change no test catches.
+ * Regions are read from the environment instead of written into a table on purpose: a
+ * hand-typed region list is a claim that was true once, and the failure mode is silent —
+ * nothing breaks when the database moves, it just gets slower, which is the one class of
+ * change no test catches.
  *
  * NOTHING HERE PRINTS A CREDENTIAL. Only the region token is extracted from a connection
  * string; the string itself never leaves this module. That constraint is why the parsers

@@ -1,9 +1,6 @@
 /**
  * File tree builder — aggregates desk files/folders, blog posts, and assets
- * into a unified tree structure. Used by the AI tool `desk_file_tree` and
- * (eventually) the Explorer panel.
- *
- * No SvelteKit imports — pure domain function.
+ * into a unified tree structure. Used by the AI tool `desk_file_tree`.
  */
 
 import { listAssets, listPosts } from '#lib/server/blog/queries.ts';
@@ -43,7 +40,6 @@ export async function getFileTree(userId: string): Promise<FileTreeNode[]> {
 
 	const roots: FileTreeNode[] = [];
 
-	// blog/
 	if (posts.length > 0) {
 		roots.push({
 			id: 'virtual:blog',
@@ -73,7 +69,6 @@ export async function getFileTree(userId: string): Promise<FileTreeNode[]> {
 		});
 	}
 
-	// data/ (desk folders + files)
 	roots.push(buildDataTree(folders, files));
 
 	return roots;

@@ -79,7 +79,6 @@ export async function syncDeskFileToRetrieval(userId: string, fileId: string, ty
 	const sourcePath = deskSourcePath(fileId);
 	const existing = await getDocumentBySourcePath(sourcePath, userId);
 
-	// Empty file — nothing to index; retire every copy of it.
 	if (!content.trim()) {
 		await retireDocuments({ ownerId: userId, sourceUri: sourcePath });
 		return false;

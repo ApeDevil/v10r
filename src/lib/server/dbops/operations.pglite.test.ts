@@ -5,7 +5,7 @@
  *   2. a terminal operation frees the lock so the next refresh can start
  *   3. idempotency replay returns the original operation without re-firing the Neon restore
  *   4. advanceOperation is idempotent — running → terminal happens exactly once
- *   5. the trimmed PublicBranchOperation never carries raw branch / op ids (Finding A regression)
+ *   5. the trimmed PublicBranchOperation never carries raw branch / op ids
  *
  * Runs against a real PGlite database — the partial-unique index IS the unit under
  * test — with the Neon Management API mocked at the `#lib/server/neon/index.ts` boundary.
@@ -15,7 +15,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let testClient: PGlite;
 
-// Neon domain — driven per-test; core.ts imports exactly these names.
+// Neon domain — driven per-test.
 const neonConfigured = vi.fn(() => true);
 const resolveTargets = vi.fn(async () => ({ devBranchId: 'br-dev', parentBranchId: 'br-prod' }));
 const hasChildren = vi.fn(async (_id: string) => false);

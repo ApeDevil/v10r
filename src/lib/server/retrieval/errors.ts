@@ -26,7 +26,6 @@ export class RetrievalError extends ServerError {
 	}
 }
 
-/** Map RetrievalErrorKind to HTTP status code */
 export function retrievalErrorToStatus(kind: RetrievalErrorKind): number {
 	switch (kind) {
 		case 'embedding':

@@ -1,5 +1,5 @@
 /**
- * Playwright reporter for the verification ledger's `playwright` lane (POE Slice 6).
+ * Playwright reporter for the verification ledger's `playwright` lane.
  *
  * Added to `playwright.config.ts` beside the list reporter, so the ledger reads the browser run that
  * already happens (`bun run test:browser`). Same contract as the Vitest reporter

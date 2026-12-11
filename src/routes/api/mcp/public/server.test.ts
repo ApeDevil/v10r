@@ -10,7 +10,7 @@ vi.mock('#lib/server/http/rate-limit.ts', () => ({
  * Mock the telemetry SEAM, not the database.
  *
  * Because `vi.mock` is hoisted above the dynamic import below, this keeps `#lib/server/db/index.ts` out of
- * this file's module graph ENTIRELY — the route no longer reaches the module that constructs a Neon
+ * this file's module graph ENTIRELY — the route never reaches the module that constructs a Neon
  * pool at load. Mocking `#lib/server/db/index.ts` instead would work, but it would let the DB edge into the
  * graph and then neutralise it, which is strictly weaker.
  */
@@ -90,7 +90,7 @@ describe('POST /api/mcp/public', () => {
 			const body = await (await rpc('tools/list')).json();
 			const tools = body.result.tools as Array<Record<string, unknown>>;
 			for (const tool of tools) {
-				// B1: no title, annotations or outputSchema on any tool until the compat run says so.
+				// No title, annotations or outputSchema on any tool until the compat run says so.
 				expect(tool, String(tool.name)).not.toHaveProperty('title');
 				expect(tool, String(tool.name)).not.toHaveProperty('annotations');
 				expect(tool, String(tool.name)).not.toHaveProperty('outputSchema');
@@ -219,9 +219,6 @@ describe('telemetry wiring', () => {
 	});
 
 	it('writes NOTHING when the request is rate-limited', async () => {
-		// The limiter exists to make refusal cheap. Writing a row on refusal would invert it into an
-		// amplifier: a flood would become an equal number of database inserts, so the control meant to
-		// shed load would itself become the load. Counting refusals is a counter's job, not a log's.
 		telemetry.observed.length = 0;
 		telemetry.gateRejections.length = 0;
 		limiterState.success = false;

@@ -1,5 +1,4 @@
 /**
- * Admin live-feed polling endpoint.
  * Returns events newer than `?since=<id>`, optionally filtered to paired sessions.
  */
 

@@ -1,5 +1,5 @@
 /**
- * The human Pattern Explorer's view model (`/ontology/<id>`, the Ontology Atlas's Anatomy), POE Slice 6.
+ * The human Pattern Explorer's view model (`/ontology/<id>`, the Ontology Atlas's Anatomy).
  *
  * A thin projection over the same functions the agents use: the catalog and focus come from
  * `explorePatterns` (the `explore_patterns` tool, also rendered by its MCP App View), the search

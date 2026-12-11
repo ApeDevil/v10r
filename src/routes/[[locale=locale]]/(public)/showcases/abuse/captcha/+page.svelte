@@ -274,7 +274,6 @@ const sections = $derived([
 		justify-content: space-between;
 	}
 
-	/* Compact outline Button: keeps the demo's small reset chip. */
 	.payload-head :global(.payload-reset) {
 		height: auto;
 		gap: var(--spacing-2);

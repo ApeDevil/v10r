@@ -41,7 +41,7 @@ export const nameCheckQuerySchema = v.object({
 
 export type NameCheckQueryOutput = v.InferOutput<typeof nameCheckQuerySchema>;
 
-/** The form variant adds the honeypot trio the feedback form established. */
+/** The form variant adds the honeypot trio. */
 export const nameCheckFormSchema = v.object({
 	...nameCheckQuerySchema.entries,
 	nonce: v.pipe(v.string(), v.uuid('Invalid form token')),

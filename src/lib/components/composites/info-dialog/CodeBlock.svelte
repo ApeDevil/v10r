@@ -9,9 +9,7 @@ interface Props {
 	highlightedHtml?: string;
 	/** Raw code text (fallback when no highlighted HTML) */
 	code?: string;
-	/** Language label */
 	language?: string;
-	/** Optional filename */
 	filename?: string;
 	class?: string;
 }

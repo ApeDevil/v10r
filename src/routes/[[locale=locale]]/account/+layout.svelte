@@ -9,7 +9,6 @@ import type { LayoutData } from './$types';
 
 let { data, children }: { data: LayoutData; children: Snippet } = $props();
 
-// The account sections come from the nav registry (`#lib/nav/account.ts`), labels resolved per render.
 const tabs = $derived(accountSections.map((s) => ({ ...s, label: s.label() })));
 </script>
 

@@ -43,8 +43,8 @@ export default async function setup(project: TestProject) {
 		// biome-ignore lint/suspicious/noExplicitAny: PGlite db type doesn't match pushSchema's strict PgDatabase generic
 		const { statementsToExecute } = await pushSchema(schema, db as any);
 
-		// Same ordering as the per-file path used to do: schemas first, then search_path
-		// derived from them (so unqualified enum references resolve), then everything else.
+		// Schemas first, then search_path derived from them (so unqualified enum references
+		// resolve), then everything else.
 		const schemaStmts = statementsToExecute.filter((s) => s.startsWith('CREATE SCHEMA'));
 		for (const stmt of schemaStmts) await client.exec(stmt);
 

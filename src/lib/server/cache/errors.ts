@@ -30,7 +30,6 @@ export class CacheError extends ServerError {
 	}
 }
 
-/** Classify an Upstash Redis error into a CacheErrorKind. */
 export function classifyCacheError(err: unknown): CacheError {
 	if (err instanceof CacheError) return err;
 

@@ -78,8 +78,6 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 		padding: var(--spacing-6) var(--spacing-4) var(--spacing-8);
 	}
 
-	/* The policy text lives in the per-locale components in _policy/; it is styled
-	   here once, so every version looks the same. */
 	.policy :global(h2) {
 		margin: 0 0 var(--spacing-2);
 		font-size: var(--text-fluid-sm);
@@ -96,7 +94,6 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 		color: var(--color-fg);
 	}
 
-	/* <address> is the correct element for contact data; undo its italic default. */
 	.policy :global(address) {
 		font-style: normal;
 	}

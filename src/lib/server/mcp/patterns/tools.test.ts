@@ -68,10 +68,6 @@ describe('publicPatternRegistry.dispatch', () => {
 		expect(textOf(result)).toMatch(/^### 1\. Implement: /m);
 	});
 
-	// "Foundations first" is the tool's whole promise, and the title above asserted only
-	// that a Step 1 exists. The velocity family is the first set of records with real
-	// builds-on chains, so it is the first case where a wrong order is visible: an agent
-	// told to build singleflight before the cache tier it locks against would follow it.
 	it('recommend_emulation_plan puts a dependency before the pattern that needs it', () => {
 		const result = publicPatternRegistry.dispatch('recommend_emulation_plan', {
 			capabilities: ['caching', 'singleflight', 'stale-while-revalidate', 'query budget', 'scenario testing'],

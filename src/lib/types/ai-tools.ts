@@ -155,7 +155,6 @@ export const toolLabelKey = (toolName: string) => `ai_tool_${toolName}`;
  * #9631), never surfaced as a metered/replayable tool.
  */
 export const TOOL_MANIFEST: readonly ToolDescriptor[] = [
-	// ── chatbot: read-only, grounded retrieval tools (no scope) ──
 	{
 		name: 'search_catalog',
 		surface: 'chatbot',
@@ -193,7 +192,6 @@ export const TOOL_MANIFEST: readonly ToolDescriptor[] = [
 		resultOrigin: 'system',
 		reach: 'internal',
 	},
-	// ── deskbot: scope-gated UI-parity tools ──
 	// The one catalogued external tool: delegates a review to an operator-listed A2A peer.
 	// External reach makes it approval-gated (`write` risk: it creates a task on another
 	// organisation's agent and discloses the model); the peer's answer is a report, so its result
@@ -351,8 +349,7 @@ export const TOOL_MANIFEST: readonly ToolDescriptor[] = [
 		resultOrigin: 'user',
 		reach: 'internal',
 	},
-	// ── deskbot: client actions — executed in the user's browser, on the live workspace ──
-	// `view` risk: they change what is shown, never what is stored. A client-executed tool may
+	// Client actions — `view` risk: they change what is shown, never what is stored. A client-executed tool may
 	// not carry a `write`/`destructive` risk (`client-actions.gate.test.ts`): the approval gate
 	// replays on the server, and a browser's word is not an approval.
 	{

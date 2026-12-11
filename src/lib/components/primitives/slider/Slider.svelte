@@ -81,7 +81,6 @@ const isRange = $derived(value.length === 2);
 {/if}
 
 <style>
-	/* Root */
 	:global([data-slider-root]) {
 		display: flex;
 		align-items: center;
@@ -100,7 +99,6 @@ const isRange = $derived(value.length === 2);
 		flex-direction: column;
 	}
 
-	/* Track (plain HTML element) */
 	:global([data-slider-root]) .slider-track {
 		position: relative;
 		flex-grow: 1;
@@ -118,7 +116,6 @@ const isRange = $derived(value.length === 2);
 		height: 0.5rem;
 	}
 
-	/* Range (filled portion) */
 	:global([data-slider-range]) {
 		position: absolute;
 		height: 100%;
@@ -126,7 +123,6 @@ const isRange = $derived(value.length === 2);
 		background: var(--color-primary);
 	}
 
-	/* Thumb */
 	:global([data-slider-thumb]) {
 		display: block;
 		border-radius: var(--radius-full);
@@ -163,7 +159,6 @@ const isRange = $derived(value.length === 2);
 		opacity: 0.5;
 	}
 
-	/* Dark mode thumb */
 	:global(.dark [data-slider-thumb]) {
 		background: var(--surface-1);
 	}

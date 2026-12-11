@@ -76,8 +76,8 @@ describe('isAllowedOrigin', () => {
 	});
 
 	it('normalizes a bare-host allowlist entry to https rather than accepting any scheme', () => {
-		// A bare host used to match every scheme, so one config line silently
-		// admitted the plaintext origin too. The operator's intent is kept; the
+		// A bare host matching every scheme would let one config line silently
+		// admit the plaintext origin too. The operator's intent is kept; the
 		// downgrade is not. Writing `http://bare.example` explicitly still works.
 		process.env.MCP_ALLOWED_ORIGINS = 'bare.example';
 		expect(isAllowedOrigin(req({ origin: 'https://bare.example' }))).toBe(true);
@@ -475,8 +475,7 @@ describe('respondToMcpPost — modern era (2026-07-28)', () => {
 	});
 
 	it('answers an unknown tool the same way on the legacy path: -32602, never dispatched', async () => {
-		// The hand-written transport answered legacy callers an isError result instead; the SDK gives
-		// both eras the spec's protocol error. Telemetry classifies both identically.
+		// The SDK gives both eras the spec's protocol error. Telemetry classifies both identically.
 		const seen: Parameters<McpCallObserver['observe']>[0][] = [];
 		const res = await respondToMcpPost(
 			req({}, JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'not_here' } })),

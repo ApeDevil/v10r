@@ -43,8 +43,6 @@ describe('loadProjectMap', () => {
 		expect(map?.truncatedAt).toBeNull();
 	});
 
-	// End-to-end with the real map body: an over-budget map (huge blueprint TOC) must still
-	// expose the stack summary after the cut — the grounding fix for "which stack does v10r use?".
 	it('preserves the Stack line through the cut of a production-sized map', async () => {
 		const files: OverviewDocFile[] = [
 			...Array.from({ length: 60 }, (_, i) => ({
@@ -57,7 +55,7 @@ describe('loadProjectMap', () => {
 			{ sourcePath: 'docs/stack/data/drizzle.md', docsPath: '/docs/stack/drizzle', title: 'Drizzle' },
 		];
 		const body = buildOverviewBody(files);
-		expect(body.length).toBeGreaterThan(PROJECT_MAP_MAX_CHARS); // genuinely over budget → the cut engages
+		expect(body.length).toBeGreaterThan(PROJECT_MAP_MAX_CHARS);
 
 		getCorpusMap.mockResolvedValueOnce(mapRow(body));
 		const map = await loadProjectMap();

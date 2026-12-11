@@ -49,7 +49,6 @@ function ensureMaterialsCloned(root: Object3D) {
 	});
 }
 
-// Store original materials for color-override reset
 const originalColors = new Map<string, Color>();
 
 function captureOriginalColors(root: Object3D) {
@@ -67,7 +66,6 @@ function captureOriginalColors(root: Object3D) {
 
 // KHR_materials_variants — uses parser.getDependency() (Three.js r170+)
 
-// Store original material per mesh for variant reset
 const originalMaterials = new Map<Mesh, MeshStandardMaterial | MeshStandardMaterial[]>();
 
 function captureOriginalMaterials(root: Object3D) {
@@ -76,7 +74,6 @@ function captureOriginalMaterials(root: Object3D) {
 		const mesh = child as Mesh;
 		const ext = mesh.userData?.gltfExtensions?.KHR_materials_variants;
 		if (!ext?.mappings) return;
-		// Store the default material (before any variant is applied)
 		if (!originalMaterials.has(mesh)) {
 			if (Array.isArray(mesh.material)) {
 				originalMaterials.set(mesh, mesh.material.map((m) => m.clone()) as MeshStandardMaterial[]);
@@ -96,13 +93,11 @@ async function applyKHRVariant(root: Object3D, variantIndex: number) {
 		const ext = mesh.userData?.gltfExtensions?.KHR_materials_variants;
 		if (!ext?.mappings) return;
 
-		// Find the mapping that includes this variant index
 		const mapping = (ext.mappings as Array<{ material: number; variants: number[] }>).find((m) =>
 			m.variants.includes(variantIndex),
 		);
 
 		if (mapping) {
-			// Resolve material from GLTF parser (async, cached internally)
 			const promise = parser.getDependency('material', mapping.material).then((mat: MeshStandardMaterial) => {
 				// Clone to prevent shared-reference mutation
 				mesh.material = mat.clone();
@@ -112,7 +107,6 @@ async function applyKHRVariant(root: Object3D, variantIndex: number) {
 			});
 			promises.push(promise);
 		} else {
-			// No mapping for this variant — restore original
 			const orig = originalMaterials.get(mesh);
 			if (orig) {
 				if (Array.isArray(orig)) {
@@ -128,8 +122,6 @@ async function applyKHRVariant(root: Object3D, variantIndex: number) {
 	await Promise.all(promises);
 	invalidate();
 }
-
-// Color override
 
 function applyColorOverride(root: Object3D, targetMaterials: string[], hex: string) {
 	const color = new Color(hex);
@@ -164,8 +156,6 @@ function resetColors(root: Object3D) {
 	invalidate();
 }
 
-// Part visibility
-
 function applyPartVisibility(root: Object3D, objectNames: string[], visible: boolean) {
 	for (const name of objectNames) {
 		const obj = root.getObjectByName(name);
@@ -173,8 +163,6 @@ function applyPartVisibility(root: Object3D, objectNames: string[], visible: boo
 	}
 	invalidate();
 }
-
-// Morph targets
 
 /**
  * Find all meshes matching a name. Handles multi-primitive GLTF meshes where
@@ -215,8 +203,6 @@ function applyMorphTarget(root: Object3D, meshName: string, targetName: string, 
 		console.warn(`[CustomizerLayer] Morph target "${targetName}" not found on any "${meshName}" mesh.`);
 	}
 }
-
-// Bone attachments
 
 const GEOMETRY_FACTORIES = {
 	cone: (args: number[]) => new ConeGeometry(...(args as [number, number, number])),
@@ -280,8 +266,6 @@ function detachAccessory(id: string) {
 	invalidate();
 }
 
-// Initialize on scene load
-
 let initialized = $state(false);
 
 $effect(() => {
@@ -304,9 +288,6 @@ $effect(() => {
 	initialized = true;
 });
 
-// React to state changes
-
-// Materials
 $effect(() => {
 	if (!initialized || !config.materialGroups) return;
 	for (const group of config.materialGroups) {
@@ -318,7 +299,6 @@ $effect(() => {
 			applyKHRVariant(scene, option.variantIndex);
 		} else if (option.method === 'color-override') {
 			if (!option.targetMaterials?.length) {
-				// "Original" — reset to original colors
 				resetColors(scene);
 			} else {
 				applyColorOverride(scene, option.targetMaterials, option.color);
@@ -327,7 +307,6 @@ $effect(() => {
 	}
 });
 
-// Part visibility
 $effect(() => {
 	if (!initialized || !config.toggleableParts) return;
 	for (const part of config.toggleableParts) {
@@ -336,7 +315,6 @@ $effect(() => {
 	}
 });
 
-// Morph targets
 $effect(() => {
 	if (!initialized || !scene || !config.morphTargetGroups) return;
 	for (const group of config.morphTargetGroups) {
@@ -348,7 +326,6 @@ $effect(() => {
 	}
 });
 
-// Accessories
 $effect(() => {
 	if (!initialized || !scene || !config.attachmentPoints) return;
 	for (const point of config.attachmentPoints) {
@@ -363,8 +340,6 @@ $effect(() => {
 		}
 	}
 });
-
-// Cleanup
 
 onDestroy(() => {
 	for (const [id] of attachedMeshes) {

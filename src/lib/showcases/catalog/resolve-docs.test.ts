@@ -29,8 +29,8 @@ describe('resolveShowcaseDocs', () => {
 	});
 
 	it('returns [] when no node in the entire tree matches, even ancestrally', () => {
-		// Every registered card now carries `docs`, so no real showcase path
-		// bottoms out at [] anymore via ancestor fallback — this exercises a
+		// Every registered card carries `docs`, so no real showcase path
+		// bottoms out at [] via ancestor fallback — this exercises a
 		// pathname with no showcase-tree node at all.
 		expect(resolveShowcaseDocs('/showcases/nonexistent')).toEqual([]);
 	});

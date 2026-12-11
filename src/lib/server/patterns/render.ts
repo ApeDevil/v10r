@@ -119,8 +119,6 @@ export function clipAtWord(input: string, max: number): string {
 	return `${(lastSpace > Math.round(max * 0.625) ? slice.slice(0, lastSpace) : slice).replace(/[,;:—–-]\s*$/, '')}…`;
 }
 
-// README Pattern Index region
-
 function readmeDocsCell(refs: RegRef[]): string {
 	if (refs.length === 0) return '—';
 	return refs
@@ -213,8 +211,6 @@ export function renderReadmeIndex(registry: Registry): string {
 	lines.push('', README_MARKER_END);
 	return lines.join('\n');
 }
-
-// Per-pattern pages
 
 const REPO_GITHUB = 'https://github.com/ApeDevil/v10r';
 const REPO_GITLAB = 'https://gitlab.com/ApeDevil/v10r';

@@ -71,7 +71,6 @@ function computeLayout(d3Hierarchy: typeof import('d3-hierarchy')) {
 	layoutLinks = root.links() as unknown as HierarchyPointLink<TreeData>[];
 }
 
-// Recompute when data or collapsed state changes (cached module ref)
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const _data = data;
@@ -118,14 +117,12 @@ function nodeY(node: PointNode): number {
 	return orientation === 'horizontal' ? node.x : node.y;
 }
 
-/** SVG path for link between parent and child */
 function linkPath(link: HierarchyPointLink<TreeData>): string {
 	const sx = orientation === 'horizontal' ? link.source.y : link.source.x;
 	const sy = orientation === 'horizontal' ? link.source.x : link.source.y;
 	const tx = orientation === 'horizontal' ? link.target.y : link.target.x;
 	const ty = orientation === 'horizontal' ? link.target.x : link.target.y;
 
-	// Cubic bezier with control points for smooth curves
 	const mx = (sx + tx) / 2;
 	if (orientation === 'horizontal') {
 		return `M${sx},${sy}C${mx},${sy} ${mx},${ty} ${tx},${ty}`;
@@ -153,7 +150,6 @@ function handleNodeKeydown(event: KeyboardEvent, node: PointNode, idx: number) {
 	}
 }
 
-// Focus management: when focusedNodeIdx changes, focus the corresponding element
 $effect(() => {
 	if (focusedNodeIdx >= 0 && focusedNodeIdx < layoutNodes.length) {
 		const el = document.querySelector(`.tree-graph .tree-node[data-idx="${focusedNodeIdx}"]`) as HTMLElement | null;
@@ -176,16 +172,13 @@ let announcement = $derived.by(() => {
 <SvgGraphContainer {aspect} {ariaLabel} class={cn('tree-graph', className)}>
 	{#snippet skeleton()}
 		<svg viewBox="0 0 400 300" class="skeleton-svg" aria-hidden="true">
-			<!-- Root → level 1 -->
 			<line x1="60" y1="150" x2="160" y2="80" class="skeleton-edge" />
 			<line x1="60" y1="150" x2="160" y2="150" class="skeleton-edge" />
 			<line x1="60" y1="150" x2="160" y2="220" class="skeleton-edge" />
-			<!-- Level 1 → level 2 -->
 			<line x1="160" y1="80" x2="280" y2="50" class="skeleton-edge" />
 			<line x1="160" y1="80" x2="280" y2="110" class="skeleton-edge" />
 			<line x1="160" y1="220" x2="280" y2="200" class="skeleton-edge" />
 			<line x1="160" y1="220" x2="280" y2="250" class="skeleton-edge" />
-			<!-- Nodes -->
 			<rect x="40" y="138" width="40" height="24" rx="4" class="skeleton-node pulse-1" />
 			<rect x="140" y="68" width="40" height="24" rx="4" class="skeleton-node pulse-2" />
 			<rect x="140" y="138" width="40" height="24" rx="4" class="skeleton-node pulse-3" />
@@ -203,7 +196,6 @@ let announcement = $derived.by(() => {
 		{@const cx = xs.length > 0 ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0}
 		{@const cy = ys.length > 0 ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0}
 		<g transform="translate({w / 2 - cx},{h / 2 - cy})">
-			<!-- Links -->
 			{#each layoutLinks as link}
 				<path
 					d={linkPath(link)}
@@ -211,7 +203,6 @@ let announcement = $derived.by(() => {
 				/>
 			{/each}
 
-			<!-- Nodes -->
 			{#each layoutNodes as node, idx}
 				<g
 					class="tree-node"
@@ -242,7 +233,6 @@ let announcement = $derived.by(() => {
 						{node.data.label || node.data.id}
 					</text>
 
-					<!-- Collapse/expand indicator for nodes with children -->
 					{#if hasChildren(node.data.id)}
 						<circle
 							cx="44"

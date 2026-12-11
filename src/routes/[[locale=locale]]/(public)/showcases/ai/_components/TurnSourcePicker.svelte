@@ -89,7 +89,6 @@ const ERROR_TEXT = {
 	</div>
 
 	{#if inspector.source === 'recorded' && inspector.fixtures.length > 1}
-		<!-- Several recorded turns teach several claims; each is named by its own question. -->
 		<div class="fixtures" role="group" aria-label={m.showcase_ai_orch_pick_recorded()}>
 			{#each inspector.fixtures as fixture, index (index)}
 				<Button

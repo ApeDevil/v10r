@@ -121,7 +121,6 @@ export interface VerdictReport {
 	reasons: string[];
 }
 
-/** The rule above, as one function. */
 export function verdictOf(
 	tier: string,
 	steps: readonly VerificationStep[],

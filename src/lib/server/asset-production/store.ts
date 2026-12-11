@@ -7,9 +7,7 @@
  * and the run is refused with `store.conflict` while the kept asset stays as it was. Keeping
  * an asset is not publishing it — a job's output is a draft the owner decides about.
  *
- * Two implementations here — memory (tests, one process) and a directory (the CLI) — and one
- * contract an S3-compatible adapter (`#lib/server/store`, Cloudflare R2 with a conditional
- * `If-None-Match: *` put) would implement for hosted storage.
+ * Two implementations here: memory (tests, one process) and a directory (the CLI).
  */
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';

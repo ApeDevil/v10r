@@ -1,5 +1,5 @@
 /**
- * Tenancy lock for the retrieval graph reads (the cross-user graph-leak fix).
+ * Tenancy lock for the retrieval graph reads.
  *
  * Every read MUST constrain by ownerId and bind the caller's $ownerIds — so a
  * future refactor that drops the scope fails here. We mock the low-level `cypher`

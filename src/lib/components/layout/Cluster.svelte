@@ -15,9 +15,7 @@ type Align = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
 interface Props extends HTMLAttributes<HTMLDivElement> {
 	/** Gap between children (fixed scale: 0-6) */
 	gap?: Gap;
-	/** Horizontal alignment */
 	justify?: Justify;
-	/** Vertical alignment */
 	align?: Align;
 	/** Allow wrapping (default: true) */
 	wrap?: boolean;

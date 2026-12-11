@@ -3,7 +3,7 @@
  * analytics feed. `verifyOwnerCookie` must reject tampering, expiry, malformed input, and a
  * cookie signed under different key material.
  *
- * The cookie is now a `security/ticket`, so the MAC construction and the malformed-shape
+ * The cookie is a `security/ticket`, so the MAC construction and the malformed-shape
  * matrix are proven once in `security/ticket.test.ts` and not restated here. What is left is
  * what this module owns: that it signs and verifies under its OWN subkey purpose, that expiry
  * is enforced through the wrapper, and that it returns `null` rather than a partial payload.

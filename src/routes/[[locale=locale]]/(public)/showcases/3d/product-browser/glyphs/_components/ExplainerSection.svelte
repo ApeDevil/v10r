@@ -27,7 +27,6 @@ const DEPICTION_LABEL: Record<DepictionStatus, () => string> = {
 };
 
 const specimen = $derived(specimens.find((candidate) => candidate.subject === explained?.explainer.subject));
-/** This page showing `subject`, held still in one mode at one step. */
 const viewHref = (subject: string, shown: { mode?: ExplainerMode; step?: string } = {}) =>
 	`${urlStateHref(
 		writeUrlState(page.url, EXPLAINER_SHOWN, {
@@ -47,7 +46,6 @@ const qualified = $derived(
 			}
 		: undefined,
 );
-/** Every view the specimen's picture has: a sectioned one only where it authors sections. */
 const modes = $derived(
 	EXPLAINER_MODES.filter((mode) => mode !== 'sectioned' || (explained?.explainer.picture.cut?.length ?? 0) > 0),
 );

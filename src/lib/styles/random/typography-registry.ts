@@ -1,8 +1,3 @@
-/**
- * Static typography registry — font family definitions for each typography set.
- * All sets use JetBrains Mono for monospace.
- */
-
 import type { TypographyId, TypographySet } from './types';
 
 const T1: TypographySet = {

@@ -4,7 +4,7 @@
  * The map is the high-level overview the chatbot injects as <project-overview> for broad
  * questions ("what is v10r", "which stack does it use"). Deterministic, no LLM.
  *
- * Extracted from scripts/db/ingest-docs.ts (which imports it back) so it is unit-testable
+ * Kept out of scripts/db/ingest-docs.ts (which imports it) so it is unit-testable
  * under vitest — the Bun ingester runs heavy module-level side effects on import
  * (env validation + process.exit, main() auto-run) and cannot be imported into a test.
  * Same Vite-free, dependency-light arrangement as the sibling doc-filter.ts.
@@ -96,9 +96,6 @@ export function buildOverviewBody(files: OverviewDocFile[]): string {
 		'v10r is a full-stack reference & test-sandbox: proven, high-performance full-stack patterns an AI ' +
 		'agent reads and adapts (emulation, not cloning). This map lists the documentation corpus by section ' +
 		'so broad questions can find the right area, then drill into the specific doc.\n';
-	// Deterministic stack summary placed in the intro, BEFORE the per-section TOC, so it lands
-	// within the first ~600 chars and survives loadOverview's 2000-char truncation. Without this,
-	// `## stack` sorts last and is cut by the large `blueprint` TOC — the original grounding bug.
 	body += buildStackLine(files);
 	body += buildWorkflowsLine(files);
 	for (const section of sections) {

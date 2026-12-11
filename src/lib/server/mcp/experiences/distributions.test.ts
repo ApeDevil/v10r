@@ -1,5 +1,5 @@
 /**
- * The distribution table's rules (#62): one implementation, deny-by-default promotion, a frozen
+ * The distribution table's rules: one implementation, deny-by-default promotion, a frozen
  * legacy contract, and no resource shared across distributions.
  */
 import { describe, expect, it } from 'vitest';

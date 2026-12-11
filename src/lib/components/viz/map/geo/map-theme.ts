@@ -23,7 +23,6 @@ export async function fetchRewrittenStyle(url: string): Promise<object> {
 	if (!res.ok) throw new Error(`Failed to fetch map style: ${res.status}`);
 	const style = JSON.parse(rewriteUrl(await res.text()));
 
-	// Resolve TileJSON sources so MapLibre doesn't fetch them itself
 	if (style.sources) {
 		await Promise.all(
 			Object.values(style.sources as Record<string, Record<string, unknown>>).map(

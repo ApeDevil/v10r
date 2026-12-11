@@ -103,8 +103,7 @@ export async function generateBlogUploadUrl(
 
 	/**
 	 * Bind the issuance to the caller. Nothing else does: the key is a bare UUID
-	 * in a namespace shared by every blog author, and no record of "who was this
-	 * issued to" existed anywhere.
+	 * in a namespace shared by every blog author.
 	 *
 	 * A ticket rather than a table, because this needs no DDL and nothing to
 	 * clean up. `maxBytes` rides along because the limit depends on the MIME type
@@ -144,7 +143,6 @@ export async function confirmBlogUpload(key: string): Promise<UploadResult> {
 	};
 }
 
-/** Delete a single blog object from R2. */
 export async function deleteBlogObject(key: string): Promise<void> {
 	assertBlogKey(key);
 	const client = requireS3();

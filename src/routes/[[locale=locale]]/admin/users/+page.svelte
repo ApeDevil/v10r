@@ -61,7 +61,6 @@ function openBanDialog(userId: string) {
 			</Cluster>
 		{/snippet}
 
-		<!-- Search & Filter Bar -->
 		<div class="filter-bar">
 			<form method="GET" class="search-form">
 				<Input name="q" value={data.q} placeholder={m.admin_users_search_placeholder()} />
@@ -189,7 +188,6 @@ function openBanDialog(userId: string) {
 	</Card>
 </Stack>
 
-<!-- Ban Confirmation Dialog -->
 <ConfirmDialog
 	open={showBanDialog}
 	title={m.admin_users_ban_dialog_title()}

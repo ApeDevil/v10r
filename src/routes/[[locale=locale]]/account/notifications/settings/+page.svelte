@@ -67,7 +67,6 @@ async function disablePush() {
 
 // The settings are switches and a radio group bound to `$form`, none a named native field: the
 // whole form posts as JSON (Superforms `dataType: 'json'`), so every setting reaches the action.
-// Posted as form data it sent no field at all, and the action read every switch as off.
 const { form, enhance, submitting, message } = superForm(data.form, {
 	dataType: 'json',
 	onUpdated({ form }) {
@@ -114,7 +113,6 @@ async function connectTelegram() {
 
 	<form method="POST" use:enhance>
 		<Stack gap="5">
-			<!-- Email -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_notifications_email_heading()}</h3>
@@ -131,7 +129,6 @@ async function connectTelegram() {
 				</Stack>
 			</Card>
 
-			<!-- Telegram -->
 			<Card>
 				{#snippet header()}
 					<Cluster gap="3">
@@ -169,7 +166,6 @@ async function connectTelegram() {
 				{/if}
 			</Card>
 
-			<!-- Discord -->
 			<Card>
 				{#snippet header()}
 					<Cluster gap="3">
@@ -204,7 +200,6 @@ async function connectTelegram() {
 				{/if}
 			</Card>
 
-			<!-- Push (per-device) -->
 			<Card>
 				{#snippet header()}
 					<Cluster gap="3">
@@ -247,7 +242,6 @@ async function connectTelegram() {
 				{/if}
 			</Card>
 
-			<!-- Digest Frequency -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_notifications_digest_heading()}</h3>
@@ -265,7 +259,6 @@ async function connectTelegram() {
 				/>
 			</Card>
 
-			<!-- Quiet Hours -->
 			<Card>
 				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_notifications_quiet_hours_heading()}</h3>

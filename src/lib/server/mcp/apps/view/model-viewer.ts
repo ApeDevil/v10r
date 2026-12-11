@@ -91,8 +91,7 @@ const view: ViewModel = {
 
 const app = new App({ name: 'v10r-3d-viewer', version: '1.0.0' }, {}, { autoResize: true });
 
-// ---------------------------------------------------------------------------------------------
-// DOM helpers — text only; nothing from an answer is ever parsed as HTML.
+// Text only; nothing from an answer is ever parsed as HTML.
 
 type Child = Node | string | null | false;
 
@@ -115,9 +114,6 @@ function button(label: string, onClick: () => void, attrs: Record<string, string
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, ''));
 const dims = (size: readonly number[], units: string) => `${size.map(fmt).join(' × ')} ${units}`;
-
-// ---------------------------------------------------------------------------------------------
-// The 3D scene — created once, fed new meshes.
 
 const scene = new Scene();
 const camera = new PerspectiveCamera(40, 1, 0.0005, 500);
@@ -245,9 +241,6 @@ function setWireframe(on: boolean): void {
 	render();
 }
 
-// ---------------------------------------------------------------------------------------------
-// Server calls
-
 function textOf(answer: ToolAnswer): string {
 	return (answer.content ?? [])
 		.map((block) => (block.type === 'text' ? (block.text ?? '') : ''))
@@ -355,9 +348,6 @@ function openViewer(): void {
 		render();
 	});
 }
-
-// ---------------------------------------------------------------------------------------------
-// Panels
 
 function factsPanel(summary: ParametricModelSummary): HTMLElement {
 	const u = summary.units;
@@ -475,8 +465,7 @@ function render(): void {
 	draw();
 }
 
-// ---------------------------------------------------------------------------------------------
-// Host wiring — handlers are registered before connect so no one-shot notification is missed.
+// Handlers are registered before connect so no one-shot notification is missed.
 
 function applyContext(context: McpUiHostContext | undefined): void {
 	if (!context) return;

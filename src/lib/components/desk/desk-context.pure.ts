@@ -1,10 +1,3 @@
-/**
- * Pure functions for desk context computation.
- *
- * Zero $state/$derived — all functions are plain TypeScript, fully testable
- * with Vitest. The reactive layer in desk-context.svelte.ts delegates to these.
- */
-
 import type { DeskFileType } from '#lib/types/db-enums.ts';
 import { CONTEXT_ENTRY_MAX_CHARS, CONTEXT_MAX_ENTRIES, CONTEXT_TOKEN_BUDGET } from '#lib/types/desk-context-limits.ts';
 import type { ContextChip, ContextStatus, PanelContext } from './desk-context.state.svelte';
@@ -58,7 +51,6 @@ export interface SerializedRequestContext {
 const COMPACT_THRESHOLD = 0.7;
 const TITLE_ONLY_THRESHOLD = 0.9;
 
-/** Max chars for a summary-level truncation. */
 const SUMMARY_MAX_CHARS = 500;
 
 /** Approximate token count from content length. */
@@ -68,7 +60,6 @@ export function estimateTokens(content: string): number {
 
 /**
  * Build the full ContextChip[] array from registry state.
- * Extracted from desk-context.svelte.ts:185-212.
  */
 export function computeContextChips(
 	registry: Map<string, PanelContext>,
@@ -97,7 +88,6 @@ export function computeContextChips(
 		chips.push({ context, status, stale });
 	}
 
-	// Sort: implicit first, then pinned, then available
 	const order: Record<ContextStatus, number> = { implicit: 0, pinned: 1, available: 2 };
 	chips.sort((a, b) => order[a.status] - order[b.status]);
 
@@ -106,7 +96,6 @@ export function computeContextChips(
 
 /**
  * Filter to active contexts only (implicit + pinned, excluding dismissed).
- * Extracted from desk-context.svelte.ts:215-228.
  */
 export function computeActiveContexts(
 	registry: Map<string, PanelContext>,
@@ -136,19 +125,16 @@ export function truncateToTokenBudget(
 ): { text: string; level: ContentLevel } {
 	const fullTokens = estimateTokens(content);
 
-	// Full content fits
 	if (fullTokens <= maxTokens) {
 		return { text: content, level: 'full' };
 	}
 
-	// Try summary: first SUMMARY_MAX_CHARS + truncation marker
 	const summary = `${content.slice(0, SUMMARY_MAX_CHARS)}\n[truncated]`;
 	const summaryTokens = estimateTokens(summary);
 	if (summaryTokens <= maxTokens) {
 		return { text: summary, level: 'summary' };
 	}
 
-	// Title-only: just label, no content
 	return { text: `[${label}]`, level: 'title-only' };
 }
 
@@ -190,7 +176,6 @@ export function budgetAwareSerialize(
 			continue;
 		}
 		if (remaining <= 0 && !isFocused) {
-			// Budget exhausted, skip non-focused panels
 			omitted.push({ panelId: ctx.panelId, label: ctx.label, reason: 'budget' });
 			continue;
 		}
@@ -199,11 +184,9 @@ export function budgetAwareSerialize(
 		let level: ContentLevel;
 
 		if (usageFraction >= TITLE_ONLY_THRESHOLD && !isFocused) {
-			// Over 90% — title-only for non-focused
 			text = truncateToTokenBudget(ctx.content, ctx.label, 0).text;
 			level = 'title-only';
 		} else if (usageFraction >= COMPACT_THRESHOLD || ctx.tokenEstimate > remaining) {
-			// Over 70%, or content exceeds what is left — summary, then title-only
 			const truncated = truncateToTokenBudget(ctx.content, ctx.label, remaining);
 			text = truncated.text;
 			level = truncated.level;

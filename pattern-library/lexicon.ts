@@ -1,9 +1,9 @@
 /**
- * The Domain Lexicon (LE-1, program #95): which words point at which canonical concept, as which
+ * The Domain Lexicon: which words point at which canonical concept, as which
  * kind of label, in which language. The registry defines concepts; the lexicon only says which
  * words point at them. Doctrine: `docs/blueprint/architecture/domain-lexicon/doctrine.md`.
  *
- * `lexicon.json` is the one authored vocabulary (it replaced `synonyms.json`). Everything else
+ * `lexicon.json` is the one authored vocabulary. Everything else
  * here is derived from it or checked against the registry:
  * - **canonical-reference adapter** (`resolveTarget`): the only code that knows the registry's
  *   shape; a target is a record id, a declared capability phrase, an infrastructure need or a
@@ -13,10 +13,10 @@
  * - **integrity gates** (`lexiconProblems`): dangling targets, duplicates, conflicting kinds,
  *   normalization, scope, explicit ambiguity, bounds;
  * - **discovery projection** (`discoveryGroups`): the phrase groups pattern search widens a
- *   request with, until the resolver (LE-2) replaces it.
+ *   request with.
  *
  * Pure, deterministic and filesystem-free like `schema.ts` and `search.ts`: the stdio MCP bundle
- * reaches it by relative import. No resolver lives here yet (LE-2).
+ * reaches it by relative import.
  */
 import type { PatternRecord, RegCategory } from './schema.ts';
 import { INFRASTRUCTURE_NEEDS, TECHNOLOGY_NEED } from './schema.ts';
@@ -345,7 +345,6 @@ export function lexiconProblems(
 				preferred.set(key, (preferred.get(key) ?? new Set()).add(form));
 			}
 
-			// Relations and technologies.
 			if (label.refers) {
 				if (!['broader', 'narrower', 'related', 'technology'].includes(label.kind))
 					problems.push(`${at(entry, label)}: only a relation or technology label refers to another concept`);

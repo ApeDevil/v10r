@@ -58,7 +58,6 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return apiOk({ items });
 };
 
-/** Cancel pending request. */
 export const DELETE: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

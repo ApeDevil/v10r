@@ -14,7 +14,6 @@ let confirmResult = $state<boolean | null>(null);
 	<p class="section-description">Components for structuring and presenting content.</p>
 
 	<div class="demos">
-		<!-- Card -->
 		<DemoCard title="Card" description="Container with header and footer">
 			<div class="card-demo">
 				<Card>
@@ -33,7 +32,6 @@ let confirmResult = $state<boolean | null>(null);
 			</div>
 		</DemoCard>
 
-		<!-- LinkCard -->
 		<DemoCard title="Link Card" description="Clickable card for navigation">
 			<div class="link-card-grid">
 				<LinkCard
@@ -61,7 +59,6 @@ let confirmResult = $state<boolean | null>(null);
 			</div>
 		</DemoCard>
 
-		<!-- Carousel -->
 		<DemoCard title="Carousel" description="Scrollable slide container with arrows, dots, autoplay">
 			<div class="carousel-variants">
 				<div class="carousel-demo">
@@ -114,7 +111,6 @@ let confirmResult = $state<boolean | null>(null);
 			</div>
 		</DemoCard>
 
-		<!-- Pagination -->
 		<DemoCard title="Pagination" description="Page navigation">
 			<div class="pagination-demo">
 				<Pagination
@@ -126,7 +122,6 @@ let confirmResult = $state<boolean | null>(null);
 			</div>
 		</DemoCard>
 
-		<!-- Confirm Dialog -->
 		<DemoCard title="Confirm Dialog" description="Confirmation prompt">
 			<Button onclick={() => (confirmOpen = true)} variant="destructive">Delete Item</Button>
 			{#if confirmResult !== null}

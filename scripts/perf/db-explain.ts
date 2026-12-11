@@ -71,10 +71,6 @@ function executionMs(plan: string[]): number | null {
 }
 
 /**
- * A vector query that fell back to a sequential scan is not a slow query, it is an
- * unused index — and the difference is the whole reason this probe exists.
- */
-/**
  * How the planner reached the rows. A vector-index walk is the plan the non-selective owner
  * needs; for an owner with a handful of chunks the planner rightly prefers the `user_id`
  * btree plus an in-memory sort (pgvector's iterative scan is for the middle ground), so
@@ -122,7 +118,7 @@ await probe('HNSW INDEX + iterative_scan GUC (daty P0)', async () => {
 });
 
 await probe('TIER-1 VECTOR QUERY — chunk-direct form (daty P0 fix)', async () => {
-	// Mirrors the rewritten retrieval/tiers/contextual.ts: filter chunk.user_id directly
+	// Mirrors retrieval/tiers/contextual.ts: filter chunk.user_id directly
 	// (no JOIN), so the HNSW index is usable. Want: Index Scan, not Seq Scan + Sort.
 	const owners = (await sql.query(
 		`SELECT d.user_id, count(c.id) AS n FROM retrieval.chunk c JOIN retrieval.document d ON d.id=c.document_id

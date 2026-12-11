@@ -73,7 +73,6 @@ function computeLayout() {
 	try {
 		const nodeMap = new Map(data.nodes.map((n) => [n.id, n]));
 
-		// graphConnect creates DAG from edge pairs
 		const edgePairs: [string, string][] = data.edges.map((e) => [e.source, e.target]);
 		const dag = d3DagModule.graphConnect()(edgePairs);
 
@@ -94,11 +93,9 @@ function computeLayout() {
 				nodeData,
 				x: node.y,
 				y: node.x,
-				// Sugiyama Y is always the layer/depth axis
 				layerCoord: node.y,
 			});
 		}
-		// Map unique layer coordinates to layer indices
 		const uniqueLayers = [...new Set(rawNodes.map((n) => n.layerCoord))].sort((a, b) => a - b);
 		const layerMap = new Map(uniqueLayers.map((coord, idx) => [coord, idx]));
 		for (const raw of rawNodes) {
@@ -138,7 +135,6 @@ function computeLayout() {
 	}
 }
 
-// Recompute when data changes
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const _data = data;
@@ -157,13 +153,11 @@ function linkPath(link: LayoutLink): string {
 
 	const [first, ...rest] = pts;
 	if (rest.length === 1) {
-		// Direct: cubic bezier
 		const last = rest[0];
 		const mx = (first.x + last.x) / 2;
 		return `M${first.x},${first.y}C${mx},${first.y} ${mx},${last.y} ${last.x},${last.y}`;
 	}
 
-	// Multi-point: polyline
 	let d = `M${first.x},${first.y}`;
 	for (const p of rest) {
 		d += ` L${p.x},${p.y}`;
@@ -226,17 +220,13 @@ let announcement = $derived.by(() => {
 <SvgGraphContainer {aspect} {ariaLabel} class={cn('dag-graph', className)}>
 	{#snippet skeleton()}
 		<svg viewBox="0 0 400 300" class="skeleton-svg" aria-hidden="true">
-			<!-- Top layer -->
 			<rect x="30" y="40" width="60" height="24" rx="4" class="skeleton-node pulse-1" />
 			<rect x="130" y="40" width="60" height="24" rx="4" class="skeleton-node pulse-2" />
-			<!-- Middle layer -->
 			<rect x="80" y="130" width="60" height="24" rx="4" class="skeleton-node pulse-3" />
 			<rect x="200" y="130" width="60" height="24" rx="4" class="skeleton-node pulse-4" />
 			<rect x="280" y="130" width="60" height="24" rx="4" class="skeleton-node pulse-1" />
-			<!-- Bottom layer -->
 			<rect x="160" y="220" width="60" height="24" rx="4" class="skeleton-node pulse-2" />
 			<rect x="260" y="220" width="60" height="24" rx="4" class="skeleton-node pulse-3" />
-			<!-- Edges -->
 			<line x1="60" y1="64" x2="110" y2="130" class="skeleton-edge" />
 			<line x1="60" y1="64" x2="230" y2="130" class="skeleton-edge" />
 			<line x1="160" y1="64" x2="230" y2="130" class="skeleton-edge" />
@@ -268,7 +258,6 @@ let announcement = $derived.by(() => {
 		{@const cx = xs.length > 0 ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0}
 		{@const cy = ys.length > 0 ? (Math.min(...ys) + Math.max(...ys)) / 2 : 0}
 		<g transform="translate({w / 2 - cx},{h / 2 - cy})">
-			<!-- Links -->
 			{#each layoutLinks as link}
 				<path
 					d={linkPath(link)}
@@ -278,7 +267,6 @@ let announcement = $derived.by(() => {
 				/>
 			{/each}
 
-			<!-- Nodes -->
 			{#each layoutNodes as node, idx}
 				<g
 					class="dag-node"

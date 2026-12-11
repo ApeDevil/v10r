@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated · 0/14 invariants verified, 5 partial · **Risk:** low — frontend only, public and read-only; one prerendered page, three.js stays lazy
+**Category:** 3D · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 0/14 invariants verified, 4 partial · **Risk:** low — frontend only, public and read-only; one prerendered page, three.js stays lazy
 
 The reader's scroll position, read as one rounded progress along a path of poses, continuously and reversibly drives the transformation, assembly, disassembly and look of a spatial composition: each frame is a pure function of that progress, solids keep their identities across the path so the movement shows what changes, and the words with one still picture per chapter carry the whole of it without the moving picture.
 
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - unit-test `src/lib/glyphs/glyph-narrative.test.ts` — partially verifies (passed, current) · covers narrative-progress-is-state (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/glyphs/glyph-narrative.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/glyphs/glyph-narrative.test.ts))
 - unit-test `src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts` — partially verifies (passed, current) · covers stable-geometric-identities (partly), paint-order-along-path (partly), bounded-scroll-work (partly) · claims: A seven-chapter narrative with eight interludes validates clean, keeps every station within the glyph transfer budget and its busiest frame within 64 solids and 2,500 triangles, drawn by the unchanged kernel. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/adaptive-spatial-rendering/intention-to-architecture-glyphs.test.ts))
-- browser-test `tests/browser/spatial-narrative.spec.ts` — partially verifies (passed, current) · covers narrative-progress-is-state (partly), narrative-without-motion (partly), bounded-scroll-work (partly) · claims: In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, and neither blueprint loads any of it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/spatial-narrative.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/spatial-narrative.spec.ts))
+- browser-test `tests/browser/spatial-narrative.spec.ts` — stale · covers narrative-progress-is-state (partly), narrative-without-motion (partly), bounded-scroll-work (partly) · claims: In Chromium the narrative pins its picture beside the text on a wide screen and above it on a phone without taking the scroll, offers still pictures in place of the moving one; the 3D hub links it as a showcase card, and neither blueprint loads any of it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/spatial-narrative.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/spatial-narrative.spec.ts))
 
 ## Proof
 
@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - `narrative-progress-is-state` [partially verified] In a spatial narrative the reading place is the only state: each frame is a pure function of narrative progress, so forward, back and a jump to the same place draw the same frame, and a chapter at rest is exactly its still picture.
 - `stable-geometric-identities` [partially verified] Every station of the path is a pose of one glyph family, and a solid that persists keeps its feature and solid id in every station, so a move shows what changed instead of cross-fading.
 - `paint-order-along-path` [partially verified] Sampled along the whole path, moves and interludes included, every frame has a full paint order; where a direct move would push solids through each other the path goes through an interlude instead.
-- `narrative-without-motion` [partially verified] The words and one still picture per chapter carry the whole narrative without the moving picture: in the response without scripts, under reduced motion, and when the reader chooses still pictures.
+- `narrative-without-motion` [not verified] The words and one still picture per chapter carry the whole narrative without the moving picture: in the response without scripts, under reduced motion, and when the reader chooses still pictures.
 - `scroll-never-taken` [not verified] The page scrolls as any page does: the picture follows the reading place and never captures, snaps or paces the scroll.
 - `bounded-scroll-work` [partially verified] Out of view or in still pictures nothing listens to the scroll or draws; a frame is drawn only when the progress changes, the busiest frame of the path stays within its glyph level, and scrolling sends no request.
 

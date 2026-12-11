@@ -79,7 +79,7 @@ export function recordUrl(applicationNumber: string): string {
 	return `https://euipo.europa.eu/eSearch/#basic/1+1+1+1/50+50+50+50/${encodeURIComponent(applicationNumber)}`;
 }
 
-/** Pure mapping, fixture-tested; tolerant of the wrapper key the gateway chooses. */
+/** Tolerant of the wrapper key the gateway chooses. */
 export function toEuipoDrafts(raw: EuipoSearchResponse | EuipoTrademark[] | null): TrademarkDraft[] {
 	const items = Array.isArray(raw) ? raw : (raw?.trademarks ?? raw?.content ?? raw?.items ?? raw?.data ?? []);
 	const drafts: TrademarkDraft[] = [];

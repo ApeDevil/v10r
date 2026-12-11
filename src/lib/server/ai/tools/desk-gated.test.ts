@@ -6,11 +6,9 @@
  * The real write runs only through the approve-route replay (`executeDeskToolCall`,
  * covered in `desk-execute.test.ts`, which is the other door and keeps its own file).
  *
- * These were four files repeating three near-identical `vi.mock` preambles for the
- * same modules. The `deleteFile` spy is the load-bearing part of that preamble:
- * `desk-create.ts` does not import it today, and the `not.toHaveBeenCalled()`
- * assertions below are what fails if a regression re-adds the old self-serve
- * `confirmed` handshake the model could satisfy by itself.
+ * The `deleteFile` spy is load-bearing: `desk-create.ts` does not import it, and the
+ * `not.toHaveBeenCalled()` assertions below are what fails if the delete tool ever mutates
+ * in-loop.
  */
 import { describe, expect, it, vi } from 'vitest';
 
@@ -238,8 +236,7 @@ describe('desk_delete_file (approval-gated, never deletes in-loop)', () => {
 /**
  * Guards the plan-replay arg contract at the schema layer: each proposed step
  * MUST carry an `args` object. Without it the model never supplies the file ids
- * the approve replay needs, and approved plans persist with empty args —
- * the exact gap that left destructive plans un-executable.
+ * the approve replay needs, and approved plans persist with empty args.
  */
 describe('desk_propose_plan input schema', () => {
 	it('requires per-step args so approved plans carry execution arguments', () => {

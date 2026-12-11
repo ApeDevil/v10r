@@ -75,7 +75,6 @@ onMount(async () => {
 	ready = true;
 });
 
-// Update chart when data or options change
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const _data = data;

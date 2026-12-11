@@ -2,15 +2,12 @@
 /**
  * MarkdownPanel — the read-only viewer for a desk markdown file.
  *
- * Until it existed, a desk document had no panel: the Explorer opened every desk file as
- * a spreadsheet, and a bot-created or bot-edited document was a row nobody could open.
  * This panel makes a markdown mutation VISIBLE — it loads the file, shows its version,
  * reloads when the bot's `ai:refresh_file` names it, and answers `ai:file_refreshed` so
  * the bot's log records what the panel now shows rather than that a refresh was asked
  * for. It also registers the document as AI context, so the bot can read what is open.
  *
- * Read-only by design (the decision of 2026-09-12): editing desk markdown is the bot's
- * job through approved proposals; a text editor here is a later, separate decision.
+ * Read-only by design: editing desk markdown is the bot's job through approved proposals.
  */
 import { onMount } from 'svelte';
 import { apiFetch } from '#lib/api.ts';

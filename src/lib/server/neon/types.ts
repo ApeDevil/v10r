@@ -42,7 +42,6 @@ export interface NeonRestoreResult {
  */
 export interface NeonBranchStatus {
 	devBranchName: string;
-	/** Branch creation time. */
 	devCreatedAt: string;
 	/** Last write/reset to the branch — our "last refreshed" proxy. */
 	devUpdatedAt: string;
@@ -56,6 +55,5 @@ export interface NeonBranchStatus {
 	storageThreshold: ThresholdLevel;
 }
 
-/** Terminal Neon operation states. */
 export const NEON_OP_TERMINAL_OK: NeonOperationStatus = 'finished';
 export const NEON_OP_TERMINAL_FAIL: NeonOperationStatus[] = ['failed', 'cancelled'];

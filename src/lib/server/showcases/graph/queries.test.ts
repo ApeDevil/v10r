@@ -1,5 +1,5 @@
 /**
- * Tenancy lock for the PUBLIC showcase graph reads (WS1 cross-user graph-leak fix).
+ * Tenancy lock for the PUBLIC showcase graph reads.
  *
  * This Neo4j instance is SHARED: the demo "Tech Stack" graph co-resides with per-user
  * retrieval :Entity/:Chunk nodes. These showcase queries run on UNAUTHENTICATED routes, so

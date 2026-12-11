@@ -1,5 +1,5 @@
 /**
- * A multi-selection: the one authority for which records a feature has selected (F-12).
+ * A multi-selection: the one authority for which records a feature has selected.
  *
  * Selection is feature-owned state (`docs/blueprint/state.md`, "State conventions"): each table,
  * list or explorer creates its own and owns it; there is no global selection store. It holds keys,

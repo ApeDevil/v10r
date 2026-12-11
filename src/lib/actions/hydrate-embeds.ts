@@ -1,14 +1,7 @@
 /**
  * Svelte action that hydrates embed placeholders in {@html} rendered blog content.
  *
- * Scans for `[data-embed-id]` elements, matches them against EmbedDescriptor[],
- * and mounts Svelte components from the embed registry via dynamic import.
- *
- * Features:
- * - IntersectionObserver for lazy viewport-based initialization
- * - Serial initialization queue with 300ms stagger
  * - Unmount on viewport exit (context exhaustion guard)
- * - Full cleanup on action destroy
  */
 import { embedRegistry } from '#lib/components/blog/embeds/registry.ts';
 import type { EmbedDescriptor } from '#lib/server/blog/types.ts';
@@ -59,7 +52,6 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 			const descriptor = descriptorMap.get(embedId);
 			if (!descriptor) continue;
 
-			// Skip unknown embed kinds
 			if (!embedRegistry[descriptor.kind]) continue;
 
 			// Lock layout height to prevent CLS
@@ -105,13 +97,11 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 					initQueue.push(instance);
 					processQueue();
 				} else if (instance.phase === 'unmounted') {
-					// Re-mount previously unmounted embed
 					initQueue.push(instance);
 					instance.phase = 'pending';
 					processQueue();
 				}
 			} else {
-				// Start exit grace period
 				if (instance.phase === 'mounted' && !instance.exitTimer) {
 					instance.exitTimer = setTimeout(() => {
 						instance.exitTimer = null;
@@ -133,12 +123,10 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 			const instance = initQueue.shift();
 			if (!instance) continue;
 
-			// Skip if already mounted or destroyed
 			if (instance.phase === 'mounted') continue;
 
 			await mountInstance(instance);
 
-			// Stagger next mount
 			if (initQueue.length > 0) {
 				await new Promise((r) => setTimeout(r, STAGGER_MS));
 			}
@@ -185,7 +173,6 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 		instance.component = null;
 		instance.phase = 'unmounted';
 
-		// Restore placeholder styling
 		instance.placeholder.setAttribute('data-embed-kind', instance.descriptor.kind);
 	}
 
@@ -204,7 +191,6 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 				instance.exitTimer = null;
 			}
 			if (instance.component) {
-				// Synchronous best-effort unmount
 				getSvelte().then(({ unmount }) => {
 					if (instance.component) {
 						try {
@@ -218,7 +204,6 @@ export function hydrateEmbeds(node: HTMLElement, descriptors: EmbedDescriptor[] 
 		instances.clear();
 	}
 
-	// Initialize
 	setup();
 
 	return {

@@ -9,17 +9,9 @@ import { createConsentState } from './consent.svelte';
  * the half that matters: the tier must start null and never become a consent level
  * except through `setTier`. The cookie effect that resolves it in the browser is
  * verified there, not here.
- *
- * This lived in `server/analytics/analytics.pglite.test.ts`, where it paid for a
- * PGlite instance it never touched and sat in a server suite despite testing a
- * browser module.
  */
 describe('createConsentState — default is null, never auto-granted', () => {
 	it('tier is null on initialisation — not necessary, analytics, or full', () => {
-		/**
-		 * In test/SSR context the $effect does not fire (no browser).
-		 * Synchronous initial values represent the SSR-safe defaults.
-		 */
 		const consent = createConsentState();
 		expect(consent.tier).toBeNull();
 	});

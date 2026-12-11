@@ -16,14 +16,13 @@ function parseMode(v: string | undefined): BotDetectionMode {
  */
 export const BOT_DETECTION_MODE: BotDetectionMode = parseMode(env.BOT_DETECTION_MODE);
 
-/** ALTCHA HMAC key — signs and verifies challenges. */
 export const ALTCHA_HMAC_KEY = env.ALTCHA_HMAC_KEY ?? '';
 
 /** Challenge expiry window (ms). Short to bound replay even if the nonce store hiccups. */
 export const ALTCHA_CHALLENGE_EXPIRY_MS = 5 * 60 * 1000;
 
 /**
- * Per-email rate limit (R1: email-bombing fix).
+ * Per-email rate limit.
  * Keyed on sha256(normalized_email); enforced on magic-link send + email-OTP send + signup.
  */
 export const PER_EMAIL_LIMIT_MAX = 5;

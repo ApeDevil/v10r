@@ -3,13 +3,10 @@
  * product limits.
  */
 
-/** Max rows per showcase table */
 export const MAX_SHOWCASE_ROWS = 50;
 
-/** Username check endpoint rate limit: requests per window */
 export const USERNAME_CHECK_RATE_LIMIT_MAX = 20;
 
-/** Username check endpoint rate limit: window duration */
 export const USERNAME_CHECK_RATE_LIMIT_WINDOW = '60 s' as const;
 
 /**
@@ -21,5 +18,4 @@ export const USERNAME_CHECK_RATE_LIMIT_WINDOW = '60 s' as const;
  */
 export const VELOCITY_MEASURE_RATE_LIMIT_MAX = 30;
 
-/** Velocity measurement endpoint rate limit: window duration */
 export const VELOCITY_MEASURE_RATE_LIMIT_WINDOW = '60 s' as const;

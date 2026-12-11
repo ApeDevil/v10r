@@ -39,7 +39,6 @@ export interface ExplorerNode {
 	source: NodeSource;
 	/** Original API response data for dispatching mutations. */
 	sourceData: Record<string, unknown>;
-	/** Display name. */
 	label: string;
 	/** UnoCSS icon class (e.g., 'i-lucide-file-text'). */
 	icon: string;

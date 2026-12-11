@@ -32,7 +32,6 @@ const redacted = $derived(turn.trace.bodies === 'redacted');
 // The streamed snapshot withholds bodies; the persisted read brings them.
 const pending = $derived(turn.trace.bodies === 'persisted');
 const callIndex = (id: string) => turn.trace.modelCalls.findIndex((c) => c.id === id);
-/** "Call n" for each recorded call id, in order — the executions and results a request carried. */
 const callNames = (ids: string[]) =>
 	ids
 		.map((id) => callIndex(id))

@@ -5,7 +5,6 @@ import type { FontCategory, FontFamily, FontPairing } from './types';
  * To add a font: add an entry here. No other files need to change.
  */
 export const fontCatalog: FontFamily[] = [
-	// System (no loading needed)
 	{
 		family: 'System',
 		category: 'sans-serif',

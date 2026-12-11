@@ -39,7 +39,6 @@ const retryCurve = $derived(
 	<NavSection {sections} />
 
 	<Stack gap="6">
-		<!-- Two meanings -->
 		<Card id="workers-meanings">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_workers_section_meanings()}</h2>
@@ -70,7 +69,6 @@ const retryCurve = $derived(
 			</div>
 		</Card>
 
-		<!-- Worker A: browser thread -->
 		<Card id="workers-thread">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_workers_section_thread()}</h2>
@@ -83,7 +81,6 @@ const retryCurve = $derived(
 			</div>
 		</Card>
 
-		<!-- Worker B: queue worker -->
 		<Card id="workers-queue">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_workers_section_queue()}</h2>
@@ -149,7 +146,6 @@ const retryCurve = $derived(
 			</div>
 		</Card>
 
-		<!-- Not workers: jobs -->
 		<Card id="workers-not-jobs">
 			{#snippet header()}
 				<h2 class="text-fluid-lg font-semibold">{m.showcase_workers_section_not_jobs()}</h2>

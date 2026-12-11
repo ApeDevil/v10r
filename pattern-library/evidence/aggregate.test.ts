@@ -1,5 +1,5 @@
 /**
- * Aggregation regression fixtures (POE Slice 5): a mixed selection must never come out `passed` when
+ * Aggregation regression fixtures: a mixed selection must never come out `passed` when
  * any part of it is an expected failure, an unexpected pass, a skip, a missing test or a broken run.
  */
 import { describe, expect, it } from 'vitest';

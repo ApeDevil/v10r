@@ -89,7 +89,6 @@ function submitHiddenForm(action: string, postId: string) {
 			</Cluster>
 		{/snippet}
 
-		<!-- Search & Filter Bar -->
 		<div class="filter-bar">
 			<form method="GET" class="search-form">
 				<Input name="q" value={data.q} placeholder={m.admin_posts_search_placeholder()} />
@@ -274,7 +273,6 @@ function submitHiddenForm(action: string, postId: string) {
 	</Card>
 </Stack>
 
-<!-- Delete Confirmation -->
 <ConfirmDialog
 	open={showDeleteDialog}
 	title={m.admin_posts_delete_dialog_title()}
@@ -288,7 +286,6 @@ function submitHiddenForm(action: string, postId: string) {
 	oncancel={() => { showDeleteDialog = false; }}
 />
 
-<!-- Unpublish Confirmation -->
 <ConfirmDialog
 	open={showUnpublishDialog}
 	title={m.admin_posts_unpublish_dialog_title()}

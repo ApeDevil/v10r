@@ -22,7 +22,6 @@ const {
 	validators: valibotClient(feedbackSubmissionSchema),
 });
 
-// Server actions send stable codes, not copy — i18n stays client-side.
 const formError = $derived(
 	$formMessage === 'rate_limited'
 		? m.feedback_error_rate_limited()
@@ -178,14 +177,12 @@ let privacyOpen = $state('');
 						<p class="context-note">{m.feedback_context_note()}</p>
 					</div>
 
-					<!-- Hidden technical fields -->
 					<input type="hidden" name="nonce" value={$form.nonce} />
 					<input type="hidden" name="renderedAt" value={$form.renderedAt} />
 					<input type="hidden" name="pageOfOrigin" value={$form.pageOfOrigin} />
 					<input type="hidden" name="routeId" value={$form.routeId} />
 					<input type="hidden" name="errorId" value={$form.errorId} />
 
-					<!-- Honeypot — visually hidden, must remain empty. -->
 					<div class="honeypot" aria-hidden="true">
 						<label for="feedback-bookmark">Bookmark</label>
 						<input
@@ -271,7 +268,6 @@ let privacyOpen = $state('');
 		color: var(--color-muted);
 	}
 
-	/* Honeypot — keep accessible but invisible to humans + autofill blockers */
 	.honeypot {
 		position: absolute;
 		left: -10000px;

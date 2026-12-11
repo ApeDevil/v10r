@@ -243,8 +243,7 @@ describe('classifyTraffic', () => {
 	/**
 	 * The admin surface costs a bearer token to reach, so it has no anonymous caller. Returning
 	 * `external` here is not merely a mislabel — it violates `mcp_call_admin_not_external` and the
-	 * row is rejected. That is the 2026-07-28 production defect: EVERY admin row was dropped,
-	 * silently, because the writer fails open and the operator's client sends no self header.
+	 * row is rejected.
 	 */
 	it('never calls the admin surface external, even with no self header', () => {
 		const client = new Headers({ 'user-agent': 'claude-code/2.1.89 (cli)' });

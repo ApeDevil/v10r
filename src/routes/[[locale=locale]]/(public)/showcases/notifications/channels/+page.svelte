@@ -15,7 +15,6 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
-	<!-- Provider Config -->
 	<Card id="channels-providers">
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_notifications_channels_card_providers()}</h2>
@@ -48,7 +47,6 @@ const sections = $derived([
 		</DiagGrid>
 	</Card>
 
-	<!-- User Channels -->
 	{#if data.userChannels}
 		<Card id="channels-user">
 			{#snippet header()}
@@ -87,7 +85,6 @@ const sections = $derived([
 		</Card>
 	{/if}
 
-	<!-- System Config -->
 	<Card id="channels-system">
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_notifications_channels_card_system()}</h2>
@@ -101,7 +98,6 @@ const sections = $derived([
 		</DiagGrid>
 	</Card>
 
-	<!-- Key Files -->
 	<Card id="channels-files">
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.showcase_notifications_channels_card_files()}</h2>

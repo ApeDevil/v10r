@@ -68,7 +68,6 @@ function submitDelete() {
 const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as const;
 </script>
 <Stack gap="6">
-	<!-- Retrieval pipeline -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">Retrieval Pipeline</h2>
@@ -76,7 +75,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		<RetrievalPipelineDiagram counts={pipelineCounts} />
 	</Card>
 
-	<!-- Overview -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between">
@@ -132,7 +130,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		</div>
 	</Card>
 
-	<!-- Knowledge Graph -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">Knowledge Graph</h2>
@@ -161,7 +158,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		{/if}
 	</Card>
 
-	<!-- Needs Attention -->
 	{#if data.errorDocs.length > 0}
 		<Card>
 			{#snippet header()}
@@ -223,7 +219,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		</Card>
 	{/if}
 
-	<!-- Documents -->
 	{#await data.documents}
 		<Card>
 			{#snippet header()}
@@ -361,7 +356,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		</Card>
 	{/await}
 
-	<!-- Collections -->
 	{#await data.collections}
 		<Card>
 			{#snippet header()}
@@ -412,7 +406,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 />
 
 <style>
-	/* Stat Grid */
 	.stat-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -453,7 +446,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		color: var(--color-muted);
 	}
 
-	/* Error List */
 	.error-list {
 		display: flex;
 		flex-direction: column;
@@ -495,7 +487,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		white-space: pre-wrap;
 	}
 
-	/* Tables */
 	.table-wrap {
 		overflow-x: auto;
 	}
@@ -549,7 +540,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		color: var(--color-muted);
 	}
 
-	/* Collections */
 	.collection-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -591,7 +581,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		color: var(--color-muted);
 	}
 
-	/* Filter */
 	.filter-bar {
 		display: flex;
 		gap: var(--spacing-1);
@@ -618,7 +607,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		color: var(--color-bg);
 	}
 
-	/* Skeleton & Error */
 	.skeleton-table {
 		height: 200px;
 		background: var(--color-subtle);
@@ -637,7 +625,6 @@ const statusFilters = ['all', 'pending', 'processing', 'ready', 'error'] as cons
 		margin: 0;
 	}
 
-	/* Pagination */
 	.pagination {
 		display: flex;
 		justify-content: center;

@@ -8,7 +8,7 @@
  * Some references do NOT cascade, and each is handled explicitly inside the final transaction
  * before the user row goes (a bare DELETE would raise 23503):
  *
- * - **Historical actors are erased, never replaced** (Stage 8B, `actor-attribution.ts`). The
+ * - **Historical actors are erased, never replaced** (`actor-attribution.ts`). The
  *   reference becomes NULL and its attribution `erased`: `blog.post.author_id`,
  *   `blog.revision.author_id`, `auth.grant.granted_by` / `revoked_by`,
  *   `auth.grant_request.resolved_by`. The FKs are RESTRICT, so a path that forgets one fails
@@ -28,7 +28,7 @@
  *   identifies or correlates with the submitter.
  *
  * Everything under `retrieval.*` (documents, chunks, collections, corpus maps) cascades
- * from the user row; a RESTRICT junction that once needed a pre-delete here is gone.
+ * from the user row.
  *
  * No admin is needed for any of this, so erasing the only configured admin is allowed. Admin
  * authority is the `ADMIN_USER_ID` list, not a column: erasing that account removes no data
@@ -50,7 +50,7 @@
  *
  * 1. **Withdrawal fence** (one transaction): every retrieval document of the user is retired.
  *    From here none of their graph facts is authorized, no in-flight ingest can publish, and no
- *    graph write can be claimed (R-1: claims need a live document).
+ *    graph write can be claimed (claims need a live document).
  * 2. **Graph sweep**: the user's whole retrieval graph is deleted. It waits for nothing: if a
  *    graph write still holds its lease, erasure stops here and is retried. A deployment without
  *    graph configuration does not prove the graph holds nothing: if Postgres records any
@@ -157,10 +157,8 @@ async function sweepUserObjects(userId: string): Promise<{ failed: number; swept
 }
 
 export async function deleteUserData(userId: string): Promise<void> {
-	// 1. Withdrawal fence.
 	await withdrawOwnerDocuments(userId);
 
-	// 2. Graph sweep.
 	const graph = await ownerGraphFootprintState(userId);
 	if (graph.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
 	if (graphConfigured()) {
@@ -175,11 +173,10 @@ export async function deleteUserData(userId: string): Promise<void> {
 		throw new ErasureIncompleteError('graph_unconfigured');
 	}
 
-	// 3. Object sweep. Order matters: object keys live in rows that the cascade is about to erase.
+	// Order matters: object keys live in rows that the cascade is about to erase.
 	const objects = await sweepUserObjects(userId);
 	if (objects.failed > 0) throw new ErasureIncompleteError('objects');
 
-	// 4. Relational erasure.
 	await db.transaction(async (tx) => {
 		// Lock the account: a document insert references it (FOR KEY SHARE) and now waits, then
 		// fails once the row is gone. Anything committed before the lock is visible below.
@@ -193,7 +190,6 @@ export async function deleteUserData(userId: string): Promise<void> {
 			.where(eq(imageAsset.userId, userId));
 		if (stored.some(({ storageKey }) => !objects.swept.has(storageKey))) throw new ErasureIncompleteError('objects');
 
-		// Historical actors: erased, never reassigned (no fabricated authorship or provenance).
 		await tx
 			.update(post)
 			.set({ authorId: null, authorAttribution: 'erased', folderId: null })
@@ -206,14 +202,12 @@ export async function deleteUserData(userId: string): Promise<void> {
 			.set({ resolvedBy: null, resolvedByAttribution: 'erased' })
 			.where(eq(grantRequest.resolvedBy, userId));
 
-		// Placements in folders that are about to cascade away move to root (NO ACTION FKs).
 		await tx.update(asset).set({ folderId: null }).where(eq(asset.uploaderId, userId));
 		await tx.update(deskFile).set({ folderId: null }).where(eq(deskFile.userId, userId));
 
 		// Feedback first: in-development rows become shells that survive the cascade below.
 		await eraseSubmitterFeedback(tx, userId);
 
-		// The user's own speech — RESTRICT, so it must go explicitly. GDPR-correct: hard delete.
 		await tx.delete(comment).where(eq(comment.authorId, userId));
 
 		await tx.delete(user).where(eq(user.id, userId));

@@ -84,8 +84,8 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		pageContext,
 		// Server-derived, never client-trusted: catalog tool needs request locale + auth ceiling.
 		locale: locals.locale,
-		// Derived from the env admin list, never a DB column — `user.role` used to
-		// feed this, which quietly made catalog visibility a second privilege plane.
+		// Derived from the env admin list, never a DB column, so catalog visibility is no second
+		// privilege plane.
 		authCeiling: actorRole(locals),
 		requestId: locals.requestId,
 	});

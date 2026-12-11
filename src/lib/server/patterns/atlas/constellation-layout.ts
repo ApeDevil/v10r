@@ -50,7 +50,6 @@ interface Box {
 	y1: number;
 }
 
-/** The area two boxes share. */
 const overlap = (a: Box, b: Box): number =>
 	Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 
@@ -139,7 +138,6 @@ export function constellationLayout(atlas: AtlasProjection): AtlasLayout {
 		);
 	}
 
-	// The horizon: every record in no relationship, in taxonomy order, a small gap between groups.
 	const free = atlas.groups.map((group) =>
 		atlas.records.filter((record) => record.freeStanding && record.group === group.id),
 	);

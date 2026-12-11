@@ -60,7 +60,6 @@ export default defineConfig({
 		zIndex,
 	},
 
-	// Custom rules for duration utilities
 	rules: [
 		['duration-instant', { 'transition-duration': 'var(--duration-instant, 0ms)' }],
 		['duration-fast', { 'transition-duration': 'var(--duration-fast, 150ms)' }],
@@ -69,7 +68,6 @@ export default defineConfig({
 		['duration-slower', { 'transition-duration': 'var(--duration-slower, 600ms)' }],
 	],
 
-	// Decorative background utilities
 	shortcuts: {
 		'bg-dots': 'bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] bg-[length:20px_20px]',
 		'bg-grid':
@@ -87,10 +85,8 @@ export default defineConfig({
 		...Object.keys(fontSize).map((k) => `text-${k}`),
 		...Object.keys(iconSize).map((k) => `text-${k}`),
 		...Object.keys(spacing).flatMap((k) => [`p-${k}`, `m-${k}`, `gap-${k}`]),
-		// Typography colors
 		'color-body',
 		'color-heading',
-		// Elevation surfaces
 		'bg-surface-1',
 		'bg-surface-2',
 		'bg-surface-3',

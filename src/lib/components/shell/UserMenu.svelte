@@ -53,8 +53,7 @@ const theme = getTheme();
 
 // Relative elevation: the menu sits one rung above its mounting plane, the stacked panel one
 // above the menu — resolved from context, never hardcoded. Rail (sidebar E1) → menu E2 → panel
-// E3; the mobile drawer plane → menu → panel. This also fixes the old rail submenu level-skip
-// (menu E2 jumped straight to submenu E4; now it is a clean E2 → E3).
+// E3; the mobile drawer plane → menu → panel.
 const menuLevel = getParentLevel() + 1;
 const panelLevel = menuLevel + 1;
 
@@ -452,7 +451,6 @@ const subTriggerHoverGuard = variant === 'drawer' ? (e: PointerEvent) => e.preve
 </div>
 
 <style>
-	/* User info fade-in animation */
 	.user-info {
 		display: flex;
 		flex-direction: column;
@@ -464,7 +462,6 @@ const subTriggerHoverGuard = variant === 'drawer' ? (e: PointerEvent) => e.preve
 		animation: fadeIn var(--duration-fast) forwards;
 	}
 
-	/* Sign-in label fade-in animation */
 	.sign-in-label {
 		opacity: 0;
 		animation: fadeIn var(--duration-fast) forwards;
@@ -476,7 +473,6 @@ const subTriggerHoverGuard = variant === 'drawer' ? (e: PointerEvent) => e.preve
 		}
 	}
 
-	/* Respect reduced motion */
 	@media (prefers-reduced-motion: reduce) {
 		.user-info,
 		.sign-in-label {

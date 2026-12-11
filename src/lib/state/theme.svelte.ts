@@ -1,7 +1,3 @@
-/**
- * Theme state management (SSR-safe using context pattern)
- */
-
 import { getContext, setContext } from 'svelte';
 import { apiFetch } from '#lib/api.ts';
 import type { Theme } from '#lib/types/db-enums.ts';
@@ -16,10 +12,6 @@ interface ThemeState {
 
 const THEME_CTX = Symbol('theme');
 
-/**
- * Create theme state instance.
- * @param initial - Initial theme settings from server
- */
 export function createThemeState(initial: { mode: ThemeMode }) {
 	const state = $state<ThemeState>({
 		mode: initial.mode,
@@ -75,7 +67,6 @@ export function createThemeState(initial: { mode: ThemeMode }) {
 }
 
 /**
- * Set theme context in component tree.
  * Call this in root layout with initial values from load function.
  */
 export function setThemeContext(initial: { mode: ThemeMode }) {
@@ -84,10 +75,6 @@ export function setThemeContext(initial: { mode: ThemeMode }) {
 	return theme;
 }
 
-/**
- * Get theme state from context.
- * Use this in child components.
- */
 export function getTheme() {
 	return getContext<ReturnType<typeof createThemeState>>(THEME_CTX);
 }

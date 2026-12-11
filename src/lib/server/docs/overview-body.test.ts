@@ -4,8 +4,7 @@
  * The load-bearing guard is the **Stack:** line. loadProjectMap() cuts the body to
  * PROJECT_MAP_MAX_CHARS (2000) before injecting it into the chat system prompt. The stack
  * summary therefore has to land in the FIRST 2000 chars — ahead of the large per-section
- * TOC — or the chatbot can no longer answer "which stack does v10r use?" (the original
- * grounding bug). These tests pin that invariant.
+ * TOC — or the chatbot cannot answer "which stack does v10r use?". These tests pin that invariant.
  */
 import { describe, expect, it } from 'vitest';
 import { PROJECT_MAP_MAX_CHARS } from '#lib/server/ai/config.ts';

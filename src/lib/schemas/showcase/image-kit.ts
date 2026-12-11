@@ -64,7 +64,6 @@ export function largestRatioRect(ratio: number, W: number, H: number): { width: 
 	return { width: W, height: Math.min(Math.round(W / ratio), H) };
 }
 
-// 1) Merged vision contract (metadata + crop hint)
 // Mirrors the reader's imageAnalysisSchema and adds a `crop` branch. The model
 // returns only a salient HINT (Gemini-native conventions below); the server
 // re-derives exact pixel geometry deterministically (see snapToAspect), so range
@@ -101,7 +100,6 @@ export function visionIsEmpty(a: ImageKitVision): boolean {
 	return a.title === null && a.caption === null && a.altText === null && a.category === null && a.keywords.length === 0;
 }
 
-// 2) Wire DTOs — vision RPC
 // Route-local `{ ok }` envelope (same convention as the reader's analyze RPC).
 
 export const VISION_FAILURE_REASONS = ['no_provider', 'budget', 'model_refused', 'timeout', 'error'] as const;
@@ -141,8 +139,6 @@ export interface VisionErr {
 }
 export type VisionResponse = VisionOk | VisionErr;
 
-// 3) Wire DTOs — crop derivative RPC (sharp only, no AI)
-
 export interface CropDerivativeOk {
 	ok: true;
 	ratio: CropRatio;
@@ -158,8 +154,6 @@ export interface CropDerivativeErr {
 	message: string;
 }
 export type CropDerivativeResponse = CropDerivativeOk | CropDerivativeErr;
-
-// 4) Wire DTOs — embed RPC
 
 export const EMBED_FAILURE_REASONS = ['no_provider', 'budget', 'empty_source', 'error'] as const;
 export type EmbedFailureReason = (typeof EMBED_FAILURE_REASONS)[number];
@@ -190,8 +184,6 @@ export interface EmbedErr {
 	message: string;
 }
 export type EmbedResponse = EmbedOk | EmbedErr;
-
-// 5) Upload result (form action → client)
 
 /** Pre-run cost estimate shown next to the Run button before spending. */
 export interface PreRunEstimate {

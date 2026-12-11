@@ -1,4 +1,3 @@
-// The generative UI contract: catalog, limits, policy, messages and the surface action.
 // Client-safe and web_core-free — `load-catalog.ts` (web_core) is imported by file, only by
 // the server compiler and the lazily loaded renderer. Fixtures are imported by file too.
 export {

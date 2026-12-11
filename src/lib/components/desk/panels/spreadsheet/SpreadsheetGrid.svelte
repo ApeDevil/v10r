@@ -14,7 +14,6 @@ const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
 let editInput: HTMLInputElement | undefined = $state();
 
-// Focus edit input when editing starts
 $effect(() => {
 	if (sheet.editing && editInput) {
 		editInput.focus();

@@ -47,7 +47,6 @@ function daysOld(ts: string | null): number {
 {/if}
 
 <div class="privacy-layout">
-	<!-- Compliance status cards -->
 	<div class="compliance-grid">
 		<MetricCard title={m.showcase_analytics_privacy_metric_events()} value={Number(data.dataAge.totalEvents).toLocaleString()} />
 		<MetricCard title={m.showcase_analytics_privacy_metric_sessions()} value={Number(data.dataAge.totalSessions).toLocaleString()} />
@@ -61,7 +60,6 @@ function daysOld(ts: string | null): number {
 		/>
 	</div>
 
-	<!-- Consent distribution -->
 	{#if data.consent.length > 0}
 		<ChartSection
 			title={m.showcase_analytics_privacy_chart_consent()}
@@ -89,7 +87,6 @@ function daysOld(ts: string | null): number {
 		</ChartSection>
 	{/if}
 
-	<!-- Data retention -->
 	<ChartSection
 		title={m.showcase_analytics_privacy_chart_retention()}
 		description={m.showcase_analytics_privacy_desc_retention()}
@@ -130,7 +127,6 @@ function daysOld(ts: string | null): number {
 		{/snippet}
 	</ChartSection>
 
-	<!-- Anonymization verification -->
 	<ChartSection
 		title={m.showcase_analytics_privacy_chart_verification()}
 		description={m.showcase_analytics_privacy_desc_verification()}

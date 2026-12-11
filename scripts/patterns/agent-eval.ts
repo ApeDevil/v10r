@@ -1,5 +1,5 @@
 /**
- * Agent-assisted evaluation (Slice 4.1): the same blind scenarios as the composition bench, but
+ * Agent-assisted evaluation: the same blind scenarios as the composition bench, but
  * solved the way a real client works — an agent decomposes the request, discovers candidates,
  * reads their fitness, resolves ambiguity and plans by canonical ids — against the real stdio
  * MCP server. Reported APART from the deterministic single-call score, never combined with it.

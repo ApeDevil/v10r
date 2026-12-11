@@ -106,8 +106,6 @@ afterEach(() => {
 	vi.unstubAllEnvs();
 });
 
-// the ordinary case: an author with every non-cascading reference
-
 describe('deleteUserData — erases historical actors, deletes what is theirs alone', () => {
 	it('erases a user who authored a post, issued and revoked grants, resolved a request, and commented', async () => {
 		await seedUsers([ADMIN_1, ADMIN_2, AUTHOR]);
@@ -207,8 +205,6 @@ describe('deleteUserData — erases historical actors, deletes what is theirs al
 		expect(assetRow).toMatchObject({ uploaderId: null, folderId: null });
 	});
 });
-
-// the probe: retrieval-active user — every retrieval row cascades from the user
 
 describe('deleteUserData — retrieval-active user', () => {
 	it('erases a user with a collection, its corpus map and their own chunks', async () => {

@@ -117,8 +117,6 @@ const shortId = (prefix: string) =>
 	`${prefix}_${createHash('sha256').update(`${prefix}${Math.random()}${performance.now()}`).digest('hex').slice(0, 16)}`;
 const vecLiteral = (v: number[]) => `[${v.join(',')}]`;
 
-// Canonical filtering + markdown helpers are shared with the /docs manifest via
-// src/lib/server/docs/doc-filter.ts (single source of truth — no more hand-sync).
 const DOCS_ROOT = fileURLToPath(new URL('../../docs', import.meta.url));
 const WORKFLOWS_ROOT = fileURLToPath(new URL('../../content/workflows', import.meta.url));
 /**
@@ -154,7 +152,7 @@ const RETRIEVAL_ONLY_BLOCK = new Set<string>([
 	// hazard as the blueprint — held from the retrieval corpus so the chatbot can't assert these specs as shipped.
 	'docs/blueprint/ai/rag-roadmap.md',
 	// Plan record for the chatbot's site-awareness (Vely knows the current public route — the
-	// chatbot half of location-awareness). DESIGNED-not-built (4-lens cross-pollination, 2026-06-27).
+	// chatbot half of location-awareness). DESIGNED-not-built.
 	// Held from the retrieval corpus so the chatbot can't assert site-awareness as a live feature. Renders at /docs.
 	'docs/blueprint/ai/site-awareness.md',
 ]);
@@ -358,7 +356,6 @@ function deepestHeading(text: string): string {
 	return last;
 }
 
-/** Insert one document as hierarchical parent(section)+child(paragraph) chunks. Returns total count. */
 /** Tombstone a docs-corpus document and hard-delete its chunks, in one transaction. */
 async function retireDocument(id: string): Promise<void> {
 	await db.transaction(async (tx) => {
@@ -367,6 +364,7 @@ async function retireDocument(id: string): Promise<void> {
 	});
 }
 
+/** Insert one document as hierarchical parent(section)+child(paragraph) chunks. Returns total count. */
 async function insertDoc(doc: KeyedDoc): Promise<number> {
 	const { parents, children } = await planChunks(doc.body, {
 		sectionTarget: SECTION_CHUNK_TARGET,
@@ -485,7 +483,6 @@ async function main() {
 	);
 	console.log(`[ingest-docs] ${files.length} public docs found.`);
 
-	// Current active docs corpus, keyed by canonical path.
 	const existing = await db.execute<{ id: string; sourceUri: string; derivationKey: string | null }>(sql`
 		SELECT id, source_uri AS "sourceUri", derivation_key AS "derivationKey"
 		FROM retrieval.document WHERE source = 'docs' AND deleted_at IS NULL

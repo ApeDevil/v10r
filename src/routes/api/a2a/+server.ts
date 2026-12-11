@@ -1,6 +1,4 @@
 /**
- * A2A JSON-RPC endpoint — `/api/a2a` — for v10r's architecture review agent.
- *
  * Public and unauthenticated, like the public pattern MCP: the agent runs deterministic checks
  * over the model in the request and reads or writes nothing else — no database, no user data,
  * no task kept after the response (`#lib/server/a2a/transport.ts`). IP-rate-limited before any

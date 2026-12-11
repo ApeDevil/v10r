@@ -6,12 +6,8 @@ import type { PageServerLoad } from './$types';
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const locale = locals.locale;
 
-	// Try the requested locale first.
 	const localized = await getPublishedPostForSlug(params.slug, locale);
 
-	// Hard-404 for non-EN: if no revision exists in the user's locale, the
-	// localized URL doesn't exist. EN is canonical and never 404s on missing
-	// translation.
 	if (!localized && locale !== 'en') {
 		error(404, 'Post not available in this language');
 	}
@@ -21,7 +17,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Post not found');
 	}
 
-	// Resolve translatable tag/domain names (post.revision is already locale-correct)
 	const tags = post.tags.map((t) => ({ ...t, name: tc(t.name, t.nameI18n, locale) }));
 
 	return {

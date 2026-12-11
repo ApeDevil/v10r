@@ -25,7 +25,6 @@ const on = $derived(activeTier === 'analytics');
 </script>
 
 <div class="my-data-layout">
-	<!-- Reveal button -->
 	{#if !revealed}
 		<div class="reveal-section">
 			<p class="reveal-intro">
@@ -36,9 +35,7 @@ const on = $derived(activeTier === 'analytics');
 			</Button>
 		</div>
 	{:else}
-		<!-- Tier cards -->
 		<div class="tier-grid">
-			<!-- Necessary tier -->
 			<div class="tier-card" class:active={activeTier === 'necessary'}>
 				<div class="tier-header">
 					<h3>{m.showcase_analytics_mydata_tier_necessary()}</h3>
@@ -88,7 +85,6 @@ const on = $derived(activeTier === 'analytics');
 				</ul>
 			</div>
 
-			<!-- Analytics tier -->
 			<div class="tier-card" class:active={on}>
 				<div class="tier-header">
 					<h3>{m.showcase_analytics_mydata_tier_analytics()}</h3>
@@ -154,7 +150,6 @@ const on = $derived(activeTier === 'analytics');
 			</p>
 		</div>
 
-		<!-- Hashing demo -->
 		<div class="hash-demo">
 			<h3>{m.showcase_analytics_mydata_section_hashing()}</h3>
 			<p class="hash-description">{m.showcase_analytics_mydata_hash_desc()}</p>
@@ -171,7 +166,6 @@ const on = $derived(activeTier === 'analytics');
 			</div>
 		</div>
 
-		<!-- Banner preview -->
 		<div class="banner-preview">
 			<h3>{m.showcase_analytics_mydata_section_banner()}</h3>
 			<p class="banner-preview-desc">
@@ -189,7 +183,6 @@ const on = $derived(activeTier === 'analytics');
 			</div>
 		</div>
 
-		<!-- Demo action buttons -->
 		<div class="demo-actions">
 			<Button variant="outline" size="md" onclick={handleExport}>
 				<span class="i-lucide-download text-icon-xs mr-2" aria-hidden="true"></span>
@@ -266,7 +259,6 @@ const on = $derived(activeTier === 'analytics');
 		max-width: 36rem;
 	}
 
-	/* Tier grid */
 	.tier-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -324,7 +316,6 @@ const on = $derived(activeTier === 'analytics');
 		color: var(--color-muted);
 	}
 
-	/* Data list */
 	.data-list {
 		list-style: none;
 		margin: 0;
@@ -413,7 +404,6 @@ const on = $derived(activeTier === 'analytics');
 		font-style: italic;
 	}
 
-	/* Hash demo */
 	.hash-demo {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
@@ -481,7 +471,6 @@ const on = $derived(activeTier === 'analytics');
 		flex-shrink: 0;
 	}
 
-	/* Banner preview */
 	.banner-preview {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-lg);
@@ -509,14 +498,12 @@ const on = $derived(activeTier === 'analytics');
 		flex-wrap: wrap;
 	}
 
-	/* Demo actions */
 	.demo-actions {
 		display: flex;
 		gap: var(--spacing-3);
 		flex-wrap: wrap;
 	}
 
-	/* text-muted utility for inline spans */
 	.text-muted {
 		font-size: var(--text-fluid-xs);
 		color: var(--color-muted);

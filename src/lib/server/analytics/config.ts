@@ -3,11 +3,10 @@
  * Retention windows live in `retention/schedule.ts`.
  */
 
-/** Session inactivity timeout (ms, 30 min) */
 export const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 /**
- * Analytics session cookie name. Only ever set at `analytics` consent or above —
+ * Only ever set at `analytics` consent or above —
  * it writes to terminal equipment and is not strictly necessary (TDDDG §25 /
  * ePrivacy Art 5(3)). Read by both the collector hook and the SPA beacon
  * endpoint, which is why it lives here rather than as a literal in either.
@@ -31,14 +30,6 @@ export const CONFIRM_TOKEN_TTL_MS = 10 * 60 * 1000;
  * its identity lives in the client-safe `#lib/analytics/consent-cookie.ts` leaf.
  */
 export { CONSENT_COOKIE, CONSENT_MAX_AGE } from '#lib/analytics/consent-cookie.ts';
-
-/**
- * Bot lane — buffered in Upstash Redis, flushed into `analytics.bot_hits`.
- *
- * A crawler request must not touch Postgres: hits arrive around the clock and every
- * INSERT woke the Neon endpoint for its 5-minute minimum, which is how ~30 wakes a
- * night cost more compute than the humans did. See `bot-hit-buffer.ts`.
- */
 
 /** Matches the CHECK on `bot_hits.path`. Truncating here keeps the flush from failing. */
 export const MAX_BOT_PATH_CHARS = 128;

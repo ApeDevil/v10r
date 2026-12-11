@@ -1,5 +1,5 @@
 /**
- * The job-run claim (S-7) on real Postgres rows (PGlite): two starts of the same job never run
+ * The job-run claim on real Postgres rows (PGlite): two starts of the same job never run
  * side by side, the claim is released after the run, and a lapsed claim is taken over.
  */
 import type { PGlite } from '@electric-sql/pglite';

@@ -42,7 +42,7 @@ export type TurnItemState = 'available' | 'considered' | 'included' | 'executed'
 
 /**
  * A chunk's rung in its document's hierarchy, as `retrieval.chunk.level` records it: the
- * levels a chunker produces (`sentence` is a retained, unwritten database label, D-45).
+ * levels a chunker produces (`sentence` is a retained, unwritten database label).
  */
 export type ChunkLevel = Exclude<(typeof CHUNK_LEVELS)[number], 'sentence'>;
 

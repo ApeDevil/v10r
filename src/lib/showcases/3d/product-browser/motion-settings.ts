@@ -52,7 +52,7 @@ const STANDARD: MotionSettings = {
 };
 
 /**
- * - `a`: static, the deployed behaviour before motion;
+ * - `a`: static;
  * - `b`: ambient only, continuous;
  * - `c`: functional only, continuous;
  * - `d`: both, continuous;

@@ -20,8 +20,6 @@ function makeGrid(data: Record<string, CellValue>): CellGetter {
 	});
 }
 
-// Unit: colLabel / cellLabel
-
 describe('colLabel', () => {
 	test('converts 0 to A', () => expect(colLabel(0)).toBe('A'));
 	test('converts 25 to Z', () => expect(colLabel(25)).toBe('Z'));
@@ -33,8 +31,6 @@ describe('cellLabel', () => {
 	test('converts (25, 49) to Z50', () => expect(cellLabel(25, 49)).toBe('Z50'));
 });
 
-// Unit: parseCellRef
-
 describe('parseCellRef', () => {
 	test('parses B5', () => expect(parseCellRef('B5')).toEqual({ col: 1, row: 4 }));
 	test('parses A1', () => expect(parseCellRef('A1')).toEqual({ col: 0, row: 0 }));
@@ -44,8 +40,6 @@ describe('parseCellRef', () => {
 	test('returns null for empty', () => expect(parseCellRef('')).toBeNull());
 	test('returns null for row 0', () => expect(parseCellRef('A0')).toBeNull());
 });
-
-// Unit: expandRange
 
 describe('expandRange', () => {
 	test('single cell range A1:A1', () => {
@@ -80,8 +74,6 @@ describe('expandRange', () => {
 		expect(expandRange('ZZ', 'A1')).toEqual([]);
 	});
 });
-
-// Unit: evaluateFormula
 
 describe('evaluateFormula', () => {
 	const grid = makeGrid({
@@ -222,8 +214,6 @@ describe('evaluateFormula', () => {
 	});
 });
 
-// Unit: parseLiteral / isFormulaError
-
 describe('parseLiteral', () => {
 	test('numeric text becomes a number', () => expect(parseLiteral('42')).toBe(42));
 	test('negative and decimal text becomes a number', () => expect(parseLiteral('-1.5')).toBe(-1.5));
@@ -247,8 +237,6 @@ describe('isFormulaError', () => {
 		expect(isFormulaError(null)).toBe(false);
 	});
 });
-
-// Unit: createGridResolver
 
 describe('createGridResolver', () => {
 	test('resolves a chain regardless of the order cells are read', () => {

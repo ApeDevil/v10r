@@ -352,7 +352,7 @@ describe('the write fence: no observation settles a write it did not see', () =>
 });
 
 /**
- * R-1 (8D): a write whose answer was lost may still commit. Its lease, and so the settle
+ * A write whose answer was lost may still commit. Its lease, and so the settle
  * deadline, outlives the writer's own record of the failure.
  */
 describe('an uncertain write keeps its settle deadline', () => {

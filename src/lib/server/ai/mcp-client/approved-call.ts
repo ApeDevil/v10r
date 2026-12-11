@@ -5,7 +5,7 @@
  * This module holds only what is MCP's own. Who may execute, the consent window (on the database
  * clock), the "at most once" claim, the receipt and its persistence are the external-operations
  * domain's (`#lib/server/external-operations`); `operation-adapter.ts` plugs this primitive into
- * it. There is no second approval record, receipt store or expiry here (A-3, A-7).
+ * it. There is no second approval record, receipt store or expiry here.
  *
  * `callApprovedPeerTool` compares every term with the live state immediately before the call and
  * refuses with the first that breaks:

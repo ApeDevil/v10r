@@ -13,14 +13,14 @@
  *   2. Resolve the session id the collector would use for this phone — the
  *      consented cookie session when analytics consent exists (minting the
  *      cookie if absent), the cookieless daily id otherwise. Minting the
- *      cookie regardless of tier was a §25 bypass: this route wrote terminal
- *      storage the consent gate in the hook deliberately withholds.
+ *      cookie regardless of tier would be a §25 bypass: this route would write
+ *      terminal storage the consent gate in the hook deliberately withholds.
  *   3. Claim the code → tag session with admin id, set debug-owner cookie.
  *   4. Redirect to / on success; render failure copy otherwise.
  *
  * Cookieless caveat: the daily id rotates at UTC midnight, so a pairing that
  * spans it stops tagging the phone's NEW session for the remainder of the 2h
- * cap. Accepted — the alternative is exactly the consent bypass this removes.
+ * cap. Accepted — the alternative is exactly that consent bypass.
  */
 import { fail, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -57,9 +57,6 @@ export const actions: Actions = {
 			return fail(400, { failure: 'invalid' as const });
 		}
 
-		// Resolve the session id analyticsCollector will use for this phone's
-		// subsequent navigations, WITHOUT widening what consent allows: cookie
-		// session only at the analytics tier, the derived cookieless id otherwise.
 		let sessionId: string;
 		if (hasConsent(locals.consentTier, 'analytics')) {
 			const existing = cookies.get(SESSION_COOKIE);

@@ -141,7 +141,6 @@ function isRoleLoading(role: 'heading' | 'body' | 'code'): boolean {
 		gap: var(--spacing-3);
 	}
 
-	/* Code variant should stay monospace regardless of selected font */
 	.preview :global(code) {
 		font-family: 'Fira Code', 'Courier New', monospace !important;
 	}

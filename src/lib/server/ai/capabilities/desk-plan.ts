@@ -26,7 +26,6 @@ export function hasMutatingScope(scopes: readonly DeskToolScope[]): boolean {
 	return scopes.some((s) => !NON_MUTATING_SCOPES.has(s));
 }
 
-/** Input for the plan-gating predicate. */
 export interface PlanPredicateInput {
 	/** The turn can mutate desk state — a write/create/delete scope is granted. */
 	mutatingScopeGranted: boolean;
@@ -43,9 +42,7 @@ export function hasDestructiveIntent(text: string): boolean {
 
 /**
  * Decide whether a turn should be *instructed* to plan first (inject the `<planning>` guide
- * so the model batches its work into one `desk_propose_plan`). WIDENED from the old
- * three-condition AND (≥2 tools + ≥2 targets), which let every single-target destructive
- * op — overwrite one doc, clear one sheet, delete one file — skip planning entirely.
+ * so the model batches its work into one `desk_propose_plan`).
  */
 export function shouldRequirePlan(input: PlanPredicateInput): boolean {
 	return input.mutatingScopeGranted && input.destructiveIntent;

@@ -43,7 +43,6 @@ const detail = $derived(node.detail);
 const stateVariant = (state: TurnGraphNode['state']) =>
 	state === 'cited' ? 'success' : state === 'executed' ? 'default' : 'secondary';
 
-/** The short sentence under the name — the facts this kind of record is read by. */
 const facts = $derived.by((): string[] => {
 	const out: string[] = [];
 	if (!detail) return out;
@@ -181,7 +180,6 @@ const name = $derived.by((): string => {
 });
 
 const isCode = $derived(node.kind === 'source' || node.kind === 'block' || node.kind === 'tool');
-/** A one-line member row: a block under the prompt's header, the folded omitted candidates. */
 const oneLine = $derived(variant === 'row' && (node.kind === 'block' || node.kind === 'omitted'));
 // A one-line row keeps its name whole: a block's size and an omitted group's count are the header's and the detail's.
 const rowFacts = $derived(node.kind === 'omitted' || node.kind === 'block' ? [] : facts);
@@ -305,7 +303,6 @@ const rowFacts = $derived(node.kind === 'omitted' || node.kind === 'block' ? [] 
 		--turn-accent: var(--chart-5);
 	}
 
-	/* A member row: tighter, and a chunk keeps its two lines while a block is one. */
 	.card[data-variant='row'] {
 		padding: 4px var(--spacing-2);
 		gap: 1px;

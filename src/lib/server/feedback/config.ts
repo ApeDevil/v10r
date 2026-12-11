@@ -1,8 +1,3 @@
-/**
- * Feedback policy: submission limits and the storage bounds that keep the feature inside the
- * allowances it shares with everything else (Neon, Upstash, Vercel).
- */
-
 /** Public feedback submission rate limit (per IP) */
 export const RATE_LIMIT_PREFIX = 'rl:feedback:submit';
 

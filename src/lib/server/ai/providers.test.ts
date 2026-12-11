@@ -183,8 +183,7 @@ describe('getCooldownResumeAt', () => {
 	});
 
 	it('auto-clears expired cooldowns', async () => {
-		await markCooldown('test-expired', 1); // 1ms — will expire immediately
-		// Wait a tick for expiry
+		await markCooldown('test-expired', 1);
 		const result = await getCooldownResumeAt('test-expired');
 		// Might or might not have expired in 0ms — just verify it doesn't throw
 		expect(result === null || typeof result === 'string').toBe(true);

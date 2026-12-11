@@ -33,7 +33,6 @@ type StreamController = ReadableStreamDefaultController<Uint8Array>;
 const streams = new Map<string, Set<StreamController>>();
 const encoder = new TextEncoder();
 
-/** Per-user pub/sub channel. */
 function channelFor(userId: string): string {
 	return `notif:stream:${userId}`;
 }
@@ -69,7 +68,6 @@ export function registerStream(userId: string, controller: StreamController): bo
 	return true;
 }
 
-/** Remove a stream when the connection closes */
 export function unregisterStream(userId: string, controller: StreamController) {
 	const userStreams = streams.get(userId);
 	if (!userStreams) return;

@@ -108,8 +108,6 @@ $effect(() => {
 	return () => observer.disconnect();
 });
 
-// ── Scroll → progress: read once per frame while the narrative is near and moving ───────────────
-
 const besideQuery = new MediaQuery('(min-width: 60rem)', true);
 
 $effect(() => {
@@ -143,8 +141,6 @@ $effect(() => {
 		if (pending) cancelAnimationFrame(pending);
 	};
 });
-
-// ── WebGL: probed, then loaded; the SVG is drawn whenever the canvas is not ─────────────────────
 
 let rendering = $state<'auto' | 'svg' | '3d'>('auto');
 let Canvas = $state<typeof GlyphCanvas>();

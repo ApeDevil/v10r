@@ -22,7 +22,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const returnTo = sanitizeReturnTo(url.searchParams.get('returnTo'));
 
-	// Already logged in → redirect to returnTo or dashboard
 	if (locals.user) {
 		redirect(303, isAuthorizationResumePath(returnTo) ? returnTo : localizeHref(returnTo));
 	}

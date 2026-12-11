@@ -16,7 +16,7 @@
  * other is refused. A ticket past its lifetime is authentic but stale: the call is dropped
  * from the history, never trusted and never refused.
  *
- * Its authority is subordinate (A-10): where the conversation is persisted, the recorded
+ * Its authority is subordinate: where the conversation is persisted, the recorded
  * result (`adoptRecordedToolResults`) replaces the ticketed text, so the ticket only admits a
  * message and the record decides its content. The ticket is the whole check only for a run
  * with no persisted record.

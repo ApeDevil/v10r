@@ -67,7 +67,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 </script>
 
 <div class="context-section">
-	<!-- Token budget bar -->
 	<div class="token-bar-row">
 		<div
 			class="token-bar"
@@ -101,7 +100,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 			<p>No panels are providing context. Open a spreadsheet or document to get started.</p>
 		</div>
 	{:else}
-		<!-- Context entries with toggles -->
 		<div class="context-list">
 			{#each chips as chip (chip.context.panelId)}
 				{@const isIncluded = chip.status === 'implicit' || chip.status === 'pinned'}
@@ -130,7 +128,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 						</div>
 					</div>
 
-					<!-- Expandable content preview -->
 					<details class="entry-details">
 						<summary class="details-trigger">
 							<span class="i-lucide-chevron-right chevron-icon"></span>
@@ -157,7 +154,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 		padding: 4px 0;
 	}
 
-	/* Token budget bar */
 	.token-bar-row {
 		display: flex;
 		align-items: center;
@@ -207,7 +203,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 		color: var(--color-error-fg);
 	}
 
-	/* Empty state */
 	.empty-state {
 		display: flex;
 		flex-direction: column;
@@ -224,7 +219,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 		opacity: 0.4;
 	}
 
-	/* Context list */
 	.context-list {
 		display: flex;
 		flex-direction: column;
@@ -304,7 +298,6 @@ function truncateContent(content: string): { text: string; totalLines: number; t
 		white-space: nowrap;
 	}
 
-	/* Expandable details */
 	.entry-details {
 		border-top: 1px solid var(--color-border);
 	}

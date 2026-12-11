@@ -1,5 +1,5 @@
 /**
- * The advisory overlap report (POE Slice 7) against a synthetic registry: each rule fires on the
+ * The advisory overlap report against a synthetic registry: each rule fires on the
  * fixture built for it and on nothing else, the report is deterministic, and it is never a gate
  * (the committed registry's candidates are counted, not required to be zero).
  */

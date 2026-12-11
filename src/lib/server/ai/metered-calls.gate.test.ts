@@ -50,7 +50,7 @@ const METERED_CALL_SITES: Record<string, Budgeting> = {
  * Sites whose callers are anonymous showcase visitors: every admission they make, the query
  * embedding inside `retrieve` included, is optional work (`ReserveOptions.optional`), refused when
  * the shared budget cannot be read so it never spends the outage allowance kept for required
- * work (#38). The count is lexical: each admission call needs its own `optional: true`.
+ * work. The count is lexical: each admission call needs its own `optional: true`.
  */
 const OPTIONAL_ONLY_SITES = [
 	'src/lib/server/showcases/cycle/ai-handlers.ts',

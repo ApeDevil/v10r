@@ -10,7 +10,7 @@ import type { RequestHandler } from './$types';
 
 const limiter = createLimiter('rl:retrieval:graph:node', READ_RATE_LIMIT_MAX, READ_RATE_LIMIT_WINDOW);
 
-// Owner-scoped (Wave 2.1): a non-owned elementId yields an empty neighborhood → 404.
+// Owner-scoped: a non-owned elementId yields an empty neighborhood → 404.
 export const GET: RequestHandler = async ({ params, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

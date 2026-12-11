@@ -22,7 +22,6 @@ const { db } = await import('#lib/server/db/index.ts');
 
 const USER_A = makeUser({ id: 'user-outbox' });
 
-/** Read one row back by id. */
 async function row(id: string) {
 	const [r] = await db.select().from(notificationDeliveries).where(eq(notificationDeliveries.id, id));
 	return r;
@@ -91,8 +90,6 @@ describe('notification outbox', () => {
 		});
 
 		it('does NOT claim a row whose backoff has not elapsed', async () => {
-			// The headline fix: before this change a failed row was re-picked on the
-			// very next tick, burning the whole attempt budget in seconds.
 			const [delivery] = await createDeliveries(notificationId, ['email']);
 			await patch(delivery.id, { nextAttemptAt: sql`now() + interval '60 seconds'` });
 

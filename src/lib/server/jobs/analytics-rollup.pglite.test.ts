@@ -3,8 +3,8 @@
  *
  * Real PGlite so the recursive CTE + INSERT … ON CONFLICT … RETURNING runs the
  * actual SQL. The count assertion doubles as a pin on `rowCountOf(RETURNING)`:
- * the previous raw `.rowCount` read existed only on the pg QueryResult shape
- * and silently reported 0 under pglite, making this job untestable.
+ * a raw `.rowCount` read exists only on the pg QueryResult shape and reports 0
+ * under pglite.
  */
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';

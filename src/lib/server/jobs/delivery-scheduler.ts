@@ -47,7 +47,6 @@ if (
 
 	console.log(`[delivery-scheduler] Starting on ${platform.id} platform, interval: ${interval / 1000}s`);
 
-	// Initial delay before first run
 	setTimeout(processDeliveries, 3_000);
 
 	const timer = setInterval(processDeliveries, interval);

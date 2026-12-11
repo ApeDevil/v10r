@@ -45,8 +45,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	const parsed = v.safeParse(customPaletteSchema, body);
 	if (!parsed.success) return apiValidationError(parsed.issues);
 
-	// Creation was admin-only until this endpoint existed, so it carried no cap.
-	// Open to every account, it needs one.
+	// Open to every account, creation needs a cap.
 	if ((await countCustomPalettes(user.id)) >= MAX_CUSTOM_PALETTES_PER_USER) {
 		return apiError(
 			409,

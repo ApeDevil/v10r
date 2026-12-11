@@ -17,8 +17,6 @@ import type { SurfacedDeskChunk } from '../profile/profile';
 import { cancelledBefore } from './cancelled';
 import { toolInputSchema } from './desk-mutation-inputs';
 
-// Tool metadata (name → risk/scope) lives in the declarative `TOOL_MANIFEST` in `tools/index.ts`.
-
 export interface DeskSink {
 	record(chunks: SurfacedDeskChunk[], toolCallId?: string): void;
 }

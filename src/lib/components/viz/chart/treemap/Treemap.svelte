@@ -39,7 +39,6 @@ const currentRoot = $derived(zoomStack.length > 0 ? zoomStack[zoomStack.length -
 
 let cells = $state<HierarchyRectangularNode<TreemapNode>[]>([]);
 
-// Assign top-level category colors
 function getTopColor(node: HierarchyRectangularNode<TreemapNode>): string {
 	let current = node;
 	while (current.depth > 1 && current.parent) {
@@ -103,7 +102,6 @@ onMount(async () => {
 	}
 });
 
-// Recompute on data, zoom, or size change
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	// Track reactive deps
@@ -146,7 +144,6 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 <figure class={cn(chartContainerVariants({ aspect }), className)}>
 	<figcaption class="sr-only">{ariaLabel}</figcaption>
 
-	<!-- Breadcrumb navigation -->
 	{#if zoomStack.length > 0}
 		<Breadcrumb
 			class="treemap-breadcrumb"
@@ -237,7 +234,6 @@ function canShowValue(node: HierarchyRectangularNode<TreemapNode>): boolean {
 			{/each}
 		</svg>
 
-		<!-- Tooltip -->
 		{#if hoveredId}
 			{@const hovered = cells.find((c) => c.data.id === hoveredId)}
 			{#if hovered}

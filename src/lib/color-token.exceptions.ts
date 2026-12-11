@@ -29,7 +29,7 @@ export type ColorExceptionKind =
 	| 'measurement'
 	| 'domain-value'
 	| 'manifest'
-	/** Parked until the Desk refactor (D-14); only for files under `src/lib/components/desk/`. */
+	/** Only for files under `src/lib/components/desk/`. */
 	| 'desk';
 
 export interface ColorLiteralException {

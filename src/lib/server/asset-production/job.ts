@@ -5,9 +5,8 @@
  *      └──────────────────▶ cancelled
  *
  * Terminal states have no exit: a finished job is a record, and a re-run is a new job (which
- * the store's derivation key makes cheap). Kept pure — the in-process runner moves through it
- * in one call; a queued, persisted job would store the same record and claim it with the
- * lease of the `durable-step-execution` pattern.
+ * the store's derivation key makes cheap). Kept pure: the in-process runner moves through it
+ * in one call.
  */
 
 import type { AssetAgent } from '#lib/asset-production/index.ts';

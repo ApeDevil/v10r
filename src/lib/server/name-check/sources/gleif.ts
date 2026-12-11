@@ -52,7 +52,7 @@ function countryOf(entity: NonNullable<LeiRecord['attributes']>['entity']): stri
 	return code ? code.slice(0, 2).toUpperCase() : null;
 }
 
-/** Pure mapping, fixture-tested. Full records first so dedupe keeps the richer row. */
+/** Full records first so dedupe keeps the richer row. */
 export function toGleifDrafts(
 	records: LeiRecordsResponse | null,
 	completions: FuzzyCompletionsResponse | null,

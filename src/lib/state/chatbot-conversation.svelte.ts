@@ -39,7 +39,6 @@ import { browser } from '$app/env';
 
 export type ChatPhase = 'closed' | 'open' | 'minimized';
 
-/** The message array type the live Chat instance owns, derived from Chat. */
 type ChatMessages = Chat['messages'];
 
 /** Per-tab resume pointer; userId-stamped to defend a reused tab against a user switch. */
@@ -430,9 +429,7 @@ class ChatbotSession {
 		if (!browser) return;
 		try {
 			sessionStorage.removeItem(STORAGE_KEY);
-		} catch {
-			// ignore
-		}
+		} catch {}
 	}
 
 	#readPointer(): { conversationId: string; userId: string } | null {

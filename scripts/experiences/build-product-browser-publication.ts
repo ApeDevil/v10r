@@ -86,7 +86,6 @@ for (const classId of PUBLISHED_CLASS_IDS) {
 }
 write(PUBLICATION_INDEX_PATH, publicationIndexMarkdown());
 
-// The experience package (`product-browser-package.ts`).
 const colors = pictureColors(color, 'light');
 const plate = plateSvg(colors, false);
 await picture(PACKAGE_PATHS.plate, plate, Number(plate.match(/width="(\d+)"/)?.[1]));
@@ -97,7 +96,6 @@ const description = `${JSON.stringify(packageDescription(sizes, models), null, '
 write(PACKAGE_PATHS.description, description);
 write(PACKAGE_PATHS.document, packageDocument(colors, { standalone: false }));
 write(PACKAGE_PATHS.script, TURN_SCRIPT);
-// The whole browser as one interactive 3D view over the package (`package-browser.ts`, C3D-02).
 write(PACKAGE_BROWSER_PATHS.document, packageBrowserDocument('served', sha(description), colors));
 const browserScript = packageBrowserScript(sha(description), colors);
 write(PACKAGE_BROWSER_PATHS.script, browserScript);
@@ -105,7 +103,6 @@ write(
 	PACKAGE_BROWSER_PATHS.guide,
 	packageBrowserGuide(sha(description), createHash('sha256').update(models.glb).digest('hex'), colors, browserScript),
 );
-// One glyph alone in every form (`glyph-model-files.ts`, C3D-01).
 const modelGlyph = HEAT_PUMP_CLASSES.find((entry) => entry.id === GLYPH_MODEL_CLASS)?.glyph ?? '';
 const one = glyphModelFiles(
 	GLYPH_MODEL_CLASS,

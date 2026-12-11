@@ -96,7 +96,6 @@ export async function generatePublicBlogImageUrl(key: string, nowMs = Date.now()
 	};
 }
 
-/** Generate a presigned download URL for a blog asset. */
 export async function generateBlogDownloadUrl(key: string, expiresIn = 3600): Promise<PresignedUrlResult> {
 	assertBlogKey(key);
 	const client = requireS3();

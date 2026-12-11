@@ -106,8 +106,6 @@ async function verifyAltchaInternal(payload: string | null): Promise<Decision> {
 }
 
 /**
- * Verify an ALTCHA solution payload (string).
- *
  * Honors BOT_DETECTION_MODE:
  * - 'live'    — denials short-circuit the request.
  * - 'dry_run' — denials are logged but converted to allowed (calibration mode).

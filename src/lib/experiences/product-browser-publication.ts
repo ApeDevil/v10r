@@ -72,7 +72,6 @@ export function stagePictureAlt(classId: string): string {
 		: `Heat pump class ${placedName(snapshot.current.id)}, drawn as a v10r functional glyph`;
 }
 
-/** Alt text of a glyph picture. */
 export const glyphPictureAlt = (classId: string): string =>
 	`v10r functional glyph of the heat pump class ${placedName(classId)}`;
 

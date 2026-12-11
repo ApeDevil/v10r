@@ -117,8 +117,6 @@ const { POST } = await import('./+server');
 const { createProposal } = await import('#lib/server/db/ai/proposals.ts');
 const { needsCsrf } = await import('#lib/server/security/csrf.ts');
 
-// ── The mock model's answers ─────────────────────────────────────────────────
-
 const usage = {
 	inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
 	outputTokens: { total: 5, text: 5, reasoning: undefined },
@@ -173,8 +171,6 @@ const refuse = () => async () => {
 		isRetryable: false,
 	});
 };
-
-// ── A real HTTP server around the real route handler ─────────────────────────
 
 let server: Server;
 let baseUrl = '';
@@ -241,8 +237,6 @@ beforeEach(() => {
 	anonymous = false;
 	vi.mocked(createProposal).mockClear();
 });
-
-// ── The official client ──────────────────────────────────────────────────────
 
 function agent(initialMessages: Message[] = []) {
 	const client = new HttpAgent({
@@ -421,7 +415,7 @@ describe('POST /api/ai/ag-ui/deskbot — complete sequences through the official
 		expect(JSON.stringify(serverEvents)).not.toContain(SECRET);
 		expect(types(await verified(serverEvents))).toEqual(types(serverEvents));
 		expect(types(events)).toEqual(types(serverEvents));
-		// Release blocker row 26: the failure was logged (so an operator sees it) without the provider's text.
+		// The failure was logged (so an operator sees it) without the provider's text.
 		for (const spy of spies) spy.mockRestore();
 		expect(logged.length).toBeGreaterThan(0);
 		expect(JSON.stringify(logged)).not.toContain(SECRET);

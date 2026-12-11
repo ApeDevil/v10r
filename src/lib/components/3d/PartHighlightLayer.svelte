@@ -16,7 +16,6 @@ import { resolveCssColor } from './css-color';
 interface Props {
 	/** The loaded GLTF scene root (shared, cached by useGltf) */
 	scene: Object3D;
-	/** Logical part registry for this model */
 	parts: PartDef[];
 	/** Currently selected part id (strong highlight) */
 	selectedPartId: string | null;
@@ -42,11 +41,9 @@ const OUTLINE_FALLBACK = '#ffd24a';
 const OUTLINE_OFFSET = 0.007;
 const DIM_OPACITY = 0.18;
 
-// Original material state, captured after cloning so we can restore.
 type SavedMaterialState = { color: Color; intensity: number; opacity: number; transparent: boolean };
 const saved = new Map<MeshStandardMaterial, SavedMaterialState>();
 
-// Inverted-hull outline: shared material + per-geometry hull cache + live outline meshes.
 // toneMapped: false → the on-screen color matches the CSS token exactly.
 const outlineMaterial = new MeshBasicMaterial({ color: OUTLINE_FALLBACK, side: BackSide, toneMapped: false });
 const hullCache = new Map<BufferGeometry, BufferGeometry>();
@@ -97,7 +94,6 @@ function paint(partId: string | null, look: { color: Color; intensity: number })
 	}
 }
 
-/** Fade every mesh OUTSIDE the selected part so the selection pops. */
 function dimOthers(selectedMeshes: Set<Mesh>) {
 	scene.traverse((child) => {
 		const mesh = child as Mesh;
@@ -170,7 +166,6 @@ function restoreAll() {
 	}
 }
 
-// Init: clone materials (prevent shared-ref mutation), capture originals
 $effect(() => {
 	if (!scene || initialized) return;
 

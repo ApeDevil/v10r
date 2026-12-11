@@ -143,10 +143,6 @@ const colorGroups = [
 	},
 ];
 
-/**
- * Color combinations — how tokens are actually paired in components.
- * Each combo shows bg + fg + optional border/accent, with where it's used.
- */
 const colorCombos = [
 	{
 		label: 'Solid fills',
@@ -324,7 +320,6 @@ const colorCombos = [
 
 <section class="section">
 	<div class="demos">
-		<!-- Typography -->
 		<div id="tok-typography" class="scroll-target">
 		<DemoCard title="Typography Scale" description="Fluid font sizes using clamp() — resize your window to see text scale">
 			<div class="type-scale">
@@ -343,7 +338,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Spacing -->
 		<div id="tok-spacing" class="scroll-target">
 		<DemoCard title="Spacing Scale" description="Fluid spacing for margins, padding, gaps">
 			<div class="token-grid">
@@ -360,7 +354,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Colors -->
 		<div id="tok-colors" class="scroll-target">
 		<DemoCard title="Colors" description="Semantic color tokens (toggle theme to see dark mode)">
 			<div class="color-section">
@@ -383,7 +376,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Color Combos -->
 		<div id="tok-color-combos" class="scroll-target">
 		<DemoCard title="Color Combos" description="How color tokens pair in real components — bg + fg + border">
 			<div class="combos-section">
@@ -412,7 +404,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Z-Index -->
 		<div id="tok-z-index" class="scroll-target">
 		<DemoCard title="Z-Index Layers" description="Stacking context hierarchy — colored by surface elevation">
 			<div class="z-index-stack">
@@ -433,7 +424,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Surfaces -->
 		<div id="tok-surfaces" class="scroll-target">
 		<DemoCard title="Surface Elevation" description="4 elevation levels — higher = whiter in light, darker in dark">
 			<div class="surface-grid">
@@ -456,7 +446,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Border Radius -->
 		<div id="tok-radius" class="scroll-target">
 		<DemoCard title="Border Radius" description="Corner rounding values">
 			<div class="token-grid">
@@ -467,7 +456,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Shadows -->
 		<div id="tok-shadows" class="scroll-target">
 		<DemoCard title="Box Shadows" description="Elevation and depth">
 			<div class="token-grid">
@@ -478,7 +466,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Icon Sizes -->
 		<div id="tok-icons" class="scroll-target">
 		<DemoCard title="Icon Sizes" description="Standard sizes for UnoCSS preset-icons (text-icon-*)">
 			<div class="token-grid">
@@ -495,7 +482,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Breakpoints -->
 		<div id="tok-breakpoints" class="scroll-target">
 		<DemoCard title="Breakpoints" description="Media query breakpoints (min-width)">
 			<div class="breakpoint-list">
@@ -512,7 +498,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Container Queries -->
 		<div id="tok-containers" class="scroll-target">
 		<DemoCard title="Container Queries" description="Container query breakpoints">
 			<div class="breakpoint-list">
@@ -529,7 +514,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Duration -->
 		<div id="tok-duration" class="scroll-target">
 		<DemoCard title="Animation Duration" description="Transition and animation timing">
 			<div class="duration-list">
@@ -551,7 +535,6 @@ const colorCombos = [
 		</DemoCard>
 		</div>
 
-		<!-- Layout -->
 		<div id="tok-layout" class="scroll-target">
 		<DemoCard title="Layout" description="Content width constraints and sidebar dimensions">
 			<h4 class="color-group-label">Content widths</h4>

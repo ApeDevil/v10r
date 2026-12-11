@@ -1,6 +1,4 @@
 /**
- * Showcase route navigation helpers.
- *
  * The card tree itself lives in `#lib/showcases/registry` (so non-route
  * consumers like the search adapters can read it without a `#lib → routes`
  * back-edge). This module re-exports it and adds the route-only helpers that

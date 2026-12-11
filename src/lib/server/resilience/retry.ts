@@ -95,8 +95,6 @@ export async function retryWithin<T>(
 			lastError = error;
 			if (!retryable(error) || attempt === attempts - 1) break;
 
-			// Full jitter: anywhere in [0, capped), so clients that failed at the same
-			// instant do not come back at the same instant.
 			const capped = Math.min(policy.maxDelayMs, policy.baseDelayMs * 2 ** attempt);
 			const delayMs = Math.random() * capped;
 			// Sleeping past the deadline is a slower way to arrive at the same failure.

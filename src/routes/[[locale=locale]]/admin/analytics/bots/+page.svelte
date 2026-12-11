@@ -34,8 +34,6 @@ function formatDate(d: Date | null): string {
 }
 
 /**
- * A family's headline verdict.
- *
  * `unpublished` is deliberately neutral, not a warning: that operator publishes
  * no prefix list, so the claim is unknowable rather than doubtful. Rendering it
  * as a caution would flag every honest crawler whose operator simply has no feed.
@@ -47,9 +45,6 @@ function verdict(row: (typeof data.families)[number]): {
 	if (row.spoofed > 0) return { variant: 'error', label: m.admin_bots_verdict_spoofed({ count: row.spoofed }) };
 	if (row.verified > 0) return { variant: 'success', label: m.admin_bots_verdict_verified() };
 	if (row.unchecked > 0) return { variant: 'warning', label: m.admin_bots_verdict_unchecked() };
-	// `secondary`, not a caution colour: no published ranges means unknowable, and
-	// styling that as a warning would flag every honest crawler whose operator has
-	// no feed to check against.
 	return { variant: 'secondary', label: m.admin_bots_verdict_unpublished() };
 }
 </script>
@@ -74,7 +69,6 @@ function verdict(row: (typeof data.families)[number]): {
 		</div>
 	</Cluster>
 
-	<!-- KPI strip -->
 	<Card>
 		<Cluster gap="6" wrap>
 			<div class="stat">
@@ -116,7 +110,6 @@ function verdict(row: (typeof data.families)[number]): {
 		{/snippet}
 	</Card>
 
-	<!-- CARD 1 — who is crawling, and are they who they claim -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.admin_bots_families_title()}</h2>
@@ -157,7 +150,6 @@ function verdict(row: (typeof data.families)[number]): {
 		{/if}
 	</Card>
 
-	<!-- CARD 2 — the AX return on investment -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.admin_bots_agent_surfaces_title()}</h2>
@@ -202,7 +194,6 @@ function verdict(row: (typeof data.families)[number]): {
 		{/await}
 	</Card>
 
-	<!-- CARD 3 — probes and dead links. Only meaningful once something has failed. -->
 	{#await data.misses then misses}
 		{#if misses.length > 0}
 			<Card>

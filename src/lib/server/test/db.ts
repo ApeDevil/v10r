@@ -19,10 +19,8 @@ export interface TestDbOptions {
  * A test database with the full schema already in it.
  *
  * The schema is built once per run by `pglite-schema.setup.ts` (the `db` project's
- * globalSetup) and restored here from a datadir dump. Restoring costs ~294 ms against
- * ~1,435 ms to build it from scratch, because the dump skips PGlite's `initdb` — which
- * measured 59% of the old per-file cost. `extensions` must still be supplied on restore:
- * the dump carries the extension's data, not its registration.
+ * globalSetup) and restored here from a datadir dump. `extensions` must still be supplied
+ * on restore: the dump carries the extension's data, not its registration.
  *
  * A single-file `bunx vitest run <file>` still runs the project's globalSetup, so the
  * snapshot is always injected; a missing one means the file is not in the `db` project

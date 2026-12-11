@@ -38,8 +38,6 @@ import {
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 
 /**
- * External Service Lab — the route adapter.
- *
  * `load` reports only what the server knows without calling anything: which targets are
  * configured. A page view never reaches the service — otherwise every crawler visit would
  * be an outbound call and would wake a sleeping free host. Calls happen in the actions,

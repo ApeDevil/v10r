@@ -10,8 +10,7 @@ export const GET: RequestHandler = async ({ params, locals }) => {
 	const { user } = guard;
 
 	// Ownership, not just authorship rights: the blog-author grant says you may
-	// write posts, not that you may read out anyone else's. Every sibling post
-	// route checks this; export did not, so it exported any post by id.
+	// write posts, not that you may read out anyone else's.
 	const owned = guardPostOwnership(await getPostById(params.id), user);
 	if ('error' in owned) return owned.error;
 	const { post } = owned;

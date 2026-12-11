@@ -1,5 +1,5 @@
 /**
- * The proposal lifecycle's one domain door (S-1). Every decision about a proposal — who may act on
+ * The proposal lifecycle's one domain door. Every decision about a proposal — who may act on
  * it, what time has settled (expiry, an interrupted run), which transition is legal, and what a
  * refused request is told — is made here, for desk plans and external operations alike. The
  * routes are adapters: they read the session, call one function and translate the answer.
@@ -19,8 +19,8 @@
  * expiry is the proposal's alone and read on the database clock; `approved → executing` admits
  * one executor (idempotency: the proposal id is the key, a repeated approval answers from the
  * receipts); a run fenced off by its lease cannot commit another step; receipts are immutable
- * (append-only, M7); only the owner approves, denies or reverts. The database refuses incoherent
- * rows on its own (`agent_proposal_*` CHECKs, M9).
+ * (append-only); only the owner approves, denies or reverts. The database refuses incoherent
+ * rows on its own (`agent_proposal_*` CHECKs).
  */
 import { getExternalOperation, refusePendingExternalOperation } from '#lib/server/db/ai/external-operations.ts';
 import {
@@ -49,7 +49,7 @@ const refused = (refusal: ProposalRefusal): ProposalAnswer => ({ kind: 'refused'
 
 type ProposalRow = NonNullable<Awaited<ReturnType<typeof getProposal>>>;
 
-/** The caller's own proposal, or null. Ownership is the row's (P-7): no second read of the conversation. */
+/** The caller's own proposal, or null. Ownership is the row's: no second read of the conversation. */
 async function ownProposal(proposalId: string, userId: string): Promise<ProposalRow | null> {
 	const proposal = await getProposal(proposalId);
 	return proposal && proposal.userId === userId ? proposal : null;

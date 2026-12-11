@@ -47,7 +47,6 @@ describe('sanitizeInternalPath', () => {
 		expect(sanitizeInternalPath('')).toBeNull();
 	});
 
-	// Whatever a traversal normalises to, it must still be same-origin.
 	it('normalises traversal without escaping the origin', () => {
 		const out = sanitizeInternalPath('/foo/../bar');
 		expect(out).toBe('/bar');
@@ -58,7 +57,6 @@ describe('sanitizeInternalPath', () => {
 		const hostile = ['//evil.com', '///evil.com', '/\\evil.com', 'https://evil.com', '//evil.com/x'];
 		for (const raw of hostile) {
 			const out = sanitizeInternalPath(raw);
-			// Either rejected, or a plain single-slash-rooted path.
 			expect(out === null || (out.startsWith('/') && !out.startsWith('//'))).toBe(true);
 		}
 	});

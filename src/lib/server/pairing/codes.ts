@@ -1,5 +1,4 @@
 /**
- * Pairing-code domain functions. Pure with respect to framework — only DB I/O.
  * Code format: 6 digits in alphabet [2-9] (no 0/1 to avoid O/I confusion).
  */
 import crypto from 'node:crypto';

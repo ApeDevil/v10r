@@ -3,8 +3,6 @@
  * Scans markdown bodies for relative-path image references, uploads them to R2,
  * inserts blog.asset rows + post_asset links, and rewrites the markdown to the
  * `/api/blog/media/blog/<uuid>.<ext>` proxy URL the production runtime serves from.
- *
- * Both the S3Client and the Database are injected — the module is framework-free.
  */
 
 import { readFile, stat } from 'node:fs/promises';
@@ -38,7 +36,6 @@ export interface UploadAssetsArgs {
 	authorId: string;
 	/** Filesystem path to the post directory (where assets/ lives). */
 	postDir: string;
-	/** The markdown body to scan + rewrite. */
 	markdown: string;
 }
 
@@ -111,7 +108,6 @@ export async function uploadReferencedAssets(args: UploadAssetsArgs): Promise<Up
 	return { rewritten, uploaded };
 }
 
-/** Quick predicate: does this body contain at least one relative-path image? */
 export function hasRelativeAssets(markdown: string): boolean {
 	REL_IMG_RE.lastIndex = 0;
 	return REL_IMG_RE.test(markdown);

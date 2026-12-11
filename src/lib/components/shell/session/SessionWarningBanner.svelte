@@ -18,7 +18,6 @@ let { timeRemaining, onExtend, onSignOut, onDismiss }: Props = $props();
 
 let extending = $state(false);
 
-// Format time as MM:SS
 const formattedTime = $derived.by(() => {
 	const minutes = Math.floor(timeRemaining / 60);
 	const seconds = timeRemaining % 60;
@@ -29,7 +28,7 @@ async function handleExtend() {
 	extending = true;
 	try {
 		await onExtend();
-		onDismiss(); // Close banner after successful extension
+		onDismiss();
 	} catch (error) {
 		console.error('Failed to extend session:', error);
 	} finally {
@@ -139,7 +138,7 @@ async function handleExtend() {
 		white-space: nowrap;
 	}
 
-	/* Contrast (Stage 8E): text on the warning fill is on-warning (AA in both themes). A tint of
+	/* Contrast: text on the warning fill is on-warning (AA in both themes). A tint of
 	   on-warning under text would drop the light theme below AA, so the primary action inverts
 	   the pair and the secondary one is outlined, marking hover with an underline, not a tint. */
 	.banner-actions :global(.btn-extend) {
@@ -198,7 +197,6 @@ async function handleExtend() {
 		}
 	}
 
-	/* Mobile responsive */
 	@media (max-width: 640px) {
 		.banner-content {
 			flex-direction: column;

@@ -54,8 +54,6 @@ const scatterData = {
 	],
 };
 
-// Activity Heatmap (GitHub-style contribution graph)
-
 const activityData: HeatMapData = {
 	xLabels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12'],
 	yLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -83,8 +81,6 @@ const corrData: HeatMapData = {
 		[0.78, 0.82, 0.55, 0.35, 0.6, 1.0],
 	],
 };
-
-// Server Load (2-hour blocks × days)
 
 const serverData: HeatMapData = {
 	xLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -122,7 +118,6 @@ const serverData: HeatMapData = {
 	<NavSection {sections} />
 
 	<main class="content">
-		<!-- Scatter Plot -->
 		<section id="scatter-plot" class="section">
 			<h2 class="section-title">{m.showcase_viz_plots_section_scatter()}</h2>
 			<p class="section-description">Chart.js scatter plots for correlation analysis. Each dataset renders as a distinct point cloud.</p>
@@ -176,7 +171,6 @@ const serverData: HeatMapData = {
 			</div>
 		</section>
 
-		<!-- Activity Heatmap -->
 		<section id="activity-heatmap" class="section">
 			<h2 class="section-title">{m.showcase_viz_plots_section_activity()}</h2>
 			<p class="section-description">GitHub-style contribution graph showing activity intensity across days and weeks. Green color scale for growth/activity data.</p>
@@ -230,7 +224,6 @@ const serverData: HeatMapData = {
 			</div>
 		</section>
 
-		<!-- Correlation Matrix -->
 		<section id="correlation-matrix" class="section">
 			<h2 class="section-title">{m.showcase_viz_plots_section_correlation()}</h2>
 			<p class="section-description">Symmetric correlation matrix with numeric values displayed inside cells. Uses the default chart color scale.</p>
@@ -275,7 +268,6 @@ const serverData: HeatMapData = {
 			</div>
 		</section>
 
-		<!-- Server Load -->
 		<section id="server-load" class="section">
 			<h2 class="section-title">{m.showcase_viz_plots_section_server()}</h2>
 			<p class="section-description">Response time heatmap showing server load patterns across time of day and day of week. Red color scale for alert-level data.</p>

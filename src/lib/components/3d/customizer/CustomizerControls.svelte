@@ -134,7 +134,6 @@ const hasContent = $derived(
 		width: auto;
 	}
 
-	/* The frosted tab hanging off the controls' leading edge. */
 	.controls :global(.controls-toggle) {
 		position: absolute;
 		top: var(--spacing-3);

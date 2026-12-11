@@ -1,7 +1,3 @@
-/**
- * The admin inbox's read side: the paginated list, one item, its journey, the counts per
- * state and the possibly-related items beside it.
- */
 import { and, count, desc, eq, ne, or, sql } from 'drizzle-orm';
 import type { FeedbackCategory } from '#lib/feedback/category.ts';
 import type { FeedbackStatus } from '#lib/feedback/status.ts';

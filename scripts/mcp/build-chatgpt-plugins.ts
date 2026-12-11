@@ -1,6 +1,6 @@
 /**
  * Write, check or zip the ChatGPT plugin packages of the experience-tool distributions
- * (`#lib/server/mcp/experiences/plugin-packages.ts` is the one source; #62):
+ * (`#lib/server/mcp/experiences/plugin-packages.ts` is the one source):
  *
  *   bun run mcp:plugin:build              # write mcp/chatgpt-plugin/<distribution>/ (commit the result)
  *   bun run mcp:plugin:check              # fail if a committed package differs from the source

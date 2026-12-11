@@ -1,6 +1,4 @@
 /**
- * SNIPPET-RULES REGISTRY GATE (docs-mapping.gate.test.ts pattern).
- *
  * The rules are data in mcp/snippet-rules.json, so nothing in the type system proves
  * they are well-formed, that their doc links are real, or that the {{COLOR_TOKENS}}
  * expansion actually happened. Each of those failure modes is silent at runtime —

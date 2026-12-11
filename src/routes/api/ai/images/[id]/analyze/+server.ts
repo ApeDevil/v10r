@@ -16,7 +16,6 @@ import type { ExtractFailureReason } from '#lib/server/imagemeta/index.ts';
 import { extractImageMetadata, getUserImage, recordProposal } from '#lib/server/imagemeta/index.ts';
 import type { RequestHandler } from './$types';
 
-/** Map a vision-extraction failure reason to an HTTP status. */
 const REASON_STATUS: Record<ExtractFailureReason, number> = {
 	no_provider: 503,
 	budget: 429,

@@ -61,7 +61,6 @@ export function showcaseRecords(locale: Locale): SearchRecord[] {
 		if (card.sublinks) walk(card.sublinks, card.icon, [card.title()]);
 	}
 
-	// In-page sections (deep-linkable showcase "elements").
 	for (const section of showcaseSections) {
 		const owner = cardTitleFor(section.pageHref);
 		out.push({

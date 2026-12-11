@@ -110,7 +110,6 @@ let contextTimer: ReturnType<typeof setTimeout>;
 // Plain variable (not $state) — only used as a guard flag within this component
 let contextRegistered = false;
 
-/** Derive the sheet name from the dock panel label (falls back to 'Sheet'). */
 const sheetName = $derived(dock.panels[panelId]?.label || 'Sheet');
 
 /** What the bot may know about this sheet right now: content plus the file it is. */
@@ -148,7 +147,6 @@ $effect(() => {
 	};
 });
 
-// Debounced context updates on selection/cell change
 $effect(() => {
 	// Read reactive deps to establish tracking
 	const _active = sheet.activeCell;

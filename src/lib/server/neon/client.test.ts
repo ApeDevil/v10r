@@ -43,12 +43,10 @@ describe('neon client — secret redaction on API error', () => {
 
 		expect(caught).toBeInstanceOf(Error);
 		const msg = caught?.message ?? '';
-		expect(msg).toContain('403'); // status surfaced
-		// body never leaks
+		expect(msg).toContain('403');
 		expect(msg).not.toContain('REQ-SECRET-99');
 		expect(msg).not.toContain('tok_LEAK_ME');
 		expect(msg).not.toContain('forbidden');
-		// key never leaks
 		expect(msg).not.toContain(SECRET_KEY);
 	});
 

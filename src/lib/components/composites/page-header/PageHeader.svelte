@@ -31,7 +31,6 @@ let {
 	children,
 }: Props = $props();
 
-// Ensure last breadcrumb is current (no link)
 const processedBreadcrumbs = $derived(
 	breadcrumbs.map((b, i) => ({
 		...b,

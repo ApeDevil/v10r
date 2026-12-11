@@ -9,8 +9,7 @@ import { publicPatternRegistry } from './tools';
  * Executable parity between the two runtimes. Both are thin readers over the one query layer
  * (`pattern-library/query.ts`), so they SHOULD answer identically — this test makes them prove
  * it, by running the same calls through the stdio handler and the hosted registry and comparing
- * the bytes an agent would see. It replaced a source-text comparison that could only catch the
- * drift somebody had already thought of.
+ * the bytes an agent would see.
  *
  * Only what is transport-specific may differ: the hosted `get_file_excerpt` reads an allowlisted
  * snapshot, so files are compared on that allowlist (the snapshot is byte-identical to the tree,
@@ -33,7 +32,7 @@ describe('hosted ↔ stdio pattern-tool parity', () => {
 		expect(JSON.stringify(TOOLS)).toBe(JSON.stringify(publicPatternRegistry.tools));
 	});
 
-	// Non-empty controls (POE Slice 6): each loop below passes vacuously on an empty input, so the
+	// Non-empty controls: each loop below passes vacuously on an empty input, so the
 	// inputs are asserted first — an emptied bench file or registry fails here, not silently.
 	it('has inputs to compare', () => {
 		expect(devQueries.queries.length).toBeGreaterThan(0);

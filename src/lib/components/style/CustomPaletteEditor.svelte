@@ -16,7 +16,6 @@ function handleChange(token: string, value: string) {
 </script>
 
 <div class="editor">
-	<!-- Base Section (open by default) -->
 	<details open>
 		<summary class="section-header">
 			<span class="section-title">Base</span>
@@ -73,7 +72,6 @@ function handleChange(token: string, value: string) {
 		</div>
 	</details>
 
-	<!-- Primary Section -->
 	<details>
 		<summary class="section-header">
 			<span class="section-title">Primary</span>
@@ -122,7 +120,6 @@ function handleChange(token: string, value: string) {
 		</div>
 	</details>
 
-	<!-- Secondary Section -->
 	<details>
 		<summary class="section-header">
 			<span class="section-title">Secondary</span>
@@ -145,7 +142,6 @@ function handleChange(token: string, value: string) {
 		</div>
 	</details>
 
-	<!-- Accent Section -->
 	<details>
 		<summary class="section-header">
 			<span class="section-title">Accent</span>
@@ -189,7 +185,6 @@ function handleChange(token: string, value: string) {
 		</div>
 	</details>
 
-	<!-- Input Section -->
 	<details>
 		<summary class="section-header">
 			<span class="section-title">Input</span>
@@ -209,7 +204,6 @@ function handleChange(token: string, value: string) {
 		</div>
 	</details>
 
-	<!-- Surfaces Section -->
 	<details>
 		<summary class="section-header">
 			<span class="section-title">Surfaces</span>

@@ -38,7 +38,7 @@ describe('documentGraphRemains', () => {
 	});
 });
 
-/** R-1 (8D): no write statement leaves after its authorization window, and none outlives it. */
+/** No write statement leaves after its authorization window, and none outlives it. */
 describe('the graph write window', () => {
 	const chunkRow = { pgId: 'c1', documentId: 'doc_1', level: 'paragraph', ownerId: 'usr_1' };
 	const entity = { name: 'Atlas', type: 'codename', description: 'd' };

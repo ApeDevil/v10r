@@ -16,7 +16,7 @@ let highlighterPromise: Promise<Highlighter> | null = null;
  * So WASM costs ~15 ms once per process and saves ~27 ms on every highlight —
  * it pays for itself on the first code fence. The bundle argument is moot too:
  * `@shikijs/engine-oniguruma` (636 KB, wasm inlined) is traced into the function
- * package either way, so we were shipping the WASM and then not using it.
+ * package either way.
  *
  * This is on a hot path: `/docs/**` is the largest traffic block, and crawlers
  * drive ~520 full docs renders/day against ~16 by humans.

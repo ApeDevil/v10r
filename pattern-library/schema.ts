@@ -20,7 +20,7 @@ export type RefKind = 'file' | 'dir' | 'route' | 'approute' | 'anchor';
 export type PatternTier = 'deep' | 'light';
 
 /**
- * Maturity is DERIVED, never authored (POE Slice 5, D-08): `planned` · `implemented` ·
+ * Maturity is DERIVED, never authored: `planned` · `implemented` ·
  * `demonstrated` · `proven`, computed from the record's keyed invariants, its declared evidence and
  * the generated verification ledger (`pattern-library/evidence/derive-maturity.ts`). Consumers read
  * it from the generated verification projection (`verificationOf`), with its health beside it.
@@ -134,7 +134,7 @@ export interface RegAlternative {
 }
 
 /**
- * Typed relationships between records (Slice 3; meanings, traversal and planning consequences in
+ * Typed relationships between records (meanings, traversal and planning consequences in
  * `pattern-graph.ts` `RELATIONSHIP_SEMANTICS`). Every relationship carries its rationale (`why`).
  *
  * - `builds_on`: a foundation that must be available for this record to operate; the target's own

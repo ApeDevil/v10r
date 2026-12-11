@@ -1,8 +1,7 @@
 /**
  * The AI write path against a real database: what `desk_update_cells` and
  * `desk_create_spreadsheet` store is what `desk_read_file` — and so the model's next
- * turn — reads back. Before the write door re-derived, a stored total kept its old value
- * after the AI rewrote one of its inputs, and the read reported it as fact.
+ * turn — reads back.
  */
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

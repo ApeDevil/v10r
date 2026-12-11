@@ -170,7 +170,7 @@ for (const pattern of registry.patterns) {
 	// on every surface; staleness is a health state, never a gate failure here.
 }
 
-// Capability ownership (Slice 4.1, D-07 narrow lint): a record may not declare, as a capability, exactly
+// Capability ownership (D-07): a record may not declare, as a capability, exactly
 // another record's name (its title or bare id). Overlapping and inherited capabilities stay allowed; a
 // name match is the case that made selection adopt the wrong owner (`mcp server` on the modeling record).
 {

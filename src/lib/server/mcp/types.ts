@@ -1,13 +1,3 @@
-/**
- * Shared MCP types for the hosted (HTTP) transport. The public and admin endpoints share
- * this transport contract but each supplies its OWN ToolRegistry — the registries and their
- * dispatch allowlists are separate, so a tool that is not in a registry cannot be dispatched
- * through it regardless of what a caller submits.
- *
- * The tool-definition shape and the next-actions convention are declared once in
- * `pattern-library/query.ts` — the stdio server speaks them too — and re-exported here so the
- * admin registry reads them from its own transport contract.
- */
 import { type NextAction, withNextActions } from '#patterns/query.ts';
 
 /**
@@ -110,7 +100,6 @@ export interface McpCallObservation {
 	/** recording only the negotiated value erases the migration signal at the moment of capture. */
 	requestedProtocolVersion: string | null;
 	servedProtocolVersion: string | null;
-	/** Number of tools returned by `tools/list`, else null. */
 	toolCount: number | null;
 	/** Raw arguments. Redaction is the observer's job — never the transport's. */
 	args: unknown;

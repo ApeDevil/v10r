@@ -8,8 +8,6 @@ const PAGE_SIZE = 12;
 export const load: PageServerLoad = async ({ params, url }) => {
 	const page = readPage(url);
 
-	// The domain lookup (for the 404 + display name) and the post list both key off
-	// params.domain independently — fetch them in parallel.
 	const [domainRow, { items, total }] = await Promise.all([
 		getDomainBySlug(params.domain),
 		listPosts({

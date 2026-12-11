@@ -29,7 +29,6 @@ describe('resolvePartId', () => {
 	});
 });
 
-// Minimal Object3D-like tree: just enough for traverse + isMesh/name checks.
 function fakeScene(meshNames: string[]): Object3D {
 	const nodes = meshNames.map((name) => ({ isMesh: true, name }));
 	return {
@@ -85,7 +84,7 @@ describe('SOFA_PARTS photos', () => {
 
 describe('validateParts', () => {
 	it('warns once per part with zero matches', () => {
-		const scene = fakeScene(['GlamVelvetSofa_legs']); // body + feet will miss
+		const scene = fakeScene(['GlamVelvetSofa_legs']);
 		const warnings: string[] = [];
 		const original = console.warn;
 		console.warn = (msg: string) => warnings.push(msg);

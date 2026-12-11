@@ -1,10 +1,8 @@
 /**
  * Need-resolution fixtures: what adopting a pattern must preserve when several records declare
- * the same infrastructure need. Each case states the target semantics (ApeDevil's Slice 1 review,
- * 2026-11-28); `infrastructure-needs.test.ts` runs them against the graph's resolver
- * (`pattern-graph.ts`) in every prerequisite order. Six cases were known gaps of the Slice 1
- * strictest-level-wins merge; the Slice 3 resolver meets all of them with the expectations
- * unchanged (the only edit is the relationship field: `depends_on` became `builds_on`).
+ * the same infrastructure need. Each case states the target semantics;
+ * `infrastructure-needs.test.ts` runs them against the graph's resolver (`pattern-graph.ts`) in
+ * every prerequisite order.
  *
  * The model is deliberately small: per need, the strictest level, every distinct condition,
  * every pin, every originating record, and an explicit conflict when pins disagree. No general

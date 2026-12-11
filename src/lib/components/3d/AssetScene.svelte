@@ -7,11 +7,9 @@ import { THRELTE_MAKE_DEFAULT } from '#lib/utils/threlte-workarounds.ts';
 import { resolveCssColor } from './css-color.ts';
 
 interface Props {
-	/** The loaded GLB scene, or nothing yet. */
 	asset?: Group;
 	/** Called once the frame showing a new asset has been drawn. */
 	onpainted?: () => void;
-	/** Draw every mesh as its triangle edges. */
 	wireframe?: boolean;
 	/** A floor grid under the asset, in theme colours. */
 	grid?: boolean;
@@ -40,7 +38,6 @@ $effect(() => {
 	};
 });
 
-// Frame each new asset (or on `frameKey`) from a three-quarter view above it, then report the paint.
 $effect(() => {
 	void frameKey;
 	if (!controls || !asset) return;

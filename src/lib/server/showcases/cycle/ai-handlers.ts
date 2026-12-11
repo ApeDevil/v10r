@@ -50,7 +50,6 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	const { trace, traceStart } = createTrace('ai');
 	trace.inputPayload = { query };
 
-	// Server: auth + parse
 	const serverSpan = startSpan(trace, 'server', traceStart);
 	await delay(2);
 	endSpan(serverSpan, traceStart, { action: 'auth + parse', userId });
@@ -112,11 +111,9 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 		}
 	};
 
-	// Retrieval pipeline (embed + retrieve + rank + context)
 	let retrievalOk = false;
 	let retrievalResult: Awaited<ReturnType<typeof retrieve>> | null = null;
 	if (input.simulateError === 'embed' || input.simulateError === 'retrieve') {
-		// Inject a failure at the requested stage
 		await simulatePipelineUntil(trace, traceStart, input.simulateError);
 		const stage: CycleStageId = input.simulateError;
 		return finalizeFailure(trace, traceStart, userId, query, stage, `${stage} failed (simulated)`);
@@ -156,7 +153,6 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 		}
 	}
 
-	// Generate (LLM stream)
 	const genSpan = startSpan(trace, 'generate', traceStart);
 	if (input.simulateError === 'generate') {
 		await delay(120);
@@ -228,7 +224,6 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 
 	finalizeTrace(trace);
 
-	// Persist
 	try {
 		const limitError = await checkRowLimit(cycleRun);
 		if (!limitError) {
@@ -255,7 +250,6 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 }
 
 async function simulatePipelineGaps(trace: CycleTrace, traceStart: number, existing: Map<CycleStageId, CycleSpan>) {
-	// Create spans for any retrieval stages that didn't get emitted.
 	const ids: CycleStageId[] = ['embed', 'retrieve', 'rank', 'context'];
 	for (const id of ids) {
 		if (!existing.has(id)) {

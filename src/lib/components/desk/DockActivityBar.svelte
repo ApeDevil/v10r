@@ -141,7 +141,6 @@ function tooltip(item: ActivityBarItem): string {
 		height: 40px;
 	}
 
-	/* Border on the edge facing dock-content */
 	.dock-activity-bar[data-position='left'] {
 		border-right: 1px solid var(--color-border);
 	}
@@ -233,7 +232,6 @@ function tooltip(item: ActivityBarItem): string {
 		font-size: 20px;
 	}
 
-	/* Context menu highlight fix */
 	:global([data-context-menu-content] [role='menuitemcheckbox'][data-highlighted]) {
 		background-color: color-mix(in srgb, var(--color-muted) 10%, transparent);
 	}

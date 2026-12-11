@@ -1,10 +1,9 @@
 /**
- * compaction — the escape hatch of the tool loop's result budget (AI SDK #9631 workaround).
+ * compaction — the escape hatch of the tool loop's result budget.
  *
  * A tool result above the budget is replaced, at execute time, by a `{ ref, summary,
  * truncated, originalBytes, hint }` projection (`loop/compact.ts`); `resolve_ref` is the
- * model's one route back to the full value. Compaction runs at execute time rather than in
- * `prepareStep` because the SDK silently drops message mutations returned from there.
+ * model's one route back to the full value.
  * Listed last in every profile: it mounts only when something else did.
  */
 import type { ToolSet } from 'ai';

@@ -153,7 +153,6 @@ export function atlasView(
 	const { id: perspective, chosen } = perspectiveOf(params, options);
 	const stage: StagePerspective = isStagePerspective(perspective) ? perspective : returnStage(params, options);
 
-	// The Explorer's own view model answers the search, the filters and the selection.
 	const everything = new URLSearchParams(params);
 	everything.set('all', '1');
 	const explorer = explorerView(everything, registry);

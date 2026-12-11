@@ -63,7 +63,6 @@ export function deriveClientKey(
 			.digest('hex');
 		return `${KEY_PREFIX}${digest.slice(0, KEY_HEX_LENGTH)}`;
 	} catch {
-		// Fail open on the column. A telemetry key is never worth failing a request over.
 		return null;
 	}
 }

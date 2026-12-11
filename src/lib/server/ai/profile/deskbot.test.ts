@@ -338,7 +338,6 @@ describe('the prompt', () => {
 		expect(prompt).toContain('[REDACTED]');
 		expect(prompt).not.toContain('sk-proj-abc123');
 		expect(prompt).not.toContain('ghp_abcdef');
-		// One shared list now (S-5): the old private regex had no word boundary and cut "de[REDACTED]".
 		expect(prompt).toContain('desk-awareness notes');
 		expect(prompt).not.toContain('x'.repeat(8_001));
 	});

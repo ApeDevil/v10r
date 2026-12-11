@@ -1,7 +1,7 @@
 /**
  * Pure dispatch function for DeskEffect → dock/bus mutations.
  *
- * Extracted from ChatPanel.svelte for testability. Each effect type
+ * Each effect type
  * maps to a dock state mutation or bus publication.
  *
  * Contract: an effect that surfaces a panel must leave that panel the user's
@@ -67,7 +67,6 @@ export function dispatchDeskEffect(effect: DeskEffect, actions: EffectActions): 
 			return true;
 		}
 		default:
-			// Unknown effect — report as not applied so the caller can log it.
 			return false;
 	}
 }

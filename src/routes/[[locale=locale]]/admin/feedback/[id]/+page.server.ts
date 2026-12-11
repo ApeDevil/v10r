@@ -36,7 +36,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	const item = await getFeedback(params.id);
 	if (!item) error(404, 'Not Found');
 
-	// Opening an item no longer changes its status: a status records a decision, not a view.
+	// Opening an item never changes its status: a status records a decision, not a view.
 	const [journey, related, development, activeDevelopmentId] = await Promise.all([
 		getFeedbackJourney(item.sessionId),
 		findRelatedFeedback(item),

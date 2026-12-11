@@ -1,5 +1,5 @@
 /**
- * The authoring lifecycle as executable examples (POE Slice 7; the procedure is
+ * The authoring lifecycle as executable examples (the procedure is
  * `pattern-library/README.md` "Authoring"). Each operation runs on an ISOLATED clone of the
  * committed registry, never on a production record: done right it is accepted and the graph shows
  * its consequence; done wrong it is refused with a diagnostic that names the record and the rule.

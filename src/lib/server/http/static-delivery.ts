@@ -2,9 +2,8 @@
  * Static delivery: a public page is a file on the CDN unless the request carries something only
  * the server can answer.
  *
- * Every public page was a server render, so every request for one cost an invocation, and in
- * December 2026 a crawl of such pages cost about $80 in four days (docs/stack/ops/cost-safety.md).
- * Now the build writes each public page as a file (`prerender = 'auto'` on the public layout),
+ * A server-rendered page costs an invocation per request: in December 2026 a crawl of such pages
+ * cost about $80 in four days (docs/stack/ops/cost-safety.md). So the build writes each public page as a file (`prerender = 'auto'` on the public layout),
  * and the deployment serves that file without running anything. What differs per visitor (style,
  * theme, sidebar width, the pageview) is applied in the browser.
  *
@@ -12,7 +11,7 @@
  *
  *  - `DYNAMIC_PUBLIC_ROUTES`: the page cannot be a file at all, with the reason.
  *  - `REQUEST_STATE`: the page is a file for the address alone, and a request that carries the
- *    listed state goes to the function instead, as before.
+ *    listed state goes to the function instead.
  *  - `VISITOR_COOKIE_PATTERN`: a signed-in visitor's shell is personal, so their requests for
  *    any public page go to the function.
  *
@@ -171,7 +170,7 @@ export const VISITOR_COOKIE_PATTERN = `${SESSION_COOKIE_PATTERN}|v10r_debug_owne
 /**
  * Folders of published files that any origin may read (`Access-Control-Allow-Origin: *`): the
  * portable experience package, which a sandboxed chat preview (an opaque origin) fetches and
- * loads as a script with Subresource Integrity (issue #59). Public files without credentials;
+ * loads as a script with Subresource Integrity. Public files without credentials;
  * the header is written into the routing table, so the platform's default does not decide it.
  */
 export const CROSS_ORIGIN_FILES: readonly string[] = ['/showcases/3d/product-browser/'];

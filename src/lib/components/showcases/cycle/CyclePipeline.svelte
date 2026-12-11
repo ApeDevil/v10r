@@ -86,7 +86,6 @@ function stageDescription(id: string): string {
 	role="img"
 	aria-label="Request lifecycle pipeline"
 >
-	<!-- Client/Server boundary band -->
 	{#if clientCount > 0 && clientCount < stages.length}
 		<g class="boundary">
 			<rect
@@ -114,7 +113,6 @@ function stageDescription(id: string): string {
 		</g>
 	{/if}
 
-	<!-- Edges between pills -->
 	{#each stages as stage, i (stage.id)}
 		{#if i > 0}
 			{@const x1 = pillX(i - 1) + PILL_W}
@@ -153,7 +151,6 @@ function stageDescription(id: string): string {
 		{/if}
 	{/each}
 
-	<!-- Stage pills -->
 	{#each stages as stage, i (stage.id)}
 		{@const x = pillX(i)}
 		{@const y = cy - PILL_H / 2}

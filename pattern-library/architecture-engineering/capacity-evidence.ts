@@ -58,7 +58,7 @@ export interface ProviderAllowance {
 }
 
 /**
- * The allowances in force for current Velociraptor, as #84 (SAA-01) read them on 2026-12-10.
+ * The allowances in force for current Velociraptor, as read on 2026-12-10.
  * Plan facts, not targets: crossing one is a cost or a failure mode, never proof of success.
  */
 export const PROVIDER_ALLOWANCES = [

@@ -15,9 +15,7 @@ const limiter = createLimiter('rl:blog:asset-image', 60, '1 m');
  * Used in blog markdown so image URLs never expire.
  *
  * Resolves through `getPublicAssetById`, which requires the asset to hang off a
- * published post. The previous `getAssetById` applied no access filter at all,
- * so any asset id — drafts and other authors' uploads included — could be
- * presigned by an anonymous caller.
+ * published post.
  *
  * Cache-Control: the 302 is cached by the browser and by Vercel's CDN, so repeat
  * views skip the function, the DB read and the presign entirely. The presigned URL

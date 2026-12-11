@@ -16,7 +16,6 @@ import { EXAMPLE_MODELS, type ExampleModelId, exampleModel } from '#lib/showcase
 
 let { data } = $props();
 
-/** The page's words, resolved in the build for this locale (`mcp-copy.ts`). */
 const copy = $derived(data.mcp3d);
 
 const CATEGORIES: { id: string; example: ExampleModelId; title: () => string; body: () => string }[] = [
@@ -28,7 +27,6 @@ const CATEGORIES: { id: string; example: ExampleModelId; title: () => string; bo
 	{ id: 'X', example: 'lamp', title: () => copy.catXTitle, body: () => copy.catXBody },
 ];
 
-/** Category E: the patch an agent sends `modify_model`, applied by the same function the server uses. */
 const PATCH: ModelPatch = { parameters: { height: 60, wall: 2 }, operations: { holes: { count: 6 } } };
 
 let selected = $state<ExampleModelId>('enclosure');

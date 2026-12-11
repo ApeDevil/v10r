@@ -1,7 +1,7 @@
 /**
  * The A2A delegation adapter under the external-operations contract, driven by an in-memory
  * fake of the domain's execute flow (propose → approve → claim once → verify → execute →
- * receipt). The real domain lives on its own branch; the fake holds only the rules the
+ * receipt). The fake holds only the rules the
  * adapter relies on: one execution per approval, verify before execute, owner only.
  *
  * Peers are real loopback servers reached through the pinned egress.

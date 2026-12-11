@@ -1,4 +1,3 @@
-/** Valibot schemas for preferences API endpoints. */
 import * as v from 'valibot';
 
 export const UpdatePreferencesSchema = v.pipe(

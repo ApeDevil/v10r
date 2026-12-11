@@ -21,7 +21,6 @@ const shortcutsByCategory = $derived(modals.isOpen('shortcuts') ? getShortcutsBy
 
 let modalRef: HTMLElement | undefined = $state();
 
-// Set up focus trap when modal opens
 $effect(() => {
 	if (modals.isOpen('shortcuts') && modalRef) {
 		const cleanup = trapFocus(modalRef);

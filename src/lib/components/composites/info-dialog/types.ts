@@ -15,7 +15,6 @@ export interface HighlightedCode {
 	filename?: string;
 }
 
-/** Structured documentation data model */
 export interface ComponentDoc {
 	name: string;
 	description?: string;

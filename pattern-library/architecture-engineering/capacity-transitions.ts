@@ -55,7 +55,6 @@ export interface CapacityTransition {
 	id: string;
 	from: ReferenceArchitectureId;
 	to: ReferenceArchitectureId;
-	/** Strategies the move applies. */
 	strategies: ScalingStrategyId[];
 	/** Any one of these, sustained, justifies considering the move. */
 	criteria: TransitionCriterion[];

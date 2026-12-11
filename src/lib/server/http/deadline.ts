@@ -99,7 +99,7 @@ function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 		},
 
 		// Whole milliseconds: Node's `AbortSignal.timeout()` throws RangeError on the fraction
-		// `performance.now()` carries (Bun accepts it, which is how this reached production).
+		// `performance.now()` carries (Bun accepts it).
 		// Ceil, never floor — a signal must not fire before the deadline it stands for.
 		signal: () => AbortSignal.timeout(Math.ceil(remainingMs())),
 
@@ -122,14 +122,14 @@ function deadlineFrom(expiresAt: number, budgetMs: number): Deadline {
 					running,
 					new Promise<never>((_, reject) => {
 						// Whole milliseconds, rounded UP: the timer floors a fractional delay and
-						// `remainingMs()` does not, so a budget of 18.7 ms fired at 18 ms rejected
+						// `remainingMs()` does not, so a budget of 18.7 ms fired at 18 ms would reject
 						// with the deadline still reporting 0.7 ms left — an expired run whose
-						// deadline said it had not expired (flaky `retryWithin` budget test).
+						// deadline said it had not expired.
 						//
 						// And re-armed while time is left: Node's timers run on libuv's cached loop
 						// clock, which lags `performance.now()` when the loop is busy, so a timer can
 						// fire before the deadline has passed. Rejecting then would report an expired
-						// run under a deadline that has not expired (the same flaky test, under load).
+						// run under a deadline that has not expired.
 						const fire = () => {
 							const left = remainingMs();
 							if (left > 0) {

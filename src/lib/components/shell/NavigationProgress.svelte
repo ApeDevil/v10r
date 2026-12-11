@@ -9,20 +9,17 @@ import { navigating } from '$app/state';
 let progress = $state(0);
 let visible = $state(false);
 
-// Animate progress when navigating
 $effect(() => {
 	if (navigating.to) {
 		visible = true;
 		progress = 0;
 
-		// Quickly progress to 90%
 		const fastInterval = setInterval(() => {
 			if (progress < 90) {
 				progress += Math.random() * 10;
 			}
 		}, 100);
 
-		// Slow down approaching 90%
 		const slowInterval = setInterval(() => {
 			if (progress >= 90 && progress < 95) {
 				progress += 0.5;
@@ -34,7 +31,6 @@ $effect(() => {
 			clearInterval(slowInterval);
 		};
 	} else {
-		// Navigation complete - jump to 100% then fade out
 		if (visible) {
 			progress = 100;
 			setTimeout(() => {

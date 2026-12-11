@@ -91,8 +91,8 @@ describe('credits registry gate', () => {
 		}
 	});
 
-	// One assertion per RULE over the whole registry, not one `it()` per entry. The five
-	// checks below each collected ~20 cases; a failure now names every offender on one line.
+	// One assertion per RULE over the whole registry, not one `it()` per entry: a failure
+	// names every offender on one line.
 	const npmEntries = credits.filter((e) => e.source.kind === 'npm');
 
 	it('PRESENCE — every npm-sourced credit is still a real dependency', () => {
@@ -107,8 +107,8 @@ describe('credits registry gate', () => {
 	});
 
 	it('LICENSE — displayed SPDX matches installed package metadata', () => {
-		// A package whose metadata cannot be read is an offender, never a skip (POE Slice 6: a quiet
-		// substitution is how a gate stops checking without anyone noticing).
+		// A package whose metadata cannot be read is an offender, never a skip: a quiet
+		// substitution is how a gate stops checking without anyone noticing.
 		const checked = npmEntries.map((e) => ({ e, pkg: (e.source as { pkg: string }).pkg }));
 		expect(checked.length, 'the scan found no npm-sourced credit to check').toBeGreaterThan(0);
 		const offenders = checked

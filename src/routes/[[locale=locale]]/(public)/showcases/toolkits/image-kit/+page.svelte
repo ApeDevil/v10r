@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 
 import { Alert, Card, FormField, NavSection, TagInput } from '#lib/components/composites/index.ts';
@@ -264,7 +264,6 @@ async function finishKit() {
 <Stack gap="6">
 	<div aria-live="polite" class="sr-only">{liveStatus}</div>
 
-	<!-- 1. UPLOAD -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">1. Upload an image</h2>
@@ -325,7 +324,6 @@ async function finishKit() {
 		{/if}
 	</Card>
 
-	<!-- 2. RUN -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">2. Run the kit</h2>
@@ -380,7 +378,6 @@ async function finishKit() {
 		<NavSection {sections} ariaLabel="Image Kit tools" />
 	{/if}
 
-	<!-- 3a. METADATA -->
 	<section id="kit-metadata">
 		<Card>
 			{#snippet header()}
@@ -454,7 +451,6 @@ async function finishKit() {
 		</Card>
 	</section>
 
-	<!-- 3b. CROP -->
 	<section id="kit-crop">
 		<Card>
 			{#snippet header()}
@@ -476,7 +472,6 @@ async function finishKit() {
 		</Card>
 	</section>
 
-	<!-- 3c. EMBED -->
 	<section id="kit-embed">
 		<Card>
 			{#snippet header()}

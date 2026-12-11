@@ -112,7 +112,6 @@ const trim = $derived(colorOf(colors, ROOM_TOKENS.trim));
 			side={FrontSide}
 		/>
 	</T.Mesh>
-	<!-- Skirting along the back wall. -->
 	<T.Mesh
 		position={[middle, room.floor + SKIRTING.height / 2, room.back + SKIRTING.thickness / 2]}
 		castShadow
@@ -151,7 +150,6 @@ const trim = $derived(colorOf(colors, ROOM_TOKENS.trim));
 				<T.MeshBasicMaterial color={colorOf(colors, ROOM_TOKENS.window)} toneMapped={false} />
 			</T.Mesh>
 			{#each [-1, 1] as side (side)}
-				<!-- Jambs, then head and sill rails. -->
 				<T.Mesh position={[(side * (opening.width + FRAME.width)) / 2, 0, FRAME.depth / 2]} castShadow receiveShadow>
 					<T.BoxGeometry args={[FRAME.width, opening.height + 2 * FRAME.width, FRAME.depth]} />
 					<T.MeshPhysicalMaterial color={trim} roughness={0.4} clearcoat={0.4} />
@@ -161,7 +159,6 @@ const trim = $derived(colorOf(colors, ROOM_TOKENS.trim));
 					<T.MeshPhysicalMaterial color={trim} roughness={0.4} clearcoat={0.4} />
 				</T.Mesh>
 			{/each}
-			<!-- Mullion and transom: a four-light casement. -->
 			<T.Mesh position={[0, 0, FRAME.depth / 3]} castShadow>
 				<T.BoxGeometry args={[FRAME.width * 0.7, opening.height, FRAME.depth / 2]} />
 				<T.MeshPhysicalMaterial color={trim} roughness={0.4} clearcoat={0.4} />

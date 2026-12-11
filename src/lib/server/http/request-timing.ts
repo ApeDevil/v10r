@@ -22,7 +22,6 @@
  * who has earned it. This module has no idea who is asking, on purpose.
  */
 
-/** One measured segment of a request. */
 export interface RequestSpan {
 	name: string;
 	/** Milliseconds, as measured by `performance.now()`. */

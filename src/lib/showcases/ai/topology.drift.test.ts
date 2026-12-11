@@ -3,7 +3,6 @@
  * sources. Tests may import `#lib/server/*` freely (they are never bundled); the
  * modules under test must not. Mirrors the `tool-cards.drift.test.ts` technique for
  * text-scans: bracket a region, assert the anchors, match a narrow regex inside.
- * The prompt blocks are no longer mirrored — the tape renders a turn's recorded blocks.
  */
 
 import { readFileSync, statSync } from 'node:fs';
@@ -67,7 +66,6 @@ describe('tool cards ≡ TOOL_MANIFEST', () => {
 			.map((d) => d.name)
 			.sort();
 		expect(approvalCards).toEqual(executableWriteDestructive);
-		// And inLoop is exactly the complement.
 		for (const card of buildToolCards()) expect(card.inLoop).toBe(!card.requiresApproval);
 	});
 });

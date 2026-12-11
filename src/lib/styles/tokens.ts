@@ -1,7 +1,3 @@
-// src/lib/styles/tokens.ts
-
-// BREAKPOINTS
-
 /** Media query breakpoints (min-width) */
 export const breakpoints = {
 	sm: '640px', // Large phones landscape
@@ -20,8 +16,6 @@ export const containers = {
 	xl: '576px',
 } as const;
 
-// FLUID TYPOGRAPHY
-
 /**
  * Fluid font sizes using clamp().
  * All values include rem in preferred calculation for WCAG 1.4.4 zoom compliance.
@@ -39,8 +33,6 @@ export const fontSize = {
 	'fluid-5xl': 'clamp(3rem, 2rem + 4vw, 5rem)', // Display
 } as const;
 
-// ICON SIZES
-
 /**
  * Standard icon sizes.
  * Use text-icon-* classes for consistent sizing.
@@ -52,8 +44,6 @@ export const iconSize = {
 	'icon-lg': '1.5rem', // 24px - Navigation, standard buttons (most common)
 	'icon-xl': '2rem', // 32px - Section headers, decorative
 } as const;
-
-// FIXED & FLUID SPACING
 
 /**
  * Fixed spacing scale (8px base).
@@ -95,16 +85,12 @@ export const spacing = {
 	...fluidSpacing,
 } as const;
 
-// FONT FAMILY
-
 /** Font family tokens (CSS variable references, set by data-typography attribute) */
 export const fontFamily = {
 	heading: 'var(--font-heading, system-ui, sans-serif)',
 	body: 'var(--font-body, system-ui, sans-serif)',
 	mono: 'var(--font-mono, ui-monospace, monospace)',
 } as const;
-
-// COLORS
 
 /**
  * Semantic color tokens (CSS variable references).
@@ -189,8 +175,6 @@ export const colors = {
 	},
 } as const;
 
-// BORDER RADIUS
-
 /** Border radius tokens (CSS variable references, set by data-radius attribute) */
 export const borderRadius = {
 	sm: 'var(--radius-sm)',
@@ -199,8 +183,6 @@ export const borderRadius = {
 	xl: 'var(--radius-xl)',
 	full: 'var(--radius-full)',
 } as const;
-
-// BOX SHADOW
 
 /** Shadow tokens (CSS variable references — values live in app.css, theme-aware in dark mode).
  * Partial map: UnoCSS deep-merges into the preset theme, so preset keys like `2xl`/`inner` survive. */
@@ -213,8 +195,6 @@ export const boxShadow = {
 	'glow-primary': 'var(--shadow-glow-primary)',
 	'glow-warning': 'var(--shadow-glow-warning)',
 } as const;
-
-// Z-INDEX
 
 /** Z-index layers for stacking context.
  * References only — the numeric ladder lives in app.css (SSOT); calc() consumers
@@ -235,24 +215,18 @@ export const zIndex = {
 	progress: 'var(--z-progress)',
 } as const;
 
-// LAYOUT
-
-/** Sidebar dimensions */
 export const sidebar = {
 	railWidth: '56px',
 	expandedWidth: '240px',
 	mobileWidth: 'min(320px, 85vw)',
 } as const;
 
-/** Content constraints */
 export const layout = {
 	maxWidth: '80rem', // 1280px - main content max
 	contentWidth: '65ch', // Optimal reading width
 	wideWidth: '90rem', // 1440px - wide layouts
 	narrowWidth: '50rem', // 800px - docs/showcase pages
 } as const;
-
-// ANIMATION
 
 export const duration = {
 	instant: '0ms', // Immediate, no animation

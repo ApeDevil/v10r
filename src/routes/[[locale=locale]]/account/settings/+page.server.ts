@@ -47,7 +47,6 @@ export const actions: Actions = {
 
 		const { displayName, theme, sidebarWidth, ...prefsData } = form.data;
 
-		// Update display name directly if changed
 		if (displayName !== locals.user.name) {
 			await updateDisplayName(locals.user.id, displayName);
 		}
@@ -63,7 +62,6 @@ export const actions: Actions = {
 			secure: process.env.NODE_ENV === 'production',
 		});
 
-		// Write sidebar width cookie for SSR flash prevention
 		cookies.set(SIDEBAR_WIDTH.cookie, String(sidebarWidth), {
 			path: '/',
 			maxAge: 31536000,
@@ -115,7 +113,6 @@ export const actions: Actions = {
 			return fail(400, { error: 'Type DELETE to confirm account deletion' });
 		}
 
-		// Cascade erasure via the canonical privacy module (GDPR Art 17)
 		try {
 			await deleteUserData(locals.user.id);
 		} catch (err) {

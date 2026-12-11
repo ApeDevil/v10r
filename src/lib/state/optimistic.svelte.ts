@@ -22,11 +22,6 @@
  * `apply` is therefore re-run on every read and MUST be pure — no fetches, no
  * mutation of `base`, no dependence on when it runs.
  *
- * Note for anyone changing the pending list: `$state.raw` is not an optimisation here,
- * it is the correctness of the rollback. See the field's own comment — and note that the
- * unit suite cannot catch a regression on it, because vitest's node environment does not
- * reproduce the proxying. That one is a browser check.
- *
  * Duplicate protection is the `key`. Two mutations with the same key are the same
  * intent: the second joins the first instead of running again, so a double-clicked
  * button, a retried submit and a replayed action all execute once.

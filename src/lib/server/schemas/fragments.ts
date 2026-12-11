@@ -1,4 +1,3 @@
-/** Shared Valibot schema fragments reused across domain modules. */
 import * as v from 'valibot';
 
 /**

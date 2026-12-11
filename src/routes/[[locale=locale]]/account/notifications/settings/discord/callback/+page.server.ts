@@ -37,7 +37,6 @@ export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 		error(503, 'Discord not configured');
 	}
 
-	// Exchange code for tokens
 	const tokenRes = await fetch('https://discord.com/api/v10/oauth2/token', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

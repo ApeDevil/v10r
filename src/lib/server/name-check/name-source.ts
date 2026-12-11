@@ -3,10 +3,8 @@
  * register, RDAP, a web search — or, when the upstream offers no automated access, the
  * link a person follows instead.
  *
- * Not "adapter": in this repo `*.adapter.ts` is a domain-local transport seam. Not bare
- * "source": that word is spoken for by turn provenance. A source declares the territories
- * it covers and ALWAYS a manual URL, so every coverage row can send the user to the
- * authoritative record whether the automated search ran or not.
+ * A source declares the territories it covers and ALWAYS a manual URL, so every coverage
+ * row can send the user to the authoritative record whether the automated search ran or not.
  */
 import type {
 	CompanyNameMatch,

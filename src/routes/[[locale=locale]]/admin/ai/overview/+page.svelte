@@ -7,11 +7,9 @@ import { refreshAll } from '$app/navigation';
 
 let { data } = $props();
 
-// Compact per-provider headroom for the glance strip; full board on the Models tab.
 const resourceById = $derived(new Map(data.resources.map((r) => [r.id, r])));
 </script>
 <Stack gap="6">
-	<!-- AI activity KPIs -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -43,7 +41,6 @@ const resourceById = $derived(new Map(data.resources.map((r) => [r.id, r])));
 		</div>
 	</Card>
 
-	<!-- Provider health (summary — full routing detail on the Models tab) -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -83,7 +80,6 @@ const resourceById = $derived(new Map(data.resources.map((r) => [r.id, r])));
 		</div>
 	</Card>
 
-	<!-- Retrieval corpus (summary — full management on the Retrieval tab) -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -117,7 +113,6 @@ const resourceById = $derived(new Map(data.resources.map((r) => [r.id, r])));
 		</div>
 	</Card>
 
-	<!-- Image Metadata Reader (heartbeat — full cost/health on the Cost tab; no $ here) -->
 	<Card>
 		{#snippet header()}
 			<Cluster justify="between" align="center">
@@ -175,7 +170,6 @@ const resourceById = $derived(new Map(data.resources.map((r) => [r.id, r])));
 		font-family: ui-monospace, monospace;
 	}
 
-	/* Provider list */
 	.provider-list {
 		display: flex;
 		flex-direction: column;

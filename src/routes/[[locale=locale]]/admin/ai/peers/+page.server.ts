@@ -80,7 +80,6 @@ function rejectionMessage(problems: readonly (PeerConfigRejection | `invalid_${s
 	return m.admin_ai_peers_error_invalid({ problems: problems.join(', ') });
 }
 
-/** A refused command target, in the same invalid-config message the save action uses. */
 function refusedTargets<K extends string>(read: { missing: K[]; malformed: K[] }) {
 	return fail(400, {
 		message: rejectionMessage([...read.missing, ...read.malformed].map((f) => `invalid_${f}` as const)),

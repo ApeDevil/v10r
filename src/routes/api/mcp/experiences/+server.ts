@@ -1,8 +1,8 @@
 /**
  * The experiences MCP — `/api/mcp/experiences` (MCP Streamable HTTP): the legacy anonymous
- * distribution of the experience tools, kept for its existing users. It serves exactly the five
- * tools and two Views it served when v10r Lab was split off (`LEGACY_EXPERIENCES_TOOLS` in
- * `#lib/server/mcp/experiences/distributions.ts`) and never gains a Lab tool. Its successor for
+ * distribution of the experience tools. It serves exactly the five tools and two Views of
+ * `LEGACY_EXPERIENCES_TOOLS` (`#lib/server/mcp/experiences/distributions.ts`) and never gains a
+ * Lab tool. Its successor for
  * the public is Velociraptor (`/api/mcp/velociraptor`); retiring this one is the owner's decision
  * (docs/blueprint/experiences/mcp-distributions.md).
  *

@@ -5,7 +5,7 @@ import { allowed, denied } from '../decision';
 import type { Decision } from '../types';
 
 /**
- * Per-target-email rate limit (R1 — email-bombing fix).
+ * Per-target-email rate limit.
  *
  * Magic-link and email-OTP send endpoints accept an arbitrary `email` field, so
  * a botnet rotating across many IPs can drain Resend quota and hammer one
@@ -13,7 +13,7 @@ import type { Decision } from '../types';
  * SHA-256 of the normalized email closes that vector regardless of source IP.
  *
  * The hash is one-way and identifier-only; we never store the raw email in
- * Redis. Window: 5 sends per email per hour.
+ * Redis.
  */
 // Fail CLOSED on Upstash slowness: this bucket is the only thing standing
 // between a botnet and someone else's inbox, and the blast radius of not

@@ -95,7 +95,6 @@ const typeBadgeVariant = (type: string) => {
 		<NavSection {sections} ariaLabel="Pattern sections" />
 
 		<Stack gap="6">
-			<!-- OVERVIEW -->
 			<section id="overview">
 				<Card>
 					{#snippet header()}
@@ -178,7 +177,6 @@ const typeBadgeVariant = (type: string) => {
 				</Card>
 			</section>
 
-			<!-- STRINGS -->
 			<section id="strings">
 				<Card>
 					{#snippet header()}
@@ -221,7 +219,6 @@ const typeBadgeVariant = (type: string) => {
 				</Card>
 			</section>
 
-			<!-- HASHES -->
 			<section id="hashes">
 				<Card>
 					{#snippet header()}
@@ -285,7 +282,6 @@ const typeBadgeVariant = (type: string) => {
 				</Card>
 			</section>
 
-			<!-- COUNTERS -->
 			<section id="counters">
 				<Card>
 					{#snippet header()}
@@ -326,7 +322,6 @@ const typeBadgeVariant = (type: string) => {
 				</Card>
 			</section>
 
-			<!-- SORTED SETS -->
 			<section id="sorted-sets">
 				<Card>
 					{#snippet header()}
@@ -371,7 +366,6 @@ const typeBadgeVariant = (type: string) => {
 				</Card>
 			</section>
 
-			<!-- LISTS -->
 			<section id="lists">
 				<Card>
 					{#snippet header()}

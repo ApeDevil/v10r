@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * The product browser for readers that do not run it (Phase III, connectionless): the static
+ * The product browser for readers that do not run it (connectionless): the static
  * publication (PNG pictures, markdown pages), the page's head, the sitemap, robots and llms.txt,
  * and the round an address pins. What an AI host does with these is tested by hand in the hosts
  * (docs/blueprint/experiences/connectionless-product-browser.md); this proves what we serve.

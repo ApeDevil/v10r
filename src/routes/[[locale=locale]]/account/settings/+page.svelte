@@ -24,8 +24,6 @@ import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
 
-// Danger zone (delete account)
-
 let deleting = $state(false);
 let confirmDelete = $state(false);
 let deleteConfirmText = $state('');
@@ -83,7 +81,6 @@ const widthLabels: Record<number, () => string> = {
 
 const currentWidthLabel = $derived(widthLabels[sliderValue[0]]?.() ?? `${sliderValue[0]}px`);
 
-// Bridge slider → form + live preview
 $effect(() => {
 	const px = sliderValue[0];
 	if (px !== $form.sidebarWidth) {
@@ -193,7 +190,6 @@ async function handleAvatarRemove() {
 		</Alert>
 	{/if}
 
-	<!-- Avatar section (separate from main form) -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_settings_avatar_heading()}</h2>
@@ -233,7 +229,6 @@ async function handleAvatarRemove() {
 		{/snippet}
 	</Card>
 
-	<!-- Main settings form -->
 	<form method="POST" use:enhance>
 		<Stack gap="6">
 			<Card>
@@ -348,7 +343,6 @@ async function handleAvatarRemove() {
 		</Stack>
 	</form>
 
-	<!-- Your Data (transparency mirror: live report + JSON export live there) -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_data_link_title()}</h2>
@@ -360,7 +354,6 @@ async function handleAvatarRemove() {
 		</Button>
 	</Card>
 
-	<!-- Delete Account -->
 	<Card>
 		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold text-error">{m.account_heading_danger()}</h2>

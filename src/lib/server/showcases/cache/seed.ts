@@ -14,13 +14,11 @@ export async function reseedCache(): Promise<{ keyCount: number }> {
 }
 
 async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: number }> {
-	// 1. Clear all existing showcase keys
 	const existing = await r.keys(`${SHOWCASE_CACHE_PREFIX}*`);
 	if (existing.length > 0) {
 		await r.del(...existing);
 	}
 
-	// 2. Seed strings
 	await Promise.all([
 		r.set('showcase:config:site-name', 'Velociraptor'),
 		r.set('showcase:config:version', '0.0.1'),
@@ -37,17 +35,14 @@ async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: n
 		),
 	]);
 
-	// 3. Seed TTL entries
 	await Promise.all([
 		r.set('showcase:ttl:verification-code', 'V10R-8X2K', { ex: 300 }),
 		r.set('showcase:ttl:flash-message', 'Database reseeded successfully.', { ex: 30 }),
 		r.set('showcase:ttl:session-token', 'ses_demo_abc123def456', { ex: 3600 }),
 	]);
 
-	// 4. Seed counters
 	await Promise.all([r.set('showcase:counter:page-views', 1500000), r.set('showcase:counter:api-calls-today', 4200)]);
 
-	// 5. Seed hashes
 	await Promise.all([
 		r.hset('showcase:hash:feature-flags', {
 			dark_mode: '1',
@@ -64,7 +59,6 @@ async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: n
 		}),
 	]);
 
-	// 6. Seed sorted set (leaderboard)
 	await r.zadd(
 		'showcase:leaderboard:tech-popularity',
 		...[
@@ -79,7 +73,6 @@ async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: n
 		],
 	);
 
-	// 7. Seed list (queue)
 	await r.rpush(
 		'showcase:queue:recent-events',
 		'user:login {"user":"alice","ts":"2025-01-15T10:30:00Z"}',
@@ -89,7 +82,6 @@ async function reseed(r: ReturnType<typeof requireRedis>): Promise<{ keyCount: n
 		'user:logout {"user":"alice","ts":"2025-01-15T10:45:00Z"}',
 	);
 
-	// 8. Count final keys
 	const keys = await r.keys(`${SHOWCASE_CACHE_PREFIX}*`);
 	return { keyCount: keys.length };
 }

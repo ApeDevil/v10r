@@ -82,7 +82,7 @@ function spliceReadme(readme: string, region: string): string {
 
 const surfaces: Surface[] = [];
 
-// 1. README region (whole-file compare so the splice itself is verified).
+// Whole-file compare so the splice itself is verified.
 const readmeCurrent = readOrNull(README_PATH);
 if (readmeCurrent === null) {
 	console.error('FAIL README.md not found');
@@ -96,7 +96,6 @@ surfaces.push({
 	write: () => writeFileSync(README_PATH, readmeGenerated),
 });
 
-// 2. One page per pattern + the directory hub.
 const pages = new Map<string, string>();
 for (const pattern of REGISTRY.patterns) {
 	pages.set(`${pattern.id}.md`, renderPatternPage(pattern, REGISTRY, opts));
@@ -113,7 +112,7 @@ for (const [name, generated] of pages) {
 	});
 }
 
-// 3. Orphans: committed pages whose id left the registry.
+// Orphans: committed pages whose id left the registry.
 const orphans = existsSync(PAGES_DIR)
 	? readdirSync(PAGES_DIR).filter((name) => name.endsWith('.md') && !pages.has(name))
 	: [];

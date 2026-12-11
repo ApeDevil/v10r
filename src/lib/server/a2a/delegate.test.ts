@@ -36,7 +36,6 @@ function delegate(peer: ServedA2aPeer, extra: Partial<DelegationOptions> = {}) {
 	});
 }
 
-/** The JSON-RPC request a scripted peer received. */
 async function rpc(request: Request): Promise<{ id: unknown; method: string; params: Record<string, unknown> }> {
 	return JSON.parse(await request.text());
 }

@@ -4,22 +4,16 @@
  * `{N}` variants) back into markup instead of computing the rung.
  *
  * The Surface (Tonal) Elevation system (`./elevation.ts`, the twin this file is
- * co-located with) migrated every real surface from static
- * `data-elevation="1..4"` literals to a RELATIVE context engine: `useSurface()`
+ * co-located with) is a RELATIVE context engine: `useSurface()`
  * computes `parent + 1` via Svelte context and emits `data-elevation` only
- * through `{...s.attrs}`. A repo grep + clyn audit confirmed the migration is
- * currently 100% clean. Nothing at the type level stops a future edit from
+ * through `{...s.attrs}`. Nothing at the type level stops a future edit from
  * pasting a literal back in — this scan is the durable enforcement so "elevation
  * is computed, not hand-authored" cannot silently rot.
  *
  * Exemption: the three showcase teaching demos that deliberately illustrate
- * absolute rungs and intentional level-skips as pedagogy. As of this writing
- * none of them actually contain a literal either — `ElevationSection.svelte`,
- * `RungStack.svelte` and `ContrastReadout.svelte` all compute
- * `data-elevation={String(x)}` from a local `Rung[]` array, one hop removed from
- * a bare literal — but they stay allowlisted because inlining a literal there
- * for a new demo swatch is legitimate pedagogy, not a regression, and the
- * allowlist should not have to move the day someone does that.
+ * absolute rungs and intentional level-skips as pedagogy. They stay allowlisted
+ * because inlining a literal there for a new demo swatch is legitimate pedagogy,
+ * not a regression.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,17 +47,12 @@ function walk(dir: string): string[] {
  *
  * Text-scan, not AST-aware (mirrors leak-gate's own approach): it would also
  * flag a hypothetical CSS value-selector like `[data-elevation="3"]`, which is
- * an accepted broader net (still a hardcoded rung, just spelled in CSS) — the
- * repo currently has zero of those, only bare `[data-elevation]` presence
- * selectors, which this pattern does not touch.
+ * an accepted broader net (still a hardcoded rung, just spelled in CSS).
  */
 const HARDCODED_ELEVATION_RE = /data-elevation=(?:["']\d+["']|\{\s*["']?\d+["']?\s*\})/;
 
 /**
- * Absolute paths of the ONLY files permitted to contain a literal. Verified via
- * `grep -rn 'data-elevation="[0-9]' src --include='*.svelte'` (plus the
- * `{'N'}` / `{"N"}` / `{N}` variants) turning up EMPTY repo-wide, including
- * inside these three files — see the module docstring. They stay allowlisted
+ * Absolute paths of the ONLY files permitted to contain a literal. They stay allowlisted
  * pre-emptively because they are the one place a literal legitimately teaches
  * an absolute rung; every other file in `src/` must go through the engine.
  */

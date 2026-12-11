@@ -1,5 +1,5 @@
 /**
- * Recording a runner report (POE Slice 6): a result is bound only to the snapshot its run started
+ * Recording a runner report: a result is bound only to the snapshot its run started
  * with, and only a finished report of the requested run is ever recorded. Negative fixtures: each is
  * one way a ledger could come to claim more than a run showed.
  */

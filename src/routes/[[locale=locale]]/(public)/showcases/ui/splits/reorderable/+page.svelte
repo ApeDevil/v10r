@@ -47,7 +47,6 @@ const verticalPanes: PaneDefinition[] = [
 <NavSection {sections} />
 
 <main class="content">
-	<!-- Basic Reorderable -->
 	<section id="splits-reorderable-basic">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_basic()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -88,7 +87,6 @@ const verticalPanes: PaneDefinition[] = [
 		</Card>
 	</section>
 
-	<!-- Reorderable + Collapsible -->
 	<section id="splits-reorderable-collapsible">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_collapsible()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -124,7 +122,6 @@ const verticalPanes: PaneDefinition[] = [
 		</Card>
 	</section>
 
-	<!-- Persistent Reorderable -->
 	<section id="splits-reorderable-persistent">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_persistent()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -162,7 +159,6 @@ const verticalPanes: PaneDefinition[] = [
 		</Card>
 	</section>
 
-	<!-- Vertical Direction -->
 	<section id="splits-reorderable-vertical">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_vertical()}</h2>
 		<p class="text-fluid-base text-muted mb-fluid-4">
@@ -194,7 +190,6 @@ const verticalPanes: PaneDefinition[] = [
 		</Card>
 	</section>
 
-	<!-- Props Reference -->
 	<section id="splits-reorderable-props">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_props()}</h2>
 
@@ -256,7 +251,6 @@ const verticalPanes: PaneDefinition[] = [
 		</div>
 	</section>
 
-	<!-- Accessibility -->
 	<section id="splits-reorderable-a11y">
 		<h2 class="text-fluid-2xl font-bold mb-fluid-3">{m.showcase_ui_reorderable_section_a11y()}</h2>
 

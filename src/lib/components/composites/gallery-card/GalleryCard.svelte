@@ -60,7 +60,6 @@ function handleThumbKeydown(event: KeyboardEvent, i: number) {
 		return;
 	}
 	select(next);
-	// Move focus to the newly active thumb
 	const strip = (event.currentTarget as HTMLElement).closest('.thumb-strip');
 	const buttons = strip?.querySelectorAll<HTMLButtonElement>('button[type="button"]');
 	buttons?.[next]?.focus();
@@ -91,14 +90,11 @@ $effect(() => {
 	onfocusout={() => (focusWithin = false)}
 	aria-label={displayTitle}
 >
-	<!-- sr-only live region -->
 	<div class="sr-only" aria-live="polite">
 		{`Image ${activeIndex + 1} of ${items.length}`}
 	</div>
 
-	<!-- Media column -->
 	<div class="media-col">
-		<!-- Main image -->
 		<div class="main-image-wrapper">
 			<img
 				class="main-image"
@@ -116,7 +112,6 @@ $effect(() => {
 			{/if}
 		</div>
 
-		<!-- Thumbnail strip -->
 		{#if items.length > 1}
 			<div class="thumb-strip" role="group" aria-label="Image thumbnails">
 				{#each items as item, i}
@@ -142,7 +137,6 @@ $effect(() => {
 		{/if}
 	</div>
 
-	<!-- Text column -->
 	<div class="text-col">
 		<h3 class="card-title">{displayTitle}</h3>
 		{#if displayText}
@@ -207,8 +201,6 @@ $effect(() => {
 		object-fit: cover;
 		display: block;
 	}
-
-	/* Pause / Play overlay */
 
 	.media-col :global(.play-pause-btn) {
 		position: absolute;

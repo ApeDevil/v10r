@@ -1,5 +1,5 @@
 /**
- * Cross-surface consistency gate (POE Slice 6): every human and agent surface that shows the
+ * Cross-surface consistency gate: every human and agent surface that shows the
  * pattern library reads the same registry, graph and verification projection, so they must agree
  * on identities, counts, relationships, needs, maturity and health. A surface that drifted
  * (a second ontology, a stale generated page, a hand map) fails here by name.
@@ -10,7 +10,7 @@
  * markdown); the MCP query tools (`get_pattern`); Vely (`search_pattern_library` rows); and the
  * showcase projection (`patternsShownAt`, the "Patterns shown here" links).
  *
- * Slice 7 adds: workflow associations (each page's declaration in `pattern-references.ts`, its
+ * Also: workflow associations (each page's declaration in `pattern-references.ts`, its
  * "patterns applied" list, each record's "applied by" links and the explorer's `appliedBy`, which
  * must be the same facts both ways) and evidence decisions (every text surface words the
  * projection's decision, never one it reconstructs).

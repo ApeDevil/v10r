@@ -1,8 +1,8 @@
 /**
- * The production change path for the feedback schema, in order: Slice 1's one-time
- * `feedback-lifecycle.sql` (already applied to production on 2026-11-26), then Slice 2's
+ * The production change path for the feedback schema, in order: the one-time
+ * `feedback-lifecycle.sql` (already applied to production on 2026-11-26), then the
  * additive `feedback-development.sql`, run against the table as it stood on `main` before
- * Slice 1 (the old three-label status enum), with rows in every old state. Two claims: every
+ * the lifecycle (the old three-label status enum), with rows in every old state. Two claims: every
  * existing row survives with the mapped status, and the result is structurally the feedback
  * schema the Drizzle schema builds — same columns, defaults, constraints, indexes and enum
  * labels — so the next `db:push` finds no drift.

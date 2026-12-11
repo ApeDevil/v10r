@@ -24,7 +24,6 @@ import {
 } from '#lib/server/notifications/outbox.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 
-/** Resolve the recipient address for a given channel + user */
 async function resolveRecipient(userId: string, channel: string): Promise<string | null> {
 	if (channel === 'email') {
 		const [u] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);

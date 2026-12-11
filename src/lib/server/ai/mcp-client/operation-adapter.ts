@@ -8,7 +8,7 @@
  * and the receipt; this adapter owns the MCP policy and stores nothing.
  *
  * Authority, revalidated at every step from the operator's CURRENT directory row, for the actor
- * the calling door names (the adapter holds no actor of its own, A-4):
+ * the calling door names (the adapter holds no actor of its own):
  *  - the peer is live (not revoked) and its audience admits the actor's role NOW;
  *  - the tool is activated, at the pin the operator reviewed;
  *  - the policy digest — the MCP permission digest (endpoint, credential reference, allow list,

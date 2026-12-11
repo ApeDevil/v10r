@@ -1,8 +1,6 @@
 /**
  * The orchestrator's own behaviour: the refusal paths it takes BEFORE streaming.
  *
- * The forty pure cases that used to share this file moved to `context/system-prompt.test.ts`,
- * where they run with none of the mocks below. What is left genuinely needs them:
  * `chat-orchestrator.ts` transitively imports `#lib/server/ai/providers.ts`, whose graph reaches
  * Neon, Redis and the AI SDK. All `vi.mock()` calls are hoisted before any import, and every
  * module import is dynamic so it resolves after that hoisting.
@@ -14,8 +12,6 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TurnTrace, TurnTraceSnapshot } from '#lib/types/turn-trace.ts';
 import { issueApprovalRequest } from './proposals/approval-issue';
-
-// Mocks (hoisted before dynamic imports)
 
 /** What the mocked UI-message stream saw: every frame written, and the `execute` promise to await. */
 const streamRun = vi.hoisted(() => ({
@@ -266,8 +262,6 @@ vi.mock('ai', async (importOriginal) => ({
 	wrapLanguageModel: vi.fn(({ model }: { model: unknown }) => model),
 }));
 
-// Dynamic imports (resolved after vi.mock hoisting)
-
 const { orchestrateChat } = await import('./chat-orchestrator');
 
 const mutations = await import('#lib/server/db/ai/mutations.ts');
@@ -308,8 +302,6 @@ const registry = {
 	degraded: false,
 	embeddingConnection: () => ({ apiKey: 'request-key' }),
 };
-
-// 6. orchestrateChat (integration — error paths)
 
 describe('orchestrateChat', () => {
 	const baseInput = {
@@ -372,9 +364,6 @@ describe('orchestrateChat', () => {
 		expect(body.error.code).toBe('limit_exceeded');
 	});
 
-	// Error hygiene: a DB outage inside the orchestrator used to be laundered through
-	// `classifyAiError` (whose substring rules read 'rate'/'token' out of Postgres messages),
-	// cooling a healthy provider and burning a fallback turn on something no model can fix.
 	it('surfaces a DbError as a DB envelope — no AI classification, no cooldown', async () => {
 		getActiveProvider.mockReturnValue({ getInstance: () => ({}) } as never);
 		markCooldown.mockReset();
@@ -398,8 +387,6 @@ describe('orchestrateChat', () => {
 		expect(markCooldown).not.toHaveBeenCalled();
 	});
 });
-
-// 7. chatbot turn — the timing shape on the generate terminal
 
 describe('chatbot turn timing', () => {
 	const toolProvider = {
@@ -482,8 +469,6 @@ describe('chatbot turn timing', () => {
 		);
 	});
 });
-
-// 8. chatbot turn — the round trips a turn pays and the frames it sends
 
 describe('chatbot turn persistence and framing', () => {
 	const toolProvider = {
@@ -662,8 +647,6 @@ describe('chatbot turn persistence and framing', () => {
 	});
 });
 
-// 9. chatbot turn — fewer model and tool steps
-
 describe('chatbot turn steps', () => {
 	const toolProvider = {
 		id: 'google',
@@ -774,8 +757,6 @@ describe('chatbot turn steps', () => {
 	});
 });
 
-// 10. chatbot turn — the failure path
-
 describe('chatbot turn failure', () => {
 	const toolProvider = {
 		id: 'google',
@@ -815,7 +796,7 @@ describe('chatbot turn failure', () => {
 	 * A tool-routed turn starts on Google while the registry's first connection (Groq) is the
 	 * chat provider. When Google 429s before any token, the turn rotates onto Groq — the chat
 	 * provider is not exempt from being a fallback — cools Google once, and ends in a normal
-	 * finish attributed to Groq. Before this, Google + Groq had no fallback at all.
+	 * finish attributed to Groq.
 	 */
 	it('rotates a pre-text 429 onto the other configured connection, the chat provider included', async () => {
 		const groq = {
@@ -1431,7 +1412,7 @@ describe('desk turn with client actions', () => {
 	});
 });
 
-// Provider-error hygiene (POE Slice 8, release blocker row 26): a credential-like sentinel planted
+// Provider-error hygiene: a credential-like sentinel planted
 // in an external error's message, headers, body, URL and nested causes must reach no log line, no
 // trace, no persisted row and no response — while classification, cooldown and rotation still work.
 describe('provider and persistence errors never carry external text', () => {

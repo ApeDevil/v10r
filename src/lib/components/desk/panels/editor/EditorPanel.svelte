@@ -47,7 +47,6 @@ $effect(() => {
 	}
 });
 
-// Document state
 let loading = $state(false);
 let error = $state('');
 let postId = $state('');
@@ -69,7 +68,6 @@ let availableDomains = $state<{ id: string; slug: string; name: string; icon: st
 );
 let revisionId = $state<string | null>(null);
 
-// Editor state
 let saveState = $state<SaveState>('saved');
 let lastSavedAt = $state<Date | null>(null);
 let savedMarkdown = $state('');
@@ -77,13 +75,11 @@ let showMetadata = $state(false);
 let confirmingPublish = $state(false);
 let confirmTimer: ReturnType<typeof setTimeout>;
 
-// Sync tab indicator with save state
 $effect(() => {
 	const indicator = saveState === 'saved' ? undefined : saveState === 'saving' ? 'saving' : 'unsaved';
 	dock.updatePanel(panelId, { indicator });
 });
 
-// Content change debounce for DeskBus
 let contentTimer: ReturnType<typeof setTimeout>;
 
 $effect(() => {
@@ -126,7 +122,6 @@ async function loadDocument(id: string) {
 		bus.publish('editor:document', { documentId: postId, type: 'blog-post' });
 		publishContent();
 
-		// Fetch available tags and domains for metadata drawer
 		fetchAvailableTags();
 		fetchAvailableDomains();
 	} catch (e) {
@@ -233,7 +228,6 @@ async function save() {
 }
 
 async function publish() {
-	// Save first if there are unsaved changes
 	if (saveState === 'unsaved') {
 		await save();
 		// save() mutates saveState via $state — re-check after await
@@ -307,7 +301,6 @@ function cancelPublishConfirm() {
 	confirmingPublish = false;
 }
 
-// Subscribe to image insertion from Explorer
 const unsubInsert = bus.subscribe('files:insert-image', (payload) => {
 	if (!postId) return;
 	const md = `![${payload.altText}](${payload.downloadUrl})`;
@@ -320,7 +313,6 @@ function openInNewTab(path: string) {
 	window.open(isLocale(locale) ? localizeHref(path, { locale }) : localizeHref(path), '_blank', 'noopener');
 }
 
-// Register menus for the global MenuBar
 const editorMenus = $derived<MenuBarMenu[]>([
 	{
 		label: 'File',
@@ -422,7 +414,6 @@ function pushEditorContext() {
 	});
 }
 
-// Register unconditionally on mount (like SpreadsheetPanel)
 // svelte-ignore state_referenced_locally
 $effect(() => {
 	const content = untrack(serializeEditorContext);
@@ -442,7 +433,6 @@ $effect(() => {
 	};
 });
 
-// Debounced context updates when content changes
 $effect(() => {
 	// Track reactive deps
 	void markdown;
@@ -574,7 +564,6 @@ onDestroy(() => {
 		background: color-mix(in srgb, var(--color-error) 10%, transparent);
 	}
 
-	/* Mobile: full-bleed desk panel adaptations */
 	@media (max-width: 767px) {
 		/* 16px floor — below that iOS Safari auto-zooms on focus */
 		.editor-panel :global(.source-textarea) {

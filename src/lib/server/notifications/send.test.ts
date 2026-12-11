@@ -4,9 +4,9 @@ const mockCreateNotification = vi.fn();
 // `notifyUser` is async now (it may be a Redis PUBLISH) and is awaited inside
 // waitUntil — a bare vi.fn() returning undefined would throw on `.catch`.
 const mockNotifyUser = vi.fn().mockResolvedValue(undefined);
-// `routeExternal` now loads the settings row ONCE and passes it to the pure
-// `channelsForSettings`, so the seam moved: the test controls the channel list
-// through this mock and the quiet-hours window through `mockSettings`.
+// `routeExternal` loads the settings row ONCE and passes it to the pure
+// `channelsForSettings`: the test controls the channel list through this mock
+// and the quiet-hours window through `mockSettings`.
 const mockChannelsForSettings = vi.fn();
 const mockCreateDeliveries = vi.fn();
 const mockChannelSend = vi.fn();
@@ -53,7 +53,7 @@ vi.mock('#lib/server/db/index.ts', () => ({
 	},
 }));
 
-// Partial mock: the schema modules imported by service.ts need the real
+// Partial mock: the schema modules imported by send.ts need the real
 // pg-core column builders — only stub what the test controls.
 vi.mock('drizzle-orm', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('drizzle-orm')>();

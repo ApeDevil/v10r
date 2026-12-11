@@ -145,7 +145,6 @@ export async function getEntryDetail(key: string): Promise<CacheEntryDetail | nu
 			value = await r.smembers(key);
 			break;
 		case 'zset': {
-			// Return members with scores
 			const members = await r.zrange(key, 0, -1, { withScores: true });
 			// zrange with withScores returns [member, score, member, score, ...]
 			const pairs: Array<{ member: string; score: number }> = [];

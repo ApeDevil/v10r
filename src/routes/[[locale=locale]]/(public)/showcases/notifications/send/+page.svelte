@@ -22,7 +22,6 @@ let sentType = $state<string | null>(null);
 let sendingCustom = $state(false);
 let sentCustom = $state(false);
 
-// Custom form state for live preview
 let customType = $state('mention');
 let customTitle = $state('');
 let customBody = $state('');
@@ -48,7 +47,6 @@ const sections = $derived([
 <NavSection {sections} />
 
 <Stack gap="6">
-	<!-- Quick Fire -->
 	<Card id="send-quick">
 		{#snippet header()}
 			<div>
@@ -89,7 +87,6 @@ const sections = $derived([
 		</div>
 	</Card>
 
-	<!-- Custom Send -->
 	<Card id="send-custom">
 		{#snippet header()}
 			<div>
@@ -172,7 +169,6 @@ const sections = $derived([
 				</Stack>
 			</form>
 
-			<!-- Live Preview -->
 			<div class="preview-section">
 				<p class="text-fluid-sm font-medium text-muted">Preview</p>
 				<div class="preview-card">
@@ -191,7 +187,6 @@ const sections = $derived([
 </Stack>
 
 <style>
-	/* Quick Fire Grid */
 	.quick-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -231,7 +226,6 @@ const sections = $derived([
 		color: var(--color-muted);
 	}
 
-	/* Custom Form Layout */
 	.custom-layout {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -244,7 +238,6 @@ const sections = $derived([
 		}
 	}
 
-	/* Preview */
 	.preview-section {
 		display: flex;
 		flex-direction: column;

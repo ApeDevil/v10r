@@ -16,7 +16,7 @@ export interface RankedChunk {
 	 * resource it indexes — carried so a turn can record where a candidate came from and what
 	 * it can cite without a second read. Tier 1 fills them; the parent-child and graph tiers
 	 * do not yet. The chunk is the supporting fragment, the document the indexed copy, the
-	 * resource key the cited thing (R-5, R-11).
+	 * resource key the cited thing.
 	 */
 	parentId?: string | null;
 	level?: ChunkLevel;

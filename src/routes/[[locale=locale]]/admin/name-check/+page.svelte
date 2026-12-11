@@ -19,7 +19,6 @@ type Vendor = Connection['vendor'];
 type Draft = { enabled: boolean; clientId: string; secret: string; apiBase: string; tokenUrl: string };
 type TestView = NameSourceTestResult & { target: 'draft' | 'saved'; version: number };
 
-// ── Drafts ─────────────────────────────────────────────────────────────────────
 // One draft per card, seeded from the saved connection and re-seeded whenever a save lands
 // (a new `version` arrives) so the password field never keeps a secret past its submit.
 
@@ -65,7 +64,6 @@ function testTarget(test: TestView): string {
 	return test.target === 'draft' ? copy.test_target_draft : `${copy.test_target_saved} ${test.version}`;
 }
 
-// ── Form wiring ────────────────────────────────────────────────────────────────
 // One `<form>` per card serves both Save and Test: the Test button carries a `formaction`,
 // and the enhance callback tells the two apart by the action it was submitted to. A test
 // never reloads the page data (the draft must survive it); a save does.

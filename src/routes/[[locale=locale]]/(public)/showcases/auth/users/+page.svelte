@@ -110,7 +110,6 @@ const sections = $derived([
 <Stack gap="6">
 	<p class="intro">{m.showcase_auth_users_intro()}</p>
 
-	<!-- User table -->
 	<Card id="users-table">
 		{#snippet header()}
 			<div class="card-head">
@@ -183,7 +182,6 @@ const sections = $derived([
 		</details>
 	</Card>
 
-	<!-- Audit log -->
 	<Card id="users-audit">
 		{#snippet header()}
 			<div class="card-head">
@@ -217,7 +215,6 @@ const sections = $derived([
 		</Table>
 	</Card>
 
-	<!-- ERD + cascade -->
 	<Card id="users-erd">
 		{#snippet header()}
 			<div class="card-head">

@@ -125,7 +125,6 @@ const operator = $derived(data.operator);
 		color: var(--color-fg);
 	}
 
-	/* <address> is the correct element for contact data; undo its italic default. */
 	address {
 		font-style: normal;
 	}

@@ -57,7 +57,6 @@ type CapabilityItemDef = {
 };
 
 const GROUPS: CapabilityItemDef[][] = [
-	// Group 1: Open actions
 	[
 		{ capability: 'open', label: 'Open', icon: 'i-lucide-square-arrow-out-up-right', action: 'open' },
 		{
@@ -67,7 +66,6 @@ const GROUPS: CapabilityItemDef[][] = [
 			action: 'openNewPanel',
 		},
 	],
-	// Group 2: AI Context
 	[
 		{
 			capability: 'ai-context',
@@ -76,13 +74,11 @@ const GROUPS: CapabilityItemDef[][] = [
 			action: 'toggleAiContext',
 		},
 	],
-	// Group 3: Edit
 	[
 		{ capability: 'rename', label: 'Rename', icon: 'i-lucide-pencil', action: 'rename', shortcut: 'F2' },
 		{ capability: 'move', label: 'Move to…', icon: 'i-lucide-folder-input', action: 'moveRequest', shortcut: 'M' },
 		{ capability: 'duplicate', label: 'Duplicate', icon: 'i-lucide-copy', action: 'duplicate' },
 	],
-	// Group 4: Type-specific
 	[
 		{ capability: 'export-markdown', label: 'Export as Markdown', icon: 'i-lucide-download', action: 'exportMarkdown' },
 		{
@@ -101,7 +97,6 @@ const GROUPS: CapabilityItemDef[][] = [
 		{ capability: 'new-record', label: 'New Record', icon: 'i-lucide-list-tree', action: 'newRecord' },
 		{ capability: 'new-post', label: 'New Post', icon: 'i-lucide-plus', action: 'newPost' },
 	],
-	// Group 6: Destructive
 	[{ capability: 'delete', label: 'Delete', icon: 'i-lucide-trash-2', action: 'delete', destructive: true }],
 ];
 
@@ -142,7 +137,6 @@ export function treeKeyOf(action: string): string | null {
 	return null;
 }
 
-/** Dispatch a menu action to the appropriate callback. */
 export function dispatchMenuAction(action: string, node: ExplorerNode, callbacks: ContextMenuCallbacks): void {
 	const map: Record<string, keyof ContextMenuCallbacks> = {
 		open: 'onOpen',

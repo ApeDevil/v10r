@@ -12,7 +12,6 @@ import { Button, Checkbox } from '#lib/components/primitives/index.ts';
 import { createSelection } from '#lib/state/selection.svelte.ts';
 import { EMPLOYEES, type Status } from '../_data/mock-data';
 
-// F-12: the selection authority for this table (feature-owned, keys only).
 const selection = createSelection<string>();
 const ids = EMPLOYEES.map((e) => e.id);
 

@@ -16,7 +16,6 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
-		// Simulate server processing delay
 		await new Promise((r) => setTimeout(r, 500));
 
 		return message(form, `Thanks ${form.data.name}! Your message has been sent.`);

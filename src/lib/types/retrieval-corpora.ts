@@ -14,7 +14,7 @@ export interface RetrievalCorpus {
 	store: string;
 }
 
-/** The four stores the chatbot retrieves from. Counts are supplied live by the loader. */
+/** Counts are supplied live by the loader. */
 export const RETRIEVAL_CORPORA: RetrievalCorpus[] = [
 	{
 		id: 'map',

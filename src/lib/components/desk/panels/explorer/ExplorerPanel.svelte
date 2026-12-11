@@ -49,7 +49,6 @@ let creating = $state(false);
 /** The blog folder the next post lands in — the context the form was opened from; null = blog root. */
 let newPostFolder = $state<ExplorerNode | null>(null);
 
-// Hidden file inputs
 let uploadInput: HTMLInputElement;
 let importInput: HTMLInputElement;
 
@@ -205,8 +204,6 @@ const treeCallbacks: ContextMenuCallbacks = {
 	onRename: handleRename,
 	onDelete: handleDelete,
 };
-
-// Existing helpers (preserved)
 
 function openPost(p: ExplorerPostItem) {
 	const editorPanelId = `editor-${p.id}`;
@@ -380,7 +377,6 @@ function dataAnchor(): ExplorerNode {
 	return dataRootNode();
 }
 
-// Register menus for the global MenuBar
 const explorerMenus = $derived<MenuBarMenu[]>([
 	{
 		label: 'File',
@@ -415,7 +411,6 @@ $effect(() => {
 	return panelMenus.register(panelId, { menuBar: explorerMenus });
 });
 
-// Register unconditionally on mount (like SpreadsheetPanel)
 // svelte-ignore state_referenced_locally
 $effect(() => untrack(() => registerExplorerAiContext(explorerState, panelId)));
 
@@ -436,7 +431,6 @@ $effect(() => {
 });
 </script>
 
-<!-- Hidden file inputs -->
 <input
 	bind:this={uploadInput}
 	type="file"

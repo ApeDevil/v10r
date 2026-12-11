@@ -2,7 +2,7 @@
  * The shell's app-level dialogs — quick search, keyboard shortcuts, session expiry — and which
  * one is open. Context-scoped (SSR-safe).
  *
- * Contract (Stage 8D, F-11): these three are EXCLUSIVE AMONG THEMSELVES — opening one closes
+ * Contract: these three are EXCLUSIVE AMONG THEMSELVES — opening one closes
  * the other (session expiry must replace a search, never queue behind it). That is a policy for
  * this set only, not the overlay model: every other dialog, drawer, menu and popover is owned by
  * the component that opens it, and all of them, these three included, take their dismissal order
@@ -51,7 +51,6 @@ export function createModalState() {
 			return modalData[key] as T;
 		},
 
-		/** Bindable getter/setter for command palette dialog */
 		get quickSearchOpen() {
 			return activeModal === 'quickSearch';
 		},
@@ -63,7 +62,6 @@ export function createModalState() {
 }
 
 /**
- * Set modals context in component tree.
  * Call this in root layout.
  */
 export function setModalsContext() {
@@ -72,10 +70,6 @@ export function setModalsContext() {
 	return modals;
 }
 
-/**
- * Get modals state from context.
- * Use this in child components.
- */
 export function getModals() {
 	return getContext<ReturnType<typeof createModalState>>(MODALS_CTX);
 }

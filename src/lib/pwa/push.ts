@@ -19,7 +19,6 @@ export function pushSupported(): boolean {
 	return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
-/** Current subscription for this device/browser, if any. */
 export async function getCurrentPushSubscription(): Promise<PushSubscription | null> {
 	if (!pushSupported()) return null;
 	const registration = await navigator.serviceWorker.getRegistration();
@@ -28,7 +27,6 @@ export async function getCurrentPushSubscription(): Promise<PushSubscription | n
 
 /**
  * Subscribe this device. MUST be called from a user gesture.
- * Returns 'subscribed' | 'denied' | 'unsupported' | 'failed'.
  */
 export async function subscribeToPush(): Promise<'subscribed' | 'denied' | 'unsupported' | 'failed'> {
 	if (!pushSupported()) return 'unsupported';

@@ -1,5 +1,3 @@
-/** Core types for the Redis cache layer. */
-
 export type RedisType = 'string' | 'hash' | 'list' | 'set' | 'zset' | 'none';
 
 export interface CacheEntry {

@@ -1,5 +1,5 @@
 // This URL ships in pattern-library/registry.json to external MCP consumers, so it
-// must keep resolving via this 308. Not a compat shim — remove after 2026-11.
+// must keep resolving via this 308. Not a compat shim.
 import { redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 

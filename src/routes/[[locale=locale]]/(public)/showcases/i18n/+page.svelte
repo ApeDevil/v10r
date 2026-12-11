@@ -51,7 +51,6 @@ async function switchLocale(event: Event, lang: Locale) {
 	switching = false;
 }
 
-// Sample dates and numbers for formatting demos
 const sampleDate = new Date(2025, 0, 15, 14, 30);
 const pastDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 const sampleNumber = 1234567.89;
@@ -95,7 +94,6 @@ const sections = $derived([
 
 	<NavSection {sections} />
 
-	<!-- Language Switcher -->
 	<section class="demo-section" id="i18n-switcher">
 		<h2>{m.showcase_i18n_section_switcher()}</h2>
 		<p>{m.showcase_i18n_locale_strategy()}</p>
@@ -129,7 +127,6 @@ const sections = $derived([
 		</nav>
 	</section>
 
-	<!-- Translated Messages -->
 	<section class="demo-section" id="i18n-messages">
 		<h2>{m.showcase_i18n_section_messages()}</h2>
 
@@ -149,7 +146,6 @@ const sections = $derived([
 		</div>
 	</section>
 
-	<!-- Pluralization -->
 	<section class="demo-section" id="i18n-pluralization">
 		<h2>{m.showcase_i18n_section_pluralization()}</h2>
 		<p>ICU MessageFormat handles pluralization rules per language.</p>
@@ -164,7 +160,6 @@ const sections = $derived([
 		</div>
 	</section>
 
-	<!-- Date & Number Formatting -->
 	<section class="demo-section" id="i18n-formatting">
 		<h2>{m.showcase_i18n_section_formatting()}</h2>
 		<p>Formatting uses the browser's <code>Intl</code> API, decoupled from the translation locale.</p>
@@ -201,7 +196,6 @@ const sections = $derived([
 		</div>
 	</section>
 
-	<!-- Database Content Translation -->
 	<section class="demo-section" id="i18n-content-translation">
 		<h2>{m.showcase_i18n_section_content_translation()}</h2>
 		<p>The <code>tc()</code> helper translates JSON fields from the database, falling back through: current locale → English → first available.</p>
@@ -218,7 +212,6 @@ const sections = $derived([
 		</div>
 	</section>
 
-	<!-- Error Codes → Localized Messages -->
 	<section class="demo-section" id="i18n-error-codes">
 		<h2>{m.showcase_i18n_section_error_codes()}</h2>
 		<p>Domain error <em>codes</em> resolve to localized strings via <code>errorMessage(code)</code>.</p>
@@ -243,7 +236,6 @@ const sections = $derived([
 		</div>
 	</section>
 
-	<!-- Type Safety -->
 	<section class="demo-section" id="i18n-type-safety">
 		<h2>{m.showcase_i18n_section_type_safety()}</h2>
 		<p>{m.showcase_i18n_type_safety_desc()}</p>
@@ -282,7 +274,6 @@ const sections = $derived([
 		border-radius: var(--radius-sm);
 	}
 
-	/* Locale info */
 	.locale-info {
 		background: var(--color-subtle);
 		border-radius: var(--radius-md);
@@ -307,7 +298,6 @@ const sections = $derived([
 		font-family: ui-monospace, monospace;
 	}
 
-	/* Language switcher */
 	.lang-switcher {
 		display: flex;
 		gap: var(--spacing-2);
@@ -340,7 +330,6 @@ const sections = $derived([
 		opacity: 0.5;
 	}
 
-	/* Message demos */
 	.message-demos {
 		display: flex;
 		flex-direction: column;

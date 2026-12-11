@@ -53,8 +53,7 @@ export async function analyticsCleanup(): Promise<number> {
 	// fed by whatever chooses to point itself at the site.
 	await db.delete(botHits).where(lt(botHits.timestamp, botHitCutoff));
 
-	// Rollup aggregates. This window was promised on the public privacy page for
-	// months while nothing enforced it — the constant existed, the sweep did not.
+	// Rollup aggregates, on the window the public privacy page promises.
 	// The column is a `date` in string mode, so the cutoff is compared as a
 	// calendar date, not a timestamp.
 	const aggregateCutoff = retentionCutoff('analytics-aggregates');

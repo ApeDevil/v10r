@@ -1,7 +1,3 @@
-/**
- * Static radius registry — border-radius preset definitions.
- */
-
 import type { RadiusId, RadiusSet } from './types';
 
 const R1: RadiusSet = {

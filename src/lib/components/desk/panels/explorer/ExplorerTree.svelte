@@ -29,7 +29,6 @@ function currentIndex(visible: ExplorerNode[]): number {
 }
 
 function handleTreeKeydown(e: KeyboardEvent) {
-	// Rename/escape passthrough first.
 	if (e.key === treeKeyOf('rename') && explorerState.selectedId) {
 		const node = explorerState.getNode(explorerState.selectedId);
 		if (node?.capabilities.has('rename')) {
@@ -50,7 +49,6 @@ function handleTreeKeydown(e: KeyboardEvent) {
 	const visible = explorerState.getVisibleNodes();
 	if (visible.length === 0) return;
 	let idx = currentIndex(visible);
-	// First key press: start at selected or root.
 	if (idx === -1) {
 		idx = explorerState.selectedId ? visible.findIndex((n) => n.id === explorerState.selectedId) : 0;
 		if (idx === -1) idx = 0;
@@ -131,7 +129,6 @@ function handleTreeKeydown(e: KeyboardEvent) {
 	{#each roots as node (node.id)}
 		<TreeNode {node} treeState={explorerState} depth={0} {callbacks} />
 
-		<!-- Inject uploading items inside assets root while the root is expanded. -->
 		{#if node.id === 'virtual:assets' && assetsExpanded && uploading.length > 0}
 			{#each uploading as u (u.id)}
 				<div class="tree-file-uploading" style="padding-left: 56px" role="treeitem" aria-selected={false}>

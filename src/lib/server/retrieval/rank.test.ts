@@ -57,15 +57,6 @@ describe('reciprocalRankFusion', () => {
 		expect(result[0].chunkId).toBe('b');
 	});
 
-	/**
-	 * Regression, both halves demonstrated before the fix.
-	 *
-	 * The previous implementation carried a "keep the higher individual score's metadata"
-	 * branch that wrote the ACCUMULATED score back onto the stored chunk, then compared the
-	 * next raw score (0-1) against it (~0.03). From the third list onward that comparison was
-	 * always true, so the LAST list won — inverting the rule it claimed to implement — and the
-	 * write itself mutated an object the caller still owned.
-	 */
 	it('keeps one metadata copy deterministically across three lists', () => {
 		const result = reciprocalRankFusion(
 			[[makeChunk('a', 0.95)], [makeChunk('a', 0.4)], [makeChunk('a', 0.1)]],

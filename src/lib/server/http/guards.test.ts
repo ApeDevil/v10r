@@ -52,12 +52,9 @@ describe('requireAuth', () => {
 });
 
 /**
- * THE CHECK THAT WOULD HAVE CAUGHT THE 500 BUG.
- *
- * The old API guards did `throw apiError(...)`, which throws a bare `Response`.
- * SvelteKit only unwraps `HttpError` / `Redirect`, so those endpoints answered
- * 500 instead of 401/403 — and the previous test could not tell, because it
- * asserted only `.status`, which a `Response` also has.
+ * `throw apiError(...)` throws a bare `Response`. SvelteKit only unwraps
+ * `HttpError` / `Redirect`, so such an endpoint answers 500 instead of 401/403 —
+ * and a test asserting only `.status` cannot tell, because a `Response` also has one.
  *
  * Page guards may throw (Kit's own error/redirect objects); API guards must
  * never throw at all. Both halves are asserted here.

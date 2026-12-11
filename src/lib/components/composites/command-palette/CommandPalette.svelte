@@ -158,7 +158,6 @@ function goToSearchPage() {
 	goto(localizeHref(`/search?q=${encodeURIComponent(q)}`));
 }
 
-// Reset query when the palette opens.
 $effect(() => {
 	if (open) query = '';
 });
@@ -347,7 +346,6 @@ $effect(() => {
 		white-space: nowrap;
 	}
 
-	/* Row wrapper for item + secondary button */
 	.cp-item-row {
 		position: relative;
 		display: flex;
@@ -355,13 +353,11 @@ $effect(() => {
 		border-radius: var(--radius-md);
 	}
 
-	/* Highlighted item via Bits UI Command data attribute */
 	:global([data-command-item][data-highlighted]) {
 		background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
 		color: var(--color-primary);
 	}
 
-	/* Secondary action button */
 	.cp-item-row :global(.cp-secondary-btn) {
 		width: 28px;
 		height: 28px;

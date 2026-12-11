@@ -53,7 +53,7 @@ function isUniqueViolation(err: unknown): boolean {
 	return e?.code === '23505' || e?.cause?.code === '23505';
 }
 
-/** The lease's end on the database clock (S-7): the clock every lease predicate reads. */
+/** The lease's end on the database clock: the clock every lease predicate reads. */
 function leaseUntil() {
 	return sql<Date>`now() + make_interval(secs => ${LEASE_MS / 1000})`;
 }
@@ -100,7 +100,6 @@ export async function startOperation(
 		throw err;
 	}
 
-	// Fire the Neon restore. Record op ids on success; mark failed on error.
 	try {
 		const { operations } = await restoreBranchFromParent(targets.devBranchId, targets.parentBranchId);
 		const [updated] = await db

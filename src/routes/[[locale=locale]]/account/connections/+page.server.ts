@@ -1,9 +1,4 @@
 /**
- * Connected applications — the external applications (MCP hosts and other OAuth clients) this
- * user has authorized to use Velociraptor services on their behalf, and the one action that
- * matters here: revoke. Service-agnostic: every protected MCP service's authorizations appear,
- * labelled by `PROTECTED_MCP_SERVICES`.
- *
  * Revoking is a de-privileging action, so it needs no step-up; it takes effect on the
  * application's next request (`application-authorizations.ts`).
  */

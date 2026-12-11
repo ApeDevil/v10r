@@ -5,8 +5,7 @@
  * client) faces the same SSRF question: a URL that names, or resolves to, loopback, a private
  * network, link-local (the cloud metadata service at 169.254.169.254 among them), CGNAT,
  * documentation, benchmarking, multicast or reserved space must not be reached unless the
- * operator said so. The two clients were built separately and each wrote this
- * classification; it is one responsibility, so it lives here once, and each client keeps
+ * operator said so. It is one responsibility, so it lives here once, and each client keeps
  * only its own policy (allowlists, schemes, credentials) on top.
  *
  * Two ways to use it. `resolvePublicAddresses` answers "is this host public?" and leaves the
@@ -150,8 +149,6 @@ export async function resolvePublicAddresses(
 	return { ok: true, addresses };
 }
 
-// ── private destinations: the operator's explicit exceptions ──────────────────────────────
-
 /**
  * One private destination an operator vouches for: an address range in CIDR form and the one
  * port it may be reached on. Matched against the RESOLVED address, never a host name — a name
@@ -253,8 +250,6 @@ export function isAllowedPrivateDestination(
 		return range !== null && inRange(bits, range);
 	});
 }
-
-// ── connect-time pinning ──────────────────────────────────────────────────────────────────
 
 export type PinnedResolution =
 	| { ok: true; address: string; addresses: string[] }

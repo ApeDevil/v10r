@@ -1,8 +1,3 @@
-/**
- * Style randomizer state management (SSR-safe using context pattern).
- * Follows the same pattern as theme.svelte.ts.
- */
-
 import { getContext, setContext } from 'svelte';
 import { apiFetch } from '#lib/api.ts';
 import type { ResolvedStyle } from '#lib/styles/random/types.ts';
@@ -30,7 +25,6 @@ export function createStyleState(initial: ResolvedStyle) {
 	let rollCount = $state(0);
 	let announcement = $state('');
 
-	// Sync data-palette, data-typography, and data-radius attributes to <html> when style changes
 	$effect(() => {
 		if (!browser) return;
 		document.documentElement.dataset.palette = current.paletteId;
@@ -75,7 +69,6 @@ export function createStyleState(initial: ResolvedStyle) {
 			current = { ...style };
 		},
 
-		/** Roll a new random style via API */
 		async roll(toast?: { info: (msg: string, duration?: number) => void }) {
 			if (rolling) return;
 			rolling = true;
@@ -97,7 +90,6 @@ export function createStyleState(initial: ResolvedStyle) {
 
 				const { data } = await res.json();
 
-				// Same style rolled — skip
 				if (
 					data.style.paletteId === current.paletteId &&
 					data.style.typographyId === current.typographyId &&

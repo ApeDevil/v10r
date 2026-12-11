@@ -125,7 +125,6 @@ function noop() {}
 		gap: var(--spacing-6);
 	}
 
-	/* Kebab trigger */
 	.kebab-trigger {
 		display: flex;
 		align-items: center;
@@ -149,7 +148,6 @@ function noop() {}
 		outline-offset: 2px;
 	}
 
-	/* Row demo */
 	.overflow-demo-row {
 		display: flex;
 		align-items: center;
@@ -174,7 +172,6 @@ function noop() {}
 		font-size: var(--text-fluid-sm);
 	}
 
-	/* Split button */
 	.split-btn-group {
 		display: inline-flex;
 		align-items: stretch;
@@ -187,7 +184,6 @@ function noop() {}
 		background: var(--color-primary);
 	}
 
-	/* Hover list */
 	.hover-list {
 		display: flex;
 		flex-direction: column;
@@ -195,7 +191,6 @@ function noop() {}
 		max-width: 28rem;
 	}
 
-	/* Hover row */
 	.hover-row {
 		display: flex;
 		align-items: center;

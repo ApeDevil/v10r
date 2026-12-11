@@ -192,8 +192,6 @@ describe('leg 2 — nothing leaves the deployment unapproved', () => {
 	 * `reach` is self-declared, so the check above only bites once someone declares `external`.
 	 * This is the backstop for the label nobody wrote, per module: a tool module that can reach the
 	 * network or a delivery channel must implement external tools only (so the check above gates it).
-	 * It used to return early as soon as ANY tool declared `external`, which made it a no-op for every
-	 * other module once `delegate_architecture_review` existed (POE Slice 6 remediation).
 	 */
 	describe('no tool module reaches out under an internal declaration', () => {
 		const dir = join(process.cwd(), 'src/lib/server/ai/tools');

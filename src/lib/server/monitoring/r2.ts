@@ -89,8 +89,6 @@ export async function fetchR2Metrics(): Promise<DependencyResult<R2Metrics>> {
 
 	try {
 		const analyticsToken = CLOUDFLARE_ANALYTICS_TOKEN;
-		// One Cloudflare account, one env var. A second name for the same id lived here, was set
-		// by nobody, and so sent every call down the slow list-every-object fallback below.
 		const accountId = R2_ACCOUNT_ID;
 		const bucket = R2_BUCKET_NAME;
 

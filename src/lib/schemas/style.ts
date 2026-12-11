@@ -1,7 +1,3 @@
-/**
- * Valibot schemas for style randomizer API validation.
- */
-
 import * as v from 'valibot';
 import { PALETTE_IDS } from '#lib/styles/random/palette-registry.ts';
 import { RADIUS_IDS } from '#lib/styles/random/radius-registry.ts';

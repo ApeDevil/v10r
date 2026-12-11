@@ -17,7 +17,6 @@ let { children, class: className, ...rest }: Props = $props();
 	</table>
 </div>
 
-<!-- Sub-components using context would be ideal, but for simplicity we'll use direct exports -->
 <script module lang="ts">
 	export { default as Header } from './TableHeader.svelte';
 	export { default as Body } from './TableBody.svelte';

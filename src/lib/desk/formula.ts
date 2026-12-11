@@ -139,24 +139,19 @@ function evalExpression(expr: string, getCell: CellGetter): CellValue {
 	const trimmed = expr.trim();
 	const upper = trimmed.toUpperCase();
 
-	// Try function call: FUNC(args) — match case-insensitively, preserve original args
 	const fnMatch = upper.match(/^(SUM|AVERAGE|AVG|COUNT|MIN|MAX|IF)\(/);
 	if (fnMatch) {
 		const fn = fnMatch[1];
-		// Extract args preserving original case (skip "FUNC(" and trailing ")")
 		const argsStr = trimmed.slice(fn.length + 1, -1);
 		return evalFunction(fn, argsStr, getCell);
 	}
 
-	// Try cell reference: A1 (case-insensitive)
 	const cellRef = parseCellRef(upper);
 	if (cellRef) return getCell(cellRef.col, cellRef.row);
 
-	// Try number
 	const num = Number(trimmed);
 	if (!Number.isNaN(num) && trimmed !== '') return num;
 
-	// Try quoted string (preserve original case)
 	if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
 		return trimmed.slice(1, -1);
 	}
@@ -169,7 +164,6 @@ function evalFunction(fn: string, argsStr: string, getCell: CellGetter): CellVal
 		return evalIf(argsStr, getCell);
 	}
 
-	// Aggregate functions: resolve all arguments to numeric values
 	const values = resolveArgs(argsStr, getCell);
 	// A broken input makes the aggregate broken. Summing around a #CIRC! would answer a
 	// sheet that has no answer, and the reader would have no reason to distrust the number.
@@ -201,7 +195,6 @@ function resolveArgs(argsStr: string, getCell: CellGetter): CellValue[] {
 	for (const arg of splitTopLevel(argsStr)) {
 		const trimmed = arg.trim();
 
-		// Range: A1:B3 (case-insensitive)
 		const rangeMatch = trimmed.toUpperCase().match(/^([A-Z]\d+):([A-Z]\d+)$/);
 		if (rangeMatch) {
 			for (const { col, row } of expandRange(rangeMatch[1], rangeMatch[2])) {
@@ -210,7 +203,6 @@ function resolveArgs(argsStr: string, getCell: CellGetter): CellValue[] {
 			continue;
 		}
 
-		// Single value/ref/nested expression
 		values.push(evalExpression(trimmed, getCell));
 	}
 

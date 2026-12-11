@@ -23,7 +23,6 @@ export const GET: RequestHandler = async ({ locals }) => {
 	return apiOk({ folders: items, overflow });
 };
 
-/** Create a new blog post folder. */
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiBlogAuthor(locals);
 	if ('error' in guard) return guard.error;

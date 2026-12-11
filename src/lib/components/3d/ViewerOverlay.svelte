@@ -11,7 +11,6 @@ interface Props {
 	customizeHref?: string;
 	/** Part registry — when present, renders an accessible part selector. */
 	parts?: PartDef[];
-	/** Currently selected part id. */
 	selectedPartId?: string | null;
 	/** Toggle a part selection (clicking the active part deselects it). */
 	onpartselect?: (id: string | null) => void;
@@ -103,7 +102,6 @@ let {
 		font-size: var(--text-fluid-sm);
 	}
 
-	/* Action element (button or link) — interactive zone within the surface */
 	.command-surface > :global(button),
 	.command-surface > :global(a) {
 		display: flex;
@@ -165,7 +163,6 @@ let {
 		white-space: nowrap;
 	}
 
-	/* Toggle group track — inset container for animation clips */
 	.clip-track {
 		display: flex;
 		align-items: center;

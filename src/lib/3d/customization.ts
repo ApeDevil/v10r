@@ -1,9 +1,3 @@
-// 3D Model Customization Configuration
-// Types and configs for runtime 3D model customization: material variants,
-// part visibility, morph targets, and bone-attached accessories.
-
-// Material customization
-
 /** How a material option is applied at runtime */
 export type MaterialMethod = 'khr-variant' | 'color-override' | 'map-swap';
 
@@ -26,8 +20,6 @@ export interface MaterialGroup {
 	defaultOptionId: string;
 }
 
-// Part visibility
-
 export interface ToggleablePart {
 	id: string;
 	label: string;
@@ -35,8 +27,6 @@ export interface ToggleablePart {
 	objectNames: string[];
 	defaultVisible: boolean;
 }
-
-// Morph targets
 
 export interface MorphTarget {
 	name: string;
@@ -54,12 +44,9 @@ export interface MorphTargetGroup {
 	targets: MorphTarget[];
 }
 
-// Bone attachments
-
 export interface Accessory {
 	id: string;
 	label: string;
-	/** Procedural geometry type */
 	geometry: 'cone' | 'box' | 'sphere' | 'cylinder';
 	/** Geometry args [width, height, depth] or similar */
 	geometryArgs: number[];
@@ -80,8 +67,6 @@ export interface AttachmentPoint {
 	accessories: Accessory[];
 }
 
-// Presets + conflicts
-
 export interface ConflictRule {
 	/** Two IDs that cannot be active simultaneously */
 	pair: [string, string];
@@ -90,11 +75,8 @@ export interface ConflictRule {
 export interface CustomizationPreset {
 	id: string;
 	label: string;
-	/** Partial state to apply */
 	state: Partial<CustomizationState>;
 }
-
-// Top-level config (optional on Model3D)
 
 export interface CustomizationConfig {
 	materialGroups?: MaterialGroup[];
@@ -104,8 +86,6 @@ export interface CustomizationConfig {
 	conflicts?: ConflictRule[];
 	presets?: CustomizationPreset[];
 }
-
-// Runtime state
 
 export interface CustomizationState {
 	/** groupId → optionId */
@@ -118,9 +98,6 @@ export interface CustomizationState {
 	accessories: Record<string, boolean>;
 }
 
-// Helpers
-
-/** Build a default CustomizationState from config */
 export function getDefaultState(config: CustomizationConfig): CustomizationState {
 	const materials: Record<string, string> = {};
 	for (const group of config.materialGroups ?? []) {
@@ -149,7 +126,6 @@ export function getDefaultState(config: CustomizationConfig): CustomizationState
 	return { materials, partVisibility, morphValues, accessories };
 }
 
-/** Apply a preset over a base state */
 export function applyPreset(base: CustomizationState, preset: CustomizationPreset): CustomizationState {
 	return {
 		materials: { ...base.materials, ...preset.state.materials },
@@ -171,8 +147,6 @@ export function checkConflicts(state: CustomizationState, config: CustomizationC
 	}
 	return disabled;
 }
-
-// Model-specific configs
 
 export const SOFA_CUSTOMIZATION: CustomizationConfig = {
 	materialGroups: [

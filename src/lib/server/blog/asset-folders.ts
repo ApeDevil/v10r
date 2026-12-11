@@ -1,8 +1,4 @@
 /**
- * BLOG ASSET-FOLDER mutations + queries — mirror of post-folders.ts scoped to
- * the `blog.asset_folder` table. Uses the shared cycle-check helpers and typed
- * errors for cross-domain consistency.
- *
  * Uploader vs user: `blog.asset.uploader_id` is nullable (assets survive user
  * deletion). But folder ownership is per-user, auth-scoped via the same
  * `guardApiBlogAuthor` as the rest of the blog surface — a folder with a null
@@ -29,7 +25,6 @@ import {
 
 export const ASSET_FOLDER_LIST_CAP = 500;
 
-/** Get a single asset folder scoped by user. Returns null when not found. */
 export async function getAssetFolder(id: string, userId: string) {
 	const [row] = await db
 		.select()

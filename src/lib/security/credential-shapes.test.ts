@@ -1,4 +1,4 @@
-/** One credential list (S-5): what each consumer redacts or refuses, and what it must leave alone. */
+/** One credential list: what each consumer redacts or refuses, and what it must leave alone. */
 import { describe, expect, it } from 'vitest';
 import { containsCredential, containsSecretShape, redactCredentials } from './credential-shapes';
 

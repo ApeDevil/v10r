@@ -66,7 +66,6 @@ export function scoreRecords(records: SearchRecord[], query: string): Scored[] {
 	return out.sort((a, b) => b.score - a.score);
 }
 
-/** Map a scored record to the wire `SearchResult` shape (optionally with a snippet). */
 export function toResult(
 	record: SearchRecord,
 	score: number,
@@ -122,7 +121,6 @@ export function extractSnippet(
 
 	let start = Math.max(0, hit - radius);
 	let end = Math.min(body.length, hit + hitToken.length + radius);
-	// Snap to word boundaries so we don't slice mid-word.
 	while (start > 0 && /[\p{L}\p{N}]/u.test(body[start - 1])) start--;
 	while (end < body.length && /[\p{L}\p{N}]/u.test(body[end])) end++;
 
@@ -131,7 +129,6 @@ export function extractSnippet(
 	const suffix = end < body.length ? ' …' : '';
 	snippet = prefix + snippet + suffix;
 
-	// Mark every query token occurrence inside the snippet.
 	const snippetLc = snippet.toLowerCase();
 	const highlight: [number, number][] = [];
 	for (const qt of tokens) {

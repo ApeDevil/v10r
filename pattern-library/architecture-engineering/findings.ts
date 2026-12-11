@@ -38,9 +38,7 @@ export interface ArchitectureFinding {
 	category: FindingCategory;
 	/** Slash path to what it is about: `nodes/browser-app`, `connections/browser-app-to-relational-db`. */
 	subject: string;
-	/** What was detected. */
 	detected: string;
-	/** Why it matters. */
 	why: string;
 	/** The architectural constraint it relates to. */
 	constraint: string;

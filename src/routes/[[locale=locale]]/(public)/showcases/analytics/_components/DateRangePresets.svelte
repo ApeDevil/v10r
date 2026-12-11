@@ -44,7 +44,6 @@ function selectRange(value: Preset) {
 </div>
 
 <style>
-	/* ToggleGroup restyled as separate rounded chips. */
 	.range-presets :global(.toggle-group) {
 		gap: var(--spacing-2);
 	}

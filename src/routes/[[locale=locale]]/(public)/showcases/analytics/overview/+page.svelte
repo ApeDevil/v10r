@@ -19,7 +19,6 @@ const toast = getToast();
 let resetDialogOpen = $state(false);
 let reseedForm = $state<HTMLFormElement | null>(null);
 
-// Sparkline data from trend
 const pageviewSparkline = $derived(data.trend.map((t) => Number(t.pageviews)));
 const visitorSparkline = $derived(data.trend.map((t) => Number(t.uniqueVisitors)));
 
@@ -37,7 +36,6 @@ function computeDelta(values: number[]): number | undefined {
 const pageviewDelta = $derived(computeDelta(pageviewSparkline));
 const visitorDelta = $derived(computeDelta(visitorSparkline));
 
-// Area chart data for traffic trend
 const trendChartData: ChartData<'line'> = $derived({
 	labels: data.trend.map((t) => t.date.slice(5)),
 	datasets: [
@@ -56,7 +54,6 @@ const trendChartData: ChartData<'line'> = $derived({
 	],
 });
 
-// Top pages bar chart
 const topPagesData: ChartData<'bar'> = $derived({
 	labels: data.topPages.map((p) => p.path),
 	datasets: [
@@ -68,7 +65,6 @@ const topPagesData: ChartData<'bar'> = $derived({
 	],
 });
 
-// Device pie chart
 const deviceData: ChartData<'pie'> = $derived({
 	labels: data.devices.map((d) => d.key),
 	datasets: [
@@ -79,7 +75,6 @@ const deviceData: ChartData<'pie'> = $derived({
 	],
 });
 
-// Browser pie chart
 const browserData: ChartData<'pie'> = $derived({
 	labels: data.browsers.map((b) => b.key),
 	datasets: [
@@ -90,7 +85,6 @@ const browserData: ChartData<'pie'> = $derived({
 	],
 });
 
-// Country bar chart
 const topCountries = $derived(data.countries.slice(0, 10));
 const countryData: ChartData<'bar'> = $derived({
 	labels: topCountries.map((c) => c.key),
@@ -118,7 +112,6 @@ const countryData: ChartData<'bar'> = $derived({
 	{/if}
 </div>
 
-<!-- Metric cards -->
 <div class="metrics-grid">
 	<MetricCard
 		title={m.showcase_analytics_overview_metric_pageviews()}
@@ -142,7 +135,6 @@ const countryData: ChartData<'bar'> = $derived({
 	/>
 </div>
 
-<!-- Traffic trend -->
 {#if data.trend.length > 0}
 	<ChartSection
 		title={m.showcase_analytics_overview_chart_trend()}
@@ -158,7 +150,6 @@ const countryData: ChartData<'bar'> = $derived({
 	</ChartSection>
 {/if}
 
-<!-- Top pages + breakdowns -->
 <div class="charts-grid">
 	{#if data.topPages.length > 0}
 		<ChartSection title={m.showcase_analytics_overview_chart_pages()} description={m.showcase_analytics_overview_desc_pages()}>
@@ -209,7 +200,6 @@ const countryData: ChartData<'bar'> = $derived({
 	{/if}
 </div>
 
-<!-- Reseed controls -->
 <div class="reseed-section">
 	<Button variant="outline" onclick={() => (resetDialogOpen = true)}>
 		<span class="i-lucide-refresh-cw text-icon-sm" aria-hidden="true"></span>

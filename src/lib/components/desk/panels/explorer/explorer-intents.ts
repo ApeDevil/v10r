@@ -4,9 +4,7 @@
  * The tree the user sees is `foldIntents(confirmed, pending)`: the last server-confirmed
  * nodes with every in-flight intent (a move, an AI-context pin) folded on top in issue
  * order. A failure removes only its own intent and the next read simply does not include
- * it, so rollback is exact even when later intents on the same node already landed. The
- * capture-and-restore it replaces ("remember the parent before the move, put it back on
- * failure") discarded a later confirmed move whenever an earlier one failed after it.
+ * it, so rollback is exact even when later intents on the same node already landed.
  * The pattern and its reasoning: `docs/blueprint/velocity/interaction.md`, "Optimistic
  * mutation"; the generic single-value form is `#lib/state/optimistic.svelte.ts`.
  *

@@ -1,12 +1,3 @@
-/**
- * Renders an abuse `Decision` as an HTTP response.
- *
- * Split from `abuse/decision.ts` so the decision *constructors* stay framework-free and
- * callable from any client type, while only the rendering knows about `Response`.
- *
- * `LAYER_CODE` lives here rather than beside `denied()` because the layer name is the
- * domain fact and the wire code is a presentation detail of this one transport.
- */
 import type { Decision } from './types';
 
 const LAYER_CODE: Record<'altcha' | 'honeypot' | 'rate-limit', string> = {
@@ -16,7 +7,6 @@ const LAYER_CODE: Record<'altcha' | 'honeypot' | 'rate-limit', string> = {
 };
 
 /**
- * Convert a denied Decision into a JSON Response matching the apiError contract.
  * Throws if called on an allowed Decision — guard with `!d.allowed` first.
  */
 export function decisionResponse(d: Decision): Response {

@@ -41,7 +41,6 @@ const stateOptions = [
 	{ value: 'IL', label: 'Illinois' },
 ];
 
-// Step-specific field keys for validation checking
 const stepFields: Record<number, string[]> = {
 	1: ['firstName', 'lastName', 'email'],
 	2: ['street', 'city', 'state', 'zip'],
@@ -56,7 +55,6 @@ async function nextStep() {
 	if (!hasErrors) {
 		step++;
 		await tick();
-		// Focus first input of new step
 		const firstInput = document.querySelector<HTMLInputElement>(`.step-${step} input, .step-${step} select`);
 		firstInput?.focus();
 	}

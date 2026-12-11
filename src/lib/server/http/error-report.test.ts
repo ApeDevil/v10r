@@ -32,7 +32,7 @@ describe('reportServerError', () => {
 		expect(line.errorId).toBe((result as { errorId: string }).errorId);
 	});
 
-	// SvelteKit 3 started sending these here; they are intended responses, not faults.
+	// SvelteKit 3 sends these here; they are intended responses, not faults.
 	it('leaves an app error thrown with error() to its own body, unlogged', () => {
 		expect(
 			reportServerError({ kind: 'app', error: { status: 403, message: 'Forbidden' }, event: event('/admin') }),

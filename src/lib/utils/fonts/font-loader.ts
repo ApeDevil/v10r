@@ -1,12 +1,6 @@
-/**
- * Dynamic font loader via Google Fonts CSS API v2.
- * Injects <link> elements into <head> on demand.
- */
-
 const loadedFonts = new Set<string>();
 const LINK_PREFIX = 'gf-';
 
-/** Load a Google Font by injecting a stylesheet link. */
 export async function loadFont(family: string, weights: number[] = [400, 700]): Promise<void> {
 	if (family === 'System') return;
 
@@ -34,7 +28,6 @@ export async function loadFont(family: string, weights: number[] = [400, 700]): 
 	loadedFonts.add(key);
 }
 
-/** Check if a font family has been loaded in this session. */
 export function isFontLoaded(family: string): boolean {
 	if (family === 'System') return true;
 	for (const key of loadedFonts) {

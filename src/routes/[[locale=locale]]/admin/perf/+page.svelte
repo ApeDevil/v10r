@@ -127,7 +127,6 @@ function share(value: number, max: number) {
 		</Stack>
 	</Card>
 
-	<!-- Field vitals -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -183,7 +182,6 @@ function share(value: number, max: number) {
 		</Stack>
 	</Card>
 
-	<!-- Idle-gap profile -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -234,7 +232,6 @@ function share(value: number, max: number) {
 		</Stack>
 	</Card>
 
-	<!-- Lab snapshot -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">
@@ -312,7 +309,6 @@ function share(value: number, max: number) {
 		</Stack>
 	</Card>
 
-	<!-- Hot paths -->
 	<Card>
 		<Stack gap="3">
 			<Stack gap="1">

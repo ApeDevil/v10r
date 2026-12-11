@@ -9,8 +9,7 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = async () => {
 	try {
 		const allEntries = await listShowcaseEntries();
-		// Filter to TTL entries (those with positive TTL or the ttl: namespace). The listing already
-		// carries each TTL: no second command per key.
+		// The listing already carries each TTL: no second command per key.
 		const snapshots = allEntries
 			.filter((e) => e.key.includes(':ttl:') || e.ttl > 0)
 			.map((e) => ({ key: e.key, remainingSeconds: e.ttl, isExpired: e.ttl === -2 }));
@@ -71,11 +70,10 @@ export const actions: Actions = {
 	},
 
 	/**
-	 * The bucket key, the limit and the window all used to come from this form
-	 * body on an anonymous public page — a rate limiter the caller could ask to
-	 * let them through, and unbounded Redis key cardinality besides. All three
-	 * are now server-decided; the demo still shows a real window filling up,
-	 * against the caller's own /64.
+	 * The bucket key, the limit and the window are server-decided: taken from this form
+	 * body on an anonymous public page they would make a rate limiter the caller could
+	 * ask to let them through, and unbounded Redis key cardinality besides. The demo
+	 * still shows a real window filling up, against the caller's own /64.
 	 */
 	rateCheck: async ({ locals, getClientAddress }) => {
 		try {

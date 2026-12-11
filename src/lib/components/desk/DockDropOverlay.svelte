@@ -16,7 +16,6 @@ let currentZone = $state<DropZone | null>(null);
 
 function handlePointerMove(e: PointerEvent) {
 	if (!dock.dragState || !overlayEl) return;
-	// Don't show overlay when dragging within same leaf
 	if (dock.dragState.sourceLeafId === leafId && currentZone === null) {
 		// Allow it — user might want to drop on edge to split
 	}

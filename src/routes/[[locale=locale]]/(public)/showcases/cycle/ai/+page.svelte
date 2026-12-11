@@ -125,7 +125,6 @@ function handleSubmit() {
 		{/if}
 	</Card>
 
-	<!-- Visualization Zone — always visible -->
 	<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 		<CycleVizCard title="Pipeline" subtitle="order & status">
 			<CyclePipeline
@@ -150,7 +149,6 @@ function handleSubmit() {
 		</CycleVizCard>
 	</div>
 
-	<!-- Detail Zone -->
 	{#if cycle.selectedStage && lastTrace}
 		<CycleDetail
 			stage={cycle.selectedStage}

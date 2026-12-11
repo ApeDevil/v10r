@@ -1,5 +1,5 @@
 /**
- * Account erasure's concurrency and honesty contract (Stage 8A correction, R-1):
+ * Account erasure's concurrency and honesty contract:
  * - a withdrawal fence retires every document before any derived data is deleted;
  * - a graph write that may still land (a live lease) stops the erasure for a retry;
  * - a missing graph configuration never stands in for "the graph holds nothing";
@@ -149,7 +149,7 @@ describe('every stop is honest and retryable', () => {
 	});
 
 	it('an expired lease is not proof the write stopped: within the settle margin the erasure waits', async () => {
-		// The lease ended a minute ago; the remote statement may still commit (8C, R-1 review).
+		// The lease ended a minute ago; the remote statement may still commit.
 		await seedDoc('doc_x', { graphMirror: 'writing', graphWriteLeaseUntil: new Date(Date.now() - 60_000) });
 		await expect(deleteUserData(ERASED)).rejects.toMatchObject({ stage: 'write_in_flight' });
 		expect(fake.sweeps).toBe(0);

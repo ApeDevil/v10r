@@ -70,7 +70,6 @@ const sibling = localizeHref('/showcases/ai/deskbot');
 	<NavSection {sections} />
 
 	<section id="example" class="section">
-		<!-- One row: the heading, what the reader is looking at, and the one sentence that says why. -->
 		<div class="section-head">
 			<Typography variant="h2" as="h2" class="section-title">{m.showcase_ai_sec_example()}</Typography>
 			<ProvenanceBadge

@@ -6,8 +6,6 @@
  * post). Everything else is listed here with how it ends, or with the plain statement that
  * nothing ends it and why that is accepted. `coverage.gate.test.ts` fails when a table is in
  * none of the three, so a new table cannot silently grow forever.
- *
- * Framework-free leaf, like the schedule.
  */
 
 export type TableEnding =

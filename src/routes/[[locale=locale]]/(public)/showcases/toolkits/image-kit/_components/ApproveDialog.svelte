@@ -6,7 +6,7 @@
  * discards the temporary upload. Focus trap + Escape come from bits-ui Dialog.
  *
  * Not localized: every user-facing string below is a literal or a humanized
- * enum key. The whole file still needs an i18n pass — no per-string markers.
+ * enum key.
  */
 import { Dialog } from 'bits-ui';
 import { Alert } from '#lib/components/composites/index.ts';

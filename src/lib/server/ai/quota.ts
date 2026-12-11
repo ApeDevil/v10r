@@ -29,7 +29,6 @@ export interface ProviderQuota {
 	name: string;
 	configured: boolean;
 	model: string;
-	// ── Documented limits (static config) ──
 	rpd: number | null;
 	rpm: number | null;
 	rpdConfidence: LimitConfidence;
@@ -40,7 +39,6 @@ export interface ProviderQuota {
 	note?: string;
 	/** False when the connection's model is not one the documented ceilings were read for. */
 	limitsVerified: boolean;
-	// ── Observed usage today (our own, lower bound) ──
 	requestsToday: number;
 	/** Embedding API calls today (Google only; 0 elsewhere) — the hidden Gemini load. */
 	embeddingsToday: number;
@@ -49,7 +47,6 @@ export interface ProviderQuota {
 	usageSource: UsageSource;
 	/** Estimated remaining requests (rpd − requests − embeddings), null when rpd unknown. */
 	remaining: number | null;
-	// ── Availability (Redis-backed circuit breaker) ──
 	cooledDown: boolean;
 	cooldownUntil: string | null;
 }

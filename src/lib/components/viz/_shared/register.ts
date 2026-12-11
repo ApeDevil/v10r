@@ -3,7 +3,6 @@
  * Each chart type registers only the components it needs for tree-shaking.
  */
 
-/** Register bar chart components */
 export async function registerBarChart() {
 	const { Chart, BarController, CategoryScale, LinearScale, BarElement, Tooltip, Legend } = await import('chart.js');
 
@@ -11,7 +10,6 @@ export async function registerBarChart() {
 	return Chart;
 }
 
-/** Register line chart components */
 export async function registerLineChart() {
 	const { Chart, LineController, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler } =
 		await import('chart.js');
@@ -20,7 +18,6 @@ export async function registerLineChart() {
 	return Chart;
 }
 
-/** Register pie/doughnut chart components */
 export async function registerPieChart() {
 	const { Chart, PieController, DoughnutController, ArcElement, Tooltip, Legend } = await import('chart.js');
 
@@ -28,7 +25,6 @@ export async function registerPieChart() {
 	return Chart;
 }
 
-/** Register scatter chart components */
 export async function registerScatterChart() {
 	const { Chart, ScatterController, LinearScale, PointElement, Tooltip, Legend } = await import('chart.js');
 
@@ -36,7 +32,6 @@ export async function registerScatterChart() {
 	return Chart;
 }
 
-/** Register radar chart components */
 export async function registerRadarChart() {
 	const { Chart, RadarController, RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend } =
 		await import('chart.js');
@@ -45,7 +40,6 @@ export async function registerRadarChart() {
 	return Chart;
 }
 
-/** Register bubble chart components */
 export async function registerBubbleChart() {
 	const { Chart, BubbleController, LinearScale, PointElement, Tooltip, Legend } = await import('chart.js');
 

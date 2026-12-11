@@ -44,7 +44,6 @@ function registrableLabel(hostname: string): string {
 	return parts.length >= 2 ? (parts[parts.length - 2] ?? hostname) : hostname;
 }
 
-/** Pure mapping, fixture-tested. */
 export function toWebDrafts(hits: readonly WebSearchHit[]): WebDraft[] {
 	const drafts: WebDraft[] = [];
 	for (const hit of hits) {

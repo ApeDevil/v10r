@@ -1,11 +1,6 @@
 /**
  * The dock: layout algebra, the reducer over it, and focus.
  *
- * These were three files over one subject at three altitudes, each re-declaring the
- * same `leaf()` / `panel()` factories — `dock.state.svelte.test.ts` already imported
- * `collectLeaves`/`getDepth` from `dock.operations` to make its own assertions, so the
- * boundary between them was already blurred.
- *
  * Two split helpers survive on purpose: `split()` takes an explicit direction (the
  * algebra cares), `hsplit()` is the horizontal shorthand the focus cases read better with.
  */
@@ -323,7 +318,6 @@ describe('createDockState', () => {
 			const state = makeState(root, { p1: panel('p1'), p2: panel('p2') });
 
 			state.movePanel('p1', { leafId: 'leaf-2', zone: 'center' });
-			// p1 should now be in leaf-2
 			const leaves = collectLeaves(state.root);
 			const targetLeaf = leaves.find((l) => l.tabs.includes('p1') && l.tabs.includes('p2'));
 			expect(targetLeaf).toBeTruthy();
@@ -340,7 +334,6 @@ describe('createDockState', () => {
 			const state = makeState(root, { p1: panel('p1'), p2: panel('p2') });
 
 			state.movePanel('p1', { leafId: 'leaf-2', zone: 'right' });
-			// Should have created a new split
 			expect(getDepth(state.root)).toBeGreaterThanOrEqual(1);
 		});
 
@@ -438,7 +431,6 @@ describe('createDockState', () => {
 			state.endDrag();
 			expect(state.dragState).toBeNull();
 
-			// Panel should have moved
 			const leaves = collectLeaves(state.root);
 			const leaf2 = leaves.find((l) => l.tabs.includes('p1'));
 			expect(leaf2).toBeTruthy();

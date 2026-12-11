@@ -1,7 +1,5 @@
 import type { KnowledgeData, KnowledgeEdge, KnowledgeNode } from '#lib/types/knowledge.ts';
 
-// Neo4j HTTP response shapes
-
 export interface Neo4jNodeRecord {
 	elementId: string;
 	labels: string[];

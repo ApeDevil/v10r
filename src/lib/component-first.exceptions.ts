@@ -1,5 +1,5 @@
 /**
- * Native controls that stay native, each with its disposition (Stage 8D, component-first gate).
+ * Native controls that stay native, each with its disposition (component-first gate).
  *
  * The gate (`component-first.gate.test.ts`) lists every native `<button>`, `<input>`, `<select>`,
  * `<textarea>` and ARIA widget role outside the primitive layer and fails on one that has no entry
@@ -12,7 +12,7 @@
  *   dual-mode sidebar action); no primitive expresses it and wrapping it would only hide it.
  * - `justified`: the native element is required (a honeypot, a drop zone, a hidden form carrier,
  *   a diagnostic comparing native and primitive), or a named follow-up is recorded in `why`.
- * - `desk`: coordinated with the Desk refactor (D-14); allowed only under Desk paths.
+ * - `desk`: coordinated with the Desk refactor; allowed only under Desk paths.
  *
  * Not allowed here: hidden inputs, headless trigger children (`{...props}`) and the primitive
  * layer, which `native-controls.ts` recognises itself.

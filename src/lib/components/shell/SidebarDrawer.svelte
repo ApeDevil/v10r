@@ -37,7 +37,6 @@ const user = $derived(page.data.session?.user ?? null);
 let drawerRef: HTMLElement | undefined = $state();
 let overlayRef: HTMLElement | undefined = $state();
 
-// Set up focus trap when drawer opens
 $effect(() => {
 	if (sidebar.mobileOpen && drawerRef) {
 		const cleanup = trapFocus(drawerRef);
@@ -74,7 +73,7 @@ $effect(() => {
 	}
 });
 
-// Focus hand-off (Stage 8D, F-11): the control that opened the foreign layer (Search, Vely)
+// Focus hand-off: the control that opened the foreign layer (Search, Vely)
 // lived in this drawer and left with it, so that layer's own focus return lands on nothing.
 // When the last layer closes, focus comes home to the menu button the drawer belongs to,
 // unless the closing layer already put it somewhere real.
@@ -111,7 +110,6 @@ function handleOverlayClick() {
 <svelte:window onkeydown={handleKeydown} />
 
 {#if sidebar.mobileOpen}
-	<!-- Overlay -->
 	<div
 		bind:this={overlayRef}
 		class="drawer-overlay fixed inset-0 bg-scrim z-overlay motion-reduce:animate-none"
@@ -158,7 +156,6 @@ function handleOverlayClick() {
 ></div>
 
 <style>
-	/* Custom animations */
 	@keyframes fadeIn {
 		from {
 			opacity: 0;

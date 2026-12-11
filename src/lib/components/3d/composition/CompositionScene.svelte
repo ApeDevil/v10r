@@ -191,8 +191,6 @@ $effect(() => {
 	frame(box.expandByScalar(0.4), false);
 });
 
-// ── Light ─────────────────────────────────────────────────────────────────────
-
 // Image-based light from a generated studio room: soft fill from every side and something for
 // metal and lacquer to reflect. Built once per canvas, without a download.
 $effect(() => {

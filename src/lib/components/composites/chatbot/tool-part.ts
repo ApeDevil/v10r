@@ -1,8 +1,7 @@
 /**
  * The SDK's tool part, read one way by every consumer: `ChatMessage` (renders the status
  * row), the desk-bot session (logs the call and dispatches the effects a settled tool
- * returned). Two copies of this predicate once matched different part names, and the desk
- * dispatched nothing while the chatbot rendered fine.
+ * returned).
  *
  * `tool-<name>` is a statically declared tool (the name is in the type); `dynamic-tool`
  * carries a `toolName` field. `state` walks

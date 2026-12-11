@@ -21,7 +21,6 @@ import type { PostStatus } from '#lib/types/db-enums.ts';
 import { narrationFor, renderBlogPost } from './pipeline';
 import type { BlogAsset, BlogDomain, BlogPost, BlogRevision, BlogTag } from './types';
 
-/** Create a new blog post (draft). */
 /**
  * `folderId` is a caller-supplied FK: the destination is ownership-checked
  * for the same reason as `updatePostMetadata`, so a post can never be created
@@ -101,7 +100,6 @@ export async function createRevision(
 ): Promise<BlogRevision> {
 	const locale = data.locale ?? 'en';
 
-	// Render and hash in parallel
 	let hash: string;
 	let renderedHtml: string | null = null;
 	let embedDescriptors: unknown = null;
@@ -119,7 +117,6 @@ export async function createRevision(
 		hash = await contentHash(data.markdown);
 	}
 
-	// Assign revision number within a transaction
 	const [row] = await db.transaction(async (tx) => {
 		const [maxResult] = await tx
 			.select({
@@ -166,20 +163,17 @@ export async function createRevision(
 
 /** Publish a specific revision for a locale. UPSERT on published_revision. */
 export async function publishRevision(postId: string, locale: string, revisionId: string): Promise<void> {
-	// Verify revision belongs to this post
 	const [rev] = await db.select({ postId: revision.postId }).from(revision).where(eq(revision.id, revisionId)).limit(1);
 	if (!rev || rev.postId !== postId) {
 		throw new Error('Revision does not belong to post');
 	}
 
-	// Verify post has a domain assigned
 	const [postRow] = await db.select({ domainId: post.domainId }).from(post).where(eq(post.id, postId)).limit(1);
 	if (!postRow?.domainId) {
 		throw new Error('Domain is required to publish a post');
 	}
 
 	await db.transaction(async (tx) => {
-		// UPSERT published revision pointer
 		await tx
 			.insert(publishedRevision)
 			.values({ postId, locale, revisionId })
@@ -291,7 +285,6 @@ export async function deleteDomain(domainId: string): Promise<boolean> {
 	return !!row;
 }
 
-/** Set the domain for a post. Pass null to unset. */
 export async function setPostDomain(postId: string, domainId: string | null): Promise<void> {
 	await db
 		.update(post)
@@ -345,9 +338,9 @@ export async function updateAssetMetadata(
 	return row ?? null;
 }
 
-/** Delete an asset record. Fails with FK RESTRICT if still linked to posts. */
 /**
- * Delete an asset's DB row only. **Caller owns R2 cleanup** — delete the object
+ * Delete an asset's DB row only; fails with FK RESTRICT if still linked to posts.
+ * **Caller owns R2 cleanup** — delete the object
  * (`store/blog.deleteBlogObject(asset.storageKey)`) before calling this, or the object is
  * orphaned. Kept DB-only on purpose so the blog domain doesn't depend on the store layer;
  * the sole caller (`DELETE /api/blog/assets/[id]`) removes the object first.

@@ -95,7 +95,6 @@ export function createDockState(
 		if (newRoot) {
 			root = newRoot;
 		} else {
-			// Tree is now empty — create empty leaf placeholder
 			root = { type: 'leaf', id: generateId('leaf'), tabs: [], activeTab: '' };
 		}
 		// Don't remove from panels registry — allows re-adding via activity bar
@@ -108,14 +107,11 @@ export function createDockState(
 		const sourceLeaf = findLeafWithPanel(root, panelId);
 		if (!sourceLeaf) return;
 
-		// Drop on self — no-op
 		if (target.leafId === sourceLeaf.id && target.zone === 'center') return;
 
-		// Step 1: Remove from source
 		const updatedSource = removePanelFromLeaf(sourceLeaf, panelId);
 		const newRoot = replaceNode(root, sourceLeaf.id, updatedSource);
 		if (!newRoot) {
-			// Tree became empty — create fresh leaf
 			root = {
 				type: 'leaf',
 				id: generateId('leaf'),
@@ -125,7 +121,6 @@ export function createDockState(
 			return;
 		}
 
-		// Step 2: Insert at target
 		const targetLeaf = findNode(newRoot, target.leafId) as LeafNode | null;
 		if (!targetLeaf || targetLeaf.type !== 'leaf') {
 			root = newRoot;
@@ -137,9 +132,7 @@ export function createDockState(
 			const result = replaceNode(newRoot, target.leafId, updated);
 			if (result) root = result;
 		} else {
-			// Edge drop — create split (unless too deep)
 			if (getDepth(newRoot) >= MAX_DOCK_DEPTH) {
-				// Fallback: add as tab instead
 				const updated = addPanelToLeaf(targetLeaf, panelId);
 				const result = replaceNode(newRoot, target.leafId, updated);
 				if (result) root = result;
@@ -220,8 +213,6 @@ export function createDockState(
 		dragState = null;
 	}
 
-	// Tab reorder within leaf
-
 	function reorderTab(leafId: string, panelId: string, toIndex: number): void {
 		const leaf = findNode(root, leafId);
 		if (!leaf || leaf.type !== 'leaf') return;
@@ -253,7 +244,6 @@ export function createDockState(
 			}
 			return;
 		}
-		// Not in layout — add it
 		const panel: PanelDefinition = {
 			id: `${panelType}-${Date.now()}`,
 			type: panelType,

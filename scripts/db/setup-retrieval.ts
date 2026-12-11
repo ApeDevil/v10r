@@ -42,8 +42,7 @@ async function prePush() {
 /**
  * Phase 2: seed data only. Every index — including the HNSW index on
  * `chunk.embedding` — is declared in the Drizzle schema (`schema/retrieval/chunk.ts`),
- * because `db:push` drops indexes it does not find there: the HNSW index this script
- * used to create was lost exactly that way.
+ * because `db:push` drops indexes it does not find there.
  */
 async function postPush() {
 	console.log('[retrieval:post] Seeding default embedding model...');

@@ -28,7 +28,6 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	return apiPaginated(items, total, pagination);
 };
 
-/** Create a new file. */
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;

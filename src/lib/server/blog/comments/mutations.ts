@@ -1,7 +1,3 @@
-/**
- * Comment write paths — single domain function per operation, called from
- * both the sub-route form action and the REST endpoint.
- */
 import { and, eq } from 'drizzle-orm';
 import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { createId } from '#lib/server/db/id.ts';
@@ -76,7 +72,6 @@ export async function createComment(params: CreateParams): Promise<CreateResult>
 		throw new CommentOnUnpublishedError();
 	}
 
-	// Idempotent insert: ON CONFLICT (author_id, post_id, client_nonce) DO NOTHING.
 	const inserted = await db
 		.insert(comment)
 		.values({
@@ -92,7 +87,6 @@ export async function createComment(params: CreateParams): Promise<CreateResult>
 
 	if (inserted[0]) return { id: inserted[0].id, idempotentReplay: false };
 
-	// Conflict — fetch the original row.
 	const existing = await db
 		.select({ id: comment.id })
 		.from(comment)

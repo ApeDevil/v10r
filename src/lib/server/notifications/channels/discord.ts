@@ -17,7 +17,6 @@ export class DiscordChannel implements DeliveryChannel {
 		const discordUserId = payload.to;
 
 		try {
-			// Step 1: Create/get DM channel
 			const channelRes = await fetch('https://discord.com/api/v10/users/@me/channels', {
 				method: 'POST',
 				headers: {
@@ -45,7 +44,6 @@ export class DiscordChannel implements DeliveryChannel {
 
 			const channel = await channelRes.json();
 
-			// Step 2: Send message
 			const msgRes = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
 				method: 'POST',
 				headers: {
@@ -57,7 +55,7 @@ export class DiscordChannel implements DeliveryChannel {
 						{
 							title: payload.subject,
 							description: payload.body,
-							color: 0x5865f2, // Discord blurple
+							color: 0x5865f2,
 							timestamp: new Date().toISOString(),
 						},
 					],

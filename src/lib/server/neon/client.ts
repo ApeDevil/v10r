@@ -37,7 +37,6 @@ async function neonFetch<T>(path: string, init?: RequestInit): Promise<T> {
 	});
 
 	if (!res.ok) {
-		// Status only — never surface the body (may leak project/branch ids).
 		throw new Error(`Neon API ${init?.method ?? 'GET'} ${path} → HTTP ${res.status}`);
 	}
 

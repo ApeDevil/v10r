@@ -98,7 +98,6 @@ const severityOptions = [
 	{ value: 'critical', label: 'critical' },
 ];
 
-// Append-only form state
 let appendAction = $state('create');
 let appendSeverity = $state('info');
 </script>
@@ -112,7 +111,6 @@ let appendSeverity = $state('info');
 	{:else}
 		<NavSection {sections} ariaLabel="Mutability patterns" />
 
-		<!-- Action result alert -->
 		{#if actionResult?.message && !actionResult?.success}
 			<Alert variant="error" class="mb-4">
 				{#snippet children()}
@@ -137,7 +135,6 @@ let appendSeverity = $state('info');
 						</Cluster>
 					{/snippet}
 
-					<!-- Create form -->
 					{#if showCreateForm}
 						<form
 							method="POST"
@@ -386,7 +383,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 				</Card>
 			</section>
 
-			<!-- APPEND-ONLY -->
 			<section id="append-only">
 				<Card>
 					{#snippet header()}
@@ -426,7 +422,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 						</div>
 					{/if}
 
-					<!-- Always-visible append form -->
 					<div class="append-form-section">
 						<h3 class="sub-heading">{m.showcase_db_relational_mutability_sub_add_entry()}</h3>
 						<form
@@ -505,7 +500,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 						<Typography variant="muted" as="p">No temporal records. Add one below.</Typography>
 					{/if}
 
-					<!-- Temporal query -->
 					<div class="temporal-query">
 						<h3 class="sub-heading">Query: "What was valid on...?"</h3>
 						<form
@@ -568,7 +562,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 						{/if}
 					</div>
 
-					<!-- Add temporal record -->
 					<div class="temporal-add">
 						<h3 class="sub-heading">{m.showcase_db_relational_mutability_sub_add_temporal()}</h3>
 						<form
@@ -604,7 +597,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 			</section>
 		</Stack>
 
-		<!-- Reset button -->
 		<Cluster justify="center" class="mt-6 mb-4">
 			<Button variant="outline" size="sm" onclick={() => resetDialogOpen = true}>
 				<span class="i-lucide-rotate-ccw h-4 w-4 mr-1" ></span>
@@ -613,7 +605,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 		</Cluster>
 	{/if}
 
-<!-- Edit Specimen Dialog (CRUD) -->
 {#if editingSpecimen}
 	<Dialog bind:open={editDialogOpen} title="Edit Specimen" description="Update {editingSpecimen.label}">
 		<form
@@ -668,7 +659,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 	</Dialog>
 {/if}
 
-<!-- Edit Specimen Dialog (Versioned) -->
 {#if editingVersioned}
 	<Dialog bind:open={versionedDialogOpen} title="Edit + Create Version" description="This will update the specimen AND create a history snapshot.">
 		<form
@@ -726,7 +716,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 	</Dialog>
 {/if}
 
-<!-- Reset Confirm Dialog -->
 <ConfirmDialog
 	bind:open={resetDialogOpen}
 	title="Reset Showcase Data"
@@ -762,8 +751,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 	.table-wrap {
 		overflow-x: auto;
 	}
-
-	/* Alert inherits error color; code and hint use utility classes */
 
 	code {
 		font-family: ui-monospace, monospace;
@@ -874,7 +861,6 @@ UPDATE SET deleted_at = NULL WHERE id = $1</code></pre>
 		color: var(--color-muted);
 	}
 
-	/* Append-only form */
 	.append-form-section {
 		margin-top: var(--spacing-5);
 		padding-top: var(--spacing-5);

@@ -56,9 +56,7 @@ export interface CreateAnnouncementInput {
 	createdBy: string;
 }
 
-// In-Process Cache
-//
-// Local tier only, by decision (S-6): no shared tier (`cache/tiered.ts`) because the read is one
+// Local tier only: no shared tier (`cache/tiered.ts`) because the read is one
 // indexed query and the data is small. The stated staleness: an announcement created, ended or
 // dismissed on another instance shows (or stays hidden) here for at most
 // `ANNOUNCEMENT_CACHE_TTL_MS`; `invalidateAnnouncementCache` clears only this instance. Nothing
@@ -73,8 +71,6 @@ export function invalidateAnnouncementCache(): void {
 export function getAnnouncementCacheSize(): number {
 	return cache.size;
 }
-
-// Read (User-facing, cached)
 
 export async function getActiveAnnouncements(userId: string): Promise<ActiveAnnouncement[]> {
 	const cached = cache.get(userId);
@@ -115,8 +111,6 @@ export async function getActiveAnnouncements(userId: string): Promise<ActiveAnno
 	cache.set(userId, { data: rows, cachedAt: Date.now() });
 	return rows;
 }
-
-// Read (Admin-facing, uncached)
 
 export async function getAllAnnouncementsAdmin(): Promise<AnnouncementAdminView[]> {
 	const totalUsersResult = await db.select({ total: count() }).from(user);
@@ -199,7 +193,6 @@ export async function dismissAnnouncement(
 		})
 		.onConflictDoNothing();
 
-	// Invalidate this user's cache so the banner updates
 	cache.delete(userId);
 }
 

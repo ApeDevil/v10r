@@ -21,7 +21,6 @@ let deleteAllConfirming = $state(false);
 let deleteAllCountdown = $state(0);
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
 
-// Fetch on first render
 $effect(() => {
 	if (storage.conversations.length === 0 && !storage.loading && storage.meta === null) {
 		fetchConversationStorage();
@@ -100,7 +99,6 @@ async function executeDeleteAll() {
 			<span>{storage.error}</span>
 		</div>
 	{:else}
-		<!-- Usage bar -->
 		{#if storage.meta}
 			<div class="usage-bar-row">
 				<div
@@ -136,7 +134,6 @@ async function executeDeleteAll() {
 				<p>No conversations yet. Start chatting to see your history here.</p>
 			</div>
 		{:else}
-			<!-- Quick prune -->
 			<div class="scope-group">
 				<div class="group-header">Quick cleanup</div>
 				<div class="prune-row">
@@ -167,7 +164,6 @@ async function executeDeleteAll() {
 				{/if}
 			</div>
 
-			<!-- Conversation list -->
 			<div class="scope-group">
 				<div class="group-header">Conversations ({storage.conversations.length})</div>
 				<div class="conversation-list" role="list" aria-label="Conversations">
@@ -194,7 +190,6 @@ async function executeDeleteAll() {
 				</div>
 			</div>
 
-			<!-- Delete all -->
 			{#if !deleteAllConfirming}
 				<button class="delete-all-link" type="button" onclick={startDeleteAll}>
 					Delete all conversations
@@ -236,7 +231,6 @@ async function executeDeleteAll() {
 		color: var(--color-error-fg);
 	}
 
-	/* Usage bar — matches Context tab token bar */
 	.usage-bar-row {
 		display: flex;
 		align-items: center;
@@ -305,7 +299,6 @@ async function executeDeleteAll() {
 		opacity: 0.4;
 	}
 
-	/* Group headers — matches BotToolsSection */
 	.scope-group {
 		display: flex;
 		flex-direction: column;
@@ -322,7 +315,6 @@ async function executeDeleteAll() {
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	/* Quick prune */
 	.prune-row {
 		display: flex;
 		align-items: center;
@@ -344,7 +336,6 @@ async function executeDeleteAll() {
 		font-size: 12px;
 	}
 
-	/* Confirm strip — matches BotToolsSection */
 	.confirm-strip {
 		display: flex;
 		flex-direction: column;
@@ -375,7 +366,6 @@ async function executeDeleteAll() {
 		justify-content: flex-end;
 	}
 
-	/* Conversation list */
 	.conversation-list {
 		max-height: 280px;
 		overflow-y: auto;
@@ -439,7 +429,6 @@ async function executeDeleteAll() {
 		background: color-mix(in srgb, var(--color-error-fg) 8%, transparent);
 	}
 
-	/* Delete all */
 	.delete-all-link {
 		display: flex;
 		align-items: center;
