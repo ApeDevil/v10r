@@ -3,7 +3,7 @@
  *
  * 1. **Discovery** (`discover`) — natural language in, candidates out. It reads names, ids,
  *    provided capabilities, keywords and the rest of a record's text through the one scorer
- *    (`search.ts`, with technical synonyms from the Domain Lexicon, `lexicon.json`) and says WHICH kind of evidence
+ *    (`search.ts`, widened by the Domain Lexicon's resolver) and says WHICH kind of evidence
  *    matched: a name (id or title), a capability the record declares it provides, a keyword (a
  *    contextual term, not a promise), other text, or — when a semantic lane ran — meaning.
  * 2. **Selection** (`select`) — one candidate per request, an explicit ambiguity, or not enough
@@ -30,7 +30,14 @@ import {
 	type StepReason,
 } from './pattern-graph.ts';
 import type { EntityKind, PatternRecord, PatternTier, Registry } from './schema.ts';
-import { patternTerms, type Scored, scorePatterns, synonymsOf } from './search.ts';
+import {
+	type LexicalExpansion,
+	lexicalExpansion,
+	patternTerms,
+	type Scored,
+	scorePatterns,
+	standsIn,
+} from './search.ts';
 
 /**
  * What matched, strongest first: a name is a lookup; a capability a promise the record makes;
@@ -56,7 +63,7 @@ export interface Candidate {
 	complete: boolean;
 	/** The request IS its id or title: a lookup, chosen over any other candidate. */
 	exact: boolean;
-	/** Request words that matched only through a technical synonym (the lexicon's discovery projection), as "said → matched". */
+	/** Request words that matched only through the Domain Lexicon, as "said → matched". */
 	synonyms: string[];
 	/** Cosine similarity from a semantic lane, when one ran (0-1). */
 	similarity?: number;
@@ -76,14 +83,16 @@ function phraseFit(
 	expanded: readonly (readonly string[])[],
 ): { fit: 'complete' | 'partial'; viaSynonym: boolean } | null {
 	const own = patternTerms(phrase);
-	if (own.length === 0 || terms.size === 0) return null;
+	if (own.length === 0 || (terms.size === 0 && expanded.length === 0)) return null;
 	if (own.every((term) => terms.has(term))) return { fit: 'complete', viaSynonym: false };
 	// Only whole alternative phrases inside the record's phrase count: "rag" may complete "rag",
 	// one word of "retrieval-augmented generation" never completes "retrieval".
 	const covered = new Set(expanded.filter((words) => words.every((word) => own.includes(word))).flat());
 	if (covered.size > 0 && own.every((term) => terms.has(term) || covered.has(term)))
 		return { fit: 'complete', viaSynonym: true };
-	return [...terms].every((term) => own.includes(term)) ? { fit: 'partial', viaSynonym: false } : null;
+	return terms.size > 0 && [...terms].every((term) => own.includes(term))
+		? { fit: 'partial', viaSynonym: false }
+		: null;
 }
 
 /**
@@ -106,11 +115,15 @@ const EVIDENCE_ORDER = [
 function evidenceOf(
 	request: string,
 	hit: Scored,
+	lexical: LexicalExpansion,
 ): { evidence: Evidence; complete: boolean; matched: string[]; viaSynonym: boolean } {
 	const pattern = hit.pattern;
-	const said = patternTerms(request);
-	const terms = new Set(said);
-	const expanded = [...synonymsOf(request).values()].flat().flatMap((use) => use.means);
+	const terms = new Set(patternTerms(lexical.literal));
+	// Only a stand-in label may complete a name or capability: a related term is context, never ownership.
+	const expanded = [...[...lexical.byTerm.values()].flat(), ...lexical.concepts]
+		.flatMap((use) => use.means)
+		.filter(standsIn)
+		.map((alternative) => alternative.words);
 	const asId = request.trim().toLowerCase().replace(/\s+/g, '-');
 	const bareId = pattern.id.startsWith(`${pattern.category}-`)
 		? pattern.id.slice(pattern.category.length + 1)
@@ -177,9 +190,10 @@ export function discover(
 	semantic?: SemanticHits,
 ): Candidate[] {
 	const byId = new Map(registry.patterns.map((pattern) => [pattern.id, pattern]));
+	const expansion = lexicalExpansion(request, registry.patterns);
+	const requestSize = new Set(patternTerms(expansion.literal)).size + expansion.concepts.length;
 	const lexical = scorePatterns(request, registry.patterns).map((hit): Candidate => {
-		const { viaSynonym, ...evidence } = evidenceOf(request, hit);
-		const requestTerms = new Set(patternTerms(request));
+		const { viaSynonym, ...evidence } = evidenceOf(request, hit, expansion);
 		return {
 			exact:
 				hit.pattern.id === request.trim().toLowerCase().replace(/\s+/g, '-') ||
@@ -197,8 +211,8 @@ export function discover(
 						? hit.viaSynonym.map((use) => `${use.said} → ${use.matched}`)
 						: [],
 			keywordShare:
-				evidence.evidence === 'keyword' && requestTerms.size > 0
-					? new Set(patternTerms(evidence.matched[0] ?? '')).size / requestTerms.size
+				evidence.evidence === 'keyword' && requestSize > 0
+					? Math.min(1, new Set(patternTerms(evidence.matched[0] ?? '')).size / requestSize)
 					: 0,
 			...evidence,
 		};
@@ -249,7 +263,7 @@ const rankOf = (candidate: Pick<Candidate, 'evidence' | 'complete'>) =>
 
 /**
  * Evidence that may authorize automatic adoption: the record's own name or a
- * capability it declares (literally or through a technical synonym), or a contextual keyword the
+ * capability it declares (literally or through the lexicon), or a contextual keyword the
  * request says in full. A description match or a semantic match is a candidate, never an owner.
  */
 function authorizes(candidate: Candidate): boolean {
@@ -266,7 +280,7 @@ function byEvidence(a: Candidate, b: Candidate): number {
 	return (
 		Number(b.exact) - Number(a.exact) ||
 		rankOf(a) - rankOf(b) ||
-		// The request's own words before a synonym's, at the same evidence class.
+		// The request's own words before the lexicon's, at the same evidence class.
 		Number(a.synonyms.length > 0 && a.evidence !== 'text') - Number(b.synonyms.length > 0 && b.evidence !== 'text') ||
 		b.score - a.score ||
 		(b.similarity ?? 0) - (a.similarity ?? 0) ||

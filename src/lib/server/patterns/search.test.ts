@@ -6,8 +6,9 @@ import holdout2Queries from '#patterns/bench/holdout2-queries.json';
 import { scorePatterns, tokenizePatternQuery } from '#patterns/search.ts';
 
 /**
- * Scoring is purely lexical — no embeddings, only crude suffix folding, no synonym table — so a
- * keyword that does not survive tokenization is dead weight that looks like coverage.
+ * Scoring is purely lexical — no embeddings, only crude suffix folding, and the Domain Lexicon widens
+ * only the request, never a record's keywords — so a keyword that does not survive tokenization is
+ * dead weight that looks like coverage.
  */
 describe('tokenizePatternQuery', () => {
 	it('keeps a `+` that joins two alphanumerics', () => {

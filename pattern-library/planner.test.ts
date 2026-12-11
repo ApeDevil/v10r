@@ -29,11 +29,9 @@ describe('discovery: what matched, by evidence class', () => {
 		// The literal capability first; "rag" also fits, through the "grounded answers" synonym group.
 		expect(grounded.matched).toEqual(['grounded answers', 'rag']);
 		const magic = discover(REGISTRY, 'magic link login');
-		// The login forms declare "passwordless login", a synonym of "magic link login": a capability
-		// reached through a synonym, which says so and ranks below the literal one.
-		const forms = magic.find((candidate) => candidate.id === 'auth-forms');
-		expect(forms?.evidence).toBe('capability');
-		expect(forms?.synonyms.length).toBeGreaterThan(0);
+		// The login forms declare "passwordless login", which the lexicon files as BROADER than a magic
+		// link: context, so it never completes their capability; the literal owner keeps it.
+		expect(magic.find((candidate) => candidate.id === 'auth-forms')?.evidence).not.toBe('capability');
 		expect(magic.find((candidate) => candidate.id === 'passwordless-auth')?.evidence).toBe('capability');
 	});
 });
@@ -242,9 +240,15 @@ describe('Slice 4.1: evidence that may adopt, and recovery when none does', () =
 	it("a technical synonym of a record's own name selects it, and says so", () => {
 		const selection = select(REGISTRY, 'throttle my API');
 		expect(selection).toMatchObject({ status: 'selected', chosen: { id: 'rate-limiting', evidence: 'name' } });
+	});
+
+	it('a narrower product word finds the record first but never names it', () => {
+		// "face id" is a platform authenticator, filed NARROWER than passkeys: discovery, not ownership.
 		const passkeys = discover(REGISTRY, 'sign in with face id')[0];
-		expect(passkeys).toMatchObject({ id: 'passkeys', evidence: 'name' });
+		expect(passkeys).toMatchObject({ id: 'passkeys' });
+		expect(passkeys.evidence).not.toBe('name');
 		expect(passkeys.synonyms.length).toBeGreaterThan(0);
+		expect(select(REGISTRY, 'sign in with face id').status).not.toBe('selected');
 	});
 
 	it('a word of a synonym phrase never stands in for an unrelated word', () => {

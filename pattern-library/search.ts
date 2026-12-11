@@ -16,7 +16,15 @@
  */
 
 import lexiconJson from './lexicon.json';
-import { discoveryGroups, type Lexicon } from './lexicon.ts';
+import {
+	type LabelKind,
+	type Lexicon,
+	type LexiconLanguage,
+	type LexiconTarget,
+	normalizeLabel,
+	STAND_IN_KINDS,
+} from './lexicon.ts';
+import { compileLexicon, type LexiconIndex, resolveTerms } from './lexicon-resolver.ts';
 import type { PatternRecord } from './schema.ts';
 
 /** Query noise: function words and the filler of a typed request ("should", "want", "using"). */
@@ -65,25 +73,47 @@ export function patternTerms(text: string): string[] {
 }
 
 /**
- * Technical synonyms: groups of phrases naming one engineering concept — the Domain Lexicon's
- * discovery projection (`discoveryGroups` over `lexicon.json`). When a request contains a member
- * phrase, the terms of every other member become alternatives for the request's terms of that
- * phrase — "throttle" may match a record that says "rate limit". A synonym widens what matches; it
- * never names a record, and the hit says it came through one.
+ * Lexical widening: the Domain Lexicon's resolver (`lexicon-resolver.ts`) finds which phrases of a
+ * request name a canonical concept, and only a span it resolves to ONE concept (`exact` or `resolved`,
+ * not negated) widens discovery: the concept's other English stand-in labels (preferred, equivalent,
+ * hidden, its title or capability phrase) become alternatives for the span's words, so "throttle"
+ * may match a record that says "rate limit". An ambiguous, contextual (broader, narrower, related,
+ * technology) or negated span widens nothing. A span the scorer's ASCII terms cannot carry (German
+ * or Russian words, a phrase of stopwords) stands in the request as one concept of its own. Widening
+ * changes which records match and how the hit explains it; it never names a record.
  */
 
-export interface SynonymUse {
-	/** The request's phrase, as stems. */
-	said: string[];
-	/**
-	 * The group's other phrases, as stems. A record matches one only with EVERY word of it, and only
-	 * phrases the request does not already say count: "rate limiting" may be matched by a record's
-	 * "throttle", never by its unrelated "request".
-	 */
-	means: string[][];
+/** A phrase a span may be matched by, and the lexicon evidence for it. */
+export interface Alternative {
+	/** The phrase as stems. A record matches it only with EVERY word, and only phrases the request does not already say count. */
+	words: string[];
+	/** The canonical concept the span's label points at, `kind:id`. */
+	concept: string;
+	/** The lexicon label the span matched: a stand-in kind widens as the concept, any other kind only as context. */
+	label: { kind: LabelKind; lang: LexiconLanguage };
 }
 
-/** Every word, stopwords included, stem-folded: phrases are matched on this, so "sign up" is not "sign". */
+export interface LexicalUse {
+	/** The span as written in the request. */
+	said: string;
+	/** The span's own terms as the scorer sees them; empty when it stands in as one concept. */
+	terms: string[];
+	means: Alternative[];
+}
+
+/** Whether an alternative came through a label that may stand in for the request's words. */
+export const standsIn = (alternative: Alternative) => STAND_IN_KINDS.has(alternative.label.kind);
+
+export interface LexicalExpansion {
+	/** Uses by the request term they widen. */
+	byTerm: Map<string, LexicalUse[]>;
+	/** Uses whose span has no scorer terms: each is one query concept of its own. */
+	concepts: LexicalUse[];
+	/** The request with those spans blanked: what the scorer's own tokenizer reads. */
+	literal: string;
+}
+
+/** Every word, stopwords included, stem-folded: a phrase whose terms are fewer than these lost a word. */
 const rawTerms = (text: string) =>
 	text
 		.toLowerCase()
@@ -92,32 +122,99 @@ const rawTerms = (text: string) =>
 		.filter((token) => token.length > 0)
 		.map(stem);
 
-const SYNONYM_PHRASES: { raw: string[]; terms: string[] }[][] = discoveryGroups(lexiconJson as Lexicon).map((group) =>
-	group.map((phrase) => ({ raw: rawTerms(phrase), terms: patternTerms(phrase) })),
-);
+interface LexiconView {
+	index: LexiconIndex;
+	/**
+	 * Per label (`kind:id|lang|form`), the English stand-in labels of every lexicon entry that holds
+	 * it, as terms: an entry is one sense of its concept, so "signup" widens to "registration",
+	 * never to "login" in the record's other entry. Only phrases that lose no word to the stopwords.
+	 */
+	alternatives: Map<string, string[][]>;
+	/** For a contextual span: every English label of the entry, as the old phrase group was; it finds records, never names them. */
+	contextual: Map<string, string[][]>;
+}
 
-/** Which synonym groups a request uses (whole phrases, word for word), and which of its terms each covers. */
-export function synonymsOf(request: string): Map<string, SynonymUse[]> {
-	const said = rawTerms(request);
-	const byTerm = new Map<string, SynonymUse[]>();
-	const inRequest = (member: { raw: string[] }) =>
-		member.raw.length > 0 && said.some((_, start) => member.raw.every((term, offset) => said[start + offset] === term));
-	for (const group of SYNONYM_PHRASES) {
-		const present = group.filter(inRequest);
-		for (const member of present) {
-			if (member.terms.length === 0) continue;
-			// A phrase that loses a word to the stopword list ("sign up" → "sign") would match the wrong
-			// concept as an alternative; it can be recognized in a request, never stand in for one. A
-			// phrase the request already says adds nothing.
-			const means = group
-				.filter((other) => !present.includes(other) && other.terms.length === other.raw.length)
-				.map((other) => other.terms);
-			if (means.length === 0) continue;
-			const use = { said: member.terms, means };
-			for (const term of member.terms) byTerm.set(term, [...(byTerm.get(term) ?? []), use]);
+const lexicons = new WeakMap<readonly PatternRecord[], LexiconView>();
+const conceptKey = (target: LexiconTarget) => `${target.kind}:${target.id}`;
+const senseKey = (target: LexiconTarget, lang: LexiconLanguage, text: string) =>
+	`${conceptKey(target)}|${lang}|${normalizeLabel(text)}`;
+
+function lexiconOf(patterns: readonly PatternRecord[]): LexiconView {
+	const cached = lexicons.get(patterns);
+	if (cached) return cached;
+	const lexicon = lexiconJson as Lexicon;
+	const registry = {
+		patterns,
+		categories: [...new Set(patterns.map((pattern) => pattern.category))].map((id) => ({ id })),
+	};
+	const alternatives = new Map<string, string[][]>();
+	const contextual = new Map<string, string[][]>();
+	const englishTerms = (labels: readonly { text: string }[]) =>
+		labels
+			.map((label) => ({ terms: patternTerms(label.text), raw: rawTerms(label.text) }))
+			.filter(({ terms, raw }) => terms.length > 0 && terms.length === raw.length)
+			.map(({ terms }) => terms);
+	const merge = (into: Map<string, string[][]>, key: string, more: string[][]) =>
+		into.set(
+			key,
+			[...(into.get(key) ?? []), ...more].filter(
+				(terms, at, all) => all.findIndex((other) => other.join(' ') === terms.join(' ')) === at,
+			),
+		);
+	for (const entry of lexicon.entries) {
+		const english = entry.labels.filter((label) => label.lang === 'en' && label.kind !== 'identifier');
+		const standIns = englishTerms(english.filter((label) => STAND_IN_KINDS.has(label.kind)));
+		const all = englishTerms(english);
+		for (const label of entry.labels.filter((label) => label.kind !== 'identifier')) {
+			const key = senseKey(entry.target, label.lang, label.text);
+			merge(alternatives, key, standIns);
+			merge(contextual, key, all);
 		}
 	}
-	return byTerm;
+	const view = { index: compileLexicon(lexicon, registry), alternatives, contextual };
+	lexicons.set(patterns, view);
+	return view;
+}
+
+/** What the scorer's tokenizer reads without loss: a span written in anything else stands in as one concept. */
+const SCORER_SCRIPT = /^[\x20-\x7e]*$/;
+
+/** How the lexicon widens `request` over `patterns` (the corpus, as `scorePatterns` takes it). */
+export function lexicalExpansion(request: string, patterns: readonly PatternRecord[]): LexicalExpansion {
+	const view = lexiconOf(patterns);
+	const resolution = resolveTerms(request, view.index);
+	const byTerm = new Map<string, LexicalUse[]>();
+	const concepts: LexicalUse[] = [];
+	let literal = request;
+	if (resolution.status === 'refused') return { byTerm, concepts, literal };
+	const said = new Set(patternTerms(request));
+	for (const span of resolution.spans) {
+		if (span.negated || span.outcome === 'ambiguous') continue;
+		// One concept for exact or resolved; every related concept for a contextual span.
+		const senses = span.outcome === 'contextual' ? span.candidates : span.candidates.slice(0, 1);
+		const terms = SCORER_SCRIPT.test(span.written) ? patternTerms(span.written) : [];
+		const own = terms.join(' ');
+		const means = senses.flatMap((sense) =>
+			(
+				(span.outcome === 'contextual' ? view.contextual : view.alternatives).get(
+					senseKey(sense.target, sense.lang, sense.label),
+				) ?? []
+			)
+				.filter((words) => words.join(' ') !== own && !words.every((word) => said.has(word)))
+				.map((words) => ({
+					words,
+					concept: conceptKey(sense.target),
+					label: { kind: sense.kind, lang: sense.lang },
+				})),
+		);
+		if (means.length === 0) continue;
+		const use: LexicalUse = { said: span.written, terms, means };
+		if (terms.length === 0) {
+			concepts.push(use);
+			literal = `${literal.slice(0, span.start)}${' '.repeat(span.end - span.start)}${literal.slice(span.end)}`;
+		} else for (const term of new Set(terms)) byTerm.set(term, [...(byTerm.get(term) ?? []), use]);
+	}
+	return { byTerm, concepts, literal };
 }
 
 /** Below this share of the query matched, a hit is an incidental overlap, not an answer. */
@@ -125,6 +222,8 @@ const STRONG_COVERAGE = 0.6;
 const PARTIAL_COVERAGE = 0.35;
 /** A synonym phrase counts for less than the request's own word: it is evidence one step removed. */
 const SYNONYM_DISCOUNT = 0.8;
+/** A related, broader, narrower or technology label is context, not the concept: half a stand-in's weight. */
+const CONTEXTUAL_SHARE = 0.5;
 /** A query term this long may also match as a prefix ("virtual" → "virtualized"), at half weight. */
 const MIN_PREFIX_LENGTH = 4;
 
@@ -146,8 +245,8 @@ export interface Scored {
 	ownCoverage: number;
 	/** The same share over the naming fields plus keywords: what is NOT only in the description. */
 	structuredCoverage: number;
-	/** Query terms that matched only through a technical synonym, with the term they matched. */
-	viaSynonym: { said: string; matched: string }[];
+	/** Query words that matched only through the lexicon: what was said, the record's phrase, and the concept and label that bridged them. */
+	viaSynonym: { said: string; matched: string; concept: string; label: Alternative['label'] }[];
 }
 
 /**
@@ -180,6 +279,9 @@ interface SearchIndex {
 	own: Array<Set<string>>;
 	/** Per record, the terms of its structured fields: the naming fields plus keywords (no description). */
 	structured: Array<Set<string>>;
+	/** Per record, its whole naming phrases (as joined terms) and, in `structuredPhrases`, its keywords too. */
+	ownPhrases: Array<Set<string>>;
+	structuredPhrases: Array<Set<string>>;
 	idf: (term: string) => number;
 	vocabulary: string[];
 }
@@ -199,19 +301,18 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 		}
 		return best;
 	});
-	const own = patterns.map(
-		(pattern) =>
-			new Set(
-				[
-					pattern.id.startsWith(`${pattern.category}-`) ? pattern.id.slice(pattern.category.length + 1) : pattern.id,
-					pattern.title,
-					...pattern.capabilities,
-				].flatMap(patternTerms),
-			),
-	);
+	const namingOf = (pattern: PatternRecord) => [
+		pattern.id.startsWith(`${pattern.category}-`) ? pattern.id.slice(pattern.category.length + 1) : pattern.id,
+		pattern.title,
+		...pattern.capabilities,
+	];
+	const own = patterns.map((pattern) => new Set(namingOf(pattern).flatMap(patternTerms)));
 	const structured = patterns.map(
 		(pattern, position) => new Set([...own[position], ...pattern.keywords.flatMap(patternTerms)]),
 	);
+	const phrases = (texts: readonly string[]) => new Set(texts.map((text) => patternTerms(text).join(' ')));
+	const ownPhrases = patterns.map((pattern) => phrases(namingOf(pattern)));
+	const structuredPhrases = patterns.map((pattern) => phrases([...namingOf(pattern), ...pattern.keywords]));
 	const documentFrequency = new Map<string, number>();
 	for (const map of terms) {
 		for (const term of map.keys()) documentFrequency.set(term, (documentFrequency.get(term) ?? 0) + 1);
@@ -221,6 +322,8 @@ function indexOf(patterns: readonly PatternRecord[]): SearchIndex {
 		terms,
 		own,
 		structured,
+		ownPhrases,
+		structuredPhrases,
 		// BM25's IDF with Lucene's +1 inside the log: never negative, even for a term in every record.
 		idf: (term) => {
 			const df = documentFrequency.get(term) ?? 0;
@@ -242,21 +345,39 @@ function strengthOf(coverage: number): MatchStrength {
  * cached index stay stable) for `query`. Records that match nothing are absent.
  */
 export function scorePatterns(query: string, patterns: readonly PatternRecord[]): Scored[] {
-	const typed = tokenizePatternQuery(query);
+	const lexical = lexicalExpansion(query, patterns);
+	const typed = tokenizePatternQuery(lexical.literal);
 	const byStem = new Map<string, string>();
 	for (const token of typed) if (!byStem.has(stem(token))) byStem.set(stem(token), token);
-	if (byStem.size === 0) return [];
+	if (byStem.size === 0 && lexical.concepts.length === 0) return [];
 	const index = indexOf(patterns);
-	const synonyms = synonymsOf(query);
-	const queryTerms = [...byStem.keys()].map((term) => ({
-		term,
-		prefixes: term.length >= MIN_PREFIX_LENGTH ? index.vocabulary.filter((v) => v !== term && v.startsWith(term)) : [],
-		// A phrase of n words matched by one synonym is one concept: each word earns 1/n of its weight.
-		alternatives: (synonyms.get(term) ?? []).flatMap((use) =>
-			use.means.map((words) => ({ words, share: 1 / use.said.length })),
-		),
-	}));
-	const queryWeight = queryTerms.reduce((sum, { term }) => sum + index.idf(term), 0);
+	const widen = (uses: readonly LexicalUse[]) =>
+		// A phrase of n words matched by one alternative is one concept: each word earns 1/n of its weight.
+		uses.flatMap((use) =>
+			use.means.map((alternative) => ({
+				alternative,
+				share: (standsIn(alternative) ? 1 : CONTEXTUAL_SHARE) / Math.max(1, use.terms.length),
+			})),
+		);
+	const queryTerms = [
+		...[...byStem.keys()].map((term) => ({
+			term,
+			said: byStem.get(term) ?? term,
+			weight: index.idf(term),
+			prefixes:
+				term.length >= MIN_PREFIX_LENGTH ? index.vocabulary.filter((v) => v !== term && v.startsWith(term)) : [],
+			alternatives: widen(lexical.byTerm.get(term) ?? []),
+		})),
+		// A span the scorer cannot read weighs what any word absent from the registry weighs.
+		...lexical.concepts.map((use) => ({
+			term: undefined,
+			said: use.said,
+			weight: index.idf(''),
+			prefixes: [] as string[],
+			alternatives: widen([use]),
+		})),
+	];
+	const queryWeight = queryTerms.reduce((sum, { weight }) => sum + weight, 0);
 	const phrase = query.trim().toLowerCase();
 	const asId = phrase.replace(/\s+/g, '-');
 	const results: Array<Scored & { exact: boolean }> = [];
@@ -269,9 +390,9 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 		const matchedTerms: string[] = [];
 		const matchedFields = new Set<string>();
 		const viaSynonym: Scored['viaSynonym'] = [];
-		for (const { term, prefixes, alternatives } of queryTerms) {
-			const exact = terms.get(term);
-			let best = exact ? exact.weight * index.idf(term) : 0;
+		for (const { term, said, weight, prefixes, alternatives } of queryTerms) {
+			const exact = term === undefined ? undefined : terms.get(term);
+			let best = exact ? exact.weight * weight : 0;
 			let field = exact?.field;
 			let matchedTerm: string | undefined = exact ? term : undefined;
 			for (const candidate of prefixes) {
@@ -282,36 +403,47 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 					matchedTerm = candidate;
 				}
 			}
-			let synonym: string[] | undefined;
+			let synonym: Alternative | undefined;
 			if (best === 0) {
-				// Only when the term itself does not match: a whole synonym phrase the record uses stands in
-				// for the word, discounted below a direct match and never above the word's own weight.
-				for (const { words, share } of alternatives) {
+				// Only when the term itself does not match: a whole alternative phrase the record uses stands
+				// in for the word, discounted below a direct match and never above the word's own weight.
+				for (const { alternative, share } of alternatives) {
+					const words = alternative.words;
 					// One phrase of the record stands in for one concept of the request, not for several.
-					if (viaSynonym.some((use) => use.matched === words.join(' '))) continue;
-					// …and only through what the record declares (name, capabilities, keywords): a synonym
+					if (viaSynonym.some((entry) => entry.matched === words.join(' '))) continue;
+					// …and only through what the record declares (name, capabilities, keywords): the lexicon
 					// bridges vocabulary to a record's own terms, never to a passing mention in its prose.
 					if (!words.every((word) => index.structured[position].has(word))) continue;
 					const hits = words.map((word) => terms.get(word));
 					if (hits.some((hit) => hit === undefined)) continue;
 					const weakest = hits.reduce((low, hit) => (hit && low && hit.weight < low.weight ? hit : low), hits[0]);
-					const weight = SYNONYM_DISCOUNT * share * (weakest?.weight ?? 0) * index.idf(term);
-					if (weakest && weight > best) {
-						best = weight;
+					const value = SYNONYM_DISCOUNT * share * (weakest?.weight ?? 0) * weight;
+					if (weakest && value > best) {
+						best = value;
 						field = weakest.field;
-						synonym = words;
+						synonym = alternative;
 					}
 				}
 			}
 			if (best > 0 && field) {
-				if (synonym) viaSynonym.push({ said: byStem.get(term) ?? term, matched: synonym.join(' ') });
+				if (synonym)
+					viaSynonym.push({
+						said,
+						matched: synonym.words.join(' '),
+						concept: synonym.concept,
+						label: synonym.label,
+					});
 				score += best;
-				covered += index.idf(term);
-				const within = (set: Set<string>) =>
-					synonym ? synonym.every((word) => set.has(word)) : matchedTerm !== undefined && set.has(matchedTerm);
-				if (within(index.own[position])) ownCovered += index.idf(term);
-				if (within(index.structured[position])) structuredCovered += index.idf(term);
-				matchedTerms.push(byStem.get(term) ?? term);
+				covered += weight;
+				// Through the lexicon, only a stand-in that IS one of the record's phrases counts as its own naming
+				// of the request: "registration" is not "client registration", and a related term never counts.
+				const within = (words: Set<string>, phrases: Set<string>) =>
+					synonym
+						? standsIn(synonym) && phrases.has(synonym.words.join(' '))
+						: matchedTerm !== undefined && words.has(matchedTerm);
+				if (within(index.own[position], index.ownPhrases[position])) ownCovered += weight;
+				if (within(index.structured[position], index.structuredPhrases[position])) structuredCovered += weight;
+				matchedTerms.push(said);
 				matchedFields.add(field);
 			}
 		}

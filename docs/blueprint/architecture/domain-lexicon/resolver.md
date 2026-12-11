@@ -2,7 +2,7 @@
 
 LE-2 (#99) built the resolver the [doctrine](./doctrine.md) §5–§7 describes, in
 `pattern-library/lexicon-resolver.ts`. Pure, deterministic, filesystem-free and network-free, like
-`lexicon.ts`. **No consumer yet:** pattern search, the planner and MCP are unchanged until LE-3 and LE-4.
+`lexicon.ts`. Pattern search and the planner read it since LE-3 ([discovery.md](./discovery.md)); MCP result fields follow in LE-4.
 
 ## Use
 

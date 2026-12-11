@@ -12,8 +12,6 @@
  *   and technology words, computed from their authority and never copied into the lexicon;
  * - **integrity gates** (`lexiconProblems`): dangling targets, duplicates, conflicting kinds,
  *   normalization, scope, explicit ambiguity, bounds;
- * - **discovery projection** (`discoveryGroups`): the phrase groups pattern search widens a
- *   request with.
  *
  * Pure, deterministic and filesystem-free like `schema.ts` and `search.ts`: the stdio MCP bundle
  * reaches it by relative import.
@@ -234,22 +232,6 @@ export function derivedLabels(lexicon: Pick<Lexicon, 'entries'>, registry: Lexic
 		}
 	}
 	return labels;
-}
-
-/**
- * The discovery projection: per entry, its English labels from Slice 4.1, in authored order. Pattern
- * search (`synonymsOf`) widens a request with these exactly as it did with `synonyms.json`, so search
- * behaviour is unchanged until the resolver is integrated (LE-3). Labels added later, and labels in
- * other languages, are lexicon data only until then: the pattern tokenizer is ASCII-only (defect D1).
- */
-export function discoveryGroups(lexicon: Pick<Lexicon, 'entries'>): string[][] {
-	return lexicon.entries
-		.map((entry) =>
-			entry.labels
-				.filter((label) => label.lang === 'en' && (label.provenance ?? entry.provenance) === 'synonyms-4.1')
-				.map((label) => label.text),
-		)
-		.filter((group) => group.length >= 2);
 }
 
 /** What the gates read beyond the lexicon and the registry: the naming and translation authorities, and the search tokenizer. */
