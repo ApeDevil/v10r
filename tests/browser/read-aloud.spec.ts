@@ -971,3 +971,94 @@ test.describe('Pause, resume and reading speed', () => {
 			await context.close();
 		});
 });
+
+test.describe('Composed pages: the Architecture Studio overview', () => {
+	const STUDIO = '/studio/architecture';
+	const DRAWN = ['principles-title', 'cost-title', 'fit-title', 'labs-title'];
+
+	test('offers a control beside each substantial drawn section and none on the decision records', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(STUDIO);
+		await expect(control(page, 'principles-title')).toBeVisible();
+		const placed = page.locator('.read-aloud-head [data-read-aloud]');
+		expect(await placed.evaluateAll((all) => all.map((each) => each.getAttribute('data-read-aloud')))).toEqual(DRAWN);
+		await expect(control(page, 'principles-title')).toHaveAccessibleName('Read aloud: Principles');
+		await expect(
+			page.locator('#decisions-title ~ * [data-read-aloud], #decisions-title + [data-read-aloud]'),
+		).toHaveCount(0);
+	});
+
+	test('reads the principles in order and stops before the decision records', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(STUDIO);
+		const principles = control(page, 'principles-title');
+		await expect(principles).toBeVisible();
+		await principles.click();
+		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		const spoken = (await recordOf(page)).spoken.map((u) => u.text);
+		const rules = await page.locator('ol.principles li').allInnerTexts();
+		expect(spoken).toHaveLength(rules.length + 2);
+		expect(spoken.slice(2)).toEqual(rules);
+		expect(spoken.join(' ')).not.toContain(await page.locator('#decisions-title').innerText());
+	});
+
+	test('on /de the controls and the principles speak German, the English lab text English', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		await page.goto(`/de${STUDIO}`);
+		const principles = control(page, 'principles-title');
+		await expect(principles).toHaveAccessibleName(/^Vorlesen: /);
+		await principles.click();
+		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		expect(new Set((await recordOf(page)).spoken.map((u) => u.lang))).toEqual(new Set(['de']));
+		const labs = control(page, 'labs-title');
+		await labs.click();
+		await expect(labs).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
+		const langs = new Set((await recordOf(page)).spoken.map((u) => u.lang));
+		expect(langs.has('de') && langs.has('en')).toBe(true);
+	});
+
+	test('one reading at a time, and moving to another mode stops it', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.goto(STUDIO);
+		const principles = control(page, 'principles-title');
+		await expect(principles).toBeVisible();
+		await principles.click();
+		await expect(principles).toHaveAttribute('data-read-aloud-state', 'reading');
+		await control(page, 'labs-title').click();
+		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
+		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle');
+		await page.locator(`a[href$="${STUDIO}/explore"]`).first().click();
+		await expect(page).toHaveURL(/\/explore$/);
+		await expect.poll(async () => (await recordOf(page)).speaking).toBe(false);
+	});
+
+	for (const [name, viewport] of [
+		['phone', { width: 360, height: 780 }],
+		['desktop', { width: 1280, height: 900 }],
+	] as const)
+		test(`fits on a ${name}`, async ({ browser }) => {
+			const context = await browser.newContext({ viewport, hasTouch: name === 'phone', isMobile: name === 'phone' });
+			const page = await context.newPage();
+			await speech(page, { voices: ON_DEVICE });
+			await page.goto(STUDIO);
+			for (const target of DRAWN) {
+				const placed = control(page, target);
+				await placed.scrollIntoViewIfNeeded();
+				await expect(placed).toBeVisible();
+				const box = await placed.boundingBox();
+				expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
+				if (name === 'phone') expect(box?.height).toBeGreaterThanOrEqual(44);
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+			await context.close();
+		});
+
+	test('without script: no control, and the sections read as before', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto(STUDIO);
+		await expect(page.locator('ol.principles li')).toHaveCount(10);
+		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
+		await context.close();
+	});
+});
