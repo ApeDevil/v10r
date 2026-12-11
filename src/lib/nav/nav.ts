@@ -82,6 +82,11 @@ export const navItems: NavItem[] = [
 		// of this list loads on every page.
 	},
 	{
+		href: '/assurance',
+		label: m.nav_assurance,
+		icon: 'i-lucide-shield-check',
+	},
+	{
 		href: '/showcases',
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',

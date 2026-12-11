@@ -1,10 +1,10 @@
 ---
 name: v10r-integrity
-description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, single source of truth, coverage reporting, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 9 patterns, 8 with full emulation cards."
+description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, single source of truth, coverage reporting, verification and validation apart, risk reading by seven factors, machine-checked proof, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 12 patterns, 10 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "624ea8e0909f3f6f"
+  registry-digest: "76f18d499678b1cc"
   generated: "true"
 ---
 
@@ -40,6 +40,13 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Evidence status dimensions](references/evidence-status-dimensions.md)** (**demonstrated**) — "How sure are we?" is several questions — what the evidence suggests, how far we looked, who produced it and how confident they were…
   - Use when a system reports findings a person will act on: aggregated external lookups, AI-proposed values, citations, verification grades…
   - Avoid when: The value is internal and nobody reads it as evidence — a cache-hit flag needs no confidence model
+- **[Software Assurance](references/software-assurance.md)** (principle, **demonstrated**) — Knowing, with stated confidence, that software does what it is specified to do (verification) and that what it does is fit for its use…
+  - Read before calling a change done, verified or proven; when choosing what evidence a change needs; when reporting a result, a maturity or…
+  - Avoid when: A throwaway spike whose result is discarded: run it and look; recording evidence for it costs more than it protects
+- Risk-Proportionate Assurance (`risk-proportionate-assurance`, principle, **planned**) — Choose the least costly combination of evidence sufficient for the risk of a change, read from its…
+- **[Formal verification](references/formal-verification.md)** (workflow, **planned**) — Prove that a specified property holds for every input a model allows, with the proof checked by a machine. Performed on the few properties…
+  - Perform when the input space is unbounded, a counterexample would be severe and silent (a security boundary, a protocol, money…
+  - Avoid when: The domain in use is finite and small: an exhaustive check in the build is complete for it at a fraction of the cost
 - **[Asset rights manifest](references/asset-rights-manifest.md)** (**demonstrated**) — Every third-party file the app ships carries one AssetRights record (author, SPDX license, source) owned by the module that uses it…
   - Use when the app ships third-party media — models, photos, fonts, sounds — whose licenses require attribution or restrict use.
   - Avoid when: Every asset is first-party — there is no author to credit and no license to record

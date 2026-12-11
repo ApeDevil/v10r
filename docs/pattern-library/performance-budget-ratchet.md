@@ -84,6 +84,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
+- [Software Assurance](/docs/pattern-library/software-assurance)
 - [AI eval regression suite](/docs/pattern-library/ai-eval-regression-suite)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)

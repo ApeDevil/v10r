@@ -17988,6 +17988,309 @@
 			"risk": "low — a modelling discipline; the cost is more fields where one number was tempting"
 		},
 		{
+			"id": "software-assurance",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Software Assurance",
+			"category": "integrity-truth",
+			"summary": "Knowing, with stated confidence, that software does what it is specified to do (verification) and that what it does is fit for its use (validation). Testing is a method that serves both; formal verification proves specified properties of a model; evidence carries its scope, provenance, freshness and limits. Neither passing tests nor a proof alone shows universal correctness or fitness for use, so every claim names its kind, its scope and what it leaves open.",
+			"when_to_use": "Read before calling a change done, verified or proven; when choosing what evidence a change needs; when reporting a result, a maturity or an acceptance; and before adding a heavier method such as property-based testing, model checking or proof.",
+			"avoid_when": [
+				"A throwaway spike whose result is discarded: run it and look; recording evidence for it costs more than it protects",
+				"The question is only whether people want the thing at all: that is product discovery, and evidence of conformance answers nothing yet"
+			],
+			"alternatives": [
+				{
+					"approach": "A test-coverage target",
+					"prefer_when": "a team needs one coarse signal of untested code and accepts that coverage says nothing about what the assertions check"
+				},
+				{
+					"approach": "A certification standard's assurance case (DO-178C, IEC 61508, ISO 26262)",
+					"prefer_when": "a regulator or contract requires it; it is the same discipline with a prescribed form"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"verification and validation apart",
+				"scoped evidence",
+				"freshness of evidence",
+				"derived maturity",
+				"risk-proportionate evidence"
+			],
+			"keywords": [
+				"assurance",
+				"verification",
+				"validation",
+				"evidence",
+				"formal verification",
+				"proof",
+				"invariant",
+				"acceptance",
+				"quality assurance",
+				"correctness",
+				"risk"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "testing-infrastructure",
+					"why": "The lanes and gates that produce most verification evidence here; assurance says what each result is evidence of."
+				},
+				{
+					"id": "evidence-status-dimensions",
+					"why": "Keeps a claim's evidence status apart from its other dimensions, so a verified claim and a true one are never the same field."
+				},
+				{
+					"id": "formal-verification",
+					"why": "The strongest rung of the evidence ladder, performed for the few properties whose risk earns its cost."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "Assurance has a build, run and maintenance cost; the least costly sufficient evidence is chosen like any other resource."
+				},
+				{
+					"id": "performance-budget-ratchet",
+					"why": "Verification of a resource contract on the built output, the evidence a byte ceiling leaves on every build."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/software-assurance.md"
+				},
+				{
+					"path": "docs/blueprint/testing/strategy.md",
+					"note": "What earns a test here, and the rules the suite follows"
+				}
+			],
+			"code": [
+				{
+					"path": "pattern-library/evidence/derive-maturity.ts",
+					"note": "Maturity derived from applicable, fresh, scoped evidence; never authored"
+				},
+				{
+					"path": "pattern-library/evidence/evidence-model.ts",
+					"note": "The facets of evidence kept apart: reference, kind, scope, result, provenance, identity, freshness"
+				}
+			],
+			"invariants": [
+				{
+					"key": "scope-stated",
+					"text": "Evidence counts only for the scope it states (the invariants or claims it covers, the environments it ran in); a result with no stated scope supports nothing, and partial coverage never stands for the whole."
+				},
+				{
+					"key": "fresh-only",
+					"text": "Evidence about code or a claim that changed since it ran is stale and supports nothing until it runs again."
+				},
+				{
+					"key": "demonstration-not-verification",
+					"text": "A demonstration (a showcase, a measurement, a live check) shows behaviour under stated conditions and never verifies an invariant."
+				},
+				{
+					"key": "absence-not-proof",
+					"text": "A claim with no executed evidence is unassessed, never true: a check that did not run is not a pass, and a record with no invariants is never proven."
+				}
+			],
+			"evidence": [
+				{
+					"id": "derived-maturity-unit",
+					"kind": "unit-test",
+					"path": "pattern-library/evidence/derive-maturity.test.ts",
+					"tests": ["derived maturity: negative fixtures", "evidence decisions"],
+					"covers": [
+						{
+							"invariant": "scope-stated",
+							"partial": "asserts the registry's evidence model on fixtures: unscoped results, partial coverage and unobserved environments count for less than the whole; claims made outside the registry (issue reports, pages) are held by review"
+						},
+						{
+							"invariant": "fresh-only",
+							"partial": "asserts that changed files and a changed invariant text make results stale in the registry's evidence model; other evidence here carries no content identity"
+						},
+						{
+							"invariant": "demonstration-not-verification",
+							"partial": "asserts it for showcases, measurements and live checks in the registry's evidence model"
+						},
+						{
+							"invariant": "absence-not-proof",
+							"partial": "asserts it for declared checks with no observation and records without invariants in the registry's evidence model"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The registry's derived maturity counts only applicable evidence: fresh, passed, scoped, observed in its declared environments; demonstrations never verify, and a record with no invariants is never proven."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"List the evidence the project already produces and label each row verification, validation or both, with what it covers and what it leaves open; that table is the start of the discipline, not a new tool.",
+				"Make every result carry its scope (claim, environment, revision); a green run without one supports nothing, and a stale one is re-run, not reused.",
+				"Keep validation distinct: acceptance by the people who use it, observation in use, evaluations on real tasks; no amount of verification stands in for it.",
+				"Choose evidence by risk (Risk-Proportionate Assurance): the least costly sufficient combination, never fewer than the mandatory checks.",
+				"Report a maturity or a proof with its meaning: in this registry proven means every declared invariant verified by applicable machine checks, not mathematical proof."
+			],
+			"risk": "low — a review discipline; the evidence model and the tests carry the code"
+		},
+		{
+			"id": "risk-proportionate-assurance",
+			"kind": "principle",
+			"tier": "light",
+			"title": "Risk-Proportionate Assurance",
+			"category": "integrity-truth",
+			"summary": "Choose the least costly combination of evidence sufficient for the risk of a change, read from its consequence, likelihood and exposure, uncertainty, reversibility, detectability, blast radius and the lifecycle cost of the evidence. Climb from review and example tests through gates, property-based testing and model checking to proof only as far as the risk requires; state the residual risk and reassess on change. It adds evidence, never removes a mandatory check, security control or human approval.",
+			"when_to_use": "Read when deciding what evidence a change needs: a low-risk reversible UI change against security and authorization, data integrity, money or an irreversible operation; and when reassessing a decision after the code, the data or the exposure changed.",
+			"avoid_when": [
+				"A rule already decides (a required gate, a protected path, an approval): apply it; there is nothing to weigh"
+			],
+			"alternatives": [
+				{
+					"approach": "A fixed test policy for every change",
+					"prefer_when": "changes are uniform in risk and the policy is cheap to satisfy"
+				}
+			],
+			"needs": [],
+			"capabilities": ["risk reading by seven factors", "evidence ladder", "decision guide", "residual risk stated"],
+			"keywords": [
+				"risk",
+				"risk-based testing",
+				"assurance level",
+				"residual risk",
+				"blast radius",
+				"reversibility",
+				"detectability",
+				"property-based testing",
+				"model checking",
+				"proof",
+				"decision guide"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": {
+				"id": "software-assurance",
+				"why": "The discipline's rule for choosing evidence: it keeps every invariant of scoped, fresh evidence and adds how much of it a change needs, read from its risk."
+			},
+			"references": [
+				{
+					"id": "cost-efficient-design",
+					"why": "Evidence is a resource with a lifecycle cost; the least costly sufficient combination is the seven questions applied to assurance."
+				},
+				{
+					"id": "testing-infrastructure",
+					"why": "The lower rungs of the ladder: example tests, database tests and source-scanning gates."
+				},
+				{
+					"id": "formal-verification",
+					"why": "The top rung, reached only when the risk of an unbounded, severe and silent failure earns its cost."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/software-assurance.md#risk-proportionate-assurance"
+				}
+			],
+			"code": [],
+			"invariants": [],
+			"evidence": [],
+			"emulation_notes": [],
+			"risk": "low — a review discipline; it never removes a mandatory check"
+		},
+		{
+			"id": "formal-verification",
+			"kind": "workflow",
+			"tier": "deep",
+			"title": "Formal verification",
+			"category": "integrity-truth",
+			"summary": "Prove that a specified property holds for every input a model allows, with the proof checked by a machine. Performed on the few properties whose risk earns it: a specification, a proof, a link from the model to the running code, the trusted assumptions, and the empirical validation that the property is the needed one. Lean, Coq/Rocq, Isabelle, Dafny, TLA+ and SMT solvers are optional tools; Velociraptor runs none and claims no proof.",
+			"when_to_use": "Perform when the input space is unbounded, a counterexample would be severe and silent (a security boundary, a protocol, money, concurrency), the property is short and stable, cheaper evidence leaves a gap the risk does not accept, and the model can be linked to the code.",
+			"avoid_when": [
+				"The domain in use is finite and small: an exhaustive check in the build is complete for it at a fraction of the cost",
+				"The specification is still moving (a new feature, a user interface, an exploratory design)",
+				"The risk is low and reversible, and a failure would be visible at once",
+				"Nothing links the model to the code, and nothing will: the proof would describe a program nobody runs",
+				"The question is fitness for use, which no proof shows"
+			],
+			"alternatives": [
+				{
+					"approach": "Exhaustive checking of a bounded domain",
+					"prefer_when": "every input in use can be listed and checked in the build"
+				},
+				{
+					"approach": "Property-based testing",
+					"prefer_when": "the property is easy to state and generated inputs find counterexamples cheaply"
+				},
+				{
+					"approach": "Model checking",
+					"prefer_when": "the state space of a small model, such as a protocol or a state machine, can be explored completely"
+				},
+				{
+					"approach": "Runtime enforcement (a constraint, a type, an assertion)",
+					"prefer_when": "the bad state can be refused wherever it occurs"
+				}
+			],
+			"needs": [],
+			"capabilities": ["machine-checked proof", "specification", "implementation linkage", "trusted base stated"],
+			"keywords": [
+				"formal verification",
+				"formal methods",
+				"theorem prover",
+				"proof assistant",
+				"Lean",
+				"Coq",
+				"Isabelle",
+				"Dafny",
+				"TLA+",
+				"SMT",
+				"model checking",
+				"specification",
+				"proof"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "software-assurance",
+					"why": "Says what a proof is evidence of and what it leaves open; this is its strongest method of verification."
+				},
+				{
+					"id": "testing-infrastructure",
+					"why": "The cheaper evidence to exhaust first, and the tests that keep checking the code against the model and the property against its use."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/testing/formal-verification.md"
+				}
+			],
+			"code": [],
+			"invariants": [
+				{
+					"key": "model-not-code",
+					"text": "A proof is reported as a proof of its model; it covers the running code only through a stated link (code extracted from the proof, code verified in place, or a check of the code against the model)."
+				},
+				{
+					"key": "trusted-base-stated",
+					"text": "A formal claim states its specification, its trusted assumptions and the inputs it excludes; an admitted lemma, an axiom added for convenience or a solver timeout is never reported as part of a proof."
+				},
+				{
+					"key": "validation-kept",
+					"text": "A proof never replaces validation: the tests and the observation in use that check the property is the needed one stay."
+				}
+			],
+			"evidence": [],
+			"emulation_notes": [
+				"Start from the risk reading: write the one property that must hold for every input, and why a sample of inputs is not enough.",
+				"Exhaust cheaper evidence first: an exhaustive check of the domain in use, property-based tests, a model checker on a small state machine.",
+				"Keep the model the smallest abstraction that still has the property, and write every simplification down as an assumption.",
+				"Decide the link to the code before the proof: extraction, in-place verification, or a differential test of the code against the model; without one, report the proof as about the model.",
+				"Rerun the proof with the code and the specification, like any other evidence; a proof of an old revision is stale."
+			],
+			"risk": "low in Velociraptor (performed nowhere yet); high cost to maintain wherever it is adopted"
+		},
+		{
 			"id": "derivation-key",
 			"kind": "pattern",
 			"tier": "deep",

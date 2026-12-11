@@ -5,6 +5,10 @@ What earns an automated test here, what does not, and why the suite is shaped th
 `bun run validate` is the only gate — there is no CI. Everything below exists to keep that
 one command trustworthy and fast enough to actually run.
 
+What a result is evidence of (verification or validation, its scope and what it leaves open),
+and how much evidence a change needs for its risk, is the
+[Software Assurance](../../foundation/software-assurance.md) discipline; this page is its method.
+
 ## The two lanes
 
 `vitest.config.ts` declares two projects, and membership is decided by the filename:

@@ -78,6 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Software Assurance](/docs/pattern-library/software-assurance)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)
 
 
