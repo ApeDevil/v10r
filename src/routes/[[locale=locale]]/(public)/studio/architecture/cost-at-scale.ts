@@ -17,7 +17,7 @@ import {
 import { DEFAULT_SCENARIO, type Delivery } from '#lib/ced/delivery-scenario.ts';
 import type { PriceList, WorkloadResources } from '#lib/ced/workload-cost.ts';
 import { formatNumber, formatPercent } from '#lib/i18n/formatting.ts';
-import type { Locale } from '#lib/i18n/index.ts';
+import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { DECISION_CATALOG } from '#patterns/architecture-engineering/index.ts';
 
@@ -123,6 +123,8 @@ export function costAtScale(
 				options,
 			),
 		},
+		locale,
+		lab: localizeHref('/ced#lab', { locale }),
 		demand: DEMAND_LEVELS.map(asks),
 		deliveries: deliveriesAtScale(prices).map((entry) => ({
 			delivery: entry.delivery,

@@ -1,16 +1,20 @@
 <script lang="ts">
 import { patternHref } from '#lib/docs/repository-links.ts';
-import { localizeHref } from '#lib/i18n/index.ts';
+import { type Locale, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
-let { ids, label = m.studio_patterns_label() }: { ids: readonly string[]; label?: string } = $props();
+let {
+	ids,
+	locale,
+	label = m.studio_patterns_label({}, { locale }),
+}: { ids: readonly string[]; locale?: Locale; label?: string } = $props();
 </script>
 
 {#if ids.length > 0}
 	<p class="patterns">
 		<span class="label">{label}</span>
 		{#each ids as id, index}
-			<a href={localizeHref(patternHref(id))}>{id}</a>{index < ids.length - 1 ? ', ' : ''}
+			<a href={localizeHref(patternHref(id), { locale })}>{id}</a>{index < ids.length - 1 ? ', ' : ''}
 		{/each}
 	</p>
 {/if}

@@ -1,46 +1,32 @@
 <script lang="ts">
+import '#lib/components/composites/read-aloud/read-aloud.css';
 import { NavGrid } from '#lib/components/composites/index.ts';
-import { Badge, LinkCard } from '#lib/components/index.ts';
-import { evidenceHref } from '#lib/docs/repository-links.ts';
-import { localizeHref } from '#lib/i18n/index.ts';
+import { LinkCard } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { findStudioArea, studioModeHref } from '#lib/studio/catalog.ts';
 import {
 	DECISION_CATALOG,
 	ENGINEERING_DOMAIN_QUESTIONS,
 	ENGINEERING_DOMAIN_TITLES,
 	ENGINEERING_DOMAINS,
-	EVIDENCE_KIND_LABELS,
-	EVIDENCE_LABS,
 } from '#patterns/architecture-engineering/index.ts';
-import CostAtScale from './_components/CostAtScale.svelte';
 import DecisionDetails from './_components/DecisionDetails.svelte';
-import PatternLinks from './_components/PatternLinks.svelte';
 
 let { data } = $props();
 
 const area = findStudioArea('architecture');
 
-const principles = [
-	m.studio_principle_explainable,
-	m.studio_principle_alternatives,
-	m.studio_principle_unknown,
-	m.studio_principle_constraints,
-	m.studio_principle_evidence,
-	m.studio_principle_guarantees,
-	m.studio_principle_simple,
-	m.studio_principle_patterns,
-	m.studio_principle_independent,
-	m.studio_principle_reproducible,
-];
-
 const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 	domain,
 	decisions: DECISION_CATALOG.decisions.filter((decision) => decision.domain === domain),
 }));
+
+let reading = $state<HTMLElement>();
+$effect(() => (reading ? attachReadAloud(reading) : undefined));
 </script>
 
-<div class="overview">
+<div class="overview" bind:this={reading}>
 	<section class="intro">
 		<p class="lead">{m.studio_architecture_lead()}</p>
 		<ul class="roles">
@@ -61,14 +47,8 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		</section>
 	{/if}
 
-	<section aria-labelledby="principles-title">
-		<h2 id="principles-title">{m.studio_overview_principles_title()}</h2>
-		<p class="section-lead">{m.studio_overview_principles_lead()}</p>
-		<ol class="principles">
-			{#each principles as principle}
-				<li>{principle()}</li>
-			{/each}
-		</ol>
+	<section class="drawn" aria-labelledby="principles-title">
+		{@html data.principles}
 	</section>
 
 	<section aria-labelledby="decisions-title">
@@ -91,53 +71,24 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		{/each}
 	</section>
 
-	<section id="cost-at-scale" aria-labelledby="cost-title">
-		<h2 id="cost-title">{data.costAtScale.copy.title}</h2>
-		<CostAtScale cost={data.costAtScale} />
+	<section id="cost-at-scale" class="drawn cost" aria-labelledby="cost-title">
+		{@html data.costAtScale}
 	</section>
 
-	<section id="fit-at-scale" class="fit" aria-labelledby="fit-title">
+	<section id="fit-at-scale" class="drawn fit" aria-labelledby="fit-title">
 		{@html data.fitAtScale}
 	</section>
 
-	<section aria-labelledby="labs-title">
-		<h2 id="labs-title">{m.studio_overview_labs_title()}</h2>
-		<p class="section-lead">{m.studio_overview_labs_lead()}</p>
-		<div class="labs">
-			{#each EVIDENCE_LABS as lab}
-				<article class="lab" id={`lab-${lab.id}`}>
-					<div class="lab-head">
-						<h3>{lab.title}</h3>
-						{#if lab.status === 'missing'}
-							<Badge variant="warning">{m.studio_lab_missing()}</Badge>
-						{:else}
-							<Badge variant={lab.kind === 'measured' ? 'success' : 'default'}>{EVIDENCE_KIND_LABELS[lab.kind]}</Badge>
-						{/if}
-					</div>
-					<p>{lab.question}</p>
-					<p class="list-title">{m.studio_lab_accounts_for()}</p>
-					<ul>{#each lab.accounts_for as item}<li>{item}</li>{/each}</ul>
-					<p class="limitations"><strong>{m.studio_evidence_limitations()}</strong> {lab.limitations}</p>
-					<ul class="lab-links">
-						{#each lab.refs as entry}
-							{@const link = evidenceHref(entry.ref)}
-							<li>
-								<a
-									href={link.external ? link.href : localizeHref(link.href)}
-									target={link.external ? '_blank' : undefined}
-									rel={link.external ? 'noopener noreferrer' : undefined}>{entry.label}</a
-								>
-							</li>
-						{/each}
-					</ul>
-					<PatternLinks ids={lab.patterns} />
-				</article>
-			{/each}
-		</div>
+	<section class="drawn evidence" aria-labelledby="labs-title">
+		{@html data.labs}
 	</section>
+
+	{@html data.narrationTemplate}
 </div>
 
 <style>
+	/* The principles, cost, fit and evidence sections are drawn in the build (`+page.server.ts`) and
+	   placed as HTML, so their styles reach them as :global under .drawn. */
 	.overview {
 		display: flex;
 		flex-direction: column;
@@ -151,16 +102,22 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		scroll-margin-top: 5rem;
 	}
 
-	h2 {
+	h2,
+	.drawn :global(h2) {
 		font-size: var(--text-fluid-lg);
 		font-weight: 600;
 		margin: 0;
 	}
 
-	h3 {
+	h3,
+	.drawn :global(h3) {
 		font-size: var(--text-fluid-base);
 		font-weight: 600;
 		margin: 0;
+	}
+
+	.cost :global(h3) {
+		margin-top: var(--spacing-3);
 	}
 
 	.lead {
@@ -170,7 +127,7 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 	}
 
 	.roles,
-	.principles {
+	.drawn :global(.principles) {
 		margin: 0;
 		padding-left: var(--spacing-5);
 		display: flex;
@@ -180,7 +137,8 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 	}
 
 	.section-lead,
-	.domain-question {
+	.domain-question,
+	.drawn :global(.section-lead) {
 		color: var(--color-muted);
 		max-width: 70ch;
 		margin: 0;
@@ -193,15 +151,22 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		margin-top: var(--spacing-3);
 	}
 
-	.decision {
+	.decision,
+	.cost :global(.decision),
+	.fit :global(.mix) {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--spacing-3);
 		background: var(--surface-1);
 	}
 
-	.decision summary {
+	.decision summary,
+	.cost :global(.decision summary),
+	.fit :global(.mix summary) {
 		cursor: pointer;
+	}
+
+	.decision summary {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-1);
@@ -211,8 +176,13 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		margin-bottom: var(--spacing-3);
 	}
 
-	.decision-title {
+	.decision-title,
+	.cost :global(.decision summary) {
 		font-weight: 600;
+	}
+
+	.cost :global(.decision[open] summary) {
+		margin-bottom: var(--spacing-2);
 	}
 
 	.decision-question {
@@ -220,13 +190,70 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		font-size: var(--text-fluid-sm);
 	}
 
-	.labs {
+	.drawn :global(p),
+	.drawn :global(ul) {
+		margin: 0;
+	}
+
+	.drawn :global(.note),
+	.drawn :global(.detail),
+	.drawn :global(.detail-inline) {
+		color: var(--color-muted);
+		font-size: var(--text-fluid-sm);
+		max-width: 70ch;
+	}
+
+	.drawn :global(.detail) {
+		display: block;
+	}
+
+	.drawn :global(.scroll) {
+		overflow-x: auto;
+	}
+
+	.fit :global(.scroll) {
+		margin-top: var(--spacing-2);
+	}
+
+	.drawn :global(.num) {
+		text-align: end;
+	}
+
+	.cost :global(.backing),
+	.cost :global(.decision ul),
+	.cost :global(.plain),
+	.fit :global(.moves),
+	.fit :global(.moves ul) {
+		padding-left: var(--spacing-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+	}
+
+	.cost :global(.backing) {
+		font-size: var(--text-fluid-sm);
+	}
+
+	.fit :global(.moves-title) {
+		font-weight: 600;
+		margin-top: var(--spacing-3);
+	}
+
+	.drawn :global(a) {
+		color: var(--color-primary);
+	}
+
+	.cost :global(a) {
+		overflow-wrap: anywhere;
+	}
+
+	.evidence :global(.labs) {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 		gap: var(--spacing-4);
 	}
 
-	.lab {
+	.evidence :global(.lab) {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md);
 		padding: var(--spacing-4);
@@ -236,16 +263,11 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		background: var(--surface-1);
 	}
 
-	.lab p,
-	.lab ul {
-		margin: 0;
-	}
-
-	.lab ul {
+	.evidence :global(.lab ul) {
 		padding-left: var(--spacing-5);
 	}
 
-	.lab-head {
+	.evidence :global(.lab-head) {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--spacing-2);
@@ -253,67 +275,13 @@ const decisionsByDomain = ENGINEERING_DOMAINS.map((domain) => ({
 		justify-content: space-between;
 	}
 
-	.list-title {
+	.evidence :global(.list-title) {
 		font-size: var(--text-fluid-sm);
 		font-weight: 600;
 		color: var(--color-muted);
 	}
 
-	.limitations {
+	.evidence :global(.limitations) {
 		font-size: var(--text-fluid-sm);
-	}
-
-	.lab-links a,
-	.fit :global(a) {
-		color: var(--color-primary);
-	}
-
-	.fit :global(p),
-	.fit :global(ul) {
-		margin: 0;
-	}
-
-	.fit :global(.note),
-	.fit :global(.detail),
-	.fit :global(.detail-inline) {
-		color: var(--color-muted);
-		font-size: var(--text-fluid-sm);
-	}
-
-	.fit :global(.detail) {
-		display: block;
-	}
-
-	.fit :global(.scroll) {
-		overflow-x: auto;
-		margin-top: var(--spacing-2);
-	}
-
-	.fit :global(.num) {
-		text-align: end;
-	}
-
-	.fit :global(.mix) {
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		padding: var(--spacing-3);
-		background: var(--surface-1);
-	}
-
-	.fit :global(.mix summary) {
-		cursor: pointer;
-	}
-
-	.fit :global(.moves-title) {
-		font-weight: 600;
-		margin-top: var(--spacing-3);
-	}
-
-	.fit :global(.moves),
-	.fit :global(.moves ul) {
-		padding-left: var(--spacing-5);
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-1);
 	}
 </style>
