@@ -48,6 +48,7 @@ export default defineConfig({
 						'scripts/agentic/**/*.test.ts',
 						'scripts/ship/**/*.test.ts',
 						'scripts/build/**/*.test.ts',
+						'scripts/pwa/**/*.test.ts',
 						'scripts/db/**/*.test.ts',
 						'scripts/cost/**/*.test.ts',
 					],

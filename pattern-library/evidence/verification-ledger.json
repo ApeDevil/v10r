@@ -9041,8 +9041,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-05T16:01:12.906Z",
-			"contentIdentity": "9c7bdeb85d1a462562662a9245ba1fea",
+			"executedAt": "2026-12-11T07:07:04.421Z",
+			"contentIdentity": "2de4669fe18dcfeb69cfccebb6a0fc1a",
 			"packages": {},
 			"invariantDigests": {
 				"intent-preloading#failures-always-swallowed": "3ec75413865a8659",
@@ -9054,7 +9054,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "330c59f4-6b94-4ab5-af53-7da327a0fbf8"
+			"run": "c94c8a6d-33ae-4e7f-b20b-44b703436b00"
 		},
 		{
 			"evidence": "job-scheduling/dbops-refresh-flag",
@@ -15798,15 +15798,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T12:39:48.094Z",
-			"contentIdentity": "2f1d640f435698abfdbc108b0ef3dac5",
+			"executedAt": "2026-12-11T07:07:04.421Z",
+			"contentIdentity": "188f10641473a4b07740786d439b323d",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "c4480246-1601-4c73-bb7c-4f369612089a"
+			"run": "c94c8a6d-33ae-4e7f-b20b-44b703436b00"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
@@ -15836,15 +15836,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-10T12:39:48.094Z",
-			"contentIdentity": "d523d1b839023594ce1052c6926c9406",
+			"executedAt": "2026-12-11T07:07:04.421Z",
+			"contentIdentity": "edcf077e26f9b1af7a423134c7d3965d",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "c4480246-1601-4c73-bb7c-4f369612089a"
+			"run": "c94c8a6d-33ae-4e7f-b20b-44b703436b00"
 		},
 		{
 			"evidence": "turn-trace/inspector-projection",
