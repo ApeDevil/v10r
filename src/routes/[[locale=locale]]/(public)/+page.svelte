@@ -3,13 +3,12 @@ import { Divider, DropdownMenu, SplitButton } from '#lib/components/index.ts';
 import { LogoHero } from '#lib/components/primitives/index.ts';
 import { cookieMaxAge, cookieName, type Locale, locales, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { showcases } from '#lib/showcases/catalog/registry.ts';
 import { getStyle } from '#lib/state/style.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { fadeIn } from './_components/fadeIn';
+import './_sections/home-gateways.css';
 import InstancesSection from './_sections/InstancesSection.svelte';
 
 let { data } = $props();
@@ -61,64 +60,6 @@ const localeItems = $derived(
 );
 
 const specimenName = 'Velociraptor';
-
-const zones: Array<{
-	name: () => string;
-	capabilities: Array<{ icon: string; label: () => string; desc: string }>;
-}> = [
-	{
-		name: () => m.home_taxonomy_zone_runtime(),
-		capabilities: [
-			{ icon: 'i-lucide-zap', label: () => m.home_taxonomy_cap_runtime_label(), desc: 'Bun' },
-			{ icon: 'i-lucide-container', label: () => m.home_taxonomy_cap_containers_label(), desc: 'Podman (rootless)' },
-			{ icon: 'i-lucide-rocket', label: () => m.home_taxonomy_cap_deployment_label(), desc: 'Container / Serverless' },
-		],
-	},
-	{
-		name: () => m.home_taxonomy_zone_structure(),
-		capabilities: [
-			{ icon: 'i-lucide-blocks', label: () => m.home_taxonomy_cap_framework_label(), desc: 'SvelteKit 3' },
-			{ icon: 'i-lucide-sparkles', label: () => m.home_taxonomy_cap_reactive_ui_label(), desc: 'Svelte 5 runes' },
-			{ icon: 'i-lucide-check-check', label: () => m.home_taxonomy_cap_lint_label(), desc: 'Biome' },
-		],
-	},
-	{
-		name: () => m.home_taxonomy_zone_data(),
-		capabilities: [
-			{
-				icon: 'i-lucide-database',
-				label: () => m.home_taxonomy_cap_relational_db_label(),
-				desc: 'PostgreSQL via Neon',
-			},
-			{ icon: 'i-lucide-share-2', label: () => m.home_taxonomy_cap_graph_db_label(), desc: 'Neo4j Aura' },
-			{ icon: 'i-lucide-layers', label: () => m.home_taxonomy_cap_orm_label(), desc: 'Drizzle' },
-			{ icon: 'i-lucide-cloud', label: () => m.home_taxonomy_cap_storage_label(), desc: 'Cloudflare R2' },
-		],
-	},
-	{
-		name: () => m.home_taxonomy_zone_interface(),
-		capabilities: [
-			{ icon: 'i-lucide-paintbrush', label: () => m.home_taxonomy_cap_atomic_css_label(), desc: 'UnoCSS' },
-			{ icon: 'i-lucide-component', label: () => m.home_taxonomy_cap_headless_ui_label(), desc: 'Bits UI' },
-			{ icon: 'i-lucide-box', label: () => m.home_taxonomy_cap_3d_label(), desc: 'Three.js + Threlte' },
-		],
-	},
-	{
-		name: () => m.home_taxonomy_zone_behavior(),
-		capabilities: [
-			{ icon: 'i-lucide-shield', label: () => m.home_taxonomy_cap_auth_label(), desc: 'Better Auth' },
-			{ icon: 'i-lucide-file-check', label: () => m.home_taxonomy_cap_forms_label(), desc: 'Superforms + Valibot' },
-			{ icon: 'i-lucide-languages', label: () => m.home_taxonomy_cap_i18n_label(), desc: 'Paraglide' },
-		],
-	},
-	{
-		name: () => m.home_taxonomy_zone_intelligence(),
-		capabilities: [
-			{ icon: 'i-lucide-brain', label: () => m.home_taxonomy_cap_llm_label(), desc: 'Vercel AI SDK' },
-			{ icon: 'i-lucide-network', label: () => m.home_taxonomy_cap_graph_rag_label(), desc: 'Recursive retrieval' },
-		],
-	},
-];
 </script>
 <section class="hero">
 	<div class="hero-grid">
@@ -199,35 +140,13 @@ v          10            r</pre>
 	<Divider motif="crosshair" width="content" />
 </div>
 
-<section class="taxonomy">
-	<header class="taxonomy-header">
-		<h2 class="taxonomy-title">{m.home_taxonomy_title()}</h2>
-		<p class="taxonomy-subtitle">{m.home_taxonomy_subtitle()}</p>
-	</header>
+{@html data.disciplines}
 
-	<div class="taxonomy-grid">
-		{#each zones as zone, i}
-			<article class="zone-card" use:fadeIn={{ delay: i * 60, translate: 8 }}>
-				<header class="zone-header">
-					<h3 class="zone-name">
-						{zone.name()}
-					</h3>
-				</header>
-				<ul class="zone-capabilities">
-					{#each zone.capabilities as cap}
-						<li class="capability">
-							<span class="capability-icon {cap.icon}"></span>
-							<div>
-								<span class="capability-label">{cap.label()}</span>
-								<span class="capability-desc">{cap.desc}</span>
-							</div>
-						</li>
-					{/each}
-				</ul>
-			</article>
-		{/each}
-	</div>
-</section>
+<div class="divider-wrap">
+	<Divider motif="crosshair" width="content" />
+</div>
+
+{@html data.showcases}
 
 <div class="divider-wrap">
 	<Divider motif="crosshair" width="content" />
@@ -239,33 +158,7 @@ v          10            r</pre>
 	<Divider motif="crosshair" width="content" />
 </div>
 
-<section class="showcase-entry">
-	<a href={localizeHref('/showcases')} class="cta-link focus-ring">
-		<span class="cta-arrow">→</span>
-		<span>{m.home_showcase_cta()}</span>
-	</a>
-
-	<nav class="chip-cloud-nav" aria-label={m.home_showcase_map_aria()}>
-		<ul class="chip-cloud">
-			{#each showcases as card}
-				<li>
-					<a href={localizeHref(card.href)} class="showcase-chip focus-ring">
-						<span class="chip-icon {card.icon}" aria-hidden="true"></span>
-						<span>{card.title()}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
-	</nav>
-
-	<div class="pattern-library-entry">
-		<a href={localizeHref('/docs/pattern-library')} class="cta-link pattern-cta focus-ring">
-			<span class="cta-arrow">→</span>
-			<span>{m.home_showcase_patterns_cta()}</span>
-		</a>
-		<p class="pattern-library-desc">{m.home_showcase_patterns_desc()}</p>
-	</div>
-</section>
+{@html data.taxonomy}
 
 <style>
 	.classification {
@@ -274,10 +167,7 @@ v          10            r</pre>
 
 	.etymology-label,
 	.etymology-diagram,
-	.license-label,
-	.taxonomy-title,
-	.zone-name,
-	.cta-link {
+	.license-label {
 		font-family: var(--font-mono, ui-monospace, monospace);
 	}
 
@@ -626,227 +516,6 @@ v          10            r</pre>
 		padding: var(--spacing-8) var(--spacing-fluid-3);
 		display: flex;
 		justify-content: center;
-	}
-
-	.taxonomy {
-		padding: var(--spacing-5) var(--spacing-fluid-3) var(--spacing-8);
-		max-width: 80rem;
-		margin: 0 auto;
-	}
-
-	.taxonomy-header {
-		text-align: center;
-		margin-bottom: var(--spacing-7);
-	}
-
-	.taxonomy-title {
-		font-size: var(--text-fluid-base);
-		letter-spacing: 0.2em;
-		color: var(--color-fg);
-		margin: 0 0 var(--spacing-2);
-	}
-
-	.taxonomy-subtitle {
-		font-size: var(--text-fluid-sm);
-		color: var(--color-muted);
-		margin: 0;
-	}
-
-	.taxonomy-grid {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--spacing-6);
-	}
-
-	@media (min-width: 640px) {
-		.taxonomy-grid {
-			grid-template-columns: repeat(2, 1fr);
-		}
-	}
-
-	@media (min-width: 1024px) {
-		.taxonomy-grid {
-			grid-template-columns: repeat(3, 1fr);
-		}
-	}
-
-	.zone-card {
-		border: 1px solid var(--color-border);
-		padding: var(--spacing-5);
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-4);
-		transition: border-color var(--duration-fast) ease-out;
-	}
-
-	.zone-card:hover {
-		border-color: var(--color-primary);
-	}
-
-	.zone-header {
-		border-bottom: 1px solid var(--color-border);
-		padding-bottom: var(--spacing-3);
-	}
-
-	.zone-name {
-		font-size: var(--text-fluid-xs);
-		letter-spacing: 0.15em;
-		color: var(--color-fg);
-		margin: 0;
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-3);
-	}
-
-	.zone-capabilities {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--spacing-3);
-	}
-
-	.capability {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--spacing-3);
-	}
-
-	.capability-icon {
-		width: 1.25rem;
-		height: 1.25rem;
-		flex-shrink: 0;
-		color: var(--color-fg);
-		margin-top: 2px;
-	}
-
-	.capability-label {
-		font-weight: 600;
-		color: var(--color-fg);
-	}
-
-	.capability-desc {
-		color: var(--color-muted);
-		margin-left: var(--spacing-2);
-	}
-
-	.showcase-entry {
-		padding: var(--spacing-7) var(--spacing-fluid-3) var(--spacing-8);
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--spacing-7);
-	}
-
-	.cta-link {
-		font-size: var(--text-fluid-2xl);
-		color: var(--color-primary);
-		text-decoration: none;
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-3);
-		position: relative;
-		letter-spacing: 0.05em;
-	}
-
-	.cta-link::after {
-		content: '';
-		position: absolute;
-		bottom: -2px;
-		left: 0;
-		width: 0;
-		height: 1px;
-		background: currentColor;
-		transition: width var(--duration-normal) ease-out;
-	}
-
-	.cta-link:hover::after {
-		width: 100%;
-	}
-
-	.cta-arrow {
-		display: inline-block;
-		transition: transform var(--duration-normal) ease-out;
-	}
-
-	.cta-link:hover .cta-arrow {
-		transform: translateX(4px);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.cta-link::after {
-			transition: none;
-		}
-		.cta-arrow {
-			transition: none;
-		}
-	}
-
-	.chip-cloud-nav {
-		width: 100%;
-		display: flex;
-		justify-content: center;
-	}
-
-	.chip-cloud {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: var(--spacing-4);
-		max-width: 64rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.showcase-chip {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-3);
-		min-height: 44px;
-		padding: var(--spacing-3) var(--spacing-5);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		font-size: var(--text-fluid-sm);
-		color: var(--color-fg);
-		text-decoration: none;
-		white-space: normal;
-		max-width: 16rem;
-		overflow-wrap: break-word;
-		hyphens: auto;
-		transition: border-color var(--duration-fast) ease-out, background-color var(--duration-fast) ease-out;
-	}
-
-	.showcase-chip:hover,
-	.showcase-chip:focus-visible {
-		border-color: var(--color-primary);
-		background: var(--color-fg-alpha);
-	}
-
-	.chip-icon {
-		width: 1.25rem;
-		height: 1.25rem;
-		flex-shrink: 0;
-	}
-
-	.pattern-library-entry {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--spacing-3);
-		text-align: center;
-	}
-
-	.pattern-cta {
-		font-size: var(--text-fluid-xl);
-	}
-
-	.pattern-library-desc {
-		margin: 0;
-		max-width: 34rem;
-		font-size: var(--text-fluid-sm);
-		color: var(--color-muted);
 	}
 
 </style>
