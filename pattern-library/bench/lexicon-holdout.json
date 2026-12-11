@@ -1,0 +1,432 @@
+{
+	"note": "Fresh blind holdout for the Domain Lexicon (LE-1 #98). Written by an independent evaluator from the public pattern pages and record titles only. Frozen: vocabulary authors never read it; scored first at the end of LE-3.",
+	"frozen": "2026-12-11",
+	"requests": [
+		{
+			"id": "lh01",
+			"stratum": "english-paraphrase",
+			"request": "stop bots from hammering my signup endpoint with too many requests per minute",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rate-limiting"]
+		},
+		{
+			"id": "lh02",
+			"stratum": "english-paraphrase",
+			"request": "invisible trap field that catches spam bots filling out my contact form",
+			"expected_outcome": "resolved",
+			"expected_ids": ["honeypot"]
+		},
+		{
+			"id": "lh03",
+			"stratum": "english-paraphrase",
+			"request": "let people log in with their GitHub or Google account",
+			"expected_outcome": "resolved",
+			"expected_ids": ["oauth-sign-in"]
+		},
+		{
+			"id": "lh04",
+			"stratum": "english-paraphrase",
+			"request": "sign in with fingerprint or Face ID instead of typing a password",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passkeys"]
+		},
+		{
+			"id": "lh05",
+			"stratum": "english-paraphrase",
+			"request": "ask for the authenticator app code again right before someone deletes their account",
+			"expected_outcome": "resolved",
+			"expected_ids": ["step-up-verification"]
+		},
+		{
+			"id": "lh06",
+			"stratum": "english-paraphrase",
+			"request": "let users download everything we store about them and erase their account",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"]
+		},
+		{
+			"id": "lh07",
+			"stratum": "english-paraphrase",
+			"request": "banner asking permission before we set any tracking cookies",
+			"expected_outcome": "resolved",
+			"expected_ids": ["consent-cookies"]
+		},
+		{
+			"id": "lh08",
+			"stratum": "english-paraphrase",
+			"request": "show grey placeholder shapes while content is still fetching",
+			"expected_outcome": "resolved",
+			"expected_ids": ["loading-states"]
+		},
+		{
+			"id": "lh09",
+			"stratum": "english-paraphrase",
+			"request": "small popup that says saved and disappears after a few seconds",
+			"expected_outcome": "resolved",
+			"expected_ids": ["toasts"]
+		},
+		{
+			"id": "lh10",
+			"stratum": "english-paraphrase",
+			"request": "what to show on screen when a list has no items yet",
+			"expected_outcome": "resolved",
+			"expected_ids": ["empty-states"]
+		},
+		{
+			"id": "lh11",
+			"stratum": "english-paraphrase",
+			"request": "spotlight-style launcher to jump to any page or record from the keyboard",
+			"expected_outcome": "resolved",
+			"expected_ids": ["command-palette"]
+		},
+		{
+			"id": "lh12",
+			"stratum": "english-paraphrase",
+			"request": "keep filters and the page number in the query string so links can be shared",
+			"expected_outcome": "resolved",
+			"expected_ids": ["url-search-state"]
+		},
+		{
+			"id": "lh13",
+			"stratum": "english-paraphrase",
+			"request": "update the UI instantly before the server confirms and roll back if the save fails",
+			"expected_outcome": "resolved",
+			"expected_ids": ["optimistic-mutation"]
+		},
+		{
+			"id": "lh14",
+			"stratum": "english-paraphrase",
+			"request": "only draw the visible rows of a list with a hundred thousand entries",
+			"expected_outcome": "resolved",
+			"expected_ids": ["virtualized-rendering"]
+		},
+		{
+			"id": "lh15",
+			"stratum": "english-paraphrase",
+			"request": "don't lose what someone typed into a long form if the browser tab crashes",
+			"expected_outcome": "resolved",
+			"expected_ids": ["form-draft-recovery"]
+		},
+		{
+			"id": "lh16",
+			"stratum": "english-paraphrase",
+			"request": "put user uploaded files in an S3 compatible bucket with signed download links",
+			"expected_outcome": "resolved",
+			"expected_ids": ["object-storage-adapter", "file-uploads"]
+		},
+		{
+			"id": "lh17",
+			"stratum": "english-paraphrase",
+			"request": "thundering herd: many concurrent requests for the same expired key should trigger only one recomputation",
+			"expected_outcome": "resolved",
+			"expected_ids": ["singleflight", "bounded-work-coalescing"]
+		},
+		{
+			"id": "lh18",
+			"stratum": "english-paraphrase",
+			"request": "make the AI assistant ask me to confirm before it changes anything in my workspace",
+			"expected_outcome": "resolved",
+			"expected_ids": ["deskbot-approval-gate"]
+		},
+		{
+			"id": "lh19",
+			"stratum": "compact",
+			"request": "ratelimit",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rate-limiting"]
+		},
+		{
+			"id": "lh20",
+			"stratum": "compact",
+			"request": "2fa",
+			"expected_outcome": "resolved",
+			"expected_ids": ["step-up-verification"]
+		},
+		{
+			"id": "lh21",
+			"stratum": "compact",
+			"request": "e-mail magiclink login",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passwordless-auth", "auth-forms"]
+		},
+		{
+			"id": "lh22",
+			"stratum": "compact",
+			"request": "webauthn",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passkeys"]
+		},
+		{
+			"id": "lh23",
+			"stratum": "compact",
+			"request": "n+1 querys",
+			"expected_outcome": "resolved",
+			"expected_ids": ["query-budget"]
+		},
+		{
+			"id": "lh24",
+			"stratum": "compact",
+			"request": "swr",
+			"expected_outcome": "resolved",
+			"expected_ids": ["stale-while-revalidate"]
+		},
+		{
+			"id": "lh25",
+			"stratum": "compact",
+			"request": "captha pow",
+			"expected_outcome": "resolved",
+			"expected_ids": ["proof-of-work-captcha"]
+		},
+		{
+			"id": "lh26",
+			"stratum": "compact",
+			"request": "i18n url prefix",
+			"expected_outcome": "resolved",
+			"expected_ids": ["locale-routing"]
+		},
+		{
+			"id": "lh27",
+			"stratum": "german",
+			"request": "Anmeldung über ein Google- oder GitHub-Konto",
+			"expected_outcome": "resolved",
+			"expected_ids": ["oauth-sign-in"]
+		},
+		{
+			"id": "lh28",
+			"stratum": "german",
+			"request": "Zugriffsprüfung für geschützte Seiten und Admin-Bereiche",
+			"expected_outcome": "resolved",
+			"expected_ids": ["route-guards", "admin-area"]
+		},
+		{
+			"id": "lh29",
+			"stratum": "german",
+			"request": "alte Datensätze nach Ablauf der Aufbewahrungsfrist automatisch löschen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-retention"]
+		},
+		{
+			"id": "lh30",
+			"stratum": "german",
+			"request": "Benutzerdaten exportieren und Konto löschen gemäß DSGVO",
+			"expected_outcome": "resolved",
+			"expected_ids": ["gdpr-data-rights"]
+		},
+		{
+			"id": "lh31",
+			"stratum": "german",
+			"request": "Tastenkürzel-Übersicht mit Hilfedialog",
+			"expected_outcome": "resolved",
+			"expected_ids": ["keyboard-shortcuts"]
+		},
+		{
+			"id": "lh32",
+			"stratum": "german",
+			"request": "Datumsformatierung und Pluralformen für verschiedene Sprachen",
+			"expected_outcome": "resolved",
+			"expected_ids": ["locale-formatting"]
+		},
+		{
+			"id": "lh33",
+			"stratum": "german",
+			"request": "mehrstufiges Formular mit Validierung pro Schritt",
+			"expected_outcome": "resolved",
+			"expected_ids": ["multi-step-forms"]
+		},
+		{
+			"id": "lh34",
+			"stratum": "german",
+			"request": "Seitenleiste, die auf dem Handy als ausklappbare Schublade erscheint",
+			"expected_outcome": "resolved",
+			"expected_ids": ["responsive-sidebar"]
+		},
+		{
+			"id": "lh35",
+			"stratum": "german",
+			"request": "unveränderliches Protokoll aller Änderungen durch Administratoren",
+			"expected_outcome": "resolved",
+			"expected_ids": ["audit-log"]
+		},
+		{
+			"id": "lh36",
+			"stratum": "german",
+			"request": "Vorlesefunktion für Artikel über die Sprachausgabe des Browsers",
+			"expected_outcome": "resolved",
+			"expected_ids": ["read-aloud"]
+		},
+		{
+			"id": "lh37",
+			"stratum": "russian",
+			"request": "ограничение частоты запросов к API",
+			"expected_outcome": "resolved",
+			"expected_ids": ["rate-limiting"]
+		},
+		{
+			"id": "lh38",
+			"stratum": "russian",
+			"request": "вход по одноразовому коду из письма без пароля",
+			"expected_outcome": "resolved",
+			"expected_ids": ["passwordless-auth"]
+		},
+		{
+			"id": "lh39",
+			"stratum": "russian",
+			"request": "push-уведомления в браузере",
+			"expected_outcome": "resolved",
+			"expected_ids": ["web-push"]
+		},
+		{
+			"id": "lh40",
+			"stratum": "russian",
+			"request": "перевод интерфейса на несколько языков",
+			"expected_outcome": "resolved",
+			"expected_ids": ["translated-messages"]
+		},
+		{
+			"id": "lh41",
+			"stratum": "russian",
+			"request": "фоновые задачи по расписанию",
+			"expected_outcome": "resolved",
+			"expected_ids": ["job-scheduling"]
+		},
+		{
+			"id": "lh42",
+			"stratum": "russian",
+			"request": "подключение к базе данных Postgres",
+			"expected_outcome": "resolved",
+			"expected_ids": ["postgres-connection"]
+		},
+		{
+			"id": "lh43",
+			"stratum": "russian",
+			"request": "графики и диаграммы для панели статистики",
+			"expected_outcome": "resolved",
+			"expected_ids": ["data-visualization"]
+		},
+		{
+			"id": "lh44",
+			"stratum": "russian",
+			"request": "автоматические тесты с изолированной тестовой базой данных",
+			"expected_outcome": "resolved",
+			"expected_ids": ["testing-infrastructure"]
+		},
+		{
+			"id": "lh45",
+			"stratum": "russian",
+			"request": "предупреждение об истечении сессии пользователя",
+			"expected_outcome": "resolved",
+			"expected_ids": ["session-lifecycle-ui"]
+		},
+		{
+			"id": "lh46",
+			"stratum": "russian",
+			"request": "отложенная загрузка тяжёлых библиотек через динамический импорт",
+			"expected_outcome": "resolved",
+			"expected_ids": ["heavy-dependency-quarantine"]
+		},
+		{
+			"id": "lh47",
+			"stratum": "ambiguous",
+			"request": "cache",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["hierarchical-cache", "service-worker-caching", "stale-while-revalidate", "singleflight"]
+		},
+		{
+			"id": "lh48",
+			"stratum": "ambiguous",
+			"request": "mcp server",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["pattern-mcp", "hosted-mcp", "mcp-app-provider"]
+		},
+		{
+			"id": "lh49",
+			"stratum": "ambiguous",
+			"request": "graph",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["graph-modeling", "graph-traversal", "graph-rag", "node-graph-layout"]
+		},
+		{
+			"id": "lh50",
+			"stratum": "ambiguous",
+			"request": "budget",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["ai-token-budget", "performance-budget-ratchet", "query-budget", "main-thread-budget"]
+		},
+		{
+			"id": "lh51",
+			"stratum": "ambiguous",
+			"request": "notifications",
+			"expected_outcome": "ambiguous",
+			"expected_ids": [
+				"notification-channels",
+				"notification-outbox",
+				"notification-stream",
+				"notification-settings-matrix",
+				"web-push"
+			]
+		},
+		{
+			"id": "lh52",
+			"stratum": "ambiguous",
+			"request": "tracing",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["turn-trace", "latency-tracing", "agent-observability"]
+		},
+		{
+			"id": "lh53",
+			"stratum": "ambiguous",
+			"request": "translations",
+			"expected_outcome": "ambiguous",
+			"expected_ids": ["translated-messages", "translated-database-content"]
+		},
+		{
+			"id": "lh54",
+			"stratum": "unknown",
+			"request": "Stripe subscription checkout and recurring billing",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh55",
+			"stratum": "unknown",
+			"request": "expose the data through a GraphQL API with resolvers",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh56",
+			"stratum": "unknown",
+			"request": "SAML single sign-on for enterprise customers",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh57",
+			"stratum": "unknown",
+			"request": "feature flags with gradual percentage rollout and A/B experiments",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh58",
+			"stratum": "unknown",
+			"request": "adaptive HLS video streaming with server-side transcoding",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh59",
+			"stratum": "unknown",
+			"request": "generate PDF invoices for download",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		},
+		{
+			"id": "lh60",
+			"stratum": "unknown",
+			"request": "interactive map with Leaflet markers and user geolocation",
+			"expected_outcome": "unknown",
+			"expected_ids": []
+		}
+	]
+}
