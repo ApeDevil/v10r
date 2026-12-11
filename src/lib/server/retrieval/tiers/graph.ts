@@ -3,7 +3,7 @@
  * Seeds from vector search, then expands through entity relationships.
  * Graph hops capped at 2 (non-negotiable).
  */
-import { sql } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { USER_TIMEOUT_MS } from '#lib/server/graph/config.ts';
 import { expandViaGraph, getEntitiesForChunks } from '#lib/server/graph/index.ts';
@@ -12,16 +12,20 @@ import { fetchChunksByIds } from '../queries';
 import type { DocumentSource, RankedChunk, RetrievedEntity } from '../types';
 import { sourceScope } from './source-scope';
 
-/** Vector search for seed chunks (top 3 for graph seeding). */
-async function getSeeds(
+/**
+ * The seed query: the query embedding is bound once. Ordering by the `distance` output column
+ * is ordering by the same `<=>` expression (Postgres resolves the alias to its select-list
+ * entry), so the HNSW index stays usable, as in tiers 1–2, without sending the 1536-float
+ * vector text a second time.
+ */
+export function graphSeedQuery(
 	queryEmbedding: number[],
 	seedCount: number,
 	userId: string,
 	source: DocumentSource | undefined,
-): Promise<Array<{ chunkId: string; score: number }>> {
+): SQL {
 	const embeddingStr = `[${queryEmbedding.join(',')}]`;
-
-	const result = await db.execute<{ chunkId: string; distance: number }>(sql`
+	return sql`
 		SELECT
 			c.id AS "chunkId",
 			c.embedding <=> ${embeddingStr}::vector AS distance
@@ -29,9 +33,21 @@ async function getSeeds(
 		WHERE c.user_id = ${userId}
 		  AND c.embedding IS NOT NULL
 		  ${sourceScope(userId, source)}
-		ORDER BY c.embedding <=> ${embeddingStr}::vector
+		ORDER BY distance
 		LIMIT ${seedCount}
-	`);
+	`;
+}
+
+/** Vector search for seed chunks (top 3 for graph seeding). */
+async function getSeeds(
+	queryEmbedding: number[],
+	seedCount: number,
+	userId: string,
+	source: DocumentSource | undefined,
+): Promise<Array<{ chunkId: string; score: number }>> {
+	const result = await db.execute<{ chunkId: string; distance: number }>(
+		graphSeedQuery(queryEmbedding, seedCount, userId, source),
+	);
 
 	return result.rows.map((r) => ({
 		chunkId: r.chunkId,
