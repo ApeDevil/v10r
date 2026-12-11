@@ -77,6 +77,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Resource anchor integrity](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-anchor-integrity.md)
 - [Asset rights manifest](asset-rights-manifest.md)
 
+**Referenced by**
+
+- [Comment-Free Codebase](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/comment-free-codebase.md)
+
 
 ---
 

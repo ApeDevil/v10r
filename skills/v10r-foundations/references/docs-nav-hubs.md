@@ -52,6 +52,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Agent experience surfaces](agent-experience.md)
+- [Comment-Free Codebase](comment-free-codebase.md)
 
 
 ---

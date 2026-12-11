@@ -77,6 +77,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Comment-Free Codebase](/docs/pattern-library/comment-free-codebase)
 - [Formal verification](/docs/pattern-library/formal-verification)
 
 

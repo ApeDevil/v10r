@@ -83,6 +83,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Resource anchor integrity](/docs/pattern-library/resource-anchor-integrity)
 - [Asset rights manifest](/docs/pattern-library/asset-rights-manifest)
 
+**Referenced by**
+
+- [Comment-Free Codebase](/docs/pattern-library/comment-free-codebase)
+
 
 ---
 
