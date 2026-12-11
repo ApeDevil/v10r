@@ -30,7 +30,7 @@ function canonicalSources(): ReadonlyMap<string, string> {
 	let previous: string | null = null;
 	for (const row of discipline.contracts) {
 		const path = row.where.match(SOURCE_PATH)?.[0];
-		const source = path ? resolveSource(path) : row.where.includes('same file') ? previous : null;
+		const source: string | null = path ? resolveSource(path) : row.where.includes('same file') ? previous : null;
 		if (source) sources.set(row.where, source);
 		previous = source;
 	}
