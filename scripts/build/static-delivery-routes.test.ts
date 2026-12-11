@@ -65,7 +65,10 @@ const PUBLISHED = [
 	'/showcases/3d/product-browser/package-browser.md',
 	'/showcases/3d/product-browser/glyphs.glb',
 ];
-const composed = staticDeliveryRoutes(adapterConfig(), { markdownDocs: ['/docs/stack/redis'] });
+const composed = staticDeliveryRoutes(adapterConfig(), {
+	markdownDocs: ['/docs/stack/redis'],
+	jsonFiles: ['/api/search-index/en', '/api/search-index/de'],
+});
 
 function request(address: string, headers: Record<string, string> = {}) {
 	const url = new URL(address, 'http://v10r.test');
@@ -85,6 +88,13 @@ describe('staticDeliveryRoutes', () => {
 		expect(answer.headers.Link).toBe('</docs/stack/redis.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="llms-txt"');
 		expect(request('/de/docs/stack/redis').answeredBy).toBe('file');
 		expect(request('/ontology/toasts/__data.json').answeredBy).toBe('file');
+	});
+
+	it('sends a prerendered endpoint without an extension as JSON, and nothing else (#103)', () => {
+		const answer = request('/api/search-index/en');
+		expect(answer.headers['content-type']).toBe('application/json; charset=utf-8');
+		expect(request('/api/search-index/ru').headers['content-type']).toBeUndefined();
+		expect(request('/docs/stack/redis').headers['content-type']).toBeUndefined();
 	});
 
 	it('redirects the trailing-slash address of a page file', () => {
@@ -210,8 +220,8 @@ describe('staticDeliveryRoutes', () => {
 	});
 
 	it('refuses a table it has already written, and one it does not recognise', () => {
-		expect(() => staticDeliveryRoutes(composed, { markdownDocs: [] })).toThrow(/already carries/);
-		expect(() => staticDeliveryRoutes({ version: 3, routes: [{ src: '/.*', dest: '/x' }] }, { markdownDocs: [] })).toThrow(
+		expect(() => staticDeliveryRoutes(composed, { markdownDocs: [], jsonFiles: [] })).toThrow(/already carries/);
+		expect(() => staticDeliveryRoutes({ version: 3, routes: [{ src: '/.*', dest: '/x' }] }, { markdownDocs: [], jsonFiles: [] })).toThrow(
 			/no filesystem phase/,
 		);
 	});
@@ -220,7 +230,7 @@ describe('staticDeliveryRoutes', () => {
 		const config = adapterConfig();
 		const many = Array.from({ length: MAX_ROUTES }, (_, index) => functionRoute(`/p${index}`, `/p${index}`));
 		config.routes?.splice(-1, 0, ...many);
-		expect(() => staticDeliveryRoutes(config, { markdownDocs: [] })).toThrow(/Vercel accepts/);
+		expect(() => staticDeliveryRoutes(config, { markdownDocs: [], jsonFiles: [] })).toThrow(/Vercel accepts/);
 	});
 });
 

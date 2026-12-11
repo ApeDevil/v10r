@@ -2,7 +2,7 @@
  * Write static delivery into the deployment's routing table (`.vercel/output/config.json`).
  *
  * The build writes every public page as a file, and Vercel serves a file before it looks at any
- * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves four things
+ * function. That is the point (#lib/server/http/static-delivery.ts), and it leaves five things
  * this step adds to the table, ahead of the file lookup:
  *
  *  1. A request the file cannot answer goes to the route's function: a visitor whose shell is
@@ -12,7 +12,9 @@
  *  3. The docs Markdown layer keeps its contract: an explicit `Accept: text/markdown` on a docs
  *     page and a browser opening a `.md` address still reach the hook that answers them, and the
  *     `Link` headers the hook adds travel with the files.
- *  4. The table stays small. The adapter writes two routes per page file; a few thousand pages
+ *  4. A prerendered endpoint written without an extension (`/api/search-index/en`) leaves as the
+ *     JSON it is, not as `application/octet-stream`, so the CDN may compress it.
+ *  5. The table stays small. The adapter writes two routes per page file; a few thousand pages
  *     would pass Vercel's limit on routes per deployment, so those pairs are folded into a few
  *     routes that match the same paths.
  *
@@ -136,6 +138,8 @@ function requestStateRoutes(src: string, state: RequestState, dest: string): Rou
 export interface StaticDeliveryFacts {
 	/** Docs pages that have a Markdown file beside them, as page paths (`/docs/stack/redis`). */
 	markdownDocs: readonly string[];
+	/** Prerendered endpoints that answer JSON from an address without an extension. */
+	jsonFiles: readonly string[];
 }
 
 /** A new config with static delivery written into its routes. */
@@ -211,6 +215,11 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 			headers: { 'Access-Control-Allow-Origin': '*' },
 			continue: true,
 		})),
+		...alternations(facts.jsonFiles).map((body) => ({
+			src: `^(?:${body})$`,
+			headers: { 'content-type': 'application/json; charset=utf-8' },
+			continue: true,
+		})),
 	];
 
 	const files: Route[] = pagePatterns(pages).flatMap((body) => [
@@ -275,6 +284,15 @@ export function unreachableFiles(
 	return missed;
 }
 
+function readsAsJson(path: string): boolean {
+	try {
+		JSON.parse(readFileSync(path, 'utf-8'));
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 function filesBelow(dir: string): string[] {
 	return readdirSync(dir).flatMap((name) => {
 		const path = join(dir, name);
@@ -303,8 +321,10 @@ if (import.meta.main) {
 		.filter((file) => /^\/docs\/.+\.md$/.test(file) && files.includes(file.replace(/\.md$/, '.html')))
 		.map((file) => file.replace(/\.md$/, ''));
 
+	const jsonFiles = files.filter((file) => /^\/api\/[^.]+$/.test(file) && readsAsJson(staticDir + file));
+
 	const before = config.routes?.length ?? 0;
-	const composed = staticDeliveryRoutes(config, { markdownDocs });
+	const composed = staticDeliveryRoutes(config, { markdownDocs, jsonFiles });
 	// Every file the repository publishes (`static/`) is answered by itself, for every visitor.
 	const authored = existsSync('static') ? filesBelow('static').map((path) => path.slice('static'.length)) : [];
 	const missed = unreachableFiles(composed, authored, (path) => existsSync(`${output}/functions${path}.func`));
@@ -314,6 +334,7 @@ if (import.meta.main) {
 	console.log(
 		`static-delivery-routes: ${Object.keys(config.overrides ?? {}).length} page file(s), ` +
 			`${before} → ${composed.routes?.length} route(s), ${markdownDocs.length} Markdown doc(s), ` +
+			`${jsonFiles.length} extensionless JSON file(s), ` +
 			`${authored.length} published file(s) × ${FILE_VISITORS.length} visitors answered by the file, in ${configPath}`,
 	);
 }
