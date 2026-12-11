@@ -3,7 +3,7 @@
 Lexicon Engineering (program #95) connects the words people and agents use with the registry's
 canonical concepts. This directory is LE-0 (#97): what exists today, what the standards offer,
 the doctrine later pieces follow, the measured baseline and a blind evaluation design.
-**LE-0 is documentation only.** LE-1 (#98) built the lexicon itself: [registry.md](./registry.md).
+**LE-0 is documentation only.** LE-1 (#98) built the lexicon itself: [registry.md](./registry.md); LE-2 (#99) built the resolver: [resolver.md](./resolver.md).
 
 Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records), 2026-12-10.
 
@@ -17,6 +17,7 @@ Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records
 | [evaluation.md](./evaluation.md) | The captured benchmark baseline and the fresh blind holdout design |
 | [plan.md](./plan.md) | Integration sequence for LE-1 to LE-6, risks, and the decisions left for ApeDevil |
 | [registry.md](./registry.md) | LE-1 (#98): the lexicon as built — model, gates, migration from `synonyms.json`, measured search parity |
+| [resolver.md](./resolver.md) | LE-2 (#99): the resolver as built — matching, span outcomes and request status, context ranking, evidence, bounds and measured cost |
 
 ## Outcome in short
 
