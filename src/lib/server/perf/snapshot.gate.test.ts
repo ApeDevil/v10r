@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BYTE_CLASSES, CEILING_CLASSES } from '#lib/ced/movement-census.ts';
 import { budgets, ceilings } from './budgets';
 import { checkRatchets, isScoreable, type LabSnapshot, scoreSnapshot, snapshot, snapshotAgeDays } from './snapshot';
 
@@ -62,5 +63,22 @@ describe('lab snapshot ratchet', () => {
 		expect(snapshotAgeDays()).toBeGreaterThanOrEqual(0);
 		const broken = { ...snapshot, generatedAt: 'not-a-date' } as LabSnapshot;
 		expect(snapshotAgeDays(broken)).toBe(Number.POSITIVE_INFINITY);
+	});
+
+	it('measures every byte class the built output serves', () => {
+		expect(snapshot.transfer.map((line) => line.byteClass).sort()).toEqual([...BYTE_CLASSES].sort());
+	});
+
+	const transferCeilings = Object.keys(ceilings).filter((metric) =>
+		CEILING_CLASSES[metric]?.some((byteClass) => !['script', 'style'].includes(byteClass)),
+	);
+
+	it.each(transferCeilings)('fails the gate when %s grows past its ceiling, and only that metric', (metric) => {
+		const grown = {
+			...snapshot,
+			metrics: { ...snapshot.metrics, [metric]: ceilings[metric] + 0.1 },
+		} as LabSnapshot;
+		const over = checkRatchets(grown).filter((check) => check.exceeds);
+		expect(over.map((check) => check.metric)).toEqual([metric]);
 	});
 });

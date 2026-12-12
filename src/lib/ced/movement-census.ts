@@ -23,8 +23,9 @@ export type ByteClass = (typeof BYTE_CLASSES)[number];
 /**
  * Which byte classes each ratchet of `src/lib/server/perf/budgets.json` holds, as
  * `scripts/perf/snapshot.ts` measures them: the script ceilings count each chunk with the
- * stylesheets it imports, and `doc_html_kb` the largest document written as a file. A ceiling
- * added there without a line here fails this module's test.
+ * stylesheets it imports, `doc_html_kb` the largest document written as a file, and the transfer
+ * ceilings each served file of their class as `#lib/server/perf/served-file-class.ts` classifies it.
+ * A ceiling added there without a line here fails this module's test.
  */
 export const CEILING_CLASSES: Readonly<Record<string, readonly ByteClass[]>> = {
 	route_js_kb: ['script', 'style'],
@@ -32,6 +33,21 @@ export const CEILING_CLASSES: Readonly<Record<string, readonly ByteClass[]>> = {
 	median_route_js_kb: ['script', 'style'],
 	total_client_js_kb: ['script', 'style'],
 	doc_html_kb: ['document'],
+	doc_total_kb: ['document'],
+	markdown_largest_kb: ['document'],
+	data_total_kb: ['data'],
+	data_largest_kb: ['data'],
+	page_data_kb: ['data'],
+	search_shard_kb: ['data'],
+	font_total_kb: ['font'],
+	font_view_kb: ['font'],
+	icon_total_kb: ['icon'],
+	icon_view_kb: ['icon'],
+	image_total_kb: ['image'],
+	image_largest_kb: ['image'],
+	model_total_kb: ['model'],
+	model_largest_kb: ['model'],
+	wasm_total_kb: ['script'],
 };
 
 /** One transfer (or a group of transfers of one class and one need) of a measured operation. */
