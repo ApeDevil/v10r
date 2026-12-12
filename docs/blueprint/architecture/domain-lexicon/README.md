@@ -3,7 +3,7 @@
 Lexicon Engineering (program #95) connects the words people and agents use with the registry's
 canonical concepts. This directory is LE-0 (#97): what exists today, what the standards offer,
 the doctrine later pieces follow, the measured baseline and a blind evaluation design.
-**LE-0 is documentation only.** LE-1 (#98) built the lexicon itself: [registry.md](./registry.md); LE-2 (#99) built the resolver: [resolver.md](./resolver.md); LE-3 (#100) put it into pattern discovery: [discovery.md](./discovery.md); LE-4 (#101) into the shared MCP tools: [mcp.md](./mcp.md); LE-5a (#102) into the Ontology Atlas: [atlas.md](./atlas.md).
+**LE-0 is documentation only.** LE-1 (#98) built the lexicon itself: [registry.md](./registry.md); LE-2 (#99) built the resolver: [resolver.md](./resolver.md); LE-3 (#100) put it into pattern discovery: [discovery.md](./discovery.md); LE-4 (#101) into the shared MCP tools: [mcp.md](./mcp.md); LE-5a (#102) into the Ontology Atlas: [atlas.md](./atlas.md); LE-5b (#104) into an interactive showcase: [showcase.md](./showcase.md).
 
 Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records), 2026-12-10.
 
@@ -20,6 +20,7 @@ Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records
 | [resolver.md](./resolver.md) | LE-2 (#99): the resolver as built — matching, span outcomes and request status, context ranking, evidence, bounds and measured cost |
 | [discovery.md](./discovery.md) | LE-3 (#100): how pattern search and the planner read the resolver, what a lexicon match may and may not do, and the first blind-holdout score |
 | [atlas.md](./atlas.md) | LE-5a (#102): the Lexicon section of Atlas Anatomy and the finder's lexical note — what is shown, how it is kept apart from relationships, what was verified |
+| [showcase.md](./showcase.md) | LE-5b (#104): the interactive showcase at `/showcases/lexicon` — how the shared resolver runs in the browser from a published file, what a reading shows, what was verified |
 
 ## Outcome in short
 
