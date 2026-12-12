@@ -19,7 +19,10 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
-import type { BuildOutputConfig, BuildOutputRoute as Route, RouteCondition } from '../build/carry-vercel-json.ts';
+import type { BuildOutputConfig, BuildOutputRoute as Route } from '../build/carry-vercel-json.ts';
+
+/** A `has` or `missing` condition: `value` is a regular expression the whole value must match. */
+export type RouteCondition = NonNullable<Route['has']>[number];
 
 const OUTPUT = resolve('.vercel/output');
 const STATIC = join(OUTPUT, 'static');
@@ -63,7 +66,7 @@ function holds(condition: RouteCondition, request: RoutedRequest): boolean {
 
 const applies = (route: Route, request: RoutedRequest) =>
 	(route.has ?? []).every((condition) => holds(condition, request)) &&
-	!(route.missing ?? []).some((condition) => holds(condition, request));
+	!((route.missing ?? []) as RouteCondition[]).some((condition) => holds(condition, request));
 
 const substitute = (template: string, match: RegExpExecArray) =>
 	template.replace(/\$(\d)/g, (_, index: string) => match[Number(index)] ?? '');

@@ -18,8 +18,8 @@ import AtlasStage from '#lib/components/viz/atlas/AtlasStage.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
-import { setCookie } from '#lib/utils/cookies.ts';
 import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
+import { setCookie } from '#lib/utils/cookies.ts';
 import { goto } from '$app/navigation';
 
 let { data } = $props();

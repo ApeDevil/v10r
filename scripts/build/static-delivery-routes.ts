@@ -24,8 +24,8 @@
  */
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { BuildOutputConfig, BuildOutputRoute, RouteCondition } from './carry-vercel-json.ts';
-import { decide } from '../perf/serve-build-output.ts';
+import type { BuildOutputConfig, BuildOutputRoute } from './carry-vercel-json.ts';
+import { decide, type RouteCondition } from '../perf/serve-build-output.ts';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
 import {
 	CROSS_ORIGIN_FILES,
