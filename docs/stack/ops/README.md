@@ -13,5 +13,6 @@ Operations, deployment, and observability.
 | **[hosting.md](./hosting.md)** | • Domain strategy, • Subdomain setup, • Platform configuration |
 | **[logging.md](./logging.md)** | • Console-based logging (no Pino/Sentry), • `handleError` errorId envelope, • Vercel Logs, • What never to log |
 | **[cost-safety.md](./cost-safety.md)** | • No spend beyond the subscription, • December 2026 crawl incident, • static first, • crawlable address (bounded address space), • bounded service calls and logging, • spend watchdog, • stopping a project by hand |
+| **[provider-governance.md](./provider-governance.md)** | • What Vercel, Neon and Upstash offer against spend, bots and processor risk, • what this account has switched on (2026-12-12), • Spend Management scope and delay, • deployment retention, • verified bots and the RFC 9421 trust boundary, • DPA/transfer status, • owner actions |
 | **[production-acceptance.md](./production-acceptance.md)** | • Checks before a release (`vr dp --dry-run`, readiness probe), • the release and unpause order, • fifteen manual checks after it, • watching spend and usage, • when to pause, • rollback, • what local evidence cannot show |
 | **[caching.md](./caching.md)** | • Edge caching, • Redis/Upstash, • Cache strategies |
