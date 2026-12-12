@@ -1,0 +1,131 @@
+# Resource Entitlement
+
+Who may spend which of the site's scarce resources, and how much. One table decides it for
+every operation the [RPA-01 census](../analytics/cost-attribution-census.md) (§4) found to cost
+an origin run and to depend on who is asking. One function, `admitOperation`, enforces it.
+
+Code: [`src/lib/server/entitlement/`](../../../src/lib/server/entitlement/).
+`resource-allowances.ts` holds the table, `caller.ts` decides the caller's class, and
+`admission.ts` holds the seam.
+
+Status: **implemented and tested** for the model-inference showcase (`/showcases/cycle/ai`).
+For the other rows, the table records bounds that existing mechanisms already enforce, and
+names the file that enforces each one. Nothing has been deployed yet.
+
+---
+
+## Four separate questions
+
+| Question | Answered by | Never answered by |
+|---|---|---|
+| **Identity**: who is this? | a server-validated session (`locals.user` and `locals.session` naming the same account) | a cookie's shape, a header, a client claim, or a user agent alone |
+| **Entitlement**: what may this caller spend? | the caller's class in `RESOURCE_ALLOWANCES` | analytics consent, payment, or an account's age |
+| **Consent**: may we measure this visit? | the analytics consent tier (`locals.consentTier`) | entitlement. The entitlement domain never reads consent, and a test fails if its source mentions it |
+| **Cost**: what does the operation spend? | the census (§3–§4) and the bounds in the table | guesses. Every number in the table is a constant that some enforcing code already uses |
+
+These answers do not depend on each other. Declining analytics never removes an allowance. An
+account never counts as consent. Signing in never counts as proof that the caller is human.
+
+## Caller classes
+
+| Class | Who | How it is resolved |
+|---|---|---|
+| `public` | a person, or a user-driven agent (ChatGPT-User, Claude-User), with no account | the fallback. Anything short of a validated session lands here, never on an error |
+| `crawler` | an automated client that identifies itself (search, training, SEO, scanner, HTTP library) and has no account | `isBot` matches, and `classifyBot` does not name it `ai_agent` |
+| `registered` | a validated session | `user`, plus a `session` whose `userId` is that user |
+| `entitled` | **an extension point; no request reaches it today** | nothing resolves to it. A later owner decision can tie it to a server-validated grant. It is noncommercial, and the table gives it exactly what `registered` gets (enforced by a test) |
+| `suspended` | a banned account that still holds a session | `user.banned` on a validated session. Auth already revokes such sessions, so a banned account normally arrives as `public` and loses its account allowance |
+
+An **invalid identity** gets the `public` allowance and nothing more. That covers a forged or
+expired cookie, a user with no session, and a session that names another user. Basic public
+access stays as it is.
+
+## The allocation
+
+`open` means no bound in this table applies; the CDN serves the request. `bounded` means
+admitted under the listed bounds. `refused` means not admitted, for the reason given.
+
+| Operation (census row) | crawler | public | registered = entitled | suspended |
+|---|---|---|---|---|
+| `public-reading`: pages, Markdown and documents served as files | open | open | open | open |
+| `public-render`: one of the `DYNAMIC_PUBLIC_ROUTES` | dynamic render budget (60/min per instance and route) | dynamic render budget | open (signed-in renders are not counted today) | open |
+| `model-inference-showcase`: `/showcases/cycle/ai`, an embedding plus a model call | **refused** (`crawler`) | 5/min per address, then 60/h for all public callers together, then the shared `anonymous` daily token budget and the site cap | 5/min per address, then the account's daily token budget and the site cap | refused |
+| `assistant-conversation`: `/api/ai/chatbot`, `deskbot` | refused | refused (`account_required`; unchanged) | 20/min per account, daily token budget, site cap | refused |
+| `personal-render`: personal content, census C5 | refused (`account_required`) | refused (`account_required`) | open | refused |
+
+The seam runs only the request bounds it owns: the two showcase limiters, which keep their
+earlier Redis keys `rl:cycle-ai` and `rl:cycle-ai:anonymous`. Every other bound is enforced
+where it was before. That is the render budget hook, `guardAiRequest`, and `reserveTokens`,
+each named in the bound's `enforcedBy`. A test fails if a named file disappears.
+
+### Why each row is what it is
+
+- **Reading stays open to everyone, crawlers included.** Public knowledge, documentation, SEO
+  and agent Markdown are what the site is for. Delivering them as files already costs no
+  function run (census §4, row 1). No entitlement may close them.
+- **Dynamic renders keep their current bound.** The census finds the Atlas renders for phones
+  are the cost (C1), and the fix there is a file (#166), not a quota. This piece adds no quota
+  to rendering. Signed-in readers are not counted by the render budget today
+  (`render-budget.ts`: "an account is a bound of its own"). The table records that as `open`
+  rather than pretend a bound exists.
+- **Model inference is the scarce resource.** It is paid in free-tier provider quota, and the
+  census marks it "#165 to review". People without an account keep their existing allowance;
+  this piece removes no human access. The new rule is the crawler refusal. A self-declared
+  crawler gains no content by running the model: the page, its explanation and its trace stay
+  readable. Its runs would only spend the pool that people without an account share.
+  User-driven agents count as `public`, so an agent acting for a person can still try the
+  showcase.
+- **Accounts get their own pool, not a bigger one.** A registered caller is charged to its own
+  daily budget instead of the shared one, so a crawl cannot exhaust it. The numbers are the
+  ones that already applied. No quota was raised.
+- **Personal rendering is what an account is entitled to on public pages (C5).** It covers
+  only content that is personal. Everything else should be the same file for everyone. An
+  account stays attributable and can be banned, which is the bound on it. Today every public
+  page renders per request for a signed-in reader. #166 narrows that to personal content, and
+  must never put private or account data into a cached file.
+
+## Deny and limit behaviour
+
+`admitOperation` walks the bounds in table order and stops at the first refusal. A refused
+address therefore never spends a slot of the shared public pool. Outcomes:
+
+| Admission | Showcase answer |
+|---|---|
+| `{ admitted: true, budgetId }` | runs. Tokens are charged to `budgetId` (the account, or `anonymous`) |
+| `exhausted` with `retryAfterMs` | 429, "Too many runs" |
+| `crawler`, `account_required`, `suspended` | 403, a sentence saying what would admit it |
+
+## Bounds when Redis is unavailable (census C9)
+
+The limiters fall back to a count kept in each instance's memory (`createLimiter`, `onError:
+'local'`). With N instances running:
+
+- per address: at most 5 × N runs per minute;
+- all public callers together: at most 60 × N runs per hour.
+
+The token budgets are what actually holds. Showcase admissions are optional work, and
+`reserveTokens` refuses optional work while the shared budget cannot be read. So during an
+outage the showcase spends **zero** provider tokens, whatever the request counts allow. Required
+work (assistant steps) is bounded by `OUTAGE_INSTANCE_TOKEN_CAP` × N
+([ai-budget.md](./ai-budget.md)).
+
+## Latency and cost
+
+- `resolveCaller` does no I/O. It reads two `locals` fields and runs one user-agent match:
+  0.3 µs for a browser and 0.6 µs for a crawler (measured, 200,000 iterations, cloud
+  container).
+- The seam makes no more limiter round trips than the code it replaced: two for a `public`
+  run, one for a `registered` run, and none for a refused class. A crawler's run now costs no
+  Redis request at all, which matters while the free Upstash quota is spent (census §4).
+- The seam adds no database read. Grants are not loaded, because no class depends on them
+  today.
+
+## Adding an operation
+
+1. Find its census row, or measure it first. An operation without cost evidence gets no row.
+2. Add it to `ResourceOperation` and give it an allowance for every class (a test checks this).
+   Reuse the constants the enforcing code uses; never retype a number.
+3. Call `resolveCaller` and then `admitOperation` in the adapter, and charge any metered work
+   to `admission.budgetId`.
+4. Ask the owner before you refuse a class that has access today, other than crawlers on
+   paid compute. Ask the same before you raise any bound.

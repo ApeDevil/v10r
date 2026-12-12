@@ -7,5 +7,6 @@
  * admin page drain it, and the ranges job publishes the prefixes it verifies against.
  */
 
+export { classifyBot } from './bot-classify';
 export { flushBotHits } from './bot-hit-buffer';
 export { publishBotRanges } from './bot-ranges';
