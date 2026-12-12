@@ -200,7 +200,7 @@ const handshakeEdges: Edge[] = [
 					{#snippet code()}
 						<pre><code>{`// #lib/showcases/mcp/registry-viz.ts — projected server-side in +page.server.ts
 const dagData = toDagData(registry); // deep-tier subgraph only
-// nodes: deep.map((p) => ({ id: p.id, label: SHORT_LABELS[p.id], group: p.category }))
+// nodes: deep.map((p) => ({ id: p.id, label: p.short_title, group: p.category }))
 // edges: deep.flatMap((p) => adoptionTargets(p).map((e) => ({ source: e.id, target: p.id })))
 
 <DagGraph data={dagData} ariaLabel="Pattern dependency graph" />`}</code></pre>

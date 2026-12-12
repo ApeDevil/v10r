@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // fs.allow restriction that keeps this out of registry-viz.ts doesn't apply.
 import registryJson from '#patterns/registry.json';
 import type { Registry } from '#patterns/schema.ts';
-import { computeStats, DAG_SHORT_LABELS, toDagData } from './registry-viz';
+import { computeStats, toDagData } from './registry-viz';
 
 // The narrowed `tier` union makes the JSON-inferred `string` unassignable —
 // same deliberate cast as `src/lib/server/mcp/patterns/data.ts`.
@@ -77,32 +77,36 @@ describe('computeStats', () => {
 
 describe('toDagData', () => {
 	it('projects every DEEP pattern to a node, including edge-less ones', () => {
-		const dag = toDagData(fixture, {});
+		const dag = toDagData(fixture);
 		expect(dag.nodes.map((n) => n.id)).toEqual(['core', 'leaf', 'island']);
 		expect(dag.nodes[0]?.group).toBe('architecture');
 	});
 
 	it('excludes light records and their edges from the graph', () => {
-		const dag = toDagData(fixture, {});
+		const dag = toDagData(fixture);
 		expect(dag.nodes.some((n) => n.id === 'row')).toBe(false);
 		expect(dag.edges.some((e) => e.target === 'row')).toBe(false);
 	});
 
 	it('points edges dependency → dependent (topological build order)', () => {
-		expect(toDagData(fixture, {}).edges).toEqual([{ source: 'core', target: 'leaf' }]);
+		expect(toDagData(fixture).edges).toEqual([{ source: 'core', target: 'leaf' }]);
 	});
 
-	it('prefers short labels and falls back to the title', () => {
-		const dag = toDagData(fixture, { core: 'Core' });
+	it("labels a node with the record's short title, falling back to the title", () => {
+		const dag = toDagData({
+			...fixture,
+			patterns: fixture.patterns.map((entry) => (entry.id === 'core' ? { ...entry, short_title: 'Core' } : entry)),
+		});
 		expect(dag.nodes[0]?.label).toBe('Core');
 		expect(dag.nodes[1]?.label).toBe('Title of leaf');
 	});
 });
 
 describe('live registry projection', () => {
-	it('has a curated short label for every DEEP pattern (DagGraph nodes cannot fit titles)', () => {
-		const deepIds = registry.patterns.filter((p) => p.tier === 'deep').map((p) => p.id);
-		expect(Object.keys(DAG_SHORT_LABELS).sort()).toEqual(deepIds.sort());
+	it('labels every deep node with the short title its record carries', () => {
+		const deep = registry.patterns.filter((p) => p.tier === 'deep');
+		const labels = new Map(toDagData(registry).nodes.map((node) => [node.id, node.label]));
+		for (const record of deep) expect(labels.get(record.id)).toBe(record.short_title);
 	});
 
 	it('produces one node per deep pattern with edges among real deep ids', () => {

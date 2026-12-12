@@ -43,6 +43,20 @@ describe('authoring, done right and done wrong', () => {
 		);
 	});
 
+	it('add a deep record: it carries its own short title (no second map to edit); none is refused', () => {
+		const deep = (extra: Partial<PatternRecord>) => {
+			const template = structuredClone(byId(COMMITTED.patterns, 'multi-client-core'));
+			return { ...template, id: 'example-deep-card', title: 'Example deep card', evidence: [], ...extra };
+		};
+		expect(edit((patterns) => patterns.push(deep({ short_title: 'Example' }))).errors).toBe('');
+		expect(edit((patterns) => patterns.push(deep({ short_title: undefined }))).errors).toContain(
+			'(example-deep-card).short_title',
+		);
+		expect(edit((patterns) => patterns.push(newRecord('example-light-row', { short_title: 'Row' }))).errors).toContain(
+			'(example-light-row).short_title',
+		);
+	});
+
 	it('add a prerequisite: the plan builds the foundation first; a typo gets a suggestion, not a fix', () => {
 		const added = edit((patterns) =>
 			patterns.push(newRecord('example-agent-gateway', { builds_on: [{ id: 'hosted-mcp', why }] })),
