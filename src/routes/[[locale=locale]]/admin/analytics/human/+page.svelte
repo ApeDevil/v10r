@@ -213,7 +213,7 @@ const ranges = [
 							</span>
 						</span>
 					</div>
-					<p class="comp-def">{m.admin_analytics_composition_confirmed_def()}</p>
+					<p class="comp-def">{data.meaning.confirmed}</p>
 				</div>
 
 				<div class="comp-row">
@@ -247,7 +247,7 @@ const ranges = [
 							<span class="text-muted">{m.admin_analytics_composition_hits()}</span>
 						</span>
 					</div>
-					<p class="comp-def">{m.admin_analytics_composition_bots_def()}</p>
+					<p class="comp-def">{data.meaning.bots}</p>
 					{#if comp.bots.byCategory.length > 0}
 						<ul class="comp-sub">
 							<li>{formatNumber(comp.bots.aiMediatedHits)} {m.admin_analytics_composition_ai_mediated()}</li>
@@ -264,7 +264,7 @@ const ranges = [
 
 			<p class="consent-caveat">
 				<span class="i-lucide-scale caveat-icon" aria-hidden="true"></span>
-				{m.admin_analytics_composition_vercel_note()}
+				{data.meaning.vercel}
 			</p>
 		{:catch}
 			<Alert
@@ -277,54 +277,52 @@ const ranges = [
 		{/await}
 	</Card>
 
+	{#await data.measures then comparison}
 	<Card>
 		{#snippet header()}
 			<Stack gap="1">
-				<h2 class="text-fluid-lg font-semibold">{m.admin_measures_title()}</h2>
-				<p class="text-muted text-fluid-xs">{m.admin_measures_description()}</p>
+				<h2 class="text-fluid-lg font-semibold">{comparison.title}</h2>
+				<p class="text-muted text-fluid-xs">{comparison.description}</p>
 			</Stack>
 		{/snippet}
 
-		{#await data.measures}
-			<Skeleton variant="text" height="2rem" />
-		{:then comparison}
-			{#if comparison}
-				<Stack gap="5">
-					<p class="comp-def">{comparison.window}</p>
-					{#each comparison.groups as group (group.kind)}
-						<section class="composition">
-							<h3 class="comp-name">{group.title}</h3>
-							{#each group.rows as row (row.id)}
-								<div class="comp-row">
-									<div class="comp-head">
-										<span>{row.label}</span>
-										<span class="comp-count">
-											{row.value === null ? row.absence : formatNumber(row.value)}
-											{#if row.through}<span class="text-muted">· {m.admin_measures_through({ date: row.through })}</span>{/if}
-											{#if row.stale}<Tag variant="warning" label={m.admin_measures_stale()} />{/if}
-										</span>
-									</div>
-									<p class="comp-def">{row.note}</p>
+		{#if comparison.error}
+			<Alert variant="error" title={comparison.title} description={comparison.error} />
+		{:else}
+			<Stack gap="5">
+				<p class="comp-def">{comparison.window}</p>
+				{#each comparison.groups as group (group.kind)}
+					<section class="composition">
+						<h3 class="comp-name">{group.title}</h3>
+						{#each group.rows as row (row.id)}
+							<div class="comp-row">
+								<div class="comp-head">
+									<span>{row.label}</span>
+									<span class="comp-count">
+										{row.value === null ? row.absence : formatNumber(row.value)}
+										{#if row.through}<span class="text-muted">· {row.through}</span>{/if}
+										{#if row.stale}<Tag variant="warning" label={row.stale} />{/if}
+									</span>
 								</div>
-							{/each}
-						</section>
+								<p class="comp-def">{row.note}</p>
+							</div>
+						{/each}
+					</section>
+				{/each}
+				<DiagGrid>
+					{#each comparison.shares as share (share.id)}
+						<DiagRow label={share.label}>{share.share === null ? '—' : `${share.share}%`}</DiagRow>
 					{/each}
-					<DiagGrid>
-						{#each comparison.shares as share (share.id)}
-							<DiagRow label={share.label}>{share.share === null ? '—' : `${share.share}%`}</DiagRow>
-						{/each}
-					</DiagGrid>
-					<ul class="comp-sub">
-						{#each comparison.notes as note}
-							<li>{note}</li>
-						{/each}
-					</ul>
-				</Stack>
-			{:else}
-				<Alert variant="error" title={m.admin_measures_title()} description={m.admin_measures_error()} />
-			{/if}
-		{/await}
+				</DiagGrid>
+				<ul class="comp-sub">
+					{#each comparison.notes as note}
+						<li>{note}</li>
+					{/each}
+				</ul>
+			</Stack>
+		{/if}
 	</Card>
+	{/await}
 
 	{#if consentRate !== null}
 		<p class="consent-caveat">

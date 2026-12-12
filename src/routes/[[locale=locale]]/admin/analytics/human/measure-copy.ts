@@ -57,10 +57,13 @@ export interface MeasureRowCopy {
 	value: number | null;
 	absence: string | null;
 	through: string | null;
-	stale: boolean;
+	stale: string | null;
 }
 
 export interface MeasureComparisonCopy {
+	title: string;
+	description: string;
+	error: string | null;
 	window: string;
 	groups: { kind: AnalyticsMeasure['kind']; title: string; rows: MeasureRowCopy[] }[];
 	shares: { id: string; label: string; share: number | null }[];
@@ -70,6 +73,9 @@ export interface MeasureComparisonCopy {
 export function describeMeasureComparison(comparison: MeasureComparison): MeasureComparisonCopy {
 	const kinds = [...new Set(comparison.measures.map((measure) => measure.kind))];
 	return {
+		title: m.admin_measures_title(),
+		description: m.admin_measures_description(),
+		error: null,
 		window: m.admin_measures_window({ from: comparison.window.from, to: comparison.window.to }),
 		groups: kinds.map((kind) => ({
 			kind,
@@ -82,8 +88,8 @@ export function describeMeasureComparison(comparison: MeasureComparison): Measur
 					note: MEASURE_COPY[measure.id]?.note() ?? '',
 					value: measure.value,
 					absence: measure.state === 'measured' ? null : STATE_TEXT[measure.state](),
-					through: measure.through,
-					stale: measure.stale,
+					through: measure.through ? m.admin_measures_through({ date: measure.through }) : null,
+					stale: measure.stale ? m.admin_measures_stale() : null,
 				})),
 		})),
 		shares: comparison.shares.map((share) => ({
@@ -98,5 +104,17 @@ export function describeMeasureComparison(comparison: MeasureComparison): Measur
 			m.admin_measures_note_duplicates(),
 			m.admin_measures_note_gaps(),
 		],
+	};
+}
+
+export function unreadableMeasureComparison(): MeasureComparisonCopy {
+	return {
+		title: m.admin_measures_title(),
+		description: m.admin_measures_description(),
+		error: m.admin_measures_error(),
+		window: '',
+		groups: [],
+		shares: [],
+		notes: [],
 	};
 }

@@ -54,7 +54,7 @@ function verdict(row: (typeof data.families)[number]): {
 		<div>
 			<h2 class="text-fluid-lg font-semibold">{m.admin_bots_title()}</h2>
 			<p class="text-fluid-sm text-muted">{m.admin_bots_subtitle()}</p>
-			<p class="text-fluid-xs text-muted">{m.admin_bots_coverage()}</p>
+			<p class="text-fluid-xs text-muted">{data.coverage}</p>
 		</div>
 		<div class="filter-bar">
 			{#each ranges as r (r.value)}

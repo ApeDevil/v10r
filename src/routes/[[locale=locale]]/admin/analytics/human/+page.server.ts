@@ -1,4 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
+import * as m from '#lib/paraglide/messages.js';
 import { parseAnalyticsRange } from '#lib/server/admin/index.ts';
 import { compareMeasures, measureWindow } from '#lib/server/analytics/index.ts';
 import {
@@ -21,7 +22,7 @@ import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { hasActivePairedSession } from '#lib/server/pairing/index.ts';
 import type { PageServerLoad } from './$types';
-import { describeMeasureComparison, type MeasureComparisonCopy } from './measure-copy';
+import { describeMeasureComparison, unreadableMeasureComparison } from './measure-copy';
 
 async function getLastCleanupStatus(): Promise<{
 	startedAt: Date | null;
@@ -76,6 +77,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		rollupStale,
 		recentEvents,
 		pairedActive,
+		meaning: {
+			confirmed: m.admin_analytics_composition_confirmed_def(),
+			bots: m.admin_analytics_composition_bots_def(),
+			vercel: m.admin_analytics_composition_vercel_note(),
+		},
 		composition: safeDeferPromise(getTrafficComposition(days), {
 			confirmed: { pageviews: 0, visitors: 0 },
 			renderedRequests: 0,
@@ -95,11 +101,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		friction: safeDeferPromise(getFrictionSignals(days, 12), []),
 		userLane: safeDeferPromise(getUserLaneStats(days), { activeUsers: 0, events: 0, topRoutes: [] }),
 		commands: safeDeferPromise(getCommandUsage(days, 20), []),
-		measures: safeDeferPromise<MeasureComparisonCopy | null>(
+		measures: safeDeferPromise(
 			getMeasureInputs(comparisonWindow.from).then((inputs) =>
 				describeMeasureComparison(compareMeasures(comparisonWindow, inputs)),
 			),
-			null,
+			unreadableMeasureComparison(),
 		),
 	};
 };
