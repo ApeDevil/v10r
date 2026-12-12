@@ -66,7 +66,6 @@ export async function saveMessages(
 ): Promise<'saved' | 'claim_taken' | 'not_saved'> {
 	if (messages.length === 0) return 'not_saved';
 
-	// Filter to valid roles before insert
 	const valid = messages.filter((m) => VALID_ROLES.has(m.role as typeof VALID_ROLES extends Set<infer T> ? T : never));
 	if (valid.length === 0) return 'not_saved';
 	const toRow = (m: (typeof valid)[number]) => ({
@@ -79,7 +78,6 @@ export async function saveMessages(
 	});
 
 	return db.transaction(async (tx) => {
-		// Verify conversation ownership before inserting
 		const [conv] = await tx
 			.select({ id: conversation.id })
 			.from(conversation)

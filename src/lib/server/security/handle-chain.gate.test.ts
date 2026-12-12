@@ -88,11 +88,10 @@ describe('handle chain', () => {
 
 	it('stamps the client IP before anything that could consume it', () => {
 		const order = chainOrder();
-		// Not "index 0" any more, but the invariant is unchanged: nothing that reads
-		// an identity may run above the stamp. The exceptions are asserted BY NAME so a
-		// fourth handler cannot slip in on the back of a relaxed rule — and all three
-		// qualify for the same reason: they stamp a request-scoped recorder and read
-		// nothing from the request to do it.
+		// Nothing that reads an identity may run above the stamp. The exceptions are
+		// asserted BY NAME so a fourth handler cannot slip in on the back of a relaxed
+		// rule — and all three qualify for the same reason: they stamp a request-scoped
+		// recorder and read nothing from the request to do it.
 		expect(order.slice(0, order.indexOf('securityHeaders'))).toEqual([
 			'requestTiming',
 			'requestDeadline',

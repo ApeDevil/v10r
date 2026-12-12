@@ -45,8 +45,6 @@ export const imageCategoryEnum = imageSchema.enum('image_category', [
 	'other',
 ]);
 
-// image.asset — the uploaded (stripped) image in R2
-
 export const imageAsset = imageSchema.table(
 	'asset',
 	{
@@ -71,8 +69,6 @@ export const imageAsset = imageSchema.table(
 		check('image_asset_size_positive', sql`${table.fileSize} > 0`),
 	],
 );
-
-// ── image.metadata — editable record + approval state + provenance ──
 
 export const imageMetadata = imageSchema.table(
 	'metadata',
@@ -111,8 +107,6 @@ export const imageMetadata = imageSchema.table(
 	],
 );
 
-// image.ai_proposal — append-only run snapshot + telemetry
-
 export const imageAiProposal = imageSchema.table(
 	'ai_proposal',
 	{
@@ -144,8 +138,6 @@ export const imageAiProposal = imageSchema.table(
 		index('image_ai_proposal_created_model_idx').on(table.createdAt.desc(), table.modelId),
 	],
 );
-
-// image.tag + image.metadata_tag — N:M keywords
 
 export const imageTag = imageSchema.table(
 	'tag',

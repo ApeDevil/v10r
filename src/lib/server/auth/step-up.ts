@@ -12,7 +12,7 @@
  * stamp still only exists after a real verification, so the gate keeps its
  * meaning. It is per-instance, so a request that lands on another instance
  * asks for a re-verification — the safe direction, and one that can succeed,
- * unlike the old fail-closed which made gated actions impossible for the whole
+ * where failing closed would make gated actions impossible for the whole
  * outage. Dev without Redis passes with a warning (mirrors rate-limit.ts).
  *
  * This module must never import the Better Auth instance (cycle risk:

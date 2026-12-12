@@ -8,7 +8,7 @@
  * headers — which a direct `auth.api.*` call throws away unless it asks for them.
  *
  * Thrown away, the cache never refills: five minutes after sign-in every signed-in request
- * paid the session lookup again, and the extended session row was never matched by an
+ * pays the session lookup again, and the extended session row is never matched by an
  * extended cookie. `returnHeaders: true` plus the forwarding below is what makes the
  * cookie cache actually cache.
  *

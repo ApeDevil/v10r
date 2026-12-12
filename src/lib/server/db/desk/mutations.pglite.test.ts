@@ -235,9 +235,7 @@ describe('desk mutations', () => {
 
 		it('creates second duplicate with "X copy 2" name', async () => {
 			const { file: fileRow } = await createSpreadsheetFile(USER_A.id, 'Report');
-			// First duplicate
 			await duplicateSpreadsheetFile(fileRow.id, USER_A.id);
-			// Second duplicate
 			const dup2 = await duplicateSpreadsheetFile(fileRow.id, USER_A.id);
 
 			expect(dup2?.file.name).toBe('Report copy 2');
@@ -383,7 +381,6 @@ describe('desk mutations', () => {
 
 			await expect(deleteFolder(parent.id, USER_A.id)).rejects.toBeInstanceOf(FolderNotEmptyError);
 
-			// Untouched
 			const [check] = await db.select().from(folder).where(eq(folder.id, parent.id));
 			expect(check).toBeDefined();
 		});
@@ -421,7 +418,6 @@ describe('desk mutations', () => {
 			expect(result.file.updatedAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
 			expect(result.version).toBe(1);
 
-			// Verify spreadsheet row was updated
 			const [sheetRow] = await db.select().from(spreadsheet).where(eq(spreadsheet.fileId, fileRow.id));
 			expect(sheetRow.cells).toEqual(cells);
 		});
@@ -575,7 +571,6 @@ describe('desk mutations', () => {
 			expect(result.version).toBe(1);
 			expect(result.file.updatedAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
 
-			// Verify markdown content was updated
 			const [mdRow] = await db.select().from(markdown).where(eq(markdown.fileId, fileRow.id));
 			expect(mdRow.content).toBe('# Updated');
 			expect(mdRow.version).toBe(1);
@@ -619,12 +614,9 @@ describe('desk mutations', () => {
 			expect(await lockFileIfUnchanged(db, fileRow.id, USER_B.id, fileRow.updatedAt)).toBeNull();
 		});
 	});
-	//
-	// The existing per-function tests prove the SOURCE row is the caller's, but
-	// every one of them passes `null` as the destination — so a foreign
-	// folderId/parentId went unexercised and was written unchecked. That let a
-	// user file their own rows into another user's tree, which then became
-	// reachable by that user's own cascade delete.
+	// Per-function tests that pass `null` as the destination never exercise a foreign
+	// folderId/parentId. Written unchecked, it files the caller's rows into another
+	// user's tree, which that user's own cascade delete then reaches.
 
 	describe('destination ownership', () => {
 		it("refuses to move a file into another user's folder", async () => {

@@ -16,7 +16,6 @@ export const userPreferences = personalizationSchema.table('user_preferences', {
 		.primaryKey()
 		.references(() => user.id, { onDelete: 'cascade' }),
 
-	// Appearance
 	theme: themeEnum('theme').notNull().default('system'),
 	displayDensity: displayDensityEnum('display_density').notNull().default('comfortable'),
 	sidebarWidth: smallint('sidebar_width').notNull().default(240),
@@ -25,10 +24,8 @@ export const userPreferences = personalizationSchema.table('user_preferences', {
 	timezone: text('timezone').notNull().default('UTC'),
 	dateFormat: dateFormatEnum('date_format').notNull().default('relative'),
 
-	// Accessibility
 	reduceMotion: boolean('reduce_motion').notNull().default(false),
 
-	// Style randomizer
 	paletteId: text('palette_id'),
 	typographyId: text('typography_id'),
 	radiusId: text('radius_id'),

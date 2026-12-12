@@ -63,8 +63,7 @@ export const PG_UNIQUE_VIOLATION = '23505';
 
 /**
  * Drizzle wraps driver errors in `DrizzleQueryError`, exposing the original via
- * `.cause`. Walk the cause chain up to a reasonable depth to handle nested
- * wrappers from future middleware.
+ * `.cause`. Walk the cause chain up to a reasonable depth to handle nested wrappers.
  */
 export function isUniqueViolation(e: unknown): boolean {
 	let current: unknown = e;
@@ -86,8 +85,6 @@ export function suggestNextName(name: string): string {
 	if (m) return `${m[1]} (${Number.parseInt(m[2], 10) + 1})`;
 	return `${name} (2)`;
 }
-
-// Serialization
 
 /**
  * Serialize structural changes to one user's folder tree.
@@ -118,8 +115,6 @@ export async function lockFolderTree(
 	const tree = `${schema ?? 'public'}.${name}`;
 	await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${tree}), hashtext(${userId}))`);
 }
-
-// Cycle-check CTE
 
 /**
  * Run the ancestor-walk cycle check against an arbitrary folder table.
@@ -167,9 +162,9 @@ export async function collectSubtreeIds(
 	userId: string,
 ): Promise<string[]> {
 	// `user_id` is repeated in the recursive term deliberately. Scoping only the
-	// seed made the walk cross tenants: a foreign folder parented under one of
+	// seed would let the walk cross tenants: a foreign folder parented under one of
 	// this user's own would be collected here and then fed to the audit log and
-	// the Neo4j sync, so one user's delete emitted operations against rows they
+	// the Neo4j sync, so one user's delete would emit operations against rows they
 	// never owned.
 	const result = await dbExec.execute(sql`
 		WITH RECURSIVE subtree AS (
@@ -188,8 +183,8 @@ export async function collectSubtreeIds(
  * Reject a destination folder that is not the caller's.
  *
  * The row being written was already ownership-checked; the DESTINATION was not.
- * Nothing stopped `parentId`/`folderId` naming another user's folder, which
- * silently produced a cross-tenant tree: invisible in the owner's UI, and —
+ * Without this, `parentId`/`folderId` can name another user's folder, which
+ * silently produces a cross-tenant tree: invisible in the owner's UI, and —
  * because `parent_id` is `ON DELETE CASCADE` — reachable by that owner's next
  * delete. Postgres cascades have no user scoping, so this check is the only
  * thing preventing it.

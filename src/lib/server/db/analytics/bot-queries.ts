@@ -3,8 +3,7 @@
  *
  * Query-builder only, no `db.execute()` — the neon-serverless pool returns
  * `{ rows }` while PGlite returns a bare array, so a hand-rolled execute
- * type-checks and then returns nothing on the driver you did not test. That is
- * exactly how two panels on the analytics dashboard ended up silently empty.
+ * type-checks and then returns nothing on the driver you did not test.
  *
  * One rule every query here obeys: `family` is NEVER shown without
  * `verification`. The User-Agent is free text, so an unqualified "GPTBot: 400

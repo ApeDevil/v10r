@@ -81,7 +81,6 @@ function isPgUniqueViolation(err: unknown, constraintName: string): boolean {
 	return codes.includes('23505') && names.includes(constraintName);
 }
 
-/** Get the user's pending request for a kind, or null. */
 export async function getMyPendingRequest(userId: string, kind: GrantKind) {
 	const rows = await db
 		.select()
@@ -100,7 +99,6 @@ export async function listMyRequests(userId: string) {
 		.limit(50);
 }
 
-/** Admin: cancel one's own pending request. */
 export async function cancelMyPendingRequest(userId: string, kind: GrantKind): Promise<boolean> {
 	const updated = await db
 		.delete(grantRequest)

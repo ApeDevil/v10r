@@ -69,7 +69,7 @@ const { permitFormActionSource } = await import('./callback-destination');
 /**
  * SvelteKit's own form-action pipeline (the code that runs a POST to a page: native submission
  * answers with the action result, `use:enhance` with its JSON form). Loaded by path because the
- * package does not export it; this is what turned the authorization page's redirect into a 500.
+ * package does not export it.
  */
 interface KitActionResult {
 	type: 'success' | 'failure' | 'redirect' | 'error';

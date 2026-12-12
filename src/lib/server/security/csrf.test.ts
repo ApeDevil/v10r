@@ -49,9 +49,6 @@ describe('needsCsrf', () => {
 	});
 
 	it('does NOT exempt a route whose path merely BEGINS with a slashless entry', () => {
-		// The trap the missing trailing slash left behind. None of these exist
-		// today — which is the point: the entry that silently widens the exempt
-		// set is the one added later by someone who never opens this file.
 		expect(needsCsrf('POST', '/api/analytics/journeys')).toBe(true);
 		expect(needsCsrf('POST', '/api/analytics/journey-admin')).toBe(true);
 		expect(needsCsrf('POST', '/api/analytics/journeyexport')).toBe(true);
@@ -140,7 +137,7 @@ describe('isCrossSiteFormSubmission (SvelteKit’s rule, owned by the app)', () 
 	});
 
 	it('lets an MCP host exchange its code (and revoke or introspect) server-to-server', () => {
-		// The request ChatGPT's server sends: form-encoded, no Origin. SvelteKit answered 403.
+		// The request ChatGPT's server sends: form-encoded, no Origin.
 		for (const path of OAUTH_SERVER_TO_SERVER_PATHS) {
 			expect(isCrossSiteFormSubmission(request({ path, origin: null }))).toBe(false);
 		}

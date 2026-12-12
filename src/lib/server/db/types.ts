@@ -1,7 +1,7 @@
 /**
- * Standalone Database type — extracted so non-route consumers (CLI scripts, content
- * push primitives) can depend on the type without pulling in the `$app/env/private`
- * import that `./index.ts` requires.
+ * Standalone Database type, so non-route consumers (CLI scripts, content push primitives)
+ * can depend on the type without pulling in the `$app/env/private` import that
+ * `./index.ts` requires.
  */
 
 import type { drizzle } from 'drizzle-orm/neon-serverless';
