@@ -11,7 +11,9 @@
  *
  * ## What is buffered
  *
- * The finished row. Verification is computed HERE, at buffer time, against the prefixes
+ * The finished row, aggregated: an instance holds one entry per distinct (family, category,
+ * verification, route, stored path, agent surface, status) between writes, with a hit count and
+ * the latest hit's time. Verification is computed HERE, at buffer time, against the prefixes
  * the `bot-ranges-refresh` job publishes to Redis (`publishedBotRanges`), so the source
  * IP is compared once and never enters the buffer.
  *
@@ -24,7 +26,8 @@
  * and from the admin bots page, so a human looking at the numbers always sees them
  * current. At-least-once: a batch is read, inserted, then trimmed; a crash between
  * insert and trim replays that one batch on the next flush. Duplicated counts for one
- * batch beat lost ones for a lane whose only readers are dashboards.
+ * batch beat lost ones for a lane whose only readers are dashboards. A replayed entry
+ * carries its whole hit count, so one replay can double up to a batch's hits, not rows.
  */
 
 import { redis } from '#lib/server/cache/index.ts';
@@ -69,7 +72,8 @@ interface BufferedBotHit {
 	path: string | null;
 	agentSurface: boolean;
 	status: number;
-	/** ISO-8601, so the flushed row keeps the hit's real time, not the flush time. */
+	hits: number;
+	/** ISO-8601 time of the latest hit, so the flushed row keeps real time, not the flush time. */
 	timestamp: string;
 }
 
@@ -94,24 +98,41 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 	// Mirrors `bot_hit_path_scope`: the raw path is kept only where it is the signal.
 	const storedPath = agentSurface || status >= 400 ? (path?.slice(0, MAX_BOT_PATH_CHARS) ?? null) : null;
 
-	const hit: BufferedBotHit = {
-		family: identity.family,
-		category: identity.category,
+	const timestamp = new Date().toISOString();
+	const key = JSON.stringify([
+		identity.family,
+		identity.category,
 		verification,
 		route,
-		path: storedPath,
+		storedPath,
 		agentSurface,
 		status,
-		timestamp: new Date().toISOString(),
-	};
-	if (pending.length >= BOT_HIT_PENDING_CAP) droppedSinceWrite++;
-	else pending.push(hit);
+	]);
+	const held = pending.get(key);
+	if (held) {
+		held.hits++;
+		held.timestamp = timestamp;
+	} else if (pending.size >= BOT_HIT_PENDING_CAP) {
+		droppedSinceWrite++;
+	} else {
+		pending.set(key, {
+			family: identity.family,
+			category: identity.category,
+			verification,
+			route,
+			path: storedPath,
+			agentSurface,
+			status,
+			hits: 1,
+			timestamp,
+		});
+	}
 	if (Date.now() < nextWriteAt) return;
 	await writePendingBotHits();
 }
 
-/** Hits this instance has not written yet; bounded by BOT_HIT_PENDING_CAP. */
-const pending: BufferedBotHit[] = [];
+/** Hits this instance has not written yet, one entry per distinct key; bounded by BOT_HIT_PENDING_CAP keys. */
+const pending = new Map<string, BufferedBotHit>();
 let droppedSinceWrite = 0;
 let nextWriteAt = 0;
 
@@ -122,7 +143,8 @@ let nextWriteAt = 0;
 async function writePendingBotHits(): Promise<void> {
 	if (!redis) return;
 	nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS;
-	const batch = pending.splice(0);
+	const batch = [...pending.values()];
+	pending.clear();
 	const dropped = droppedSinceWrite;
 	droppedSinceWrite = 0;
 	if (dropped > 0) console.warn(`[analytics] bot-hit lane over its write budget — ${dropped} hits not recorded`);
@@ -149,7 +171,7 @@ async function writePendingBotHits(): Promise<void> {
 
 /** Test seam: forget what this instance holds and when it last wrote. */
 export function resetBotHitWriteBudget(): void {
-	pending.length = 0;
+	pending.clear();
 	droppedSinceWrite = 0;
 	nextWriteAt = 0;
 }
@@ -171,6 +193,7 @@ function toRow(entry: unknown): BotHitInsert | null {
 		path: typeof hit.path === 'string' ? hit.path.slice(0, MAX_BOT_PATH_CHARS) : null,
 		agentSurface: hit.agentSurface === true,
 		status: hit.status,
+		hits: typeof hit.hits === 'number' && Number.isInteger(hit.hits) && hit.hits >= 1 ? hit.hits : 1,
 		timestamp,
 	};
 }

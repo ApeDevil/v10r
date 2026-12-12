@@ -273,20 +273,19 @@ export async function getIdleGapProfile(days: number): Promise<IdleGapRow[]> {
 
 export interface RouteHotPath {
 	route: string;
-	/** Server-rendered pageviews — requests that actually cost render time. */
+	/** Browser-shaped rendered page requests — requests that actually cost render time. */
 	renders: number;
 	/** Crawler hits on the same route. */
 	botHits: number;
 }
 
 /**
- * Server-rendered pageviews per route, beside crawler hits on the same route.
+ * Server-rendered page requests per route, beside crawler hits on the same route.
  *
- * Deliberately counts the SERVER-HOOK path only, which is what `event_type =
- * 'pageview'` with a non-null route resolves to. Client-side SPA navigations
- * never reach the origin, so including them would inflate routes that are cheap
- * to serve and hide the ones paying for a full render. For a performance panel
- * the hook path is the correct one, not a limitation.
+ * Reads the rendered-request counters (`page_request_counts`), which every tier feeds,
+ * confirmed or not, and which pages served as files never reach. Client-side SPA
+ * navigations never reach the origin either, so the column is the routes paying for a
+ * full render. Counters are whole UTC days, so the window starts at its first day.
  *
  * The bot column is not a footnote. Crawlers run ~50x human volume here, so a
  * route's real render cost is dominated by them, and any capacity decision made
@@ -297,13 +296,13 @@ export async function getRouteHotPaths(days: number, limit = 15): Promise<RouteH
 
 	const rows = await db.execute(sql`
 		WITH human AS (
-			SELECT route, count(*)::int AS renders
-			FROM analytics.events
-			WHERE event_type = 'pageview' AND route IS NOT NULL AND timestamp >= ${cutoff}
+			SELECT route, sum(requests)::int AS renders
+			FROM analytics.page_request_counts
+			WHERE day >= (${cutoff} AT TIME ZONE 'UTC')::date
 			GROUP BY route
 		),
 		bots AS (
-			SELECT route, count(*)::int AS bot_hits
+			SELECT route, sum(hits)::int AS bot_hits
 			FROM analytics.bot_hits
 			WHERE route IS NOT NULL AND timestamp >= ${cutoff}
 			GROUP BY route

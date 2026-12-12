@@ -239,6 +239,9 @@ const ranges = [
 					</div>
 					<div class="comp-track"><div class="comp-bar comp-bar-unconfirmed" style="width: {unconfirmedShare}%"></div></div>
 					<p class="comp-def">{m.admin_analytics_composition_unconfirmed_def()}</p>
+					<p class="comp-def">
+						{m.admin_analytics_composition_rendered_requests({ count: formatNumber(comp.renderedRequests) })}
+					</p>
 					{#if comp.unconfirmed.visitors > 0}
 						<ul class="comp-sub">
 							<li>{formatNumber(comp.unconfirmed.byIpClass.datacenter)} {m.admin_analytics_composition_ipclass_datacenter()}</li>

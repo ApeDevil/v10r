@@ -16,6 +16,7 @@ import { mcpTelemetryRetention } from './mcp-telemetry-retention';
 import { notificationCleanup } from './notification-cleanup';
 import { notificationDelivery } from './notification-delivery';
 import { notificationDigest } from './notification-digest';
+import { pageRequestsFlush } from './page-requests-flush';
 import { retrievalGraphCleanup } from './retrieval-graph-cleanup';
 import { retrievalRetention } from './retrieval-retention';
 import { sessionCleanup } from './session-cleanup';
@@ -42,8 +43,8 @@ export interface Job {
 /**
  * Insertion order IS the run order of the due-jobs sweep. Constraints worth knowing:
  *
- *  - `bot-hits-flush` first, so the crawler rows it lands are subject to the same
- *    cleanup and retention windows as everything else in the same run.
+ *  - `bot-hits-flush` and `page-requests-flush` first, so the rows they land are subject
+ *    to the same cleanup and retention windows as everything else in the same run.
  *  - `analytics-rollup` before `analytics-cleanup`: compute yesterday, then delete.
  *  - `notification-digest` before `notification-delivery`: the digest builds the rows
  *    the delivery drains, so subscribers get their digest in the same run.
@@ -52,6 +53,7 @@ export interface Job {
  */
 export const jobs: Record<string, Job> = {
 	'bot-hits-flush': { execute: botHitsFlush, cadence: 'daily' },
+	'page-requests-flush': { execute: pageRequestsFlush, cadence: 'daily' },
 	'analytics-rollup': { execute: analyticsRollup, cadence: 'daily' },
 	'analytics-cleanup': { execute: analyticsCleanup, cadence: 'daily' },
 	'session-cleanup': { execute: sessionCleanup, cadence: 'daily' },

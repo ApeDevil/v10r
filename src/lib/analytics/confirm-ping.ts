@@ -66,10 +66,11 @@ export function initConfirmPing(confirmToken: string | null): void {
 /**
  * Re-send after a bfcache restore (`pageshow` with `persisted`) — renewed
  * presence, possibly under a NEW cookieless daily session if the restore
- * crossed UTC midnight. Best-effort: past the token's TTL the server silently
+ * crossed UTC midnight. Marked `?restored` in the URL, not the payload, so the
+ * server confirms without counting the restore as a second pageview. Best-effort: past the token's TTL the server silently
  * drops it, which is correct — the original session was confirmed already.
  */
 export function refireConfirm(): void {
 	if (!browser || !token) return;
-	beacon(ENDPOINT, { token });
+	beacon(`${ENDPOINT}?restored`, { token });
 }

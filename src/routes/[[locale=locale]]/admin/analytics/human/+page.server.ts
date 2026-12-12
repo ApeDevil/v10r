@@ -74,6 +74,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		pairedActive,
 		composition: safeDeferPromise(getTrafficComposition(days), {
 			confirmed: { pageviews: 0, visitors: 0 },
+			renderedRequests: 0,
 			unconfirmed: { pageviews: 0, visitors: 0, byIpClass: { datacenter: 0, icloudRelay: 0, unclassified: 0 } },
 			bots: { hits: 0, aiMediatedHits: 0, byCategory: [] },
 		}),

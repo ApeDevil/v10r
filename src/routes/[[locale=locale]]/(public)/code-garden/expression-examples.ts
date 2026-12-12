@@ -75,7 +75,7 @@ ${RETENTION_ROW}
 ${RETENTION_READ}`,
 		what: "A retention rule with a stable id, read by name: retentionCutoff('analytics-events').",
 		how: 'The window is declared once in the schedule; the job, the public privacy page and the reader-facing copy all read it.',
-		why: 'Kept above the row in the schedule: “Anonymous analytics lane. The shortest window of the three lanes because these rows are pseudonymous personal data collected under consent.” The code cannot say that; the comment must.',
+		why: 'Kept above the row in the schedule: “Anonymous analytics lane. The shortest window of the three lanes because these rows are pseudonymous personal data (Art 6(1)(f), detail only with consent).” The code cannot say that; the comment must.',
 		expected:
 			'src/lib/server/retention/schedule.gate.test.ts fails when a job hard-codes a window, or a rule names a job that does not exist.',
 		excerpts: [
@@ -84,7 +84,7 @@ ${RETENTION_READ}`,
 				lines: [
 					RETENTION_ROW,
 					'// Anonymous analytics lane. The shortest window of the three lanes because these',
-					'// rows are pseudonymous personal data collected under consent.',
+					'// rows are pseudonymous personal data (Art 6(1)(f), detail only with consent).',
 				],
 			},
 			{ path: 'src/lib/server/jobs/analytics-cleanup.ts', lines: [RETENTION_READ] },
