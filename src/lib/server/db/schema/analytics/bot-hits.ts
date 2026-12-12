@@ -120,6 +120,10 @@ export const botHits = analyticsSchema.table(
 		/** Response status. The 4xx rows are the probes; the 200s on agent surfaces are the ROI. */
 		status: integer('status').notNull(),
 
+		/** Hits this row stands for: one instance's hits on the same key inside one buffer write. */
+		hits: integer('hits').notNull().default(1),
+
+		/** The latest hit the row stands for. */
 		timestamp: timestamp('timestamp', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [
@@ -135,6 +139,7 @@ export const botHits = analyticsSchema.table(
 		check('bot_hit_path_len', sql`${table.path} IS NULL OR char_length(${table.path}) <= 128`),
 		check('bot_hit_family_len', sql`char_length(${table.family}) <= 32`),
 		check('bot_hit_status', sql`${table.status} BETWEEN 100 AND 599`),
+		check('bot_hit_hits', sql`${table.hits} >= 1`),
 	],
 );
 

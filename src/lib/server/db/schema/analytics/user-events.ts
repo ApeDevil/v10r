@@ -3,7 +3,7 @@
  *
  * The second of two deliberately separated lanes:
  *
- *   analytics.events       visitor_id = SHA256(ip:ua)   anonymous, Art 6(1)(f) + LIA
+ *   analytics.events       visitor_id = HMAC(key, ip:ua) anonymous, Art 6(1)(f) + LIA
  *   analytics.user_events  user_id  → auth.user         identified, Art 6(1)(b)/(f)
  *
  * ## The wall

@@ -15,6 +15,8 @@ import { and, count, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { botHits, botIpRanges } from '#lib/server/db/schema/analytics/bot-hits.ts';
 
+const hitsSum = sql<number>`sum(${botHits.hits})::int`;
+
 function cutoff(days: number): Date {
 	return new Date(Date.now() - days * 86400000);
 }
@@ -42,17 +44,17 @@ export async function getBotFamilies(days: number): Promise<BotFamilyRow[]> {
 		.select({
 			family: botHits.family,
 			category: botHits.category,
-			hits: count(),
-			verified: sql<number>`count(*) FILTER (WHERE ${botHits.verification} = 'verified')::int`,
-			spoofed: sql<number>`count(*) FILTER (WHERE ${botHits.verification} = 'spoofed')::int`,
-			unpublished: sql<number>`count(*) FILTER (WHERE ${botHits.verification} = 'unpublished')::int`,
-			unchecked: sql<number>`count(*) FILTER (WHERE ${botHits.verification} = 'unchecked')::int`,
+			hits: hitsSum,
+			verified: sql<number>`coalesce(sum(${botHits.hits}) FILTER (WHERE ${botHits.verification} = 'verified'), 0)::int`,
+			spoofed: sql<number>`coalesce(sum(${botHits.hits}) FILTER (WHERE ${botHits.verification} = 'spoofed'), 0)::int`,
+			unpublished: sql<number>`coalesce(sum(${botHits.hits}) FILTER (WHERE ${botHits.verification} = 'unpublished'), 0)::int`,
+			unchecked: sql<number>`coalesce(sum(${botHits.hits}) FILTER (WHERE ${botHits.verification} = 'unchecked'), 0)::int`,
 			lastSeen: sql<Date | null>`max(${botHits.timestamp})`,
 		})
 		.from(botHits)
 		.where(gte(botHits.timestamp, cutoff(days)))
 		.groupBy(botHits.family, botHits.category)
-		.orderBy(desc(count()))
+		.orderBy(desc(hitsSum))
 		.limit(50);
 
 	return rows.map((r) => ({
@@ -70,11 +72,11 @@ export async function getBotFamilies(days: number): Promise<BotFamilyRow[]> {
 /** Volume by purpose — the axis operator decisions are made on. */
 export async function getBotCategories(days: number) {
 	const rows = await db
-		.select({ category: botHits.category, hits: count() })
+		.select({ category: botHits.category, hits: hitsSum })
 		.from(botHits)
 		.where(gte(botHits.timestamp, cutoff(days)))
 		.groupBy(botHits.category)
-		.orderBy(desc(count()));
+		.orderBy(desc(hitsSum));
 	return rows.map((r) => ({ category: r.category, hits: Number(r.hits) }));
 }
 
@@ -89,13 +91,13 @@ export async function getAgentSurfaceHits(days: number) {
 		.select({
 			path: botHits.path,
 			family: botHits.family,
-			hits: count(),
+			hits: hitsSum,
 			lastSeen: sql<Date | null>`max(${botHits.timestamp})`,
 		})
 		.from(botHits)
 		.where(and(gte(botHits.timestamp, cutoff(days)), eq(botHits.agentSurface, true), isNotNull(botHits.path)))
 		.groupBy(botHits.path, botHits.family)
-		.orderBy(desc(count()))
+		.orderBy(desc(hitsSum))
 		.limit(30);
 
 	return rows.map((r) => ({
@@ -119,12 +121,12 @@ export async function getBotMisses(days: number, limit = 20) {
 			path: botHits.path,
 			status: botHits.status,
 			family: botHits.family,
-			hits: count(),
+			hits: hitsSum,
 		})
 		.from(botHits)
 		.where(and(gte(botHits.timestamp, cutoff(days)), gte(botHits.status, 400), isNotNull(botHits.path)))
 		.groupBy(botHits.path, botHits.status, botHits.family)
-		.orderBy(desc(count()))
+		.orderBy(desc(hitsSum))
 		.limit(limit);
 
 	return rows.map((r) => ({ path: r.path ?? '—', status: r.status, family: r.family, hits: Number(r.hits) }));

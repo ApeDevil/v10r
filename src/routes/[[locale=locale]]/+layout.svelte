@@ -63,7 +63,8 @@ $effect(() => {
 	// Consent-free by construction (constant payload, nothing read from the
 	// device — see confirm-ping.ts). Deliberately NOT inside the consent effect
 	// below: consent.tier is still null at mount, and this must not wait on it.
-	initConfirmPing(data.analyticsConfirmToken);
+	// An error page is no pageview, and below consent the ping is what records one.
+	initConfirmPing(page.status < 400 ? data.analyticsConfirmToken : null);
 });
 
 // Analytics collection follows consent reactively — a mid-session withdrawal

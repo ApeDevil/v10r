@@ -59,6 +59,7 @@ INSERT INTO runtime_manifest (relation, privileges) VALUES
 	('analytics.daily_page_stats', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.datacenter_ip_ranges', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.events', 'SELECT,INSERT,UPDATE,DELETE'),
+	('analytics.page_request_counts', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.pairing_codes', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.sessions', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.user_events', 'SELECT,INSERT,UPDATE,DELETE'),

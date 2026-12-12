@@ -58,8 +58,8 @@ export async function analyticsRollup(day?: string): Promise<number> {
 		WITH day_events AS (
 			SELECT *
 			FROM analytics.events
-			WHERE timestamp >= ${dateStr}::date
-			  AND timestamp < (${dateStr}::date + interval '1 day')
+			WHERE timestamp >= (${dateStr}::date::timestamp AT TIME ZONE 'UTC')
+			  AND timestamp < ((${dateStr}::date + 1)::timestamp AT TIME ZONE 'UTC')
 			  -- The operator's own tagged traffic never reaches the rollup. The
 			  -- event-side tag is immutable, unlike the session-side pairing column
 			  -- the cleanup reaper clears after 2h.
@@ -90,7 +90,8 @@ export async function analyticsRollup(day?: string): Promise<number> {
 			  AND s.debug_owner_id IS NULL
 		)
 		-- unique_visitors / pageviews / duration / bounce are CONFIRMED-only (the
-		-- headline lane); unconfirmed_pageviews carries the rest. A path with only
+		-- headline lane); unconfirmed_pageviews carries the rest that has rows (renders at
+		-- the analytics tier; below it renders are counted in page_request_counts). A path with only
 		-- unconfirmed traffic still gets a row — "which pages attract crawlers" is
 		-- itself a signal. See the schema doc in aggregates.ts.
 		INSERT INTO analytics.daily_page_stats

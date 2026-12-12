@@ -248,8 +248,8 @@ for the owner and #168 (no runtime change in this piece).
 | `/privacy` § 4 | statistics without consent, no mention of a script | file pages are counted only by a script-sent ping (F2) | no — D1/D2 |
 | [legitimate-interest.md](./legitimate-interest.md) header | keyed by `SHA256(ip:ua)` | `HMAC-SHA256(key, ip:ua)` | **yes** |
 | [dpia-screening.md](./dpia-screening.md) score note | partial criterion "mitigated by daily rotation" | the visitor hash does not rotate daily | **yes** |
-| `retention/schedule.ts` comment | anonymous lane "collected under consent" | collected without consent under 6(1)(f) | no — #168 |
-| `schema/analytics/user-events.ts` docblock | `visitor_id = SHA256(ip:ua)` | HMAC | no — #168 |
+| `retention/schedule.ts` comment | anonymous lane "collected under consent" | collected without consent under 6(1)(f) | **yes, in #168** |
+| `schema/analytics/user-events.ts` docblock | `visitor_id = SHA256(ip:ua)` | HMAC | **yes, in #168** |
 | `analytics/vercel.ts` docblock | first-party `visitor_id` "we can honour an erasure request against" | erasure deliberately excludes the anonymous lane | no — #168, after D4 |
 
 ## 7. Decisions for the owner and legal review

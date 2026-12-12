@@ -110,6 +110,8 @@ export interface OverviewMetrics {
  */
 export interface TrafficComposition {
 	confirmed: { pageviews: number; visitors: number };
+	/** Browser-shaped rendered page requests at every tier, confirmed or not, from the counters. */
+	renderedRequests: number;
 	unconfirmed: {
 		pageviews: number;
 		visitors: number;
