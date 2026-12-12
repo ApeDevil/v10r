@@ -24,7 +24,7 @@ import {
 	normalizeLabel,
 	STAND_IN_KINDS,
 } from './lexicon.ts';
-import { compileLexicon, type LexiconIndex, resolveTerms } from './lexicon-resolver.ts';
+import { compileLexicon, type LexicalResolution, type LexiconIndex, resolveTerms } from './lexicon-resolver.ts';
 import type { PatternRecord } from './schema.ts';
 
 /** Query noise: function words and the filler of a typed request ("should", "want", "using"). */
@@ -87,6 +87,8 @@ export function patternTerms(text: string): string[] {
 export interface Alternative {
 	/** The phrase as stems. A record matches it only with EVERY word, and only phrases the request does not already say count. */
 	words: string[];
+	/** The lexicon label the words come from, as authored. */
+	phrase: string;
 	/** The canonical concept the span's label points at, `kind:id`. */
 	concept: string;
 	/** The lexicon label the span matched: a stand-in kind widens as the concept, any other kind only as context. */
@@ -129,9 +131,14 @@ interface LexiconView {
 	 * it, as terms: an entry is one sense of its concept, so "signup" widens to "registration",
 	 * never to "login" in the record's other entry. Only phrases that lose no word to the stopwords.
 	 */
-	alternatives: Map<string, string[][]>;
+	alternatives: Map<string, LabelPhrase[]>;
 	/** For a contextual span: every English label of the entry, as the old phrase group was; it finds records, never names them. */
-	contextual: Map<string, string[][]>;
+	contextual: Map<string, LabelPhrase[]>;
+}
+
+interface LabelPhrase {
+	words: string[];
+	phrase: string;
 }
 
 const lexicons = new WeakMap<readonly PatternRecord[], LexiconView>();
@@ -147,18 +154,18 @@ function lexiconOf(patterns: readonly PatternRecord[]): LexiconView {
 		patterns,
 		categories: [...new Set(patterns.map((pattern) => pattern.category))].map((id) => ({ id })),
 	};
-	const alternatives = new Map<string, string[][]>();
-	const contextual = new Map<string, string[][]>();
+	const alternatives = new Map<string, LabelPhrase[]>();
+	const contextual = new Map<string, LabelPhrase[]>();
 	const englishTerms = (labels: readonly { text: string }[]) =>
 		labels
-			.map((label) => ({ terms: patternTerms(label.text), raw: rawTerms(label.text) }))
+			.map((label) => ({ terms: patternTerms(label.text), raw: rawTerms(label.text), phrase: label.text }))
 			.filter(({ terms, raw }) => terms.length > 0 && terms.length === raw.length)
-			.map(({ terms }) => terms);
-	const merge = (into: Map<string, string[][]>, key: string, more: string[][]) =>
+			.map(({ terms, phrase }) => ({ words: terms, phrase }));
+	const merge = (into: Map<string, LabelPhrase[]>, key: string, more: LabelPhrase[]) =>
 		into.set(
 			key,
 			[...(into.get(key) ?? []), ...more].filter(
-				(terms, at, all) => all.findIndex((other) => other.join(' ') === terms.join(' ')) === at,
+				(entry, at, all) => all.findIndex((other) => other.words.join(' ') === entry.words.join(' ')) === at,
 			),
 		);
 	for (const entry of lexicon.entries) {
@@ -174,6 +181,15 @@ function lexiconOf(patterns: readonly PatternRecord[]): LexiconView {
 	const view = { index: compileLexicon(lexicon, registry), alternatives, contextual };
 	lexicons.set(patterns, view);
 	return view;
+}
+
+/** The lexicon's reading of `request`, from the index the scorer widens with; `contexts` are registry categories. */
+export function lexicalResolution(
+	request: string,
+	patterns: readonly PatternRecord[],
+	contexts: readonly string[] = [],
+): LexicalResolution {
+	return resolveTerms(request, lexiconOf(patterns).index, { contexts });
 }
 
 /** What the scorer's tokenizer reads without loss: a span written in anything else stands in as one concept. */
@@ -200,9 +216,10 @@ export function lexicalExpansion(request: string, patterns: readonly PatternReco
 					senseKey(sense.target, sense.lang, sense.label),
 				) ?? []
 			)
-				.filter((words) => words.join(' ') !== own && !words.every((word) => said.has(word)))
-				.map((words) => ({
+				.filter(({ words }) => words.join(' ') !== own && !words.every((word) => said.has(word)))
+				.map(({ words, phrase }) => ({
 					words,
+					phrase,
 					concept: conceptKey(sense.target),
 					label: { kind: sense.kind, lang: sense.lang },
 				})),
@@ -246,7 +263,7 @@ export interface Scored {
 	/** The same share over the naming fields plus keywords: what is NOT only in the description. */
 	structuredCoverage: number;
 	/** Query words that matched only through the lexicon: what was said, the record's phrase, and the concept and label that bridged them. */
-	viaSynonym: { said: string; matched: string; concept: string; label: Alternative['label'] }[];
+	viaSynonym: { said: string; matched: string; phrase: string; concept: string; label: Alternative['label'] }[];
 }
 
 /**
@@ -430,6 +447,7 @@ export function scorePatterns(query: string, patterns: readonly PatternRecord[])
 					viaSynonym.push({
 						said,
 						matched: synonym.words.join(' '),
+						phrase: synonym.phrase,
 						concept: synonym.concept,
 						label: synonym.label,
 					});
