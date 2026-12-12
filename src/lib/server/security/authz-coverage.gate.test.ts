@@ -99,6 +99,8 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'captcha/challenge/+server.ts': 'ALTCHA issuance must precede any session by definition.',
 	'search/+server.ts': 'Searches published content only. Rate-limited and CDN-cacheable.',
 	'search-index/[locale]/+server.ts': 'Prerendered static index of public titles.',
+	'voice-assistance/[locale]/+server.ts':
+		'Prerendered static Voice Assistance dialog per locale: public words and markup drawn in the build, no data access, no parameters beyond the closed locale list.',
 	'showcases/check-username/+server.ts': 'Fixed word list, no database access.',
 	'showcases/asset-production/+server.ts':
 		'Anonymous showcase: per-IP rate limit before any work, a 4 KiB body cap, a bounded budget and deadline; reads and writes no stored data.',
