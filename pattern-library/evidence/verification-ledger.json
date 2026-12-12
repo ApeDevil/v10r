@@ -4857,8 +4857,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "f7deb09fed2c2dc82826eae1e8559ec6",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "e86ffc961db166b208cd18d90f95dc1c",
 			"packages": {},
 			"invariantDigests": {
 				"critical-path-deferred-tail#catch-before-handoff": "bbda7e6cfb83b921",
@@ -4868,7 +4868,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "data-computation-efficiency/docs-token-prefilter",
@@ -6982,8 +6982,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:21:17.449Z",
-			"contentIdentity": "c01234363c9c8e80f424f03fa4410559",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "472fd11d414fcae2947243891841d70c",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#explicit-outcomes": "0f7087ad138c7a76",
@@ -6995,7 +6995,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "2ac63e70-3ca5-4d16-ab20-676166ab9836"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "durable-step-execution/dbops-idempotency-lock",
@@ -12004,17 +12004,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:51:58.296Z",
-			"contentIdentity": "b9a4fe2259ac1af7f5d965e30bae07c1",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "bd253a5a32ca6deb19bcd78ce86ed9df",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -12044,15 +12044,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:51:58.296Z",
-			"contentIdentity": "2ce49b8adfb7246255ea09497f6fc0e6",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "b841c568cb275492522f7643450cd21c",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -12082,15 +12082,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:51:58.296Z",
-			"contentIdentity": "cf9560a0924926090ad112fd778c19f1",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "31e0c02c55a6ccd9fcefbbee5f1f1b7b",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -12125,17 +12125,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:51:58.296Z",
-			"contentIdentity": "685eca3fb853e51cb3ef0f05954d272c",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "e4952cfff99f4fb8382e905cdbe8941b",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -15313,15 +15313,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:21:17.449Z",
-			"contentIdentity": "3ddfd19d6ecbd436f037b5d37a02e1a6",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "3b85491437cb5ddb873738ee6a8f4f61",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "2ac63e70-3ca5-4d16-ab20-676166ab9836"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "rest-api-conventions/csrf-transport-gate",
@@ -15351,15 +15351,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:21:17.449Z",
-			"contentIdentity": "a2dc83c722f8067c942f41dc28c96ba0",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "088bd2a8702b76887355e36dd4ac9553",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "2ac63e70-3ca5-4d16-ab20-676166ab9836"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "rest-api-conventions/rate-limit-posture",
@@ -15389,15 +15389,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:21:17.449Z",
-			"contentIdentity": "f8106c55c458b81fa8edc67a55069b1c",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "931dd4d5d1bd5f2a645df8cb7f6d4796",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "2ac63e70-3ca5-4d16-ab20-676166ab9836"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "retrieval-endpoints/embedding-client",
@@ -16302,8 +16302,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "249156c7bdea452f49bbfaa4e405552d",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "633fda822dba888792288d720cf75a34",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#non-empty-scan": "52f39a23740a4808",
@@ -16313,7 +16313,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/db-enum-mirror-drift",
@@ -16352,8 +16352,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "05824fddba278fb4a008ea8e97377f30",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "d0a06738ba8db713af5582ad3edb1272",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#one-fact-one-owner": "a6646101fa7abc25",
@@ -16363,7 +16363,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/mcp-runtime-parity",
@@ -16398,8 +16398,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T10:42:05.246Z",
-			"contentIdentity": "9245427561a946798868f16dde603707",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "afee93d9e417a77083508d18d840ee52",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#one-fact-one-owner": "a6646101fa7abc25"
@@ -16408,7 +16408,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aa04810a-28b1-44e6-8130-f707256379e2"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/provider-projection-and-reachability",
@@ -16438,15 +16438,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "8b8b9f43f5478a65c68d3ccf46a5d84b",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "b6978973669a4073ad5e9daf6d2e0e8d",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/provider-registry-fails-closed",
@@ -16481,8 +16481,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "e93edb3e1e78bb7b8ddb17ccf54a2f14",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "54973bdc1a8c21916e38352f86751a16",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#owner-read-loud": "0c5c086c61da9798"
@@ -16491,7 +16491,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/retention-schedule-gate",
@@ -16526,8 +16526,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T09:42:09.130Z",
-			"contentIdentity": "028cb3d7e698254e0f0693f0fc4c7112",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "c48e6ae2096c05b150e737cd9e9b0f93",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#one-fact-one-owner": "a6646101fa7abc25"
@@ -16536,7 +16536,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "82fe0254-06e6-4285-b94c-3ffb1d0fe274"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "source-of-truth-gate/schema-filter-drift",
@@ -16571,17 +16571,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T14:51:58.296Z",
-			"contentIdentity": "b8434cabc35f06c156b03dd05dc70394",
+			"executedAt": "2026-12-12T15:18:31.837Z",
+			"contentIdentity": "3c9db1c7f26b41759f1d8e6033f1193b",
 			"packages": {},
 			"invariantDigests": {
 				"source-of-truth-gate#one-fact-one-owner": "a6646101fa7abc25"
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cd7e0d1c-0505-4bfe-85dd-3f855b8b0f55"
+			"run": "a72bd50c-fed3-44db-91db-e02d51c5fb70"
 		},
 		{
 			"evidence": "stale-while-revalidate/read-through-unit",
