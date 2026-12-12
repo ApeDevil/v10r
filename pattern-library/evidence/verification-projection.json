@@ -10,6 +10,7 @@
 			"proven": 1
 		},
 		"health": {
+			"invalid-observation": 1,
 			"not-run": 7,
 			"stale": 19,
 			"unscoped": 14,
@@ -17,8 +18,8 @@
 		},
 		"invariants": {
 			"verified": 37,
-			"partial": 252,
-			"unverified": 123,
+			"partial": 247,
+			"unverified": 128,
 			"failing": 0
 		}
 	},
@@ -2294,57 +2295,45 @@
 					"by": [
 						"read-aloud/eligibility-policy",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments; a built docs page shows one control per substantial h2 beside its heading, none on a short section or a subsection, no duplicates; /ced shows controls decided from its drawn perspectives; mocked speech, Chromium only"
+					"gap": "the policy itself: the threshold boundary, sums of blocks, language weighing for de and ru, link-only blocks, overrides and determinism; on synthetic blocks; rendered markdown: one control per substantial section at the boundary, subsections read with their section, the highest rank as section rank, code/tables/link lists not counted, the lead without a control, author overrides, a newly added section inheriting, no change without narration; build-rendered markup: sections drawn in their own <section> decided by the policy, a newly added composed section inheriting, tables/code/skipped parts not counted, heading overrides, per-language template; the markup written back unchanged; on synthetic fragments"
 				},
 				{
 					"invariant": "read-aloud#whole-reading",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents; a built docs page reads title, description, every section and the last one in order, no table cell or code listing, no block twice in a row, each section block once; switching with section controls and pagehide; a document of short sections; English on /ru, German words for a German tutorial; 44 px and no overflow on a phone; absent without script; mocked speech, Chromium only"
+					"gap": "a whole-document place before the lead with two template models, offered where every section is short and not on a document of code, never sections marked skipped, a document marked never without one; a region reading named by its label; on synthetic documents"
 				},
 				{
 					"invariant": "read-aloud#reader-starts-reading",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "start, Stop, switching between controls, a perspective change and client-side route changes, including one between two documents that re-wires the new one; with speechSynthesis mocked, in Chromium only; a /ced perspective switch stops its reading"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#on-device-voice-only",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/local-voice-choice"
 					],
-					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists; a network-only voice list speaks nothing and offers Voice setup, recovering on voiceschanged; a chosen voice is honoured and a stale, foreign or unreadable choice falls back; mocked voices"
+					"gap": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists"
 				},
 				{
 					"invariant": "read-aloud#rendered-prose-only",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "the Code Garden introduction in German and English blocks in reading order without breadcrumbs, control or label; a docs section read with its subsection and stopping before the next, in English on /de; a German tutorial with German voices; mocked playback; a /ced perspective read whole without other perspectives' text or code names; the landing page's heading, line and explanation without its cards in en, de and ru"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#nothing-leaves-the-device",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no request after activation except same-origin scripts, and with Voice Assistance open only its same-origin guidance file; nothing requested and no voice listed before a reader asks; with speechSynthesis mocked, so a real engine's own traffic is not observed"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-without-it",
@@ -2353,39 +2342,31 @@
 					"by": [
 						"read-aloud/garden-inventory",
 						"read-aloud/pipeline-narration",
-						"read-aloud/composed-narration",
-						"read-aloud/read-aloud-browser"
+						"read-aloud/composed-narration"
 					],
-					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden; no visible control and fragment navigation intact without script; Voice setup without speechSynthesis"
+					"gap": "every control in the built /code-garden HTML starts hidden, and the controls match the inventory exactly in en, de and ru; pipeline controls start hidden and carry no hydration markers; author raw HTML never survives sanitizing; whole and section places start hidden"
 				},
 				{
 					"invariant": "read-aloud#state-never-stuck",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "completion, an utterance failure (reported in Voice Assistance with its code), cancellation and a late voice list return the control to a true state and name"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#reading-controls-in-place",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"read-aloud/read-aloud-browser"
-					],
-					"gap": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "read-aloud#voice-assistance",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"read-aloud/read-aloud-browser",
 						"read-aloud/voice-condition",
 						"read-aloud/voice-assistance-markup"
 					],
-					"gap": "a network-only, empty, late or mixed-language voice list and an absent API open one dialog with the matching condition and missing languages in the page's language; setup opened on the platform the user agent names, another chosen by hand; Check voices again waits for a late list and returns the control without reading; Escape and Back to reading return focus; a failed utterance; fits a 360 px phone with 44 px targets in ru; mocked speech, Chromium only; the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
+					"gap": "the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists; the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
 				},
 				{
 					"invariant": "read-aloud#voice-choice",
@@ -2393,13 +2374,18 @@
 					"status": "partial",
 					"by": [
 						"read-aloud/local-voice-choice",
-						"read-aloud/read-aloud-browser",
 						"read-aloud/voice-choice-storage"
 					],
-					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; the reading controls' settings pause the reading and open Voices; a chosen on-device voice previews its fixed sentence, applies on resume, persists across a reload and resets to automatic; network voices are never offered; mocked speech, Chromium only; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
+					"gap": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists; a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "read-aloud/read-aloud-browser",
+					"state": "invalid-observation",
+					"detail": "no digest for covered read-aloud#voice-assistance; no digest for covered read-aloud#voice-choice"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "read-aloud/local-voice-choice",
@@ -2483,27 +2469,12 @@
 				{
 					"evidence": "read-aloud/read-aloud-browser",
 					"kind": "browser-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "invalid-observation",
+					"counts": false,
+					"result": "none",
 					"verifies": [],
-					"partial": [
-						"read-aloud#section-eligibility",
-						"read-aloud#whole-reading",
-						"read-aloud#reader-starts-reading",
-						"read-aloud#on-device-voice-only",
-						"read-aloud#rendered-prose-only",
-						"read-aloud#nothing-leaves-the-device",
-						"read-aloud#reading-without-it",
-						"read-aloud#state-never-stuck",
-						"read-aloud#reading-controls-in-place",
-						"read-aloud#voice-assistance",
-						"read-aloud#voice-choice"
-					],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
