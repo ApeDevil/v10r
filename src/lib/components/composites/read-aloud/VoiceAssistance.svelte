@@ -105,7 +105,7 @@ const GUIDES = {
 			<p>{labels.linuxChrome}</p>
 			<pre><code>google-chrome --enable-speech-dispatcher
 chromium --enable-speech-dispatcher</code></pre>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 			<p class="voice-quiet">
 				{labels.linuxPiper}
 				{@render guide(GUIDES.piper, labels.piperProject)} · {@render guide(GUIDES.piperSamples, labels.piperSamples)}
@@ -118,28 +118,28 @@ chromium --enable-speech-dispatcher</code></pre>
 			<summary>Windows</summary>
 			<p>{labels.windowsInstall} {@render guide(GUIDES.windows)}</p>
 			<p>{labels.windowsEdge}</p>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 		</details>
 		<details name="voice-platform" data-voice-platform="Mac">
 			<summary>macOS</summary>
 			<p>{labels.macosInstall} {@render guide(GUIDES.macos)}</p>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 		</details>
 		<details name="voice-platform" data-voice-platform="Android">
 			<summary>Android</summary>
 			<p>{labels.androidInstall} {@render guide(GUIDES.android)}</p>
 			<p>{labels.androidNote}</p>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 		</details>
 		<details name="voice-platform" data-voice-platform="iPhone iPad">
 			<summary>iOS, iPadOS</summary>
 			<p>{labels.iosInstall} {@render guide(GUIDES.ios)}</p>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 		</details>
 		<details name="voice-platform" data-voice-platform="other">
 			<summary>{labels.platformOther}</summary>
 			<p>{labels.otherInstall}</p>
-			<p>{labels.then}</p>
+			<p>{labels.afterwards}</p>
 		</details>
 		<p class="voice-quiet">{labels.fallback}</p>
 	</details>

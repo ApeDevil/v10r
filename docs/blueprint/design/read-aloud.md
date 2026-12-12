@@ -404,25 +404,25 @@ activation; the stylesheet shows the part true to the condition the script sets
 (`data-voice-condition`), so the script carries no words and no show/hide logic. Nothing runs before
 a reader acts: no voice list, no storage read, no request.
 
-Measured on the production build (gzip, against main a63f41e):
+Measured on the production build (gzip, against main 330946a):
 
 | Ratchet | main | with Voice Assistance | Ceiling |
 |---|---|---|---|
-| `baseline_js_kb` | 99.533 | 99.564 | 99.6 |
-| `total_client_js_kb` | 2,725.228 | 2,726.862 | 2,726 (**over**) |
-| `route_js_kb` | 534.009 | 534.053 | 546 |
-| `median_route_js_kb` | 247.622 | 247.653 | 252 |
-| `doc_html_kb` (largest page) | 97.688 | 97.824 | 99 |
-| `doc_total_kb` | 36,268.6 | 36,486.5 | 37,300 |
-| `data_total_kb` | 11,895.4 | 11,991.2 | 12,230 |
+| `baseline_js_kb` | 99.531 | 99.561 | 99.6 |
+| `total_client_js_kb` | 2,725.998 | 2,727.615 | 2,726 (**over**) |
+| `route_js_kb` | 534.007 | 534.041 | 546 |
+| `median_route_js_kb` | 247.627 | 247.656 | 252 |
+| `doc_html_kb` (largest page) | 97.688 | 97.823 | 99 |
+| `doc_total_kb` | 36,406.0 | 36,635.1 | 37,300 |
+| `data_total_kb` | 11,947.2 | 12,044.9 | 12,230 |
 
 The script is +1.6 KB: about 0.3 KB in the narration (voice per block with the stored choice,
 failure and recovery, the settings button) and about 1.3 KB for the dialog (condition, facts, the
 voice groups, recheck, Escape inside the site's global shortcut). It was +2.6 KB before the dialog
 moved into the narration chunk, its conditions into the stylesheet and its perspectives into native
-disclosures. The baseline +31 B is the new player button and the `Voice setup` icon in the control
-template. `total_client_js_kb` ends 0.86 KB over its ceiling; the issue forbids raising it, so the
-raise (narrowest fit 2,727, or ~3% headroom at 2,800) waits for ApeDevil. No cut found keeps every
+disclosures. The baseline +30 B is the new player button and the `Voice setup` icon in the control
+template. `total_client_js_kb` ends 1.6 KB over its ceiling (main itself sits 2 B under it); the issue forbids raising it, so the
+raise (narrowest fit 2,728, or ~3% headroom at 2,800) waits for ApeDevil. No cut found keeps every
 required part: the largest, the Voices perspective, is about 0.4 KB.
 
 ### Layout

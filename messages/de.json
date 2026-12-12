@@ -5034,7 +5034,7 @@
 	"composites_voice_assistance_fact_note": "So meldet es der Browser. Welche Programme oder Pakete auf Ihrem System installiert sind, kann er nicht sagen.",
 	"composites_voice_assistance_platform_note": "Schritte für das System, das dieser Browser meldet. Wählen Sie ein anderes, wenn das nicht stimmt.",
 	"composites_voice_assistance_platform_other": "Anderes",
-	"composites_voice_assistance_then": "Starten Sie danach den Browser vollständig neu und drücken Sie „Stimmen erneut prüfen“.",
+	"composites_voice_assistance_afterwards": "Starten Sie danach den Browser vollständig neu und drücken Sie „Stimmen erneut prüfen“.",
 	"composites_voice_assistance_source": "Offizielle Anleitung",
 	"composites_voice_assistance_linux_check": "Prüfen Sie zuerst, ob das System selbst sprechen kann. In einem Terminal:",
 	"composites_voice_assistance_linux_install": "Hören Sie nichts, installieren Sie Speech Dispatcher mit der Sprachausgabe eSpeak NG, die Englisch, Deutsch, Russisch und viele weitere Sprachen offline spricht.",

@@ -5034,7 +5034,7 @@
 	"composites_voice_assistance_fact_note": "This is what the browser reports. It cannot tell which programs or packages your system has installed.",
 	"composites_voice_assistance_platform_note": "Steps for the system this browser reports. Choose another if that is wrong.",
 	"composites_voice_assistance_platform_other": "Other",
-	"composites_voice_assistance_then": "Then restart the browser completely and press “Check voices again”.",
+	"composites_voice_assistance_afterwards": "Then restart the browser completely and press “Check voices again”.",
 	"composites_voice_assistance_source": "Official guide",
 	"composites_voice_assistance_linux_check": "First check that the system itself can speak. In a terminal:",
 	"composites_voice_assistance_linux_install": "If you hear nothing, install Speech Dispatcher with the eSpeak NG engine, which speaks English, German, Russian and many more languages offline.",

@@ -29,7 +29,8 @@ const refresh = () => render(false);
 
 export async function showVoiceAssistance(from: HTMLElement, opened?: NarrationVoices): Promise<void> {
 	const lang = document.documentElement.lang;
-	const shown = await (loaded[lang] ??= load(lang));
+	loaded[lang] ??= load(lang);
+	const shown = await loaded[lang];
 	if (!shown || shown.open) return;
 	dialog = shown;
 	control = from;

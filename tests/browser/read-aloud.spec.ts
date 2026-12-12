@@ -733,6 +733,7 @@ test.describe('Composed pages: /ced and the landing page', () => {
 		await expect(control).toBeVisible();
 		await expect(control).toHaveAccessibleName('Read aloud: FROM COMPLEXITY TO ORDER');
 		await control.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const spoken = (await recordOf(page)).spoken.map((u) => u.text).join(' ');
 		const first = await page.locator('#emergence-complexity-body').innerText();
@@ -1026,6 +1027,7 @@ test.describe('Composed pages: /assurance', () => {
 		const section = page.locator('[data-read-aloud="invariant-heading"]');
 		await expect(section).toBeVisible();
 		await section.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(section).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const spoken = (await recordOf(page)).spoken;
 		const text = spoken.map((u) => u.text).join(' ');
@@ -1315,9 +1317,10 @@ test.describe('Voice Assistance', () => {
 		await expect(assistance(page)).toBeVisible();
 		await expect(assistance(page)).toHaveAccessibleName('Помощь с голосом');
 		const box = await assistance(page).boundingBox();
-		expect(box && box.x).toBeGreaterThanOrEqual(0);
-		expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
-		expect(box && box.height).toBeLessThanOrEqual(viewport.height);
+		if (!box) throw new Error('the dialog has no box');
+		expect(box.x).toBeGreaterThanOrEqual(0);
+		expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+		expect(box.height).toBeLessThanOrEqual(viewport.height);
 		for (const button of await assistance(page).getByRole('button').all()) {
 			if (!(await button.isVisible())) continue;
 			expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);

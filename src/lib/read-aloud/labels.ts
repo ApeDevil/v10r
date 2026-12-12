@@ -99,7 +99,7 @@ const VOICE_ASSISTANCE = {
 	factNote: m.composites_voice_assistance_fact_note,
 	platformNote: m.composites_voice_assistance_platform_note,
 	platformOther: m.composites_voice_assistance_platform_other,
-	then: m.composites_voice_assistance_then,
+	afterwards: m.composites_voice_assistance_afterwards,
 	source: m.composites_voice_assistance_source,
 	linuxCheck: m.composites_voice_assistance_linux_check,
 	linuxInstall: m.composites_voice_assistance_linux_install,

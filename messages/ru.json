@@ -5034,7 +5034,7 @@
 	"composites_voice_assistance_fact_note": "Это то, что сообщает браузер. Какие программы или пакеты установлены в системе, он сказать не может.",
 	"composites_voice_assistance_platform_note": "Шаги для системы, о которой сообщает браузер. Если это не так, выберите другую.",
 	"composites_voice_assistance_platform_other": "Другая",
-	"composites_voice_assistance_then": "Затем полностью перезапустите браузер и нажмите «Проверить голоса снова».",
+	"composites_voice_assistance_afterwards": "Затем полностью перезапустите браузер и нажмите «Проверить голоса снова».",
 	"composites_voice_assistance_source": "Официальная инструкция",
 	"composites_voice_assistance_linux_check": "Сначала проверьте, может ли говорить сама система. В терминале:",
 	"composites_voice_assistance_linux_install": "Если ничего не слышно, установите Speech Dispatcher с движком eSpeak NG: он говорит по-английски, по-немецки, по-русски и на многих других языках без интернета.",
