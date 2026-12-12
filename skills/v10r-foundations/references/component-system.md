@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 1 unscoped · 1 stale · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** implemented (health: 1 unscoped · 8 unverified-showcase) · 0/3 invariants verified · **Risk:** low — frontend only
 
 A layered component system — Bits UI → primitives (styled atoms) → composites (business logic) → layout (structural wrappers) — styled entirely through CVA → UnoCSS → design-token CSS variables.
 
@@ -50,7 +50,7 @@ A layered component system — Bits UI → primitives (styled atoms) → composi
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
-- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` — stale · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
+- unit-test `src/lib/components/desk/dock.state.svelte.test.ts` — passed, scope not established (counts for nothing) · scope not established ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/dock.state.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/dock.state.svelte.test.ts))
 
 ## Proof
 
