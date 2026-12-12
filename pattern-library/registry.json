@@ -10327,9 +10327,12 @@
 					"path": "src/routes/api/notifications/stream/+server.ts"
 				},
 				{
-					"path": "src/lib/server/analytics",
-					"kind": "dir",
-					"note": "Live events feed"
+					"path": "src/lib/server/showcases/live-analytics/stream.ts",
+					"note": "Live events feed: bounded synthetic stream"
+				},
+				{
+					"path": "src/lib/showcases/analytics/live-stream-session.ts",
+					"note": "Live events feed: finite retry, pause and manual resume"
 				},
 				{
 					"path": "src/routes/api/analytics",

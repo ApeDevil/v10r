@@ -1673,7 +1673,13 @@
 				"capabilities": ["sse streaming", "live feed"],
 				"keywords": ["live events", "synthetic data", "rate limit", "live events feed"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/lib/server/analytics",
+					"reason": "the live feed's stream moved to src/lib/server/showcases/live-analytics/stream.ts and its client policy to src/lib/showcases/analytics/live-stream-session.ts (#202); the analytics domain holds no live-feed code"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "analytics-live-feed",

@@ -1,78 +1,88 @@
 <script lang="ts">
-import { Alert } from '#lib/components/composites/index.ts';
-import { Sparkline } from '#lib/components/viz/chart/sparkline/index.ts';
+import { Button } from '#lib/components/primitives/index.ts';
 import { getFormattingLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { baseLocale, extractLocaleFromUrl } from '#lib/paraglide/runtime.js';
+import {
+	type LiveStreamSession,
+	type LiveStreamStatus,
+	startLiveStreamSession,
+} from '#lib/showcases/analytics/live-stream-session.ts';
+import {
+	type SyntheticEvent,
+	syntheticEvent,
+	syntheticEventDelayMs,
+} from '#lib/showcases/analytics/synthetic-event.ts';
 import { page } from '$app/state';
 import MetricCard from '../_components/MetricCard.svelte';
 import ChartSection from '../_sections/ChartSection.svelte';
 
-interface LiveEvent {
-	id: number;
-	type: string;
-	path: string;
-	timestamp: string;
-}
-
-let events = $state<LiveEvent[]>([]);
+let events = $state<SyntheticEvent[]>([]);
 let activeSessions = $state(0);
-let connectionStatus = $state<'connecting' | 'connected' | 'disconnected'>('connecting');
+let connectionStatus = $state<LiveStreamStatus>('connecting');
+let hidden = $state(false);
+let session: LiveStreamSession | undefined;
 
 const formattingLocale = $derived(getFormattingLocale(extractLocaleFromUrl(page.url.href) ?? baseLocale));
 
 let minuteBuckets = $state<number[]>(new Array(10).fill(0));
 const eventsPerMinute = $derived([...minuteBuckets]);
 
-function addEvent(event: LiveEvent) {
-	events = [event, ...events].slice(0, 50);
+let received = 0;
+
+function addEvent(event: SyntheticEvent) {
+	events = [{ ...event, id: ++received }, ...events].slice(0, 50);
 	minuteBuckets[minuteBuckets.length - 1]++;
 }
 
 $effect(() => {
-	let source: EventSource;
-	let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+	session = startLiveStreamSession({
+		url: '/api/analytics/stream',
+		onStatus: (status) => {
+			connectionStatus = status;
+		},
+		onData: (data) => {
+			if (data.type === 'init') activeSessions = data.activeSessions as number;
+			else if (data.type === 'sessions') activeSessions = data.count as number;
+			else if (data.type === 'event') addEvent(data.event as SyntheticEvent);
+		},
+	});
 
-	function connect() {
-		source = new EventSource('/api/analytics/stream');
-
-		source.onopen = () => {
-			connectionStatus = 'connected';
-		};
-
-		source.onmessage = (e) => {
-			try {
-				const data = JSON.parse(e.data);
-				if (data.type === 'init') {
-					activeSessions = data.activeSessions ?? 0;
-				} else if (data.type === 'event') {
-					addEvent(data.event);
-				} else if (data.type === 'sessions') {
-					activeSessions = data.count;
-				}
-			} catch {
-				// Ignore parse errors (heartbeats, etc.)
-			}
-		};
-
-		source.onerror = () => {
-			connectionStatus = 'disconnected';
-			source.close();
-			reconnectTimer = setTimeout(connect, 3000);
-		};
+	let pausedWhileHidden = false;
+	function onVisibility() {
+		hidden = document.hidden;
+		if (hidden && (connectionStatus === 'connecting' || connectionStatus === 'live')) {
+			pausedWhileHidden = true;
+			session?.stop();
+		} else if (!hidden && pausedWhileHidden) {
+			pausedWhileHidden = false;
+			session?.resume();
+		}
 	}
-
-	connect();
+	document.addEventListener('visibilitychange', onVisibility);
 
 	const bucketTimer = setInterval(() => {
 		minuteBuckets = [...minuteBuckets.slice(1), 0];
 	}, 60000);
 
 	return () => {
-		source.close();
+		document.removeEventListener('visibilitychange', onVisibility);
+		session?.stop();
 		clearInterval(bucketTimer);
-		if (reconnectTimer) clearTimeout(reconnectTimer);
 	};
+});
+
+$effect(() => {
+	if (connectionStatus !== 'unavailable' || hidden) return;
+	let timer: ReturnType<typeof setTimeout>;
+	function next() {
+		timer = setTimeout(() => {
+			addEvent(syntheticEvent(0));
+			next();
+		}, syntheticEventDelayMs());
+	}
+	next();
+	return () => clearTimeout(timer);
 });
 
 function formatTime(ts: string): string {
@@ -86,20 +96,28 @@ function formatTime(ts: string): string {
 const eventTypeIcon: Record<string, string> = {
 	pageview: 'i-lucide-eye',
 	action: 'i-lucide-mouse-pointer-click',
-	error: 'i-lucide-alert-triangle',
 	timing: 'i-lucide-timer',
 };
 </script>
 
 <div class="live-layout">
-	<div class="connection-status" class:connecting={connectionStatus === 'connecting'} class:connected={connectionStatus === 'connected'} class:disconnected={connectionStatus === 'disconnected'} aria-live="polite" role="status">
-		<span class="status-dot"></span>
-		{#if connectionStatus === 'connecting'}
-			{m.showcase_analytics_live_status_connecting()}
-		{:else if connectionStatus === 'connected'}
-			{m.showcase_analytics_live_status_connected()}
-		{:else}
-			{m.showcase_analytics_live_status_disconnected()}
+	<div class="stream-controls">
+		<div class="connection-status" class:connecting={connectionStatus === 'connecting'} class:connected={connectionStatus === 'live'} class:disconnected={connectionStatus === 'unavailable'} aria-live="polite" role="status">
+			<span class="status-dot"></span>
+			{#if connectionStatus === 'connecting'}
+				{m.showcase_analytics_live_status_connecting()}
+			{:else if connectionStatus === 'live'}
+				{m.showcase_analytics_live_status_connected()}
+			{:else if connectionStatus === 'ended'}
+				{m.showcase_analytics_live_status_ended()}
+			{:else}
+				{m.showcase_analytics_live_status_simulated()}
+			{/if}
+		</div>
+		{#if connectionStatus === 'ended' || connectionStatus === 'unavailable'}
+			<Button variant="outline" size="sm" onclick={() => session?.resume()}>
+				{m.showcase_analytics_live_action_restart()}
+			</Button>
 		{/if}
 	</div>
 
@@ -151,6 +169,13 @@ const eventTypeIcon: Record<string, string> = {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-6);
+	}
+
+	.stream-controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-3);
 	}
 
 	.connection-status {
