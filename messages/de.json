@@ -4746,7 +4746,7 @@
 	"ced_mv_lenses": "Die zwei Blickwinkel",
 	"ced_mv_records": "Jeder Blickwinkel ist ein eigener Eintrag, der Cost-Efficient Design eingrenzt:",
 	"ced_mv_census": "Ein Aufruf dieser Seite, nach Art der Bytes",
-	"ced_mv_census_note": "Ein kalter Aufruf der gebauten Auslieferung, gemessen in einem Cloud-Container (Issue #75), nicht in Produktion. Kodierte Größen sind Brotli-Schätzungen; eine Kodierung, die niemand beobachtet hat, bleibt unbekannt.",
+	"ced_mv_census_note": "Ein kalter Aufruf der gebauten Auslieferung, gemessen in einem Cloud-Container (Issue #121, nach den Korrekturen aus #103 und #105), nicht in Produktion. Kodierte Größen sind Brotli-Schätzungen; eine Kodierung, die niemand beobachtet hat, bleibt unbekannt.",
 	"ced_mv_transfer": "Übertragung",
 	"ced_mv_class": "Art",
 	"ced_mv_needed": "Gebraucht von",

@@ -47,8 +47,8 @@ describe('data movement and data computation on /ced', () => {
 			const after = page(locale).perspectives.find((perspective) => perspective.id === 'tradeoffs')?.after ?? '';
 			expect(after).toContain('id="movement"');
 			for (const id of ['data-movement-efficiency', 'data-computation-efficiency']) expect(after).toContain(id);
-			expect(after.match(/data-kind="defect"/g)?.length).toBe(1);
-			expect(after).toContain('opening the palette');
+			expect(after).not.toContain('data-kind="defect"');
+			expect(after).not.toContain('opening the palette');
 		}
 	});
 
