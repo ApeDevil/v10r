@@ -22,9 +22,13 @@ export { narrateTree, narrationTemplate, readingControlsTemplate } from './secti
  * beside each substantial section, and before it when it asks for a whole reading. Pass
  * `template: false` where the page holds several narrated parts and places one template itself
  * (`narrationTemplateHtml`).
+ *
+ * The drawn markup reaches the page through `{@html}`, which is never hydrated as components, so
+ * the hydration markers `svelte/server` wrote are dropped: an empty one at the top level ends the
+ * `{@html}` block early on the client and fails the page's hydration.
  */
 export function narrateHtml(html: string, options: NarrateOptions): { html: string; narration: NarrationReport } {
-	const tree = parseFragment(html);
+	const tree = parseFragment(withoutComments(html));
 	const narration = narrateTree(tree, options);
 	return { html: serializeFragment(tree), narration };
 }
@@ -43,4 +47,8 @@ export function narrationTemplateHtml(lang: Locale): string {
  */
 export function readingControlsHtml(lang: Locale): string {
 	return serializeFragment({ type: 'root', children: [readingControlsTemplate(lang)] });
+}
+
+function withoutComments(html: string): string {
+	return html.replace(/<!--[\s\S]*?-->/g, '');
 }

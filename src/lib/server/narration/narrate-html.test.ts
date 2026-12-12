@@ -37,6 +37,15 @@ describe('build-rendered markup as a tree', () => {
 	});
 });
 
+describe('drawn markup handed to {@html}', () => {
+	it('drops the hydration markers, so a component drawn last cannot end the block early', () => {
+		const drawn = `<!--[--><p>Lead.</p>${section('a', 10)}<!----><!--]-->`;
+		const { html } = narrateHtml(drawn, { lang: 'en', template: false });
+		expect(html).not.toContain('<!--');
+		expect(html).toContain('<p>Lead.</p>');
+	});
+});
+
 describe('Adaptive Content Narration over composed markup', () => {
 	it('decides from the content: a substantial section drawn in its own <section> gets a control, a short one none', () => {
 		const { html, narration } = narrateHtml([section('long', MIN_NARRATED_WORDS), section('short', 20)].join(''), {
