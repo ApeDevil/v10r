@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 37 patterns, 10 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 38 patterns, 11 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "b517aba637fae64c"
+  registry-digest: "977b8619137782ff"
   generated: "true"
 ---
 
@@ -38,6 +38,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - User journeys (`user-journeys`, **implemented**) — Page-to-page journeys are computed in Postgres with a LEAD() window function over consecutive…
 - Funnels (`funnels`, **implemented**) — Funnel conversion is computed as count(distinct session_id) per step in one grouped query, so a…
 - Rollup & cleanup jobs (`analytics-rollups`, **demonstrated**) — Two scheduled jobs aggregate yesterday's events into a daily_page_stats table and enforce…
+- **[Data Meaning Efficiency](references/data-meaning-efficiency.md)** (principle, **demonstrated**) — Cost-Efficient Design read for what a kept datum is for. A count that serves a decision is kept as an aggregate without an identifier; a…
+  - Read before adding a metric, a counter, a log or analytics lane, or a dashboard figure, and before comparing two counts from different…
+  - Avoid when: The record is required for security, audit or a legal obligation: it keeps its own purpose and retention
 
 ### Notifications
 

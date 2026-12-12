@@ -2311,6 +2311,177 @@
 				"type": "references"
 			},
 			"why": "Translation keeps its own authority: a lexicon label that is also a locked glossary term must use the locked translation, and the lexicon never translates UI text. Domain Lexicon (#106, 2026-12-12): record extracted from the LE-0 to LE-5b evidence."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The seven questions read for who spends a resource per unit: it keeps the principle's model, order and contracts and adds the allocation by caller class. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What stays open: a page that is the same for every caller is a file, and no entitlement decides who reads it. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The bounds per address and per class the admission walks; a limiter that still counts when its store is gone. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "ai-token-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The pool an admitted model call is charged to: the account's own, or the one people without an account share. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "data-meaning-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The other half of the program: who may spend is decided apart from what is measured, and neither reads the other. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "consent-gated-sessions",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Analytics consent is its own question; declining it never removes an allowance. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "resource-consumption-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Each bound in the table names the code that enforces it, as a contract names its gate. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-entitlement",
+			"to": "scale-appropriate-architecture",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The allocation keeps the binding limits of the scale model (function runs, free-tier quotas) for the work that needs them. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The seven questions read for the data an operation keeps and shows: it keeps the principle's model, order and contracts and adds the rules of meaning. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "data-movement-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Keeping less is moving less: a counter replaces a row and its round trip on the request path. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "resource-entitlement",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The other half of the program: what is measured is decided apart from who may spend, and neither reads the other. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "pageview-collector",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The lane whose rows became counters below consent. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "analytics-rollups",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Aggregates computed once per day, read like the counters. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "consent-gated-sessions",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The cohort for which rows are kept; consent coverage describes the data, it is not a target. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "data-retention",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What is kept has an owner and an end; a counter row has its own retention. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "evidence-status-dimensions",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Unknown, measured and estimated kept apart, as a claim keeps its evidence status. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "data-meaning-efficiency",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A measure that says what it cannot see is assurance about the numbers themselves. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "resource-entitlement",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Allocation: who may spend a scarce resource, per caller class from validated identity, with public reading open to all. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "data-meaning-efficiency",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
 		}
 	]
 }

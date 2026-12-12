@@ -393,6 +393,71 @@ Findings 31–34 of the [inventory](./cost-exposure-inventory.md#findings) are c
 evidence above; 35 is the accepted floor. What the deep investigations left open is in findings
 36–42 there, each a candidate for its own change.
 
+## Resource entitlement and data meaning
+
+Two more readings of the model narrow it for one question each. **Resource entitlement** asks
+who may spend a scarce resource: public knowledge is a file for everyone, and only the work that
+costs per request (a model call, a personal render, a dynamic render) is admitted per caller,
+under bounds declared in one table. **Data meaning efficiency** asks what a kept datum is for: a
+count that serves a decision is kept as an aggregate, every measure says what it counts, and what
+nobody collected is shown as unknown, never as zero. Each is a principle of its own:
+[`resource-entitlement`](../pattern-library/resource-entitlement.md) and
+[`data-meaning-efficiency`](../pattern-library/data-meaning-efficiency.md). The allocation itself
+is [resource-entitlement.md](../blueprint/abuse/resource-entitlement.md); the rules a measure
+obeys are [measure-comparison.md](../blueprint/analytics/measure-comparison.md). The evidence is
+program #163: the census (#164), the policy (#165), the Atlas file for phones (#166), the privacy
+assessment (#167), aggregate-first collection (#168) and the measure comparison (#169).
+
+| Lens | Resource entitlement | Data meaning efficiency |
+|---|---|---|
+| Question | Who may spend this resource, and how much, before it is spent? | What decision does this datum serve, and does the count say what it counts? |
+| Unit | Function runs, provider tokens and limiter calls per operation and caller class | Statements and rows written per request, identifiers kept, measures shown per window |
+| Stays open | Pages, documents and Markdown for agents, as files, to every caller, crawlers included | Security and audit lanes, which keep their own purpose and retention |
+| Decided by | The caller's class, from what the server validated: a session, a declared user agent; never consent, payment or a client claim | The decision the measure serves; a count without an identifier where a count is enough |
+| Bound and verify | One allowance per operation and class, each naming the code that enforces it; a test fails on a class without one | Unit, population, window, coverage and freshness on every measure; shares only of a part over its whole |
+| Fails when absent | A crawler spends a pool people share; an account becomes a promise of unlimited spend | Rows written per render nobody confirms; counts of different populations read against each other |
+| Risk when overdone | A login wall over public knowledge; a quota on reading | Too little kept to explain a discrepancy, then more collected to explain it |
+| Held here by | `resolveCaller` (`caller.test.ts`), `RESOURCE_ALLOWANCES` (`resource-allowances.test.ts`), `admitOperation` (`admission.test.ts`) | The page-request counter (`page-request-buffer.pglite.test.ts`), the measure model (`measure-comparison.test.ts`) |
+
+Identity, entitlement, analytics consent and cost are four questions with four answers. Declining
+analytics never removes an allowance or a privacy right; an account is never consent and never
+proof that its holder is a person; a script-confirmed visit is not proof of a person either.
+
+### Before and after
+
+Each change of the program, with what it moved and how sure the figure is. **Status** says how
+far the change has come: proposed (not built), implemented (in `main`), tested (in `main` with a
+test or measurement on the built output) or deployed (running on the production domain).
+**Evidence** says what kind of figure it is: measured, estimated (derived from measured figures,
+derivation in the source) or unknown.
+
+| Change | Before | After | Evidence | Status |
+|---|---|---|---|---|
+| The Atlas for phones is a file (#166) | Every phone or smartphone-crawler view of `/ontology` rendered in a function: at least 2,846 browser-shaped renders in 23 hours on 11 December, 48–77 KB compressed and 26–45 ms each | The bare Atlas address answers with a file for every screen: 0 function runs for 4 addresses with a smartphone crawler's user agent on the production build | measured | tested |
+| Unconfirmed renders are counted, not stored (#168) | Two Neon statements per render below consent (an event of about 192 B and a session of about 204 B, with a visitor hash) and one limiter call | No statement and no limiter call per render; one list write per instance every 30 s and one batched upsert a day, about 53 B per new day, route and country | measured | tested |
+| Neon statements saved by counting (#168) | At least 5,700 statements a day at the 11 December Atlas rate | None on the request path | estimated | tested |
+| Crawlers refused paid model inference (#165) | A self-declared crawler could spend the anonymous showcase pool people share | Refused before any limiter or token is spent; the page, its explanation and its trace stay readable | measured | tested |
+| Caller resolution cost (#165) | — | 0.3 µs for a browser and 0.6 µs for a crawler, no I/O | measured | tested |
+| Measures read as one comparison (#169) | 396 confirmed pageviews, about 100k unconfirmed, 28,765 bot hits, 39 % consent and Vercel's 213 read against each other across different windows and populations | One UTC window; six kinds never added or divided across; not collected, not imported and not yet flushed shown as such; one read statement per admin view | measured | tested |
+| Share of the 6–11 December bill caused by analytics | — | Not attributable: per-route usage is not retained | unknown | — |
+| Signed-in readers served files (census C5) | Every public page renders per request for a signed-in reader | — | unknown | proposed |
+| Sitemap, robots and llms.txt as build files (census C2) | One function run per crawler fetch; the sitemap is 249 KB uncompressed | — | measured | proposed |
+
+None of the program's changes is deployed yet. What production saves is read after the owner's
+deploy with the census's one-day read per request path; until then the "after" column is the
+built output, not the production domain.
+
+### Trade-offs and failure modes
+
+| Choice | Saves | Costs or loses | Held by |
+|---|---|---|---|
+| Counters below consent instead of rows | Two statements and one identifier per unconfirmed render | Unconfirmed visitors, the address-class ranking and per-request times are no longer known; an instance that ends loses up to 30 s of counts; Redis over quota drops counts, never the page | Coverage stated on the measure comparison: lost by design, not zero |
+| The phone's layout chosen in the browser | A function run per phone view of the Atlas | Tablets wider than 720 px get the desktop default; a script-less phone gets the CSS fallback | The file is the same for every visitor; screenshots on two widths |
+| Crawlers refused paid inference | The shared anonymous pool and every crawler limiter call | A crawler sees no live run; one that hides its user agent counts as public and is bounded by the public limits | The public limits still apply to it |
+| An account gets its own pool, not a bigger one | A crawl cannot exhaust what account holders spend | Signed-in renders are not counted by the render budget today (`open` in the table) | The account is attributable and can be banned |
+| Redis unavailable | Every limiter keeps counting in each instance's memory | Per-address and shared bounds multiply by the number of instances | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
+| Consent kept apart from entitlement | No allowance or right depends on optional analytics | Fewer consented sessions to analyse | A test fails if the entitlement domain reads consent |
+
 ## The patterns
 
 The nine research families (elimination, reuse, placement, demand management, containment,

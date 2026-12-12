@@ -374,3 +374,137 @@ export function readDataLenses(markdown: string): DataLenses {
 export function dataLenses(): DataLenses {
 	return readDataLenses(markdownOf(COST_DISCIPLINE_SOURCE));
 }
+
+export const ENTITLEMENT_SOURCE = 'docs/blueprint/abuse/resource-entitlement.md';
+
+export const ALLOCATION_VERDICTS = ['open', 'bounded', 'refused'] as const;
+export type AllocationVerdict = (typeof ALLOCATION_VERDICTS)[number];
+
+export const FIGURE_KINDS = ['measured', 'estimated', 'unknown'] as const;
+export type FigureKind = (typeof FIGURE_KINDS)[number];
+
+export const CHANGE_STATUSES = ['proposed', 'implemented', 'tested', 'deployed'] as const;
+export type ChangeStatus = (typeof CHANGE_STATUSES)[number];
+
+/** One row of the canonical page's comparison of resource entitlement and data meaning. */
+export interface AllocationLensRow {
+	aspect: string;
+	entitlement: string;
+	meaning: string;
+}
+
+/** Identity, entitlement, consent or cost: what answers it, and what never does. */
+export interface SeparateQuestion {
+	question: string;
+	answeredBy: string;
+	neverBy: string;
+}
+
+export interface AllocationCell {
+	verdict: AllocationVerdict;
+	bound: string;
+}
+
+export interface AllocationRow {
+	operation: string;
+	describe: string;
+	cells: AllocationCell[];
+}
+
+/** One change of program #163, with how far it has come and what kind of figure backs it. */
+export interface ProgramChange {
+	change: string;
+	before: string;
+	after: string;
+	figure: FigureKind;
+	status: ChangeStatus | null;
+}
+
+export interface AllocationTradeoff {
+	choice: string;
+	saves: string;
+	loses: string;
+	heldBy: string;
+}
+
+/** Resource entitlement and data meaning as the canonical page and the allocation document state them. */
+export interface AllocationLenses {
+	lenses: AllocationLensRow[];
+	questions: SeparateQuestion[];
+	classes: string[];
+	allocation: AllocationRow[];
+	changes: ProgramChange[];
+	tradeoffs: AllocationTradeoff[];
+}
+
+const ALLOCATION_SECTION = 'Resource entitlement and data meaning';
+const ALLOCATION_HEADER = '| Operation (census row) |';
+
+function verdictOf(cell: string): AllocationVerdict {
+	const lower = cell.toLowerCase();
+	if (lower.startsWith('open')) return 'open';
+	if (lower.startsWith('refused')) return 'refused';
+	return 'bounded';
+}
+
+function oneOf<T extends string>(cell: string, values: readonly T[], source: string): T {
+	if (!(values as readonly string[]).includes(cell)) throw new Error(`${source}: "${cell}" is not one of ${values}`);
+	return cell as T;
+}
+
+/** The lens, the program's before and after and its trade-offs; the questions and the table from the allocation document. */
+export function readAllocationLenses(canonical: string, entitlement: string): AllocationLenses {
+	const body = section(canonical, ALLOCATION_SECTION);
+	const lenses = tableRows(body, '| Lens |').map(([aspect = '', entitlementCell = '', meaning = '']) => ({
+		aspect,
+		entitlement: entitlementCell,
+		meaning,
+	}));
+	const changes = tableRows(body, '| Change |').map(
+		([change = '', before = '', after = '', figure = '', status = '']) => ({
+			change,
+			before,
+			after,
+			figure: oneOf(figure, FIGURE_KINDS, COST_DISCIPLINE_SOURCE),
+			status: status === '—' ? null : oneOf(status, CHANGE_STATUSES, COST_DISCIPLINE_SOURCE),
+		}),
+	);
+	const tradeoffs = tableRows(body, '| Choice |').map(([choice = '', saves = '', loses = '', heldBy = '']) => ({
+		choice,
+		saves,
+		loses,
+		heldBy,
+	}));
+	const questions = tableRows(section(entitlement, 'Four separate questions'), '| Question |').map(
+		([question = '', answeredBy = '', neverBy = '']) => ({ question, answeredBy, neverBy }),
+	);
+	const allocationBody = section(entitlement, 'The allocation');
+	const header = allocationBody.split('\n').find((line) => line.startsWith(ALLOCATION_HEADER)) ?? '';
+	const classes = header.slice(1, -1).split('|').slice(1).map(plain);
+	const allocation = tableRows(allocationBody, ALLOCATION_HEADER).map(([operationCell = '', ...cells]) => {
+		const [operation = '', describe = ''] = operationCell.split(/:\s(.*)/s);
+		return { operation, describe, cells: cells.map((bound) => ({ verdict: verdictOf(bound), bound })) };
+	});
+	if (
+		lenses.length === 0 ||
+		lenses.some((row) => !row.entitlement || !row.meaning) ||
+		changes.length === 0 ||
+		changes.some((row) => !row.before || !row.after) ||
+		tradeoffs.length === 0 ||
+		tradeoffs.some((row) => !row.heldBy)
+	)
+		throw new Error(`${COST_DISCIPLINE_SOURCE}: "${ALLOCATION_SECTION}" no longer reads`);
+	if (
+		questions.length !== 4 ||
+		classes.length === 0 ||
+		allocation.length === 0 ||
+		allocation.some((row) => !row.describe || row.cells.length !== classes.length)
+	)
+		throw new Error(`${ENTITLEMENT_SOURCE}: the questions or the allocation no longer read`);
+	return { lenses, questions, classes, allocation, changes, tradeoffs };
+}
+
+/** Resource entitlement and data meaning as the two documents state them now. */
+export function allocationLenses(): AllocationLenses {
+	return readAllocationLenses(markdownOf(COST_DISCIPLINE_SOURCE), markdownOf(ENTITLEMENT_SOURCE));
+}

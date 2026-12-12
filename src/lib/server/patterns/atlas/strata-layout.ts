@@ -221,8 +221,9 @@ export function strataLayout(atlas: AtlasProjection): AtlasLayout {
 			return `M${round(a[0] + side * ra * 0.6)},${round(a[1] - ra * 0.8)} Q${round((a[0] + b[0]) / 2)},${round(a[1] - lift)} ${round(b[0] - side * rb * 0.6)},${round(b[1] - rb * 0.8)}`;
 		}
 		const down = Math.sign(dy);
-		const y1 = a[1] + down * ra;
-		const y2 = b[1] - down * rb;
+		const third = Math.abs(dy) / 3;
+		const y1 = a[1] + down * Math.min(ra, third);
+		const y2 = b[1] - down * Math.min(rb, third);
 		const span = y2 - y1;
 		return `M${round(a[0])},${round(y1)} C${round(a[0])},${round(y1 + span * 0.55)} ${round(b[0])},${round(y2 - span * 0.55)} ${round(b[0])},${round(y2)}`;
 	});

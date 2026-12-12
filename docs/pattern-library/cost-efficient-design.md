@@ -49,11 +49,15 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [Data retention policy & purge jobs](/docs/pattern-library/data-retention) — Storage: what grows with use has an owner and a reclamation policy.
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency) — Movement: what crosses a boundary per useful operation, moved when used, selected at the source and under a ceiling per class of bytes.
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency) — Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite.
+- [Resource Entitlement](/docs/pattern-library/resource-entitlement) — Allocation: who may spend a scarce resource, per caller class from validated identity, with public reading open to all.
+- [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency) — Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero.
 
 **Specialized by**
 
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
+- [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+- [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 
 **Referenced by**
 

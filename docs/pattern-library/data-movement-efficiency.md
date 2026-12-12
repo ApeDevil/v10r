@@ -92,6 +92,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Read aloud](/docs/pattern-library/read-aloud)
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency)
+- [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 - [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 

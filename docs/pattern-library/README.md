@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-One page per pattern record — 190 patterns (80 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 192 patterns (82 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -118,6 +118,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [Rate limiting](./rate-limiting.md)
 - [AI daily token budget](./ai-token-budget.md)
 - [Bot decision & abuse audit](./bot-decision-audit.md)
+- [**Resource Entitlement**](./resource-entitlement.md)
 
 ### Admin & Privacy
 
@@ -170,6 +171,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [User journeys](./user-journeys.md)
 - [Funnels](./funnels.md)
 - [Rollup & cleanup jobs](./analytics-rollups.md)
+- [**Data Meaning Efficiency**](./data-meaning-efficiency.md)
 
 ### Notifications
 

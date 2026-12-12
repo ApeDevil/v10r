@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 18 patterns, 1 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 19 patterns, 2 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "b517aba637fae64c"
+  registry-digest: "977b8619137782ff"
   generated: "true"
 ---
 
@@ -47,6 +47,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - Rate limiting (`rate-limiting`, **implemented**) — A sliding-window rate limiter factory that produces per-purpose limiters (email, IP, comments…
 - AI daily token budget (`ai-token-budget`, **implemented**) — A per-user daily token cap that prevents a single authenticated user from exhausting AI quota…
 - Bot decision & abuse audit (`bot-decision-audit`, **implemented**) — A shared Decision type and audit trail that lets the anti-abuse layers (captcha, honeypot, rate…
+- **[Resource Entitlement](references/resource-entitlement.md)** (principle, **demonstrated**) — Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included; only work…
+  - Read before adding an operation that spends paid or free-tier compute, model tokens or a shared pool per request, before putting anything…
+  - Avoid when: The operation is the same for every caller and can be a file: deliver it as a file and decide nothing per caller
 
 ### Admin & Privacy
 

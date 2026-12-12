@@ -57,3 +57,22 @@ describe('data movement and data computation on /ced', () => {
 		expect(exposure).toContain('Work per view');
 	});
 });
+
+describe('resource entitlement and data meaning on /ced', () => {
+	it('draws who may spend what, the four questions and the program evidence in Contracts, in every language', () => {
+		for (const locale of ['en', 'de', 'ru'] as const) {
+			const contracts = page(locale).perspectives.find((perspective) => perspective.id === 'contracts')?.html ?? '';
+			expect(contracts).toContain('id="entitlement"');
+			for (const id of ['resource-entitlement', 'data-meaning-efficiency']) expect(contracts).toContain(id);
+			for (const kind of ['open', 'bounded', 'refused', 'measured', 'estimated', 'unknown', 'tested', 'proposed'])
+				expect(contracts, kind).toContain(`data-kind="${kind}"`);
+			expect(contracts).toContain('public-reading');
+		}
+	});
+
+	it('says no change is deployed while none is', () => {
+		const contracts = page('en').perspectives.find((perspective) => perspective.id === 'contracts')?.html ?? '';
+		expect(contracts).not.toContain('data-kind="deployed"');
+		expect(contracts).toContain('None of these changes is deployed yet');
+	});
+});

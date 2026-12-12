@@ -42,6 +42,10 @@ A per-user daily token cap that prevents a single authenticated user from exhaus
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+
 
 ---
 

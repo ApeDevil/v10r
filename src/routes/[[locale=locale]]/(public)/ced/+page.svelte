@@ -530,22 +530,37 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		white-space: nowrap;
 	}
 	.ced :global([data-kind='observed']),
-	.ced :global([data-kind='defect']) {
+	.ced :global([data-kind='defect']),
+	.ced :global([data-kind='refused']) {
 		--tag: var(--color-error);
 	}
 	.ced :global([data-kind='local']),
-	.ced :global([data-kind='enforced']) {
+	.ced :global([data-kind='enforced']),
+	.ced :global([data-kind='open']),
+	.ced :global([data-kind='measured']),
+	.ced :global([data-kind='tested']),
+	.ced :global([data-kind='deployed']) {
 		--tag: var(--color-success);
 	}
 	.ced :global([data-kind='audit']),
 	.ced :global([data-kind='adoption']),
-	.ced :global([data-kind='shared']) {
+	.ced :global([data-kind='shared']),
+	.ced :global([data-kind='bounded']),
+	.ced :global([data-kind='estimated']),
+	.ced :global([data-kind='implemented']) {
 		--tag: var(--color-primary);
 	}
 	.ced :global([data-kind='unknown']),
 	.ced :global([data-kind='outside']),
-	.ced :global([data-kind='illustrated']) {
+	.ced :global([data-kind='illustrated']),
+	.ced :global([data-kind='proposed']) {
 		--tag: var(--color-warning);
+	}
+	.ced :global(.allocation th span),
+	.ced :global(.allocation td span.muted) {
+		display: block;
+		font-weight: 400;
+		font-size: var(--text-xs);
 	}
 
 	/* Cost exposure: the map, findings as pips, growth classes as a ladder. */
