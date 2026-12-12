@@ -62,7 +62,7 @@ const totalSessions = $derived(data.consentSplit.reduce((sum, s) => sum + Number
 const consentedSessions = $derived(
 	data.consentSplit.filter((s) => s.tier === 'analytics').reduce((sum, s) => sum + Number(s.count), 0),
 );
-const consentRate = $derived(totalSessions > 0 ? Math.round((consentedSessions / totalSessions) * 100) : 0);
+const consentRate = $derived(totalSessions > 0 ? Math.round((consentedSessions / totalSessions) * 100) : null);
 
 const HOUR_MS = 60 * 60 * 1000;
 const cleanupAgeMs = $derived(
@@ -183,14 +183,7 @@ const ranges = [
 		</div>
 		<div class="stat-card">
 			<span class="stat-label">{m.admin_analytics_stat_consent_rate()}</span>
-			<span class="stat-value">
-				{consentRate}%
-				{#if consentRate < 40}
-					<Tag variant="error" label={m.admin_analytics_consent_low()} />
-				{:else if consentRate < 60}
-					<Tag variant="warning" label={m.admin_analytics_consent_moderate()} />
-				{/if}
-			</span>
+			<span class="stat-value">{consentRate === null ? '—' : `${consentRate}%`}</span>
 		</div>
 	</div>
 
@@ -209,9 +202,6 @@ const ranges = [
 				{/each}
 			</div>
 		{:then comp}
-			{@const totalShaped = comp.confirmed.visitors + comp.unconfirmed.visitors}
-			{@const confirmedShare = totalShaped > 0 ? Math.round((comp.confirmed.visitors / totalShaped) * 100) : 0}
-			{@const unconfirmedShare = totalShaped > 0 ? 100 - confirmedShare : 0}
 			<div class="composition">
 				<div class="comp-row">
 					<div class="comp-head">
@@ -219,12 +209,11 @@ const ranges = [
 						<span class="comp-count">
 							{formatNumber(comp.confirmed.visitors)}
 							<span class="text-muted">
-								· {formatNumber(comp.confirmed.pageviews)} {m.admin_analytics_composition_pv()} · {confirmedShare}%
+								· {formatNumber(comp.confirmed.pageviews)} {m.admin_analytics_composition_pv()}
 							</span>
 						</span>
 					</div>
-					<div class="comp-track"><div class="comp-bar comp-bar-confirmed" style="width: {confirmedShare}%"></div></div>
-					<p class="comp-def">{m.admin_analytics_composition_confirmed_def()}</p>
+					<p class="comp-def">{data.meaning.confirmed}</p>
 				</div>
 
 				<div class="comp-row">
@@ -233,11 +222,10 @@ const ranges = [
 						<span class="comp-count">
 							{formatNumber(comp.unconfirmed.visitors)}
 							<span class="text-muted">
-								· {formatNumber(comp.unconfirmed.pageviews)} {m.admin_analytics_composition_pv()} · {unconfirmedShare}%
+								· {formatNumber(comp.unconfirmed.pageviews)} {m.admin_analytics_composition_pv()}
 							</span>
 						</span>
 					</div>
-					<div class="comp-track"><div class="comp-bar comp-bar-unconfirmed" style="width: {unconfirmedShare}%"></div></div>
 					<p class="comp-def">{m.admin_analytics_composition_unconfirmed_def()}</p>
 					<p class="comp-def">
 						{m.admin_analytics_composition_rendered_requests({ count: formatNumber(comp.renderedRequests) })}
@@ -259,7 +247,7 @@ const ranges = [
 							<span class="text-muted">{m.admin_analytics_composition_hits()}</span>
 						</span>
 					</div>
-					<p class="comp-def">{m.admin_analytics_composition_bots_def()}</p>
+					<p class="comp-def">{data.meaning.bots}</p>
 					{#if comp.bots.byCategory.length > 0}
 						<ul class="comp-sub">
 							<li>{formatNumber(comp.bots.aiMediatedHits)} {m.admin_analytics_composition_ai_mediated()}</li>
@@ -276,8 +264,7 @@ const ranges = [
 
 			<p class="consent-caveat">
 				<span class="i-lucide-scale caveat-icon" aria-hidden="true"></span>
-				{m.admin_analytics_composition_unconfirmed_ratio({ share: unconfirmedShare })}
-				{m.admin_analytics_composition_vercel_note()}
+				{data.meaning.vercel}
 			</p>
 		{:catch}
 			<Alert
@@ -290,7 +277,54 @@ const ranges = [
 		{/await}
 	</Card>
 
-	{#if totalSessions > 0}
+	{#await data.measures then comparison}
+	<Card>
+		{#snippet header()}
+			<Stack gap="1">
+				<h2 class="text-fluid-lg font-semibold">{comparison.title}</h2>
+				<p class="text-muted text-fluid-xs">{comparison.description}</p>
+			</Stack>
+		{/snippet}
+
+		{#if comparison.error}
+			<Alert variant="error" title={comparison.title} description={comparison.error} />
+		{:else}
+			<Stack gap="5">
+				<p class="comp-def">{comparison.window}</p>
+				{#each comparison.groups as group (group.kind)}
+					<section class="composition">
+						<h3 class="comp-name">{group.title}</h3>
+						{#each group.rows as row (row.id)}
+							<div class="comp-row">
+								<div class="comp-head">
+									<span>{row.label}</span>
+									<span class="comp-count">
+										{row.value === null ? row.absence : formatNumber(row.value)}
+										{#if row.through}<span class="text-muted">· {row.through}</span>{/if}
+										{#if row.stale}<Tag variant="warning" label={row.stale} />{/if}
+									</span>
+								</div>
+								<p class="comp-def">{row.note}</p>
+							</div>
+						{/each}
+					</section>
+				{/each}
+				<DiagGrid>
+					{#each comparison.shares as share (share.id)}
+						<DiagRow label={share.label}>{share.share === null ? '—' : `${share.share}%`}</DiagRow>
+					{/each}
+				</DiagGrid>
+				<ul class="comp-sub">
+					{#each comparison.notes as note}
+						<li>{note}</li>
+					{/each}
+				</ul>
+			</Stack>
+		{/if}
+	</Card>
+	{/await}
+
+	{#if consentRate !== null}
 		<p class="consent-caveat">
 			<span class="i-lucide-info caveat-icon" aria-hidden="true"></span>
 			{m.admin_analytics_consent_caveat({ rate: consentRate, total: formatNumber(totalSessions) })}
@@ -798,26 +832,6 @@ const ranges = [
 		font-size: var(--text-fluid-sm);
 		font-variant-numeric: tabular-nums;
 		flex-shrink: 0;
-	}
-
-	.comp-track {
-		height: 0.375rem;
-		border-radius: var(--radius-sm);
-		background: color-mix(in srgb, var(--color-border) 50%, transparent);
-		overflow: hidden;
-	}
-
-	.comp-bar {
-		height: 100%;
-		border-radius: var(--radius-sm);
-	}
-
-	.comp-bar-confirmed {
-		background: var(--chart-1);
-	}
-
-	.comp-bar-unconfirmed {
-		background: color-mix(in srgb, var(--color-muted) 55%, transparent);
 	}
 
 	.comp-def {

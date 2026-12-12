@@ -164,3 +164,20 @@ export interface CommandUsage {
 	total: number;
 	byVia: Partial<Record<CommandVia, number>>;
 }
+
+export interface MeasureInputs {
+	from: string;
+	renderedRequests: number;
+	renderedRequestsThrough: string | null;
+	confirmedPageviews: number;
+	confirmedVisitors: number;
+	confirmedSessions: number;
+	consentedPageviews: number;
+	consentedVisitors: number;
+	consentedSessions: number;
+	consentedUnconfirmedPageviews: number;
+	operatorPageviews: number;
+	vitalSamples: number;
+	declaredBotHits: number;
+	declaredBotHitsThrough: string | null;
+}

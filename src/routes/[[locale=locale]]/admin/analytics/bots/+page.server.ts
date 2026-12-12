@@ -1,3 +1,4 @@
+import * as m from '#lib/paraglide/messages.js';
 import { parseAnalyticsRange } from '#lib/server/admin/index.ts';
 import { flushBotHits } from '#lib/server/analytics/index.ts';
 import {
@@ -31,6 +32,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		range,
 		families,
 		rangeStatus,
+		coverage: m.admin_bots_coverage(),
 		agentSurfaces: safeDeferPromise(getAgentSurfaceHits(days), []),
 		misses: safeDeferPromise(getBotMisses(days), []),
 	};
