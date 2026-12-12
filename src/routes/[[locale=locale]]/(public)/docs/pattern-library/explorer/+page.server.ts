@@ -10,12 +10,12 @@ import { requestQuery } from '#lib/server/http/request-query.ts';
  * Anatomy with the same Explorer perspective and conditions; without one, the Atlas opens with the
  * same search and filters.
  */
-export const load = async ({ url, locals }) => {
+export const load = async ({ url, request, locals }) => {
 	const admission = await admitRender(url, Boolean(locals.user));
 	if (admission === 'file') redirect(307, url.pathname);
 	if (admission === 'refuse') error(503, RENDER_REFUSED);
 
-	const params = requestQuery(url);
+	const params = requestQuery({ url, request });
 	const narrowing = {
 		q: params.get('q'),
 		kind: params.get('kind'),

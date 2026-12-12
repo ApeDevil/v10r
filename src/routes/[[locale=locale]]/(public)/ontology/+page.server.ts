@@ -12,9 +12,10 @@ export const load = async ({ url, cookies, request, locals }) => {
 	// A perspective the Atlas does not have is no address of its own: every made-up value would be
 	// one more render of the default stage. It goes to the address without it before any render
 	// is admitted.
-	const asked = requestQuery(url).get('perspective');
+	const query = requestQuery({ url, request });
+	const asked = query.get('perspective');
 	if (asked !== null && !(ATLAS_PERSPECTIVES as readonly string[]).includes(asked)) {
-		const known = new URLSearchParams(url.searchParams);
+		const known = new URLSearchParams(query);
 		known.delete('perspective');
 		redirect(308, known.size > 0 ? `${url.pathname}?${known}` : url.pathname);
 	}
@@ -27,7 +28,6 @@ export const load = async ({ url, cookies, request, locals }) => {
 	// A phone's first perspective is the Plate; the request is all the server knows of the screen.
 	const compact =
 		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
-	const query = requestQuery(url);
 	const view = atlasView(query, { remembered, compact });
 
 	// Anatomy with a record chosen is that record's own address.
@@ -52,6 +52,8 @@ export const load = async ({ url, cookies, request, locals }) => {
 	const label = view.perspectives.find((perspective) => perspective.id === view.perspective)?.label;
 	return {
 		title: view.selected ? `${view.selected.title} — Ontology Atlas` : `Ontology Atlas — ${label}`,
+		description:
+			'Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record.',
 		// The stage draws a relationship's type, ends, level and provenance; its rationale stays on the
 		// server until a record is opened, which keeps a few kilobytes of prose out of every Atlas page.
 		view: {
