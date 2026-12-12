@@ -88,7 +88,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.callerInput,
 		records: ['rate-limiting'],
 		contracts: ['createLimiter'],
-		findings: [1, 12, 13, 18, 19, 21, 22, 23, 27],
+		findings: [1, 12, 13, 18, 19, 21, 22, 23, 27, 40],
 		example: null,
 	},
 	{
@@ -113,7 +113,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.constant,
 		records: ['data-movement-efficiency', 'data-computation-efficiency', 'performance-budget-ratchet'],
 		contracts: ['ceilings'],
-		findings: [31, 32, 33, 34, 35],
+		findings: [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42],
 		example: null,
 	},
 ];

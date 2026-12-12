@@ -99,21 +99,19 @@ describe('readDataLenses', () => {
 	it('reads the two lenses, the measured page view and the shared trade-offs from the canonical page', () => {
 		const { lenses, census, tradeoffs } = readDataLenses(canonical);
 		expect(lenses.map((row) => row.aspect)).toContain('Question');
-		expect(census.find((row) => row.byteClass === 'data')).toMatchObject({
-			neededBy: 'opening the palette',
-			encodedKb: null,
-		});
+		expect(census.find((row) => row.byteClass === 'icon')).toMatchObject({ neededBy: 'view', decodedKb: 2 });
+		expect(census.some((row) => row.byteClass === 'data')).toBe(false);
 		expect(tradeoffs.map((row) => row.tradeoff)).toContain('Compression level');
 	});
 
-	it('finds in the measured view what the inventory records: the shard before use, every class under a ceiling', () => {
+	it('finds in the measured view what the inventory records: nothing before use, every class under a ceiling', () => {
 		const reading = readCensus(readDataLenses(canonical).census, boundedClasses(budgets.ceilings));
-		expect(reading.movedBeforeUse.map((row) => row.name)).toEqual(['Search shard (/api/search-index/en)']);
+		expect(reading.movedBeforeUse).toEqual([]);
 		expect(reading.unbounded).toEqual([]);
-		expect(reading.encodedComplete).toBe(false);
+		expect(reading.encodedComplete).toBe(true);
 	});
 
 	it('refuses a measured size that no longer reads', () => {
-		expect(() => readDataLenses(canonical.replace('| 622.7 |', '| about 600 |'))).toThrow(/KB/);
+		expect(() => readDataLenses(canonical.replace('| 626.1 |', '| about 600 |'))).toThrow(/KB/);
 	});
 });

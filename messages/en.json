@@ -4746,7 +4746,7 @@
 	"ced_mv_lenses": "The two lenses",
 	"ced_mv_records": "Each lens is a record of its own, narrowing Cost-Efficient Design:",
 	"ced_mv_census": "One page view of this page, by class of bytes",
-	"ced_mv_census_note": "A cold view on the built deployment, measured in a cloud container (issue #75), not in production. Encoded sizes are brotli estimates; an encoding nobody observed stays unknown.",
+	"ced_mv_census_note": "A cold view on the built deployment, measured in a cloud container (issue #121, after the fixes of #103 and #105), not in production. Encoded sizes are brotli estimates; an encoding nobody observed stays unknown.",
 	"ced_mv_transfer": "Transfer",
 	"ced_mv_class": "Class",
 	"ced_mv_needed": "Needed by",

@@ -4,7 +4,7 @@
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 2 partial · **Risk:** low — a review lens; the records it references carry the code
+**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** low — a review lens; the records it references carry the code
 
 Cost-Efficient Design read for the work done on data (in the browser, the build, a function, the database), measured per useful operation in each layer's own unit. Expensive per-row output is computed for the rows returned, a rewrite waits for the plan or profile that shows the cost it removes and an equal output, the largest measured layer is worked on first, and every delivery mode states the work left when nothing else runs. Reuse and placement are held by the records it references; judged with Data Movement Efficiency on the whole operation.
 
@@ -31,12 +31,16 @@ Cost-Efficient Design read for the work done on data (in the browser, the build,
 ## Code
 
 - `src/lib/server/blog/queries.ts` — searchPublishedRevisions: ts_headline asked for in the select list, evaluated by the planner after the limit ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.ts))
+- `src/lib/server/search/adapters/docs.ts` — The docs lane derives its lowercase match text once and scores only documents holding every query token ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/adapters/docs.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/adapters/docs.ts))
+- `src/lib/showcases/3d/static-scene/frame-loop-sleep.ts` — A frame loop that stops after still frames and wakes on input, resize or new content ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.ts))
 
 ## Evidence
 
 _What each check covers and its current result (generated ledger; proven = every declared invariant is verified by applicable, current evidence; not mathematical proof and not a claim of universal correctness)._
 
 - db-test `src/lib/server/blog/queries.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers expensive-output-after-limit (partly), plan-before-rewrite (partly) · claims: On a fixture matching more rows than the limit, the ranked search computes ts_headline above its sort, and a CTE that moves the headline after the limit returns identical rows. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/blog/queries.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/blog/queries.pglite.test.ts))
+- unit-test `src/lib/server/search/adapters/docs.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers plan-before-rewrite (partly) · claims: Scoring only the documents that contain every query token returns the same results, badges and scores as scoring the whole corpus. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/search/adapters/docs.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/search/adapters/docs.test.ts))
+- unit-test `src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts` (1 selected test group) — partially verifies (passed, current) · covers still-when-unchanged (partly) · claims: The loop stops after a run of frames that draw nothing, once the frame is over, and a wake restarts the same loop. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/3d/static-scene/frame-loop-sleep.test.ts))
 
 ## Invariants
 
@@ -44,10 +48,12 @@ _What each check covers and its current result (generated ledger; proven = every
 - `plan-before-rewrite` [partially verified] A computation is rewritten for cost only after its plan or profile shows the cost where the rewrite would remove it, and the rewritten output is shown equal; a planner, compiler or browser may already do the work.
 - `dominant-cost-first` [not verified] The whole operation is measured in each layer's unit (script, style, layout, function, statement), and the largest measured cost is worked on first; a smaller layer is not optimized because it is easier to see.
 - `floor-stated` [not verified] Every delivery mode states the computation that remains per operation when nothing else runs; a page served as a file still costs the work that records its view.
+- `still-when-unchanged` [partially verified] Work repeated per frame or tick runs only while it can change the output; a loop that draws nothing stops, and the input that can change the output wakes it.
 
 ## Emulation notes
 
-- Measure the browser in its layers, not as one number: CDP Performance.getMetrics gives script, style recalculation and layout separately. On this repository's file pages style and layout outweighed script (97 and 46 ms against 40 ms on /ced); the root stylesheet's share of that is untested.
+- Measure the browser in its layers, not as one number, and trace before you choose: on this repository's file pages style and layout outweighed script (97 and 46 ms against 40 ms on /ced), and the largest removable piece on /ontology was neither the page nor the stylesheet but a shell transition running on hydration (about 230 ms of main thread, #108). Containment and content-visibility gained nothing there.
+- A loop that renders on demand can still tick: the static scene drew nothing at rest but its frame loop ran 60 times a second (19 ms CPU per second); stopping it after still frames brought that to 0.2 ms with identical pictures (#110). Stop it after the frame callback returns, since the renderer requests the next frame afterwards.
 - Read the plan before moving work in a query: EXPLAIN (VERBOSE) shows on which node an expression is computed. PostgreSQL already evaluates expensive output above a sort under a limit; a hand-written CTE gained nothing on the measured fixture.
 - State the floor: a page served as a file here still runs one function per view, the landing ping that records it (4–15 ms CPU locally). Zero render is not zero work.
 - Assert plan shapes and bytes in tests, not timings: an in-memory database's times say nothing about a networked one, while its plan shapes carry over.
