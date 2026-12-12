@@ -178,7 +178,10 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'Agent-facing URL map built from the published docs manifest only — blocked and draft docs are unreachable because it never touches the raw glob. Same published-only resolution as the sitemap.',
 	'manifest.webmanifest/+server.ts': 'Static PWA manifest. No data access; locale read from the request cookie.',
 	'robots.txt/+server.ts': 'Static, environment-aware robots policy. No data access.',
-	'sitemap.xml/+server.ts': 'Public URL index over published content only, same resolution as the feed.',
+	'sitemap-blog.xml/+server.ts': 'Public URL index of the blog over published posts only, same resolution as the feed.',
+	'sitemap-pages.xml/+server.ts':
+		'Public URL index of the pages the build writes, from the static catalogs. No data access.',
+	'sitemap.xml/+server.ts': 'Sitemap index naming the two public sitemaps, from constants. No data access.',
 
 	// ── Consent ───────────────────────────────────────────────────────────────
 	'api/consent/+page.server.ts':
