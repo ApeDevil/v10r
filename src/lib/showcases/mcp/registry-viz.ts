@@ -48,94 +48,6 @@ export function computeStats(reg: Registry): RegistryStats {
 }
 
 /**
- * DagGraph nodes are fixed 80×28px rects with non-wrapping SVG text — registry
- * titles overflow badly, so every DEEP pattern needs a hand-picked short label.
- * registry-viz.test.ts pins this map against the live registry's deep-tier ids;
- * light index rows are not graphed (see toDagData) and need no label here.
- */
-export const DAG_SHORT_LABELS: Record<string, string> = {
-	'multi-client-core': 'Multi-Client',
-	'mcp-protocol-evolution': 'MCP Eras',
-	'agentic-architecture': 'Agentic Arch',
-	'mcp-client': 'MCP Client',
-	'mcp-app-provider': 'MCP App',
-	'portable-experience': 'Portable Exp',
-	'agent-to-agent': 'A2A',
-	'generative-ui': 'Generative UI',
-	'agent-skills': 'Agent Skills',
-	'comment-free-codebase': 'Comment-Free',
-	'product-connection-engine': 'Compose 3D',
-	'asset-production-engine': '3D engine',
-	'asset-production-pipeline': 'Produce 3D',
-	'agentic-parametric-modeling': 'MCP 3D',
-	'adaptive-spatial-rendering': 'Spatial Render',
-	'scroll-driven-spatial-transformation': 'Scroll Spatial',
-	'mcp-authorization': 'MCP authorization',
-	'docs-nav-hubs': 'Docs Hubs',
-	'pattern-index': 'Pattern Index',
-	'component-system': 'UI System',
-	'explosive-discovery': 'Discovery',
-	'latent-cards': 'Latent Cards',
-	'read-aloud': 'Read Aloud',
-	'job-scheduling': 'Jobs',
-	'ai-tool-harness': 'Tool Harness',
-	'ai-surfaces': 'AI Surfaces',
-	'deskbot-approval-gate': 'Approval Gate',
-	'layered-rag': 'Layered RAG',
-	'retrieval-endpoints': 'Retrieval',
-	'agent-experience': 'Agent AX',
-	'desk-workspace': 'Desk',
-	'optimistic-mutation': 'Optimistic',
-	'intent-preloading': 'Preload',
-	'virtualized-rendering': 'Virtual List',
-	'hierarchical-cache': 'Cache Tiers',
-	'stale-while-revalidate': 'SWR',
-	singleflight: 'Singleflight',
-	'no-waterfall-loading': 'No Waterfall',
-	'critical-path-deferred-tail': 'Deferred Tail',
-	'critical-rendering-path': 'First Paint',
-	'heavy-dependency-quarantine': 'Bundle Guard',
-	'side-effect-free-components': 'Tree-Shake',
-	'asset-delivery-pipeline': 'Assets',
-	'main-thread-budget': 'Main Thread',
-	'latency-tracing': 'Tracing',
-	'performance-budget-ratchet': 'Budgets',
-	'resilience-policy': 'Resilience',
-	'deadline-propagation': 'Deadline',
-	'query-budget': 'Queries',
-	'scenario-harness': 'Scenarios',
-	'multi-source-aggregation': 'Aggregation',
-	'name-check': 'Name Check',
-	'source-of-truth-gate': 'One Owner',
-	'evidence-status-dimensions': 'Evidence',
-	'software-assurance': 'Assurance',
-	'formal-verification': 'Formal Proof',
-	'derivation-key': 'Derive Key',
-	'reproducible-artifact-build': 'Repro Build',
-	'provenance-record': 'Provenance',
-	'durable-step-execution': 'Durable Steps',
-	'versioned-document-session': 'Doc Session',
-	'dynamic-attributes': 'Dyn. Attributes',
-	'asset-rights-manifest': 'Asset Rights',
-	'encryption-key-ring': 'Key Ring',
-	'url-search-state': 'URL State',
-	'static-delivery': 'Static',
-	'bounded-address-space': 'Address Bound',
-	'resource-consumption-contract': 'Cost Contract',
-	'bounded-work-coalescing': 'Work Join',
-	'data-movement-efficiency': 'Data Movement',
-	'data-computation-efficiency': 'Data Compute',
-	'scale-appropriate-architecture': 'Scale Fit',
-	'form-draft-recovery': 'Form Drafts',
-	'untrusted-content-boundary': 'Untrusted',
-	'agent-actions': 'Agent Actions',
-	'ai-eval-regression-suite': 'AI Evals',
-	'external-service-runtime': 'Ext Service',
-	'architecture-engineering': 'Arch Eng',
-	'pim-sheet-transform': 'PIM Recipe',
-};
-
-/**
  * Faithful projection of the DEEP-tier subgraph. The DAG is about emulation
  * order — a deep-card concept — and the ~125 edge-less light index rows would
  * drown the graph in "not drawn" nodes, so only deep records (and edges whose
@@ -144,11 +56,11 @@ export const DAG_SHORT_LABELS: Record<string, string> = {
  * don't fabricate edges). Edges are adoption relationships (builds on, composes, specializes); direction is adopted → adopter, i.e. the
  * topological build order recommend_emulation_plan uses.
  */
-export function toDagData(reg: Registry, shortLabels: Record<string, string> = DAG_SHORT_LABELS): DagData {
+export function toDagData(reg: Registry): DagData {
 	const deep = reg.patterns.filter((p) => p.tier === 'deep');
 	const deepIds = new Set(deep.map((p) => p.id));
 	return {
-		nodes: deep.map((p) => ({ id: p.id, label: shortLabels[p.id] ?? p.title, group: p.category })),
+		nodes: deep.map((p) => ({ id: p.id, label: p.short_title ?? p.title, group: p.category })),
 		edges: deep.flatMap((p) =>
 			adopted(p)
 				.filter((dep) => deepIds.has(dep))
