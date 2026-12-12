@@ -577,6 +577,15 @@ export const showcases: ShowcaseCard[] = [
 		docs: [{ href: '/docs/blueprint/name-check', label: 'Name Check' }],
 	},
 	{
+		href: '/showcases/lexicon',
+		icon: 'i-lucide-languages',
+		title: m.showcase_lexicon_title,
+		description: m.showcase_lexicon_description,
+		ariaLabel: m.showcase_lexicon_aria,
+		domain: 'data',
+		docs: [{ href: '/docs/blueprint/architecture/domain-lexicon/showcase', label: 'Domain Lexicon' }],
+	},
+	{
 		href: '/showcases/dynamic-attributes',
 		icon: 'i-lucide-list-tree',
 		title: m.showcase_dynamic_attributes_title,
