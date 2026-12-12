@@ -13,6 +13,7 @@ describe('the perspectives of /ced', () => {
 			const html =
 				data.perspectives.map((perspective) => perspective.html + (perspective.after ?? '')).join('') + data.references;
 			for (const perspective of data.perspectives) expect(perspective.html.length, perspective.id).toBeGreaterThan(400);
+			expect(html, 'a hydration marker inside {@html} fails the page on the client').not.toContain('<!--');
 			expect(html).not.toMatch(/undefined|NaN|\[object Object\]/);
 			// lab and amplification are the page's own sections around the lazy parts
 			for (const section of CED_SECTIONS.filter((s) => s.id !== 'lab' && s.id !== 'amplification'))
