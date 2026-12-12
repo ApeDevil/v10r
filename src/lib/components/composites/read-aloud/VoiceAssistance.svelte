@@ -5,14 +5,17 @@
  * and wired in the browser by `#lib/read-aloud/voice-assistance.ts`, which sets the condition on
  * the dialog (`data-voice-condition`, whose parts its stylesheet shows) and fills in the browser's
  * own facts and voices. It carries every word, so its script carries none. A native modal
- * `<dialog>`: Escape, focus containment and an inert page come with it; it looks like the shared
- * `Dialog` (an elevated surface over the scrim). Its three views and each system's steps are native
- * disclosures, one open at a time, so choosing among them needs no script.
+ * `<dialog>`: focus containment and an inert page come with it, and Escape once its script keeps
+ * the key from the site-wide shortcut; it looks like the shared `Dialog` (an elevated surface over
+ * the scrim). Its three views and each system's steps are native disclosures, one open at a time,
+ * so choosing among them needs no script.
  */
 import { Button } from '#lib/components/primitives/button/index.ts';
 import type { VoiceAssistanceLabels } from '#lib/read-aloud/labels.ts';
+import { useSurface } from '#lib/styles/elevation.ts';
 
 let { labels }: { labels: VoiceAssistanceLabels } = $props();
+const surface = useSurface();
 
 const CONDITIONS = ['unsupported', 'pending', 'empty', 'remote', 'ready'] as const;
 /** One short, fixed sentence per content language for a voice preview, whatever the page's language. */
@@ -39,7 +42,7 @@ const GUIDES = {
 	<a {href} rel="noopener noreferrer external" target="_blank">{words}</a>
 {/snippet}
 
-<dialog class="voice-assistance" data-voice-assistance data-elevation="1" aria-labelledby="voice-assistance-title">
+<dialog class="voice-assistance" data-voice-assistance {...surface.attrs} aria-labelledby="voice-assistance-title">
 	<div class="voice-head">
 		<h2 id="voice-assistance-title">{labels.title}</h2>
 		<Button variant="ghost" size="icon" type="button" data-voice-close="" aria-label={labels.close}>

@@ -51,6 +51,7 @@ async function load(lang: string): Promise<HTMLDialogElement | null> {
 	const loadedDialog = document.body.lastElementChild;
 	if (!(loadedDialog instanceof HTMLDialogElement)) return null;
 	loadedDialog.onclose = () => {
+		if (loadedDialog.open) return;
 		narration?.synth.removeEventListener('voiceschanged', refresh);
 		((opener?.isConnected ? opener : control) as HTMLElement).focus();
 	};

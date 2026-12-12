@@ -39,7 +39,9 @@ export function primaryLanguage(lang: string): string {
 	return tag(lang).split('-')[0];
 }
 
-export function listedVoices(synth: Pick<SpeechSynthesis, 'getVoices' | 'addEventListener'>): Promise<SpeechSynthesisVoice[]> {
+export function listedVoices(
+	synth: Pick<SpeechSynthesis, 'getVoices' | 'addEventListener'>,
+): Promise<SpeechSynthesisVoice[]> {
 	const now = synth.getVoices();
 	if (now.length > 0) return Promise.resolve(now);
 	return new Promise((resolve) => {

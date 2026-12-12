@@ -22,6 +22,12 @@ describe('reportVoices', () => {
 			voices: [device('en-GB'), online('de-DE'), online('ru-RU')],
 			languages: ['de', 'en', 'de-DE', 'ru-RU', 'en-US'],
 		});
-		expect(report).toEqual({ condition: 'missing', local: 1, remote: 2, languages: ['de', 'en', 'ru'], missing: ['de', 'ru'] });
+		expect(report).toEqual({
+			condition: 'missing',
+			local: 1,
+			remote: 2,
+			languages: ['de', 'en', 'ru'],
+			missing: ['de', 'ru'],
+		});
 	});
 });

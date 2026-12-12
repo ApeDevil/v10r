@@ -137,7 +137,8 @@ const recordOf = (page: Page) =>
 	page.evaluate(() => (window as unknown as { __speech: { record: SpeechRecord } }).__speech.record);
 const control = (page: Page, target: string) => page.locator(`[data-read-aloud="${target}"]`);
 const assistance = (page: Page) => page.locator('dialog[data-voice-assistance]');
-const condition = (page: Page, name: string) => assistance(page).locator(`.voice-condition [data-voice-when="${name}"]`);
+const condition = (page: Page, name: string) =>
+	assistance(page).locator(`.voice-condition [data-voice-when="${name}"]`);
 const INTRO = 'garden-intro garden-credo';
 
 async function open(page: Page, path = PAGE) {
@@ -1284,9 +1285,10 @@ test.describe('Voice Assistance', () => {
 		await expect.poll(async () => (await recordOf(page)).spoken.at(-1)?.voice).toBe('Device English Two');
 		await player(page).locator('[data-read-aloud-settings]').click();
 		await view(page, 'voices').getByRole('button', { name: 'Reset all to automatic' }).click();
-		await expect(
-			view(page, 'voices').getByRole('button', { name: /^Automatic \(Device English\)$/ }),
-		).toHaveAttribute('aria-pressed', 'true');
+		await expect(view(page, 'voices').getByRole('button', { name: /^Automatic \(Device English\)$/ })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		);
 	});
 
 	test('a stored voice that is gone, foreign or unreadable falls back to automatic', async ({ page }) => {
