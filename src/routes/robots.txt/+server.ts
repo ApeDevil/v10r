@@ -17,7 +17,10 @@ const READER_STATE_DISALLOWS = [
 	'Disallow: /*ontology?*id=',
 ];
 
-export const GET: RequestHandler = async () => {
+/** Written once by the build, for the environment the build is for: `VERCEL_ENV=production` on maki. */
+export const prerender = true;
+
+export const GET: RequestHandler = () => {
 	const vercelEnv = VERCEL_ENV ?? 'development';
 
 	let body: string;
@@ -96,12 +99,5 @@ export const GET: RequestHandler = async () => {
 		body = ['User-agent: *', 'Disallow: /', ''].join('\n');
 	}
 
-	return new Response(body, {
-		headers: {
-			'Content-Type': 'text/plain',
-			// Content is frozen per environment and this is bot-hit by definition, so the CDN
-			// answers it, as for the other agent surfaces (/llms.txt, /sitemap.xml, /docs/**.md).
-			'Cache-Control': 'public, max-age=0, s-maxage=3600',
-		},
-	});
+	return new Response(body, { headers: { 'Content-Type': 'text/plain' } });
 };

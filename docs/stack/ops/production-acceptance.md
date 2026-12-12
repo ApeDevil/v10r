@@ -58,7 +58,8 @@ load generator against production.
 | `curl -sI https://www.v10r.dev/en/ontology` | `308` to `/ontology` |
 | `curl -sI -A GPTBot 'https://www.v10r.dev/ontology?perspective=wheel&q=x'` | a redirect to `?perspective=wheel`: reader state is not a crawler's address |
 | `curl -sI 'https://www.v10r.dev/ontology?perspective=nonsense'` | `308` to `/ontology` |
-| `curl -sI https://www.v10r.dev/robots.txt`, `/llms.txt`, `/sitemap.xml` | `200`, `s-maxage` present, `HIT` on the second request |
+| `curl -sI https://www.v10r.dev/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/sitemap-pages.xml` | `200`, served as files (`HIT`/`PRERENDER`); `robots.txt` names the `Sitemap:` and is not `Disallow: /` |
+| `curl -sI https://www.v10r.dev/sitemap-blog.xml` | `200`, `s-maxage` present, `HIT` on the second request |
 | `curl -s https://www.v10r.dev/_app/version.json` | the value in maki's `.vercel/output/static/_app/version.json` from step 2: production serves that build |
 | Vercel → Settings → Cron Jobs | the two crons of `vercel.json`, once a day each |
 | Sign in once, open `/account`, sign out | works; the only check that needs the database and Better Auth |

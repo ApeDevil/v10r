@@ -59,11 +59,13 @@ const GROUPS: ProbeGroup[] = [
 			},
 			{ name: 'German page', path: '/de/ontology', headers: navigation, expect: { answeredBy: 'file', status: 200 } },
 			{ name: 'CED page', path: '/ced', headers: navigation, expect: { answeredBy: 'file', status: 200 } },
-			{ name: 'llms.txt', path: '/llms.txt', expect: { answeredBy: 'function', status: 200, cdnCached: true } },
-			{ name: 'robots.txt', path: '/robots.txt', expect: { answeredBy: 'function', status: 200, cdnCached: true } },
+			{ name: 'llms.txt', path: '/llms.txt', expect: { answeredBy: 'file', status: 200 } },
+			{ name: 'robots.txt', path: '/robots.txt', expect: { answeredBy: 'file', status: 200 } },
+			{ name: 'sitemap index', path: '/sitemap.xml', expect: { answeredBy: 'file', status: 200 } },
+			{ name: 'pages sitemap', path: '/sitemap-pages.xml', expect: { answeredBy: 'file', status: 200 } },
 			{
-				name: 'sitemap (database unset)',
-				path: '/sitemap.xml',
+				name: 'blog sitemap (database unset)',
+				path: '/sitemap-blog.xml',
 				expect: { answeredBy: 'function', status: 200, cdnCached: true },
 			},
 			{
@@ -143,8 +145,13 @@ const GROUPS: ProbeGroup[] = [
 				expect: { answeredBy: 'function', status: 308 },
 			},
 			{
-				name: 'sitemap with a query',
+				name: 'sitemap index with a query',
 				path: '/sitemap.xml?n=1',
+				expect: { answeredBy: 'file', status: 200 },
+			},
+			{
+				name: 'blog sitemap with a query',
+				path: '/sitemap-blog.xml?n=1',
 				expect: { answeredBy: 'function', status: 308, cdnCached: true },
 			},
 			{
