@@ -10,6 +10,7 @@
  */
 
 import { type BudgetKey, type BudgetVerdict, budgets, ceilings, scoreBudget } from './budgets';
+import type { ClassInventory } from './served-file-class';
 import raw from './snapshot.json';
 
 export interface SnapshotMetrics {
@@ -24,6 +25,29 @@ export interface SnapshotMetrics {
 	doc_html_kb: number;
 	largest_html_path: string | null;
 	prerendered_page_count: number;
+	doc_total_kb: number;
+	markdown_largest_kb: number;
+	largest_markdown_path: string;
+	data_total_kb: number;
+	data_largest_kb: number;
+	largest_data_path: string;
+	page_data_kb: number;
+	largest_page_data_path: string;
+	search_shard_kb: number;
+	font_total_kb: number;
+	/** The most font bytes one view can fetch, over every typography set and locale. */
+	font_view_kb: number;
+	font_view_case: string;
+	icon_total_kb: number;
+	/** The largest icon the landing document links: a view fetches one of them. */
+	icon_view_kb: number;
+	image_total_kb: number;
+	image_largest_kb: number;
+	largest_image_path: string;
+	model_total_kb: number;
+	model_largest_kb: number;
+	largest_model_path: string;
+	wasm_total_kb: number;
 }
 
 export interface LabSnapshot {
@@ -32,6 +56,7 @@ export interface LabSnapshot {
 	gitSha: string | null;
 	nodeEnv: string;
 	metrics: SnapshotMetrics;
+	transfer: ClassInventory[];
 }
 
 export const snapshot = raw as LabSnapshot;
