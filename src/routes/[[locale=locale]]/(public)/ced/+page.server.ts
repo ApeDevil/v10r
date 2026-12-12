@@ -10,7 +10,7 @@ import { formatNumber } from '#lib/i18n/formatting.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from '#lib/server/ai/config.ts';
-import { costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
+import { allocationLenses, costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
@@ -130,6 +130,7 @@ export const load = ({ locals }) => {
 		contract,
 		lenses: dataLenses(),
 		bounded: boundedClasses(budgets.ceilings),
+		allocation: allocationLenses(),
 	});
 	const href = (path: string) => localizeHref(path, { locale });
 	// Read aloud decides from the drawn text itself (`#lib/server/narration/`): a substantial section

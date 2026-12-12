@@ -86,6 +86,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Read aloud](read-aloud.md)
 - [Data Computation Efficiency](data-computation-efficiency.md)
+- [Data Meaning Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-meaning-efficiency.md)
 - [Scale-Appropriate Architecture](scale-appropriate-architecture.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
 

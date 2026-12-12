@@ -4,6 +4,7 @@
  * where → held true by); the limits this repository declares, read from the code; and what lies
  * outside the application or is only illustrated.
  */
+import Allocation from './Allocation.svelte';
 import type { CedView } from './view.ts';
 
 let { view }: { view: CedView } = $props();
@@ -74,3 +75,5 @@ const page = $derived(view.copy.page);
 		{#if view.hrefs.safety}<a href={view.hrefs.safety}>{page.safetyLink}</a>{/if}
 	</p>
 </section>
+
+<Allocation {view} />

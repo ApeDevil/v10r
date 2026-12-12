@@ -16572,6 +16572,384 @@
 			"risk": "low — a review lens; the records it references carry the code"
 		},
 		{
+			"id": "resource-entitlement",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Resource Entitlement",
+			"short_title": "Entitlement",
+			"category": "anti-abuse",
+			"summary": "Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included; only work that costs per request (a model call, a personal render, a dynamic render) is admitted per caller class, resolved from what the server validated, under bounds declared once per operation and class. Identity, entitlement, analytics consent and cost are four questions answered apart: an account is never consent and never a promise of unlimited spend.",
+			"when_to_use": "Read before adding an operation that spends paid or free-tier compute, model tokens or a shared pool per request, before putting anything behind an account, and before giving a class of caller more or less than it has.",
+			"avoid_when": [
+				"The operation is the same for every caller and can be a file: deliver it as a file and decide nothing per caller",
+				"The bound needed is per address only and no caller class differs: a rate limit alone is enough"
+			],
+			"alternatives": [
+				{
+					"approach": "A login wall over the whole site",
+					"prefer_when": "nothing public is meant to be read, which here is never the case"
+				},
+				{
+					"approach": "A rate limit per address",
+					"pattern": "rate-limiting",
+					"prefer_when": "every caller deserves the same allowance and only bursts need a bound"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"caller class from validated identity",
+				"allowance per operation and class",
+				"refusal before spend",
+				"consent kept apart"
+			],
+			"keywords": [
+				"entitlement",
+				"allowance",
+				"caller class",
+				"account",
+				"crawler",
+				"quota",
+				"admission",
+				"scarce resource",
+				"paid compute",
+				"login wall"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": {
+				"id": "cost-efficient-design",
+				"why": "The seven questions read for who spends a resource per unit: it keeps the principle's model, order and contracts and adds the allocation by caller class."
+			},
+			"references": [
+				{
+					"id": "static-delivery",
+					"why": "What stays open: a page that is the same for every caller is a file, and no entitlement decides who reads it."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "The bounds per address and per class the admission walks; a limiter that still counts when its store is gone."
+				},
+				{
+					"id": "ai-token-budget",
+					"why": "The pool an admitted model call is charged to: the account's own, or the one people without an account share."
+				},
+				{
+					"id": "data-meaning-efficiency",
+					"why": "The other half of the program: who may spend is decided apart from what is measured, and neither reads the other."
+				},
+				{
+					"id": "consent-gated-sessions",
+					"why": "Analytics consent is its own question; declining it never removes an allowance."
+				},
+				{
+					"id": "resource-consumption-contract",
+					"why": "Each bound in the table names the code that enforces it, as a contract names its gate."
+				},
+				{
+					"id": "scale-appropriate-architecture",
+					"why": "The allocation keeps the binding limits of the scale model (function runs, free-tier quotas) for the work that needs them."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/abuse/resource-entitlement.md",
+					"note": "The caller classes, the allocation table and why each row is what it is"
+				},
+				{
+					"path": "docs/foundation/cost-efficient-design.md#resource-entitlement-and-data-meaning",
+					"note": "The lens beside data meaning, the before and after of program #163 and its trade-offs"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/entitlement/resource-allowances.ts",
+					"note": "RESOURCE_ALLOWANCES: one allowance per operation and caller class, each bound naming its enforcing code"
+				},
+				{
+					"path": "src/lib/server/entitlement/caller.ts",
+					"note": "resolveCaller: the class from a validated session and a declared user agent, falling back to public"
+				},
+				{
+					"path": "src/lib/server/entitlement/admission.ts",
+					"note": "admitOperation: walks the bounds in order and stops at the first refusal"
+				}
+			],
+			"invariants": [
+				{
+					"key": "reading-stays-open",
+					"text": "Public pages, documents and Markdown for agents are delivered to every caller class, crawlers included; no entitlement, account or consent decides who may read them."
+				},
+				{
+					"key": "validated-class",
+					"text": "A caller's class comes only from what the server established for the request: a validated session for an account, a declared user agent for a crawler. Anything short of a validated session gets the public allowance, never an error and never more."
+				},
+				{
+					"key": "allowance-per-class",
+					"text": "Every operation that spends a scarce resource declares an allowance for every caller class, and every bound in it names the code that enforces it; an operation without cost evidence gets no row."
+				},
+				{
+					"key": "refused-before-spend",
+					"text": "Bounds are checked in order and the first refusal stops the walk: a refused caller spends no slot of a shared pool and no metered unit."
+				},
+				{
+					"key": "consent-apart",
+					"text": "An allowance never depends on analytics consent, and declining analytics never removes one."
+				}
+			],
+			"evidence": [
+				{
+					"id": "caller-class",
+					"kind": "unit-test",
+					"path": "src/lib/server/entitlement/caller.test.ts",
+					"tests": ["resolveCaller"],
+					"covers": [
+						{
+							"invariant": "validated-class",
+							"partial": "the resolver on synthetic locals: no session, a session naming another user, an empty user agent, a banned account; the session validation itself belongs to auth"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A validated session resolves to an account class; a user without a session, a session naming another user and an empty user agent resolve to public; a self-declared crawler without an account resolves to crawler."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "allowance-table",
+					"kind": "unit-test",
+					"path": "src/lib/server/entitlement/resource-allowances.test.ts",
+					"tests": ["RESOURCE_ALLOWANCES"],
+					"covers": [
+						{
+							"invariant": "allowance-per-class",
+							"partial": "the table decides every operation for every class and every bound outside the seam names an enforcing file that exists; that the numbers match production is not observed"
+						},
+						{
+							"invariant": "reading-stays-open",
+							"partial": "the table keeps public reading open for every class; that pages are files is held by static delivery's gate"
+						},
+						{
+							"invariant": "consent-apart",
+							"partial": "the entitlement domain's source never mentions analytics consent"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Every operation has an allowance for every caller class, public reading is open to all of them, and the entitlement domain reads nothing about analytics consent."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "admission-order",
+					"kind": "unit-test",
+					"path": "src/lib/server/entitlement/admission.test.ts",
+					"tests": ["admitOperation — model-inference-showcase", "admitOperation — other operations"],
+					"covers": [
+						{
+							"invariant": "refused-before-spend",
+							"partial": "the model-inference showcase with in-memory limiters: a crawler and an exhausted address spend no shared slot; the provider's token accounting is ai-token-budget's"
+						},
+						{
+							"invariant": "reading-stays-open",
+							"partial": "public reading is admitted for every class with no count"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A crawler is refused before any count is spent, an exhausted address is refused with a retry time without spending a shared slot, and registered callers keep running when the public class is exhausted."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Measure first: list the operations that cost an origin run and depend on who asks (a census per operation), and give a row only to those. Everything else should be the same file for everyone.",
+				"Keep one table of allowances, operation by caller class, and reuse the constants the enforcing code already reads; a test that every bound names an existing file keeps the table from describing limits nobody enforces.",
+				"Resolve the class without I/O from what the server already validated: here 0.3 µs for a browser and 0.6 µs for a crawler. A forged or expired cookie lands on the public allowance, never on an error page.",
+				"Refuse self-declared crawlers on paid compute and nothing else: they lose no content, only the live run, and the pool people without an account share is no longer theirs to spend.",
+				"Give an account its own pool, not a bigger one, and keep consent out of the domain entirely: a test that its source never mentions consent is cheaper than a review."
+			],
+			"risk": "medium — allocation decides who is refused; any refusal of a class that has access today is an owner decision, crawlers on paid compute excepted"
+		},
+		{
+			"id": "data-meaning-efficiency",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Data Meaning Efficiency",
+			"short_title": "Data Meaning",
+			"category": "analytics",
+			"summary": "Cost-Efficient Design read for what a kept datum is for. A count that serves a decision is kept as an aggregate without an identifier; a row exists only for a purpose that needs one. Every measure states its unit, population, window, coverage and freshness; measures of different populations are never added or divided; what was not collected, not imported or not yet flushed is shown as unknown, never as zero. Fewer writes and fewer identifiers, and numbers that can be read.",
+			"when_to_use": "Read before adding a metric, a counter, a log or analytics lane, or a dashboard figure, and before comparing two counts from different systems.",
+			"avoid_when": [
+				"The record is required for security, audit or a legal obligation: it keeps its own purpose and retention",
+				"A decision genuinely needs individual sequences (a consented journey): keep rows for that cohort only"
+			],
+			"alternatives": [
+				{
+					"approach": "Event rows for every request",
+					"pattern": "pageview-collector",
+					"prefer_when": "every row serves a consented, analysed session and its volume is bounded"
+				},
+				{
+					"approach": "The provider's analytics",
+					"prefer_when": "the question is the provider's cohort, compared by hand, like with like"
+				}
+			],
+			"needs": [],
+			"capabilities": ["aggregate before row", "declared measure", "like-with-like comparison", "unknown is not zero"],
+			"keywords": [
+				"analytics",
+				"metric",
+				"measure",
+				"counter",
+				"aggregate",
+				"data minimization",
+				"coverage",
+				"denominator",
+				"population",
+				"dashboard"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": {
+				"id": "cost-efficient-design",
+				"why": "The seven questions read for the data an operation keeps and shows: it keeps the principle's model, order and contracts and adds the rules of meaning."
+			},
+			"references": [
+				{
+					"id": "data-movement-efficiency",
+					"why": "Keeping less is moving less: a counter replaces a row and its round trip on the request path."
+				},
+				{
+					"id": "resource-entitlement",
+					"why": "The other half of the program: what is measured is decided apart from who may spend, and neither reads the other."
+				},
+				{
+					"id": "pageview-collector",
+					"why": "The lane whose rows became counters below consent."
+				},
+				{
+					"id": "analytics-rollups",
+					"why": "Aggregates computed once per day, read like the counters."
+				},
+				{
+					"id": "consent-gated-sessions",
+					"why": "The cohort for which rows are kept; consent coverage describes the data, it is not a target."
+				},
+				{
+					"id": "data-retention",
+					"why": "What is kept has an owner and an end; a counter row has its own retention."
+				},
+				{
+					"id": "evidence-status-dimensions",
+					"why": "Unknown, measured and estimated kept apart, as a claim keeps its evidence status."
+				},
+				{
+					"id": "software-assurance",
+					"why": "A measure that says what it cannot see is assurance about the numbers themselves."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/analytics/measure-comparison.md",
+					"note": "The rules every measure on the admin comparison obeys, and the by-hand Vercel procedure"
+				},
+				{
+					"path": "docs/foundation/cost-efficient-design.md#resource-entitlement-and-data-meaning",
+					"note": "The lens beside resource entitlement, the before and after of program #163 and its trade-offs"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/analytics/measure-comparison.ts",
+					"note": "Six kinds of measure never added across; shares only of a part over its whole; unknown and stale stated"
+				},
+				{
+					"path": "src/lib/server/analytics/page-request-buffer.ts",
+					"note": "Rendered requests below consent folded into day × route × country counters, written in batches"
+				}
+			],
+			"invariants": [
+				{
+					"key": "aggregate-first",
+					"text": "Where a decision needs a count, the count is kept as an aggregate without an identifier; a per-request row with an identifier exists only for a purpose that needs it, such as a consented session or security."
+				},
+				{
+					"key": "declared-measure",
+					"text": "Every measure shown states its unit, its population, its window, what it cannot see and how fresh it is."
+				},
+				{
+					"key": "like-with-like",
+					"text": "A share or comparison is formed only of a part over its whole in the same unit and population, never over a zero denominator; counts of different populations are shown side by side, never added or divided."
+				},
+				{
+					"key": "unknown-not-zero",
+					"text": "Data not collected, not imported or not yet flushed is shown as such, never as zero, and a total over the known parts is a lower bound."
+				}
+			],
+			"evidence": [
+				{
+					"id": "measure-model",
+					"kind": "unit-test",
+					"path": "src/lib/server/analytics/measure-comparison.test.ts",
+					"tests": ["measureWindow", "compareMeasures", "comparable denominators"],
+					"covers": [
+						{
+							"invariant": "declared-measure",
+							"partial": "the admin measure comparison's model: one UTC window, freshness and coverage states; other dashboards are not checked"
+						},
+						{
+							"invariant": "like-with-like",
+							"partial": "the comparison's six kinds and its share definitions; refuses requests over pageviews and Vercel over first-party"
+						},
+						{
+							"invariant": "unknown-not-zero",
+							"partial": "not collected, not imported and an unflushed buffered lane are reported as such in the comparison"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The comparison keeps six kinds apart in one UTC window, gives no share over a zero denominator or across populations, and reports missing or unflushed data as unknown instead of zero."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "page-request-counters",
+					"kind": "db-test",
+					"path": "src/lib/server/analytics/page-request-buffer.pglite.test.ts",
+					"tests": ["page-request lane", "bot lane counted rows"],
+					"covers": [
+						{
+							"invariant": "aggregate-first",
+							"partial": "the rendered-request lane and the bot lane on PGlite: a crawl folds into one counted entry per key and one write per interval; the consented lanes keep their rows"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Rendered requests fold into day, route and country counters with no identifier, written once per interval and summed on flush; bot readers sum hits instead of counting rows."
+						}
+					],
+					"environments": ["node", "pglite"]
+				}
+			],
+			"emulation_notes": [
+				"Ask what decision each count serves before storing it. Here an unconfirmed render below consent cost two statements and a visitor hash; as a counter it costs nothing on the request path, at least 5,700 statements a day fewer at the measured Atlas rate.",
+				"State what the counter loses, by design and by failure: unconfirmed visitors and per-request times are gone; an instance that ends loses up to 30 s of counts; a store over quota drops counts, never the page.",
+				"Give every measure its unit, population, window, coverage and freshness, and refuse a share whose parts are of different populations. 396 confirmed pageviews, about 100k unconfirmed and 213 provider pageviews were read against each other here before.",
+				"Show unknown and stale as words, not zeros. A buffered lane with nothing in the database is unknown until its first flush.",
+				"Do not collect more to explain a discrepancy; compare like with like first (cohort, dates and time zone, environment, routes, visitor identity, operator traffic, blocking)."
+			],
+			"risk": "low — a reading of what is kept; the lanes it references carry the collection code"
+		},
+		{
 			"id": "scale-appropriate-architecture",
 			"kind": "principle",
 			"tier": "deep",
@@ -23985,6 +24363,14 @@
 				{
 					"id": "data-computation-efficiency",
 					"why": "Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite."
+				},
+				{
+					"id": "resource-entitlement",
+					"why": "Allocation: who may spend a scarce resource, per caller class from validated identity, with public reading open to all."
+				},
+				{
+					"id": "data-meaning-efficiency",
+					"why": "Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero."
 				}
 			],
 			"docs": [

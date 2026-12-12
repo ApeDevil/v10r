@@ -86,6 +86,11 @@ export const SURVEY_REFS: ReadonlyArray<{ pattern: string; path: string; why: st
 		why: 'the blog reads are cited as where the principle is applied; their database belongs to the blog, a principle builds nothing',
 	},
 	{
+		pattern: 'data-meaning-efficiency',
+		path: 'src/lib/server/analytics/page-request-buffer.ts',
+		why: 'the page-request lane is cited as where the principle is applied; its buffer and table belong to the analytics lane, a principle builds nothing',
+	},
+	{
 		pattern: 'data-computation-efficiency',
 		path: 'src/lib/server/blog/queries.ts',
 		why: 'the blog search is cited as where the principle is applied; its database belongs to the blog, a principle builds nothing',

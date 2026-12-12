@@ -17,6 +17,7 @@ export type CedSectionId =
 	| 'amplification'
 	| 'limits'
 	| 'safety'
+	| 'entitlement'
 	| 'patterns'
 	| 'guidance';
 
@@ -34,6 +35,7 @@ export const CED_SECTIONS: readonly CedSection[] = [
 	{ id: 'amplification', title: m.ced_section_amplification },
 	{ id: 'limits', title: m.ced_section_limits },
 	{ id: 'safety', title: m.ced_section_safety },
+	{ id: 'entitlement', title: m.ced_section_entitlement },
 	{ id: 'patterns', title: m.ced_section_patterns },
 	{ id: 'guidance', title: m.ced_section_guidance },
 ];
@@ -82,7 +84,7 @@ export const CED_PERSPECTIVES: readonly CedPerspective[] = [
 		title: m.ced_tab_contracts,
 		question: m.ced_tab_contracts_question,
 		icon: 'i-lucide-shield-check',
-		sections: ['limits', 'safety'],
+		sections: ['limits', 'safety', 'entitlement'],
 	},
 	{
 		id: 'evidence',

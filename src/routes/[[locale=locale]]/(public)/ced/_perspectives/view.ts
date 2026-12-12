@@ -24,13 +24,20 @@ import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type {
 	AdoptionCase,
+	AllocationLenses,
+	AllocationLensRow,
+	AllocationTradeoff,
+	AllocationVerdict,
+	ChangeStatus,
 	CostContract,
 	CostDiscipline,
 	CostEvidence,
 	DataLenses,
 	DataLensRow,
 	DataTradeoff,
+	FigureKind,
 	FindingState,
+	SeparateQuestion,
 } from '#lib/server/docs/cost-discipline.ts';
 import { CRAWLABLE_QUERY } from '#lib/server/http/crawlable-address.ts';
 import { RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
@@ -70,6 +77,8 @@ export interface CedView {
 		adoption: string | null;
 		/** The canonical section the two data lenses share. */
 		lenses: string | null;
+		/** The canonical section on resource entitlement and data meaning. */
+		allocation: string | null;
 	};
 	flow: { dynamic: string; state: string; crawlable: string; budget: string };
 	exposure: {
@@ -100,7 +109,7 @@ export interface CedView {
 	/** Data movement and data computation: the two lenses, one measured page view, the shared trade-offs. */
 	movement: {
 		lenses: DataLensRow[];
-		records: { id: string; title: string; kind: string; maturity: string; why: string; href: string }[];
+		records: LensRecord[];
 		census: {
 			name: string;
 			byteClass: ByteClass;
@@ -113,6 +122,36 @@ export interface CedView {
 		totals: string;
 		tradeoffs: DataTradeoff[];
 	};
+	/** Resource entitlement and data meaning: the two records, who may spend what, the four questions, the program's evidence. */
+	allocation: {
+		records: LensRecord[];
+		classes: string[];
+		rows: {
+			operation: string;
+			describe: string;
+			cells: { verdict: AllocationVerdict; name: string; bound: string }[];
+		}[];
+		questions: SeparateQuestion[];
+		lenses: AllocationLensRow[];
+		changes: {
+			change: string;
+			before: string;
+			after: string;
+			figure: { kind: FigureKind; name: string };
+			status: { kind: ChangeStatus; name: string } | null;
+		}[];
+		deployed: boolean;
+		tradeoffs: AllocationTradeoff[];
+	};
+}
+
+interface LensRecord {
+	id: string;
+	title: string;
+	kind: string;
+	maturity: string;
+	why: string;
+	href: string;
 }
 
 /** Each value as text, with its share of the column's largest. */
@@ -148,10 +187,15 @@ export interface CedViewSources {
 	lenses: DataLenses;
 	/** The classes of bytes the ratchets of `budgets.json` hold. */
 	bounded: ReadonlySet<ByteClass>;
+	/** Resource entitlement and data meaning as the canonical page and the allocation document state them. */
+	allocation: AllocationLenses;
 }
 
 /** The two lens records, each a reference of the principle and a specialization of it. */
 export const DATA_LENS_IDS = ['data-movement-efficiency', 'data-computation-efficiency'] as const;
+
+/** The two allocation records, each a reference of the principle and a specialization of it. */
+export const ALLOCATION_LENS_IDS = ['resource-entitlement', 'data-meaning-efficiency'] as const;
 
 export function cedView(sources: CedViewSources): CedView {
 	const { locale, copy, discipline, evidence, principle } = sources;
@@ -261,14 +305,15 @@ export function cedView(sources: CedViewSources): CedView {
 		kb,
 	);
 	const sum = (rows: readonly { decodedKb: number }[]) => rows.reduce((total, row) => total + row.decodedKb, 0);
+	const lensRecord = (id: string): LensRecord => {
+		const record = principle.references.find((reference) => reference.id === id);
+		if (!record) throw new Error(`${principle.id} no longer references ${id}`);
+		const { title, kind, maturity, why } = record;
+		return { id, title, kind, maturity: String(maturity), why, href: href(anatomyHref(id)) };
+	};
 	const movement = {
 		lenses: sources.lenses.lenses,
-		records: DATA_LENS_IDS.map((id) => {
-			const record = principle.references.find((reference) => reference.id === id);
-			if (!record) throw new Error(`${principle.id} no longer references ${id}`);
-			const { title, kind, maturity, why } = record;
-			return { id, title, kind, maturity: String(maturity), why, href: href(anatomyHref(id)) };
-		}),
+		records: DATA_LENS_IDS.map(lensRecord),
 		census: census.map((row, index) => ({
 			name: row.name,
 			byteClass: row.byteClass,
@@ -290,6 +335,28 @@ export function cedView(sources: CedViewSources): CedView {
 		tradeoffs: sources.lenses.tradeoffs,
 	};
 
+	const said = copy.allocation;
+	const allocation = {
+		records: ALLOCATION_LENS_IDS.map(lensRecord),
+		classes: sources.allocation.classes,
+		rows: sources.allocation.allocation.map((row) => ({
+			operation: row.operation,
+			describe: row.describe,
+			cells: row.cells.map((cell) => ({ verdict: cell.verdict, name: said[cell.verdict], bound: cell.bound })),
+		})),
+		questions: sources.allocation.questions,
+		lenses: sources.allocation.lenses,
+		changes: sources.allocation.changes.map((row) => ({
+			change: row.change,
+			before: row.before,
+			after: row.after,
+			figure: { kind: row.figure, name: said[row.figure] },
+			status: row.status && { kind: row.status, name: said[row.status] },
+		})),
+		deployed: sources.allocation.changes.some((row) => row.status === 'deployed'),
+		tradeoffs: sources.allocation.tradeoffs,
+	};
+
 	return {
 		copy,
 		discipline,
@@ -302,6 +369,7 @@ export function cedView(sources: CedViewSources): CedView {
 			inventory: doc('cost-exposure-inventory.md'),
 			adoption: doc('cost-efficient-design-adoption.md'),
 			lenses: disciplineHref && `${disciplineHref}#data-movement-and-data-computation`,
+			allocation: disciplineHref && `${disciplineHref}#resource-entitlement-and-data-meaning`,
 		},
 		flow: {
 			dynamic: m.ced_flow_count_dynamic({ count: Object.keys(DYNAMIC_PUBLIC_ROUTES).length }, { locale }),
@@ -342,5 +410,6 @@ export function cedView(sources: CedViewSources): CedView {
 			{ path: 'scripts/cost/workload-cost.ts', describe: copy.page.toolWorkload },
 		],
 		movement,
+		allocation,
 	};
 }

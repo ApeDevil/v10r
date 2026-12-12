@@ -95,6 +95,10 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Bounded work coalescing](/docs/pattern-library/bounded-work-coalescing) — Expensive equal work joined and distinct work admitted within a budget, so a peak is refused instead of queued without bound.
 - [Pattern MCP](/docs/pattern-library/pattern-mcp) — Agents read the same architecture fit through explore_architecture with demand, from the same model as the Studio and /scalability.
 
+**Referenced by**
+
+- [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+
 
 ---
 

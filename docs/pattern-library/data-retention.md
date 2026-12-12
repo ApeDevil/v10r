@@ -49,6 +49,7 @@ Scheduled jobs that enforce data-retention policy by purging stale records on a 
 **Referenced by**
 
 - [Rollup & cleanup jobs](/docs/pattern-library/analytics-rollups)
+- [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)
 

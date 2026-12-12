@@ -49,6 +49,11 @@ Session identification switches between a cookie-based id under the analytics co
 
 - [Pageview collector hook](/docs/pattern-library/pageview-collector)
 
+**Referenced by**
+
+- [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+- [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
+
 
 ---
 

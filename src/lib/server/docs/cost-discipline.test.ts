@@ -7,7 +7,9 @@ import {
 	COST_DISCIPLINE_SOURCE,
 	COST_INVENTORY_SOURCE,
 	COST_SAFETY_SOURCE,
+	ENTITLEMENT_SOURCE,
 	readAdoptionCases,
+	readAllocationLenses,
 	readCostDiscipline,
 	readDataLenses,
 	readFindings,
@@ -113,5 +115,37 @@ describe('readDataLenses', () => {
 
 	it('refuses a measured size that no longer reads', () => {
 		expect(() => readDataLenses(canonical.replace('| 626.1 |', '| about 600 |'))).toThrow(/KB/);
+	});
+});
+
+describe('readAllocationLenses', () => {
+	const entitlement = readFileSync(ENTITLEMENT_SOURCE, 'utf8');
+
+	it('reads the lens, the four questions, the allocation by caller class and the program evidence', () => {
+		const read = readAllocationLenses(canonical, entitlement);
+		expect(read.lenses.map((row) => row.aspect)).toContain('Question');
+		expect(read.questions.map((row) => row.question.split(':')[0])).toEqual([
+			'Identity',
+			'Entitlement',
+			'Consent',
+			'Cost',
+		]);
+		expect(read.classes).toEqual(['crawler', 'public', 'registered = entitled', 'suspended']);
+		const reading = read.allocation.find((row) => row.operation === 'public-reading');
+		expect(reading?.cells.map((cell) => cell.verdict)).toEqual(['open', 'open', 'open', 'open']);
+		const inference = read.allocation.find((row) => row.operation === 'model-inference-showcase');
+		expect(inference?.cells.map((cell) => cell.verdict)).toEqual(['refused', 'bounded', 'bounded', 'refused']);
+		expect(read.changes.some((row) => row.figure === 'unknown')).toBe(true);
+		expect(read.changes.filter((row) => row.status === 'deployed')).toEqual([]);
+		expect(read.tradeoffs.length).toBeGreaterThan(3);
+	});
+
+	it('refuses an evidence kind or a status it does not know', () => {
+		expect(() =>
+			readAllocationLenses(canonical.replace('| measured | tested |', '| observed | tested |'), entitlement),
+		).toThrow(/observed/);
+		expect(() =>
+			readAllocationLenses(canonical.replace('| measured | tested |', '| measured | shipped |'), entitlement),
+		).toThrow(/shipped/);
 	});
 });
