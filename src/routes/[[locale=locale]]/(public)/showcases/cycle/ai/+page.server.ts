@@ -23,9 +23,10 @@ export const actions: Actions = {
 		if (query.length > MAX_QUERY_LENGTH)
 			return fail(400, { error: `Keep the query under ${MAX_QUERY_LENGTH} characters` });
 
+		const { user, session } = locals;
 		const caller = resolveCaller({
-			user: locals.user,
-			session: locals.session,
+			user,
+			session,
 			userAgent: request.headers.get('user-agent') ?? '',
 			addressKey: ipLimitKey(getClientIp(event)),
 		});

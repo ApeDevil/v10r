@@ -26,7 +26,7 @@ export const RESOURCE_OPERATIONS: readonly ResourceOperation[] = [
 	'personal-render',
 ];
 
-export type RefusalReason = 'crawler' | 'account_required' | 'suspended' | 'exhausted';
+export type AdmissionRefusal = 'crawler' | 'account_required' | 'suspended' | 'exhausted';
 
 /** Whose count a bound keeps: one address, one account, the whole class, one instance, or the site. */
 export type BoundScope = 'address' | 'account' | 'class' | 'instance' | 'site';
@@ -58,7 +58,7 @@ export function isSeamBound(bound: AllowanceBound): bound is RequestBound {
 export type Allowance =
 	| { verdict: 'open' }
 	| { verdict: 'bounded'; bounds: readonly AllowanceBound[] }
-	| { verdict: 'refused'; reason: Exclude<RefusalReason, 'exhausted'> };
+	| { verdict: 'refused'; reason: Exclude<AdmissionRefusal, 'exhausted'> };
 
 const OPEN: Allowance = { verdict: 'open' };
 const NO_CRAWLER: Allowance = { verdict: 'refused', reason: 'crawler' };

@@ -2,16 +2,16 @@ import { ANONYMOUS_BUDGET_ID } from '#lib/server/ai/config.ts';
 import { createLimiter, type Limiter } from '#lib/server/http/rate-limit.ts';
 import type { Caller } from './caller';
 import {
+	type AdmissionRefusal,
 	allowanceFor,
 	isSeamBound,
-	type RefusalReason,
 	type RequestBound,
 	type ResourceOperation,
 } from './resource-allowances';
 
 export type Admission =
 	| { admitted: true; budgetId: string }
-	| { admitted: false; reason: RefusalReason; retryAfterMs?: number };
+	| { admitted: false; reason: AdmissionRefusal; retryAfterMs?: number };
 
 export type LimiterSource = (bound: RequestBound) => Limiter;
 

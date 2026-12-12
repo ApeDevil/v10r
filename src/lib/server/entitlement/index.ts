@@ -1,6 +1,7 @@
 export { type Admission, admitOperation, budgetIdFor, type LimiterSource } from './admission';
 export { type Caller, type CallerEvidence, resolveCaller } from './caller';
 export {
+	type AdmissionRefusal,
 	type Allowance,
 	type AllowanceBound,
 	allowanceFor,
@@ -8,6 +9,5 @@ export {
 	type CallerClass,
 	RESOURCE_ALLOWANCES,
 	RESOURCE_OPERATIONS,
-	type RefusalReason,
 	type ResourceOperation,
 } from './resource-allowances';
