@@ -72,6 +72,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Comment-Free Codebase](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/comment-free-codebase.md)
+- [Self-Expressive Refactoring](self-expressive-refactoring.md)
 - [Data Meaning Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-meaning-efficiency.md)
 - [Formal verification](formal-verification.md)
 

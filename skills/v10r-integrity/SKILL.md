@@ -1,10 +1,10 @@
 ---
 name: v10r-integrity
-description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, single source of truth, coverage reporting, verification and validation apart, risk reading by seven factors, machine-checked proof, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 12 patterns, 10 with full emulation cards."
+description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, incremental legacy transformation, single source of truth, coverage reporting, verification and validation apart, risk reading by seven factors, machine-checked proof, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 13 patterns, 11 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "1edecc3d457af52b"
+  registry-digest: "372606fc9603d141"
   generated: "true"
 ---
 
@@ -34,6 +34,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 ### Truth & Evidence
 
 - Resource anchor integrity (`resource-anchor-integrity`, **demonstrated**) — Every #fragment a registry doc ref names must be a heading the page renders, checked through the…
+- **[Self-Expressive Refactoring](references/self-expressive-refactoring.md)** (workflow, **implemented**) — Transform an existing codebase into a self-expressive one in bounded, behaviour-preserving increments: discover the architecture and…
+  - Perform on a legacy or grown codebase that will keep being read and changed, where meaning lives in narration, convention or memory rather…
+  - Avoid when: The code is about to be retired or replaced
 - **[Source-of-truth gate](references/source-of-truth-gate.md)** (**demonstrated** · needs v10r's implementation uses relational-db, llm-provider) — Every fact has exactly one owner; every other copy is typed, imported, generated with a --check, or bound by a drift test with a non-empty…
   - Use whenever a fact must exist in more than one place — a client mirror of a server enum, a public page that states what a job enforces, a…
   - Avoid when: The value is read in exactly one place — the owner and the reader are the same line, and a gate around it is ceremony

@@ -71,6 +71,10 @@ Source code carries no comments by default: names, structure, types, schemas, co
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Self-Expressive Refactoring](/docs/pattern-library/self-expressive-refactoring)
+
 
 ---
 
