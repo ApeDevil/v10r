@@ -181,9 +181,14 @@ describe('staticDeliveryRoutes', () => {
 		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('function');
 		expect(request('/ontology?perspective=wheel').answeredBy).toBe('function');
 		expect(request('/ontology', { cookie: 'atlas-perspective=wheel' }).answeredBy).toBe('function');
-		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('function');
-		expect(request('/ontology', { 'user-agent': 'Mozilla/5.0 (iPhone) Mobile Safari' }).answeredBy).toBe('function');
-		expect(request('/ontology', { 'sec-ch-ua-mobile': '?0' }).answeredBy).toBe('file');
+		// The Atlas reads a phone's screen in the browser (#166).
+		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
+		expect(
+			request('/ontology', {
+				'user-agent':
+					'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+			}).answeredBy,
+		).toBe('file');
 		// A parameter no load reads does not buy a render.
 		expect(request('/ontology/toasts?utm_source=x').answeredBy).toBe('file');
 		expect(request('/docs/stack/redis?cond=a.b').answeredBy).toBe('file');

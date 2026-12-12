@@ -124,12 +124,6 @@ function requestStateRoutes(src: string, state: RequestState, dest: string): Rou
 	const has: NonNullable<Route['has']>[number][] = [
 		...state.query.map((key) => ({ type: 'query' as const, key })),
 		...(state.cookies ?? []).map((key) => ({ type: 'cookie' as const, key })),
-		...(state.compactScreen
-			? [
-					{ type: 'header' as const, key: 'sec-ch-ua-mobile', value: '\\?1' },
-					{ type: 'header' as const, key: 'user-agent', value: '.*(?:Mobi|Android).*' },
-				]
-			: []),
 	];
 	// Conditions in one route must all hold, so each gets a route of its own.
 	return has.map((condition) => ({ src: pageAddressesOf(src), has: [condition], dest }));
