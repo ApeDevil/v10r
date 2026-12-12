@@ -228,7 +228,6 @@ export async function reseedAnalytics(database: Database) {
 		}
 	}
 
-	// Generate custom action events (~200)
 	for (let i = 0; i < 200; i++) {
 		const action = weightedPick(ACTION_EVENTS);
 		const consent = weightedPick(CONSENT_TIERS);
@@ -247,7 +246,6 @@ export async function reseedAnalytics(database: Database) {
 		);
 	}
 
-	// Batch insert sessions
 	const SESSION_BATCH = 100;
 	for (let i = 0; i < sessionRows.length; i += SESSION_BATCH) {
 		const batch = sessionRows.slice(i, i + SESSION_BATCH);
@@ -261,7 +259,6 @@ export async function reseedAnalytics(database: Database) {
 		);
 	}
 
-	// Batch insert events
 	const EVENT_BATCH = 200;
 	for (let i = 0; i < eventRows.length; i += EVENT_BATCH) {
 		const batch = eventRows.slice(i, i + EVENT_BATCH);

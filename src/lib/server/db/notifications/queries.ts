@@ -14,7 +14,6 @@ export async function getNotifications(userId: string, limit: number, offset: nu
 		.offset(offset);
 }
 
-/** Count unread notifications for a user */
 export async function getUnreadCount(userId: string): Promise<number> {
 	const [result] = await db
 		.select({ count: count() })
@@ -54,7 +53,6 @@ export async function getNotificationsSince(userId: string, since: Date, limit: 
 		.limit(limit);
 }
 
-/** All push subscriptions (devices) for a user. */
 export async function getPushSubscriptions(userId: string) {
 	return db.select().from(pushSubscriptions).where(eq(pushSubscriptions.userId, userId));
 }

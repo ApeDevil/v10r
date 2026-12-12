@@ -22,7 +22,6 @@ export const deskRecord = deskSchema.table(
 	{
 		/** Prefixed `rcd_`. */
 		id: text('id').primaryKey(),
-		/** FK to desk.file — links to the unified file registry. */
 		fileId: text('file_id')
 			.notNull()
 			.references(() => file.id, { onDelete: 'cascade' }),

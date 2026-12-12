@@ -28,15 +28,14 @@ import type { ExternalOperationInsert } from './external-operations';
  * Deliberately `now()` — Postgres's clock — and not a JS `new Date()` bound
  * param. `status` is evaluated by the database, so the expiry that grants or
  * denies authority alongside it must be read from the same clock; a serverless
- * function's `Date.now()` is a second, skewable opinion. (`createdAt` /
- * `updatedAt` on this table are already `.defaultNow()`, so `expiresAt` was the
- * odd column out.) Note this is an architectural argument, not a tested one:
- * the PGlite test DB runs in-process and shares the host clock, so no test here
- * can tell the two apart. The shape test in `proposals.pglite.test.ts` pins the intent.
+ * function's `Date.now()` is a second, skewable opinion. Note this is an
+ * architectural argument, not a tested one: the PGlite test DB runs in-process
+ * and shares the host clock, so no test here can tell the two apart. The shape
+ * test in `proposals.pglite.test.ts` pins the intent.
  */
 const notExpired = () => gt(agentProposal.expiresAt, sql`now()`);
 
-const DEFAULT_EXPIRY_MS = 15 * 60 * 1000; // 15 minutes — stale proposals auto-expire
+const DEFAULT_EXPIRY_MS = 15 * 60 * 1000;
 
 /**
  * How long an `executing` row may go without a heartbeat before it is presumed dead.
@@ -70,7 +69,7 @@ export interface CreateProposalInput {
 
 /** Create a new `pending` proposal (and its external operation, when it carries one). */
 export async function createProposal(input: CreateProposalInput) {
-	// The consent window opens and closes on the database clock (A-7): the same clock every
+	// The consent window opens and closes on the database clock: the same clock every
 	// predicate that reads it uses. No app clock mints it.
 	const expiresAt = sql<Date>`now() + make_interval(secs => ${(input.expiresInMs ?? DEFAULT_EXPIRY_MS) / 1000})`;
 	return db.transaction(async (tx) => {
@@ -79,7 +78,7 @@ export async function createProposal(input: CreateProposalInput) {
 			.values({
 				id: createId.agentProposal(),
 				conversationId: input.conversationId,
-				// The owner is the conversation's user (P-7). Read in the insert itself; the composite
+				// The owner is the conversation's user. Read in the insert itself; the composite
 				// FK (conversation_id, user_id) holds it equal, so no caller can name another owner.
 				userId: sql`(SELECT ${conversation.userId} FROM ${conversation} WHERE ${conversation.id} = ${input.conversationId})`,
 				messageId: input.messageId,
@@ -101,7 +100,6 @@ export async function createProposal(input: CreateProposalInput) {
 	});
 }
 
-/** Fetch a proposal by id. Returns `null` if not found. */
 export async function getProposal(id: string) {
 	const [row] = await db.select().from(agentProposal).where(eq(agentProposal.id, id)).limit(1);
 	return row ?? null;
@@ -191,8 +189,7 @@ export async function rejectProposal(id: string, reason?: string) {
  *
  * Exactly-once comes from this conditional UPDATE (`status = 'approved'`): a
  * concurrent call finds the row already `executing` / `executed` and
- * matches zero rows. (No index is involved: the partial unique index once
- * cited here was redundant with the primary key and is dropped, P-8.) Callers detect the zero-row result,
+ * matches zero rows. Callers detect the zero-row result,
  * read the existing row, and return its cached state.
  *
  * Returns the updated row on success, or `null` if the transition was
@@ -326,10 +323,10 @@ export async function listProposalSteps(proposalId: string) {
 		.orderBy(asc(agentProposalStep.stepIndex));
 }
 
-// ── Revert: the compensating run of an executed plan ────────────────────────────────
-// Same contract as the forward run (durable-step-execution): a conditional claim, a
-// database-clock heartbeat, a fence in every step's transaction, receipts written with
-// their effect. One revert per proposal — `revert_status` is claimed from null.
+// The revert, the compensating run of an executed plan, keeps the forward run's contract
+// (durable-step-execution): a conditional claim, a database-clock heartbeat, a fence in
+// every step's transaction, receipts written with their effect. One revert per proposal —
+// `revert_status` is claimed from null.
 
 /**
  * Claim the undo of a plan that ran (`executed`, or `failed` with some steps done). The

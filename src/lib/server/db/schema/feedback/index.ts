@@ -30,8 +30,8 @@ export const feedbackSchema = pgSchema('feedback');
 export const feedbackCategoryEnum = feedbackSchema.enum('feedback_category', FEEDBACK_CATEGORIES);
 
 /**
- * The lifecycle. Triage states first, then the development states Slice 2 drives, then the
- * one terminal state that carries its reason in `close_reason`.
+ * The lifecycle. Triage states first, then the development states, then the one terminal
+ * state that carries its reason in `close_reason`.
  */
 export const feedbackStatusEnum = feedbackSchema.enum('feedback_status', FEEDBACK_STATUSES);
 

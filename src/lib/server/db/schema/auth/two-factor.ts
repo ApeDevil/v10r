@@ -7,8 +7,8 @@
  * BETTER_AUTH_SECRET before reaching this table — never plaintext.
  * `backupCodes` is a single encrypted comma-joined string, not an array.
  *
- * `failedVerificationCount` / `lockedUntil` arrived with Better Auth 1.7: the plugin's own
- * brute-force lockout for TOTP and backup-code verification.
+ * `failedVerificationCount` / `lockedUntil` are the plugin's own brute-force lockout
+ * for TOTP and backup-code verification.
  */
 import { boolean, index, integer, text, timestamp } from 'drizzle-orm/pg-core';
 import { authSchema, user } from './_better-auth';

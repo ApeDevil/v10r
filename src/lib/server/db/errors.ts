@@ -50,12 +50,10 @@ const SAFE_DB_MESSAGES: Record<DbErrorKind, string> = {
 	unknown: 'An unexpected database error occurred.',
 };
 
-/** Get a user-safe error message that won't leak schema details. */
 export function safeDbMessage(kind: DbErrorKind): string {
 	return SAFE_DB_MESSAGES[kind];
 }
 
-/** Classify a PG error code into a kind. */
 function classifyCode(code: string): DbErrorKind {
 	if (code.startsWith('23')) return 'constraint';
 	if (code.startsWith('08')) return 'connection';

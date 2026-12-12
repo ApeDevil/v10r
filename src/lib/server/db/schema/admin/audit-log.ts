@@ -24,13 +24,11 @@ export const adminAuditLog = adminSchema.table(
 		/** Entity type acted upon, e.g. 'user', 'feature_flag', 'job' */
 		targetType: text('target_type'),
 
-		/** ID of the affected entity */
 		targetId: text('target_id'),
 
 		/** Action-specific payload: { before, after, meta } */
 		detail: jsonb('detail'),
 
-		/** Client IP address */
 		ipAddress: text('ip_address'),
 
 		occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),

@@ -49,14 +49,14 @@ function dateRange(days: number) {
  * unconfirmed remainder carried alongside.
  *
  * Volume is counted from RAW events, not from the rollup: reading pageviews out
- * of `daily_page_stats` once made the headline a function of when the rollup
- * last ran (it froze for four days in 2026-07/08). The join to `sessions` is
- * INNER on purpose, matching the live feed and the rollup — an orphan event
- * (no session row) is invisible everywhere, consistently.
+ * of `daily_page_stats` would make the headline a function of when the rollup
+ * last ran. The join to `sessions` is INNER on purpose, matching the live feed
+ * and the rollup — an orphan event (no session row) is invisible everywhere,
+ * consistently.
  *
  * `uniqueVisitors` is a distinct count over the whole window, never a sum of
  * per-day counts (summing multiplies returning visitors), and it has to agree
- * with `getAudienceBreakdown`, which now filters to confirmed the same way.
+ * with `getAudienceBreakdown`, which filters to confirmed the same way.
  */
 export async function getOverviewMetrics(days: number): Promise<OverviewMetrics> {
 	const { from, to } = dateRange(days);
@@ -65,8 +65,8 @@ export async function getOverviewMetrics(days: number): Promise<OverviewMetrics>
 		// Engagement-derived metrics ONLY. Both need the client's visibility-aware
 		// clock joined per (session, path), which is exactly the work the rollup
 		// exists to precompute — so these two, and only these two, are allowed to be
-		// as stale as the last rollup run. Confirmed-only by construction now that
-		// the rollup's engagement columns are computed over confirmed sessions.
+		// as stale as the last rollup run. Confirmed-only by construction: the
+		// rollup's engagement columns are computed over confirmed sessions.
 		db
 			.select({
 				avgDuration: sql<number>`coalesce(avg(${dailyPageStats.avgDurationMs}), 0)`,
@@ -110,10 +110,9 @@ export async function getOverviewMetrics(days: number): Promise<OverviewMetrics>
 /**
  * How current the rollup is — `max(date)` in `daily_page_stats`, or null if empty.
  *
- * Exists because the failure that motivated it was SILENT: the rollup job stopped
- * running on 2026-07-31 and every panel fed by it kept rendering its last value
- * with no indication the data had stopped moving. A dashboard that cannot say how
- * old it is will present stale numbers as current indefinitely.
+ * A rollup that stops running fails SILENTLY: every panel fed by it keeps rendering
+ * its last value with no indication the data has stopped moving. A dashboard that
+ * cannot say how old it is will present stale numbers as current indefinitely.
  */
 export async function getRollupFreshness(): Promise<string | null> {
 	const rows = await db.select({ latest: sql<string | null>`max(${dailyPageStats.date})::text` }).from(dailyPageStats);
@@ -169,7 +168,7 @@ export async function getTrafficTrend(days: number): Promise<TrafficTrendPoint[]
  * Confirmed pageviews per path (the rollup's headline columns are confirmed-
  * only). Deliberately NO unique-visitors column: summing the rollup's per-day
  * distinct counts across a range re-counts every returning visitor — the
- * documented error the KPI and trend chart were already cured of.
+ * error `getOverviewMetrics` and `getTrafficTrend` document.
  */
 export async function getTopPages(days: number, limit = 10): Promise<TopPage[]> {
 	const { from, to } = dateRange(days);
@@ -187,8 +186,6 @@ export async function getTopPages(days: number, limit = 10): Promise<TopPage[]> 
 		.orderBy(desc(sql`sum(${dailyPageStats.pageviews})`))
 		.limit(limit);
 }
-
-// Audience breakdown: who the visitors are
 
 /**
  * Distinct visitors broken down by country, device class, and browser family.
@@ -300,8 +297,6 @@ export async function getConsentSplit(days: number): Promise<ConsentSplit[]> {
 	);
 }
 
-// Traffic composition: the three honestly-labelled buckets
-
 /**
  * Confirmed / unconfirmed / bots, for the composition panel.
  *
@@ -411,7 +406,6 @@ export async function getFunnelSteps(days: number, steps: { label: string; path:
 		)
 		.groupBy(events.path);
 
-	// Map results back to ordered steps
 	const countByPath = new Map(rows.map((r) => [r.path, Number(r.count)]));
 	const results: FunnelStep[] = steps.map((step) => ({
 		label: step.label,
@@ -420,7 +414,6 @@ export async function getFunnelSteps(days: number, steps: { label: string; path:
 		rate: 0,
 	}));
 
-	// Calculate conversion rates relative to first step
 	const topOfFunnel = results[0]?.count ?? 1;
 	for (const step of results) {
 		step.rate = topOfFunnel > 0 ? Math.round((step.count / topOfFunnel) * 100) : 0;
@@ -483,7 +476,7 @@ export async function getEntryPages(days: number, limit = 10): Promise<PageCount
 		.limit(limit);
 }
 
-/** Where sessions ended. Only meaningful now that the SPA beacon advances `exit_path`. */
+/** Where sessions ended. Meaningful because the SPA beacon advances `exit_path`. */
 export async function getExitPages(days: number, limit = 10): Promise<PageCount[]> {
 	const cutoff = new Date(Date.now() - days * 86400000);
 
@@ -598,8 +591,6 @@ export async function getCommandUsage(days: number, limit = 30): Promise<Command
 	}
 	return [...byCommand.values()].sort((a, b) => b.total - a.total).slice(0, limit);
 }
-
-// Data age stats (for privacy page)
 
 export async function getDataAgeStats() {
 	const result = await db

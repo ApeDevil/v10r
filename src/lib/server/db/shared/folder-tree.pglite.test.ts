@@ -1,10 +1,9 @@
 /**
  * FOLDER-TREE PRIMITIVES — cycle, subtree, and cross-tenant guards on real PGlite.
  *
- * These helpers are security guards (their docblocks record real prior cross-tenant
- * bugs), and they were untestable until they read driver results through `rowsOf()`:
+ * These helpers are security guards, and they read driver results through `rowsOf()`:
  * raw `.rows` access is prod-correct on neon-serverless but undefined on pglite, which
- * silently turned cycle detection OFF under test. This suite pins the rowsOf routing as
+ * would silently turn cycle detection OFF under test. This suite pins the rowsOf routing as
  * much as the guard semantics.
  *
  * WHAT THIS LANE CANNOT PROVE. `lockFolderTree` exists to make two *concurrent*
@@ -61,8 +60,8 @@ beforeEach(async () => {
 		{ id: 'f_grand', userId: USER_A, parentId: 'f_child', name: 'grand' },
 		{ id: 'f_sibling', userId: USER_A, parentId: null, name: 'sibling' },
 	]);
-	// B's own folder. Parenting it under A's chain was once representable (the guards contained
-	// it); the composite FK (parent_id, user_id) now refuses it at the database.
+	// B's own folder. The composite FK (parent_id, user_id) refuses parenting it under
+	// A's chain at the database.
 	await db.insert(postFolder).values([{ id: 'f_foreign', userId: USER_B, parentId: null, name: 'foreign' }]);
 });
 

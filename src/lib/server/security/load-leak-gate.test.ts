@@ -14,12 +14,10 @@ import { describe, expect, it } from 'vitest';
 const ROUTES_DIR = join(process.cwd(), 'src', 'routes');
 
 /**
- * Every file whose return value crosses to the client.
- *
- * Originally only `+page.server.ts` / `+layout.server.ts`. Widened because the
- * other two are just as exposed: `+server.ts` serialises whatever it puts in
- * `json()`, and a universal `+page.ts` / `+layout.ts` load runs in the browser
- * as well, so anything it returns is client-visible by definition.
+ * Every file whose return value crosses to the client: `+page.server.ts` /
+ * `+layout.server.ts`, `+server.ts` (it serialises whatever it puts in
+ * `json()`), and a universal `+page.ts` / `+layout.ts` (its load runs in the
+ * browser as well, so anything it returns is client-visible by definition).
  */
 function clientFacingFiles(): string[] {
 	const entries = readdirSync(ROUTES_DIR, { recursive: true }) as string[];
@@ -39,12 +37,12 @@ function clientFacingFiles(): string[] {
  * Patterns that must never appear in something client-facing (allow-marked
  * lines exempted).
  *
- * Deliberately matches the BINDING as well as the literal spread: the original
- * three-substring version was defeated by `const u = locals.user; return { u }`,
- * i.e. by a rename. Still a heuristic — it cannot follow a value through a
- * helper, and a fresh unprojected DB re-read of the same row never mentions
- * `locals` at all. Catching that needs type-aware analysis; this catches the
- * shapes people actually write.
+ * Deliberately matches the BINDING as well as the literal spread, so a rename
+ * (`const u = locals.user; return { u }`) does not defeat it. Still a
+ * heuristic — it cannot follow a value through a helper, and a fresh
+ * unprojected DB re-read of the same row never mentions `locals` at all.
+ * Catching that needs type-aware analysis; this catches the shapes people
+ * actually write.
  */
 const FORBIDDEN: Array<{ re: RegExp; why: string }> = [
 	{ re: /\buser:\s*locals\.user\b/, why: 'returns the raw user object (use publicUser())' },

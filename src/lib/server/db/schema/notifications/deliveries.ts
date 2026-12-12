@@ -12,8 +12,7 @@ export const deliveryStatusEnum = notificationsSchema.enum('delivery_status', [
 	'processing',
 	'sent',
 	'failed',
-	// A retried row is `pending` with `attempts > 0`. The never-produced `skipped` and `retrying`
-	// were removed by an explicit migration (Stage 8B, P-15: scripts/db/changes/poe-stage-8/).
+	// A retried row is `pending` with `attempts > 0`.
 	'dead',
 ]);
 
@@ -21,8 +20,8 @@ export const notificationChannelEnum = notificationsSchema.enum('notification_ch
 	'email',
 	'telegram',
 	'discord',
-	// Web push delivers synchronously (no outbox rows in v1 — the drain is
-	// cron-dependent on serverless); the enum value exists for admin/health parity.
+	// Web push delivers synchronously (no outbox rows — the drain is cron-dependent on
+	// serverless); the enum value exists for admin/health parity.
 	'push',
 ]);
 

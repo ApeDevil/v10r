@@ -23,13 +23,10 @@ export const jobExecution = jobsSchema.table(
 
 		status: jobExecutionStatusEnum('status').notNull(),
 
-		/** How this execution was triggered */
 		trigger: jobTriggerEnum('trigger').notNull(),
 
-		/** When the job started executing */
 		startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
 
-		/** When the job finished executing */
 		finishedAt: timestamp('finished_at', { withTimezone: true }).notNull().defaultNow(),
 
 		/** Wall-clock duration in milliseconds */
@@ -51,10 +48,8 @@ export const jobExecution = jobsSchema.table(
 		// Retention cleanup: delete by age
 		index('job_exec_started_idx').on(table.startedAt),
 
-		// Data integrity: duration can't be negative
 		check('duration_positive', sql`${table.durationMs} >= 0`),
 
-		// Data integrity: result_count can't be negative when present
 		check('result_count_positive', sql`${table.resultCount} IS NULL OR ${table.resultCount} >= 0`),
 	],
 );

@@ -1,7 +1,7 @@
 /**
  * AUTH GRANT — Admin-granted, revocable capabilities.
  * One row per (userId, kind); active when revoked_at IS NULL.
- * v1 supports kind='blog-author'; add new kinds by extending grantKindEnum.
+ * Add new kinds by extending grantKindEnum.
  *
  * Grantor and revoker are historical actors (`actor-attribution.ts`): a nullable RESTRICT
  * reference plus its attribution, so an erased admin reads as `erased`, never as another admin.

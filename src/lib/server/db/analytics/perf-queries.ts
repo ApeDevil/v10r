@@ -4,8 +4,7 @@
  *
  * Every query here reports the size of what it excluded. That is not decoration:
  * an aggregate that quietly drops rows is indistinguishable from one with no rows
- * to drop, and the difference between those two is exactly the bug that made the
- * previous vitals page understate TTFB by 36%.
+ * to drop.
  */
 
 import { sql } from 'drizzle-orm';
@@ -172,8 +171,6 @@ export async function getVitalsTrend(days: number): Promise<VitalTrendPoint[]> {
 	}));
 }
 
-// Idle-gap profile
-
 const IDLE_GAP_BUCKETS = ['lt1m', '1to15m', '15to60m', 'gt60m'] as const;
 export type IdleGapBucket = (typeof IDLE_GAP_BUCKETS)[number];
 
@@ -192,12 +189,11 @@ export interface IdleGapRow {
  * For each visit, the gap is the time between that session's `started_at` and the
  * most recent request from ANY OTHER session — including crawler hits, which are
  * ~50x human traffic here and are what actually keeps a serverless container
- * warm. Both halves of that definition are load-bearing and both were wrong in
- * the hand-rolled version of this query that preceded it:
+ * warm. Both halves of that definition are load-bearing:
  *
- *   - Anchoring on the timing event and using `lag()` over all events measured the
- *     gap to the SIBLING event of the same page load, milliseconds earlier. Every
- *     sample then landed in the "<1m" bucket and the panel showed one bar.
+ *   - Anchoring on the timing event and using `lag()` over all events would measure
+ *     the gap to the SIBLING event of the same page load, milliseconds earlier. Every
+ *     sample would then land in the "<1m" bucket and the panel would show one bar.
  *   - Excluding crawler hits from the stream overstates idle time enormously,
  *     because it is precisely the crawlers filling those gaps.
  *

@@ -2,9 +2,8 @@
  * Write chokepoint for the bot lane — a batch INSERT of already-verified rows.
  *
  * Rows arrive from the Redis buffer (`analytics/bot-hit-buffer.ts`) with their verdict
- * and their original timestamp. Nothing here computes anything: the per-hit INSERT that
- * used to carry the CIDR containment test is gone, because it woke the database on every
- * crawler request.
+ * and their original timestamp. Nothing here computes anything: a per-hit INSERT
+ * carrying the CIDR containment test would wake the database on every crawler request.
  */
 
 import { db } from '#lib/server/db/index.ts';

@@ -1,10 +1,10 @@
 /**
- * GUARD CONTRACT GATE — the check `guards.test.ts` structurally could not make.
+ * GUARD CONTRACT GATE — the check `guards.test.ts` structurally cannot make.
  *
- * The API guards used to `throw apiError(...)`, which throws a bare `Response`.
- * SvelteKit special-cases only `HttpError` and `Redirect`, so every one of those
- * throws became a 500 rather than the intended 401/403. It survived because the
- * unit test asserted `.status` — and a `Response` has a `.status` too.
+ * An API guard that throws `apiError(...)` throws a bare `Response`. SvelteKit
+ * special-cases only `HttpError` and `Redirect`, so such a throw becomes a 500
+ * rather than the intended 401/403. A unit test asserting `.status` cannot see
+ * it, because a `Response` has a `.status` too.
  *
  * Behaviour is asserted in `auth/guards.test.ts`. This file asserts the SHAPE of
  * the source, which is what actually prevents the class of mistake returning:
@@ -27,8 +27,8 @@ function endpointFiles(): string[] {
 describe('guard contract', () => {
 	it('guards.ts never throws an apiError Response', () => {
 		const source = readFileSync(GUARDS, 'utf8');
-		// Strip comments so the explanatory docblocks about the old bug don't
-		// trip the very check they describe.
+		// Strip comments so docblocks that describe the mistake don't trip the
+		// check they describe.
 		const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 		expect(code).not.toMatch(/throw\s+apiError\s*\(/);
 	});
