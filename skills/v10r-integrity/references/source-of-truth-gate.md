@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Comment-Free Codebase](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/comment-free-codebase.md)
+- [Domain Lexicon](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/domain-lexicon.md)
 
 
 ---

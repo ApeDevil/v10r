@@ -34,6 +34,7 @@ as independent. The rule and the procedure: `docs/blueprint/architecture/pattern
 |---|---|
 | `lexicon-holdout.json` | Fresh blind holdout for the Domain Lexicon (60 requests: English paraphrase, compact forms, German, Russian, ambiguous, unknown), written by an evaluator that saw only the public pattern pages and record titles; frozen before any lexicon vocabulary, SHA-256 `affc000c…fe18d` pinned by `lexicon-holdout.test.ts`. Vocabulary authors never read it. First scored at the end of LE-3 (2026-12-11, rows in `lexicon-holdout-le3.json`, `bun run patterns:lexicon-holdout`); exposed since. Design: `docs/blueprint/architecture/domain-lexicon/evaluation.md` §2. |
 | `lexicon-holdout-le3.json` | The holdout's first scoring, after LE-3 (#100): per stratum and per request (top record, first correct rank, selection, resolver status), without request texts. Main-vs-LE-3 comparison: `docs/blueprint/architecture/domain-lexicon/discovery.md`. |
+| `lexicon-holdout-le6.json` | The holdout's second scoring, after LE-6 (#106) added the `domain-lexicon` record: same shape as the LE-3 file. Comparison: `docs/blueprint/architecture/domain-lexicon/pattern.md`. |
 
 A future implementation change that is scored against `composition-fresh-2.json` makes it exposed
 too; independent evidence after that needs a new blind set.

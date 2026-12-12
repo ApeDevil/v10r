@@ -35,6 +35,13 @@ Compile-time translated messages via Paraglide JS v2 using ICU MessageFormat, au
 
 - [`/showcases/i18n`](/showcases/i18n)
 
+## Relationships
+
+**Referenced by**
+
+- [Domain Lexicon](/docs/pattern-library/domain-lexicon)
+
+
 ---
 
 _Machine-readable record: `translated-messages` in `pattern-library/registry.json`._
