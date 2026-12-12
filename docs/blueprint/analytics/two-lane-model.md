@@ -130,6 +130,11 @@ re-opens the §25 question. **`ip_class`** is a transient comparison, not stored
 the device: the connection address is checked once against published ranges inside the
 session INSERT and never written, the same lifetime contract as bot verification.
 
+The RPA-04 assessment ([privacy-semantics-assessment.md](./privacy-semantics-assessment.md) § 3.2)
+separates the confirm and landing pings from header reading: a request our script instructs
+the browser to send is "access" under EDPB Guidelines 2/2023 ¶33, so their consent-free status
+depends on the § 25(2) Nr. 2 exemption, which is open for legal review (D1).
+
 ## Why the authenticated lane needs no consent tier
 
 For a logged-in user the ePrivacy gate does not engage: the auth cookie is already strictly
@@ -143,6 +148,9 @@ decision producing legal or similarly significant effects for the user. Aggregat
 analytics — cohorts, retention, funnels, which screens get used — is fine. Automated account
 restriction, materially consequential personalisation, or scoring is not, and would need
 explicit consent, contractual necessity, or a Member State law basis.
+
+The same assessment (§ 3.2 point 4, § 3.3) questions this section for the lane's client
+telemetry and for the missing objection route; see its D3.
 
 ## Related
 

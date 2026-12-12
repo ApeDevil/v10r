@@ -41,7 +41,8 @@ indicator that a DPIA is needed.
 | 9 | Processing preventing rights/contract access | No | Nothing is gated on it. |
 
 **Score: one partial.** Below the two-criteria indicator, and the single partial is itself
-mitigated by daily rotation and a working objection route.
+mitigated by the keyed identifier, 60-day deletion and the objection route for the consented
+detail. The visitor identifier does not rotate daily; only the cookieless session id does.
 
 ## What would have crossed the threshold
 
@@ -71,6 +72,11 @@ Screened 2026-08 for the confirmation split (`human_confirmed_at`, consent-free 
 ping) and the connection-class signal (`ip_class`, address compared inside the INSERT and never
 stored): neither adds an identifier, widens retention, or introduces per-individual effects, so
 the conclusion is unchanged. Both are itemised in the LIA's necessity table.
+
+Re-read 2026-12 for RPA-04 ([privacy-semantics-assessment.md](./privacy-semantics-assessment.md)):
+no new processing, so the score is unchanged. Two points it raises would move criterion 3 if
+decided the other way: the signed-in lane's consent-free client telemetry (D3) and the
+script-sent counting pings (D1).
 
 ## Related
 
