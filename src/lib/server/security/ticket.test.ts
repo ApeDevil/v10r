@@ -112,8 +112,7 @@ describe('signTicket / verifyTicket', () => {
 	});
 
 	it('survives field values containing the separator', () => {
-		// The property that let pairing/cookie.ts move onto this module: its old format
-		// split on '.' across the payload itself, so a dotted value broke verification.
+		// base64url has no '.', so a dotted field value cannot split the ticket.
 		const fields = { key: 'blog/a.b.c.png', fileName: 'my.file.name.png' };
 		const check = verifyTicket(PURPOSE, signTicket(PURPOSE, fields, FUTURE));
 		expect(check).toMatchObject({ ok: true, fields });

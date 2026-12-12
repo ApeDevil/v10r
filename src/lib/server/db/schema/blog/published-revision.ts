@@ -3,7 +3,7 @@
  * One published revision per (post, locale) pair.
  * Publishing a new revision for a locale is an UPSERT.
  * The pointer can only name a revision of the same post and locale: composite FK
- * `(revision_id, post_id, locale)` (P-5).
+ * `(revision_id, post_id, locale)`.
  */
 import { foreignKey, index, primaryKey, text } from 'drizzle-orm/pg-core';
 import { post } from './post';

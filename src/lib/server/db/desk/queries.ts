@@ -3,12 +3,6 @@ import type { DeskFileType } from '#lib/types/db-enums.ts';
 import { type DbHandle, db } from '../index';
 import { deskRecord, file, fileRevision, folder, markdown, spreadsheet } from '../schema/desk';
 
-// Soft-delete note
-// All queries below filter `file.deleted_at IS NULL` (and the same on
-// spreadsheet / markdown when joined). Soft-deleted rows are preserved
-// so the I/O Log can surface an "undo" chip; a retention job can sweep
-// them on a schedule (not shipped with the template).
-
 /** List all files for a user, optionally filtered by type. Newest first. Excludes soft-deleted rows. */
 export async function listFiles(userId: string, type?: string, offset = 0, limit = 50) {
 	const conditions = [eq(file.userId, userId), isNull(file.deletedAt)];
@@ -205,10 +199,6 @@ export async function getFolder(id: string, userId: string) {
 	return row ?? null;
 }
 
-/**
- * Global: every ai_context file across all users (with owner + freshness), for the
- * deskbot retrieval sync job to reconcile against the retrieval corpus. Skips soft-deleted.
- */
 /** Whether one desk file is still a live AI-context file (the retrieval copy's reason to exist). */
 export async function isAiContextFile(fileId: string, userId: string): Promise<boolean> {
 	const [row] = await db

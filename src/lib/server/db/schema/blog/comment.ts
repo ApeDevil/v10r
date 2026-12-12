@@ -12,8 +12,6 @@
  * Status: visible (default) | hidden (admin-suppressed, body retained) |
  * removed (admin-deleted, body cleared). Author self-delete uses deletedAt
  * (distinct from admin status flips so audit semantics stay clean).
- *
- * NO threading column in v1 — v2 ships parentId + API + UI together.
  */
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';

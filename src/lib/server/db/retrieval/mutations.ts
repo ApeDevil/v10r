@@ -157,7 +157,7 @@ export async function reopenFailedGraphWrite(documentId: string, settleMs: numbe
  *   answered, or the failure came before or between statements).
  * - `uncertain`: a statement's answer was lost (client timeout, dropped connection, gateway
  *   error). It may still be running and may still commit: the lease, and with it the settle
- *   deadline, is kept (R-1). Recorded as `failed`, retryable once the deadline has passed.
+ *   deadline, is kept. Recorded as `failed`, retryable once the deadline has passed.
  */
 export type GraphWriteOutcome = 'written' | 'failed' | 'uncertain';
 

@@ -2,8 +2,8 @@
  * FOLDER-TREE SERIALIZATION GATE — a guarded read must hold the tree lock.
  *
  * `isCycleMove` and `collectSubtreeIds` answer questions about the shape of a tree, and
- * every caller then writes based on the answer. Nothing made that pair atomic: two moves
- * could each be told "no cycle" and together commit one. The result is a component with
+ * every caller then writes based on the answer. Without a lock that pair is not atomic: two
+ * moves can each be told "no cycle" and together commit one. The result is a component with
  * no root, which leaves the Explorer entirely and which `collectSubtreeIds` then walks
  * forever — `UNION ALL` has no reason to stop going round — so a later recursive delete
  * pins its connection until something kills it.

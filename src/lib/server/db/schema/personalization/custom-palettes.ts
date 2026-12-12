@@ -8,7 +8,7 @@ import { personalizationSchema } from './user-preferences';
 export const customPalettes = personalizationSchema.table(
 	'custom_palettes',
 	{
-		id: text('id').primaryKey(), // CP_{nanoid(12)}
+		id: text('id').primaryKey(),
 		name: text('name').notNull(),
 		description: text('description').notNull().default(''),
 		basePaletteId: text('base_palette_id').notNull(), // P0-P7 source preset

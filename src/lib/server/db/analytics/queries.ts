@@ -1,7 +1,3 @@
-/**
- * Analytics read queries — raw table access for session detail views and live feed.
- */
-
 import { and, asc, desc, eq, gt, gte, isNotNull, lte, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { events, sessions } from '#lib/server/db/schema/analytics/index.ts';
@@ -13,7 +9,7 @@ export type { LiveEvent } from '#lib/types/analytics-live.ts';
  * Get a session timeline: sessions ordered by start time with optional date range.
  *
  * Explicitly projected, not `select()`. This feeds the PUBLIC
- * /showcases/analytics/journeys page, and a bare select shipped every column to
+ * /showcases/analytics/journeys page, and a bare select would ship every column to
  * the browser in the serialized page payload — including `visitor_id` (the keyed
  * visitor hash) and `paired_admin_user_id` / `debug_owner_id`, which are real
  * `auth.user` ids. The shape below is what the journey visualisation actually

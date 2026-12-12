@@ -3,9 +3,8 @@
  *
  * A namespace missing from the filter is not an error `db:push` reports — it is one it
  * silently skips, so the tables simply never appear and the first symptom is a runtime
- * "relation does not exist" against production. CLAUDE.md has warned about this in prose
- * since the beginning; the rename of `rag` → `retrieval` is what proved prose insufficient,
- * because the schema was updated and the filter was not.
+ * "relation does not exist" against production. A rename that updates the schema and not
+ * the filter is the usual way in.
  *
  * This file lives one level ABOVE `schema/`: drizzle-kit loads every top-level file of the
  * schema directory as schema (non-recursively), and vitest 4's CommonJS entry throws when
@@ -45,7 +44,7 @@ describe('drizzle schemaFilter', () => {
 	});
 
 	// Two empty lists are equal: without these controls a broken scan (a moved schema directory, a
-	// changed pgSchema call, a reformatted config) would pass the equality above (POE Slice 6).
+	// changed pgSchema call, a reformatted config) would pass the equality above.
 	it('the schema scan finds namespaces', () => {
 		expect(declaredNamespaces().length).toBeGreaterThan(0);
 	});

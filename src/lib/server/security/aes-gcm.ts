@@ -211,7 +211,6 @@ async function keysWithId(keys: readonly string[], kid: string): Promise<string[
 	return keys.filter((_, i) => ids[i] === kid);
 }
 
-/** Open a stored envelope with the ring. */
 export async function decryptAesGcm(stored: string, ring: EncryptionKeyRing): Promise<string> {
 	return (await openEnvelope(stored, ring)).plaintext;
 }

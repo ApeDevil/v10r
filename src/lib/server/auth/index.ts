@@ -200,8 +200,8 @@ export const auth = betterAuth({
 	 * OAuth provider tokens are encrypted at rest.
 	 *
 	 * `auth.account` holds `access_token`, `refresh_token` and `id_token` as
-	 * plain text columns. A read-only database leak — a connection string, a Neon
-	 * branch, a logical backup — therefore exposed live GitHub and Google
+	 * plain text columns, so a read-only database leak — a connection string, a Neon
+	 * branch, a logical backup — would expose live GitHub and Google
 	 * credentials alongside the account linkage, usable until they expire.
 	 *
 	 * This is Better Auth's own supported flag rather than a hand-rolled column
@@ -211,8 +211,7 @@ export const auth = betterAuth({
 	 *
 	 * v10r never consumes these tokens — the providers are used for identity
 	 * only, and `getUserOAuthSummary` projects them to presence booleans at query
-	 * level so they cannot leave the database layer. That is why the egress side
-	 * was already clean and only storage remained.
+	 * level so they cannot leave the database layer.
 	 *
 	 * Rows written before this was enabled stay plaintext; nothing reads them, and
 	 * they are overwritten on the account holder's next sign-in.
@@ -222,10 +221,9 @@ export const auth = betterAuth({
 	},
 
 	/**
-	 * `banned` / `banReason` were surfaced on the session user by the admin
-	 * plugin; with that plugin gone they exist in Postgres but are invisible to
-	 * Better Auth unless declared here. `input: false` keeps them server-owned —
-	 * a client must never be able to set its own ban state at sign-up.
+	 * `banned` / `banReason` exist in Postgres but, without the admin plugin, are
+	 * invisible to Better Auth unless declared here. `input: false` keeps them
+	 * server-owned — a client must never be able to set its own ban state at sign-up.
 	 */
 	user: {
 		additionalFields: {
@@ -239,10 +237,9 @@ export const auth = betterAuth({
 			create: {
 				/**
 				 * Refusing at session CREATION is the other half of the ban.
-				 * `sessionPopulate` rejects a banned user's existing sessions, but
-				 * nothing stopped them signing in again and minting a fresh one —
-				 * with the admin plugin removed, no upstream code enforces this.
-				 * One DB read per sign-in, which is rare.
+				 * `sessionPopulate` rejects a banned user's existing sessions; this
+				 * refuses a fresh one at sign-in, which no upstream code enforces
+				 * without the admin plugin. One DB read per sign-in, which is rare.
 				 */
 				before: async (session) => {
 					const [row] = await db

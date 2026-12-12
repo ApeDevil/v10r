@@ -85,7 +85,7 @@ export const message = aiSchema.table(
 	},
 	(table) => [
 		index('message_conv_created_idx').on(table.conversationId, table.createdAt),
-		// Target of the composite FKs that tie a message reference to its conversation (P-5).
+		// Target of the composite FKs that tie a message reference to its conversation.
 		unique('message_id_conversation_key').on(table.id, table.conversationId),
 	],
 );
