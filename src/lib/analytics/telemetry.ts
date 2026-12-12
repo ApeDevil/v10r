@@ -39,15 +39,16 @@
  *
  * ## Consent
  *
- * Collection is gated at the source, re-checked on every flush, and the queue is
- * discarded on withdrawal — a visitor who revokes mid-session must not have
- * buffered events delivered afterwards.
+ * Every event waits on analytics consent, a signed-in user's included: an account is not consent,
+ * and this script reads page and device state for product analytics, not for the service the
+ * account provides. Collection is gated at the source, re-checked on every flush, and the queue is
+ * discarded on withdrawal. The server applies the same tier (`api/analytics/journey/collect`),
+ * and routes a signed-in user's `/account` and desk events to `analytics.user_events`.
  */
 
 import type { CommandVia } from '#lib/types/journey-events.ts';
 import { createAnimationFrameCoalescer } from '#lib/utils/animation-frame-coalescer.ts';
 import { browser, dev } from '$app/env';
-import { userLaneSurface } from './collect-policy';
 import { beacon } from './transport';
 
 const ENDPOINT = '/api/analytics/journey/collect';
@@ -67,55 +68,31 @@ interface QueuedEvent {
 	occurredAt: string;
 }
 
-/**
- * Which lane an event is bound for, decided at push time from the same
- * predicate the server applies (`collect-policy.ts`): a signed-in user on a
- * user-lane path (`/account`, `/showcases/desk`) writes to the identified lane, which the
- * consent banner does not govern; everything else is anonymous-lane and waits
- * on consent. Kept beside the event so a withdrawal can drop exactly the rows
- * it covers and nothing else.
- */
-type Lane = 'anon' | 'user';
-
 let initialized = false;
-let queue: (QueuedEvent & { lane: Lane })[] = [];
+let queue: QueuedEvent[] = [];
 let hasConsent = false;
-let signedIn = false;
 /** Supplied by the app; lets the module read the current templated route. */
 let routeOf: () => string = () => '(unknown)';
-
-function laneOf(path: string): Lane {
-	return signedIn && userLaneSurface(path) ? 'user' : 'anon';
-}
-
-/** Whether `push` would keep an event raised on the current page — its own discard rule, read early. */
-function recording(): boolean {
-	return hasConsent || laneOf(location.pathname) === 'user';
-}
 
 function push(kind: QueuedEvent['kind'], name: string, extra: Partial<QueuedEvent> = {}): void {
 	// `initialized` is the dev gate (see initTelemetry): callers outside this
 	// module — trackCommand — must not queue on a dev server either.
 	if (!initialized) return;
-	const path = location.pathname;
-	const lane = laneOf(path);
-	if (lane === 'anon' && !hasConsent) return;
+	if (!hasConsent) return;
 	queue.push({
 		eventId: crypto.randomUUID(),
 		kind,
 		name,
-		path,
+		path: location.pathname,
 		route: routeOf(),
 		occurredAt: new Date().toISOString(),
 		...extra,
-		lane,
 	});
 	if (queue.length >= MAX_BATCH) flush();
 }
 
-/** Anonymous-lane rows exist only while consent holds; user-lane rows always. */
 function dropUnconsented(): void {
-	if (!hasConsent) queue = queue.filter((evt) => evt.lane === 'user');
+	if (!hasConsent) queue = [];
 }
 
 function flush(): void {
@@ -123,7 +100,7 @@ function flush(): void {
 	// events sit in the queue, and those must never be delivered.
 	dropUnconsented();
 	if (queue.length === 0) return;
-	beacon(ENDPOINT, { events: queue.splice(0, MAX_BATCH).map(({ lane: _lane, ...evt }) => evt) });
+	beacon(ENDPOINT, { events: queue.splice(0, MAX_BATCH) });
 }
 
 /**
@@ -135,39 +112,23 @@ export function trackCommand(via: CommandVia, command: string): void {
 	push('action', 'command_invoked', { props: { via, command: command.slice(0, 60) } });
 }
 
-/**
- * Called by the app with the session state. A signed-in user's events on a
- * user-lane path go to the identified lane regardless of the banner — the
- * server applies the same rule and refuses anything else for that path.
- */
-export function setTelemetrySession(active: boolean): void {
-	signedIn = active;
-	loadVitalsWhenSendable();
-}
-
 /** Called by the app whenever the consent tier changes. */
 export function setTelemetryConsent(granted: boolean): void {
 	hasConsent = granted;
-	dropUnconsented(); // withdrawal drops what the banner covered; user-lane rows stay
+	dropUnconsented();
 	loadVitalsWhenSendable();
 }
 
 let vitalsRequested = false;
 
 /**
- * Vitals load only once they could be sent: with consent, or for a signed-in user
- * (whose user-lane pages are not governed by the banner). An anonymous visitor
- * without consent would download the attribution build only for `push` to drop
- * every metric it reports.
- *
- * Registering late loses little: LCP, FCP, CLS and TTFB are read from buffered
- * performance entries, so a grant that arrives seconds after load still reports
- * the page's real values. INP is the trade-off — it only sees interactions from
- * registration on, so interactions made before consent (typically the banner
- * click itself) are not part of the reported INP.
+ * Vitals load only once they could be sent, so a visitor without consent never downloads the
+ * attribution build. Registering late loses little: LCP, FCP, CLS and TTFB are read from buffered
+ * performance entries. INP only sees interactions from registration on, so the banner click itself
+ * is not part of it.
  */
 function loadVitalsWhenSendable(): void {
-	if (vitalsRequested || !initialized || !(hasConsent || signedIn)) return;
+	if (vitalsRequested || !initialized || !hasConsent) return;
 	vitalsRequested = true;
 	void initVitals();
 }
@@ -271,9 +232,7 @@ let lastClickAt = 0;
 let repeatCount = 0;
 
 function onClick(evt: MouseEvent): void {
-	// Rage and dead clicks both end in `push`; when it would discard them, skip the
-	// selector and DOM work on every click.
-	if (!recording()) return;
+	if (!hasConsent) return;
 	const el = evt.target instanceof Element ? evt.target : null;
 	if (!el) return;
 

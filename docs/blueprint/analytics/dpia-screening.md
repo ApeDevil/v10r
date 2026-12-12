@@ -78,6 +78,11 @@ no new processing, so the score is unchanged. Two points it raises would move cr
 decided the other way: the signed-in lane's consent-free client telemetry (D3) and the
 script-sent counting pings (D1).
 
+Re-screened 2026-12 for RPA2-02 (#197): both points were settled on the conservative side. The
+counting pings, the signed-in lane's page views and its client telemetry now wait for the
+`analytics` tier, and below it a rendered page only increments a counter without identifier.
+Criterion 3 narrows to visitors who agreed to it; the score is unchanged.
+
 ## Related
 
 - [legitimate-interest.md](./legitimate-interest.md) — Art 6(1)(f) assessment

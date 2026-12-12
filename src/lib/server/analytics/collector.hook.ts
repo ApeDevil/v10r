@@ -69,14 +69,14 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 	// cheap reads. clientIp + consentTier are reused from locals (stamped by
 	// securityHeaders / consentLoader) instead of recomputed. The visitor hash and DB
 	// writes are deferred to after resolve so nothing avoidable sits on the TTFB path.
+	// Reuse the tier consentLoader already parsed; fall back to the cookie so this
+	// hook stays correct in isolation (unit tests) and if the chain is reordered.
+	const consentTier = event.locals.consentTier ?? parseConsentTier(event.cookies.get(CONSENT_COOKIE));
+	const analyticsConsent = hasConsent(consentTier, 'analytics');
 	let pending: PendingTrack | null = null;
 	if (shouldTrack) {
 		const ip = event.locals.clientIp ?? event.getClientAddress();
 		const ua = event.request.headers.get('user-agent') ?? '';
-		// Reuse the tier consentLoader already parsed; fall back to the cookie so this
-		// hook stays correct in isolation (unit tests) and if the chain is reordered.
-		const consentTier = event.locals.consentTier ?? parseConsentTier(event.cookies.get(CONSENT_COOKIE));
-		const analyticsConsent = hasConsent(consentTier, 'analytics');
 		const referrer = analyticsConsent ? (event.request.headers.get('referer') ?? undefined) : undefined;
 
 		// Country is connection-derived (edge geo header), so it is not terminal-
@@ -88,10 +88,9 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 
 		// TDDDG §25 / ePrivacy Art 5(3): the session cookie writes to terminal
 		// equipment and is not strictly necessary — setting (or reading) it requires
-		// at least 'analytics' consent. Without consent the render is only counted;
-		// the confirm ping later writes the visit under the cookieless daily session id.
+		// at least 'analytics' consent. Without consent the render is only counted.
 		let sessionId: string | null = null;
-		if (hasConsent(consentTier, 'analytics')) {
+		if (analyticsConsent) {
 			const sessionCookie = event.cookies.get(SESSION_COOKIE);
 			sessionId = sessionCookie ?? `s_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
 			if (!sessionCookie) {
@@ -137,12 +136,9 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		isBotTrackablePath(path);
 
 	// The authenticated lane. Eligibility is decided before resolve (cheap reads
-	// only); the write happens after, like the anonymous lane.
-	//
-	// No consent tier is consulted. For a logged-in user the ePrivacy gate does
-	// not engage — the auth cookie is already strictly necessary under TDDDG
-	// §25(2) Nr.2 — and processing rests on Art 6(1)(b)/(f). This is disclosed
-	// under Art 13, not consented to under Art 6(1)(a).
+	// only); the write happens after, like the anonymous lane. It needs the same
+	// `analytics` tier: an account is not consent, and page views for product
+	// improvement are not necessary to provide the account.
 	//
 	// One page view per page arrived at. This lane has no beacon, so it sees a full load as
 	// the document request and a client-side navigation as that page's `__data.json` — but
@@ -153,6 +149,7 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 	const userLane =
 		!building &&
 		!devMuted &&
+		analyticsConsent &&
 		event.request.method === 'GET' &&
 		userSurface &&
 		!path.includes('.') &&
@@ -224,10 +221,9 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		// callable with a minimal event object in unit tests.
 		const route = templateRoute(event.route?.id ?? null);
 		if (debugOwnerId === null) deferAfterResponse('analytics:page-request', () => countPageRequest(route, country));
-		// Below the `analytics` tier the render is only counted: most such renders are
-		// crawlers copying browser headers that never confirm, and each row was an INSERT
-		// and an UPSERT. A visitor whose script runs is recorded by the confirm ping.
-		if (!hasConsent(consentTier, 'analytics')) return response;
+		// Below the `analytics` tier the render is only counted, in an aggregate without
+		// an identifier: no row, no visitor hash, nothing sent back by a script.
+		if (!preSessionId) return response;
 		// Deferring is load-bearing, not decoration: on Vercel the function may be
 		// frozen the moment the response is returned, so a bare un-awaited promise
 		// loses an unbounded share of pageviews. `deferAfterResponse` owns that

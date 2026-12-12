@@ -18,9 +18,9 @@ analytics.sessions
   visitor_id = HMAC(key, ip:ua)         user_id → auth.user (CASCADE)
   keyed; key is rotatable               stable, identified
   no FK, no user reference              no visitor_id column, ever
-  basis: Art 6(1)(f) + LIA              basis: Art 6(1)(b) + 6(1)(f)
-  ePrivacy: contested (see below)       ePrivacy: does not engage
-  consent tier gates collection         no consent tier — Art 13 disclosure
+  basis: Art 6(1)(a) consent            basis: Art 6(1)(a) consent
+  ePrivacy: § 25(1) consent             ePrivacy: § 25(1) consent
+  `analytics` tier gates every row      `analytics` tier gates every row
   retention 60 days                     retention 180 days, or immediate on erasure
   public routes only                    /account/* only
   NOT in collectUserData                IS in collectUserData, section `behavior`
@@ -28,8 +28,8 @@ analytics.sessions
 
 Within the anonymous lane, sessions carry a **confirmation split**
 (`human_confirmed_at`): a session only counts toward the headline "confirmed
-visitors" once client-side JavaScript corroborated it — the consent-free confirm
-ping, a journey batch, or a telemetry batch. Everything else is reported as
+visitors" once client-side JavaScript corroborated it — the confirm ping, a landing
+ping, a journey batch or a telemetry batch, each sent only with consent. Everything else is reported as
 "unconfirmed", which is where UA-spoofing crawler traffic lands (measured: 588 of
 612 "visitors" in one production week). `ip_class` ranks that unconfirmed bucket
 by connection origin (datacenter / iCloud-Relay / unknown) and must never become
@@ -73,9 +73,8 @@ A path is eligible for **exactly one** lane, and a prefix rule is a path-segment
 endpoints import the same predicates — they previously disagreed, and client-side navigations
 into `/admin` and `/account` leaked into the anonymous lane as a result. The telemetry beacon
 (`journey/collect`) splits one batch per event: a signed-in user's rows from a user-lane path
-go to `analytics.user_events` with no consent check; the rest take the anonymous gates. The
-client mirrors the rule (`telemetry.ts` tags each queued event with its lane) so a consent
-withdrawal drops exactly the anonymous rows and nothing else.
+go to `analytics.user_events`; the rest take the anonymous gates. Both lanes need the
+`analytics` tier, so a consent withdrawal drops every queued event.
 
 **Page data (`__data.json`).** A client-side navigation fetches the target page's data with
 `Sec-Fetch-Mode: cors`, which the header-shape prefilter reads as "not a browser navigation".
@@ -90,67 +89,42 @@ target the user may not open; nothing in the request distinguishes it.
 ## The ePrivacy question
 
 ePrivacy Art 5(3) / **TDDDG §25** gates *access to terminal equipment*, independently of
-whether GDPR is satisfied. Two elements matter:
+whether GDPR is satisfied. Since RPA2-02 (#197) every analytics signal that needs the browser's
+help waits for the `analytics` tier:
 
-**The session cookie** is unambiguous. It writes to the device and is not strictly necessary,
-so it requires consent. Below the `analytics` tier it is never set, an existing one is
-actively deleted, and session grouping falls back to `hash(visitorId + UTC day)` — the
-Plausible/Fathom pattern, which stores nothing on the device.
+- **The session cookie** writes to the device and is not strictly necessary. Below the tier it
+  is never set, and an existing one is actively deleted.
+- **The confirm, landing, journey and telemetry requests** are sent by our script. EDPB
+  Guidelines 2/2023 ¶33 treats a request a script instructs the browser to send as "access",
+  and no documented exemption covers them (RPA-04 assessment, D1). The client does not send
+  them below the tier and the endpoints refuse them there.
+- **Below the tier**, a page the server renders increments one counter per (UTC day, route,
+  country) in `analytics.page_request_counts`. No visitor hash is computed for it, nothing is
+  stored per visitor, and a page served as a file is not counted at all. It reads only headers
+  the browser sent anyway. Whether even that engages Art 5(3) is the contested "narrow
+  reading" (EDPB ¶43, ¶55), now carrying no identifier.
 
-**The visitor hash itself is contested, and we do not claim otherwise.** No primary source —
-EDPB, CNIL, DSK, or a court — resolves this exact pattern: no cookie, no added entropy, a
-rotatable key with 60-day retention (the *session* id rotates daily; the visitor hash does
-not — see [legitimate-interest.md](./legitimate-interest.md)), aggregate-only output. Two
-credible readings exist:
+**The rule that remains:** never add a signal to the visitor hash. Screen size, timezone,
+canvas, fonts, `hardwareConcurrency` — each would turn the consented hash into a fingerprint.
+**`ip_class`** is a transient comparison, not stored data about the device: the connection
+address is checked once against published ranges inside the session INSERT and never written.
 
-- *Narrow:* IP and User-Agent are unavoidable HTTP transport metadata. Nothing additional is
-  read from or written to the device, so Art 5(3) does not engage and it is purely an Art 6
-  question.
-- *Broad:* rooted in Art 29 WP Opinion 9/2014 on device fingerprinting and the
-  technology-neutral framing of "access" in EDPB Guidelines 2/2023 — the User-Agent reports
-  terminal configuration, and combining it with an IP for identification purposes is a form
-  of access however it arrives.
+If a legal review answers D1 in favour of a consent-free counting ping (§ 25(2) Nr. 2 TDDDG),
+re-enabling one is a policy decision with its own `/privacy` text, not a code default.
 
-We hold the narrow reading, with the mitigations that make it strongest: no added entropy,
-a daily-rotating cookieless session id, aggregate-only output, short retention, a rotatable
-key, and a documented LIA. **This is a risk-managed position, not legal certainty.** Note also that Germany has no CNIL-style
-administrative exemption for consent-free audience measurement; the DSK/BfDI consent-management-service
-regime is a mechanism for *capturing* consent, not for dispensing with it.
+## Why the authenticated lane needs consent too
 
-**The operative consequence is a rule:** never add a signal to the visitor hash. Screen size,
-timezone, canvas, fonts, `hardwareConcurrency` — each would convert an arguably-out-of-scope
-technique into one that is confirmed in scope under Guidelines 2/2023, and would collapse the
-narrow reading we rely on.
-
-**The confirm ping** (`/api/analytics/journey/confirm`) is designed to stay on the safe side
-of the same line: its payload is a constant server-issued token, it reads nothing from the
-device (no cookie, no storage, no `navigator` probing — the DSK's "einfaches Zählpixel"
-shape, OH Digitale Dienste ¶88), and it must never grow a payload field — anything added
-re-opens the §25 question. **`ip_class`** is a transient comparison, not stored data about
-the device: the connection address is checked once against published ranges inside the
-session INSERT and never written, the same lifetime contract as bot verification.
-
-The RPA-04 assessment ([privacy-semantics-assessment.md](./privacy-semantics-assessment.md) § 3.2)
-separates the confirm and landing pings from header reading: a request our script instructs
-the browser to send is "access" under EDPB Guidelines 2/2023 ¶33, so their consent-free status
-depends on the § 25(2) Nr. 2 exemption, which is open for legal review (D1).
-
-## Why the authenticated lane needs no consent tier
-
-For a logged-in user the ePrivacy gate does not engage: the auth cookie is already strictly
-necessary under **TDDDG §25(2) Nr.2**, so reading it requires no further permission. The
-processing rests on Art 6(1)(b) — operating the account the user asked for — and Art 6(1)(f)
-for improving it. This is **disclosed** under Art 13, not consented to under Art 6(1)(a), and
-the consent banner correctly says nothing about it.
+An account is not consent. The auth cookie is strictly necessary under **TDDDG §25(2) Nr.2**
+for the service the user asked for; it does not cover a script reading page and device state
+for product analytics (DSK OH Digitale Dienste Rn. 24, EDPB ¶33), and page views for product
+improvement are not necessary to perform the contract (EDPB Guidelines 2/2019). So the hook
+writes a signed-in page view, and the collect endpoint a signed-in event, only at the
+`analytics` tier, and the account works the same without it.
 
 The hard stop is **Art 22**: nothing derived from this lane may drive a solely automated
 decision producing legal or similarly significant effects for the user. Aggregate product
 analytics — cohorts, retention, funnels, which screens get used — is fine. Automated account
-restriction, materially consequential personalisation, or scoring is not, and would need
-explicit consent, contractual necessity, or a Member State law basis.
-
-The same assessment (§ 3.2 point 4, § 3.3) questions this section for the lane's client
-telemetry and for the missing objection route; see its D3.
+restriction, materially consequential personalisation, or scoring is not.
 
 ## Related
 

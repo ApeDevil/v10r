@@ -78,9 +78,11 @@ const recipients = [
 	<h2>2. Das Wichtigste vorab</h2>
 	<p>
 		Es gibt keine Werbung, kein Tracking durch Dritte vor Ihrer Einwilligung und kein
-		Fingerprinting. IP-Adressen werden nicht in der Datenbank gespeichert. Ein Konto ist
-		freiwillig; die öffentlichen Seiten funktionieren ohne Anmeldung. Wie die hier beschriebene
-		Verarbeitung technisch umgesetzt ist, zeigt der
+		Fingerprinting. Ohne Ihre Einwilligung werden Seitenaufrufe nur gezählt, ohne jede Kennung, und
+		unsere Skripte senden nichts für Statistik. Die Statistik speichert nie IP-Adressen; die
+		Datenbank enthält eine nur bei einer angemeldeten Sitzung (Abschnitt 7). Ein Konto ist
+		freiwillig und keine Einwilligung; die öffentlichen Seiten funktionieren ohne Anmeldung. Wie
+		die hier beschriebene Verarbeitung technisch umgesetzt ist, zeigt der
 		<a href={localizeHref('/showcases/privacy')}>Privacy-Showcase</a>.
 	</p>
 </section>
@@ -98,34 +100,50 @@ const recipients = [
 <section>
 	<h2>4. Besuchsstatistik ohne Einwilligung</h2>
 	<p>
-		Damit Besuche gezählt und Missbrauch erkannt werden kann, wird für jeden Seitenaufruf ein
-		Datensatz gespeichert: eine nicht umkehrbare Kennung (verschlüsselter Hash aus IP-Adresse und
-		Browserkennung; die IP-Adresse selbst wird nicht gespeichert), der aufgerufene Pfad ohne
-		Parameter, der Zeitpunkt, das Land und eine grobe Netzklasse (z. B. Rechenzentrum). Bots
-		werden vor dem Speichern herausgefiltert.
+		Ohne Ihre Einwilligung wird kein Datensatz je Seitenaufruf gespeichert und keine Kennung
+		gebildet. Rendert der Server eine Seite, erhöht er nur einen Tageszähler je Seite und Land; der
+		Zähler enthält keine IP-Adresse, keine Browserkennung und keine sonstige Kennung. Seiten, die
+		als fertige Dateien ausgeliefert werden, werden ohne Einwilligung gar nicht gezählt.
+	</p>
+	<p>
+		Aufrufe gerenderter Seiten durch Suchmaschinen, andere Bots und automatisierte Programme werden
+		getrennt gezählt, nach Art des Bots, Seite und Antwortstatus, nach kurzer Zwischenspeicherung
+		(Upstash). Die IP-Adresse wird nur in diesem Moment verwendet, um zu prüfen, ob eine Anfrage
+		aus einem vom Bot-Betreiber veröffentlichten Adressbereich kommt, und nicht gespeichert.
 	</p>
 	<p class="basis">
-		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Speicherdauer: {retention.events} Tage; danach
-		bleiben nur Tagessummen ohne Personenbezug.
+		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Kenntnis, welche Seiten genutzt werden; Erkennen
+		automatisierter Zugriffe). Speicherdauer: Seitenzähler {retention.pageRequestCounts} Tage,
+		Bot-Zählungen {retention.botHits} Tage.
 	</p>
 </section>
 
 <section>
 	<h2>5. Analyse mit Einwilligung</h2>
 	<p>
-		Nur wenn Sie im Cookie-Banner der Analyse zustimmen, werden zusätzlich Gerätetyp, Browser,
-		die Herkunftsseite (nur die Domain) und der Weg durch die Website über ein Sitzungs-Cookie
+		Nur wenn Sie im Cookie-Banner der Analyse zustimmen, sendet ein Skript auf unseren Seiten
+		Statistikdaten, und nur dann wird je Seitenaufruf ein Datensatz gespeichert: eine
+		pseudonyme Kennung (verschlüsselter Hash aus IP-Adresse und Browserkennung; die IP-Adresse
+		selbst wird nicht gespeichert, und die Kennung ändert sich mit Ihrer Verbindung), der Pfad ohne
+		Parameter, der Zeitpunkt, das Land, eine grobe Netzklasse (z. B. Rechenzentrum), Gerätetyp,
+		Browser, die Herkunftsseite (nur die Domain) und ein Sitzungs-Cookie, das die Seitenaufrufe
+		eines Besuchs verknüpft. Zusätzlich werden Ladezeiten (Web Vitals, mit dem betroffenen
+		Seitenelement), die aktive Verweildauer, die Scrolltiefe, wiederholte oder wirkungslose Klicks,
+		Fehlermeldungen und der Name eines ohne Absenden verlassenen Formularfelds (nie sein Inhalt)
 		erfasst. Außerdem wird dann Vercel Web Analytics geladen, das Seitenadressen und grobe
 		Standortdaten an Vercel übermittelt und keine Cookies setzt.
 	</p>
 	<p>
-		Ihre Entscheidung wird mit Zeitpunkt protokolliert, damit die Einwilligung nachweisbar ist
-		(Art. 7 Abs. 1 DSGVO). Sie können sie jederzeit über „Cookie preferences“ in der Fußzeile
-		widerrufen; die Erfassung endet dann mit der nächsten Anfrage.
+		Ihre Entscheidung wird mit Zeitpunkt, der gewählten Einstellung und einem verschlüsselten Hash
+		aus IP-Adresse und Browserkennung protokolliert, damit die Einwilligung nachweisbar ist (Art. 7
+		Abs. 1 DSGVO). Sie können sie jederzeit über „Cookie preferences“ in der Fußzeile widerrufen;
+		die Erfassung endet dann, noch nicht gesendete Ereignisse werden verworfen und das
+		Sitzungs-Cookie wird mit der nächsten Anfrage gelöscht.
 	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG. Speicherdauer: Besuchsdaten
-		{retention.events} Tage, Einwilligungsnachweise {retention.consent} Tage.
+		{retention.events} Tage, danach bleiben nur Tagessummen ohne Personenbezug;
+		Einwilligungsnachweise {retention.consent} Tage.
 	</p>
 </section>
 
@@ -159,16 +177,19 @@ const recipients = [
 	<h2>7. Benutzerkonto</h2>
 	<p>
 		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, ein Passwort-Hash (nie das Passwort
-		selbst), Ihre Sitzungen und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
+		selbst), Ihre Sitzungen (mit IP-Adresse und Browserkennung) und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
 		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google erhalten wir von
 		dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Verknüpfen Sie für
 		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldelinks und Benachrichtigungen
 		werden über Resend versendet. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
-		sie oder das Konto löschen.
+		sie oder das Konto löschen. Nur mit Einwilligung in die Analyse (Abschnitt 5) werden die
+		aufgerufenen Konto- und Desk-Seiten und die dort ausgeführten Befehle unter Ihrem Konto als
+		Nutzungsstatistik erfasst.
 	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Kontos), für das
-		Sicherheitsprotokoll Art. 6 Abs. 1 lit. f DSGVO. Nutzungsstatistik im Konto:
+		Sicherheitsprotokoll Art. 6 Abs. 1 lit. f DSGVO, für die Nutzungsstatistik Art. 6 Abs. 1 lit. a
+		DSGVO. Nutzungsstatistik im Konto:
 		{retention.userEvents} Tage. Mit der Löschung des Kontos werden die zugehörigen Daten entfernt.
 	</p>
 </section>
@@ -218,9 +239,15 @@ const recipients = [
 <section>
 	<h2>11. Missbrauchsschutz</h2>
 	<p>
-		Formulare und Schnittstellen sind durch eine Ratenbegrenzung geschützt, die Ihre IP-Adresse
-		für höchstens 60 Sekunden im Zwischenspeicher (Upstash) hält, und teilweise durch eine
-		Rechenaufgabe (ALTCHA), die ohne Drittanbieter auf diesem Server läuft.
+		Formulare und Schnittstellen sind durch eine Ratenbegrenzung und teilweise durch eine
+		Rechenaufgabe (ALTCHA) geschützt, die ohne Drittanbieter auf diesem Server läuft. Die
+		Ratenbegrenzung verwendet Ihre IP-Adresse (bei IPv6 deren erste 64 Bit) als Schlüssel eines
+		Zählers im Zwischenspeicher (Upstash). Der Schlüssel verfällt das Doppelte des Zeitfensters der
+		Begrenzung plus eine Sekunde nach seiner letzten Verwendung: bei den meisten Begrenzungen nach
+		etwa zwei Minuten, bei stündlichen nach etwa zwei Stunden. Ist der Zwischenspeicher nicht
+		erreichbar, werden die Zähler stattdessen im Arbeitsspeicher des Servers geführt; dort wird ein
+		Eintrag entfernt, wenn die Serverinstanz endet oder neuere Einträge ihn verdrängen, meist
+		innerhalb von Stunden, ohne garantierte Frist.
 	</p>
 	<p class="basis">Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Schutz vor Missbrauch).</p>
 </section>

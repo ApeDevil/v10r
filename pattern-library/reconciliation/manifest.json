@@ -9442,6 +9442,11 @@
 					"field": "capabilities",
 					"value": "middleware hook",
 					"reason": "Slice 4.1 (2026-11-29): misleading ownership — the collector is one stage of the hook chain, it does not provide middleware hooks (middleware-hook-chain does); replaced by 'first-party pageview collection'"
+				},
+				{
+					"field": "summary",
+					"value": "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes only after auth and routing have resolved; sessions gain human_confirmed_at via a consent-free confirm ping so dashboards count JS-corroborated visitors, and collection is muted in dev because every environment shares one database.",
+					"reason": "RPA2-02 (#197, 2026-12-12): no longer true — the confirm ping is sent only with analytics consent; the summary now says so"
 				}
 			],
 			"relationships": [],

@@ -31,6 +31,8 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 			events: retentionDays('analytics-events'),
 			userEvents: retentionDays('analytics-user-events'),
 			consent: retentionDays('consent-events'),
+			pageRequestCounts: retentionDays('page-request-counts'),
+			botHits: retentionDays('bot-hits'),
 			aiTurnBodies: retentionDays('ai-turn-bodies'),
 			aiTurns: retentionDays('ai-turns'),
 		},

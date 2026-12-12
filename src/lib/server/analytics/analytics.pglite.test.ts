@@ -794,6 +794,7 @@ describe('analyticsCollector — page-data requests', () => {
 		headers: Record<string, string>;
 		referer?: string;
 		userId?: string;
+		consent?: ConsentTier;
 	}) {
 		const headers = { ...opts.headers, ...(opts.referer ? { referer: opts.referer } : {}) };
 		return {
@@ -803,7 +804,7 @@ describe('analyticsCollector — page-data requests', () => {
 			getClientAddress: () => '203.0.113.5',
 			route: { id: opts.routeId },
 			isDataRequest: opts.isDataRequest,
-			locals: { user: opts.userId ? { id: opts.userId } : null },
+			locals: { user: opts.userId ? { id: opts.userId } : null, consentTier: opts.consent ?? 'analytics' },
 		};
 	}
 
@@ -877,6 +878,20 @@ describe('analyticsCollector — page-data requests', () => {
 			}),
 		);
 		expect(await db.select().from(userEvents)).toHaveLength(1);
+	});
+
+	it('an account is not consent: below the analytics tier a signed-in page view writes nothing', async () => {
+		await collect(
+			makeEvent({
+				path: '/account',
+				routeId: '/[[locale=locale]]/account',
+				isDataRequest: false,
+				headers: BROWSER_NAV_HEADERS,
+				userId: USER_ID,
+				consent: 'necessary',
+			}),
+		);
+		expect(await db.select().from(userEvents)).toHaveLength(0);
 	});
 
 	it('counts a client-side navigation, but not a refresh of the page on screen', async () => {
@@ -1112,7 +1127,7 @@ describe("collect endpoint — a signed-in user's desk events take the identifie
 		expect(Object.keys(anonymous[0])).not.toContain('userId');
 	});
 
-	it('needs no consent tier for the identified lane, and still refuses the anonymous one without it', async () => {
+	it('an account is not consent: below the analytics tier neither lane writes', async () => {
 		const { POST } = await import('../../../routes/api/analytics/journey/collect/+server');
 		const batch = {
 			events: [
@@ -1122,7 +1137,7 @@ describe("collect endpoint — a signed-in user's desk events take the identifie
 		};
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
 		await POST(makeCollectEvent(batch, { signedIn: true, consent: 'necessary' }) as any);
-		expect(await db.select().from(userEvents)).toHaveLength(1);
+		expect(await db.select().from(userEvents)).toHaveLength(0);
 		expect(await db.select().from(events)).toHaveLength(0);
 	});
 
@@ -1146,7 +1161,7 @@ describe("collect endpoint — a signed-in user's desk events take the identifie
 			],
 		};
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(makeCollectEvent(batch, { signedIn: true, consent: 'necessary' }) as any);
+		await POST(makeCollectEvent(batch, { signedIn: true, consent: 'analytics' }) as any);
 		const usage = await getCommandUsage(7);
 		expect(usage).toEqual([
 			{ command: 'File › Save', total: 3, byVia: { menu: 1, shortcut: 2 } },
@@ -1155,23 +1170,33 @@ describe("collect endpoint — a signed-in user's desk events take the identifie
 	});
 });
 
-describe('confirm endpoint — sessions get human_confirmed_at at every tier', () => {
+describe('confirm endpoint — answers only at the analytics tier', () => {
 	const UA = 'Mozilla/5.0 (Test) Gecko/20100101';
 	const IP = '203.0.113.5';
+	const SID = 's_cookie1234567890';
 
-	function makeConfirmEvent(body: unknown, opts: { tier?: ConsentTier; sid?: string; ua?: string } = {}) {
+	function makeConfirmEvent(
+		body: unknown,
+		opts: { tier?: ConsentTier; sid?: string; ua?: string; referer?: string } = {},
+	) {
+		const tier = opts.tier ?? 'analytics';
 		const jar = new Map<string, string>();
-		if (opts.sid) jar.set('_v10r_sid', opts.sid);
+		const sid = opts.sid ?? (tier === 'analytics' ? SID : undefined);
+		if (sid) jar.set('_v10r_sid', sid);
 		return {
 			url: new URL('https://example.com/api/analytics/journey/confirm'),
 			request: new Request('https://example.com/api/analytics/journey/confirm', {
 				method: 'POST',
 				body: JSON.stringify(body),
-				headers: { 'content-type': 'application/json', 'user-agent': opts.ua ?? UA },
+				headers: {
+					'content-type': 'application/json',
+					'user-agent': opts.ua ?? UA,
+					...(opts.referer ? { referer: opts.referer } : {}),
+				},
 			}),
 			cookies: { get: (n: string) => jar.get(n), set: vi.fn(), delete: vi.fn() },
 			getClientAddress: () => IP,
-			locals: { consentTier: opts.tier ?? 'necessary', clientIp: IP },
+			locals: { consentTier: tier, clientIp: IP },
 		};
 	}
 
@@ -1181,7 +1206,23 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 		await db.delete(sessions);
 	});
 
-	it('confirms the COOKIELESS session at necessary tier — no cookie required, none set', async () => {
+	it('confirms the cookie session at analytics tier, and writes no pageview', async () => {
+		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
+		const { issueConfirmToken } = await import('./confirm-token');
+
+		const visitorId = await deriveVisitorId(IP, UA);
+		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
+
+		const event = makeConfirmEvent({ token: issueConfirmToken(visitorId) }, { referer: 'https://example.com/blog' });
+		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
+		expect((await POST(event as any)).status).toBe(204);
+
+		const rows = await db.select().from(sessions);
+		expect(rows[0].humanConfirmedAt).not.toBeNull();
+		expect(await db.select().from(events)).toHaveLength(0);
+	});
+
+	it('below consent a valid token confirms nothing and writes nothing', async () => {
 		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
 		const { issueConfirmToken } = await import('./confirm-token');
 
@@ -1189,40 +1230,24 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 		const sessionId = await deriveCookielessSessionId(visitorId);
 		await upsertSession({ id: sessionId, visitorId, entryPath: '/blog' });
 
-		const event = makeConfirmEvent({ token: issueConfirmToken(visitorId) });
+		const event = makeConfirmEvent(
+			{ token: issueConfirmToken(visitorId) },
+			{ tier: 'necessary', referer: 'https://example.com/blog' },
+		);
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		const response = await POST(event as any);
-		expect(response.status).toBe(204);
+		expect((await POST(event as any)).status).toBe(204);
 		expect(event.cookies.set).not.toHaveBeenCalled();
 
 		const rows = await db.select().from(sessions);
-		expect(rows[0].humanConfirmedAt).not.toBeNull();
-	});
-
-	it('confirms the cookie session at analytics tier', async () => {
-		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
-		const { issueConfirmToken } = await import('./confirm-token');
-
-		const visitorId = await deriveVisitorId(IP, UA);
-		await upsertSession({ id: 's_cookie1234567890', visitorId, entryPath: '/blog', consentTier: 'analytics' });
-
-		const event = makeConfirmEvent(
-			{ token: issueConfirmToken(visitorId) },
-			{ tier: 'analytics', sid: 's_cookie1234567890' },
-		);
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(event as any);
-
-		const rows = await db.select().from(sessions);
-		expect(rows[0].humanConfirmedAt).not.toBeNull();
+		expect(rows[0].humanConfirmedAt).toBeNull();
+		expect(await db.select().from(events)).toHaveLength(0);
 	});
 
 	it('a bad token is a silent 204 and writes nothing — never an oracle', async () => {
 		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
 
 		const visitorId = await deriveVisitorId(IP, UA);
-		const sessionId = await deriveCookielessSessionId(visitorId);
-		await upsertSession({ id: sessionId, visitorId, entryPath: '/blog' });
+		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
 		const event = makeConfirmEvent({ token: `${Date.now()}.${'0'.repeat(64)}` });
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
@@ -1238,8 +1263,7 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 		const { issueConfirmToken } = await import('./confirm-token');
 
 		const visitorId = await deriveVisitorId(IP, UA);
-		const sessionId = await deriveCookielessSessionId(visitorId);
-		await upsertSession({ id: sessionId, visitorId, entryPath: '/blog' });
+		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
 		const farmed = issueConfirmToken(await deriveVisitorId('198.51.100.7', 'SomeOtherBrowser/1.0'));
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
@@ -1255,88 +1279,13 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 
 		const botUa = 'Mozilla/5.0 (compatible; Googlebot/2.1)';
 		const visitorId = await deriveVisitorId(IP, botUa);
-		const sessionId = await deriveCookielessSessionId(visitorId);
-		await upsertSession({ id: sessionId, visitorId, entryPath: '/blog' });
+		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
 		await POST(makeConfirmEvent({ token: issueConfirmToken(visitorId) }, { ua: botUa }) as any);
 
 		const rows = await db.select().from(sessions);
 		expect(rows[0].humanConfirmedAt).toBeNull();
-	});
-
-	function withReferer(event: ReturnType<typeof makeConfirmEvent>, referer: string, query = '') {
-		const url = new URL(`https://example.com/api/analytics/journey/confirm${query}`);
-		return {
-			...event,
-			url,
-			request: new Request(url, {
-				method: 'POST',
-				body: event.request.body,
-				duplex: 'half',
-				headers: { ...Object.fromEntries(event.request.headers), referer, 'x-vercel-ip-country': 'DE' },
-			} as RequestInit),
-		};
-	}
-
-	it('below consent it writes the pinged page as a confirmed pageview of the cookieless session', async () => {
-		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
-		const { issueConfirmToken } = await import('./confirm-token');
-
-		const visitorId = await deriveVisitorId(IP, UA);
-		const event = withReferer(makeConfirmEvent({ token: issueConfirmToken(visitorId) }), 'https://example.com/blog');
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		expect((await POST(event as any)).status).toBe(204);
-
-		const [session] = await db.select().from(sessions);
-		expect(session.id).toBe(await deriveCookielessSessionId(visitorId));
-		expect(session.humanConfirmedAt).not.toBeNull();
-		expect(session.country).toBe('DE');
-		const rows = await db.select().from(events);
-		expect(rows).toHaveLength(1);
-		expect(rows[0]).toMatchObject({ eventType: 'pageview', path: '/blog', route: '/blog', referrer: null });
-	});
-
-	it('a restored page only confirms — the restore is not a second pageview', async () => {
-		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
-		const { issueConfirmToken } = await import('./confirm-token');
-
-		const visitorId = await deriveVisitorId(IP, UA);
-		const token = issueConfirmToken(visitorId);
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(withReferer(makeConfirmEvent({ token }), 'https://example.com/blog') as any);
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(withReferer(makeConfirmEvent({ token }), 'https://example.com/blog', '?restored') as any);
-
-		expect(await db.select().from(events)).toHaveLength(1);
-	});
-
-	it('a page no route matches writes no pageview', async () => {
-		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
-		const { issueConfirmToken } = await import('./confirm-token');
-
-		const visitorId = await deriveVisitorId(IP, UA);
-		const event = withReferer(makeConfirmEvent({ token: issueConfirmToken(visitorId) }), 'https://example.com/nowhere');
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(event as any);
-		expect(await db.select().from(events)).toHaveLength(0);
-	});
-
-	it('at the analytics tier the render wrote the row, so the ping only confirms', async () => {
-		const { POST } = await import('../../../routes/api/analytics/journey/confirm/+server');
-		const { issueConfirmToken } = await import('./confirm-token');
-
-		const visitorId = await deriveVisitorId(IP, UA);
-		await upsertSession({ id: 's_cookie1234567890', visitorId, entryPath: '/blog', consentTier: 'analytics' });
-		const event = withReferer(
-			makeConfirmEvent({ token: issueConfirmToken(visitorId) }, { tier: 'analytics', sid: 's_cookie1234567890' }),
-			'https://example.com/blog',
-		);
-		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(event as any);
-		expect(await db.select().from(events)).toHaveLength(0);
-		const [session] = await db.select().from(sessions);
-		expect(session.humanConfirmedAt).not.toBeNull();
 	});
 
 	it('journey batches confirm as redundancy — first confirmation timestamp wins', async () => {
@@ -1392,6 +1341,55 @@ describe('confirm endpoint — sessions get human_confirmed_at at every tier', (
 
 		const after = await db.select().from(sessions);
 		expect(after[0].humanConfirmedAt?.getTime()).toBe(first?.getTime());
+	});
+});
+
+describe('landing endpoint — answers only at the analytics tier', () => {
+	const UA = 'Mozilla/5.0 (Test) Gecko/20100101';
+	const IP = '203.0.113.6';
+
+	function makeLandingEvent(tier: ConsentTier) {
+		const jar = new Map<string, string>();
+		return {
+			url: new URL('https://example.com/api/analytics/journey/landing'),
+			request: new Request('https://example.com/api/analytics/journey/landing', {
+				method: 'POST',
+				body: JSON.stringify({ referrer: 'https://news.example.org/item?id=1' }),
+				headers: { 'content-type': 'application/json', 'user-agent': UA, referer: 'https://example.com/blog' },
+			}),
+			cookies: { get: (n: string) => jar.get(n), set: vi.fn(), delete: vi.fn() },
+			getClientAddress: () => IP,
+			locals: { consentTier: tier, clientIp: IP },
+		};
+	}
+
+	beforeEach(async () => {
+		await flushDeferred();
+		await db.delete(events);
+		await db.delete(sessions);
+	});
+
+	it('below consent it writes nothing and sets no cookie', async () => {
+		const { POST } = await import('../../../routes/api/analytics/journey/landing/+server');
+		const event = makeLandingEvent('necessary');
+		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
+		expect((await POST(event as any)).status).toBe(204);
+		expect(event.cookies.set).not.toHaveBeenCalled();
+		expect(await db.select().from(events)).toHaveLength(0);
+		expect(await db.select().from(sessions)).toHaveLength(0);
+	});
+
+	it('at the analytics tier it writes a confirmed pageview under the session cookie', async () => {
+		const { POST } = await import('../../../routes/api/analytics/journey/landing/+server');
+		const event = makeLandingEvent('analytics');
+		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
+		await POST(event as any);
+		expect(event.cookies.set).toHaveBeenCalledWith('_v10r_sid', expect.stringMatching(/^s_/), expect.anything());
+		const [session] = await db.select().from(sessions);
+		expect(session.humanConfirmedAt).not.toBeNull();
+		const rows = await db.select().from(events);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({ eventType: 'pageview', path: '/blog', referrer: 'https://news.example.org' });
 	});
 });
 

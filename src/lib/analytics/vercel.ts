@@ -1,19 +1,14 @@
 /**
  * VERCEL WEB ANALYTICS — the third-party anonymous pageview lane.
  *
- * Runs ALONGSIDE the first-party lanes (`analytics/hook.ts` server pageviews +
- * `telemetry.ts` client signals), not instead of them. The two answer different
- * questions and neither replaces the other:
- *
- * - Vercel's lane is the cross-check. It sits in Vercel's own pipeline, so its
- *   traffic numbers are independent of our DB writes, our rate limiter, and our
- *   `waitUntil` deferral — when the first-party count and this one diverge, the
- *   divergence is itself the signal.
- * - The first-party lane is the deep one: engaged time, rage/dead clicks,
- *   scroll depth, Web Vitals with attribution, and a `visitor_id` we can honour
- *   an erasure request against. Vercel's has none of that and cannot: it
- *   discards its visitor hash after 24 hours, which is exactly why it is cheap
- *   to justify and useless for anything longitudinal.
+ * Runs ALONGSIDE the first-party lanes, not instead of them, and is kept for one purpose: an
+ * independent cross-check of the consented first-party count. It sits in Vercel's own pipeline, so
+ * its numbers do not depend on our database writes, rate limiter or `waitUntil` deferral; when the
+ * two diverge, the divergence is the signal. Both cover the same cohort, visitors who agreed to
+ * analytics, and are compared by hand only like with like
+ * (`docs/blueprint/analytics/measure-comparison.md`). Coverage: Vercel's script is blocked more
+ * often than a first-party request, and it keeps a visitor for 24 hours only, so it answers nothing
+ * longitudinal and holds nothing an access or erasure request could be answered from.
  *
  * ## Consent
  *
@@ -24,10 +19,10 @@
  * (the script cannot be unloaded once injected — dropping at `beforeSend` is
  * the only mechanism that actually stops the beacon).
  *
- * Vercel Web Analytics sets no cookies and writes nothing to localStorage, so
- * it does not trigger TDDDG §25 / ePrivacy Art 5(3) on its own. It is gated
- * anyway: it hands page URLs and coarse geo to a third party, and the consent
- * banner's `analytics` tier is what our disclosure says covers that.
+ * Vercel Web Analytics sets no cookies and writes nothing to localStorage, but
+ * its script has the browser send page URLs and coarse geo to a third party:
+ * terminal access under TDDDG §25 / ePrivacy Art 5(3) (EDPB 2/2023 ¶33), which
+ * the consent banner's `analytics` tier covers.
  *
  * ## Route exclusions
  *
