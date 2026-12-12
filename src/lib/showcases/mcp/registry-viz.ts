@@ -49,7 +49,7 @@ export function computeStats(reg: Registry): RegistryStats {
 
 /**
  * Faithful projection of the DEEP-tier subgraph. The DAG is about emulation
- * order — a deep-card concept — and the ~125 edge-less light index rows would
+ * order — a deep-card concept — and the edge-less light index rows would
  * drown the graph in "not drawn" nodes, so only deep records (and edges whose
  * both endpoints are deep) are projected. A deep node with zero edges still
  * becomes a node (DagGraph won't draw it — the page's data table covers it;

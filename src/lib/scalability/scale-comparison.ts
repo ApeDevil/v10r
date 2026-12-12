@@ -3,7 +3,7 @@
  * one architecture, and the demand at which two architectures cost the same once standing
  * capacity is given an hourly price.
  *
- * The CED price list has no price for host-hours or database compute-hours (#85), so a priced
+ * The CED price list has no price for host-hours or database compute-hours, so a priced
  * total of a profile with standing capacity is a floor. A break-even here therefore needs the
  * reader's own hourly prices, which are labelled illustrative and never stored as facts; without
  * them the comparison says the crossover is unknown instead of drawing one. Cache commands and

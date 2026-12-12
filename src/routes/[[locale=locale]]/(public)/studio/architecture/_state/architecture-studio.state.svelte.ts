@@ -165,7 +165,6 @@ export function createArchitectureStudio(options: ArchitectureStudioOptions) {
 	}
 
 	return {
-		// ── Explore ──
 		get profile() {
 			return profile;
 		},
@@ -198,7 +197,6 @@ export function createArchitectureStudio(options: ArchitectureStudioOptions) {
 			notice = { tone: 'success', text: 'transferred' };
 		},
 
-		// ── Design ──
 		get model() {
 			return model;
 		},
@@ -274,7 +272,6 @@ export function createArchitectureStudio(options: ArchitectureStudioOptions) {
 			});
 		},
 
-		// ── Drafts, files, variants ──
 		get drafts() {
 			return drafts;
 		},

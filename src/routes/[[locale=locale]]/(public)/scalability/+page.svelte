@@ -36,8 +36,6 @@ const locale = $derived(data.locale ?? 'en');
 const currency = $derived(data.prices.currency);
 const first = $derived(data.perspectives[0].id);
 
-// ——— the laboratory ———
-
 type Field = 'peakToAverage' | 'edgeCachePercent' | 'requestsFactor' | 'backgroundFactor' | 'hosts' | 'cores';
 const FIELDS: Field[] = ['peakToAverage', 'edgeCachePercent', 'requestsFactor', 'backgroundFactor', 'hosts', 'cores'];
 
@@ -86,7 +84,6 @@ const firstPicture = JSON.stringify(data.setting);
 
 $effect(() => {
 	const wanted = $state.snapshot(setting) as LaboratorySetting;
-	// The first picture is already drawn from the build: the model loads only once the reader changes something.
 	if (!touched && JSON.stringify(wanted) === firstPicture) return;
 	touched = true;
 	const ticket = ++asked;
@@ -131,8 +128,6 @@ const summary = $derived.by(() => {
 		served: offered > 0 ? served / offered : 1,
 	};
 });
-
-// ——— the spectrum and the perspectives ———
 
 let spectrum: HTMLElement | undefined = $state();
 $effect(() => {
@@ -408,7 +403,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		color: var(--color-error);
 	}
 
-	/* Tags: what kind of claim stands beside them. */
 	.scale :global(.tag) {
 		display: inline-block;
 		margin-inline-start: var(--spacing-1);
@@ -574,7 +568,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		}
 	}
 
-	/* Legends and meters. */
 	.scale :global(.legend) {
 		display: flex;
 		flex-wrap: wrap;
@@ -774,7 +767,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		margin: 0;
 	}
 
-	/* Tables. */
 	.scale :global(table) {
 		width: 100%;
 		border-collapse: collapse;
@@ -848,7 +840,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		box-shadow: 4px 0 0 -1.5px var(--color-bg), 4px 0 0 0 var(--color-primary);
 	}
 
-	/* The laboratory's controls. */
 	.laboratory {
 		padding: var(--spacing-4);
 		border: 1px solid var(--color-fg);

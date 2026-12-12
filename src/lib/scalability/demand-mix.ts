@@ -37,7 +37,7 @@ export interface DemandMix {
 
 /**
  * Levers a scaling strategy pulls on a reference architecture without changing its topology.
- * Every lever is optional; an absent lever leaves the profile as #85 modelled it.
+ * Every lever is optional; an absent lever leaves the profile as modelled.
  */
 export interface ArchitectureVariant {
 	/** Share (0–1) of the cacheable server work a shared edge cache answers (strategy `cache`). */
@@ -137,7 +137,7 @@ export function demandProblems(
 
 /**
  * Illustrative demand mixes, labelled as such: none is a measurement of v10r's traffic, which no
- * session telemetry could read (#84 §6). The figures are chosen to cross the allowances the
+ * session telemetry could read. The figures are chosen to cross the allowances the
  * reference architectures meet, not to describe a real site.
  */
 export const DEMAND_MIX_EXAMPLES: readonly { id: string; label: string; mix: DemandMix }[] = [

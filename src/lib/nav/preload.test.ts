@@ -22,7 +22,6 @@ describe('preloadAttributes', () => {
 	});
 
 	it('never fetches DATA merely because a link entered the viewport', () => {
-		// Forty links on a page would be forty route loads for a user who scrolled past.
 		for (const intent of INTENTS) {
 			expect(preloadAttributes(intent)['data-sveltekit-preload-data']).not.toBe('viewport');
 		}
@@ -131,7 +130,6 @@ describe('preloadOnIdle', () => {
 		expect(code).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(1500);
 
-		// Late rather than never — the right failure for work nobody waits on.
 		expect(code).toHaveBeenCalledWith('/[[locale=locale]]/x');
 		vi.useRealTimers();
 	});

@@ -91,7 +91,7 @@ export const navItems: NavItem[] = [
 		label: m.nav_showcases,
 		icon: 'i-lucide-view',
 		// Derived from the showcase registry, in the hub's domain order, so the
-		// dropdown can never drift from the hub — five directions, not 25 rows.
+		// dropdown can never drift from the hub.
 		children: groupByDomain().flatMap(({ domain, cards }) =>
 			cards.map((card) => ({ href: card.href, label: card.title, group: domain.label })),
 		),
@@ -100,7 +100,6 @@ export const navItems: NavItem[] = [
 		href: '/workflows',
 		label: m.nav_workflows,
 		icon: 'i-lucide-workflow',
-		// Derived from the workflow catalog, grouped by category like the hub.
 		children: groupWorkflowsByCategory().flatMap(({ category, cards }) =>
 			cards.map((card) => ({
 				href: workflowHref(card),
@@ -114,7 +113,6 @@ export const navItems: NavItem[] = [
 		href: '/studio',
 		label: m.nav_studio,
 		icon: 'i-lucide-shapes',
-		// Derived from the Studio catalog: each area's overview, then its working modes.
 		children: studioAreas.flatMap((area) => [
 			{ href: studioAreaHref(area), label: m.studio_area_overview, group: area.title },
 			...area.modes.map((mode) => ({ href: studioModeHref(area, mode), label: mode.label, group: area.title })),
@@ -124,7 +122,6 @@ export const navItems: NavItem[] = [
 		href: '/docs',
 		label: m.nav_docs,
 		icon: 'i-lucide-book-open',
-		// The hub's four sections, from the list the hub itself renders.
 		children: DOCS_SECTIONS.map((section) => ({ href: section.href, label: section.title })),
 	},
 	{

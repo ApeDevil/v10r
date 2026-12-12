@@ -9,8 +9,8 @@
 		"services/runtime-lab/rust-toolchain.toml": "0e1df4765baf8734ca66b9217c5e3647c37a9fee6461bdc6ce7d4f002ed5f776",
 		"scripts/external-service/check.sh": "b0470e1c409a97a36aae3e6371834a6cde80c111f4d31cb5b9012dd3920a54a6",
 		"services/runtime-lab/src/config.rs": "77165a5bb95c2e1a0c41fe869c9edad1ae004200b54574f5fcb901728b8536fd",
-		"services/runtime-lab/src/contract.rs": "d1eb899103f4142754d015a1ad367ccdf35d00a05efaf76944c37c78a1bf14fc",
-		"services/runtime-lab/src/http.rs": "1a658e75302d747fe49f370d2a3ee0d7a5eeb23fba95f8a308a21030fa82dcb6",
+		"services/runtime-lab/src/contract.rs": "b07af77fb858f4077f562ecda3fe58414bf24cb4f756b4536aedd3dce9560c74",
+		"services/runtime-lab/src/http.rs": "41fbe37fe22ca35afd875f1b0a946dc5a18abae92052d2f0f8fa9eed7c1109b6",
 		"services/runtime-lab/src/log.rs": "82aee3668ab819d890cb10769a0dd25108c628be25c6c80d1ccca30f9a9ad5f2",
 		"services/runtime-lab/src/main.rs": "b1419c779ad884a01aeba3564fc9d09997c4e1f326d4505be8a56764371bfb06",
 		"services/runtime-lab/src/order.rs": "bc1b7e12330b2bc06366cec84344eff581e7765e19c9ba1836905c0929882708"

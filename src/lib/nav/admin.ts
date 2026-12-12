@@ -3,9 +3,7 @@ import type { LabelFn, SectionTab } from './types';
 
 /**
  * Admin navigation registry — the single source of truth for the admin
- * sidebar AND the AI section tabs. Neither may carry its own inline array:
- * hand-synced English-only copies are how /admin/access/* and
- * /admin/content/comments ended up reachable by direct URL only.
+ * sidebar AND the AI section tabs. Neither may carry its own inline array.
  *
  * Rules:
  *   - Array order = display order

@@ -1,5 +1,5 @@
 /**
- * NAVIGATION COVERAGE GATE (F-3). Every account and admin page is reachable from the one nav
+ * NAVIGATION COVERAGE GATE. Every account and admin page is reachable from the one nav
  * registry: it is an admin sidebar item, an admin section tab (`adminSectionTabs`), an account
  * section (`accountSections`), or a page reached from a listed parent page (detail and settings
  * pages). A page added under `/account` or `/admin` with no entry fails here, naming the lists.
