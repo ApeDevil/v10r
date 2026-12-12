@@ -16,6 +16,7 @@ import {
 
 export type { NarrateOptions, NarrationReport, WholeReading } from './sections.ts';
 export { narrateTree, narrationTemplate, readingControlsTemplate } from './sections.ts';
+export { voiceAssistanceHtml } from './voice-assistance.ts';
 
 /**
  * Narration for markup a page drew in the build (`svelte/server`): the same markup with a control

@@ -4123,7 +4123,7 @@
 			"category": "ui",
 			"title": "Read aloud",
 			"short_title": "Read Aloud",
-			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build, from the rendered content itself and whatever produced it (a markdown pipeline or markup a page draws in the build), which sections are offered a quiet control beside their heading, and a document or region one control that reads it whole; new content inherits it without a hand-placed button. A control reads its own targets' rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before and the control says so.",
+			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build, from the rendered content itself and whatever produced it (a markdown pipeline or markup a page draws in the build), which sections are offered a quiet control beside their heading, and a document or region one control that reads it whole; new content inherits it without a hand-placed button. A control reads its own targets' rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before, and the control offers Voice Assistance: what the browser reports, per-platform setup steps, a recheck, and a per-language choice of on-device voice kept only in that browser.",
 			"when_to_use": "Use when content has substantial prose a reader may want to hear, rendered by a shared content pipeline (docs, tutorials, posts), drawn in the build by a page's own components, or composed by hand on a few pages, and the text must not leave the device: no speech service, key, upload or recorded audio.",
 			"avoid_when": [
 				"Every device must be able to listen: on-device voices are missing on some browsers and languages, and this pattern refuses a cloud fallback",
@@ -4159,7 +4159,10 @@
 				"whole-document listening",
 				"content-origin independent narration",
 				"pause and resume",
-				"reading speed"
+				"reading speed",
+				"voice assistance",
+				"voice setup guidance",
+				"voice choice per language"
 			],
 			"keywords": [
 				"read aloud",
@@ -4179,7 +4182,11 @@
 				"listen to document",
 				"whole document",
 				"pause",
-				"reading speed"
+				"reading speed",
+				"voice setup",
+				"speech dispatcher",
+				"espeak ng",
+				"piper"
 			],
 			"builds_on": [],
 			"composes": [],
@@ -4239,6 +4246,11 @@
 					"path": "src/routes/[[locale=locale]]/(public)/ced/+page.server.ts",
 					"kind": "file",
 					"note": "Composed content narrated automatically: each perspective drawn with svelte/server is passed through narrateHtml, which places its section controls and one whole reading per perspective; the page places one template"
+				},
+				{
+					"path": "src/lib/components/composites/read-aloud/VoiceAssistance.svelte",
+					"kind": "file",
+					"note": "Voice Assistance: the dialog drawn in the build, one per locale, with every word, the per-platform steps and its own stylesheet; served from /api/voice-assistance/[locale] and wired by src/lib/read-aloud/voice-assistance.ts on first need"
 				}
 			],
 			"invariants": [
@@ -4256,7 +4268,7 @@
 				},
 				{
 					"key": "on-device-voice-only",
-					"text": "Only voices the browser reports as on-device (localService) are used; without one for every language of the target nothing is spoken, no network voice is used instead, and the control says it is unavailable."
+					"text": "Only voices the browser reports as on-device (localService) are used, a reader's chosen voice and a preview included; without one for every language of the target nothing is spoken, no network voice is used instead, and the control offers Voice setup."
 				},
 				{
 					"key": "rendered-prose-only",
@@ -4264,11 +4276,11 @@
 				},
 				{
 					"key": "nothing-leaves-the-device",
-					"text": "Reading sends no request except the page's own narration script: no speech endpoint, key, upload, storage or network voice."
+					"text": "Reading sends no request except the page's own narration script, and Voice Assistance only its own same-origin guidance file once it is needed: no speech endpoint, key, upload, server-side storage or network voice; the only thing kept is the reader's voice choice, in that browser."
 				},
 				{
 					"key": "reading-without-it",
-					"text": "Without script or speech synthesis the page reads and navigates exactly as before: the controls stay hidden without script and are marked unavailable without speech synthesis."
+					"text": "Without script or speech synthesis the page reads and navigates exactly as before: the controls stay hidden without script and offer Voice setup, never a reading, without speech synthesis."
 				},
 				{
 					"key": "state-never-stuck",
@@ -4277,6 +4289,14 @@
 				{
 					"key": "reading-controls-in-place",
 					"text": "While a reading plays, and only then, one group of reading controls sits beside its control: pause stops the voice and resume speaks on from the last word the voice reported (from its block's start when it reports none), and a new speed applies from that word at once or on resume, so nothing is skipped and nothing repeats beyond that word or block; normal speed is the default, kept for the page and never stored; every way a reading ends removes the group, and a focus inside it returns to the control."
+				},
+				{
+					"key": "voice-assistance",
+					"text": "An activation that cannot read (no speech synthesis, no on-device voice for a language of the target, or a failed utterance), a Voice setup control and the reading controls' settings open one shared dialog, never on load and never for a reading that works; it reports only what the browser exposes (API support, discovery, on-device and network voice counts, the target's languages and those without an on-device voice, the last error) without claiming what the system has installed, offers static setup steps per platform, rechecks with the bounded discovery, and once every language has an on-device voice returns the control to reading without starting it."
+				},
+				{
+					"key": "voice-choice",
+					"text": "A reader may choose an on-device voice per language, preview it with a short fixed sentence in that language and reset to automatic; the choice is kept in that browser only and honoured only while that voice is still listed, on-device and of its language, otherwise the automatic choice applies; a preview ends any other speech first, a reading paused for the settings resumes only on the reader's word, with the chosen voice."
 				}
 			],
 			"evidence": [
@@ -4287,7 +4307,11 @@
 					"covers": [
 						{
 							"invariant": "on-device-voice-only",
-							"partial": "the choice itself: only localService voices, exact tag before language, null when none; on synthetic voice lists"
+							"partial": "the choice itself: only localService voices, exact tag before language, null when none; a chosen voice honoured only while listed, on-device and of its language; on synthetic voice lists"
+						},
+						{
+							"invariant": "voice-choice",
+							"partial": "a stale, network or foreign chosen voice falls back to the automatic choice; on synthetic voice lists"
 						}
 					],
 					"environments": ["node"]
@@ -4379,7 +4403,7 @@
 						},
 						{
 							"invariant": "on-device-voice-only",
-							"partial": "a network-only voice list speaks nothing and shows the unavailable state, recovering on voiceschanged; mocked voices"
+							"partial": "a network-only voice list speaks nothing and offers Voice setup, recovering on voiceschanged; a chosen voice is honoured and a stale, foreign or unreadable choice falls back; mocked voices"
 						},
 						{
 							"invariant": "rendered-prose-only",
@@ -4387,28 +4411,72 @@
 						},
 						{
 							"invariant": "nothing-leaves-the-device",
-							"partial": "no request after activation except same-origin scripts; with speechSynthesis mocked, so a real engine's own traffic is not observed"
+							"partial": "no request after activation except same-origin scripts, and with Voice Assistance open only its same-origin guidance file; nothing requested and no voice listed before a reader asks; with speechSynthesis mocked, so a real engine's own traffic is not observed"
 						},
 						{
 							"invariant": "reading-without-it",
-							"partial": "no visible control and fragment navigation intact without script; unavailable controls without speechSynthesis"
+							"partial": "no visible control and fragment navigation intact without script; Voice setup without speechSynthesis"
 						},
 						{
 							"invariant": "state-never-stuck",
-							"partial": "completion, an utterance failure, cancellation and a late voice list return the control to a true state and name"
+							"partial": "completion, an utterance failure (reported in Voice Assistance with its code), cancellation and a late voice list return the control to a true state and name"
 						},
 						{
 							"invariant": "reading-controls-in-place",
 							"partial": "no group on a quiet page, one beside the reading control; pause speaks nothing, resume speaks the rest of the block from the reported word, twice in a row, and from the block's start without boundaries; each speed step re-speaks from that word at the new rate, none while paused, back to 1x after four, kept for the next reading; Stop, another control, completion with focus return and navigation remove it; keyboard; words in en, de and ru on docs, a tutorial, /code-garden, the landing page and /ced; 44 px and no overflow on phones; absent without speech synthesis; boundaries and playback mocked, Chromium only"
+						},
+						{
+							"invariant": "voice-assistance",
+							"partial": "a network-only, empty, late or mixed-language voice list and an absent API open one dialog with the matching condition and missing languages in the page's language; setup opened on the platform the user agent names, another chosen by hand; Check voices again waits for a late list and returns the control without reading; Escape and Back to reading return focus; a failed utterance; fits a 360 px phone with 44 px targets in ru; mocked speech, Chromium only"
+						},
+						{
+							"invariant": "voice-choice",
+							"partial": "the reading controls' settings pause the reading and open Voices; a chosen on-device voice previews its fixed sentence, applies on resume, persists across a reload and resets to automatic; network voices are never offered; mocked speech, Chromium only"
 						}
 					],
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls, the landing page's reading, /ced's perspective and section controls, and the automatically placed section and whole-document controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings or before their text without overflow at phone and desktop widths, and are 44 px on touch screens; actual audio is not verified."
+							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls, the landing page's reading, /ced's perspective and section controls, and the automatically placed section and whole-document controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings or before their text without overflow at phone and desktop widths, and are 44 px on touch screens; actual audio is not verified. Voice Assistance opens only on a reader's need, reports the mocked browser's conditions and keeps a per-language voice choice in that browser; real voices, engines and platform setup steps are not verified."
 						}
 					],
 					"environments": ["browser"]
+				},
+				{
+					"id": "voice-condition",
+					"kind": "unit-test",
+					"path": "src/lib/read-aloud/voice-condition.test.ts",
+					"covers": [
+						{
+							"invariant": "voice-assistance",
+							"partial": "the reported condition from what the browser lists: unsupported, pending, empty, network-only, missing languages of a mixed-language target, error, ready; counts; on synthetic voice lists"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "voice-choice-storage",
+					"kind": "unit-test",
+					"path": "src/lib/read-aloud/voice-choice.test.ts",
+					"covers": [
+						{
+							"invariant": "voice-choice",
+							"partial": "a choice per language kept, returned to automatic and forgotten; unreadable entries and missing storage read as no choice and never throw; storage stubbed"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "voice-assistance-markup",
+					"kind": "unit-test",
+					"path": "src/lib/server/narration/voice-assistance.test.ts",
+					"covers": [
+						{
+							"invariant": "voice-assistance",
+							"partial": "the build-drawn dialog in en, de and ru: one modal dialog with its own styles, every condition, view and platform, no script; Linux commands the reader runs and official and upstream links; previews in their own language"
+						}
+					],
+					"environments": ["node"]
 				}
 			],
 			"emulation_notes": [
@@ -4419,7 +4487,8 @@
 				"Filter getVoices() by localService and refuse to speak without a match; a silent cloud fallback sends the page's text away.",
 				"Speak block by block with each block's declared lang and a voice of that language; mark mixed-language excerpts with lang in the markup.",
 				"Ship the controls hidden and reveal them from script; load the narration code on the first activation, not at startup.",
-				"Guard every utterance callback with a reading token so Stop, switching and a route change can never leave a control on Stop."
+				"Guard every utterance callback with a reading token so Stop, switching and a route change can never leave a control on Stop.",
+				"Make a missing voice recoverable, not a dead end: on the reader's failed activation open one dialog that says what the browser reports (never what the system has installed), gives static per-platform setup steps and rechecks; draw its words in the build and fetch them on first need, so no page pays for it at startup."
 			],
 			"risk": "low — frontend only, public and read-only; no data leaves the device, and the page reads unchanged without it"
 		},

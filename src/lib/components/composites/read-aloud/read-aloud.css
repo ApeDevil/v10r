@@ -26,9 +26,6 @@
 .read-aloud[data-read-aloud-state="reading"] {
 	color: var(--color-fg);
 }
-.read-aloud[aria-disabled="true"] {
-	opacity: 0.6;
-}
 .read-aloud[hidden],
 .read-aloud [data-when] {
 	display: none;
