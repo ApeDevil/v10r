@@ -8872,6 +8872,310 @@
 			"risk": "medium — writes to the corpus store; provider quotas apply"
 		},
 		{
+			"id": "domain-lexicon",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "ai",
+			"title": "Domain Lexicon",
+			"short_title": "Domain Lexicon",
+			"summary": "One reviewed file says which words, in which language and as which kind of label, point at the concepts a canonical registry already owns; a small deterministic resolver reads a request against it and answers with an explicit outcome and its evidence. The registry stays the only authority over concepts: the lexicon never defines one, an ambiguous word lists every sense and names none, a broader or related word is offered as context and never as the concept, and a match only finds and explains candidates, never selects, permits or runs anything. No database, embedding, model or service: a lookup over precomputed phrase keys, bounded in input, spans and candidates, and portable to another vocabulary by replacing one adapter.",
+			"when_to_use": "Use when people and agents name a registry's concepts in their own words, abbreviations or languages and discovery must find the concept without guessing: a pattern catalogue, a product taxonomy, a world canon or any vocabulary with stable ids, where an ambiguous word must stay ambiguous and every match must say why it matched.",
+			"avoid_when": [
+				"There is no canonical registry with stable ids to point at: a lexicon without an authority becomes a second, competing definition of the concepts",
+				"Recall over free paraphrase matters more than explaining each match, and a model or vector index is acceptable: semantic retrieval fits better",
+				"The vocabulary should learn from what users type: this pattern is authored by reviewed commits only and never learns from queries",
+				"The concepts are few and their names are already the words people use: a lexicon is upkeep with nothing to resolve"
+			],
+			"alternatives": [
+				{
+					"approach": "A flat synonym list expanded into the search query",
+					"prefer_when": "one language, a small vocabulary, no ambiguous words, and no need to say which concept a word pointed at"
+				},
+				{
+					"approach": "Semantic retrieval over embeddings",
+					"prefer_when": "paraphrase recall is the goal and an embedding model, index and their cost are acceptable",
+					"pattern": "retrieval-endpoints"
+				},
+				{
+					"approach": "A SKOS or OntoLex-Lemon vocabulary in an RDF store",
+					"prefer_when": "the vocabulary must be exchanged with linked-data tools or other organisations, and a triple store is acceptable"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"domain lexicon",
+				"lexical resolution",
+				"declared ambiguity",
+				"multilingual concept discovery",
+				"lexical evidence",
+				"canonical reference adapter"
+			],
+			"keywords": [
+				"lexicon",
+				"synonyms",
+				"vocabulary",
+				"terminology",
+				"skos",
+				"ontolex",
+				"altlabel",
+				"ambiguous term",
+				"word sense",
+				"multilingual search"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "source-of-truth-gate",
+					"why": "The registry owns every concept; the lexicon is a typed view that may only point at current ids, and its gates refuse a dangling, retired or title-named target instead of keeping a second definition."
+				},
+				{
+					"id": "pattern-mcp",
+					"why": "The shared pattern tools read the resolver: search_patterns, trace_capability and recommend_emulation_plan carry the lexical evidence unchanged, over stdio and HTTP alike."
+				},
+				{
+					"id": "translated-messages",
+					"why": "Translation keeps its own authority: a lexicon label that is also a locked glossary term must use the locked translation, and the lexicon never translates UI text."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/architecture/domain-lexicon/pattern.md",
+					"note": "The reusable pattern: contract, canonical-reference adapter, typed labels, outcomes, safe boundary, lifecycle, migration from a synonym list, emulation in other stacks, the portability fixture, evidence and limits"
+				},
+				{
+					"path": "docs/blueprint/architecture/domain-lexicon/doctrine.md",
+					"note": "The binding doctrine: one authority per job, label kinds, outcomes, evidence, normalization and bounds"
+				},
+				{
+					"path": "docs/blueprint/architecture/domain-lexicon/resolver.md",
+					"note": "The resolver as built: matching, span and request outcomes, context ranking, evidence, bounds and measured cost"
+				}
+			],
+			"code": [
+				{
+					"path": "pattern-library/lexicon.json",
+					"note": "The reviewed vocabulary: entries per canonical target, typed labels in en, de and ru, declared ambiguities, removed phrases with reasons"
+				},
+				{
+					"path": "pattern-library/lexicon.ts",
+					"note": "The model, the canonical-reference adapter, derived labels and the integrity gates"
+				},
+				{
+					"path": "pattern-library/lexicon-resolver.ts",
+					"note": "compileLexicon and resolveTerms: bounded, deterministic resolution with outcomes, context ranking and evidence"
+				},
+				{
+					"path": "pattern-library/search.ts",
+					"note": "lexicalExpansion: discovery widened only within a resolved span's sense, contextual words at half weight and never ownership"
+				},
+				{
+					"path": "pattern-library/lexical-evidence.ts",
+					"note": "The lexical evidence rendered by the shared MCP tools"
+				},
+				{
+					"path": "pattern-library/lexicon-projection.ts",
+					"note": "A record's labels for the Ontology Atlas Anatomy, kept apart from its relationships"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/lexicon",
+					"kind": "dir",
+					"note": "The interactive showcase: the shared resolver in the browser over the published lexicon"
+				}
+			],
+			"invariants": [
+				{
+					"key": "registry-owns-concepts",
+					"text": "Every lexicon entry, relation and declared ambiguity targets a current canonical reference through one adapter over the registry; a dangling or retired target, or a record named by its title, fails validation, and ids and titles are derived from the registry, never copied into the lexicon.",
+					"combined": {
+						"evidence": ["lexicon-integrity", "portability"],
+						"why": "The shipped-lexicon gates refuse a dangling, retired or title-named entry target and derive ids and titles; the portability gates refuse a relation and a declared ambiguity that name a retired key. Together they cover entries, relations and ambiguities."
+					}
+				},
+				{
+					"key": "typed-labels",
+					"text": "Every label carries a language and one kind per target; only identifier, preferred, equivalent and hidden labels may stand in for a concept, a target has at most one preferred label per language, and a form that stands in for two targets fails unless an ambiguity declares exactly those targets."
+				},
+				{
+					"key": "explicit-outcomes",
+					"text": "Every request gets exactly one status (resolved, ambiguous, insufficient, unmatched or refused) and every recognized span one outcome (exact, resolved, ambiguous or contextual) with its evidence: the written text and its offsets, the normalized form, the normalization steps, and per candidate the matched label, its kind, language and origin."
+				},
+				{
+					"key": "ambiguity-stays-open",
+					"text": "An ambiguous span lists every target and names none, the request then names no target, and context only orders the candidates: it never resolves an ambiguity."
+				},
+				{
+					"key": "evidence-not-authority",
+					"text": "A lexical match never adopts a record by itself: a contextual label, or a lexicon word that is only part of a record's phrase, never selects one, a negated or ambiguous span widens nothing, and an unknown request is still answered with nothing."
+				},
+				{
+					"key": "strict-identifiers",
+					"text": "A current canonical id matches exactly and is never aliased: no label may equal another target's id, and a former id from the reconciliation manifest matches no identifier.",
+					"combined": {
+						"evidence": ["lexicon-integrity", "resolver-outcomes"],
+						"why": "The integrity gates refuse a label that aliases an id; the resolver tests show a current id matching exactly and every former id of the manifest matching no identifier. Together they cover both halves."
+					}
+				},
+				{
+					"key": "bounded-deterministic",
+					"text": "A request that is not text, or is over 512 characters or 64 tokens, is refused before any work; spans and candidates are capped and the omitted count is reported; the same lexicon, registry and request give the same answer whatever the entry order."
+				},
+				{
+					"key": "portable-adapter",
+					"text": "Apart from the host's own need and technology target kinds, the resolver and the gates read concepts only through a registry view of ids, titles, categories and capabilities: a vocabulary from another domain resolves, ranks and is gated through its own adapter with both unchanged, and finds none of the host's concepts."
+				}
+			],
+			"evidence": [
+				{
+					"id": "lexicon-integrity",
+					"kind": "unit-test",
+					"path": "pattern-library/lexicon.test.ts",
+					"covers": [
+						{
+							"invariant": "registry-owns-concepts",
+							"partial": "entry targets (a former manifest id, a title, an undeclared capability) and derived ids and titles; dangling relations and ambiguity targets are the portability gates'"
+						},
+						{
+							"invariant": "typed-labels"
+						},
+						{
+							"invariant": "strict-identifiers",
+							"partial": "the label half: a label that restates another record's id, or an identifier label that is not its own record's id, fails; matching is the resolver's"
+						}
+					],
+					"environments": ["node"],
+					"note": "The shipped lexicon passes every gate, and each gate fails on a planted violation"
+				},
+				{
+					"id": "resolver-outcomes",
+					"kind": "unit-test",
+					"path": "pattern-library/lexicon-resolver.test.ts",
+					"dependsOn": ["pattern-library/lexicon-resolver.fixtures.ts", "pattern-library/reconciliation/manifest.json"],
+					"covers": [
+						{
+							"invariant": "explicit-outcomes"
+						},
+						{
+							"invariant": "ambiguity-stays-open",
+							"partial": "every target listed and none named, on the fixture and the shipped object-storage ambiguity; context ordering only through the fixture cases' first candidate"
+						},
+						{
+							"invariant": "strict-identifiers",
+							"partial": "the matching half: a current id is exact and every former id of the manifest matches no identifier; label aliasing is the gates'"
+						},
+						{
+							"invariant": "bounded-deterministic"
+						}
+					],
+					"claims": [
+						{
+							"scope": "performance",
+							"claim": "Adversarial input at the bounds resolves in under 50 ms against the shipped lexicon."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "lexical-discovery",
+					"kind": "unit-test",
+					"path": "pattern-library/lexical-discovery.test.ts",
+					"dependsOn": ["pattern-library/planner.ts"],
+					"covers": [
+						{
+							"invariant": "evidence-not-authority"
+						}
+					],
+					"environments": ["node"],
+					"note": "On the shipped registry and lexicon, through the planner's own discover and select"
+				},
+				{
+					"id": "mcp-lexical-evidence",
+					"kind": "unit-test",
+					"path": "pattern-library/lexical-evidence.test.ts",
+					"dependsOn": ["pattern-library/planner.ts"],
+					"covers": [
+						{
+							"invariant": "explicit-outcomes",
+							"partial": "as rendered by the shared MCP tools: the bridging label as authored with its kind and language, ambiguity, contextual and negated terms, the full reading on request; bounded"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "search_patterns, trace_capability and recommend_emulation_plan render the shared resolver's reading, bounded in spans and lines, and keep canonical ids a strict lookup."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "portability",
+					"kind": "unit-test",
+					"path": "pattern-library/lexicon-portability.test.ts",
+					"dependsOn": ["pattern-library/lexicon-portability.fixtures.ts"],
+					"covers": [
+						{
+							"invariant": "registry-owns-concepts",
+							"partial": "on the synthetic vocabulary: retired and title-named entry targets, and a relation and a declared ambiguity naming a retired key; derived labels are the shipped gates'"
+						},
+						{
+							"invariant": "portable-adapter"
+						},
+						{
+							"invariant": "ambiguity-stays-open"
+						},
+						{
+							"invariant": "explicit-outcomes",
+							"partial": "on a synthetic world/universe/place vocabulary in en, de and ru: every status but refused-by-characters and each span outcome with its evidence"
+						}
+					],
+					"environments": ["node"],
+					"note": "A non-v10r vocabulary (cosmos, geography, story) through its own adapter, with the shipped resolver and gates unchanged"
+				},
+				{
+					"id": "lexicon-showcase-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/lexicon-showcase.spec.ts",
+					"routes": ["/showcases/lexicon"],
+					"covers": [
+						{
+							"invariant": "ambiguity-stays-open",
+							"partial": "in the showcase: a chosen context reorders the candidates of an ambiguity and the reading stays ambiguous; Chromium only"
+						},
+						{
+							"invariant": "explicit-outcomes",
+							"partial": "the shared resolver run in the browser on typed requests shows the outcome and its evidence; the resolver loads only once asked; without script every example reading is in the document"
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "The showcase runs the shared resolver in the browser from the published lexicon file, fetched only on first use; without script every example reading is in the document; the page fits a phone and a desktop without sideways scroll."
+						}
+					],
+					"environments": ["chromium"]
+				},
+				{
+					"id": "lexicon-showcase",
+					"kind": "showcase",
+					"path": "/showcases/lexicon",
+					"covers": [],
+					"environments": ["chromium"],
+					"verifiedBy": "lexicon-showcase-browser"
+				}
+			],
+			"emulation_notes": [
+				"Write the adapter first: a function from your canonical store to a view of ids, titles, scopes and declared phrases. The resolver and gates take that view and nothing else; never let the lexicon read the store directly.",
+				"Author only what the registry does not already say: ids, titles and declared phrases are derived labels, so a rename in the registry can never leave a stale copy in the lexicon.",
+				"Give every label a language and one kind, and keep relations (broader, narrower, related) out of the stand-in kinds: a relation is offered as context with its concept named, never as the answer.",
+				"Declare every word that stands in for two concepts, with all of its targets; an undeclared collision fails the gate instead of picking a winner by score.",
+				"Return an outcome, not a guess: resolved, ambiguous, insufficient, unmatched or refused, each with the written span, its form and the matched label, so a caller can show why a word pointed somewhere.",
+				"Keep matching a lookup over precomputed phrase keys with fixed input, span and candidate bounds; build no regular expression from vocabulary data and call no model.",
+				"Migrating from a synonym list: freeze a blind holdout before the first vocabulary edit, account for every old phrase (migrated or removed with a reason), and prove search parity before widening anything."
+			],
+			"risk": "low — read-only and deterministic; a wrong label widens discovery but cannot select, permit or run anything, and the gates refuse a dangling or undeclared-ambiguous vocabulary"
+		},
+		{
 			"id": "chatbot-session",
 			"kind": "pattern",
 			"tier": "light",

@@ -64,7 +64,10 @@ describe('the Lexicon section of Anatomy', () => {
 	it('adds no relationship to the anatomy or the Atlas', () => {
 		const anatomy = anatomyPage('rate-limiting', new URLSearchParams())?.anatomy;
 		const { atlas } = atlasView(new URLSearchParams());
-		expect(atlas.relationships.some((relationship) => relationship.why.includes('lexicon'))).toBe(false);
+		const authoredByOthers = atlas.relationships.filter(
+			(relationship) => relationship.from !== 'domain-lexicon' && relationship.to !== 'domain-lexicon',
+		);
+		expect(authoredByOthers.some((relationship) => relationship.why.includes('lexicon'))).toBe(false);
 		expect(anatomy?.references).not.toContain('request quota');
 	});
 });

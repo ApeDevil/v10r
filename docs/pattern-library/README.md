@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-One page per pattern record — 189 patterns (79 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 190 patterns (80 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -136,6 +136,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Deskbot approval gate**](./deskbot-approval-gate.md)
 - [**Grounded retrieval with a corpus map**](./layered-rag.md)
 - [**Retrieval ingest/search endpoints**](./retrieval-endpoints.md)
+- [**Domain Lexicon**](./domain-lexicon.md)
 - [Persistent minimizable chatbot session](./chatbot-session.md)
 - [Provider registry & routing](./provider-routing.md)
 - [Chatbot site awareness](./chatbot-site-awareness.md)

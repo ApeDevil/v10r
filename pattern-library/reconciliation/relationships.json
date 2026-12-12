@@ -2284,6 +2284,33 @@
 				"type": "references"
 			},
 			"why": "Claims about the pass stay scoped: counts and the behaviour check are evidence, comprehension or token savings are unassessed until measured. Comment-Free Codebase (#132, 2026-12-11): record authored from the WP-01 doctrine and WP-02 pruning evidence."
+		},
+		{
+			"from": "domain-lexicon",
+			"to": "source-of-truth-gate",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The registry owns every concept; the lexicon is a typed view that may only point at current ids, and its gates refuse a dangling, retired or title-named target instead of keeping a second definition. Domain Lexicon (#106, 2026-12-12): record extracted from the LE-0 to LE-5b evidence."
+		},
+		{
+			"from": "domain-lexicon",
+			"to": "pattern-mcp",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The shared pattern tools read the resolver: search_patterns, trace_capability and recommend_emulation_plan carry the lexical evidence unchanged, over stdio and HTTP alike. Domain Lexicon (#106, 2026-12-12): record extracted from the LE-0 to LE-5b evidence."
+		},
+		{
+			"from": "domain-lexicon",
+			"to": "translated-messages",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Translation keeps its own authority: a lexicon label that is also a locked glossary term must use the locked translation, and the lexicon never translates UI text. Domain Lexicon (#106, 2026-12-12): record extracted from the LE-0 to LE-5b evidence."
 		}
 	]
 }
