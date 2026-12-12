@@ -34,11 +34,13 @@ export function requestStateFileJobs(): RequestStateFileJob[] {
 		if (!files) return [];
 		const path = publicPagePath(routeId);
 		return ['', ...LOCALES.map((locale) => `/${locale}`)].flatMap((prefix) =>
-			files.values.map((value) => ({
-				address: `${prefix}${path}`,
-				query: new URLSearchParams({ [files.query]: value }).toString(),
-				file: `${prefix}${requestStateFile(path, files.query, value)}`,
-			})),
+			files.values
+				.filter((value) => value !== files.pageDefault)
+				.map((value) => ({
+					address: `${prefix}${path}`,
+					query: new URLSearchParams({ [files.query]: value }).toString(),
+					file: `${prefix}${requestStateFile(path, files, value)}`,
+				})),
 		);
 	});
 }

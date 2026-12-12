@@ -133,6 +133,8 @@ export interface RequestStateFiles {
 	/** The query parameter, from `query`, and every value it has. */
 	query: string;
 	values: readonly string[];
+	/** The value the page's own file already draws: answered by that file, not written again. */
+	pageDefault?: string;
 	/** The cookie, from `cookies`, that keeps one of them for the bare address, and the values it keeps. */
 	remembered?: { cookie: string; values: readonly string[] };
 }
@@ -148,8 +150,8 @@ export const FILE_QUERY_HEADER = 'x-v10r-file-query';
  * address can name (`/ontology/_perspective/wheel.html`). Its canonical link and its hydration
  * are the page's own address, because it is rendered from that address.
  */
-export function requestStateFile(pagePath: string, query: string, value: string): string {
-	return `${pagePath}/_${query}/${value}.html`;
+export function requestStateFile(pagePath: string, files: RequestStateFiles, value: string): string {
+	return value === files.pageDefault ? pagePath : `${pagePath}/_${files.query}/${value}.html`;
 }
 
 /**
@@ -168,6 +170,7 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 		files: {
 			query: 'perspective',
 			values: ATLAS_PERSPECTIVES,
+			pageDefault: 'strata',
 			remembered: { cookie: ATLAS_PERSPECTIVE_COOKIE, values: STAGE_PERSPECTIVES },
 		},
 	},

@@ -39,15 +39,22 @@ const fileDefault = $derived(data.staticDelivery && !view.chosen);
 let compactScreen = $state(false);
 $effect(() => {
 	const screen = window.matchMedia(COMPACT_SCREEN);
-	const follow = () => (compactScreen = screen.matches);
+	const follow = () => (compactScreen = screen.matches && !/perspective=/.test(location.search + document.cookie));
 	follow();
 	screen.addEventListener('change', follow);
 	return () => screen.removeEventListener('change', follow);
 });
 const perspective = $derived(fileDefault && compactScreen ? 'plate' : view.perspective);
-/** A file cannot set the cookie the server sets for a chosen stage perspective: the page does. */
+/**
+ * A file cannot set the cookie the server sets for a chosen stage perspective: the page does. The
+ * page's own file also answers an address that names its default stage, so the address decides.
+ */
 $effect(() => {
-	if (data.staticDelivery && view.chosen && view.layout)
+	if (
+		data.staticDelivery &&
+		view.layout &&
+		(view.chosen || location.search.includes(`perspective=${view.perspective}`))
+	)
 		setCookie(ATLAS_PERSPECTIVE_COOKIE, view.perspective, { maxAge: 31536000 });
 });
 const question = $derived(view.perspectives.find((entry) => entry.id === perspective)?.question);

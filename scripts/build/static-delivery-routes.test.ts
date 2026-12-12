@@ -53,7 +53,7 @@ const FILES = new Set([
 	'/ontology/toasts',
 	'/ontology/toasts/__data.json',
 	...['', '/de', '/ru'].flatMap((prefix) =>
-		['strata', 'wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
+		['wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
 	),
 	'/offline',
 	'/favicon.svg',
@@ -209,6 +209,9 @@ describe('staticDeliveryRoutes', () => {
 			'/ontology/_perspective/plate.html',
 		);
 		expect(request('/ontology?perspective=wheel').headers['X-Frame-Options']).toBe('DENY');
+		// The default stage is the page's own file.
+		expect(request('/ontology?perspective=strata')).toMatchObject({ answeredBy: 'file', target: '/ontology' });
+		expect(request('/ontology', { cookie: 'atlas-perspective=strata' })).toMatchObject({ answeredBy: 'file', target: '/ontology' });
 	});
 
 	it('renders an Atlas perspective with more state, an unknown value, a personal shell or a data request (#200)', () => {

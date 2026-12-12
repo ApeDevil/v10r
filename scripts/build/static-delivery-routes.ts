@@ -140,7 +140,7 @@ export function requestStateFileRoutes(routeId: string, state: RequestState, vis
 		src,
 		has: [{ type: 'query' as const, key: files.query, value: escape(value) }],
 		missing: [...otherState, visitor],
-		dest: `$1${requestStateFile(path, files.query, value)}`,
+		dest: `$1${requestStateFile(path, files, value)}`,
 	}));
 	const kept = files.remembered;
 	const remembered = kept
@@ -148,7 +148,7 @@ export function requestStateFileRoutes(routeId: string, state: RequestState, vis
 				src,
 				has: [{ type: 'cookie' as const, key: kept.cookie, value: escape(value) }],
 				missing: [{ type: 'query' as const, key: files.query }, ...otherState, visitor],
-				dest: `$1${requestStateFile(path, files.query, value)}`,
+				dest: `$1${requestStateFile(path, files, value)}`,
 			}))
 		: [];
 	return [...asked, ...remembered];

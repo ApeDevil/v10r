@@ -138,7 +138,7 @@ The reader's pace is kept per device in `localStorage` (`atlas-pace`), never in 
 
 A reader's choice of stage perspective is kept in the `atlas-perspective` cookie, set by the server
 when a URL names one, or by the page when that URL was answered by a file. Each perspective is a
-file of its own (`RequestState.files` in `#lib/server/http/static-delivery.ts`): a link, a shared
+file (`RequestState.files` in `#lib/server/http/static-delivery.ts`; Strata is the page's own file): a link, a shared
 address or a remembered perspective opens without a render, and works without JavaScript like the
 default stage. It is per device, like the sidebar width, because a drawing suits a screen;
 there is no account-level copy (that would need a schema change, which this work does not make).

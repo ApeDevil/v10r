@@ -79,7 +79,8 @@ in `#lib/server/http/static-delivery.ts`:
   screen. A request-state value with a small closed set of values can be a file of its own
   (`files`): the build writes one file per value from the page's own address
   (`scripts/build/request-state-files.ts`), and the routing table answers a request that carries
-  that value and nothing else of the route's state with it. Each Atlas perspective
+  that value and nothing else of the route's state with it; the value the page's own file already
+  draws (`pageDefault`) is answered by that file. Each Atlas perspective
   (`/ontology?perspective=wheel`, and a perspective remembered in the `atlas-perspective` cookie) is
   such a file; a selection, the finder, `rel`, a personal shell and a client navigation's data
   request are still rendered. What is still rendered spends the render budget
