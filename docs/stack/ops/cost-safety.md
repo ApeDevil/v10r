@@ -73,7 +73,10 @@ in `#lib/server/http/static-delivery.ts`:
 - `REQUEST_STATE`: pages that are a file at their bare address and are rendered when the request
   carries the listed query parameter or cookie. Parameters under `browserQuery` are read by the
   page itself and the file answers them: a record's page (`/ontology/<id>`) holds all five Explorer
-  readings and opens the one `view` names. What is still rendered spends the render budget
+  readings and opens the one `view` names. A page that lays itself out for a phone reads the screen
+  in the browser rather than the request's device headers, so a phone (and a smartphone crawler) gets
+  the file: the Atlas (`/ontology`) opens its default as the Plate, the filed list, on a narrow
+  screen. What is still rendered spends the render budget
   (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
   process); past it the request is redirected to the page's file.
 - `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette

@@ -119,8 +119,6 @@ export interface RequestState {
 	browserQuery?: readonly string[];
 	/** Cookies the page's load reads. */
 	cookies?: readonly string[];
-	/** The load lays the page out differently for a phone. */
-	compactScreen?: true;
 }
 
 /**
@@ -133,7 +131,6 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 	[`${PUBLIC_ROUTE_PREFIX}/ontology`]: {
 		query: ['perspective', 'id', 'from', 'rel', 'q', 'kind', 'maturity', 'group', 'all'],
 		cookies: ['atlas-perspective'],
-		compactScreen: true,
 	},
 	// The file holds all five Explorer readings; the reading, the stage to go back to and the
 	// finder's narrowing are read from the address in the browser

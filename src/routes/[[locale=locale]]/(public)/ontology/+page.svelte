@@ -32,7 +32,18 @@ const narrowing = $derived({
 	rel: allTypes ? [] : view.relationshipTypes,
 });
 const titles = $derived(new Map(view.atlas.records.map((record) => [record.id, record.title])));
-const question = $derived(view.perspectives.find((perspective) => perspective.id === view.perspective)?.question);
+const COMPACT_SCREEN = '(max-width: 720px)';
+const fileDefault = $derived(data.staticDelivery && !view.chosen);
+let compactScreen = $state(false);
+$effect(() => {
+	const screen = window.matchMedia(COMPACT_SCREEN);
+	const follow = () => (compactScreen = screen.matches);
+	follow();
+	screen.addEventListener('change', follow);
+	return () => screen.removeEventListener('change', follow);
+});
+const perspective = $derived(fileDefault && compactScreen ? 'plate' : view.perspective);
+const question = $derived(view.perspectives.find((entry) => entry.id === perspective)?.question);
 
 /**
  * The reader's pace: a first look starts at the landmarks, and the reader goes deeper when ready.
@@ -123,7 +134,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	<div class="controls">
 		<AtlasPerspectives
 			perspectives={view.perspectives}
-			current={view.perspective}
+			current={perspective}
 			hrefOf={(perspective) =>
 				perspective === 'anatomy' && selected ? open(selected.id) : href({ perspective })}
 		/>
@@ -179,7 +190,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 	{/if}
 
 	{#if view.layout}
-		<div class="atlas" data-perspective={view.perspective}>
+		<div class="atlas" data-perspective={perspective} data-compact={fileDefault ? 'plate' : undefined}>
 			<div class="plate-frame">
 				<AtlasStage
 					records={view.atlas.records}
@@ -195,7 +206,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 					landmarks={view.landmarks}
 					recordHref={(id) => href({ id })}
 					onopen={(id) => goto(open(id))}
-					label={`The ontology as ${view.perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
+					label={`The ontology as ${perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
 				/>
 			</div>
 
@@ -597,7 +608,9 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		}
 		/* On a phone the Plate is the list below: every record named, at reading size. */
 		.atlas[data-perspective='plate'] .plate-frame,
-		.atlas[data-perspective='plate'] ~ .key-fold {
+		.atlas[data-perspective='plate'] ~ .key-fold,
+		.atlas[data-compact='plate'] .plate-frame,
+		.atlas[data-compact='plate'] ~ .key-fold {
 			display: none;
 		}
 	}
