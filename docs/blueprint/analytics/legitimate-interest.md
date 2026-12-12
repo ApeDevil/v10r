@@ -3,7 +3,7 @@
 ## Status: on file
 
 Covers `analytics.events` + `analytics.sessions` — the **anonymous lane**, keyed by
-`SHA256(ip:ua)`. The authenticated lane (`analytics.user_events`) rests on Art 6(1)(b)/(f)
+`HMAC-SHA256(key, ip:ua)`. The authenticated lane (`analytics.user_events`) rests on Art 6(1)(b)/(f)
 and is assessed separately in [two-lane-model.md](./two-lane-model.md).
 
 **Controller:** the site operator (Germany). **Basis claimed:** GDPR Art 6(1)(f).
@@ -123,6 +123,15 @@ Cookie Banner Taskforce report).
 **Outcome:** the interest is not overridden. The processing is proportionate, the impact is
 low and time-boxed, an objection route exists and is honoured in code, and every genuinely
 intrusive alternative was considered and rejected.
+
+## Open points from the RPA-04 assessment
+
+[privacy-semantics-assessment.md](./privacy-semantics-assessment.md) (December 2026) leaves
+four questions open that bear on this assessment: whether the script-sent landing and confirm
+pings are within the § 25 exemption (D1), whether Art 11(2) lets a visitor reach this lane
+through their own recomputed hash (D4), whether the visitor key is rotated in practice (D6),
+and whether cross-day uniqueness is worth an identifier at all (its § 5). Until they are
+decided, this assessment stands as written for pageview counting.
 
 ## Review triggers
 
