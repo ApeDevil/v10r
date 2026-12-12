@@ -33,9 +33,11 @@ import {
 import { COMMAND_VIA, type CommandVia } from '#lib/types/journey-events.ts';
 
 function daysAgo(n: number): string {
-	const d = new Date();
-	d.setDate(d.getDate() - n);
-	return d.toISOString().slice(0, 10);
+	return new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+}
+
+function utcStart(day: string) {
+	return sql`(${day}::timestamp AT TIME ZONE 'UTC')`;
 }
 
 function dateRange(days: number) {
@@ -87,7 +89,7 @@ export async function getOverviewMetrics(days: number): Promise<OverviewMetrics>
 			.where(
 				and(
 					eq(events.eventType, 'pageview'),
-					gte(events.timestamp, sql`${from}::date`),
+					gte(events.timestamp, utcStart(from)),
 					isNull(events.debugOwnerId),
 					isNull(sessions.debugOwnerId),
 				),
@@ -152,7 +154,7 @@ export async function getTrafficTrend(days: number): Promise<TrafficTrendPoint[]
 		.innerJoin(sessions, eq(events.sessionId, sessions.id))
 		.where(
 			and(
-				gte(events.timestamp, sql`${from}::date`),
+				gte(events.timestamp, utcStart(from)),
 				eq(events.eventType, 'pageview'),
 				isNotNull(sessions.humanConfirmedAt),
 				isNull(events.debugOwnerId),
@@ -228,7 +230,7 @@ export async function getAudienceBreakdown(days: number): Promise<AudienceBreakd
 				max(browser) AS browser,
 				count(*)     AS session_count
 			FROM analytics.sessions
-			WHERE started_at >= ${from}::date
+			WHERE started_at >= ${utcStart(from)}
 			  AND human_confirmed_at IS NOT NULL
 			  AND debug_owner_id IS NULL
 			GROUP BY visitor_id
@@ -274,7 +276,7 @@ export async function getAudienceBreakdown(days: number): Promise<AudienceBreakd
 }
 
 export async function getConsentSplit(days: number): Promise<ConsentSplit[]> {
-	const cutoff = new Date(Date.now() - days * 86400000);
+	const { from } = dateRange(days);
 
 	return (
 		db
@@ -285,7 +287,13 @@ export async function getConsentSplit(days: number): Promise<ConsentSplit[]> {
 			.from(sessions)
 			// Confirmed sessions only: a consent rate computed over crawler sessions
 			// (which never see the banner, let alone accept it) reads as a collapse.
-			.where(and(gte(sessions.startedAt, cutoff), isNotNull(sessions.humanConfirmedAt), isNull(sessions.debugOwnerId)))
+			.where(
+				and(
+					gte(sessions.startedAt, utcStart(from)),
+					isNotNull(sessions.humanConfirmedAt),
+					isNull(sessions.debugOwnerId),
+				),
+			)
 			.groupBy(sessions.consentTier)
 			.orderBy(desc(sql`count(*)`))
 			.limit(50)
@@ -331,7 +339,7 @@ export async function getTrafficComposition(days: number): Promise<TrafficCompos
 			FROM analytics.events e
 			JOIN analytics.sessions s ON s.id = e.session_id
 			WHERE e.event_type = 'pageview'
-			  AND e.timestamp >= ${from}::date
+			  AND e.timestamp >= ${utcStart(from)}
 			  AND e.debug_owner_id IS NULL
 			  AND s.debug_owner_id IS NULL
 		`),

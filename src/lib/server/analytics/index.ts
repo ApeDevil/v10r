@@ -11,4 +11,6 @@
 export { classifyBot } from './bot-classify';
 export { flushBotHits } from './bot-hit-buffer';
 export { publishBotRanges } from './bot-ranges';
+export type { AnalyticsMeasure, MeasureComparison, MeasureState } from './measure-comparison';
+export { compareMeasures, measureWindow } from './measure-comparison';
 export { flushPageRequests } from './page-request-buffer';

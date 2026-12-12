@@ -104,16 +104,28 @@ function maybeAnnounce(n: number) {
 onMount(() => {
 	let cancelled = false;
 	let timer: ReturnType<typeof setTimeout>;
+	let waitingForVisibility = false;
 	function loop() {
 		if (cancelled) return;
+		if (document.hidden) {
+			waitingForVisibility = true;
+			return;
+		}
 		void poll().finally(() => {
 			if (!cancelled) timer = setTimeout(loop, backoffMs);
 		});
 	}
+	function resumeWhenVisible() {
+		if (!waitingForVisibility || document.hidden) return;
+		waitingForVisibility = false;
+		loop();
+	}
+	document.addEventListener('visibilitychange', resumeWhenVisible);
 	loop();
 	return () => {
 		cancelled = true;
 		clearTimeout(timer);
+		document.removeEventListener('visibilitychange', resumeWhenVisible);
 	};
 });
 </script>

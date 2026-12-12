@@ -201,7 +201,7 @@ Time zone: every first-party day is UTC. The cookieless session id rotates at UT
 the dashboards bucket `AT TIME ZONE 'UTC'`, and the rollup casts the day with `::date`, which
 relies on the database session's `TimeZone` being UTC (Neon's default; not pinned in the
 query — a #168 hardening item). Vercel's dashboard is not known to use UTC, so day-level
-comparisons with it need the zone declared (#169).
+comparisons with it need the zone declared (#169: [measure-comparison.md](./measure-comparison.md)).
 
 ## 5. The minimal model, proposed for RPA-05
 
