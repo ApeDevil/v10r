@@ -33,7 +33,8 @@ One SSE route serves notifications in real time over two transports: an in-memor
 
 - `src/lib/server/notifications/stream.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/stream.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/stream.ts))
 - `src/routes/api/notifications/stream/+server.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/notifications/stream/+server.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/notifications/stream/+server.ts))
-- `src/lib/server/analytics/` — Live events feed ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/server/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/server/analytics))
+- `src/lib/server/showcases/live-analytics/stream.ts` — Live events feed: bounded synthetic stream ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/live-analytics/stream.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/live-analytics/stream.ts))
+- `src/lib/showcases/analytics/live-stream-session.ts` — Live events feed: finite retry, pause and manual resume ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/analytics/live-stream-session.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/analytics/live-stream-session.ts))
 - `src/routes/api/analytics/` — Live events feed ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/routes/api/analytics) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/routes/api/analytics))
 
 ## Proof
