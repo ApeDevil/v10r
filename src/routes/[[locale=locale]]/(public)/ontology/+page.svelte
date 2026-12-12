@@ -153,6 +153,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 				{view.counts.records} records, {view.counts.freeStanding} of them in no relationship.
 			{/if}
 		</p>
+		{#if view.lexicalNote}<p class="tally">{view.lexicalNote}</p>{/if}
 	</div>
 
 	<noscript>{@html WITHOUT_SCRIPTS}</noscript>

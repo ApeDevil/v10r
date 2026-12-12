@@ -342,6 +342,25 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 				{/each}
 			</ul>
 		</section>
+		<section class="lexicon" aria-labelledby="lexicon-heading">
+			<h2 id="lexicon-heading">Lexicon <span class="count">{anatomy.lexicon.words}</span></h2>
+			<p class="muted">
+				The words that point at it. Lexical evidence only: never a relationship, an ownership or a permission.
+			</p>
+			<dl>
+				{#each anatomy.lexicon.shelves as shelf (shelf.heading)}
+					<dt>{shelf.heading}</dt>
+					<dd>
+						<ul class="terms">
+							{#each shelf.terms as term, index (index)}
+								<li><span lang={term.lang}>{term.text}</span>{#if term.aside}<small>{term.aside}</small>{/if}</li>
+							{/each}
+						</ul>
+					</dd>
+				{/each}
+			</dl>
+			{#each anatomy.lexicon.remarks as remark (remark)}<p class="muted">{remark}</p>{/each}
+		</section>
 	</div>
 
 	<section class="reading" aria-labelledby="reading-heading">
@@ -843,6 +862,35 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		list-style: none;
 		padding: 0;
 	}
+	.lexicon {
+		grid-column: 1 / -1;
+	}
+	.lexicon dl {
+		display: grid;
+		grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+		gap: var(--spacing-2) var(--spacing-4);
+		margin: var(--spacing-3) 0 0;
+		font-size: var(--text-sm);
+	}
+	.lexicon dt {
+		color: var(--color-muted);
+	}
+	.lexicon dd {
+		margin: 0;
+	}
+	.terms {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-4);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.terms small {
+		margin-left: var(--spacing-2);
+		color: var(--color-muted);
+		font-size: var(--text-xs);
+	}
 
 	.reading {
 		border-top: 1px solid var(--color-fg);
@@ -988,7 +1036,8 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 	}
 	@media (max-width: 980px) {
 		.findings,
-		.columns {
+		.columns,
+		.lexicon dl {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.body {
