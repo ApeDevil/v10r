@@ -105,4 +105,18 @@ describe('static delivery gate', () => {
 			for (const parameter of state.browserQuery ?? []) expect(state.query, id).not.toContain(parameter);
 		}
 	});
+
+	it('a request-state value written as a file is a declared state with a closed set of plain values', () => {
+		for (const [id, state] of Object.entries(REQUEST_STATE)) {
+			const files = state.files;
+			if (!files) continue;
+			expect(state.query, id).toContain(files.query);
+			expect(files.values.length, id).toBeGreaterThan(0);
+			for (const value of files.values) expect(value, id).toMatch(/^[a-z0-9-]+$/);
+			if (files.pageDefault) expect(files.values, id).toContain(files.pageDefault);
+			if (!files.remembered) continue;
+			expect(state.cookies ?? [], id).toContain(files.remembered.cookie);
+			for (const value of files.remembered.values) expect(files.values, id).toContain(value);
+		}
+	});
 });

@@ -108,6 +108,7 @@ is no contract framework; the existing ones are:
 | Which public pages are rendered per request, and why | `DYNAMIC_PUBLIC_ROUTES` in `#lib/server/http/static-delivery.ts` | `static-delivery.gate.test.ts`: every other public page is written as a file; a page cannot opt out without a declared reason |
 | What a request may carry to get a render instead of the file | `REQUEST_STATE`, `VISITOR_COOKIE_PATTERN` (same file) | The gate (declared state covers the crawlable parameters) and `scripts/build/static-delivery-routes.test.ts` (the routing table sends exactly those requests to a function) |
 | Which query parameters a file answers by itself, in the browser | `browserQuery` in `REQUEST_STATE` (a record's page holds all five readings; `#lib/ontology/anatomy-reader-state.ts` opens one) | The gate (one parameter has one reader) and the routing-table test (`?view=` is answered by the file) |
+| Which request-state values are files of their own | `files` in `REQUEST_STATE` (the five Atlas perspectives, asked or remembered; `scripts/build/request-state-files.ts` writes four, the default is the page's own file) | The routing-table test (a value alone is its file; with more state, an unknown value, a personal shell or a data request it is rendered) and the build, which stops when a value does not answer `200` |
 | How many request-state renders one instance does per minute | `RENDER_BUDGET` in `#lib/server/http/render-budget.ts` | The gate: every `REQUEST_STATE` route's load calls `admitRender`; past the budget the request is sent to the page's file |
 | How many anonymous renders one instance does of a page declared dynamic | `DYNAMIC_RENDER_BUDGET` (same file), applied to every `DYNAMIC_PUBLIC_ROUTES` entry by the hook `dynamicRenderBudget` | `render-budget.hook.test.ts`; the handle-chain gate holds it right after the session is read. The hook reads the declaration itself, so a new dynamic page cannot miss it |
 | How large an anonymous upload may be | `ContentLength` and `signableHeaders` in the presigned PUT (`showcases/store/mutations.ts`) | `mutations.test.ts` reads the signed headers of a real presigned URL |
@@ -517,7 +518,9 @@ Model inference is the most expensive unit here and the easiest to reach by acci
 - A page that reads the query: list the parameters (`CRAWLABLE_QUERY`, and `REQUEST_STATE` if the
   page is a file). A parameter with unbounded values is reader state: `nofollow` and `robots.txt`.
   If what the parameter selects can be in the file, put it there and read the parameter in the
-  browser (`browserQuery`). If only the server can answer it, the load starts with `admitRender`.
+  browser (`browserQuery`). If its values are a small closed set and each needs the server's
+  drawing, write each as a file (`files`). If only the server can answer it, the load starts with
+  `admitRender`.
 - A new endpoint: who can call it, what one call spends, what limits it, what it does when its
   dependency is gone. If it calls a metered service, the limit comes before the call.
 - A dependency on a free tier: its quota is a budget. No call per request on a hot path.

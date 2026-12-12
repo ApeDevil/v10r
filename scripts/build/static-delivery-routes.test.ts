@@ -52,6 +52,9 @@ const FILES = new Set([
 	'/ontology',
 	'/ontology/toasts',
 	'/ontology/toasts/__data.json',
+	...['', '/de', '/ru'].flatMap((prefix) =>
+		['wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
+	),
 	'/offline',
 	'/favicon.svg',
 	'/showcases/3d/product-browser/package-browser.html',
@@ -179,8 +182,7 @@ describe('staticDeliveryRoutes', () => {
 		expect(request('/ontology/toasts/__data.json?view=evidence').answeredBy).toBe('file');
 		expect(request('/ontology/toasts', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
 		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('function');
-		expect(request('/ontology?perspective=wheel').answeredBy).toBe('function');
-		expect(request('/ontology', { cookie: 'atlas-perspective=wheel' }).answeredBy).toBe('function');
+		expect(request('/ontology?perspective=wheel&id=caching').answeredBy).toBe('function');
 		// The Atlas reads a phone's screen in the browser (#166).
 		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
 		expect(
@@ -192,6 +194,37 @@ describe('staticDeliveryRoutes', () => {
 		// A parameter no load reads does not buy a render.
 		expect(request('/ontology/toasts?utm_source=x').answeredBy).toBe('file');
 		expect(request('/docs/stack/redis?cond=a.b').answeredBy).toBe('file');
+	});
+
+	it('answers an Atlas perspective, asked or remembered, from its own file (#200)', () => {
+		const wheel = { answeredBy: 'file', target: '/ontology/_perspective/wheel.html' };
+		expect(request('/ontology?perspective=wheel')).toMatchObject(wheel);
+		expect(request('/ontology?perspective=wheel&utm_source=x')).toMatchObject(wheel);
+		expect(request('/de/ontology?perspective=anatomy')).toMatchObject({
+			answeredBy: 'file',
+			target: '/de/ontology/_perspective/anatomy.html',
+		});
+		expect(request('/ontology', { cookie: 'theme=dark; atlas-perspective=wheel' })).toMatchObject(wheel);
+		expect(request('/ontology?perspective=plate', { cookie: 'atlas-perspective=wheel' }).target).toBe(
+			'/ontology/_perspective/plate.html',
+		);
+		expect(request('/ontology?perspective=wheel').headers['X-Frame-Options']).toBe('DENY');
+		// The default stage is the page's own file.
+		expect(request('/ontology?perspective=strata')).toMatchObject({ answeredBy: 'file', target: '/ontology' });
+		expect(request('/ontology', { cookie: 'atlas-perspective=strata' })).toMatchObject({ answeredBy: 'file', target: '/ontology' });
+	});
+
+	it('renders an Atlas perspective with more state, an unknown value, a personal shell or a data request (#200)', () => {
+		const rendered = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/ontology` };
+		expect(request('/ontology?perspective=wheel&q=cache')).toMatchObject(rendered);
+		expect(request('/ontology?perspective=wheel&rel=composes')).toMatchObject(rendered);
+		expect(request('/ontology?perspective=x1')).toMatchObject(rendered);
+		expect(request('/ontology?perspective=wheelx')).toMatchObject(rendered);
+		expect(request('/ontology', { cookie: 'atlas-perspective=anatomy' })).toMatchObject(rendered);
+		expect(request('/ontology', { cookie: 'atlas-perspective=wheel; v10r_debug_owner=1' })).toMatchObject(rendered);
+		expect(request('/ontology?perspective=wheel', { cookie: 'v10r_debug_owner=1' })).toMatchObject(rendered);
+		expect(request('/ontology/__data.json?perspective=wheel')).toMatchObject(rendered);
+		expect(request('/ontology?id=caching', { cookie: 'atlas-perspective=wheel' })).toMatchObject(rendered);
 	});
 
 	it('keeps the docs Markdown contract', () => {

@@ -7,7 +7,8 @@
  *
  *  1. A request the file cannot answer goes to the route's function: a visitor whose shell is
  *     personal (`VISITOR_COOKIE_PATTERN`), or a page whose load reads something the request
- *     carries (`REQUEST_STATE`).
+ *     carries (`REQUEST_STATE`), unless the build wrote a file for exactly that state
+ *     (`RequestState.files`, `request-state-files.ts`).
  *  2. A file leaves with the security headers the hook gives a rendered page.
  *  3. The docs Markdown layer keeps its contract: an explicit `Accept: text/markdown` on a docs
  *     page and a browser opening a `.md` address still reach the hook that answers them, and the
@@ -24,12 +25,13 @@
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BuildOutputConfig, BuildOutputRoute } from './carry-vercel-json.ts';
-import { decide } from '../perf/serve-build-output.ts';
+import { decide, type RouteCondition } from '../perf/serve-build-output.ts';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
 import {
 	CROSS_ORIGIN_FILES,
 	REQUEST_STATE,
 	type RequestState,
+	requestStateFile,
 	VISITOR_COOKIE_PATTERN,
 } from '../../src/lib/server/http/static-delivery.ts';
 import { PAGE_SECURITY_HEADERS } from '../../src/lib/server/security/page-security-headers.ts';
@@ -54,7 +56,7 @@ export const PAGE_SRC = `^/${PAGE}$`;
  */
 export const pageAddressesOf = (src: string) => `^(?=[^.]*(?:/__data\\.json)?$)${src.replace(/^\^/, '')}`;
 
-const LOCALES = ['de', 'ru'];
+export const LOCALES = ['de', 'ru'];
 const escape = (literal: string) => literal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The adapter's pair for one page file: `/x` is rewritten to `/x/`, and `/x/` redirects to `/x`. */
@@ -120,6 +122,38 @@ export function pagePatterns(pages: readonly string[]): string[] {
 	];
 }
 
+/** The page path of a public route id: `/[[locale=locale]]/(public)/ontology` → `/ontology`. */
+export const publicPagePath = (routeId: string) => routeId.slice(PUBLIC_ROUTE_PREFIX.length);
+
+/**
+ * Routes that answer a request-state value with its file (`RequestState.files`): the page address
+ * in any language, carrying that value and nothing else of the route's state, from a visitor whose
+ * shell is not personal. Data requests are left to the function, which also remembers the choice.
+ */
+export function requestStateFileRoutes(routeId: string, state: RequestState, visitor: RouteCondition): Route[] {
+	const files = state.files;
+	if (!files) return [];
+	const path = publicPagePath(routeId);
+	const src = `^(/(?:${LOCALES.join('|')}))?${escape(path)}$`;
+	const otherState = state.query.filter((key) => key !== files.query).map((key) => ({ type: 'query' as const, key }));
+	const asked = files.values.map((value) => ({
+		src,
+		has: [{ type: 'query' as const, key: files.query, value: escape(value) }],
+		missing: [...otherState, visitor],
+		dest: `$1${requestStateFile(path, files, value)}`,
+	}));
+	const kept = files.remembered;
+	const remembered = kept
+		? kept.values.map((value) => ({
+				src,
+				has: [{ type: 'cookie' as const, key: kept.cookie, value: escape(value) }],
+				missing: [{ type: 'query' as const, key: files.query }, ...otherState, visitor],
+				dest: `$1${requestStateFile(path, files, value)}`,
+			}))
+		: [];
+	return [...asked, ...remembered];
+}
+
 function requestStateRoutes(src: string, state: RequestState, dest: string): Route[] {
 	const has: NonNullable<Route['has']>[number][] = [
 		...state.query.map((key) => ({ type: 'query' as const, key })),
@@ -170,12 +204,14 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 	if (publicRoutes.length === 0) throw new Error('static-delivery-routes: no public route reaches a function');
 	const docsRoutes = publicRoutes.filter((route) => route.dest.startsWith(`${PUBLIC_ROUTE_PREFIX}/docs`));
 
-	const visitor = [{ type: 'header' as const, key: 'cookie', value: `.*(?:${VISITOR_COOKIE_PATTERN}).*` }];
-	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src: pageAddressesOf(src), has: visitor, dest }));
+	const visitor = { type: 'header' as const, key: 'cookie', value: `.*(?:${VISITOR_COOKIE_PATTERN}).*` };
+	const toFunction: Route[] = publicRoutes.map(({ src, dest }) => ({ src: pageAddressesOf(src), has: [visitor], dest }));
+	const stateFiles: Route[] = [];
 	for (const [routeId, state] of Object.entries(REQUEST_STATE)) {
 		const own = publicRoutes.find((route) => route.dest === routeId);
 		if (!own) throw new Error(`static-delivery-routes: no function route for ${routeId}`);
 		toFunction.push(...requestStateRoutes(own.src, state, own.dest));
+		stateFiles.push(...requestStateFileRoutes(routeId, state, visitor));
 	}
 
 	const markdown: Route[] = [
@@ -221,7 +257,7 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 		{ src: `^(${body})/$`, status: 308, headers: { Location: '$1' } },
 	]);
 
-	const composed = [...always, ...headers, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
+	const composed = [...always, ...headers, ...stateFiles, ...toFunction, ...markdown, ...adapters, ...files, ...routes.slice(filesystem)];
 	if (composed.length > MAX_ROUTES)
 		throw new Error(`static-delivery-routes: ${composed.length} routes, Vercel accepts ${MAX_ROUTES}`);
 	return { ...config, routes: composed };
