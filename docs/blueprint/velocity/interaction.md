@@ -108,6 +108,28 @@ backend work on a guess.
 `viewport` never appears in the data column. On a page of forty links it would run forty
 route loads for someone who scrolled past.
 
+**Delivery-aware default.** The app-wide hover default is right for a page served as a file: its
+`__data.json` is a file too, so a guess costs CDN transfer and nothing else. It is wrong for a page
+a function renders (`DYNAMIC_PUBLIC_ROUTES`, a query or cookie in `REQUEST_STATE`, sign-in): there
+each hover is a function run on a guess. `#lib/nav/preload-policy.ts` closes that gap without
+touching call sites. The public layout installs one capturing listener for `mouseover`,
+`mousedown` and `touchstart`; before SvelteKit reads a link's options it sets `data` to off and
+`code` to hover on a link whose data a function would answer. The data of such a link loads once,
+on the committed navigation (click, Enter, tap), never on a hover, a press dragged away, or a touch
+that starts a scroll. Links that declare their own preload attributes keep them.
+
+The client cannot import the server's declarations, so the policy carries its own list of rendered
+addresses; `preload-policy.gate.test.ts` holds it equal to `DYNAMIC_PUBLIC_ROUTES` and
+`REQUEST_STATE` and checks every public page against its delivery. A signed-in visitor's public
+pages are rendered too; the policy does not narrow their preloading, and their account pages keep
+the hover default.
+
+Measured on a local production build (`scripts/perf/serve-build-output.ts`, #201): resting the
+pointer on all 13 shell links of `/` went from 2 function runs (landing ping, `/blog`) to 1; resting
+on the five Atlas perspective switches went from 5 renders (505 KB, about 0.5 s CPU) to 0, and the
+eight file pages still preloaded. A click into a rendered page waits for that one render instead
+of overlapping it with the hover: locally about 10 ms, in production one function response time.
+
 **Invariants.**
 
 - Preloading is never required for correctness — every function here swallows its failures,
@@ -120,8 +142,9 @@ and against one already preloaded — which is exactly the work a navigation doe
 can render. The cold arm uses a fresh query string each run, because the router caches by
 URL and re-measuring a resolved one would report a difference of zero.
 
-**Implementation.** `src/lib/nav/preload.ts`, `src/app.html` (the app-wide default),
-tests in `src/lib/nav/preload.test.ts`.
+**Implementation.** `src/lib/nav/preload.ts`, `src/lib/nav/preload-policy.ts`, `src/app.html`
+(the app-wide default), tests in `src/lib/nav/preload.test.ts`, `preload-policy.test.ts`,
+`preload-policy.gate.test.ts` and `tests/browser/intent-preload.spec.ts`.
 
 ## Virtualized rendering
 
