@@ -11,7 +11,7 @@
  * It runs under Node, like the functions do on the platform.
  *
  * It reads the Build Output API the way its documentation describes it: routes in order, `src`
- * anchored, `has` conditions, `continue`, `$n` substitution, then the file lookup, then the
+ * anchored, `has` and `missing` conditions, `continue`, `$n` substitution, then the file lookup, then the
  * routes after it. It is not the platform: whatever Vercel's router does beyond that
  * description (limits, header precedence, caching) is not shown here.
  * Never point a crawler at production; this is what the crawl probe is pointed at instead.
@@ -19,7 +19,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
-import type { BuildOutputConfig, BuildOutputRoute as Route } from '../build/carry-vercel-json.ts';
+import type { BuildOutputConfig, BuildOutputRoute as Route, RouteCondition } from '../build/carry-vercel-json.ts';
 
 const OUTPUT = resolve('.vercel/output');
 const STATIC = join(OUTPUT, 'static');
@@ -42,18 +42,28 @@ export interface RoutedRequest {
 
 const anchored = (source: string) => new RegExp(`^(?:${source.replace(/^\^/, '').replace(/\$$/, '')})$`);
 
-function cookieNames(headers: Headers): Set<string> {
-	const names = (headers.get('cookie') ?? '').split(';').map((pair) => pair.split('=')[0].trim());
-	return new Set(names.filter(Boolean));
+function cookieValue(headers: Headers, name: string): string | null {
+	for (const pair of (headers.get('cookie') ?? '').split(';')) {
+		const at = pair.indexOf('=');
+		if (at !== -1 && pair.slice(0, at).trim() === name) return pair.slice(at + 1).trim();
+	}
+	return null;
 }
 
-function holds(condition: NonNullable<Route['has']>[number], request: RoutedRequest): boolean {
-	if (condition.type === 'query') return request.query.has(condition.key);
-	if (condition.type === 'cookie') return cookieNames(request.headers).has(condition.key);
-	const value = request.headers.get(condition.key);
+function holds(condition: RouteCondition, request: RoutedRequest): boolean {
+	const value =
+		condition.type === 'query'
+			? request.query.get(condition.key)
+			: condition.type === 'cookie'
+				? cookieValue(request.headers, condition.key)
+				: request.headers.get(condition.key);
 	if (value === null) return false;
 	return condition.value === undefined || anchored(condition.value).test(value);
 }
+
+const applies = (route: Route, request: RoutedRequest) =>
+	(route.has ?? []).every((condition) => holds(condition, request)) &&
+	!(route.missing ?? []).some((condition) => holds(condition, request));
 
 const substitute = (template: string, match: RegExpExecArray) =>
 	template.replace(/\$(\d)/g, (_, index: string) => match[Number(index)] ?? '');
@@ -74,7 +84,7 @@ export function decide(
 		for (const route of routes.slice(from, to)) {
 			if (!route.src) continue;
 			const match = anchored(route.src).exec(path);
-			if (!match || !(route.has ?? []).every((condition) => holds(condition, request))) continue;
+			if (!match || !applies(route, request)) continue;
 			for (const [name, value] of Object.entries(route.headers ?? {})) headers[name] = substitute(value, match);
 			if (route.status && !route.dest) {
 				if (route.continue) continue;

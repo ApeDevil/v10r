@@ -24,12 +24,20 @@ export interface HeaderRule {
 	headers: { key: string; value: string }[];
 }
 
+/** A route condition: `value` is a regular expression the whole value must match. */
+export interface RouteCondition {
+	type: 'header' | 'cookie' | 'query';
+	key: string;
+	value?: string;
+}
+
 export interface BuildOutputRoute {
 	src?: string;
 	dest?: string;
 	status?: number;
 	headers?: Record<string, string>;
-	has?: { type: 'header' | 'cookie' | 'query'; key: string; value?: string }[];
+	has?: RouteCondition[];
+	missing?: RouteCondition[];
 	continue?: boolean;
 	handle?: string;
 	[key: string]: unknown;

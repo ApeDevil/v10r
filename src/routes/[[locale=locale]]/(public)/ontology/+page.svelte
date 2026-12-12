@@ -17,6 +17,8 @@ import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelt
 import AtlasStage from '#lib/components/viz/atlas/AtlasStage.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
+import { setCookie } from '#lib/utils/cookies.ts';
 import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
 import { goto } from '$app/navigation';
 
@@ -43,6 +45,11 @@ $effect(() => {
 	return () => screen.removeEventListener('change', follow);
 });
 const perspective = $derived(fileDefault && compactScreen ? 'plate' : view.perspective);
+/** A file cannot set the cookie the server sets for a chosen stage perspective: the page does. */
+$effect(() => {
+	if (data.staticDelivery && view.chosen && view.layout)
+		setCookie(ATLAS_PERSPECTIVE_COOKIE, view.perspective, { maxAge: 31536000 });
+});
 const question = $derived(view.perspectives.find((entry) => entry.id === perspective)?.question);
 
 /**
@@ -117,7 +124,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
 		title="Ontology Atlas"
-		description="Every pattern, principle and workflow of Velociraptor, and how they build on, contain, specialise and reference one another. One ontology, five perspectives: choose the drawing that answers your question, then open any record."
+		description={data.description}
 		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Ontology' }]}
 		compact
 	/>

@@ -18,6 +18,7 @@
  * `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
  */
+import { ATLAS_PERSPECTIVE_COOKIE, ATLAS_PERSPECTIVES, STAGE_PERSPECTIVES } from '#lib/ontology/atlas-layout.ts';
 import { PUBLIC_ROUTE_PREFIX } from './crawlable-address.ts';
 
 /** Why a public page is rendered per request. */
@@ -119,18 +120,56 @@ export interface RequestState {
 	browserQuery?: readonly string[];
 	/** Cookies the page's load reads. */
 	cookies?: readonly string[];
+	/**
+	 * One request state with a small closed set of values, each written as a file of its own by
+	 * the build (`scripts/build/request-state-files.ts`). A request that carries one of them and
+	 * nothing else of the route's state is answered by that file; with anything more it is
+	 * rendered as before.
+	 */
+	files?: RequestStateFiles;
+}
+
+export interface RequestStateFiles {
+	/** The query parameter, from `query`, and every value it has. */
+	query: string;
+	values: readonly string[];
+	/** The cookie, from `cookies`, that keeps one of them for the bare address, and the values it keeps. */
+	remembered?: { cookie: string; values: readonly string[] };
+}
+
+/**
+ * Names, on a request the build makes, the query of the file it writes for one request state
+ * (`requestQuery`). Read only while building: at run time it is a header like any other.
+ */
+export const FILE_QUERY_HEADER = 'x-v10r-file-query';
+
+/**
+ * Where the file of one request-state value is published: beside the page, under a folder no page
+ * address can name (`/ontology/_perspective/wheel.html`). Its canonical link and its hydration
+ * are the page's own address, because it is rendered from that address.
+ */
+export function requestStateFile(pagePath: string, query: string, value: string): string {
+	return `${pagePath}/_${query}/${value}.html`;
 }
 
 /**
  * Statically delivered routes whose load also reads the request. The file is the page at its bare
  * address for a wide screen with nothing remembered; a request carrying any of this is rendered,
- * except what `browserQuery` names.
+ * except what `browserQuery` names and what `files` writes.
  * Keyed like `CRAWLABLE_QUERY`, by route id.
  */
 export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
+	// The five perspectives are files: the address that names one, and a remembered stage
+	// perspective on the bare address, are answered without a render. A selection, the finder,
+	// `rel` or `from` still is rendered.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology`]: {
 		query: ['perspective', 'id', 'from', 'rel', 'q', 'kind', 'maturity', 'group', 'all'],
-		cookies: ['atlas-perspective'],
+		cookies: [ATLAS_PERSPECTIVE_COOKIE],
+		files: {
+			query: 'perspective',
+			values: ATLAS_PERSPECTIVES,
+			remembered: { cookie: ATLAS_PERSPECTIVE_COOKIE, values: STAGE_PERSPECTIVES },
+		},
 	},
 	// The file holds all five Explorer readings; the reading, the stage to go back to and the
 	// finder's narrowing are read from the address in the browser

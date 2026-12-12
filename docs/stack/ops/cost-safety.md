@@ -76,7 +76,13 @@ in `#lib/server/http/static-delivery.ts`:
   readings and opens the one `view` names. A page that lays itself out for a phone reads the screen
   in the browser rather than the request's device headers, so a phone (and a smartphone crawler) gets
   the file: the Atlas (`/ontology`) opens its default as the Plate, the filed list, on a narrow
-  screen. What is still rendered spends the render budget
+  screen. A request-state value with a small closed set of values can be a file of its own
+  (`files`): the build writes one file per value from the page's own address
+  (`scripts/build/request-state-files.ts`), and the routing table answers a request that carries
+  that value and nothing else of the route's state with it. Each Atlas perspective
+  (`/ontology?perspective=wheel`, and a perspective remembered in the `atlas-perspective` cookie) is
+  such a file; a selection, the finder, `rel`, a personal shell and a client navigation's data
+  request are still rendered. What is still rendered spends the render budget
   (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
   process); past it the request is redirected to the page's file.
 - `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
