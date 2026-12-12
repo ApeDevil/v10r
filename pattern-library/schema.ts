@@ -256,6 +256,8 @@ export interface PatternRecord {
 	kind: EntityKind;
 	tier: PatternTier;
 	title: string;
+	/** The name a fixed-size graph node prints (`/showcases/mcp` adoption DAG): required on deep records, absent on light ones. */
+	short_title?: string;
 	category: string;
 	summary: string;
 	when_to_use: string;
@@ -566,6 +568,12 @@ function validatePattern(value: unknown, index: number, errors: string[]): void 
 		if (Array.isArray(value.docs) && value.docs.length === 0) {
 			errors.push(`${where}.docs: light records still need at least one docs ref`);
 		}
+		if (value.short_title !== undefined) {
+			errors.push(`${where}.short_title: light records are not graphed — promote to tier "deep" instead`);
+		}
+	}
+	if (value.tier === 'deep' && (typeof value.short_title !== 'string' || value.short_title.trim().length === 0)) {
+		errors.push(`${where}.short_title: deep records need a short title for their graph node`);
 	}
 	for (const field of RETIRED_FIELDS) {
 		if (value[field] !== undefined) {
