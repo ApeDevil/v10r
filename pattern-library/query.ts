@@ -28,6 +28,7 @@ import {
 } from './evidence/evidence-text.ts';
 import { DEFAULT_LINES, type ExcerptRequest, MAX_LINES } from './excerpt.ts';
 import { needsSummary, TARGET_INFRA_WORDS } from './infrastructure-needs.ts';
+import { bridgedTermsText, lexicalDetail, lexicalNote, matchedTermsText } from './lexical-evidence.ts';
 import { EXPLORE_PATTERNS_TOOL, explorePatterns } from './pattern-explorer.ts';
 import { type PatternGraph, patternGraph, type ResolvedNeed } from './pattern-graph.ts';
 import {
@@ -45,7 +46,7 @@ import {
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type QueryOutcome, type ToolDef } from './query-contract.ts';
 import type { PatternRecord, Registry, RegRef } from './schema.ts';
 import { ADOPTION_SEMANTICS, maturityOf, type NEED_LEVELS, verificationOf } from './schema.ts';
-import { type Scored, scorePatterns } from './search.ts';
+import { lexicalResolution, type Scored, scorePatterns } from './search.ts';
 
 export {
 	MAX_ARG_CHARS,
@@ -124,7 +125,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 	{
 		name: 'search_patterns',
 		description:
-			'Search the v10r pattern library by capability, feature or concept; start here, then get_pattern. Hits are graded strong/partial/weak; weak-only means no pattern covers it. query "*" browses the category map, or what a filter selects.',
+			'Search v10r patterns by capability, feature or concept; start here, then get_pattern. Hits are strong/partial/weak; weak-only: none covers it. query "*" browses the category map, or what a filter selects.',
 		inputSchema: {
 			type: 'object',
 			additionalProperties: false,
@@ -132,8 +133,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 				query: {
 					type: 'string',
 					maxLength: MAX_ARG_CHARS,
-					description:
-						'The capability, feature or concept you need, in words — e.g. "background jobs", "approval gate for AI tools".',
+					description: 'What you need, in words — e.g. "background jobs", "approval gate for AI tools".',
 				},
 				limit: {
 					type: 'integer',
@@ -146,7 +146,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					type: 'string',
 					enum: SEARCH_DETAILS,
 					default: 'summary',
-					description: 'ids | compact (+ requires, depends on, avoid when) | summary (default; + summary sentence).',
+					description: 'ids | compact (+ requires, depends on, avoid when) | summary (default; + summary).',
 				},
 				category: {
 					type: 'string',
@@ -159,6 +159,7 @@ export const QUERY_TOOLS: ToolDef[] = [
 					enum: DERIVED_MATURITIES,
 					description: `Derived from evidence, never hand-set. ${PROVEN_MEANING}.`,
 				},
+				terms: { type: 'boolean', description: 'Show the lexicon reading.' },
 			},
 			required: ['query'],
 		},
@@ -330,7 +331,7 @@ export const QUERY_TOOLS: ToolDef[] = [
  */
 export const QUERY_WORKFLOW =
 	'Discover, select, assemble. Discover: search_patterns (query "*" maps the categories; detail "compact" adds ' +
-	"each record's requirements and headline contraindication; weak-only means no record covers it), trace_capability " +
+	"each record's requirements and headline contraindication; weak-only means no record covers it; terms true shows how the lexicon read the words), trace_capability " +
 	'(owners of a capability first, then related records), explore_patterns (the relationship graph). Select: get_pattern ' +
 	'for cards (ids for several, sections for part of one; invariants MUST hold when emulating) and choose canonical ids. ' +
 	"For a natural-language request, split it into capabilities, search each, read the likely cards' fitness and choose " +
@@ -502,15 +503,17 @@ function noMatch(
 	closest: readonly Scored[] = [],
 	row: (hit: Scored, index: number) => string = (hit) =>
 		`- \`${hit.pattern.id}\` — ${hit.pattern.title} (${matchLine(hit)})`,
+	lexical = '',
 ): QueryOutcome {
+	const appended = lexical ? `\n\n${lexical}` : '';
 	if (closest.length === 0) {
-		return failure(noMatchHelp(registry, what), 'empty', [
+		return failure(`${noMatchHelp(registry, what)}${appended}`, 'empty', [
 			LIST_EVERYTHING,
 			{ tool: 'trace_capability', args: { capability: 'rag' }, why: 'traces one capability end to end as a model.' },
 		]);
 	}
 	return failure(
-		`No strong match for ${what} — the registry may not cover it. These records share only some of its terms; read the closest before concluding it is absent:\n\n${closest.slice(0, 5).map(row).join('\n')}`,
+		`No strong match for ${what} — the registry may not cover it. These records share only some of its terms; read the closest before concluding it is absent:\n\n${closest.slice(0, 5).map(row).join('\n')}${appended}`,
 		'empty',
 		[
 			{
@@ -689,7 +692,7 @@ function sectionSize(pattern: PatternRecord, section: CardSection): number {
 }
 
 function matchLine(hit: Scored): string {
-	return `${hit.strength}: ${hit.matchedTerms.join(', ')}`;
+	return `${hit.strength}: ${matchedTermsText(hit)}`;
 }
 
 /** One search row at the requested detail. `compact` is what ruling a pattern in or out needs. */
@@ -750,6 +753,11 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 			LIST_EVERYTHING,
 		]);
 	}
+	if (args.terms !== undefined && typeof args.terms !== 'boolean') {
+		return failure('"terms" must be true or false.', 'invalid_args', [
+			{ tool: 'search_patterns', args: { query: 'background jobs', terms: true }, why: 'a well-formed example call.' },
+		]);
+	}
 	const category = typeof args.category === 'string' ? args.category.toLowerCase() : null;
 	// NOT a no-match: an unrecognised category filter means the query never ran.
 	if (category && !registry.patterns.some((pattern) => pattern.category === category)) {
@@ -791,23 +799,30 @@ export function searchPatterns(registry: Registry, args: Record<string, unknown>
 	const scored = scorePatterns(query, registry.patterns)
 		.filter((hit) => keep(hit.pattern))
 		.slice(0, limit);
+	const resolution = lexicalResolution(query, registry.patterns, category ? [category] : []);
+	const lexical = args.terms === true ? lexicalDetail(resolution) : lexicalNote(resolution);
 	if (scored.length === 0 || scored[0].strength === 'weak') {
-		return noMatch(registry, `"${query}"`, scored, (hit, index) =>
-			searchRow(
-				registry,
-				hit.pattern,
-				index,
-				detail === 'ids' ? 'ids' : 'compact',
-				needs.get(hit.pattern.id) ?? [],
-				hit,
-			),
+		return noMatch(
+			registry,
+			`"${query}"`,
+			scored,
+			(hit, index) =>
+				searchRow(
+					registry,
+					hit.pattern,
+					index,
+					detail === 'ids' ? 'ids' : 'compact',
+					needs.get(hit.pattern.id) ?? [],
+					hit,
+				),
+			lexical,
 		);
 	}
 	const lines = scored.map((hit, index) =>
 		searchRow(registry, hit.pattern, index, detail, needs.get(hit.pattern.id) ?? [], hit),
 	);
 	return ok(
-		`Found ${scored.length} pattern(s) for "${query}":\n\n${lines.join('\n')}\n\nNext: get_pattern with an id (or ids, and sections) for the card.`,
+		`Found ${scored.length} pattern(s) for "${query}":\n\n${lines.join('\n')}${lexical ? `\n\n${lexical}` : ''}\n\nNext: get_pattern with an id (or ids, and sections) for the card.`,
 	);
 }
 
@@ -908,8 +923,10 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 	const owns = (candidate: Candidate) =>
 		candidate.complete && (candidate.evidence === 'name' || candidate.evidence === 'capability');
 	const scored = [...candidates.filter(owns), ...candidates.filter((candidate) => !owns(candidate))].slice(0, 3);
-	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all);
+	const lexical = lexicalNote(lexicalResolution(capability, registry.patterns));
+	if (scored.length === 0) return noMatch(registry, `capability "${capability}"`, all, undefined, lexical);
 	const { byId } = viewOf(registry);
+	const bridged = new Map(all.map((hit) => [hit.pattern.id, bridgedTermsText(hit)]));
 	const sections = scored.map((candidate) => {
 		const pattern = byId.get(candidate.id) as PatternRecord;
 		return [
@@ -917,6 +934,7 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 			owns(candidate)
 				? `**Owns it:** ${candidate.evidence === 'name' ? 'its name is the capability' : `declares the capability "${candidate.matched[0]}"`}.`
 				: `**Relevant, does not own it:** matches only ${candidate.evidence === 'keyword' ? `its keyword "${candidate.matched[0]}"` : candidate.evidence === 'text' ? 'its description' : `part of its ${candidate.evidence} ("${candidate.matched[0]}")`}.`,
+			bridged.get(pattern.id) ? `**Through the lexicon:** ${bridged.get(pattern.id)}.` : '',
 			`**Concept:** ${pattern.summary} ${pattern.when_to_use}`,
 			`**Docs:**\n${refLines(pattern.docs)}`,
 			`**Code:**\n${refLines(pattern.code)}`,
@@ -927,12 +945,17 @@ export function traceCapability(registry: Registry, args: Record<string, unknown
 			.join('\n');
 	});
 	return ok(
-		`Trace for "${capability}" (${scored.length} matching pattern(s), owners first; concept → docs → code → evidence):\n\n${sections.join('\n\n')}`,
+		`Trace for "${capability}" (${scored.length} matching pattern(s), owners first; concept → docs → code → evidence):${lexical ? `\n${lexical}` : ''}\n\n${sections.join('\n\n')}`,
 	);
 }
 
 /** `"x"` → a selection's line in the Requested section. */
-function selectionLine(selection: Selection): string {
+function selectionLine(selection: Selection, lexical = ''): string {
+	const line = selectionText(selection);
+	return lexical ? `${line} ${lexical}` : line;
+}
+
+function selectionText(selection: Selection): string {
 	if (selection.status === 'selected') {
 		const { chosen } = selection;
 		return `"${selection.request}" → \`${chosen.id}\` (${chosen.kind}, ${chosen.tier}): ${selection.reason}.`;
@@ -1197,7 +1220,9 @@ export function recommendPlan(
 			return failure(
 				[
 					`No record matches ${selections.map((selection) => `"${selection.request}"`).join(', ')}.`,
-					...selections.map(selectionLine),
+					...selections.map((selection) =>
+						selectionLine(selection, lexicalNote(lexicalResolution(selection.request, registry.patterns))),
+					),
 					...(unknownIds.length > 0 ? [`Unknown ids: ${unknownIds.join(', ')}.`] : []),
 				].join('\n'),
 				'empty',
@@ -1233,7 +1258,9 @@ export function recommendPlan(
 				? `\`${id}\` by id (${byId.get(id)?.kind})${byId.get(id)?.kind === 'principle' ? ' — a principle: it constrains the work below, never a step' : ''}`
 				: `\`${id}\` — **unknown id**: no record has it (retired and renamed ids are not resolved; find the current one with search_patterns).`,
 		),
-		...selections.map(selectionLine),
+		...selections.map((selection) =>
+			selectionLine(selection, lexicalNote(lexicalResolution(selection.request, registry.patterns))),
+		),
 	];
 	const satisfied = plan.adoption.satisfied.map((id) => `\`${id}\` (${reasonTextOf(plan, id)})`);
 	const conflicts = [

@@ -26,6 +26,7 @@ export const TOOL_CARDS: ToolCard[] = [
 			{ name: 'category', detail: 'optional exact filter, e.g. ai, velocity-data, integrity-truth' },
 			{ name: 'tier', detail: 'optional filter: deep (full emulation cards) or light' },
 			{ name: 'maturity', detail: 'optional filter: proven, implemented, planned' },
+			{ name: 'terms', detail: 'optional: how the Domain Lexicon read each word of the query' },
 		],
 	},
 	{
