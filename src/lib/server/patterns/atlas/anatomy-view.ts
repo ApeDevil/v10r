@@ -28,6 +28,7 @@ import { RELATIONSHIP_TYPES } from '#patterns/schema.ts';
 import { type ExplorerView, explorerView } from '../explorer-view';
 import { REGISTRY, type Registry } from '../registry';
 import { type AtlasView, type AtlasViewOptions, atlasPerspectives } from './atlas-view';
+import { type AnatomyLexicon, anatomyLexicon } from './lexicon-view';
 
 export interface AnatomyPart {
 	id: string;
@@ -88,6 +89,7 @@ export interface Anatomy {
 	/** Implementation references the record declares. */
 	code: { path: string; note?: string }[];
 	docs: { path: string; note?: string }[];
+	lexicon: AnatomyLexicon;
 }
 
 /** One record opened: its anatomy, how the Explorer reads it, and the way back to the stage. */
@@ -207,6 +209,7 @@ function anatomyOf(id: string, registry: Registry, appliedBy?: ExploreOptions['a
 		},
 		code: (record?.code ?? []).map((ref) => ({ path: ref.path, ...(ref.note ? { note: ref.note } : {}) })),
 		docs: (record?.docs ?? []).map((ref) => ({ path: ref.path, ...(ref.note ? { note: ref.note } : {}) })),
+		lexicon: anatomyLexicon(focus.id, registry) ?? { words: 0, shelves: [], remarks: [] },
 	};
 }
 

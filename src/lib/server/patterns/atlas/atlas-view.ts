@@ -25,6 +25,7 @@ import { RELATIONSHIP_TYPES, type RelationshipType } from '#patterns/schema.ts';
 import { type ExplorerFilters, type ExplorerView, explorerView } from '../explorer-view';
 import { REGISTRY, type Registry } from '../registry';
 import { atlasLayout } from './atlas-layouts';
+import { finderLexicalNote } from './lexicon-view';
 
 /** What the request says of the device, where the address does not choose a perspective. */
 export type AtlasViewOptions = ReaderDevice;
@@ -64,6 +65,7 @@ export interface AtlasView {
 	matched: number;
 	/** The Explorer's finder state and options: the same search and filters. */
 	filters: Omit<ExplorerFilters, 'all'>;
+	lexicalNote: string;
 	options: ExplorerView['options'] & { relationshipTypes: RelationshipType[] };
 	registryDigest: string;
 	/** An `id` no record has. */
@@ -207,6 +209,7 @@ export function atlasView(
 			maturity: explorer.filters.maturity,
 			group: explorer.filters.group,
 		},
+		lexicalNote: finderLexicalNote(explorer.filters.q, registry),
 		options: { ...explorer.options, relationshipTypes: [...RELATIONSHIP_TYPES] },
 		registryDigest: explorer.registryDigest,
 		notFound: explorer.notFound,
