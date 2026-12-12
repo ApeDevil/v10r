@@ -71,8 +71,10 @@ const recipients = [
 <section>
 	<h2>2. The essentials</h2>
 	<p>
-		There is no advertising, no third-party tracking before your consent and no fingerprinting. IP addresses are
-		not stored in the database. An account is optional; the public pages work without signing in. The
+		There is no advertising, no third-party tracking before your consent and no fingerprinting. Without your
+		consent, page views are only counted, without any identifier, and our scripts send nothing for statistics.
+		Statistics never store IP addresses; the database keeps one only with a signed-in session (section 7). An
+		account is optional and is not consent; the public pages work without signing in. The
 		<a href={localizeHref('/showcases/privacy')}>privacy showcase</a> shows how the processing described here is
 		implemented.
 	</p>
@@ -91,32 +93,45 @@ const recipients = [
 <section>
 	<h2>4. Visit statistics without consent</h2>
 	<p>
-		So that visits can be counted and abuse detected, one record is stored per page view: an irreversible
-		identifier (a keyed hash of IP address and browser identifier; the IP address itself is not stored), the
-		requested path without parameters, the time, the country and a coarse network class (for example, data
-		centre). Bots are filtered out before anything is stored.
+		Without your consent, no record is stored per page view and no identifier is formed. When the server renders a
+		page, it only increases a daily counter per page and country; the counter contains no IP address, no browser
+		identifier and no other identifier. Pages delivered as ready-made files are not counted at all without
+		consent.
+	</p>
+	<p>
+		Requests from search engines, other bots and automated programs on rendered pages are counted separately, by
+		kind of bot, page and response status, after a short stay in the cache (Upstash). The IP address is used only
+		at that moment to check whether a request comes from an address range the bot's operator publishes, and is not
+		stored.
 	</p>
 	<p class="basis">
-		Legal basis: Art. 6(1)(f) GDPR. Storage period: {retention.events} days; after that only daily totals without
-		any personal reference remain.
+		Legal basis: Art. 6(1)(f) GDPR (knowing which pages are used, detecting automated traffic). Storage period:
+		page counters {retention.pageRequestCounts} days, bot counts {retention.botHits} days.
 	</p>
 </section>
 
 <section>
 	<h2>5. Analytics with consent</h2>
 	<p>
-		Only if you agree to analytics in the cookie banner are your device type, browser, referring site (domain
-		only) and your path through the website also recorded, using a session cookie. Vercel Web Analytics is then
-		loaded as well; it sends page addresses and coarse location data to Vercel and sets no cookies.
+		Only if you agree to analytics in the cookie banner does a script on our pages send statistics, and only then
+		is a record stored per page view: a pseudonymous identifier (a keyed hash of IP address and browser identifier;
+		the IP address itself is not stored, and the identifier changes when your connection does), the path without
+		parameters, the time, the country, a coarse network class (for example, data centre), device type, browser,
+		the referring site (domain only) and a session cookie that links the page views of one visit. Page load times
+		(Web Vitals, with the page element concerned), time actively spent on a page, scroll depth, repeated or
+		ineffective clicks, error messages and the name of a form field left without submitting (never its content)
+		are recorded as well. Vercel Web Analytics is then loaded too; it sends page addresses and coarse location data
+		to Vercel and sets no cookies.
 	</p>
 	<p>
-		Your decision is logged with a timestamp so that the consent can be demonstrated (Art. 7(1) GDPR). You can
-		withdraw it at any time through "Cookie preferences" in the footer; collection then stops with the next
-		request.
+		Your decision is logged with the time, the setting chosen and a keyed hash of IP address and browser
+		identifier, so that the consent can be demonstrated (Art. 7(1) GDPR). You can withdraw it at any time through
+		"Cookie preferences" in the footer; collection then stops, events not yet sent are discarded, and the session
+		cookie is deleted with the next request.
 	</p>
 	<p class="basis">
-		Legal basis: Art. 6(1)(a) GDPR, § 25(1) TDDDG. Storage period: visit data {retention.events} days, consent
-		records {retention.consent} days.
+		Legal basis: Art. 6(1)(a) GDPR, § 25(1) TDDDG. Storage period: visit data {retention.events} days, after that
+		only daily totals without any personal reference; consent records {retention.consent} days.
 	</p>
 </section>
 
@@ -150,15 +165,16 @@ const recipients = [
 	<h2>7. User account</h2>
 	<p>
 		If you create an account, your email address, a password hash (never the password itself), your sessions
-		and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
+		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
 		GitHub or Google, we receive your account identifier, name and email address from that provider. If you
 		link a Discord or Telegram account for notifications, we store its identifier. Sign-in links and
 		notifications are sent through Resend. Content you create in your account stays stored until you delete it
-		or the account.
+		or the account. Only with analytics consent (section 5) are the account and desk pages you open and the
+		commands you run there recorded under your account, as usage statistics.
 	</p>
 	<p class="basis">
-		Legal basis: Art. 6(1)(b) GDPR (providing the account); for the security log, Art. 6(1)(f) GDPR. Usage
-		statistics in the account: {retention.userEvents} days. Deleting the account removes the associated data.
+		Legal basis: Art. 6(1)(b) GDPR (providing the account); for the security log, Art. 6(1)(f) GDPR; for usage
+		statistics, Art. 6(1)(a) GDPR. Usage statistics in the account: {retention.userEvents} days. Deleting the account removes the associated data.
 	</p>
 </section>
 
@@ -202,9 +218,12 @@ const recipients = [
 <section>
 	<h2>11. Abuse protection</h2>
 	<p>
-		Forms and interfaces are protected by rate limiting, which keeps your IP address in the cache (Upstash) for
-		at most 60 seconds, and in places by a computational challenge (ALTCHA) that runs on this server without any
-		third party.
+		Forms and interfaces are protected by rate limiting and in places by a computational challenge (ALTCHA) that
+		runs on this server without any third party. Rate limiting uses your IP address (for IPv6, its first 64 bits)
+		as the key of a counter in the cache (Upstash). The key expires twice the limit's time window plus one second
+		after its last use: about two minutes for most limits, about two hours for hourly limits. If the cache is
+		unavailable, the counters are kept in the server's memory instead; there an entry is removed when the server
+		instance ends or newer entries displace it, usually within hours, without a guaranteed time.
 	</p>
 	<p class="basis">Legal basis: Art. 6(1)(f) GDPR (protection against abuse).</p>
 </section>

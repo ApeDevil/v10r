@@ -45,22 +45,8 @@ const on = $derived(activeTier === 'analytics');
 					<li class="data-item collected">
 						<span class="i-lucide-check text-icon-xs" aria-hidden="true"></span>
 						<div>
-							<strong>{m.showcase_analytics_mydata_item_visitor_id()}</strong>
-							<code>{data.necessary.visitorId}</code>
-						</div>
-					</li>
-					<li class="data-item collected">
-						<span class="i-lucide-check text-icon-xs" aria-hidden="true"></span>
-						<div>
 							<strong>{m.showcase_analytics_mydata_item_page()}</strong>
 							<code>{data.necessary.path}</code>
-						</div>
-					</li>
-					<li class="data-item collected">
-						<span class="i-lucide-check text-icon-xs" aria-hidden="true"></span>
-						<div>
-							<strong>{m.showcase_analytics_mydata_item_session_cookie()}</strong>
-							<code>{data.necessary.sessionCookie}</code>
 						</div>
 					</li>
 					<li class="data-item collected">
@@ -73,15 +59,6 @@ const on = $derived(activeTier === 'analytics');
 							</span>
 						</div>
 					</li>
-					<li class="data-item collected">
-						<span class="i-lucide-check text-icon-xs" aria-hidden="true"></span>
-						<div>
-							<strong>{m.showcase_analytics_mydata_item_confirm()}</strong>
-							<span class="text-muted">
-								{m.showcase_analytics_mydata_note_confirm()}
-							</span>
-						</div>
-					</li>
 				</ul>
 			</div>
 
@@ -91,6 +68,29 @@ const on = $derived(activeTier === 'analytics');
 					<span class="tier-badge opt-in">{m.showcase_analytics_mydata_badge_optin()}</span>
 				</div>
 				<ul class="data-list">
+					<li class="data-item" class:collected={on}>
+						<span class={on ? 'i-lucide-check text-icon-xs' : 'i-lucide-minus text-icon-xs'} aria-hidden="true"></span>
+						<div>
+							<strong>{m.showcase_analytics_mydata_item_visitor_id()}</strong>
+							<code>{data.necessary.visitorId}</code>
+						</div>
+					</li>
+					<li class="data-item" class:collected={on}>
+						<span class={on ? 'i-lucide-check text-icon-xs' : 'i-lucide-minus text-icon-xs'} aria-hidden="true"></span>
+						<div>
+							<strong>{m.showcase_analytics_mydata_item_session_cookie()}</strong>
+							<code>{data.necessary.sessionCookie}</code>
+						</div>
+					</li>
+					<li class="data-item" class:collected={on}>
+						<span class={on ? 'i-lucide-check text-icon-xs' : 'i-lucide-minus text-icon-xs'} aria-hidden="true"></span>
+						<div>
+							<strong>{m.showcase_analytics_mydata_item_confirm()}</strong>
+							<span class="text-muted">
+								{m.showcase_analytics_mydata_note_confirm()}
+							</span>
+						</div>
+					</li>
 					<li class="data-item" class:collected={on}>
 						<span class={on ? 'i-lucide-check text-icon-xs' : 'i-lucide-minus text-icon-xs'} aria-hidden="true"></span>
 						<div>

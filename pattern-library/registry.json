@@ -9966,7 +9966,7 @@
 			"tier": "light",
 			"title": "Pageview collector hook",
 			"category": "analytics",
-			"summary": "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes only after auth and routing have resolved; sessions gain human_confirmed_at via a consent-free confirm ping so dashboards count JS-corroborated visitors, and collection is muted in dev because every environment shares one database.",
+			"summary": "A hooks.server.ts middleware stage that runs last in the hook sequence and records public GET pageviews into separate anonymous and authenticated lanes only after auth and routing have resolved; sessions gain human_confirmed_at via a confirm ping sent only with analytics consent so dashboards count JS-corroborated visitors, and collection is muted in dev because every environment shares one database.",
 			"when_to_use": "Reach for it when first-party pageview logging needs to sit directly in the request hook chain instead of a third-party analytics script.",
 			"avoid_when": [],
 			"alternatives": [],
