@@ -14,7 +14,7 @@ export const load = async ({ params, url, cookies, request, locals }) => {
 		request.headers.get('sec-ch-ua-mobile') === '?1' || /Mobi|Android/i.test(request.headers.get('user-agent') ?? '');
 	const page = anatomyPage(
 		params.id,
-		requestQuery(url),
+		requestQuery({ url, request }),
 		{ remembered: cookies.get(ATLAS_PERSPECTIVE_COOKIE) ?? null, compact },
 		pageApplications,
 	);

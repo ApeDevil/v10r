@@ -23,7 +23,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
-		"build": "vite build && bun run scripts/build/carry-vercel-json.ts && bun run scripts/build/static-delivery-routes.ts",
+		"build": "vite build && bun run scripts/build/carry-vercel-json.ts && bun run scripts/build/request-state-files.ts && bun run scripts/build/static-delivery-routes.ts",
 		"deploy": "vercel deploy --prebuilt --prod --archive=tgz",
 		"preview": "vite preview",
 		"postinstall": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
