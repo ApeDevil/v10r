@@ -1,9 +1,8 @@
 /**
  * COLLECTION — A named, user-owned scope for retrieval.
  *
- * Membership is not modelled: the junction table that once declared it was never
- * written to, so it was removed rather than left describing an association the
- * system does not maintain. Add it back with a writer, not before.
+ * Membership is not modelled: a junction table that declares it comes with its writer,
+ * not before, so no table describes an association the system does not maintain.
  */
 
 import { sql } from 'drizzle-orm';

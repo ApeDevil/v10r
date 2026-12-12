@@ -11,10 +11,11 @@
  * existing "executed" row and returns the step receipts (`agent_proposal_step`) instead
  * of re-running the payload.
  *
- * Ownership is explicit (P-7): `user_id` is the conversation's owner, held equal by the
+ * Ownership is explicit: `user_id` is the conversation's owner, held equal by the
  * composite FK `(conversation_id, user_id)`; the message is one of that conversation's
- * (composite FK `(message_id, conversation_id)`); and only the owner approves or reverts. The per-step record lives in its own table, written inside
- * the same transaction as the step's desk mutation — see `proposal-step.ts`.
+ * (composite FK `(message_id, conversation_id)`); and only the owner approves or reverts.
+ * The per-step record lives in its own table, written inside the same transaction as the
+ * step's desk mutation — see `proposal-step.ts`.
  *
  * See `docs/blueprint/ai/harness-lens.md` for the broader context.
  */
@@ -35,8 +36,6 @@ export const proposalStatusEnum = aiSchema.enum('agent_proposal_status', [
 	'expired',
 ]);
 
-// `low` was never assigned (riskTierOf answers medium or high) and was removed by an explicit
-// migration (Stage 8B, P-15).
 export const proposalRiskTierEnum = aiSchema.enum('agent_proposal_risk_tier', ['medium', 'high']);
 
 /**
@@ -150,7 +149,7 @@ export const agentProposal = aiSchema.table(
 			'agent_proposal_owner_acts',
 			sql`(${table.approvedBy} IS NULL OR ${table.approvedBy} = ${table.userId}) AND (${table.revertedBy} IS NULL OR ${table.revertedBy} = ${table.userId})`,
 		),
-		// Lifecycle coherence (P-17): each lifecycle fact exists exactly in the states that imply it.
+		// Lifecycle coherence: each lifecycle fact exists exactly in the states that imply it.
 		// The transitions live in `ai/proposals/lifecycle.ts`; these refuse a row no transition makes.
 		check(
 			'agent_proposal_approval_coherent',

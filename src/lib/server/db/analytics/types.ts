@@ -17,9 +17,9 @@ export interface TrafficTrendPoint {
  * No `uniqueVisitors` here on purpose: this table is fed by summing the
  * per-day rollup, and summing `daily_page_stats.unique_visitors` across days
  * multiplies every returning visitor by the number of days they came back —
- * the exact documented error `getOverviewMetrics` and `getTrafficTrend` were
- * cured of. A per-path distinct count over a range needs the raw events; until
- * a panel actually needs one, the honest move is not to show the number.
+ * the error `getOverviewMetrics` and `getTrafficTrend` document. A per-path
+ * distinct count over a range needs the raw events; until a panel actually needs
+ * one, the honest move is not to show the number.
  */
 export interface TopPage {
 	path: string;

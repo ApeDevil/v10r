@@ -1,23 +1,22 @@
 /**
  * OWNERSHIP PREDICATE GATE — a caller-supplied parent must be proven owned.
  *
- * Mutations reliably checked that the ROW being written belonged to the caller,
- * and just as reliably forgot the DESTINATION. `moveFile` scoped its WHERE by
- * `userId` and then wrote whatever `folderId` it was handed; `createFolder` did
- * the same with `parentId`. That produced cross-tenant trees which — because
+ * A mutation that scopes its WHERE by `userId` proves the ROW belongs to the
+ * caller, not the DESTINATION: writing a caller-supplied `folderId` or
+ * `parentId` unchecked produces a cross-tenant tree, which — because
  * `parent_id` is `ON DELETE CASCADE`, and Postgres cascades have no notion of a
- * user — the other party's ordinary delete would then reach into.
+ * user — the other party's ordinary delete then reaches into.
  *
- * The existing per-function tests did not catch it: every one of them passed
- * `null` as the destination, so the unchecked path was never exercised. That is
- * exactly the kind of hole a shape gate catches and a behaviour test misses.
+ * A per-function test that passes `null` as the destination never exercises
+ * the unchecked path. That is exactly the kind of hole a shape gate catches and
+ * a behaviour test misses.
  *
  * Rule: a file that writes a folder/parent FK must also reference
  * `assertOwnedDestination`.
  *
  * Honest limits: this proves the helper is mentioned in the file, not that it
  * is called on every branch or with the right table. It catches "forgot
- * entirely", which is the failure that actually occurred.
+ * entirely", which is the failure that actually occurs.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -68,7 +67,7 @@ describe('ownership predicate', () => {
 	it('the recursive folder walks stay owner-scoped in BOTH terms', () => {
 		// Scoping only the seed lets the walk climb through another user's rows.
 		// collectSubtreeIds feeds the audit log and the Neo4j sync, so an unscoped
-		// recursive term made one user's delete emit operations on foreign rows.
+		// recursive term lets one user's delete emit operations on foreign rows.
 		const source = readFileSync(join(SRC, 'db', 'shared', 'folder-tree.ts'), 'utf8');
 		// Code only: a docblock that names `UNION ALL` while explaining a hazard is not a CTE.
 		const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

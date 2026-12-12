@@ -1,5 +1,5 @@
 /**
- * SOFT REFERENCES — every `*_id` column that carries no foreign key, and why (P-19).
+ * SOFT REFERENCES — every `*_id` column that carries no foreign key, and why.
  *
  * A column named like a reference but without a constraint is either a deliberate choice or a
  * missing rule. This register says which, per column; `soft-references.gate.test.ts` fails when a
@@ -28,7 +28,6 @@ const vendor = (note: string): SoftReference => ({
 });
 
 export const softReferences: Record<string, SoftReference> = {
-	// Deliberate soft references: the referent's lifetime is shorter than the reference's.
 	'desk.file.origin_tool_call_id': {
 		kind: 'soft',
 		referent: 'ai.tool_call.tool_call_id',
@@ -71,14 +70,12 @@ export const softReferences: Record<string, SoftReference> = {
 	},
 	'showcase.audit_log.actor_id': { kind: 'minted', note: 'Showcase type specimen, not an identity (P-24).' },
 
-	// Discriminated by a sibling column.
 	'ai.agent_external_operation.peer_id': {
 		kind: 'discriminated',
 		by: 'protocol',
 		note: 'mcp → an ai.mcp_peer row; a2a → a configured delegation peer (code/config). The operation keeps the id after a peer is revoked.',
 	},
 
-	// Code-defined catalogs, or a mix of catalog and own rows.
 	'personalization.custom_palettes.base_palette_id': { kind: 'catalog', note: 'A built-in palette key (P0–P7).' },
 	'personalization.user_preferences.palette_id': { kind: 'catalog', note: 'Style randomizer: a built-in palette key.' },
 	'personalization.user_preferences.typography_id': {
@@ -94,7 +91,6 @@ export const softReferences: Record<string, SoftReference> = {
 	'feedback.feedback.route_id': { kind: 'catalog', note: 'A SvelteKit route pattern, never a concrete URL.' },
 	'ai.provider_connection.model_id': { kind: 'external', note: 'The provider’s model name.' },
 
-	// Identifiers minted elsewhere.
 	'image.ai_proposal.provider_id': {
 		kind: 'external',
 		note: 'AI provider that produced the proposal (P-12: free text).',
@@ -129,7 +125,6 @@ export const softReferences: Record<string, SoftReference> = {
 	'auth.oauth_refresh_token.authorization_code_id': vendor('the exchanged authorization code.'),
 	'auth.oauth_resource.signing_key_id': vendor('a JWKS key id.'),
 
-	// Correlation ids minted here, never resolved to a row.
 	'analytics.events.event_id': { kind: 'minted', note: 'Client-minted idempotency key (unique).' },
 	'analytics.user_events.event_id': { kind: 'minted', note: 'Client-minted idempotency key (unique).' },
 	'analytics.events.visitor_id': {

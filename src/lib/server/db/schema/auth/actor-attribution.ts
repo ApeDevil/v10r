@@ -11,7 +11,7 @@
  *             inferred into one of the others.
  *
  * No synthetic user and no reassignment: an erased actor is never replaced by another person
- * (Stage 8B ruling: authorship and grant provenance are never handed to an admin).
+ * (authorship and grant provenance are never handed to an admin).
  * Persistence ontology: docs/blueprint/architecture/pattern-ontology-engineering/stage-8b.md.
  */
 import { authSchema } from './_better-auth';

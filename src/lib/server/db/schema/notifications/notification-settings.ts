@@ -18,7 +18,6 @@ export const notificationSettings = notificationsSchema.table('notification_sett
 		.primaryKey()
 		.references(() => user.id, { onDelete: 'cascade' }),
 
-	// Email toggles per notification type
 	emailMention: boolean('email_mention').notNull().default(true),
 	emailComment: boolean('email_comment').notNull().default(true),
 	emailSystem: boolean('email_system').notNull().default(false),
@@ -26,13 +25,11 @@ export const notificationSettings = notificationsSchema.table('notification_sett
 	emailSecurity: boolean('email_security').notNull().default(true),
 	emailFollow: boolean('email_follow').notNull().default(true),
 
-	// Telegram toggles per notification type
 	telegramMention: boolean('telegram_mention').notNull().default(false),
 	telegramComment: boolean('telegram_comment').notNull().default(false),
 	telegramSystem: boolean('telegram_system').notNull().default(false),
 	telegramSecurity: boolean('telegram_security').notNull().default(true),
 
-	// Discord toggles per notification type
 	discordMention: boolean('discord_mention').notNull().default(false),
 	discordComment: boolean('discord_comment').notNull().default(false),
 	discordSystem: boolean('discord_system').notNull().default(false),
@@ -59,7 +56,6 @@ export const notificationSettings = notificationsSchema.table('notification_sett
 	quietStart: text('quiet_start'),
 	quietEnd: text('quiet_end'),
 
-	// Global mute
 	mutedUntil: timestamp('muted_until', { withTimezone: true }),
 
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

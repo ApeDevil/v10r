@@ -1,7 +1,3 @@
-/**
- * Analytics write operations — event recording and session management.
- */
-
 import { and, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import { normalizeIpForVerification } from '#lib/server/db/analytics/inet.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -30,15 +26,12 @@ function boundPath(value: string): string {
  * This is the single most sensitive thing the analytics pipeline touches. A
  * `Referer` header carries the full previous URL including its query string,
  * and the URLs users arrive from include magic-link, email-OTP, password-reset
- * and OAuth `code=` callbacks. Storing them whole put live credentials in a
- * table with 60-day retention that renders into the admin live-events panel.
+ * and OAuth `code=` callbacks. Stored whole, they would put live credentials in
+ * a table with 60-day retention that renders into the admin live-events panel.
  *
- * The SPA beacon lane already did exactly this, at
- * `api/analytics/journey/+server.ts`, with the comment "no query strings —
- * reset tokens etc. live there." The server-side pageview lane did not. Same
- * column, two lanes, opposite policy — so the rule now lives at the write
- * chokepoint where every lane inherits it rather than in whichever caller
- * remembered.
+ * The rule lives here, at the write chokepoint, so every lane — the server-side
+ * pageview lane and the SPA beacon — inherits it rather than whichever caller
+ * remembers.
  *
  * An unparseable referrer is dropped rather than stored raw: a value we cannot
  * reduce to an origin is precisely the one we cannot vouch for.
@@ -97,14 +90,14 @@ export async function recordEvent(event: RecordEventInput) {
 /**
  * Record a whole batch in ONE statement.
  *
- * The SPA beacon delivers up to 50 events per request. Inserting them one-by-one
- * cost 50 round trips, not 50 cheap statements: `neonConfig.poolQueryViaFetch`
+ * The SPA beacon delivers up to 50 events per request. Inserted one-by-one they
+ * would cost 50 round trips, not 50 cheap statements: `neonConfig.poolQueryViaFetch`
  * (see db/index.ts) routes every query over its own HTTPS request, so a batch of
- * 50 opened 50 connections to Neon from a single serverless invocation and paid
- * full request latency on each. `Promise.all` made them concurrent, not fewer.
+ * 50 would open 50 connections to Neon from a single serverless invocation and pay
+ * full request latency on each. `Promise.all` makes them concurrent, not fewer.
  *
  * `onConflictDoNothing` is evaluated per row by Postgres, so re-delivered beacons
- * stay idempotent exactly as they were per-event. Rows without an `eventId` go in
+ * stay idempotent exactly as they are per-event. Rows without an `eventId` go in
  * a separate statement because the conflict target only applies to the others.
  */
 export async function recordEvents(batch: RecordEventInput[]) {

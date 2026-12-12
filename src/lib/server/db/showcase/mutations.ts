@@ -1,9 +1,3 @@
-/**
- * Showcase mutation operations.
- * All database writes for the interactive showcase pages live here.
- * Action handlers in +page.server.ts are thin — they parse FormData and call these.
- */
-
 import { and, desc, eq, gt, isNull, lte, max, or } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import {
@@ -33,7 +27,6 @@ export async function createSpecimen(data: {
 			})
 			.returning();
 
-		// Also insert initial history entry
 		await tx.insert(typeSpecimenHistory).values({
 			specimenId: row.id,
 			version: 1,
@@ -84,7 +77,6 @@ export async function updateWithHistory(
 	},
 ) {
 	return db.transaction(async (tx) => {
-		// Get current max version for this specimen
 		const [versionResult] = await tx
 			.select({ maxVersion: max(typeSpecimenHistory.version) })
 			.from(typeSpecimenHistory)
@@ -134,8 +126,6 @@ export async function restoreDocument(id: string) {
 		.returning();
 	return doc;
 }
-
-// Append-Only
 
 export async function appendAuditEntry(data: {
 	action: 'create' | 'update' | 'delete' | 'restore' | 'export' | 'import' | 'login' | 'logout';

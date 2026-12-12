@@ -40,7 +40,6 @@ describe('step-up freshness', () => {
 		expect(redis.set).toHaveBeenCalledWith('stepup:usr_1', expect.any(Number), { ex: expect.any(Number) });
 		expect(await isStepUpFresh('usr_1')).toBe(true);
 
-		// Other users remain unstamped
 		expect(await isStepUpFresh('usr_2')).toBe(false);
 	});
 
@@ -79,9 +78,7 @@ describe('twoFactorVerifyLimitKey', () => {
 	it('keys on the pending user id when known (defeats IP rotation)', async () => {
 		const { twoFactorVerifyLimitKey } = await loadWith({ redis: fakeRedis(), dev: false });
 		expect(twoFactorVerifyLimitKey('usr_1', '1.2.3.4')).toBe('usr_1');
-		// Same account → same key regardless of source IP
 		expect(twoFactorVerifyLimitKey('usr_1', '9.9.9.9')).toBe('usr_1');
-		// Different accounts → different keys
 		expect(twoFactorVerifyLimitKey('usr_2', '1.2.3.4')).toBe('usr_2');
 	});
 

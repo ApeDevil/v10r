@@ -72,7 +72,7 @@ export async function onFactorChanged(params: FactorChangeParams): Promise<void>
 			// answers getSession() from a signed cookie for up to 5 minutes, so a
 			// revoked device stays authenticated across exactly the window this
 			// call exists to close. The epoch is what makes it immediate; the
-			// current token is spared so the acting device survives, as before.
+			// current token is spared so the acting device survives.
 			await stampRevocation(userId, currentSessionToken);
 		} catch (err) {
 			console.error('[factor-changes] sibling session revocation failed:', describeFailure(err));

@@ -11,7 +11,7 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
  *
  * This is an authorization state machine — request → approve/deny/expire → grant →
  * revoke → re-grant — and every transition is a `WHERE status = 'pending'` guarded
- * UPDATE whose correctness is the SQL, not the TypeScript. Three properties are only
+ * UPDATE whose correctness is the SQL, not the TypeScript. Four properties are only
  * observable here:
  *
  *  1. **One pending request per (user, kind)**, enforced by a partial unique index. The

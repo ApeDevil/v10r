@@ -1,5 +1,5 @@
 /**
- * JOB CLAIM — at most one run of a job at a time (S-7).
+ * JOB CLAIM — at most one run of a job at a time.
  *
  * The scheduler, `/api/cron/[job]`, the due-jobs sweep and the manual trigger can all start the
  * same job. A run first claims its slug here; a second start while the claim's lease holds is

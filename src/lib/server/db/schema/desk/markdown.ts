@@ -13,14 +13,12 @@ export const markdown = deskSchema.table(
 	'markdown',
 	{
 		id: text('id').primaryKey(),
-		/** FK to desk.file — links to the unified file registry. */
 		fileId: text('file_id')
 			.notNull()
 			.references(() => file.id, { onDelete: 'cascade' }),
 		userId: text('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
-		/** Raw markdown content. */
 		content: text('content').notNull().default(''),
 		/** Optimistic concurrency token — the AI replay's reviewed baseline, as on `spreadsheet`. */
 		version: integer('version').notNull().default(0),

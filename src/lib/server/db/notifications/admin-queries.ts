@@ -139,8 +139,6 @@ export async function getDeliveryLog(filters: DeliveryLogFilters & { pageSize: n
 	};
 }
 
-// Dead Deliveries (Needs Attention)
-
 export interface DeadDeliveryEntry {
 	id: string;
 	channel: string;

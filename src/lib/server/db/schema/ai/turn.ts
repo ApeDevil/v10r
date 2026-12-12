@@ -14,9 +14,8 @@
  * too — it keeps its own module because the approval door writes it while the turn runs.
  *
  * The rows hold conversation content (prompt bodies, tool I/O), so they follow the
- * `ai-turn-bodies` / `ai-turns` retention windows (redact, then delete) rather than the
- * telemetry-only window the usage columns used to have. The contract these columns serialize
- * is `#lib/types/turn-trace.ts`.
+ * `ai-turn-bodies` / `ai-turns` retention windows (redact, then delete) rather than a
+ * telemetry-only window. The contract these columns serialize is `#lib/types/turn-trace.ts`.
  */
 
 import { sql } from 'drizzle-orm';
@@ -50,7 +49,7 @@ export const turn = aiSchema.table(
 		conversationId: text('conversation_id').notNull(),
 		/**
 		 * Denormalized owner: the read route checks one column, never a join. Held equal to the
-		 * conversation's owner by the composite FK `(conversation_id, user_id)` (P-6).
+		 * conversation's owner by the composite FK `(conversation_id, user_id)`.
 		 */
 		userId: text('user_id').notNull(),
 		surface: aiSurfaceEnum('surface').notNull(),

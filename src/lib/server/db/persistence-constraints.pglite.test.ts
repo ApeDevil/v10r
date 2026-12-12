@@ -1,5 +1,5 @@
 /**
- * Stage 8B persistence constraints, exercised at the database: every composite owner FK, every
+ * Persistence constraints, exercised at the database: every composite owner FK, every
  * actor-attribution CHECK and every vocabulary CHECK refuses an invalid insert AND an invalid
  * update, and accepts the valid shape. Raw SQL on purpose: these are the rules a writer that
  * bypasses the domain functions (a script, a console, a future tool) still meets.

@@ -211,15 +211,14 @@ describe('mcp.call_log schema', () => {
 	});
 
 	/**
-	 * The constraints above prove the table REJECTS bad rows. Nothing proved the writer never
-	 * produces one — and that gap is not hypothetical.
+	 * The constraints above prove the table REJECTS bad rows. They do not prove the writer
+	 * never produces one.
 	 *
-	 * On 2026-07-28 every admin-surface row was rejected in production for ~an hour. Both halves
-	 * were individually tested and individually correct: `mcp_call_admin_not_external` asserted
-	 * that admin traffic is never external, and `classifyTraffic` happily returned `external` for
-	 * an admin call because the operator's MCP client sends no `X-V10r-Self` header. Two true
-	 * statements of one invariant that contradicted each other, with no test spanning them. The
-	 * writer fails open by design, so the only symptom was an empty dashboard.
+	 * Both halves can be individually tested and individually correct and still contradict
+	 * each other: `mcp_call_admin_not_external` asserts that admin traffic is never external,
+	 * while a classifier that returns `external` for an admin call whose MCP client sends no
+	 * `X-V10r-Self` header makes every admin-surface row fail to insert. The writer fails
+	 * open by design, so the only symptom is an empty dashboard.
 	 *
 	 * A constraint is a claim about what the PRODUCER guarantees. Test it against the producer.
 	 */
@@ -227,7 +226,7 @@ describe('mcp.call_log schema', () => {
 		it('accepts the classifier’s own output for an unauthenticated-header admin call', async () => {
 			const traffic = classifyTraffic({
 				// A real MCP client: not curl, not a bot, and carrying no self-traffic header —
-				// precisely the shape that used to yield `external`.
+				// the shape that must not yield `external`.
 				headers: new Headers({ 'user-agent': 'claude-code/2.1.89 (cli)' }),
 				surface: 'admin',
 				vercelEnv: 'production',

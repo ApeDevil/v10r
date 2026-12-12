@@ -87,8 +87,7 @@ import { mcpSchema } from './demo-state';
  *
  * `private` is deliberately NOT named `self` — `self` already exists on `mcp_traffic` (the
  * attribution dimension) and a same-named value on two enums in one row is a foot-gun for anyone
- * reading a query. It is also not `local`: that value exists in Neon history only, from a
- * discarded branch, and the reconcile script removed it.
+ * reading a query.
  */
 export const mcpSurfaceEnum = mcpSchema.enum('mcp_surface', ['public', 'admin', 'private']);
 
@@ -151,8 +150,6 @@ export const mcpCallOutcomeEnum = mcpSchema.enum('mcp_call_outcome', [
 	'conflict', //     optimistic-concurrency loss on the admin demo CAS — NOT a client bug
 	'unknown_tool',
 	'threw',
-	// (`tool_error` was removed by an explicit migration, Stage 8B P-15: the classifier cannot
-	// produce it — a diag-less isError is always the transport's, i.e. unknown_tool/threw.)
 	// stage: protocol
 	'unknown_method', // resources/list, prompts/list, ... — client interop probes worth reading
 	// stage: envelope
@@ -331,8 +328,7 @@ export const mcpCallLog = mcpSchema.table(
 		/**
 		 * The registry digest (`registryDigest(REGISTRY)`, the content identity) that answered the
 		 * call. This is the column that turns a log into a feedback loop: "did the miss rate for
-		 * 'background jobs' drop after that registry change?" is a GROUP BY away. Renamed from
-		 * `registry_version` in Stage 8B (R-10): it always held the digest; history is kept.
+		 * 'background jobs' drop after that registry change?" is a GROUP BY away.
 		 */
 		registryDigest: text('registry_digest').notNull(),
 

@@ -12,9 +12,9 @@ import { document } from './document';
 import { embeddingModel, retrievalSchema } from './embedding-model';
 
 // `sentence` is inert: `plan.ts` emits paragraph/section only and no row carries it. It is KEPT
-// on purpose (Stage 8B, P-15 disposition): Postgres cannot drop an enum label in place, and any
-// type swap rewrites the 180 MB chunk table plus its HNSW index, which the Neon project's 512 MB
-// cap refused (push attempt 4, 2026-09-19). Revisit when the table is rebuilt anyway.
+// on purpose: Postgres cannot drop an enum label in place, and any type swap rewrites the
+// 180 MB chunk table plus its HNSW index, which the Neon project's 512 MB cap refused
+// (2026-09-19). Revisit when the table is rebuilt anyway.
 export const chunkLevelEnum = retrievalSchema.enum('chunk_level', ['sentence', 'paragraph', 'section']);
 
 export const chunk = retrievalSchema.table(

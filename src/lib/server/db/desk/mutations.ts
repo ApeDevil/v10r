@@ -309,7 +309,6 @@ export async function moveFolder(id: string, userId: string, parentId: string | 
 		// empty walk, reports "no cycle", and the move proceeds.
 		await assertOwnedDestination(tx, folder, parentId, userId);
 
-		// Cycle detection: walk ancestors of new parent, ensure `id` is not among them.
 		if (parentId && (await isCycleMove(tx, folder, id, parentId, userId))) {
 			throw new FolderCycleError(id, parentId);
 		}
@@ -361,7 +360,6 @@ export async function deleteFolder(
 			.limit(1);
 		if (!target) throw new FolderNotFoundError(id);
 
-		// Non-recursive: enforce empty precondition.
 		if (!recursive) {
 			const [sub] = await tx
 				.select({ n: sql<number>`count(*)::int` })
@@ -450,7 +448,6 @@ export async function updateSpreadsheetByFileId(
 
 		let revisionId: string | null = null;
 		if (Object.keys(sheetUpdate).length > 0) {
-			// Snapshot the pre-image before overwriting content.
 			revisionId = createId.deskRevision();
 			await tx.insert(fileRevision).values({
 				id: revisionId,
@@ -468,7 +465,6 @@ export async function updateSpreadsheetByFileId(
 			await tx.update(spreadsheet).set(sheetUpdate).where(eq(spreadsheet.fileId, fileId));
 		}
 
-		// Update file metadata (name + touch updatedAt)
 		const fileUpdate: Record<string, unknown> = { updatedAt: new Date() };
 		if (data.name !== undefined) fileUpdate.name = data.name;
 
@@ -543,7 +539,6 @@ export async function updateMarkdownByFileId(
 		if (!current) return null;
 		if (current.version !== data.expectedVersion) return { status: 'conflict' as const };
 
-		// Snapshot the pre-image before overwriting content.
 		const revisionId = createId.deskRevision();
 		await tx.insert(fileRevision).values({
 			id: revisionId,

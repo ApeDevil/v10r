@@ -28,7 +28,6 @@ export async function createWorkspace(
 			.values({ id, userId, name: data.name, layout: data.layout, sortOrder })
 			.returning();
 
-		// Auto-activate via upsert
 		await tx
 			.insert(deskWorkspaceActive)
 			.values({ userId, workspaceId: id, updatedAt: new Date() })
@@ -91,7 +90,6 @@ export async function syncWorkspace(
 			saved = !!result;
 		}
 
-		// Activate target
 		await tx
 			.insert(deskWorkspaceActive)
 			.values({ userId, workspaceId: data.activate, updatedAt: new Date() })

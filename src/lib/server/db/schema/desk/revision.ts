@@ -3,9 +3,9 @@
  *
  * A revision is captured BEFORE a destructive content mutation runs
  * (overwrite of markdown/spreadsheet content, or a delete). It stores the
- * *old* content so a prompt-injected or fat-fingered overwrite is no longer
- * irrecoverable — the file registry's soft-delete only protects deletes, not
- * in-place overwrites, which is the gap this table closes.
+ * *old* content so a prompt-injected or fat-fingered overwrite stays
+ * recoverable — the file registry's soft-delete only protects deletes, not
+ * in-place overwrites.
  *
  * `fileId` is an UNTYPED reference (no SQL FK) to `desk.file.id`, mirroring the
  * `file.originToolCallId` convention: integrity is maintained in code, not by a

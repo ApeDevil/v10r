@@ -1,13 +1,3 @@
-/**
- * Authentication policy — session lifetimes, one-time-code expiry, step-up freshness,
- * and the rate limits that protect the auth endpoints.
- */
-
-// ADMIN_USER_ID gates admin access — a comma-separated list of admin user ids
-// (one per admin; immutable, so admin can't be transferred by re-claiming an
-// email). Read from $app/env/private at usage sites to avoid top-level env
-// access during build. See src/lib/server/http/guards.ts (isAdmin).
-
 /** Session lifetime in seconds (7 days) */
 export const SESSION_EXPIRES_IN = 60 * 60 * 24 * 7;
 
@@ -46,9 +36,9 @@ export const CALLBACK_RATE_LIMIT_WINDOW = '60 s';
 /**
  * Sign-in ceremony rate limit: requests per window (per IP). For the steps that start or
  * resume a sign-in without checking a secret or sending an email — the OAuth authorization
- * navigation and the passkey challenge. One MCP connect plus one passkey sign-in already
- * spends four to six of these (production, 2026-11-27), so sharing RATE_LIMIT_MAX with the
- * credential checks locked people out of their first attempt.
+ * navigation and the passkey challenge. One MCP connect plus one passkey sign-in spends four
+ * to six of these, so sharing RATE_LIMIT_MAX with the credential checks would lock people out
+ * of their first attempt.
  */
 export const SIGN_IN_CEREMONY_RATE_LIMIT_MAX = 30;
 
