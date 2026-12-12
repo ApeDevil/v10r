@@ -39,6 +39,7 @@ const DRAWN: Record<GardenPerspectiveId, Component<{ view: GardenView }>> = {
 const FURTHER = [
 	SELF_EXPRESSIVE_SOURCE,
 	'docs/foundation/comment-free-codebase-adoption.md',
+	'docs/foundation/self-expressive-refactoring.md',
 	'docs/codebase-organization.md',
 	'docs/foundation/cost-efficient-design.md',
 ];

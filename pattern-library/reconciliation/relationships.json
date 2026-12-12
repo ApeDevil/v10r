@@ -2286,6 +2286,51 @@
 			"why": "Claims about the pass stay scoped: counts and the behaviour check are evidence, comprehension or token savings are unassessed until measured. Comment-Free Codebase (#132, 2026-12-11): record authored from the WP-01 doctrine and WP-02 pruning evidence."
 		},
 		{
+			"from": "self-expressive-refactoring",
+			"to": "comment-free-codebase",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Stage Prune applies it for comments: its rule, exceptions and behaviour check decide which comment goes once a name, type or test holds what it said. Self-Expressive Refactoring (#192, 2026-12-12): workflow authored from the Code Garden goals #66, #80, #129–#132, #152, #190 and #191."
+		},
+		{
+			"from": "self-expressive-refactoring",
+			"to": "source-of-truth-gate",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Stage Encode ends where this begins: one owner per fact, every other copy read from it or bound by a drift test. Self-Expressive Refactoring (#192, 2026-12-12): workflow authored from the Code Garden goals #66, #80, #129–#132, #152, #190 and #191."
+		},
+		{
+			"from": "self-expressive-refactoring",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Stage Verify claims only what its evidence shows, and the split between verified implemented behaviour and intended behaviour comes from it. Self-Expressive Refactoring (#192, 2026-12-12): workflow authored from the Code Garden goals #66, #80, #129–#132, #152, #190 and #191."
+		},
+		{
+			"from": "self-expressive-refactoring",
+			"to": "risk-proportionate-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "How much evidence an increment needs before it is accepted: characterization and a mutation check where a rule moves, a compiled-output comparison where only comments change. Self-Expressive Refactoring (#192, 2026-12-12): workflow authored from the Code Garden goals #66, #80, #129–#132, #152, #190 and #191."
+		},
+		{
+			"from": "self-expressive-refactoring",
+			"to": "docs-nav-hubs",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Stage Discover reads the hubs to find each concept's owner, and decisions the code cannot hold go into hub-routed documents. Self-Expressive Refactoring (#192, 2026-12-12): workflow authored from the Code Garden goals #66, #80, #129–#132, #152, #190 and #191."
+		},
+		{
 			"from": "domain-lexicon",
 			"to": "source-of-truth-gate",
 			"before": "none",
