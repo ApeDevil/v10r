@@ -4871,6 +4871,96 @@
 			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
 		},
 		{
+			"evidence": "data-computation-efficiency/docs-token-prefilter",
+			"record": "data-computation-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 4,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "plan-before-rewrite",
+					"partial": "the docs lane's prefilter returns exactly what scoring the whole corpus returns; the profile that showed lowercasing as the cost (#109) is a measurement, not this test"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "507fcc058b7f5647bd865cbc31b8c2df",
+			"packages": {},
+			"invariantDigests": {
+				"data-computation-efficiency#plan-before-rewrite": "b90649dec88cc7bd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
+			"evidence": "data-computation-efficiency/frame-loop-sleep",
+			"record": "data-computation-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 4,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "still-when-unchanged",
+					"partial": "the static scene's loop only; other 3D canvases still run at the display rate (inventory finding 38), and GPU time is not measured"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "ad11f4853494529be7b89bd39cf7d3e7",
+			"packages": {},
+			"invariantDigests": {
+				"data-computation-efficiency#still-when-unchanged": "a1a82759f4792593"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
 			"evidence": "data-computation-efficiency/headline-after-limit",
 			"record": "data-computation-efficiency",
 			"kind": "db-test",
@@ -4909,8 +4999,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-11T09:46:36.204Z",
-			"contentIdentity": "ecc13ab3b75fbe72dd3af7bae2bb672b",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "718279459933b42d6401d66bc87eef4b",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -4923,7 +5013,102 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "02f72e4f-814e-4344-a31a-2825f0ab2d79"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
+			"evidence": "data-movement-efficiency/extensionless-json-type",
+			"record": "data-movement-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 20,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "declared-type",
+					"partial": "the written routing table gives the prerendered extensionless endpoints a JSON content type; what the CDN then encodes in production is not observed"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "b1522f52322f0e97a4195ecf31554fba",
+			"packages": {},
+			"invariantDigests": {
+				"data-movement-efficiency#declared-type": "9d28667c47c862fc"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
+			"evidence": "data-movement-efficiency/graph-seed-vector-once",
+			"record": "data-movement-efficiency",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 5,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "sent-once",
+					"partial": "the graph tier's seed statement on PGlite: one vector parameter, the same seeds, order and plan as the two-vector shape; what the Neon driver's framing saves is not measured"
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "ad6c446d85a73810ee2e6aa691a384e3",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"data-movement-efficiency#sent-once": "133ec327510325dd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "data-movement-efficiency/latest-revision-projection",
@@ -4960,8 +5145,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-12T07:49:14.295Z",
-			"contentIdentity": "d5c580e0e69d2b0bdf4ddfb2cb11050d",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "30c0a491b3ade87759ac53a10fa35880",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -4973,7 +5158,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "c3123b43-a4bb-4dde-be22-a4adade9db88"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "data-movement-efficiency/movement-census-unit",
@@ -4994,11 +5179,11 @@
 			"covers": [
 				{
 					"invariant": "moved-when-used",
-					"partial": "asserts the census reader reports a transfer that an interaction needs and that moved for the view; whether this repository's pages keep the rule is a measurement, and the search shard does not (inventory finding 31)"
+					"partial": "asserts the census reader reports a transfer that an interaction needs and that moved for the view; whether pages keep the rule is a measurement (issue #121: nothing moved before use on the measured views)"
 				},
 				{
 					"invariant": "every-class-bounded",
-					"partial": "asserts every ratchet of budgets.json declares the classes it holds and that a class no ceiling holds is reported; here fonts, icons, images and data have none (inventory finding 33)"
+					"partial": "asserts every ratchet of budgets.json declares the classes it holds and that a class no ceiling holds is reported; since #120 no class is left out"
 				}
 			],
 			"declaredEnvironments": [
@@ -5012,8 +5197,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T07:49:14.295Z",
-			"contentIdentity": "ceafe322136437007f7bfb0d90b200c2",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "2dd656d3bc18e67717f02171d7b9e65e",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#moved-when-used": "af776e3d7f6fe5d9",
@@ -5023,7 +5208,97 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "c3123b43-a4bb-4dde-be22-a4adade9db88"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
+			"evidence": "data-movement-efficiency/search-shard-on-use",
+			"record": "data-movement-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 7,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "moved-when-used",
+					"partial": "the search shard, the one resource the census found moved before use (inventory finding 31); other resources are held by the census, not by a test"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "e50f5dccc6af72122f1ed5988e86d3d0",
+			"packages": {},
+			"invariantDigests": {
+				"data-movement-efficiency#moved-when-used": "af776e3d7f6fe5d9"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
+		},
+		{
+			"evidence": "data-movement-efficiency/served-file-class",
+			"record": "data-movement-efficiency",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 3,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "every-class-bounded",
+					"partial": "classifies the built output's files and fails on a kind no class declares; the ceilings themselves are held by validate:build on a production build, and requests per view are not ratcheted (inventory finding 42)"
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.23.5",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "dee75cd54263c23f60e557281df3d378",
+			"packages": {},
+			"invariantDigests": {
+				"data-movement-efficiency#every-class-bounded": "f9b00ab2b8e0710c"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "deadline-propagation/deadline-unit",
@@ -11314,8 +11589,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T08:36:13.777Z",
-			"contentIdentity": "abe7c756f0d09df90bdf001ff310fc8a",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "3a087a9a80bcc0043e251b9f379ae2ef",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -11324,7 +11599,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "732242e7-b8a2-47ab-bc52-1bba79f6d2d0"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -11354,15 +11629,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T08:36:13.777Z",
-			"contentIdentity": "0210393dde1014a2c233d86d1ad4e2ec",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "25c5af83327f02dafa2e99a32641934b",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "732242e7-b8a2-47ab-bc52-1bba79f6d2d0"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -11392,15 +11667,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T08:36:13.777Z",
-			"contentIdentity": "6c28c2032e78f00c59d486cad1e1441f",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "b19b5f23f74a7349b1e770cfe02831d3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "732242e7-b8a2-47ab-bc52-1bba79f6d2d0"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -11435,8 +11710,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-12T08:36:13.777Z",
-			"contentIdentity": "3f4f8f26545d557694913dc8d304be88",
+			"executedAt": "2026-12-12T08:57:20.254Z",
+			"contentIdentity": "96e55d112047fe10ac03c0998798384c",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -11445,7 +11720,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "732242e7-b8a2-47ab-bc52-1bba79f6d2d0"
+			"run": "03d4f606-8a47-46fb-aca5-73c470f0ec0a"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
