@@ -137,7 +137,7 @@ describe('scale evaluation: served is not offered', () => {
 	});
 
 	it('refuses database-dependent demand once the database quota is spent, and keeps file pages served', () => {
-		// v10r today: the background floor alone spends the Neon Free quota (#84).
+		// v10r today: the background floor alone spends the Neon Free quota.
 		const evaluation = evaluate('v10r-hybrid', mixOf(1000, { write: 300 }));
 		const neon = evaluation.resilience.spent.find((entry) => entry.allowance === 'neon-free-compute');
 		expect(neon?.consequence).toBe('suspended');

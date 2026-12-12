@@ -18,8 +18,6 @@ use utoipa::{OpenApi, ToSchema};
 
 use crate::order;
 
-// ── Requests ────────────────────────────────────────────────────────────────
-
 /// An order total and the events to evaluate against it, in order.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -67,8 +65,6 @@ impl From<&EventInput> for order::OrderEvent {
         }
     }
 }
-
-// ── Responses ───────────────────────────────────────────────────────────────
 
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -262,8 +258,6 @@ impl From<order::Evaluation> for EvaluateResponse {
     }
 }
 
-// ── Errors ──────────────────────────────────────────────────────────────────
-
 /// Stable machine-readable error codes. Messages are for humans and may change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -288,8 +282,6 @@ pub struct ErrorBody {
 pub struct ErrorEnvelope {
     pub error: ErrorBody,
 }
-
-// ── OpenAPI document ────────────────────────────────────────────────────────
 
 pub const BEARER_SCHEME: &str = "bearer";
 

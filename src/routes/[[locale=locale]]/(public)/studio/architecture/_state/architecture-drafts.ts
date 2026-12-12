@@ -1,7 +1,7 @@
 /**
  * Architecture drafts: saved architecture files kept in this browser only.
  *
- * Local-first on purpose (plan §4.7): no database schema and no sign-in for a drafting tool,
+ * Local-first on purpose: no database schema and no sign-in for a drafting tool,
  * and the UI says plainly that drafts live in this browser. Storage is injected
  * (`() => Storage | null`, the `form-draft.ts` convention), so private mode, a full quota or
  * SSR degrade to "nothing saved" instead of an exception.
@@ -10,8 +10,8 @@
  * import (another tab, an older version, a hand edit). A corrupt or unsupported entry is
  * reported as such, never thrown, and never silently replaced.
  *
- * The contract is the file text, not this store: a server-side store can replace it later
- * without touching the architecture model.
+ * The contract is the file text, not this store, so the store can change without touching the
+ * architecture model.
  */
 import {
 	type ArchitectureFile,

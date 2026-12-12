@@ -321,7 +321,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		max-width: none;
 	}
 
-	/* Overview: the loop. */
 	.ced :global(.loop) {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -476,7 +475,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		display: block;
 	}
 
-	/* Tables, bars and tags. */
 	.ced :global(table) {
 		width: 100%;
 		border-collapse: collapse;
@@ -753,7 +751,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		display: none;
 	}
 
-	/* Below the views. */
 	.ced :global(.records),
 	.ced :global(.docs) {
 		display: grid;

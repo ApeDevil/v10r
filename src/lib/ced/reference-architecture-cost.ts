@@ -37,7 +37,7 @@ import {
 export const SESSION_LEVELS: readonly number[] = [1e3, 1e4, 1e5, 1e6];
 
 const DAYS_PER_MONTH = HOURS_PER_MONTH / 24;
-const GB = 1e6; // KB in a GB
+const KB_PER_GB = 1e6;
 
 /** A month of reading sessions as the counters of a walk. */
 export function walkOfSessions(work: SessionWork, sessions: number): BuildOutputStats {
@@ -75,7 +75,7 @@ export function countedLines(architecture: ReferenceArchitecture, sessions: numb
 		{ unit: 'hostHours', amount: standing.regions * standing.hostsPerRegion * HOURS_PER_MONTH },
 		{ unit: 'databaseComputeHours', amount: databaseComputeHours(architecture, sessions) },
 		{ unit: 'cacheCommands', amount: sessions * sessionWork.cacheCommands },
-		{ unit: 'interRegionTransferGb', amount: (sessions * sessionWork.replicationKb) / GB },
+		{ unit: 'interRegionTransferGb', amount: (sessions * sessionWork.replicationKb) / KB_PER_GB },
 	];
 }
 
@@ -92,7 +92,7 @@ export function allowanceShare(
 		case 'vercel-cdn-requests':
 			return (sessions * (work.fileRequests + work.invocations)) / amount;
 		case 'vercel-transfer':
-			return (sessions * (work.fileKb + work.functionKb)) / GB / amount;
+			return (sessions * (work.fileKb + work.functionKb)) / KB_PER_GB / amount;
 		case 'neon-free-compute':
 			return databaseComputeHours(architecture, sessions) / amount;
 		case 'upstash-free-commands':

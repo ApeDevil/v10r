@@ -786,7 +786,6 @@ test.describe('Pause, resume and reading speed', () => {
 		await expect(page.locator('.read-aloud-head:has(#the-model) .read-aloud-player')).toBeVisible();
 		await expect(pause(page)).toHaveAccessibleName('Pause');
 		await expect(speed(page)).toHaveAccessibleName('Speed 1×');
-		// Normal speed by default.
 		expect((await spoken(page))[0].rate).toBe(1);
 		await section(page, 'the-model').click();
 		await expect(controls(page)).toHaveCount(0);

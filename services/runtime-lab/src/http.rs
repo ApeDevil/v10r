@@ -105,8 +105,6 @@ pub fn router(state: SharedState) -> Router {
         .with_state(state)
 }
 
-// ── Handlers ────────────────────────────────────────────────────────────────
-
 /// Liveness: the process is up and serving. Public, and therefore says nothing else.
 #[utoipa::path(
     get,
@@ -218,8 +216,6 @@ fn error(status: StatusCode, code: ErrorCode, message: String) -> Response {
     )
         .into_response()
 }
-
-// ── Middleware ──────────────────────────────────────────────────────────────
 
 /// Bearer authentication, enforced here — the caller's own checks are not trusted.
 /// The comparison is constant-time; only the length can leak, and the credential's

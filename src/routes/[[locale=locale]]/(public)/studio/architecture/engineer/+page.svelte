@@ -59,7 +59,6 @@ async function showInDesign(entry: ArchitectureFinding) {
 	await goto(localizeHref('/studio/architecture/design'));
 }
 
-// ── Variants and comparison ──
 let variantName = $state('');
 /** The suggested name, without stacking a second "(variant)" onto a variant. */
 const defaultVariantName = $derived(`${studio.model.name.replace(/ \(variant\)$/, '')} (variant)`);
@@ -74,7 +73,6 @@ function createVariant() {
 
 let baselineId = $state('');
 $effect(() => {
-	// Default to the model this one was derived from, once drafts are known.
 	if (
 		!baselineId &&
 		studio.model.derived_from &&

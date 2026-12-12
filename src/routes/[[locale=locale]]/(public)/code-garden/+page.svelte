@@ -262,7 +262,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		max-width: none;
 	}
 
-	/* Tags: what kind of claim stands beside them. */
 	.garden :global(.tag) {
 		display: inline-block;
 		padding: 0 var(--spacing-2);
@@ -395,7 +394,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		display: block;
 	}
 
-	/* Knowledge: four kinds. */
 	.garden :global(.kinds) {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
@@ -501,7 +499,6 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		color: var(--color-muted);
 	}
 
-	/* Tables and figures. */
 	.garden :global(table) {
 		width: 100%;
 		border-collapse: collapse;

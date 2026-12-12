@@ -6,7 +6,7 @@
  * 200 steps). There is no server endpoint for it, and none is needed.
  *
  * Nothing here is a second model or a second calculator. The architecture, its class work and
- * standing capacity come from the reference architectures (#85); the laws from
+ * standing capacity come from the reference architectures; the laws from
  * `capacity-laws.ts`; allowances from `capacity-evidence.ts`; money only from the Cost-Efficient
  * Design engine, through `reference-architecture-cost.ts`, which is handed the mix's month as one
  * unit of session work.
@@ -77,8 +77,8 @@ export interface Quantity {
 /**
  * Relative uncertainty carried by work counters of each basis. Assumptions of this model, stated
  * once: a bounded local measurement ±15 %, a read-only observation ±10 %, a derivation ±30 % (the
- * spread #85's sensitivity tables use). Documented allowances and laws carry none; unknown has no
- * band because it has no value.
+ * spread the reference architectures' sensitivity tables use). Documented allowances and laws
+ * carry none; unknown has no band because it has no value.
  */
 export const UNCERTAINTY_BY_KIND: Record<CapacityEvidenceKind, number> = {
 	observed: 0.1,
@@ -114,8 +114,6 @@ function projected(kind: CapacityEvidenceKind): CapacityEvidenceKind {
 function quantity(value: number, unit: string, kind: CapacityEvidenceKind, low = value, high = value): Quantity {
 	return { value, unit, kind, low: Math.min(low, value), high: Math.max(high, value) };
 }
-
-// ——— work of the month ———
 
 const COUNTERS = [
 	'fileRequests',
@@ -226,8 +224,6 @@ export function monthWork(units: readonly ClassUnit[], mix: DemandMix): SessionW
 	}
 	return total;
 }
-
-// ——— perspectives ———
 
 export interface ClassDemand {
 	workloadClass: WorkloadClass;
@@ -414,8 +410,6 @@ export const EVALUATION_LIMITS: readonly string[] = [
 	'Local CPU stands in for platform CPU within about ±2×.',
 ];
 
-// ——— evaluation ———
-
 const WORKLOAD_CLASS_UNIT_SHORT: Record<WorkloadClass, string> = {
 	reading: 'sessions',
 	write: 'actions',
@@ -485,7 +479,6 @@ export function evaluateScale(
 	const kind = projected(work.basis);
 	const peak = mix.peakToAverage;
 
-	// Demand
 	const classes: ClassDemand[] = WORKLOAD_CLASSES.map((workloadClass) => {
 		const unit = unitOf(workloadClass);
 		const perMonth = mix.monthly[workloadClass];
@@ -505,7 +498,6 @@ export function evaluateScale(
 		.filter((entry) => !entry.supported && entry.perMonth > 0)
 		.map((entry) => entry.workloadClass);
 
-	// Flow
 	const tierCount = (unitWork: SessionWork, tier: FlowTier): number => {
 		switch (tier) {
 			case 'cdn':
@@ -533,7 +525,6 @@ export function evaluateScale(
 	const edgeTotal = work.fileRequests + work.invocations;
 	const edgeShare = work.hostCpuMs > 0 || edgeTotal === 0 ? null : work.fileRequests / edgeTotal;
 
-	// Capacity: monthly allowances
 	const resources: CapacityResource[] = [];
 	for (const id of architecture.allowances) {
 		const share = shareBand(archMonth, id, spread);
@@ -559,7 +550,6 @@ export function evaluateScale(
 		});
 	}
 
-	// Capacity: peak hour
 	const peakHostCoreSeconds = (work.hostCpuMs / 1000 / SECONDS_PER_MONTH) * peak;
 	const hostsTotal = architecture.standing.regions * architecture.standing.hostsPerRegion;
 	const coresTotal = hostsTotal * coresPerHost;
@@ -645,10 +635,8 @@ export function evaluateScale(
 		};
 	}
 
-	// Economics
 	const month = architectureMonth(archMonth, prices, 1);
 
-	// Resilience
 	const spent: SpentAllowance[] = [];
 	for (const resource of resources) {
 		if (resource.window !== 'month' || !resource.utilisation || resource.utilisation.value < 1) continue;
@@ -743,7 +731,6 @@ export function evaluateScale(
 		});
 	}
 
-	// Evolution
 	const queriesPerDay = architecture.standing.backgroundQueriesPerDay + work.databaseQueries / DAYS_PER_MONTH;
 	const measures: Partial<Record<TransitionMeasure, Quantity>> = {
 		'reading-sessions-per-month': quantity(mix.monthly.reading, 'sessions/month', 'modelled'),

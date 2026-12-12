@@ -1,7 +1,7 @@
 <script lang="ts">
 /**
  * Where each kind of number on the page comes from: the evidence kinds, the measured reference's
- * own notes, the provider allowances as #84 read them, and what the model cannot say. Drawn in the
+ * own notes, the provider allowances as recorded, and what the model cannot say. Drawn in the
  * build: none of it changes with the laboratory's setting.
  */
 import { figure } from '../figures.ts';

@@ -48,8 +48,6 @@ export function createScrollSpy(getIds: () => string[], options?: ScrollSpyOptio
 		return () => observer.disconnect();
 	});
 
-	// Fall back to the first anchor until the observer reports one, and whenever the
-	// observed id is no longer part of the current list (e.g. the page swapped docs).
 	const current = $derived.by(() => {
 		const ids = getIds();
 		return ids.includes(observed) ? observed : (ids[0] ?? '');
