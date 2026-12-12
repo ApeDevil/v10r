@@ -21,8 +21,8 @@ interface Spoken {
 }
 
 interface SpeechOptions {
-	/** The voices listed; `localService` true means on-device. */
-	voices?: Array<{ name: string; lang: string; localService: boolean; default?: boolean }>;
+	/** The voices listed; `localService` true means on-device. `voiceURI` is the name unless given. */
+	voices?: Array<{ name: string; lang: string; localService: boolean; default?: boolean; voiceURI?: string }>;
 	/** List no voices until `voiceschanged`, after this many milliseconds. */
 	lateMs?: number;
 	/** Keep each utterance speaking until the spec ends it. */
@@ -55,7 +55,7 @@ function speech(page: Page, options: SpeechOptions = {}) {
 		const listeners = new Map<string, Set<(event: Event) => void>>();
 		let listed = options.lateMs ? [] : (options.voices ?? []);
 		let current: Utterance | null = null;
-		const record = { spoken: [] as Array<Record<string, unknown>>, cancels: 0, speaking: false };
+		const record = { spoken: [] as Array<Record<string, unknown>>, cancels: 0, speaking: false, voiceLists: 0 };
 		const fire = (type: string) => {
 			for (const listener of listeners.get(type) ?? []) listener(new Event(type));
 		};
@@ -91,7 +91,10 @@ function speech(page: Page, options: SpeechOptions = {}) {
 		Object.defineProperty(window, 'speechSynthesis', {
 			configurable: true,
 			value: {
-				getVoices: () => listed.map((voice) => ({ default: false, ...voice })),
+				getVoices: () => {
+					record.voiceLists += 1;
+					return listed.map((voice) => ({ default: false, voiceURI: voice.name, ...voice }));
+				},
 				speak(utterance: Utterance) {
 					record.spoken.push({
 						text: utterance.text,
@@ -129,10 +132,12 @@ function speech(page: Page, options: SpeechOptions = {}) {
 	}, options);
 }
 
-type SpeechRecord = { spoken: Spoken[]; cancels: number; speaking: boolean };
+type SpeechRecord = { spoken: Spoken[]; cancels: number; speaking: boolean; voiceLists: number };
 const recordOf = (page: Page) =>
 	page.evaluate(() => (window as unknown as { __speech: { record: SpeechRecord } }).__speech.record);
 const control = (page: Page, target: string) => page.locator(`[data-read-aloud="${target}"]`);
+const assistance = (page: Page) => page.locator('dialog[data-voice-assistance]');
+const condition = (page: Page, name: string) => assistance(page).locator(`.voice-condition [data-voice-when="${name}"]`);
 const INTRO = 'garden-intro garden-credo';
 
 async function open(page: Page, path = PAGE) {
@@ -232,6 +237,11 @@ test.describe('Read aloud on /code-garden', () => {
 		await lead.click();
 		await page.evaluate(() => (window as never as { __speech: { fail(): void } }).__speech.fail());
 		await expect(lead).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(condition(page, 'error')).toBeVisible();
+		await expect(condition(page, 'error')).toContainText('synthesis-failed');
+		await page.keyboard.press('Escape');
+		await expect(assistance(page)).toBeHidden();
+		await expect(lead).toBeFocused();
 	});
 
 	test('a change of perspective or route stops the reading', async ({ page }) => {
@@ -261,10 +271,12 @@ test.describe('Read aloud on /code-garden', () => {
 		const lead = control(page, 'garden-lead');
 		await lead.click();
 		await expect(lead).toHaveAttribute('data-read-aloud-state', 'unavailable');
-		await expect(lead).toHaveAttribute('aria-disabled', 'true');
-		await expect(lead).toHaveAccessibleName(/^No voice on this device to read aloud: /);
-		await expect(lead).toContainText('No voice');
+		await expect(lead).not.toHaveAttribute('aria-disabled');
+		await expect(lead).toHaveAccessibleName(/^Voice setup, no on-device voice yet to read aloud: /);
+		await expect(lead).toContainText('Voice setup');
+		await expect(condition(page, 'remote')).toBeVisible();
 		expect((await recordOf(page)).spoken).toEqual([]);
+		await page.keyboard.press('Escape');
 
 		await page.evaluate(
 			(voices) => (window as never as { __speech: { listVoices(v: unknown): void } }).__speech.listVoices(voices),
@@ -284,14 +296,14 @@ test.describe('Read aloud on /code-garden', () => {
 		await expect(control(page, 'garden-lead')).not.toHaveAttribute('data-read-aloud-state', 'unavailable');
 	});
 
-	test('a browser without speech synthesis shows the controls as unavailable and reads as before', async ({ page }) => {
+	test('a browser without speech synthesis offers Voice setup and reads as before', async ({ page }) => {
 		await speech(page, { absent: true });
 		await open(page);
 		await expect(control(page, 'garden-lead')).toHaveAttribute('data-read-aloud-state', 'unavailable');
-		// aria-disabled, yet focusable and clickable so its name can say why nothing happens.
-		await control(page, 'garden-lead').click({ force: true });
-		await expect(control(page, 'garden-lead')).toHaveAttribute('data-read-aloud-state', 'unavailable');
 		await expect(page.locator('#garden-lead p').first()).toBeVisible();
+		await control(page, 'garden-lead').click();
+		await expect(condition(page, 'unsupported')).toBeVisible();
+		await expect(control(page, 'garden-lead')).toHaveAttribute('data-read-aloud-state', 'unavailable');
 	});
 
 	test('keyboard: reachable, visibly focused, started and stopped from the keyboard', async ({ page }) => {
@@ -482,6 +494,7 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 		await openDoc(page);
 		await sectionControl(page, 'the-model').click();
 		await expect(sectionControl(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
+		await expect(condition(page, 'remote')).toBeVisible();
 		expect((await recordOf(page)).spoken).toEqual([]);
 	});
 
@@ -956,8 +969,8 @@ test.describe('Pause, resume and reading speed', () => {
 		await speech(page, { absent: true });
 		await page.goto(DOC);
 		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
-		await section(page, 'the-model').click({ force: true });
-		await expect(section(page, 'the-model')).toHaveAttribute('data-read-aloud-state', 'unavailable');
+		await section(page, 'the-model').click();
+		await expect(condition(page, 'unsupported')).toBeVisible();
 		await expect(controls(page)).toHaveCount(0);
 	});
 
@@ -973,7 +986,7 @@ test.describe('Pause, resume and reading speed', () => {
 			const start = name.includes('whole') ? page.locator('[data-read-aloud-whole]') : section(page, 'the-model');
 			await start.click();
 			await expect(controls(page)).toBeVisible();
-			for (const button of [pause(page), speed(page)]) {
+			for (const button of [pause(page), speed(page), controls(page).locator('[data-read-aloud-settings]')]) {
 				const box = await button.boundingBox();
 				expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
 				expect(box?.height).toBeGreaterThanOrEqual(44);
@@ -1111,6 +1124,205 @@ test.describe('Composed pages: the Architecture Studio overview', () => {
 		await page.goto(STUDIO);
 		await expect(page.locator('ol.principles li')).toHaveCount(10);
 		await expect(page.locator('[data-read-aloud]:visible')).toHaveCount(0);
+		await context.close();
+	});
+});
+
+test.describe('Voice Assistance', () => {
+	const DOC = '/docs/foundation/cost-efficient-design';
+	const section = (page: Page, heading: string) => page.locator(`.read-aloud-head:has(#${heading}) [data-read-aloud]`);
+	const player = (page: Page) => page.locator('.read-aloud-player');
+	const view = (page: Page, name: string) => assistance(page).locator(`details[data-voice-view="${name}"]`);
+	const platform = (page: Page, name: string) => assistance(page).locator(`details[data-voice-platform~="${name}"]`);
+	const listVoices = (page: Page, voices: SpeechOptions['voices']) =>
+		page.evaluate(
+			(voices) => (window as never as { __speech: { listVoices(v: unknown): void } }).__speech.listVoices(voices),
+			voices,
+		);
+	const TWO_ENGLISH = [
+		...ON_DEVICE,
+		{ name: 'Device English Two', lang: 'en-GB', localService: true },
+		{ name: 'Cloud English', lang: 'en-US', localService: false },
+	];
+
+	test('loads nothing and lists no voices before a reader asks', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE });
+		const requests: string[] = [];
+		page.on('request', (request) => requests.push(request.url()));
+		await open(page);
+		await page.waitForLoadState('networkidle');
+		expect(requests.filter((url) => url.includes('voice-assistance'))).toEqual([]);
+		await expect(page.locator('dialog[data-voice-assistance]')).toHaveCount(0);
+		expect((await recordOf(page)).voiceLists).toBe(0);
+	});
+
+	test('a missing voice opens one dialog with the condition and a way back, never a network voice', async ({
+		page,
+	}) => {
+		await speech(page, { voices: [{ name: 'Cloud English', lang: 'en-US', localService: false, default: true }] });
+		await open(page);
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(1600);
+		const requests: string[] = [];
+		page.on('request', (request) => requests.push(request.url()));
+		const lead = control(page, 'garden-lead');
+		await lead.click();
+		await expect(assistance(page)).toBeVisible();
+		await expect(assistance(page)).toHaveAccessibleName('Voice assistance');
+		await expect(condition(page, 'remote')).toBeVisible();
+		await expect(view(page, 'setup')).toHaveAttribute('open');
+		await expect(view(page, 'status')).not.toHaveAttribute('open');
+		await view(page, 'status').locator('summary').click();
+		await expect(view(page, 'status').locator('[data-voice-unless="unsupported"]')).toBeVisible();
+		await expect(view(page, 'status').locator('dd [data-voice-when="unsupported"]')).toBeHidden();
+		await expect(view(page, 'status')).toContainText(/Online voices \(never used\)\s*1/);
+		await expect(view(page, 'status')).toContainText(/On-device voices\s*0/);
+		const origin = new URL(page.url()).origin;
+		for (const url of requests)
+			expect(url).toMatch(new RegExp(`^${origin}/(_app/immutable/.+\\.js|api/voice-assistance/en)$`));
+		expect((await recordOf(page)).spoken).toEqual([]);
+
+		await page.keyboard.press('Escape');
+		await expect(assistance(page)).toBeHidden();
+		await expect(lead).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(assistance(page)).toBeVisible();
+		await expect(page.locator('dialog[data-voice-assistance]')).toHaveCount(1);
+
+		await listVoices(page, ON_DEVICE);
+		await expect(condition(page, 'ready')).toBeVisible();
+		await expect(condition(page, 'remote')).toBeHidden();
+		await expect(lead).toHaveAttribute('data-read-aloud-state', 'idle');
+		await assistance(page).getByRole('button', { name: 'Back to reading' }).click();
+		await expect(assistance(page)).toBeHidden();
+		await expect(lead).toBeFocused();
+		expect((await recordOf(page)).spoken).toEqual([]);
+		await lead.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
+	});
+
+	test('names each missing language of a mixed-language text in the page’s language', async ({ page }) => {
+		await speech(page, { voices: [ON_DEVICE[0]] });
+		await open(page, '/de/code-garden');
+		await control(page, INTRO).click();
+		await expect(condition(page, 'missing')).toBeVisible();
+		await expect(condition(page, 'missing')).toContainText('Deutsch');
+		await expect(condition(page, 'missing')).not.toContainText('Englisch');
+		await view(page, 'status').locator('summary').click();
+		await expect(view(page, 'status')).toContainText(/Sprachen dieses Textes\s*Deutsch und Englisch/);
+	});
+
+	test('Check voices again waits for a late list and gives the control its reading back', async ({ page }) => {
+		await speech(page, { voices: [] });
+		await open(page);
+		const lead = control(page, 'garden-lead');
+		await lead.click();
+		await expect(condition(page, 'empty')).toBeVisible();
+		await assistance(page).getByRole('button', { name: 'Check voices again' }).click();
+		await expect(condition(page, 'pending')).toBeVisible();
+		await listVoices(page, ON_DEVICE);
+		await expect(condition(page, 'ready')).toBeVisible();
+		await expect(lead).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(lead).toHaveAccessibleName(/^Read aloud: /);
+	});
+
+	test('setup shows the system the browser reports, and the reader can choose another', async ({ browser }) => {
+		const context = await browser.newContext({
+			userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36',
+		});
+		const page = await context.newPage();
+		await speech(page, { voices: [] });
+		await open(page);
+		await control(page, 'garden-lead').click();
+		await expect(platform(page, 'Linux')).toHaveAttribute('open');
+		await expect(platform(page, 'Linux').getByText('google-chrome --enable-speech-dispatcher')).toBeVisible();
+		await expect(platform(page, 'Linux').getByText('spd-say "Hello"')).toBeVisible();
+		await platform(page, 'Windows').locator('summary').click();
+		await expect(platform(page, 'Windows')).toHaveAttribute('open');
+		await expect(platform(page, 'Linux').getByText('spd-say "Hello"')).toBeHidden();
+		await context.close();
+	});
+
+	test('the reading controls open the voice settings, paused; a chosen voice previews, persists and reads', async ({
+		page,
+	}) => {
+		await speech(page, { voices: TWO_ENGLISH, hold: true });
+		await page.goto(DOC);
+		await section(page, 'the-model').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBe(1);
+		await player(page).locator('[data-read-aloud-settings]').click();
+		await expect(assistance(page)).toBeVisible();
+		await expect(player(page).locator('[data-read-aloud-pause]')).toHaveAccessibleName('Resume');
+		expect((await recordOf(page)).speaking).toBe(false);
+		await expect(view(page, 'voices')).toHaveAttribute('open');
+
+		const english = view(page, 'voices').locator('.voice-group').first();
+		await expect(english.locator('h3')).toHaveText('English');
+		await expect(english.getByRole('button', { name: /^Automatic \(Device English\)$/ })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		);
+		await expect(english.getByRole('button', { name: /Cloud English/ })).toHaveCount(0);
+		await english.getByRole('button', { name: 'Device English Two · en-GB' }).click();
+		await expect(english.getByRole('button', { name: 'Device English Two · en-GB' })).toHaveAttribute(
+			'aria-pressed',
+			'true',
+		);
+		await english.getByRole('button', { name: 'Preview' }).click();
+		const preview = (await recordOf(page)).spoken.at(-1);
+		expect(preview).toMatchObject({ text: 'This is how this voice reads aloud.', voice: 'Device English Two' });
+		await expect(view(page, 'voices').locator('.voice-group h3')).toHaveText(['English', 'German', 'Russian']);
+
+		await page.keyboard.press('Escape');
+		await expect(player(page).locator('[data-read-aloud-settings]')).toBeFocused();
+		expect((await recordOf(page)).spoken.length).toBe(2);
+		await player(page).locator('[data-read-aloud-pause]').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.at(-1)?.voice).toBe('Device English Two');
+
+		await page.reload();
+		await section(page, 'the-model').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.at(-1)?.voice).toBe('Device English Two');
+		await player(page).locator('[data-read-aloud-settings]').click();
+		await view(page, 'voices').getByRole('button', { name: 'Reset all to automatic' }).click();
+		await expect(
+			view(page, 'voices').getByRole('button', { name: /^Automatic \(Device English\)$/ }),
+		).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	test('a stored voice that is gone, foreign or unreadable falls back to automatic', async ({ page }) => {
+		await speech(page, { voices: ON_DEVICE, hold: true });
+		await page.addInitScript(() =>
+			localStorage.setItem('v10r:read-aloud-voices', JSON.stringify({ en: 'Device German', de: 'gone', ru: 7 })),
+		);
+		await page.goto(DOC);
+		await section(page, 'the-model').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.at(-1)?.voice).toBe('Device English');
+		await page.addInitScript(() => localStorage.setItem('v10r:read-aloud-voices', '{broken'));
+		await page.reload();
+		await section(page, 'the-model').click();
+		await expect.poll(async () => (await recordOf(page)).spoken.at(-1)?.voice).toBe('Device English');
+	});
+
+	test('a phone: the dialog fits, scrolls inside itself and its buttons are 44 px', async ({ browser }) => {
+		const viewport = { width: 360, height: 700 };
+		const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+		const page = await context.newPage();
+		await speech(page, { voices: [] });
+		await open(page, '/ru/code-garden');
+		await control(page, 'garden-lead').tap();
+		await expect(assistance(page)).toBeVisible();
+		await expect(assistance(page)).toHaveAccessibleName('Помощь с голосом');
+		const box = await assistance(page).boundingBox();
+		expect(box && box.x).toBeGreaterThanOrEqual(0);
+		expect(box && box.x + box.width).toBeLessThanOrEqual(viewport.width);
+		expect(box && box.height).toBeLessThanOrEqual(viewport.height);
+		for (const button of await assistance(page).getByRole('button').all()) {
+			if (!(await button.isVisible())) continue;
+			expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+		await assistance(page).getByRole('button', { name: 'Закрыть' }).tap();
+		await expect(assistance(page)).toBeHidden();
 		await context.close();
 	});
 });

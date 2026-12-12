@@ -1,0 +1,113 @@
+.voice-assistance {
+	width: min(36rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 2rem);
+	overflow-y: auto;
+	padding: var(--spacing-6);
+	border-radius: var(--radius-lg);
+	color: var(--color-fg);
+}
+.voice-assistance::backdrop {
+	background: var(--color-scrim);
+	backdrop-filter: blur(4px);
+}
+.voice-assistance h2,
+.voice-assistance h3 {
+	margin: 0;
+	font-weight: 600;
+}
+.voice-assistance p,
+.voice-assistance dl,
+.voice-assistance pre {
+	margin: 0 0 var(--spacing-3);
+}
+.voice-assistance pre {
+	overflow-x: auto;
+	padding: var(--spacing-2) var(--spacing-3);
+	border-radius: var(--radius-lg);
+	background: var(--surface-0);
+	user-select: all;
+}
+.voice-assistance a {
+	color: var(--color-primary);
+}
+.voice-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-3);
+	margin-bottom: var(--spacing-2);
+}
+.voice-quiet {
+	color: var(--color-muted);
+	font-size: 0.875em;
+}
+.voice-condition {
+	padding: var(--spacing-3);
+	border-inline-start: 3px solid var(--color-primary);
+	margin-bottom: var(--spacing-3);
+}
+.voice-condition p {
+	margin: 0;
+}
+.voice-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-2);
+	margin-bottom: var(--spacing-3);
+}
+.voice-group [aria-pressed="true"] {
+	background: var(--color-fg);
+	color: var(--color-bg);
+}
+.voice-facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: var(--spacing-1) var(--spacing-4);
+}
+.voice-facts dd {
+	margin: 0;
+	font-weight: 600;
+}
+.voice-group {
+	padding-block: var(--spacing-3);
+	border-top: 1px solid var(--color-border);
+}
+.voice-group h3 {
+	margin-bottom: var(--spacing-2);
+	font-size: 1em;
+}
+.voice-assistance [hidden],
+[data-voice-when],
+[data-voice-condition="unsupported"] [data-voice-unless="unsupported"] {
+	display: none;
+}
+[data-voice-condition="unsupported"] [data-voice-when="unsupported"],
+[data-voice-condition="pending"] [data-voice-when="pending"],
+[data-voice-condition="empty"] [data-voice-when="empty"],
+[data-voice-condition="remote"] [data-voice-when="remote"],
+[data-voice-condition="missing"] [data-voice-when="missing"],
+[data-voice-condition="error"] [data-voice-when="error"],
+[data-voice-condition="ready"] [data-voice-when="ready"] {
+	display: revert;
+}
+.voice-assistance details {
+	margin-bottom: var(--spacing-2);
+}
+.voice-assistance summary {
+	cursor: pointer;
+	padding-block: var(--spacing-2);
+	font-weight: 600;
+}
+.voice-assistance details details {
+	margin-inline-start: var(--spacing-3);
+}
+.voice-assistance details details summary {
+	font-weight: 500;
+}
+@media (pointer: coarse) {
+	.voice-assistance button,
+	.voice-assistance summary {
+		min-height: 2.75rem;
+		min-width: 2.75rem;
+	}
+}

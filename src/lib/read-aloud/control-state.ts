@@ -1,7 +1,8 @@
 /**
  * The state a Read aloud control shows. The control (`ReadAloud.svelte`) carries its three
  * localized, section-specific names as data, resolved where the page was written; this only
- * switches between them, so no words ship in script.
+ * switches between them, so no words ship in script. `unavailable` stays actionable: it offers
+ * Voice setup, which opens Voice Assistance.
  */
 
 export type ReadAloudState = 'idle' | 'reading' | 'unavailable';
@@ -17,7 +18,4 @@ export function showReadAloudState(control: HTMLElement, state: ReadAloudState):
 	control.dataset.readAloudState = state;
 	const name = control.dataset[NAME_FOR[state]];
 	if (name) control.setAttribute('aria-label', name);
-	// Still focusable, so its name says why nothing happens; a later voice can bring it back.
-	if (state === 'unavailable') control.setAttribute('aria-disabled', 'true');
-	else control.removeAttribute('aria-disabled');
 }

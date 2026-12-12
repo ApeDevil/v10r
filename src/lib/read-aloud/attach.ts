@@ -2,7 +2,7 @@
  * Read aloud on a page: reveals the controls inside a root once script runs, and starts narration
  * on a reader's activation. The narration module loads on the first activation, not at startup.
  * Without script the controls stay hidden and the prose reads as before; without speech synthesis
- * they show as unavailable. Nothing ever starts on its own.
+ * they offer Voice setup, which opens Voice Assistance. Nothing ever starts on its own.
  */
 import { NAME_FOR, showReadAloudState } from './control-state.ts';
 import type { Narration } from './narration.ts';
@@ -29,7 +29,8 @@ export function attachReadAloud(root: HTMLElement): () => void {
 	}
 	const onClick = (event: MouseEvent) => {
 		const control = (event.target as Element | null)?.closest<HTMLElement>('[data-read-aloud]');
-		if (!supported || !control || !root.contains(control)) return;
+		if (!control || !root.contains(control)) return;
+		if (!supported) return void import('./narration.ts').then((module) => module.showVoiceAssistance(control));
 		narration ??= import('./narration.ts').then((module) => module.browserNarration());
 		void narration.then((loaded) => loaded.activate(control));
 	};
@@ -39,6 +40,7 @@ export function attachReadAloud(root: HTMLElement): () => void {
 		root.removeEventListener('click', onClick);
 		window.removeEventListener('pagehide', stopReadAloud);
 		stopReadAloud();
+		document.querySelector<HTMLDialogElement>('dialog[open][data-voice-assistance]')?.close();
 	};
 }
 
