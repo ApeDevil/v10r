@@ -29,6 +29,16 @@
  */
 
 import { gzipSync } from 'node:zlib';
+import {
+	type ClassInventory,
+	classifyServedFile,
+	type FontStyle,
+	fontFaces,
+	fontViewBytes,
+	inventoryByClass,
+	type MeasuredFile,
+	transferBytes,
+} from '#lib/server/perf/served-file-class.ts';
 import { checkRatchets, isScoreable, type LabSnapshot } from '#lib/server/perf/snapshot.ts';
 
 const CHECK = process.argv.includes('--check');
@@ -173,17 +183,80 @@ function gitSha(): string | null {
 	}
 }
 
-async function largestPrerenderedHtml(): Promise<{ path: string; gzipKb: number; count: number } | null> {
-	const glob = new Bun.Glob('**/*.html');
-	let best: { path: string; gzipKb: number } | null = null;
-	let count = 0;
-	for await (const rel of glob.scan({ cwd: STATIC_ROOT })) {
-		count++;
-		const bytes = gzipSync(Buffer.from(await Bun.file(`${STATIC_ROOT}/${rel}`).arrayBuffer())).byteLength;
-		if (!best || bytes / 1024 > best.gzipKb) best = { path: `/${rel}`, gzipKb: kb(bytes) };
+async function measureServedFiles(): Promise<MeasuredFile[]> {
+	const files: MeasuredFile[] = [];
+	for await (const path of new Bun.Glob('**/*').scan({ cwd: STATIC_ROOT, dot: true })) {
+		const bytes = Buffer.from(await Bun.file(`${STATIC_ROOT}/${path}`).arrayBuffer());
+		const gzipped = classifyServedFile(path).encoding === 'gzip';
+		files.push({ path, decodedBytes: bytes.byteLength, gzipBytes: gzipped ? gzipSync(bytes).byteLength : 0 });
 	}
-	return best ? { ...best, count } : null;
+	return files;
 }
+
+function largestOf(files: readonly MeasuredFile[], select: (path: string) => boolean) {
+	let best: { path: string; bytes: number } | null = null;
+	for (const file of files) {
+		if (!select(file.path)) continue;
+		const bytes = transferBytes(file, classifyServedFile(file.path).encoding);
+		if (!best || bytes > best.bytes) best = { path: `/${file.path}`, bytes };
+	}
+	if (!best) throw new Error('A transfer ceiling selects no served file: the built output changed shape.');
+	return { path: best.path, kb: kb(best.bytes) };
+}
+
+const LOCALE_SUBSETS: Readonly<Record<string, readonly string[]>> = {
+	en: ['latin', 'latin-ext'],
+	de: ['latin', 'latin-ext'],
+	ru: ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'],
+};
+
+async function typographyStyles(): Promise<FontStyle[]> {
+	const css = await Bun.file('src/app.css').text();
+	const styles: FontStyle[] = [];
+	for (const block of css.matchAll(/\[data-typography="(\w+)"\]\s*\{([^}]*)\}/g)) {
+		const families = [...block[2].matchAll(/--font-\w+:\s*"([^"]+)"/g)].map((m) => m[1]);
+		styles.push({ name: block[1], families: [...new Set(families)] });
+	}
+	if (styles.length === 0)
+		throw new Error('No [data-typography] sets in src/app.css: the font view bound has no styles.');
+	return styles;
+}
+
+async function fontView(manifest: Manifest, files: readonly MeasuredFile[]) {
+	const { locales } = await Bun.file('project.inlang/settings.json').json();
+	const unmapped = (locales as string[]).filter((locale) => !LOCALE_SUBSETS[locale]);
+	if (unmapped.length > 0) throw new Error(`No font subsets declared for locale(s) ${unmapped.join(', ')}`);
+	let css = '';
+	for (const sheet of manifest[`${NODE_PREFIX}0.js`]?.css ?? [])
+		css += await Bun.file(`${CLIENT_ROOT}/${sheet}`).text();
+	const faces = fontFaces(css);
+	if (faces.length === 0)
+		throw new Error('The root stylesheet declares no @font-face: the font view bound measures nothing.');
+	const sizes = new Map<string, number>();
+	for (const file of files) {
+		if (classifyServedFile(file.path).byteClass === 'font')
+			sizes.set(file.path.slice(file.path.lastIndexOf('/') + 1), file.decodedBytes);
+	}
+	const worst = fontViewBytes(faces, sizes, await typographyStyles(), LOCALE_SUBSETS);
+	return { kb: kb(worst.bytes), style: worst.style, locale: worst.locale };
+}
+
+async function shellIconPaths(): Promise<Set<string>> {
+	const html = await Bun.file(`${STATIC_ROOT}/index.html`).text();
+	const paths = new Set<string>();
+	for (const link of html.matchAll(/<link[^>]*rel="(?:icon|apple-touch-icon)"[^>]*>/g)) {
+		const href = link[0].match(/href="\/?([^"]+)"/)?.[1];
+		if (href) paths.add(href);
+	}
+	if (paths.size === 0) throw new Error('The landing document links no icon: the icon view bound measures nothing.');
+	return paths;
+}
+
+const classLine = (inventory: readonly ClassInventory[], byteClass: string) => {
+	const line = inventory.find((entry) => entry.byteClass === byteClass);
+	if (!line) throw new Error(`The built output has no ${byteClass} file: a transfer ceiling would measure nothing.`);
+	return line;
+};
 
 async function main() {
 	const manifestFile = Bun.file(CLIENT_MANIFEST);
@@ -226,7 +299,20 @@ async function main() {
 		chunkCount++;
 	}
 
-	const html = await largestPrerenderedHtml();
+	const served = await measureServedFiles();
+	const inventory = inventoryByClass(served);
+	const isClass = (byteClass: string) => (path: string) => classifyServedFile(path).byteClass === byteClass;
+	const html = largestOf(served, (path) => path.endsWith('.html'));
+	const wasm = served.filter((file) => file.path.endsWith('.wasm'));
+	const icons = await shellIconPaths();
+	const font = await fontView(manifest, served);
+	const pageData = largestOf(served, (path) => path.endsWith('__data.json'));
+	const searchShard = largestOf(served, (path) => path.startsWith('api/search-index/'));
+	const dataLargest = largestOf(served, isClass('data'));
+	const iconView = largestOf(served, (path) => icons.has(path));
+	const imageLargest = largestOf(served, isClass('image'));
+	const modelLargest = largestOf(served, isClass('model'));
+	const markdownLargest = largestOf(served, (path) => /\.(md|txt)$/.test(path));
 
 	const snapshot = {
 		_comment:
@@ -247,10 +333,32 @@ async function main() {
 			chunk_count: chunkCount,
 			route_count: routeTotals.length,
 			/** Largest prerendered document, gzipped — catches inline-asset bloat. */
-			doc_html_kb: html?.gzipKb ?? 0,
-			largest_html_path: html?.path ?? null,
-			prerendered_page_count: html?.count ?? 0,
+			doc_html_kb: html.kb,
+			largest_html_path: html.path,
+			prerendered_page_count: served.filter((file) => file.path.endsWith('.html')).length,
+			doc_total_kb: classLine(inventory, 'document').transferKb,
+			markdown_largest_kb: markdownLargest.kb,
+			largest_markdown_path: markdownLargest.path,
+			data_total_kb: classLine(inventory, 'data').transferKb,
+			data_largest_kb: dataLargest.kb,
+			largest_data_path: dataLargest.path,
+			page_data_kb: pageData.kb,
+			largest_page_data_path: pageData.path,
+			search_shard_kb: searchShard.kb,
+			font_total_kb: classLine(inventory, 'font').transferKb,
+			font_view_kb: font.kb,
+			font_view_case: `${font.style} ${font.locale}`,
+			icon_total_kb: classLine(inventory, 'icon').transferKb,
+			icon_view_kb: iconView.kb,
+			image_total_kb: classLine(inventory, 'image').transferKb,
+			image_largest_kb: imageLargest.kb,
+			largest_image_path: imageLargest.path,
+			model_total_kb: classLine(inventory, 'model').transferKb,
+			model_largest_kb: modelLargest.kb,
+			largest_model_path: modelLargest.path,
+			wasm_total_kb: kb(wasm.reduce((sum, file) => sum + file.decodedBytes, 0)),
 		},
+		transfer: inventory,
 	};
 
 	if (CHECK) {
@@ -264,6 +372,7 @@ async function main() {
 		}
 		const checks = checkRatchets(computed);
 		console.table(checks);
+		console.table(inventory.map(({ largest, ...line }) => ({ ...line, largest: largest?.path })));
 		const over = checks.filter((c) => c.exceeds);
 		for (const c of over) {
 			console.error(
@@ -292,6 +401,7 @@ async function main() {
 
 	console.log(`Wrote ${OUT} (NODE_ENV=${snapshot.nodeEnv})`);
 	console.table(snapshot.metrics);
+	console.table(inventory.map(({ largest, ...line }) => ({ ...line, largest: largest?.path })));
 	if (snapshot.nodeEnv !== 'production') {
 		console.warn('\nWARNING: not a production build — these numbers are inflated and the gate will reject them.');
 	}

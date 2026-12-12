@@ -35,6 +35,8 @@ Targets carrying no scope class at all are `unknown` — excluded, never assumed
 
 The heaviest route (`/showcases/desk`, counted as a visitor receives it: baseline, every layout and the page) is ~511 KB gzipped against a 250 KB target. A gate wired to the target would fail on the commit that introduced it and be muted the same afternoon; ratchets stop the number growing while the target stays visible as the thing still to fix. Lowering a ceiling is how an improvement gets banked.
 
+Ceilings hold every class of bytes the site serves, not only scripts. `scripts/perf/snapshot.ts` classifies each file of `.vercel/output/static` by `src/lib/server/perf/served-file-class.ts` (a kind no class declares fails the snapshot), and `CEILING_CLASSES` in `src/lib/ced/movement-census.ts` names the classes each ceiling holds. The transfer ceilings come in three scopes: whole inventories (`*_total_kb`, a corpus trend, not what a visitor downloads), single assets (`*_largest_kb`), and operations (`page_data_kb` for one client navigation, `search_shard_kb` for opening the palette, `font_view_kb` and `icon_view_kb` for one view). A transfer is the gzip estimate for text, the file itself for already-compressed formats, and the decoded size where the edge encoding was never observed (GLB, Wasm), which bounds the wire from above; the snapshot's `transfer` section keeps decoded, encoded, immutable and revalidated bytes apart per class. What the build cannot see stays outside them: HTTP headers, TLS, redirects, cache revalidation round trips, the edge's actual encoding, and bytes that come from a server function at run time.
+
 Bundle weight suits a gate unusually well: invisible in review (a one-line import can add 100 KB), deterministic (same source, same number), and only catchable before shipping.
 
 ## Regenerating the lab snapshot
@@ -66,7 +68,7 @@ The panel refuses to be read as a trend below `MIN_SAMPLES_FOR_P75` per bucket. 
 
 | Script | Measures |
 |--------|----------|
-| `snapshot.ts` | writes the committed lab snapshot (bundle + prerendered HTML) |
+| `snapshot.ts` | writes the committed lab snapshot (bundle, prerendered HTML, and the transfer of every served class) |
 | `db-explain.ts` | corpus size, HNSW plan, GUCs, hot-query `EXPLAIN ANALYZE` |
 | `ttfb.sh` | first-byte across representative routes |
 | `bundle.sh` | client JS chunks + prerendered HTML weight |

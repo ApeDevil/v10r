@@ -106,10 +106,10 @@ describe('readDataLenses', () => {
 		expect(tradeoffs.map((row) => row.tradeoff)).toContain('Compression level');
 	});
 
-	it('finds in the measured view what the inventory records: the shard before use, four classes under no ceiling', () => {
+	it('finds in the measured view what the inventory records: the shard before use, every class under a ceiling', () => {
 		const reading = readCensus(readDataLenses(canonical).census, boundedClasses(budgets.ceilings));
 		expect(reading.movedBeforeUse.map((row) => row.name)).toEqual(['Search shard (/api/search-index/en)']);
-		expect(reading.unbounded).toEqual(['data', 'font', 'image', 'icon']);
+		expect(reading.unbounded).toEqual([]);
 		expect(reading.encodedComplete).toBe(false);
 	});
 

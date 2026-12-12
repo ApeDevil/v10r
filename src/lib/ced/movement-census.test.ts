@@ -47,7 +47,16 @@ describe('movement census', () => {
 
 	it('knows which classes every ratchet of this repository holds, and fails on one it does not', () => {
 		expect(Object.keys(budgets.ceilings).sort()).toEqual(Object.keys(CEILING_CLASSES).sort());
-		expect([...boundedClasses(budgets.ceilings)].sort()).toEqual(['document', 'script', 'style']);
-		expect(() => boundedClasses({ image_kb: 10 })).toThrow(/image_kb/);
+		expect([...boundedClasses(budgets.ceilings)].sort()).toEqual([
+			'data',
+			'document',
+			'font',
+			'icon',
+			'image',
+			'model',
+			'script',
+			'style',
+		]);
+		expect(() => boundedClasses({ video_kb: 10 })).toThrow(/video_kb/);
 	});
 });
