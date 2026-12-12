@@ -59,6 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Agent experience surfaces](/docs/pattern-library/agent-experience)
 - [Comment-Free Codebase](/docs/pattern-library/comment-free-codebase)
+- [Self-Expressive Refactoring](/docs/pattern-library/self-expressive-refactoring)
 
 
 ---
