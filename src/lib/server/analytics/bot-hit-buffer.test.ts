@@ -43,18 +43,27 @@ describe('bot-hit buffer write budget', () => {
 		expect(redis.rpush.mock.calls[0]).toHaveLength(2);
 	});
 
-	it('spends one command per interval however many hits arrive', async () => {
+	it('spends one command per interval and folds repeated hits into one counted entry', async () => {
 		for (let n = 0; n < 5_000; n++) await bufferBotHit(hit);
 		expect(redis.rpush).toHaveBeenCalledTimes(1);
 
 		vi.advanceTimersByTime(BOT_HIT_WRITE_INTERVAL_MS);
 		await bufferBotHit(hit);
 		expect(redis.rpush).toHaveBeenCalledTimes(2);
-		// The batch is everything held since the first write, capped, in one RPUSH.
+		const [, ...entries] = redis.rpush.mock.calls[1];
+		expect(entries).toHaveLength(1);
+		expect(entries[0]).toMatchObject({ family: 'gptbot', route: '/ontology/[id]', path: null, hits: 5_000 });
+		expect(console.warn).not.toHaveBeenCalled();
+	});
+
+	it('drops and counts only hits on keys past the per-interval key cap', async () => {
+		await bufferBotHit(hit);
+		const extra = 5;
+		for (let n = 0; n < BOT_HIT_PENDING_CAP + extra; n++) await bufferBotHit({ ...hit, status: 400 + (n % 200) });
+		vi.advanceTimersByTime(BOT_HIT_WRITE_INTERVAL_MS);
+		await bufferBotHit({ ...hit, status: 400 });
 		expect(redis.rpush.mock.calls[1]).toHaveLength(1 + BOT_HIT_PENDING_CAP);
-		expect(console.warn).toHaveBeenCalledWith(
-			expect.stringContaining(`${5_000 - 1 - BOT_HIT_PENDING_CAP + 1} hits not recorded`),
-		);
+		expect(console.warn).toHaveBeenCalledWith(expect.stringContaining(`${extra} hits not recorded`));
 	});
 
 	it('writes rarely once the backlog is full', async () => {

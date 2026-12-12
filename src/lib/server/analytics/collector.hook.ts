@@ -20,6 +20,7 @@ import { CONSENT_COOKIE, SESSION_COOKIE, SESSION_TIMEOUT_MS } from './config';
 import { type ConsentTier, hasConsent, parseConsentTier } from './consent';
 import { classifyUserAgent, geoFromHeaders } from './enrich';
 import { templateRoute } from './event-schema';
+import { countPageRequest } from './page-request-buffer';
 
 /** Matches the bound enforced at the write chokepoint (db/analytics/mutations.ts). */
 const MAX_TRACKED_PATH_CHARS = 512;
@@ -34,8 +35,7 @@ interface PendingTrack {
 	/** UA-derived — terminal configuration, so `analytics` tier only. */
 	device: string | undefined;
 	browser: string | undefined;
-	/** Known pre-resolve only when consent allows the cookie session; otherwise derived
-	 *  from the visitor hash AFTER resolve (so the hash never sits on the TTFB path). */
+	/** The cookie session; null below the `analytics` tier, where the render writes no row. */
 	sessionId: string | null;
 }
 
@@ -88,8 +88,8 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 
 		// TDDDG §25 / ePrivacy Art 5(3): the session cookie writes to terminal
 		// equipment and is not strictly necessary — setting (or reading) it requires
-		// at least 'analytics' consent. Without consent, fall back to a cookieless
-		// daily session id derived from the visitor hash (computed after resolve).
+		// at least 'analytics' consent. Without consent the render is only counted;
+		// the confirm ping later writes the visit under the cookieless daily session id.
 		let sessionId: string | null = null;
 		if (hasConsent(consentTier, 'analytics')) {
 			const sessionCookie = event.cookies.get(SESSION_COOKIE);
@@ -223,6 +223,11 @@ export const analyticsCollector: Handle = async ({ event, resolve }) => {
 		// has matched the request to a route. Optional-chained so the hook stays
 		// callable with a minimal event object in unit tests.
 		const route = templateRoute(event.route?.id ?? null);
+		if (debugOwnerId === null) deferAfterResponse('analytics:page-request', () => countPageRequest(route, country));
+		// Below the `analytics` tier the render is only counted: most such renders are
+		// crawlers copying browser headers that never confirm, and each row was an INSERT
+		// and an UPSERT. A visitor whose script runs is recorded by the confirm ping.
+		if (!hasConsent(consentTier, 'analytics')) return response;
 		// Deferring is load-bearing, not decoration: on Vercel the function may be
 		// frozen the moment the response is returned, so a bare un-awaited promise
 		// loses an unbounded share of pageviews. `deferAfterResponse` owns that

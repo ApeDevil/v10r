@@ -1,4 +1,6 @@
 import { parseAnalyticsRange } from '#lib/server/admin/index.ts';
+import { flushPageRequests } from '#lib/server/analytics/index.ts';
+import { describeFailure } from '#lib/server/errors/index.ts';
 import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import {
@@ -45,6 +47,11 @@ export const load: PageServerLoad = ({ url, locals }) => {
 			getIdleGapProfile(days).then((rows) => ({ rows, readable: idleGapIsReadable(rows) })),
 			{ rows: [], readable: false },
 		),
-		hotPaths: safeDeferPromise(getRouteHotPaths(days, 12), []),
+		hotPaths: safeDeferPromise(
+			flushPageRequests()
+				.catch((err) => console.error('[analytics] page-request flush on view failed:', describeFailure(err)))
+				.then(() => getRouteHotPaths(days, 12)),
+			[],
+		),
 	};
 };

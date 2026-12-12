@@ -33,7 +33,7 @@ export interface RetentionRule {
 
 export const retentionSchedule = [
 	// Anonymous analytics lane. The shortest window of the three lanes because these
-	// rows are pseudonymous personal data collected under consent.
+	// rows are pseudonymous personal data (Art 6(1)(f), detail only with consent).
 	{ id: 'analytics-events', dataset: 'analytics.events', days: 60, action: 'delete', job: 'analytics-cleanup' },
 	{ id: 'analytics-sessions', dataset: 'analytics.sessions', days: 60, action: 'delete', job: 'analytics-cleanup' },
 
@@ -61,6 +61,14 @@ export const retentionSchedule = [
 	// because an append-only table fed by anything that points itself at the site grows
 	// without limit.
 	{ id: 'bot-hits', dataset: 'analytics.bot_hits', days: 180, action: 'delete', job: 'analytics-cleanup' },
+
+	{
+		id: 'page-request-counts',
+		dataset: 'analytics.page_request_counts',
+		days: 365,
+		action: 'delete',
+		job: 'analytics-cleanup',
+	},
 
 	// Rollups carry no row-level identifier, so they outlive the events they summarise.
 	{

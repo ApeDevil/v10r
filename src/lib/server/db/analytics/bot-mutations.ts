@@ -10,7 +10,7 @@
 import { db } from '#lib/server/db/index.ts';
 import { type BotHitInsert, botHits } from '#lib/server/db/schema/analytics/bot-hits.ts';
 
-/** 8 columns × 500 rows sits well under the 65,535-parameter ceiling. */
+/** 9 columns × 500 rows sits well under the 65,535-parameter ceiling. */
 const INSERT_CHUNK = 500;
 
 export async function insertBotHits(rows: BotHitInsert[]): Promise<number> {

@@ -23,7 +23,7 @@ import { SESSION_COOKIE, SESSION_TIMEOUT_MS } from '#lib/server/analytics/config
 import { hasConsent } from '#lib/server/analytics/consent.ts';
 import { classifyUserAgent, geoFromHeaders } from '#lib/server/analytics/enrich.ts';
 import { templateRoute } from '#lib/server/analytics/event-schema.ts';
-import { confirmSession } from '#lib/server/db/analytics/mutations.ts';
+import { landedPath } from '#lib/server/analytics/landed-path.ts';
 import { MAX_BEACON_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { PUBLIC_ROUTE_PREFIX } from '#lib/server/http/crawlable-address.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
@@ -42,17 +42,6 @@ const MAX_TRACKED_PATH_CHARS = 512;
 
 /** One ping per document load, like the confirm ping. */
 const limiter = createLimiter('rl:analytics:landing', 30, '1 m');
-
-/** The same-origin page this request came from, or null. */
-function landedPath(referer: string | null, origin: string): string | null {
-	if (!referer) return null;
-	try {
-		const from = new URL(referer);
-		return from.origin === origin ? from.pathname : null;
-	} catch {
-		return null;
-	}
-}
 
 export const POST: RequestHandler = async ({ request, cookies, getClientAddress, locals, url }) => {
 	// Same dev gate as the other collectors: one database for every environment.
@@ -107,7 +96,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 		cookies.delete(SESSION_COOKIE, { path: '/' });
 	}
 
-	const recorded = await recordAnonymousPageview({
+	await recordAnonymousPageview({
 		ip,
 		ua,
 		path,
@@ -119,8 +108,8 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 		browser,
 		sessionId,
 		debugOwnerId: locals.debugOwnerId ?? null,
+		confirmed: true,
 	}).catch(() => null);
-	if (recorded) await confirmSession(recorded.sessionId).catch(() => {});
 
 	return apiNoContent();
 };

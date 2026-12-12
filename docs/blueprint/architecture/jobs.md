@@ -188,6 +188,7 @@ export interface Job {
 
 export const jobs: Record<string, Job> = {
   'bot-hits-flush': { execute: botHitsFlush, cadence: 'daily' },        // first: lands rows the sweeps below govern
+  'page-requests-flush': { execute: pageRequestsFlush, cadence: 'daily' }, // rendered page-request counters, same reason
   'analytics-rollup': { execute: analyticsRollup, cadence: 'daily' },
   'analytics-cleanup': { execute: analyticsCleanup, cadence: 'daily' },
   'session-cleanup': { execute: sessionCleanup, cadence: 'daily' },

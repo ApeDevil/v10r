@@ -23,7 +23,13 @@ import type {
 } from '#lib/server/db/analytics/types.ts';
 import { db } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
-import { dailyPageStats, events, sessions, userEvents } from '#lib/server/db/schema/analytics/index.ts';
+import {
+	dailyPageStats,
+	events,
+	pageRequestCounts,
+	sessions,
+	userEvents,
+} from '#lib/server/db/schema/analytics/index.ts';
 import { COMMAND_VIA, type CommandVia } from '#lib/types/journey-events.ts';
 
 function daysAgo(n: number): string {
@@ -300,7 +306,7 @@ export async function getConsentSplit(days: number): Promise<ConsentSplit[]> {
 export async function getTrafficComposition(days: number): Promise<TrafficComposition> {
 	const { from } = dateRange(days);
 
-	const [eventRows, botCategories] = await Promise.all([
+	const [eventRows, botCategories, renderedRequests] = await Promise.all([
 		db.execute<{
 			confirmed_pv: number;
 			confirmed_visitors: number;
@@ -330,6 +336,10 @@ export async function getTrafficComposition(days: number): Promise<TrafficCompos
 			  AND s.debug_owner_id IS NULL
 		`),
 		getBotCategories(days),
+		db
+			.select({ requests: sql<number>`coalesce(sum(${pageRequestCounts.requests}), 0)::int` })
+			.from(pageRequestCounts)
+			.where(gte(pageRequestCounts.day, from)),
 	]);
 
 	const row = rowsOf<{
@@ -349,6 +359,7 @@ export async function getTrafficComposition(days: number): Promise<TrafficCompos
 			pageviews: Number(row?.confirmed_pv ?? 0),
 			visitors: Number(row?.confirmed_visitors ?? 0),
 		},
+		renderedRequests: Number(renderedRequests[0]?.requests ?? 0),
 		unconfirmed: {
 			pageviews: Number(row?.unconfirmed_pv ?? 0),
 			visitors: Number(row?.unconfirmed_visitors ?? 0),

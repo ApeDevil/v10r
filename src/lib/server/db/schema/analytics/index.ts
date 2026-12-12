@@ -3,6 +3,7 @@ export * from './bot-hits';
 export * from './consent-events';
 export * from './dc-ranges';
 export * from './events';
+export * from './page-request-counts';
 export * from './pairing-codes';
 export * from './sessions';
 export * from './user-events';

@@ -23,9 +23,10 @@ securityHeaders → bodySizeFloor → stripBaseLocalePrefix → docsMarkdown
 
 The collector feeds **two lanes**; see [two-lane-model.md](./two-lane-model.md) for why they are separate and must stay that way.
 
-**Anonymous lane** — public GET pageviews only:
+**Anonymous lane** — public GET pageviews only, aggregate-first (#168):
 
-- `analytics.events` — one row per pageview, with path, templated `route`, referrer, consent tier, and `debug_owner_id` when a debug cookie is present.
+- `analytics.page_request_counts` — every browser-shaped page request a function rendered, at every tier, confirmed or not, as a counter per (UTC day, templated route, edge country). No identifier, no path beyond the route. An instance folds its requests into counted entries and writes them to an Upstash list with one RPUSH per 30 s (`analytics/page-request-buffer.ts`, the bot lane's budget); the daily `page-requests-flush` job and the admin performance page drain the list into Postgres. Losses are stated, not hidden: an instance that ends before its next write loses up to one interval, Redis out of quota drops the entries, new keys past 200 per interval are dropped and counted in a warning, and a flush that crashes between insert and trim lands one batch twice.
+- `analytics.events` — one row per pageview, with path, templated `route`, referrer, consent tier, and `debug_owner_id` when a debug cookie is present. **At the `analytics` tier** the render writes it. **Below that tier** a render writes only the counter; the row is written by the confirm ping of the page (or by the landing ping of a page served as a file), already confirmed — so an unconfirmed render below consent leaves no row, no session and no visitor hash.
 - `analytics.sessions` — one row per session, updated on each event. Carries the counting model's two classification columns: `human_confirmed_at` (set once when client-side JS corroborates the session — see "Confirmation" below) and `ip_class` (connection origin, computed once by containment against `analytics.datacenter_ip_ranges`; the IP is compared and never stored). `debug_owner_id` on sessions is the PERMANENT copy of debug attribution — unlike `paired_admin_user_id`, which the cleanup reaper clears 2h after pairing — and every aggregate excludes on it.
 
 ## Confirmation — the counting line
@@ -34,8 +35,8 @@ The collector feeds **two lanes**; see [two-lane-model.md](./two-lane-model.md) 
 
 - The root layout issues a per-document-load token (`analytics/confirm-token.ts`, HMAC-bound to the visitor hash, 10-min TTL).
 - `confirm-ping.ts` POSTs it once to `/api/analytics/journey/confirm` at min(1.5s, first interaction) — early on purpose; unload-time beacons lose ≥9%. The ping is consent-free by construction: constant payload, nothing read from the device.
-- The endpoint verifies the token, resolves the same session id the hook used at the caller's tier (consented cookie, else the cookieless daily id), and sets `human_confirmed_at`. Journey and telemetry batches confirm redundantly.
-- Dashboards headline CONFIRMED sessions; unconfirmed traffic is reported alongside (never merged, never deleted), ranked by `ip_class`. The initial `enter` navigation is no longer enqueued by the SPA beacon — that page load is the server hook's row, and both client and server now enforce it (the double count this fixed produced 72 duplicate pairs in one week).
+- The endpoint verifies the token. At the `analytics` tier it sets `human_confirmed_at` on the cookie session the render wrote. Below it, it writes the pageview of the page named by the `Referer` the browser added (route matched, excluded paths refused) under the cookieless daily id, with `human_confirmed_at` in the same upsert. A ping resent after a back-forward cache restore carries `?restored` in the URL, never in the payload, and only confirms; so does a ping without a usable `Referer`. Error pages send no ping. Journey and telemetry batches confirm redundantly.
+- Dashboards headline CONFIRMED sessions; unconfirmed traffic is reported alongside (never merged, never deleted). Below consent it exists only as rendered-request counters, so the `ip_class` ranking and unconfirmed visitor counts cover consented sessions only. The initial `enter` navigation is no longer enqueued by the SPA beacon — that page load is the server hook's row, and both client and server now enforce it (the double count this fixed produced 72 duplicate pairs in one week).
 
 **Authenticated lane** — `/account/*` and `/desk/*`, and only when a session exists:
 
@@ -123,6 +124,7 @@ One job, `analyticsCleanup()`, covers everything — Vercel Hobby rejects sub-da
 | `user_events` | 180 days (or immediately, via FK cascade on account deletion) |
 | `consent_events` | ~13 months (Art 7(1) demonstrability) |
 | `bot_hits` | 180 days |
+| `page_request_counts` | 365 days |
 | `daily_page_stats` | 365 days (`ANALYTICS_AGGREGATE_RETENTION_DAYS` — enforced since 2026-08; the constant existed unenforced before) |
 | `pairing_codes` | 1h after expiry / 7d after consumption |
 

@@ -1,9 +1,11 @@
 /**
  * One anonymous pageview: the event row and its session row.
  *
- * Two callers write it. The pageview hook writes it for a page the server rendered, from the
- * request itself. The landing endpoint writes it for a page the CDN served as a file, where no
- * hook ran, from the ping the page sends once its script runs (`api/analytics/journey/landing`).
+ * Three callers write it. The pageview hook writes it for a page the server rendered to a visitor
+ * at the `analytics` tier, from the request itself. Below that tier a render is only counted
+ * (`page-request-buffer.ts`), and the confirm ping writes the pageview once the page's script
+ * runs (`api/analytics/journey/confirm`). The landing endpoint writes it for a page the CDN served
+ * as a file, where no hook ran (`api/analytics/journey/landing`).
  */
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { recordEvent, upsertSession } from '#lib/server/db/analytics/mutations.ts';
@@ -41,6 +43,8 @@ export interface AnonymousPageview {
 	/** The consented cookie session; null derives the cookieless daily id from the visitor hash. */
 	sessionId: string | null;
 	debugOwnerId: string | null;
+	/** A script sent the request that carries this pageview, so its session is confirmed in the same write. */
+	confirmed?: boolean;
 }
 
 /** Writes the pageview unless this address is over its ceiling; returns the session it belongs to. */
@@ -74,6 +78,7 @@ export async function recordAnonymousPageview(pageview: AnonymousPageview): Prom
 			pairedAdminUserId: debugOwnerId,
 			debugOwnerId,
 			clientIp: ip,
+			humanConfirmedAt: pageview.confirmed ? new Date() : undefined,
 		}),
 	]);
 	return { sessionId };

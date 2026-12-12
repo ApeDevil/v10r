@@ -5,6 +5,7 @@ import {
 	consentEvents,
 	dailyPageStats,
 	events,
+	pageRequestCounts,
 	pairingCodes,
 	sessions,
 	userEvents,
@@ -62,6 +63,8 @@ export async function analyticsCleanup(): Promise<number> {
 	// calendar date, not a timestamp.
 	const aggregateCutoff = retentionCutoff('analytics-aggregates');
 	await db.delete(dailyPageStats).where(lt(dailyPageStats.date, aggregateCutoff.toISOString().slice(0, 10)));
+	const pageRequestCutoff = retentionCutoff('page-request-counts');
+	await db.delete(pageRequestCounts).where(lt(pageRequestCounts.day, pageRequestCutoff.toISOString().slice(0, 10)));
 
 	await db
 		.delete(pairingCodes)
