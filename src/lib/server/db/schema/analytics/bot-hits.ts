@@ -149,7 +149,7 @@ export const botHits = analyticsSchema.table(
  * The source of record for the admin "is verification current" panel and the seed.
  * The request path does NOT read it: verification runs in JS against a Redis
  * projection of these rows (`analytics/bot-ranges.ts` → `publishedBotRanges`),
- * because a per-hit Postgres round trip woke the database on every crawler request.
+ * because a per-hit Postgres round trip would wake the database on every crawler request.
  * Stored as TEXT — roughly 750 rows across all operators, nothing to index.
  */
 export const botIpRanges = analyticsSchema.table(

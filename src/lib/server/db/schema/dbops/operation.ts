@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { index, jsonb, pgSchema, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 /**
- * `dbops` — operations ledger for database branch operations (Neon-only v1).
+ * `dbops` — operations ledger for database branch operations (Neon only).
  *
  * One row per refresh ("reset dev branch from parent") operation. The row is a
  * mutable process record (queued→running→terminal), polled live by the monitor

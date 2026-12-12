@@ -1,9 +1,9 @@
 /**
  * Telemetry origin discrimination — which build produced a real-user sample.
  *
- * The dev server writes into this same production analytics database. That was
- * fixed at the source (`#lib/analytics/telemetry.ts` and `journey-beacon.ts` are
- * both `dev`-gated now), but two things make a read-side filter permanent rather
+ * The dev server can write into this same production analytics database. The
+ * source is gated (`#lib/analytics/telemetry.ts` and `journey-beacon.ts` are
+ * both `dev`-gated), but two things make a read-side filter permanent rather
  * than temporary:
  *
  *   1. Rows already written stay in the retention window and keep skewing every

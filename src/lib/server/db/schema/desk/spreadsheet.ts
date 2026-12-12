@@ -23,7 +23,6 @@ export const spreadsheet = deskSchema.table(
 	'spreadsheet',
 	{
 		id: text('id').primaryKey(),
-		/** FK to desk.file — links to the unified file registry. */
 		fileId: text('file_id')
 			.notNull()
 			.references(() => file.id, { onDelete: 'cascade' }),

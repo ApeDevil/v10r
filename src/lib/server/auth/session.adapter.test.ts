@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * The cookie cache only caches if the cookies `getSession()` writes reach the browser.
- * A direct `auth.api.getSession()` call discards them unless it asks for its headers,
- * which is how every signed-in request ended up paying the session lookup five minutes
- * after sign-in. These tests pin the forwarding, not Better Auth's session logic.
+ * A direct `auth.api.getSession()` call discards them unless it asks for its headers, and
+ * then every signed-in request pays the session lookup again five minutes after sign-in.
+ * These tests pin the forwarding, not Better Auth's session logic.
  */
 
 const getSession = vi.hoisted(() => vi.fn());

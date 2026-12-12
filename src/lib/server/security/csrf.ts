@@ -1,6 +1,5 @@
 /**
- * CSRF predicates — extracted from hooks.server.ts so they are unit-testable as
- * pure functions. The hook wires these together; the security logic lives here.
+ * CSRF predicates. The hook wires these together; the security logic lives here.
  *
  * Defense in depth on mutating API calls:
  *  1) Require an X-Requested-With header (blocks simple form POSTs / image-loaded GETs).
@@ -23,18 +22,15 @@ export const CSRF_EXEMPT_PREFIXES = [
 ] as const;
 
 /**
- * Does `path` fall under an exempt entry?
- *
  * Matched as "the entry itself, or anything below it" rather than as a raw
  * string prefix. `/api/analytics/journey` has no trailing slash — it must
  * exempt itself and `/api/analytics/journey/collect`, but a bare
- * `startsWith` would also have exempted a future `/api/analytics/journeys` or
- * `/api/analytics/journey-admin`. No such route exists today, which is what
- * made it a trap rather than a bug: the entry that silently widens is the one
- * added later, by someone who never reads this file.
+ * `startsWith` would also exempt `/api/analytics/journeys` or
+ * `/api/analytics/journey-admin`, routes added later by someone who never
+ * reads this file.
  *
- * Entries written WITH a trailing slash keep their existing meaning exactly,
- * since the segment boundary is already part of the string.
+ * Entries written WITH a trailing slash keep their meaning exactly, since the
+ * segment boundary is already part of the string.
  */
 function isExempt(path: string): boolean {
 	return CSRF_EXEMPT_PREFIXES.some(

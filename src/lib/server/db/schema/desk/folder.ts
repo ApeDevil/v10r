@@ -18,7 +18,6 @@ export const folder = deskSchema.table(
 		userId: text('user_id')
 			.notNull()
 			.references(() => user.id, { onDelete: 'cascade' }),
-		/** Parent folder ID. NULL = root level. */
 		/** Parent folder of the same owner: composite FK `(parent_id, user_id)`, cascading. */
 		parentId: text('parent_id'),
 		name: text('name').notNull().default('New Folder'),

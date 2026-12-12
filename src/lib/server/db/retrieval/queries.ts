@@ -113,11 +113,6 @@ export async function countDocuments(userId: string): Promise<number> {
 }
 
 /**
- * Searchable corpus size for one owner, optionally narrowed to one source kind —
- * the profile manifest's grounding inventory. Counts only `ready` documents (those
- * whose chunks are embedded and therefore retrievable).
- */
-/**
  * Whether a user's desk corpus can answer a search right now: nothing opted into AI
  * context (`none`), documents present but none searchable yet — the desk sync still has
  * them `pending`/`processing` (`indexing`) — or at least one `ready` document. A document

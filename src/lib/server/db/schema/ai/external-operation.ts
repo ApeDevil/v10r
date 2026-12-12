@@ -48,7 +48,7 @@ export const agentExternalOperation = aiSchema.table(
 		proposalId: text('proposal_id').primaryKey(),
 		/**
 		 * The user who proposed it; only they may execute it. The proposal's owner, held equal
-		 * by the composite FK `(proposal_id, user_id)` (P-6).
+		 * by the composite FK `(proposal_id, user_id)`.
 		 */
 		userId: text('user_id').notNull(),
 		protocol: externalProtocolEnum('protocol').notNull(),
@@ -89,7 +89,7 @@ export const agentExternalOperation = aiSchema.table(
 			columns: [table.proposalId, table.userId],
 			foreignColumns: [agentProposal.id, agentProposal.userId],
 		}).onDelete('cascade'),
-		// Claim coherence (P-17): the claim, dispatch and settlement facts match the status.
+		// Claim coherence: the claim, dispatch and settlement facts match the status.
 		check(
 			'agent_external_operation_claim_coherent',
 			sql`((${table.claimToken} IS NULL) = (${table.claimedAt} IS NULL))

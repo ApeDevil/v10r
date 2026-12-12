@@ -1,8 +1,5 @@
 /**
- * Centralized ID generation — no external dependencies.
- *
  * Format: {prefix}_{12 hex chars}  (48 bits of entropy)
- * Uses platform crypto.randomUUID() under the hood.
  */
 
 function shortId(length = 12): string {
@@ -58,6 +55,5 @@ export const createId = {
 	grantRequest: () => `grq_${shortId()}`,
 	/** Neon branch operation (branch refresh): dbr_a8f3e1b2c4d9 — prefix predates the rename. */
 	branchOperation: () => `dbr_${shortId()}`,
-	/** Generic UUID */
 	uuid: () => crypto.randomUUID(),
 } as const;

@@ -3,8 +3,8 @@
  *
  * Two families live here. The keyed constructions over `BETTER_AUTH_SECRET` — derive a
  * purpose-separated subkey, or MAC a set of server-chosen facts for a bounded time.
- * Four domains now sign something — analytics visitor hashes, analytics confirm
- * tokens, blog upload tickets, the debug-owner pairing cookie — and they all reach
+ * Every domain that signs something — analytics visitor hashes, analytics confirm
+ * tokens, blog upload tickets, the debug-owner pairing cookie — reaches
  * one implementation through this barrel rather than by file. And authenticated
  * encryption under the `ENCRYPTION_KEY` ring for credentials at rest (AI provider keys,
  * name-check vendor secrets): `aes-gcm.ts` takes the ring as an argument so the bare-Bun

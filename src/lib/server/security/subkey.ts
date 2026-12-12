@@ -5,11 +5,7 @@
  * the blog upload ticket, the debug-owner pairing cookie. Each could take its own
  * required environment variable, but a *required* secret that ships empty is the
  * worst of both worlds: the feature is broken until an operator acts, and the
- * failure mode is whatever the caller wrote in its else-branch. `PAIRING_SECRET`
- * demonstrated the cost for a year — it shipped empty in `.env.example`, so the
- * pairing cookie threw on every verification and the feature was silently off. It
- * is now the OVERRIDE for `pairingOwner` rather than a required input, which is why
- * that example is written in the past tense: this module absorbed the last of them.
+ * failure mode is whatever the caller wrote in its else-branch.
  *
  * Instead, derive from a root that is guaranteed present. `BETTER_AUTH_SECRET`
  * is validated at module load in `auth/index.ts` (throws below 32 chars) and

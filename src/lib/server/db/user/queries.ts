@@ -4,7 +4,6 @@ import { db } from '#lib/server/db/index.ts';
 import { account, session as sessionTable, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { passkey } from '#lib/server/db/schema/auth/passkey.ts';
 
-/** Fetch all sessions for a user. */
 export async function getUserSessions(userId: string) {
 	return db
 		.select({

@@ -10,21 +10,12 @@
  * in an allowlist WITH a reason. There is no third option, and the reason is
  * data rather than a comment so it shows up in review.
  *
- * ── Why there are two scans ──────────────────────────────────────────────────
- *
- * This gate used to scan `src/routes/api` for `+server.ts` and nothing else. It
- * was therefore structurally blind to the exact class of surface an
- * unauthenticated arbitrary-object read shipped in: a public `+page.server.ts`
- * form action, which is neither under `/api` nor named `+server.ts`. Every file
- * exporting `actions`, plus the `+server.ts` outside `/api`, were invisible —
- * and one `+page.server.ts` sits INSIDE `src/routes/api`, so it was in the
- * scanned tree and still unseen.
- *
- * The two scans keep separate allowlists because their keys are relative to
- * different roots. Merging them would silently invalidate all twelve existing
- * `/api` entries at once.
- *
- * ── Honest limits ────────────────────────────────────────────────────────────
+ * Two scans: `+server.ts` under `src/routes/api`, and everything else — every
+ * file exporting `actions`, plus the `+server.ts` outside `/api`. A public
+ * `+page.server.ts` form action is neither under `/api` nor named `+server.ts`,
+ * and one `+page.server.ts` sits INSIDE `src/routes/api`, so a scan of `/api`
+ * endpoints alone cannot see them. The two scans keep separate allowlists
+ * because their keys are relative to different roots.
  *
  * This proves a symbol is *mentioned*, not that it is called on every code path,
  * before the sensitive work, or with the right arguments. It is a regression net
@@ -32,7 +23,7 @@
  * happens — not a substitute for reading the endpoint.
  *
  * `+server.ts` files are classified per exported method, so a guarded `GET`
- * beside an unguarded `DELETE` no longer passes on the strength of its
+ * beside an unguarded `DELETE` does not pass on the strength of its
  * neighbour. A guard token in the module preamble still counts for every method
  * in that file, because a shared helper defined at module scope is the normal
  * way to write this and flagging it would be a false positive.
@@ -63,8 +54,8 @@ const GUARD_PATTERNS: Array<{ scheme: string; re: RegExp }> = [
 	{ scheme: 'oauth-resource', re: /\bverifyResourceAccess\b/ },
 	{ scheme: 'cookie-actor', re: /\bverifyOwnerCookie\b|\bclearOwnerCookie\b/ },
 	/**
-	 * An inline session check. Many surfaces are in fact guarded this way and were
-	 * invisible to this gate because they call no named helper.
+	 * An inline session check. Many surfaces are guarded this way and call no
+	 * named helper.
 	 *
 	 * Deliberately matches the REJECTION shape `if (!locals.user)`, not a bare
 	 * mention of `locals.user`. Plenty of public routes read the session to
@@ -75,12 +66,11 @@ const GUARD_PATTERNS: Array<{ scheme: string; re: RegExp }> = [
 	 */
 	{ scheme: 'inline-session', re: /if\s*\(\s*!\s*locals\.(user|session)\b/ },
 	/**
-	 * A storage-namespace assertion. This is the scheme whose ABSENCE let an
-	 * unauthenticated arbitrary-object read reach every key in a shared bucket:
-	 * the route took a caller-supplied key and handed it to S3 with nothing in
-	 * between. A surface that pins the key namespace is guarded even though no
-	 * session is involved, because the authority being checked is the object's,
-	 * not the caller's.
+	 * A storage-namespace assertion. A route that takes a caller-supplied key and
+	 * hands it to S3 with nothing in between lets an unauthenticated caller read
+	 * every key in a shared bucket. A surface that pins the key namespace is
+	 * guarded even though no session is involved, because the authority being
+	 * checked is the object's, not the caller's.
 	 */
 	{ scheme: 'namespace-guard', re: /\bassert(Showcase|Blog|Imagemeta|Imagekit|Avatar)Key\b/ },
 ];
@@ -143,23 +133,20 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
  * relative to `src/routes`.
  *
  * Most are showcase demos, and "it's a demo" is deliberately NOT accepted as a
- * reason on its own — a public demo writing to a shared backing store is
- * precisely how the arbitrary-object read shipped. Each entry says what the
- * surface can actually reach.
+ * reason on its own — a public demo writing to a shared backing store is how
+ * an arbitrary-object read reaches it. Each entry says what the surface can
+ * actually reach.
  */
 const PUBLIC_SURFACES: Record<string, string> = {
-	// ── OAuth discovery ──────────────────────────────────────────────────────
 	'.well-known/oauth-authorization-server/api/auth/+server.ts':
 		'RFC 8414 authorization server metadata. Public by definition (a client reads it before it has any credential); static JSON derived from configuration — endpoint URLs, scopes, methods — no user data, no database.',
 	'.well-known/oauth-protected-resource/api/mcp/3d/+server.ts':
 		'RFC 9728 protected resource metadata for MCP 3D. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database.',
 	'.well-known/oauth-protected-resource/api/mcp/v10r-lab/+server.ts':
 		'RFC 9728 protected resource metadata for v10r Lab. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database. The endpoint it describes also requires the owner.',
-	// ── Dev-only diagnostics ─────────────────────────────────────────────────
 	'(dev)/keyboard-diagnostics/log/+server.ts':
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',
 
-	// ── Non-/api endpoints ────────────────────────────────────────────────────
 	'.well-known/ai-catalog.json/+server.ts':
 		'AI Catalog (Agent-Card project draft) linking the experiences MCP Server Card: static JSON from constants and the request origin. No data access.',
 	'.well-known/agent-card.json/+server.ts':
@@ -180,19 +167,15 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'robots.txt/+server.ts': 'Static, environment-aware robots policy. No data access.',
 	'sitemap.xml/+server.ts': 'Public URL index over published content only, same resolution as the feed.',
 
-	// ── Consent ───────────────────────────────────────────────────────────────
 	'api/consent/+page.server.ts':
 		'Records a consent grant or withdrawal for an anonymous visitor. Requiring a session would be incoherent — the point is that the subject is not identified — and it writes only a keyed visitor hash.',
 
-	// ── Pairing claim ─────────────────────────────────────────────────────────
 	'[[locale=locale]]/pair/[code]/+page.server.ts':
 		'Phone-side claim of a single-use admin pairing code — the phone has no session by definition, so the code itself is the credential (8^6 keyspace, 10-min TTL, 5-attempt cap, atomic claim). The POST action is IP-rate-limited before any DB round-trip; the load is read-only format validation.',
 
-	// ── Public feedback ───────────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/feedback/+page.server.ts':
 		'Anonymous feedback submission — requiring a session would defeat the purpose. Rate-limited per /64, and it writes only to the feedback table. It reads locals.user solely to prefill the contact email for signed-in visitors, which is not a check.',
 
-	// ── Showcase: forms ───────────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/forms/basics/contact/+page.server.ts':
 		'Validation demo. Superforms parses and returns; nothing is persisted and no message is sent.',
 	'[[locale=locale]]/(public)/showcases/forms/basics/settings/+page.server.ts':
@@ -218,7 +201,6 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/(public)/showcases/forms/advanced/draft/+page.server.ts':
 		'Draft-recovery demo. Validates and echoes a success message; nothing is sent or stored server-side.',
 
-	// ── Showcase: cycle ───────────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/cycle/api/+page.server.ts':
 		'Illustrates the request/response cycle by echoing timing back to the page. No persistence.',
 	'[[locale=locale]]/(public)/showcases/cycle/form/+page.server.ts':
@@ -226,11 +208,9 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/(public)/showcases/cycle/ai/+page.server.ts':
 		'Request-cycle trace demo. Reads locals.user only to label the trace, falling back to "anonymous"; the AI call it drives is budget-guarded downstream.',
 
-	// ── Showcase: analytics ───────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/analytics/overview/+page.server.ts':
 		'Reads aggregate analytics counters that are public by design. The one mutating action, reseed, TRUNCATEs the analytics tables and rejects non-admins inline with isAdmin(locals.user) outside dev.',
 
-	// ── Showcase: cache ───────────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/db/cache/connection/+page.server.ts':
 		'Pings Redis and reports reachability. Reads server-chosen diagnostic keys only.',
 	'[[locale=locale]]/(public)/showcases/db/cache/ephemeral/+page.server.ts':
@@ -238,7 +218,6 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/(public)/showcases/db/cache/patterns/+page.server.ts':
 		'Cache-aside and write-through demos, confined to the showcase key namespace.',
 
-	// ── Showcase: graph / relational ──────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/db/graph/connection/+page.server.ts':
 		'Reports Neo4j reachability with a fixed probe query. Takes no caller-supplied Cypher.',
 	'[[locale=locale]]/(public)/showcases/db/relational/connection/+page.server.ts':
@@ -252,7 +231,6 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/(public)/showcases/db/graph/traversal/+page.server.ts':
 		'browse, shortestPath and recommend run parameterised read-only traversals and are public by design. Only repl accepts arbitrary Cypher, and it rejects non-admins inline with isAdmin(locals.user).',
 
-	// ── Showcase: storage ─────────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/db/storage/connection/+page.server.ts':
 		'Reports R2 reachability and counts objects under the public showcase prefix only.',
 	'[[locale=locale]]/(public)/showcases/db/storage/objects/+page.server.ts':
@@ -260,11 +238,9 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/(public)/showcases/db/storage/transfer/+page.server.ts':
 		'Presigned-URL and ranged-read demo. Keys go through assertShowcaseKey; the TTL and the byte range are both clamped server-side.',
 
-	// ── Showcase: external service lab ────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/external-service/+page.server.ts':
 		'Anonymous form actions (check, evaluate, drill) behind the honeypot and an IP limiter. The form names a target, scenario or drill from closed lists; the server owns every URL, credential and request body. Calls a separately deployed demo service that holds no data — nothing is stored, no user data is read.',
 
-	// ── Showcase: name check ──────────────────────────────────────────────────
 	'[[locale=locale]]/(public)/showcases/name-check/+page.server.ts':
 		"Anonymous form action running the same checkName() as /api/name-check: honeypot, then IP limiter, then a fan-out to external registries under per-source quotas and deadlines. Reads only the administrator's source connections, stores nothing but hashed-name cache keys, no user data.",
 };
@@ -275,11 +251,11 @@ const METHOD_RE = /^export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT
  * Import statements, including multi-line ones. Stripped from the preamble
  * before it is carried.
  *
- * Without this the split was decorative: every file imports the guard it uses,
- * so `import { guardApiUser }` sat in the preamble of an unguarded `DELETE` and
- * classified it `session`. That is precisely the "guarded GET vouches for its
- * unguarded neighbour" blindness the per-method split exists to close, re-opened
- * one line above the handlers. An import is evidence of nothing being called.
+ * Every file imports the guard it uses, so without the strip
+ * `import { guardApiUser }` would sit in the preamble of an unguarded `DELETE`
+ * and classify it `session` — the "guarded GET vouches for its unguarded
+ * neighbour" blindness the per-method split exists to close. An import is
+ * evidence of nothing being called.
  */
 const IMPORT_STATEMENT_RE = /^import\b[^;]*;/gm;
 
@@ -318,7 +294,6 @@ function filesUnder(dir: string, predicate: (relative: string) => boolean): stri
 	return (readdirSync(dir, { recursive: true }) as string[]).map(normalize).filter(predicate);
 }
 
-/** Endpoints under `src/routes/api`. */
 function apiEndpoints(): string[] {
 	return filesUnder(API_DIR, (relative) => relative.endsWith('+server.ts'));
 }
@@ -336,10 +311,8 @@ function otherSurfaces(): string[] {
 	});
 }
 
-/** Report every method in `relative` that references no guard scheme. */
 function unguardedMethods(root: string, relative: string): string[] {
 	const source = readFileSync(join(root, relative), 'utf8');
-	// Form actions are classified per file — see the honest-limits note above.
 	if (relative.endsWith('+page.server.ts')) return classify(source) ? [] : ['(actions)'];
 	return methodUnits(source)
 		.filter((unit) => classify(unit.source) === null)
@@ -449,9 +422,8 @@ describe('authz coverage — form actions and non-/api endpoints', () => {
 	const files = otherSurfaces();
 
 	it('finds the surfaces the /api scan cannot see', () => {
-		// A sentinel with real teeth: this scan exists because 53 form actions and
-		// 11 non-/api endpoints were invisible. A regression that empties it would
-		// otherwise make every assertion below pass by having nothing to check.
+		// A regression that empties the scan would otherwise make every assertion
+		// below pass by having nothing to check.
 		expect(files.filter((file) => file.endsWith('+page.server.ts')).length).toBeGreaterThan(40);
 		expect(files.filter((file) => file.endsWith('+server.ts')).length).toBeGreaterThan(5);
 	});
@@ -484,8 +456,6 @@ describe('authz coverage — the gate itself', () => {
 	});
 
 	it('classifies each exported method separately', () => {
-		// The blindness this replaces: one regex over the whole file body meant a
-		// guarded GET vouched for an unguarded DELETE beside it.
 		const source = [
 			"import { guardApiUser } from '#lib/server/http/guards.ts';",
 			'export const GET = async ({ locals }) => guardApiUser(locals);',
@@ -498,9 +468,6 @@ describe('authz coverage — the gate itself', () => {
 	});
 
 	it('does not let an IMPORT vouch for a method that never calls the guard', () => {
-		// Without the import strip the per-method split was decorative: every real
-		// file imports the guard it uses, so the symbol sat in the preamble of an
-		// unguarded neighbour. Two endpoints were passing on exactly this.
 		const source = [
 			"import { guardApiUser } from '#lib/server/http/guards.ts';",
 			'export const DELETE = async () => dropEverything();',

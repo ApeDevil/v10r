@@ -11,10 +11,9 @@ export const analyticsSchema = pgSchema('analytics');
 export const eventTypeEnum = analyticsSchema.enum('event_type', ['pageview', 'action', 'error', 'timing']);
 
 /**
- * Two tiers, not three. `necessary` collects aggregate pageviews, connection-
- * derived geo and coarse timing with no device access; `analytics` adds the
- * session cookie, referrer, UA-derived device/browser, and behavioural events.
- * A former `full` tier was removed because nothing gated on it.
+ * Two tiers. `necessary` collects aggregate pageviews, connection-derived geo and
+ * coarse timing with no device access; `analytics` adds the session cookie, referrer,
+ * UA-derived device/browser, and behavioural events.
  */
 export const consentTierEnum = analyticsSchema.enum('consent_tier', ['necessary', 'analytics']);
 

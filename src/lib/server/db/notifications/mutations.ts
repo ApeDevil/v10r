@@ -16,7 +16,6 @@ interface CreateNotificationInput {
 	actionUrl?: string;
 }
 
-/** Create a new notification record */
 export async function createNotification(data: CreateNotificationInput) {
 	const [row] = await db
 		.insert(notifications)
@@ -39,7 +38,6 @@ export async function markAsRead(id: string, userId: string) {
 	return !!row;
 }
 
-/** Mark all unread notifications as read for a user */
 export async function markAllAsRead(userId: string) {
 	const rows = await db
 		.update(notifications)
@@ -49,7 +47,6 @@ export async function markAllAsRead(userId: string) {
 	return rows.length;
 }
 
-/** Get or create notification settings for a user */
 export async function getOrCreateSettings(userId: string) {
 	const [existing] = await db
 		.select()
@@ -143,7 +140,6 @@ export async function claimDigestRecipients(
 	}));
 }
 
-/** Update notification settings for a user */
 export async function updateSettings(
 	userId: string,
 	data: Partial<Omit<typeof notificationSettings.$inferInsert, 'userId'>>,

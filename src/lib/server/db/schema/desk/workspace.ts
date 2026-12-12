@@ -16,8 +16,6 @@ import { deskSchema } from './schema';
 
 export type WorkspaceLayoutJson = DockLayoutState;
 
-// Workspace (1:N from user)
-
 export const deskWorkspace = deskSchema.table(
 	'workspace',
 	{
@@ -38,8 +36,6 @@ export const deskWorkspace = deskSchema.table(
 		unique('desk_workspace_id_owner_key').on(table.id, table.userId),
 	],
 );
-
-// Active workspace pointer (1:1 with user)
 
 export const deskWorkspaceActive = deskSchema.table(
 	'workspace_active',

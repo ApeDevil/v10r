@@ -3,10 +3,10 @@
  * allowlists.
  *
  * The theme-flash script is inline (no nonce: `/offline` is prerendered), so `script-src`
- * carries its sha256. Dev never enforces CSP, which is how a comment edit inside the
- * script on 2026-09-02 shipped a stale hash and blocked the script in production for
- * seventeen days before anyone noticed. This gate recomputes the hash from the source
- * the same way the config's recipe does, so the two cannot drift silently again.
+ * carries its sha256. Dev never enforces CSP, so an edit inside the script, even to a
+ * comment, ships a stale hash that blocks the script only in production. This gate
+ * recomputes the hash from the source the same way the config's recipe does, so the two
+ * cannot drift silently.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

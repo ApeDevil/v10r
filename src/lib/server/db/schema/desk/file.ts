@@ -2,8 +2,7 @@
  * DESK FILE — Unified registry for all file types in the desk workspace.
  *
  * The Explorer queries this single table for listings. Type-specific data
- * (spreadsheet cells, future diagram content, etc.) lives in detail tables
- * joined by file_id.
+ * (spreadsheet cells, markdown, records) lives in detail tables joined by file_id.
  */
 import { sql } from 'drizzle-orm';
 import { boolean, foreignKey, index, text, timestamp } from 'drizzle-orm/pg-core';
@@ -33,8 +32,7 @@ export const file = deskSchema.table(
 		/**
 		 * Soft-delete timestamp. When non-null, the file is trashed.
 		 * All read paths must filter `WHERE deleted_at IS NULL`. Backs the
-		 * "undo delete" affordance in the I/O Log and lowers the UX friction
-		 * on destructive actions because delete is now reversible.
+		 * "undo delete" affordance in the I/O Log, which makes delete reversible.
 		 */
 		deletedAt: timestamp('deleted_at', { withTimezone: true }),
 		/**

@@ -3,9 +3,8 @@
  *
  * SvelteKit serializes a form action's return value with devalue; a `Response`
  * (from `rateLimitResponse`, `json(...)`, or `new Response(...)`) is not a
- * POJO, so the denial becomes `Cannot stringify arbitrary non-POJOs` → a 500.
- * The feedback page's rate-limit branch shipped exactly this: the 4th
- * submission per hour hit a server-error page instead of a 429 message.
+ * POJO, so the denial becomes `Cannot stringify arbitrary non-POJOs` → a 500
+ * instead of a 429 message.
  *
  * The sibling `guard-contract.gate.test.ts` pins the same class of mistake for
  * `+server.ts` endpoints (thrown Responses); this one pins `+page.server.ts`

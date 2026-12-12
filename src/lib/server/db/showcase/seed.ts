@@ -10,7 +10,6 @@ import type { Database } from '#lib/server/db/index.ts';
  * Uses raw SQL for TRUNCATE CASCADE to handle foreign keys.
  */
 export async function reseedShowcase(database: Database) {
-	// Truncate all showcase tables and reset serial sequences so IDs start at 1 again
 	await database.execute(sql`
 		TRUNCATE
 			showcase.audit_log,
@@ -24,7 +23,6 @@ export async function reseedShowcase(database: Database) {
 		RESTART IDENTITY CASCADE
 	`);
 
-	// Seed type_specimen
 	await database.execute(sql`
 		INSERT INTO showcase.type_specimen
 			(label, code, country_code, rating, quantity, view_count,
@@ -39,7 +37,6 @@ export async function reseedShowcase(database: Database) {
 			('Edge Case: Min Values','MINV-007', 'AU', 1, 0,     0,       '0.00',       -273.15, -90.0,  -180.0,    true)
 	`);
 
-	// Seed type_specimen_history
 	await database.execute(sql`
 		INSERT INTO showcase.type_specimen_history
 			(specimen_id, version, label, code, rating, quantity, price, is_active, changed_by, change_type)
@@ -47,7 +44,6 @@ export async function reseedShowcase(database: Database) {
 		FROM showcase.type_specimen
 	`);
 
-	// Seed temporal_record
 	await database.execute(sql`
 		INSERT INTO showcase.temporal_record
 			(description, event_date, event_time, local_timestamp, utc_timestamp, duration, valid_from, valid_to)
@@ -69,7 +65,6 @@ export async function reseedShowcase(database: Database) {
 			 '2 years 3 months 4 days 5 hours', '2024-06-15T12:00:00Z', NULL)
 	`);
 
-	// Seed document_vault
 	await database.execute(sql`
 		INSERT INTO showcase.document_vault (title, raw_json, metadata, settings, deleted_at)
 		VALUES
@@ -100,7 +95,6 @@ export async function reseedShowcase(database: Database) {
 			 NULL)
 	`);
 
-	// Seed collection_shelf
 	await database.execute(sql`
 		INSERT INTO showcase.collection_shelf (name, scores, tags, steps)
 		VALUES
@@ -129,7 +123,6 @@ export async function reseedShowcase(database: Database) {
 			 ARRAY['{"step": 1, "action": "Only step"}'::jsonb])
 	`);
 
-	// Seed network_registry
 	await database.execute(sql`
 		INSERT INTO showcase.network_registry
 			(device_name, ip_address, network_block, mac_address, location)
@@ -143,7 +136,6 @@ export async function reseedShowcase(database: Database) {
 			('Monitoring Agent',       '192.168.1.100', '192.168.1.0/24',  '08:00:2b:ff:ff:ff',  point(37.7749, -122.4194))
 	`);
 
-	// Seed range_booking
 	await database.execute(sql`
 		INSERT INTO showcase.range_booking
 			(resource_name, floor_range, booking_period, reservation_dates, priority)
@@ -174,7 +166,6 @@ export async function reseedShowcase(database: Database) {
 			 'empty'::daterange, 1)
 	`);
 
-	// Seed audit_log
 	await database.execute(sql`
 		INSERT INTO showcase.audit_log
 			(action, severity, specimen_id, actor_id, description)

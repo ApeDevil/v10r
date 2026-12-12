@@ -1,8 +1,6 @@
 /**
  * Integration tests for the proposal lifecycle — state machine transitions
  * and the exactly-once execution guarantee.
- *
- * Uses the same PGlite test DB pattern as the desk mutations tests.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -233,7 +231,7 @@ describe('proposal lifecycle', () => {
 	});
 
 	/**
-	 * The 15-minute consent window, which until now was documented but never enforced.
+	 * The 15-minute consent window.
 	 *
 	 * These assert against the domain functions DIRECTLY, not through the route. That
 	 * is the whole point: a route-level `if (proposal.expiresAt < new Date())` check
@@ -372,11 +370,8 @@ describe('proposal lifecycle', () => {
 			const source = readFileSync(join(process.cwd(), 'src/lib/server/db/ai/proposals.ts'), 'utf8')
 				.replace(/\/\*[\s\S]*?\*\//g, '')
 				.replace(/^\s*\/\/.*$/gm, '');
-			// One shared helper...
 			expect(source.match(/gt\(agentProposal\.expiresAt,\s*sql`now\(\)`\)/g) ?? []).toHaveLength(1);
-			// ...applied to both statements that grant authority.
 			expect(source.match(/notExpired\(\)/g) ?? []).toHaveLength(2);
-			// And never the app clock.
 			expect(source).not.toMatch(/(lt|gt)\(\s*agentProposal\.expiresAt\s*,\s*new Date\(/);
 		});
 	});

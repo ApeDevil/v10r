@@ -34,7 +34,6 @@ export function getAdminUserIds(): string[] {
 	return parseAdminIds(process.env.ADMIN_USER_ID);
 }
 
-/** True if the given user id is a configured admin. */
 export function isAdminUserId(userId: string | null | undefined): boolean {
 	if (!userId) return false;
 	return getAdminUserIds().includes(userId);

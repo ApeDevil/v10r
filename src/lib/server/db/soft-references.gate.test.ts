@@ -1,6 +1,6 @@
 /**
  * Every `*_id` column without a foreign key is declared in `softReferences` with what it points
- * at and why it is unconstrained (P-19). A new one without an entry fails here: it is either a
+ * at and why it is unconstrained. A new one without an entry fails here: it is either a
  * missing FK or a soft reference that must say its lifetime.
  */
 import { is } from 'drizzle-orm';
