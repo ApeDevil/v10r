@@ -1003,11 +1003,15 @@ src/routes/[[locale=locale]]/(public)/blog/
     +server.ts                      # ISR: RSS/Atom feed
 ```
 
-Site-wide sitemap (not blog-scoped):
+Site-wide sitemaps (not blog-scoped):
 
 ```
 src/routes/sitemap.xml/
-  +server.ts                        # Dynamic sitemap — DB-backed, CDN-cached 1h
+  +server.ts                        # Sitemap index — prerendered file
+src/routes/sitemap-pages.xml/
+  +server.ts                        # Every page the build writes — prerendered file
+src/routes/sitemap-blog.xml/
+  +server.ts                        # Blog index + published posts — DB-backed, CDN-cached 1h
 ```
 
 ### Admin Content Management
@@ -1082,7 +1086,7 @@ src/routes/[[locale=locale]]/(public)/showcases/desk/
 | `/blog/tag/[tag]` | SSR | default | Dynamic filter |
 | `/blog/domain/[domain]` | SSR | default | Dynamic filter (subject area) |
 | `/blog/feed.xml` | ISR (1h) | same as slug | Stable, cacheable; revalidated on publish |
-| `/sitemap.xml` | Dynamic + CDN cache | `Cache-Control: s-maxage=3600` | DB-backed (published posts); cannot prerender — would freeze the post list |
+| `/sitemap-blog.xml` | Dynamic + CDN cache | `Cache-Control: s-maxage=3600` | DB-backed (published posts); cannot prerender — would freeze the post list. `/sitemap.xml` (index) and `/sitemap-pages.xml` are prerendered |
 | `/admin/content`, `/admin/access/*` | SSR | `prerender = false` | Dynamic management UI |
 | `/showcases/desk` | SSR then CSR | default | SSR for shell; heavy JS hydration for editor |
 | `api/blog/*` | Dynamic | N/A | Mutations, never cached |

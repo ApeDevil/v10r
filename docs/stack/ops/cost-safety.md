@@ -142,7 +142,7 @@ finite and small, whatever links it follows.
   per-instance allowance (`OUTAGE_INSTANCE_TOKEN_CAP`), never on the full site cap per instance.
   Optional covers the whole chain (an anonymous showcase's query embedding too), and outage
   spend is added to the shared totals before shared admission resumes.
-- An endpoint with one address (the sitemap) redirects any query to it before reading anything.
+- An endpoint with one address (the blog sitemap) redirects any query to it before reading anything.
 - A caller-chosen page number is clamped (`readPage`): `OFFSET` work is the database's.
 
 ### 6. Automated traffic
