@@ -65,6 +65,10 @@ Source code carries no comments by default: names, structure, types, schemas, co
 
 - [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Referenced by**
+
+- [Self-Expressive Refactoring](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/self-expressive-refactoring.md)
+
 
 ---
 

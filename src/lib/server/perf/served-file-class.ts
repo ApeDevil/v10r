@@ -24,6 +24,7 @@ const BY_EXTENSION: Readonly<Record<string, { byteClass: ByteClass; encoding: Tr
 	html: { byteClass: 'document', encoding: 'gzip' },
 	md: { byteClass: 'document', encoding: 'gzip' },
 	txt: { byteClass: 'document', encoding: 'gzip' },
+	xml: { byteClass: 'document', encoding: 'gzip' },
 	json: { byteClass: 'data', encoding: 'gzip' },
 	webmanifest: { byteClass: 'data', encoding: 'gzip' },
 	woff2: { byteClass: 'font', encoding: 'identity' },

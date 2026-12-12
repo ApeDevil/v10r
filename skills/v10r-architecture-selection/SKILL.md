@@ -1,10 +1,10 @@
 ---
 name: v10r-architecture-selection
-description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 192 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
+description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 193 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "53eb23e41c16d706"
+  registry-digest: "82fd4f45fcb9d1e9"
   generated: "true"
 ---
 
@@ -46,4 +46,4 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 | `v10r-intelligence` | AI, Office Workflows | 28 (15) |
 | `v10r-features` | Analytics, Notifications, Jobs & Scheduling, PWA, Data Viz, 3D, Content & Blog, Desk Workspace, External Integrations | 38 (11) |
 | `v10r-velocity` | Interaction Velocity, Data Velocity, Runtime Velocity, Velocity Measurement | 23 (20) |
-| `v10r-integrity` | Truth & Evidence, Derivation & Provenance, Durable Execution | 12 (10) |
+| `v10r-integrity` | Truth & Evidence, Derivation & Provenance, Durable Execution | 13 (11) |

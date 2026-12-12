@@ -22,15 +22,20 @@ See `docs/blueprint/i18n.md` §Canonical and §Hreflang Tags for the pattern.
 
 ### Sitemap
 
-`src/routes/sitemap.xml/+server.ts` — single site-wide sitemap, dynamic (DB-backed). It cannot be prerendered because it includes published blog posts whose list changes at runtime. CDN-cached for 1h via `Cache-Control: s-maxage=3600`. Emits 3 `<url>` blocks per logical page (en unprefixed, `/de`, `/ru` prefixed), each with reciprocal `xhtml:link rel="alternate"` hreflang tags + `x-default`. `<lastmod>` only on blog posts (from `publishedAt`); omitted on static pages. `<priority>` and `<changefreq>` omitted (Google ignores them).
+`/sitemap.xml` is a sitemap index the build writes as a file, naming two sitemaps:
+
+- `/sitemap-pages.xml` — every page the build writes, from the code catalogs (showcases, workflows, studio, product browser with its image entries, experience package). A file: it changes only when a build does, so a deploy is its invalidation.
+- `/sitemap-blog.xml` — the blog index and every published post. Posts are published at run time, so this one stays a function, CDN-cached for 1h (`s-maxage=3600`; 5 min while the database is unreachable), and any query is redirected to the bare address before the database is read.
+
+Shared XML in `src/lib/utils/sitemap-xml.ts`. Each sitemap emits 3 `<url>` blocks per logical page (en unprefixed, `/de`, `/ru` prefixed), each with reciprocal `xhtml:link rel="alternate"` hreflang tags + `x-default`. `<lastmod>` only on blog posts (from `publishedAt`); omitted on static pages. `<priority>` and `<changefreq>` omitted (Google ignores them).
 
 ### robots.txt
 
-`src/routes/robots.txt/+server.ts` — env-aware via `VERCEL_ENV`:
+`src/routes/robots.txt/+server.ts` — prerendered, so `VERCEL_ENV` is read at build time; `vr dp` builds with `VERCEL_ENV=production`, and any other build writes the disallow-all file:
 - **Production**: `Allow: /`, blocks `/api/`, `/account/`, `/de/account/`, `/ru/account/`; absolute `Sitemap:` URL.
 - **Preview / development**: `Disallow: /` — blocks indexing of preview deployments (Vercel only auto-noindexes `*.vercel.app`, not custom-domain previews).
 
-The old `static/robots.txt` was deleted — a static file shadows the dynamic route.
+The old `static/robots.txt` was deleted — a static file shadows the route. `/llms.txt` is prerendered the same way, from the docs manifest of the same build.
 
 ## Related
 

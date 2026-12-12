@@ -182,6 +182,9 @@ coherent, and every change passes through it.
 Cultivation is not an excuse for more: no abstraction before a second use, no registry beside an
 existing one, no growth without a bound, no check that guards nothing.
 
+A codebase that did not grow this way is brought here first, one behaviour-preserving increment
+at a time, by Self-Expressive Refactoring; its last stage hands each area over to this cycle.
+
 ## Health
 
 Health is read from evidence, not from a score. Each signal says what to look at and what holds
@@ -209,5 +212,6 @@ lives.
 - [codebase-organization.md](../codebase-organization.md) — where code lives and the constraints behind non-obvious placements
 - [principles.md](./principles.md) — the decision constraints that drive stack choices
 - [comment-free-codebase-adoption.md](./comment-free-codebase-adoption.md) — carrying the comment discipline to another project: order, pruning, review, what the evidence here shows
+- [self-expressive-refactoring.md](./self-expressive-refactoring.md) — transforming an existing codebase in bounded, behaviour-preserving increments until Cultivation can take over
 - [cost-efficient-design.md](./cost-efficient-design.md) — cost as a quality: its claims are constraints with gates, like the facets above
 - [blueprint/data/README.md](../blueprint/data/README.md) — the schema workflow the data-model facet rests on

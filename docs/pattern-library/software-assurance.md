@@ -78,6 +78,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Comment-Free Codebase](/docs/pattern-library/comment-free-codebase)
+- [Self-Expressive Refactoring](/docs/pattern-library/self-expressive-refactoring)
 - [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 - [Formal verification](/docs/pattern-library/formal-verification)
 

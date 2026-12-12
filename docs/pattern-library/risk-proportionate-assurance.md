@@ -56,6 +56,10 @@ Inherited from [Software Assurance](/docs/pattern-library/software-assurance) (s
 - [Testing infrastructure](/docs/pattern-library/testing-infrastructure) — The lower rungs of the ladder: example tests, database tests and source-scanning gates.
 - [Formal verification](/docs/pattern-library/formal-verification) — The top rung, reached only when the risk of an unbounded, severe and silent failure earns its cost.
 
+**Referenced by**
+
+- [Self-Expressive Refactoring](/docs/pattern-library/self-expressive-refactoring)
+
 
 ---
 
