@@ -56,6 +56,7 @@ On `resume`, you are usually a new thread without the earlier thread's context. 
 
 ## 2. Implement
 
+- Reuse first. Before nontrivial work, look for a closed goal, a merged pull request or a project-memory note that already covers part of it. Build on that and do only the gap. If you repeat a check that was already done, say what changed since.
 - Work only on what the issue's objective and acceptance criteria ask for. Respect its constraints and out-of-scope list, and its program's.
 - Always work on a branch, never on the default branch itself. Name it by the repository's own branch convention, with the issue number at the start of the feature part: for example `claude/cloud/<issue-number>-<short-slug>` where the convention is `<agent>/<env>/<feature>`. If the repository states no convention, use `claude/<issue-number>-<short-slug>`.
 - Other threads may be working on other pieces or other goals of the same burn at the same time. Stay on your own branch, and bring it up to date with the default branch before landing. If your change overlaps substantially with another piece that is in progress, stop as Blocked and name that issue.
@@ -94,7 +95,7 @@ If a direct change stops meeting the conditions while you work, switch to the pu
 1. Deploy only if the repository's rules file says Claude may and the deploy command works in this session. If a deploy is due but cannot run here, do not improvise one: list `Deploy pending` under Open items.
 2. Remove `in-progress`. Close the issue if it is still open.
 3. If the issue asks for a detailed report, post it as its own comment first.
-4. Comment on the issue in exactly this shape. Include the `Report:` line only when you posted one.
+4. Comment on the issue in exactly this shape. Include the `Report:` line only when you posted one, and the `In use:` line only for a change the human will notice when using the product.
 
 ```
 Claude: Completed.
@@ -102,6 +103,7 @@ Result: <what now works, one or two lines>
 Commit: <commit or pull request link>
 Verification: <what was run and the outcome>
 Report: <link to the report comment>
+In use: <what should now be easier or better in actual use, for the human to judge>
 Open items: <none, or a short list>
 ```
 
@@ -183,6 +185,8 @@ Next: <the exact next step for whoever continues>
 Write it for a reader who has only the issue and the branch. Keep each line short; put nothing in it that the issue or the pull request already says. Push everything the note refers to before you post it.
 
 If you learned a pitfall that will matter to later goals in this repository, also save it to project memory. Project memory is for lasting lessons, never for the state of one goal.
+
+Verification says the change works; `In use:` says what it is for. Never present one as the other. When the human's actual use of a finished goal changes what should be done next, add one comment on that goal's issue: `Claude: Lesson. <one or two lines>`. Leave it there; do not copy it to other goals or repositories.
 
 ## Human attention
 
