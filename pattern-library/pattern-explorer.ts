@@ -31,6 +31,7 @@ import {
 	taxonomyOf,
 } from './explorer-perspectives.ts';
 import { needsSummary } from './infrastructure-needs.ts';
+import { lexicalRecordSuggestions } from './lexical-evidence.ts';
 import { graphOf, type OpenConstituent, type PatternGraph, type ResolvedNeed } from './pattern-graph.ts';
 import { MAX_ARG_CHARS, type NextAction, type QueryDiag, type ToolDef, withNextActions } from './query-contract.ts';
 import { registryDigest } from './registry-digest.ts';
@@ -45,6 +46,8 @@ import {
 } from './schema.ts';
 
 export const EXPLORE_PATTERNS_TOOL_NAME = 'explore_patterns';
+
+const ID_SHAPE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Invariants carried in the summary; the rest are counted, and `get_pattern` has them all. */
 const MAX_SUMMARY_INVARIANTS = 3;
@@ -425,11 +428,17 @@ export function explorePatterns(
 	}
 	const pattern = registry.patterns.find((entry) => entry.id === args.id);
 	if (!pattern) {
+		const named = ID_SHAPE.test(args.id) ? [] : lexicalRecordSuggestions(args.id, registry.patterns, 1);
 		return {
 			ok: false,
-			text: `No pattern with id "${args.id}".`,
+			text: `No pattern with id "${args.id}".${named.length > 0 ? ` The lexicon reads it as naming ${named.map((id) => `\`${id}\``).join(', ')}; ids are never aliased, so call again with the id.` : ''}`,
 			diag: 'not_found',
 			next: [
+				...named.map((id) => ({
+					tool: EXPLORE_PATTERNS_TOOL_NAME,
+					args: { id },
+					why: 'the record the lexicon reads the text as naming.',
+				})),
 				{ tool: EXPLORE_PATTERNS_TOOL_NAME, why: 'the overview lists every id in the graph.' },
 				{ tool: 'search_patterns', args: { query: args.id.slice(0, 60) }, why: 'find the right id by capability.' },
 			],

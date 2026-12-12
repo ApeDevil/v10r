@@ -208,7 +208,7 @@ export function discover(
 				viaSynonym && hit.viaSynonym.length === 0
 					? [`${request.trim()} → ${evidence.matched[0]}`]
 					: viaSynonym || evidence.evidence === 'text'
-						? hit.viaSynonym.map((use) => `${use.said} → ${use.matched}`)
+						? hit.viaSynonym.map((use) => `${use.said} → ${use.phrase}`)
 						: [],
 			keywordShare:
 				evidence.evidence === 'keyword' && requestSize > 0

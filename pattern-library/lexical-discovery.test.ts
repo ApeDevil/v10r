@@ -22,6 +22,7 @@ describe('lexical discovery', () => {
 		expect(hit?.viaSynonym).toContainEqual({
 			said: 'throttle',
 			matched: 'rat limit',
+			phrase: 'rate limit',
 			concept: 'record:rate-limiting',
 			label: { kind: 'equivalent', lang: 'en' },
 		});

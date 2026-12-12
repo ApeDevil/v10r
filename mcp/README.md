@@ -37,7 +37,7 @@ The records, their schema, and the drift guard (`bun run patterns:validate`) liv
 
 ## Tools
 
-1. `search_patterns` — ranked lexical search, hits graded strong/partial/weak (weak-only = not covered); `detail` ids/compact/summary; `category`/`tier`/`maturity` facets; `query: "*"` browses the category map
+1. `search_patterns` — ranked lexical search, hits graded strong/partial/weak (weak-only = not covered); `detail` ids/compact/summary; `category`/`tier`/`maturity` facets; `query: "*"` browses the category map; `terms: true` adds how the Domain Lexicon read each word (bridges and cautions show by default)
 2. `get_pattern` — the card by `id`, or up to 5 by `ids`; `sections` returns part of each and names what it withheld
 3. `get_file_excerpt` — bounded line-numbered read of referenced repo files (max 250 lines; secrets denied); `section` (or a `#heading` on the path) reads one heading or declaration
 4. `trace_capability` — concept → docs → code → tests → showcase trail
