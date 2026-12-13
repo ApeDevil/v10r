@@ -1,12 +1,13 @@
 <script lang="ts">
 import { IconButton } from '#lib/components/primitives/index.ts';
-import { getAccountShell } from '#lib/state/account-shell.svelte.ts';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { layerStack, setLayerScope } from '#lib/state/layer-stack.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { trapFocus } from '#lib/utils/focus-trap.ts';
 import { afterNavigate } from '$app/navigation';
+import { page } from '$app/state';
 import DiceRollButton from './DiceRollButton.svelte';
 import SidebarLogo from './SidebarLogo.svelte';
 import SidebarNav from './SidebarNav.svelte';
@@ -30,8 +31,7 @@ const s = useSurface();
 setLayerScope('sidebar-drawer');
 
 const sidebar = getSidebar();
-const account = getAccountShell();
-const user = $derived(account().session?.user ?? null);
+const user = $derived(accountShellOf(page.data).session?.user ?? null);
 
 let drawerRef: HTMLElement | undefined = $state();
 let overlayRef: HTMLElement | undefined = $state();

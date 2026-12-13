@@ -2,13 +2,13 @@
 import { FeedbackBand } from '#lib/components/composites/feedback-band/index.ts';
 import AppShell from '#lib/components/shell/AppShell.svelte';
 import { governPreloads } from '#lib/nav/preload-policy.ts';
-import { getAccountShell } from '#lib/state/account-shell.svelte.ts';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getConsent } from '#lib/state/consent.svelte.ts';
 
 let { children, data } = $props();
 
 const consent = getConsent();
-const account = getAccountShell();
+const account = $derived(accountShellOf(data));
 
 // A page the CDN served as a file ran no server hook. What two of them do for a rendered page
 // happens here instead, in code a rendered page never downloads: the pageview and the locale cookie.
@@ -23,7 +23,7 @@ $effect(() => {
 $effect(() => governPreloads());
 </script>
 
-<AppShell session={account().session} isAdmin={account().isAdmin} announcements={account().announcements}>
+<AppShell session={account.session} isAdmin={account.isAdmin} announcements={account.announcements}>
 	{@render children()}
 	<FeedbackBand />
 </AppShell>

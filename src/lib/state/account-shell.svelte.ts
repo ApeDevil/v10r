@@ -8,49 +8,53 @@
  * browser remembers a sign-in that has not yet expired or one that is under way. An anonymous
  * reader never asks, so a file costs them nothing.
  *
- * What is remembered on the device is the sign-in's expiry time alone, under `MARKER_KEY`; the
- * server's sign-out erases it with the rest of site storage (`Clear-Site-Data`).
+ * The account goes stale in two ways, and both are caught when the window wakes: a bfcache restore
+ * predates a sign-in or sign-out made meanwhile, and in an installed PWA an OAuth or magic-link
+ * sign-in completes in the system browser while this window never navigates. A window with no
+ * sign-in under way does nothing on wake.
+ *
+ * On the device: the sign-in's expiry time (`SIGNED_IN_KEY`) and the time a sign-in was started
+ * (`PENDING_KEY`). The server's sign-out erases both with the rest of site storage
+ * (`Clear-Site-Data`).
  */
-import { getContext, setContext } from 'svelte';
+import { untrack } from 'svelte';
 import type { AccountShell } from '#lib/server/http/account-shell.ts';
 import { browser } from '$app/env';
+import { refreshAll } from '$app/navigation';
+import { page } from '$app/state';
 
 export const ANONYMOUS_SHELL: AccountShell = { session: null, isAdmin: false, announcements: [] };
 
-const MARKER_KEY = 'v10r:signed-in-until';
-const ENDPOINT = '/api/account/shell';
-const CONTEXT = Symbol('account-shell');
+const SIGNED_IN_KEY = 'v10r:signed-in-until';
+const PENDING_KEY = 'v10r:auth-pending';
+const PENDING_TTL_MS = 10 * 60 * 1000;
+const MIN_REFRESH_INTERVAL_MS = 5_000;
 
 let known = $state<AccountShell | null>(null);
 let asking: Promise<void> | null = null;
+let waking = false;
+let lastRefresh = 0;
 
 /** The layout data of any page in the locale layout: a rendered page's account, or a file's none. */
 interface ShellData extends AccountShell {
 	staticDelivery: boolean;
+	locale: string;
+}
+type PageShellData = Partial<ShellData> & Record<string, unknown>;
+
+/** The account the shell shows for a page's data (`page.data` or a layout's `data`). */
+export function accountShellOf(data: PageShellData): AccountShell {
+	return data.staticDelivery ? (known ?? ANONYMOUS_SHELL) : (data as AccountShell);
 }
 
-/** The account the shell shows for this page's data. */
-export function accountShellOf(data: ShellData): AccountShell {
-	if (!data.staticDelivery) return { session: data.session, isAdmin: data.isAdmin, announcements: data.announcements };
-	return known ?? ANONYMOUS_SHELL;
-}
-
-/** Whether the browser knows of a signed-in account, from a rendered page or the endpoint. */
-export function knownSignedIn(): boolean {
-	return known?.session != null;
-}
+const signedIn = () => accountShellOf(page.data).session != null;
 
 function remember(shell: AccountShell): void {
 	known = shell;
 	try {
-		if (shell.session) localStorage.setItem(MARKER_KEY, String(new Date(shell.session.expiresAt).getTime()));
-		else localStorage.removeItem(MARKER_KEY);
+		if (shell.session) localStorage.setItem(SIGNED_IN_KEY, String(new Date(shell.session.expiresAt).getTime()));
+		else localStorage.removeItem(SIGNED_IN_KEY);
 	} catch {}
-}
-
-/** A rendered page states the account; the files served after it show the same. */
-export function rememberAccountShell(shell: AccountShell): void {
-	if (browser) remember(shell);
 }
 
 /** After a sign-out: the shell of every page is anonymous again. */
@@ -58,26 +62,44 @@ export function forgetAccountShell(): void {
 	if (browser) remember(ANONYMOUS_SHELL);
 }
 
+/** Flag that a sign-in was started whose completion may happen outside this window. */
+export function setAuthPendingMarker(): void {
+	try {
+		localStorage.setItem(PENDING_KEY, String(Date.now()));
+	} catch {}
+}
+
+export function clearAuthPendingMarker(): void {
+	try {
+		localStorage.removeItem(PENDING_KEY);
+	} catch {}
+}
+
+function authPending(): boolean {
+	try {
+		const started = localStorage.getItem(PENDING_KEY);
+		if (started && Date.now() - Number(started) <= PENDING_TTL_MS) return true;
+		localStorage.removeItem(PENDING_KEY);
+	} catch {}
+	return false;
+}
+
 function expectsAccount(): boolean {
 	try {
-		const until = Number(localStorage.getItem(MARKER_KEY));
-		return until > Date.now();
+		return Number(localStorage.getItem(SIGNED_IN_KEY)) > Date.now();
 	} catch {
 		return false;
 	}
 }
 
 /**
- * On a page served as a file: ask the server for the account once, if this browser expects one.
- * `again` asks whatever is known or remembered, after something outside this window may have
- * changed it: a sign-in under way or completed elsewhere, a restored page.
+ * Ask the server for the account, once at a time. `again` asks whatever is known or remembered,
+ * after something outside this window may have changed it.
  */
-export function askAccountShell(locale: string, again = false): Promise<void> {
-	if (!browser) return Promise.resolve();
+function ask(locale: string, again: boolean): Promise<void> {
 	if (asking) return asking;
-	if (!again && known) return Promise.resolve();
-	if (!again && !expectsAccount()) return Promise.resolve();
-	asking = fetch(`${ENDPOINT}?locale=${encodeURIComponent(locale)}`, { credentials: 'same-origin' })
+	if (!again && (known || !expectsAccount())) return Promise.resolve();
+	asking = fetch(`/api/account/shell?locale=${encodeURIComponent(locale)}`, { credentials: 'same-origin' })
 		.then(async (response) => {
 			if (response.status === 401) remember(ANONYMOUS_SHELL);
 			else if (response.ok) remember(((await response.json()) as { data: AccountShell }).data);
@@ -89,11 +111,43 @@ export function askAccountShell(locale: string, again = false): Promise<void> {
 	return asking;
 }
 
-export function setAccountShellContext(current: () => AccountShell): void {
-	setContext(CONTEXT, current);
+/** Called for every page: a rendered one states the account, on a file the browser asks for it. */
+export function followAccountShell(data: PageShellData): void {
+	if (!browser) return;
+	if (!data.staticDelivery) return remember(data as AccountShell);
+	untrack(() => {
+		const pending = authPending();
+		void ask(String(data.locale), pending).then(() => {
+			if (pending && signedIn()) clearAuthPendingMarker();
+		});
+	});
 }
 
-/** Reads the account the shell of the current page shows; call it inside a reactive read. */
-export function getAccountShell(): () => AccountShell {
-	return getContext<(() => AccountShell) | undefined>(CONTEXT) ?? (() => ANONYMOUS_SHELL);
+async function refresh(): Promise<void> {
+	const now = Date.now();
+	if (now - lastRefresh < MIN_REFRESH_INTERVAL_MS) return;
+	lastRefresh = now;
+	await refreshAll();
+	if (page.data.staticDelivery) await ask(page.data.locale, true);
+	if (signedIn()) clearAuthPendingMarker();
+}
+
+function onWake(): void {
+	if (signedIn()) return clearAuthPendingMarker();
+	if (authPending()) void refresh();
+}
+
+/** Revalidate the account when the window wakes. Idempotent. */
+export function initSessionRefresh(): void {
+	if (!browser || waking) return;
+	waking = true;
+	// A bfcache restore always revalidates: it may be stale either way, and Clear-Site-Data does not
+	// evict the bfcache in every browser.
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) void refresh();
+	});
+	window.addEventListener('focus', onWake);
+	document.addEventListener('visibilitychange', () => {
+		if (document.visibilityState === 'visible') onWake();
+	});
 }

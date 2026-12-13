@@ -300,7 +300,7 @@ export const db = drizzle(pool, { schema: { ...schema, ...relations } });
 | `paraglide/` | Generated message functions — do not edit |
 | `schemas/` | Valibot schemas, foldered to mirror routes |
 | `showcases/` | Showcase registry + sections — the catalog hubs, nav, and search read |
-| `pwa/` | Service-worker policy (pure) + push / session-refresh clients |
+| `pwa/` | Service-worker policy (pure) + push / sign-out clients |
 | `workers/` | Web Worker payloads — pure compute, browser-API half, `postMessage` shell |
 | `nav/`, `shortcuts/` | App navigation, keyboard shortcuts |
 | `3d/`, `desk/`, `showcases/catalog/`, `workflows/` | Catalogues below the component layer — read by more than one feature dir |

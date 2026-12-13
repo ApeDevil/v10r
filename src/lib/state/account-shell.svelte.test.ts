@@ -4,14 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * The account shell of a page served as a file: an anonymous reader never asks the server, a
  * browser that remembers a sign-in asks once per document, and nothing is kept on the server.
  */
-const runsIn = vi.hoisted(() => ({ browser: true }));
+const runsIn = vi.hoisted(() => ({ browser: true, data: { staticDelivery: true } as Record<string, unknown> }));
 vi.mock('$app/env', () => ({
 	get browser() {
 		return runsIn.browser;
 	},
 }));
+vi.mock('$app/navigation', () => ({ refreshAll: vi.fn(async () => {}) }));
+vi.mock('$app/state', () => ({
+	page: {
+		get data() {
+			return runsIn.data;
+		},
+	},
+}));
 
-const MARKER = 'v10r:signed-in-until';
+const SIGNED_IN = 'v10r:signed-in-until';
+const PENDING = 'v10r:auth-pending';
 const HOUR = 3_600_000;
 const signedIn = (expiresAt = new Date(Date.now() + HOUR)) => ({
 	session: { expiresAt, user: { id: 'u1', email: 'a@example.com', name: 'A', image: null } },
@@ -19,7 +28,8 @@ const signedIn = (expiresAt = new Date(Date.now() + HOUR)) => ({
 	announcements: [],
 });
 const anonymous = { session: null, isAdmin: false, announcements: [] };
-const file = { ...anonymous, staticDelivery: true };
+const file = (locale = 'en') => ({ ...anonymous, staticDelivery: true, locale });
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 let storage: Map<string, string>;
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -31,6 +41,7 @@ async function load() {
 
 beforeEach(() => {
 	runsIn.browser = true;
+	runsIn.data = { staticDelivery: true };
 	storage = new Map();
 	vi.stubGlobal('localStorage', {
 		getItem: (key: string) => storage.get(key) ?? null,
@@ -46,73 +57,93 @@ afterEach(() => vi.unstubAllGlobals());
 describe('account shell', () => {
 	it('an anonymous reader of a file asks nothing and sees the anonymous shell', async () => {
 		const shell = await load();
-		await shell.askAccountShell('en');
+		shell.followAccountShell(file());
+		await settled();
 		expect(fetchMock).not.toHaveBeenCalled();
-		expect(shell.accountShellOf(file)).toEqual(anonymous);
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
 	});
 
 	it('a rendered page names the account, and the files after it show it without a request', async () => {
 		const shell = await load();
 		const account = signedIn();
-		expect(shell.accountShellOf({ ...account, staticDelivery: false })).toEqual(account);
-		shell.rememberAccountShell(account);
-		await shell.askAccountShell('en');
+		expect(shell.accountShellOf({ ...account, staticDelivery: false })).toMatchObject(account);
+		shell.followAccountShell({ ...account, staticDelivery: false });
+		shell.followAccountShell(file());
+		await settled();
 		expect(fetchMock).not.toHaveBeenCalled();
-		expect(shell.accountShellOf(file).session?.user.id).toBe('u1');
-		expect(Number(storage.get(MARKER))).toBe(account.session.expiresAt.getTime());
+		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
+		expect(Number(storage.get(SIGNED_IN))).toBe(account.session.expiresAt.getTime());
 	});
 
 	it('a document that starts on a file asks once when a sign-in is remembered', async () => {
-		storage.set(MARKER, String(Date.now() + HOUR));
+		storage.set(SIGNED_IN, String(Date.now() + HOUR));
 		const shell = await load();
-		await Promise.all([shell.askAccountShell('de'), shell.askAccountShell('de')]);
-		await shell.askAccountShell('de');
+		shell.followAccountShell(file('de'));
+		shell.followAccountShell(file('de'));
+		await settled();
+		shell.followAccountShell(file('de'));
+		await settled();
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 		expect(fetchMock.mock.calls[0][0]).toBe('/api/account/shell?locale=de');
-		expect(shell.knownSignedIn()).toBe(true);
+		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
 	});
 
 	it('an expired sign-in is not asked for', async () => {
-		storage.set(MARKER, String(Date.now() - 1));
+		storage.set(SIGNED_IN, String(Date.now() - 1));
 		const shell = await load();
-		await shell.askAccountShell('en');
+		shell.followAccountShell(file());
+		await settled();
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	it('a cookie the server does not accept leaves the anonymous shell and forgets the sign-in', async () => {
-		storage.set(MARKER, String(Date.now() + HOUR));
+		storage.set(SIGNED_IN, String(Date.now() + HOUR));
 		fetchMock.mockResolvedValueOnce(Response.json({ error: { code: 'unauthorized' } }, { status: 401 }));
 		const shell = await load();
-		await shell.askAccountShell('en');
-		expect(shell.accountShellOf(file)).toEqual(anonymous);
-		expect(storage.has(MARKER)).toBe(false);
+		shell.followAccountShell(file());
+		await settled();
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
+		expect(storage.has(SIGNED_IN)).toBe(false);
 	});
 
 	it('a failed request keeps the anonymous shell and the next page may ask again', async () => {
-		storage.set(MARKER, String(Date.now() + HOUR));
+		storage.set(SIGNED_IN, String(Date.now() + HOUR));
 		fetchMock.mockRejectedValueOnce(new Error('offline'));
 		const shell = await load();
-		await shell.askAccountShell('en');
-		expect(shell.accountShellOf(file)).toEqual(anonymous);
-		await shell.askAccountShell('en');
+		shell.followAccountShell(file());
+		await settled();
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
+		shell.followAccountShell(file());
+		await settled();
 		expect(fetchMock).toHaveBeenCalledTimes(2);
-		expect(shell.knownSignedIn()).toBe(true);
+		expect(shell.accountShellOf(file()).session).not.toBeNull();
+	});
+
+	it('a sign-in under way asks even without a remembered one, then stops being under way', async () => {
+		const shell = await load();
+		shell.setAuthPendingMarker();
+		shell.followAccountShell(file());
+		await settled();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(storage.has(PENDING)).toBe(false);
 	});
 
 	it('a sign-out makes every following file anonymous', async () => {
 		const shell = await load();
-		shell.rememberAccountShell(signedIn());
+		shell.followAccountShell({ ...signedIn(), staticDelivery: false });
 		shell.forgetAccountShell();
-		expect(shell.accountShellOf(file)).toEqual(anonymous);
-		expect(storage.has(MARKER)).toBe(false);
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
+		expect(storage.has(SIGNED_IN)).toBe(false);
 	});
 
 	it('the server keeps no account between requests', async () => {
 		runsIn.browser = false;
 		const shell = await load();
-		shell.rememberAccountShell(signedIn());
-		await shell.askAccountShell('en', true);
+		shell.followAccountShell({ ...signedIn(), staticDelivery: false });
+		storage.set(SIGNED_IN, String(Date.now() + HOUR));
+		shell.followAccountShell(file());
+		await settled();
 		expect(fetchMock).not.toHaveBeenCalled();
-		expect(shell.accountShellOf(file)).toEqual(anonymous);
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
 	});
 });

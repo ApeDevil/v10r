@@ -1,9 +1,10 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
-import { getAccountShell } from '#lib/state/account-shell.svelte.ts';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { page } from '$app/state';
 import DiceRollButton from './DiceRollButton.svelte';
 import SidebarLogo from './SidebarLogo.svelte';
 import SidebarNav from './SidebarNav.svelte';
@@ -25,8 +26,7 @@ useSurface();
 
 const sidebar = getSidebar();
 // The account shell, not the session-state context: that context's user is captured at mount.
-const account = getAccountShell();
-const user = $derived(account().session?.user ?? null);
+const user = $derived(accountShellOf(page.data).session?.user ?? null);
 
 const hasHover = new MediaQuery('(hover: hover)');
 const isDesktop = new MediaQuery('(min-width: 1024px)');
