@@ -42,6 +42,15 @@ const sessionContext = setSessionContext(session);
 // each mount their own shell, so a timer left running here leaked one interval per
 // layout-group switch for the life of the tab.
 onDestroy(() => sessionContext.destroy());
+// On a page served as a file the account arrives after mount (#lib/state/account-shell.svelte.ts).
+// svelte-ignore state_referenced_locally
+let contextExpiresAt = session?.expiresAt?.toString() ?? null;
+$effect(() => {
+	const expiresAt = session?.expiresAt?.toString() ?? null;
+	if (expiresAt === contextExpiresAt) return;
+	contextExpiresAt = expiresAt;
+	sessionContext.updateSession(session);
+});
 
 const modals = getModals();
 const sidebar = getSidebar();

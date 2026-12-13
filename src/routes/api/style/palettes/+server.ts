@@ -1,4 +1,6 @@
 /**
+ * GET /api/style/palettes — The caller's own custom palettes, for the style showcase, which is
+ * served as a file and fetches them in the browser once it knows the visitor is signed in.
  * POST /api/style/palettes — Create a custom palette.
  *
  * Crafting a palette is open to everyone on the style showcase, but that work
@@ -11,14 +13,14 @@ import * as v from 'valibot';
 import { customPaletteSchema } from '#lib/schemas/app/branding.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
-import { apiCreated, apiError, apiValidationError } from '#lib/server/http/response.ts';
+import { apiCreated, apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import {
 	MAX_CUSTOM_PALETTES_PER_USER,
 	PALETTE_WRITE_RATE_LIMIT_MAX,
 	PALETTE_WRITE_RATE_LIMIT_PREFIX,
 	PALETTE_WRITE_RATE_LIMIT_WINDOW,
 } from '#lib/server/style/config.ts';
-import { countCustomPalettes, createCustomPalette } from '#lib/server/style/index.ts';
+import { countCustomPalettes, createCustomPalette, listCustomPalettes } from '#lib/server/style/index.ts';
 import type { RequestHandler } from './$types';
 
 const limiter = createLimiter(
@@ -26,6 +28,22 @@ const limiter = createLimiter(
 	PALETTE_WRITE_RATE_LIMIT_MAX,
 	PALETTE_WRITE_RATE_LIMIT_WINDOW,
 );
+
+export const GET: RequestHandler = async ({ locals }) => {
+	const guard = guardApiUser(locals);
+	if ('error' in guard) return guard.error;
+	const rows = await listCustomPalettes(guard.user.id);
+	return apiOk({
+		palettes: rows.map((p) => ({
+			id: p.id,
+			name: p.name,
+			description: p.description,
+			basePaletteId: p.basePaletteId,
+			lightColors: p.lightColors,
+			darkColors: p.darkColors,
+		})),
+	});
+};
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);

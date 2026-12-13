@@ -86,9 +86,11 @@ in `#lib/server/http/static-delivery.ts`:
   request are still rendered. What is still rendered spends the render budget
   (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
   process); past it the request is redirected to the page's file.
-- `VISITOR_COOKIE_PATTERN`: a signed-in visitor, the owner's debug pairing and a custom palette
-  are rendered, whatever the page. A session cookie counts only in the shape Better Auth signs
-  (`SESSION_COOKIE_PATTERN`); any other value gets the file, and the hook skips the session read.
+- `VISITOR_COOKIE_PATTERN`: the owner's debug pairing and a custom palette are rendered, whatever
+  the page. A signed-in visitor is not: they get the same file as anyone, and the application
+  shell asks `GET /api/account/shell` (private, `no-store`) for the account once per document,
+  only in a browser that remembers a sign-in (`#lib/state/account-shell.svelte.ts`, #203). A page
+  served as a file never reads the account in its load (`static-delivery.gate.test.ts`).
 
 A page declared dynamic has no file, so each request is a render. For visitors who are not signed in
 each such page renders at most 60 times per minute per instance (`DYNAMIC_RENDER_BUDGET`, hook

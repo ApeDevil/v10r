@@ -4,21 +4,30 @@ import { ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { CustomPaletteWorkshop, type OwnedPalette, StylePicker } from '#lib/components/style/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { getAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { getStyle } from '#lib/state/style.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { PALETTE_REGISTRY, RADIUS_REGISTRY, TYPOGRAPHY_REGISTRY } from '#lib/styles/random/index.ts';
-import { refreshAll } from '$app/navigation';
-import type { PageData } from './$types';
-
-let { data }: { data: PageData } = $props();
 
 const theme = getTheme();
 const style = getStyle();
 const toast = getToast();
 
 const totalCombinations = PALETTE_REGISTRY.length * TYPOGRAPHY_REGISTRY.length * RADIUS_REGISTRY.length;
-const signedIn = $derived(Boolean(data.session));
+const account = getAccountShell();
+const signedIn = $derived(Boolean(account().session));
+
+// The page is one file for every reader; a signed-in visitor's own palettes are fetched here.
+let customPalettes = $state<OwnedPalette[]>([]);
+async function loadCustomPalettes() {
+	const res = await apiFetch('/api/style/palettes');
+	if (res.ok) customPalettes = ((await res.json()) as { data: { palettes: OwnedPalette[] } }).data.palettes;
+}
+$effect(() => {
+	if (signedIn) void loadCustomPalettes();
+	else customPalettes = [];
+});
 
 // `workshopKey` forces a remount when switching between
 // crafting a new palette and editing a saved one, so the editor re-seeds.
@@ -49,7 +58,7 @@ async function confirmDelete() {
 		location.reload();
 		return;
 	}
-	await refreshAll();
+	await loadCustomPalettes();
 }
 
 const sections = $derived([
@@ -127,7 +136,7 @@ const sections = $derived([
 	</p>
 
 	<StylePicker
-		customPalettes={data.customPalettes}
+		{customPalettes}
 		oncustomize={() => openWorkshop(null)}
 		onedit={(cp) => openWorkshop(cp)}
 		ondelete={(cp) => (pendingDelete = cp)}
@@ -142,7 +151,6 @@ const sections = $derived([
 				onclose={() => (workshopOpen = false)}
 				onsaved={async (palette) => {
 					workshopOpen = false;
-					await refreshAll();
 					await style.pick({ paletteId: palette.id, paletteName: palette.name }, toast);
 					// A custom palette's CSS block is injected only by a full document
 					// render, so applying one client-side needs a reload to take effect.

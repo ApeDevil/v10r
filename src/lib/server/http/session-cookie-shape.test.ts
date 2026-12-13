@@ -1,9 +1,10 @@
 /**
- * The session cookie shape the routing table and the session hook trust, held against cookies
+ * The session cookie shape the session hook trusts, held against cookies
  * signed the way Better Auth signs them: its own token generator, and the signer of `better-call`
  * (Better Auth's HTTP layer, not a dependency of this repository, so its four lines are mirrored
  * here: HMAC-SHA256, base64, `value.signature`, URL-encoded). If the token or signature format
- * changes, this fails before signed-in visitors are served files and read as anonymous.
+ * changes, this fails before signed-in visitors read as anonymous. The routing table no longer
+ * routes on it: a signed-in reader is served a public page's file like anyone (#203).
  */
 import { generateId } from '@better-auth/core/utils/id';
 import { describe, expect, it } from 'vitest';
@@ -32,7 +33,7 @@ describe('session cookie shape', () => {
 			for (const name of ['better-auth.session_token', '__Secure-better-auth.session_token']) {
 				const header = `theme=dark; ${name}=${value}; v10r_style=abc`;
 				expect(session.test(header), header).toBe(true);
-				expect(visitor.test(header)).toBe(true);
+				expect(visitor.test(`theme=dark; ${name}=${value}`)).toBe(false);
 			}
 		}
 	});

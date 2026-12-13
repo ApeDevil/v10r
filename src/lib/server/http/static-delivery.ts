@@ -5,15 +5,18 @@
  * A server-rendered page costs an invocation per request: in December 2026 a crawl of such pages
  * cost about $80 in four days (docs/stack/ops/cost-safety.md). So the build writes each public page as a file (`prerender = 'auto'` on the public layout),
  * and the deployment serves that file without running anything. What differs per visitor (style,
- * theme, sidebar width, the pageview) is applied in the browser.
+ * theme, sidebar width, the pageview, the signed-in account) is applied in the browser.
+ * A signed-in reader gets the same file as anyone else; the application shell asks
+ * `GET /api/account/shell` for the account once per document (#lib/state/account-shell.svelte.ts),
+ * so no file holds private state and no reader's account costs a render of the page.
  *
  * Three things keep a public page out of that rule, and each is declared here:
  *
  *  - `DYNAMIC_PUBLIC_ROUTES`: the page cannot be a file at all, with the reason.
  *  - `REQUEST_STATE`: the page is a file for the address alone, and a request that carries the
  *    listed state goes to the function instead.
- *  - `VISITOR_COOKIE_PATTERN`: a signed-in visitor's shell is personal, so their requests for
- *    any public page go to the function.
+ *  - `VISITOR_COOKIE_PATTERN`: a visitor whose shell only the server can draw (the owner's debug
+ *    pairing, a custom palette), so their requests for any public page go to the function.
  *
  * `scripts/build/static-delivery-routes.ts` writes the last two into the deployment's routing table;
  * `static-delivery.gate.test.ts` holds these declarations and the route files equal.
@@ -190,21 +193,21 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
  * A session cookie in the only shape Better Auth writes, as a regular expression source: a
  * 32-character token, a dot and its 44-character HMAC signature, URL-encoded (`=` as `%3D`, `+`
  * and `/` as `%2B` and `%2F`). Matched under either name Better Auth gives the cookie. A value of
- * any other shape cannot verify, so it is not worth a function run: the routing table serves such
- * a request the page's file, and the hook skips the session read. A forgery of the right shape
- * still costs one run, and one signature check, before it reads as anonymous.
+ * any other shape cannot verify, so the hook skips the session read for it. Public pages no longer
+ * route on it: the routing table serves a signed-in reader the page's file like anyone else.
  * `session-cookie-shape.test.ts` holds it against cookies Better Auth's own signer writes.
  */
 export const SESSION_COOKIE_PATTERN =
 	'better-auth\\.session_token=[A-Za-z0-9]{32}\\.(?:[A-Za-z0-9]|%2[BbFf]|[+/]){43}(?:%3[Dd]|=)';
 
 /**
- * What in a request's `Cookie` header makes the visitor's shell personal, as a regular expression
- * source: a session cookie of the shape above, the owner's debug pairing, and a custom palette,
- * whose colours only the server can resolve. A request for a public page that carries one of them
- * is rendered, whatever the page.
+ * What in a request's `Cookie` header makes a visitor's shell something only the server can draw,
+ * as a regular expression source: the owner's debug pairing, and a custom palette, whose colours
+ * only the server can resolve. A request for a public page that carries one of them is rendered,
+ * whatever the page. A session cookie is not among them: the signed-in account is drawn in the
+ * browser, from a private endpoint.
  */
-export const VISITOR_COOKIE_PATTERN = `${SESSION_COOKIE_PATTERN}|v10r_debug_owner=|v10r_style=[^;]*CP_`;
+export const VISITOR_COOKIE_PATTERN = 'v10r_debug_owner=|v10r_style=[^;]*CP_';
 
 /**
  * Folders of published files that any origin may read (`Access-Control-Allow-Origin: *`): the

@@ -3,6 +3,7 @@
 // (src/routes/+layout.svelte) so they survive `+page@.svelte` breakouts that
 // shed this chrome layer (the full-screen 3D viewer/customizer).
 import { Tooltip as TooltipPrimitive } from 'bits-ui';
+import { untrack } from 'svelte';
 import { initConfirmPing } from '#lib/analytics/confirm-ping.ts';
 import { initJourneyBeacon } from '#lib/analytics/journey-beacon.ts';
 import {
@@ -18,8 +19,15 @@ import UpdatePrompt from '#lib/components/shell/UpdatePrompt.svelte';
 import VelyMinimizedBubble from '#lib/components/shell/VelyMinimizedBubble.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
-import { initSessionRefresh } from '#lib/pwa/session-refresh.ts';
+import { authPending, clearAuthPendingMarker, initSessionRefresh } from '#lib/pwa/session-refresh.ts';
 import { initKeyboardHandler, registerShortcut } from '#lib/shortcuts/index.ts';
+import {
+	accountShellOf,
+	askAccountShell,
+	knownSignedIn,
+	rememberAccountShell,
+	setAccountShellContext,
+} from '#lib/state/account-shell.svelte.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { setConsentContext } from '#lib/state/consent.svelte.ts';
 import { deviceShell } from '#lib/state/device-shell.ts';
@@ -48,6 +56,24 @@ const toast = setToastContext();
 // svelte-ignore state_referenced_locally
 const styleState = setStyleContext(device?.style ?? data.style);
 const consent = setConsentContext();
+
+// A rendered page names the account in its data; a page served as a file names none, so the
+// browser keeps what it learned and asks the server for it once (#lib/state/account-shell.svelte.ts).
+const account = $derived(accountShellOf(data));
+setAccountShellContext(() => account);
+$effect(() => {
+	if (!data.staticDelivery) {
+		rememberAccountShell(account);
+		return;
+	}
+	const locale = data.locale;
+	untrack(() => {
+		const pending = authPending();
+		void askAccountShell(locale, pending).then(() => {
+			if (pending && knownSignedIn()) clearAuthPendingMarker();
+		});
+	});
+});
 
 // Sync style state when server data changes (e.g. after navigation). The data of a page served
 // as a file never changes and names no visitor's style, so there the state keeps its own.
@@ -81,7 +107,7 @@ $effect(() => {
 // The identified lane (/account, /showcases/desk) is governed by the session, not the
 // banner — same predicate as the server's collect-policy.
 $effect(() => {
-	setTelemetrySession(data.session !== null);
+	setTelemetrySession(account.session !== null);
 });
 
 // Close out the previous page's engagement window on SPA navigation, and report the new

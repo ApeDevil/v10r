@@ -77,6 +77,24 @@ describe('static delivery gate', () => {
 		expect(files.length).toBeGreaterThan(all.length / 2);
 	});
 
+	it('a page served as a file reads no account: signed-in readers get the same file (#203)', () => {
+		const ACCOUNT_READ = /locals\.(?:user|session|grants)\b/;
+		const RENDER_BUDGET = /admitRender\(url, Boolean\(locals\.user\)\)/g;
+		const personal = all
+			.filter((page) => page.prerender !== 'false')
+			.filter((page) =>
+				['+page.server.ts', '+layout.server.ts'].some((name) => {
+					const path = join(PUBLIC_DIR, page.route, name);
+					if (!existsSync(path)) return false;
+					return ACCOUNT_READ.test(readFileSync(path, 'utf8').replace(RENDER_BUDGET, ''));
+				}),
+			);
+		expect(
+			personal.map((page) => page.route),
+			'fetch the account in the browser (#lib/state/account-shell.svelte.ts) or declare the route dynamic',
+		).toEqual([]);
+	});
+
 	it('a route that reads the query is server-rendered or declares the request state it reads', () => {
 		const unanswered = Object.keys(CRAWLABLE_QUERY).filter((id) => {
 			const route = id.slice(PUBLIC_ROUTE_PREFIX.length);

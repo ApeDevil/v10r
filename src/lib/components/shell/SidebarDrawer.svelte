@@ -1,12 +1,12 @@
 <script lang="ts">
 import { IconButton } from '#lib/components/primitives/index.ts';
+import { getAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { layerStack, setLayerScope } from '#lib/state/layer-stack.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { trapFocus } from '#lib/utils/focus-trap.ts';
 import { afterNavigate } from '$app/navigation';
-import { page } from '$app/state';
 import DiceRollButton from './DiceRollButton.svelte';
 import SidebarLogo from './SidebarLogo.svelte';
 import SidebarNav from './SidebarNav.svelte';
@@ -30,9 +30,8 @@ const s = useSurface();
 setLayerScope('sidebar-drawer');
 
 const sidebar = getSidebar();
-// Identity from reactive page data, not the frozen session-state context — see
-// SidebarRail for the full rationale (context `user` never updates post-mount).
-const user = $derived(page.data.session?.user ?? null);
+const account = getAccountShell();
+const user = $derived(account().session?.user ?? null);
 
 let drawerRef: HTMLElement | undefined = $state();
 let overlayRef: HTMLElement | undefined = $state();
@@ -143,7 +142,7 @@ function handleOverlayClick() {
 				<ThemeToggle forceExpanded />
 			{/if}
 			<DiceRollButton forceExpanded />
-			<UserMenu user={user ? { name: user.name ?? '', email: user.email } : null} variant="drawer" forceExpanded />
+			<UserMenu user={user ? { id: user.id, name: user.name ?? '', email: user.email } : null} variant="drawer" forceExpanded />
 		</div>
 	</aside>
 {/if}

@@ -8,6 +8,7 @@
  * work for ordinary visitors (no pending-login marker, no bfcache restore).
  */
 
+import { askAccountShell, knownSignedIn } from '#lib/state/account-shell.svelte.ts';
 import { browser } from '$app/env';
 import { refreshAll } from '$app/navigation';
 import { page } from '$app/state';
@@ -32,7 +33,8 @@ export function clearAuthPendingMarker(): void {
 	} catch {}
 }
 
-function markerFresh(): boolean {
+/** Whether a sign-in started in this browser and its result has not been seen yet. */
+export function authPending(): boolean {
 	try {
 		const raw = localStorage.getItem(MARKER_KEY);
 		if (!raw) return false;
@@ -51,15 +53,19 @@ async function refresh(): Promise<void> {
 	if (now - lastRefresh < MIN_REFRESH_INTERVAL_MS) return;
 	lastRefresh = now;
 	await refreshAll();
-	if (page.data.session) clearAuthPendingMarker();
+	// A page served as a file has no account in its data: the browser asks for it.
+	if (page.data.staticDelivery) await askAccountShell(page.data.locale, true);
+	if (signedIn()) clearAuthPendingMarker();
 }
 
+const signedIn = () => Boolean(page.data.session) || knownSignedIn();
+
 function onWake(): void {
-	if (page.data.session) {
+	if (signedIn()) {
 		clearAuthPendingMarker();
 		return;
 	}
-	if (!markerFresh()) return; // no pending login → free path for anonymous users
+	if (!authPending()) return; // no pending login → free path for anonymous users
 	void refresh();
 }
 
