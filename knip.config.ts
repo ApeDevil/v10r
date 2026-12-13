@@ -39,6 +39,7 @@ const config: KnipConfig = {
 		'scripts/asset-production/modeling-bench.ts',
 		'scripts/asset-production/modeling-tokens.ts',
 		'scripts/asset-production/worker.ts',
+		'scripts/cost/billing-units.ts',
 		'scripts/cost/workload-cost.ts',
 		'scripts/db/changes/poe-stage-8/a2a-audience.preflight.ts',
 		'scripts/db/neo4j-reconcile.ts',
