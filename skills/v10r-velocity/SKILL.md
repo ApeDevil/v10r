@@ -1,10 +1,10 @@
 ---
 name: v10r-velocity
-description: "v10r reference patterns for Velocity in SvelteKit + TypeScript apps (Interaction Velocity; Data Velocity; Runtime Velocity; Velocity Measurement). Use when designing, building or reviewing: optimistic UI, preloading, virtualization, idle work, caching, stale-while-revalidate, singleflight, concurrency, read model, query budget, deferred work, largest contentful paint, code splitting, tree shaking, web workers, circuit breaker, bounded work coalescing, font loading, deployment locality, deadline propagation, tracing, performance budget — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 23 patterns, 20 with full emulation cards."
+description: "v10r reference patterns for Velocity in SvelteKit + TypeScript apps (Interaction Velocity; Data Velocity; Runtime Velocity; Velocity Measurement). Use when designing, building or reviewing: optimistic UI, preloading, no function run on a guess, virtualization, idle work, caching, stale-while-revalidate, singleflight, concurrency, read model, query budget, deferred work, largest contentful paint, code splitting, tree shaking, web workers, circuit breaker, bounded work coalescing, font loading, deployment locality, deadline propagation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 24 patterns, 21 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "c4afb5427b56b76f"
+  registry-digest: "d244bc719005647d"
   generated: "true"
 ---
 
@@ -39,6 +39,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Intent-based preloading](references/intent-preloading.md)** (**demonstrated**) — A policy layer over the app-wide `data-sveltekit-preload-data="hover"` default, for the two cases the blanket setting gets wrong: routes…
   - Use when a link's cost or its probability differs from the average — an expensive report gets `code`, a strongly predicted next step gets…
   - Avoid when: The route's data is expensive, highly volatile or unlikely to be used — a preload creates real backend work on a guess
+- **[Intent-Driven Execution](references/intent-driven-execution.md)** (principle, **demonstrated**) — Data Computation Efficiency read for when work starts. Work a reader may never need waits for the sign that they need it (a committed…
+  - Read before adding a preload, a prefetch, a background request on page load, a stream or a poll, and before making a per-visitor request…
+  - Avoid when: The work is a file: preloading it costs transfer the CDN serves anyway, and waiting only adds latency
 - **[Virtualized rendering](references/virtualized-rendering.md)** (**demonstrated**) — A long list costs the size of the viewport instead of the size of the data; the windowing arithmetic lives in a pure module so its edge…
   - Use above roughly 200 rows for tables, trees, explorer lists, timelines, feeds and logs. Below that, windowing adds more complexity than…
   - Avoid when: The collection stays under roughly 200 rows — windowing adds more complexity than it removes

@@ -136,7 +136,9 @@ describe('readAllocationLenses', () => {
 		const inference = read.allocation.find((row) => row.operation === 'model-inference-showcase');
 		expect(inference?.cells.map((cell) => cell.verdict)).toEqual(['refused', 'bounded', 'bounded', 'refused']);
 		expect(read.changes.some((row) => row.figure === 'unknown')).toBe(true);
-		expect(read.changes.filter((row) => row.status === 'deployed')).toEqual([]);
+		const deployed = read.changes.filter((row) => row.status === 'deployed').map((row) => row.change);
+		expect(deployed.some((change) => change.includes('#166'))).toBe(true);
+		expect(deployed.some((change) => change.includes('#203'))).toBe(false);
 		expect(read.tradeoffs.length).toBeGreaterThan(3);
 	});
 

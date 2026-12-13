@@ -12,6 +12,7 @@ import { anatomyHref } from '#lib/ontology/atlas-address.ts';
 import { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } from '#lib/server/ai/config.ts';
 import { allocationLenses, costDiscipline, costEvidence, dataLenses } from '#lib/server/docs/cost-discipline.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
+import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
@@ -131,6 +132,7 @@ export const load = ({ locals }) => {
 		lenses: dataLenses(),
 		bounded: boundedClasses(budgets.ceilings),
 		allocation: allocationLenses(),
+		adaptation: resourceAdaptation(),
 	});
 	const href = (path: string) => localizeHref(path, { locale });
 	// Read aloud decides from the drawn text itself (`#lib/server/narration/`): a substantial section

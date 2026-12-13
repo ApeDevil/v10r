@@ -45,6 +45,7 @@ A per-user daily token cap that prevents a single authenticated user from exhaus
 **Referenced by**
 
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 
 
 ---

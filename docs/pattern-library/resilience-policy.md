@@ -93,6 +93,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Bounded work coalescing](/docs/pattern-library/bounded-work-coalescing)
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 - [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Deadline propagation](/docs/pattern-library/deadline-propagation)
 - [Performance scenario harness](/docs/pattern-library/scenario-harness)

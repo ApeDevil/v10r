@@ -17,7 +17,7 @@ const record = (id: string) => {
 };
 
 describe('the reviewed specializations', () => {
-	it('are the four reviewed in Slice 4, the scroll-driven one (#61), the two cost lenses (#76), risk-proportionate assurance (#127) and the two RPA lenses (#170)', () => {
+	it('are the four reviewed in Slice 4, the scroll-driven one (#61), the two cost lenses (#76), risk-proportionate assurance (#127), the two RPA lenses (#170) and intent-driven execution (#209)', () => {
 		const pairs = REGISTRY.patterns
 			.filter((pattern) => pattern.specializes)
 			.map((pattern) => `${pattern.id} ⊂ ${pattern.specializes?.id}`)
@@ -28,6 +28,7 @@ describe('the reviewed specializations', () => {
 			'data-computation-efficiency ⊂ cost-efficient-design',
 			'data-meaning-efficiency ⊂ cost-efficient-design',
 			'data-movement-efficiency ⊂ cost-efficient-design',
+			'intent-driven-execution ⊂ data-computation-efficiency',
 			'resource-anchor-integrity ⊂ source-of-truth-gate',
 			'resource-entitlement ⊂ cost-efficient-design',
 			'risk-proportionate-assurance ⊂ software-assurance',

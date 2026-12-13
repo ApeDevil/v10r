@@ -319,6 +319,34 @@ const ALLOCATION = {
 	method: m.ced_al_method,
 };
 
+/** The words of the budgets section and the billed units, drawn in the build (`_perspectives/Adaptation.svelte`, `Evidence.svelte`). */
+const ADAPTATION = {
+	intro: m.ced_ad_intro,
+	records: m.ced_ad_records,
+	layers: m.ced_ad_layers,
+	layersNote: m.ced_ad_layers_note,
+	'per instance': m.ced_ad_instance,
+	shared: m.ced_ad_shared,
+	'at the provider': m.ced_ad_provider,
+	bound: m.ced_ad_bound,
+	enforced: m.ced_ad_enforced,
+	intent: m.ced_ad_intent,
+	intentNote: m.ced_ad_intent_note,
+	work: m.ced_ad_work,
+	waits: m.ced_ad_waits,
+	measured: m.ced_ad_measured,
+	method: m.ced_ad_method,
+	pressure: m.ced_ad_pressure,
+	units: m.ced_ev_units,
+	unitsNote: m.ced_ev_units_note,
+	day: m.ced_ev_day,
+	origin: m.ced_ev_origin,
+	cpuPerRun: m.ced_ev_cpu_per_run,
+	originPerRun: m.ced_ev_origin_per_run,
+	provisional: m.ced_ev_provisional,
+	billed: m.ced_ev_billed_kind,
+};
+
 const LIMITS = {
 	intro: m.ced_limits_intro,
 	limit: m.ced_limits_limit,
@@ -367,6 +395,7 @@ export function cedCopy(prices: PriceFacts, locale: Locale) {
 		limits: resolve(LIMITS, locale),
 		movement: resolve(MOVEMENT, locale),
 		allocation: resolve(ALLOCATION, locale),
+		adaptation: resolve(ADAPTATION, locale),
 		perspectives: resolve(PERSPECTIVES, locale),
 		modes: resolve(MODES, locale),
 		kinds: resolve(KINDS, locale),

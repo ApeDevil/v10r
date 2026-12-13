@@ -434,19 +434,24 @@ derivation in the source) or unknown.
 
 | Change | Before | After | Evidence | Status |
 |---|---|---|---|---|
-| The Atlas for phones is a file (#166) | Every phone or smartphone-crawler view of `/ontology` rendered in a function: at least 2,846 browser-shaped renders in 23 hours on 11 December, 48–77 KB compressed and 26–45 ms each | The bare Atlas address answers with a file for every screen: 0 function runs for 4 addresses with a smartphone crawler's user agent on the production build | measured | tested |
-| Unconfirmed renders are counted, not stored (#168) | Two Neon statements per render below consent (an event of about 192 B and a session of about 204 B, with a visitor hash) and one limiter call | No statement and no limiter call per render; one list write per instance every 30 s and one batched upsert a day, about 53 B per new day, route and country | measured | tested |
-| Neon statements saved by counting (#168) | At least 5,700 statements a day at the 11 December Atlas rate | None on the request path | estimated | tested |
-| Crawlers refused paid model inference (#165) | A self-declared crawler could spend the anonymous showcase pool people share | Refused before any limiter or token is spent; the page, its explanation and its trace stay readable | measured | tested |
-| Caller resolution cost (#165) | — | 0.3 µs for a browser and 0.6 µs for a crawler, no I/O | measured | tested |
-| Measures read as one comparison (#169) | 396 confirmed pageviews, about 100k unconfirmed, 28,765 bot hits, 39 % consent and Vercel's 213 read against each other across different windows and populations | One UTC window; six kinds never added or divided across; not collected, not imported and not yet flushed shown as such; one read statement per admin view | measured | tested |
+| The Atlas for phones is a file (#166) | Every phone or smartphone-crawler view of `/ontology` rendered in a function: at least 2,846 browser-shaped renders in 23 hours on 11 December, 48–77 KB compressed and 26–45 ms each | The bare Atlas address answers with a file for every screen: 0 function runs for 4 addresses with a smartphone crawler's user agent on the production build, and one `x-vercel-id` hop on the production domain | measured | deployed |
+| Unconfirmed renders are counted, not stored (#168) | Two Neon statements per render below consent (an event of about 192 B and a session of about 204 B, with a visitor hash) and one limiter call | No statement and no limiter call per render; one list write per instance every 30 s and one batched upsert a day, about 53 B per new day, route and country | measured | deployed |
+| Neon statements saved by counting (#168) | At least 5,700 statements a day at the 11 December Atlas rate | None on the request path | estimated | deployed |
+| Crawlers refused paid model inference (#165) | A self-declared crawler could spend the anonymous showcase pool people share | Refused before any limiter or token is spent; the page, its explanation and its trace stay readable | measured | deployed |
+| Caller resolution cost (#165) | — | 0.3 µs for a browser and 0.6 µs for a crawler, no I/O | measured | deployed |
+| Measures read as one comparison (#169) | 396 confirmed pageviews, about 100k unconfirmed, 28,765 bot hits, 39 % consent and Vercel's 213 read against each other across different windows and populations | One UTC window; six kinds never added or divided across; not collected, not imported and not yet flushed shown as such; one read statement per admin view | measured | deployed |
 | Share of the 6–11 December bill caused by analytics | — | Not attributable: per-route usage is not retained | unknown | — |
+| Sitemap, robots and llms.txt as build files (census C2, #199) | One function run per crawler fetch; the sitemap is 249 KB uncompressed | Prerendered files; `robots.txt` wrote 12–28 log lines per window before the deploy and none after | measured | deployed |
+| Atlas reader parameters as files (#200) | `?perspective=wheel`: a function, 69 ms and 84.5 KB compressed per address | Every perspective, plate and anatomy address in three locales is a file (one `x-vercel-id` hop) | measured | deployed |
+| Function runs of a file page view below consent (#197) | 1 (the landing ping) | 0 on `/`, `/ced` and a phone's `/ontology` | measured | deployed |
 | Signed-in readers served files (census C5, #203) | Every public page and client navigation renders per request for a signed-in reader: 12 function runs, 586 KB of function output for 2 document loads and 5 client navigations | The same files as anyone; the account is one private, never-stored request per document (`GET /api/account/shell`): 2–4 runs (2 of them the landing pings every reader sends), 138 B, on the same journey | measured | tested |
-| Sitemap, robots and llms.txt as build files (census C2) | One function run per crawler fetch; the sitemap is 249 KB uncompressed | — | measured | proposed |
 
-None of the program's changes is deployed yet. What production saves is read after the owner's
-deploy with the census's one-day read per request path; until then the "after" column is the
-built output, not the production domain.
+Program #163 and the first pieces of #195 run on the production domain since 13 December 12:46
+UTC (`2b76988`). Signed-in files (#203), identifier minimization (#198, after its schema change),
+the bounded buffers (#204), shared budgets (#205) and resource pressure (#206) are tested on
+`main` and wait for the owner's deploy. No saving is claimed yet: the traffic each change targets
+had stopped before it shipped, and no billed day runs on one deployment alone (see the unit table
+below).
 
 ### Trade-offs and failure modes
 
@@ -458,6 +463,120 @@ built output, not the production domain.
 | An account gets its own pool, not a bigger one | A crawl cannot exhaust what account holders spend | Signed-in renders are not counted by the render budget today (`open` in the table) | The account is attributable and can be banned |
 | Redis unavailable | Every limiter keeps counting in each instance's memory | Per-address and shared bounds multiply by the number of instances | Optional model work is refused while the token budget cannot be read: zero tokens during an outage |
 | Consent kept apart from entitlement | No allowance or right depends on optional analytics | Fewer consented sessions to analyse | A test fails if the entitlement domain reads consent |
+
+## Resource-adaptive operation
+
+The site's resources are not equally scarce, and they do not run out at once. **Resource-adaptive
+architecture** is the cross-cutting reading: every operation declares how critical it is, every
+scarce resource is bounded in layers from the request to the provider, the system reads how close
+it is to a hard cap, and only optional work changes how it is served as that pressure rises.
+Reading never does. Each layer says where it counts (one instance or shared state) and what it does
+when it cannot count: a bound called shared refuses rather than counting per instance. The record is
+[`resource-adaptive-architecture`](../pattern-library/resource-adaptive-architecture.md); its
+evidence is program #195 (#199–#206). The provider's budgets, alerts and pause are
+[provider-governance.md](../stack/ops/provider-governance.md) (#207). It ties this page to two others: the
+[Scalability](/scalability) page shows the pressure and what degrades, the
+[Assurance](/assurance) page how strongly each safety and privacy claim is held.
+
+### Criticality decides what may change
+
+`OPERATION_CRITICALITY` (`src/lib/server/entitlement/resource-pressure.ts`) gives every operation
+of the allocation one level, and `serviceModeFor` decides its mode from the level, the caller's class
+and the pressure. The pressure levels and their thresholds are in
+[resource-entitlement.md](../blueprint/abuse/resource-entitlement.md#resource-pressure-and-criticality).
+
+| Criticality | Under pressure | Never loses |
+|---|---|---|
+| essential | Never reads pressure: served live at every level, to every caller class | Public reading, rendering and a reader's personal pages; auth, security, abuse, privacy and audit never import the policy |
+| required | Runs inside its hard caps and, while the shared count is unreadable, the per-instance outage allowance | Its hard caps: the daily token caps per account and site |
+| optional | Live when normal; for accounts only when constrained; answered prepared, from what was made in advance, when critical or unknown | Its explanation: a prepared answer says why it is prepared and spends no metered unit |
+
+### Budgets in layers
+
+A scarce resource is bounded more than once, from the request outward. The inner layers are cheap
+and local, the outer ones shared and final. **Counted** says whether a layer counts per instance
+(so N instances allow N times its value), in shared state, or at the provider. A shared count falls
+back to one per instance only where the table of dependencies below says so.
+
+| Layer | Bound | Counted | Enforced by | Status |
+|---|---|---|---|---|
+| Address | 5 showcase runs a minute per address | shared | `rate-limiting` (`createLimiter`) | deployed |
+| Route renders | The dynamic render budget: 60 renders a minute per route | per instance | `render-budget.ts` | deployed |
+| Caller class | 60 showcase runs an hour for all public callers together; crawlers refused paid inference; an account's own daily pool | shared | `admitOperation` (`entitlement/admission.ts`) | deployed |
+| Account renders | The same render budget again for each signed-in account | per instance | `render-budget.ts` (#205) | tested |
+| Work in flight | 12 External Service wake checks at once across every instance; refused while Redis cannot be read | shared | `createSharedInFlightLimit` (#205) | tested |
+| Resource pressure | Optional work prepared from 70 % of the site's daily token cap (accounts keep it until 90 %); each instance reads the shared count at most every 30 s | shared | `resource-pressure.ts` (#206) | tested |
+| Daily caps | `DAILY_TOKEN_CAP` per account, `SITE_DAILY_TOKEN_CAP` for the site; optional work refused while the count cannot be read | shared | `reserveTokens` (`ai/budget.ts`) | deployed |
+| Provider | On-demand budget with alerts and a pause at the hosting provider: the final safety, never replaced by application logic | at the provider | the owner's configuration (`docs/stack/ops/provider-governance.md`, #207) | proposed |
+
+### When a dependency is out
+
+What each dependency's failure changes, and the bound that still holds. None of these turns into a
+quietly unbounded path.
+
+| Dependency | Reading and rendering | Optional work | Bound kept | Held by | Status |
+|---|---|---|---|---|---|
+| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | Limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | tested |
+| Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | tested |
+| Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
+| Hosting spend past the owner's budget | The whole site stops when the provider pauses it | — | The pause: the provider's, not the application's | provider configuration (#207) | proposed |
+
+### What each claim rests on
+
+The safety and privacy claims of the program, with the kind of harm they prevent and how far each
+has come. **Status** uses the same words as above: tested on `main`, deployed on the production
+domain, proposed where only the owner can act.
+
+| Claim | Kind | Criticality | Held by | Status |
+|---|---|---|---|---|
+| Reading never depends on pressure, an account or consent | availability | essential | `serviceModeFor` (`resource-pressure.test.ts`), `RESOURCE_ALLOWANCES` (`resource-allowances.test.ts`) | tested |
+| Auth, security, abuse, privacy and audit never read resource pressure | security | essential | a source scan in `resource-pressure.test.ts` | tested |
+| An allowance never depends on analytics consent | privacy | essential | `resource-allowances.test.ts` | deployed |
+| Optional analytics waits for consent; declining sends no analytics request (#197) | privacy | optional | `analytics.pglite.test.ts` | deployed |
+| A visitor key lasts one UTC day and visitors without an account can export and erase their data (#198) | privacy | essential | `analytics-session.pglite.test.ts` | tested |
+| Optional model work spends no token while the shared budget cannot be read | financial | optional | `budget.test.ts` | deployed |
+| A bound called shared refuses rather than counting per instance | financial | required | `shared-in-flight-limit.test.ts` | tested |
+| Pressure withholds optional work before the hard cap is reached | financial | optional | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
+| Hosting spend is capped at the provider | financial | essential | the owner's configuration (#207, actions 1–9) | proposed |
+
+### Units per billed day
+
+What a day of the project cost in the units the provider bills, read offline from the FOCUS export
+with `scripts/cost/billing-units.ts` (#208). Days run from 08:00 UTC. Invocations, CPU and memory
+are complete per project; origin transfer is bounded within 0.8 %; CDN requests and deployment
+storage per project are unknown, never zero. 12 December was read 8 hours after it closed and is
+**provisional**; the others are settled. The days mix deployments, so a row is a reading of the
+traffic, not of a change: no saving is attributed to any piece.
+
+| Day | Invocations | CPU h | Origin GB | ms CPU per invocation | KB origin per invocation | Reading |
+|---|---|---|---|---|---|---|
+| 6 Dec | 8,264 | 0.162 | 0.174 | 71 | 21 | settled |
+| 7 Dec | 30,362 | 0.290 | 0.429 | 34 | 14 | settled |
+| 8 Dec | 27,721 | 0.330 | 0.924 | 43 | 33 | settled |
+| 9 Dec | 2,734 | 0.168 | 0.083 | 222 | 30 | settled |
+| 10 Dec | 15,119 | 0.411 | 0.683 | 98 | 45 | settled |
+| 11 Dec | 97,010 | 1.990 | 5.83 | 74 | 60 | settled |
+| 12 Dec | 503,479 | 4.595 | 13.26 | 33 | 26 | provisional |
+
+The quiet floor (9 December) costs most per invocation: a few runs carry the fixed work. The crawl
+days cost least per invocation and most in total: 12 December's Atlas reader-parameter renders ran
+on the deployment before #200 made them files, and ended half an hour before it went live. The first
+billed day on one deployment alone is 14 December; read it a day after it closes.
+
+### Intent-driven execution
+
+**Intent-driven execution** is the computation lens read for when work starts: work that a reader
+may never need waits for the sign that they need it, and work started on intent ends by itself. A
+guess may cost transfer from a file; it never costs a function run. The record is
+[`intent-driven-execution`](../pattern-library/intent-driven-execution.md), a specialization of
+[`data-computation-efficiency`](../pattern-library/data-computation-efficiency.md).
+
+| Work | Waits for | Measured | Status |
+|---|---|---|---|
+| Data of a page a function renders (#201) | The committed navigation, never a hover or a press dragged away | Resting on the five Atlas perspective switches: 5 renders (505 KB, about 0.5 s CPU) before, 0 after | deployed |
+| The account shell (#203) | A sign-in remembered in this browser, or one under way | A signed-in journey: 12 function runs and 586 KB before, 2–4 runs and 138 B after | tested |
+| The live analytics stream (#202) | An explicit start; it ends itself at 55 s and closes when the tab is hidden | At most 3 streams per instance; a restart is the reader's | deployed |
+| The landing narrative's motion (#156) | The first scroll | Stills in the file; the motion chunk loads only after it | deployed |
 
 ## The patterns
 
@@ -476,6 +595,8 @@ one; new records were added only where a concept had no home and running code ex
 | `bounded-work-coalescing` | pattern | Equal expensive work joined, distinct work admitted within a budget or refused; added from adopting evidence (December 2026) |
 | `data-movement-efficiency` | principle | What crosses a boundary per useful operation: moved when used, selected at the source, every class of bytes under a ceiling; added from the measurements of issue #75 |
 | `data-computation-efficiency` | principle | What is computed per useful operation: expensive output after the limit, the plan before a rewrite, the dominant layer first; added from the same measurements |
+| `resource-adaptive-architecture` | principle | Criticality per operation, budgets in layers, pressure read with hysteresis, optional work prepared, shared bounds refused when unreadable; added from program #195 |
+| `intent-driven-execution` | principle | Work waits for the reader's intent and ends by itself; a guess never runs a function; added from the same program |
 
 Existing records cover the rest: request coalescing for cache rebuilds (`singleflight`), cache-aside and stale values
 (`hierarchical-cache`, `stale-while-revalidate`), retry, concurrency and deadline budgets

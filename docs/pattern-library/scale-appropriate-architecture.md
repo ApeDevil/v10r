@@ -98,6 +98,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 
 
 ---

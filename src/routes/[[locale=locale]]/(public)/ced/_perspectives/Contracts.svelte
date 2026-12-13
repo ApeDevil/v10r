@@ -4,6 +4,7 @@
  * where → held true by); the limits this repository declares, read from the code; and what lies
  * outside the application or is only illustrated.
  */
+import Adaptation from './Adaptation.svelte';
 import Allocation from './Allocation.svelte';
 import type { CedView } from './view.ts';
 
@@ -77,3 +78,5 @@ const page = $derived(view.copy.page);
 </section>
 
 <Allocation {view} />
+
+<Adaptation {view} />

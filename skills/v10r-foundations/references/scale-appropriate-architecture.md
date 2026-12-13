@@ -92,6 +92,7 @@ _What each check covers and its current result (generated ledger; proven = every
 **Referenced by**
 
 - [Resource Entitlement](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-entitlement.md)
+- [Resource-Adaptive Architecture](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-adaptive-architecture.md)
 
 
 ---

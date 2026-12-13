@@ -14499,6 +14499,174 @@
 			"risk": "low — speculative only, never on a correctness path"
 		},
 		{
+			"id": "intent-driven-execution",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Intent-Driven Execution",
+			"short_title": "Intent-Driven",
+			"category": "velocity-interaction",
+			"summary": "Data Computation Efficiency read for when work starts. Work a reader may never need waits for the sign that they need it (a committed navigation, an explicit start, a remembered sign-in, the first scroll); a guess may cost transfer from a file, never a function run; and work started on intent bounds itself and ends without the reader.",
+			"when_to_use": "Read before adding a preload, a prefetch, a background request on page load, a stream or a poll, and before making a per-visitor request on a page served as a file.",
+			"avoid_when": [
+				"The work is a file: preloading it costs transfer the CDN serves anyway, and waiting only adds latency",
+				"The work is the page's purpose and every reader needs it at once: start it with the page"
+			],
+			"alternatives": [
+				{
+					"approach": "Preload on hover everywhere",
+					"pattern": "intent-preloading",
+					"prefer_when": "every address behind a link is a file, so a guess costs no run"
+				},
+				{
+					"approach": "Preparation at idle",
+					"pattern": "idle-work",
+					"prefer_when": "the work is cheap, local to the browser and likely to be needed soon"
+				}
+			],
+			"needs": [],
+			"capabilities": ["no function run on a guess", "request only on a signal", "work that ends itself"],
+			"keywords": [
+				"intent",
+				"preload",
+				"prefetch",
+				"hover",
+				"lazy",
+				"on demand",
+				"account shell",
+				"first scroll",
+				"guess"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": {
+				"id": "data-computation-efficiency",
+				"why": "The computation lens read for the moment work starts: it keeps the lens's unit per useful operation and its measured layers, and adds when a computation may begin and how it ends."
+			},
+			"references": [
+				{
+					"id": "intent-preloading",
+					"why": "The browser's preload on hover, kept for files and narrowed to the committed navigation where a function would answer."
+				},
+				{
+					"id": "static-delivery",
+					"why": "Decides which addresses are files: the guess on a file costs transfer only, on a rendered address a run."
+				},
+				{
+					"id": "idle-work",
+					"why": "Local preparation that needs no server: what may run before intent because it spends nothing shared."
+				},
+				{
+					"id": "resource-adaptive-architecture",
+					"why": "Once work runs it is bounded in layers; intent decides whether it runs at all."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/cost-efficient-design.md#intent-driven-execution",
+					"note": "The work that waits, what it waits for and what was measured"
+				},
+				{
+					"path": "docs/blueprint/velocity/interaction.md#intent-based-preloading",
+					"note": "The delivery-aware preload policy and its measurements"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/nav/preload-policy.ts",
+					"note": "Turns data preload off before SvelteKit reads a link whose data a function would answer"
+				},
+				{
+					"path": "src/lib/state/account-shell.svelte.ts",
+					"note": "Asks the private account endpoint once per document, only with a remembered or pending sign-in"
+				},
+				{
+					"path": "src/lib/server/showcases/live-analytics/stream.ts",
+					"note": "The demo stream: started by the reader, ends itself with an end frame, bounded per instance"
+				}
+			],
+			"invariants": [
+				{
+					"key": "no-run-on-guess",
+					"text": "A speculative load (hover, press, viewport) never starts a function run: data a function would answer loads only on the committed navigation, and links to files keep their preload."
+				},
+				{
+					"key": "request-on-signal",
+					"text": "A per-visitor request from a page served as a file is made only when a signal kept in the browser says it can answer something; without the signal the page asks nothing."
+				},
+				{
+					"key": "work-ends-itself",
+					"text": "Long work started on intent is bounded per instance and ends by itself before the platform's limit, releasing its slot when the reader leaves; resuming is the reader's act."
+				}
+			],
+			"evidence": [
+				{
+					"id": "preload-policy",
+					"kind": "unit-test",
+					"path": "src/lib/nav/preload-policy.test.ts",
+					"tests": ["dataPreloadIsFile"],
+					"covers": [
+						{
+							"invariant": "no-run-on-guess",
+							"partial": "the address classification: file pages preload data, rendered addresses and request state do not; the listener's timing is the browser spec's"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Data of pages served as files is preloaded; data a function would answer, including file pages carrying server-only request state, is held back."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "account-shell-signal",
+					"kind": "unit-test",
+					"path": "src/lib/state/account-shell.svelte.test.ts",
+					"tests": ["account shell"],
+					"covers": [
+						{
+							"invariant": "request-on-signal",
+							"partial": "an anonymous reader asks nothing, a remembered or pending sign-in asks once per document, an expired one is not asked for; with a fake fetch and storage"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A file page asks the account endpoint only with a remembered or pending sign-in, once per document, and forgets a sign-in the server refuses."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "stream-ends",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/live-analytics/stream.test.ts",
+					"tests": ["openLiveDemoStream"],
+					"covers": [
+						{
+							"invariant": "work-ends-itself",
+							"partial": "the stream ends with an end frame before the function limit, releases its slot when the reader goes away and refuses past the per-instance ceiling; the hidden-tab close is the client's"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The demo stream ends itself before the function limit, releases its slot on leave and refuses past its per-instance ceiling with a retry hint."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Classify addresses once by delivery (file or function) and let the preload policy read that list; a test holding the list equal to the server's declarations keeps the browser from guessing.",
+				"Keep the app-wide hover default for files: a guess there costs CDN transfer, and removing it slows every file navigation for no saving.",
+				"Remember a sign-in in the browser with an expiry, and let a file page ask for the account only when that memory says so; the server stores nothing per reader.",
+				"Give every stream or poll a built-in end and a per-instance ceiling, and let the reader restart it; a hidden tab closes it.",
+				"Measure on the production build with the function counter of a local output server: hover the links and count runs before and after."
+			],
+			"risk": "low — a click into a rendered page waits for its render instead of overlapping a hover; nothing is refused"
+		},
+		{
 			"id": "virtualized-rendering",
 			"kind": "pattern",
 			"tier": "deep",
@@ -16993,6 +17161,245 @@
 				"Give an account its own pool, not a bigger one, and keep consent out of the domain entirely: a test that its source never mentions consent is cheaper than a review."
 			],
 			"risk": "medium — allocation decides who is refused; any refusal of a class that has access today is an owner decision, crawlers on paid compute excepted"
+		},
+		{
+			"id": "resource-adaptive-architecture",
+			"kind": "principle",
+			"tier": "deep",
+			"title": "Resource-Adaptive Architecture",
+			"short_title": "Resource-Adaptive",
+			"category": "anti-abuse",
+			"summary": "Cost-Efficient Design read for how service changes as resources run short. Every operation declares its criticality; every scarce resource is bounded in layers from the request to the provider, each saying where it counts; the system reads how close it is to a hard cap, with hysteresis and backoff, and only optional work is served prepared as that pressure rises. Reading never degrades, and a bound called shared refuses rather than counting per instance when its state cannot be read.",
+			"when_to_use": "Read before adding an operation that spends a free-tier quota, model tokens or a shared pool, before choosing what happens when a dependency is out, and before calling any bound global.",
+			"avoid_when": [
+				"Nothing the operation spends is scarce or shared: a file or a fixed per-request bound is enough, and a pressure reading would only add a read",
+				"The operation is essential: it keeps its hard caps and never reads pressure, so there is nothing to adapt"
+			],
+			"alternatives": [
+				{
+					"approach": "Fixed hard caps only",
+					"pattern": "ai-token-budget",
+					"prefer_when": "one cap is enough and nobody minds the sudden stop when it is reached"
+				},
+				{
+					"approach": "Retries, timeouts and circuit breaking",
+					"pattern": "resilience-policy",
+					"prefer_when": "the question is one call's failure, not how much of a shared allowance is left"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"criticality per operation",
+				"budgets in layers",
+				"pressure with hysteresis",
+				"prepared answers under pressure",
+				"shared bounds refuse when unreadable"
+			],
+			"keywords": [
+				"resource pressure",
+				"graceful degradation",
+				"criticality",
+				"quota",
+				"load shedding",
+				"hysteresis",
+				"backoff",
+				"budget layers",
+				"prepared answer",
+				"free tier",
+				"shared limit",
+				"financial safety"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "cost-efficient-design",
+					"why": "The method it applies to scarcity over time: the seven questions decide the bounds, this decides what changes as they are approached."
+				},
+				{
+					"id": "resource-entitlement",
+					"why": "Who may spend: the caller's class is one input of the service mode, and an account keeps optional work longer than a visitor."
+				},
+				{
+					"id": "scale-appropriate-architecture",
+					"why": "The binding limits of the scale model are the allowances whose share is read as pressure."
+				},
+				{
+					"id": "software-assurance",
+					"why": "Criticality decides how strongly a claim is held: essential guarantees are tested and never degrade, optional ones may."
+				},
+				{
+					"id": "ai-token-budget",
+					"why": "The hard caps the pressure reads and never replaces: optional work is refused while the shared budget is unreadable."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "The inner layers: per address and per class, falling back to one count per instance only where that is declared."
+				},
+				{
+					"id": "resilience-policy",
+					"why": "One call's retries and deadlines; the pressure read backs off with jitter instead of retrying."
+				},
+				{
+					"id": "static-delivery",
+					"why": "What never degrades: a page the same for everyone is a file and spends no scarce resource."
+				},
+				{
+					"id": "intent-driven-execution",
+					"why": "The other half of program #195: work that waits for intent spends nothing until it is needed, this bounds it once it runs."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/cost-efficient-design.md#resource-adaptive-operation",
+					"note": "Criticality, budgets in layers, dependencies out, the claims and their status, the billed units"
+				},
+				{
+					"path": "docs/blueprint/abuse/resource-entitlement.md#resource-pressure-and-criticality",
+					"note": "The pressure levels, thresholds and service modes as the allocation applies them"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/entitlement/resource-pressure.ts",
+					"note": "createPressureSensor, OPERATION_CRITICALITY and serviceModeFor: levels with hysteresis, one read per window, unknown held with jittered backoff"
+				},
+				{
+					"path": "src/lib/server/http/shared-in-flight-limit.ts",
+					"note": "createSharedInFlightLimit: weighted leases in one shared set, refused when the set cannot be read"
+				},
+				{
+					"path": "src/lib/server/analytics/list-buffer.ts",
+					"note": "createListBuffer: a bounded drain and backlog that hold through a suspended dependency"
+				}
+			],
+			"invariants": [
+				{
+					"key": "essential-never-reads-pressure",
+					"text": "Essential work (public reading, rendering, a reader's personal pages) is served live at every pressure level to every caller class, and auth, security, abuse, privacy and audit never read the pressure policy."
+				},
+				{
+					"key": "unknown-is-not-normal",
+					"text": "A pressure that cannot be read is unknown and treated like critical for optional work, never like normal; a shared bound whose state cannot be read refuses rather than counting per instance."
+				},
+				{
+					"key": "levels-hold-and-back-off",
+					"text": "Pressure levels are entered and left at different shares, a reading is reused for its validity window and shared by concurrent callers, and an unreadable count is retried after a growing, jittered hold."
+				},
+				{
+					"key": "optional-prepared-not-dropped",
+					"text": "Only optional work changes under pressure: it is answered prepared, spending no metered unit and saying why, while required work keeps running inside its hard caps."
+				},
+				{
+					"key": "background-bounded-when-dependency-out",
+					"text": "Work that drains into a suspended dependency is bounded in commands per batch, in time and in backlog; what it drops is counted, never silent."
+				}
+			],
+			"evidence": [
+				{
+					"id": "pressure-and-modes",
+					"kind": "unit-test",
+					"path": "src/lib/server/entitlement/resource-pressure.test.ts",
+					"tests": [
+						"nextPressure — levels with hysteresis",
+						"createPressureSensor",
+						"serviceModeFor — criticality decides what pressure may change",
+						"protected domains never read resource pressure"
+					],
+					"covers": [
+						{
+							"invariant": "essential-never-reads-pressure",
+							"partial": "serviceModeFor for every operation, class and level, and a source scan of the auth, security, abuse, privacy and audit domains; a page served as a file never reaches it at all"
+						},
+						{
+							"invariant": "unknown-is-not-normal",
+							"partial": "the sensor reports unknown for a failed or non-numeric read and serviceModeFor prepares optional work for it; the shared bound's half is the in-flight limit's"
+						},
+						{
+							"invariant": "levels-hold-and-back-off",
+							"partial": "enter and leave shares, reuse inside the window, one read for a burst, doubling jittered holds over an hour of failures, instances agreeing on one shared count; with an in-memory clock"
+						},
+						{
+							"invariant": "optional-prepared-not-dropped",
+							"partial": "the modes per level and class; that the prepared answer spends nothing is the showcase handler's test"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Pressure levels hold with hysteresis and back off when unreadable; only optional work is prepared, for visitors from constrained and for everyone from critical or unknown; protected domains never read the policy."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "prepared-answer",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/cycle/ai-handlers.test.ts",
+					"tests": ["executeAiCycle — prepared answer under resource pressure"],
+					"covers": [
+						{
+							"invariant": "optional-prepared-not-dropped",
+							"partial": "the model showcase under pressure: no model call, no stored run, and a reason in the answer"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Under pressure the model showcase answers prepared: it spends nothing metered, stores nothing and says why."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "shared-in-flight",
+					"kind": "unit-test",
+					"path": "src/lib/server/http/shared-in-flight-limit.test.ts",
+					"tests": ["createSharedInFlightLimit"],
+					"covers": [
+						{
+							"invariant": "unknown-is-not-normal",
+							"partial": "capacity across instances entering at once, weights, expiry, and refusal when the shared state fails or is missing; against an in-memory ledger, the Redis script separately"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The in-flight limit admits no more than its capacity across instances and refuses, never counting locally, when its shared state fails."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "bounded-drain",
+					"kind": "unit-test",
+					"path": "src/lib/server/analytics/list-buffer.test.ts",
+					"tests": ["list buffer lifecycle"],
+					"covers": [
+						{
+							"invariant": "background-bounded-when-dependency-out",
+							"partial": "one command per batch, a flush stopped by its backlog bound and deadline, the oldest dropped and counted, a failed store returned and stored once, writes held through a Redis suspension; with fake stores"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The analytics list buffers drain in bounded batches and time, cap their backlog and count what they drop, and hold through a suspended Redis."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Start from the allocation: give every operation one criticality before any threshold, and test that essential work never reads the pressure; the cheapest degradation is the one reading never meets.",
+				"Read pressure on demand from the count the hard cap already keeps, once per instance per window, shared by concurrent callers; no scheduler and no new store.",
+				"Use different enter and leave shares and a jittered, doubling hold when the count cannot be read: a level that flaps or a read that retries in lockstep costs more than it saves.",
+				"Serve optional work prepared, from what the build or a fixture made, and say so in the answer; a silent fallback is indistinguishable from a broken feature.",
+				"Name a bound shared only if it counts in shared state; when that state is unreadable, refuse. A per-instance fallback is N bounds, and the table must say so.",
+				"Keep the provider's spend cap and pause as the final layer; application pressure only withholds work before it."
+			],
+			"risk": "medium — thresholds decide when visitors without an account lose live optional work; changing them, or giving accounts more, is an owner decision"
 		},
 		{
 			"id": "data-meaning-efficiency",
@@ -24589,6 +24996,14 @@
 				{
 					"id": "data-meaning-efficiency",
 					"why": "Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero."
+				},
+				{
+					"id": "resource-adaptive-architecture",
+					"why": "The reading over time: criticality per operation, budgets in layers, and optional work prepared as pressure rises."
+				},
+				{
+					"id": "intent-driven-execution",
+					"why": "The reading of when work starts: a guess never runs a function, and work started on intent ends itself."
 				}
 			],
 			"docs": [

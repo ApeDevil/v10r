@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — do not edit by hand; change the registry and run `bun run patterns:build`.
 
-One page per pattern record — 193 patterns (83 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 195 patterns (85 deep cards / 110 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -119,6 +119,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [AI daily token budget](./ai-token-budget.md)
 - [Bot decision & abuse audit](./bot-decision-audit.md)
 - [**Resource Entitlement**](./resource-entitlement.md)
+- [**Resource-Adaptive Architecture**](./resource-adaptive-architecture.md)
 
 ### Admin & Privacy
 
@@ -233,6 +234,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 - [**Optimistic mutation**](./optimistic-mutation.md)
 - [**Intent-based preloading**](./intent-preloading.md)
+- [**Intent-Driven Execution**](./intent-driven-execution.md)
 - [**Virtualized rendering**](./virtualized-rendering.md)
 - [Idle and speculative work](./idle-work.md)
 

@@ -270,6 +270,8 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	.assurance :global(.terms),
 	.assurance :global(.changes),
 	.assurance :global(.ladder),
+	.assurance :global(.levels),
+	.assurance :global(.claims ul),
 	.assurance :global(.records) {
 		display: grid;
 		gap: var(--spacing-3);
@@ -282,7 +284,9 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	}
 	.assurance :global(.terms li),
 	.assurance :global(.changes li),
-	.assurance :global(.ladder li) {
+	.assurance :global(.ladder li),
+	.assurance :global(.levels li),
+	.assurance :global(.claims li) {
 		padding: var(--spacing-3);
 		border: 1px solid var(--color-border);
 		border-top: 3px solid var(--edge, var(--color-primary));
@@ -325,6 +329,56 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 
 	.assurance :global(.ladder) {
 		gap: var(--spacing-2);
+	}
+	.assurance :global(.levels) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.assurance :global(.levels [data-level='essential']) {
+		--edge: var(--color-success);
+	}
+	.assurance :global(.levels [data-level='optional']) {
+		--edge: var(--color-warning);
+	}
+	.assurance :global(.levels p),
+	.assurance :global(.claims p) {
+		margin: var(--spacing-1) 0 0;
+	}
+	.assurance :global(.levels code) {
+		font-size: var(--text-xs);
+	}
+	.assurance :global(.claims) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--spacing-4);
+	}
+	.assurance :global(.claims h4) {
+		margin: 0 0 var(--spacing-2);
+	}
+	.assurance :global(.claims .tag:first-child) {
+		margin-left: 0;
+	}
+	.assurance :global([data-status='deployed']),
+	.assurance :global([data-status='tested']) {
+		--tag: var(--color-success);
+		--fill: var(--color-success);
+	}
+	.assurance :global([data-status='tested']) {
+		--fill: color-mix(in srgb, var(--color-success) 50%, transparent);
+	}
+	.assurance :global([data-status='proposed']) {
+		--tag: var(--color-warning);
+		--fill: var(--color-warning);
+	}
+	.assurance :global(.status-stack) {
+		display: flex;
+		height: 0.75rem;
+		margin: var(--spacing-2) 0 var(--spacing-1);
+		border-radius: 2px;
+		overflow: hidden;
+	}
+	.assurance :global(.status-stack span) {
+		width: calc(var(--share, 0) * 100%);
+		background: var(--fill);
 	}
 	.assurance :global(.ladder li p) {
 		margin: var(--spacing-1) 0 0;
@@ -402,6 +456,8 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 
 	@media (max-width: 900px) {
 		.assurance :global(.changes),
+		.assurance :global(.levels),
+		.assurance :global(.claims),
 		.assurance :global(.fit) {
 			grid-template-columns: minmax(0, 1fr);
 		}

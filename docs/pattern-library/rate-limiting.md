@@ -57,6 +57,7 @@ A sliding-window rate limiter factory that produces per-purpose limiters (email,
 - [Bot decision & abuse audit](/docs/pattern-library/bot-decision-audit)
 - [Pageview collector hook](/docs/pattern-library/pageview-collector)
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 - [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 

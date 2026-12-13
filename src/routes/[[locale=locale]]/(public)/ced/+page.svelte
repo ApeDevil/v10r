@@ -762,6 +762,27 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 	.ced :global(.records) {
 		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
 	}
+	.ced :global(.layers) {
+		display: grid;
+		gap: var(--spacing-2);
+		margin: 0 0 var(--spacing-3);
+		padding: 0;
+		list-style: none;
+	}
+	.ced :global(.layers li) {
+		margin-inline-start: min(calc(var(--depth, 0) * var(--spacing-4)), 20%);
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-border);
+		border-inline-start: 4px solid var(--tag, var(--color-border));
+		border-radius: var(--radius-sm);
+	}
+	.ced :global(.layers p) {
+		margin: var(--spacing-1) 0 0;
+		font-size: var(--text-sm);
+	}
+	.ced :global(.layers .tag) {
+		margin-inline-start: var(--spacing-2);
+	}
 	.ced :global(.records p) {
 		margin: var(--spacing-1) 0 0;
 		font-size: var(--text-sm);

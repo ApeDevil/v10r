@@ -84,6 +84,7 @@ being true. Maturity (`proven`/`implemented`) lives in the registry, not here.
 |---|---|---|---|
 | Optimistic mutation with exact rollback | Implemented | `optimistic-mutation` | the velocity showcase, and the desk explorer's moves and AI pins (a tree variant of the fold; the old capture-and-restore rollback lost a later successful move) |
 | Navigation | Incomplete | `intent-preloading` | hover preload app-wide; the desk layout load no longer writes, but the `/account` layout still consumes its one-time welcome marker on hover, and the admin feedback detail marks an item read |
+| Work that waits for intent | Implemented | `intent-driven-execution` | no function run on a hover into a rendered page (#201), the account shell asked only with a remembered sign-in (#203), the live demo stream ends itself (#202); a viewport or idle prefetch into a rendered page is not checked by a gate |
 | Idle preparation | Implemented | `idle-work` | command palette warmed at idle; `preloadOnIdle` used by the showcase only |
 | Dragging and resizing | Implemented | — | desk split resize coalesced to one update per frame; snapshot inside the debounce |
 | Search and filtering | Incomplete | — | palette search debounced; knowledge-graph search restarts the force simulation per keystroke |
