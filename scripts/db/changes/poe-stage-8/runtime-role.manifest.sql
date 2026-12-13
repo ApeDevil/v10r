@@ -63,6 +63,7 @@ INSERT INTO runtime_manifest (relation, privileges) VALUES
 	('analytics.pairing_codes', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.sessions', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.user_events', 'SELECT,INSERT,UPDATE,DELETE'),
+	('analytics.visitor_day_salts', 'SELECT,INSERT,DELETE'),
 	('auth.account', 'SELECT,INSERT,UPDATE,DELETE'),
 	('auth.grant', 'SELECT,INSERT,UPDATE,DELETE'),
 	('auth.grant_request', 'SELECT,INSERT,UPDATE,DELETE'),

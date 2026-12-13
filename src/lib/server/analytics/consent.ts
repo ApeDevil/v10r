@@ -25,38 +25,28 @@ export function hasConsent(actual: ConsentTier, required: ConsentTier): boolean 
 const VISITOR_HEX_LENGTH = 32;
 
 /**
- * Derive a pseudonymous visitor identifier from IP + User-Agent.
+ * Derive a pseudonymous visitor identifier from IP + User-Agent under one key.
  *
- * KEYED, deliberately. The IPv4 space is 2^32 and the population of real UA
- * strings is small, so an unkeyed digest is a lookup table away from plaintext
- * on a read-only database leak.
+ * KEYED, deliberately. The IPv4 space is 2^32 and the population of real UA strings is
+ * small, so an unkeyed digest is a lookup table away from plaintext on a read-only database
+ * leak. The key is a parameter so this stays a pure function: `visitor.ts` supplies the
+ * day's key, which changes every UTC day and cannot be recomputed once its salt is swept.
+ * There is no unkeyed fallback.
  *
- * The salt is a parameter rather than an env read so this stays a pure function
- * and the caller owns the resolution — the same shape as the MCP sibling in
- * `mcp/telemetry/client-key.ts`. There is no unsalted fallback: `visitor_id` is
- * NOT NULL, and a degradation branch would make an unkeyed digest the shipped
- * default.
- *
- * NOT rotated per day, unlike that sibling — and this is the one place the two
- * deliberately diverge. `aggregations.ts` counts distinct visitors across a
- * user-chosen range of up to 90 days; daily rotation would multiply that count
- * by the number of days and break the `visitor_dims` CTE, which exists
- * precisely to stop one visitor being counted under two countries. Retention is
- * 60 days, so rotating the salt at or above that cadence costs at most one
- * boundary inside any reporting window — that is what `ANALYTICS_VISITOR_SALT`
- * is for. Rotation stays possible without being automatic.
+ * A pseudonym, not an anonymisation: whoever holds the day's key and a connection's address
+ * and browser can recompute it.
  */
-export async function hashVisitorId(raw: string, salt: string): Promise<string> {
+export async function hashVisitorId(raw: string, key: string): Promise<string> {
 	const encoder = new TextEncoder();
-	const key = await crypto.subtle.importKey('raw', encoder.encode(salt), { name: 'HMAC', hash: 'SHA-256' }, false, [
+	const hmacKey = await crypto.subtle.importKey('raw', encoder.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, [
 		'sign',
 	]);
-	const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(raw));
+	const mac = await crypto.subtle.sign('HMAC', hmacKey, encoder.encode(raw));
 	const hex = Array.from(new Uint8Array(mac))
 		.map((b) => b.toString(16).padStart(2, '0'))
 		.join('');
-	// `v1_` marks the construction, not a version to migrate between.
-	return `v1_${hex.slice(0, VISITOR_HEX_LENGTH)}`;
+	// The prefix marks the construction: `v1_` one key for every day, `v2_` a key per UTC day.
+	return `v2_${hex.slice(0, VISITOR_HEX_LENGTH)}`;
 }
 
 /**

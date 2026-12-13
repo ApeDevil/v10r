@@ -2,22 +2,12 @@
 import { Button } from '#lib/components/primitives/button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getConsent } from '#lib/state/consent.svelte.ts';
-import { getToast } from '#lib/state/toast.svelte.ts';
 
-let { data } = $props();
+let { data, form } = $props();
 
-const toast = getToast();
 const consent = getConsent();
 
-let revealed = $state(false);
-
-function handleExport() {
-	toast.info(m.showcase_analytics_mydata_toast_export());
-}
-
-function handleDelete() {
-	toast.warning(m.showcase_analytics_mydata_toast_delete());
-}
+let revealed = $state(form != null);
 
 const activeTier = $derived(consent.tier ?? data.consentTier);
 /** Whether the analytics-tier rows are currently being collected for this visitor. */
@@ -160,7 +150,7 @@ const on = $derived(activeTier === 'analytics');
 				</div>
 				<span class="i-lucide-arrow-right hash-arrow" aria-hidden="true"></span>
 				<div class="hash-output">
-					<span class="hash-label">SHA-256 (truncated)</span>
+					<span class="hash-label">HMAC-SHA-256 (truncated)</span>
 					<code class="hash-result">{data.hashing.resultHash}</code>
 				</div>
 			</div>
@@ -183,16 +173,23 @@ const on = $derived(activeTier === 'analytics');
 			</div>
 		</div>
 
-		<div class="demo-actions">
-			<Button variant="outline" size="md" onclick={handleExport}>
+		<form class="demo-actions" method="POST">
+			<Button variant="outline" size="md" type="submit" formaction="?/export">
 				<span class="i-lucide-download text-icon-xs mr-2" aria-hidden="true"></span>
 				{m.showcase_analytics_mydata_btn_export()}
 			</Button>
-			<Button variant="destructive" size="md" onclick={handleDelete}>
+			<Button variant="destructive" size="md" type="submit" formaction="?/erase">
 				<span class="i-lucide-trash-2 text-icon-xs mr-2" aria-hidden="true"></span>
 				{m.showcase_analytics_mydata_btn_delete()}
 			</Button>
-		</div>
+		</form>
+		<p class="tier-note">{data.rightsScope}</p>
+		{#if form?.notice}
+			<p role="status">{form.notice}</p>
+		{/if}
+		{#if form?.record}
+			<pre class="rights-record">{form.record}</pre>
+		{/if}
 	{/if}
 
 	<aside class="cross-link">
@@ -502,6 +499,16 @@ const on = $derived(activeTier === 'analytics');
 		display: flex;
 		gap: var(--spacing-3);
 		flex-wrap: wrap;
+	}
+
+	.rights-record {
+		margin: 0;
+		max-height: 24rem;
+		overflow: auto;
+		padding: var(--spacing-3) var(--spacing-4);
+		border-radius: var(--radius-md);
+		background: var(--color-subtle);
+		font-size: var(--text-fluid-xs);
 	}
 
 	.text-muted {

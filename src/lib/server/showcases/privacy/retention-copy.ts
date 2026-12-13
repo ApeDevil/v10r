@@ -26,6 +26,11 @@ const COPY: Record<RetentionRuleId, RetentionCopy> = {
 		icon: 'i-lucide-users',
 		rationale: 'Per-visit metadata: started_at, last_seen, consent_tier. Same window as events to keep the join clean.',
 	},
+	'visitor-day-salts': {
+		icon: 'i-lucide-key-round',
+		rationale:
+			'The random salt that keys one day of visitor ids. Once it is deleted, nobody can tell whose address and browser that day’s rows came from.',
+	},
 	'analytics-user-events': {
 		icon: 'i-lucide-user-check',
 		rationale:

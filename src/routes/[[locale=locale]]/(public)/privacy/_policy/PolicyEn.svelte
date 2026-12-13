@@ -114,8 +114,9 @@ const recipients = [
 	<h2>5. Analytics with consent</h2>
 	<p>
 		Only if you agree to analytics in the cookie banner does a script on our pages send statistics, and only then
-		is a record stored per page view: a pseudonymous identifier (a keyed hash of IP address and browser identifier;
-		the IP address itself is not stored, and the identifier changes when your connection does), the path without
+		is a record stored per page view: a pseudonymous identifier (a hash of IP address and browser identifier under a
+		key that changes every UTC day and is then deleted; the IP address itself is not stored, and visits on different
+		days are not linked), the path without
 		parameters, the time, the country, a coarse network class (for example, data centre), device type, browser,
 		the referring site (domain only) and a session cookie that links the page views of one visit. Page load times
 		(Web Vitals, with the page element concerned), time actively spent on a page, scroll depth, repeated or
@@ -124,8 +125,8 @@ const recipients = [
 		to Vercel and sets no cookies.
 	</p>
 	<p>
-		Your decision is logged with the time, the setting chosen and a keyed hash of IP address and browser
-		identifier, so that the consent can be demonstrated (Art. 7(1) GDPR). You can withdraw it at any time through
+		Your decision is logged with the time and the setting chosen, without any identifier of your connection, so
+		that the consent can be demonstrated (Art. 7(1) GDPR). You can withdraw it at any time through
 		"Cookie preferences" in the footer; collection then stops, events not yet sent are discarded, and the session
 		cookie is deleted with the next request.
 	</p>
@@ -250,6 +251,12 @@ const recipients = [
 		GDPR). You can withdraw consent at any time with effect for the future. Signed-in users can view, export and
 		delete their data in their account themselves; send any other request to
 		<a href="mailto:{operator.email}">{operator.email}</a>.
+	</p>
+	<p>
+		Without an account, you can view and delete the analytics session your browser holds at
+		<a href={localizeHref('/showcases/analytics/my-data')}>My data</a>. We do not match earlier visits by address,
+		because a shared address would reach other people's data; once their day's key is deleted they belong to no
+		one (Art. 11 GDPR).
 	</p>
 	<p>
 		You can lodge a complaint with a data protection supervisory authority (Art. 77 GDPR), for example the one

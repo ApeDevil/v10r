@@ -3,7 +3,7 @@
 ## Status: on file, narrowed by RPA2-02 (#197)
 
 Since RPA2-02, rows of the **anonymous lane** (`analytics.events` + `analytics.sessions`, keyed by
-`HMAC-SHA256(key, ip:ua)`) are written only at the `analytics` consent tier, so they rest on
+`HMAC-SHA256(key of the UTC day, ip:ua)` since RPA2-02b) are written only at the `analytics` consent tier, so they rest on
 Art 6(1)(a), and so do the rows of the authenticated lane (`analytics.user_events`); see
 [two-lane-model.md](./two-lane-model.md). What still rests on Art 6(1)(f) without consent is
 the counting that keeps no identifier: `analytics.page_request_counts` (UTC day × route ×
@@ -54,7 +54,7 @@ whether a less intrusive route reaches the same purpose.
 
 | Element | Necessary? | Reasoning |
 |---|---|---|
-| Keyed visitor hash | Yes | Without any grouping key, pageviews cannot be distinguished from reloads and "unique visitors" is unanswerable. It is `HMAC-SHA256(server key, ip + user-agent)` — keyed, so it cannot be reversed by sweeping the address space, which an unkeyed digest can be. It does **not** rotate daily: "unique visitors over 30 days" is a question the hash exists to answer, and a daily-rotating input would inflate that count by the number of days. The key is rotatable instead, at or above the 60-day retention window, so at most one boundary can fall inside any reporting range. |
+| Keyed visitor hash, one key per UTC day | Yes, within a day | Without any grouping key, pageviews cannot be distinguished from reloads and daily visitors are unanswerable. It is `HMAC-SHA256(key of the day, ip + user-agent)`, the day's key `HMAC(server subkey, random salt of the day)` — keyed, so it cannot be reversed by sweeping the address space, and the salt is deleted after its day, so no one can link days or recompute a past day's id (RPA2-02b, [privacy-semantics-assessment.md § 11](./privacy-semantics-assessment.md#11-rpa2-02b-198-identifiers-rights-retention)). Cross-day "unique visitors" is given up: over a range it now counts visitor-days, which is also what Vercel Web Analytics' 24-hour visitor counts. |
 | Path + templated route | Yes | The measurement itself. |
 | Country (from connection) | Yes | Answers "who is this site for", and is coarse by construction — country level only, never city or coordinates. |
 | Referrer | Yes | Answers "how do people find this", unanswerable any other way. |
@@ -96,10 +96,10 @@ and ad targeting — none of which happen here.
 **Impact on the data subject:** low, and bounded by design.
 
 - No decision is ever made about an individual. Output is aggregate.
-- No profile is built: the *session* identifier rotates every UTC day, and the visitor hash —
-  which does persist across days, deliberately, to answer "unique visitors this month" — is
-  bounded by the 60-day retention window, a rotatable key, and the no-added-entropy rule
-  (see Limb 2, first row). What accumulates is a count, never a behavioural profile.
+- No profile is built: the visitor hash changes every UTC day and its key's salt is deleted
+  after the day, so no identifier links two days; it is further bounded by the 60-day
+  retention window and the no-added-entropy rule (see Limb 2, first row). What accumulates is
+  a count, never a behavioural profile.
 - No cross-site tracking, no data sharing, no sale.
 - Raw events are deleted after **60 days**; aggregates carry no identifier at all.
 
@@ -107,7 +107,7 @@ and ad targeting — none of which happen here.
 
 | Safeguard | Where |
 |---|---|
-| Keyed, non-reversible visitor identifier | `analytics/consent.ts` `hashVisitorId`, keyed via `analytics/visitor.ts` |
+| Keyed visitor identifier, one key per UTC day, salt deleted after its day | `analytics/consent.ts` `hashVisitorId`, keyed via `analytics/visitor.ts`; `analytics.visitor_day_salts`, `jobs/analytics-cleanup.ts` |
 | Referrer reduced to an origin before storage | `db/analytics/mutations.ts` — the write chokepoint, so every lane inherits it |
 | No raw IP persisted anywhere | `analytics/collector.hook.ts` — hashed before write |
 | Authenticated surfaces excluded from this lane | `analytics/collect-policy.ts` |
@@ -134,18 +134,20 @@ intrusive alternative was considered and rejected.
 
 [privacy-semantics-assessment.md](./privacy-semantics-assessment.md) (December 2026) left four
 questions open. RPA2-02 (#197) took the conservative side of D1: the script-sent landing and
-confirm pings now wait for consent, so no identifier is formed below it. Still open: whether
-Art 11(2) lets a consented visitor reach their rows through a recomputed hash (D4), whether the
-visitor key is rotated in practice (D6), and whether cross-day uniqueness is worth an
-identifier at all (its § 5). D1 itself remains a legal question; a positive answer would let
-the owner re-enable a consent-free counting ping, with its own `/privacy` text.
+confirm pings now wait for consent, so no identifier is formed below it. RPA2-02b (#198)
+answered D4–D6 in code: the visitor key changes every UTC day and its salt is deleted after
+the day (D6, and cross-day uniqueness given up), rights reach the session the requester's
+browser holds rather than a recomputed hash (D4), and consent records carry no visitor key
+(D5); see [privacy-semantics-assessment.md § 11](./privacy-semantics-assessment.md#11-rpa2-02b-198-identifiers-rights-retention).
+D1 itself remains a legal question; a positive answer would let the owner re-enable a
+consent-free counting ping, with its own `/privacy` text.
 
 ## Review triggers
 
 Re-run this assessment before any of the following. Each would change a limb:
 
 - Adding any signal to the visitor hash (Limb 2 and Limb 3 both change).
-- Rotating the visitor-hash key faster than the retention window, or not at all for longer than one.
+- Keeping a visitor-day salt past its day, or linking visitor ids across days by any other key.
 - Widening the stored referrer beyond an origin. The full URL of a page a visitor arrives from can
   contain a magic-link, password-reset or OAuth token in its query string.
 - Introducing any cross-session or cross-site identifier.

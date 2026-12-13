@@ -1,32 +1,50 @@
 /**
- * Salt resolution for visitor pseudonymisation.
+ * The visitor key: how a consented connection is pseudonymised, one UTC day at a time.
  *
- * `hashVisitorId` in `consent.ts` deliberately takes its key as a parameter so
- * it stays a pure function — this is the one place that decides what that key
- * is. Every lane goes through here, so the four write paths (server pageview
- * hook, both SPA beacons, the consent audit log) and the visitor-facing GDPR
- * page cannot drift apart in construction.
+ * `hashVisitorId` in `consent.ts` stays a pure function of its key; this module decides the
+ * key. Each UTC day has its own random salt in `analytics.visitor_day_salts`, and the day's
+ * key is `HMAC(subkey, salt)`: a database read alone cannot recompute it (the subkey is not in
+ * the database), and once the retention sweep deletes the salt, the subkey alone cannot either.
+ * So a visitor id links rows of one day and never across days, and a past day's rows can no
+ * longer be matched to anyone's address and browser (`docs/blueprint/analytics/
+ * privacy-semantics-assessment.md` § 11).
+ *
+ * Only the `analytics` tier asks for a visitor id: the pageview rows, the beacons and the
+ * debug pairing. Below it nothing per visitor is computed.
  */
+import { createHmac, randomBytes } from 'node:crypto';
+import { claimVisitorDaySalt } from '#lib/server/db/analytics/visitor-day-salts.ts';
 import { deriveSubkey, SUBKEY_PURPOSES } from '#lib/server/security/index.ts';
 import { hashVisitorId } from './consent';
 
-function salt(): string {
-	return deriveSubkey(SUBKEY_PURPOSES.analyticsVisitor);
+let cachedDay: { day: string; key: Promise<string> } | null = null;
+
+function utcDay(now: Date): string {
+	return now.toISOString().slice(0, 10);
 }
 
-/** The pseudonymous visitor id written to `analytics.events` / `analytics.sessions`. */
-export function deriveVisitorId(ip: string, userAgent: string): Promise<string> {
-	return hashVisitorId(`${ip}:${userAgent}`, salt());
+async function dayKey(day: string): Promise<string> {
+	const salt = await claimVisitorDaySalt(day, randomBytes(32).toString('hex'));
+	return createHmac('sha256', deriveSubkey(SUBKEY_PURPOSES.analyticsVisitor)).update(salt).digest('hex');
 }
 
-/**
- * Hash of the User-Agent alone, for the consent audit trail.
- *
- * Keyed under the same purpose as the visitor id: on its own a UA string has
- * little entropy, so an unkeyed digest of one is a lookup table with a few
- * thousand entries. It records "the browser that granted this" without storing
- * the browser.
- */
-export function deriveUaHash(userAgent: string): Promise<string> {
-	return hashVisitorId(userAgent, salt());
+function keyOf(day: string): Promise<string> {
+	if (cachedDay?.day !== day) {
+		const key = dayKey(day);
+		cachedDay = { day, key };
+		key.catch(() => {
+			if (cachedDay?.key === key) cachedDay = null;
+		});
+	}
+	return cachedDay.key;
+}
+
+/** The pseudonymous visitor id written to `analytics.events` / `analytics.sessions` today. */
+export async function deriveVisitorId(ip: string, userAgent: string, now: Date = new Date()): Promise<string> {
+	return hashVisitorId(`${ip}:${userAgent}`, await keyOf(utcDay(now)));
+}
+
+/** Forget the cached day key, so the next derivation reads the salt table again. */
+export function forgetVisitorDayKey(): void {
+	cachedDay = null;
 }

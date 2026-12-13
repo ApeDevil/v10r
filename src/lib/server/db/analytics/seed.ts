@@ -142,9 +142,9 @@ function diurnalTimestamp(baseDate: Date): Date {
 	return d;
 }
 
-/** Seed-shaped stand-in for the real keyed hash — same `v1_` + 32-hex format. */
+/** Seed-shaped stand-in for the real keyed hash — same `v2_` + 32-hex format. */
 function hashVisitorId(seed: number): string {
-	return `v1_${seed.toString(16).padStart(32, '0')}`;
+	return `v2_${seed.toString(16).padStart(32, '0')}`;
 }
 
 function formatTimestamp(d: Date): string {

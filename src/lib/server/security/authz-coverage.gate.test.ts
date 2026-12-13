@@ -174,7 +174,10 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'sitemap.xml/+server.ts': 'Sitemap index naming the two public sitemaps, from constants. No data access.',
 
 	'api/consent/+page.server.ts':
-		'Records a consent grant or withdrawal for an anonymous visitor. Requiring a session would be incoherent — the point is that the subject is not identified — and it writes only a keyed visitor hash.',
+		'Records a consent grant or withdrawal for an anonymous visitor. Requiring a session would be incoherent — the point is that the subject is not identified — and it writes only the time and the tiers, no visitor key.',
+
+	'[[locale=locale]]/(public)/showcases/analytics/my-data/+page.server.ts':
+		"Access and erasure for a visitor without an account. The credential is the random analytics session cookie the browser holds; only that session's rows are read or deleted, never rows matched by address. IP-rate-limited before any DB round-trip.",
 
 	'[[locale=locale]]/pair/[code]/+page.server.ts':
 		'Phone-side claim of a single-use admin pairing code — the phone has no session by definition, so the code itself is the credential (8^6 keyspace, 10-min TTL, 5-attempt cap, atomic claim). The POST action is IP-rate-limited before any DB round-trip; the load is read-only format validation.',

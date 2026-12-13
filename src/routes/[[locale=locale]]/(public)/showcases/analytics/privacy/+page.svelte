@@ -137,7 +137,7 @@ function daysOld(ts: string | null): number {
 					<span class="i-lucide-check-circle text-icon-sm" aria-hidden="true"></span>
 					<div>
 						<strong>{m.showcase_analytics_privacy_verify_item_hashing_title()}</strong>
-						<p>{m.showcase_analytics_privacy_verify_hashing_desc()} <code>v_[hex]</code></p>
+						<p>{m.showcase_analytics_privacy_verify_hashing_desc()} <code>v2_[hex]</code></p>
 					</div>
 				</div>
 				<div class="verification-item pass">

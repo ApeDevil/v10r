@@ -261,9 +261,9 @@ Each has a recommendation; none is decided here.
 | D1 | Are the consent-free landing and confirm pings covered by § 25(2) Nr. 2? | Treat as **unresolved legal risk**. Ask for a legal view, and design #168 so the answer is a switch: counters work both with and without the ping. | legal review + owner |
 | D2 | Correct the `/privacy` text (bots stored as unconfirmed; real limiter key lifetimes; the counting script) | Correct it in the same change that alters collection (#168), so the policy describes the new model, not the old one | owner (policy text is his to approve) |
 | D3 | Signed-in page views and client telemetry without consent or objection | Stop per-user page-view rows by default; gate signed-in client telemetry on the same `analytics` consent as everyone else; keep aggregate route counts, and `command_invoked` behind a stated purpose with an opt-out in account settings | owner; legal check of the (f) basis and of § 25 for the telemetry script |
-| D4 | Art 11(2) and the anonymous lane | Prefer removing the cross-day visitor key below consent (layer A). Until then, answer an access/erasure request by recomputing the requester's hash | owner; legal review |
-| D5 | Consent evidence keyed by a visitor hash for 395 days | Record the choice without a visitor key (time, tiers, banner version) | owner; legal check of Art 7(1) sufficiency |
-| D6 | Visitor key rotation | Either set and rotate `ANALYTICS_VISITOR_SALT` on a stated cadence, or drop "rotatable key" from the LIA's balancing | owner (environment) |
+| D4 | Art 11(2) and the anonymous lane | Prefer removing the cross-day visitor key below consent (layer A). Until then, answer an access/erasure request by recomputing the requester's hash | owner; legal review — **implemented differently in #198 (§ 11): no key below consent; rights by the session cookie, not a recomputed hash** |
+| D5 | Consent evidence keyed by a visitor hash for 395 days | Record the choice without a visitor key (time, tiers, banner version) | owner; legal check of Art 7(1) sufficiency — **implemented in #198; legal check still open** |
+| D6 | Visitor key rotation | Either set and rotate `ANALYTICS_VISITOR_SALT` on a stated cadence, or drop "rotatable key" from the LIA's balancing | owner (environment) — **replaced in #198 by a per-day salt that is deleted** |
 | D7 | Processor paperwork | Confirm current DPAs and DPF/SCC status for Vercel, Neon, Upstash; the code cannot | owner |
 
 ## 8. Scope for RPA-05 (#168), and assumptions to reconcile
@@ -354,9 +354,104 @@ outside our own pipeline without reducing what a non-consenting visitor sends (n
 below consent; rendered pages remain counted.
 
 **Still open for the owner or legal review:** D1 (a positive answer would allow re-enabling a
-consent-free counting ping, with its own policy text), D4, D5, D6, D7. `db/analytics/seed.ts`
+consent-free counting ping, with its own policy text), D7. D4–D6 were taken up by #198 (§ 11). `db/analytics/seed.ts`
 still describes the consent-free ping in a comment; it is a protected path and only seeds
 synthetic data.
+
+## 11. RPA2-02b (#198): identifiers, rights, retention
+
+#198 resolves D4–D6 in code where that needs no owner or legal decision and bounds the rest.
+Evidence: **code** on the #198 branch, PGlite tests named below. No production data, schema,
+secret or deployment was touched; the schema change is additive plus one `DROP NOT NULL` and
+waits for the owner (O1).
+
+### 11.1 Identifiers after #198
+
+| Identifier | Who | Construction | Links | Lives |
+|---|---|---|---|---|
+| Visitor id (`events`, `sessions`) | `analytics` tier only | `HMAC(day key, ip:ua)`, day key `HMAC(subkey, salt of the UTC day)`, prefix `v2_` | rows of one UTC day, never two | rows 60 d; the salt until the first consented request of the next day, at most 1 d by the sweep |
+| Day salt (`analytics.visitor_day_salts`) | — | 32 random bytes per UTC day | nothing by itself (the subkey is not in the database) | see above |
+| Session cookie `_v10r_sid` | `analytics` tier only | random, 30 min sliding, `httpOnly` | the page views of one visit | device; row 60 d |
+| Confirm token | `analytics` tier only | `HMAC(confirm subkey, issuedAt:ip:ua)`, stored nowhere | nothing stored | 10 min |
+| Consent record | every tier | time, action, tier before and after — **no visitor key, no UA hash** | nothing | 395 d |
+| Cookieless session id (debug pairing only) | operator's own paired phone | `hash(visitor id, UTC day)` | one day | as sessions |
+
+Below consent nothing per person is formed or stored for analytics: a rendered page is a
+counter (#168/#197), a page served as a file is not counted. A hash stays pseudonymous while
+anyone holds its key; § 11.3 says when that stops being true, not that it never was.
+
+What changed in code: `analytics/visitor.ts` (day key, cached per instance and day),
+`db/analytics/visitor-day-salts.ts` (claim the day's salt; the creating call deletes earlier
+days), `jobs/analytics-cleanup.ts` (sweep, rule `visitor-day-salts`), `analytics/confirm-token.ts`
+(bound to the connection, so rendering a page never reads the salt), `api/consent` (records
+without a key). Tests: `analytics.pglite.test.ts` "deriveVisitorId — one key per UTC day …"
+(same day agrees across instances, the next day differs, earlier salts deleted on creation,
+a swept salt cannot be recomputed, the sweep), `privacy/analytics-session.pglite.test.ts`.
+
+### 11.2 Rights paths
+
+| Right | Below consent (counters, bot lane) | Consented anonymous lane | Signed-in lane |
+|---|---|---|---|
+| Access (Art 15) | nothing per person stored (Art 11(1)) | `/showcases/analytics/my-data` → *Export*: the session the browser's `_v10r_sid` names, its events (≤ 500) | account export (unchanged) |
+| Erasure (Art 17) | as above | *Delete*: that session's events and row, in one transaction; the cookie is cleared | account deletion cascades (unchanged) |
+| Objection (Art 21) / withdrawal (Art 7(3)) | no per-person processing to object to; the bot lane holds no identifier | the banner: collection stops, queued events are dropped, cookie deleted | same banner (#197) |
+
+Proof is possession of the random session cookie, sent by the browser itself; no address,
+User-Agent or other signal is collected to answer a request, and nothing is matched by visitor
+id. That is deliberate: two people behind one NAT with the same browser build share a visitor
+id for a day, so a match by recomputed hash would disclose or delete the other person's rows
+(the issue's shared-IP collision). Earlier sessions of the same requester are therefore not
+reachable: within their day only ambiguously (Art 11(2) does not oblige a guess, Art 12(2)),
+after it not at all. Both are stated on the page and in `/privacy` § 13. The actions are
+limited to 10 per 10 minutes per address and cost two statements when a cookie is present,
+none otherwise. Security-purpose data (F10, F12–F14) stays outside these paths (§ 3.7); an
+objection to it meets compelling legitimate grounds (Art 21(1)) — a statement for the owner
+to confirm, not a decision made here.
+
+### 11.3 Key rotation, and the transition
+
+Rotation is now a property of the construction: a new salt every UTC day, deleted after it.
+Once a day's salt is gone, nobody — operator included, `ANALYTICS_VISITOR_SALT` or not — can
+recompute that day's ids from an address and browser, so those rows no longer relate to an
+identifiable connection. The subkey (or its `ANALYTICS_VISITOR_SALT` override) can be rotated
+at any time; it costs at most the continuity of the current day. Cost: one database round trip
+per instance and day on the consented write paths; none on page renders.
+
+Transition, with no data rewritten:
+
+- rows written before the deploy keep their `v1_` ids (one key for every day) until the 60-day
+  sweep removes them, i.e. by deploy + 60 days; until then the old key could still link them;
+- consent records written before the deploy keep `visitor_id` and `ua_hash` until the 395-day
+  sweep, unless the owner approves clearing them earlier (O2);
+- dashboards over a range now count **visitor-days** (the admin labels say so); a range that
+  spans the deploy mixes both constructions.
+
+### 11.4 Retention, justified per purpose
+
+| Dataset | Window | Purpose it serves | Why not shorter |
+|---|---|---|---|
+| visitor day salts | ≤ 1 d after its day | link one day's rows | it is the identifier; kept only through its day |
+| events, sessions | 60 d | consented page and journey detail; 30-day dashboard plus a month to compare | the 30-day range needs 30 d; the second month answers "did a change help" |
+| user events | 180 d | how an account is used over time (consented) | seasonality; erased with the account |
+| consent records | 395 d | Art 7(1): show the mechanism and the choice made at a time | the consent cookie lasts 180 d, so 210 d would cover the choice plus a month; a key-free record no longer relates to a person, so the longer window keeps no personal data. The keyed rows from before #198 are the exception (O2, O7) |
+| page request counts, rollups | 365 d | page use and cost over a year; no identifier | — (no personal reference) |
+| bot hits | 180 d | crawl cadence; no identifier | — |
+| rate-limit keys (F10) | 2 × window + 1 s | security | set by the library |
+| admin audit log (F12) | 365 d | accountability | unchanged, outside analytics |
+
+### 11.5 Decisions for the owner and legal review
+
+| # | Decision | Recommendation |
+|---|---|---|
+| O1 | Apply the schema change before the deploy: create `analytics.visitor_day_salts` (+ GRANT SELECT, INSERT, DELETE to the runtime role), `ALTER consent_events.visitor_id DROP NOT NULL` | Expand first, per `docs/stack/ops/cloud-database-changes.md`; the deployed code needs both |
+| O2 | Clear `visitor_id` and `ua_hash` of existing consent records (historical data) | Yes, once D5's legal check agrees; otherwise they age out by the 395-day sweep |
+| O3 | Drop the two consent columns afterwards | After O2; a destructive migration |
+| O4 | Art 7(1) sufficiency of a key-free record (D5) | Legal check. If a per-person link is wanted, a random receipt id in the consent cookie is the minimal option, not a connection hash |
+| O5 | Visitor-days instead of cross-day unique visitors | Keep: the site's decisions are about pages; reversible by one construction change, never by re-adding a cross-day key silently |
+| O6 | The rights page lives under `/showcases`; `/privacy` links to it | Acceptable while it is the only anonymous-lane rights tool; move it if the owner wants it beside `/privacy` |
+| O7 | Consent window 395 d against a 180-day consent cookie | Shorten to 210 d if the legal check (O4) sees no need for an annual cycle; it changes `/privacy` text |
+
+D1 and D7 are unchanged.
 
 ## Related
 

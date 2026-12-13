@@ -8,11 +8,12 @@
  * that hit Plausible operators. The token makes a confirmation cost a preceding
  * page render.
  *
- * Format: `${issuedAtMs}.${hex(HMAC-SHA256(subkey, `${issuedAtMs}:${visitorId}`))}`.
+ * Format: `${issuedAtMs}.${hex(HMAC-SHA256(subkey, `${issuedAtMs}:${ip}:${ua}`))}`.
  *
- * - Bound to the VISITOR HASH, not stored anywhere: a token farmed by fetching
- *   one page cannot confirm sessions from other IPs/UAs, and the token carries
- *   no readable identifier — the hash only exists inside the MAC.
+ * - Bound to the CONNECTION (address and browser), not stored anywhere: a token
+ *   farmed by fetching one page cannot confirm sessions from other IPs/UAs, and
+ *   the token carries no readable identifier. Minting it derives no visitor id,
+ *   so rendering a page never reads the day's visitor salt.
  * - Stateless on purpose: no Redis round-trip on either the layout-load or the
  *   beacon path. The cost is that replay within the TTL is possible — and
  *   idempotent, since `human_confirmed_at` is set once and never advanced.
@@ -34,23 +35,29 @@ import { CONFIRM_TOKEN_TTL_MS } from './config';
 /** Tolerated forward drift between the issuing and verifying clock. */
 const MAX_CLOCK_SKEW_MS = 2 * 60 * 1000;
 
-function mac(issuedAt: string, visitorId: string): string {
+/** The address and browser a token is bound to. */
+export interface ConfirmConnection {
+	ip: string;
+	ua: string;
+}
+
+function mac(issuedAt: string, { ip, ua }: ConfirmConnection): string {
 	return createHmac('sha256', deriveSubkey(SUBKEY_PURPOSES.analyticsConfirm))
-		.update(`${issuedAt}:${visitorId}`)
+		.update(`${issuedAt}:${ip}:${ua}`)
 		.digest('hex');
 }
 
 /** Mint the per-document-load token the root layout hands to the client. */
-export function issueConfirmToken(visitorId: string): string {
+export function issueConfirmToken(connection: ConfirmConnection): string {
 	const issuedAt = Date.now().toString();
-	return `${issuedAt}.${mac(issuedAt, visitorId)}`;
+	return `${issuedAt}.${mac(issuedAt, connection)}`;
 }
 
 /**
- * Verify a token against the CURRENT connection's visitor hash. Shape-checks
- * before any crypto so garbage costs nothing; compares timing-safe after.
+ * Verify a token against the CURRENT connection. Shape-checks before any crypto
+ * so garbage costs nothing; compares timing-safe after.
  */
-export function verifyConfirmToken(token: string, visitorId: string): boolean {
+export function verifyConfirmToken(token: string, connection: ConfirmConnection): boolean {
 	const dot = token.indexOf('.');
 	if (dot <= 0) return false;
 	const issuedAt = token.slice(0, dot);
@@ -61,5 +68,5 @@ export function verifyConfirmToken(token: string, visitorId: string): boolean {
 	if (age > CONFIRM_TOKEN_TTL_MS) return false;
 	if (age < -MAX_CLOCK_SKEW_MS) return false;
 
-	return timingSafeEqual(Buffer.from(givenMac, 'hex'), Buffer.from(mac(issuedAt, visitorId), 'hex'));
+	return timingSafeEqual(Buffer.from(givenMac, 'hex'), Buffer.from(mac(issuedAt, connection), 'hex'));
 }
