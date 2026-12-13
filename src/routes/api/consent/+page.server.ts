@@ -13,7 +13,6 @@ import { fail } from '@sveltejs/kit';
 import { ipLimitKey } from '#lib/server/abuse/index.ts';
 import { CONSENT_COOKIE, CONSENT_MAX_AGE } from '#lib/server/analytics/config.ts';
 import { parseConsentTier } from '#lib/server/analytics/consent.ts';
-import { deriveUaHash, deriveVisitorId } from '#lib/server/analytics/visitor.ts';
 import { recordConsentEvent } from '#lib/server/db/analytics/consent-mutations.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
@@ -48,19 +47,9 @@ export const actions: Actions = {
 		});
 
 		// The cookie is the critical work — it is what the visitor's choice actually
-		// changes. The audit-trail row is its tail.
-		const ua = request.headers.get('user-agent') ?? '';
-		const visitorId = await deriveVisitorId(ip ?? '', ua);
-		const uaHash = await deriveUaHash(ua);
-
+		// changes. The audit-trail row is its tail, and it carries no visitor key.
 		deferAfterResponse('consent:record', () =>
-			recordConsentEvent({
-				visitorId,
-				action,
-				tierBefore: previousTier,
-				tierAfter: tier,
-				uaHash,
-			}),
+			recordConsentEvent({ action, tierBefore: previousTier, tierAfter: tier }),
 		);
 	},
 };

@@ -41,7 +41,8 @@ Vercel's numbers stay in Vercel. They are compared by hand, and only like with l
 4. **Route scope.** Vercel counts every page that loads its script. First-party counts public
    pages; rendered requests count only rendered routes.
 5. **Visitor identity.** Vercel keeps a visitor for 24 hours; ours is a keyed hash of address
-   and browser, distinct over the chosen window. Visitors agree on a single day at most.
+   and browser under a new key every UTC day (#198), so over several days both count
+   visitor-days, in different windows and time zones. Visitors agree on a single day at most.
 6. **Operator.** First-party audience excludes the operator's paired and tagged traffic and
    shows it as its own count; Vercel does not exclude it.
 7. **Blocking.** Content blockers stop both. Both audiences are floors; a gap between them is

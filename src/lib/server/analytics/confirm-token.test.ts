@@ -1,13 +1,13 @@
 /**
  * Confirm-token contracts. The token is what makes a confirmation cost a
  * preceding page render — these tests pin the properties that claim rests on:
- * visitor binding, TTL, skew tolerance, and shape rejection before crypto.
+ * connection binding, TTL, skew tolerance, and shape rejection before crypto.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { issueConfirmToken, verifyConfirmToken } from './confirm-token';
 
-const VISITOR_A = 'v1_00112233445566778899aabbccddeeff';
-const VISITOR_B = 'v1_ffeeddccbbaa99887766554433221100';
+const VISITOR_A = { ip: '203.0.113.4', ua: 'Mozilla/5.0 A' };
+const VISITOR_B = { ip: '198.51.100.7', ua: 'Mozilla/5.0 A' };
 
 describe('confirm token', () => {
 	beforeEach(() => {

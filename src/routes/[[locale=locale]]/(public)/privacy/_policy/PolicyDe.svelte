@@ -123,8 +123,9 @@ const recipients = [
 	<p>
 		Nur wenn Sie im Cookie-Banner der Analyse zustimmen, sendet ein Skript auf unseren Seiten
 		Statistikdaten, und nur dann wird je Seitenaufruf ein Datensatz gespeichert: eine
-		pseudonyme Kennung (verschlüsselter Hash aus IP-Adresse und Browserkennung; die IP-Adresse
-		selbst wird nicht gespeichert, und die Kennung ändert sich mit Ihrer Verbindung), der Pfad ohne
+		pseudonyme Kennung (Hash aus IP-Adresse und Browserkennung mit einem Schlüssel, der jeden Tag
+		(UTC) wechselt und danach gelöscht wird; die IP-Adresse selbst wird nicht gespeichert, und
+		Aufrufe verschiedener Tage werden nicht verknüpft), der Pfad ohne
 		Parameter, der Zeitpunkt, das Land, eine grobe Netzklasse (z. B. Rechenzentrum), Gerätetyp,
 		Browser, die Herkunftsseite (nur die Domain) und ein Sitzungs-Cookie, das die Seitenaufrufe
 		eines Besuchs verknüpft. Zusätzlich werden Ladezeiten (Web Vitals, mit dem betroffenen
@@ -134,9 +135,8 @@ const recipients = [
 		Standortdaten an Vercel übermittelt und keine Cookies setzt.
 	</p>
 	<p>
-		Ihre Entscheidung wird mit Zeitpunkt, der gewählten Einstellung und einem verschlüsselten Hash
-		aus IP-Adresse und Browserkennung protokolliert, damit die Einwilligung nachweisbar ist (Art. 7
-		Abs. 1 DSGVO). Sie können sie jederzeit über „Cookie preferences“ in der Fußzeile widerrufen;
+		Ihre Entscheidung wird mit Zeitpunkt und gewählter Einstellung protokolliert, ohne Kennung Ihrer
+		Verbindung, damit die Einwilligung nachweisbar ist (Art. 7 Abs. 1 DSGVO). Sie können sie jederzeit über „Cookie preferences“ in der Fußzeile widerrufen;
 		die Erfassung endet dann, noch nicht gesendete Ereignisse werden verworfen und das
 		Sitzungs-Cookie wird mit der nächsten Anfrage gelöscht.
 	</p>
@@ -276,6 +276,12 @@ const recipients = [
 		können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Angemeldete Nutzer können ihre
 		Daten im Konto selbst einsehen, exportieren und löschen; alle anderen Anfragen richten Sie an
 		<a href="mailto:{operator.email}">{operator.email}</a>.
+	</p>
+	<p>
+		Ohne Konto können Sie die Analyse-Sitzung, die Ihr Browser gerade hält, unter
+		<a href={localizeHref('/showcases/analytics/my-data')}>Meine Daten</a> einsehen und löschen.
+		Frühere Besuche ordnen wir nicht über die Adresse zu, weil eine geteilte Adresse Daten anderer
+		träfe; nach Löschung ihres Tagesschlüssels gehören sie niemandem mehr zu (Art. 11 DSGVO).
 	</p>
 	<p>
 		Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), etwa bei

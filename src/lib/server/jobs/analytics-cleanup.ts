@@ -1,4 +1,5 @@
 import { and, isNotNull, isNull, lt, sql } from 'drizzle-orm';
+import { sweepVisitorDaySalts } from '#lib/server/db/analytics/visitor-day-salts.ts';
 import { db } from '#lib/server/db/index.ts';
 import {
 	botHits,
@@ -46,6 +47,7 @@ export async function analyticsCleanup(): Promise<number> {
 
 	await db.delete(events).where(lt(events.timestamp, eventCutoff));
 	await db.delete(sessions).where(lt(sessions.startedAt, sessionCutoff));
+	await sweepVisitorDaySalts(retentionCutoff('visitor-day-salts').toISOString().slice(0, 10));
 	// Authenticated lane. Ages out on its own longer window; account deletion
 	// erases it immediately via FK cascade, independently of this sweep.
 	await db.delete(userEvents).where(lt(userEvents.timestamp, userEventCutoff));

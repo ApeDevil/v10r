@@ -7,3 +7,4 @@ export * from './page-request-counts';
 export * from './pairing-codes';
 export * from './sessions';
 export * from './user-events';
+export * from './visitor-day-salts';

@@ -15,8 +15,8 @@ INSERT was waking the database ~30 times a night for nothing else.
 ANONYMOUS LANE                        AUTHENTICATED LANE
 analytics.events                      analytics.user_events
 analytics.sessions
-  visitor_id = HMAC(key, ip:ua)         user_id → auth.user (CASCADE)
-  keyed; key is rotatable               stable, identified
+  visitor_id = HMAC(day key, ip:ua)     user_id → auth.user (CASCADE)
+  new key every UTC day, salt deleted   stable, identified
   no FK, no user reference              no visitor_id column, ever
   basis: Art 6(1)(a) consent            basis: Art 6(1)(a) consent
   ePrivacy: § 25(1) consent             ePrivacy: § 25(1) consent
@@ -47,9 +47,9 @@ anonymous. Concretely, it would:
   lane's subjects are unidentified;
 - turn a short-lived pseudonym into a durable profile, which is precisely the
   characteristic that separates "counting visits" from "tracking people" in reasonable
-  expectations. The visitor hash is bounded by the 60-day retention window and by a
-  rotatable key, not by daily rotation — daily rotation would make "unique visitors this
-  month" unanswerable, which is the question the lane exists to answer.
+  expectations. The visitor hash lives one UTC day: its key's salt is deleted after the
+  day, so it links no two days and cannot be recomputed later (RPA2-02b gave up cross-day
+  "unique visitors" for this).
 
 Adding a join key between these tables is therefore **not a refactor — it is a change of
 legal position**. `privacy/report.ts` says so in prose; `user-events.ts` enforces it in

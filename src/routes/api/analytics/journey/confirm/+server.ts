@@ -16,7 +16,6 @@ import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { SESSION_COOKIE } from '#lib/server/analytics/config.ts';
 import { verifyConfirmToken } from '#lib/server/analytics/confirm-token.ts';
 import { hasConsent } from '#lib/server/analytics/consent.ts';
-import { deriveVisitorId } from '#lib/server/analytics/visitor.ts';
 import { confirmSession } from '#lib/server/db/analytics/mutations.ts';
 import { MAX_BEACON_BODY_BYTES, payloadTooLargeResponse, readJsonBounded } from '#lib/server/http/body.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
@@ -57,8 +56,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 	const parsed = v.safeParse(ConfirmBody, read.value);
 	if (!parsed.success) return apiNoContent();
 
-	const visitorId = await deriveVisitorId(ip, ua);
-	if (!verifyConfirmToken(parsed.output.token, visitorId)) return apiNoContent();
+	if (!verifyConfirmToken(parsed.output.token, { ip, ua })) return apiNoContent();
 
 	const sessionId = cookies.get(SESSION_COOKIE);
 	if (sessionId) await confirmSession(sessionId).catch(() => {});

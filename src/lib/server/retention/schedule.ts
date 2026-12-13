@@ -32,10 +32,20 @@ export interface RetentionRule {
 }
 
 export const retentionSchedule = [
-	// Anonymous analytics lane. The shortest window of the three lanes because these
-	// rows are pseudonymous personal data (Art 6(1)(f), detail only with consent).
+	// Anonymous analytics lane, written only with analytics consent (Art 6(1)(a)). The shortest
+	// row window of the three lanes: 60 days carry the 30-day dashboard range and a month of
+	// comparison; the 90-day range reads the rollups. The rows are pseudonymous for one day only.
 	{ id: 'analytics-events', dataset: 'analytics.events', days: 60, action: 'delete', job: 'analytics-cleanup' },
 	{ id: 'analytics-sessions', dataset: 'analytics.sessions', days: 60, action: 'delete', job: 'analytics-cleanup' },
+	// The salt that keys a day's visitor ids. Once it is gone, that day's rows match no address
+	// and browser (Art 11(1)); the first consented request of a new day usually deletes it sooner.
+	{
+		id: 'visitor-day-salts',
+		dataset: 'analytics.visitor_day_salts',
+		days: 1,
+		action: 'delete',
+		job: 'analytics-cleanup',
+	},
 
 	// Authenticated lane, written only with analytics consent. Longer than the anonymous
 	// lane because the purpose differs: this answers "how do our users use their account

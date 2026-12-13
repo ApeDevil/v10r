@@ -54,9 +54,9 @@ const categories: DataCategory[] = [
 		rows: [
 			{
 				field: 'visitor_id',
-				type: 'hmac-sha256(server key, ip + user-agent)',
-				example: 'v1_a3f29c81d6e4b5f08c1d7e2b4a690f35',
-				note: 'Pseudonymous, not anonymous: it changes when your connection does. Raw IP is never written to the database, and the key stops anyone reversing it by guessing addresses.',
+				type: 'hmac-sha256(key of the UTC day, ip + user-agent)',
+				example: 'v2_a3f29c81d6e4b5f08c1d7e2b4a690f35',
+				note: 'Pseudonymous, not anonymous, and only for one day: the key changes every UTC day and its salt is deleted after it, so rows of different days are not linked and a past day’s rows match no address. Raw IP is never written to the database.',
 			},
 			{ field: 'path', type: 'string', example: '/showcases', note: 'Pathname only. Query strings are dropped.' },
 			{ field: 'timestamp', type: 'timestamptz', example: '2026-05-01 14:21:08+00' },
@@ -101,8 +101,9 @@ const categories: DataCategory[] = [
 			},
 		],
 		notes: [
-			'Consent is recorded with timestamp, the tier before and after, and keyed hashes of your connection and browser identifier — kept for 13 months as Art. 7(1) demonstrability.',
+			'Consent is recorded with timestamp and the tier before and after, without any key of your connection or browser — kept for 13 months as Art. 7(1) demonstrability.',
 			'You can withdraw consent at any time through the banner; queued events are discarded, collection stops, and the SID cookie is cleared on the next request.',
+			'Access and erasure: /showcases/analytics/my-data shows and deletes the analytics session your browser holds. Earlier sessions are not matched by address, because a shared address would hand you someone else’s rows.',
 			'Signed in? Your account and desk usage is recorded under your account only with this same consent: an account is not consent.',
 		],
 	},

@@ -1,7 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { consentEvents, events, sessions, userEvents } from '#lib/server/db/schema/analytics/index.ts';
+import { consentEvents, events, sessions, userEvents, visitorDaySalts } from '#lib/server/db/schema/analytics/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import type { ConsentTier } from '#lib/types/db-enums.ts';
 
@@ -55,7 +55,7 @@ process.env.ANALYTICS_DEV_TRACKING = 'true';
 
 const { db } = await import('#lib/server/db/index.ts');
 const { parseConsentTier, hasConsent, hashVisitorId, deriveCookielessSessionId } = await import('./consent');
-const { deriveVisitorId, deriveUaHash } = await import('./visitor');
+const { deriveVisitorId, forgetVisitorDayKey } = await import('./visitor');
 const {
 	isBot,
 	isBrowserNavigation,
@@ -131,9 +131,9 @@ describe('hasConsent', () => {
 describe('hashVisitorId', () => {
 	const SALT = 'test-analytics-visitor-salt';
 
-	it('returns a string prefixed with v1_ and 32 hex chars', async () => {
+	it('returns a string prefixed with v2_ and 32 hex chars', async () => {
 		const h = await hashVisitorId('1.2.3.4:Mozilla/5.0', SALT);
-		expect(h).toMatch(/^v1_[0-9a-f]{32}$/);
+		expect(h).toMatch(/^v2_[0-9a-f]{32}$/);
 	});
 
 	it('is deterministic — same input and salt produce same hash', async () => {
@@ -151,7 +151,7 @@ describe('hashVisitorId', () => {
 		const ip = '203.0.113.42';
 		const hash = await hashVisitorId(`${ip}:SomeUA`, SALT);
 		expect(hash).not.toContain(ip);
-		expect(hash).toMatch(/^v1_[0-9a-f]{32}$/);
+		expect(hash).toMatch(/^v2_[0-9a-f]{32}$/);
 	});
 
 	/**
@@ -174,7 +174,7 @@ describe('hashVisitorId', () => {
 			.map((b) => b.toString(16).padStart(2, '0'))
 			.join('');
 		const keyed = await hashVisitorId(input, SALT);
-		expect(keyed).not.toBe(`v1_${bareHex.slice(0, 32)}`);
+		expect(keyed).not.toBe(`v2_${bareHex.slice(0, 32)}`);
 		expect(keyed.slice(3)).not.toBe(bareHex.slice(0, 32));
 	});
 
@@ -197,22 +197,54 @@ describe('hashVisitorId', () => {
 	});
 });
 
-describe('deriveVisitorId — the salt every lane actually uses', () => {
-	it('produces the keyed construction without the caller supplying a salt', async () => {
-		expect(await deriveVisitorId('203.0.113.4', 'Mozilla/5.0')).toMatch(/^v1_[0-9a-f]{32}$/);
+describe('deriveVisitorId — one key per UTC day, unrecoverable once its salt is gone', () => {
+	beforeEach(async () => {
+		forgetVisitorDayKey();
+		await db.delete(visitorDaySalts);
 	});
 
-	it('agrees across lanes for the same visitor', async () => {
-		// The four write paths and the visitor-facing GDPR page must all land on
-		// the same id.
-		const a = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0');
-		const b = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0');
+	it('produces the per-day keyed construction', async () => {
+		expect(await deriveVisitorId('203.0.113.4', 'Mozilla/5.0')).toMatch(/^v2_[0-9a-f]{32}$/);
+	});
+
+	it('agrees across lanes and instances for the same connection on the same day', async () => {
+		const day = new Date('2026-12-13T08:00:00Z');
+		const a = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', day);
+		forgetVisitorDayKey();
+		const b = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', new Date('2026-12-13T22:00:00Z'));
 		expect(a).toBe(b);
+		expect(await db.select().from(visitorDaySalts)).toHaveLength(1);
 	});
 
-	it('separates the UA-only consent-audit hash from the visitor id', async () => {
-		const ua = 'Mozilla/5.0';
-		expect(await deriveUaHash(ua)).not.toBe(await deriveVisitorId('203.0.113.4', ua));
+	it('links nothing across days: the same connection gets a new id the next UTC day', async () => {
+		const monday = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', new Date('2026-12-14T23:59:00Z'));
+		const tuesday = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', new Date('2026-12-15T00:01:00Z'));
+		expect(tuesday).not.toBe(monday);
+	});
+
+	it("deletes the previous days' salts when a new day's salt is created", async () => {
+		await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', new Date('2026-12-14T12:00:00Z'));
+		await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', new Date('2026-12-15T12:00:00Z'));
+		const days = (await db.select().from(visitorDaySalts)).map((row) => row.day);
+		expect(days).toEqual(['2026-12-15']);
+	});
+
+	it('cannot recompute a past id once its salt is swept, even with the same address and browser', async () => {
+		const day = new Date('2026-12-14T12:00:00Z');
+		const before = await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', day);
+		await db.delete(visitorDaySalts);
+		forgetVisitorDayKey();
+		expect(await deriveVisitorId('203.0.113.4', 'Mozilla/5.0', day)).not.toBe(before);
+	});
+
+	it('the retention sweep removes salts older than its window', async () => {
+		await db.insert(visitorDaySalts).values([
+			{ day: '2020-01-01', salt: 'a'.repeat(64) },
+			{ day: new Date().toISOString().slice(0, 10), salt: 'b'.repeat(64) },
+		]);
+		await analyticsCleanup();
+		const days = (await db.select().from(visitorDaySalts)).map((row) => row.day);
+		expect(days).toEqual([new Date().toISOString().slice(0, 10)]);
 	});
 });
 
@@ -1213,7 +1245,10 @@ describe('confirm endpoint — answers only at the analytics tier', () => {
 		const visitorId = await deriveVisitorId(IP, UA);
 		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
-		const event = makeConfirmEvent({ token: issueConfirmToken(visitorId) }, { referer: 'https://example.com/blog' });
+		const event = makeConfirmEvent(
+			{ token: issueConfirmToken({ ip: IP, ua: UA }) },
+			{ referer: 'https://example.com/blog' },
+		);
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
 		expect((await POST(event as any)).status).toBe(204);
 
@@ -1231,7 +1266,7 @@ describe('confirm endpoint — answers only at the analytics tier', () => {
 		await upsertSession({ id: sessionId, visitorId, entryPath: '/blog' });
 
 		const event = makeConfirmEvent(
-			{ token: issueConfirmToken(visitorId) },
+			{ token: issueConfirmToken({ ip: IP, ua: UA }) },
 			{ tier: 'necessary', referer: 'https://example.com/blog' },
 		);
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
@@ -1265,7 +1300,7 @@ describe('confirm endpoint — answers only at the analytics tier', () => {
 		const visitorId = await deriveVisitorId(IP, UA);
 		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
-		const farmed = issueConfirmToken(await deriveVisitorId('198.51.100.7', 'SomeOtherBrowser/1.0'));
+		const farmed = issueConfirmToken({ ip: '198.51.100.7', ua: 'SomeOtherBrowser/1.0' });
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
 		await POST(makeConfirmEvent({ token: farmed }) as any);
 
@@ -1282,7 +1317,7 @@ describe('confirm endpoint — answers only at the analytics tier', () => {
 		await upsertSession({ id: SID, visitorId, entryPath: '/blog', consentTier: 'analytics' });
 
 		// biome-ignore lint/suspicious/noExplicitAny: minimal RequestEvent stub
-		await POST(makeConfirmEvent({ token: issueConfirmToken(visitorId) }, { ua: botUa }) as any);
+		await POST(makeConfirmEvent({ token: issueConfirmToken({ ip: IP, ua: botUa }) }, { ua: botUa }) as any);
 
 		const rows = await db.select().from(sessions);
 		expect(rows[0].humanConfirmedAt).toBeNull();

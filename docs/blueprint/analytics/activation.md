@@ -33,7 +33,7 @@ The collector feeds **two lanes**; see [two-lane-model.md](./two-lane-model.md) 
 
 `isBrowserNavigation` is a prefilter, not a bot defense: header-copying crawlers pass it freely (`curl-impersonate` ships the accepted header shape by default; one production week recorded 588 of 612 "visitors" with zero JavaScript execution). The number that holds is corroboration:
 
-- At the `analytics` tier only, the root layout issues a per-document-load token (`analytics/confirm-token.ts`, HMAC-bound to the visitor hash, 10-min TTL); below it no token is issued and no hash computed.
+- At the `analytics` tier only, the root layout issues a per-document-load token (`analytics/confirm-token.ts`, HMAC-bound to the connection's address and browser, 10-min TTL, no visitor id derived); below it no token is issued and no hash computed.
 - `confirm-ping.ts` POSTs it once to `/api/analytics/journey/confirm` at min(1.5s, first interaction) — early on purpose; unload-time beacons lose ≥9%. Consent is read when the ping leaves, so a withdrawal in the meantime stops it.
 - The endpoint answers only at the `analytics` tier, verifies the token and sets `human_confirmed_at` on the cookie session the render wrote. A ping resent after a back-forward cache restore carries `?restored` in the URL. Error pages send no ping. Landing, journey and telemetry batches confirm too.
 - Dashboards headline CONFIRMED sessions; unconfirmed traffic is reported alongside (never merged, never deleted). Below consent it exists only as rendered-request counters, so every confirmed session is a consented one, and the `ip_class` ranking and unconfirmed visitor counts cover consented sessions only. Consent coverage (consented ÷ confirmed sessions) therefore tends to 100 % as rows from before #197 age out of the 60-day window. The initial `enter` navigation is no longer enqueued by the SPA beacon — that page load is the server hook's row, and both client and server now enforce it (the double count this fixed produced 72 duplicate pairs in one week).
@@ -120,9 +120,10 @@ One job, `analyticsCleanup()`, covers everything — Vercel Hobby rejects sub-da
 
 | Table | Window |
 |---|---|
+| `visitor_day_salts` | through its UTC day; the sweep removes any older than a day (#198) |
 | `events`, `sessions` | 60 days |
 | `user_events` | 180 days (or immediately, via FK cascade on account deletion) |
-| `consent_events` | ~13 months (Art 7(1) demonstrability) |
+| `consent_events` | ~13 months (Art 7(1) demonstrability); no visitor key since #198 |
 | `bot_hits` | 180 days |
 | `page_request_counts` | 365 days |
 | `daily_page_stats` | 365 days (`ANALYTICS_AGGREGATE_RETENTION_DAYS` — enforced since 2026-08; the constant existed unenforced before) |
