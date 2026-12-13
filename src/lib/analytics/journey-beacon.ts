@@ -12,6 +12,9 @@
  * instead. The server filters `navigationType === 'enter'` as well, so a stale
  * cached client cannot reintroduce the double count.
  *
+ * Queued and sent only while the visitor has agreed to analytics: the server refuses the batch
+ * below that tier anyway, and a request our script sends is terminal access in its own right.
+ *
  * Every queued event carries a client-generated `eventId`, and the server holds
  * a unique index on it — so a re-delivered beacon, or SvelteKit firing
  * `afterNavigate` twice (sveltejs/kit#13573), collapses to one row instead of
@@ -35,9 +38,11 @@ const ENDPOINT = '/api/analytics/journey';
 const MAX_BATCH = 20;
 
 let initialized = false;
-const queue: QueuedEvent[] = [];
+let queue: QueuedEvent[] = [];
+let consented: () => boolean = () => false;
 
 function enqueue(path: string, referrer: string | null): void {
+	if (!consented()) return;
 	queue.push({
 		eventId: crypto.randomUUID(),
 		path,
@@ -50,6 +55,7 @@ function enqueue(path: string, referrer: string | null): void {
 }
 
 function flush(): void {
+	if (!consented()) queue = [];
 	if (!queue.length) return;
 	const batch = queue.splice(0, MAX_BATCH);
 	const payload = JSON.stringify({ events: batch });
@@ -71,11 +77,12 @@ function flush(): void {
 	}
 }
 
-export function initJourneyBeacon(): void {
+export function initJourneyBeacon(analyticsConsent: () => boolean): void {
 	// Gated on `dev` for the same reason as `initTelemetry`: the dev server writes
 	// to the production database, so local navigation was inflating real traffic.
 	if (!browser || dev || initialized) return;
 	initialized = true;
+	consented = analyticsConsent;
 
 	afterNavigate(({ to, from, type, shallow }) => {
 		// 'enter' is the initial hydration firing — that page load is already the

@@ -15,13 +15,14 @@
  * widen the schema by sending more, which is what keeps `GROUP BY` cardinality
  * bounded no matter what ends up calling this.
  *
- * Two lanes, decided per event by `collect-policy.ts` exactly as the server hook
- * decides page views: an event from a user-lane path (`/account`, `/showcases/desk`) of a
- * signed-in user is written to `analytics.user_events` under their id — no
- * consent tier, no visitor hash, no session cookie (`user-events.ts` explains
- * why the ePrivacy gate does not engage there); everything else takes the
- * anonymous lane, which refuses without consent and drops excluded paths. A
- * batch may carry both: the SPA beacon flushes across navigations.
+ * Answers only at the `analytics` tier, for signed-in users too: an account is
+ * not consent. Two lanes, decided per event by `collect-policy.ts` exactly as
+ * the server hook decides page views: an event from a user-lane path
+ * (`/account`, `/showcases/desk`) of a signed-in user is written to
+ * `analytics.user_events` under their id, without a visitor hash or session
+ * cookie; everything else takes the anonymous lane, which also needs the
+ * session cookie and drops excluded paths. A batch may carry both: the SPA
+ * beacon flushes across navigations.
  */
 import * as v from 'valibot';
 import { isBot, isExcludedPath, userLaneSurface } from '#lib/analytics/collect-policy.ts';
@@ -81,6 +82,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 	if (origin && origin !== url.origin) {
 		return apiError(403, 'forbidden', 'Cross-origin beacon rejected');
 	}
+	if (!hasConsent(locals.consentTier, 'analytics')) return apiNoContent();
 
 	const ua = request.headers.get('user-agent') ?? '';
 	if (isBot(ua)) return apiNoContent();
@@ -168,11 +170,8 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 		);
 	}
 
-	// The anonymous lane keeps its two gates: the consent tier, re-checked on the
-	// server because the client's copy can lag a withdrawal, and the session
-	// cookie the tier controls.
 	const sessionId = cookies.get(SESSION_COOKIE);
-	if (anonRows.length > 0 && hasConsent(locals.consentTier, 'analytics') && sessionId) {
+	if (anonRows.length > 0 && sessionId) {
 		const visitorId = await deriveVisitorId(ip, ua);
 
 		// A telemetry batch is JS corroboration too — redundancy for a lost confirm

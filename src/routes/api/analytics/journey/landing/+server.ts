@@ -1,16 +1,10 @@
 /**
- * Landing ping ingest: the pageview of a page the CDN served as a file.
+ * Landing ping ingest: the pageview of a page the CDN served as a file, which ran no hook
+ * (#lib/server/http/static-delivery.ts). Because a script sent it, the session is confirmed in the
+ * same step; a file read without scripting is not counted at all.
  *
- * A statically delivered page runs no hook, so nothing on the server sees it load
- * (#lib/server/http/static-delivery.ts). Once its script runs, the page sends one POST here, and
- * this writes what the pageview hook writes for a rendered page. Because a script sent it, the
- * session is confirmed in the same step: a file read by a client without scripting is not counted
- * at all, which is the price of not running a function for it.
- *
- * CONSENT-FREE like the confirm ping it replaces on these pages, and for the same reason. Which
- * page loaded is read from the `Referer` header the browser sends by itself, not from anything
- * the script reads; the route is matched from that path here. The one optional field, the
- * document's own referrer, is ignored below the `analytics` tier.
+ * Answers only at the `analytics` tier, as the client sends only there (`landing-ping.ts`). Which
+ * page loaded is read from the `Referer` header; the route is matched from that path here.
  *
  * Nested under `/api/analytics/journey` so it inherits that prefix's CSRF exemption (sendBeacon
  * cannot set headers) and its Origin-check contract. Every refusal is a silent 204.
@@ -49,6 +43,7 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 
 	const origin = request.headers.get('origin');
 	if (origin && origin !== url.origin) return apiError(403, 'forbidden', 'Cross-origin beacon rejected');
+	if (!hasConsent(locals.consentTier, 'analytics')) return apiNoContent();
 
 	const ua = request.headers.get('user-agent') ?? '';
 	if (isBot(ua)) return apiNoContent();
@@ -73,36 +68,26 @@ export const POST: RequestHandler = async ({ request, cookies, getClientAddress,
 	const route = await match(path);
 	if (!route?.id.startsWith(PUBLIC_ROUTE_PREFIX)) return apiNoContent();
 
-	const consentTier = locals.consentTier;
-	const analyticsConsent = hasConsent(consentTier, 'analytics');
-	const { device, browser } = analyticsConsent ? classifyUserAgent(ua) : { device: undefined, browser: undefined };
-
-	// The session cookie, exactly as the pageview hook handles it: set and read only at the
-	// `analytics` tier, removed when consent is absent or withdrawn.
-	let sessionId: string | null = null;
-	if (analyticsConsent) {
-		const sessionCookie = cookies.get(SESSION_COOKIE);
-		sessionId = sessionCookie ?? `s_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
-		if (!sessionCookie) {
-			cookies.set(SESSION_COOKIE, sessionId, {
-				path: '/',
-				httpOnly: true,
-				secure: true,
-				sameSite: 'lax',
-				maxAge: SESSION_TIMEOUT_MS / 1000,
-			});
-		}
-	} else if (cookies.get(SESSION_COOKIE)) {
-		cookies.delete(SESSION_COOKIE, { path: '/' });
+	const sessionCookie = cookies.get(SESSION_COOKIE);
+	const sessionId = sessionCookie ?? `s_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`;
+	if (!sessionCookie) {
+		cookies.set(SESSION_COOKIE, sessionId, {
+			path: '/',
+			httpOnly: true,
+			secure: true,
+			sameSite: 'lax',
+			maxAge: SESSION_TIMEOUT_MS / 1000,
+		});
 	}
+	const { device, browser } = classifyUserAgent(ua);
 
 	await recordAnonymousPageview({
 		ip,
 		ua,
 		path,
 		route: templateRoute(route.id),
-		consentTier,
-		referrer: analyticsConsent ? parsed.output.referrer || undefined : undefined,
+		consentTier: locals.consentTier,
+		referrer: parsed.output.referrer || undefined,
 		country: geoFromHeaders(request.headers),
 		device,
 		browser,

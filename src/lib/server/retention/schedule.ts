@@ -37,11 +37,10 @@ export const retentionSchedule = [
 	{ id: 'analytics-events', dataset: 'analytics.events', days: 60, action: 'delete', job: 'analytics-cleanup' },
 	{ id: 'analytics-sessions', dataset: 'analytics.sessions', days: 60, action: 'delete', job: 'analytics-cleanup' },
 
-	// Authenticated lane. Longer than the anonymous lane because the purpose differs:
-	// this answers "how do our users use their account over time", which needs enough
-	// history to see retention and seasonality. Bounded all the same — Art 5(1)(e) does
-	// not stop applying because the basis is legitimate interest. Erasure is separate
-	// and immediate: deleting the account cascades these rows away regardless of age.
+	// Authenticated lane, written only with analytics consent. Longer than the anonymous
+	// lane because the purpose differs: this answers "how do our users use their account
+	// over time", which needs enough history to see retention and seasonality. Erasure is
+	// separate and immediate: deleting the account cascades these rows away regardless of age.
 	{
 		id: 'analytics-user-events',
 		dataset: 'analytics.user_events',

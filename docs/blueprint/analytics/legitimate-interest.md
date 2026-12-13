@@ -1,12 +1,18 @@
 # Legitimate Interest Assessment — anonymous analytics lane
 
-## Status: on file
+## Status: on file, narrowed by RPA2-02 (#197)
 
-Covers `analytics.events` + `analytics.sessions` — the **anonymous lane**, keyed by
-`HMAC-SHA256(key, ip:ua)`. The authenticated lane (`analytics.user_events`) rests on Art 6(1)(b)/(f)
-and is assessed separately in [two-lane-model.md](./two-lane-model.md).
+Since RPA2-02, rows of the **anonymous lane** (`analytics.events` + `analytics.sessions`, keyed by
+`HMAC-SHA256(key, ip:ua)`) are written only at the `analytics` consent tier, so they rest on
+Art 6(1)(a), and so do the rows of the authenticated lane (`analytics.user_events`); see
+[two-lane-model.md](./two-lane-model.md). What still rests on Art 6(1)(f) without consent is
+the counting that keeps no identifier: `analytics.page_request_counts` (UTC day × route ×
+country, from rendered pages) and the bot lane (`analytics.bot_hits`). The limbs below were
+written for per-visitor rows; their purpose and the rejected alternatives carry over to the
+counters, and the necessity table now describes what consent covers.
 
-**Controller:** the site operator (Germany). **Basis claimed:** GDPR Art 6(1)(f).
+**Controller:** the site operator (Germany). **Basis claimed:** GDPR Art 6(1)(f) for the
+counters; Art 6(1)(a) for every row with an identifier.
 
 ## Why this document exists
 
@@ -102,7 +108,6 @@ and ad targeting — none of which happen here.
 | Safeguard | Where |
 |---|---|
 | Keyed, non-reversible visitor identifier | `analytics/consent.ts` `hashVisitorId`, keyed via `analytics/visitor.ts` |
-| Daily-rotating session identifier | `analytics/consent.ts` `deriveCookielessSessionId` |
 | Referrer reduced to an origin before storage | `db/analytics/mutations.ts` — the write chokepoint, so every lane inherits it |
 | No raw IP persisted anywhere | `analytics/collector.hook.ts` — hashed before write |
 | Authenticated surfaces excluded from this lane | `analytics/collect-policy.ts` |
@@ -110,7 +115,8 @@ and ad targeting — none of which happen here.
 | Closed allowlist on event names and properties | `analytics/event-schema.ts` |
 | 60-day deletion, pinned by test | `jobs/analytics-cleanup.ts`, `analytics.test.ts` |
 | Bot and prefetch traffic excluded | `analytics/collect-policy.ts` |
-| Confirm ping reads nothing from the device (constant payload, HMAC-bound token) | `analytics/confirm-ping.ts`, `analytics/confirm-token.ts` |
+| Confirm, landing, journey and telemetry requests sent only at the `analytics` tier, refused below it | `analytics/confirm-ping.ts`, `landing-ping.ts`, `journey-beacon.ts`, `telemetry.ts`; `api/analytics/journey/*` |
+| Below consent a render only increments a counter without identifier | `analytics/collector.hook.ts`, `analytics/page-request-buffer.ts` |
 | IP compared for classification, never stored | `db/analytics/mutations.ts` `upsertSession` — inside the INSERT |
 | Operator's own tagged traffic excluded from all aggregates | `db/analytics/aggregations.ts`, `jobs/analytics-rollup.ts` |
 
@@ -126,12 +132,13 @@ intrusive alternative was considered and rejected.
 
 ## Open points from the RPA-04 assessment
 
-[privacy-semantics-assessment.md](./privacy-semantics-assessment.md) (December 2026) leaves
-four questions open that bear on this assessment: whether the script-sent landing and confirm
-pings are within the § 25 exemption (D1), whether Art 11(2) lets a visitor reach this lane
-through their own recomputed hash (D4), whether the visitor key is rotated in practice (D6),
-and whether cross-day uniqueness is worth an identifier at all (its § 5). Until they are
-decided, this assessment stands as written for pageview counting.
+[privacy-semantics-assessment.md](./privacy-semantics-assessment.md) (December 2026) left four
+questions open. RPA2-02 (#197) took the conservative side of D1: the script-sent landing and
+confirm pings now wait for consent, so no identifier is formed below it. Still open: whether
+Art 11(2) lets a consented visitor reach their rows through a recomputed hash (D4), whether the
+visitor key is rotated in practice (D6), and whether cross-day uniqueness is worth an
+identifier at all (its § 5). D1 itself remains a legal question; a positive answer would let
+the owner re-enable a consent-free counting ping, with its own `/privacy` text.
 
 ## Review triggers
 

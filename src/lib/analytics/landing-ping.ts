@@ -1,16 +1,12 @@
 /**
- * Landing ping: the pageview of a page the CDN served as a file.
+ * Landing ping: the pageview of a page the CDN served as a file, which ran no server hook.
  *
- * A rendered page is counted by the server hook that rendered it, and confirmed by the confirm
- * ping. A page served as a file ran no hook, so this one POST does both: the server records the
- * pageview and, because a script sent it, the confirmation with it (`api/analytics/journey/landing`).
+ * Sent only while the visitor has agreed to analytics, for the reason given in `confirm-ping.ts`.
+ * The server records the pageview and, because a script sent it, the confirmation with it
+ * (`api/analytics/journey/landing`). Which page loaded travels in the `Referer` header.
  *
- * Like the confirm ping it reads nothing from the device and fires early, at min(1.5 s, first
- * interaction), for the reasons given in `confirm-ping.ts`. Which page loaded travels in the
- * `Referer` header the browser adds by itself. The document's own referrer is added only once the
- * visitor has agreed to analytics, and the server ignores it otherwise.
- *
- * Loaded on demand by the public layout, so a rendered page never downloads it.
+ * Loaded on demand by the public layout once consent is given, so a rendered page and a visitor
+ * without consent never download it.
  */
 import { browser, dev } from '$app/env';
 import { beacon } from './transport';
@@ -20,9 +16,7 @@ const DELAY_MS = 1500;
 
 let initialized = false;
 
-/** `analyticsConsent` is asked when the ping is sent, by which time consent state has resolved. */
 export function initLandingPing(analyticsConsent: () => boolean): void {
-	// Gated on `dev` like the other collectors: the dev server writes to the production database.
 	if (!browser || dev || initialized) return;
 	initialized = true;
 
@@ -33,7 +27,8 @@ export function initLandingPing(analyticsConsent: () => boolean): void {
 		timer = undefined;
 		removeEventListener('pointerdown', send);
 		removeEventListener('keydown', send);
-		beacon(ENDPOINT, analyticsConsent() && document.referrer ? { referrer: document.referrer } : {});
+		if (!analyticsConsent()) return;
+		beacon(ENDPOINT, document.referrer ? { referrer: document.referrer } : {});
 	};
 	timer = setTimeout(send, DELAY_MS);
 	addEventListener('pointerdown', send, { once: true });

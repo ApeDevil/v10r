@@ -5,12 +5,7 @@
 import { Tooltip as TooltipPrimitive } from 'bits-ui';
 import { initConfirmPing } from '#lib/analytics/confirm-ping.ts';
 import { initJourneyBeacon } from '#lib/analytics/journey-beacon.ts';
-import {
-	initTelemetry,
-	setTelemetryConsent,
-	setTelemetrySession,
-	telemetryOnNavigate,
-} from '#lib/analytics/telemetry.ts';
+import { initTelemetry, setTelemetryConsent, telemetryOnNavigate } from '#lib/analytics/telemetry.ts';
 import { setVercelAnalyticsConsent, trackVercelPageview } from '#lib/analytics/vercel.ts';
 import { BRAND_NAME } from '#lib/branding.ts';
 import PairingStrip from '#lib/components/shell/PairingStrip.svelte';
@@ -56,15 +51,12 @@ $effect(() => {
 });
 
 $effect(() => {
-	initJourneyBeacon();
+	const analyticsConsent = () => consent.tier === 'analytics';
+	initJourneyBeacon(analyticsConsent);
 	// The templated route is the cardinality-bounded grouping key; page.route.id
 	// is SvelteKit's matched route, which the server templates the same way.
 	initTelemetry(() => page.route.id ?? '(unknown)');
-	// Consent-free by construction (constant payload, nothing read from the
-	// device — see confirm-ping.ts). Deliberately NOT inside the consent effect
-	// below: consent.tier is still null at mount, and this must not wait on it.
-	// An error page is no pageview, and below consent the ping is what records one.
-	initConfirmPing(page.status < 400 ? data.analyticsConfirmToken : null);
+	initConfirmPing(page.status < 400 ? data.analyticsConfirmToken : null, analyticsConsent);
 });
 
 // Analytics collection follows consent reactively — a mid-session withdrawal
@@ -76,12 +68,6 @@ $effect(() => {
 	const analyticsConsent = consent.tier === 'analytics';
 	setTelemetryConsent(analyticsConsent);
 	setVercelAnalyticsConsent(analyticsConsent);
-});
-
-// The identified lane (/account, /showcases/desk) is governed by the session, not the
-// banner — same predicate as the server's collect-policy.
-$effect(() => {
-	setTelemetrySession(data.session !== null);
 });
 
 // Close out the previous page's engagement window on SPA navigation, and report the new
