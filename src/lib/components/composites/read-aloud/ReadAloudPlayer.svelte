@@ -6,8 +6,8 @@
  * removes it when the reading ends, so a quiet page shows only its Read aloud controls. It holds no
  * state of its own: the narration shows the parts that are true (`hidden` on the others): pause's
  * icon and word while it plays, resume's while paused, and one speed of `READING_RATES`. It finds
- * them by position: pause, then speed, its words first. Its buttons look like the Read aloud control
- * (`.read-aloud`, `read-aloud.css`).
+ * them by position: pause, then speed, its words first, then the voice settings, which open Voice
+ * Assistance. Its buttons look like the Read aloud control (`.read-aloud`, `read-aloud.css`).
  */
 import { Button } from '#lib/components/primitives/button/index.ts';
 import type { ReadingControlLabels } from '#lib/read-aloud/labels.ts';
@@ -27,5 +27,15 @@ let { labels }: { labels: ReadingControlLabels } = $props();
 		{#each labels.rates as rate, index}
 			<span hidden={index > 0}>{rate}</span>
 		{/each}
+	</Button>
+	<Button
+		variant="ghost"
+		size="sm"
+		type="button"
+		class="read-aloud"
+		data-read-aloud-settings=""
+		aria-label={labels.settings}
+	>
+		<span class="i-lucide-settings-2" aria-hidden="true"></span>
 	</Button>
 </span>
