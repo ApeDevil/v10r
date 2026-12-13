@@ -114,7 +114,10 @@ function ask(locale: string, again: boolean): Promise<void> {
 /** Called for every page: a rendered one states the account, on a file the browser asks for it. */
 export function followAccountShell(data: PageShellData): void {
 	if (!browser) return;
-	if (!data.staticDelivery) return remember(data as AccountShell);
+	if (!data.staticDelivery) {
+		remember(data as AccountShell);
+		return;
+	}
 	untrack(() => {
 		const pending = authPending();
 		void ask(String(data.locale), pending).then(() => {
@@ -133,8 +136,8 @@ async function refresh(): Promise<void> {
 }
 
 function onWake(): void {
-	if (signedIn()) return clearAuthPendingMarker();
-	if (authPending()) void refresh();
+	if (signedIn()) clearAuthPendingMarker();
+	else if (authPending()) void refresh();
 }
 
 /** Revalidate the account when the window wakes. Idempotent. */
