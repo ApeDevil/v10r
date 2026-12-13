@@ -121,6 +121,18 @@ When Redis cannot be read it refuses, never counting per instance. One `EVAL` to
 `ZREM` to leave. Used by the External Service Lab's wake check: 12 at once, what the site-wide
 wake rate can hold; while Redis is unreadable, wake checks are refused and ordinary checks run.
 
+## Resource pressure and criticality
+
+`resource-pressure.ts` reads today's site AI spend against `SITE_DAILY_TOKEN_CAP` on demand,
+at most once per instance per 30 s: `normal`, `constrained` from 70 % (left below 60 %),
+`critical` from 90 % (left below 85 %), `unknown` when the count cannot be read (held 30 s,
+doubling to 5 min, jittered). `OPERATION_CRITICALITY`: reading and rendering are `essential`
+and never read pressure, chat is `required` (hard caps and outage allowance only), the
+showcase is `optional`. Optional work stays live when normal, for accounts when constrained,
+and is answered prepared (no model, no stored run) when critical or unknown. Auth, security,
+abuse, privacy and audit never import it (a test). The hard caps stay the limit; pressure only
+withholds work before them and pauses nothing at the provider.
+
 ## Latency and cost
 
 - `resolveCaller` does no I/O. It reads two `locals` fields and runs one user-agent match:
@@ -135,7 +147,7 @@ wake rate can hold; while Redis is unreadable, wake checks are refused and ordin
 ## Adding an operation
 
 1. Find its census row, or measure it first. An operation without cost evidence gets no row.
-2. Add it to `ResourceOperation` and give it an allowance for every class (a test checks this).
+2. Add it to `ResourceOperation` and give it an allowance for every class and a criticality (tests check both).
    Reuse the constants the enforcing code uses; never retype a number.
 3. Call `resolveCaller` and then `admitOperation` in the adapter, and charge any metered work
    to `admission.budgetId`.

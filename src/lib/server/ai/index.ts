@@ -35,6 +35,7 @@ import {
 export {
 	type BudgetRefusal,
 	estimateTextTokens,
+	readSiteSpend,
 	reportedUsage,
 	reserveGeneration,
 	reserveTokens,

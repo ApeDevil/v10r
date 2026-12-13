@@ -150,6 +150,18 @@ async function spentToday(key: string, site: string): Promise<[number, number]> 
 	}
 }
 
+/**
+ * Today's site-wide spend as the shared count holds it, plus this instance's unsynced charges.
+ * Throws when a configured Redis cannot be read: an unreadable count is not a zero.
+ */
+export async function readSiteSpend(): Promise<number> {
+	const site = siteKey();
+	const local = localSpend.get(site) ?? 0;
+	if (!redis) return local;
+	const shared = await redis.get<number>(site);
+	return Math.max(Number(shared ?? 0) + Math.max(0, unsynced.get(site) ?? 0), local);
+}
+
 /** A refusal: the half of `Decision` that carries a reason and a status. */
 export type BudgetRefusal = Extract<Decision, { allowed: false }>;
 
