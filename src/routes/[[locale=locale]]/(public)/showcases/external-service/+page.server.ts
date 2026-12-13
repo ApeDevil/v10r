@@ -3,6 +3,7 @@ import { checkHoneypot, ipLimitKey } from '#lib/server/abuse/index.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { startDeadline } from '#lib/server/http/deadline.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
+import { createSharedInFlightLimit } from '#lib/server/http/shared-in-flight-limit.ts';
 import {
 	CALL_CEILING_MS,
 	checkTarget,
@@ -19,6 +20,9 @@ import {
 	readServiceTargets,
 	runDrill,
 	WAKE_CEILING_MS,
+	WAKE_HOLD_MS,
+	WAKE_IN_FLIGHT_KEY,
+	WAKE_IN_FLIGHT_MAX,
 	WAKE_RATE_LIMIT_MAX,
 	WAKE_RATE_LIMIT_PREFIX,
 } from '#lib/server/showcases/external-service/index.ts';
@@ -63,6 +67,11 @@ const globalWakeLimiter = createLimiter(
 	RATE_LIMIT_WINDOW,
 	LAB_LIMITER_POLICY,
 );
+const wakesInFlight = createSharedInFlightLimit({
+	key: WAKE_IN_FLIGHT_KEY,
+	capacity: WAKE_IN_FLIGHT_MAX,
+	holdMs: WAKE_HOLD_MS,
+});
 const GLOBAL_KEY = 'all';
 
 export const load: PageServerLoad = async () => {
@@ -141,11 +150,19 @@ export const actions: Actions = {
 			if (!perIp.success) return fail(429, { rejected: 'rate_limited' as LabRejection });
 			const overall = await globalWakeLimiter.limit(GLOBAL_KEY);
 			if (!overall.success) return fail(429, { rejected: 'rate_limited' as LabRejection });
+			const lease = await wakesInFlight.tryEnter();
+			if (!lease.admitted) return fail(503, { rejected: 'wake_unavailable' as LabRejection });
+			try {
+				// A wake check gets its own wider deadline: the request's 10 s budget cannot hold a
+				// cold start, and observing one is the point.
+				const check = await checkTarget(admitted.resolved, { deadline: startDeadline(WAKE_CEILING_MS) });
+				recordSpans(event, [check.live, check.status]);
+				return { kind: 'check' as const, patience, check };
+			} finally {
+				await lease.leave();
+			}
 		}
-		// A wake check gets its own wider deadline: the request's 10 s budget cannot hold a
-		// cold start, and observing one is the point.
-		const deps = patience === 'wake' ? { deadline: startDeadline(WAKE_CEILING_MS) } : admitted.deps;
-		const check = await checkTarget(admitted.resolved, deps);
+		const check = await checkTarget(admitted.resolved, admitted.deps);
 		recordSpans(event, [check.live, check.status]);
 		return { kind: 'check' as const, patience, check };
 	},

@@ -7,18 +7,18 @@ import { dynamicPublicRoute } from './static-delivery.ts';
 
 /**
  * Dynamic render budget: a public page that is rendered per request (`DYNAMIC_PUBLIC_ROUTES`) is
- * rendered at most `DYNAMIC_RENDER_BUDGET` times per minute per instance for visitors who are not
- * signed in. Past it the request gets a 503 before the page's load runs: no render, no database,
+ * rendered at most `DYNAMIC_RENDER_BUDGET` times per minute per instance for all visitors without an
+ * account together, and as often again for each account. Past it the request gets a 503 before the page's load runs: no render, no database,
  * no Redis, no model call (docs/foundation/cost-efficient-design.md, containment and degradation).
  *
- * Runs after the session is read, so a signed-in visitor is never counted. Every method counts:
+ * Runs after the session is read, so only a validated session counts as an account. Every method counts:
  * a form post runs the page's action, which reads and writes the same services.
  */
 export const dynamicRenderBudget: Handle = async ({ event, resolve }) => {
 	const routeId = event.route.id;
 	if (dev || event.isSubRequest || !routeId?.startsWith(`${PUBLIC_ROUTE_PREFIX}/`)) return resolve(event);
 	if (dynamicPublicRoute(routeId.slice(PUBLIC_ROUTE_PREFIX.length)) === null) return resolve(event);
-	if (await admitDynamicRender(routeId, event.locals.user != null)) return resolve(event);
+	if (await admitDynamicRender(routeId, event.locals.user)) return resolve(event);
 	return new Response(DYNAMIC_RENDER_REFUSED, {
 		status: 503,
 		headers: {

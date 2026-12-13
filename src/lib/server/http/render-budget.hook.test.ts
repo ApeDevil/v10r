@@ -24,9 +24,19 @@ describe('dynamicRenderBudget', () => {
 		expect(response.status).toBe(503);
 		expect(response.headers.get('retry-after')).toBe('60');
 		expect(response.headers.get('cache-control')).toBe('private, no-store');
-		// Another page keeps its own budget; a signed-in visitor is not counted.
+		// Another page keeps its own budget; an account has a budget of its own.
 		expect((await ask(`${PUBLIC_ROUTE_PREFIX}/showcases/db/graph/model`)).rendered).toBe(true);
 		expect((await ask(route, { id: 'u' })).rendered).toBe(true);
+	});
+
+	it('bounds one account as it bounds the visitors without one, before any work', async () => {
+		const route = `${PUBLIC_ROUTE_PREFIX}/showcases/db/graph/model`;
+		for (let i = 0; i < DYNAMIC_RENDER_BUDGET.renders; i++)
+			expect((await ask(route, { id: 'busy' })).rendered).toBe(true);
+		const { response, rendered } = await ask(route, { id: 'busy' });
+		expect(rendered).toBe(false);
+		expect(response.status).toBe(503);
+		expect((await ask(route, { id: 'other' })).rendered).toBe(true);
 	});
 
 	it('never counts a page that is a file, or a route outside the public pages', async () => {

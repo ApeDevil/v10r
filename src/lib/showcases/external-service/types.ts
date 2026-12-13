@@ -135,4 +135,4 @@ export const SERVICE_DRILL_IDS = ['deadline', 'credential', 'unvalidated'] as co
 export type ServiceDrillId = (typeof SERVICE_DRILL_IDS)[number];
 
 /** Why the lab turned a submission away before calling anything. */
-export type LabRejection = 'rate_limited' | 'rejected' | 'invalid';
+export type LabRejection = 'rate_limited' | 'rejected' | 'invalid' | 'wake_unavailable';

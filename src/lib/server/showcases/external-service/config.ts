@@ -73,6 +73,17 @@ export const GLOBAL_WAKE_RATE_LIMIT_PREFIX = 'rl:external-service:wake:all';
 export const GLOBAL_WAKE_RATE_LIMIT_MAX = 10;
 
 /**
+ * Wake checks running at once across every instance: as many as the site-wide wake rate can hold
+ * at its ceiling, so it refuses nothing that rate admits while the shared count is readable. It
+ * is what still holds when the rate limiters fall back to a count per instance; then, and when the
+ * shared count cannot be read at all, a wake check is refused and an ordinary check still runs.
+ */
+export const WAKE_IN_FLIGHT_KEY = 'inflight:external-service:wake';
+export const WAKE_IN_FLIGHT_MAX = Math.floor((GLOBAL_WAKE_RATE_LIMIT_MAX * WAKE_CEILING_MS) / 60_000);
+/** A wake lease outlives the longest a wake check can hold its function: the route's `maxDuration`. */
+export const WAKE_HOLD_MS = 90_000;
+
+/**
  * Every lab bucket refuses when its store is SLOW. They all read one store, so a slow store
  * slows every bucket at once: letting one bucket open would only delay the refusal of the
  * next. And these buckets are the only cap on the lab's outbound calls — so on the free
