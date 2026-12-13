@@ -1,16 +1,14 @@
 /**
- * One anonymous pageview: the event row and its session row.
+ * One anonymous pageview at the `analytics` tier: the event row and its session row.
  *
- * Three callers write it. The pageview hook writes it for a page the server rendered to a visitor
- * at the `analytics` tier, from the request itself. Below that tier a render is only counted
- * (`page-request-buffer.ts`), and the confirm ping writes the pageview once the page's script
- * runs (`api/analytics/journey/confirm`). The landing endpoint writes it for a page the CDN served
- * as a file, where no hook ran (`api/analytics/journey/landing`).
+ * Two callers write it: the pageview hook for a page the server rendered, from the request itself,
+ * and the landing endpoint for a page the CDN served as a file (`api/analytics/journey/landing`).
+ * Below that tier a render is only counted (`page-request-buffer.ts`) and nothing is written here.
  */
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { recordEvent, upsertSession } from '#lib/server/db/analytics/mutations.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
-import { type ConsentTier, deriveCookielessSessionId } from './consent';
+import type { ConsentTier } from './consent';
 import { deriveVisitorId } from './visitor';
 
 /**
@@ -40,8 +38,8 @@ export interface AnonymousPageview {
 	/** UA-derived — terminal configuration, so `analytics` tier only. */
 	device: string | undefined;
 	browser: string | undefined;
-	/** The consented cookie session; null derives the cookieless daily id from the visitor hash. */
-	sessionId: string | null;
+	/** The consented cookie session. */
+	sessionId: string;
 	debugOwnerId: string | null;
 	/** A script sent the request that carries this pageview, so its session is confirmed in the same write. */
 	confirmed?: boolean;
@@ -49,12 +47,11 @@ export interface AnonymousPageview {
 
 /** Writes the pageview unless this address is over its ceiling; returns the session it belongs to. */
 export async function recordAnonymousPageview(pageview: AnonymousPageview): Promise<{ sessionId: string } | null> {
-	const { ip, ua, path, route, consentTier, referrer, country, device, browser, debugOwnerId } = pageview;
+	const { ip, ua, path, route, consentTier, referrer, country, device, browser, sessionId, debugOwnerId } = pageview;
 	const { success } = await pageviewLimiter.limit(`ip:${normalizeIpKey(ip) ?? ip}`);
 	if (!success) return null;
 
 	const visitorId = await deriveVisitorId(ip, ua);
-	const sessionId = pageview.sessionId ?? (await deriveCookielessSessionId(visitorId));
 	await Promise.all([
 		recordEvent({
 			sessionId,

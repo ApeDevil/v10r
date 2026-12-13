@@ -243,14 +243,14 @@ for the owner and #168 (no runtime change in this piece).
 
 | Where | Says | Code does | Fixed here? |
 |---|---|---|---|
-| `/privacy` § 4 (de/en/ru) | "Bots werden vor dem Speichern herausgefiltert" | browser-shaped crawlers are stored as unconfirmed rows (~100k in 30 days) | no — D2 |
-| `/privacy` § 11 | IP held "höchstens 60 Sekunden" in Upstash | key TTL 2 × window + 1 s: ~2 min for the analytics limiters, ~2 h for the hourly IP limiters (consent, comments), in process memory during an outage | no — D2 |
-| `/privacy` § 4 | statistics without consent, no mention of a script | file pages are counted only by a script-sent ping (F2) | no — D1/D2 |
+| `/privacy` § 4 (de/en/ru) | "Bots werden vor dem Speichern herausgefiltert" | browser-shaped crawlers are stored as unconfirmed rows (~100k in 30 days) | **text in #197**, pending owner approval (D2) |
+| `/privacy` § 11 | IP held "höchstens 60 Sekunden" in Upstash | key TTL 2 × window + 1 s: ~2 min for the analytics limiters, ~2 h for the hourly IP limiters (consent, comments), in process memory during an outage | **text in #197**, pending owner approval (D2) |
+| `/privacy` § 4 | statistics without consent, no mention of a script | file pages are counted only by a script-sent ping (F2) | **code and text in #197**: no ping below consent |
 | [legitimate-interest.md](./legitimate-interest.md) header | keyed by `SHA256(ip:ua)` | `HMAC-SHA256(key, ip:ua)` | **yes** |
 | [dpia-screening.md](./dpia-screening.md) score note | partial criterion "mitigated by daily rotation" | the visitor hash does not rotate daily | **yes** |
 | `retention/schedule.ts` comment | anonymous lane "collected under consent" | collected without consent under 6(1)(f) | **yes, in #168** |
 | `schema/analytics/user-events.ts` docblock | `visitor_id = SHA256(ip:ua)` | HMAC | **yes, in #168** |
-| `analytics/vercel.ts` docblock | first-party `visitor_id` "we can honour an erasure request against" | erasure deliberately excludes the anonymous lane | no — #168, after D4 |
+| `analytics/vercel.ts` docblock | first-party `visitor_id` "we can honour an erasure request against" | erasure deliberately excludes the anonymous lane | **yes, in #197** |
 
 ## 7. Decisions for the owner and legal review
 
@@ -323,6 +323,40 @@ Primary legal texts and guidance (read for this assessment unless marked):
 Repository and account evidence: `main` at `54d574a`; `@upstash/ratelimit` 2.0.8 sliding-window
 script (`PEXPIRE … window * 2 + 1000`); Vercel project, Neon project and Upstash database
 metadata read on 12 December 2026.
+
+## 10. RPA2-02 (#197): conservative defaults implemented
+
+D1 and D3 stay legal questions; #197 implemented the conservative answer to both, so nothing
+waits on them. Policy text is the owner's to approve (D2) and ships in the same change.
+
+| Flow | Before | After #197 | Enforced by |
+|---|---|---|---|
+| F2 landing ping, F3 confirm ping | sent at every tier | sent only at `analytics`; endpoints answer 204 below it; no confirm token or visitor hash is computed below it | `confirm-ping.ts`, `landing-ping.ts`, `+layout.server.ts`, `journey/{confirm,landing}`; PGlite tests |
+| F4 journey beacon | sent at every tier, refused by the server | queued and sent only at `analytics` | `journey-beacon.ts` |
+| F5 telemetry, user-lane rows | no consent check | `analytics` tier for every event, signed-in or not | `telemetry.ts`, `journey/collect` |
+| F11 signed-in page views | no consent check | `analytics` tier | `collector.hook.ts`; PGlite test "an account is not consent" |
+| Rendered page below consent | counter (#168) | unchanged: one counter per (UTC day, route, country), no identifier | `page-request-buffer.ts` |
+| Page served as a file below consent | counted by the landing ping | not counted | accepted coverage loss |
+
+**Kept, with purpose:** the page-request counter and the bot lane (aggregate, no identifier,
+Art 6(1)(f)); F10, F12–F14 (security and accountability, § 3.7); F7 consent records (Art 7(1),
+D5 still open). Nothing here conditions functionality or entitlement on analytics consent.
+
+**Vercel Web Analytics (F8): retained.** Its one purpose is an independent cross-check of the
+consented first-party count ([measure-comparison.md](./measure-comparison.md)), and after #197
+both cover the same cohort. Its coverage label: consented visitors only, more often blocked
+than first-party requests, a 24-hour visitor. Disabling it would remove the only comparison
+outside our own pipeline without reducing what a non-consenting visitor sends (nothing).
+
+**Measurement consequences.** Every confirmed session is now a consented one. "Consent coverage"
+(consented ÷ confirmed sessions) therefore tends to 100 % as rows from before #197 leave the
+60-day window, and should be retired or redefined then. Pages served as files are invisible
+below consent; rendered pages remain counted.
+
+**Still open for the owner or legal review:** D1 (a positive answer would allow re-enabling a
+consent-free counting ping, with its own policy text), D4, D5, D6, D7. `db/analytics/seed.ts`
+still describes the consent-free ping in a comment; it is a protected path and only seeds
+synthetic data.
 
 ## Related
 

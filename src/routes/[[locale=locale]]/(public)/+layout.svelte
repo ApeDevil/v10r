@@ -14,10 +14,14 @@ const account = $derived(accountShellOf(data));
 // happens here instead, in code a rendered page never downloads: the pageview and the locale cookie.
 $effect(() => {
 	if (!data.staticDelivery) return;
+	import('#lib/i18n/remember-locale.ts').then(({ rememberLocale }) => rememberLocale(data.locale));
+});
+
+$effect(() => {
+	if (!data.staticDelivery || consent.tier !== 'analytics') return;
 	import('#lib/analytics/landing-ping.ts').then(({ initLandingPing }) =>
 		initLandingPing(() => consent.tier === 'analytics'),
 	);
-	import('#lib/i18n/remember-locale.ts').then(({ rememberLocale }) => rememberLocale(data.locale));
 });
 
 $effect(() => governPreloads());
