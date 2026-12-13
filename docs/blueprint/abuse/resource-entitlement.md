@@ -79,10 +79,12 @@ each named in the bound's `enforcedBy`. A test fails if a named file disappears.
   daily budget instead of the shared one, so a crawl cannot exhaust it. The numbers are the
   ones that already applied. No quota was raised.
 - **Personal rendering is what an account is entitled to on public pages (C5).** It covers
-  only content that is personal. Everything else should be the same file for everyone. An
-  account stays attributable and can be banned, which is the bound on it. Today every public
-  page renders per request for a signed-in reader. #166 narrows that to personal content, and
-  must never put private or account data into a cached file.
+  only content that is personal. Everything else is the same file for everyone. An account
+  stays attributable and can be banned, which is the bound on it. Since #203 a signed-in reader
+  gets the public page's file like anyone; the personal part is one private, never-stored
+  request per document (`GET /api/account/shell`: who is signed in, the admin entry,
+  announcements) and, on the style showcase, the reader's own palettes
+  (`GET /api/style/palettes`). No file holds account data.
 
 ## Deny and limit behaviour
 

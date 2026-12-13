@@ -110,8 +110,6 @@ describe('staticDeliveryRoutes', () => {
 	const signed = `${'T0k3n'.repeat(6)}ab.${'s1G/n+'.repeat(7).replace(/\//g, '%2F').replace(/\+/g, '%2B')}x%3D`;
 
 	it.each([
-		['a session', `theme=dark; better-auth.session_token=${signed}`],
-		['a secure-prefixed session', `__Secure-better-auth.session_token=${signed}`],
 		['a debug pairing', 'v10r_debug_owner=1'],
 		['a custom palette', 'v10r_style=%7B%22pid%22%3A%22CP_ab12%22%7D'],
 	])('sends a visitor with %s to the function of the route', (_, cookie) => {
@@ -123,10 +121,15 @@ describe('staticDeliveryRoutes', () => {
 	});
 
 	it.each([
+		['a session', `theme=dark; better-auth.session_token=${signed}`],
+		['a secure-prefixed session', `__Secure-better-auth.session_token=${signed}`],
 		['an unsigned value', 'better-auth.session_token=abc'],
 		['a truncated signature', `better-auth.session_token=${'a'.repeat(32)}.short%3D`],
-	])('serves the file to a session cookie with %s, which cannot verify', (_, cookie) => {
+	])('serves a signed-in reader the same file and data as anyone, for a session cookie with %s (#203)', (_, cookie) => {
 		expect(request('/docs/stack/redis', { cookie }).answeredBy).toBe('file');
+		expect(request('/ontology/toasts/__data.json', { cookie }).answeredBy).toBe('file');
+		// A route that cannot be a file still renders, for every reader.
+		expect(request('/feedback', { cookie }).answeredBy).toBe('function');
 	});
 
 	it.each([
