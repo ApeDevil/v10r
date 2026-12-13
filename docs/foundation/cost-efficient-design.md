@@ -441,7 +441,7 @@ derivation in the source) or unknown.
 | Caller resolution cost (#165) | — | 0.3 µs for a browser and 0.6 µs for a crawler, no I/O | measured | tested |
 | Measures read as one comparison (#169) | 396 confirmed pageviews, about 100k unconfirmed, 28,765 bot hits, 39 % consent and Vercel's 213 read against each other across different windows and populations | One UTC window; six kinds never added or divided across; not collected, not imported and not yet flushed shown as such; one read statement per admin view | measured | tested |
 | Share of the 6–11 December bill caused by analytics | — | Not attributable: per-route usage is not retained | unknown | — |
-| Signed-in readers served files (census C5) | Every public page renders per request for a signed-in reader | — | unknown | proposed |
+| Signed-in readers served files (census C5, #203) | Every public page and client navigation renders per request for a signed-in reader: 12 function runs, 586 KB of function output for 2 document loads and 5 client navigations | The same files as anyone; the account is one private, never-stored request per document (`GET /api/account/shell`): 2–4 runs (2 of them the landing pings every reader sends), 138 B, on the same journey | measured | tested |
 | Sitemap, robots and llms.txt as build files (census C2) | One function run per crawler fetch; the sitemap is 249 KB uncompressed | — | measured | proposed |
 
 None of the program's changes is deployed yet. What production saves is read after the owner's
