@@ -73,6 +73,8 @@ const DYNAMIC_RENDERS: DelegatedBound = {
 	enforcedBy: 'src/lib/server/http/render-budget.hook.ts',
 };
 
+const ACCOUNT_RENDERS: DelegatedBound = { ...DYNAMIC_RENDERS, scope: 'account' };
+
 const SHOWCASE_PER_ADDRESS: RequestBound = {
 	unit: 'requests',
 	scope: 'address',
@@ -118,6 +120,7 @@ const REGISTERED_CONVERSATION: Allowance = {
 };
 
 const RENDERED_ON_COUNT: Allowance = { verdict: 'bounded', bounds: [DYNAMIC_RENDERS] };
+const RENDERED_ON_ACCOUNT: Allowance = { verdict: 'bounded', bounds: [ACCOUNT_RENDERS] };
 
 /**
  * The allocation: operation × caller class → allowance. `entitled` repeats `registered` on
@@ -129,9 +132,9 @@ export const RESOURCE_ALLOWANCES: Readonly<Record<ResourceOperation, Readonly<Re
 	'public-render': {
 		crawler: RENDERED_ON_COUNT,
 		public: RENDERED_ON_COUNT,
-		registered: OPEN,
-		entitled: OPEN,
-		suspended: OPEN,
+		registered: RENDERED_ON_ACCOUNT,
+		entitled: RENDERED_ON_ACCOUNT,
+		suspended: RENDERED_ON_COUNT,
 	},
 	'model-inference-showcase': {
 		crawler: NO_CRAWLER,

@@ -79,7 +79,7 @@ describe('static delivery gate', () => {
 
 	it('a page served as a file reads no account: signed-in readers get the same file (#203)', () => {
 		const ACCOUNT_READ = /locals\.(?:user|session|grants)\b/;
-		const RENDER_BUDGET = /admitRender\(url, Boolean\(locals\.user\)\)/g;
+		const RENDER_BUDGET = /admitRender\(url, locals\.user\)/g;
 		const personal = all
 			.filter((page) => page.prerender !== 'false')
 			.filter((page) =>

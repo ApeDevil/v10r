@@ -48,7 +48,7 @@ admitted under the listed bounds. `refused` means not admitted, for the reason g
 | Operation (census row) | crawler | public | registered = entitled | suspended |
 |---|---|---|---|---|
 | `public-reading`: pages, Markdown and documents served as files | open | open | open | open |
-| `public-render`: one of the `DYNAMIC_PUBLIC_ROUTES` | dynamic render budget (60/min per instance and route) | dynamic render budget | open (signed-in renders are not counted today) | open |
+| `public-render`: one of the `DYNAMIC_PUBLIC_ROUTES` | dynamic render budget (60/min per instance and route) | dynamic render budget | the same budget again for each account (60/min per instance, route and account) | dynamic render budget, with the visitors without an account |
 | `model-inference-showcase`: `/showcases/cycle/ai`, an embedding plus a model call | **refused** (`crawler`) | 5/min per address, then 60/h for all public callers together, then the shared `anonymous` daily token budget and the site cap | 5/min per address, then the account's daily token budget and the site cap | refused |
 | `assistant-conversation`: `/api/ai/chatbot`, `deskbot` | refused | refused (`account_required`; unchanged) | 20/min per account, daily token budget, site cap | refused |
 | `personal-render`: personal content, census C5 | refused (`account_required`) | refused (`account_required`) | open | refused |
@@ -63,11 +63,11 @@ each named in the bound's `enforcedBy`. A test fails if a named file disappears.
 - **Reading stays open to everyone, crawlers included.** Public knowledge, documentation, SEO
   and agent Markdown are what the site is for. Delivering them as files already costs no
   function run (census §4, row 1). No entitlement may close them.
-- **Dynamic renders keep their current bound.** The census finds the Atlas renders for phones
-  are the cost (C1), and the fix there is a file (#166), not a quota. This piece adds no quota
-  to rendering. Signed-in readers are not counted by the render budget today
-  (`render-budget.ts`: "an account is a bound of its own"). The table records that as `open`
-  rather than pretend a bound exists.
+- **Dynamic renders keep their current bound, and accounts get one.** The census finds the Atlas
+  renders for phones are the cost (C1), and the fix there is a file (#166), not a quota. Until
+  #205 a signed-in reader was not counted at all, so one free account could render the dynamic
+  pages without end. Now each account gets the visitors' budget again, counted apart
+  (`render-budget.ts`): per instance, no Redis command, at most N budgets on N instances.
 - **Model inference is the scarce resource.** It is paid in free-tier provider quota, and the
   census marks it "#165 to review". People without an account keep their existing allowance;
   this piece removes no human access. The new rule is the crawler refusal. A self-declared
@@ -110,6 +110,16 @@ The token budgets are what actually holds. Showcase admissions are optional work
 outage the showcase spends **zero** provider tokens, whatever the request counts allow. Required
 work (assistant steps) is bounded by `OUTAGE_INSTANCE_TOKEN_CAP` × N
 ([ai-budget.md](./ai-budget.md)).
+
+## Shared in-flight limits
+
+Work that holds a function for long is bounded by how much runs at once. `createSharedInFlightLimit`
+(`http/shared-in-flight-limit.ts`) keeps that count for every instance in one Redis sorted set:
+one script drops expired leases, sums the weights held and adds the new lease only within the
+capacity. A lease is released on leave or expires at `holdMs`; leaving twice changes nothing.
+When Redis cannot be read it refuses, never counting per instance. One `EVAL` to enter, one
+`ZREM` to leave. Used by the External Service Lab's wake check: 12 at once, what the site-wide
+wake rate can hold; while Redis is unreadable, wake checks are refused and ordinary checks run.
 
 ## Latency and cost
 

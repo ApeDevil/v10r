@@ -14,8 +14,11 @@
  * (docs/stack/ops/cost-safety.md). Each instance therefore has its own budget, and what is bounded
  * is the rendering one instance does, not the number of requests that reach it.
  *
- * A signed-in visitor is not counted: an account is a bound of its own. They are served the same
- * files as anyone; what still renders for them is request state and the declared dynamic pages.
+ * A signed-in reader is served the same files as anyone; what still renders for them is request
+ * state and the declared dynamic pages. Each account has a budget of its own, of the same size, so
+ * one account cannot spend the budget of the visitors without one, nor render without bound. It is
+ * also counted per instance: an account reaching N instances renders at most N budgets. A suspended
+ * account and an invalid session count with the visitors without an account.
  */
 import { building } from '$app/env';
 import { createLocalLimiter, type Limiter } from './rate-limit.ts';
@@ -24,6 +27,20 @@ import { createLocalLimiter, type Limiter } from './rate-limit.ts';
 export const RENDER_BUDGET = { renders: 60, window: '1 m' } as const;
 
 const instance = createLocalLimiter(RENDER_BUDGET.renders, RENDER_BUDGET.window);
+const perAccount = createLocalLimiter(RENDER_BUDGET.renders, RENDER_BUDGET.window);
+
+/** The account a validated session names, as `locals.user` carries it. */
+export type RenderReader = { id: string; banned?: boolean | null } | null | undefined;
+
+/** The key a render is counted under: the reader's own account, or everyone without one. */
+function accountKey(reader: RenderReader): string | null {
+	return reader && !reader.banned ? `account:${reader.id}` : null;
+}
+
+export interface RenderBudgets {
+	visitors: Limiter;
+	accounts: Limiter;
+}
 
 /**
  * What to do with a request for a page that is also a file: render it, send it to the file, or,
@@ -33,12 +50,14 @@ export type RenderAdmission = 'render' | 'file' | 'refuse';
 
 export async function admitRender(
 	url: Pick<URL, 'search'>,
-	signedIn: boolean,
-	limiter: Limiter = instance,
+	reader: RenderReader,
+	budgets: RenderBudgets = { visitors: instance, accounts: perAccount },
 ): Promise<RenderAdmission> {
 	// The build renders every page once to write its file; there is no request to bound.
-	if (building || signedIn) return 'render';
-	if ((await limiter.limit('instance')).success) return 'render';
+	if (building) return 'render';
+	const account = accountKey(reader);
+	const counted = account ? budgets.accounts.limit(account) : budgets.visitors.limit('instance');
+	if ((await counted).success) return 'render';
 	return url.search.length > 1 ? 'file' : 'refuse';
 }
 
@@ -46,8 +65,8 @@ export async function admitRender(
 export const RENDER_REFUSED = 'This page is busy. Its plain address still works; try this one again in a minute.';
 
 /**
- * Renders of one declared dynamic page (`DYNAMIC_PUBLIC_ROUTES`) per instance per window, for
- * visitors who are not signed in.
+ * Renders of one declared dynamic page (`DYNAMIC_PUBLIC_ROUTES`) per instance per window: once for
+ * all visitors without an account together, and once for each account.
  *
  * Those pages have no file: every request is a render, and most of them read a database, Redis,
  * storage or a model service that has a free quota. A person views a page a few times a minute;
@@ -58,15 +77,18 @@ export const RENDER_REFUSED = 'This page is busy. Its plain address still works;
 export const DYNAMIC_RENDER_BUDGET = { renders: 60, window: '1 m' } as const;
 
 const dynamicInstance = createLocalLimiter(DYNAMIC_RENDER_BUDGET.renders, DYNAMIC_RENDER_BUDGET.window);
+const dynamicPerAccount = createLocalLimiter(DYNAMIC_RENDER_BUDGET.renders, DYNAMIC_RENDER_BUDGET.window);
 
-/** Whether this instance still renders `routeId` for a visitor who is not signed in. */
+/** Whether this instance still renders `routeId` for this reader. */
 export async function admitDynamicRender(
 	routeId: string,
-	signedIn: boolean,
-	limiter: Limiter = dynamicInstance,
+	reader: RenderReader,
+	budgets: RenderBudgets = { visitors: dynamicInstance, accounts: dynamicPerAccount },
 ): Promise<boolean> {
-	if (building || signedIn) return true;
-	return (await limiter.limit(routeId)).success;
+	if (building) return true;
+	const account = accountKey(reader);
+	const counted = account ? budgets.accounts.limit(`${routeId} ${account}`) : budgets.visitors.limit(routeId);
+	return (await counted).success;
 }
 
 /** Said when a declared dynamic page has spent its budget on this instance. */

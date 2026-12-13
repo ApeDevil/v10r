@@ -6,7 +6,7 @@ import { anatomyPage } from '#lib/server/patterns/atlas/anatomy-view.ts';
 import { pageApplications } from '#lib/server/workflows/index.ts';
 
 export const load = async ({ params, url, cookies, request, locals }) => {
-	const admission = await admitRender(url, Boolean(locals.user));
+	const admission = await admitRender(url, locals.user);
 	if (admission === 'file') redirect(307, url.pathname);
 	if (admission === 'refuse') error(503, RENDER_REFUSED);
 
