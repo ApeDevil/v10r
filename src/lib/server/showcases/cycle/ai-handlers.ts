@@ -27,6 +27,8 @@ import { blockRemaining, createTrace, endSpan, failSpan, finalizeTrace, startSpa
 export interface AiCycleInput {
 	query: string;
 	simulateError?: SimulateAiError;
+	/** Serve the prepared answer instead of running the pipeline, for this reason. */
+	prepared?: { reason: string };
 }
 
 export interface AiCycleResult {
@@ -37,6 +39,8 @@ export interface AiCycleResult {
 }
 
 const DEFAULT_QUERY_FALLBACK = 'What is Velociraptor?';
+const PREPARED_ANSWER =
+	'Velociraptor is a full-stack SvelteKit pattern library: tested patterns an AI agent reads and adapts to a new project.';
 /** The answer is two or three sentences; this caps what one run can be charged for writing. */
 const ANSWER_MAX_OUTPUT_TOKENS = 180;
 
@@ -53,6 +57,8 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 	const serverSpan = startSpan(trace, 'server', traceStart);
 	await delay(2);
 	endSpan(serverSpan, traceStart, { action: 'auth + parse', userId });
+
+	if (input.prepared) return preparedCycle(trace, traceStart, query, input.prepared.reason);
 
 	// Emit adapter: routes retrieve() pipeline events into our trace spans.
 	// tier-1/2/3 are collapsed into a single `retrieve` span.
@@ -246,6 +252,21 @@ export async function executeAiCycle(input: AiCycleInput, userId: string): Promi
 		if (rsp) rsp.detail = { ...rsp.detail, tierErrors };
 	}
 
+	return { success: true, trace, answer };
+}
+
+/** No embedding, generation or stored run: nothing metered, nothing that wakes the database. */
+function preparedCycle(trace: CycleTrace, traceStart: number, query: string, reason: string): AiCycleResult {
+	for (const id of ['embed', 'retrieve', 'rank', 'context'] as const) {
+		endSpan(startSpan(trace, id, traceStart), traceStart, { skipped: true, reason });
+	}
+	endSpan(startSpan(trace, 'generate', traceStart), traceStart, { prepared: true, reason });
+	const answer = `Prepared answer to "${DEFAULT_QUERY_FALLBACK}" (live AI is paused: ${reason}; your question "${query}" was not sent to a model): ${PREPARED_ANSWER}`;
+	const output = { answer, prepared: true };
+	trace.outputPayload = output;
+	const respSpan = startSpan(trace, 'response', traceStart);
+	endSpan(respSpan, traceStart, { serialized: true, bytes: JSON.stringify(output).length });
+	finalizeTrace(trace);
 	return { success: true, trace, answer };
 }
 

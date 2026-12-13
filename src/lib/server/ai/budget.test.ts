@@ -39,6 +39,7 @@ const fake = vi.hoisted(() => {
 		chain,
 		redis: {
 			mget: vi.fn(async (...keys: string[]) => keys.map((k) => counts.get(k) ?? null)),
+			get: vi.fn(async (key: string) => counts.get(key) ?? null),
 			pipeline: vi.fn(() => chain),
 		},
 	};
@@ -47,7 +48,7 @@ const fake = vi.hoisted(() => {
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: fake.redis }));
 
-const { checkUserBudget, clearLocalSpend, reserveTokens } = await import('./budget');
+const { checkUserBudget, clearLocalSpend, readSiteSpend, reserveTokens } = await import('./budget');
 const { DAILY_TOKEN_CAP, OUTAGE_INSTANCE_TOKEN_CAP, SITE_DAILY_TOKEN_CAP } = await import('./config');
 
 const today = new Date().toISOString().slice(0, 10);
@@ -148,6 +149,19 @@ describe('reserveTokens', () => {
 			);
 			expect(admissions.some((a) => a.admitted)).toBe(false);
 		});
+	});
+});
+
+describe('readSiteSpend', () => {
+	it('reads the shared site count, one GET', async () => {
+		fake.counts.set(siteKey, 500);
+		expect(await readSiteSpend()).toBe(500);
+		expect(fake.redis.get).toHaveBeenCalledTimes(1);
+	});
+
+	it('throws when the shared count cannot be read, never reads it as zero', async () => {
+		fake.redis.get.mockRejectedValueOnce(new Error('ERR max requests limit exceeded'));
+		await expect(readSiteSpend()).rejects.toThrow('max requests');
 	});
 });
 
