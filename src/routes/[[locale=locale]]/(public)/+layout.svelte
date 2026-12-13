@@ -1,6 +1,7 @@
 <script lang="ts">
 import { FeedbackBand } from '#lib/components/composites/feedback-band/index.ts';
 import AppShell from '#lib/components/shell/AppShell.svelte';
+import { governPreloads } from '#lib/nav/preload-policy.ts';
 import { getConsent } from '#lib/state/consent.svelte.ts';
 
 let { children, data } = $props();
@@ -20,6 +21,8 @@ $effect(() => {
 		initLandingPing(() => consent.tier === 'analytics'),
 	);
 });
+
+$effect(() => governPreloads());
 </script>
 
 <AppShell session={data.session} isAdmin={data.isAdmin} announcements={data.announcements}>
