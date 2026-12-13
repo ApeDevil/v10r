@@ -1,24 +1,22 @@
-import { listCustomPalettes } from '#lib/server/style/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ locals }) => {
-	// /showcases/** is fully public — the only hooks-level guard is devRouteGuard.
-	// NEVER call requireAuth/requireAdmin here: requireAdmin calls requireAuth
-	// first, which redirects anonymous visitors to /auth/login and would turn this
-	// showcase into a login wall. Branch on locals.user instead.
-	const rows = locals.user ? await listCustomPalettes(locals.user.id) : [];
-
+export const load: PageServerLoad = ({ locals }) => {
+	const options = { locale: locals.locale };
 	return {
 		title: 'Style - Shell - Showcases',
-		// The visitor's own palettes, colors included so the workshop can open one
-		// without a round-trip. Ownership columns are projected out.
-		customPalettes: rows.map((p) => ({
-			id: p.id,
-			name: p.name,
-			description: p.description,
-			basePaletteId: p.basePaletteId,
-			lightColors: p.lightColors,
-			darkColors: p.darkColors,
-		})),
+		copy: {
+			btn_dark: m.showcase_shell_style_btn_dark({}, options),
+			btn_light: m.showcase_shell_style_btn_light({}, options),
+			btn_roll: m.showcase_shell_style_btn_roll({}, options),
+			btn_rolling: m.showcase_shell_style_btn_rolling({}, options),
+			btn_shuffle: m.showcase_shell_style_btn_shuffle({}, options),
+			btn_system: m.showcase_shell_style_btn_system({}, options),
+			delete_palette_confirm: m.showcase_shell_style_delete_palette_confirm({}, options),
+			section_cascade: m.showcase_shell_style_section_cascade({}, options),
+			section_picker: m.showcase_shell_style_section_picker({}, options),
+			section_randomizer: m.showcase_shell_style_section_randomizer({}, options),
+			section_theme: m.showcase_shell_style_section_theme({}, options),
+		},
 	};
 };

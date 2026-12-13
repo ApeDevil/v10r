@@ -14,8 +14,8 @@
  * (docs/stack/ops/cost-safety.md). Each instance therefore has its own budget, and what is bounded
  * is the rendering one instance does, not the number of requests that reach it.
  *
- * A signed-in visitor is not counted: every public page is rendered for them, and an account is
- * a bound of its own.
+ * A signed-in visitor is not counted: an account is a bound of its own. They are served the same
+ * files as anyone; what still renders for them is request state and the declared dynamic pages.
  */
 import { building } from '$app/env';
 import { createLocalLimiter, type Limiter } from './rate-limit.ts';

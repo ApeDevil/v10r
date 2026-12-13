@@ -8,7 +8,7 @@ import { continueAfterSignIn } from '#lib/continue-after-sign-in.ts';
 import { authErrorMessage, errorMessage } from '#lib/errors/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { clearAuthPendingMarker, setAuthPendingMarker } from '#lib/pwa/session-refresh.ts';
+import { clearAuthPendingMarker, setAuthPendingMarker } from '#lib/state/account-shell.svelte.ts';
 import { browser } from '$app/env';
 import { goto, refreshAll } from '$app/navigation';
 

@@ -35,6 +35,7 @@ import { goto, refreshAll } from '$app/navigation';
 import { page } from '$app/state';
 
 interface User {
+	id: string;
 	name: string;
 	email: string;
 	avatarUrl?: string;
@@ -133,7 +134,7 @@ async function requestSignOut() {
 	if (preparingSignOut) return;
 	preparingSignOut = true;
 	try {
-		const userId = page.data.session?.user.id;
+		const userId = user?.id;
 		signOutWork = userId ? await collectUnsavedWork(userId) : [];
 		unsavedAtSignOut = await drainUnsavedWork(signOutWork);
 	} finally {

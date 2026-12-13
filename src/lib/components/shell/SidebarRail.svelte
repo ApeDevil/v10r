@@ -1,5 +1,6 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
@@ -24,11 +25,8 @@ let { isAdmin = false, class: className }: Props = $props();
 useSurface();
 
 const sidebar = getSidebar();
-// Identity comes from reactive page data (root layout `session`), not the
-// imperative session-state context — that context's `user` is captured once at
-// mount and never updates, so after a client-side login it would stay stale
-// until a full reload. page.data updates on every invalidation/navigation.
-const user = $derived(page.data.session?.user ?? null);
+// The account shell, not the session-state context: that context's user is captured at mount.
+const user = $derived(accountShellOf(page.data).session?.user ?? null);
 
 const hasHover = new MediaQuery('(hover: hover)');
 const isDesktop = new MediaQuery('(min-width: 1024px)');
@@ -91,7 +89,7 @@ $effect(() => {
 		{/if}
 		<DiceRollButton class="!px-0" />
 		<UserMenu
-			user={user ? { name: user.name ?? '', email: user.email } : null}
+			user={user ? { id: user.id, name: user.name ?? '', email: user.email } : null}
 			variant="rail"
 			forceExpanded={sidebar.expanded}
 		/>

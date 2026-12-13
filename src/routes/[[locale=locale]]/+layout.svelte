@@ -13,8 +13,8 @@ import UpdatePrompt from '#lib/components/shell/UpdatePrompt.svelte';
 import VelyMinimizedBubble from '#lib/components/shell/VelyMinimizedBubble.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
-import { initSessionRefresh } from '#lib/pwa/session-refresh.ts';
 import { initKeyboardHandler, registerShortcut } from '#lib/shortcuts/index.ts';
+import { followAccountShell, initSessionRefresh } from '#lib/state/account-shell.svelte.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { setConsentContext } from '#lib/state/consent.svelte.ts';
 import { deviceShell } from '#lib/state/device-shell.ts';
@@ -43,6 +43,12 @@ const toast = setToastContext();
 // svelte-ignore state_referenced_locally
 const styleState = setStyleContext(device?.style ?? data.style);
 const consent = setConsentContext();
+
+// A rendered page names the account in its data; a page served as a file names none, so the
+// browser keeps what it learned and asks the server for it once (#lib/state/account-shell.svelte.ts).
+$effect(() => {
+	followAccountShell(data);
+});
 
 // Sync style state when server data changes (e.g. after navigation). The data of a page served
 // as a file never changes and names no visitor's style, so there the state keeps its own.

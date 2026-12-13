@@ -3,12 +3,11 @@ import { apiFetch } from '#lib/api.ts';
 import { ConfirmDialog, NavSection } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { CustomPaletteWorkshop, type OwnedPalette, StylePicker } from '#lib/components/style/index.ts';
-import * as m from '#lib/paraglide/messages.js';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { getStyle } from '#lib/state/style.svelte.ts';
 import { getTheme } from '#lib/state/theme.svelte.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { PALETTE_REGISTRY, RADIUS_REGISTRY, TYPOGRAPHY_REGISTRY } from '#lib/styles/random/index.ts';
-import { refreshAll } from '$app/navigation';
 import type { PageData } from './$types';
 
 let { data }: { data: PageData } = $props();
@@ -18,7 +17,18 @@ const style = getStyle();
 const toast = getToast();
 
 const totalCombinations = PALETTE_REGISTRY.length * TYPOGRAPHY_REGISTRY.length * RADIUS_REGISTRY.length;
-const signedIn = $derived(Boolean(data.session));
+const signedIn = $derived(Boolean(accountShellOf(data).session));
+
+// The page is one file for every reader; a signed-in visitor's own palettes are fetched here.
+let customPalettes = $state<OwnedPalette[]>([]);
+async function loadCustomPalettes() {
+	const res = await apiFetch('/api/style/palettes');
+	if (res.ok) customPalettes = ((await res.json()) as { data: { palettes: OwnedPalette[] } }).data.palettes;
+}
+$effect(() => {
+	if (signedIn) void loadCustomPalettes();
+	else customPalettes = [];
+});
 
 // `workshopKey` forces a remount when switching between
 // crafting a new palette and editing a saved one, so the editor re-seeds.
@@ -49,19 +59,19 @@ async function confirmDelete() {
 		location.reload();
 		return;
 	}
-	await refreshAll();
+	await loadCustomPalettes();
 }
 
 const sections = $derived([
-	{ id: 'shell-style-theme', label: m.showcase_shell_style_section_theme() },
-	{ id: 'shell-style-randomizer', label: m.showcase_shell_style_section_randomizer() },
-	{ id: 'shell-style-picker', label: m.showcase_shell_style_section_picker() },
+	{ id: 'shell-style-theme', label: data.copy.section_theme },
+	{ id: 'shell-style-randomizer', label: data.copy.section_randomizer },
+	{ id: 'shell-style-picker', label: data.copy.section_picker },
 ]);
 </script>
 <NavSection {sections} />
 
 <section class="demo-section" id="shell-style-theme">
-	<h2>{m.showcase_shell_style_section_theme()}</h2>
+	<h2>{data.copy.section_theme}</h2>
 	<p>Dark or light — your eyes decide.</p>
 
 	<dl class="state-list">
@@ -76,14 +86,14 @@ const sections = $derived([
 	</dl>
 
 	<div class="button-group">
-		<Button variant="secondary" onclick={() => theme.setMode('light')}>{m.showcase_shell_style_btn_light()}</Button>
-		<Button variant="secondary" onclick={() => theme.setMode('dark')}>{m.showcase_shell_style_btn_dark()}</Button>
-		<Button variant="secondary" onclick={() => theme.setMode('system')}>{m.showcase_shell_style_btn_system()}</Button>
+		<Button variant="secondary" onclick={() => theme.setMode('light')}>{data.copy.btn_light}</Button>
+		<Button variant="secondary" onclick={() => theme.setMode('dark')}>{data.copy.btn_dark}</Button>
+		<Button variant="secondary" onclick={() => theme.setMode('system')}>{data.copy.btn_system}</Button>
 	</div>
 </section>
 
 <section class="demo-section" id="shell-style-randomizer">
-	<h2>{m.showcase_shell_style_section_randomizer()}</h2>
+	<h2>{data.copy.section_randomizer}</h2>
 	<p>
 		{PALETTE_REGISTRY.length} palettes &times; {TYPOGRAPHY_REGISTRY.length} typography sets &times;
 		{RADIUS_REGISTRY.length} radius presets = <strong>{totalCombinations} combinations</strong>.
@@ -107,27 +117,27 @@ const sections = $derived([
 	<div class="button-group">
 		<Button variant="secondary" onclick={() => style.roll(toast)} disabled={style.rolling}>
 			{#if style.rolling}
-				{m.showcase_shell_style_btn_rolling()}
+				{data.copy.btn_rolling}
 			{:else}
-				{m.showcase_shell_style_btn_roll()}
+				{data.copy.btn_roll}
 			{/if}
 		</Button>
 		<Button variant="secondary" onclick={() => style.roll(toast)} disabled={style.rolling}>
 			<span class="i-lucide-shuffle text-icon-sm"></span>
-			{m.showcase_shell_style_btn_shuffle()}
+			{data.copy.btn_shuffle}
 		</Button>
 	</div>
 </section>
 
 <section class="demo-section" id="shell-style-picker">
-	<h2>{m.showcase_shell_style_section_picker()}</h2>
+	<h2>{data.copy.section_picker}</h2>
 	<p>
 		Nothing here is locked. Choose a palette, a typography set and a shape — each one applies on
 		click and is remembered for you alone. No account needed.
 	</p>
 
 	<StylePicker
-		customPalettes={data.customPalettes}
+		{customPalettes}
 		oncustomize={() => openWorkshop(null)}
 		onedit={(cp) => openWorkshop(cp)}
 		ondelete={(cp) => (pendingDelete = cp)}
@@ -142,7 +152,6 @@ const sections = $derived([
 				onclose={() => (workshopOpen = false)}
 				onsaved={async (palette) => {
 					workshopOpen = false;
-					await refreshAll();
 					await style.pick({ paletteId: palette.id, paletteName: palette.name }, toast);
 					// A custom palette's CSS block is injected only by a full document
 					// render, so applying one client-side needs a reload to take effect.
@@ -152,7 +161,7 @@ const sections = $derived([
 		{/key}
 	{/if}
 
-	<h3>{m.showcase_shell_style_section_cascade()}</h3>
+	<h3>{data.copy.section_cascade}</h3>
 	<ol class="cascade">
 		<li>
 			<strong>Style cookie</strong>
@@ -177,7 +186,7 @@ const sections = $derived([
 
 <ConfirmDialog
 	open={pendingDelete !== null}
-	title={m.showcase_shell_style_delete_palette_confirm()}
+	title={data.copy.delete_palette_confirm}
 	description={pendingDelete?.name}
 	destructive
 	onconfirm={confirmDelete}

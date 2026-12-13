@@ -1,3 +1,4 @@
+import { forgetAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { discardUnsavedWork, type UnsavedWork } from '#lib/state/unsaved-work.ts';
 import { unsubscribeFromPush } from './push';
 
@@ -26,6 +27,7 @@ export async function signOutAndFlush(unsavedWork: readonly UnsavedWork[] = []):
 	const { authClient } = await import('#lib/auth-client.ts');
 	const { error } = await authClient.signOut();
 	if (error) return false;
+	forgetAccountShell();
 	discardUnsavedWork(unsavedWork);
 	try {
 		navigator.serviceWorker?.controller?.postMessage('FLUSH');
