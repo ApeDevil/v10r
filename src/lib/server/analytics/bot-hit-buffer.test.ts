@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const redis = vi.hoisted(() => ({ rpush: vi.fn(), ltrim: vi.fn(), llen: vi.fn(), lrange: vi.fn() }));
-vi.mock('#lib/server/cache/index.ts', () => ({ redis }));
+vi.mock('#lib/server/cache/index.ts', () => ({ redis, redisSuspendedUntil: () => null }));
 vi.mock('#lib/server/db/analytics/bot-mutations.ts', () => ({ insertBotHits: vi.fn() }));
 vi.mock('./bot-verification', () => ({ verifyBotIdentity: vi.fn(async () => 'unchecked') }));
 vi.mock('./bot-ranges', () => ({ publishedBotRanges: vi.fn() }));
@@ -29,7 +29,7 @@ describe('bot-hit buffer write budget', () => {
 		vi.setSystemTime(new Date('2026-12-05T12:00:00Z'));
 		resetBotHitWriteBudget();
 		redis.rpush.mockReset().mockResolvedValue(1);
-		redis.ltrim.mockReset();
+		redis.ltrim.mockReset().mockResolvedValue('OK');
 		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 	});
 	afterEach(() => {

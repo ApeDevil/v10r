@@ -23,9 +23,12 @@ const redis = vi.hoisted(() => ({
 		list.splice(0, list.length, ...list.slice(from, to + 1));
 	}),
 	llen: vi.fn(async () => list.length),
-	lrange: vi.fn(async (_key: string, start: number, stop: number) => list.slice(start, stop + 1)),
+	lpop: vi.fn(async (_key: string, count: number) => {
+		const taken = list.splice(0, count);
+		return taken.length > 0 ? taken : null;
+	}),
 }));
-vi.mock('#lib/server/cache/index.ts', () => ({ redis }));
+vi.mock('#lib/server/cache/index.ts', () => ({ redis, redisSuspendedUntil: () => null }));
 
 const { db } = await import('#lib/server/db/index.ts');
 const { countPageRequest, flushPageRequests, resetPageRequestWriteBudget } = await import('./page-request-buffer');
@@ -96,7 +99,7 @@ describe('page-request lane', () => {
 		vi.setSystemTime(Date.now() + BOT_HIT_WRITE_INTERVAL_MS);
 		await countPageRequest('/r0', 'DE');
 		expect(list).toHaveLength(1 + PAGE_REQUEST_PENDING_CAP);
-		expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('3 requests not counted'));
+		expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('3 requests not recorded'));
 	});
 });
 

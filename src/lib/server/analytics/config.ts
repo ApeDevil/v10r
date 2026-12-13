@@ -85,3 +85,6 @@ export const PAGE_REQUEST_BUFFER_KEY = 'analytics:page-requests:pending';
 export const PAGE_REQUEST_PENDING_CAP = 200;
 export const PAGE_REQUEST_BUFFER_CAP = 20_000;
 export const PAGE_REQUEST_FLUSH_BATCH = 500;
+
+/** How long one flush of a buffer may keep taking batches; the due-jobs sweep shares a 60 s function. */
+export const ANALYTICS_BUFFER_FLUSH_DEADLINE_MS = 20_000;
