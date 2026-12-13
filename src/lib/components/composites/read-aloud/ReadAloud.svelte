@@ -40,7 +40,8 @@ let { target, labels, whole = false, children }: Props = $props();
 		data-read-aloud-stop-name={labels.stopName}
 		data-read-aloud-unavailable-name={labels.unavailableName}
 	>
-		<span class="i-lucide-play" data-when="idle unavailable" aria-hidden="true"></span>
+		<span class="i-lucide-play" data-when="idle" aria-hidden="true"></span>
+		<span class="i-lucide-settings-2" data-when="unavailable" aria-hidden="true"></span>
 		<span class="i-lucide-square" data-when="reading" aria-hidden="true"></span>
 		<span class="words" data-when="idle">{labels.action}</span>
 		<span class="words" data-when="reading">{labels.stop}</span>
