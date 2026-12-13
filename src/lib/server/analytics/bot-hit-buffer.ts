@@ -24,13 +24,11 @@
  *
  * `flushBotHits` runs from the `bot-hits-flush` job (daily, inside the due-jobs cron)
  * and from the admin bots page, so a human looking at the numbers always sees them
- * current. At-least-once: a batch is read, inserted, then trimmed; a crash between
- * insert and trim replays that one batch on the next flush. Duplicated counts for one
- * batch beat lost ones for a lane whose only readers are dashboards. A replayed entry
- * carries its whole hit count, so one replay can double up to a batch's hits, not rows.
+ * current. The write and drain lifecycle, shared with the page-request lane, is
+ * `list-buffer.ts`: a batch is taken off the list atomically before it is inserted, so a
+ * second flush or a retried one never stores it twice.
  */
 
-import { redis } from '#lib/server/cache/index.ts';
 import { insertBotHits } from '#lib/server/db/analytics/bot-mutations.ts';
 import {
 	type BotCategory,
@@ -39,7 +37,6 @@ import {
 	botCategoryEnum,
 	botVerificationEnum,
 } from '#lib/server/db/schema/analytics/bot-hits.ts';
-import { describeFailure } from '#lib/server/errors/index.ts';
 import type { BotIdentity } from './bot-classify';
 import { publishedBotRanges } from './bot-ranges';
 import { verifyBotIdentity } from './bot-verification';
@@ -47,11 +44,10 @@ import {
 	BOT_HIT_BUFFER_CAP,
 	BOT_HIT_BUFFER_KEY,
 	BOT_HIT_FLUSH_BATCH,
-	BOT_HIT_FULL_BACKLOG_INTERVAL_MS,
 	BOT_HIT_PENDING_CAP,
-	BOT_HIT_WRITE_INTERVAL_MS,
 	MAX_BOT_PATH_CHARS,
 } from './config';
+import { createListBuffer } from './list-buffer';
 
 export interface BotHitInput {
 	identity: BotIdentity;
@@ -80,18 +76,18 @@ interface BufferedBotHit {
 const CATEGORIES = new Set<string>(botCategoryEnum.enumValues);
 const VERIFICATIONS = new Set<string>(botVerificationEnum.enumValues);
 
-let warnedUnconfigured = false;
-let warnedUnavailable = false;
+const buffer = createListBuffer<BufferedBotHit>({
+	name: 'bot-hit buffer',
+	key: BOT_HIT_BUFFER_KEY,
+	pendingCap: BOT_HIT_PENDING_CAP,
+	backlogCap: BOT_HIT_BUFFER_CAP,
+	flushBatch: BOT_HIT_FLUSH_BATCH,
+	unit: 'hits',
+	weight: (entry) => entry.hits,
+});
 
 export async function bufferBotHit({ identity, ip, route, path, agentSurface, status }: BotHitInput): Promise<void> {
-	if (!redis) {
-		// Never fall back to Postgres: that is the wake this module exists to remove.
-		if (!warnedUnconfigured) {
-			console.error('[analytics] bot hits are dropped — Upstash Redis is not configured');
-			warnedUnconfigured = true;
-		}
-		return;
-	}
+	if (buffer.dropsUnconfigured()) return;
 
 	const verification = await verifyBotIdentity(identity, ip, publishedBotRanges);
 
@@ -108,14 +104,9 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 		agentSurface,
 		status,
 	]);
-	const held = pending.get(key);
-	if (held) {
-		held.hits++;
-		held.timestamp = timestamp;
-	} else if (pending.size >= BOT_HIT_PENDING_CAP) {
-		droppedSinceWrite++;
-	} else {
-		pending.set(key, {
+	await buffer.hold(
+		key,
+		() => ({
 			family: identity.family,
 			category: identity.category,
 			verification,
@@ -125,55 +116,17 @@ export async function bufferBotHit({ identity, ip, route, path, agentSurface, st
 			status,
 			hits: 1,
 			timestamp,
-		});
-	}
-	if (Date.now() < nextWriteAt) return;
-	await writePendingBotHits();
+		}),
+		(held) => {
+			held.hits++;
+			held.timestamp = timestamp;
+		},
+	);
 }
 
-/** Hits this instance has not written yet, one entry per distinct key; bounded by BOT_HIT_PENDING_CAP keys. */
-const pending = new Map<string, BufferedBotHit>();
-let droppedSinceWrite = 0;
-let nextWriteAt = 0;
-
-/**
- * One RPUSH for everything pending. The interval is claimed before the await, so concurrent
- * requests on one instance cannot each start a write.
- */
-async function writePendingBotHits(): Promise<void> {
-	if (!redis) return;
-	nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS;
-	const batch = [...pending.values()];
-	pending.clear();
-	const dropped = droppedSinceWrite;
-	droppedSinceWrite = 0;
-	if (dropped > 0) console.warn(`[analytics] bot-hit lane over its write budget — ${dropped} hits not recorded`);
-	if (batch.length === 0) return;
-	try {
-		// RPUSH answers with the new length, so the cap costs a second command only
-		// when the list is actually over it — never on a normal day.
-		const length = await redis.rpush(BOT_HIT_BUFFER_KEY, ...batch);
-		if (length >= BOT_HIT_BUFFER_CAP) nextWriteAt = Date.now() + BOT_HIT_FULL_BACKLOG_INTERVAL_MS;
-		if (length > BOT_HIT_BUFFER_CAP) await redis.ltrim(BOT_HIT_BUFFER_KEY, -BOT_HIT_BUFFER_CAP, -1);
-	} catch (err) {
-		// Redis down or out of quota: the hits are lost, the response is not. Dashboards
-		// are the only readers of this lane, and the client suspends itself after the
-		// first failure, so a crawl does not keep paying for the attempt.
-		if (!warnedUnavailable) {
-			console.error(`[analytics] bot hits are dropped — Upstash Redis unavailable ${describeFailure(err)}`);
-			warnedUnavailable = true;
-			setTimeout(() => {
-				warnedUnavailable = false;
-			}, 60_000).unref?.();
-		}
-	}
-}
-
-/** Test seam: forget what this instance holds and when it last wrote. */
+/** Test seam: forget what this instance holds, when it last wrote, and what it dropped. */
 export function resetBotHitWriteBudget(): void {
-	pending.clear();
-	droppedSinceWrite = 0;
-	nextWriteAt = 0;
+	buffer.reset();
 }
 
 function toRow(entry: unknown): BotHitInsert | null {
@@ -203,29 +156,9 @@ function toRow(entry: unknown): BotHitInsert | null {
  * taken off the list (malformed entries are dropped and counted, never re-queued).
  */
 export async function flushBotHits(): Promise<number> {
-	if (!redis) return 0;
-
-	const backlog = await redis.llen(BOT_HIT_BUFFER_KEY);
-	if (backlog > BOT_HIT_BUFFER_CAP) {
-		console.warn(
-			`[analytics] bot-hit backlog ${backlog} over cap — dropping the oldest ${backlog - BOT_HIT_BUFFER_CAP}`,
-		);
-		await redis.ltrim(BOT_HIT_BUFFER_KEY, backlog - BOT_HIT_BUFFER_CAP, -1);
-	}
-
-	let flushed = 0;
-	for (;;) {
-		const entries = await redis.lrange<unknown>(BOT_HIT_BUFFER_KEY, 0, BOT_HIT_FLUSH_BATCH - 1);
-		if (entries.length === 0) break;
-
+	return buffer.flush(async (entries) => {
 		const rows = entries.map(toRow).filter((row): row is BotHitInsert => row !== null);
 		if (rows.length > 0) await insertBotHits(rows);
-		// Only now is it safe to forget them. LTRIM takes the head, so hits pushed
-		// concurrently onto the tail are untouched.
-		await redis.ltrim(BOT_HIT_BUFFER_KEY, entries.length, -1);
-
-		flushed += entries.length;
-		if (entries.length < BOT_HIT_FLUSH_BATCH) break;
-	}
-	return flushed;
+		return entries.length - rows.length;
+	});
 }
