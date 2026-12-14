@@ -44,6 +44,16 @@ function serverToolPart(part: unknown): part is ToolPart {
 	);
 }
 
+/** Call ids of the settled server tool results `history`'s assistant messages carry, each once. */
+export function serverToolCallIds(history: readonly UIMessage[]): string[] {
+	const ids = new Set<string>();
+	for (const message of history) {
+		if (message.role !== 'assistant') continue;
+		for (const part of message.parts) if (serverToolPart(part)) ids.add(part.toolCallId);
+	}
+	return [...ids];
+}
+
 export interface RecordedToolResults {
 	messages: UIMessage[];
 	/** Call ids of server tool results the conversation's rows do not hold. */

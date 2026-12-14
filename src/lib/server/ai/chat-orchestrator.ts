@@ -43,7 +43,6 @@ import {
 	updateMessageContent,
 } from '#lib/server/db/ai/mutations.ts';
 import { createProposal } from '#lib/server/db/ai/proposals.ts';
-import { getConversation } from '#lib/server/db/ai/queries.ts';
 import { DbError, safeDbMessage } from '#lib/server/db/errors.ts';
 import { observedQueryCount } from '#lib/server/db/query-census.ts';
 import { deskCorpusState } from '#lib/server/db/retrieval/queries.ts';
@@ -79,6 +78,7 @@ import {
 } from './proposals/approval-boundary';
 import { externalProposalOf } from './proposals/external-proposal';
 import { adoptRecordedToolResults } from './recorded-tool-results';
+import { readRecordedToolRows } from './recorded-tool-rows';
 import { createToolLeakGuard, stripTextualToolCall } from './tool-leak-guard';
 import { traceModelCalls } from './trace/model-call-middleware';
 import { createTurnRecorder, historyChars } from './trace/recorder';
@@ -175,12 +175,11 @@ async function resolveConversation(
 	userId: string,
 	existingConvId: string | undefined,
 	messages: ChatInput['messages'],
-	surface?: 'chatbot' | 'deskbot',
-	existing?: Awaited<ReturnType<typeof getConversation>>,
+	surface: 'chatbot' | 'deskbot' | undefined,
+	owned: boolean,
 ): Promise<{ conversationId: string } | ChatError> {
 	if (existingConvId) {
-		const conv = existing === undefined ? await getConversation(existingConvId, userId) : existing;
-		if (!conv) return { type: 'error', status: 404, code: 'not_found', message: 'Conversation not found.' };
+		if (!owned) return { type: 'error', status: 404, code: 'not_found', message: 'Conversation not found.' };
 		return { conversationId: existingConvId };
 	}
 
@@ -334,8 +333,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	const { continuation } = clientActionReading;
 	// Every other tool result is the server's: the conversation's rows hold the copy the model
 	// gets; one the rows do not hold is the client's word (`recorded-tool-results.ts`).
-	const storedConversation = existingConvId ? await getConversation(existingConvId, userId) : null;
-	const recordedResults = adoptRecordedToolResults(clientActionReading.messages, storedConversation?.messages ?? []);
+	const recordedRows = existingConvId
+		? await readRecordedToolRows(existingConvId, userId, clientActionReading.messages)
+		: null;
+	const recordedResults = adoptRecordedToolResults(clientActionReading.messages, recordedRows ?? []);
 	const windowedMessages = recordedResults.messages;
 
 	// Compact loaded history so oversized tool results from resumed conversations
@@ -401,7 +402,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 
 	let conversationId: string | undefined;
 	{
-		const convResult = await resolveConversation(userId, existingConvId, windowedMessages, surface, storedConversation);
+		const convResult = await resolveConversation(
+			userId,
+			existingConvId,
+			windowedMessages,
+			surface,
+			recordedRows !== null,
+		);
 		if ('type' in convResult) {
 			const err = convResult as ChatError;
 			return aiRequestRefusal(err.code, err.status, err.message);
