@@ -123,7 +123,7 @@ Dated 2026-12-14; read from the primary sources linked. None of this is legal ad
   50(4) asks deployers to disclose deepfakes. The guidelines treat accessibility formatting as
   standard editing and give cloning a specific person's voice as a deepfake example; a generic voice
   reading a human-written text is not addressed directly. The voice is one real person's, used under
-  his CC0 release; the page says it is synthetic speech, not a recording. Whether the site is a
+  the speaker's CC0 release; the page says it is synthetic speech, not a recording. Whether the site is a
   provider or deployer here, and whether the played audio needs a machine-readable mark, is open.
 - **Licenses:** voice CC0 1.0 (Thorsten Müller). ONNX Runtime Web MIT. `@diffusionstudio/piper-wasm`
   declares MIT, but its wasm and data contain eSpeak NG, GPL-3.0-or-later; serving them is

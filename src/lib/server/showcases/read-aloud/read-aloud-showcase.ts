@@ -8,7 +8,7 @@ import { RUNTIME_SHOWN_SIZE, THORSTEN_CC0 } from '#lib/showcases/read-aloud/voic
 type Message = (inputs: Record<string, string>, options: { locale: Locale }) => string;
 
 export const VOICE_SAMPLE =
-	'Dieser Satz wird auf Ihrem Gerät gesprochen. Kein Text und kein Ton verlässt dabei den Browser. Die Stimme gehört Thorsten, der seine Aufnahmen allen geschenkt hat.';
+	'Dieser Satz wird auf Ihrem Gerät gesprochen. Kein Text und kein Ton verlässt dabei den Browser. Die Stimme stammt aus Aufnahmen, die Thorsten Müller allen geschenkt hat.';
 
 const PLACEHOLDERS = ['role', 'received', 'total', 'host'] as const;
 
