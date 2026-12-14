@@ -22,6 +22,12 @@ export function shouldHandle(request: Request): boolean {
 	return true;
 }
 
+/** The worker's own cache for a build version; other caches on the origin belong to features that manage them. */
+export const workerCacheName = (version: string) => `cache-${version}`;
+
+/** Is this a cache of an earlier build of this worker, safe to drop on activation or sign-out? */
+export const isStaleWorkerCache = (key: string, current: string) => key.startsWith('cache-') && key !== current;
+
 /** Content-hashed Vite output — immortal by URL, safe to serve cache-first. */
 export function isImmutableAsset(url: URL): boolean {
 	return url.pathname.startsWith('/_app/immutable/') && url.search === '';

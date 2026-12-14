@@ -1,0 +1,133 @@
+import createPiperPhonemize from '@diffusionstudio/piper-wasm/build/piper_phonemize.js';
+import phonemizerWasmUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
+import runtimeWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
+import * as ort from 'onnxruntime-web/wasm';
+import { MAX_PHONEME_IDS, MAX_TEXT_CHARS, phonemeIds, sentences, type VoiceConfig } from './voice-config.ts';
+
+export type SynthesisRequest =
+	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig; espeakDataUrl: string }
+	| { kind: 'speak'; text: string };
+
+export type SynthesisResponse =
+	| { kind: 'loaded'; runtimeMs: number; sessionMs: number }
+	| { kind: 'spoken'; audio: Float32Array; phonemizeMs: number; inferenceMs: number; ids: number }
+	| { kind: 'failed'; stage: 'runtime' | 'session' | 'phonemize' | 'inference'; message: string };
+
+interface PhonemizerOutput {
+	phonemes?: string[] | string[][];
+}
+
+interface Phonemizer {
+	callMain(args: string[]): void;
+}
+
+const SENTENCE_PAUSE_S = 0.25;
+let config: VoiceConfig | null = null;
+let session: ort.InferenceSession | null = null;
+let phonemizer: Phonemizer | null = null;
+let pending: ((output: PhonemizerOutput) => void) | null = null;
+
+function post(response: SynthesisResponse, transfer: Transferable[] = []) {
+	self.postMessage(response, { transfer });
+}
+
+async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
+	const started = performance.now();
+	try {
+		ort.env.wasm.numThreads = 1;
+		ort.env.wasm.proxy = false;
+		ort.env.wasm.wasmPaths = { wasm: runtimeWasmUrl };
+		phonemizer = (await createPiperPhonemize({
+			print: (line: string) => {
+				const resolve = pending;
+				pending = null;
+				resolve?.(JSON.parse(line) as PhonemizerOutput);
+			},
+			printErr: () => {},
+			locateFile: (file: string) => (file.endsWith('.wasm') ? phonemizerWasmUrl : request.espeakDataUrl),
+		})) as Phonemizer;
+	} catch (error) {
+		post({ kind: 'failed', stage: 'runtime', message: String(error) });
+		return;
+	}
+	const runtimeMs = performance.now() - started;
+	try {
+		session = await ort.InferenceSession.create(new Uint8Array(request.model), {
+			executionProviders: ['wasm'],
+			graphOptimizationLevel: 'all',
+		});
+		config = request.config;
+	} catch (error) {
+		post({ kind: 'failed', stage: 'session', message: String(error) });
+		return;
+	}
+	post({ kind: 'loaded', runtimeMs, sessionMs: performance.now() - started - runtimeMs });
+}
+
+function phonemize(text: string, voice: string): Promise<string[]> {
+	return new Promise((resolve, reject) => {
+		if (!phonemizer) return reject(new Error('no phonemizer'));
+		pending = (output) => resolve((output.phonemes ?? []).flat());
+		try {
+			phonemizer.callMain(['-l', voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data']);
+		} catch (error) {
+			pending = null;
+			reject(error);
+		}
+	});
+}
+
+async function speak(text: string) {
+	if (!session || !config) {
+		post({ kind: 'failed', stage: 'session', message: 'not loaded' });
+		return;
+	}
+	let phonemizeMs = 0;
+	let inferenceMs = 0;
+	let ids = 0;
+	const pieces: Float32Array[] = [];
+	const pause = new Float32Array(Math.round(config.sampleRate * SENTENCE_PAUSE_S));
+	for (const sentence of sentences(text.slice(0, MAX_TEXT_CHARS), config.espeakVoice)) {
+		const started = performance.now();
+		let sentenceIds: number[];
+		try {
+			sentenceIds = phonemeIds(await phonemize(sentence, config.espeakVoice), config.phonemeIdMap);
+			if (sentenceIds.length === 0 || sentenceIds.length > MAX_PHONEME_IDS) throw new Error('phoneme bound');
+		} catch (error) {
+			post({ kind: 'failed', stage: 'phonemize', message: String(error) });
+			return;
+		}
+		const inferred = performance.now();
+		phonemizeMs += inferred - started;
+		try {
+			const output = await session.run({
+				input: new ort.Tensor('int64', BigInt64Array.from(sentenceIds, BigInt), [1, sentenceIds.length]),
+				input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(sentenceIds.length)]), [1]),
+				scales: new ort.Tensor(
+					'float32',
+					Float32Array.from([config.noiseScale, config.lengthScale, config.noiseW]),
+					[3],
+				),
+			});
+			pieces.push(output.output.data as Float32Array, pause);
+		} catch (error) {
+			post({ kind: 'failed', stage: 'inference', message: String(error) });
+			return;
+		}
+		inferenceMs += performance.now() - inferred;
+		ids += sentenceIds.length;
+	}
+	const audio = new Float32Array(pieces.reduce((sum, piece) => sum + piece.length, 0));
+	let offset = 0;
+	for (const piece of pieces) {
+		audio.set(piece, offset);
+		offset += piece.length;
+	}
+	post({ kind: 'spoken', audio, phonemizeMs, inferenceMs, ids }, [audio.buffer]);
+}
+
+self.onmessage = (event: MessageEvent<SynthesisRequest>) => {
+	const request = event.data;
+	if (request.kind === 'load') void load(request);
+	else void speak(request.text);
+};

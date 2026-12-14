@@ -5,9 +5,11 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
+import { PROVISIONED_VOICE_HOSTS } from './src/lib/showcases/read-aloud/voice-manifest.ts';
 
 const licenses = thirdPartyLicenses();
 
@@ -45,6 +47,7 @@ const PARAGLIDE = {
 export default defineConfig({
 	plugins: [
 		a2uiZodDedupe(),
+		espeakLanguageSubset('de'),
 		UnoCSS(),
 		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).
 		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
@@ -122,6 +125,7 @@ export default defineConfig({
 						'https://basemaps.cartocdn.com',
 						'https://maplibre.org',
 						'https://*.r2.cloudflarestorage.com',
+						...PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const),
 					],
 					'worker-src': ['self', 'blob:'],
 					'object-src': ['none'],
@@ -156,7 +160,7 @@ export default defineConfig({
 		// 'module' })` — therefore work in dev (native ESM, no bundling) and break
 		// only in the production build. See src/lib/workers/.
 		format: 'es',
-		plugins: () => [licenses.workerPlugin()],
+		plugins: () => [espeakLanguageSubset('de'), licenses.workerPlugin()],
 	},
 	server: {
 		host: '0.0.0.0',

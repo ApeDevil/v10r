@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isImmutableAsset, manifestPathname, mayCache, offlineShellAssets, shouldHandle } from './sw-policy';
+import {
+	isImmutableAsset,
+	isStaleWorkerCache,
+	manifestPathname,
+	mayCache,
+	offlineShellAssets,
+	shouldHandle,
+	workerCacheName,
+} from './sw-policy';
 
 const ORIGIN = 'https://www.v10r.dev';
 
@@ -125,5 +133,14 @@ describe('manifestPathname', () => {
 		expect(offlineShellAssets(`"./_app/immutable/nodes/0.def.js"`, immutable)).toEqual([
 			'/_app/immutable/nodes/0.def.js',
 		]);
+	});
+});
+
+describe('isStaleWorkerCache', () => {
+	it('drops earlier builds of the worker and keeps caches other features own', () => {
+		const current = workerCacheName('2');
+		expect(isStaleWorkerCache(workerCacheName('1'), current)).toBe(true);
+		expect(isStaleWorkerCache(current, current)).toBe(false);
+		expect(isStaleWorkerCache('v10r-provisioned-voice-v1', current)).toBe(false);
 	});
 });
