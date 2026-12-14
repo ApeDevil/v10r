@@ -60,12 +60,12 @@ describe('the /assurance page', () => {
 			'lean-heading',
 		])
 			expect(narrated).toContain(heading);
-		for (const heading of ['pyramid-heading']) expect(narrated).toContain(heading);
-		for (const figure of ['vmodel', 'strategy', 'gsn'])
+		for (const heading of ['pyramid-heading', 'input-heading']) expect(narrated).toContain(heading);
+		for (const figure of ['vmodel', 'strategy', 'gsn', 'space-figure', 'proofmap'])
 			expect(data.perspectives.map((entry) => entry.html).join('')).toMatch(
 				new RegExp(`<div class="${figure}" data-read-aloud-skip`),
 			);
-		for (const heading of ['evidence-heading', 'factors-heading', 'parts-heading', 'alternatives-heading'])
+		for (const heading of ['evidence-heading', 'factors-heading', 'alternatives-heading'])
 			expect(narrated).not.toContain(heading);
 		expect(perspective(data, 'invariant')).toMatch(/<figure class="plate" data-read-aloud-skip/);
 		expect(data.narrationTemplate).toContain('data-read-aloud-template');
@@ -143,5 +143,77 @@ describe('the /assurance page', () => {
 		);
 		expect(figures.claimTree.claims.every((claim) => claim.status === 'unknown')).toBe(true);
 		expect(figures.trace.library).toBeNull();
+	});
+
+	it('draws the invariant’s input space four ways, with the doctrine’s words and its sufficient choice', () => {
+		const doctrine = assuranceDoctrine();
+		const { inputSpace } = teachingFigures(doctrine, REGISTRY);
+		expect(inputSpace.map((entry) => entry.mode)).toEqual(['examples', 'generated', 'exhaustive', 'proof']);
+		expect(inputSpace.map((entry) => entry.row).sort((a, b) => a.evidence.localeCompare(b.evidence))).toEqual(
+			[...doctrine.invariant.evidence].sort((a, b) => a.evidence.localeCompare(b.evidence)),
+		);
+		expect(inputSpace.filter((entry) => entry.sufficient).map((entry) => entry.mode)).toEqual(['exhaustive']);
+		expect(doctrine.invariant.verdict[0]).toMatch(/^Here checking every page path the build emits is the least costly/);
+		expect(doctrine.invariant.prose[1]).toMatch(/^The universal invariant says more/);
+		expect(doctrine.invariant.prose[3]).toMatch(/^A proof of the invariant would be a proof about a model/);
+		expect(() =>
+			teachingFigures(
+				{
+					...doctrine,
+					invariant: {
+						...doctrine.invariant,
+						evidence: doctrine.invariant.evidence.filter((row) => row.evidence !== 'A proof over a model'),
+					},
+				},
+				REGISTRY,
+			),
+		).toThrow(/A proof over a model/);
+
+		const invariant = perspective(page('de'), 'invariant');
+		const order = ['id="invariant-heading"', 'read(write(p, l)) = p', 'id="input-space"', 'data-mode="proof"'].map(
+			(mark) => invariant.indexOf(mark),
+		);
+		expect(order.every((at) => at >= 0)).toBe(true);
+		expect([...order].sort((a, b) => a - b)).toEqual(order);
+		expect(invariant).toContain('Erschöpfend, begrenzte Domäne <span class="tag" data-kind="sufficient">');
+		expect(invariant).toContain('Illustrativ, keine gemessene Abdeckung');
+	});
+
+	it('leads Formal with specification, model and proof, and keeps the link to code and validation apart', () => {
+		const doctrine = assuranceDoctrine();
+		const { proofMap } = teachingFigures(doctrine, REGISTRY);
+		expect(proofMap.nodes.map((entry) => [entry.node, entry.step.number])).toEqual([
+			['specification', 2],
+			['model', 3],
+			['proof', 4],
+			['linkage', 5],
+			['trusted', 6],
+			['validation', 7],
+		]);
+		expect([proofMap.choose.number, proofMap.report.number]).toEqual([1, doctrine.formal.steps.length]);
+		const parts = new Map(doctrine.formal.parts.map((row) => [row.part, row.goesWrong]));
+		expect(proofMap.nodes.find((entry) => entry.node === 'linkage')?.goesWrong).toBe(
+			parts.get('Implementation linkage'),
+		);
+		expect(proofMap.nodes.find((entry) => entry.node === 'model')?.goesWrong).toBeNull();
+		expect(() =>
+			teachingFigures(
+				{
+					...doctrine,
+					formal: { ...doctrine.formal, steps: doctrine.formal.steps.filter((step) => step.lead !== 'Prove it.') },
+				},
+				REGISTRY,
+			),
+		).toThrow(/Prove it\./);
+
+		const formal = perspective(page('ru'), 'formal');
+		const zone = (name: string) => formal.slice(formal.indexOf(`data-zone="${name}"`));
+		const model = zone('model').slice(0, zone('model').indexOf('class="pm-link"'));
+		for (const node of ['specification', 'model', 'proof']) expect(model).toContain(`data-node="${node}"`);
+		expect(model).not.toContain('data-node="linkage"');
+		expect(zone('code')).toContain('data-node="validation"');
+		expect(zone('code')).not.toContain('data-node="proof"');
+		expect(formal.indexOf('id="proof-map"')).toBeLessThan(formal.indexOf('id="earns-heading"'));
+		expect(formal).toContain('Модель: охват доказательства');
 	});
 });

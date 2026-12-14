@@ -1,39 +1,63 @@
 <script lang="ts">
+import type { NumberedStep, ProofNode } from './teaching-figures.ts';
 import type { AssuranceView } from './view.ts';
 
 let { view }: { view: AssuranceView } = $props();
 const copy = $derived(view.copy);
 const formal = $derived(view.doctrine.formal);
+const map = $derived(view.figures.proofMap);
+const at = (node: ProofNode) => map.nodes.find((entry) => entry.node === node);
+const ZONES = [
+	{ zone: 'model', label: 'pmModelZone', nodes: ['specification', 'model', 'proof'] },
+	{ zone: 'code', label: 'pmCodeZone', nodes: ['validation'] },
+] as const;
 </script>
+
+{#snippet step(entry: NumberedStep)}
+	<span class="cell-label">{entry.number}</span>
+	<strong lang="en">{entry.lead}</strong>
+	<span lang="en">{entry.detail}</span>
+{/snippet}
+
+{#snippet node(name: ProofNode)}
+	{@const entry = at(name)}
+	{#if entry}
+		<div class="pm-node" data-node={name}>
+			{@render step(entry.step)}
+			{#if entry.goesWrong}<p class="pm-fails"><span class="cell-label">{copy.goesWrong}</span><span lang="en">{entry.goesWrong}</span></p>{/if}
+		</div>
+	{/if}
+{/snippet}
 
 <section aria-labelledby="formal-heading">
 	<h2 id="formal-heading">{copy.formalHeading}</h2>
+	<figure class="figure" id="proof-map">
+		<div class="proofmap" data-read-aloud-skip>
+			<p class="pm-end">{@render step(map.choose)}</p>
+			{#each ZONES as zone, index (zone.zone)}
+				{#if index === 1}
+					<div class="pm-link">
+						<span class="pm-arrow" aria-hidden="true">⇣ ?</span>
+						{@render node('linkage')}
+					</div>
+				{/if}
+				<div class="pm-zone" data-zone={zone.zone}>
+					<p class="cell-label">{copy[zone.label]}</p>
+					<ol class="pm-chain">
+						{#each zone.nodes as name (name)}<li>{@render node(name)}</li>{/each}
+					</ol>
+				</div>
+			{/each}
+			<div class="pm-base">{@render node('trusted')}</div>
+			<p class="pm-end">{@render step(map.report)}</p>
+		</div>
+	</figure>
 	{#each formal.intro as paragraph (paragraph)}
 		<p lang="en">{paragraph}</p>
 	{/each}
 	{#if view.hrefs.formal}
 		<p class="muted" data-read-aloud-skip><a href={view.hrefs.formal}>{copy.openDoctrine}</a></p>
 	{/if}
-</section>
-
-<section aria-labelledby="parts-heading">
-	<h2 id="parts-heading">{copy.partsHeading}</h2>
-	<div class="scroll">
-		<table lang="en">
-			<thead>
-				<tr>
-					<th scope="col">{copy.part}</th>
-					<th scope="col">{copy.partIs}</th>
-					<th scope="col">{copy.goesWrong}</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#each formal.parts as row (row.part)}
-					<tr><th scope="row">{row.part}</th><td>{row.is}</td><td>{row.goesWrong}</td></tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
 </section>
 
 <div class="fit">
@@ -65,15 +89,6 @@ const formal = $derived(view.doctrine.formal);
 			</tbody>
 		</table>
 	</div>
-</section>
-
-<section aria-labelledby="steps-heading">
-	<h2 id="steps-heading">{copy.stepsHeading}</h2>
-	<ol class="guide" lang="en">
-		{#each formal.steps as step (step.lead)}
-			<li><strong>{step.lead}</strong> {step.detail}</li>
-		{/each}
-	</ol>
 </section>
 
 <section aria-labelledby="lean-heading">

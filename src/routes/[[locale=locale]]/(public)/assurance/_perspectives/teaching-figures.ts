@@ -1,4 +1,10 @@
-import type { AssuranceDoctrine, AssuranceEvidenceRow } from '#lib/server/docs/assurance-doctrine.ts';
+import type {
+	AssuranceDoctrine,
+	AssuranceEvidenceRow,
+	DoctrineStep,
+	FormalPart,
+	InvariantEvidenceRow,
+} from '#lib/server/docs/assurance-doctrine.ts';
 import type { Registry } from '#lib/server/patterns/index.ts';
 import { verificationOf } from '#patterns/schema.ts';
 
@@ -42,6 +48,27 @@ const ALWAYS_ON = [
 	'Pattern evidence ledger',
 ] as const;
 
+export type InputMode = 'examples' | 'generated' | 'exhaustive' | 'proof';
+export type ProofNode = 'specification' | 'model' | 'proof' | 'linkage' | 'trusted' | 'validation';
+
+const INPUT_MODES: readonly { mode: InputMode; evidence: string }[] = [
+	{ mode: 'examples', evidence: 'Three examples' },
+	{ mode: 'generated', evidence: 'Generated inputs (property-based testing)' },
+	{ mode: 'exhaustive', evidence: 'Every page path the build emits, for every locale' },
+	{ mode: 'proof', evidence: 'A proof over a model' },
+];
+
+const SUFFICIENT_MODE: InputMode = 'exhaustive';
+
+const PROOF_NODES: readonly { node: ProofNode; step: string; part: string | null }[] = [
+	{ node: 'specification', step: 'Write the specification.', part: 'Specification' },
+	{ node: 'model', step: 'Build the model.', part: null },
+	{ node: 'proof', step: 'Prove it.', part: 'Proof' },
+	{ node: 'linkage', step: 'Link it to the code.', part: 'Implementation linkage' },
+	{ node: 'trusted', step: 'State the trusted base.', part: 'Trusted assumptions' },
+	{ node: 'validation', step: 'Validate it.', part: 'Empirical validation' },
+];
+
 const CLAIM_TREE_RECORD = 'software-assurance';
 const TRACED_RECORDS = ['software-assurance', 'risk-proportionate-assurance', 'formal-verification'] as const;
 
@@ -57,7 +84,17 @@ export interface TraceCell {
 	by: string[];
 }
 
+export interface NumberedStep extends DoctrineStep {
+	number: number;
+}
+
 export interface TeachingFigures {
+	inputSpace: { mode: InputMode; row: InvariantEvidenceRow; sufficient: boolean }[];
+	proofMap: {
+		choose: NumberedStep;
+		nodes: { node: ProofNode; step: NumberedStep; goesWrong: FormalPart['goesWrong'] | null }[];
+		report: NumberedStep;
+	};
 	vModel: { level: VLevel; check: VCheck; relation: 'validates' | 'verifies'; evidence: PlacedEvidence[] }[];
 	pyramid: { band: PyramidBand; evidence: PlacedEvidence[] }[];
 	alwaysOn: PlacedEvidence[];
@@ -81,6 +118,34 @@ function placer(doctrine: AssuranceDoctrine) {
 			if (!row) throw new Error(`/assurance places "${name}", which the doctrine's evidence table no longer lists`);
 			return { evidence: row.evidence, question: row.question };
 		});
+}
+
+function inputSpaceOf(doctrine: AssuranceDoctrine): TeachingFigures['inputSpace'] {
+	return INPUT_MODES.map(({ mode, evidence }) => {
+		const row = doctrine.invariant.evidence.find((entry) => entry.evidence === evidence);
+		if (!row) throw new Error(`/assurance draws "${evidence}", which the invariant example no longer lists`);
+		return { mode, row, sufficient: mode === SUFFICIENT_MODE };
+	});
+}
+
+function proofMapOf(doctrine: AssuranceDoctrine): TeachingFigures['proofMap'] {
+	const { steps, parts } = doctrine.formal;
+	const step = (lead: string): NumberedStep => {
+		const index = steps.findIndex((entry) => entry.lead === lead);
+		if (index < 0) throw new Error(`/assurance draws the step "${lead}", which the formal method no longer lists`);
+		return { ...steps[index], number: index + 1 };
+	};
+	const goesWrong = (part: string | null) => {
+		if (part === null) return null;
+		const row = parts.find((entry) => entry.part === part);
+		if (!row) throw new Error(`/assurance draws the part "${part}", which the formal claim no longer lists`);
+		return row.goesWrong;
+	};
+	return {
+		choose: { ...steps[0], number: 1 },
+		nodes: PROOF_NODES.map((entry) => ({ node: entry.node, step: step(entry.step), goesWrong: goesWrong(entry.part) })),
+		report: { ...steps[steps.length - 1], number: steps.length },
+	};
 }
 
 const INVARIANT_STATUS: Record<string, ClaimStatus> = {
@@ -132,6 +197,8 @@ export function teachingFigures(
 
 	const summary = registry.verification?.summary;
 	return {
+		inputSpace: inputSpaceOf(doctrine),
+		proofMap: proofMapOf(doctrine),
 		vModel: V_MODEL.map((row) => ({
 			level: row.level,
 			check: row.check,

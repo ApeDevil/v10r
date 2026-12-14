@@ -721,6 +721,208 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		font-size: var(--text-sm);
 	}
 
+	.assurance :global(.space-figure),
+	.assurance :global(.proofmap) {
+		padding: var(--spacing-4);
+		border: 1px solid var(--color-fg);
+		background: var(--surface-1);
+	}
+	.assurance :global(.spaces) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: var(--spacing-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.spaces p) {
+		margin: var(--spacing-1) 0 0;
+	}
+	.assurance :global(.space),
+	.assurance :global(.space-legend) {
+		--dot: radial-gradient(circle, var(--color-primary) 2.5px, transparent 3px);
+		--fill: color-mix(in srgb, var(--color-primary) 30%, var(--color-bg));
+	}
+	.assurance :global(.space) {
+		position: relative;
+		aspect-ratio: 5 / 3;
+		margin-top: var(--spacing-1);
+		border: 1px solid var(--color-fg);
+		border-right: 2px dotted var(--color-muted);
+		background: var(--color-bg);
+		overflow: hidden;
+	}
+	.assurance :global(.space)::before,
+	.assurance :global(.space)::after {
+		content: '';
+		position: absolute;
+		inset: 18% auto auto 7%;
+		width: 37%;
+		height: 56%;
+		border: 1px solid var(--color-fg);
+		border-radius: var(--radius-sm);
+	}
+	.assurance :global([data-mode='examples'] .space) {
+		background:
+			var(--dot) 9% 28% / 12px 12px no-repeat,
+			var(--dot) 22% 66% / 12px 12px no-repeat,
+			var(--dot) 34% 30% / 12px 12px no-repeat,
+			var(--color-bg);
+	}
+	.assurance :global([data-mode='generated'] .space) {
+		background:
+			var(--dot) 0 0 / 19px 15px,
+			var(--dot) 9px 8px / 23px 17px,
+			var(--color-bg);
+	}
+	.assurance :global([data-mode='generated'] .space)::after,
+	.assurance :global([data-mode='exhaustive'] .space)::after {
+		inset: 3% 2% auto auto;
+		width: 28%;
+		height: 38%;
+		border: 1px dashed var(--color-muted);
+		background: var(--color-bg);
+	}
+	.assurance :global([data-mode='exhaustive'] .space)::before {
+		background: var(--fill);
+	}
+	.assurance :global([data-mode='exhaustive'] .space)::after {
+		inset: 18% auto auto 48%;
+		width: 13%;
+		height: 56%;
+		background: none;
+	}
+	.assurance :global([data-mode='examples'] .space)::after {
+		display: none;
+	}
+	.assurance :global([data-mode='proof'] .space) {
+		background: linear-gradient(var(--fill), var(--fill)) 3% 6% / 76% 88% no-repeat, var(--color-bg);
+	}
+	.assurance :global([data-mode='proof'] .space)::before {
+		inset: 34% 3% auto auto;
+		width: 63%;
+		height: 60%;
+		border: 2px solid var(--color-fg);
+	}
+	.assurance :global([data-mode='proof'] .space)::after {
+		inset: 6% auto auto 3%;
+		width: 76%;
+		height: 88%;
+		border: 2px dashed var(--color-primary);
+	}
+	.assurance :global(.space-legend) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-3);
+		margin: var(--spacing-3) 0 var(--spacing-1);
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.space-legend [data-mark])::before {
+		content: '';
+		display: inline-block;
+		width: 1.1em;
+		height: 0.8em;
+		margin-right: var(--spacing-1);
+		vertical-align: -0.05em;
+		border: 1px solid var(--color-fg);
+	}
+	.assurance :global([data-mark='domain'])::before {
+		background: var(--fill);
+	}
+	.assurance :global([data-mark='model'])::before {
+		border: 2px dashed var(--color-primary);
+	}
+	.assurance :global([data-mark='code'])::before {
+		border-width: 2px;
+	}
+	.assurance :global(.tag[data-kind='sufficient']) {
+		border-color: var(--color-success);
+		border-width: 2px;
+	}
+
+	.assurance :global(.proofmap) {
+		display: grid;
+		gap: var(--spacing-3);
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.pm-node),
+	.assurance :global(.pm-end) {
+		display: grid;
+		align-content: start;
+		gap: var(--spacing-1);
+		height: 100%;
+		margin: 0;
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+	}
+	.assurance :global(.pm-end) {
+		border-style: dashed;
+	}
+	.assurance :global(.pm-zone) {
+		padding: var(--spacing-2) var(--spacing-3) var(--spacing-3);
+		border: 2px solid var(--color-fg);
+		border-radius: var(--radius-sm);
+	}
+	.assurance :global(.pm-zone[data-zone='model']) {
+		border-style: dashed;
+		border-color: var(--color-primary);
+		background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
+	}
+	.assurance :global(.pm-zone > .cell-label) {
+		margin: 0 0 var(--spacing-2);
+	}
+	.assurance :global(.pm-chain) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		gap: var(--spacing-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.assurance :global(.pm-chain li) {
+		position: relative;
+	}
+	.assurance :global(.pm-chain li + li)::before {
+		content: '→';
+		position: absolute;
+		top: 40%;
+		left: calc(-1 * var(--spacing-4));
+		width: var(--spacing-4);
+		text-align: center;
+		color: var(--color-primary);
+		font-weight: 700;
+	}
+	.assurance :global(.pm-fails) {
+		margin: var(--spacing-1) 0 0;
+		padding-top: var(--spacing-1);
+		border-top: 1px dashed var(--color-border);
+		color: var(--color-muted);
+	}
+	.assurance :global(.pm-link) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: center;
+		gap: var(--spacing-3);
+		margin-inline: 8%;
+	}
+	.assurance :global(.pm-arrow) {
+		font-size: var(--text-lg);
+		font-weight: 700;
+		color: var(--color-warning);
+	}
+	.assurance :global([data-node='linkage']) {
+		border: 2px dashed var(--color-warning);
+	}
+	.assurance :global([data-node='trusted']) {
+		border: 0;
+		border-top: 4px double var(--color-fg);
+		border-radius: 0;
+		background: var(--surface-1);
+	}
+
 	.further {
 		margin-top: var(--spacing-5);
 		border-top: 1px solid var(--color-border);
@@ -756,6 +958,15 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		}
 		.assurance :global(.v-arms) {
 			display: none;
+		}
+		.assurance :global(.pm-chain li + li)::before {
+			content: '↓';
+			top: calc(-1 * var(--spacing-4));
+			left: 0;
+			width: 100%;
+		}
+		.assurance :global(.pm-link) {
+			margin-inline: 0;
 		}
 		.perspectives a {
 			padding: var(--spacing-2) var(--spacing-3);
