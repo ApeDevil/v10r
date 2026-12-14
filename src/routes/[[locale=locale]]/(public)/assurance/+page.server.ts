@@ -21,6 +21,7 @@ import Evidence from './_perspectives/Evidence.svelte';
 import Formal from './_perspectives/Formal.svelte';
 import Invariant from './_perspectives/Invariant.svelte';
 import Risk from './_perspectives/Risk.svelte';
+import { teachingFigures } from './_perspectives/teaching-figures.ts';
 import type { AssuranceView } from './_perspectives/view.ts';
 import { assuranceCopy } from './page-copy.ts';
 import { ASSURANCE_PERSPECTIVES, type AssurancePerspectiveId } from './perspectives.ts';
@@ -84,10 +85,12 @@ export const load = ({ locals }) => {
 		),
 	};
 
+	const doctrine = assuranceDoctrine();
+	const figures = teachingFigures(doctrine, REGISTRY, (id) => localizeHref(anatomyHref(id), { locale }));
 	const view: AssuranceView = {
 		locale,
 		copy,
-		doctrine: assuranceDoctrine(),
+		doctrine,
 		records: ASSURANCE_RECORDS.map((id) => {
 			const record = PATTERN_BY_ID.get(id);
 			if (!record) throw new Error(`/assurance presents ${id}, which the registry no longer holds`);
@@ -105,6 +108,7 @@ export const load = ({ locals }) => {
 			pressure: `${localizeHref('/scalability', { locale })}#pressure`,
 		},
 		criticality,
+		figures,
 	};
 
 	return {
