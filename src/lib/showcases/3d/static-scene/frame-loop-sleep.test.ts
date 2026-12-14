@@ -82,4 +82,66 @@ describe('sleepWhenStill', () => {
 		expect(sleep.asleep).toBe(true);
 		expect(active()).toBeNull();
 	});
+
+	it('holds a drawing loop off while out of view and resumes the same loop on release', () => {
+		const { renderer, active, step } = fakeRenderer();
+		const sleep = sleepWhenStill(renderer);
+		let draws = 0;
+		renderer.setAnimationLoop(() => {
+			draws++;
+			renderer.info.render.frame++;
+		});
+		step(5);
+		sleep.hold(true);
+		expect(active()).toBeNull();
+		sleep.wake();
+		expect(active()).toBeNull();
+		sleep.hold(false);
+		step(3);
+		expect(draws).toBe(8);
+		expect(sleep.asleep).toBe(false);
+	});
+
+	it('draws what was asked for while held once released, even after falling asleep', async () => {
+		const { renderer, step } = fakeRenderer();
+		const sleep = sleepWhenStill(renderer, 2);
+		let pending = false;
+		let draws = 0;
+		renderer.setAnimationLoop(() => {
+			if (!pending) return;
+			pending = false;
+			draws++;
+			renderer.info.render.frame++;
+		});
+		step(2);
+		await Promise.resolve();
+		sleep.hold(true);
+		pending = true;
+		sleep.wake();
+		sleep.hold(false);
+		step(1);
+		expect(draws).toBe(1);
+	});
+
+	it('keeps no loop once the renderer is disposed, so no wake or release restarts it', async () => {
+		const { renderer, active, step } = fakeRenderer();
+		let disposals = 0;
+		renderer.dispose = () => {
+			disposals++;
+		};
+		const sleep = sleepWhenStill(renderer);
+		renderer.setAnimationLoop(() => {
+			renderer.info.render.frame++;
+		});
+		step(2);
+		const dispose = renderer.dispose;
+		dispose();
+		expect(disposals).toBe(1);
+		expect(active()).toBeNull();
+		sleep.wake();
+		sleep.hold(true);
+		sleep.hold(false);
+		await Promise.resolve();
+		expect(active()).toBeNull();
+	});
 });

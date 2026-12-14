@@ -41,6 +41,13 @@ const { invalidate } = useThrelte();
 
 let mixer: AnimationMixer | undefined;
 
+const clipTask = useTask(
+	(delta) => {
+		mixer?.update(delta);
+	},
+	{ autoStart: false },
+);
+
 // When the model has morph target customization, strip morph tracks from
 // animations so the mixer doesn't overwrite the customizer's values.
 // svelte-ignore state_referenced_locally
@@ -52,6 +59,7 @@ $effect(() => {
 	if (!mixer) mixer = new AnimationMixer(data.scene);
 	mixer.stopAllAction();
 	const clip = data.animations.find((c) => c.name === currentAnimation);
+	if (!clip) clipTask.stop();
 	if (clip) {
 		const playClip = hasMorphCustomization
 			? new AnimationClip(
@@ -61,11 +69,8 @@ $effect(() => {
 				)
 			: clip;
 		mixer.clipAction(playClip).play();
+		clipTask.start();
 	}
-});
-
-useTask((delta) => {
-	mixer?.update(delta);
 });
 
 /** Minimal shape of a Threlte interactivity intersection event we rely on. */
@@ -93,6 +98,7 @@ $effect(() => {
 	const [px, py, pz] = config.camera.position;
 	const [tx, ty, tz] = config.camera.target;
 	controls.setLookAt(px, py, pz, tx, ty, tz, false);
+	invalidate();
 });
 
 // Smoothly frame the selected part. CameraControls self-invalidates during the
@@ -110,6 +116,7 @@ $effect(() => {
 		const box = new Box3();
 		for (const mesh of collectPartMeshes(data.scene, part)) box.expandByObject(mesh);
 		if (box.isEmpty()) return;
+		invalidate();
 		await c.fitToBox(box, !reducedMotion, {
 			paddingTop: 0.15,
 			paddingBottom: 0.15,

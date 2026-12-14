@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import { BackLink, PageHeader, ShowcaseDocs, ToggleGroup } from '#lib/components/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -32,9 +32,9 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 
 <svelte:boundary>
 	<div class="container">
-		<Canvas>
+		<DemandCanvas>
 			<Scene {currentAnimation} />
-		</Canvas>
+		</DemandCanvas>
 	</div>
 
 	{#snippet failed(error, reset)}
