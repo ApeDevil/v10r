@@ -64,3 +64,5 @@ export const THORSTEN_CC0: ProvisionedVoice = {
 };
 
 export const RUNTIME_SHOWN_SIZE = '16 MB';
+
+export const RUNTIME_FILE_MAX = { runtime: 16_000_000, phonemizer: 1_000_000, language: 1_000_000 } as const;

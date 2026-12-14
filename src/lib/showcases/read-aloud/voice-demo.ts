@@ -6,8 +6,10 @@ import {
 	provisionVoice,
 	storedVoice,
 } from './provisioning.ts';
+import type { LanguageData } from './runtime-store.ts';
 import { playSamples, type Synthesis, SynthesisError, workerSynthesis } from './synthesis.ts';
-import type { ProvisionedVoice } from './voice-manifest.ts';
+import type { RuntimeReport } from './synthesis.worker.ts';
+import { type ProvisionedVoice, RUNTIME_FILE_MAX } from './voice-manifest.ts';
 import { cacheVoiceStore, hasStoredVoice } from './voice-store.ts';
 
 export type DemoPhase =
@@ -25,7 +27,7 @@ export type DemoFailure = ProvisioningFailure | 'unsupported' | 'runtime' | 'syn
 
 export interface DemoMeasures {
 	transfers: ArtifactTransfer[];
-	runtimeAssets: { name: string; bytes: number }[];
+	runtime: RuntimeReport[];
 	verifyMs: number | null;
 	storageReadMs: number | null;
 	runtimeMs: number | null;
@@ -60,7 +62,7 @@ export interface VoiceDemo {
 
 const EMPTY_MEASURES: DemoMeasures = {
 	transfers: [],
-	runtimeAssets: [],
+	runtime: [],
 	verifyMs: null,
 	storageReadMs: null,
 	runtimeMs: null,
@@ -73,8 +75,6 @@ const EMPTY_MEASURES: DemoMeasures = {
 	heapBytes: null,
 };
 
-const RUNTIME_ASSET = /(ort-wasm|piper_phonemize|espeak-ng-data|synthesis\.worker)/;
-
 export function supportsProvisionedVoice(): boolean {
 	return (
 		typeof caches !== 'undefined' &&
@@ -85,21 +85,27 @@ export function supportsProvisionedVoice(): boolean {
 	);
 }
 
-function runtimeAssets(): DemoMeasures['runtimeAssets'] {
-	return performance
-		.getEntriesByType('resource')
-		.filter((entry) => RUNTIME_ASSET.test(entry.name))
-		.map((entry) => {
-			const resource = entry as PerformanceResourceTiming;
-			return { name: new URL(resource.name).pathname.split('/').pop() ?? '', bytes: resource.encodedBodySize };
-		});
-}
-
 async function storageBytes(): Promise<number | null> {
 	try {
 		return (await navigator.storage?.estimate())?.usage ?? null;
 	} catch {
 		return null;
+	}
+}
+
+export function storageNeeded(voice: ProvisionedVoice): number {
+	return (
+		voice.model.bytes.max + voice.config.bytes.max + Object.values(RUNTIME_FILE_MAX).reduce((sum, max) => sum + max, 0)
+	);
+}
+
+async function roomFor(bytes: number): Promise<boolean> {
+	try {
+		const estimate = await navigator.storage?.estimate();
+		if (!estimate?.quota) return true;
+		return estimate.quota - (estimate.usage ?? 0) >= bytes;
+	} catch {
+		return true;
 	}
 }
 
@@ -110,7 +116,7 @@ function heapBytes(): number | null {
 
 export function createVoiceDemo(
 	voice: ProvisionedVoice,
-	espeakDataUrl: string,
+	languageData: LanguageData,
 	onChange: (state: DemoState) => void,
 	released: boolean,
 ): VoiceDemo {
@@ -141,8 +147,8 @@ export function createVoiceDemo(
 		set({ phase: 'loading' });
 		synthesis = workerSynthesis();
 		try {
-			const loaded = await synthesis.load(model, config, espeakDataUrl);
-			measure({ runtimeMs: loaded.runtimeMs, sessionMs: loaded.sessionMs, start, runtimeAssets: runtimeAssets() });
+			const loaded = await synthesis.load(model, config, languageData, [voice.model.url, voice.config.url]);
+			measure({ runtimeMs: loaded.runtimeMs, sessionMs: loaded.sessionMs, start, runtime: loaded.runtime });
 			set({ phase: 'ready', stored: true });
 		} catch (error) {
 			fail(error instanceof SynthesisError && error.stage === 'session' ? 'corrupted' : 'runtime');
@@ -174,6 +180,7 @@ export function createVoiceDemo(
 		},
 		async provision() {
 			if (!released || state.phase === 'downloading') return;
+			if (!(await roomFor(storageNeeded(voice)))) return fail('storage');
 			download = new AbortController();
 			set({ phase: 'downloading', failure: null, progress: null, measures: { ...EMPTY_MEASURES } });
 			try {

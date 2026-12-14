@@ -5687,6 +5687,7 @@
 	"showcase_read_aloud_measures_intro": "Werte nur aus diesem Besuch, gemessen, während die Schritte liefen. Ein Strich heißt: Der Schritt lief hier noch nicht.",
 	"showcase_read_aloud_m_transfer": "Geladen von {host}",
 	"showcase_read_aloud_m_runtime_assets": "Laufzeit von dieser Website",
+	"showcase_read_aloud_m_runtime_kept": "aus dem Speicher dieses Browsers",
 	"showcase_read_aloud_m_verify": "SHA-256-Prüfung",
 	"showcase_read_aloud_m_storage_read": "Aus dem Websitespeicher gelesen",
 	"showcase_read_aloud_m_runtime_start": "Start der Laufzeit",

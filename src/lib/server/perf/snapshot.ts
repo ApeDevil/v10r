@@ -48,6 +48,15 @@ export interface SnapshotMetrics {
 	model_largest_kb: number;
 	largest_model_path: string;
 	wasm_total_kb: number;
+	opt_in_capability_kb: number;
+}
+
+export interface OptInTransferLine {
+	capability: string;
+	path: string;
+	decodedBytes: number;
+	gzipBytes: number;
+	brotliBytes: number;
 }
 
 export interface LabSnapshot {
@@ -57,6 +66,7 @@ export interface LabSnapshot {
 	nodeEnv: string;
 	metrics: SnapshotMetrics;
 	transfer: ClassInventory[];
+	optIn: OptInTransferLine[];
 }
 
 export const snapshot = raw as LabSnapshot;

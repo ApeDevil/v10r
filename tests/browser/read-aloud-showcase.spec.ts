@@ -148,3 +148,39 @@ test('draws the data flow of the chosen case and marks the case the page is in',
 	await expect(page.locator('[data-flow-step]').nth(1)).toContainText('until then nothing goes to Hugging Face');
 	await expect(page.locator('.never')).toContainText('No text or audio upload');
 });
+
+test('keeps the engine in this browser: a second start transfers none of it', async ({ page }) => {
+	await page.goto(PAGE);
+	const engine: string[] = [];
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (!url.search && /\.(wasm|data)$/.test(url.pathname)) engine.push(request.url());
+	});
+	const start = () =>
+		page.evaluate(async () => {
+			const worker = new Worker('/src/lib/showcases/read-aloud/synthesis.worker.ts', { type: 'module' });
+			const answer = await new Promise<{ kind: string; stage?: string }>((resolve) => {
+				worker.onmessage = (event) => resolve(event.data);
+				worker.postMessage({
+					kind: 'load',
+					model: new ArrayBuffer(8),
+					config: {},
+					languageData: { url: '/@espeak-ng-data/de.data', bytes: 32_000_000 },
+					voiceUrls: [],
+				});
+			});
+			worker.terminate();
+			return answer;
+		});
+
+	expect(await start()).toEqual(expect.objectContaining({ kind: 'failed', stage: 'session' }));
+	expect(engine).toHaveLength(3);
+	const kept = () => page.evaluate(async (name) => (await (await caches.open(name)).keys()).length, VOICE_CACHE);
+	expect(await kept()).toBe(3);
+
+	await page.reload();
+	engine.length = 0;
+	expect(await start()).toEqual(expect.objectContaining({ kind: 'failed', stage: 'session' }));
+	expect(engine).toEqual([]);
+	expect(await kept()).toBe(3);
+});

@@ -2,12 +2,13 @@ declare module '@diffusionstudio/piper-wasm/build/piper_phonemize.js' {
 	interface PiperPhonemizeOptions {
 		print?: (line: string) => void;
 		printErr?: (line: string) => void;
-		locateFile?: (file: string, directory: string) => string;
+		wasmBinary?: Uint8Array;
+		getPreloadedPackage?: (name: string, size: number) => ArrayBuffer;
 	}
 	export default function createPiperPhonemize(options?: PiperPhonemizeOptions): Promise<unknown>;
 }
 
 declare module 'virtual:espeak-ng-data/de' {
-	const url: string;
-	export default url;
+	const languageData: { url: string; bytes: number };
+	export default languageData;
 }

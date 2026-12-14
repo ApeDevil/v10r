@@ -9,8 +9,8 @@
  *
  * Two hooks, one list. `transform` rewrites the loader's file list to the kept files at their new
  * offsets; it runs in the client and the worker builds alike. `load` serves the kept bytes as an
- * asset of their own (`virtual:espeak-ng-data/<language>`, default export: its URL), emitted in a
- * build. The dev server pre-bundles the loader before any transform can see it, so it keeps the full
+ * asset of their own (`virtual:espeak-ng-data/<language>`, default export: its URL and exact size),
+ * emitted in a build. The dev server pre-bundles the loader before any transform can see it, so it keeps the full
  * list and answers `/@espeak-ng-data/` with the full package.
  */
 import { readFileSync } from 'node:fs';
@@ -104,13 +104,17 @@ export function espeakLanguageSubset(language: string): Plugin {
 		},
 		load(id) {
 			if (id !== `${RESOLVED_PREFIX}${language}`) return null;
-			if (serving) return `export default ${JSON.stringify(`${DEV_PATH}${language}.data`)};`;
+			if (serving) {
+				const bytes = readFileSync(loaderPath.replace(/\.js$/, '.data')).byteLength;
+				return `export default ${JSON.stringify({ url: `${DEV_PATH}${language}.data`, bytes })};`;
+			}
+			const { bytes } = read();
 			const reference = this.emitFile({
 				type: 'asset',
 				name: `espeak-ng-data-${language}.data`,
-				source: read().bytes,
+				source: bytes,
 			});
-			return `export default import.meta.ROLLUP_FILE_URL_${reference};`;
+			return `export default { url: import.meta.ROLLUP_FILE_URL_${reference}, bytes: ${bytes.byteLength} };`;
 		},
 		transform(code, id) {
 			if (serving || !id.replaceAll('\\', '/').endsWith(PACKAGE_LOADER)) return null;

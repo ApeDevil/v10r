@@ -54,18 +54,36 @@ terms) were not chosen.
 4. Only then are both kept, each with its digest, in the Cache Storage cache
    `v10r-provisioned-voice-v1`. A storage refusal clears what was written.
 5. A worker loads the reviewed runtime from this site (ONNX Runtime wasm, the phonemizer and the
-   German eSpeak NG data, about 16 MB decoded) and the model. The fixed sample is split into
-   sentences, phonemized, framed as Piper does (`^ _ … $`) with the voice's own phoneme map,
-   inferred, and played through Web Audio. The audio is neither kept nor sent.
+   German eSpeak NG data, about 16 MB decoded) and the model. Each runtime file is read from the
+   same voice cache first and fetched from this site only when it is not there (`runtime-store.ts`):
+   the fetch asks for `cache: 'no-store'`, which the service worker leaves to the network
+   (`shouldHandle` in `#lib/pwa/sw-policy.ts`), so no second copy lands in the build cache; the
+   body is read under its cap (`RUNTIME_FILE_MAX` for the two wasm files, the exact size the build
+   emitted for the language data) and kept beside the voice. The worker hands the
+   bytes to ONNX Runtime (`wasmBinary`) and the phonemizer (`wasmBinary`, `getPreloadedPackage`)
+   instead of letting them fetch. The fixed sample is split into sentences, phonemized, framed as
+   Piper does (`^ _ … $`) with the voice's own phoneme map, inferred, and played through Web Audio.
+   The audio is neither kept nor sent.
 6. On a later visit, opening the offer re-reads the kept files and re-verifies them before use; a
-   mismatch deletes the cache and says so. *Delete the voice from this browser* deletes it.
+   mismatch deletes the cache and says so. Starting the voice then transfers nothing: the model and
+   every runtime file come from the cache, and the page reports each runtime file as *from this
+   browser's storage*. *Delete the voice from this browser* deletes all of it.
 
-The kept voice is not permanent. The browser may evict it under storage pressure (the page asks for
-no persistent storage), the reader can clear site data, and signing out of this site clears it with
-`Clear-Site-Data: "storage"`. A site update does not: the service worker drops only its own caches of
-earlier builds (`isStaleWorkerCache` in `#lib/pwa/sw-policy.ts`); before this prototype it dropped
-every cache on the origin at each activation. The runtime files are immutable assets, so the service
-worker keeps them in its build cache like any other and a new build fetches them again.
+**Download once, reuse locally.** The runtime files have content-hashed names, so a deployment that
+does not change them keeps their addresses, and the kept copies keep serving. A deployment that
+changes one (a new runtime version) gives it a new address: the next start fetches that file once
+and drops the entries no current address names (`keepOnly`), so old versions do not pile up. A
+failed or capped fetch keeps nothing and is not retried; a storage refusal on writing a runtime file
+still lets that one start run, and the next start fetches it again. Before any transfer the offer
+checks `navigator.storage.estimate()` against the worst case (model and configuration caps plus
+the runtime caps) and refuses with the storage message when it does not fit.
+
+The kept voice and runtime are not permanent. The browser may evict them under storage pressure
+(the page asks for no persistent storage), the reader can clear site data, and signing out of this
+site clears them with `Clear-Site-Data: "storage"`; any of these simply leads back to the offer.
+A site update does not: the service worker drops only its own caches of earlier builds
+(`isStaleWorkerCache`); before this prototype it dropped every cache on the origin at each
+activation. There is no cloud fallback: without the kept voice, the device's own voices read.
 
 Releasing the download to the public is a separate switch, `PROVISIONING_RELEASED`
 (`provisioning-release.ts`): on in the dev server, off in a production build, where the offer and
@@ -141,25 +159,98 @@ Dated 2026-12-14; read from the primary sources linked. None of this is legal ad
 | Runtime from this site | ONNX Runtime wasm 14,848,852 B, phonemizer wasm 635,212 B, German eSpeak NG data 715,652 B (decoded), the worker chunk; loaded only after agreement or for a kept voice |
 | Text | the fixed sample only, at most 1,000 characters, sentence by sentence, at most 4,000 phoneme ids per sentence |
 | Worker | one at a time, closed on leaving the page; load and synthesis each bounded to 60 s |
-| Storage | one cache, two entries, deleted on request, on a failed check or on sign-out; the runtime additionally sits in the service worker's build cache |
+| Storage | one cache: the voice (two entries) and the three runtime files of the current build, deleted on request, on a failed check or on sign-out; entries of earlier runtime versions are pruned at the next start; nothing in the service worker's build cache |
 | Threads | `numThreads = 1` (the site is not cross-origin isolated) |
 
 ### Measured in the production build
 
-`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, against the ceilings before this change:
+`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, against the ceilings on `main` before this
+change, with the opt-in capability counted apart:
 
 | Ratchet | Measured | Ceiling before | Cause |
 |---|---|---|---|
-| `wasm_total_kb` | 16,220.6 | 1,111 | ONNX Runtime wasm (14,848,852 B; about 3.8 MB gzip on the wire) and the phonemizer wasm, both lazy |
-| `model_total_kb` | 8,297.4 | 7,675 | the German eSpeak NG data (715,652 B), classed as model data |
-| `total_client_js_kb` | 2,782.3 | 2,729.4 | the synthesis worker (42.8 KB gzip, lazy) and the page (9.7 KB) |
+| `opt_in_capability_kb` (new) | 15,950.9 | none | the four runtime files above, decoded; loaded only after agreement |
+| `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
+| `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
+| `total_client_js_kb` | 2,740.2 | 2,729.4 | the showcase page and its lazy voice code (the worker is counted under the opt-in ceiling) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,032.4 | 37,850 | this document and the showcase page in three locales, and as Markdown |
-| `data_total_kb` | 12,290.7 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard now sits at its 50.8 KB ceiling) |
+| `doc_total_kb` | 38,070.8 | 37,850 | this document and the showcase page in three locales, and as Markdown |
+| `data_total_kb` | 12,301.4 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
 
-Every other ratchet holds. The raises are proposed at the narrowest fit in `budgets.json` and need
-the owner's approval. No visitor downloads the runtime unless they agree to the voice; the heavy
-figures are inventory, not per-view transfer.
+Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
+owner's approval; the strict baseline and overall ceilings are not loosened for the capability.
+
+## Protecting the hosted runtime
+
+The runtime files are ordinary immutable static files on the CDN: no function runs, and a request
+costs edge transfer like any other static file (the largest existing ones are a 3.7 MB 3D model
+and 0.76 MB images). The new exposure is size: about 3.9 MB compressed for one complete set,
+repeatable by anyone with the URLs, as any static file is.
+
+What was weighed, against [cost safety](../../stack/ops/cost-safety.md):
+
+| Measure | Bounds | Verdict |
+|---|---|---|
+| Per-IP or aggregate limit in the application | nothing: a static file never reaches the application | not possible without moving the files behind a function |
+| Serving the files through a function with a limiter | adds an invocation and origin transfer per download, the failure class of the December incident; the Upstash limiter falls back to per-instance counting when Redis is out of quota (it is), so it gives no global count | rejected |
+| Platform rate limiting | per IP at the edge | billed per request on this plan; cost safety rule 6 excludes it |
+| Downloads for signed-in readers only | who may see the offer | does not protect a public static URL, and is not a cost bound; it also needs a function per download |
+| **One firewall custom rule that denies the runtime paths (chosen as the cutoff)** | all new downloads at once, independent of any deployment | custom rules are free on every plan, and denied traffic incurs no CDN request or transfer charge ([usage and pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)) |
+| `PROVISIONING_RELEASED` off | the offer: no page asks for the files | already in place; needs a build and `vr dp` |
+| Spend limit and spend watchdog | the whole bill | existing aggregate bound ([cost safety §1](../../stack/ops/cost-safety.md#1-money)) |
+
+So the files stay anonymous static files, guarded by what the client does and by an independent
+switch:
+
+- **Rate by design:** a browser fetches each file at most once per runtime version and keeps it;
+  only after the reader agreed; no retry; a storage pre-check before any transfer.
+- **Emergency cutoff for new downloads:** a firewall custom rule, *Deny*, on the request path
+  matching
+  `^/_app/immutable/(workers/)?assets/(ort-wasm-simd-threaded|piper_phonemize|espeak-ng-data-de)[.-]`.
+  It stops every new runtime download within seconds and touches nothing else: pages, native Read
+  aloud and readers who already keep the runtime go on working; a new start then fails with the
+  plain unavailable message. It is a production setting, so it is written here and not applied;
+  creating it (disabled, ready to switch on) is the owner's step.
+- **Aggregate bound:** the spend limit and the watchdog, unchanged. Nothing here adds a quota system
+  or a paid feature.
+
+**Anonymous or signed-in provisioning** is the owner's decision. Recommended: anonymous, because
+signing in neither bounds cost nor protects a public static file, while it would put a function and
+an account in front of a feature that is meant to work without either.
+
+## Transfer by origin and normal-page impact
+
+One complete provisioning, first time, from the production build (`snapshot.ts`, table *opt-in
+capability transfer*):
+
+| Origin | File | Decoded | gzip | brotli |
+|---|---|---|---|---|
+| this site | ONNX Runtime wasm | 14,848,852 B | 3,878,250 B | 2,449,236 B |
+| this site | German eSpeak NG data | 715,652 B | 367,204 B | 311,250 B |
+| this site | phonemizer wasm | 635,212 B | 224,462 B | 174,668 B |
+| this site | synthesis worker | 133,957 B | 43,885 B | 37,727 B |
+| **this site, total** | | **16,333,673 B** | **4,513,801 B** | **2,972,881 B** |
+| Hugging Face | model | about 63.5 MB (Hub page) | not expected (binary weights) | |
+| Hugging Face | configuration | 5.03 kB (Hub page) | | |
+
+What actually goes over the wire from this site depends on the encoding the CDN chooses for each
+type; gzip and brotli are what this build's files compress to, not an observation of the CDN
+(checking `content-encoding` on the deployed files is a human acceptance step). A second start, a
+reload or a later visit with the runtime kept transfers **0 B** from either origin
+(`runtime-store.test.ts`; the reuse case of the browser spec).
+
+**Normal pages:** no ordinary page loads any of these files; the snapshot fails the build if a
+route's module closure reaches one. The only byte every page carries is the Content-Security-Policy
+`<meta>`: the four Hub hosts add 104 B per prerendered page, about 40 B gzip (measured over the
+2,252 prerendered pages that carry the policy, 89.6 KB gzip in all). The showcase page itself adds
+its route to the generated route table (`baseline_js_kb` 99.6 → 99.7).
+
+**Resource contract.** Files that load only after a reader's explicit agreement are an *opt-in
+capability* (`OPT_IN_CAPABILITIES`, `#lib/server/perf/opt-in-capabilities.ts`). The snapshot counts
+them apart from page delivery: they are left out of `wasm_total_kb`, `model_total_kb` and
+`total_client_js_kb`, and held by their own ceiling, `opt_in_capability_kb` (decoded sum). A pattern
+that matches no built file, or a declared file that a route closure loads, fails the snapshot, so a
+capability cannot quietly become baseline.
 
 ## Evidence and its limits
 
@@ -173,6 +264,11 @@ figures are inventory, not per-view transfer.
 | The German subset equals the original files | `espeak-language-subset.test.ts` | unit |
 | The production build carries the German subset (715,652 B) and the rewritten loader metadata | build output inspected | real build |
 | A site update keeps the voice; the worker drops only its own stale caches | `sw-policy.test.ts`; the corrupted-voice browser case, which failed before the fix because the dev service worker's activation deleted the seeded cache | unit, Chromium |
+| Runtime kept once: fetched on the first start, read from the cache afterwards; over-cap or failed fetch keeps nothing; a refused write still starts; older versions pruned | `runtime-store.test.ts` | unit, in-memory Cache Storage |
+| A second start after a reload transfers none of the runtime | `tests/browser/read-aloud-showcase.spec.ts` (reuse case) | Chromium on the dev server, real worker and cache, empty stand-in model |
+| Cold then warm through the real worker: German phonemized (70 ids for two sentences) and inferred both times; first start 33.6 MB transferred (dev serves the full eSpeak NG package), runtime ready in 530 ms; after a reload 0 B, runtime ready in 96 ms | a scratch script against the dev server (not committed) | real runtime, stand-in model |
+| The service worker leaves `no-store` requests to the network | `sw-policy.test.ts` | unit |
+| Opt-in files are counted apart and never load on an ordinary route | `opt-in-capabilities.test.ts`; `snapshot.ts` refuses otherwise | unit, real build |
 
 Not verified here, because `huggingface.co` is outside this environment's network: the real
 download, the redirect host, the configuration's bytes, the model's exact size and the pin itself
@@ -189,6 +285,14 @@ On a desktop browser with the dev server (download is on there):
 2. *Download and verify*: two requests to `huggingface.co` (and its file host), progress, then
    Ready. Note the host the model came from and the figures under *Measured in this browser*.
 3. *Speak the sample*: German speech; no request while it speaks.
-4. Reload, open the offer: the kept voice is re-verified and ready without a download.
-5. *Delete the voice*; the cache is gone (Application panel, Cache Storage).
-6. Repeat on Firefox and Safari; on a phone, note memory and time.
+4. Reload, open the offer, *Speak the sample*: the kept voice is re-verified and ready; the network
+   panel shows no request to Hugging Face and none for the runtime files, and *Measured in this
+   browser* lists each runtime file as *from this browser's storage*.
+5. Only once provisioning is released (the download is off in production builds): after a later
+   unrelated deployment, repeat step 4 on the deployed site: still no transfer. On the first
+   deployed download, note the `content-encoding` of the three runtime
+   files and the host that served the model.
+6. *Delete the voice*; the cache is gone (Application panel, Cache Storage).
+7. With the firewall cutoff rule switched on: pages and native Read aloud still work; a new start
+   says the voice is unavailable; a browser that keeps the runtime still speaks.
+8. Repeat on Firefox and Safari; on a phone, note memory and time.

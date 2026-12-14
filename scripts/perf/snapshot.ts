@@ -28,7 +28,8 @@
  * Provenance is not required here: nothing is written.
  */
 
-import { gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { optInCapabilityOf, unmatchedOptInFiles } from '#lib/server/perf/opt-in-capabilities.ts';
 import {
 	type ClassInventory,
 	classifyServedFile,
@@ -193,6 +194,21 @@ async function measureServedFiles(): Promise<MeasuredFile[]> {
 	return files;
 }
 
+async function optInTransfer(files: readonly MeasuredFile[]) {
+	const lines = [];
+	for (const file of files) {
+		const bytes = Buffer.from(await Bun.file(`${STATIC_ROOT}/${file.path}`).arrayBuffer());
+		lines.push({
+			capability: optInCapabilityOf(file.path) ?? '',
+			path: file.path,
+			decodedBytes: file.decodedBytes,
+			gzipBytes: gzipSync(bytes).byteLength,
+			brotliBytes: brotliCompressSync(bytes).byteLength,
+		});
+	}
+	return lines.sort((a, b) => b.decodedBytes - a.decodedBytes);
+}
+
 function largestOf(files: readonly MeasuredFile[], select: (path: string) => boolean) {
 	let best: { path: string; bytes: number } | null = null;
 	for (const file of files) {
@@ -275,6 +291,8 @@ async function main() {
 	const runtime = manifest[CLIENT_ENTRY].dynamicImports ?? [];
 	const baselineKeys = closure(manifest, [...BASELINE_ENTRIES, ...runtime]);
 	const baselineBytes = await totalGzip(manifest, baselineKeys);
+	const preloadsOptIn = (keys: Iterable<string>) =>
+		[...keys].map((key) => manifest[key]?.file ?? '').filter((file) => optInCapabilityOf(file) !== null);
 	await assertUtilityCss(manifest);
 
 	// Per-route weight = baseline plus whatever that route's node pulls in on top.
@@ -283,6 +301,8 @@ async function main() {
 	const routeTotals: { route: string; gzipKb: number }[] = [];
 	for (const { route, nodes } of await routeNodes()) {
 		const keys = closure(manifest, [...baselineKeys, ...nodes.map((n) => `${NODE_PREFIX}${n}.js`)]);
+		const preloaded = preloadsOptIn(keys);
+		if (preloaded.length > 0) throw new Error(`Route ${route} loads opt-in capability files: ${preloaded.join(', ')}`);
 		routeTotals.push({ route, gzipKb: kb(await totalGzip(manifest, keys)) });
 	}
 	routeTotals.sort((a, b) => b.gzipKb - a.gzipKb);
@@ -295,11 +315,17 @@ async function main() {
 	// `_app/` rather than `_app/immutable/`: SvelteKit 3 also emits `_app/manifest.js`.
 	const jsGlob = new Bun.Glob('_app/**/*.js');
 	for await (const rel of jsGlob.scan({ cwd: CLIENT_ROOT })) {
+		if (optInCapabilityOf(rel)) continue;
 		allJsBytes += await gzipBytes(rel);
 		chunkCount++;
 	}
 
-	const served = await measureServedFiles();
+	const everyServed = await measureServedFiles();
+	const unmatched = unmatchedOptInFiles(everyServed.map((file) => file.path));
+	if (unmatched.length > 0)
+		throw new Error(`Declared opt-in capability files not in the build: ${unmatched.join(', ')}`);
+	const served = everyServed.filter((file) => optInCapabilityOf(file.path) === null);
+	const optIn = await optInTransfer(everyServed.filter((file) => optInCapabilityOf(file.path) !== null));
 	const inventory = inventoryByClass(served);
 	const isClass = (byteClass: string) => (path: string) => classifyServedFile(path).byteClass === byteClass;
 	const html = largestOf(served, (path) => path.endsWith('.html'));
@@ -357,7 +383,10 @@ async function main() {
 			model_largest_kb: modelLargest.kb,
 			largest_model_path: modelLargest.path,
 			wasm_total_kb: kb(wasm.reduce((sum, file) => sum + file.decodedBytes, 0)),
+			/** Files sent only after a visitor asks for the capability, decoded: the bound on their transfer. */
+			opt_in_capability_kb: kb(optIn.reduce((sum, file) => sum + file.decodedBytes, 0)),
 		},
+		optIn,
 		transfer: inventory,
 	};
 
@@ -373,6 +402,7 @@ async function main() {
 		const checks = checkRatchets(computed);
 		console.table(checks);
 		console.table(inventory.map(({ largest, ...line }) => ({ ...line, largest: largest?.path })));
+		console.table(optIn);
 		const over = checks.filter((c) => c.exceeds);
 		for (const c of over) {
 			console.error(
@@ -402,6 +432,7 @@ async function main() {
 	console.log(`Wrote ${OUT} (NODE_ENV=${snapshot.nodeEnv})`);
 	console.table(snapshot.metrics);
 	console.table(inventory.map(({ largest, ...line }) => ({ ...line, largest: largest?.path })));
+	console.table(optIn);
 	if (snapshot.nodeEnv !== 'production') {
 		console.warn('\nWARNING: not a production build — these numbers are inflated and the gate will reject them.');
 	}

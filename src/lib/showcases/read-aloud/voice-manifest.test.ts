@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { languageSubset } from '../../../../scripts/build/espeak-language-subset.ts';
-import { PROVISIONED_VOICE_HOSTS, RUNTIME_SHOWN_SIZE, THORSTEN_CC0 } from './voice-manifest.ts';
+import { PROVISIONED_VOICE_HOSTS, RUNTIME_FILE_MAX, RUNTIME_SHOWN_SIZE, THORSTEN_CC0 } from './voice-manifest.ts';
 
 const resolve = createRequire(import.meta.url).resolve;
 
@@ -26,10 +26,15 @@ describe('the curated voice', () => {
 			new Uint8Array(readFileSync(phonemizer.replace(/\.js$/, '.data'))),
 			THORSTEN_CC0.language,
 		);
-		const bytes =
-			statSync(resolve('onnxruntime-web/ort-wasm-simd-threaded.wasm')).size +
-			statSync(phonemizer.replace(/\.js$/, '.wasm')).size +
-			subset.bytes.byteLength;
+		const files = {
+			runtime: statSync(resolve('onnxruntime-web/ort-wasm-simd-threaded.wasm')).size,
+			phonemizer: statSync(phonemizer.replace(/\.js$/, '.wasm')).size,
+			language: subset.bytes.byteLength,
+		};
+		const bytes = files.runtime + files.phonemizer + files.language;
 		expect(Number.parseFloat(RUNTIME_SHOWN_SIZE)).toBeCloseTo(bytes / 1e6, 0);
+		for (const role of ['runtime', 'phonemizer', 'language'] as const) {
+			expect(files[role]).toBeLessThanOrEqual(RUNTIME_FILE_MAX[role]);
+		}
 	});
 });

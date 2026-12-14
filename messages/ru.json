@@ -5687,6 +5687,7 @@
 	"showcase_read_aloud_measures_intro": "Только данные этого посещения, измеренные по ходу шагов. Прочерк значит, что шаг здесь ещё не выполнялся.",
 	"showcase_read_aloud_m_transfer": "Загружено с {host}",
 	"showcase_read_aloud_m_runtime_assets": "Среда выполнения с этого сайта",
+	"showcase_read_aloud_m_runtime_kept": "из хранилища этого браузера",
 	"showcase_read_aloud_m_verify": "Проверка SHA-256",
 	"showcase_read_aloud_m_storage_read": "Чтение из хранилища сайта",
 	"showcase_read_aloud_m_runtime_start": "Запуск среды",

@@ -73,14 +73,14 @@ function allowedSource(address: string): string | null {
 	}
 }
 
-async function readCapped(
+export async function readCapped(
 	response: Response,
-	artifact: VoiceArtifact,
-	onProgress: (progress: ArtifactProgress) => void,
+	max: number,
+	onReceived: (received: number, total: number | null) => void = () => {},
 ): Promise<Uint8Array> {
 	const announced = Number(response.headers.get('content-length'));
 	const total = Number.isFinite(announced) && announced > 0 ? announced : null;
-	if (total !== null && total > artifact.bytes.max) throw new ProvisioningError('too-large');
+	if (total !== null && total > max) throw new ProvisioningError('too-large');
 	if (!response.body) throw new ProvisioningError('unavailable', 'no body');
 	const reader = response.body.getReader();
 	const chunks: Uint8Array[] = [];
@@ -89,12 +89,12 @@ async function readCapped(
 		const { done, value } = await reader.read();
 		if (done) break;
 		received += value.byteLength;
-		if (received > artifact.bytes.max) {
+		if (received > max) {
 			await reader.cancel();
 			throw new ProvisioningError('too-large');
 		}
 		chunks.push(value);
-		onProgress({ role: artifact.role, received, total });
+		onReceived(received, total);
 	}
 	const bytes = new Uint8Array(received);
 	let offset = 0;
@@ -133,7 +133,9 @@ export async function downloadArtifact(
 	if (!response.ok) throw new ProvisioningError('unavailable', `HTTP ${response.status}`);
 	let bytes: Uint8Array;
 	try {
-		bytes = await readCapped(response, artifact, onProgress);
+		bytes = await readCapped(response, artifact.bytes.max, (received, total) =>
+			onProgress({ role: artifact.role, received, total }),
+		);
 	} catch (error) {
 		if (error instanceof ProvisioningError) throw error;
 		throw new ProvisioningError(signal.aborted ? 'cancelled' : 'unavailable', String(error));

@@ -1,3 +1,4 @@
+import type { LanguageData } from './runtime-store.ts';
 import type { SynthesisRequest, SynthesisResponse } from './synthesis.worker.ts';
 import type { VoiceConfig } from './voice-config.ts';
 
@@ -7,7 +8,8 @@ export interface Synthesis {
 	load(
 		model: Uint8Array,
 		config: VoiceConfig,
-		espeakDataUrl: string,
+		languageData: LanguageData,
+		voiceUrls: string[],
 	): Promise<Extract<SynthesisResponse, { kind: 'loaded' }>>;
 	speak(text: string): Promise<Extract<SynthesisResponse, { kind: 'spoken' }>>;
 	close(): void;
@@ -46,10 +48,12 @@ export function workerSynthesis(): Synthesis {
 	}
 
 	return {
-		load(model, config, espeakDataUrl) {
+		load(model, config, languageData, voiceUrls) {
 			const whole = model.byteOffset === 0 && model.byteLength === model.buffer.byteLength;
 			const buffer = (whole ? model.buffer : model.slice().buffer) as ArrayBuffer;
-			return ask({ kind: 'load', model: buffer, config, espeakDataUrl }, 'loaded', SYNTHESIS_BOUNDS.loadMs, [buffer]);
+			return ask({ kind: 'load', model: buffer, config, languageData, voiceUrls }, 'loaded', SYNTHESIS_BOUNDS.loadMs, [
+				buffer,
+			]);
 		},
 		speak(text) {
 			return ask({ kind: 'speak', text }, 'spoken', SYNTHESIS_BOUNDS.speakMs);

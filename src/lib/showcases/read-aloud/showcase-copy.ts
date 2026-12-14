@@ -97,6 +97,7 @@ export const READ_ALOUD_COPY_KEYS = [
 	'measures_intro',
 	'm_transfer',
 	'm_runtime_assets',
+	'm_runtime_kept',
 	'm_verify',
 	'm_storage_read',
 	'm_runtime_start',

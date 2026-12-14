@@ -1,5 +1,5 @@
 <script lang="ts">
-import espeakDataUrl from 'virtual:espeak-ng-data/de';
+import languageData from 'virtual:espeak-ng-data/de';
 import Card from '#lib/components/composites/card/Card.svelte';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
@@ -29,7 +29,7 @@ let demo = $state<DemoState>({
 	failure: null,
 	measures: {
 		transfers: [],
-		runtimeAssets: [],
+		runtime: [],
 		verifyMs: null,
 		storageReadMs: null,
 		runtimeMs: null,
@@ -42,7 +42,7 @@ let demo = $state<DemoState>({
 		heapBytes: null,
 	},
 });
-const controller = createVoiceDemo(voice, espeakDataUrl, (next) => (demo = next), PROVISIONING_RELEASED);
+const controller = createVoiceDemo(voice, languageData, (next) => (demo = next), PROVISIONING_RELEASED);
 
 $effect(() => {
 	if (!root) return;
@@ -234,9 +234,13 @@ async function openSetup() {
 					<dt>{fill(copy.m_transfer, { host: transfer.host })}</dt>
 					<dd>{bytes(transfer.bytes)} · {ms(transfer.ms)}</dd>
 				{/each}
-				{#if demo.measures.runtimeAssets.length > 0}
+				{#if demo.measures.runtime.length > 0}
 					<dt>{copy.m_runtime_assets}</dt>
-					<dd>{demo.measures.runtimeAssets.map((asset) => `${asset.name} ${asset.bytes > 0 ? bytes(asset.bytes) : '–'}`).join(', ')}</dd>
+					<dd data-voice-runtime-transferred={demo.measures.runtime.reduce((sum, file) => sum + file.transferredBytes, 0)}>
+						{demo.measures.runtime
+							.map((file) => `${file.name} ${file.transferredBytes > 0 ? bytes(file.transferredBytes) : copy.m_runtime_kept}`)
+							.join(', ')}
+					</dd>
 				{/if}
 				<dt>{copy.m_start}</dt>
 				<dd>{demo.measures.start === 'cold' ? copy.m_start_cold : demo.measures.start === 'warm' ? copy.m_start_warm : '–'}</dd>

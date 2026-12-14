@@ -2,16 +2,24 @@ import createPiperPhonemize from '@diffusionstudio/piper-wasm/build/piper_phonem
 import phonemizerWasmUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import runtimeWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import * as ort from 'onnxruntime-web/wasm';
+import { keepOnly, type LanguageData, type RuntimeFile, runtimeFile } from './runtime-store.ts';
 import { MAX_PHONEME_IDS, MAX_TEXT_CHARS, phonemeIds, sentences, type VoiceConfig } from './voice-config.ts';
+import { RUNTIME_FILE_MAX } from './voice-manifest.ts';
 
 export type SynthesisRequest =
-	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig; espeakDataUrl: string }
+	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig; languageData: LanguageData; voiceUrls: string[] }
 	| { kind: 'speak'; text: string };
 
 export type SynthesisResponse =
-	| { kind: 'loaded'; runtimeMs: number; sessionMs: number }
+	| { kind: 'loaded'; runtimeMs: number; sessionMs: number; runtime: RuntimeReport[] }
 	| { kind: 'spoken'; audio: Float32Array; phonemizeMs: number; inferenceMs: number; ids: number }
 	| { kind: 'failed'; stage: 'runtime' | 'session' | 'phonemize' | 'inference'; message: string };
+
+export interface RuntimeReport {
+	name: string;
+	transferredBytes: number;
+	kept: boolean;
+}
 
 interface PhonemizerOutput {
 	phonemes?: string[] | string[][];
@@ -33,10 +41,25 @@ function post(response: SynthesisResponse, transfer: Transferable[] = []) {
 
 async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
 	const started = performance.now();
+	const files: RuntimeFile[] = [
+		{ name: 'ONNX Runtime', url: runtimeWasmUrl, maxBytes: RUNTIME_FILE_MAX.runtime },
+		{ name: 'Phonemizer', url: phonemizerWasmUrl, maxBytes: RUNTIME_FILE_MAX.phonemizer },
+		{ name: 'eSpeak NG (de)', url: request.languageData.url, maxBytes: request.languageData.bytes },
+	];
+	let report: RuntimeReport[];
 	try {
+		await keepOnly(caches, [...files.map((file) => file.url), ...request.voiceUrls], self.location.href);
+		const [runtime, phonemizerWasm, language] = await Promise.all(
+			files.map((file) => runtimeFile(caches, fetch.bind(self), file)),
+		);
+		report = [runtime, phonemizerWasm, language].map(({ name, transferredBytes, kept }) => ({
+			name,
+			transferredBytes,
+			kept,
+		}));
 		ort.env.wasm.numThreads = 1;
 		ort.env.wasm.proxy = false;
-		ort.env.wasm.wasmPaths = { wasm: runtimeWasmUrl };
+		ort.env.wasm.wasmBinary = runtime.bytes;
 		phonemizer = (await createPiperPhonemize({
 			print: (line: string) => {
 				const resolve = pending;
@@ -44,7 +67,8 @@ async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
 				resolve?.(JSON.parse(line) as PhonemizerOutput);
 			},
 			printErr: () => {},
-			locateFile: (file: string) => (file.endsWith('.wasm') ? phonemizerWasmUrl : request.espeakDataUrl),
+			wasmBinary: phonemizerWasm.bytes,
+			getPreloadedPackage: () => language.bytes.slice().buffer,
 		})) as Phonemizer;
 	} catch (error) {
 		post({ kind: 'failed', stage: 'runtime', message: String(error) });
@@ -61,7 +85,7 @@ async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
 		post({ kind: 'failed', stage: 'session', message: String(error) });
 		return;
 	}
-	post({ kind: 'loaded', runtimeMs, sessionMs: performance.now() - started - runtimeMs });
+	post({ kind: 'loaded', runtimeMs, sessionMs: performance.now() - started - runtimeMs, runtime: report });
 }
 
 function phonemize(text: string, voice: string): Promise<string[]> {

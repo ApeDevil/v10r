@@ -5687,6 +5687,7 @@
 	"showcase_read_aloud_measures_intro": "Figures from this visit only, measured as the steps ran. A dash means the step has not run here.",
 	"showcase_read_aloud_m_transfer": "Downloaded from {host}",
 	"showcase_read_aloud_m_runtime_assets": "Runtime from this site",
+	"showcase_read_aloud_m_runtime_kept": "from this browser's storage",
 	"showcase_read_aloud_m_verify": "SHA-256 check",
 	"showcase_read_aloud_m_storage_read": "Read from site storage",
 	"showcase_read_aloud_m_runtime_start": "Runtime start",

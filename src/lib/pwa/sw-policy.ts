@@ -15,6 +15,7 @@
 /** Should the service worker handle this request at all? */
 export function shouldHandle(request: Request): boolean {
 	if (request.method !== 'GET') return false;
+	if (request.cache === 'no-store') return false;
 	const url = new URL(request.url);
 	if (url.pathname.startsWith('/api/')) return false;
 	// SSE must never pass through respondWith — buffering kills the stream.

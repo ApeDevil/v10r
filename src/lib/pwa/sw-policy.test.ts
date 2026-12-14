@@ -22,6 +22,12 @@ describe('shouldHandle', () => {
 		}
 	});
 
+	it('leaves a request that asks not to be stored to the network, for the feature that keeps it itself', () => {
+		const asset = `${ORIGIN}/_app/immutable/workers/assets/ort-wasm-simd-threaded-x.wasm`;
+		expect(shouldHandle(new Request(asset, { cache: 'no-store' }))).toBe(false);
+		expect(shouldHandle(new Request(asset))).toBe(true);
+	});
+
 	it('refuses all /api/ paths (REST, auth, cron, SSE endpoints)', () => {
 		expect(shouldHandle(new Request(`${ORIGIN}/api/notifications/stream`))).toBe(false);
 		expect(shouldHandle(new Request(`${ORIGIN}/api/auth/callback/google`))).toBe(false);
