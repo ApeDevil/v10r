@@ -41,6 +41,10 @@ const ASSURANCE_RECORDS = [
 	'testing-infrastructure',
 ] as const;
 
+const HYDRATION_MARKS = /<!--(?:\[-?\d*|\]|)-->/g;
+
+const COST_SAFETY_SOURCE = 'docs/stack/ops/cost-safety.md';
+
 const FURTHER = [
 	ASSURANCE_SOURCE,
 	FORMAL_VERIFICATION_SOURCE,
@@ -85,6 +89,7 @@ export const load = ({ locals }) => {
 		),
 	};
 
+	const costSafetyHref = docHref(COST_SAFETY_SOURCE);
 	const doctrine = assuranceDoctrine();
 	const figures = teachingFigures(doctrine, REGISTRY, (id) => localizeHref(anatomyHref(id), { locale }));
 	const view: AssuranceView = {
@@ -106,6 +111,9 @@ export const load = ({ locals }) => {
 			doctrine: docHref(ASSURANCE_SOURCE),
 			formal: docHref(FORMAL_VERIFICATION_SOURCE),
 			pressure: `${localizeHref('/scalability', { locale })}#pressure`,
+			costSafety: costSafetyHref
+				? { href: costSafetyHref, title: served.get(COST_SAFETY_SOURCE) ?? COST_SAFETY_SOURCE }
+				: null,
 		},
 		criticality,
 		figures,
@@ -129,7 +137,7 @@ export const load = ({ locals }) => {
 				title,
 				question: perspective.question({}, { locale }),
 				icon: perspective.icon,
-				html: narrateHtml(render(DRAWN[perspective.id], { props: { view } }).body, {
+				html: narrateHtml(render(DRAWN[perspective.id], { props: { view } }).body.replace(HYDRATION_MARKS, ''), {
 					lang: locale,
 					template: false,
 					whole: { targets: [perspective.id], mode: 'section', label: title },
