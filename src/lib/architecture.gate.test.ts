@@ -318,6 +318,32 @@ describe('server domain boundaries', () => {
  * and rules a file that is never written to disk, so each edge shape the rules depend on
  * is asserted to be seen, and a shape that is not an edge is asserted to be ignored.
  */
+describe('payment provider isolation', () => {
+	const PAYMENT_PROVIDER_SDK = /^stripe(\/|$)/;
+	const PAYMENT_PROVIDER_ADAPTER = /^src\/lib\/server\/payments\/[^/]+\.adapter\.ts$/;
+
+	it('only a payments adapter imports a payment provider SDK', () => {
+		const importers = edgesIn(join(ROOT, 'src'), /\.(ts|js|svelte)$/)
+			.filter((edge) => PAYMENT_PROVIDER_SDK.test(edge.specifier))
+			.map((edge) => edge.from)
+			.filter((file) => !PAYMENT_PROVIDER_ADAPTER.test(file));
+		expect(importers).toEqual([]);
+	});
+
+	it('catches a planted SDK import in the payment core', () => {
+		const planted = edgesFromSource(
+			join(SERVER_ROOT, 'payments/contribution.ts'),
+			"import Stripe from 'stripe';\nconst sdk = await import('stripe/lib/stripe.js');",
+		).filter((edge) => PAYMENT_PROVIDER_SDK.test(edge.specifier));
+		expect(planted.map((edge) => edge.from)).toEqual([
+			'src/lib/server/payments/contribution.ts',
+			'src/lib/server/payments/contribution.ts',
+		]);
+		expect(PAYMENT_PROVIDER_ADAPTER.test('src/lib/server/payments/stripe.adapter.ts')).toBe(true);
+		expect(PAYMENT_PROVIDER_ADAPTER.test('src/lib/server/payments/contribution.ts')).toBe(false);
+	});
+});
+
 describe('planted violations', () => {
 	const planted = (path: string, lines: string[]) => edgesFromSource(join(SERVER_ROOT, path), lines.join('\n'));
 
