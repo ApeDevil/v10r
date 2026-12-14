@@ -1,3 +1,7 @@
+---
+draft: true
+---
+
 # Payments: design and risk review
 
 The design for a reusable one-time payment in Velociraptor, proven with a voluntary EUR

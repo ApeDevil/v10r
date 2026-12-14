@@ -1,8 +1,13 @@
+---
+draft: true
+---
+
 # Payments
 
 A reusable one-time payment, proven with a voluntary EUR contribution against a local simulator
 and Stripe-hosted Checkout in an isolated Stripe Sandbox (program #265). Development only: no live
-mode exists, and the surface is inert in production.
+mode exists, and the surface is inert in production. These pages are drafts: they stay off the
+published docs site until the pieces are built, and are read here in the repository.
 
 ## Files
 
