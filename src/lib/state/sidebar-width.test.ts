@@ -27,6 +27,18 @@ describe('sidebar width', () => {
 		expect(parseSidebarWidth('abc')).toBeNull();
 	});
 
+	it('app.css draws the default width with the geometry the hydrated shell sets, so a reader without a cookie sees no rail resize', () => {
+		const css = readFileSync(join(process.cwd(), 'src/app.css'), 'utf8');
+		const property = (name: string) => Number(css.match(new RegExp(`--sidebar-${name}:\\s*(\\d+)px;`))?.[1]);
+		const { icon, item, rail } = sidebarGeometry(SIDEBAR_WIDTH.default);
+		expect({
+			expanded: property('expanded-width'),
+			rail: property('rail-width'),
+			item: property('item-size'),
+			icon: property('icon-size'),
+		}).toEqual({ expanded: SIDEBAR_WIDTH.default, rail, item, icon });
+	});
+
 	it('app.html reads the same cookie the server reads', () => {
 		const html = readFileSync(join(process.cwd(), 'src/app.html'), 'utf8');
 		expect(html).toContain(`${SIDEBAR_WIDTH.cookie}=`);
