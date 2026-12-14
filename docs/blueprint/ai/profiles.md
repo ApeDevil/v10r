@@ -74,7 +74,14 @@ when a capability's tools and its manifest entries disagree.
    guides (`tool-degrade`, `page-abstention`, `<planning>`). Within a group, profile order.
    Every block carries `{ id, capability, section, text, stable }` — the one union the
    composer, the trace and the viewer share (P3 closed). The stable prefix is identical across
-   turns of one profile whatever the question; `profileVersion` on the trace proves it.
+   turns of one profile whatever the question, as long as the same capabilities are active;
+   `profileVersion` on the trace proves it. A conditional capability with guidance breaks
+   that: a navigation question inserts `navigation-guidance` after `catalog-guidance`, so the
+   prefix it shares with other turns shrinks from about 20,000 to about 4,000 characters (about
+   1,340 tokens, under Gemini 2.5 Flash's 2,048-token implicit-cache minimum). A missing
+   project map and a cooled tool provider do the same. `eval/prompt-cache-audit.test.ts`
+   measures the shared prefix per representative turn; moving conditional guidance behind the
+   always-on blocks changes what the model reads and waits on a paired evaluation (#237).
 4. **The tools**, from the active capabilities on a turn that has them, compaction-wrapped
    once; `compaction` sits last and mounts `resolve_ref` only beside another tool.
 5. **The step budget** — `profile.stepBudget(turn)`: chatbot 3, desk read-only 3, mutating 5.
