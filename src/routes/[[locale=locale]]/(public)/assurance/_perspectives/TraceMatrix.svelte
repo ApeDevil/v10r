@@ -1,5 +1,5 @@
 <script lang="ts">
-import { TRACE_STATUSES } from './teaching-figures.ts';
+import { CLAIM_STATUSES } from './teaching-figures.ts';
 import { STATUS_COPY, STATUS_MARK } from './trace-status.ts';
 import type { AssuranceView } from './view.ts';
 
@@ -36,7 +36,7 @@ const trace = $derived(view.figures.trace);
 	</div>
 	<p class="trace-legend" data-read-aloud-skip>
 		{#if !trace.library}<span>{copy.tmRefused}</span>{:else}<span class="cell-label">{copy.tmLibrary}</span>{/if}
-		{#each TRACE_STATUSES as status (status)}<span class="trace" data-status={status}
+		{#each CLAIM_STATUSES as status (status)}<span class="trace" data-status={status}
 				><span aria-hidden="true">{STATUS_MARK[status]}</span>
 				{copy[STATUS_COPY[status]]}{#if trace.library?.[status] !== undefined}: {trace.library[status]}{/if}</span
 			>{/each}

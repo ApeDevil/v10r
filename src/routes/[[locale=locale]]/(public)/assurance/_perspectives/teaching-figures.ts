@@ -5,9 +5,9 @@ import { verificationOf } from '#patterns/schema.ts';
 export type VLevel = 'needs' | 'requirements' | 'design' | 'detail';
 export type VCheck = 'acceptance' | 'system' | 'integration' | 'unit';
 export type PyramidBand = 'few' | 'middle' | 'many';
-export type TraceStatus = 'verified' | 'partial' | 'unassessed' | 'stale' | 'failing' | 'na' | 'unknown';
+export type ClaimStatus = 'verified' | 'partial' | 'unassessed' | 'stale' | 'failing' | 'na' | 'unknown';
 
-export const TRACE_STATUSES: readonly TraceStatus[] = [
+export const CLAIM_STATUSES: readonly ClaimStatus[] = [
 	'verified',
 	'partial',
 	'unassessed',
@@ -52,7 +52,7 @@ export interface PlacedEvidence {
 
 export interface TraceCell {
 	record: string;
-	status: TraceStatus;
+	status: ClaimStatus;
 	inherited: boolean;
 	by: string[];
 }
@@ -62,14 +62,14 @@ export interface TeachingFigures {
 	pyramid: { band: PyramidBand; evidence: PlacedEvidence[] }[];
 	alwaysOn: PlacedEvidence[];
 	claimTree: {
-		claims: { key: string; text: string; status: TraceStatus; by: string[] }[];
+		claims: { key: string; text: string; status: ClaimStatus; by: string[] }[];
 		href: string | null;
 		evidence: { ref: string; kind: string; result: string; fresh: boolean }[];
 	};
 	trace: {
 		records: { id: string; title: string }[];
 		rows: { claim: string; cells: TraceCell[] }[];
-		library: Partial<Record<TraceStatus, number>> | null;
+		library: Partial<Record<ClaimStatus, number>> | null;
 	};
 }
 
@@ -83,7 +83,7 @@ function placer(doctrine: AssuranceDoctrine) {
 		});
 }
 
-const INVARIANT_STATUS: Record<string, TraceStatus> = {
+const INVARIANT_STATUS: Record<string, ClaimStatus> = {
 	verified: 'verified',
 	partial: 'partial',
 	unverified: 'unassessed',

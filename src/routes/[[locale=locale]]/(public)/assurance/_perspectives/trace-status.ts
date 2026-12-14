@@ -1,7 +1,7 @@
 import type { AssuranceCopy } from '../page-copy.ts';
-import type { TraceStatus } from './teaching-figures.ts';
+import type { ClaimStatus } from './teaching-figures.ts';
 
-export const STATUS_MARK: Record<TraceStatus, string> = {
+export const STATUS_MARK: Record<ClaimStatus, string> = {
 	verified: '●',
 	partial: '◐',
 	unassessed: '○',
@@ -11,7 +11,7 @@ export const STATUS_MARK: Record<TraceStatus, string> = {
 	unknown: '?',
 };
 
-export const STATUS_COPY: Record<TraceStatus, keyof AssuranceCopy> = {
+export const STATUS_COPY: Record<ClaimStatus, keyof AssuranceCopy> = {
 	verified: 'stVerified',
 	partial: 'stPartial',
 	unassessed: 'stUnassessed',
