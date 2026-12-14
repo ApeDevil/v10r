@@ -3,6 +3,7 @@ import type { AssuranceDoctrine } from '#lib/server/docs/assurance-doctrine.ts';
 import type { ChangeStatus } from '#lib/server/docs/cost-discipline.ts';
 import type { AdaptationKind, CriticalityLevel } from '#lib/server/docs/resource-adaptation.ts';
 import type { AssuranceCopy } from '../page-copy.ts';
+import type { TeachingFigures } from './teaching-figures.ts';
 
 export interface AssuranceRecord {
 	id: string;
@@ -29,4 +30,5 @@ export interface AssuranceView {
 		statuses: { status: ChangeStatus; count: number; share: number }[];
 		summary: string;
 	};
+	figures: TeachingFigures;
 }
