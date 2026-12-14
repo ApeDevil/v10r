@@ -6,7 +6,8 @@
  * then per-second CPU task and script time, animation frames, WebGL draw calls and uploaded bytes,
  * style recalculations and heap while idle, during interaction, at rest again, scrolled off screen,
  * with the page reported hidden, and with the window minimized; then the bytes of a reload. Every
- * case runs with and without reduced motion. Frames, draws and uploads are counted by wrapping
+ * case runs with and without reduced motion; "left" is the five seconds after a client-side
+ * navigation away, where any frame is an orphan loop. Frames, draws and uploads are counted by wrapping
  * `requestAnimationFrame` and the WebGL calls before the page's own scripts run.
  *
  *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180 &
@@ -18,10 +19,13 @@
  * build server sends no cache headers or compression, so reload bytes are an upper bound and the
  * transfer equals the decoded size. "Hidden" redefines `document.hidden` and fires
  * `visibilitychange`: it shows what the page itself stops, not what the browser throttles.
- * `--equivalence` instead prints a hash of the static scene's canvas at rest, orbited, zoomed and
- * resized, on a neutral page background, to compare two builds picture for picture.
+ * `--equivalence` instead prints a hash of each demand-rendered canvas at rest, orbited, zoomed,
+ * resized and (customizer) after a preset, scrolled into view, with reduced motion, one fixed
+ * style and a neutral page background, to compare two builds picture for picture;
+ * `--pictures <dir>` also writes each picture there.
  */
 import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright';
 
 const args = process.argv.slice(2);
@@ -32,6 +36,7 @@ const option = (name: string) => {
 const ORIGIN = option('origin') ?? 'http://localhost:4180';
 const RUNS = Number(option('runs') ?? 3);
 const ONLY = option('only')?.split(',');
+const PICTURES = option('pictures');
 const CHROMIUM = process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium';
 const USER_AGENT =
 	'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
@@ -45,6 +50,14 @@ interface Experience {
 
 const EXPERIENCES: Record<string, Experience> = {
 	'static-scene': { path: '/showcases/3d/static-scene', stage: 'canvas', interaction: 'orbit' },
+	'scene-cards': { path: '/showcases/3d', stage: 'canvas', interaction: 'orbit' },
+	'viewer-still-model': { path: '/showcases/3d/damaged-helmet', stage: 'canvas', interaction: 'orbit' },
+	'viewer-animated-model': { path: '/showcases/3d/fox', stage: 'canvas', interaction: 'orbit' },
+	customizer: { path: '/showcases/3d/customize/glam-velvet-sofa', stage: 'canvas', interaction: 'orbit' },
+	compose: { path: '/showcases/3d/compose', stage: 'canvas', interaction: 'orbit' },
+	produce: { path: '/showcases/3d/produce', stage: 'canvas', interaction: 'orbit' },
+	'animated-scene': { path: '/showcases/3d/animated-scene', stage: 'canvas', interaction: 'orbit' },
+	narrative: { path: '/showcases/3d/intention-to-architecture', stage: 'canvas', interaction: 'orbit' },
 	'browser-svg': {
 		path: '/showcases/3d/product-browser/heat-pump',
 		stage: '[data-testid="product-stage"]',
@@ -259,12 +272,15 @@ async function measure(browser: Browser, experience: Experience, reducedMotion: 
 	await page.reload({ waitUntil: 'load' });
 	await page.waitForTimeout(4000);
 	const reload = takeBytes();
+	await page.evaluate(() => document.querySelector<HTMLAnchorElement>('a[href$="/showcases"], a[href="/"]')?.click());
+	await page.waitForTimeout(2000);
+	const left = await phase(page, cdp, () => page.waitForTimeout(5000));
 	await context.close();
-	return { backend, cold, reload, load, idle, interaction, rest, offScreen, hidden, minimized };
+	return { backend, cold, reload, load, idle, interaction, rest, offScreen, hidden, minimized, left };
 }
 
 type Measurement = Awaited<ReturnType<typeof measure>>;
-const PHASES = ['idle', 'interaction', 'rest', 'offScreen', 'hidden', 'minimized'] as const;
+const PHASES = ['idle', 'interaction', 'rest', 'offScreen', 'hidden', 'minimized', 'left'] as const;
 
 function median(values: number[]) {
 	const sorted = [...values].sort((a, b) => a - b);
@@ -295,8 +311,24 @@ function summary(runs: Measurement[]) {
 	return rows;
 }
 
-async function equivalence(browser: Browser) {
-	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const PICTURED: Record<string, { path: string; change?: (page: Page) => Promise<unknown> }> = {
+	'static-scene': { path: '/showcases/3d/static-scene' },
+	'scene-cards': { path: '/showcases/3d' },
+	'viewer-still-model': { path: '/showcases/3d/damaged-helmet' },
+	customizer: {
+		path: '/showcases/3d/customize/glam-velvet-sofa',
+		change: (page) => page.locator('[aria-label="Presets"] button').nth(1).click(),
+	},
+	compose: { path: '/showcases/3d/compose' },
+	produce: { path: '/showcases/3d/produce' },
+};
+
+async function pictures(browser: Browser, name: string, path: string, change?: (page: Page) => Promise<unknown>) {
+	const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+	const style = { pid: 'P0', tid: 'T1', rid: 'R1', v: 1 };
+	await page
+		.context()
+		.addCookies([{ name: 'v10r_style', value: encodeURIComponent(JSON.stringify(style)), url: ORIGIN }]);
 	await page.addInitScript(() =>
 		document.addEventListener('DOMContentLoaded', () => {
 			const style = document.createElement('style');
@@ -307,21 +339,27 @@ async function equivalence(browser: Browser) {
 	);
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
-	await page.goto(`${ORIGIN}/showcases/3d/static-scene`, { waitUntil: 'load' });
-	await page.waitForTimeout(6000);
+	await page.goto(ORIGIN + path, { waitUntil: 'load' });
 	const canvas = page.locator('canvas').first();
-	const picture = async () =>
-		createHash('sha256')
-			.update(await canvas.screenshot())
-			.digest('hex')
-			.slice(0, 16);
+	await canvas.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	await page.waitForTimeout(6000);
+	let taken = 0;
+	const picture = async () => {
+		const clip = await canvas.boundingBox();
+		if (!clip) throw new Error(`${path}: no canvas`);
+		const png = await page.screenshot({ clip });
+		if (PICTURES) writeFileSync(`${PICTURES}/${name}-${taken++}.png`, png);
+		return createHash('sha256').update(png).digest('hex').slice(0, 16);
+	};
 	const box = await canvas.boundingBox();
-	if (!box) throw new Error('static scene: no canvas');
+	if (!box) throw new Error(`${path}: no canvas`);
 	const atRest = await picture();
-	await page.mouse.move(box.x + 600, 400);
+	const x = box.x + box.width / 2;
+	const y = Math.min(box.y + box.height / 2, 800);
+	await page.mouse.move(x, y);
 	await page.mouse.down();
 	for (let step = 0; step < 30; step++) {
-		await page.mouse.move(box.x + 600 + step * 5, 400);
+		await page.mouse.move(x + step * 5, y);
 		await page.waitForTimeout(16);
 	}
 	await page.mouse.up();
@@ -331,10 +369,26 @@ async function equivalence(browser: Browser) {
 	await page.waitForTimeout(1500);
 	const zoomed = await picture();
 	await page.setViewportSize({ width: 1000, height: 800 });
+	await canvas.evaluate((element) => element.scrollIntoView({ block: 'center' }));
 	await page.waitForTimeout(1500);
 	const resized = await picture();
+	let changed: string | undefined;
+	if (change) {
+		await change(page);
+		await page.waitForTimeout(1500);
+		changed = await picture();
+	}
 	await page.close();
-	return { atRest, orbited, zoomed, resized, errors };
+	return { atRest, orbited, zoomed, resized, changed, errors };
+}
+
+async function equivalence(browser: Browser) {
+	const report: Record<string, unknown> = {};
+	for (const [name, { path, change }] of Object.entries(PICTURED)) {
+		if (ONLY && !ONLY.includes(name)) continue;
+		report[name] = await pictures(browser, name, path, change);
+	}
+	return report;
 }
 
 const browser = await chromium.launch({ executablePath: CHROMIUM, args: ['--enable-unsafe-swiftshader'] });

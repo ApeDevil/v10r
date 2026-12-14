@@ -1,8 +1,8 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import { MediaQuery } from 'svelte/reactivity';
 import type { Model3D } from '#lib/3d/models.ts';
 import { resolveCardConfig } from '#lib/3d/models.ts';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import SceneContent from './SceneContent.svelte';
 
@@ -20,32 +20,15 @@ const config = $derived(resolveCardConfig(model));
 let hovered = $state(false);
 
 /*
- * A grid of cards is one WebGL context each. The canvas renders on demand, and a
- * frame is only requested while something moves — so a card animates only while
- * it is on screen, uncovered, in a visible tab and motion is welcome. Otherwise
- * it holds its last frame at zero GPU cost.
+ * A grid of cards is one WebGL context each. A card animates only while it is
+ * uncovered and motion is welcome; off screen or in a hidden tab its canvas loop
+ * does not run, so it holds its last frame at zero GPU cost.
  */
 const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)', false);
-let cardEl = $state<HTMLButtonElement>();
-let onScreen = $state(false);
-let documentVisible = $state(typeof document === 'undefined' || document.visibilityState === 'visible');
-
-$effect(() => {
-	if (!cardEl) return;
-	const observer = new IntersectionObserver(([entry]) => {
-		onScreen = entry.isIntersecting;
-	});
-	observer.observe(cardEl);
-	return () => observer.disconnect();
-});
-
-const animate = $derived(onScreen && documentVisible && !paused && !reducedMotion.current);
+const animate = $derived(!paused && !reducedMotion.current);
 </script>
 
-<svelte:document onvisibilitychange={() => (documentVisible = document.visibilityState === 'visible')} />
-
 <button
-	bind:this={cardEl}
 	class="scene-card {className ?? ''}"
 	{onclick}
 	type="button"
@@ -55,9 +38,9 @@ const animate = $derived(onScreen && documentVisible && !paused && !reducedMotio
 >
 	<svelte:boundary>
 		<div class="canvas-container">
-			<Canvas renderMode="on-demand">
+			<DemandCanvas renderMode="on-demand">
 				<SceneContent {model} {config} {hovered} {animate} />
-			</Canvas>
+			</DemandCanvas>
 		</div>
 
 		{#snippet failed(error: unknown, reset: () => void)}

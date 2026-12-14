@@ -1,11 +1,11 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import { Dialog as DialogPrimitive } from 'bits-ui';
 import { untrack } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
 import type { Model3D } from '#lib/3d/models.ts';
 import { resolveViewportConfig } from '#lib/3d/models.ts';
 import { PART_EXPLORERS_BY_MODEL } from '#lib/3d/parts.ts';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import { createUrlState } from '#lib/state/url-state.svelte.ts';
 import { urlParam } from '#lib/state/url-state.ts';
@@ -80,7 +80,7 @@ function handleOpenChange(isOpen: boolean) {
 {#snippet viewerContent()}
 	<svelte:boundary>
 		<div class="viewport" style="touch-action: none;">
-			<Canvas>
+			<DemandCanvas>
 				<ViewerScene
 					{model}
 					{config}
@@ -90,7 +90,7 @@ function handleOpenChange(isOpen: boolean) {
 					onpartselect={selectPart}
 					reducedMotion={reducedMotion.current}
 				/>
-			</Canvas>
+			</DemandCanvas>
 		</div>
 
 		{#snippet failed(error: unknown, reset: () => void)}

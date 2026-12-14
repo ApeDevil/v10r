@@ -32,7 +32,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 		disposition: 'specialized',
 		why: 'Image thumbnail that opens the lightbox; the content is the photo.',
 	},
-	'src/lib/components/3d/SceneCard.svelte::button::bc6a5708': {
+	'src/lib/components/3d/SceneCard.svelte::button::c9ffde06': {
 		disposition: 'specialized',
 		why: 'Media card: the whole preview card opens the 3D viewer and owns its focus return.',
 	},

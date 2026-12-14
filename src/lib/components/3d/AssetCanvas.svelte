@@ -1,7 +1,7 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import type { Group } from 'three';
 import { NeutralToneMapping } from 'three';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import AssetScene from './AssetScene.svelte';
 
@@ -30,9 +30,9 @@ let {
 
 <svelte:boundary>
 	<div class="asset-canvas" data-testid="asset-canvas" role="img" aria-label={label}>
-		<Canvas renderMode="on-demand" toneMapping={NeutralToneMapping}>
+		<DemandCanvas renderMode="on-demand" toneMapping={NeutralToneMapping}>
 			<AssetScene {asset} {onpainted} {wireframe} {grid} {frameKey} />
-		</Canvas>
+		</DemandCanvas>
 	</div>
 
 	{#snippet failed(_error: unknown, reset: () => void)}

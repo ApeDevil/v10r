@@ -1,5 +1,4 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import { untrack } from 'svelte';
 import {
 	applyPreset,
@@ -12,6 +11,7 @@ import GltfCustomizer from '#lib/components/3d/customizer/GltfCustomizer.svelte'
 import { CustomizerControls } from '#lib/components/3d/customizer/index.ts';
 import ViewerOverlay from '#lib/components/3d/ViewerOverlay.svelte';
 import ViewerScene from '#lib/components/3d/ViewerScene.svelte';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { createUrlState } from '#lib/state/url-state.svelte.ts';
@@ -108,10 +108,10 @@ $effect(() => {
 		<div class="canvas-area">
 			<svelte:boundary>
 				<div class="viewport" style="touch-action: none;">
-					<Canvas>
+					<DemandCanvas>
 						<ViewerScene {model} {config} {currentAnimation} />
 						<GltfCustomizer modelPath={model.path} config={customization} currentState={custState} />
-					</Canvas>
+					</DemandCanvas>
 				</div>
 
 				{#snippet failed(error, reset)}
