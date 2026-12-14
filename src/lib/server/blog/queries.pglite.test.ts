@@ -8,7 +8,8 @@
  * - Data computation: `searchPublishedRevisions` asks for `ts_headline`, the expensive per-row
  *   output, and the planner evaluates it only for the rows the LIMIT returns, above the sort. A
  *   hand-written "headline after LIMIT" rewrite returns the same rows and moves nothing: the
- *   planner already does it, so the rewrite would be work without a saving.
+ *   planner already does it, so the rewrite would be work without a saving. The sort orders by
+ *   the selected `rank`, so `ts_rank_cd` runs once per matched row, not again for `ORDER BY`.
  *
  * Plan shapes and bytes are asserted, never timings: PGlite is Postgres in WASM, in memory, so
  * absolute times say nothing about Neon. The shapes carry over; the times do not.
@@ -203,5 +204,51 @@ describe('data computation: the expensive output of searchPublishedRevisions', (
 		const byPost = (rows: { postId: string; headline: string }[]) =>
 			rows.map((row) => `${row.postId}|${row.headline}`).sort();
 		expect(byPost(rewrite.rows)).toEqual(byPost(hits));
+	});
+});
+
+describe('data computation: the rank of searchPublishedRevisions', () => {
+	async function searchStatement(query: string, limit: number) {
+		const statements = await statementsOf(() => searchPublishedRevisions(query, 'en', limit));
+		const search = statements.find((statement) => statement.query.includes('ts_rank_cd'));
+		if (!search) throw new Error('the search sends a ranked statement');
+		return search;
+	}
+
+	it('computes ts_rank_cd once per matched row, ordering by the selected rank', async () => {
+		const search = await searchStatement('efficiency', 5);
+		expect(search.query.match(/ts_rank_cd/g)).toHaveLength(1);
+		expect(search.query).toMatch(/order by "rank" desc/);
+		const explained = await testClient.query<{ 'QUERY PLAN': [{ Plan: PlanNode }] }>(
+			`EXPLAIN (VERBOSE, FORMAT JSON) ${search.query}`,
+			search.params as never[],
+		);
+		const toSort = pathTo(explained.rows[0]['QUERY PLAN'][0].Plan, 'Sort');
+		expect(toSort).not.toBeNull();
+		if (!toSort) return;
+		const sort = toSort[toSort.length - 1];
+		const ranks = (node: PlanNode) => (node.Output ?? []).filter((expression) => expression.includes('ts_rank_cd'));
+		expect(ranks(sort)).toHaveLength(1);
+		for (const child of sort.Plans ?? []) expect(ranks(child).length).toBeLessThanOrEqual(1);
+	});
+
+	it.each([
+		['efficiency', 5],
+		['efficiency', 40],
+		['revision', 5],
+		['"data movement" -budget', 10],
+		['the', 5],
+		['', 5],
+	])('returns the rows of the expression-ordered form for %j, limit %i', async (query, limit) => {
+		const search = await searchStatement(query, limit);
+		const expressionOrdered = search.query.replace(
+			/order by "rank" desc/,
+			`order by ${search.query.match(/ts_rank_cd\([^)]*\)\)/)?.[0]} desc`,
+		);
+		expect(expressionOrdered).not.toBe(search.query);
+		const values = (rows: object[]) => rows.map((row) => Object.values(row));
+		const selected = await testClient.query<object>(search.query, search.params as never[]);
+		const expression = await testClient.query<object>(expressionOrdered, search.params as never[]);
+		expect(values(selected.rows)).toEqual(values(expression.rows));
 	});
 });

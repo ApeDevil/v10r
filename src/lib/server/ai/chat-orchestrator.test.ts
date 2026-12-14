@@ -49,8 +49,8 @@ vi.mock('#lib/server/db/ai/mutations.ts', () => ({
 	refreshConversationTokens: vi.fn(),
 }));
 
-vi.mock('#lib/server/db/ai/queries.ts', () => ({
-	getConversation: vi.fn(),
+vi.mock('./recorded-tool-rows', () => ({
+	readRecordedToolRows: vi.fn(async () => []),
 }));
 
 vi.mock('#lib/server/db/ai/proposals.ts', () => ({
@@ -265,7 +265,7 @@ vi.mock('ai', async (importOriginal) => ({
 const { orchestrateChat } = await import('./chat-orchestrator');
 
 const mutations = await import('#lib/server/db/ai/mutations.ts');
-const queries = await import('#lib/server/db/ai/queries.ts');
+const recordedToolRows = await import('./recorded-tool-rows');
 const limits = await import('./conversation-quota');
 const providers = await import('#lib/server/ai/index.ts');
 const providerRegistry = await import('#lib/server/ai/providers.ts');
@@ -287,7 +287,7 @@ const persistedTrace = () => saveTurnTrace.mock.calls.at(-1)?.[0] as TurnTrace;
 const updateMessageContent = mutations.updateMessageContent as ReturnType<typeof vi.fn>;
 const refreshConversationTokens = mutations.refreshConversationTokens as ReturnType<typeof vi.fn>;
 const createConversation = mutations.createConversation as ReturnType<typeof vi.fn>;
-const getConversation = queries.getConversation as ReturnType<typeof vi.fn>;
+const readRecordedToolRows = recordedToolRows.readRecordedToolRows as ReturnType<typeof vi.fn>;
 const checkConversationLimit = limits.checkConversationLimit as ReturnType<typeof vi.fn>;
 const getActiveProvider = providers.getActiveProvider as ReturnType<typeof vi.fn>;
 const getActiveProviderInfo = providers.getActiveProviderInfo as ReturnType<typeof vi.fn>;
@@ -313,7 +313,7 @@ describe('orchestrateChat', () => {
 
 	beforeEach(() => {
 		getActiveProvider.mockReset();
-		getConversation.mockReset();
+		readRecordedToolRows.mockReset().mockResolvedValue([]);
 		checkConversationLimit.mockReset().mockResolvedValue(null as never);
 		createConversation.mockReset().mockResolvedValue({ id: 'conv-new' } as never);
 		saveMessages.mockReset().mockResolvedValue(undefined as never);
@@ -348,7 +348,7 @@ describe('orchestrateChat', () => {
 
 	it('returns 404 when an existing conversationId is not found', async () => {
 		getActiveProvider.mockReturnValue({ getInstance: () => ({}) } as never);
-		getConversation.mockResolvedValue(null);
+		readRecordedToolRows.mockResolvedValue(null);
 		const response = await orchestrateChat({ ...baseInput, conversationId: 'conv-missing' });
 		expect(response.status).toBe(404);
 		const body = await response.json();
@@ -1246,7 +1246,7 @@ describe('desk turn with client actions', () => {
 		getActiveProvider.mockReset().mockReturnValue({ getInstance: () => ({}) } as never);
 		getActiveProviderInfo.mockReset().mockReturnValue({ id: 'google', model: 'gemini-2.5-flash' } as never);
 		getToolProvider.mockReset().mockReturnValue(toolProvider as never);
-		getConversation.mockReset().mockResolvedValue({ id: 'conv-1', userId: 'user-1' } as never);
+		readRecordedToolRows.mockReset().mockResolvedValue([] as never);
 		checkConversationLimit.mockReset().mockResolvedValue(null as never);
 		createConversation.mockReset().mockResolvedValue({ id: 'conv-new' } as never);
 		saveMessages.mockReset().mockResolvedValue(undefined as never);
@@ -1398,7 +1398,7 @@ describe('desk turn with client actions', () => {
 	});
 
 	it('refuses a continuation into a conversation the caller does not own, before any stream', async () => {
-		getConversation.mockResolvedValue(null as never);
+		readRecordedToolRows.mockResolvedValue(null as never);
 		const response = await turn(
 			[
 				user,
@@ -1407,7 +1407,7 @@ describe('desk turn with client actions', () => {
 			{ conversationId: 'conv-of-someone-else', userId: 'user-2' },
 		);
 		expect(response.status).toBe(404);
-		expect(getConversation).toHaveBeenCalledWith('conv-of-someone-else', 'user-2');
+		expect(readRecordedToolRows).toHaveBeenCalledWith('conv-of-someone-else', 'user-2', expect.any(Array));
 		expect(saveMessages).not.toHaveBeenCalled();
 	});
 });
