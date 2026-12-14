@@ -923,6 +923,115 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		background: var(--surface-1);
 	}
 
+	.assurance :global(.proportion th[scope='rowgroup']) {
+		padding-top: var(--spacing-3);
+		border-bottom-color: var(--color-fg);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	.assurance :global(.proportion thead th) {
+		min-width: 8rem;
+		text-transform: none;
+		letter-spacing: 0;
+		font-family: inherit;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-heading);
+	}
+	.assurance :global(.proportion th[scope='row']) {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		min-width: 9rem;
+		background: var(--color-bg);
+	}
+	.assurance :global(.rp) {
+		white-space: nowrap;
+	}
+	.assurance :global(.rp > [aria-hidden]) {
+		color: var(--mark);
+		font-weight: 700;
+	}
+	.assurance :global(.rp[data-mark='raises']) {
+		--mark: var(--color-warning);
+		background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+	}
+	.assurance :global(.rp[data-mark='floor']) {
+		--mark: var(--color-muted);
+		background: var(--surface-1);
+	}
+	.assurance :global(.rp[data-mark='added']) {
+		--mark: var(--color-success);
+		background: color-mix(in srgb, var(--color-success) 12%, transparent);
+	}
+	.assurance :global(.proportion tfoot th),
+	.assurance :global(.proportion tfoot td) {
+		border-top: 2px solid var(--color-fg);
+		border-bottom: 0;
+	}
+	.assurance :global(.pairs dd) {
+		margin-bottom: var(--spacing-1);
+		font-size: var(--text-sm);
+	}
+
+	.assurance :global(.bowtie) {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr minmax(8rem, 0.8fr) 1fr 1fr;
+		align-items: center;
+		gap: var(--spacing-2);
+		margin: 0;
+		padding: var(--spacing-4) 0;
+		list-style: none;
+	}
+	.assurance :global(.bowtie)::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--surface-1);
+		clip-path: polygon(0 0, 44% 38%, 56% 38%, 100% 0, 100% 100%, 56% 62%, 44% 62%, 0 100%);
+	}
+	.assurance :global(.bowtie > li) {
+		position: relative;
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.bowtie ul) {
+		display: grid;
+		gap: var(--spacing-1);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.assurance :global(.bowtie ul li) {
+		padding: var(--spacing-1) var(--spacing-2);
+		border: 1px solid var(--edge, var(--color-border));
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+	}
+	.assurance :global(.bowtie [data-side='threats']),
+	.assurance :global(.bowtie [data-side='consequences']) {
+		--edge: var(--color-warning);
+	}
+	.assurance :global(.bowtie [data-side='prevent'] ul li),
+	.assurance :global(.bowtie [data-side='mitigate'] ul li) {
+		--edge: var(--color-success);
+		border-inline-width: 4px;
+	}
+	.assurance :global(.bowtie [data-side='event'] ul li) {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		padding: var(--spacing-2);
+		border: 2px solid var(--color-error);
+		border-radius: 50%;
+		font-weight: 600;
+		text-align: center;
+	}
+
 	.further {
 		margin-top: var(--spacing-5);
 		border-top: 1px solid var(--color-border);
@@ -967,6 +1076,21 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		}
 		.assurance :global(.pm-link) {
 			margin-inline: 0;
+		}
+		.assurance :global(.bowtie) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.assurance :global(.bowtie)::before {
+			display: none;
+		}
+		.assurance :global(.bowtie > li + li)::before {
+			content: '↓';
+			display: block;
+			color: var(--color-muted);
+		}
+		.assurance :global(.bowtie [data-side='event'] ul li) {
+			aspect-ratio: auto;
+			border-radius: var(--radius-sm);
 		}
 		.perspectives a {
 			padding: var(--spacing-2) var(--spacing-3);
