@@ -38,6 +38,7 @@ export interface RiskExample {
 	change: string;
 	reading: string;
 	sufficient: string;
+	residual: string;
 }
 
 export interface LadderRung {
@@ -205,9 +206,9 @@ export function readAssuranceDoctrine(assurance: string, formal: string): Assura
 			factors: table(a('Risk factors'), 'Risk factors', '| Factor |', 3)
 				.map(plain)
 				.map(([factor, question, raisesWhen]) => ({ factor, question, raisesWhen })),
-			examples: table(a('Two changes'), 'Two changes', '| Change |', 3)
+			examples: table(a('Two changes'), 'Two changes', '| Change |', 4)
 				.map(plain)
-				.map(([change, reading, sufficient]) => ({ change, reading, sufficient })),
+				.map(([change, reading, sufficient, residual]) => ({ change, reading, sufficient, residual })),
 			ladder: table(a('Evidence ladder'), 'Evidence ladder', '| Rung |', 3)
 				.map(plain)
 				.map(([rung, adds, earnsWhen]) => ({ rung, adds, earnsWhen })),
