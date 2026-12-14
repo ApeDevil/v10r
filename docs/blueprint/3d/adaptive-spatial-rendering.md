@@ -155,8 +155,9 @@ drawn by the unchanged kernel. The kernel file is `#lib/glyphs/glyph-narrative.t
   current pose. No state lives in a backend, so none is lost with it.
 - **Frames only on change.** A frame is drawn when the pose, the size, the turn or the theme
   changes; at rest nothing renders (the browser spec holds the frame count still).
-- **Reused buffers, capped resolution.** One pair of vertex arrays is rewritten per frame; the
-  pixel ratio is capped (1.5 on a coarse pointer, 2 otherwise) and the backing store stays under
+- **Reused buffers, changed ranges only, capped resolution.** One pair of vertex arrays is
+  rewritten per frame and only the ranges that differ from what the GPU holds are uploaded
+  (`upload-ranges.ts`); the pixel ratio is capped (1.5 on a coarse pointer, 2 otherwise) and the backing store stays under
   2.4 million pixels.
 - **Budgets at authoring time.** Each glyph has a level with a solid and triangle budget, and a
   transfer budget (4,096 B of SVG and 1,536 B of definition, gzip); validation fails a family
@@ -178,6 +179,7 @@ drawn by the unchanged kernel. The kernel file is `#lib/glyphs/glyph-narrative.t
 | At rest, solids that touch at most have an exact paint order; a frame without one is counted, never hidden | `isometric-projection.test.ts`, `glyph-validation.test.ts` |
 | A failed or lost enhancement leaves the same state drawn in SVG, and interaction continues | browser specs (context loss, no WebGL) |
 | Nothing is drawn while nothing changes; buffers do not grow over repeated navigation | browser spec (`nothing is rendered`, `100 navigation cycles`) |
+| A frame uploads only what differs from the GPU's copy over the drawn range, and the GPU's copy then equals the frame | `upload-ranges.test.ts`; `scripts/perf/glyph-upload-probe.ts` (`picturesDiverged` 0) |
 
 The full list for the product browser, sixty-odd rows, is under
 [Invariants in product-browser.md](product-browser.md#invariants); the scroll-driven
