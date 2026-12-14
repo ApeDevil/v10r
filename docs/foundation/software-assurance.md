@@ -110,9 +110,9 @@ evidence about the model only. This gap is where most formal claims fail in prac
 | Generated inputs (property-based testing) | No counterexample in many thousands of generated paths | Inputs the generator cannot produce |
 | A proof over a model | Every path of the model round-trips, under its assumptions | Whether the code is the model |
 
-Here the second row is the least costly sufficient evidence. The domain in use is finite, small
-and known at build time, so checking all of it is complete for what is served and costs
-milliseconds. A proof earns its cost when the domain is unbounded or too large to enumerate, a
+Here checking every page path the build emits is the least costly sufficient evidence. The
+domain in use is finite, small and known at build time, so checking all of it is complete for
+what is served and costs milliseconds. A proof earns its cost when the domain is unbounded or too large to enumerate, a
 counterexample would be severe and hard to detect, and the property is stable enough that the
 proof will not be rewritten on every change.
 
