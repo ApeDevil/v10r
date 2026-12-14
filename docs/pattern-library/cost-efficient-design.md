@@ -51,6 +51,8 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency) — Computation: what is done on data per useful operation, expensive output after the limit and the plan before a rewrite.
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement) — Allocation: who may spend a scarce resource, per caller class from validated identity, with public reading open to all.
 - [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency) — Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero.
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture) — The reading over time: criticality per operation, budgets in layers, and optional work prepared as pressure rises.
+- [Intent-Driven Execution](/docs/pattern-library/intent-driven-execution) — The reading of when work starts: a guess never runs a function, and work started on intent ends itself.
 
 **Specialized by**
 
@@ -61,6 +63,7 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 
 **Referenced by**
 
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 - [Scale-Appropriate Architecture](/docs/pattern-library/scale-appropriate-architecture)
 - [Software Assurance](/docs/pattern-library/software-assurance)
 - [Risk-Proportionate Assurance](/docs/pattern-library/risk-proportionate-assurance)

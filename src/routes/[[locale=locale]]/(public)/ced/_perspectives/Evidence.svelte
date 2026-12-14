@@ -41,6 +41,35 @@ const evidence = $derived(view.evidence);
 	</div>
 </section>
 
+<section id="units" aria-labelledby="units-heading" class="evidence">
+	<h3 id="units-heading">{view.copy.adaptation.units}</h3>
+	<p><span class="tag" data-kind="observed">{view.copy.adaptation.billed}</span> <span class="muted">{view.copy.adaptation.unitsNote} {words.source}: {#if view.hrefs.adaptation}<a href={view.hrefs.adaptation}><code>docs/foundation/cost-efficient-design.md</code></a>{:else}<code>docs/foundation/cost-efficient-design.md</code>{/if}</span></p>
+	<div class="scroll">
+		<table class="bars">
+			<thead>
+				<tr>
+					<th scope="col">{view.copy.adaptation.day}</th>
+					<th scope="col">{words.invocations}</th>
+					<th scope="col">{words.cpu}</th>
+					<th scope="col">{view.copy.adaptation.origin}</th>
+					<th scope="col">{view.copy.adaptation.cpuPerRun}</th>
+					<th scope="col">{view.copy.adaptation.originPerRun}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each view.adaptation.days as row (row.day)}
+					<tr>
+						<th scope="row" lang="en">{row.day}{#if row.provisional} <span class="tag" data-kind="unknown">{view.copy.adaptation.provisional}</span>{/if}</th>
+						{#each [row.invocations, row.cpu, row.origin, row.cpuPerRun, row.originPerRun] as cell, index (index)}
+							<td><span class="bar" style="--share: {cell.share}"></span>{cell.text}</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+</section>
+
 <section aria-labelledby="crawl-heading" class="evidence">
 	<h3 id="crawl-heading">{words.crawl}</h3>
 	<p><span class="tag" data-kind="local">{words.kindLocal}</span> <span class="muted">{words.source}: {#if view.hrefs.discipline}<a href={view.hrefs.discipline}><code>docs/foundation/cost-efficient-design.md</code></a>{:else}<code>docs/foundation/cost-efficient-design.md</code>{/if}</span></p>

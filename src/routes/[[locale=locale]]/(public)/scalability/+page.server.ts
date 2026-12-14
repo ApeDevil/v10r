@@ -8,6 +8,7 @@ import { defaultSetting, GROWTH_STEPS, hasHosts, readSetting } from '#lib/scalab
 import { DEMAND_BOUNDS, DEMAND_MIX_EXAMPLES } from '#lib/scalability/demand-mix.ts';
 import { EVALUATION_LIMITS } from '#lib/scalability/scale-evaluation.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
+import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { SCALE_DOCTRINE_SOURCE, scaleDoctrine } from '#lib/server/docs/scale-doctrine.ts';
 import { docsUrlFor } from '#lib/server/patterns/index.ts';
 import {
@@ -20,8 +21,10 @@ import {
 } from '#patterns/architecture-engineering/index.ts';
 import Doctrine from './_components/Doctrine.svelte';
 import Evidence from './_components/Evidence.svelte';
+import Pressure from './_components/Pressure.svelte';
 import Spectrum from './_components/Spectrum.svelte';
 import { type ArchitectureFacts, type ScaleEvidence, type SpectrumColumn, scaleCopy } from './page-copy.ts';
+import { pressureView } from './pressure.ts';
 
 /** The six perspectives, in display order; the first is the default. A perspective is a fragment, never a query. */
 const PERSPECTIVES = [
@@ -168,17 +171,19 @@ export const load = ({ locals }) => {
 		// The laboratory's dated price list travels in the file's data, not in its script.
 		prices,
 		doctrineHtml: render(Doctrine, { props: { doctrine, copy, locale } }).body,
-		evidenceHtml: render(Evidence, {
-			props: {
-				evidence,
-				further,
-				links,
-				copy,
-				locale,
-				navCed: m.nav_ced({}, { locale }),
-				navStudio: m.nav_studio({}, { locale }),
-			},
-		}).body,
+		evidenceHtml:
+			render(Pressure, { props: { pressure: pressureView(resourceAdaptation(), locale) } }).body +
+			render(Evidence, {
+				props: {
+					evidence,
+					further,
+					links,
+					copy,
+					locale,
+					navCed: m.nav_ced({}, { locale }),
+					navStudio: m.nav_studio({}, { locale }),
+				},
+			}).body,
 		pricesChecked: prices.checked,
 	};
 };

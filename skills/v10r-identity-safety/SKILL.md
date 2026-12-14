@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 19 patterns, 2 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, criticality per operation, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 20 patterns, 3 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "c4afb5427b56b76f"
+  registry-digest: "d244bc719005647d"
   generated: "true"
 ---
 
@@ -50,6 +50,9 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 - **[Resource Entitlement](references/resource-entitlement.md)** (principle, **demonstrated**) — Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included; only work…
   - Read before adding an operation that spends paid or free-tier compute, model tokens or a shared pool per request, before putting anything…
   - Avoid when: The operation is the same for every caller and can be a file: deliver it as a file and decide nothing per caller
+- **[Resource-Adaptive Architecture](references/resource-adaptive-architecture.md)** (principle, **demonstrated**) — Cost-Efficient Design read for how service changes as resources run short. Every operation declares its criticality; every scarce resource…
+  - Read before adding an operation that spends a free-tier quota, model tokens or a shared pool, before choosing what happens when a…
+  - Avoid when: Nothing the operation spends is scarce or shared: a file or a fixed per-request bound is enough, and a pressure reading would only add a…
 
 ### Admin & Privacy
 

@@ -64,10 +64,10 @@ describe('ranking', () => {
 	it('does not let a category word in light ids bury the deep card', () => {
 		const hits = scorePatterns('architecture', PATTERNS);
 		const at = hits.findIndex((hit) => hit.pattern.id === 'multi-client-core');
-		// Deep records named for architecture (agentic, engineering, scale-appropriate) may lead;
+		// Deep records named for architecture (agentic, engineering, scale-appropriate, resource-adaptive) may lead;
 		// no light record may.
 		expect(at).toBeGreaterThanOrEqual(0);
-		expect(at).toBeLessThan(6);
+		expect(at).toBeLessThan(7);
 		expect(hits.slice(0, at).filter((hit) => hit.pattern.tier === 'light')).toEqual([]);
 	});
 

@@ -71,9 +71,9 @@ describe('resource entitlement and data meaning on /ced', () => {
 		}
 	});
 
-	it('says no change is deployed while none is', () => {
+	it('marks the changes running on the production domain and no longer says none is', () => {
 		const contracts = page('en').perspectives.find((perspective) => perspective.id === 'contracts')?.html ?? '';
-		expect(contracts).not.toContain('data-kind="deployed"');
-		expect(contracts).toContain('None of these changes is deployed yet');
+		expect(contracts).toContain('data-kind="deployed"');
+		expect(contracts).not.toContain('None of these changes is deployed yet');
 	});
 });

@@ -39,6 +39,7 @@ import type {
 	FindingState,
 	SeparateQuestion,
 } from '#lib/server/docs/cost-discipline.ts';
+import type { CountScope, ResourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { CRAWLABLE_QUERY } from '#lib/server/http/crawlable-address.ts';
 import { RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
 import { DYNAMIC_PUBLIC_ROUTES, REQUEST_STATE } from '#lib/server/http/static-delivery.ts';
@@ -79,6 +80,10 @@ export interface CedView {
 		lenses: string | null;
 		/** The canonical section on resource entitlement and data meaning. */
 		allocation: string | null;
+		/** The canonical section on resource-adaptive operation. */
+		adaptation: string | null;
+		/** The Scalability page's section on resource pressure. */
+		pressure: string;
 	};
 	flow: { dynamic: string; state: string; crawlable: string; budget: string };
 	exposure: {
@@ -143,6 +148,27 @@ export interface CedView {
 		deployed: boolean;
 		tradeoffs: AllocationTradeoff[];
 	};
+	/** Resource-adaptive operation: the two records, the budget layers, the work that waits, the billed days. */
+	adaptation: {
+		records: LensRecord[];
+		layers: {
+			layer: string;
+			bound: string;
+			scope: { kind: CountScope; name: string };
+			enforcedBy: string;
+			status: { kind: ChangeStatus; name: string };
+		}[];
+		intent: { work: string; waitsFor: string; measured: string; status: { kind: ChangeStatus; name: string } }[];
+		days: {
+			day: string;
+			provisional: boolean;
+			invocations: Bar;
+			cpu: Bar;
+			origin: Bar;
+			cpuPerRun: Bar;
+			originPerRun: Bar;
+		}[];
+	};
 }
 
 interface LensRecord {
@@ -189,6 +215,8 @@ export interface CedViewSources {
 	bounded: ReadonlySet<ByteClass>;
 	/** Resource entitlement and data meaning as the canonical page and the allocation document state them. */
 	allocation: AllocationLenses;
+	/** Resource-adaptive operation as the canonical page states it. */
+	adaptation: ResourceAdaptation;
 }
 
 /** The two lens records, each a reference of the principle and a specialization of it. */
@@ -196,6 +224,9 @@ export const DATA_LENS_IDS = ['data-movement-efficiency', 'data-computation-effi
 
 /** The two allocation records, each a reference of the principle and a specialization of it. */
 export const ALLOCATION_LENS_IDS = ['resource-entitlement', 'data-meaning-efficiency'] as const;
+
+/** The two records of resource-adaptive operation, each a reference of the principle. */
+export const ADAPTATION_IDS = ['resource-adaptive-architecture', 'intent-driven-execution'] as const;
 
 export function cedView(sources: CedViewSources): CedView {
 	const { locale, copy, discipline, evidence, principle } = sources;
@@ -357,6 +388,55 @@ export function cedView(sources: CedViewSources): CedView {
 		tradeoffs: sources.allocation.tradeoffs,
 	};
 
+	const adapted = sources.adaptation;
+	const status = (kind: ChangeStatus) => ({ kind, name: said[kind] });
+	const days = adapted.days;
+	const dayInvocations = column(
+		days.map((row) => row.invocations),
+		compact,
+	);
+	const dayCpu = column(
+		days.map((row) => row.cpuHours),
+		(value) => `${number(value, { maximumFractionDigits: 2 })} h`,
+	);
+	const dayOrigin = column(
+		days.map((row) => row.originGb),
+		(value) => `${number(value, { maximumFractionDigits: 2 })} GB`,
+	);
+	const dayCpuPerRun = column(
+		days.map((row) => row.cpuMsPerInvocation),
+		(value) => `${number(value)} ms`,
+	);
+	const dayOriginPerRun = column(
+		days.map((row) => row.originKbPerInvocation),
+		(value) => `${number(value)} KB`,
+	);
+	const adaptation = {
+		records: ADAPTATION_IDS.map(lensRecord),
+		layers: adapted.layers.map((row) => ({
+			layer: row.layer,
+			bound: row.bound,
+			scope: { kind: row.counted, name: copy.adaptation[row.counted] },
+			enforcedBy: row.enforcedBy,
+			status: status(row.status),
+		})),
+		intent: adapted.intent.map((row) => ({
+			work: row.work,
+			waitsFor: row.waitsFor,
+			measured: row.measured,
+			status: status(row.status),
+		})),
+		days: days.map((row, index) => ({
+			day: row.day,
+			provisional: row.provisional,
+			invocations: dayInvocations[index],
+			cpu: dayCpu[index],
+			origin: dayOrigin[index],
+			cpuPerRun: dayCpuPerRun[index],
+			originPerRun: dayOriginPerRun[index],
+		})),
+	};
+
 	return {
 		copy,
 		discipline,
@@ -370,6 +450,8 @@ export function cedView(sources: CedViewSources): CedView {
 			adoption: doc('cost-efficient-design-adoption.md'),
 			lenses: disciplineHref && `${disciplineHref}#data-movement-and-data-computation`,
 			allocation: disciplineHref && `${disciplineHref}#resource-entitlement-and-data-meaning`,
+			adaptation: disciplineHref && `${disciplineHref}#resource-adaptive-operation`,
+			pressure: `${href('/scalability')}#pressure`,
 		},
 		flow: {
 			dynamic: m.ced_flow_count_dynamic({ count: Object.keys(DYNAMIC_PUBLIC_ROUTES).length }, { locale }),
@@ -411,5 +493,6 @@ export function cedView(sources: CedViewSources): CedView {
 		],
 		movement,
 		allocation,
+		adaptation,
 	};
 }

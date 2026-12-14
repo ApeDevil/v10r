@@ -87,6 +87,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 - [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
 

@@ -65,6 +65,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Intent-Driven Execution](/docs/pattern-library/intent-driven-execution)
 - [Idle and speculative work](/docs/pattern-library/idle-work)
 
 

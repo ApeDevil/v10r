@@ -1,4 +1,5 @@
 <script lang="ts">
+import Criticality from './Criticality.svelte';
 import type { AssuranceView } from './view.ts';
 
 let { view }: { view: AssuranceView } = $props();
@@ -86,3 +87,5 @@ const risk = $derived(view.doctrine.risk);
 		<p lang="en">{paragraph}</p>
 	{/each}
 </section>
+
+<Criticality {view} />

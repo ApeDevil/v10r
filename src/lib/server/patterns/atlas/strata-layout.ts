@@ -218,7 +218,8 @@ export function strataLayout(atlas: AtlasProjection): AtlasLayout {
 			// Same band (a reference): an arch over the row.
 			const lift = Math.min(60, Math.abs(b[0] - a[0]) * 0.3) + 14;
 			const side = Math.sign(b[0] - a[0]) || 1;
-			return `M${round(a[0] + side * ra * 0.6)},${round(a[1] - ra * 0.8)} Q${round((a[0] + b[0]) / 2)},${round(a[1] - lift)} ${round(b[0] - side * rb * 0.6)},${round(b[1] - rb * 0.8)}`;
+			const inset = Math.abs(b[0] - a[0]) / 4;
+			return `M${round(a[0] + side * Math.min(ra * 0.6, inset))},${round(a[1] - ra * 0.8)} Q${round((a[0] + b[0]) / 2)},${round(a[1] - lift)} ${round(b[0] - side * Math.min(rb * 0.6, inset))},${round(b[1] - rb * 0.8)}`;
 		}
 		const down = Math.sign(dy);
 		const third = Math.abs(dy) / 3;

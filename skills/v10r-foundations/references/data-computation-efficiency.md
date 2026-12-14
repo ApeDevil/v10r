@@ -79,6 +79,10 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs); they assume this layering instead of rebuilding it.
 
+**Specialized by**
+
+- [Intent-Driven Execution](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/intent-driven-execution.md)
+
 **Referenced by**
 
 - [Read aloud](read-aloud.md)

@@ -633,6 +633,48 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 		gap: var(--spacing-3);
 		align-items: center;
 	}
+	.scale :global([data-part='normal']) {
+		--key: var(--color-success);
+		--part: var(--color-success);
+	}
+	.scale :global([data-part='constrained']) {
+		--key: var(--color-warning);
+		--part: var(--color-warning);
+	}
+	.scale :global([data-part='critical']) {
+		--key: var(--color-error);
+		--part: var(--color-error);
+	}
+	.scale :global([data-part='unknown']) {
+		--key: var(--color-muted);
+	}
+	.scale :global(.stack.gauge) {
+		height: 1rem;
+		margin: var(--spacing-2) 0;
+	}
+	.scale :global(.gauge-legend) {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.scale :global([data-kind='live']),
+	.scale :global([data-kind='tested']),
+	.scale :global([data-kind='deployed']) {
+		--tag: var(--color-success);
+	}
+	.scale :global([data-kind='prepared']),
+	.scale :global([data-kind='optional']),
+	.scale :global([data-kind='proposed']) {
+		--tag: var(--color-warning);
+	}
+	.scale :global([data-kind='essential']),
+	.scale :global([data-kind='required']),
+	.scale :global([data-kind='implemented']) {
+		--tag: var(--color-primary);
+	}
+	.scale :global(.modes td) {
+		white-space: nowrap;
+	}
 	.scale :global(.meters li[data-off]) {
 		opacity: 0.6;
 	}

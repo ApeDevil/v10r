@@ -59,6 +59,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Intent-Driven Execution](intent-driven-execution.md)
 - [Idle and speculative work](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/idle-work.md)
 
 

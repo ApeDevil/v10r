@@ -2527,6 +2527,150 @@
 				"type": "references"
 			},
 			"why": "Meaning: a count kept as an aggregate where a count is enough, every measure declared, unknown never zero. RPA-07 (#170, 2026-12-12): patterns authored from the evidence of program #163."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The method it applies to scarcity over time: the seven questions decide the bounds, this decides what changes as they are approached. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "resource-entitlement",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Who may spend: the caller's class is one input of the service mode, and an account keeps optional work longer than a visitor. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "scale-appropriate-architecture",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The binding limits of the scale model are the allowances whose share is read as pressure. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Criticality decides how strongly a claim is held: essential guarantees are tested and never degrade, optional ones may. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "ai-token-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The hard caps the pressure reads and never replaces: optional work is refused while the shared budget is unreadable. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The inner layers: per address and per class, falling back to one count per instance only where that is declared. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "resilience-policy",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "One call's retries and deadlines; the pressure read backs off with jitter instead of retrying. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What never degrades: a page the same for everyone is a file and spends no scarce resource. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "resource-adaptive-architecture",
+			"to": "intent-driven-execution",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The other half of program #195: work that waits for intent spends nothing until it is needed, this bounds it once it runs. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "intent-driven-execution",
+			"to": "data-computation-efficiency",
+			"before": "none",
+			"after": {
+				"type": "specializes"
+			},
+			"why": "The computation lens read for the moment work starts: it keeps the lens's unit per useful operation and its measured layers, and adds when a computation may begin and how it ends. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "intent-driven-execution",
+			"to": "intent-preloading",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The browser's preload on hover, kept for files and narrowed to the committed navigation where a function would answer. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "intent-driven-execution",
+			"to": "static-delivery",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Decides which addresses are files: the guess on a file costs transfer only, on a rendered address a run. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "intent-driven-execution",
+			"to": "idle-work",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Local preparation that needs no server: what may run before intent because it spends nothing shared. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "intent-driven-execution",
+			"to": "resource-adaptive-architecture",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Once work runs it is bounded in layers; intent decides whether it runs at all. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "resource-adaptive-architecture",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The reading over time: criticality per operation, budgets in layers, and optional work prepared as pressure rises. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
+		},
+		{
+			"from": "cost-efficient-design",
+			"to": "intent-driven-execution",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The reading of when work starts: a guess never runs a function, and work started on intent ends itself. RPA2-10b (#209, 2026-12-13): patterns authored from the evidence of program #195."
 		}
 	]
 }

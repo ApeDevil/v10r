@@ -46,6 +46,10 @@ Useful non-critical preparation performed after the page is interactive: preload
 
 - [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first); they assume it rather than build it.
 
+**Referenced by**
+
+- [Intent-Driven Execution](/docs/pattern-library/intent-driven-execution)
+
 
 ---
 
