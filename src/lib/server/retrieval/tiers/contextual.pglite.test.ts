@@ -196,22 +196,22 @@ interface Census {
 }
 
 async function census(run: () => Promise<RankedChunk[]>): Promise<Census> {
-	const rowsBefore: Census = { statements: 0, rows: 0, contentRows: 0, bytes: 0 };
+	const units: Census = { statements: 0, rows: 0, contentRows: 0, bytes: 0 };
 	const original = db.execute.bind(db);
-	const spy = vi.spyOn(db, 'execute').mockImplementation(async (query) => {
+	const spy = vi.spyOn(db, 'execute').mockImplementation((async (query: unknown) => {
 		const result = await original(query as never);
-		rowsBefore.statements += 1;
-		rowsBefore.rows += result.rows.length;
-		rowsBefore.contentRows += result.rows.filter((r) => typeof r.content === 'string').length;
-		rowsBefore.bytes += Buffer.byteLength(JSON.stringify(result.rows));
+		units.statements += 1;
+		units.rows += result.rows.length;
+		units.contentRows += result.rows.filter((r) => typeof r.content === 'string').length;
+		units.bytes += Buffer.byteLength(JSON.stringify(result.rows));
 		return result;
-	});
+	}) as never);
 	try {
 		await run();
 	} finally {
 		spy.mockRestore();
 	}
-	return rowsBefore;
+	return units;
 }
 
 async function timed(run: () => Promise<unknown>): Promise<number> {
