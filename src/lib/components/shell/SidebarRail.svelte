@@ -106,13 +106,13 @@ $effect(() => {
 <style>
 	/* Scale sidebar icons with the width setting */
 	aside :global(.text-icon-md) {
-		font-size: var(--sidebar-icon-size, 1.25rem);
+		font-size: var(--sidebar-icon-size);
 	}
 
 	/* Rail items: always square, size driven by sidebar width setting */
 	aside :global(.rail-item) {
-		width: var(--sidebar-item-size, 2.5rem);
-		height: var(--sidebar-item-size, 2.5rem);
+		width: var(--sidebar-item-size);
+		height: var(--sidebar-item-size);
 	}
 
 	.grain-glow-right {
