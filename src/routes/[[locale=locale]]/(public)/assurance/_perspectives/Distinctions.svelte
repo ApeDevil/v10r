@@ -1,4 +1,5 @@
 <script lang="ts">
+import VModel from './VModel.svelte';
 import type { AssuranceView } from './view.ts';
 
 let { view }: { view: AssuranceView } = $props();
@@ -6,16 +7,7 @@ const copy = $derived(view.copy);
 const doctrine = $derived(view.doctrine);
 </script>
 
-<section aria-labelledby="what-heading">
-	<h2 id="what-heading">{copy.whatHeading}</h2>
-	{#each doctrine.intro as paragraph (paragraph)}
-		<p lang="en">{paragraph}</p>
-	{/each}
-	<p class="muted" data-read-aloud-skip>
-		{copy.englishNote}
-		{#if view.hrefs.doctrine}<a href={view.hrefs.doctrine}>{copy.openDoctrine}</a>{/if}
-	</p>
-</section>
+<VModel {view} />
 
 <section aria-labelledby="terms-heading">
 	<h2 id="terms-heading">{copy.termsHeading}</h2>
@@ -33,6 +25,10 @@ const doctrine = $derived(view.doctrine);
 			</li>
 		{/each}
 	</ul>
+	<p class="muted" data-read-aloud-skip>
+		{copy.englishNote}
+		{#if view.hrefs.doctrine}<a href={view.hrefs.doctrine}>{copy.openDoctrine}</a>{/if}
+	</p>
 </section>
 
 <section aria-labelledby="limits-heading">

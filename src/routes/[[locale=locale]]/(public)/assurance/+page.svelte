@@ -442,6 +442,285 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		font-weight: 600;
 	}
 
+	.assurance :global(.figure) {
+		margin: var(--spacing-3) 0 var(--spacing-4);
+	}
+	.assurance :global(.figure > figcaption) {
+		max-width: 78ch;
+		margin-top: var(--spacing-2);
+		font-size: var(--text-sm);
+		color: var(--color-body);
+	}
+	.assurance :global(.chips) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1);
+		margin: var(--spacing-1) 0 0;
+	}
+	.assurance :global(.chips .tag),
+	.assurance :global(.kinds .tag),
+	.assurance :global(.pyramid .tag) {
+		margin-left: 0;
+		white-space: normal;
+		background: var(--color-bg);
+	}
+	.assurance :global(.kinds) {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1);
+	}
+	.assurance :global(.vmodel .tag[data-kind='validation']),
+	.assurance :global(.strategy .tag[data-kind='validation']) {
+		border-style: dashed;
+	}
+	.assurance :global(.vmodel .tag[data-kind='both']),
+	.assurance :global(.strategy .tag[data-kind='both']) {
+		border-style: double;
+		border-width: 3px;
+	}
+
+	.assurance :global(.vmodel),
+	.assurance :global(.strategy),
+	.assurance :global(.gsn) {
+		padding: var(--spacing-4);
+		border: 1px solid var(--color-fg);
+		background: var(--surface-1);
+	}
+	.assurance :global(.vmodel ol) {
+		display: grid;
+		gap: var(--spacing-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.assurance :global(.vmodel li) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr);
+		align-items: center;
+		padding-inline: calc(var(--depth) * 4.5%);
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.v-define),
+	.assurance :global(.v-check),
+	.assurance :global(.v-base strong) {
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-border);
+		border-left: 3px solid var(--color-fg);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+	}
+	.assurance :global(.v-check) {
+		border-left-width: 1px;
+		border-right: 3px solid var(--color-success);
+	}
+	.assurance :global([data-relation='validates'] .v-check) {
+		border-right-color: var(--color-primary);
+		border-right-style: dashed;
+	}
+	.assurance :global(.v-link) {
+		padding-bottom: var(--spacing-1);
+		border-bottom: 2px solid var(--color-success);
+		text-align: center;
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		color: var(--color-muted);
+	}
+	.assurance :global([data-relation='validates'] .v-link) {
+		border-bottom-style: dashed;
+		border-bottom-color: var(--color-primary);
+	}
+	.assurance :global(.vmodel li.v-base) {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+	}
+	.assurance :global(.v-arms) {
+		display: flex;
+		justify-content: space-between;
+		max-width: none;
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--color-muted);
+	}
+	.assurance :global(.v-iterate) {
+		margin: var(--spacing-3) 0 var(--spacing-1);
+		font-size: var(--text-sm);
+	}
+
+	.assurance :global(.strategy) {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: var(--spacing-4);
+	}
+	.assurance :global(.strategy > .muted) {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+	.assurance :global(.pyramid-frame) {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: var(--spacing-2);
+	}
+	.assurance :global(.axis) {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		margin: 0;
+		padding-right: var(--spacing-2);
+		border-right: 1px solid var(--color-border);
+		font-family: var(--font-mono, ui-monospace, monospace);
+		font-size: var(--text-xs);
+		color: var(--color-muted);
+		max-width: 7rem;
+	}
+	.assurance :global(.pyramid) {
+		display: grid;
+		gap: 3px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.assurance :global(.pyramid li) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-content: center;
+		gap: var(--spacing-1);
+		min-height: 3.5rem;
+		margin-inline: auto;
+		padding: var(--spacing-2) 12%;
+		clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+		background: color-mix(in srgb, var(--color-primary) var(--tint), var(--color-bg));
+	}
+	.assurance :global(.pyramid [data-band='few']) {
+		width: 58%;
+		--tint: 28%;
+	}
+	.assurance :global(.pyramid [data-band='middle']) {
+		width: 80%;
+		--tint: 18%;
+	}
+	.assurance :global(.pyramid [data-band='many']) {
+		width: 100%;
+		--tint: 10%;
+	}
+	.assurance :global(.beside) {
+		display: grid;
+		align-content: start;
+		gap: var(--spacing-3);
+	}
+	.assurance :global(.beside > div) {
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px dashed var(--color-border);
+		border-radius: var(--radius-sm);
+		background: var(--color-bg);
+	}
+	.assurance :global(.beside ul) {
+		margin: var(--spacing-1) 0 0;
+		padding-left: var(--spacing-4);
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.illustrative) {
+		font-weight: 600;
+	}
+	.assurance :global(details) {
+		margin: 0 0 var(--spacing-3);
+	}
+	.assurance :global(summary) {
+		cursor: pointer;
+		color: var(--color-primary);
+		font-size: var(--text-sm);
+	}
+
+	.assurance :global(.gsn) {
+		display: grid;
+		gap: var(--spacing-3);
+	}
+	.assurance :global(.gsn-top) {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: var(--spacing-3);
+		align-items: center;
+	}
+	.assurance :global(.gsn-node) {
+		position: relative;
+		margin: 0;
+		padding: var(--spacing-2) var(--spacing-3);
+		border: 1px solid var(--color-fg);
+		background: var(--color-bg);
+		font-size: var(--text-sm);
+	}
+	.assurance :global(.gsn-node .cell-label) {
+		margin-bottom: var(--spacing-1);
+	}
+	.assurance :global(.gsn [data-node='argument']) {
+		margin-inline: 4%;
+		padding-inline: 6%;
+		border: 0;
+		clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+		background: color-mix(in srgb, var(--color-fg) 10%, var(--color-bg));
+	}
+	.assurance :global(.gsn [data-node='context']) {
+		border-color: var(--color-border);
+		border-radius: 2rem;
+		padding-inline: var(--spacing-4);
+	}
+	.assurance :global(.gsn [data-node='evidence']) {
+		border-style: double;
+		border-width: 3px;
+		border-radius: 50% / 2rem;
+		padding-inline: var(--spacing-5);
+		text-align: center;
+	}
+	.assurance :global(.gsn-claims),
+	.assurance :global(.gsn-evidence) {
+		display: grid;
+		gap: var(--spacing-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.assurance :global(.gsn-claims) {
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+	}
+	.assurance :global(.gsn-claims .trace) {
+		display: block;
+		margin-top: var(--spacing-1);
+	}
+
+	.assurance :global(.trace) {
+		color: var(--color-body);
+	}
+	.assurance :global(.trace > [aria-hidden]) {
+		color: var(--mark, var(--color-muted));
+		font-weight: 700;
+	}
+	.assurance :global(.trace[data-status='verified']) {
+		--mark: var(--color-success);
+	}
+	.assurance :global(.trace[data-status='partial']),
+	.assurance :global(.trace[data-status='stale']) {
+		--mark: var(--color-warning);
+	}
+	.assurance :global(.trace[data-status='failing']) {
+		--mark: var(--color-error);
+	}
+	.assurance :global(td.trace[data-status='na']) {
+		color: var(--color-muted);
+	}
+	.assurance :global(.matrix th[scope='row']) {
+		font-weight: 500;
+		min-width: 16rem;
+	}
+	.assurance :global(.trace-legend) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-1) var(--spacing-3);
+		margin-top: var(--spacing-2);
+		font-size: var(--text-sm);
+	}
+
 	.further {
 		margin-top: var(--spacing-5);
 		border-top: 1px solid var(--color-border);
@@ -458,11 +737,26 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 		.assurance :global(.changes),
 		.assurance :global(.levels),
 		.assurance :global(.claims),
-		.assurance :global(.fit) {
+		.assurance :global(.fit),
+		.assurance :global(.strategy),
+		.assurance :global(.gsn-top) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 720px) {
+		.assurance :global(.vmodel li) {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--spacing-1);
+			padding-inline: 0 calc(var(--depth) * 3%);
+		}
+		.assurance :global(.v-link) {
+			justify-self: start;
+			border-bottom: 0;
+			padding: 0 0 0 var(--spacing-3);
+		}
+		.assurance :global(.v-arms) {
+			display: none;
+		}
 		.perspectives a {
 			padding: var(--spacing-2) var(--spacing-3);
 		}
