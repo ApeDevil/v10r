@@ -82,6 +82,7 @@ import { readRecordedToolRows } from './recorded-tool-rows';
 import { createToolLeakGuard, stripTextualToolCall } from './tool-leak-guard';
 import { traceModelCalls } from './trace/model-call-middleware';
 import { createTurnRecorder, historyChars } from './trace/recorder';
+import { createSnapshotFrames } from './trace/snapshot-frames';
 import { boundHistoryToolResults } from './untrusted-content';
 
 /**
@@ -197,9 +198,9 @@ const MODEL_CALL_TIMEOUT_MS = 30_000;
 
 /**
  * How long a burst of trace changes is collected before one `message-metadata` frame carries
- * them all. Each frame is the whole snapshot, so a per-change frame would send it dozens of
- * times per turn; the explicit drains (before the first model frame, before `finish`) keep
- * the order against other frames exact regardless of this window.
+ * them all, so a turn writes a frame per burst rather than dozens per turn; the explicit drains
+ * (before the first model frame, before `finish`) keep the order against other frames exact
+ * regardless of this window.
  */
 const METADATA_FLUSH_MS = 16;
 
@@ -521,18 +522,19 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					const preStreamMs = Math.round(performance.now() - turnStartedAt);
 					recorder.timing({ preStreamMs });
 
-					// Every metadata frame carries the FULL trace snapshot (the client deep-merges
-					// objects and REPLACES arrays, so every key is always present), so a burst of
-					// recorder changes — four assembly lanes settling, a tool finishing — is worth
-					// exactly one frame. `flush` schedules one write per burst; `flushNow` drains it
+					// A burst of recorder changes — four assembly lanes settling, a tool finishing — is
+					// worth exactly one frame, carrying the trace keys that changed (`createSnapshotFrames`).
+					// `flush` schedules one write per burst; `flushNow` drains it
 					// where the order against other frames matters (before the first model frame,
 					// before `finish`). Nothing is written once the message is closed — a frame after
 					// `finish` would open a second, empty message on the client.
+					const traceFrame = createSnapshotFrames();
 					let flushPending = false;
 					const flushNow = () => {
 						if (!flushPending || closed) return;
 						flushPending = false;
-						writer.write({ type: 'message-metadata', messageMetadata: { trace: recorder.snapshot() } });
+						const trace = traceFrame(recorder.snapshot());
+						if (trace) writer.write({ type: 'message-metadata', messageMetadata: { trace } });
 					};
 					const flush = () => {
 						if (flushPending || closed) return;
@@ -847,13 +849,15 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 				// The desk client reads `harness` only; the trace snapshot rides on the same frames
 				// so a desk turn is inspectable like a chatbot turn. Batched per microtask like
 				// the chatbot's, drained before `finish`.
+				const traceFrame = createSnapshotFrames();
 				let flushPending = false;
 				const flushNow = () => {
 					if (!flushPending || closed) return;
 					flushPending = false;
+					const trace = traceFrame(recorder.snapshot());
 					writer.write({
 						type: 'message-metadata',
-						messageMetadata: { harness: harnessMetadata, trace: recorder.snapshot() },
+						messageMetadata: { harness: harnessMetadata, ...(trace ? { trace } : {}) },
 					});
 				};
 				const flush = () => {
