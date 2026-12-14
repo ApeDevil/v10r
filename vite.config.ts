@@ -45,8 +45,10 @@ const PARAGLIDE = {
 	strategy: ['url', 'cookie', 'baseLocale'],
 } satisfies Parameters<typeof paraglideVitePlugin>[0];
 
+const provisioningReleased = provisioningReleasedFor(process.env.NODE_ENV, process.env.V10R_PROVISIONING);
+
 export default defineConfig({
-	define: { PROVISIONING_RELEASED: JSON.stringify(provisioningReleasedFor(process.env.NODE_ENV)) },
+	define: { PROVISIONING_RELEASED: JSON.stringify(provisioningReleased) },
 	plugins: [
 		a2uiZodDedupe(),
 		espeakLanguageSubset('de'),
@@ -127,7 +129,7 @@ export default defineConfig({
 						'https://basemaps.cartocdn.com',
 						'https://maplibre.org',
 						'https://*.r2.cloudflarestorage.com',
-						...PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const),
+						...(provisioningReleased ? PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const) : []),
 					],
 					'worker-src': ['self', 'blob:'],
 					'object-src': ['none'],

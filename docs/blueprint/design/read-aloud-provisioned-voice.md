@@ -87,7 +87,9 @@ activation. There is no cloud fallback: without the kept voice, the device's own
 
 Releasing the download to the public is a separate switch, `PROVISIONING_RELEASED`: a build-time
 constant (`define` in `vite.config.ts`, from `provisioningReleasedFor` in `provisioning-release.ts`),
-on in the dev server, off in a production build, where the offer and the flow are shown with the
+on in the dev server, off in a production build unless that build names the acceptance preview
+(`V10R_PROVISIONING=acceptance-preview`, see [Deployed acceptance preview](#deployed-acceptance-preview)),
+where the offer and the flow are shown with the
 download disabled and the reason stated. Because it is a constant, the bundler removes what it
 guards: the worker client (`worker-synthesis.ts`) is reached only through `releasedSynthesis()` (`synthesis.ts`), a
 dynamic import behind the switch, so a production build contains no worker, no ONNX Runtime or
@@ -107,12 +109,15 @@ holds the subset byte for byte against the original.
 
 ### Content Security Policy
 
-`connect-src` gains `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
+In a build with provisioning on (the dev server and the acceptance preview), `connect-src` gains
+`https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` (`PROVISIONED_VOICE_HOSTS`). A resolve URL answers with a
 redirect to one of those; which one serves this repository was not observable here (the Hub is
-outside this environment's network). This is a site-wide relaxation of `connect-src` for fetches;
-it adds no script source (`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set).
-It needs the owner's approval.
+outside this environment's network), so all four stay until the first real download shows which
+ones are used. A production build with provisioning off carries none of them: its policy is the
+one on `main`. Where it applies, the relaxation is for fetches only; it adds no script source
+(`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set). Adding them to production is
+part of the release decision.
 
 ## Rights, privacy and AI Act findings
 
@@ -259,8 +264,8 @@ change, with the opt-in capability counted apart:
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
 | `total_client_js_kb` | 2,739.8 | 2,729.4 | the showcase page and its voice demo (the worker is not in a production build) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,091.6 | 37,850 | this document and the showcase page in three locales, and as Markdown |
-| `data_total_kb` | 12,310.6 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
+| `doc_total_kb` | 38,009.6 | 37,850 | this document and the showcase page in three locales, and as Markdown |
+| `data_total_kb` | 12,313.3 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
 owner's approval; the strict baseline and overall ceilings are not loosened for the capability.
@@ -325,9 +330,9 @@ reload or a later visit with the runtime kept transfers **0 B** from either orig
 (`runtime-store.test.ts`; the reuse case of the browser spec).
 
 **Normal pages:** no ordinary page loads any of these files; the snapshot fails the build if a
-route's module closure reaches one. The only byte every page carries is the Content-Security-Policy
-`<meta>`: the four Hub hosts add 104 B per prerendered page, about 40 B gzip (measured over the
-2,252 prerendered pages that carry the policy, 89.6 KB gzip in all). The showcase page itself adds
+route's module closure reaches one. The Content-Security-Policy `<meta>` is unchanged in a
+production build; in a build with provisioning on, the four Hub hosts add 104 B per prerendered
+page, about 40 B gzip (89.6 KB gzip over the 2,252 prerendered pages that carry the policy). The showcase page itself adds
 its route to the generated route table (`baseline_js_kb` 99.6 → 99.7).
 
 **Resource contract.** Files that load only after a reader's explicit agreement are an *opt-in
@@ -361,9 +366,35 @@ download, the redirect host, the configuration's bytes, the model's exact size a
 peak memory, and other browsers. The first real download on a device proves or refutes the pin: a
 mismatch is refused and reported as such.
 
+## Deployed acceptance preview
+
+Acceptance runs on a deployed preview, not on a dev server. The boundary is one that already exists:
+the Vercel project protects every deployment except those on custom domains with Vercel
+Authentication (`ssoProtection: all_except_custom_domains`, read 2026-12-14). A preview deployment
+has only `*.vercel.app` addresses, so every request to it, pages and the runtime's static files
+alike, needs a signed-in member of the Vercel team. It is never promoted, so `v10r.dev` and
+production settings stay as they are.
+
+| Step | Where | Command |
+|---|---|---|
+| Build with provisioning on | maki, in the container, on this branch | `podman exec -e VERCEL=1 -e VERCEL_ENV=preview v10r bun run build:acceptance-preview` |
+| Upload as a preview (no `--prod`) | maki, with the token `vr dp` uses | `podman exec -e VERCEL_TOKEN -e VERCEL_ORG_ID -e VERCEL_PROJECT_ID v10r bun run deploy:acceptance-preview` |
+
+The first prints nothing to open; the second prints the preview address. A production build
+never turns provisioning on by accident: the switch needs `NODE_ENV=production` and
+`V10R_PROVISIONING=acceptance-preview` together, `vr dp` passes neither variable into its build
+container beyond `NODE_ENV`, and `opt_in_capability_kb` (ceiling 0) fails `validate:build` on any
+build that ships the runtime.
+
+What the preview serves that production does not: the runtime files (about 4.5 MB gzip per
+complete set) and the four Hub hosts in `connect-src`, both only behind the team sign-in. Cost:
+one preview build and the transfer of the acceptance runs themselves, on the existing plan; no new
+service. A preview stays until it is deleted in the Vercel dashboard; deleting it ends the
+distribution.
+
 ## Human acceptance
 
-On a desktop browser with the dev server (download is on there):
+On the acceptance preview, signed in to Vercel, in a desktop browser:
 
 1. Open `/showcases/read-aloud`; in the network panel, nothing goes to a third party; open the
    offer: still nothing.
@@ -373,11 +404,10 @@ On a desktop browser with the dev server (download is on there):
 4. Reload, open the offer, *Speak the sample*: the kept voice is re-verified and ready; the network
    panel shows no request to Hugging Face and none for the runtime files, and *Measured in this
    browser* lists each runtime file as *from this browser's storage*.
-5. Only once provisioning is released (the download is off in production builds): after a later
-   unrelated deployment, repeat step 4 on the deployed site: still no transfer. On the first
-   deployed download, note the `content-encoding` of the three runtime
-   files and the host that served the model.
+5. Note the `content-encoding` of the three runtime files and the host that served the model.
+   After a later preview of the same branch, repeat step 4: the runtime is fetched once again
+   only if its file names changed.
 6. *Delete the voice*; the cache is gone (Application panel, Cache Storage).
-7. With the firewall cutoff rule switched on: pages and native Read aloud still work; a new start
+7. Optional, with the firewall cutoff rule switched on (production ships none of the matched files, so it affects only the preview): pages and native Read aloud still work; a new start
    says the voice is unavailable; a browser that keeps the runtime still speaks.
 8. Repeat on Firefox and Safari; on a phone, note memory and time.
