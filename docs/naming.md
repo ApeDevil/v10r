@@ -413,6 +413,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | A provider's notification about a checkout, in provider-neutral form | **provider event** (`ProviderEvent`, `recordProviderEvent`; the core's ruling on it is an **event decision**, `decideProviderEvent`) | `webhook` for the event (that is the route), `notification` (a user-facing channel message) |
 | What a paid contribution attempt writes, once | **contribution credit** (`ContributionCredit`, one per attempt) | `ledger` (the verification ledger), `settlement` (peer call settlement), `receipt` |
 | Where payment attempts, provider events and credits persist | **payment store** (`PaymentStore`, `createSqlPaymentStore`): a local PGlite file in development, never the production database | `payment repository`, `ledger` |
+| The offline payment provider used on a developer machine, and what it answers for a checkout | **simulator payment provider** (`createSimulatorProvider`; a visitor's choice on its checkout is a **simulated checkout outcome**, `SimulatedCheckoutOutcome`: `pay` · `decline` · `cancel`; its events come from `simulatedProviderEvent`) | `mock`, `fake`, `stub` (it is the `simulator` provider id, used by a page, not a test double) |
+| Whether the payment pages may run at all here | **payments surface** (`PAYMENTS_SURFACE`, `resolvePaymentsSurface`, `PaymentsSurface`): open only as `simulator` on a machine that is not a Vercel deployment | `feature flag`, `payments mode`, a `live` value (none exists) |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 

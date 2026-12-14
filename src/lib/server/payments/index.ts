@@ -40,6 +40,17 @@ export {
 	recordProviderEvent,
 	startContribution,
 } from './contribution';
+export { type PaymentsSurface, type PaymentsSurfaceEnvironment, resolvePaymentsSurface } from './payments-surface';
+export {
+	createSimulatorProvider,
+	expireSimulatedCheckout,
+	findSimulatedCheckout,
+	redeliverSimulatedEvent,
+	type SimulatedCheckoutOutcome,
+	type SimulatedCheckoutResult,
+	settleSimulatedCheckout,
+	simulatedProviderEvent,
+} from './simulator-provider';
 export {
 	createSqlPaymentStore,
 	InvalidAttemptTransitionError,

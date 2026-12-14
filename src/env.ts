@@ -73,6 +73,7 @@ export const variables = defineEnvVars({
 	// Portable experiences (experimental): `off` withdraws the experiences MCP, its state and
 	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
 	EXPERIENCES_SURFACE: { schema: optional },
+	PAYMENTS_SURFACE: { schema: optional },
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },

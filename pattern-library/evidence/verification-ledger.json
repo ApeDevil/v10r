@@ -12139,8 +12139,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-14T20:53:55.423Z",
-			"contentIdentity": "171c79bb84b84010875901a4b935ec09",
+			"executedAt": "2026-12-14T21:39:19.007Z",
+			"contentIdentity": "302c003823823f1f6a772fe9347c9ff0",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -12149,7 +12149,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aec8ba8c-51d8-4b84-a7c5-7009d89003d3"
+			"run": "28967265-7809-4e68-9467-ec66ae64a3e4"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -12179,15 +12179,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-14T20:53:55.423Z",
-			"contentIdentity": "77080ef12990be1001e09d40458ea1d7",
+			"executedAt": "2026-12-14T21:39:19.007Z",
+			"contentIdentity": "2d426345310dfdd32d554f45e19aa9d0",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aec8ba8c-51d8-4b84-a7c5-7009d89003d3"
+			"run": "28967265-7809-4e68-9467-ec66ae64a3e4"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -12217,15 +12217,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-14T20:53:55.423Z",
-			"contentIdentity": "af76feea1a83699aa12ec96f5bdbb16b",
+			"executedAt": "2026-12-14T21:39:19.007Z",
+			"contentIdentity": "16207ce8b8a969f55b3c28d7b8ecfe61",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aec8ba8c-51d8-4b84-a7c5-7009d89003d3"
+			"run": "28967265-7809-4e68-9467-ec66ae64a3e4"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -12260,8 +12260,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-14T20:53:55.423Z",
-			"contentIdentity": "08ac8d7085f28495d157f15c3b9ef264",
+			"executedAt": "2026-12-14T21:39:19.007Z",
+			"contentIdentity": "7964eb7913697e19c0687d9c40dd9adf",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -12270,7 +12270,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aec8ba8c-51d8-4b84-a7c5-7009d89003d3"
+			"run": "28967265-7809-4e68-9467-ec66ae64a3e4"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",

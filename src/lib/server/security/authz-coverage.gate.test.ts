@@ -149,6 +149,8 @@ const PUBLIC_SURFACES: Record<string, string> = {
 		'RFC 9728 protected resource metadata for v10r Lab. Public by definition (the 401 challenge points clients here); static JSON — resource URL, authorization server, scope — no user data, no database. The endpoint it describes also requires the owner.',
 	'(dev)/keyboard-diagnostics/log/+server.ts':
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',
+	'(dev)/payments-simulator/[[session]]/+server.ts':
+		'Offline contribution simulator (payments #268). `(dev)` routes 404 in production (devRouteGuard), and GET and POST answer 404 unless PAYMENTS_SURFACE=simulator on a machine that is not a Vercel deployment, and a POST from another origin answers 403. It writes only synthetic attempts to an in-memory PGlite store inside the dev server process, sends no outbound request, reads no credential, and is bounded by an attempt allowance per process.',
 
 	'.well-known/ai-catalog.json/+server.ts':
 		'AI Catalog (Agent-Card project draft) linking the experiences MCP Server Card: static JSON from constants and the request origin. No data access.',

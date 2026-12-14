@@ -1,0 +1,84 @@
+import { expect, type Page, test } from '@playwright/test';
+
+const SIMULATOR = '/payments-simulator';
+
+function watchRequests(page: Page, origin: string) {
+	const foreign: string[] = [];
+	let scripts = 0;
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (url.origin !== origin) foreign.push(request.url());
+		if (request.resourceType() === 'script') scripts += 1;
+	});
+	return { foreign, scripts: () => scripts };
+}
+
+async function contribute(page: Page, cents = '1000') {
+	await page.goto(SIMULATOR);
+	await page.getByLabel(/Amount in euro cents/).fill(cents);
+	await page.getByRole('button', { name: /^Contribute/ }).click();
+	await expect(page.getByRole('heading', { name: 'Simulated checkout' })).toBeVisible();
+}
+
+const status = (page: Page) => page.getByTestId('attempt-status');
+const credit = (page: Page) => page.getByTestId('attempt-credit');
+
+test.describe('payments simulator (development only, PAYMENTS_SURFACE=simulator)', () => {
+	test.beforeEach(async ({ page }) => {
+		const response = await page.request.get(SIMULATOR);
+		test.skip(response.status() === 404, 'the dev server runs without PAYMENTS_SURFACE=simulator');
+	});
+
+	test('€10 success, a repeated notification, decline, retry and cancel stay on this machine', async ({
+		page,
+		baseURL,
+	}) => {
+		const requests = watchRequests(page, new URL(baseURL ?? '').origin);
+
+		await expect(page.goto(SIMULATOR)).resolves.toBeTruthy();
+		await expect(page.getByRole('note')).toContainText('Development only');
+
+		await contribute(page);
+		await page.getByRole('button', { name: /Pay \(succeeds/ }).click();
+		await expect(page.getByTestId('result')).toHaveText('Notification applied to the attempt.');
+		await expect(status(page)).toHaveText('paid');
+		await expect(credit(page)).toHaveText('credited once');
+
+		await page.getByRole('button', { name: 'Deliver the provider notification again' }).click();
+		await expect(page.getByTestId('result')).toHaveText('Notification already processed: nothing changed.');
+		await expect(credit(page)).toHaveText('credited once');
+
+		await contribute(page);
+		const declinedAddress = page.url();
+		await page.getByRole('button', { name: /Pay \(declined/ }).click();
+		await expect(page.getByTestId('result')).toContainText('Card declined (simulated)');
+		await expect(status(page)).toHaveText('open');
+		await expect(credit(page)).toHaveText('not credited');
+
+		await contribute(page);
+		await page.goto(declinedAddress);
+		await expect(status(page)).toHaveText('expired');
+		await expect(credit(page)).toHaveText('not credited');
+
+		await page.goBack();
+		await page.getByRole('button', { name: 'Cancel and return' }).click();
+		await expect(status(page)).toHaveText('expired');
+		await expect(credit(page)).toHaveText('not credited');
+
+		await page.goto(SIMULATOR);
+		await expect(page.locator('.attempts li[data-status="paid"]')).toHaveCount(1);
+		await expect(page.locator('.attempts li[data-status="expired"]')).toHaveCount(2);
+
+		expect(requests.foreign).toEqual([]);
+		expect(requests.scripts()).toBe(0);
+	});
+
+	test('the server refuses an amount outside integer cents and bounds', async ({ page }) => {
+		for (const cents of ['10.00', '99', '10001']) {
+			await page.goto(SIMULATOR);
+			await page.getByLabel(/Amount in euro cents/).fill(cents);
+			await page.getByRole('button', { name: /^Contribute/ }).click();
+			await expect(page.getByRole('alert')).toBeVisible();
+		}
+	});
+});
