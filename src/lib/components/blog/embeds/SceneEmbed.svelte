@@ -1,6 +1,6 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import { MediaQuery } from 'svelte/reactivity';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import type { EmbedDescriptor } from '#lib/server/blog/types.ts';
@@ -98,13 +98,10 @@ const ambientIntensity = $derived(
 	resolved.type === 'registry' ? (resolved.model.lighting.ambientIntensity ?? 0.5) : 0.5,
 );
 
-const hasAnimations = $derived(resolved.type === 'registry' && !!resolved.model.animations);
-
 const defaultAnimation = $derived(resolved.type === 'registry' ? resolved.model.animations?.defaultClip : undefined);
 
 const autoRotate = $derived(phase === 'dormant' && !reducedMotion.current);
 const controlsEnabled = $derived(phase === 'active' && hasControls);
-const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'on-demand');
 </script>
 
 {#if resolved.type === 'error'}
@@ -129,7 +126,7 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 				style:touch-action={phase === 'active' ? 'none' : 'auto'}
 			>
 				{#if modelPath}
-					<Canvas {renderMode}>
+					<DemandCanvas>
 						<EmbedSceneContent
 							path={modelPath}
 							scale={modelScale}
@@ -144,7 +141,7 @@ const renderMode = $derived(hasAnimations || phase === 'dormant' ? 'always' : 'o
 							{defaultAnimation}
 							onloaded={handleLoaded}
 						/>
-					</Canvas>
+					</DemandCanvas>
 				{/if}
 
 				{#if phase === 'loading'}

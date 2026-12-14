@@ -39,12 +39,26 @@ const gltf = useGltf(path);
 
 let rotation = $state(0);
 let mixer: AnimationMixer | undefined;
+
+const clipTask = useTask(
+	(delta) => {
+		mixer?.update(delta);
+	},
+	{ autoStart: false },
+);
+
 let notified = false;
 
-useTask((delta) => {
-	if (autoRotate) {
+const rotationTask = useTask(
+	(delta) => {
 		rotation += delta * 0.5;
-	}
+	},
+	{ autoStart: false },
+);
+
+$effect(() => {
+	if (autoRotate) rotationTask.start();
+	else rotationTask.stop();
 });
 
 $effect(() => {
@@ -59,11 +73,9 @@ $effect(() => {
 	if (!data || !defaultAnimation) return;
 	mixer = new AnimationMixer(data.scene);
 	const clip = data.animations.find((c) => c.name === defaultAnimation);
-	if (clip) mixer.clipAction(clip).play();
-});
-
-useTask((delta) => {
-	mixer?.update(delta);
+	if (!clip) return;
+	mixer.clipAction(clip).play();
+	clipTask.start();
 });
 </script>
 

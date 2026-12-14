@@ -1,6 +1,6 @@
 <script lang="ts">
-import { Canvas } from '@threlte/core';
 import { NeutralToneMapping, PCFShadowMap } from 'three';
+import DemandCanvas from '#lib/components/composites/demand-canvas/DemandCanvas.svelte';
 import { BoundaryFallback } from '#lib/components/composites/index.ts';
 import CompositionScene, { type CompositionSceneProps } from './CompositionScene.svelte';
 
@@ -19,9 +19,9 @@ let { label, unavailableTitle, unavailableDescription, class: className, ...scen
 <svelte:boundary>
 	<div class="composition-canvas {className ?? ''}" data-testid="composition-canvas" role="img" aria-label={label}>
 		<!-- Khronos PBR Neutral: tone mapping made for products, so a token colour reads as itself. -->
-		<Canvas renderMode="on-demand" toneMapping={NeutralToneMapping} shadows={PCFShadowMap}>
+		<DemandCanvas renderMode="on-demand" toneMapping={NeutralToneMapping} shadows={PCFShadowMap}>
 			<CompositionScene {...scene} />
-		</Canvas>
+		</DemandCanvas>
 	</div>
 
 	{#snippet failed(_error: unknown, reset: () => void)}

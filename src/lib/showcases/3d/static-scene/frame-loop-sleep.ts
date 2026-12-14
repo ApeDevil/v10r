@@ -2,6 +2,7 @@
  * A Threlte canvas renders on demand but keeps its frame loop running at the display's rate.
  * This lets the loop sleep once frames stop drawing and wakes it when something may draw again.
  * Invalidations stay pending while it sleeps, so a wake draws whatever was asked for meanwhile.
+ * A disposed renderer keeps no loop, so no later wake restarts it.
  * three requests the next frame after a frame's callback returns, so the stop waits for that.
  */
 type FrameCallback = ((time: number, frame?: XRFrame) => void) | null;
@@ -9,10 +10,13 @@ type FrameCallback = ((time: number, frame?: XRFrame) => void) | null;
 export interface LoopedRenderer {
 	setAnimationLoop(callback: FrameCallback): void;
 	info: { render: { frame: number } };
+	dispose?(): void;
 }
 
 export interface FrameLoopSleep {
 	wake(): void;
+	/** Holds the loop asleep while the canvas cannot be seen, whatever it would draw. */
+	hold(held: boolean): void;
 	readonly asleep: boolean;
 }
 
@@ -24,6 +28,7 @@ export function sleepWhenStill(renderer: LoopedRenderer, stillFrames = STILL_FRA
 	let loop: FrameCallback = null;
 	let still = 0;
 	let running = false;
+	let held = false;
 
 	const sleep = () => {
 		running = false;
@@ -41,7 +46,7 @@ export function sleepWhenStill(renderer: LoopedRenderer, stillFrames = STILL_FRA
 	};
 	const wake = () => {
 		still = 0;
-		if (running || !loop) return;
+		if (running || held || !loop) return;
 		running = true;
 		setLoop(tick);
 	};
@@ -52,8 +57,20 @@ export function sleepWhenStill(renderer: LoopedRenderer, stillFrames = STILL_FRA
 		else sleep();
 	};
 
+	const dispose = renderer.dispose;
+	if (dispose)
+		renderer.dispose = () => {
+			renderer.setAnimationLoop(null);
+			dispose.call(renderer);
+		};
+
 	return {
 		wake,
+		hold(next) {
+			held = next;
+			if (held) sleep();
+			else wake();
+		},
 		get asleep() {
 			return !running;
 		},
