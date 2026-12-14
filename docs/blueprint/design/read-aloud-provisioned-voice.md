@@ -174,7 +174,7 @@ change, with the opt-in capability counted apart:
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
 | `total_client_js_kb` | 2,740.2 | 2,729.4 | the showcase page and its lazy voice code (the worker is counted under the opt-in ceiling) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,070.8 | 37,850 | this document and the showcase page in three locales, and as Markdown |
+| `doc_total_kb` | 38,073.9 | 37,850 | this document and the showcase page in three locales, and as Markdown |
 | `data_total_kb` | 12,301.4 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
