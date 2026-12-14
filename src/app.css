@@ -70,8 +70,10 @@
 	--color-scan-surface: oklch(1 0 0); /* behind a QR code: scanners need a light quiet zone in every mode */
 
 	/* Layout - Sidebar */
-	--sidebar-rail-width: 56px;
 	--sidebar-expanded-width: 240px;
+	--sidebar-rail-width: 51px;
+	--sidebar-item-size: 35px;
+	--sidebar-icon-size: 21px;
 	--sidebar-mobile-width: min(320px, 85vw);
 
 	/* Safe area (installed PWA / notched devices; 0 in regular browsers).
