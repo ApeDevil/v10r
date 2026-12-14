@@ -1,0 +1,143 @@
+export type DemoSessionOrigin = 'demo-start' | 'passkey' | 'transfer';
+
+export type TransferStage =
+	| 'pending'
+	| 'claimed'
+	| 'approved'
+	| 'redeemed'
+	| 'cancelled'
+	| 'declined'
+	| 'mismatched'
+	| 'expired';
+
+export type PasskeyPlacement = 'this-device' | 'phone';
+
+export interface DemoSessionView {
+	id: string;
+	origin: DemoSessionOrigin;
+	deviceHint: string;
+	createdAt: string;
+	current: boolean;
+}
+
+export interface DemoPasskeyView {
+	reference: string;
+	deviceType: string;
+	backedUp: boolean;
+	transports: string[];
+	createdAt: string;
+	lastUsedAt: string | null;
+}
+
+export interface DemoAccountView {
+	label: string;
+	expiresAt: string;
+	sessions: DemoSessionView[];
+	passkeys: DemoPasskeyView[];
+}
+
+export interface CrossDeviceStateView {
+	passkeysAvailable: boolean;
+	account: DemoAccountView | null;
+}
+
+export interface StartedTransferView {
+	transferId: string;
+	expiresAt: string;
+	qrSvg: string;
+}
+
+export interface InitiatorTransferStatus {
+	stage: TransferStage;
+	expiresAt: string;
+	receiverHint: string | null;
+	sameNetwork: boolean | null;
+	choices: string[] | null;
+	choicesLeft: number;
+}
+
+export interface ReceiverTransferStatus {
+	stage: TransferStage;
+	expiresAt: string;
+	accountLabel: string;
+	matchCode: string;
+}
+
+export const CROSS_DEVICE_API = '/api/showcases/cross-device';
+export const TRANSFER_FRAGMENT_KEY = 'transfer';
+export const STATUS_POLL_MS = 2500;
+
+export interface CrossDeviceCopy {
+	intro: string;
+	statusHeading: string;
+	statusSignedOut: string;
+	statusSignedIn: string;
+	startAccount: string;
+	signOut: string;
+	difference: string;
+	passkeyHeading: string;
+	passkeyBody: string;
+	passkeyPrerequisites: string;
+	capabilityLabel: string;
+	capabilityYes: string;
+	capabilityNo: string;
+	capabilityUnknown: string;
+	capabilityNone: string;
+	passkeysOff: string;
+	signinPhone: string;
+	signinAny: string;
+	fallback: string;
+	passkeysHeading: string;
+	passkeysNone: string;
+	passkeySynced: string;
+	passkeySingle: string;
+	addPasskeyPhone: string;
+	addPasskeyHere: string;
+	passkeySaved: string;
+	signedInPasskey: string;
+	signedInCross: string;
+	ceremonyClosed: string;
+	transferHeading: string;
+	transferBody: string;
+	transferNeedSession: string;
+	transferStart: string;
+	transferScan: string;
+	transferQrLabel: string;
+	transferWaiting: string;
+	transferClaimed: string;
+	transferOtherNetwork: string;
+	transferPick: string;
+	transferChoice: string;
+	transferWrong: string;
+	transferApproved: string;
+	transferRedeemed: string;
+	transferCancel: string;
+	transferAgain: string;
+	transferCancelled: string;
+	transferDeclined: string;
+	transferMismatched: string;
+	transferExpired: string;
+	sessionsHeading: string;
+	sessionsCurrent: string;
+	sessionsRevoke: string;
+	originStart: string;
+	originPasskey: string;
+	originTransfer: string;
+	receiverHeading: string;
+	receiverOpening: string;
+	receiverUnavailable: string;
+	receiverCode: string;
+	receiverInstructions: string;
+	receiverNeverShare: string;
+	receiverDecline: string;
+	receiverSignedIn: string;
+	receiverCheck: string;
+	receiverSessionLive: string;
+	receiverSessionEnded: string;
+	receiverDeclined: string;
+	receiverClosed: string;
+	errorGeneric: string;
+	errorRate: string;
+	tryHeading: string;
+	trySteps: string;
+}
