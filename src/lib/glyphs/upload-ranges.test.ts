@@ -10,6 +10,13 @@ const target = (array: Float32Array) => ({
 	},
 });
 
+const firstDifference = (frame: number, actual: Float32Array, expected: Float32Array, length: number) => {
+	for (let at = 0; at < length; at++) {
+		if (!Object.is(actual[at], expected[at])) return { frame, at, actual: actual[at], expected: expected[at] };
+	}
+	return undefined;
+};
+
 describe('addUploadRanges', () => {
 	it('marks nothing and requests no upload when the frame wrote what the buffer holds', () => {
 		const held = target(Float32Array.from([1, 2, 3, 4]));
@@ -70,8 +77,8 @@ describe('addUploadRanges', () => {
 			held.ranges = [];
 			addUploadRanges(held, next, length, 64);
 			for (const { start, count } of held.ranges) gpu.set(held.array.subarray(start, start + count), start);
-			expect(gpu.subarray(0, length)).toEqual(next.subarray(0, length));
-			expect(held.array.subarray(0, length)).toEqual(next.subarray(0, length));
+			expect(firstDifference(frame, gpu, next, length)).toBeUndefined();
+			expect(firstDifference(frame, held.array, next, length)).toBeUndefined();
 		}
 	});
 });
