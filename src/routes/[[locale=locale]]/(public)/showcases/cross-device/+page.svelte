@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onDestroy, onMount } from 'svelte';
 import { Alert, Card } from '#lib/components/composites/index.ts';
+import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, ModeChip, Spinner } from '#lib/components/primitives/index.ts';
 import {
@@ -20,8 +21,10 @@ import {
 	type StartedTransferView,
 	TRANSFER_FRAGMENT_KEY,
 } from '#lib/showcases/cross-device/cross-device-view.ts';
+import { getShowcaseCard } from '../showcases';
 
 let { data } = $props();
+const card = getShowcaseCard('/showcases/cross-device');
 const copy = $derived(data.copy);
 
 let view = $state<'loading' | 'desktop' | 'receiver'>('loading');
@@ -275,209 +278,211 @@ const capabilityText = $derived(
 const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 </script>
 
-<Stack gap="6">
-	<p class="intro">{copy.intro}</p>
+<ShowcaseLayout {card}>
+	<Stack gap="6">
+		<p class="intro">{copy.intro}</p>
 
-	{#if notice}
-		<Alert variant={notice.variant} description={notice.text} />
-	{/if}
+		{#if notice}
+			<Alert variant={notice.variant} description={notice.text} />
+		{/if}
 
-	{#if view === 'loading'}
-		<Spinner size="sm" />
-	{:else if view === 'receiver'}
-		<Card>
-			{#snippet header()}
-				<div class="card-head">
-					<h2 class="text-fluid-lg font-semibold">{copy.receiverHeading}</h2>
-					<ModeChip mode="live" />
-				</div>
-			{/snippet}
-			{#if receiverOutcome === 'unavailable'}
-				<p>{copy.receiverUnavailable}</p>
-			{:else if receiverOutcome === 'declined'}
-				<p>{copy.receiverDeclined}</p>
-			{:else if receiverOutcome === 'closed'}
-				<p>{copy.receiverClosed}</p>
-			{:else if receiverOutcome === 'signed-in' && receiver}
-				<Stack gap="3">
-					<p>{fillCopy(copy.receiverSignedIn, { label: receiver.accountLabel })}</p>
-					<div>
-						<Button variant="outline" size="sm" disabled={busy} onclick={checkPhoneSession}>{copy.receiverCheck}</Button>
+		{#if view === 'loading'}
+			<Spinner size="sm" />
+		{:else if view === 'receiver'}
+			<Card>
+				{#snippet header()}
+					<div class="card-head">
+						<h2 class="text-fluid-lg font-semibold">{copy.receiverHeading}</h2>
+						<ModeChip mode="live" />
 					</div>
-					{#if receiverSessionLive !== null}
-						<p role="status">{receiverSessionLive ? copy.receiverSessionLive : copy.receiverSessionEnded}</p>
+				{/snippet}
+				{#if receiverOutcome === 'unavailable'}
+					<p>{copy.receiverUnavailable}</p>
+				{:else if receiverOutcome === 'declined'}
+					<p>{copy.receiverDeclined}</p>
+				{:else if receiverOutcome === 'closed'}
+					<p>{copy.receiverClosed}</p>
+				{:else if receiverOutcome === 'signed-in' && receiver}
+					<Stack gap="3">
+						<p>{fillCopy(copy.receiverSignedIn, { label: receiver.accountLabel })}</p>
+						<div>
+							<Button variant="outline" size="sm" disabled={busy} onclick={checkPhoneSession}>{copy.receiverCheck}</Button>
+						</div>
+						{#if receiverSessionLive !== null}
+							<p role="status">{receiverSessionLive ? copy.receiverSessionLive : copy.receiverSessionEnded}</p>
+						{/if}
+					</Stack>
+				{:else if receiver}
+					<Stack gap="3">
+						<p class="code-label">{copy.receiverCode}</p>
+						<p class="code" aria-live="polite">{receiver.matchCode}</p>
+						<p>{fillCopy(copy.receiverInstructions, { label: receiver.accountLabel })}</p>
+						<p class="text-sm text-muted">{copy.receiverNeverShare}</p>
+						<div>
+							<Button variant="outline" size="sm" disabled={busy} onclick={decline}>{copy.receiverDecline}</Button>
+						</div>
+					</Stack>
+				{:else}
+					<p role="status">{copy.receiverOpening}</p>
+				{/if}
+			</Card>
+		{:else}
+			<Card>
+				{#snippet header()}
+					<div class="card-head">
+						<h2 class="text-fluid-lg font-semibold">{copy.statusHeading}</h2>
+						<ModeChip mode="live" />
+					</div>
+				{/snippet}
+				<Stack gap="3">
+					{#if demo?.account}
+						<p role="status">{fillCopy(copy.statusSignedIn, { label: demo.account.label, time: clock(demo.account.expiresAt) })}</p>
+						<div><Button variant="outline" size="sm" disabled={busy} onclick={signOut}>{copy.signOut}</Button></div>
+					{:else}
+						<p role="status">{copy.statusSignedOut}</p>
+						<div><Button size="sm" disabled={busy || !demo} onclick={startAccount}>{copy.startAccount}</Button></div>
+					{/if}
+					<p class="text-sm text-muted">{copy.difference}</p>
+				</Stack>
+			</Card>
+
+			<Card>
+				{#snippet header()}
+					<h2 class="text-fluid-lg font-semibold">{copy.passkeyHeading}</h2>
+				{/snippet}
+				<Stack gap="3">
+					<p>{copy.passkeyBody}</p>
+					<p class="text-sm text-muted">{copy.passkeyPrerequisites}</p>
+					{#if demo && !demo.passkeysAvailable}
+						<Alert variant="warning" description={copy.passkeysOff} />
+					{:else if capability === 'none'}
+						<Alert variant="warning" description={copy.capabilityNone} />
+					{:else}
+						<p class="text-sm">{copy.capabilityLabel} <strong>{capabilityText}</strong></p>
+						<div class="row">
+							<Button size="sm" disabled={busy || !demo} onclick={() => signInWithPasskey('phone')}>
+								<span class="i-lucide-smartphone mr-2" aria-hidden="true"></span>{copy.signinPhone}
+							</Button>
+							<Button variant="outline" size="sm" disabled={busy || !demo} onclick={() => signInWithPasskey(null)}>
+								<span class="i-lucide-key-round mr-2" aria-hidden="true"></span>{copy.signinAny}
+							</Button>
+						</div>
+					{/if}
+					<p class="text-sm text-muted">{copy.fallback}</p>
+
+					{#if demo?.account && demo.passkeysAvailable && capability !== 'none'}
+						<h3 class="font-semibold">{copy.passkeysHeading}</h3>
+						{#if demo.account.passkeys.length === 0}
+							<p class="text-sm text-muted">{copy.passkeysNone}</p>
+						{:else}
+							<ul class="list">
+								{#each demo.account.passkeys as passkey (passkey.reference)}
+									<li>
+										<code>{passkey.reference}…</code>
+										<Badge variant="secondary">{passkey.backedUp ? copy.passkeySynced : copy.passkeySingle}</Badge>
+										{#if passkey.transports.length > 0}<span class="text-sm text-muted">{passkey.transports.join(', ')}</span>{/if}
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						<div class="row">
+							<Button variant="outline" size="sm" disabled={busy} onclick={() => savePasskey('phone')}>{copy.addPasskeyPhone}</Button>
+							<Button variant="outline" size="sm" disabled={busy} onclick={() => savePasskey('this-device')}>{copy.addPasskeyHere}</Button>
+						</div>
 					{/if}
 				</Stack>
-			{:else if receiver}
+			</Card>
+
+			<Card>
+				{#snippet header()}
+					<h2 class="text-fluid-lg font-semibold">{copy.transferHeading}</h2>
+				{/snippet}
 				<Stack gap="3">
-					<p class="code-label">{copy.receiverCode}</p>
-					<p class="code" aria-live="polite">{receiver.matchCode}</p>
-					<p>{fillCopy(copy.receiverInstructions, { label: receiver.accountLabel })}</p>
-					<p class="text-sm text-muted">{copy.receiverNeverShare}</p>
-					<div>
-						<Button variant="outline" size="sm" disabled={busy} onclick={decline}>{copy.receiverDecline}</Button>
-					</div>
-				</Stack>
-			{:else}
-				<p role="status">{copy.receiverOpening}</p>
-			{/if}
-		</Card>
-	{:else}
-		<Card>
-			{#snippet header()}
-				<div class="card-head">
-					<h2 class="text-fluid-lg font-semibold">{copy.statusHeading}</h2>
-					<ModeChip mode="live" />
-				</div>
-			{/snippet}
-			<Stack gap="3">
-				{#if demo?.account}
-					<p role="status">{fillCopy(copy.statusSignedIn, { label: demo.account.label, time: clock(demo.account.expiresAt) })}</p>
-					<div><Button variant="outline" size="sm" disabled={busy} onclick={signOut}>{copy.signOut}</Button></div>
-				{:else}
-					<p role="status">{copy.statusSignedOut}</p>
-					<div><Button size="sm" disabled={busy || !demo} onclick={startAccount}>{copy.startAccount}</Button></div>
-				{/if}
-				<p class="text-sm text-muted">{copy.difference}</p>
-			</Stack>
-		</Card>
+					<p>{copy.transferBody}</p>
+					{#if !demo?.account}
+						<p class="text-sm text-muted">{copy.transferNeedSession}</p>
+					{:else if !transfer || (transferStatus && CLOSED_TRANSFER.has(transferStatus.stage))}
+						{#if transferStatus?.stage === 'redeemed'}
+							<Alert variant="success" description={copy.transferRedeemed} />
+						{:else if transferStatus?.stage === 'cancelled'}
+							<p role="status">{copy.transferCancelled}</p>
+						{:else if transferStatus?.stage === 'declined'}
+							<p role="status">{copy.transferDeclined}</p>
+						{:else if transferStatus?.stage === 'mismatched'}
+							<Alert variant="warning" description={copy.transferMismatched} />
+						{:else if transferStatus?.stage === 'expired'}
+							<p role="status">{copy.transferExpired}</p>
+						{/if}
+						<div>
+							<Button size="sm" disabled={busy} onclick={startTransfer}>
+								<span class="i-lucide-qr-code mr-2" aria-hidden="true"></span>{transfer ? copy.transferAgain : copy.transferStart}
+							</Button>
+						</div>
+					{:else if !transferStatus || transferStatus.stage === 'pending'}
+						<figure class="qr" aria-label={copy.transferQrLabel} role="img">{@html transfer.qrSvg}</figure>
+						<p>{fillCopy(copy.transferScan, { time: clock(transfer.expiresAt) })}</p>
+						<p role="status" class="text-sm text-muted">{copy.transferWaiting}</p>
+						<div><Button variant="outline" size="sm" disabled={busy} onclick={cancelTransfer}>{copy.transferCancel}</Button></div>
+					{:else if transferStatus.stage === 'claimed'}
+						<p role="status">{fillCopy(copy.transferClaimed, { device: transferStatus.receiverHint ?? '' })}</p>
+						{#if transferStatus.sameNetwork === false}
+							<Alert variant="warning" description={copy.transferOtherNetwork} />
+						{/if}
+						<p>{copy.transferPick}</p>
+						{#if wrongLeft !== null}
+							<Alert variant="error" description={fillCopy(copy.transferWrong, { left: wrongLeft })} />
+						{/if}
+						<div class="row" role="group" aria-label={copy.transferPick}>
+							{#each transferStatus.choices ?? [] as choice (choice)}
+								<Button
+									variant="outline"
+									size="lg"
+									disabled={busy}
+									aria-label={fillCopy(copy.transferChoice, { code: choice })}
+									onclick={() => chooseCode(choice)}
+								>
+									<span class="choice">{choice}</span>
+								</Button>
+							{/each}
+						</div>
+						<div><Button variant="ghost" size="sm" disabled={busy} onclick={cancelTransfer}>{copy.transferCancel}</Button></div>
+					{:else if transferStatus.stage === 'approved'}
+						<p role="status">{copy.transferApproved}</p>
+					{/if}
 
-		<Card>
-			{#snippet header()}
-				<h2 class="text-fluid-lg font-semibold">{copy.passkeyHeading}</h2>
-			{/snippet}
-			<Stack gap="3">
-				<p>{copy.passkeyBody}</p>
-				<p class="text-sm text-muted">{copy.passkeyPrerequisites}</p>
-				{#if demo && !demo.passkeysAvailable}
-					<Alert variant="warning" description={copy.passkeysOff} />
-				{:else if capability === 'none'}
-					<Alert variant="warning" description={copy.capabilityNone} />
-				{:else}
-					<p class="text-sm">{copy.capabilityLabel} <strong>{capabilityText}</strong></p>
-					<div class="row">
-						<Button size="sm" disabled={busy || !demo} onclick={() => signInWithPasskey('phone')}>
-							<span class="i-lucide-smartphone mr-2" aria-hidden="true"></span>{copy.signinPhone}
-						</Button>
-						<Button variant="outline" size="sm" disabled={busy || !demo} onclick={() => signInWithPasskey(null)}>
-							<span class="i-lucide-key-round mr-2" aria-hidden="true"></span>{copy.signinAny}
-						</Button>
-					</div>
-				{/if}
-				<p class="text-sm text-muted">{copy.fallback}</p>
-
-				{#if demo?.account && demo.passkeysAvailable && capability !== 'none'}
-					<h3 class="font-semibold">{copy.passkeysHeading}</h3>
-					{#if demo.account.passkeys.length === 0}
-						<p class="text-sm text-muted">{copy.passkeysNone}</p>
-					{:else}
+					{#if demo?.account}
+						<h3 class="font-semibold">{copy.sessionsHeading}</h3>
 						<ul class="list">
-							{#each demo.account.passkeys as passkey (passkey.reference)}
+							{#each demo.account.sessions as session (session.id)}
 								<li>
-									<code>{passkey.reference}…</code>
-									<Badge variant="secondary">{passkey.backedUp ? copy.passkeySynced : copy.passkeySingle}</Badge>
-									{#if passkey.transports.length > 0}<span class="text-sm text-muted">{passkey.transports.join(', ')}</span>{/if}
+									<span>{session.deviceHint}</span>
+									<Badge variant="secondary">{ORIGIN_COPY[session.origin]()}</Badge>
+									<span class="text-sm text-muted">{clock(session.createdAt)}</span>
+									{#if session.current}
+										<Badge>{copy.sessionsCurrent}</Badge>
+									{:else}
+										<Button variant="outline" size="sm" disabled={busy} onclick={() => revoke(session.id)}>{copy.sessionsRevoke}</Button>
+									{/if}
 								</li>
 							{/each}
 						</ul>
 					{/if}
-					<div class="row">
-						<Button variant="outline" size="sm" disabled={busy} onclick={() => savePasskey('phone')}>{copy.addPasskeyPhone}</Button>
-						<Button variant="outline" size="sm" disabled={busy} onclick={() => savePasskey('this-device')}>{copy.addPasskeyHere}</Button>
-					</div>
-				{/if}
-			</Stack>
-		</Card>
+				</Stack>
+			</Card>
 
-		<Card>
-			{#snippet header()}
-				<h2 class="text-fluid-lg font-semibold">{copy.transferHeading}</h2>
-			{/snippet}
-			<Stack gap="3">
-				<p>{copy.transferBody}</p>
-				{#if !demo?.account}
-					<p class="text-sm text-muted">{copy.transferNeedSession}</p>
-				{:else if !transfer || (transferStatus && CLOSED_TRANSFER.has(transferStatus.stage))}
-					{#if transferStatus?.stage === 'redeemed'}
-						<Alert variant="success" description={copy.transferRedeemed} />
-					{:else if transferStatus?.stage === 'cancelled'}
-						<p role="status">{copy.transferCancelled}</p>
-					{:else if transferStatus?.stage === 'declined'}
-						<p role="status">{copy.transferDeclined}</p>
-					{:else if transferStatus?.stage === 'mismatched'}
-						<Alert variant="warning" description={copy.transferMismatched} />
-					{:else if transferStatus?.stage === 'expired'}
-						<p role="status">{copy.transferExpired}</p>
-					{/if}
-					<div>
-						<Button size="sm" disabled={busy} onclick={startTransfer}>
-							<span class="i-lucide-qr-code mr-2" aria-hidden="true"></span>{transfer ? copy.transferAgain : copy.transferStart}
-						</Button>
-					</div>
-				{:else if !transferStatus || transferStatus.stage === 'pending'}
-					<figure class="qr" aria-label={copy.transferQrLabel} role="img">{@html transfer.qrSvg}</figure>
-					<p>{fillCopy(copy.transferScan, { time: clock(transfer.expiresAt) })}</p>
-					<p role="status" class="text-sm text-muted">{copy.transferWaiting}</p>
-					<div><Button variant="outline" size="sm" disabled={busy} onclick={cancelTransfer}>{copy.transferCancel}</Button></div>
-				{:else if transferStatus.stage === 'claimed'}
-					<p role="status">{fillCopy(copy.transferClaimed, { device: transferStatus.receiverHint ?? '' })}</p>
-					{#if transferStatus.sameNetwork === false}
-						<Alert variant="warning" description={copy.transferOtherNetwork} />
-					{/if}
-					<p>{copy.transferPick}</p>
-					{#if wrongLeft !== null}
-						<Alert variant="error" description={fillCopy(copy.transferWrong, { left: wrongLeft })} />
-					{/if}
-					<div class="row" role="group" aria-label={copy.transferPick}>
-						{#each transferStatus.choices ?? [] as choice (choice)}
-							<Button
-								variant="outline"
-								size="lg"
-								disabled={busy}
-								aria-label={fillCopy(copy.transferChoice, { code: choice })}
-								onclick={() => chooseCode(choice)}
-							>
-								<span class="choice">{choice}</span>
-							</Button>
-						{/each}
-					</div>
-					<div><Button variant="ghost" size="sm" disabled={busy} onclick={cancelTransfer}>{copy.transferCancel}</Button></div>
-				{:else if transferStatus.stage === 'approved'}
-					<p role="status">{copy.transferApproved}</p>
-				{/if}
-
-				{#if demo?.account}
-					<h3 class="font-semibold">{copy.sessionsHeading}</h3>
-					<ul class="list">
-						{#each demo.account.sessions as session (session.id)}
-							<li>
-								<span>{session.deviceHint}</span>
-								<Badge variant="secondary">{ORIGIN_COPY[session.origin]()}</Badge>
-								<span class="text-sm text-muted">{clock(session.createdAt)}</span>
-								{#if session.current}
-									<Badge>{copy.sessionsCurrent}</Badge>
-								{:else}
-									<Button variant="outline" size="sm" disabled={busy} onclick={() => revoke(session.id)}>{copy.sessionsRevoke}</Button>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</Stack>
-		</Card>
-
-		<Card>
-			{#snippet header()}
-				<h2 class="text-fluid-lg font-semibold">{copy.tryHeading}</h2>
-			{/snippet}
-			<ol class="steps">
-				{#each trySteps as step (step)}
-					<li>{step}</li>
-				{/each}
-			</ol>
-		</Card>
-	{/if}
-</Stack>
+			<Card>
+				{#snippet header()}
+					<h2 class="text-fluid-lg font-semibold">{copy.tryHeading}</h2>
+				{/snippet}
+				<ol class="steps">
+					{#each trySteps as step (step)}
+						<li>{step}</li>
+					{/each}
+				</ol>
+			</Card>
+		{/if}
+	</Stack>
+</ShowcaseLayout>
 
 <style>
 	.intro {

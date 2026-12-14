@@ -2546,7 +2546,7 @@
 	"showcase_auth_tab_authz": "AuthZ",
 	"showcase_auth_tab_users": "User-Mgmt",
 	"showcase_cross_device_title": "Cross-device Sign-in",
-	"showcase_cross_device_description": "Sign in on a second device without a camera on the desktop: a phone passkey through the browser's own cross-device sign-in, or a single-use QR code the phone scans and the desktop approves by number. Live, on isolated two-hour demo accounts.",
+	"showcase_cross_device_description": "Sign in on a second device with no desktop camera: a phone passkey, or a single-use QR code the desktop approves by number. Live, on isolated demo accounts.",
 	"showcase_cross_device_aria": "Cross-device sign-in showcase",
 	"showcase_cross_device_intro": "Sign in on a second device without ever pointing a camera at the desktop: with a passkey on your phone through the browser's own cross-device sign-in, or with a temporary QR code that the phone scans and the desktop approves. Everything here runs on isolated demo accounts that expire after two hours, never on your Velociraptor account.",
 	"showcase_cross_device_status_heading": "This browser",

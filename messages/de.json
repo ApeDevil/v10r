@@ -2546,7 +2546,7 @@
 	"showcase_auth_tab_authz": "AuthZ",
 	"showcase_auth_tab_users": "Benutzerverwaltung",
 	"showcase_cross_device_title": "Geräteübergreifende Anmeldung",
-	"showcase_cross_device_description": "Auf einem zweiten Gerät anmelden, ohne Kamera am Desktop: ein Telefon-Passkey über die geräteübergreifende Anmeldung des Browsers, oder ein einmaliger QR-Code, den das Telefon scannt und der Desktop per Zahl bestätigt. Live, auf isolierten Demo-Konten mit zwei Stunden Laufzeit.",
+	"showcase_cross_device_description": "Auf einem zweiten Gerät anmelden, ohne Desktop-Kamera: mit Telefon-Passkey oder einmaligem QR-Code, den der Desktop per Zahl bestätigt. Live, auf isolierten Demo-Konten.",
 	"showcase_cross_device_aria": "Showcase geräteübergreifende Anmeldung",
 	"showcase_cross_device_intro": "Auf einem zweiten Gerät anmelden, ohne je eine Kamera auf den Desktop zu richten: mit einem Passkey auf dem Telefon über die geräteübergreifende Anmeldung des Browsers, oder mit einem temporären QR-Code, den das Telefon scannt und der Desktop bestätigt. Alles hier läuft auf isolierten Demo-Konten, die nach zwei Stunden ablaufen, nie auf deinem Velociraptor-Konto.",
 	"showcase_cross_device_status_heading": "Dieser Browser",
