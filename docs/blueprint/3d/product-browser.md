@@ -398,10 +398,22 @@ that can turn.
 **Lifecycle of the canvas** (`GlyphCanvas.svelte`):
 
 - **One geometry, reused buffers.** `glyphVertices(pose, palette, look, reuse)` writes into the
-  arrays it is handed. The canvas keeps one pair, marks them `DynamicDrawUsage`, and uploads
-  into the same GPU buffers every frame (`needsUpdate`, `setDrawRange`). Only when a pose
-  outgrows them does it dispose the geometry and hand over a pair one and a half times larger.
+  arrays it is handed. The canvas keeps one pair, marks them `DynamicDrawUsage`, and keeps the
+  geometry's own pair as a mirror of what the GPU buffers hold. Only when a pose outgrows them
+  does it dispose the geometry and hand over a pair one and a half times larger.
   `renderer.info.memory.geometries` stays at 1 over 100 navigation cycles (browser spec).
+- **Only changed ranges are uploaded.** Each frame `addUploadRanges` (`#lib/glyphs/upload-ranges.ts`)
+  compares the new arrays with the geometry's own over the range the frame draws, copies what
+  changed and marks those ranges, merged across gaps under 1,024 values, with three's
+  `addUpdateRange`, so `bufferSubData` sends only them; a frame where nothing changed asks for no
+  upload. A turn, a resize or a theme redraw uploads nothing; one glyph in motion uploads its own
+  share. Measured with `scripts/perf/glyph-upload-probe.ts` (#235, SwiftShader, bytes passed to
+  the API, not GPU time or bus traffic): ambient motion 311 → about 48 KB per picture in about
+  3.4 calls, a turn or resize 535 → 0 KB, a transition 523 → about 37 KB; no picture's buffers
+  differ from their source arrays, and the pictures at rest are identical. The comparison costs
+  about 0.15 ms per frame for the heat-pump stage on the build host, and renderer script time per
+  picture did not change measurably. Uploading every changed run on its own would be thousands of
+  calls per picture, which is why ranges merge; a cap on the number of ranges bought nothing.
 - **Frames only on change.** A frame is drawn when the pose, the picture box, the turn, the
   size or the theme changes. At rest nothing renders; the canvas counts its frames in
   `data-frames` and the spec holds that number still for two seconds.
