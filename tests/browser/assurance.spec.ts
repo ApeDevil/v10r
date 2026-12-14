@@ -50,3 +50,17 @@ for (const [name, viewport] of [
 		await expect(page.locator('nav a[aria-current="true"] .name')).toBeVisible();
 		await context.close();
 	});
+
+test('Risk reads as a matrix and a bow-tie, deep-linked without script', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto(`${PAGE}#proportion`);
+	await expect(page.locator('#risk')).toBeVisible();
+	const matrix = page.locator('#proportion table');
+	await expect(matrix.getByRole('rowheader', { name: 'Mathematical proof' })).toBeVisible();
+	await expect(matrix.getByRole('rowheader', { name: 'Residual risk, stated' })).toBeVisible();
+	await expect(matrix.locator('td[data-mark="added"]')).toHaveCount(5);
+	await page.goto(`/de${PAGE}#bow-tie`);
+	await expect(page.locator('#bow-tie [data-side="event"]')).toContainText('Gemessene Kosten');
+	await context.close();
+});

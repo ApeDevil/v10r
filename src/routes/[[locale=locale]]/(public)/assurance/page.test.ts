@@ -60,8 +60,9 @@ describe('the /assurance page', () => {
 			'lean-heading',
 		])
 			expect(narrated).toContain(heading);
-		for (const heading of ['pyramid-heading', 'input-heading']) expect(narrated).toContain(heading);
-		for (const figure of ['vmodel', 'strategy', 'gsn', 'space-figure', 'proofmap'])
+		for (const heading of ['pyramid-heading', 'input-heading', 'proportion-heading', 'bowtie-heading'])
+			expect(narrated).toContain(heading);
+		for (const figure of ['vmodel', 'strategy', 'gsn', 'space-figure', 'proofmap', 'scroll'])
 			expect(data.perspectives.map((entry) => entry.html).join('')).toMatch(
 				new RegExp(`<div class="${figure}" data-read-aloud-skip`),
 			);
@@ -215,5 +216,46 @@ describe('the /assurance page', () => {
 		expect(zone('code')).not.toContain('data-node="proof"');
 		expect(formal.indexOf('id="proof-map"')).toBeLessThan(formal.indexOf('id="earns-heading"'));
 		expect(formal).toContain('Модель: охват доказательства');
+	});
+
+	it('reads the four changes into risk factors, rungs above the floor and a stated residual risk, without a score', () => {
+		const doctrine = assuranceDoctrine();
+		const { proportion } = teachingFigures(doctrine, REGISTRY);
+		expect(proportion.changes).toEqual(doctrine.risk.examples);
+		for (const change of proportion.changes) expect(change.residual.length).toBeGreaterThan(20);
+		expect(proportion.cost.factor).toBe('Cost of assurance');
+		expect(proportion.factors.map((row) => row.factor)).not.toContain('Cost of assurance');
+		expect(proportion.factors.every((row) => !row.raisedBy[0])).toBe(true);
+		const marks = new Map(proportion.rungs.map((row) => [row.rung, row.marks]));
+		for (const rung of ['Review and the type check', 'Validation in use'])
+			expect(marks.get(rung)).toEqual(['floor', 'floor', 'floor', 'floor']);
+		for (const rung of ['Property-based testing', 'Exhaustive checking of a bounded domain', 'Mathematical proof'])
+			expect(marks.get(rung)).toEqual([null, null, null, null]);
+		expect(marks.get('Example tests')).toEqual([null, 'added', 'added', null]);
+		expect(() =>
+			teachingFigures(
+				{
+					...doctrine,
+					risk: { ...doctrine.risk, ladder: doctrine.risk.ladder.filter((row) => row.rung !== 'Example tests') },
+				},
+				REGISTRY,
+			),
+		).toThrow(/Example tests/);
+
+		const risk = perspective(page('de'), 'risk');
+		const order = [
+			'id="risk-heading"',
+			'id="proportion"',
+			'id="bypass-heading"',
+			'id="bow-tie"',
+			'id="guide-heading"',
+			'id="criticality"',
+		].map((mark) => risk.indexOf(mark));
+		expect(order.every((at) => at >= 0)).toBe(true);
+		expect([...order].sort((a, b) => a - b)).toEqual(order);
+		expect(risk).toContain('Restrisiko, ausgesprochen');
+		expect(risk).toContain('data-side="event"');
+		expect(risk).toContain('href="/de/docs/stack/cost-safety"');
+		expect(risk).not.toMatch(/\bscore\s*[:=]|\d+\s*%/i);
 	});
 });

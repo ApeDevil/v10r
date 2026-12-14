@@ -142,12 +142,12 @@ subtracts from it.
 
 ## Two changes
 
-| Change | Risk reading | Sufficient evidence |
-|---|---|---|
-| A new label colour on one public page | Small consequence, visible at once, reverted with one commit, reaches one page | The type check, the build and the owner's look at the page |
-| An authorization rule for an admin action | Severe consequence, attacked by anyone, silent when wrong, reaches every protected route | The gates, a test for each role and the denial path, a fail-closed default, a reviewed threat model, and the owner's approval |
-| A migration that rewrites stored rows | Data integrity, irreversible once old rows are gone | Database constraints, a test on a restored snapshot, a dry run with counts, a backup taken first |
-| A spending limit on a metered service | Money, invisible until the bill, exposed to crawlers | A limit outside the application, a resource-consumption contract with its gate, and a stated unknown where a price is missing |
+| Change | Risk reading | Sufficient evidence | Residual risk |
+|---|---|---|---|
+| A new label colour on one public page | Small consequence, visible at once, reverted with one commit, reaches one page | The type check, the build and the owner's look at the page | Poor contrast for some readers, seen at once and undone in one commit |
+| An authorization rule for an admin action | Severe consequence, attacked by anyone, silent when wrong, reaches every protected route | The gates, a test for each role and the denial path, a fail-closed default, a reviewed threat model, and the owner's approval | A role no test names, denied by the default |
+| A migration that rewrites stored rows | Data integrity, irreversible once old rows are gone | Database constraints, a test on a restored snapshot, a dry run with counts, a backup taken first | Rows the snapshot lacked, restored from the backup |
+| A spending limit on a metered service | Money, invisible until the bill, exposed to crawlers | A limit outside the application, a resource-consumption contract with its gate, and a stated unknown where a price is missing | An unpublished price, stated as unknown and capped outside |
 
 ## Evidence ladder
 

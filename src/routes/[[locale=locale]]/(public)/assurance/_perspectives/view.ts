@@ -19,7 +19,12 @@ export interface AssuranceView {
 	doctrine: AssuranceDoctrine;
 	records: AssuranceRecord[];
 	/** Localized addresses of the canonical documents; null when unpublished. */
-	hrefs: { doctrine: string | null; formal: string | null; pressure: string };
+	hrefs: {
+		doctrine: string | null;
+		formal: string | null;
+		pressure: string;
+		costSafety: { href: string; title: string } | null;
+	};
 	/** Criticality per operation and the program's safety and privacy claims, from the code and the canonical page. */
 	criticality: {
 		levels: { level: CriticalityLevel; operations: string[]; underPressure: string; neverLoses: string }[];

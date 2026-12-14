@@ -54,4 +54,9 @@ examples:  write("/ced", de) = "/de/ced"    read("/de/ced") = "/ced"</code></pre
 	{#each example.verdict as paragraph (paragraph)}
 		<p lang="en">{paragraph}</p>
 	{/each}
+	{#if view.hrefs.doctrine}
+		<p class="muted" data-read-aloud-skip>
+			<a href="{view.hrefs.doctrine}#finite-tests-and-a-universal-invariant">{copy.openDoctrine}</a>
+		</p>
+	{/if}
 </section>

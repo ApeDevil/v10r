@@ -4,6 +4,8 @@ import type {
 	DoctrineStep,
 	FormalPart,
 	InvariantEvidenceRow,
+	RiskExample,
+	RiskFactor,
 } from '#lib/server/docs/assurance-doctrine.ts';
 import type { Registry } from '#lib/server/patterns/index.ts';
 import { verificationOf } from '#patterns/schema.ts';
@@ -69,6 +71,27 @@ const PROOF_NODES: readonly { node: ProofNode; step: string; part: string | null
 	{ node: 'validation', step: 'Validate it.', part: 'Empirical validation' },
 ];
 
+export type RungMark = 'floor' | 'added' | null;
+
+const RISK_READINGS: readonly { change: string; raises: readonly string[]; climbs: readonly string[] }[] = [
+	{ change: 'A new label colour on one public page', raises: [], climbs: [] },
+	{
+		change: 'An authorization rule for an admin action',
+		raises: ['Consequence', 'Likelihood and exposure', 'Detectability', 'Blast radius'],
+		climbs: ['Example tests', 'Gates and constraints'],
+	},
+	{
+		change: 'A migration that rewrites stored rows',
+		raises: ['Consequence', 'Reversibility'],
+		climbs: ['Example tests', 'Gates and constraints'],
+	},
+	{
+		change: 'A spending limit on a metered service',
+		raises: ['Consequence', 'Likelihood and exposure', 'Detectability'],
+		climbs: ['Gates and constraints'],
+	},
+];
+
 const CLAIM_TREE_RECORD = 'software-assurance';
 const TRACED_RECORDS = ['software-assurance', 'risk-proportionate-assurance', 'formal-verification'] as const;
 
@@ -89,6 +112,12 @@ export interface NumberedStep extends DoctrineStep {
 }
 
 export interface TeachingFigures {
+	proportion: {
+		changes: RiskExample[];
+		factors: { factor: string; raisedBy: boolean[] }[];
+		cost: RiskFactor;
+		rungs: { rung: string; marks: RungMark[] }[];
+	};
 	inputSpace: { mode: InputMode; row: InvariantEvidenceRow; sufficient: boolean }[];
 	proofMap: {
 		choose: NumberedStep;
@@ -148,6 +177,54 @@ function proofMapOf(doctrine: AssuranceDoctrine): TeachingFigures['proofMap'] {
 	};
 }
 
+function proportionOf(doctrine: AssuranceDoctrine): TeachingFigures['proportion'] {
+	const { examples, factors, ladder } = doctrine.risk;
+	const changes = RISK_READINGS.map((reading) => {
+		const row = examples.find((entry) => entry.change === reading.change);
+		if (!row) throw new Error(`/assurance reads the change "${reading.change}", which the doctrine no longer lists`);
+		return row;
+	});
+	const named = (names: readonly string[], known: readonly string[], what: string) => {
+		for (const name of names)
+			if (!known.includes(name))
+				throw new Error(`/assurance reads the ${what} "${name}", which the doctrine no longer lists`);
+	};
+	const cost = factors.find((row) => row.raisesWhen.startsWith('Never'));
+	if (!cost)
+		throw new Error(
+			'/assurance draws the cost of assurance, which the risk factors no longer mark as never raising it',
+		);
+	for (const reading of RISK_READINGS) {
+		named(
+			reading.raises,
+			factors.map((row) => row.factor),
+			'factor',
+		);
+		named(
+			reading.climbs,
+			ladder.map((row) => row.rung),
+			'rung',
+		);
+	}
+	return {
+		changes,
+		factors: factors
+			.filter((row) => row !== cost)
+			.map((row) => ({
+				factor: row.factor,
+				raisedBy: RISK_READINGS.map((reading) => reading.raises.includes(row.factor)),
+			})),
+		cost,
+		rungs: ladder.map((row) => ({
+			rung: row.rung,
+			marks: RISK_READINGS.map((reading): RungMark => {
+				if (row.earnsWhen.startsWith('Always')) return 'floor';
+				return reading.climbs.includes(row.rung) ? 'added' : null;
+			}),
+		})),
+	};
+}
+
 const INVARIANT_STATUS: Record<string, ClaimStatus> = {
 	verified: 'verified',
 	partial: 'partial',
@@ -197,6 +274,7 @@ export function teachingFigures(
 
 	const summary = registry.verification?.summary;
 	return {
+		proportion: proportionOf(doctrine),
 		inputSpace: inputSpaceOf(doctrine),
 		proofMap: proofMapOf(doctrine),
 		vModel: V_MODEL.map((row) => ({
