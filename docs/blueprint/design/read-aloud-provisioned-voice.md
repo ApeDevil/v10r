@@ -154,8 +154,8 @@ Dated 2026-12-14; read from the primary sources linked. None of this is legal ad
 | `model_total_kb` | 8,297.4 | 7,675 | the German eSpeak NG data (715,652 B), classed as model data |
 | `total_client_js_kb` | 2,782.3 | 2,729.4 | the synthesis worker (42.8 KB gzip, lazy) and the page (9.7 KB) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 37,956.6 | 37,850 | this document in three locales and as Markdown |
-| `data_total_kb` | 12,256.6 | 12,250 | the page's data in three locales |
+| `doc_total_kb` | 38,023.7 | 37,850 | this document and the showcase page in three locales, and as Markdown |
+| `data_total_kb` | 12,283.3 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard now sits at its 50.8 KB ceiling) |
 
 Every other ratchet holds. The raises are proposed at the narrowest fit in `budgets.json` and need
 the owner's approval. No visitor downloads the runtime unless they agree to the voice; the heavy
