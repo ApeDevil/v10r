@@ -19,6 +19,8 @@ export const READ_ALOUD_COPY_KEYS = [
 	'fact_size',
 	'fact_transfer_label',
 	'fact_transfer',
+	'fact_basis_label',
+	'fact_basis',
 	'fact_storage_label',
 	'fact_storage',
 	'fact_compute_label',

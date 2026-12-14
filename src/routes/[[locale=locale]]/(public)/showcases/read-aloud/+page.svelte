@@ -1,5 +1,4 @@
 <script lang="ts">
-import languageData from 'virtual:espeak-ng-data/de';
 import Card from '#lib/components/composites/card/Card.svelte';
 import { ReadAloud } from '#lib/components/composites/read-aloud/index.ts';
 import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
@@ -9,7 +8,7 @@ import DataFlow from '#lib/components/showcases/read-aloud/DataFlow.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { scenarioOfPhase } from '#lib/showcases/read-aloud/data-flow.ts';
-import { PROVISIONING_RELEASED } from '#lib/showcases/read-aloud/provisioning-release.ts';
+import { releasedSynthesis } from '#lib/showcases/read-aloud/synthesis.ts';
 import { createVoiceDemo, type DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
 import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
 import { getShowcaseCard } from '../showcases';
@@ -42,7 +41,7 @@ let demo = $state<DemoState>({
 		heapBytes: null,
 	},
 });
-const controller = createVoiceDemo(voice, languageData, (next) => (demo = next), PROVISIONING_RELEASED);
+const controller = createVoiceDemo(voice, (next) => (demo = next), PROVISIONING_RELEASED, releasedSynthesis);
 
 $effect(() => {
 	if (!root) return;
@@ -172,6 +171,8 @@ async function openSetup() {
 							<dd>{copy.fact_size}</dd>
 							<dt>{copy.fact_transfer_label}</dt>
 							<dd>{copy.fact_transfer}</dd>
+							<dt>{copy.fact_basis_label}</dt>
+							<dd>{copy.fact_basis}</dd>
 							<dt>{copy.fact_storage_label}</dt>
 							<dd>{copy.fact_storage}</dd>
 							<dt>{copy.fact_compute_label}</dt>

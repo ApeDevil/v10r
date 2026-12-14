@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { optInCapabilityOf, unmatchedOptInFiles } from './opt-in-capabilities.ts';
+import { optInCapabilityOf, partlyShippedCapabilities } from './opt-in-capabilities.ts';
 
 const RUNTIME = [
 	'_app/immutable/workers/assets/ort-wasm-simd-threaded-qh98TCA_.wasm',
@@ -22,10 +22,9 @@ describe('opt-in capability files', () => {
 		}
 	});
 
-	it('reports a declared file the build no longer emits', () => {
-		expect(unmatchedOptInFiles(RUNTIME)).toEqual([]);
-		expect(unmatchedOptInFiles(RUNTIME.slice(1)).map(String)).toEqual([
-			String(/^_app\/immutable\/workers\/assets\/ort-wasm-simd-threaded-[\w-]+\.wasm$/),
-		]);
+	it('accepts a capability shipped whole or withheld whole, and refuses one shipped in part', () => {
+		expect(partlyShippedCapabilities(RUNTIME)).toEqual([]);
+		expect(partlyShippedCapabilities([])).toEqual([]);
+		expect(partlyShippedCapabilities(RUNTIME.slice(1))).toEqual(['provisioned-voice-runtime']);
 	});
 });

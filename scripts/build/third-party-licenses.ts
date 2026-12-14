@@ -26,6 +26,13 @@ const NODE_MODULES = '/node_modules/';
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)([.-][\w.-]*)?$/i;
 const RULE = '='.repeat(78);
 
+const CORRECTED_LICENSES: Record<string, { license: string; notices: readonly string[] }> = {
+	'@diffusionstudio/piper-wasm': {
+		license: 'GPL-3.0-or-later (contains eSpeak NG; the package.json "MIT" covers its packaging only)',
+		notices: [join(import.meta.dirname, 'piper-phonemize/NOTICE.txt'), join(import.meta.dirname, 'piper-phonemize/COPYING')],
+	},
+};
+
 interface PackageMeta {
 	name?: string;
 	version?: string;
@@ -72,12 +79,16 @@ function renderPackage(root: string): { key: string; text: string } | null {
 	if (!existsSync(metaPath)) return null;
 	const meta = JSON.parse(readFileSync(metaPath, 'utf-8')) as PackageMeta;
 	const key = `${meta.name ?? root} ${meta.version ?? ''}`.trim();
-	const license = declaredLicense(meta);
+	const corrected = meta.name ? CORRECTED_LICENSES[meta.name] : undefined;
+	const license = corrected?.license ?? declaredLicense(meta);
 	const repository = repositoryUrl(meta);
-	const texts = readdirSync(root)
-		.filter((file) => LICENSE_FILE.test(file))
-		.sort()
-		.map((file) => readFileSync(join(root, file), 'utf-8').trim());
+	const texts = [
+		...readdirSync(root)
+			.filter((file) => LICENSE_FILE.test(file))
+			.sort()
+			.map((file) => readFileSync(join(root, file), 'utf-8').trim()),
+		...(corrected?.notices ?? []).map((file) => readFileSync(file, 'utf-8').trim()),
+	];
 
 	const lines = [RULE, key, `License: ${license ?? 'not declared in package.json — see the license text below'}`];
 	if (repository) lines.push(`Repository: ${repository}`);

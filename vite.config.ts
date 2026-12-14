@@ -9,6 +9,7 @@ import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts'
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
+import { provisioningReleasedFor } from './src/lib/showcases/read-aloud/provisioning-release.ts';
 import { PROVISIONED_VOICE_HOSTS } from './src/lib/showcases/read-aloud/voice-manifest.ts';
 
 const licenses = thirdPartyLicenses();
@@ -45,6 +46,7 @@ const PARAGLIDE = {
 } satisfies Parameters<typeof paraglideVitePlugin>[0];
 
 export default defineConfig({
+	define: { PROVISIONING_RELEASED: JSON.stringify(provisioningReleasedFor(process.env.NODE_ENV)) },
 	plugins: [
 		a2uiZodDedupe(),
 		espeakLanguageSubset('de'),

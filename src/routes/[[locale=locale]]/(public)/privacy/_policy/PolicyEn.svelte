@@ -204,6 +204,21 @@ const recipients = [
 		Legal basis: Art. 6(1)(f) GDPR, for signed-in users Art. 6(1)(b). Storage period: the texts are removed after
 		{retention.aiTurnBodies} days, the remaining metadata is deleted after {retention.aiTurns} days.
 	</p>
+	{#if PROVISIONING_RELEASED}
+		<p>
+			Neural voice (showcase "Read aloud"): only after you agree in the offer on that page, your browser downloads
+			a voice model directly from Hugging Face, Inc. (USA). Hugging Face receives your IP address and ordinary
+			request data (browser, time) and processes them under its own privacy policy; this site receives neither
+			these data nor the model, and no text or audio is sent anywhere. The model and the software that runs it are
+			then kept in your browser's storage for this site until you delete them on that page, clear the site's data
+			or sign out; the speech is computed on your device and is neither kept nor sent.
+		</p>
+		<p class="basis">
+			Legal basis: your consent given in the offer (Art. 6(1)(a) GDPR; for storing on your device § 25(1)
+			TDDDG). You withdraw it by deleting the voice on that page; nothing further is then requested. Your browser
+			contacts Hugging Face itself; this site transmits no personal data to a third country for this purpose.
+		</p>
+	{/if}
 </section>
 
 <section>

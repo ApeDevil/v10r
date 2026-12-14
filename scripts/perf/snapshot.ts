@@ -29,7 +29,7 @@
  */
 
 import { brotliCompressSync, gzipSync } from 'node:zlib';
-import { optInCapabilityOf, unmatchedOptInFiles } from '#lib/server/perf/opt-in-capabilities.ts';
+import { optInCapabilityOf, partlyShippedCapabilities } from '#lib/server/perf/opt-in-capabilities.ts';
 import {
 	type ClassInventory,
 	classifyServedFile,
@@ -321,9 +321,8 @@ async function main() {
 	}
 
 	const everyServed = await measureServedFiles();
-	const unmatched = unmatchedOptInFiles(everyServed.map((file) => file.path));
-	if (unmatched.length > 0)
-		throw new Error(`Declared opt-in capability files not in the build: ${unmatched.join(', ')}`);
+	const partial = partlyShippedCapabilities(everyServed.map((file) => file.path));
+	if (partial.length > 0) throw new Error(`Opt-in capabilities shipped in part: ${partial.join(', ')}`);
 	const served = everyServed.filter((file) => optInCapabilityOf(file.path) === null);
 	const optIn = await optInTransfer(everyServed.filter((file) => optInCapabilityOf(file.path) !== null));
 	const inventory = inventoryByClass(served);

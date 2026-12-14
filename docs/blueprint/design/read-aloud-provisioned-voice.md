@@ -85,10 +85,16 @@ A site update does not: the service worker drops only its own caches of earlier 
 (`isStaleWorkerCache`); before this prototype it dropped every cache on the origin at each
 activation. There is no cloud fallback: without the kept voice, the device's own voices read.
 
-Releasing the download to the public is a separate switch, `PROVISIONING_RELEASED`
-(`provisioning-release.ts`): on in the dev server, off in a production build, where the offer and
-the flow are shown with the download disabled and the reason stated. It stays off until the owner
-decides the open questions below.
+Releasing the download to the public is a separate switch, `PROVISIONING_RELEASED`: a build-time
+constant (`define` in `vite.config.ts`, from `provisioningReleasedFor` in `provisioning-release.ts`),
+on in the dev server, off in a production build, where the offer and the flow are shown with the
+download disabled and the reason stated. Because it is a constant, the bundler removes what it
+guards: the worker client (`worker-synthesis.ts`) is reached only through `releasedSynthesis()` (`synthesis.ts`), a
+dynamic import behind the switch, so a production build contains no worker, no ONNX Runtime or
+phonemizer wasm and no eSpeak NG data at all (checked on the build output). A GPL
+binary is therefore not distributed while the feature is off, not merely hidden. The privacy
+policy's paragraph on the neural voice is rendered under the same switch. It stays off until the
+owner decides the open questions below.
 
 ### The language subset
 
@@ -110,46 +116,125 @@ It needs the owner's approval.
 
 ## Rights, privacy and AI Act findings
 
-Dated 2026-12-14; read from the primary sources linked. None of this is legal advice or clearance.
+Dated 2026-12-14; read from the primary sources linked. This separates what is established from
+what was implemented and from what remains a legal interpretation for the owner (or counsel). None
+of it is legal advice or clearance.
 
+### Provenance and corresponding source of the GPL runtime
+
+`@diffusionstudio/piper-wasm` 1.0.0 (npm; repository `diffusion-studio/piper-wasm`, two commits of
+2024-07-05) ships three files with a README that names the recipe of `wide-video/piper-wasm`
+"as of JUN 2024", at unpinned `--depth 1` heads. The heads of that date were recovered and the
+recipe was run again in this environment (2026-12-14), pinned:
+
+| Input | Pin |
+|---|---|
+| Emscripten SDK | 3.1.47 |
+| `wide-video/piper-phonemize` (MIT) | `cfff8e52ebaea37c7e953ae2d06b174acb827ac4` (2024-04-02, the head then and now) |
+| `rhasspy/espeak-ng` library, fetched by piper-phonemize's CMake | `0f65aa301e0d6bae5e172cc74197d32a6182200f` |
+| `rhasspy/espeak-ng` data, compiled on the host | `8593723f10cfd9befd50de447f14bf0a9d2a14a4` (2023-11-27, the head then and now) |
+| Source patches | two, applied by the recipe: comment out the `isw*` declarations in Emscripten's `wchar.h`, and `using namespace std` in NV Speech Player's `speechWaveGenerator.cpp`; one build step (`data`) is skipped |
+
+Result: `piper_phonemize.wasm` (SHA-256 `b777cd10…d7a9d6`) and `piper_phonemize.js`
+(`fef0c2fc…dff19b`) are **byte-identical** to the package; `piper_phonemize.data` differs in one file
+of 494, `th_dict` (Thai), which the German subset does not contain, so the served
+`espeak-ng-data-de` bytes are reproduced too. The first build differed only by the build directory
+embedded in two assertion paths, which is why the recipe builds under `/wasm/modules`. The recipe
+is `scripts/build/piper-phonemize/rebuild.sh`; it checks both hashes.
+
+Licenses as a whole: eSpeak NG is GPL-3.0-or-later (with ucd-tools, GPL-3.0-or-later, Unicode data
+under the Unicode license, and NV Speech Player, GPL-3.0-or-later); piper-phonemize MIT with
+nlohmann/json and uni-algo (MIT); the Emscripten runtime MIT/NCSA. The compiled phonemizer and its
+data are therefore GPL-3.0-or-later; the package's "MIT" covers only its packaging. The build's
+`/third-party-licenses.txt` now states that, with `scripts/build/piper-phonemize/NOTICE.txt` (components,
+pins, hashes, the recipe) and the GPL-3.0 text, whenever the package is in the build.
+
+This site's own worker script is MIT (repository `LICENSE`), a GPL-compatible license, and talks to
+the phonemizer only through its command line (`callMain` arguments in, JSON on standard output).
+Whether that is a separate program or a combined work, the obligations are met the same way: the
+whole source is public under licenses that allow distribution under GPL-3.0.
+
+**Open (owner):** GPL-3.0 §6(d) lets the corresponding source sit on a third party's server with
+clear directions, but the distributor stays responsible that it remains available. The pins point
+at `github.com/wide-video` and `github.com/rhasspy`, which this project does not control. Before
+release, either mirror the three pinned sources under the owner's account (a decision about a new
+repository) or serve a source archive beside the binaries (about the size of the espeak-ng tree).
+
+### Voice and model rights
+
+- **Model card** ([Thorsten-Voice/Piper-Thorsten-CC0](https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0)):
+  "License: cc0-1.0"; "Model, checkpoints, configuration and samples are dedicated to the public
+  domain"; trained "exclusively on my own Thorsten-Voice CC0 recordings" (Thorsten-Voice
+  2022.10-Neutral, dataset `Thorsten-Voice/TV-44kHz-Full`); "There is no lessac checkpoint or any
+  other third-party model anywhere in its training history." These are the rights holder's own
+  statements; the intermediate Piper-Scratch and Piper-Base repositories were not inspected.
 - **Hugging Face terms** ([terms of service](https://huggingface.co/terms-of-service), effective
-  2022-09-15): content downloaded is "at your own risk and subject to these Terms and/or the terms
-  accompanying such Content"; an open-source license accompanying content is not overridden. No
-  clause on hotlinking or third-party sites fetching files was found; the Supplemental Terms (a
-  separate document) were not read. Governing law New York.
-- **Rate limits** ([Hub rate limits](https://huggingface.co/docs/hub/rate-limits), table "in
-  September '25"): anonymous resolver requests 3,000 per 5 minutes per IP, "subject to change";
-  exceeding answers 429. An egress allowance exists per plan; none is published for anonymous
-  users. Each reader's browser downloads once with its own IP, so the site's traffic does not pool,
-  but free distribution must not be read as unlimited.
-- **Privacy** ([Hugging Face privacy policy](https://huggingface.co/privacy), effective 2023-03-28):
-  Hugging Face collects the IP address, session date and location, and device and browser data,
-  processes them in the United States and names Hugging Face SAS (Paris) as EU establishment. The
-  policy does not name the EU–US Data Privacy Framework or standard contractual clauses.
-- **GDPR (open):** the request goes from the reader's browser to Hugging Face, on the reader's
-  agreement, and this site never receives the bytes. Whether the site is a (joint) controller for
-  that transmission, as for embedded third-party content (CJEU C-40/17 *Fashion ID*), and on which
-  legal basis, is for the owner to decide; the offer names the recipient, the data and the country.
-- **TDDDG § 25:** keeping the voice in the browser is storage in the end user's terminal equipment.
-  § 25 (2) no. 2 exempts storage strictly necessary to provide a service the user expressly
-  requested; the download and the kept voice exist only on the reader's request. Reading
-  `caches.has` on opening the offer is access in the same sense, after the reader asked for the
-  offer. The owner decides whether this reading holds.
-- **AI Act, Article 50** (applies from 2026-08-02; Commission guidelines of 2026-07-20, as
-  [summarized by DLA Piper](https://www.dlapiper.com/insights/publications/2026/08/the-eus-new-guidelines-on-ai-transparency)):
-  50(2) asks providers of systems generating synthetic audio to mark outputs machine-readably;
-  50(4) asks deployers to disclose deepfakes. The guidelines treat accessibility formatting as
-  standard editing and give cloning a specific person's voice as a deepfake example; a generic voice
-  reading a human-written text is not addressed directly. The voice is one real person's, used under
-  the speaker's CC0 release; the page says it is synthetic speech, not a recording. Whether the site is a
-  provider or deployer here, and whether the played audio needs a machine-readable mark, is open.
-- **Licenses:** voice CC0 1.0 (Thorsten Müller). ONNX Runtime Web MIT. `@diffusionstudio/piper-wasm`
-  declares MIT, but its wasm and data contain eSpeak NG, GPL-3.0-or-later; serving them is
-  distributing GPL object code and data, which carries the obligation to offer the corresponding
-  source (the build recipe names `rhasspy/espeak-ng` and `wide-video/piper-phonemize` at unpinned
-  `--depth 1` heads, so the exact source revision is not recorded by the package). Whether the
-  site's own script, which calls the module in a worker, forms a combined work is open. The licenses
-  are listed by the build's third-party license collection.
+  2022-09-15): a license notice accompanying content stays in force and is "not intended to be
+  replaced or overridden"; downloaded content is "at your own risk". No clause restricts a third
+  party's page from letting a browser fetch public files; the Content Policy and Supplemental Terms
+  were not read.
+- **Rate limits** ([Hub rate limits](https://huggingface.co/docs/hub/rate-limits)): anonymous resolver
+  requests 3,000 per 5 minutes per IP, "subject to change"; each reader's browser downloads once,
+  from its own address.
+
+### Privacy (GDPR) and storage (TDDDG)
+
+- **What reaches whom (established):** the reader's browser sends Hugging Face its IP address and
+  ordinary request data; this site receives neither those data nor the model, and nothing about
+  the text or the audio leaves the device. Hugging Face's [privacy policy](https://huggingface.co/privacy)
+  (effective 2023-03-28) is issued by Hugging Face, Inc., names Hugging Face SAS (Paris) as EU
+  establishment under the CNIL, collects "your IP address" and session data, and names no transfer
+  mechanism beyond "appropriate safeguards"; whether Hugging Face, Inc. is certified under the
+  EU-U.S. Data Privacy Framework could not be read (the list needs a browser).
+- **Transfer to a third country (assessment):** under the EDPB's
+  [Guidelines 05/2021](https://edpb.europa.eu/system/files/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf),
+  a transfer needs an exporter that discloses data to an importer; data a person sends directly to
+  a recipient abroad is not a transfer by anyone else. This site never holds the request data, so
+  it makes no Chapter V transfer; Hugging Face's own processing is its responsibility.
+- **Role (open):** the site decides that, when and where the browser makes the request. Read like a
+  link the reader follows on purpose, Hugging Face alone controls the request data. Read like an
+  embedded plugin (CJEU C-40/17 *Fashion ID*), the site is a joint controller for collecting and
+  transmitting them, which would ask for an Art. 26 arrangement Hugging Face does not offer. The
+  difference from *Fashion ID*: nothing happens on page load, the reader asks for the download
+  after a full disclosure, and the site gains nothing from the transmission. Recommended reading:
+  the first; for the owner or counsel to confirm.
+- **Basis (implemented):** the offer's *Download and verify* is taken as consent (Art. 6(1)(a)
+  GDPR) to the download and to keeping the voice and runtime in this browser (§ 25(1) TDDDG). It is
+  informed (source, recipient, data, country, storage, size, limits, before any request), specific,
+  given by an equal choice (*Not now* beside it), and withdrawn by *Delete the voice*. Consent holds
+  whichever role applies, and it covers the storage even if § 25(2) no. 2 (strictly necessary for a
+  service the user explicitly requested) also does; the DSK's
+  [Orientierungshilfe Digitale Dienste](https://datenschutzkonferenz-online.de/media/oh/OH_Digitale_Dienste.pdf)
+  (version 1.2, November 2024) counts web storage as storage under § 25(1). The only access before
+  consent is `caches.has` on opening the offer, which the reader asked for, to show a voice kept
+  after an earlier consent: § 25(2) no. 2.
+- **Disclosures (implemented):** the offer states recipient, data, country, storage and the basis
+  (`fact_basis`); the privacy policy gains a paragraph in section 9 in three languages, rendered
+  only while provisioning is released, so the published policy never describes processing that does
+  not happen.
+
+### AI Act, Article 50
+
+- **Established** (Commission [FAQ on Art. 50](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act),
+  updated 2026-07-24): Article 50 applies from 2026-08-02; for systems placed on the market before
+  that day, the 50(2) marking applies from 2026-12-02 (Digital Omnibus), interoperable detection
+  from 2027-02-02. 50(2) binds providers of systems generating synthetic audio; it "does not apply
+  when the AI system performs an assistive function for standard editing", and the Act's text adds
+  systems that "do not substantially alter the input data provided by the deployer or the semantics
+  thereof". The free and open-source exclusion of Art. 2(12) does not reach Article 50. The Code of
+  Practice asks for two machine-readable techniques for audio (for example signed metadata and an
+  imperceptible watermark).
+- **Assessment (open):** putting the showcase into service under this site's name likely makes the
+  site the provider of that AI system, even with a third party's model. The system reads a fixed,
+  human-written text aloud without changing its words or meaning; that fits "does not
+  substantially alter the input data … or the semantics thereof" better than any other reading, but
+  the FAQ does not name text-to-speech. The audio is played and discarded, never offered as a file.
+  50(4) (deep fakes) does not apply: the voice is published by its speaker for synthesis and the
+  page says it is synthetic.
+- **Implemented:** the offer states that it is synthetic speech, not a recording, before any
+  download. No watermark was added: no reviewed technique exists for this runtime, and adding one is a
+  model-level change. Recommended: rely on the exception and keep the disclosure; the owner decides
+  before release whether to add marking anyway.
 
 ## Resource contract
 
@@ -169,13 +254,13 @@ change, with the opt-in capability counted apart:
 
 | Ratchet | Measured | Ceiling before | Cause |
 |---|---|---|---|
-| `opt_in_capability_kb` (new) | 15,950.9 | none | the four runtime files above, decoded; loaded only after agreement |
+| `opt_in_capability_kb` (new) | 0 (release build: 15,950.9) | none | the four runtime files above, decoded; a production build carries none while provisioning is off, so the ceiling is 0 and releasing raises it as its own decision |
 | `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,740.2 | 2,729.4 | the showcase page and its lazy voice code (the worker is counted under the opt-in ceiling) |
+| `total_client_js_kb` | 2,739.8 | 2,729.4 | the showcase page and its voice demo (the worker is not in a production build) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,073.9 | 37,850 | this document and the showcase page in three locales, and as Markdown |
-| `data_total_kb` | 12,301.4 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
+| `doc_total_kb` | 38,084.8 | 37,850 | this document and the showcase page in three locales, and as Markdown |
+| `data_total_kb` | 12,310.6 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
 owner's approval; the strict baseline and overall ceilings are not loosened for the capability.
@@ -220,8 +305,8 @@ an account in front of a feature that is meant to work without either.
 
 ## Transfer by origin and normal-page impact
 
-One complete provisioning, first time, from the production build (`snapshot.ts`, table *opt-in
-capability transfer*):
+One complete provisioning, first time, measured on a release build (`snapshot.ts`, table *opt-in
+capability transfer*; a production build with provisioning off carries none of these files):
 
 | Origin | File | Decoded | gzip | brotli |
 |---|---|---|---|---|

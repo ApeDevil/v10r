@@ -6,8 +6,7 @@ import {
 	provisionVoice,
 	storedVoice,
 } from './provisioning.ts';
-import type { LanguageData } from './runtime-store.ts';
-import { playSamples, type Synthesis, SynthesisError, workerSynthesis } from './synthesis.ts';
+import { playSamples, type Synthesis, SynthesisError } from './synthesis.ts';
 import type { RuntimeReport } from './synthesis.worker.ts';
 import { type ProvisionedVoice, RUNTIME_FILE_MAX } from './voice-manifest.ts';
 import { cacheVoiceStore, hasStoredVoice } from './voice-store.ts';
@@ -116,9 +115,9 @@ function heapBytes(): number | null {
 
 export function createVoiceDemo(
 	voice: ProvisionedVoice,
-	languageData: LanguageData,
 	onChange: (state: DemoState) => void,
 	released: boolean,
+	openSynthesis: () => Promise<Synthesis | null>,
 ): VoiceDemo {
 	const state: DemoState = {
 		phase: 'closed',
@@ -145,9 +144,10 @@ export function createVoiceDemo(
 
 	async function start(model: Uint8Array, config: Parameters<Synthesis['load']>[1], start: 'cold' | 'warm') {
 		set({ phase: 'loading' });
-		synthesis = workerSynthesis();
 		try {
-			const loaded = await synthesis.load(model, config, languageData, [voice.model.url, voice.config.url]);
+			synthesis = await openSynthesis();
+			if (!synthesis) throw new SynthesisError('closed');
+			const loaded = await synthesis.load(model, config, [voice.model.url, voice.config.url]);
 			measure({ runtimeMs: loaded.runtimeMs, sessionMs: loaded.sessionMs, start, runtime: loaded.runtime });
 			set({ phase: 'ready', stored: true });
 		} catch (error) {

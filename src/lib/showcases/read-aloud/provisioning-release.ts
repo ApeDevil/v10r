@@ -1,1 +1,3 @@
-export const PROVISIONING_RELEASED: boolean = import.meta.env.DEV;
+export function provisioningReleasedFor(nodeEnv: string | undefined): boolean {
+	return nodeEnv !== 'production';
+}

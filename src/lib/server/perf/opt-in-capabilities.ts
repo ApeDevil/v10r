@@ -23,9 +23,10 @@ export function optInCapabilityOf(path: string): string | null {
 	return OPT_IN_CAPABILITIES.find((capability) => capability.files.some((file) => file.test(relative)))?.name ?? null;
 }
 
-export function unmatchedOptInFiles(paths: readonly string[]): RegExp[] {
+export function partlyShippedCapabilities(paths: readonly string[]): string[] {
 	const relative = paths.map((path) => path.replace(/^\/+/, ''));
-	return OPT_IN_CAPABILITIES.flatMap((capability) => capability.files).filter(
-		(file) => !relative.some((path) => file.test(path)),
-	);
+	return OPT_IN_CAPABILITIES.filter((capability) => {
+		const shipped = capability.files.filter((file) => relative.some((path) => file.test(path))).length;
+		return shipped > 0 && shipped < capability.files.length;
+	}).map((capability) => capability.name);
 }
