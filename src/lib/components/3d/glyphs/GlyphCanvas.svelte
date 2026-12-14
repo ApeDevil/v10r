@@ -16,6 +16,7 @@ import { GLYPH_LOOK, type GlyphLook } from '#lib/glyphs/glyph-look.ts';
 import type { GlyphPose } from '#lib/glyphs/glyph-pose.ts';
 import { type GlyphVertices, glyphVertices } from '#lib/glyphs/glyph-vertices.ts';
 import { SVG_UNITS } from '#lib/glyphs/svg-backend.ts';
+import { addUploadRanges, type UploadTarget } from '#lib/glyphs/upload-ranges.ts';
 import type { Vec3 } from '#lib/schemas/product-composition.ts';
 import { themeColors } from '../composition/theme-colors.svelte.ts';
 import { resolveCssColor } from '../css-color.ts';
@@ -107,7 +108,7 @@ $effect(() => {
 	mesh.frustumCulled = false;
 	scene.add(mesh);
 	const linear = new Color();
-	/** The arrays the geometry's buffers were made from; reused until a pose outgrows them. */
+	/** Each frame is written here; the geometry keeps copies equal to what the GPU buffers hold. */
 	let vertices: GlyphVertices | undefined;
 	let frames = 0;
 
@@ -153,16 +154,16 @@ $effect(() => {
 			// Outgrown (or first frame): release the old GPU buffers, then hand over larger ones.
 			geometry.dispose();
 			for (const [name, array] of [
-				['position', written.positions],
-				['color', written.colors],
+				['position', written.positions.slice()],
+				['color', written.colors.slice()],
 			] as const) {
 				const attribute = new BufferAttribute(array, name === 'color' ? 4 : 3);
 				attribute.setUsage(DynamicDrawUsage);
 				geometry.setAttribute(name, attribute);
 			}
 		} else {
-			geometry.attributes.position.needsUpdate = true;
-			geometry.attributes.color.needsUpdate = true;
+			addUploadRanges(geometry.attributes.position as UploadTarget, written.positions, written.triangles * 9);
+			addUploadRanges(geometry.attributes.color as UploadTarget, written.colors, written.triangles * 12);
 		}
 		vertices = written;
 		geometry.clearGroups();
