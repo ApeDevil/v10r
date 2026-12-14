@@ -405,6 +405,7 @@ export async function searchPublishedRevisions(
 	const cfg = localeRegconfig(locale);
 	const tsquery = sql`websearch_to_tsquery(${cfg}::regconfig, ${query})`;
 	const headlineOpts = `StartSel=${HL_START},StopSel=${HL_STOP},MaxFragments=1,MinWords=6,MaxWords=26,ShortWord=2`;
+	const rank = sql<number>`ts_rank_cd(${revision.searchVector}, ${tsquery})`.as('rank');
 
 	return db
 		.select({
@@ -414,7 +415,7 @@ export async function searchPublishedRevisions(
 			title: revision.title,
 			summary: revision.summary,
 			headline: sql<string>`ts_headline(${cfg}::regconfig, ${revision.markdown}, ${tsquery}, ${headlineOpts})`,
-			rank: sql<number>`ts_rank_cd(${revision.searchVector}, ${tsquery})`,
+			rank,
 		})
 		.from(publishedRevision)
 		.innerJoin(revision, eq(revision.id, publishedRevision.revisionId))
@@ -427,7 +428,7 @@ export async function searchPublishedRevisions(
 				sql`${revision.searchVector} @@ ${tsquery}`,
 			),
 		)
-		.orderBy(desc(sql`ts_rank_cd(${revision.searchVector}, ${tsquery})`))
+		.orderBy(desc(rank))
 		.limit(limit);
 }
 

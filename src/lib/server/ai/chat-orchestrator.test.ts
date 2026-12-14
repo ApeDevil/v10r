@@ -9,6 +9,7 @@
  * error, never be laundered into an AI error that trips a provider cooldown.
  */
 
+import type { UIMessage, UIMessageChunk } from 'ai';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TurnTrace, TurnTraceSnapshot } from '#lib/types/turn-trace.ts';
 import { issueApprovalRequest } from './proposals/approval-issue';
@@ -49,8 +50,8 @@ vi.mock('#lib/server/db/ai/mutations.ts', () => ({
 	refreshConversationTokens: vi.fn(),
 }));
 
-vi.mock('#lib/server/db/ai/queries.ts', () => ({
-	getConversation: vi.fn(),
+vi.mock('./recorded-tool-rows', () => ({
+	readRecordedToolRows: vi.fn(async () => []),
 }));
 
 vi.mock('#lib/server/db/ai/proposals.ts', () => ({
@@ -265,7 +266,7 @@ vi.mock('ai', async (importOriginal) => ({
 const { orchestrateChat } = await import('./chat-orchestrator');
 
 const mutations = await import('#lib/server/db/ai/mutations.ts');
-const queries = await import('#lib/server/db/ai/queries.ts');
+const recordedToolRows = await import('./recorded-tool-rows');
 const limits = await import('./conversation-quota');
 const providers = await import('#lib/server/ai/index.ts');
 const providerRegistry = await import('#lib/server/ai/providers.ts');
@@ -274,26 +275,34 @@ const { DbError } = await import('#lib/server/db/errors.ts');
 const saveMessages = mutations.saveMessages as ReturnType<typeof vi.fn>;
 const saveTurnTrace = mutations.saveTurnTrace as ReturnType<typeof vi.fn>;
 
-/** The trace snapshot on the last metadata frame written. */
-const lastTrace = () =>
-	(
-		streamRun.writes.filter((f) => f.type === 'message-metadata').at(-1) as {
-			messageMetadata: { trace: TurnTraceSnapshot };
-		}
-	).messageMetadata.trace;
+/** The trace the AI SDK client holds after reading every metadata frame written. */
+const lastTrace = async () => {
+	const frames = streamRun.writes.filter((f) => f.type === 'message-metadata');
+	const stream = new ReadableStream<UIMessageChunk>({
+		start(controller) {
+			controller.enqueue({ type: 'start', messageId: 'msg-client' });
+			for (const frame of frames) controller.enqueue(frame as UIMessageChunk);
+			controller.close();
+		},
+	});
+	let message: UIMessage | undefined;
+	for await (const read of readUIMessageStream({ stream })) message = read;
+	return (message?.metadata as { trace: TurnTraceSnapshot }).trace;
+};
 
 /** The trace handed to `saveTurnTrace` on its last call. */
 const persistedTrace = () => saveTurnTrace.mock.calls.at(-1)?.[0] as TurnTrace;
 const updateMessageContent = mutations.updateMessageContent as ReturnType<typeof vi.fn>;
 const refreshConversationTokens = mutations.refreshConversationTokens as ReturnType<typeof vi.fn>;
 const createConversation = mutations.createConversation as ReturnType<typeof vi.fn>;
-const getConversation = queries.getConversation as ReturnType<typeof vi.fn>;
+const readRecordedToolRows = recordedToolRows.readRecordedToolRows as ReturnType<typeof vi.fn>;
 const checkConversationLimit = limits.checkConversationLimit as ReturnType<typeof vi.fn>;
 const getActiveProvider = providers.getActiveProvider as ReturnType<typeof vi.fn>;
 const getActiveProviderInfo = providers.getActiveProviderInfo as ReturnType<typeof vi.fn>;
 const getToolProvider = providers.getToolProvider as ReturnType<typeof vi.fn>;
 const markCooldown = providerRegistry.markCooldown as ReturnType<typeof vi.fn>;
 const convertToModelMessages = vi.mocked((await import('ai')).convertToModelMessages);
+const { readUIMessageStream } = await import('ai');
 
 /** The snapshot the guard would have loaded; the mocked facade ignores its contents. */
 const registry = {
@@ -313,7 +322,7 @@ describe('orchestrateChat', () => {
 
 	beforeEach(() => {
 		getActiveProvider.mockReset();
-		getConversation.mockReset();
+		readRecordedToolRows.mockReset().mockResolvedValue([]);
 		checkConversationLimit.mockReset().mockResolvedValue(null as never);
 		createConversation.mockReset().mockResolvedValue({ id: 'conv-new' } as never);
 		saveMessages.mockReset().mockResolvedValue(undefined as never);
@@ -348,7 +357,7 @@ describe('orchestrateChat', () => {
 
 	it('returns 404 when an existing conversationId is not found', async () => {
 		getActiveProvider.mockReturnValue({ getInstance: () => ({}) } as never);
-		getConversation.mockResolvedValue(null);
+		readRecordedToolRows.mockResolvedValue(null);
 		const response = await orchestrateChat({ ...baseInput, conversationId: 'conv-missing' });
 		expect(response.status).toBe(404);
 		const body = await response.json();
@@ -433,7 +442,7 @@ describe('chatbot turn timing', () => {
 		expect(frames[0]).toMatchObject({ type: 'start' });
 		expect(frames.at(-1)).toEqual({ type: 'finish' });
 
-		const trace = lastTrace();
+		const trace = await lastTrace();
 		expect(trace.outcome).toBe('ok');
 		expect(trace.timings.preStreamMs).toBeGreaterThanOrEqual(0);
 		expect(trace.timings.generateMs).toBeGreaterThanOrEqual(0);
@@ -609,7 +618,7 @@ describe('chatbot turn persistence and framing', () => {
 		// The assembly alone changes the recorder many times per await; each burst is one frame.
 		expect(metaFrames.length).toBeLessThanOrEqual(4);
 		// Replace semantics: the final frame carries the whole turn — every source, the attempt.
-		const trace = lastTrace();
+		const trace = await lastTrace();
 		expect(trace.grounding.map((g) => g.id).sort()).toEqual(['catalog', 'project-docs', 'project-map']);
 		expect(trace.activations.find((a) => a.id === 'completion')).toEqual({ id: 'completion', active: true });
 		expect(trace.attempts.at(-1)?.outcome).toBe('ok');
@@ -736,7 +745,7 @@ describe('chatbot turn steps', () => {
 		});
 		await streamRun.done;
 
-		const trace = lastTrace();
+		const trace = await lastTrace();
 		expect(trace.awareness.authCeiling).toBe('user');
 		expect(trace.activations).toContainEqual({ id: 'navigation', active: true });
 		const catalog = trace.grounding.find((g) => g.id === 'catalog');
@@ -821,7 +830,7 @@ describe('chatbot turn failure', () => {
 		expect(types.filter((t) => t === 'finish')).toHaveLength(1);
 		expect(markCooldown).toHaveBeenCalledTimes(1);
 		expect(markCooldown).toHaveBeenCalledWith('google');
-		const trace = lastTrace();
+		const trace = await lastTrace();
 		expect(trace.outcome).toBe('ok');
 		expect(trace.attempts).toEqual([
 			expect.objectContaining({ attemptIndex: 0, providerId: 'google', outcome: 'rotated', errorKind: 'rate_limit' }),
@@ -856,7 +865,7 @@ describe('chatbot turn failure', () => {
 		expect(streamRun.writes.at(-1)).toEqual({ type: 'error', errorText: '[rate_limit] frame' });
 		expect(JSON.stringify(streamRun.writes)).not.toContain('quota');
 
-		const trace = lastTrace();
+		const trace = await lastTrace();
 		expect(trace.outcome).toBe('error');
 		expect(trace.errorKind).toBe('rate_limit');
 		expect(trace.attempts.at(-1)).toMatchObject({ providerId: 'google', outcome: 'failed', errorKind: 'rate_limit' });
@@ -874,7 +883,7 @@ describe('chatbot turn failure', () => {
 		await streamRun.done;
 
 		expect(streamRun.writes.at(-1)).toEqual({ type: 'error', errorText: '[unknown] frame' });
-		expect(lastTrace()).toMatchObject({ outcome: 'error', errorKind: 'unknown' });
+		expect(await lastTrace()).toMatchObject({ outcome: 'error', errorKind: 'unknown' });
 		expect(markCooldown).not.toHaveBeenCalled();
 	});
 });
@@ -1246,7 +1255,7 @@ describe('desk turn with client actions', () => {
 		getActiveProvider.mockReset().mockReturnValue({ getInstance: () => ({}) } as never);
 		getActiveProviderInfo.mockReset().mockReturnValue({ id: 'google', model: 'gemini-2.5-flash' } as never);
 		getToolProvider.mockReset().mockReturnValue(toolProvider as never);
-		getConversation.mockReset().mockResolvedValue({ id: 'conv-1', userId: 'user-1' } as never);
+		readRecordedToolRows.mockReset().mockResolvedValue([] as never);
 		checkConversationLimit.mockReset().mockResolvedValue(null as never);
 		createConversation.mockReset().mockResolvedValue({ id: 'conv-new' } as never);
 		saveMessages.mockReset().mockResolvedValue(undefined as never);
@@ -1398,7 +1407,7 @@ describe('desk turn with client actions', () => {
 	});
 
 	it('refuses a continuation into a conversation the caller does not own, before any stream', async () => {
-		getConversation.mockResolvedValue(null as never);
+		readRecordedToolRows.mockResolvedValue(null as never);
 		const response = await turn(
 			[
 				user,
@@ -1407,7 +1416,7 @@ describe('desk turn with client actions', () => {
 			{ conversationId: 'conv-of-someone-else', userId: 'user-2' },
 		);
 		expect(response.status).toBe(404);
-		expect(getConversation).toHaveBeenCalledWith('conv-of-someone-else', 'user-2');
+		expect(readRecordedToolRows).toHaveBeenCalledWith('conv-of-someone-else', 'user-2', expect.any(Array));
 		expect(saveMessages).not.toHaveBeenCalled();
 	});
 });

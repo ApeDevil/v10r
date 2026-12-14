@@ -105,8 +105,13 @@ cached.
 ## Streaming
 
 `recorder.subscribe(flush)`: every change schedules one `message-metadata` frame per 16 ms
-burst (`METADATA_FLUSH_MS`), carrying `{ trace: recorder.snapshot() }` — plus `harness` (the
-PlanCard) on the deskbot. Nothing else rides beside the trace.
+burst (`METADATA_FLUSH_MS`), carrying `{ trace }` — plus `harness` (the PlanCard) on the
+deskbot. Nothing else rides beside the trace. The first frame carries the whole snapshot; each
+later one only the top-level keys whose value changed (`trace/snapshot-frames.ts`), and a burst
+that changed nothing writes no trace. The AI SDK client merges metadata into the message, so it
+holds the same trace after every frame as whole snapshots would have left
+(`snapshot-frames.test.ts` reads both through `readUIMessageStream`). On a three-step turn with
+one tool call that is about 13 KB of frames instead of 53 KB.
 Explicit drains keep the order exact: before the first model frame, before `finish`. Nothing is
 written once the message is closed (`closed`), so no frame ever lands after `finish` or after an
 error frame — that would open a second, empty message on the client.

@@ -19,6 +19,11 @@ import type { RankedChunk } from './types';
  *     is a rule that can be wrong. Anything downstream that needs to know which lists an
  *     item came from must track that itself, because fusion collapses it.
  */
+/** One list's share of an item's fused score, for the item at 0-based `rank` in that list. */
+export function reciprocalRankContribution(rank: number): number {
+	return 1 / (RRF_K + rank + 1);
+}
+
 export function reciprocalRankFusion<T extends { score: number }>(
 	lists: readonly T[][],
 	identify: (item: T) => string,
@@ -28,7 +33,7 @@ export function reciprocalRankFusion<T extends { score: number }>(
 	for (const list of lists) {
 		for (let rank = 0; rank < list.length; rank++) {
 			const item = list[rank];
-			const contribution = 1 / (RRF_K + rank + 1);
+			const contribution = reciprocalRankContribution(rank);
 			const existing = fused.get(identify(item));
 
 			if (existing) {

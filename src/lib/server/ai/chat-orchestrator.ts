@@ -43,7 +43,6 @@ import {
 	updateMessageContent,
 } from '#lib/server/db/ai/mutations.ts';
 import { createProposal } from '#lib/server/db/ai/proposals.ts';
-import { getConversation } from '#lib/server/db/ai/queries.ts';
 import { DbError, safeDbMessage } from '#lib/server/db/errors.ts';
 import { observedQueryCount } from '#lib/server/db/query-census.ts';
 import { deskCorpusState } from '#lib/server/db/retrieval/queries.ts';
@@ -79,9 +78,11 @@ import {
 } from './proposals/approval-boundary';
 import { externalProposalOf } from './proposals/external-proposal';
 import { adoptRecordedToolResults } from './recorded-tool-results';
+import { readRecordedToolRows } from './recorded-tool-rows';
 import { createToolLeakGuard, stripTextualToolCall } from './tool-leak-guard';
 import { traceModelCalls } from './trace/model-call-middleware';
 import { createTurnRecorder, historyChars } from './trace/recorder';
+import { createSnapshotFrames } from './trace/snapshot-frames';
 import { boundHistoryToolResults } from './untrusted-content';
 
 /**
@@ -175,12 +176,11 @@ async function resolveConversation(
 	userId: string,
 	existingConvId: string | undefined,
 	messages: ChatInput['messages'],
-	surface?: 'chatbot' | 'deskbot',
-	existing?: Awaited<ReturnType<typeof getConversation>>,
+	surface: 'chatbot' | 'deskbot' | undefined,
+	owned: boolean,
 ): Promise<{ conversationId: string } | ChatError> {
 	if (existingConvId) {
-		const conv = existing === undefined ? await getConversation(existingConvId, userId) : existing;
-		if (!conv) return { type: 'error', status: 404, code: 'not_found', message: 'Conversation not found.' };
+		if (!owned) return { type: 'error', status: 404, code: 'not_found', message: 'Conversation not found.' };
 		return { conversationId: existingConvId };
 	}
 
@@ -198,9 +198,9 @@ const MODEL_CALL_TIMEOUT_MS = 30_000;
 
 /**
  * How long a burst of trace changes is collected before one `message-metadata` frame carries
- * them all. Each frame is the whole snapshot, so a per-change frame would send it dozens of
- * times per turn; the explicit drains (before the first model frame, before `finish`) keep
- * the order against other frames exact regardless of this window.
+ * them all, so a turn writes a frame per burst rather than dozens per turn; the explicit drains
+ * (before the first model frame, before `finish`) keep the order against other frames exact
+ * regardless of this window.
  */
 const METADATA_FLUSH_MS = 16;
 
@@ -334,8 +334,10 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 	const { continuation } = clientActionReading;
 	// Every other tool result is the server's: the conversation's rows hold the copy the model
 	// gets; one the rows do not hold is the client's word (`recorded-tool-results.ts`).
-	const storedConversation = existingConvId ? await getConversation(existingConvId, userId) : null;
-	const recordedResults = adoptRecordedToolResults(clientActionReading.messages, storedConversation?.messages ?? []);
+	const recordedRows = existingConvId
+		? await readRecordedToolRows(existingConvId, userId, clientActionReading.messages)
+		: null;
+	const recordedResults = adoptRecordedToolResults(clientActionReading.messages, recordedRows ?? []);
 	const windowedMessages = recordedResults.messages;
 
 	// Compact loaded history so oversized tool results from resumed conversations
@@ -401,7 +403,13 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 
 	let conversationId: string | undefined;
 	{
-		const convResult = await resolveConversation(userId, existingConvId, windowedMessages, surface, storedConversation);
+		const convResult = await resolveConversation(
+			userId,
+			existingConvId,
+			windowedMessages,
+			surface,
+			recordedRows !== null,
+		);
 		if ('type' in convResult) {
 			const err = convResult as ChatError;
 			return aiRequestRefusal(err.code, err.status, err.message);
@@ -514,18 +522,19 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 					const preStreamMs = Math.round(performance.now() - turnStartedAt);
 					recorder.timing({ preStreamMs });
 
-					// Every metadata frame carries the FULL trace snapshot (the client deep-merges
-					// objects and REPLACES arrays, so every key is always present), so a burst of
-					// recorder changes — four assembly lanes settling, a tool finishing — is worth
-					// exactly one frame. `flush` schedules one write per burst; `flushNow` drains it
+					// A burst of recorder changes — four assembly lanes settling, a tool finishing — is
+					// worth exactly one frame, carrying the trace keys that changed (`createSnapshotFrames`).
+					// `flush` schedules one write per burst; `flushNow` drains it
 					// where the order against other frames matters (before the first model frame,
 					// before `finish`). Nothing is written once the message is closed — a frame after
 					// `finish` would open a second, empty message on the client.
+					const traceFrame = createSnapshotFrames();
 					let flushPending = false;
 					const flushNow = () => {
 						if (!flushPending || closed) return;
 						flushPending = false;
-						writer.write({ type: 'message-metadata', messageMetadata: { trace: recorder.snapshot() } });
+						const trace = traceFrame(recorder.snapshot());
+						if (trace) writer.write({ type: 'message-metadata', messageMetadata: { trace } });
 					};
 					const flush = () => {
 						if (flushPending || closed) return;
@@ -840,13 +849,15 @@ async function orchestrateChatInner(input: ChatInput): Promise<Response> {
 				// The desk client reads `harness` only; the trace snapshot rides on the same frames
 				// so a desk turn is inspectable like a chatbot turn. Batched per microtask like
 				// the chatbot's, drained before `finish`.
+				const traceFrame = createSnapshotFrames();
 				let flushPending = false;
 				const flushNow = () => {
 					if (!flushPending || closed) return;
 					flushPending = false;
+					const trace = traceFrame(recorder.snapshot());
 					writer.write({
 						type: 'message-metadata',
-						messageMetadata: { harness: harnessMetadata, trace: recorder.snapshot() },
+						messageMetadata: { harness: harnessMetadata, ...(trace ? { trace } : {}) },
 					});
 				};
 				const flush = () => {
