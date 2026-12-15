@@ -102,6 +102,24 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'voice-assistance/[locale]/+server.ts':
 		'Prerendered static Voice Assistance dialog per locale: public words and markup drawn in the build, no data access, no parameters beyond the closed locale list.',
 	'showcases/check-username/+server.ts': 'Fixed word list, no database access.',
+	'showcases/cross-device/state/+server.ts':
+		"Cross-device demo state: answers signed-out without a demo session; with one, lists only that demo account's sessions and passkeys. Demo data only, never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie. IP-rate-limited.",
+	'showcases/cross-device/account/+server.ts':
+		'Starts or ends an isolated cross-device demo account (no personal data, 2-hour expiry, global live-account cap, IP-rate-limited before any write); never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+	'showcases/cross-device/sessions/[id]/+server.ts':
+		"Revokes a sibling session of the caller's own demo account only (requireDemoSession; the account id is part of the guarded UPDATE). never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.",
+	'showcases/cross-device/passkeys/registration/+server.ts':
+		"Demo passkey registration for the caller's own demo account (requireDemoSession), single-use challenges, demo relying-party id distinct from the site's. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.",
+	'showcases/cross-device/passkeys/authentication/+server.ts':
+		'Demo passkey sign-in: anonymous by definition (it creates the session); single-use challenge, WebAuthn verification, IP-rate-limited. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+	'showcases/cross-device/transfers/+server.ts':
+		"Starts a session transfer from the caller's own demo session (requireDemoSession); the QR carries a single-use, 3-minute handle stored only as a digest. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.",
+	'showcases/cross-device/transfers/[id]/+server.ts':
+		'Status, approval and cancel of a transfer, only by the initiating demo session (requireDemoSession; the session id is part of every guarded query); approval needs the six-digit code shown on the phone and wrong codes are capped. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+	'showcases/cross-device/receiver/+server.ts':
+		'Phone side of a session transfer: anonymous by definition (the phone has no session yet). Claiming grants nothing but a receiver cookie bound to this browser; atomic single claim, IP-rate-limited. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+	'showcases/cross-device/receiver/session/+server.ts':
+		'Redeems an approved transfer into a new demo session, only for the browser holding the receiver cookie, only with the phone’s explicit consent naming the account and any session it replaces, atomically and once. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
 	'showcases/asset-production/+server.ts':
 		'Anonymous showcase: per-IP rate limit before any work, a 4 KiB body cap, a bounded budget and deadline; reads and writes no stored data.',
 	'showcases/velocity/+server.ts':
