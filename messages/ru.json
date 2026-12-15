@@ -5627,7 +5627,6 @@
 	"showcase_read_aloud_delete": "Удалить голос из этого браузера",
 	"showcase_read_aloud_native_setup": "Вместо этого настроить системный голос",
 	"showcase_read_aloud_offer_again": "Показать предложение снова",
-	"showcase_read_aloud_unreleased": "Загрузка на этом сайте отключена, пока не завершена проверка прав и конфиденциальности. Предложение и схема ниже описывают, что произошло бы; загрузить ничего нельзя.",
 	"showcase_read_aloud_status_declined": "Ничего не загружено. Голос вашего устройства остаётся доступен.",
 	"showcase_read_aloud_status_downloading": "Загрузка: {role}, {received} из {total}",
 	"showcase_read_aloud_status_downloading_unknown": "Загрузка: {role}, {received}",

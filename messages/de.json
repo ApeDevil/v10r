@@ -5627,7 +5627,6 @@
 	"showcase_read_aloud_delete": "Stimme aus diesem Browser löschen",
 	"showcase_read_aloud_native_setup": "Stattdessen eine Systemstimme einrichten",
 	"showcase_read_aloud_offer_again": "Angebot erneut zeigen",
-	"showcase_read_aloud_unreleased": "Das Laden ist auf dieser Website abgeschaltet, bis die Prüfung von Rechten und Datenschutz abgeschlossen ist. Angebot und Ablauf unten beschreiben, was geschehen würde; nichts kann geladen werden.",
 	"showcase_read_aloud_status_declined": "Nichts wurde geladen. Die Stimme Ihres Geräts bleibt verfügbar.",
 	"showcase_read_aloud_status_downloading": "Lade {role}: {received} von {total}",
 	"showcase_read_aloud_status_downloading_unknown": "Lade {role}: {received}",

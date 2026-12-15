@@ -37,7 +37,6 @@ export default defineConfig({
 			{
 				// The zod resolution the app build uses, so web_core is tested as it ships.
 				plugins: [a2uiZodDedupe(), sveltekit()],
-				define: { PROVISIONING_RELEASED: 'true' },
 				test: {
 					...shared,
 					name: 'unit',

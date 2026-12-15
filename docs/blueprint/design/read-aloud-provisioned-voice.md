@@ -85,18 +85,12 @@ A site update does not: the service worker drops only its own caches of earlier 
 (`isStaleWorkerCache`); before this prototype it dropped every cache on the origin at each
 activation. There is no cloud fallback: without the kept voice, the device's own voices read.
 
-Releasing the download to the public is a separate switch, `PROVISIONING_RELEASED`: a build-time
-constant (`define` in `vite.config.ts`, from `provisioningReleasedFor` in `provisioning-release.ts`),
-on in the dev server, off in a production build unless that build names the acceptance preview
-(`V10R_PROVISIONING=acceptance-preview`, see [Deployed acceptance preview](#deployed-acceptance-preview)),
-where the offer and the flow are shown with the
-download disabled and the reason stated. Because it is a constant, the bundler removes what it
-guards: the worker client (`worker-synthesis.ts`) is reached only through `releasedSynthesis()` (`synthesis.ts`), a
-dynamic import behind the switch, so a production build contains no worker, no ONNX Runtime or
-phonemizer wasm and no eSpeak NG data at all (checked on the build output). A GPL
-binary is therefore not distributed while the feature is off, not merely hidden. The privacy
-policy's paragraph on the neural voice is rendered under the same switch. It stays off until the
-owner decides the open questions below.
+The download is on in production builds and only on this showcase: no other page imports the
+voice demo, and the worker client (`worker-synthesis.ts`) is a dynamic import reached only through
+`openWorkerSynthesis()` (`synthesis.ts`) after the reader agreed or with a kept voice, so no page
+loads the runtime by itself (the snapshot refuses a route whose module closure reaches one of its
+files). There is no build-time release switch any more: stopping new downloads is the firewall
+cutoff below, and withdrawing the feature is a rollback of `main`.
 
 ### The language subset
 
@@ -109,15 +103,17 @@ holds the subset byte for byte against the original.
 
 ### Content Security Policy
 
-In a build with provisioning on (the dev server and the acceptance preview), `connect-src` gains
-`https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
+`connect-src` gains `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` (`PROVISIONED_VOICE_HOSTS`). A resolve URL answers with a
 redirect to one of those; which one serves this repository was not observable here (the Hub is
 outside this environment's network), so all four stay until the first real download shows which
-ones are used. A production build with provisioning off carries none of them: its policy is the
-one on `main`. Where it applies, the relaxation is for fetches only; it adds no script source
-(`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set). Adding them to production is
-part of the release decision.
+ones are used; the first real download names the host, and the list narrows to it. SvelteKit writes
+one policy for every page (a `<meta>` in each prerendered file), so the hosts appear on every page,
+about 40 B gzip each; a page cannot widen the policy for itself alone. The relaxation is for fetches
+only; it adds no script source (`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set).
+Considered and not done: running the download inside the worker, whose own script response carries
+no policy, so the pages' policy would stay as on `main`; it moves the consent-gated fetch out of the
+tested page module for 104 B per page.
 
 ## Rights, privacy and AI Act findings
 
@@ -154,16 +150,42 @@ data are therefore GPL-3.0-or-later; the package's "MIT" covers only its packagi
 `/third-party-licenses.txt` now states that, with `scripts/build/piper-phonemize/NOTICE.txt` (components,
 pins, hashes, the recipe) and the GPL-3.0 text, whenever the package is in the build.
 
-This site's own worker script is MIT (repository `LICENSE`), a GPL-compatible license, and talks to
-the phonemizer only through its command line (`callMain` arguments in, JSON on standard output).
-Whether that is a separate program or a combined work, the obligations are met the same way: the
-whole source is public under licenses that allow distribution under GPL-3.0.
+**Where the source lives (decided 2026-12-15):** public forks under the owner's account,
+`ApeDevil/piper-phonemize` and `ApeDevil/espeak-ng`, with the dedicated tags
+`v10r-piper-wasm-1.0.0` (piper-phonemize), `v10r-piper-wasm-1.0.0-library` and
+`v10r-piper-wasm-1.0.0-data` (espeak-ng) on the pinned commits. `rebuild.sh` clones from the forks
+and refuses a tag that does not resolve to its pin. GPL-3.0 §6(d) allows the source on another
+server with clear directions next to the object code while the distributor keeps it available; a
+fork under the owner's control does that without archives in this repository or the deployment.
+The general way: [third-party-source.md](../../stack/ops/third-party-source.md).
 
-**Open (owner):** GPL-3.0 §6(d) lets the corresponding source sit on a third party's server with
-clear directions, but the distributor stays responsible that it remains available. The pins point
-at `github.com/wide-video` and `github.com/rhasspy`, which this project does not control. Before
-release, either mirror the three pinned sources under the owner's account (a decision about a new
-repository) or serve a source archive beside the binaries (about the size of the espeak-ng tree).
+### Licensing obligations, checked 2026-12-15
+
+| Component, as served | License | Obligation | How it is met |
+|---|---|---|---|
+| Phonemizer wasm and loader, German eSpeak NG data | GPL-3.0-or-later as a whole (eSpeak NG, ucd-tools, NV Speech Player) | the license text, notices, and the complete corresponding source including scripts and patches (§4–6) | `/third-party-licenses.txt` (NOTICE with tag links, GPL-3.0 text); forks with tags; `rebuild.sh` (patches, steps, hash check) |
+| Unicode Character Database tables inside ucd-tools | Unicode license | its copyright and permission notice with the data | `COPYING.UCD` in the same entry |
+| piper-phonemize, nlohmann/json, uni-algo inside the wasm | MIT | the copyright and permission notice | named in the NOTICE; their license files are in the forked source |
+| Emscripten runtime in the loader | MIT / University of Illinois NCSA | notice | named in the NOTICE |
+| ONNX Runtime Web 1.31.1 wasm and JavaScript | MIT; Microsoft's `ThirdPartyNotices.txt` for ONNX Runtime lists the third-party code its builds draw on (permissive licenses, and Eigen under MPL-2.0) | copyright and permission notices; for MPL-2.0 code in executable form, telling recipients where its source is | `scripts/build/onnxruntime-web/` (NOTICE with the source and the Eigen commit ORT pins, `LICENSE`, `ThirdPartyNotices.txt`, both of tag `v1.31.1`) in the same file; the package ships no license file, so the entry used to say only "MIT" |
+| Thorsten CC0 voice model | CC0-1.0 | none; it is not served by this site | the offer names the license and source |
+| v10r's synthesis worker (`synthesis.worker.ts`), bundled with the phonemizer loader and ORT in one worker | MIT (repository `LICENSE`) | as part of a combination with GPL code, offered under GPL-3.0-or-later with its source | MIT is GPL-compatible; the source is public in this repository; the NOTICE says so |
+
+The build refuses a version of `onnxruntime-web` or `@diffusionstudio/piper-wasm` other than the
+one its notices were checked for (`CORRECTED_LICENSES` in `scripts/build/third-party-licenses.ts`).
+
+**For Velociraptor as a whole:** the combination is the synthesis worker (loader, wasm, ORT and
+v10r's worker module, loaded together in one worker after the reader agrees). Pages talk to it
+only through messages, and no other route loads any of its files (the snapshot enforces that).
+Velociraptor stays MIT; the worker code, distributed together with the phonemizer, is also
+available under GPL-3.0-or-later, which MIT allows. A project that adopts this pattern takes the
+same obligations whenever it serves the phonemizer.
+
+**Not established:** whether the GPL "combined work" line runs at the worker or also reaches the
+page that posts messages to it; read either way, the site's code is MIT, public and GPL-compatible,
+so the obligations are met the same way. The emsdk version is named and public, and its one header
+patch is in the recipe; a generally available build tool used otherwise unmodified is not part of
+the corresponding source (GPL-3.0 §1).
 
 ### Voice and model rights
 
@@ -214,9 +236,7 @@ repository) or serve a source archive beside the binaries (about the size of the
   consent is `caches.has` on opening the offer, which the reader asked for, to show a voice kept
   after an earlier consent: § 25(2) no. 2.
 - **Disclosures (implemented):** the offer states recipient, data, country, storage and the basis
-  (`fact_basis`); the privacy policy gains a paragraph in section 9 in three languages, rendered
-  only while provisioning is released, so the published policy never describes processing that does
-  not happen.
+  (`fact_basis`); the privacy policy gains a paragraph in section 9 in three languages.
 
 ### AI Act, Article 50
 
@@ -259,16 +279,19 @@ change, with the opt-in capability counted apart:
 
 | Ratchet | Measured | Ceiling before | Cause |
 |---|---|---|---|
-| `opt_in_capability_kb` (new) | 0 (release build: 15,950.9) | none | the four runtime files above, decoded; a production build carries none while provisioning is off, so the ceiling is 0 and releasing raises it as its own decision |
+| `opt_in_capability_kb` (new) | 15,950.9 | none | the four runtime files above, decoded |
 | `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,739.8 | 2,729.4 | the showcase page and its voice demo (the worker is not in a production build) |
+| `total_client_js_kb` | 2,741.8 | 2,729.4 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,009.6 | 37,850 | this document and the showcase page in three locales, and as Markdown |
-| `data_total_kb` | 12,313.3 | 12,250 | the pages' data in three locales and one search entry per locale (the ru shard sits at its 50.8 KB ceiling) |
+| `doc_total_kb` | 38,197.5 | 37,850 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
+| `data_total_kb` | 12,325.1 | 12,250 | the pages' data in three locales and two search entries per locale |
+| `search_shard_kb`, `data_largest_kb` | 50.9 | 50.8 | the ru search shard, which sat at its ceiling, gains the two entries |
+| `markdown_largest_kb` | 89.5 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
-owner's approval; the strict baseline and overall ceilings are not loosened for the capability.
+owner's approval; the baseline holds within 0.1 and the general wasm and model ceilings are not
+loosened for the capability.
 
 ## Protecting the hosted runtime
 
@@ -286,8 +309,8 @@ What was weighed, against [cost safety](../../stack/ops/cost-safety.md):
 | Platform rate limiting | per IP at the edge | billed per request on this plan; cost safety rule 6 excludes it |
 | Downloads for signed-in readers only | who may see the offer | does not protect a public static URL, and is not a cost bound; it also needs a function per download |
 | **One firewall custom rule that denies the runtime paths (chosen as the cutoff)** | all new downloads at once, independent of any deployment | custom rules are free on every plan, and denied traffic incurs no CDN request or transfer charge ([usage and pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing)) |
-| `PROVISIONING_RELEASED` off | the offer: no page asks for the files | already in place; needs a build and `vr dp` |
-| Spend limit and spend watchdog | the whole bill | existing aggregate bound ([cost safety §1](../../stack/ops/cost-safety.md#1-money)) |
+| A project budget on `v10r` that pauses production | the project's whole bill, every few minutes | free on Pro; counts all usage of the project ([Spend Management](https://vercel.com/docs/spend-management)) |
+| Team spend limit and spend watchdog | the whole bill | existing ([cost safety §1](../../stack/ops/cost-safety.md#1-money)); the watchdog is report-only until armed |
 
 So the files stay anonymous static files, guarded by what the client does and by an independent
 switch:
@@ -301,17 +324,27 @@ switch:
   aloud and readers who already keep the runtime go on working; a new start then fails with the
   plain unavailable message. It is a production setting, so it is written here and not applied;
   creating it (disabled, ready to switch on) is the owner's step.
-- **Aggregate bound:** the spend limit and the watchdog, unchanged. Nothing here adds a quota system
-  or a paid feature.
+- **Aggregate bound, and what it is not:** Vercel Pro has no hard cap. Spend Management checks
+  "every few minutes", and pausing "can trigger several minutes after your spend reaches the budget
+  amount"; a product budget (for example Fast Data Transfer) only notifies. The bound is therefore a
+  budget plus the transfer of a few minutes after it is reached. The strongest one available at no
+  cost is a **project budget on `v10r` with *pause production deployments* on**, set below the
+  most the owner accepts to lose, with the spend watchdog armed as the second line; neither is set
+  by this change, and the watchdog today stops nothing. Whether the team is on Vercel's Flat Rate
+  CDN (a fixed CDN fee where spikes do not raise the bill) or on per-GB transfer (USD 0.15–0.35 per
+  GB on demand) decides what a spike costs before the budget acts; that is the owner's to read in
+  the dashboard. For scale: one complete set from this site is about 3.0 MB brotli, the same class
+  as the 3.7 MB 3D model already served anonymously. Nothing here adds a quota system or a paid
+  feature.
 
-**Anonymous or signed-in provisioning** is the owner's decision. Recommended: anonymous, because
-signing in neither bounds cost nor protects a public static file, while it would put a function and
-an account in front of a feature that is meant to work without either.
+**Anonymous provisioning**, as the owner asked, once the project budget and the cutoff rule are in
+place: signing in neither bounds cost nor protects a public static file, and would put a function
+and an account in front of a feature that is meant to work without either.
 
 ## Transfer by origin and normal-page impact
 
-One complete provisioning, first time, measured on a release build (`snapshot.ts`, table *opt-in
-capability transfer*; a production build with provisioning off carries none of these files):
+One complete provisioning, first time, measured on the production build (`snapshot.ts`, table
+*opt-in capability transfer*):
 
 | Origin | File | Decoded | gzip | brotli |
 |---|---|---|---|---|
@@ -330,9 +363,9 @@ reload or a later visit with the runtime kept transfers **0 B** from either orig
 (`runtime-store.test.ts`; the reuse case of the browser spec).
 
 **Normal pages:** no ordinary page loads any of these files; the snapshot fails the build if a
-route's module closure reaches one. The Content-Security-Policy `<meta>` is unchanged in a
-production build; in a build with provisioning on, the four Hub hosts add 104 B per prerendered
-page, about 40 B gzip (89.6 KB gzip over the 2,252 prerendered pages that carry the policy). The showcase page itself adds
+route's module closure reaches one. The only byte every page carries is the Content-Security-Policy
+`<meta>`: the four Hub hosts add 104 B per prerendered page, about 40 B gzip (89.6 KB gzip over the
+2,252 prerendered pages that carry the policy). The showcase page itself adds
 its route to the generated route table (`baseline_js_kb` 99.6 → 99.7).
 
 **Resource contract.** Files that load only after a reader's explicit agreement are an *opt-in
@@ -366,35 +399,27 @@ download, the redirect host, the configuration's bytes, the model's exact size a
 peak memory, and other browsers. The first real download on a device proves or refutes the pin: a
 mismatch is refused and reported as such.
 
-## Deployed acceptance preview
+## Before the first production deploy
 
-Acceptance runs on a deployed preview, not on a dev server. The boundary is one that already exists:
-the Vercel project protects every deployment except those on custom domains with Vercel
-Authentication (`ssoProtection: all_except_custom_domains`, read 2026-12-14). A preview deployment
-has only `*.vercel.app` addresses, so every request to it, pages and the runtime's static files
-alike, needs a signed-in member of the Vercel team. It is never promoted, so `v10r.dev` and
-production settings stay as they are.
+Owner-only steps; none is done by this change, and each is outside the repository or a protected
+production setting:
 
-| Step | Where | Command |
-|---|---|---|
-| Build with provisioning on | maki, in the container, on this branch | `podman exec -e VERCEL=1 -e VERCEL_ENV=preview v10r bun run build:acceptance-preview` |
-| Upload as a preview (no `--prod`) | maki, with the token `vr dp` uses | `podman exec -e VERCEL_TOKEN -e VERCEL_ORG_ID -e VERCEL_PROJECT_ID v10r bun run deploy:acceptance-preview` |
+1. **The two forks** created under the owner's account, the three tags set, and `rebuild.sh`
+   run once from them (see *Where the source lives*).
+2. **Firewall cutoff rule** created, disabled, with the path expression above (Project → Firewall →
+   Custom rules → *Deny*). Switching it on stops new runtime downloads; the rest of the site stays.
+3. **Project budget on `v10r`** with *pause production deployments* (Settings → Billing → Spend
+   Management), and the spend watchdog armed (cost safety §11.3). Without them the aggregate
+   exposure has no automatic bound below the team limit.
+4. **Legal readings** confirmed or overruled: Hugging Face as sole controller of the request data,
+   and the Article 50(2) exception without marking (both above, with their evidence).
 
-The first prints nothing to open; the second prints the preview address. A production build
-never turns provisioning on by accident: the switch needs `NODE_ENV=production` and
-`V10R_PROVISIONING=acceptance-preview` together, `vr dp` passes neither variable into its build
-container beyond `NODE_ENV`, and `opt_in_capability_kb` (ceiling 0) fails `validate:build` on any
-build that ships the runtime.
-
-What the preview serves that production does not: the runtime files (about 4.5 MB gzip per
-complete set) and the four Hub hosts in `connect-src`, both only behind the team sign-in. Cost:
-one preview build and the transfer of the acceptance runs themselves, on the existing plan; no new
-service. A preview stays until it is deleted in the Vercel dashboard; deleting it ends the
-distribution.
+Then the normal release: squash to `main`, `vr dp` (its gate runs `validate:deploy`; the production
+build carries the runtime, and `validate:build` holds it under `opt_in_capability_kb`).
 
 ## Human acceptance
 
-On the acceptance preview, signed in to Vercel, in a desktop browser:
+On `https://v10r.dev/showcases/read-aloud` after `vr dp`, in a desktop browser:
 
 1. Open `/showcases/read-aloud`; in the network panel, nothing goes to a third party; open the
    offer: still nothing.
@@ -404,10 +429,10 @@ On the acceptance preview, signed in to Vercel, in a desktop browser:
 4. Reload, open the offer, *Speak the sample*: the kept voice is re-verified and ready; the network
    panel shows no request to Hugging Face and none for the runtime files, and *Measured in this
    browser* lists each runtime file as *from this browser's storage*.
-5. Note the `content-encoding` of the three runtime files and the host that served the model.
-   After a later preview of the same branch, repeat step 4: the runtime is fetched once again
-   only if its file names changed.
+5. Note the `content-encoding` of the three runtime files and the host that served the model (then
+   narrow `PROVISIONED_VOICE_HOSTS` to it). After a later unrelated deployment, repeat step 4: no
+   transfer unless the runtime's file names changed.
 6. *Delete the voice*; the cache is gone (Application panel, Cache Storage).
-7. Optional, with the firewall cutoff rule switched on (production ships none of the matched files, so it affects only the preview): pages and native Read aloud still work; a new start
+7. Briefly switch the firewall cutoff rule on: pages and native Read aloud still work; a new start
    says the voice is unavailable; a browser that keeps the runtime still speaks.
 8. Repeat on Firefox and Safari; on a phone, note memory and time.

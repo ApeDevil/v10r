@@ -116,8 +116,7 @@ function heapBytes(): number | null {
 export function createVoiceDemo(
 	voice: ProvisionedVoice,
 	onChange: (state: DemoState) => void,
-	released: boolean,
-	openSynthesis: () => Promise<Synthesis | null>,
+	openSynthesis: () => Promise<Synthesis>,
 ): VoiceDemo {
 	const state: DemoState = {
 		phase: 'closed',
@@ -146,7 +145,6 @@ export function createVoiceDemo(
 		set({ phase: 'loading' });
 		try {
 			synthesis = await openSynthesis();
-			if (!synthesis) throw new SynthesisError('closed');
 			const loaded = await synthesis.load(model, config, [voice.model.url, voice.config.url]);
 			measure({ runtimeMs: loaded.runtimeMs, sessionMs: loaded.sessionMs, start, runtime: loaded.runtime });
 			set({ phase: 'ready', stored: true });
@@ -179,7 +177,7 @@ export function createVoiceDemo(
 			set({ phase: 'declined', failure: null });
 		},
 		async provision() {
-			if (!released || state.phase === 'downloading') return;
+			if (state.phase === 'downloading') return;
 			if (!(await roomFor(storageNeeded(voice)))) return fail('storage');
 			download = new AbortController();
 			set({ phase: 'downloading', failure: null, progress: null, measures: { ...EMPTY_MEASURES } });

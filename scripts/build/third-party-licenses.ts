@@ -26,10 +26,24 @@ const NODE_MODULES = '/node_modules/';
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)([.-][\w.-]*)?$/i;
 const RULE = '='.repeat(78);
 
-const CORRECTED_LICENSES: Record<string, { license: string; notices: readonly string[] }> = {
+const CORRECTED_LICENSES: Record<string, { version: string; license: string; notices: readonly string[] }> = {
 	'@diffusionstudio/piper-wasm': {
+		version: '1.0.0',
 		license: 'GPL-3.0-or-later (contains eSpeak NG; the package.json "MIT" covers its packaging only)',
-		notices: [join(import.meta.dirname, 'piper-phonemize/NOTICE.txt'), join(import.meta.dirname, 'piper-phonemize/COPYING')],
+		notices: [
+			join(import.meta.dirname, 'piper-phonemize/NOTICE.txt'),
+			join(import.meta.dirname, 'piper-phonemize/COPYING'),
+			join(import.meta.dirname, 'piper-phonemize/COPYING.UCD'),
+		],
+	},
+	'onnxruntime-web': {
+		version: '1.31.1',
+		license: 'MIT (the WebAssembly runtime carries the third-party notices below)',
+		notices: [
+			join(import.meta.dirname, 'onnxruntime-web/NOTICE.txt'),
+			join(import.meta.dirname, 'onnxruntime-web/LICENSE'),
+			join(import.meta.dirname, 'onnxruntime-web/ThirdPartyNotices.txt'),
+		],
 	},
 };
 
@@ -80,6 +94,9 @@ function renderPackage(root: string): { key: string; text: string } | null {
 	const meta = JSON.parse(readFileSync(metaPath, 'utf-8')) as PackageMeta;
 	const key = `${meta.name ?? root} ${meta.version ?? ''}`.trim();
 	const corrected = meta.name ? CORRECTED_LICENSES[meta.name] : undefined;
+	if (corrected && corrected.version !== meta.version) {
+		throw new Error(`${key}: its license notices were checked for ${corrected.version}; check them for ${meta.version}`);
+	}
 	const license = corrected?.license ?? declaredLicense(meta);
 	const repository = repositoryUrl(meta);
 	const texts = [

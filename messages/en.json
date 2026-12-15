@@ -5627,7 +5627,6 @@
 	"showcase_read_aloud_delete": "Delete the voice from this browser",
 	"showcase_read_aloud_native_setup": "Set up a system voice instead",
 	"showcase_read_aloud_offer_again": "Show the offer again",
-	"showcase_read_aloud_unreleased": "Downloading is switched off on this site until the rights and privacy review is complete. The offer and the flow below describe what would happen; nothing can be fetched.",
 	"showcase_read_aloud_status_declined": "Nothing was downloaded. Your device's voice stays available.",
 	"showcase_read_aloud_status_downloading": "Downloading {role}: {received} of {total}",
 	"showcase_read_aloud_status_downloading_unknown": "Downloading {role}: {received}",

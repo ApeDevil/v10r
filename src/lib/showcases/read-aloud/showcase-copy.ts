@@ -37,7 +37,6 @@ export const READ_ALOUD_COPY_KEYS = [
 	'delete',
 	'native_setup',
 	'offer_again',
-	'unreleased',
 	'status_declined',
 	'status_downloading',
 	'status_downloading_unknown',

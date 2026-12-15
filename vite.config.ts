@@ -9,7 +9,6 @@ import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts'
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
-import { provisioningReleasedFor } from './src/lib/showcases/read-aloud/provisioning-release.ts';
 import { PROVISIONED_VOICE_HOSTS } from './src/lib/showcases/read-aloud/voice-manifest.ts';
 
 const licenses = thirdPartyLicenses();
@@ -45,10 +44,7 @@ const PARAGLIDE = {
 	strategy: ['url', 'cookie', 'baseLocale'],
 } satisfies Parameters<typeof paraglideVitePlugin>[0];
 
-const provisioningReleased = provisioningReleasedFor(process.env.NODE_ENV, process.env.V10R_PROVISIONING);
-
 export default defineConfig({
-	define: { PROVISIONING_RELEASED: JSON.stringify(provisioningReleased) },
 	plugins: [
 		a2uiZodDedupe(),
 		espeakLanguageSubset('de'),
@@ -129,7 +125,7 @@ export default defineConfig({
 						'https://basemaps.cartocdn.com',
 						'https://maplibre.org',
 						'https://*.r2.cloudflarestorage.com',
-						...(provisioningReleased ? PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const) : []),
+						...PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const),
 					],
 					'worker-src': ['self', 'blob:'],
 					'object-src': ['none'],
