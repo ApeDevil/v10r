@@ -2,18 +2,30 @@ import createPiperPhonemize from '@diffusionstudio/piper-wasm/build/piper_phonem
 import phonemizerWasmUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import runtimeWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import * as ort from 'onnxruntime-web/wasm';
-import { keepOnly, type LanguageData, type RuntimeFile, runtimeFile } from './runtime-store.ts';
+import { ProvisioningError, type ProvisioningFailure } from './provisioning.ts';
+import { keepOnly, type LanguageData, type RuntimeFile, runtimeFile, runtimeFileAvailable } from './runtime-store.ts';
 import { MAX_PHONEME_IDS, MAX_TEXT_CHARS, phonemeIds, sentences, type VoiceConfig } from './voice-config.ts';
 import { RUNTIME_FILE_MAX } from './voice-manifest.ts';
 
+export type RuntimeFailure = Extract<ProvisioningFailure, 'runtime-removed' | 'runtime-blocked'>;
+
 export type SynthesisRequest =
-	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig; languageData: LanguageData; voiceUrls: string[] }
+	| { kind: 'check'; languageData: LanguageData }
+	| { kind: 'prepare'; languageData: LanguageData; voiceUrls: string[] }
+	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig }
 	| { kind: 'speak'; text: string };
 
 export type SynthesisResponse =
-	| { kind: 'loaded'; runtimeMs: number; sessionMs: number; runtime: RuntimeReport[] }
+	| { kind: 'checked' }
+	| { kind: 'prepared'; runtimeMs: number; runtime: RuntimeReport[] }
+	| { kind: 'loaded'; sessionMs: number }
 	| { kind: 'spoken'; audio: Float32Array; phonemizeMs: number; inferenceMs: number; ids: number }
-	| { kind: 'failed'; stage: 'runtime' | 'session' | 'phonemize' | 'inference'; message: string };
+	| {
+			kind: 'failed';
+			stage: 'runtime' | 'session' | 'phonemize' | 'inference';
+			message: string;
+			failure?: RuntimeFailure;
+	  };
 
 export interface RuntimeReport {
 	name: string;
@@ -39,13 +51,32 @@ function post(response: SynthesisResponse, transfer: Transferable[] = []) {
 	self.postMessage(response, { transfer });
 }
 
-async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
-	const started = performance.now();
-	const files: RuntimeFile[] = [
+function runtimeFailure(error: unknown): RuntimeFailure | undefined {
+	if (!(error instanceof ProvisioningError)) return undefined;
+	return error.failure === 'runtime-removed' || error.failure === 'runtime-blocked' ? error.failure : undefined;
+}
+
+function runtimeFiles(languageData: LanguageData): RuntimeFile[] {
+	return [
 		{ name: 'ONNX Runtime', url: runtimeWasmUrl, maxBytes: RUNTIME_FILE_MAX.runtime },
 		{ name: 'Phonemizer', url: phonemizerWasmUrl, maxBytes: RUNTIME_FILE_MAX.phonemizer },
-		{ name: 'eSpeak NG (de)', url: request.languageData.url, maxBytes: request.languageData.bytes },
+		{ name: 'eSpeak NG (de)', url: languageData.url, maxBytes: languageData.bytes },
 	];
+}
+
+async function check(request: Extract<SynthesisRequest, { kind: 'check' }>) {
+	try {
+		for (const file of runtimeFiles(request.languageData)) await runtimeFileAvailable(caches, fetch.bind(self), file);
+	} catch (error) {
+		post({ kind: 'failed', stage: 'runtime', message: String(error), failure: runtimeFailure(error) });
+		return;
+	}
+	post({ kind: 'checked' });
+}
+
+async function prepare(request: Extract<SynthesisRequest, { kind: 'prepare' }>) {
+	const started = performance.now();
+	const files = runtimeFiles(request.languageData);
 	let report: RuntimeReport[];
 	try {
 		await keepOnly(caches, [...files.map((file) => file.url), ...request.voiceUrls], self.location.href);
@@ -71,10 +102,14 @@ async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
 			getPreloadedPackage: () => language.bytes.slice().buffer,
 		})) as Phonemizer;
 	} catch (error) {
-		post({ kind: 'failed', stage: 'runtime', message: String(error) });
+		post({ kind: 'failed', stage: 'runtime', message: String(error), failure: runtimeFailure(error) });
 		return;
 	}
-	const runtimeMs = performance.now() - started;
+	post({ kind: 'prepared', runtimeMs: performance.now() - started, runtime: report });
+}
+
+async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
+	const started = performance.now();
 	try {
 		session = await ort.InferenceSession.create(new Uint8Array(request.model), {
 			executionProviders: ['wasm'],
@@ -85,7 +120,7 @@ async function load(request: Extract<SynthesisRequest, { kind: 'load' }>) {
 		post({ kind: 'failed', stage: 'session', message: String(error) });
 		return;
 	}
-	post({ kind: 'loaded', runtimeMs, sessionMs: performance.now() - started - runtimeMs, runtime: report });
+	post({ kind: 'loaded', sessionMs: performance.now() - started });
 }
 
 function phonemize(text: string, voice: string): Promise<string[]> {
@@ -152,6 +187,8 @@ async function speak(text: string) {
 
 self.onmessage = (event: MessageEvent<SynthesisRequest>) => {
 	const request = event.data;
-	if (request.kind === 'load') void load(request);
+	if (request.kind === 'check') void check(request);
+	else if (request.kind === 'prepare') void prepare(request);
+	else if (request.kind === 'load') void load(request);
 	else void speak(request.text);
 };

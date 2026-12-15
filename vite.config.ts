@@ -9,7 +9,7 @@ import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts'
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
-import { PROVISIONED_VOICE_HOSTS } from './src/lib/showcases/read-aloud/voice-manifest.ts';
+import { PROVISIONED_VOICE_HOSTS, SOURCE_HOST } from './src/lib/showcases/read-aloud/voice-manifest.ts';
 
 const licenses = thirdPartyLicenses();
 
@@ -125,7 +125,7 @@ export default defineConfig({
 						'https://basemaps.cartocdn.com',
 						'https://maplibre.org',
 						'https://*.r2.cloudflarestorage.com',
-						...PROVISIONED_VOICE_HOSTS.map((host) => `https://${host}` as const),
+						...([SOURCE_HOST, ...PROVISIONED_VOICE_HOSTS] as const).map((host) => `https://${host}` as const),
 					],
 					'worker-src': ['self', 'blob:'],
 					'object-src': ['none'],

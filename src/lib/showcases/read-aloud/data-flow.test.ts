@@ -6,9 +6,11 @@ describe('data flow', () => {
 		const outward = FLOW_EDGES.filter(
 			(edge) => edge.crossesBoundary && edge.to !== 'browser' && edge.to !== 'neural-runtime',
 		);
-		expect(outward.map((edge) => edge.id)).toEqual(['request']);
+		expect(outward.map((edge) => edge.id)).toEqual(['source-check', 'request']);
 		for (const steps of Object.values(FLOW_SCENARIOS)) {
-			if (steps.includes('request')) expect(steps.indexOf('authorize')).toBeLessThan(steps.indexOf('request'));
+			for (const outwardStep of ['source-check', 'request'] as const) {
+				if (steps.includes(outwardStep)) expect(steps.indexOf('authorize')).toBeLessThan(steps.indexOf(outwardStep));
+			}
 		}
 	});
 
@@ -16,6 +18,10 @@ describe('data flow', () => {
 		expect(activeEdges('native').has('request')).toBe(false);
 		expect(activeEdges('declined').has('request')).toBe(false);
 		expect(activeEdges('cached').has('request')).toBe(false);
+		expect(activeEdges('declined').has('source-check')).toBe(false);
+		expect(FLOW_SCENARIOS.provisioning.indexOf('source-check')).toBeLessThan(
+			FLOW_SCENARIOS.provisioning.indexOf('request'),
+		);
 		expect(activeEdges('provisioning').has('verify-store')).toBe(true);
 		expect(FLOW_SCENARIOS.provisioning.indexOf('verify-store')).toBeLessThan(
 			FLOW_SCENARIOS.provisioning.indexOf('load'),

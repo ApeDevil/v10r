@@ -1,20 +1,21 @@
-import type { SynthesisResponse } from './synthesis.worker.ts';
+import type { RuntimeFailure, SynthesisResponse } from './synthesis.worker.ts';
 import type { VoiceConfig } from './voice-config.ts';
 
 export const SYNTHESIS_BOUNDS = { loadMs: 60_000, speakMs: 60_000 } as const;
 
 export interface Synthesis {
-	load(
-		model: Uint8Array,
-		config: VoiceConfig,
-		voiceUrls: string[],
-	): Promise<Extract<SynthesisResponse, { kind: 'loaded' }>>;
+	check(): Promise<Extract<SynthesisResponse, { kind: 'checked' }>>;
+	prepare(voiceUrls: string[]): Promise<Extract<SynthesisResponse, { kind: 'prepared' }>>;
+	load(model: Uint8Array, config: VoiceConfig): Promise<Extract<SynthesisResponse, { kind: 'loaded' }>>;
 	speak(text: string): Promise<Extract<SynthesisResponse, { kind: 'spoken' }>>;
 	close(): void;
 }
 
 export class SynthesisError extends Error {
-	constructor(readonly stage: Extract<SynthesisResponse, { kind: 'failed' }>['stage'] | 'timeout' | 'closed') {
+	constructor(
+		readonly stage: Extract<SynthesisResponse, { kind: 'failed' }>['stage'] | 'timeout' | 'closed',
+		readonly failure?: RuntimeFailure,
+	) {
 		super(stage);
 	}
 }

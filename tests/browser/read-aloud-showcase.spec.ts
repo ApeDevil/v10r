@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 const PAGE = '/showcases/read-aloud';
 const VOICE_CACHE = 'v10r-provisioned-voice-v1';
@@ -13,6 +13,22 @@ const CONFIG = JSON.stringify({
 	num_symbols: 256,
 	num_speakers: 1,
 });
+
+const SOURCE_CHECKS = [
+	'https://api.github.com/repos/wide-video/piper-phonemize/git/commits/cfff8e52ebaea37c7e953ae2d06b174acb827ac4',
+	'https://api.github.com/repos/rhasspy/espeak-ng/git/commits/0f65aa301e0d6bae5e172cc74197d32a6182200f',
+	'https://api.github.com/repos/rhasspy/espeak-ng/git/commits/8593723f10cfd9befd50de447f14bf0a9d2a14a4',
+];
+
+function sourceAnswers(context: BrowserContext, status: () => number = () => 200) {
+	return context.route('https://api.github.com/**', (route) =>
+		route.fulfill({
+			status: status(),
+			headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+			body: JSON.stringify({ sha: route.request().url().split('/').at(-1) }),
+		}),
+	);
+}
 
 function watch(page: Page) {
 	const outside: { url: string; method: string; body: string | null; cookie: string | undefined }[] = [];
@@ -46,6 +62,12 @@ test('offers the neural voice on request and sends nothing before the reader agr
 	await hydrated(page);
 	await expect(page.locator('.offer')).toContainText('IP address');
 	await expect(page.locator('.offer')).toContainText('CC0 1.0');
+	await expect(page.locator('.offer')).toContainText('api.github.com');
+	await expect(page.locator('[data-voice-runtime-source] a')).toHaveCount(4);
+	await expect(page.locator('[data-voice-runtime-source] a').first()).toHaveAttribute(
+		'href',
+		'https://github.com/wide-video/piper-phonemize/tree/cfff8e52ebaea37c7e953ae2d06b174acb827ac4',
+	);
 	await expect(page.locator('[data-voice-download]')).toBeEnabled();
 	expect(outside).toEqual([]);
 	expect(await voiceCacheExists(page)).toBe(false);
@@ -57,10 +79,12 @@ test('offers the neural voice on request and sends nothing before the reader agr
 	expect(await voiceCacheExists(page)).toBe(false);
 });
 
-test('fetches directly from the source, refuses a model that is not the pinned one, and keeps nothing', async ({
+test('checks the runtime source, fetches directly from the source, refuses a model that is not the pinned one, and keeps nothing', async ({
 	page,
+	context,
 }) => {
 	const outside = watch(page);
+	await sourceAnswers(context);
 	await page.route('https://huggingface.co/**', (route) =>
 		route.fulfill({
 			status: 200,
@@ -71,7 +95,7 @@ test('fetches directly from the source, refuses a model that is not the pinned o
 	await hydrated(page);
 	await page.locator('[data-voice-download]').click();
 	await expect(status(page)).toHaveAttribute('data-voice-failure', 'integrity');
-	expect(outside.map(({ url }) => url)).toEqual([`${MODEL_URL}.json`, MODEL_URL]);
+	expect(outside.map(({ url }) => url)).toEqual([...SOURCE_CHECKS, `${MODEL_URL}.json`, MODEL_URL]);
 	for (const request of outside) {
 		expect(request.method).toBe('GET');
 		expect(request.body).toBeNull();
@@ -81,7 +105,8 @@ test('fetches directly from the source, refuses a model that is not the pinned o
 	await expect(page.locator('.mode')).toHaveText(/^Now on this page: Unavailable or error/);
 });
 
-test('names an unavailable or rate-limited source and a refused configuration', async ({ page }) => {
+test('names an unavailable or rate-limited source and a refused configuration', async ({ page, context }) => {
+	await sourceAnswers(context);
 	let answer = 429;
 	await page.route('https://huggingface.co/**', (route) =>
 		route.fulfill({ status: answer, headers: { 'access-control-allow-origin': '*' }, body: CONFIG }),
@@ -95,7 +120,8 @@ test('names an unavailable or rate-limited source and a refused configuration', 
 	expect(await voiceCacheExists(page)).toBe(false);
 });
 
-test('cancels a running download and keeps nothing', async ({ page }) => {
+test('cancels a running download and keeps nothing', async ({ page, context }) => {
+	await sourceAnswers(context);
 	let release: () => void = () => {};
 	const held = new Promise<void>((resolve) => {
 		release = resolve;
@@ -112,6 +138,51 @@ test('cancels a running download and keeps nothing', async ({ page }) => {
 	await page.locator('[data-voice-cancel]').click();
 	await expect(status(page)).toHaveAttribute('data-voice-failure', 'cancelled');
 	release();
+	expect(await voiceCacheExists(page)).toBe(false);
+});
+
+test('stops before any download when the runtime source is removed, and tells a blocked check apart', async ({
+	page,
+	context,
+}) => {
+	const outside = watch(page);
+	let answer = 404;
+	await sourceAnswers(context, () => answer);
+	await hydrated(page);
+	await page.locator('[data-voice-download]').click();
+	await expect(status(page)).toHaveAttribute('data-voice-failure', 'source-removed');
+	await expect(status(page)).toContainText('no longer published');
+	expect(outside.map(({ url }) => url)).toEqual([SOURCE_CHECKS[0]]);
+
+	answer = 403;
+	await page.locator('[data-voice-download]').click();
+	await expect(status(page)).toHaveAttribute('data-voice-failure', 'source-blocked');
+	await expect(status(page)).toContainText('not a removal');
+	answer = 429;
+	await page.locator('[data-voice-download]').click();
+	await expect(status(page)).toHaveAttribute('data-voice-failure', 'source-blocked');
+	expect(outside.every(({ url }) => url.startsWith('https://api.github.com/'))).toBe(true);
+	expect(await voiceCacheExists(page)).toBe(false);
+	await expect(page.locator('.mode')).toHaveText(/^Now on this page: Unavailable or error/);
+	await expect(page.locator('#native-voice')).toBeVisible();
+	await expect(page.locator('[data-voice-download]')).toBeEnabled();
+});
+
+test('stops before any download when this site no longer serves a runtime file, and tells a blocked one apart', async ({
+	page,
+	context,
+}) => {
+	const outside = watch(page);
+	await sourceAnswers(context);
+	let answer = 404;
+	await context.route(/ort-wasm-simd-threaded[^/]*\.wasm$/, (route) => route.fulfill({ status: answer, body: '' }));
+	await hydrated(page);
+	await page.locator('[data-voice-download]').click();
+	await expect(status(page)).toHaveAttribute('data-voice-failure', 'runtime-removed');
+	answer = 403;
+	await page.locator('[data-voice-download]').click();
+	await expect(status(page)).toHaveAttribute('data-voice-failure', 'runtime-blocked');
+	expect(outside.some(({ url }) => url.startsWith('https://huggingface.co/'))).toBe(false);
 	expect(await voiceCacheExists(page)).toBe(false);
 });
 
@@ -143,9 +214,12 @@ test('draws the data flow of the chosen case and marks the case the page is in',
 		await page.getByRole('radio', { name: 'First download' }).click({ timeout: 2_000 });
 		await expect(page.locator('.mode')).toHaveText(/^Explanation only: First download/, { timeout: 2_000 });
 	}).toPass({ timeout: 60_000 });
-	await expect(page.locator('[data-flow-step]')).toHaveCount(9);
+	await expect(page.locator('[data-flow-step]')).toHaveCount(10);
 	await expect(page.locator('[data-flow-edge="request"]')).toHaveAttribute('data-active', 'true');
-	await expect(page.locator('[data-flow-step]').nth(1)).toContainText('until then nothing goes to Hugging Face');
+	await expect(page.locator('[data-flow-step]').nth(1)).toContainText(
+		'until then nothing goes to GitHub or Hugging Face',
+	);
+	await expect(page.locator('[data-flow-step]').nth(2)).toContainText('exact runtime source is still published');
 	await expect(page.locator('.never')).toContainText('No text or audio upload');
 });
 
@@ -162,9 +236,7 @@ test('keeps the engine in this browser: a second start transfers none of it', as
 			const answer = await new Promise<{ kind: string; stage?: string }>((resolve) => {
 				worker.onmessage = (event) => resolve(event.data);
 				worker.postMessage({
-					kind: 'load',
-					model: new ArrayBuffer(8),
-					config: {},
+					kind: 'prepare',
 					languageData: { url: '/@espeak-ng-data/de.data', bytes: 32_000_000 },
 					voiceUrls: [],
 				});
@@ -173,14 +245,14 @@ test('keeps the engine in this browser: a second start transfers none of it', as
 			return answer;
 		});
 
-	expect(await start()).toEqual(expect.objectContaining({ kind: 'failed', stage: 'session' }));
+	expect(await start()).toEqual(expect.objectContaining({ kind: 'prepared' }));
 	expect(engine).toHaveLength(3);
 	const kept = () => page.evaluate(async (name) => (await (await caches.open(name)).keys()).length, VOICE_CACHE);
 	expect(await kept()).toBe(3);
 
 	await page.reload();
 	engine.length = 0;
-	expect(await start()).toEqual(expect.objectContaining({ kind: 'failed', stage: 'session' }));
+	expect(await start()).toEqual(expect.objectContaining({ kind: 'prepared' }));
 	expect(engine).toEqual([]);
 	expect(await kept()).toBe(3);
 });

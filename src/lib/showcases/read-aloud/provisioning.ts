@@ -9,7 +9,11 @@ export type ProvisioningFailure =
 	| 'too-large'
 	| 'integrity'
 	| 'config'
-	| 'storage';
+	| 'storage'
+	| 'source-removed'
+	| 'source-blocked'
+	| 'runtime-removed'
+	| 'runtime-blocked';
 
 export class ProvisioningError extends Error {
 	constructor(

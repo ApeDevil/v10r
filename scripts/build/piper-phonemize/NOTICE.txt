@@ -20,24 +20,23 @@ Corresponding source
 The served files are byte-identical to the build from these sources (wasm SHA-256
 b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6, loader SHA-256
 fef0c2fc442d24fdef5c7c7cc37d5da2314407640fe11ab1bfe347c723dff19b); the German data are cut, byte for
-byte, from the package's data file by scripts/build/espeak-language-subset.ts. Each source is kept
-at its exact commit in a fork under the operator's control, behind a dedicated tag:
+byte, from the package's data file by scripts/build/espeak-language-subset.ts. Each source is named
+by its exact upstream commit; v10r keeps no copy of its own:
 
   - piper-phonemize, commit cfff8e52ebaea37c7e953ae2d06b174acb827ac4
-    https://github.com/ApeDevil/piper-phonemize/tree/v10r-piper-wasm-1.0.0
-    (upstream https://github.com/wide-video/piper-phonemize)
+    https://github.com/wide-video/piper-phonemize/tree/cfff8e52ebaea37c7e953ae2d06b174acb827ac4
   - eSpeak NG library, commit 0f65aa301e0d6bae5e172cc74197d32a6182200f
-    https://github.com/ApeDevil/espeak-ng/tree/v10r-piper-wasm-1.0.0-library
+    https://github.com/rhasspy/espeak-ng/tree/0f65aa301e0d6bae5e172cc74197d32a6182200f
   - eSpeak NG data, commit 8593723f10cfd9befd50de447f14bf0a9d2a14a4, compiled from
     dictsource/de_list, de_rules, de_extra and phsource/
-    https://github.com/ApeDevil/espeak-ng/tree/v10r-piper-wasm-1.0.0-data
-    (upstream https://github.com/rhasspy/espeak-ng)
+    https://github.com/rhasspy/espeak-ng/tree/8593723f10cfd9befd50de447f14bf0a9d2a14a4
   - Emscripten SDK 3.1.47 (https://github.com/emscripten-core/emsdk), used unmodified except
     for the header patch in the build script
-  - the build script, with the two source patches it applies:
+  - the build script, with the two source patches it applies (the only modifications):
     https://github.com/ApeDevil/v10r/blob/main/scripts/build/piper-phonemize/rebuild.sh
 
-Each tree page offers the exact source as a zip or tar.gz download.
+Each tree page offers the exact source as a zip or tar.gz download. Before it downloads anything,
+the showcase checks that these three commits are still published and stops if they are not.
 
 The synthesis worker that loads the phonemizer in the same module (src/lib/showcases/read-aloud/
 synthesis.worker.ts, with ONNX Runtime Web, MIT) is v10r's own code under the MIT license, which is

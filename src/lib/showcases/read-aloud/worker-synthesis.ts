@@ -22,19 +22,24 @@ export function workerSynthesis(): Synthesis {
 				settle = null;
 				if (response === null) reject(new SynthesisError(worker ? 'timeout' : 'closed'));
 				else if (response.kind === expected) resolve(response as Extract<SynthesisResponse, { kind: K }>);
-				else reject(new SynthesisError(response.kind === 'failed' ? response.stage : 'runtime'));
+				else if (response.kind === 'failed') reject(new SynthesisError(response.stage, response.failure));
+				else reject(new SynthesisError('runtime'));
 			};
 			worker.postMessage(request, { transfer });
 		});
 	}
 
 	return {
-		load(model, config, voiceUrls) {
+		check() {
+			return ask({ kind: 'check', languageData }, 'checked', SYNTHESIS_BOUNDS.loadMs);
+		},
+		prepare(voiceUrls) {
+			return ask({ kind: 'prepare', languageData, voiceUrls }, 'prepared', SYNTHESIS_BOUNDS.loadMs);
+		},
+		load(model, config) {
 			const whole = model.byteOffset === 0 && model.byteLength === model.buffer.byteLength;
 			const buffer = (whole ? model.buffer : model.slice().buffer) as ArrayBuffer;
-			return ask({ kind: 'load', model: buffer, config, languageData, voiceUrls }, 'loaded', SYNTHESIS_BOUNDS.loadMs, [
-				buffer,
-			]);
+			return ask({ kind: 'load', model: buffer, config }, 'loaded', SYNTHESIS_BOUNDS.loadMs, [buffer]);
 		},
 		speak(text) {
 			return ask({ kind: 'speak', text }, 'spoken', SYNTHESIS_BOUNDS.speakMs);

@@ -5,6 +5,8 @@ export const PROVISIONED_VOICE_HOSTS = [
 	'cdn-lfs-us-1.hf.co',
 ] as const;
 
+export const SOURCE_HOST = 'api.github.com' as const;
+
 export interface VoiceArtifact {
 	role: 'model' | 'config';
 	url: string;

@@ -8,6 +8,7 @@ import DataFlow from '#lib/components/showcases/read-aloud/DataFlow.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { scenarioOfPhase } from '#lib/showcases/read-aloud/data-flow.ts';
+import { RUNTIME_SOURCES, sourcePage } from '#lib/showcases/read-aloud/source-availability.ts';
 import { openWorkerSynthesis } from '#lib/showcases/read-aloud/synthesis.ts';
 import { createVoiceDemo, type DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
 import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
@@ -69,7 +70,7 @@ const fill = (template: string, values: Record<string, string>) =>
 
 const now = $derived(scenarioOfPhase(demo.phase, demo.measures.start));
 const offering = $derived(demo.phase !== 'closed');
-const busy = $derived(demo.phase === 'downloading' || demo.phase === 'loading');
+const busy = $derived(demo.phase === 'checking' || demo.phase === 'downloading' || demo.phase === 'loading');
 const progressText = $derived.by(() => {
 	const progress = demo.progress;
 	if (!progress) return '';
@@ -82,6 +83,8 @@ const status = $derived.by(() => {
 	switch (demo.phase) {
 		case 'declined':
 			return copy.status_declined;
+		case 'checking':
+			return copy.status_checking;
 		case 'downloading':
 			return progressText;
 		case 'loading':
@@ -165,10 +168,19 @@ async function openSetup() {
 							<dd><a href={voice.repository} rel="noopener noreferrer external" target="_blank">{copy.fact_source}</a></dd>
 							<dt>{copy.fact_license_label}</dt>
 							<dd>{copy.fact_license}</dd>
+							<dt>{copy.fact_runtime_source_label}</dt>
+							<dd data-voice-runtime-source>
+								{#each RUNTIME_SOURCES as source}
+									<a href={sourcePage(source)} rel="noopener noreferrer external" target="_blank">{source.name} {source.commit.slice(0, 12)}</a>,
+								{/each}
+								<a href="/third-party-licenses.txt" data-sveltekit-reload>{copy.fact_runtime_notices}</a>
+							</dd>
 							<dt>{copy.fact_lineage_label}</dt>
 							<dd>{copy.fact_lineage}</dd>
 							<dt>{copy.fact_size_label}</dt>
 							<dd>{copy.fact_size}</dd>
+							<dt>{copy.fact_hosts_label}</dt>
+							<dd>{copy.fact_hosts}</dd>
 							<dt>{copy.fact_transfer_label}</dt>
 							<dd>{copy.fact_transfer}</dd>
 							<dt>{copy.fact_basis_label}</dt>
@@ -191,7 +203,7 @@ async function openSetup() {
 								{#if demo.phase !== 'declined'}
 									<Button variant="outline" onclick={() => controller.decline()} data-voice-decline>{copy.decline}</Button>
 								{/if}
-							{:else if demo.phase === 'downloading'}
+							{:else if demo.phase === 'checking' || demo.phase === 'downloading'}
 								<Button variant="outline" onclick={() => controller.cancel()} data-voice-cancel>{copy.cancel}</Button>
 							{:else if demo.phase === 'ready'}
 								<Button onclick={() => controller.speak(view.sample)} data-voice-speak>{copy.speak}</Button>

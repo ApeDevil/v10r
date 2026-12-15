@@ -45,7 +45,15 @@ terms) were not chosen.
 2. The offer states voice, source and fixed revision, licenses, lineage, sizes, what leaves the
    device, where it is kept, the work on the device, the integrity check and the limits. *Download
    and verify* and *Not now* are equal buttons; nothing is preselected.
-3. On agreement the browser fetches the configuration, then the model, from `huggingface.co`
+3. On agreement the browser first asks `api.github.com` whether each pinned upstream commit of the
+   GPL runtime's source is still published (`source-availability.ts`: three GETs, anonymous, no
+   referrer, reply capped at 64 KB, the answered SHA must equal the pin), then has the worker confirm
+   with bodiless `HEAD` requests that this site still serves the three runtime files (skipped for a
+   file already kept), so no runtime bytes move before the voice is verified. A commit GitHub reports missing (404, 410, 422) or a runtime
+   file this site no longer serves (404, 410) stops provisioning as *removed*; a blocked,
+   rate-limited, failing or unexpected answer stops it as *unverifiable*, which the page words as not
+   a removal. Nothing is kept; the button offers the same agreement again as the retry.
+   Then the browser fetches the configuration, then the model, from `huggingface.co`
    (`credentials: omit`, `referrerPolicy: no-referrer`, `cache: no-store`, CORS). A response whose
    final address is not one of `PROVISIONED_VOICE_HOSTS` is refused; so is an announced or streamed
    body over its cap (model 64,000,000 B, configuration 16,384 B), a status other than 2xx (429 is
@@ -103,7 +111,7 @@ holds the subset byte for byte against the original.
 
 ### Content Security Policy
 
-`connect-src` gains `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
+`connect-src` gains `https://api.github.com` (the source check) and `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` (`PROVISIONED_VOICE_HOSTS`). A resolve URL answers with a
 redirect to one of those; which one serves this repository was not observable here (the Hub is
 outside this environment's network), so all four stay until the first real download shows which
@@ -150,25 +158,24 @@ data are therefore GPL-3.0-or-later; the package's "MIT" covers only its packagi
 `/third-party-licenses.txt` now states that, with `scripts/build/piper-phonemize/NOTICE.txt` (components,
 pins, hashes, the recipe) and the GPL-3.0 text, whenever the package is in the build.
 
-**Where the source lives (decided 2026-12-15):** public forks under the owner's account,
-`ApeDevil/piper-phonemize` and `ApeDevil/espeak-ng`, with the dedicated tags
-`v10r-piper-wasm-1.0.0` (piper-phonemize), `v10r-piper-wasm-1.0.0-library` and
-`v10r-piper-wasm-1.0.0-data` (espeak-ng) on the pinned commits. `rebuild.sh` clones from the forks
-and refuses a tag that does not resolve to its pin. GPL-3.0 §6(d) allows the source on another
-server with clear directions next to the object code while the distributor keeps it available; a
-fork under the owner's control does that without archives in this repository or the deployment.
-The general way: [third-party-source.md](../../stack/ops/third-party-source.md).
-
-*State on 2026-12-15:* neither fork exists yet, so the tags and the rebuild from the forks are
-unverified; the rebuild from the same commits upstream was byte-identical on 2026-12-14.
+**Where the source lives (decided 2026-12-15, review on PR 248):** at the exact upstream commits,
+`wide-video/piper-phonemize` and `rhasspy/espeak-ng`, with no fork and no archive. `rebuild.sh`
+fetches each pinned commit from upstream and refuses one that is not published. GPL-3.0 §6(d)
+allows the source on another server with clear directions next to the object code, provided the
+distributor ensures it stays available for as long as the object code is offered; because a third
+party's server cannot be ensured in advance, the showcase checks the three commits after the
+reader agrees and before anything is downloaded, and distributes nothing when one is gone or cannot
+be verified. The fetch of all three pins from upstream was repeated on 2026-12-15 and succeeded;
+the rebuild from them was byte-identical on 2026-12-14.
+The general way and its known gap: [third-party-source.md](../../stack/ops/third-party-source.md).
 
 ### Licensing obligations, checked 2026-12-15
 
 | Component, as served | License | Obligation | How it is met |
 |---|---|---|---|
-| Phonemizer wasm and loader, German eSpeak NG data | GPL-3.0-or-later as a whole (eSpeak NG, ucd-tools, NV Speech Player) | the license text, notices, and the complete corresponding source including scripts and patches (§4–6) | `/third-party-licenses.txt` (NOTICE with tag links, GPL-3.0 text); forks with tags; `rebuild.sh` (patches, steps, hash check) |
+| Phonemizer wasm and loader, German eSpeak NG data | GPL-3.0-or-later as a whole (eSpeak NG, ucd-tools, NV Speech Player) | the license text, notices, and the complete corresponding source including scripts and patches (§4–6) | `/third-party-licenses.txt` (NOTICE with upstream commit links, GPL-3.0 text), named in the offer beside the download; `rebuild.sh` (patches, steps, hash check); availability checked before each provisioning |
 | Unicode Character Database tables inside ucd-tools | Unicode license | its copyright and permission notice with the data | `COPYING.UCD` in the same entry |
-| piper-phonemize, nlohmann/json, uni-algo inside the wasm | MIT | the copyright and permission notice | named in the NOTICE; their license files are in the forked source |
+| piper-phonemize, nlohmann/json, uni-algo inside the wasm | MIT | the copyright and permission notice | named in the NOTICE; their license files are in the upstream source at the pinned commit |
 | Emscripten runtime in the loader | MIT / University of Illinois NCSA | notice | named in the NOTICE |
 | ONNX Runtime Web 1.31.1 wasm and JavaScript | MIT; Microsoft's `ThirdPartyNotices.txt` for ONNX Runtime lists the third-party code its builds draw on (permissive licenses, and Eigen under MPL-2.0) | copyright and permission notices; for MPL-2.0 code in executable form, telling recipients where its source is | `scripts/build/onnxruntime-web/` (NOTICE with the source and the Eigen commit ORT pins, `LICENSE`, `ThirdPartyNotices.txt`, both of tag `v1.31.1`) in the same file; the package ships no license file, so the entry used to say only "MIT" |
 | Thorsten CC0 voice model | CC0-1.0 | none; it is not served by this site | the offer names the license and source |
@@ -209,8 +216,11 @@ the corresponding source (GPL-3.0 §1).
 
 ### Privacy (GDPR) and storage (TDDDG)
 
-- **What reaches whom (established):** the reader's browser sends Hugging Face its IP address and
-  ordinary request data; this site receives neither those data nor the model, and nothing about
+- **What reaches whom (established):** the reader's browser sends GitHub (the source check, three
+  small API requests) and Hugging Face its IP address and ordinary request data; GitHub, Inc.
+  processes them under the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+  (not re-read from this environment); the reasoning below on transfer and role applies to it the
+  same way; this site receives neither those data nor the model, and nothing about
   the text or the audio leaves the device. Hugging Face's [privacy policy](https://huggingface.co/privacy)
   (effective 2023-03-28) is issued by Hugging Face, Inc., names Hugging Face SAS (Paris) as EU
   establishment under the CNIL, collects "your IP address" and session data, and names no transfer
@@ -289,15 +299,15 @@ change, with the opt-in capability counted apart:
 
 | Ratchet | Measured | Ceiling before | Cause |
 |---|---|---|---|
-| `opt_in_capability_kb` (new) | 15,950.9 | none | the four runtime files above, decoded |
+| `opt_in_capability_kb` (new) | 15,951.7 | none | the four runtime files above, decoded |
 | `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,745.8 | 2,733.5 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
+| `total_client_js_kb` | 2,746.8 | 2,733.5 | the showcase page, its voice demo with the source check and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
 | `baseline_js_kb` | 99.767 | 99.7 | the new route's entry in the generated route table (about 72 B); main sits at 99.696 after its own new route |
-| `doc_total_kb` | 38,280.2 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
-| `data_total_kb` | 12,357.6 | 12,280 | the pages' data in three locales and two search entries per locale |
+| `doc_total_kb` | 38,301 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; api.github.com and the Hub hosts in every page's policy; the license file |
+| `data_total_kb` | 12,363.8 | 12,280 | the pages' data in three locales and two search entries per locale |
 | `search_shard_kb`, `data_largest_kb` | 51.1 | 50.8 | the ru search shard gains those entries |
-| `markdown_largest_kb` | 89.5 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
+| `markdown_largest_kb` | 89.6 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
 owner's approval; the general wasm and model ceilings are not loosened for the capability. The
@@ -361,7 +371,7 @@ One complete provisioning, first time, measured on the production build (`snapsh
 | this site | ONNX Runtime wasm | 14,848,852 B | 3,878,250 B | 2,449,236 B |
 | this site | German eSpeak NG data | 715,652 B | 367,204 B | 311,250 B |
 | this site | phonemizer wasm | 635,212 B | 224,462 B | 174,668 B |
-| this site | synthesis worker | 133,969 B | 43,887 B | 37,751 B |
+| this site | synthesis worker | 134,837 B | 44,105 B | 37,994 B |
 | **this site, total** | | **16,333,685 B** | **4,513,803 B** | **2,972,905 B** |
 | Hugging Face | model | about 63.5 MB (Hub page) | not expected (binary weights) | |
 | Hugging Face | configuration | 5.03 kB (Hub page) | | |
@@ -413,7 +423,9 @@ hosting change and needs the owner's choice.
 |---|---|---|
 | Provisioning: order, request options, transfers by host, caps, 429/5xx, redirect refusal, configuration refusal, pin refusal, cancel, storage refusal, kept-file re-verification | `provisioning.test.ts` | mocked upstream (injected fetch), real SHA-256 |
 | Configuration reading, Piper framing, sentence split | `voice-config.test.ts` | unit |
-| Data flow: no outward edge but the model request, authorization before it, the case derived from state | `data-flow.test.ts`, `tests/browser/read-aloud-showcase.spec.ts` | unit, Chromium |
+| Source check: every pin confirmed with anonymous options; removed (404/410/422) told from blocked (403/429/5xx, wrong SHA, oversized, offline); cancel | `source-availability.test.ts` | unit, injected fetch |
+| Runtime file removed (404/410) told from blocked (403/429/5xx, offline); the check is a `HEAD`, skipped for a kept file, and creates no cache | `runtime-store.test.ts` | unit |
+| Data flow: no outward edge but the source check and the model request, authorization before both, the case derived from state | `data-flow.test.ts`, `tests/browser/read-aloud-showcase.spec.ts` | unit, Chromium |
 | No request before agreement or on opening the offer; decline; direct GET without body or cookie; integrity refusal keeps nothing; cancel; 429/503; corrupted kept voice deleted without a request | `tests/browser/read-aloud-showcase.spec.ts` | Chromium, upstream mocked with `page.route` |
 | Runtime: phonemizer, ONNX Runtime wasm in a module worker, Web Audio playback | Chromium on the dev server, with a stand-in ONNX model of Piper's inputs and outputs and the pin set to it for the run only (not committed) | real runtime, stand-in model |
 | The German subset equals the original files | `espeak-language-subset.test.ts` | unit |
@@ -427,7 +439,9 @@ hosting change and needs the owner's choice.
 | A reload while offline shows the site's offline page, not the showcase | the same script | real build: the service worker keeps only the offline shell, so offline use needs the page already open |
 | Opt-in files are counted apart and never load on an ordinary route | `opt-in-capabilities.test.ts`; `snapshot.ts` refuses otherwise | unit, real build |
 
-Not verified here, because `huggingface.co` is outside this environment's network: the real
+Not verified here, because `api.github.com` (proxy 403) and `huggingface.co` are outside this
+environment's browser network: GitHub's CORS answer and unauthenticated rate limit (60 per hour per
+IP, three per provisioning) in a real browser, and the real
 download, the redirect host, the configuration's bytes, the model's exact size and the pin itself
 (copied from the Hub's file page, not computed from the bytes), real synthesis quality and speed,
 peak memory, and other browsers. The first real download on a device proves or refutes the pin: a
@@ -438,8 +452,8 @@ mismatch is refused and reported as such.
 Owner-only steps; none is done by this change, and each is outside the repository or a protected
 production setting:
 
-1. **The two forks** created under the owner's account (not yet, 2026-12-15); then the agent sets
-   the three tags and runs `rebuild.sh` from them (see *Where the source lives*).
+1. **Production CSP** with `https://api.github.com` and the four Hugging Face hosts in
+   `connect-src` accepted (it is site-wide, see *Content Security Policy*).
 2. **Firewall cutoff rule** created, disabled, with the path expression above (Project → Firewall →
    Custom rules → *Deny*). Switching it on stops new runtime downloads; the rest of the site stays.
 3. **Project budget on `v10r`** with *pause production deployments* (Settings → Billing → Spend
@@ -457,8 +471,9 @@ On `https://v10r.dev/showcases/read-aloud` after `vr dp`, in a desktop browser:
 
 1. Open `/showcases/read-aloud`; in the network panel, nothing goes to a third party; open the
    offer: still nothing.
-2. *Download and verify*: two requests to `huggingface.co` (and its file host), progress, then
-   Ready. Note the host the model came from and the figures under *Measured in this browser*.
+2. *Download and verify*: three requests to `api.github.com` (the source check), the three
+   runtime files from this site, two requests to `huggingface.co` (and its file host), progress,
+   then Ready. Note the host the model came from and the figures under *Measured in this browser*.
 3. *Speak the sample*: German speech; no request while it speaks.
 4. Reload, open the offer, *Speak the sample*: the kept voice is re-verified and ready; the network
    panel shows no request to Hugging Face and none for the runtime files, and *Measured in this

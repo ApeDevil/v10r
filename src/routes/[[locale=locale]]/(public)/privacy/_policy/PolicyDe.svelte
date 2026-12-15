@@ -227,7 +227,10 @@ const recipients = [
 		Neuronale Stimme (Showcase „Vorlesen“): Nur wenn Sie im Angebot auf jener Seite zustimmen, lädt Ihr Browser
 		ein Stimmmodell direkt von Hugging Face, Inc. (USA). Hugging Face erhält Ihre IP-Adresse und übliche
 		Anfragedaten (Browser, Zeitpunkt) und verarbeitet sie nach seiner eigenen Datenschutzerklärung; diese
-		Website erhält weder diese Daten noch das Modell, und es werden weder Text noch Audio versendet. Das Modell
+		Website erhält weder diese Daten noch das Modell, und es werden weder Text noch Audio versendet. Unmittelbar
+		davor fragt Ihr Browser bei GitHub, Inc. (USA, api.github.com) an, ob der genaue Quellcode der Sprachlaufzeit
+		noch veröffentlicht ist; auch GitHub erhält dabei Ihre IP-Adresse und übliche Anfragedaten nach seiner eigenen
+		Datenschutzerklärung. Das Modell
 		und die Software, die es ausführt, werden anschließend im Speicher Ihres Browsers für diese Website
 		aufbewahrt, bis Sie sie auf jener Seite löschen, die Websitedaten löschen oder sich abmelden; die Sprache
 		wird auf Ihrem Gerät berechnet und weder gespeichert noch versendet.
@@ -235,7 +238,7 @@ const recipients = [
 	<p class="basis">
 		Rechtsgrundlage: Ihre im Angebot erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO; für die Speicherung auf
 		Ihrem Gerät § 25 Abs. 1 TDDDG). Sie widerrufen sie, indem Sie die Stimme auf jener Seite löschen; danach wird
-		nichts mehr abgerufen. Ihr Browser wendet sich selbst an Hugging Face; diese Website übermittelt dafür keine
+		nichts mehr abgerufen. Ihr Browser wendet sich selbst an Hugging Face und GitHub; diese Website übermittelt dafür keine
 		personenbezogenen Daten in ein Drittland.
 	</p>
 </section>

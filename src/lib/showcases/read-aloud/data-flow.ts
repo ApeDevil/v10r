@@ -3,6 +3,7 @@ import type { DemoPhase } from './voice-demo.ts';
 export type FlowNodeId =
 	| 'static-delivery'
 	| 'model-repository'
+	| 'source-repository'
 	| 'browser'
 	| 'native-engine'
 	| 'neural-runtime'
@@ -12,6 +13,7 @@ export type FlowNodeId =
 export type FlowEdgeId =
 	| 'page'
 	| 'runtime'
+	| 'source-check'
 	| 'request'
 	| 'model-bytes'
 	| 'verify-store'
@@ -43,6 +45,7 @@ export interface FlowEdge {
 export const FLOW_NODES: readonly FlowNode[] = [
 	{ id: 'static-delivery', onDevice: false, x: 90, y: 60 },
 	{ id: 'model-repository', onDevice: false, x: 90, y: 300 },
+	{ id: 'source-repository', onDevice: false, x: 90, y: 180 },
 	{ id: 'browser', onDevice: true, x: 340, y: 180 },
 	{ id: 'native-engine', onDevice: true, x: 560, y: 70 },
 	{ id: 'neural-runtime', onDevice: true, x: 560, y: 180 },
@@ -53,6 +56,7 @@ export const FLOW_NODES: readonly FlowNode[] = [
 export const FLOW_EDGES: readonly FlowEdge[] = [
 	{ id: 'page', from: 'static-delivery', to: 'browser', crossesBoundary: true },
 	{ id: 'runtime', from: 'static-delivery', to: 'neural-runtime', crossesBoundary: true },
+	{ id: 'source-check', from: 'browser', to: 'source-repository', crossesBoundary: true },
 	{ id: 'request', from: 'browser', to: 'model-repository', crossesBoundary: true },
 	{ id: 'model-bytes', from: 'model-repository', to: 'browser', crossesBoundary: true },
 	{ id: 'verify-store', from: 'browser', to: 'model-storage', crossesBoundary: false },
@@ -69,6 +73,7 @@ export const FLOW_SCENARIOS: Readonly<Record<FlowScenarioId, readonly FlowStepId
 	provisioning: [
 		'page',
 		'authorize',
+		'source-check',
 		'runtime',
 		'request',
 		'model-bytes',
@@ -79,7 +84,7 @@ export const FLOW_SCENARIOS: Readonly<Record<FlowScenarioId, readonly FlowStepId
 	],
 	cached: ['page', 'runtime', 'load', 'neural-text', 'neural-audio'],
 	declined: ['page', 'refuse', 'native-text', 'native-audio'],
-	failed: ['page', 'authorize', 'request', 'stop', 'native-text', 'native-audio'],
+	failed: ['page', 'authorize', 'source-check', 'stop', 'native-text', 'native-audio'],
 	deleted: ['delete', 'native-text', 'native-audio'],
 };
 
@@ -106,6 +111,7 @@ export function scenarioOfPhase(phase: DemoPhase, start: 'cold' | 'warm' | null)
 			return 'native';
 		case 'declined':
 			return 'declined';
+		case 'checking':
 		case 'downloading':
 			return 'provisioning';
 		case 'loading':

@@ -6,6 +6,7 @@ import {
 	provisionVoice,
 	storedVoice,
 } from './provisioning.ts';
+import { checkCorrespondingSources } from './source-availability.ts';
 import { playSamples, type Synthesis, SynthesisError } from './synthesis.ts';
 import type { RuntimeReport } from './synthesis.worker.ts';
 import { type ProvisionedVoice, RUNTIME_FILE_MAX } from './voice-manifest.ts';
@@ -15,6 +16,7 @@ export type DemoPhase =
 	| 'closed'
 	| 'offer'
 	| 'declined'
+	| 'checking'
 	| 'downloading'
 	| 'loading'
 	| 'ready'
@@ -140,16 +142,28 @@ export function createVoiceDemo(
 		synthesis = null;
 		set({ phase: 'failed', failure, progress: null });
 	};
+	const failureOf = (error: unknown): DemoFailure => {
+		if (error instanceof ProvisioningError) return error.failure;
+		if (error instanceof SynthesisError) return error.failure ?? (error.stage === 'session' ? 'corrupted' : 'runtime');
+		return 'unavailable';
+	};
+
+	async function prepare() {
+		synthesis ??= await openSynthesis();
+		const prepared = await synthesis.prepare([voice.model.url, voice.config.url]);
+		measure({ runtimeMs: prepared.runtimeMs, runtime: prepared.runtime });
+		return synthesis;
+	}
 
 	async function start(model: Uint8Array, config: Parameters<Synthesis['load']>[1], start: 'cold' | 'warm') {
 		set({ phase: 'loading' });
 		try {
-			synthesis = await openSynthesis();
-			const loaded = await synthesis.load(model, config, [voice.model.url, voice.config.url]);
-			measure({ runtimeMs: loaded.runtimeMs, sessionMs: loaded.sessionMs, start, runtime: loaded.runtime });
+			const running = await prepare();
+			const loaded = await running.load(model, config);
+			measure({ sessionMs: loaded.sessionMs, start });
 			set({ phase: 'ready', stored: true });
 		} catch (error) {
-			fail(error instanceof SynthesisError && error.stage === 'session' ? 'corrupted' : 'runtime');
+			fail(failureOf(error));
 		}
 	}
 
@@ -177,15 +191,21 @@ export function createVoiceDemo(
 			set({ phase: 'declined', failure: null });
 		},
 		async provision() {
-			if (state.phase === 'downloading') return;
+			if (state.phase === 'checking' || state.phase === 'downloading') return;
 			if (!(await roomFor(storageNeeded(voice)))) return fail('storage');
 			download = new AbortController();
-			set({ phase: 'downloading', failure: null, progress: null, measures: { ...EMPTY_MEASURES } });
+			const signal = download.signal;
+			set({ phase: 'checking', failure: null, progress: null, measures: { ...EMPTY_MEASURES } });
 			try {
+				await checkCorrespondingSources(fetch.bind(globalThis), signal);
+				synthesis ??= await openSynthesis();
+				await synthesis.check();
+				if (signal.aborted) throw new ProvisioningError('cancelled');
+				set({ phase: 'downloading' });
 				const artifacts = await provisionVoice(
 					voice,
 					{ fetch: fetch.bind(globalThis), store: cacheVoiceStore(caches) },
-					download.signal,
+					signal,
 					(progress) => set({ progress }),
 				);
 				download = null;
@@ -194,7 +214,7 @@ export function createVoiceDemo(
 				await start(artifacts.model, artifacts.config, 'cold');
 			} catch (error) {
 				download = null;
-				fail(error instanceof ProvisioningError ? error.failure : 'unavailable');
+				fail(failureOf(error));
 			}
 		},
 		cancel() {
