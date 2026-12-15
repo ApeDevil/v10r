@@ -38,16 +38,30 @@ $effect(() => {
 });
 const reader = $derived(inBrowser ? atlasReaderState(page.url.searchParams, data.view.options) : null);
 const selected = $derived(data.view.atlas.records.find((entry) => entry.id === reader?.id));
-/** The summary and what adopting the record builds come with its Anatomy page's data, a file. */
-let details = $state<Partial<AtlasRecordDetails> & { id: string }>();
+/**
+ * The summary and what adopting the record builds come with its Anatomy page's data, a file: asked
+ * once per record however often it is chosen, and kept by record, so a late answer never names another.
+ */
+const found = $state<Record<string, Partial<AtlasRecordDetails>>>({});
 $effect(() => {
 	const id = selected?.id;
-	if (id && details?.id !== id)
+	if (id && !(id in found)) {
+		found[id] = {};
 		preloadData(anatomyHref(id)).then((result) => {
-			if (result.type === 'loaded') details = { id, ...recordDetailsOf(result.data) };
+			if (result.type === 'loaded') found[id] = recordDetailsOf(result.data);
 		});
+	}
 });
-const known = $derived(details?.id === selected?.id ? details : undefined);
+const known = $derived(selected && found[selected.id]);
+/**
+ * A file is titled by its perspective; once the page runs, a selected record titles it, as its address
+ * did. The layout's brand suffix is kept from the title it drew, so the brand stays out of this chunk.
+ */
+$effect(() => {
+	const { title } = document;
+	document.title =
+		(selected ? `${selected.title} — Ontology Atlas` : data.title) + title.slice(title.lastIndexOf(' - '));
+});
 const chain = $derived(known?.chain ?? []);
 const view = $derived.by(() => {
 	const filters = reader ? { ...reader.narrowing, q: data.view.filters.q } : data.view.filters;

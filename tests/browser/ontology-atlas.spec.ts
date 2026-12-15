@@ -207,6 +207,51 @@ test('a selection, the filters and the relationship types are read from the file
 	);
 });
 
+test('the selected record titles the page through history and clearing, and a late answer never names another record', async ({
+	page,
+}) => {
+	const asked: string[] = [];
+	await page.route('**/ontology/*/__data.json*', async (route) => {
+		const id = new URL(route.request().url()).pathname.split('/').at(-2) ?? '';
+		asked.push(id);
+		if (id === 'layered-rag') await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.continue();
+	});
+	await page.goto(`/de${ATLAS}?perspective=strata&id=rate-limiting`);
+	const heading = page.locator('aside.card h2');
+	await expect(heading).toBeVisible();
+	const first = await heading.textContent();
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+	const summary = page.locator('aside.card p.summary');
+	await expect(summary).not.toBeEmpty();
+	const rateLimiting = await summary.textContent();
+
+	for (const id of ['layered-rag', 'rate-limiting', 'layered-rag', 'rate-limiting'])
+		await page.evaluate((next) => {
+			(document.querySelector(`svg.stage a.record[data-id="${next}"]`) as HTMLElement | null)?.dispatchEvent(
+				new MouseEvent('click', { bubbles: true, cancelable: true }),
+			);
+		}, id);
+	await expect(page).toHaveURL(/id=rate-limiting/);
+	await page.waitForTimeout(2000);
+	await expect(summary).toHaveText(rateLimiting ?? '');
+	expect(asked.filter((id) => id === 'layered-rag')).toHaveLength(1);
+	expect(asked.filter((id) => id === 'rate-limiting')).toHaveLength(1);
+
+	await page.goBack();
+	await expect(page).toHaveURL(/id=layered-rag/);
+	await expect(heading).not.toHaveText(first ?? '');
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+	await expect(summary).not.toHaveText(rateLimiting ?? '');
+
+	await page.getByRole('link', { name: 'Clear the selection' }).click();
+	await expect(heading).toHaveCount(0);
+	await expect(page).toHaveTitle(/^Ontology Atlas — /);
+	await page.goBack();
+	await expect(heading).toBeVisible();
+	await expect(page).toHaveTitle(new RegExp(`^${await heading.textContent()} — Ontology Atlas`));
+});
+
 test('the selected record’s card leaves the Wheel’s ring uncovered', async ({ page }) => {
 	await page.goto(`${ATLAS}?perspective=wheel&id=layered-rag`);
 	const card = await page.locator('aside.card').boundingBox();
