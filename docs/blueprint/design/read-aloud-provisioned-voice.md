@@ -294,8 +294,8 @@ change, with the opt-in capability counted apart:
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
 | `total_client_js_kb` | 2,745.8 | 2,733.5 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
 | `baseline_js_kb` | 99.767 | 99.7 | the new route's entry in the generated route table (about 72 B); main sits at 99.696 after its own new route |
-| `doc_total_kb` | 38,268.2 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
-| `data_total_kb` | 12,353 | 12,280 | the pages' data in three locales and two search entries per locale |
+| `doc_total_kb` | 38,280.2 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
+| `data_total_kb` | 12,357.6 | 12,280 | the pages' data in three locales and two search entries per locale |
 | `search_shard_kb`, `data_largest_kb` | 51.1 | 50.8 | the ru search shard gains those entries |
 | `markdown_largest_kb` | 89.5 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
 
