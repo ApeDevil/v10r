@@ -20,7 +20,8 @@ export class SynthesisError extends Error {
 	}
 }
 
-export async function openWorkerSynthesis(): Promise<Synthesis> {
+export async function releasedSynthesis(): Promise<Synthesis | null> {
+	if (!PROVISIONING_RELEASED) return null;
 	return (await import('./worker-synthesis.ts')).workerSynthesis();
 }
 

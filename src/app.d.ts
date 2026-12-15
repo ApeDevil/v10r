@@ -1,4 +1,6 @@
 declare global {
+	const PROVISIONING_RELEASED: boolean;
+
 	namespace App {
 		interface Error {
 			message: string;

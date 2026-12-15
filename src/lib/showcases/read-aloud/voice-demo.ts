@@ -118,7 +118,8 @@ function heapBytes(): number | null {
 export function createVoiceDemo(
 	voice: ProvisionedVoice,
 	onChange: (state: DemoState) => void,
-	openSynthesis: () => Promise<Synthesis>,
+	released: boolean,
+	openSynthesis: () => Promise<Synthesis | null>,
 ): VoiceDemo {
 	const state: DemoState = {
 		phase: 'closed',
@@ -148,11 +149,17 @@ export function createVoiceDemo(
 		return 'unavailable';
 	};
 
-	async function prepare() {
+	async function opened(): Promise<Synthesis> {
 		synthesis ??= await openSynthesis();
-		const prepared = await synthesis.prepare([voice.model.url, voice.config.url]);
-		measure({ runtimeMs: prepared.runtimeMs, runtime: prepared.runtime });
+		if (!synthesis) throw new SynthesisError('closed');
 		return synthesis;
+	}
+
+	async function prepare() {
+		const running = await opened();
+		const prepared = await running.prepare([voice.model.url, voice.config.url]);
+		measure({ runtimeMs: prepared.runtimeMs, runtime: prepared.runtime });
+		return running;
 	}
 
 	async function start(model: Uint8Array, config: Parameters<Synthesis['load']>[1], start: 'cold' | 'warm') {
@@ -191,15 +198,14 @@ export function createVoiceDemo(
 			set({ phase: 'declined', failure: null });
 		},
 		async provision() {
-			if (state.phase === 'checking' || state.phase === 'downloading') return;
+			if (!released || state.phase === 'checking' || state.phase === 'downloading') return;
 			if (!(await roomFor(storageNeeded(voice)))) return fail('storage');
 			download = new AbortController();
 			const signal = download.signal;
 			set({ phase: 'checking', failure: null, progress: null, measures: { ...EMPTY_MEASURES } });
 			try {
 				await checkCorrespondingSources(fetch.bind(globalThis), signal);
-				synthesis ??= await openSynthesis();
-				await synthesis.check();
+				await (await opened()).check();
 				if (signal.aborted) throw new ProvisioningError('cancelled');
 				set({ phase: 'downloading' });
 				const artifacts = await provisionVoice(
