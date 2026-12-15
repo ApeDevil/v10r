@@ -413,6 +413,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | A provider's notification about a checkout, in provider-neutral form | **provider event** (`ProviderEvent`, `recordProviderEvent`; the core's ruling on it is an **event decision**, `decideProviderEvent`) | `webhook` for the event (that is the route), `notification` (a user-facing channel message) |
 | What a paid contribution attempt writes, once | **contribution credit** (`ContributionCredit`, one per attempt) | `ledger` (the verification ledger), `settlement` (peer call settlement), `receipt` |
 | Where payment attempts, provider events and credits persist | **payment store** (`PaymentStore`, `createSqlPaymentStore`): a local PGlite file in development, never the production database | `payment repository`, `ledger` |
+| The public teaching page that steps a fictional €10 contribution through visitor, browser, server, hosted checkout and database in the browser | **payment walkthrough** (`/showcases/payment-walkthrough`, `paymentWalkthrough`, i18n `showcase_payment_*`); one path through it is a **scenario** (`success` · `decline` · `cancel` · `retry` · `duplicate`), its state is **simulated** (`SimulatedPaymentState`), never a payment store | `payment demo`, `payment simulator` (that is the development-only PAY-03 surface), `sandbox` (Stripe's isolated test account) |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 
