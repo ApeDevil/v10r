@@ -150,7 +150,7 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'(dev)/keyboard-diagnostics/log/+server.ts':
 		'Log sink for the on-device keyboard diagnostics page. `(dev)` routes 404 in production (devRouteGuard), and the handler only echoes the request body to the dev server stdout — nothing is stored, read back, or acted on.',
 	'(dev)/payments-simulator/[[session]]/+server.ts':
-		'Offline contribution simulator (payments #268). `(dev)` routes 404 in production (devRouteGuard), and GET and POST answer 404 unless PAYMENTS_SURFACE=simulator on a machine that is not a Vercel deployment, and a POST from another origin answers 403. It writes only synthetic attempts to an in-memory PGlite store inside the dev server process, sends no outbound request, reads no credential, and is bounded by an attempt allowance per process.',
+		'Offline contribution simulator (payments #268). `(dev)` routes 404 in production (devRouteGuard), and GET and POST answer 404 unless PAYMENTS_SURFACE=simulator on a machine that is not a Vercel deployment, answers 403 to any request that is not from this machine (Host, proxy headers, TCP peer), and a POST without its own Origin or without a server-issued simulator session answers 403; each attempt belongs to the browser session that started it. It writes only synthetic attempts to an in-memory PGlite store inside the dev server process, sends no outbound request, reads no credential, and is bounded by attempt allowances per browser session and per process.',
 
 	'.well-known/ai-catalog.json/+server.ts':
 		'AI Catalog (Agent-Card project draft) linking the experiences MCP Server Card: static JSON from constants and the request origin. No data access.',

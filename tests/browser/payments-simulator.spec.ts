@@ -73,6 +73,42 @@ test.describe('payments simulator (development only, PAYMENTS_SURFACE=simulator)
 		expect(requests.scripts()).toBe(0);
 	});
 
+	test('two independent browsers see and change only their own attempts', async ({ browser }) => {
+		const alice = await (await browser.newContext()).newPage();
+		const bob = await (await browser.newContext()).newPage();
+
+		await contribute(alice);
+		const aliceCheckout = new URL(alice.url()).pathname;
+
+		const visit = await bob.goto(aliceCheckout);
+		expect(visit?.status()).toBe(404);
+		const forged = await bob.request.post(aliceCheckout, {
+			form: { intent: 'pay' },
+			headers: { origin: new URL(bob.url()).origin },
+		});
+		expect(forged.status()).toBe(404);
+
+		await bob.goto(SIMULATOR);
+		await expect(bob.locator('.attempts li')).toHaveCount(0);
+		await contribute(bob);
+
+		await alice.reload();
+		await expect(status(alice)).toHaveText('open');
+		await alice.goto(SIMULATOR);
+		await expect(alice.locator('.attempts li')).toHaveCount(1);
+	});
+
+	test('a POST from another origin or with no origin changes nothing', async ({ page }) => {
+		await contribute(page);
+		const checkout = new URL(page.url()).pathname;
+		for (const headers of [{ origin: 'http://evil.example' }, {}] as Record<string, string>[]) {
+			const response = await page.request.post(checkout, { form: { intent: 'pay' }, headers });
+			expect(response.status()).toBe(403);
+		}
+		await page.reload();
+		await expect(status(page)).toHaveText('open');
+	});
+
 	test('the server refuses an amount outside integer cents and bounds', async ({ page }) => {
 		for (const cents of ['10.00', '99', '10001']) {
 			await page.goto(SIMULATOR);

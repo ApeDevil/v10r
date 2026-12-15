@@ -415,6 +415,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Where payment attempts, provider events and credits persist | **payment store** (`PaymentStore`, `createSqlPaymentStore`): a local PGlite file in development, never the production database | `payment repository`, `ledger` |
 | The offline payment provider used on a developer machine, and what it answers for a checkout | **simulator payment provider** (`createSimulatorProvider`; a visitor's choice on its checkout is a **simulated checkout outcome**, `SimulatedCheckoutOutcome`: `pay` · `decline` · `cancel`; its events come from `simulatedProviderEvent`) | `mock`, `fake`, `stub` (it is the `simulator` provider id, used by a page, not a test double) |
 | Whether the payment pages may run at all here | **payments surface** (`PAYMENTS_SURFACE`, `resolvePaymentsSurface`, `PaymentsSurface`): open only as `simulator` on a machine that is not a Vercel deployment | `feature flag`, `payments mode`, a `live` value (none exists) |
+| Who may reach the simulator, and which browser owns an attempt | **simulator access** (`decideSimulatorAccess`: this machine only, by `Host`, proxy headers and TCP peer; extra peers in `PAYMENTS_SIMULATOR_PEERS`) and **simulator session** (`createSimulatorSessions`: a server-issued browser session that owns the attempts it starts) | `auth`, `login`, `user session` (no account is involved; Better Auth sessions are another concept) |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 

@@ -74,6 +74,7 @@ export const variables = defineEnvVars({
 	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
 	EXPERIENCES_SURFACE: { schema: optional },
 	PAYMENTS_SURFACE: { schema: optional },
+	PAYMENTS_SIMULATOR_PEERS: { schema: optional },
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },

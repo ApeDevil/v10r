@@ -1,12 +1,16 @@
-import type { Cookies } from '@sveltejs/kit';
+import { readFile } from 'node:fs/promises';
+import type { Cookies, RequestEvent } from '@sveltejs/kit';
 import { error, redirect } from '@sveltejs/kit';
 import { render } from 'svelte/server';
+import { getClientIp } from '#lib/server/http/client-ip.ts';
 import {
 	CONTRIBUTION_MAX_CENTS,
 	CONTRIBUTION_MIN_CENTS,
 	CONTRIBUTION_PRESET_CENTS,
 	createSimulatorProvider,
+	createSimulatorSessions,
 	createSqlPaymentStore,
+	decideSimulatorAccess,
 	expireSimulatedCheckout,
 	findSimulatedCheckout,
 	type PaymentAttempt,
@@ -17,26 +21,48 @@ import {
 	redeliverSimulatedEvent,
 	resolvePaymentsSurface,
 	type SimulatedCheckoutResult,
+	type SimulatorSession,
 	settleSimulatedCheckout,
+	simulatorLocalPeers,
 	startContribution,
 } from '#lib/server/payments/index.ts';
-import { PAYMENTS_SURFACE, VERCEL, VERCEL_ENV } from '$app/env/private';
+import { PAYMENTS_SIMULATOR_PEERS, PAYMENTS_SURFACE, VERCEL, VERCEL_ENV } from '$app/env/private';
 import ContributionSimulator, { type SimulatorView } from './_components/ContributionSimulator.svelte';
 import type { RequestHandler } from './$types';
 
 const SIMULATOR_PATH = '/payments-simulator';
-const ATTEMPTS_COOKIE = 'payments_simulator_attempts';
-const REMEMBERED_ATTEMPTS = 5;
-const ATTEMPT_ALLOWANCE = 200;
+const SESSION_COOKIE = 'payments_simulator_session';
 const CONTENT_SECURITY_POLICY =
 	"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 let simulatorStore: Promise<PaymentStore> | null = null;
-let attemptsStarted = 0;
+let localPeers: Promise<Set<string>> | null = null;
+const browserSessions = createSimulatorSessions({
+	sessions: 50,
+	attemptsPerSession: 20,
+	attemptsPerProcess: 200,
+	remembered: 5,
+});
 
-function openSimulatorStore(): Promise<PaymentStore> {
+function refuseNonlocal(reason: string, peerAddress: string | null): never {
+	error(403, `The simulator answers only this machine (${reason}; peer ${peerAddress ?? 'unknown'})`);
+}
+
+async function guardLocalAccess(event: RequestEvent) {
+	localPeers ??= readFile('/proc/net/route', 'utf8')
+		.catch(() => null)
+		.then((table) => simulatorLocalPeers(table, PAYMENTS_SIMULATOR_PEERS));
+	const access = decideSimulatorAccess(
+		{ hostname: event.url.hostname, peerAddress: getClientIp(event), headers: event.request.headers },
+		await localPeers,
+	);
+	if (!access.allowed) refuseNonlocal(access.reason, access.peerAddress);
+}
+
+async function openSimulatorStore(event: RequestEvent): Promise<PaymentStore> {
 	if (!resolvePaymentsSurface({ PAYMENTS_SURFACE, VERCEL, VERCEL_ENV }).open) error(404, 'Not Found');
 	if (import.meta.env.DEV) {
+		await guardLocalAccess(event);
 		simulatorStore ??= import('@electric-sql/pglite').then(async ({ PGlite }) => {
 			const client = new PGlite();
 			await preparePaymentStore(client);
@@ -47,17 +73,23 @@ function openSimulatorStore(): Promise<PaymentStore> {
 	error(404, 'Not Found');
 }
 
-function rememberedAttempts(cookies: Cookies): string[] {
-	return (cookies.get(ATTEMPTS_COOKIE) ?? '').split('.').filter(Boolean).slice(0, REMEMBERED_ATTEMPTS);
+function openBrowserSession(cookies: Cookies, url: URL): SimulatorSession {
+	const opened = browserSessions.open(cookies.get(SESSION_COOKIE));
+	if (opened.issued) {
+		cookies.set(SESSION_COOKIE, opened.token, {
+			path: SIMULATOR_PATH,
+			httpOnly: true,
+			sameSite: 'strict',
+			secure: url.protocol === 'https:',
+		});
+	}
+	return opened.session;
 }
 
-function remember(cookies: Cookies, attemptId: string) {
-	const ids = [attemptId, ...rememberedAttempts(cookies).filter((id) => id !== attemptId)];
-	cookies.set(ATTEMPTS_COOKIE, ids.slice(0, REMEMBERED_ATTEMPTS).join('.'), {
-		path: SIMULATOR_PATH,
-		httpOnly: true,
-		sameSite: 'strict',
-	});
+function verifiedBrowserSession(cookies: Cookies): SimulatorSession {
+	const session = browserSessions.verify(cookies.get(SESSION_COOKIE));
+	if (!session) error(403, 'No simulator session in this browser: reload the contribution form');
+	return session;
 }
 
 async function attemptView(store: PaymentStore, attempt: PaymentAttempt) {
@@ -76,9 +108,13 @@ function resultView(result: SimulatedCheckoutResult) {
 	return { kind: result.kind, outcome: recording.outcome };
 }
 
-async function checkoutOf(store: PaymentStore, session: string | undefined): Promise<PaymentAttempt> {
-	const attempt = session ? await findSimulatedCheckout(store, session) : null;
-	if (!attempt) error(404, 'Not Found');
+async function checkoutOf(
+	store: PaymentStore,
+	browser: SimulatorSession,
+	checkout: string | undefined,
+): Promise<PaymentAttempt> {
+	const attempt = checkout ? await findSimulatedCheckout(store, checkout) : null;
+	if (!attempt || !browserSessions.owns(browser, attempt.id)) error(404, 'Not Found');
 	return attempt;
 }
 
@@ -95,8 +131,8 @@ function page(view: SimulatorView, status = 200): Response {
 	});
 }
 
-async function startView(store: PaymentStore, cookies: Cookies, refusal?: string): Promise<SimulatorView> {
-	const attempts = await Promise.all(rememberedAttempts(cookies).map((id) => readAttempt(store, id)));
+async function startView(store: PaymentStore, browser: SimulatorSession, refusal?: string): Promise<SimulatorView> {
+	const attempts = await Promise.all(browserSessions.history(browser).map((id) => readAttempt(store, id)));
 	return {
 		kind: 'start',
 		presetCents: CONTRIBUTION_PRESET_CENTS,
@@ -110,24 +146,23 @@ async function startView(store: PaymentStore, cookies: Cookies, refusal?: string
 	};
 }
 
-async function start(store: PaymentStore, form: FormData, cookies: Cookies): Promise<Response> {
+async function start(store: PaymentStore, form: FormData, browser: SimulatorSession): Promise<Response> {
 	const cents = form.get('cents');
 	const amount = parseContributionAmount(typeof cents === 'string' ? cents.trim() : cents);
-	if (!amount.ok) return page(await startView(store, cookies, amount.refusal), 400);
-	if (attemptsStarted >= ATTEMPT_ALLOWANCE) return page(await startView(store, cookies, 'allowance_spent'), 429);
-	attemptsStarted += 1;
+	if (!amount.ok) return page(await startView(store, browser, amount.refusal), 400);
+	const admission = browserSessions.admit(browser);
+	if (!admission.admitted) return page(await startView(store, browser, admission.reason), 429);
 
-	const requestKey = form.get('requestKey');
 	const started = await startContribution(
 		{ store, provider: createSimulatorProvider(SIMULATOR_PATH) },
-		{ cents: amount.amount.cents, requestKey: typeof requestKey === 'string' ? requestKey : null },
+		{ cents: amount.amount.cents, requestKey: browserSessions.requestKey(browser, form.get('requestKey')) },
 	);
-	if (started.kind !== 'redirect') return page(await startView(store, cookies, started.kind), 409);
+	if (started.kind !== 'redirect') return page(await startView(store, browser, started.kind), 409);
 
-	for (const id of rememberedAttempts(cookies)) {
+	for (const id of browser.attempts) {
 		if (id !== started.attemptId) await expireSimulatedCheckout(store, id);
 	}
-	remember(cookies, started.attemptId);
+	browserSessions.bind(browser, started.attemptId);
 	redirect(303, started.checkoutUrl);
 }
 
@@ -139,20 +174,23 @@ async function settle(store: PaymentStore, attempt: PaymentAttempt, intent: Form
 	error(400, 'Unknown intent');
 }
 
-export const GET: RequestHandler = async ({ params, cookies }) => {
-	const store = await openSimulatorStore();
-	if (!params.session) return page(await startView(store, cookies));
-	const attempt = await checkoutOf(store, params.session);
+export const GET: RequestHandler = async (event) => {
+	const store = await openSimulatorStore(event);
+	const browser = openBrowserSession(event.cookies, event.url);
+	if (!event.params.session) return page(await startView(store, browser));
+	const attempt = await checkoutOf(store, browser, event.params.session);
 	return page({ kind: 'checkout', checkout: await attemptView(store, attempt) });
 };
 
-export const POST: RequestHandler = async ({ params, cookies, request, url }) => {
-	const store = await openSimulatorStore();
+export const POST: RequestHandler = async (event) => {
+	const { params, request, url } = event;
+	const store = await openSimulatorStore(event);
 	if (request.headers.get('origin') !== url.origin) error(403, 'Cross-site form submissions are forbidden');
+	const browser = verifiedBrowserSession(event.cookies);
 	const form = await request.formData();
-	if (!params.session) return start(store, form, cookies);
-	const attempt = await checkoutOf(store, params.session);
+	if (!params.session) return start(store, form, browser);
+	const attempt = await checkoutOf(store, browser, params.session);
 	const result = resultView(await settle(store, attempt, form.get('intent')));
-	const current = await checkoutOf(store, params.session);
+	const current = await checkoutOf(store, browser, params.session);
 	return page({ kind: 'checkout', checkout: await attemptView(store, current), result });
 };

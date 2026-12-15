@@ -42,6 +42,13 @@ export {
 } from './contribution';
 export { type PaymentsSurface, type PaymentsSurfaceEnvironment, resolvePaymentsSurface } from './payments-surface';
 export {
+	decideSimulatorAccess,
+	defaultGatewaysOf,
+	type SimulatorAccess,
+	type SimulatorAccessRequest,
+	simulatorLocalPeers,
+} from './simulator-access';
+export {
 	createSimulatorProvider,
 	expireSimulatedCheckout,
 	findSimulatedCheckout,
@@ -51,6 +58,13 @@ export {
 	settleSimulatedCheckout,
 	simulatedProviderEvent,
 } from './simulator-provider';
+export {
+	createSimulatorSessions,
+	type SimulatorAdmission,
+	type SimulatorSession,
+	type SimulatorSessionLimits,
+	type SimulatorSessions,
+} from './simulator-sessions';
 export {
 	createSqlPaymentStore,
 	InvalidAttemptTransitionError,

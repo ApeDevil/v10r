@@ -46,6 +46,7 @@ const REFUSALS: Record<string, string> = {
 	above_maximum: 'The amount is above the maximum.',
 	unsupported_currency: 'Only EUR is accepted.',
 	allowance_spent: 'The simulator reached its attempt allowance; restart the dev server.',
+	session_allowance_spent: 'This browser reached its attempt allowance; open the simulator in a new private window.',
 };
 </script>
 
