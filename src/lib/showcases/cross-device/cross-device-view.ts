@@ -52,20 +52,40 @@ export interface InitiatorTransferStatus {
 	expiresAt: string;
 	receiverHint: string | null;
 	sameNetwork: boolean | null;
-	choices: string[] | null;
-	choicesLeft: number;
+	codesLeft: number;
+}
+
+export interface PhoneSessionStatus {
+	sessionId: string;
+	accountLabel: string;
 }
 
 export interface ReceiverTransferStatus {
 	stage: TransferStage;
 	expiresAt: string;
 	accountLabel: string;
+	replacing: PhoneSessionStatus | null;
+}
+
+export interface ReceiverClaimStatus extends ReceiverTransferStatus {
 	matchCode: string;
 }
 
 export const CROSS_DEVICE_API = '/api/showcases/cross-device';
 export const TRANSFER_FRAGMENT_KEY = 'transfer';
-export const STATUS_POLL_MS = 2500;
+export const MATCH_CODE_LENGTH = 6;
+
+export const POLL_FIRST_MS = 1000;
+export const POLL_LONGEST_MS = 5000;
+export const POLL_GROWTH = 1.5;
+export const POLL_MAX_REQUESTS = 60;
+
+export type PollStep = 'stop' | 'unchanged' | 'changed';
+
+export function nextPollDelay(previousMs: number | null): number {
+	if (previousMs === null) return POLL_FIRST_MS;
+	return Math.min(POLL_LONGEST_MS, Math.round(previousMs * POLL_GROWTH));
+}
 
 export interface CrossDeviceCopy {
 	intro: string;
@@ -106,9 +126,10 @@ export interface CrossDeviceCopy {
 	transferWaiting: string;
 	transferClaimed: string;
 	transferOtherNetwork: string;
-	transferPick: string;
-	transferChoice: string;
-	transferWrong: string;
+	transferEnterCode: string;
+	transferCodeLabel: string;
+	transferApprove: string;
+	transferWrongCode: string;
 	transferApproved: string;
 	transferRedeemed: string;
 	transferCancel: string;
@@ -134,6 +155,10 @@ export interface CrossDeviceCopy {
 	receiverCheck: string;
 	receiverSessionLive: string;
 	receiverSessionEnded: string;
+	receiverConsent: string;
+	receiverReplacing: string;
+	receiverAccept: string;
+	receiverFailed: string;
 	receiverDeclined: string;
 	receiverClosed: string;
 	errorGeneric: string;

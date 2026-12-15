@@ -9,13 +9,14 @@ import {
 	verifyAuthenticationResponse,
 	verifyRegistrationResponse,
 } from '@simplewebauthn/server';
-import { and, count, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { crossDeviceAccount, crossDeviceChallenge, crossDevicePasskey } from '#lib/server/db/schema/index.ts';
 import type { PasskeyPlacement } from '#lib/showcases/cross-device/cross-device-view.ts';
+import { claimFreeSlot } from './capacity-slots.ts';
 import { CHALLENGE_TTL_MS, MAX_PASSKEYS_PER_ACCOUNT } from './config.ts';
 import { newDemoId } from './demo-secret.ts';
-import { hasSessionRoom, type IssuedSession, issueSession, type ResolvedSession } from './demo-sessions.ts';
+import { type IssuedSession, issueSession, type ResolvedSession } from './demo-sessions.ts';
 
 export interface DemoRelyingParty {
 	id: string;
@@ -47,12 +48,12 @@ export type PasskeySignIn =
 	| { ok: true; session: IssuedSession; accountLabel: string; authenticatorAttachment: string | null }
 	| { ok: false; reason: CeremonyRefusal };
 
-async function countPasskeys(accountId: string): Promise<number> {
-	const [{ total }] = await db
-		.select({ total: count() })
+async function takenPasskeySlots(accountId: string): Promise<number[]> {
+	const rows = await db
+		.select({ slot: crossDevicePasskey.slot })
 		.from(crossDevicePasskey)
 		.where(eq(crossDevicePasskey.accountId, accountId));
-	return total;
+	return rows.map((row) => row.slot);
 }
 
 async function storeChallenge(
@@ -97,7 +98,7 @@ export async function beginPasskeyRegistration(
 	relyingParty: DemoRelyingParty,
 	now = new Date(),
 ): Promise<RegistrationCeremony> {
-	if ((await countPasskeys(session.accountId)) >= MAX_PASSKEYS_PER_ACCOUNT) {
+	if ((await takenPasskeySlots(session.accountId)).length >= MAX_PASSKEYS_PER_ACCOUNT) {
 		return { ok: false, reason: 'passkey-limit' };
 	}
 	const existing = await db
@@ -115,7 +116,7 @@ export async function beginPasskeyRegistration(
 			id: row.id,
 			transports: row.transports as AuthenticatorTransportFuture[],
 		})),
-		authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
+		authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
 		preferredAuthenticatorType: placement === 'phone' ? 'remoteDevice' : 'localDevice',
 	});
 	const challengeId = await storeChallenge('registration', options.challenge, session.accountId, now);
@@ -136,23 +137,31 @@ export async function finishPasskeyRegistration(
 		expectedChallenge: challenge,
 		expectedOrigin: relyingParty.origin,
 		expectedRPID: relyingParty.id,
-		requireUserVerification: false,
+		requireUserVerification: true,
 	}).catch(() => null);
-	if (!verification?.verified || !verification.registrationInfo) return { ok: false, reason: 'not-verified' };
+	if (!verification?.verified || !verification.registrationInfo?.userVerified) {
+		return { ok: false, reason: 'not-verified' };
+	}
 	const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo;
-	await db
-		.insert(crossDevicePasskey)
-		.values({
-			credentialId: credential.id,
-			accountId: session.accountId,
-			publicKey: Buffer.from(credential.publicKey).toString('base64url'),
-			counter: credential.counter,
-			transports: credential.transports ?? [],
-			deviceType: credentialDeviceType,
-			backedUp: credentialBackedUp,
-		})
-		.onConflictDoNothing();
-	return { ok: true };
+	const stored = await claimFreeSlot(
+		() => takenPasskeySlots(session.accountId),
+		MAX_PASSKEYS_PER_ACCOUNT,
+		(slot) =>
+			db
+				.insert(crossDevicePasskey)
+				.values({
+					credentialId: credential.id,
+					accountId: session.accountId,
+					publicKey: Buffer.from(credential.publicKey).toString('base64url'),
+					counter: credential.counter,
+					transports: credential.transports ?? [],
+					deviceType: credentialDeviceType,
+					backedUp: credentialBackedUp,
+					slot,
+				})
+				.onConflictDoNothing({ target: crossDevicePasskey.credentialId }),
+	);
+	return stored.ok ? { ok: true } : { ok: false, reason: 'passkey-limit' };
 }
 
 export async function beginPasskeySignIn(
@@ -160,7 +169,7 @@ export async function beginPasskeySignIn(
 	relyingParty: DemoRelyingParty,
 	now = new Date(),
 ): Promise<AuthenticationCeremony> {
-	const options = await generateAuthenticationOptions({ rpID: relyingParty.id, userVerification: 'preferred' });
+	const options = await generateAuthenticationOptions({ rpID: relyingParty.id, userVerification: 'required' });
 	const challengeId = await storeChallenge('authentication', options.challenge, null, now);
 	return { challengeId, options: placement === 'phone' ? { ...options, hints: ['hybrid'] } : options };
 }
@@ -182,6 +191,7 @@ export async function finishPasskeySignIn(
 			counter: crossDevicePasskey.counter,
 			transports: crossDevicePasskey.transports,
 			label: crossDeviceAccount.label,
+			accountExpiresAt: crossDeviceAccount.expiresAt,
 		})
 		.from(crossDevicePasskey)
 		.innerJoin(crossDeviceAccount, eq(crossDeviceAccount.id, crossDevicePasskey.accountId))
@@ -199,18 +209,25 @@ export async function finishPasskeySignIn(
 			counter: stored.counter,
 			transports: stored.transports as AuthenticatorTransportFuture[],
 		},
-		requireUserVerification: false,
+		requireUserVerification: true,
 	}).catch(() => null);
-	if (!verification?.verified) return { ok: false, reason: 'not-verified' };
-	if (!(await hasSessionRoom(stored.accountId, now))) return { ok: false, reason: 'session-limit' };
+	if (!verification?.verified || !verification.authenticationInfo.userVerified) {
+		return { ok: false, reason: 'not-verified' };
+	}
 	await db
 		.update(crossDevicePasskey)
 		.set({ counter: verification.authenticationInfo.newCounter, lastUsedAt: now })
 		.where(eq(crossDevicePasskey.credentialId, stored.credentialId));
-	const session = await issueSession(stored.accountId, 'passkey', deviceHint, now);
+	const issued = await issueSession(
+		{ accountId: stored.accountId, accountExpiresAt: stored.accountExpiresAt },
+		'passkey',
+		deviceHint,
+		now,
+	);
+	if (!issued.ok) return { ok: false, reason: 'session-limit' };
 	return {
 		ok: true,
-		session,
+		session: issued.session,
 		accountLabel: stored.label,
 		authenticatorAttachment: response.authenticatorAttachment ?? null,
 	};

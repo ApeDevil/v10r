@@ -115,11 +115,11 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'showcases/cross-device/transfers/+server.ts':
 		"Starts a session transfer from the caller's own demo session (requireDemoSession); the QR carries a single-use, 3-minute handle stored only as a digest. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.",
 	'showcases/cross-device/transfers/[id]/+server.ts':
-		'Status, approval and cancel of a transfer, only by the initiating demo session (requireDemoSession; the session id is part of every guarded query); wrong choices are capped. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+		'Status, approval and cancel of a transfer, only by the initiating demo session (requireDemoSession; the session id is part of every guarded query); approval needs the six-digit code shown on the phone and wrong codes are capped. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
 	'showcases/cross-device/receiver/+server.ts':
 		'Phone side of a session transfer: anonymous by definition (the phone has no session yet). Claiming grants nothing but a receiver cookie bound to this browser; atomic single claim, IP-rate-limited. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
 	'showcases/cross-device/receiver/session/+server.ts':
-		'Redeems an approved transfer into a new demo session, only for the browser holding the receiver cookie, atomically and once. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
+		'Redeems an approved transfer into a new demo session, only for the browser holding the receiver cookie, only with the phone’s explicit consent naming the account and any session it replaces, atomically and once. never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie.',
 	'showcases/asset-production/+server.ts':
 		'Anonymous showcase: per-IP rate limit before any work, a 4 KiB body cap, a bounded budget and deadline; reads and writes no stored data.',
 	'showcases/velocity/+server.ts':

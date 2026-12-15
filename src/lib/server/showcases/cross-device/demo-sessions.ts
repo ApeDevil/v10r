@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gt, inArray, isNull, lt, ne } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, isNull, lt, ne } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import {
 	crossDeviceAccount,
@@ -7,6 +7,7 @@ import {
 	crossDeviceSession,
 } from '#lib/server/db/schema/index.ts';
 import type { DemoSessionOrigin } from '#lib/showcases/cross-device/cross-device-view.ts';
+import { claimFreeSlot } from './capacity-slots.ts';
 import {
 	DEMO_ACCOUNT_TTL_MS,
 	DEMO_SESSION_TTL_MS,
@@ -81,56 +82,70 @@ export async function sweepExpiredDemoState(now = new Date()): Promise<number> {
 
 export type DemoAccountStart = { ok: true; session: IssuedSession } | { ok: false; reason: 'capacity' };
 
+export type SessionIssue = { ok: true; session: IssuedSession } | { ok: false; reason: 'session-limit' };
+
+export interface SessionOwner {
+	accountId: string;
+	accountExpiresAt: Date;
+}
+
+async function takenAccountSlots(): Promise<number[]> {
+	const rows = await db.select({ slot: crossDeviceAccount.slot }).from(crossDeviceAccount);
+	return rows.map((row) => row.slot);
+}
+
+export async function takenSessionSlots(accountId: string): Promise<number[]> {
+	const rows = await db
+		.select({ slot: crossDeviceSession.slot })
+		.from(crossDeviceSession)
+		.where(and(eq(crossDeviceSession.accountId, accountId), isNull(crossDeviceSession.revokedAt)));
+	return rows.map((row) => row.slot);
+}
+
+export function sessionExpiry(owner: SessionOwner, now: Date): Date {
+	const ttlEnd = now.getTime() + DEMO_SESSION_TTL_MS;
+	return new Date(Math.min(ttlEnd, owner.accountExpiresAt.getTime()));
+}
+
 export async function startDemoAccount(deviceHint: string, now = new Date()): Promise<DemoAccountStart> {
 	await sweepExpiredDemoState(now);
-	const [{ live }] = await db
-		.select({ live: count() })
-		.from(crossDeviceAccount)
-		.where(gt(crossDeviceAccount.expiresAt, now));
-	if (live >= MAX_LIVE_DEMO_ACCOUNTS) return { ok: false, reason: 'capacity' };
-
 	const accountId = newDemoId('xda');
 	const accountExpiresAt = new Date(now.getTime() + DEMO_ACCOUNT_TTL_MS);
-	await db.insert(crossDeviceAccount).values({ id: accountId, label: demoLabel(), expiresAt: accountExpiresAt });
-	return { ok: true, session: await issueSession(accountId, 'demo-start', deviceHint, now) };
+	const placed = await claimFreeSlot(takenAccountSlots, MAX_LIVE_DEMO_ACCOUNTS, (slot) =>
+		db.insert(crossDeviceAccount).values({ id: accountId, label: demoLabel(), slot, expiresAt: accountExpiresAt }),
+	);
+	if (!placed.ok) return { ok: false, reason: 'capacity' };
+	const issued = await issueSession({ accountId, accountExpiresAt }, 'demo-start', deviceHint, now);
+	if (!issued.ok) return { ok: false, reason: 'capacity' };
+	return { ok: true, session: issued.session };
 }
 
 export async function issueSession(
-	accountId: string,
+	owner: SessionOwner,
 	origin: DemoSessionOrigin,
 	deviceHint: string,
 	now = new Date(),
-): Promise<IssuedSession> {
+): Promise<SessionIssue> {
 	const sessionId = newDemoId('xds');
 	const token = newSecret();
-	const expiresAt = new Date(now.getTime() + DEMO_SESSION_TTL_MS);
-	await db.insert(crossDeviceSession).values({
-		id: sessionId,
-		accountId,
-		tokenDigest: digestOf(token),
-		origin,
-		deviceHint,
-		expiresAt,
-	});
-	return { sessionId, token, expiresAt };
-}
-
-export async function countLiveSessions(accountId: string, now = new Date()): Promise<number> {
-	const [{ live }] = await db
-		.select({ live: count() })
-		.from(crossDeviceSession)
-		.where(
-			and(
-				eq(crossDeviceSession.accountId, accountId),
-				isNull(crossDeviceSession.revokedAt),
-				gt(crossDeviceSession.expiresAt, now),
-			),
-		);
-	return live;
-}
-
-export async function hasSessionRoom(accountId: string, now = new Date()): Promise<boolean> {
-	return (await countLiveSessions(accountId, now)) < MAX_LIVE_SESSIONS_PER_ACCOUNT;
+	const expiresAt = sessionExpiry(owner, now);
+	const placed = await claimFreeSlot(
+		() => takenSessionSlots(owner.accountId),
+		MAX_LIVE_SESSIONS_PER_ACCOUNT,
+		(slot) =>
+			db.insert(crossDeviceSession).values({
+				id: sessionId,
+				accountId: owner.accountId,
+				tokenDigest: digestOf(token),
+				origin,
+				deviceHint,
+				slot,
+				createdAt: now,
+				expiresAt,
+			}),
+	);
+	if (!placed.ok) return { ok: false, reason: 'session-limit' };
+	return { ok: true, session: { sessionId, token, expiresAt } };
 }
 
 export async function resolveSession(token: string | undefined, now = new Date()): Promise<ResolvedSession | null> {

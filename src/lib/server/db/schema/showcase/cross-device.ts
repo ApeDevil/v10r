@@ -5,6 +5,10 @@
  * authenticates a v10r request, and a demo passkey is registered for a different relying-party
  * id than the site's own. Every row ends with its account, which the cleanup sweep deletes
  * once `expires_at` passes; secrets are stored only as SHA-256 digests.
+ *
+ * Capacity is a constraint, not a count: an account holds one of 300 global slots, a live session
+ * one of six per account, a passkey one of five per account. Competing issuers that pick the same
+ * slot collide on a unique index, so no interleaving can exceed a cap.
  */
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, integer, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
@@ -15,10 +19,15 @@ export const crossDeviceAccount = showcaseSchema.table(
 	{
 		id: text('id').primaryKey(),
 		label: text('label').notNull(),
+		slot: integer('slot').notNull(),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 	},
-	(table) => [index('cross_device_account_expires_idx').on(table.expiresAt)],
+	(table) => [
+		index('cross_device_account_expires_idx').on(table.expiresAt),
+		uniqueIndex('cross_device_account_slot_unique').on(table.slot),
+		check('cross_device_account_slot_range', sql`${table.slot} >= 0 AND ${table.slot} < 300`),
+	],
 );
 
 export const crossDeviceSession = showcaseSchema.table(
@@ -31,6 +40,7 @@ export const crossDeviceSession = showcaseSchema.table(
 		tokenDigest: text('token_digest').notNull(),
 		origin: text('origin').notNull(),
 		deviceHint: text('device_hint').notNull(),
+		slot: integer('slot').notNull(),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 		revokedAt: timestamp('revoked_at', { withTimezone: true }),
@@ -38,6 +48,10 @@ export const crossDeviceSession = showcaseSchema.table(
 	(table) => [
 		uniqueIndex('cross_device_session_token_digest_unique').on(table.tokenDigest),
 		index('cross_device_session_account_idx').on(table.accountId),
+		uniqueIndex('cross_device_session_live_slot_unique')
+			.on(table.accountId, table.slot)
+			.where(sql`${table.revokedAt} IS NULL`),
+		check('cross_device_session_slot_range', sql`${table.slot} >= 0 AND ${table.slot} < 6`),
 		check('cross_device_session_origin_valid', sql`${table.origin} IN ('demo-start', 'passkey', 'transfer')`),
 	],
 );
@@ -54,10 +68,15 @@ export const crossDevicePasskey = showcaseSchema.table(
 		transports: text('transports').array().notNull().default(sql`'{}'::text[]`),
 		deviceType: text('device_type').notNull(),
 		backedUp: boolean('backed_up').notNull(),
+		slot: integer('slot').notNull(),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
 	},
-	(table) => [index('cross_device_passkey_account_idx').on(table.accountId)],
+	(table) => [
+		index('cross_device_passkey_account_idx').on(table.accountId),
+		uniqueIndex('cross_device_passkey_slot_unique').on(table.accountId, table.slot),
+		check('cross_device_passkey_slot_range', sql`${table.slot} >= 0 AND ${table.slot} < 5`),
+	],
 );
 
 export const crossDeviceChallenge = showcaseSchema.table(
@@ -91,9 +110,8 @@ export const crossDeviceTransfer = showcaseSchema.table(
 		receiverDigest: text('receiver_digest'),
 		receiverHint: text('receiver_hint'),
 		sameNetwork: boolean('same_network'),
-		matchCode: text('match_code'),
-		choices: text('choices').array(),
-		wrongChoices: integer('wrong_choices').notNull().default(0),
+		codeDigest: text('code_digest'),
+		wrongCodes: integer('wrong_codes').notNull().default(0),
 		redeemedSessionId: text('redeemed_session_id').references(() => crossDeviceSession.id, {
 			onDelete: 'set null',
 		}),
@@ -107,6 +125,6 @@ export const crossDeviceTransfer = showcaseSchema.table(
 			'cross_device_transfer_stage_valid',
 			sql`${table.stage} IN ('pending', 'claimed', 'approved', 'redeemed', 'cancelled', 'declined', 'mismatched')`,
 		),
-		check('cross_device_transfer_wrong_choices_cap', sql`${table.wrongChoices} <= 3`),
+		check('cross_device_transfer_wrong_codes_cap', sql`${table.wrongCodes} <= 3`),
 	],
 );

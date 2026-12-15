@@ -3,7 +3,7 @@ import { onDestroy, onMount } from 'svelte';
 import { Alert, Card } from '#lib/components/composites/index.ts';
 import ShowcaseLayout from '#lib/components/composites/showcase-layout/ShowcaseLayout.svelte';
 import { Stack } from '#lib/components/layout/index.ts';
-import { Badge, Button, ModeChip, Spinner } from '#lib/components/primitives/index.ts';
+import { Badge, Button, Input, ModeChip, Spinner } from '#lib/components/primitives/index.ts';
 import {
 	crossDeviceCall,
 	fillCopy,
@@ -15,9 +15,14 @@ import {
 	type CrossDeviceStateView,
 	type DemoSessionOrigin,
 	type InitiatorTransferStatus,
+	MATCH_CODE_LENGTH,
+	nextPollDelay,
 	type PasskeyPlacement,
+	POLL_LONGEST_MS,
+	POLL_MAX_REQUESTS,
+	type PollStep,
+	type ReceiverClaimStatus,
 	type ReceiverTransferStatus,
-	STATUS_POLL_MS,
 	type StartedTransferView,
 	TRANSFER_FRAGMENT_KEY,
 } from '#lib/showcases/cross-device/cross-device-view.ts';
@@ -36,12 +41,21 @@ let notice = $state<{ variant: 'info' | 'success' | 'warning' | 'error'; text: s
 let transfer = $state<StartedTransferView | null>(null);
 let transferStatus = $state<InitiatorTransferStatus | null>(null);
 let wrongLeft = $state<number | null>(null);
+let enteredCode = $state('');
 
 let receiver = $state<ReceiverTransferStatus | null>(null);
-let receiverOutcome = $state<'open' | 'unavailable' | 'signed-in' | 'declined' | 'closed'>('open');
+let matchCode = $state('');
+let receiverOutcome = $state<'open' | 'consent' | 'unavailable' | 'signed-in' | 'declined' | 'failed' | 'closed'>(
+	'open',
+);
 let receiverSessionLive = $state<boolean | null>(null);
 
 let pollTimer: ReturnType<typeof setTimeout> | undefined;
+let pollStep: (() => Promise<PollStep>) | null = null;
+let pollUntil = 0;
+let pollDelay: number | null = null;
+let pollCount = 0;
+let pollRound = 0;
 
 const ORIGIN_COPY: Record<DemoSessionOrigin, () => string> = {
 	'demo-start': () => copy.originStart,
@@ -64,14 +78,42 @@ function failure(status: number) {
 function stopPolling() {
 	clearTimeout(pollTimer);
 	pollTimer = undefined;
+	pollStep = null;
+	pollRound++;
 }
 
-function poll(step: () => Promise<boolean>) {
+function schedulePoll() {
+	clearTimeout(pollTimer);
+	pollTimer = undefined;
+	if (!pollStep || document.hidden) return;
+	if (pollCount >= POLL_MAX_REQUESTS || Date.now() > pollUntil + POLL_LONGEST_MS) return stopPolling();
+	pollDelay = nextPollDelay(pollDelay);
+	const round = pollRound;
+	pollTimer = setTimeout(async () => {
+		pollTimer = undefined;
+		if (!pollStep || round !== pollRound) return;
+		pollCount++;
+		const outcome = await pollStep();
+		if (round !== pollRound) return;
+		if (outcome === 'stop') return stopPolling();
+		if (outcome === 'changed') pollDelay = null;
+		schedulePoll();
+	}, pollDelay);
+}
+
+function poll(step: () => Promise<PollStep>, expiresAt: string) {
 	stopPolling();
-	const tick = async () => {
-		if (await step()) pollTimer = setTimeout(tick, STATUS_POLL_MS);
-	};
-	pollTimer = setTimeout(tick, STATUS_POLL_MS);
+	pollStep = step;
+	pollUntil = Date.parse(expiresAt);
+	pollDelay = null;
+	pollCount = 0;
+	schedulePoll();
+}
+
+function resumePolling() {
+	if (document.hidden || !pollStep || pollTimer) return;
+	pollDelay = null;
+	schedulePoll();
 }
 
 async function refresh() {
@@ -160,13 +202,15 @@ const signInWithPasskey = (placement: PasskeyPlacement | null) =>
 		await refresh();
 	});
 
-async function followTransfer(): Promise<boolean> {
-	if (!transfer) return false;
+async function followTransfer(): Promise<PollStep> {
+	if (!transfer) return 'stop';
 	const answer = await crossDeviceCall<InitiatorTransferStatus>(`/transfers/${transfer.transferId}`);
-	if (!answer.ok) return false;
+	if (!answer.ok) return 'stop';
+	const changed = answer.data.stage !== transferStatus?.stage;
 	transferStatus = answer.data;
 	if (answer.data.stage === 'redeemed') await refresh();
-	return !CLOSED_TRANSFER.has(answer.data.stage);
+	if (CLOSED_TRANSFER.has(answer.data.stage)) return 'stop';
+	return changed ? 'changed' : 'unchanged';
 }
 
 const startTransfer = () =>
@@ -176,22 +220,27 @@ const startTransfer = () =>
 		transfer = answer.data;
 		transferStatus = null;
 		wrongLeft = null;
-		poll(followTransfer);
+		enteredCode = '';
+		poll(followTransfer, answer.data.expiresAt);
 	});
 
-const chooseCode = (choice: string) =>
-	act(async () => {
+const approveCode = (event: SubmitEvent) => {
+	event.preventDefault();
+	return act(async () => {
 		if (!transfer) return;
-		const answer = await crossDeviceCall<{ outcome: string; choicesLeft?: number }>(
+		const code = enteredCode.replace(/\D/g, '');
+		const answer = await crossDeviceCall<{ outcome: string; codesLeft?: number }>(
 			`/transfers/${transfer.transferId}`,
 			'POST',
-			{ choice },
+			{ code },
 		);
+		enteredCode = '';
 		if (!answer.ok) return failure(answer.status);
-		wrongLeft = answer.data.outcome === 'wrong-choice' ? (answer.data.choicesLeft ?? 0) : null;
-		await followTransfer();
-		poll(followTransfer);
+		wrongLeft = answer.data.outcome === 'wrong-code' ? (answer.data.codesLeft ?? 0) : null;
+		if ((await followTransfer()) !== 'stop') poll(followTransfer, transfer.expiresAt);
+		else stopPolling();
 	});
+};
 
 const cancelTransfer = () =>
 	act(async () => {
@@ -208,41 +257,59 @@ const revoke = (sessionId: string) =>
 		await refresh();
 	});
 
-async function followReceiver(): Promise<boolean> {
+async function followReceiver(): Promise<PollStep> {
 	const answer = await crossDeviceCall<ReceiverTransferStatus>('/receiver');
 	if (!answer.ok) {
 		receiverOutcome = 'closed';
-		return false;
+		return 'stop';
 	}
 	receiver = answer.data;
 	if (answer.data.stage === 'approved') {
-		const redeemed = await crossDeviceCall('/receiver/session', 'POST');
-		receiverOutcome = redeemed.ok ? 'signed-in' : 'closed';
-		return false;
+		receiverOutcome = 'consent';
+		return 'stop';
 	}
 	if (answer.data.stage !== 'claimed') {
 		receiverOutcome = 'closed';
-		return false;
+		return 'stop';
 	}
-	return true;
+	return 'unchanged';
 }
 
 async function claim(handle: string) {
-	const answer = await crossDeviceCall<ReceiverTransferStatus>('/receiver', 'POST', { handle });
+	const answer = await crossDeviceCall<ReceiverClaimStatus>('/receiver', 'POST', { handle });
 	if (!answer.ok) {
 		receiverOutcome = 'unavailable';
 		if (answer.status === 429) failure(answer.status);
 		return;
 	}
-	receiver = answer.data;
-	poll(followReceiver);
+	const { matchCode: code, ...status } = answer.data;
+	matchCode = code;
+	receiver = status;
+	poll(followReceiver, status.expiresAt);
 }
 
 const decline = () =>
 	act(async () => {
 		stopPolling();
 		await crossDeviceCall('/receiver', 'DELETE');
+		matchCode = '';
 		receiverOutcome = 'declined';
+	});
+
+const acceptOnPhone = () =>
+	act(async () => {
+		if (!receiver) return;
+		const expected = receiver.accountLabel;
+		const redeemed = await crossDeviceCall<{ accountLabel: string }>('/receiver/session', 'POST', {
+			consent: { account: expected, replacing: receiver.replacing?.sessionId ?? null },
+		});
+		matchCode = '';
+		if (!redeemed.ok || redeemed.data.accountLabel !== expected) {
+			receiverOutcome = 'failed';
+			return;
+		}
+		const confirmed = await crossDeviceCall<CrossDeviceStateView>('/state');
+		receiverOutcome = confirmed.ok && confirmed.data.account?.label === expected ? 'signed-in' : 'failed';
 	});
 
 const checkPhoneSession = () =>
@@ -265,6 +332,13 @@ onMount(() => {
 	void refresh();
 });
 
+function onVisibility() {
+	if (document.hidden) {
+		clearTimeout(pollTimer);
+		pollTimer = undefined;
+	} else resumePolling();
+}
+
 onDestroy(stopPolling);
 
 const capabilityText = $derived(
@@ -277,6 +351,9 @@ const capabilityText = $derived(
 );
 const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 </script>
+
+<svelte:document onvisibilitychange={onVisibility} />
+<svelte:window onpagehide={stopPolling} />
 
 <ShowcaseLayout {card}>
 	<Stack gap="6">
@@ -300,6 +377,8 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 					<p>{copy.receiverUnavailable}</p>
 				{:else if receiverOutcome === 'declined'}
 					<p>{copy.receiverDeclined}</p>
+				{:else if receiverOutcome === 'failed'}
+					<Alert variant="warning" description={copy.receiverFailed} />
 				{:else if receiverOutcome === 'closed'}
 					<p>{copy.receiverClosed}</p>
 				{:else if receiverOutcome === 'signed-in' && receiver}
@@ -312,10 +391,26 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 							<p role="status">{receiverSessionLive ? copy.receiverSessionLive : copy.receiverSessionEnded}</p>
 						{/if}
 					</Stack>
+				{:else if receiverOutcome === 'consent' && receiver}
+					<Stack gap="3">
+						<p role="status">{fillCopy(copy.receiverConsent, { label: receiver.accountLabel })}</p>
+						{#if receiver.replacing}
+							<Alert
+								variant="warning"
+								description={fillCopy(copy.receiverReplacing, { current: receiver.replacing.accountLabel })}
+							/>
+						{/if}
+						<div class="row">
+							<Button size="sm" disabled={busy} onclick={acceptOnPhone}>
+								{fillCopy(copy.receiverAccept, { label: receiver.accountLabel })}
+							</Button>
+							<Button variant="outline" size="sm" disabled={busy} onclick={decline}>{copy.receiverDecline}</Button>
+						</div>
+					</Stack>
 				{:else if receiver}
 					<Stack gap="3">
 						<p class="code-label">{copy.receiverCode}</p>
-						<p class="code" aria-live="polite">{receiver.matchCode}</p>
+						<p class="code" aria-live="polite">{matchCode}</p>
 						<p>{fillCopy(copy.receiverInstructions, { label: receiver.accountLabel })}</p>
 						<p class="text-sm text-muted">{copy.receiverNeverShare}</p>
 						<div>
@@ -428,23 +523,28 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 						{#if transferStatus.sameNetwork === false}
 							<Alert variant="warning" description={copy.transferOtherNetwork} />
 						{/if}
-						<p>{copy.transferPick}</p>
+						<p>{copy.transferEnterCode}</p>
 						{#if wrongLeft !== null}
-							<Alert variant="error" description={fillCopy(copy.transferWrong, { left: wrongLeft })} />
+							<Alert variant="error" description={fillCopy(copy.transferWrongCode, { left: wrongLeft })} />
 						{/if}
-						<div class="row" role="group" aria-label={copy.transferPick}>
-							{#each transferStatus.choices ?? [] as choice (choice)}
-								<Button
-									variant="outline"
-									size="lg"
+						<form class="row code-form" onsubmit={approveCode}>
+							<label class="code-field">
+								<span class="text-sm">{copy.transferCodeLabel}</span>
+								<Input
+									bind:value={enteredCode}
+									class="code-input"
+									inputmode="numeric"
+									autocomplete="one-time-code"
+									pattern={`[0-9]{${MATCH_CODE_LENGTH}}`}
+									maxlength={MATCH_CODE_LENGTH}
+									required
 									disabled={busy}
-									aria-label={fillCopy(copy.transferChoice, { code: choice })}
-									onclick={() => chooseCode(choice)}
-								>
-									<span class="choice">{choice}</span>
-								</Button>
-							{/each}
-						</div>
+								/>
+							</label>
+							<Button type="submit" size="sm" disabled={busy || enteredCode.length !== MATCH_CODE_LENGTH}>
+								{copy.transferApprove}
+							</Button>
+						</form>
 						<div><Button variant="ghost" size="sm" disabled={busy} onclick={cancelTransfer}>{copy.transferCancel}</Button></div>
 					{:else if transferStatus.stage === 'approved'}
 						<p role="status">{copy.transferApproved}</p>
@@ -547,10 +647,18 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 		letter-spacing: 0.1em;
 		font-variant-numeric: tabular-nums;
 	}
-	.choice {
+	.code-form {
+		align-items: flex-end;
+	}
+	.code-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--spacing-1);
+	}
+	.code-field :global(.code-input) {
+		width: 10ch;
 		font-size: var(--text-fluid-lg);
-		font-weight: 700;
 		font-variant-numeric: tabular-nums;
-		min-width: 3ch;
+		letter-spacing: 0.2em;
 	}
 </style>

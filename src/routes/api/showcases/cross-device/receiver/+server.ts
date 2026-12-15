@@ -8,7 +8,9 @@ import {
 } from '#lib/server/showcases/cross-device/index.ts';
 import {
 	crossDeviceRateLimit,
+	currentDemoSession,
 	readCrossDeviceBody,
+	receiverClaimWire,
 	receiverSecretOf,
 	receiverWire,
 	requestDeviceHint,
@@ -22,19 +24,24 @@ export const POST: RequestHandler = async (event) => {
 	if (limited) return limited;
 	const body = await readCrossDeviceBody(event);
 	if (body instanceof Response) return body;
-	const claim = await claimTransfer(body.handle, event.locals.clientIp, requestDeviceHint(event));
+	const claim = await claimTransfer(
+		body.handle,
+		event.locals.clientIp,
+		requestDeviceHint(event),
+		await currentDemoSession(event),
+	);
 	if (!claim.ok) {
 		return apiError(410, 'transfer_unavailable', 'This code was already used, cancelled or has expired.');
 	}
 	setReceiverCookie(event.cookies, claim.receiverSecret);
 	event.setHeaders({ 'cache-control': 'no-store' });
-	return apiOk(receiverWire(claim.view));
+	return apiOk(receiverClaimWire(claim.view, claim.matchCode));
 };
 
 export const GET: RequestHandler = async (event) => {
 	const limited = await crossDeviceRateLimit(event, 'status');
 	if (limited) return limited;
-	const view = await readReceiverTransfer(receiverSecretOf(event));
+	const view = await readReceiverTransfer(receiverSecretOf(event), await currentDemoSession(event));
 	if (!view) return noTransfer();
 	event.setHeaders({ 'cache-control': 'no-store' });
 	return apiOk(receiverWire(view));

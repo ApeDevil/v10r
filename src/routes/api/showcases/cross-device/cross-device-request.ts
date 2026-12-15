@@ -28,6 +28,7 @@ import {
 import {
 	type DemoAccountView,
 	type InitiatorTransferStatus,
+	type ReceiverClaimStatus,
 	type ReceiverTransferStatus,
 	TRANSFER_FRAGMENT_KEY,
 } from '#lib/showcases/cross-device/cross-device-view.ts';
@@ -107,8 +108,7 @@ export function initiatorWire(view: InitiatorTransferView): InitiatorTransferSta
 		expiresAt: view.expiresAt.toISOString(),
 		receiverHint: view.receiverHint,
 		sameNetwork: view.sameNetwork,
-		choices: view.choices,
-		choicesLeft: view.choicesLeft,
+		codesLeft: view.codesLeft,
 	};
 }
 
@@ -116,8 +116,16 @@ export function receiverWire(view: ReceiverTransferView): ReceiverTransferStatus
 	return { ...view, expiresAt: view.expiresAt.toISOString() };
 }
 
+export function receiverClaimWire(view: ReceiverTransferView, matchCode: string): ReceiverClaimStatus {
+	return { ...receiverWire(view), matchCode };
+}
+
+export async function currentDemoSession(event: RequestEvent): Promise<ResolvedSession | null> {
+	return resolveSession(event.cookies.get(DEMO_SESSION_COOKIE));
+}
+
 export async function replaceDemoSession(event: RequestEvent, issued: IssuedSession): Promise<void> {
-	const previous = await resolveSession(event.cookies.get(DEMO_SESSION_COOKIE));
+	const previous = await currentDemoSession(event);
 	if (previous && previous.sessionId !== issued.sessionId) await endSession(previous);
 	setDemoSessionCookie(event.cookies, issued.token, issued.expiresAt);
 }

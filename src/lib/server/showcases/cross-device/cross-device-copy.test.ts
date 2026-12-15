@@ -11,8 +11,11 @@ describe('cross-device copy', () => {
 			}
 			expect(copy.statusSignedIn).toContain('{label}');
 			expect(copy.statusSignedIn).toContain('{time}');
-			expect(copy.transferWrong).toContain('{left}');
-			expect(copy.trySteps.split('|')).toHaveLength(4);
+			expect(copy.transferWrongCode).toContain('{left}');
+			expect(copy.receiverConsent).toContain('{label}');
+			expect(copy.receiverAccept).toContain('{label}');
+			expect(copy.receiverReplacing).toContain('{current}');
+			expect(copy.trySteps.split('|')).toHaveLength(5);
 		}
 	});
 });

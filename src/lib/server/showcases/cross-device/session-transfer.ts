@@ -3,13 +3,21 @@ import { db } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
 import { crossDeviceAccount, crossDeviceSession, crossDeviceTransfer } from '#lib/server/db/schema/index.ts';
 import type { TransferStage } from '#lib/showcases/cross-device/cross-device-view.ts';
-import { DEMO_SESSION_TTL_MS, MAX_WRONG_CHOICES, TRANSFER_TTL_MS } from './config.ts';
+import { claimFreeSlot } from './capacity-slots.ts';
+import {
+	DEMO_SESSION_TTL_MS,
+	MATCH_CODE_DIGITS,
+	MAX_LIVE_SESSIONS_PER_ACCOUNT,
+	MAX_WRONG_CODES,
+	TRANSFER_TTL_MS,
+} from './config.ts';
 import { digestOf, isSecretShaped, newDemoId, newSecret, randomBelow } from './demo-secret.ts';
-import { hasSessionRoom, type IssuedSession, type ResolvedSession } from './demo-sessions.ts';
+import { type IssuedSession, type ResolvedSession, takenSessionSlots } from './demo-sessions.ts';
 import { networkDigest } from './network-proximity.ts';
 
 const OPEN_STAGES = ['pending', 'claimed', 'approved'] as const;
 const TERMINAL_STAGES: readonly TransferStage[] = ['redeemed', 'cancelled', 'declined', 'mismatched', 'expired'];
+const MATCH_CODE_SHAPE = new RegExp(`^\\d{${MATCH_CODE_DIGITS}}$`);
 
 export interface StartedTransfer {
 	transferId: string;
@@ -22,31 +30,39 @@ export interface InitiatorTransferView {
 	expiresAt: Date;
 	receiverHint: string | null;
 	sameNetwork: boolean | null;
-	choices: string[] | null;
-	wrongChoices: number;
-	choicesLeft: number;
+	codesLeft: number;
+}
+
+export interface PhoneSessionView {
+	sessionId: string;
+	accountLabel: string;
 }
 
 export interface ReceiverTransferView {
 	stage: TransferStage;
 	expiresAt: Date;
 	accountLabel: string;
-	matchCode: string;
+	replacing: PhoneSessionView | null;
 }
 
 export type TransferClaim =
-	| { ok: true; receiverSecret: string; view: ReceiverTransferView }
+	| { ok: true; receiverSecret: string; matchCode: string; view: ReceiverTransferView }
 	| { ok: false; reason: 'unavailable' };
 
 export type TransferApproval =
 	| { outcome: 'approved' }
-	| { outcome: 'wrong-choice'; choicesLeft: number }
+	| { outcome: 'wrong-code'; codesLeft: number }
 	| { outcome: 'mismatched' }
 	| { outcome: 'unavailable' };
 
+export interface RedemptionConsent {
+	account: string;
+	replacing: string | null;
+}
+
 export type TransferRedemption =
-	| { ok: true; session: IssuedSession; accountLabel: string }
-	| { ok: false; reason: 'unavailable' | 'session-limit' };
+	| { ok: true; session: IssuedSession; accountLabel: string; replacedSessionId: string | null }
+	| { ok: false; reason: 'unavailable' | 'session-limit' | 'consent-required' | 'consent-stale' };
 
 function stageAt(stage: string, expiresAt: Date, now: Date): TransferStage {
 	const known = stage as TransferStage;
@@ -54,16 +70,24 @@ function stageAt(stage: string, expiresAt: Date, now: Date): TransferStage {
 	return expiresAt <= now ? 'expired' : known;
 }
 
-function matchChoices(): { matchCode: string; choices: string[] } {
-	const picked = new Set<number>();
-	while (picked.size < 3) picked.add(10 + randomBelow(90));
-	const codes = [...picked].map(String);
-	const matchCode = codes[0];
-	for (let i = codes.length - 1; i > 0; i--) {
-		const j = randomBelow(i + 1);
-		[codes[i], codes[j]] = [codes[j], codes[i]];
-	}
-	return { matchCode, choices: codes };
+export function newMatchCode(): string {
+	return String(randomBelow(10 ** MATCH_CODE_DIGITS)).padStart(MATCH_CODE_DIGITS, '0');
+}
+
+function matchCodeDigest(handleDigest: string, code: string): string {
+	return digestOf(`${handleDigest}|${code}`);
+}
+
+function phoneSessionView(session: ResolvedSession | null): PhoneSessionView | null {
+	return session ? { sessionId: session.sessionId, accountLabel: session.accountLabel } : null;
+}
+
+export function readConsent(value: unknown): RedemptionConsent | null {
+	if (typeof value !== 'object' || value === null) return null;
+	const { account, replacing } = value as Record<string, unknown>;
+	if (typeof account !== 'string' || account.length === 0 || account.length > 64) return null;
+	if (replacing !== null && (typeof replacing !== 'string' || replacing.length > 64)) return null;
+	return { account, replacing };
 }
 
 export async function startTransfer(
@@ -99,12 +123,13 @@ export async function claimTransfer(
 	handle: unknown,
 	clientIp: string | null | undefined,
 	receiverHint: string,
+	phoneSession: ResolvedSession | null,
 	now = new Date(),
 ): Promise<TransferClaim> {
 	if (!isSecretShaped(handle)) return { ok: false, reason: 'unavailable' };
 	const handleDigest = digestOf(handle);
 	const receiverSecret = newSecret();
-	const { matchCode, choices } = matchChoices();
+	const matchCode = newMatchCode();
 	const [claimed] = await db
 		.update(crossDeviceTransfer)
 		.set({
@@ -112,8 +137,7 @@ export async function claimTransfer(
 			receiverDigest: digestOf(receiverSecret),
 			receiverHint,
 			sameNetwork: sql`${crossDeviceTransfer.initiatorNetworkDigest} = ${networkDigest(clientIp, handleDigest)}`,
-			matchCode,
-			choices,
+			codeDigest: matchCodeDigest(handleDigest, matchCode),
 		})
 		.where(
 			and(
@@ -131,7 +155,13 @@ export async function claimTransfer(
 	return {
 		ok: true,
 		receiverSecret,
-		view: { stage: 'claimed', expiresAt: claimed.expiresAt, accountLabel: account?.label ?? '', matchCode },
+		matchCode,
+		view: {
+			stage: 'claimed',
+			expiresAt: claimed.expiresAt,
+			accountLabel: account?.label ?? '',
+			replacing: phoneSessionView(phoneSession),
+		},
 	};
 }
 
@@ -146,49 +176,47 @@ export async function readInitiatorTransfer(
 		.where(and(eq(crossDeviceTransfer.id, transferId), eq(crossDeviceTransfer.initiatorSessionId, initiator.sessionId)))
 		.limit(1);
 	if (!row) return null;
-	const stage = stageAt(row.stage, row.expiresAt, now);
 	return {
-		stage,
+		stage: stageAt(row.stage, row.expiresAt, now),
 		expiresAt: row.expiresAt,
 		receiverHint: row.receiverHint,
 		sameNetwork: row.sameNetwork,
-		choices: stage === 'claimed' ? row.choices : null,
-		wrongChoices: row.wrongChoices,
-		choicesLeft: MAX_WRONG_CHOICES - row.wrongChoices,
+		codesLeft: MAX_WRONG_CODES - row.wrongCodes,
 	};
 }
 
 export async function approveTransfer(
 	initiator: ResolvedSession,
 	transferId: string,
-	choice: unknown,
+	code: unknown,
 	now = new Date(),
 ): Promise<TransferApproval> {
-	if (typeof choice !== 'string' || !/^\d{2}$/.test(choice)) return { outcome: 'unavailable' };
-	const awaitingChoice = and(
+	if (typeof code !== 'string' || !MATCH_CODE_SHAPE.test(code)) return { outcome: 'unavailable' };
+	const awaitingCode = and(
 		eq(crossDeviceTransfer.id, transferId),
 		eq(crossDeviceTransfer.initiatorSessionId, initiator.sessionId),
 		eq(crossDeviceTransfer.stage, 'claimed'),
 		gt(crossDeviceTransfer.expiresAt, now),
 	);
+	const enteredDigest = sql`encode(sha256(convert_to(${crossDeviceTransfer.handleDigest} || '|' || ${code}::text, 'UTF8')), 'hex')`;
 	const [approved] = await db
 		.update(crossDeviceTransfer)
 		.set({ stage: 'approved' })
-		.where(and(awaitingChoice, eq(crossDeviceTransfer.matchCode, choice)))
+		.where(and(awaitingCode, sql`${crossDeviceTransfer.codeDigest} = ${enteredDigest}`))
 		.returning({ id: crossDeviceTransfer.id });
 	if (approved) return { outcome: 'approved' };
 
 	const [missed] = await db
 		.update(crossDeviceTransfer)
 		.set({
-			wrongChoices: sql`${crossDeviceTransfer.wrongChoices} + 1`,
-			stage: sql`CASE WHEN ${crossDeviceTransfer.wrongChoices} + 1 >= ${MAX_WRONG_CHOICES} THEN 'mismatched' ELSE ${crossDeviceTransfer.stage} END`,
+			wrongCodes: sql`${crossDeviceTransfer.wrongCodes} + 1`,
+			stage: sql`CASE WHEN ${crossDeviceTransfer.wrongCodes} + 1 >= ${MAX_WRONG_CODES} THEN 'mismatched' ELSE ${crossDeviceTransfer.stage} END`,
 		})
-		.where(awaitingChoice)
-		.returning({ stage: crossDeviceTransfer.stage, wrongChoices: crossDeviceTransfer.wrongChoices });
+		.where(awaitingCode)
+		.returning({ stage: crossDeviceTransfer.stage, wrongCodes: crossDeviceTransfer.wrongCodes });
 	if (!missed) return { outcome: 'unavailable' };
 	if (missed.stage === 'mismatched') return { outcome: 'mismatched' };
-	return { outcome: 'wrong-choice', choicesLeft: MAX_WRONG_CHOICES - missed.wrongChoices };
+	return { outcome: 'wrong-code', codesLeft: MAX_WRONG_CODES - missed.wrongCodes };
 }
 
 export async function cancelTransfer(initiator: ResolvedSession, transferId: string): Promise<boolean> {
@@ -208,6 +236,7 @@ export async function cancelTransfer(initiator: ResolvedSession, transferId: str
 
 export async function readReceiverTransfer(
 	receiverSecret: string | undefined,
+	phoneSession: ResolvedSession | null,
 	now = new Date(),
 ): Promise<ReceiverTransferView | null> {
 	if (!isSecretShaped(receiverSecret)) return null;
@@ -215,7 +244,6 @@ export async function readReceiverTransfer(
 		.select({
 			stage: crossDeviceTransfer.stage,
 			expiresAt: crossDeviceTransfer.expiresAt,
-			matchCode: crossDeviceTransfer.matchCode,
 			accountLabel: crossDeviceAccount.label,
 		})
 		.from(crossDeviceTransfer)
@@ -227,7 +255,7 @@ export async function readReceiverTransfer(
 		stage: stageAt(row.stage, row.expiresAt, now),
 		expiresAt: row.expiresAt,
 		accountLabel: row.accountLabel,
-		matchCode: row.matchCode ?? '',
+		replacing: phoneSessionView(phoneSession),
 	};
 }
 
@@ -246,50 +274,91 @@ export async function declineTransfer(receiverSecret: string | undefined): Promi
 	return declined.length === 1;
 }
 
+type RedeemedRow = {
+	session_id: string;
+	expires_at: Date | string;
+	label: string;
+	replaced_id: string | null;
+};
+
 export async function redeemTransfer(
 	receiverSecret: string | undefined,
+	consentInput: unknown,
+	phoneSession: ResolvedSession | null,
 	receiverHint: string,
 	now = new Date(),
 ): Promise<TransferRedemption> {
 	if (!isSecretShaped(receiverSecret)) return { ok: false, reason: 'unavailable' };
+	const consent = readConsent(consentInput);
+	if (!consent) return { ok: false, reason: 'consent-required' };
+	const replacing = phoneSession?.sessionId ?? null;
+	if (consent.replacing !== replacing) return { ok: false, reason: 'consent-stale' };
+
 	const receiverDigest = digestOf(receiverSecret);
 	const [candidate] = await db
-		.select({ accountId: crossDeviceTransfer.accountId })
+		.select({ accountId: crossDeviceTransfer.accountId, label: crossDeviceAccount.label })
 		.from(crossDeviceTransfer)
+		.innerJoin(crossDeviceAccount, eq(crossDeviceAccount.id, crossDeviceTransfer.accountId))
 		.where(and(eq(crossDeviceTransfer.receiverDigest, receiverDigest), eq(crossDeviceTransfer.stage, 'approved')))
 		.limit(1);
 	if (!candidate) return { ok: false, reason: 'unavailable' };
-	if (!(await hasSessionRoom(candidate.accountId, now))) return { ok: false, reason: 'session-limit' };
+	if (candidate.label !== consent.account) return { ok: false, reason: 'consent-stale' };
 
 	const sessionId = newDemoId('xds');
 	const token = newSecret();
-	const result = await db.execute<{ session_id: string; expires_at: Date | string; label: string }>(sql`
-		WITH won AS (
-			UPDATE ${crossDeviceTransfer} AS t
-			SET stage = 'redeemed', redeemed_session_id = ${sessionId}
-			WHERE t.receiver_digest = ${receiverDigest}
-				AND t.stage = 'approved'
-				AND t.expires_at > ${now}
-				AND EXISTS (
-					SELECT 1 FROM ${crossDeviceSession} AS s
-					WHERE s.id = t.initiator_session_id AND s.revoked_at IS NULL AND s.expires_at > ${now}
+	const ttlEnd = new Date(now.getTime() + DEMO_SESSION_TTL_MS);
+	const placed = await claimFreeSlot(
+		() => takenSessionSlots(candidate.accountId),
+		MAX_LIVE_SESSIONS_PER_ACCOUNT,
+		async (slot) => {
+			const result = await db.execute<RedeemedRow>(sql`
+				WITH won AS (
+					UPDATE ${crossDeviceTransfer} AS t
+					SET stage = 'redeemed', redeemed_session_id = ${sessionId}
+					WHERE t.receiver_digest = ${receiverDigest}
+						AND t.stage = 'approved'
+						AND t.expires_at > ${now}
+						AND EXISTS (
+							SELECT 1 FROM ${crossDeviceAccount} AS a
+							WHERE a.id = t.account_id AND a.label = ${consent.account} AND a.expires_at > ${now}
+						)
+						AND EXISTS (
+							SELECT 1 FROM ${crossDeviceSession} AS s
+							WHERE s.id = t.initiator_session_id AND s.revoked_at IS NULL AND s.expires_at > ${now}
+						)
+					RETURNING t.account_id
+				),
+				account AS (
+					SELECT a.id, a.label, a.expires_at FROM ${crossDeviceAccount} AS a JOIN won ON won.account_id = a.id
+				),
+				issued AS (
+					INSERT INTO ${crossDeviceSession}
+						(id, account_id, token_digest, origin, device_hint, slot, created_at, expires_at)
+					SELECT ${sessionId}, account.id, ${digestOf(token)}, 'transfer', ${receiverHint}, ${slot}, ${now},
+						LEAST(account.expires_at, ${ttlEnd}::timestamptz)
+					FROM account
+					RETURNING id, expires_at
+				),
+				replaced AS (
+					UPDATE ${crossDeviceSession} AS old
+					SET revoked_at = ${now}
+					WHERE old.id = ${replacing} AND old.revoked_at IS NULL AND EXISTS (SELECT 1 FROM issued)
+					RETURNING old.id
 				)
-			RETURNING t.account_id
-		),
-		account AS (
-			SELECT a.id, a.label, a.expires_at FROM ${crossDeviceAccount} AS a JOIN won ON won.account_id = a.id
-		)
-		INSERT INTO ${crossDeviceSession} (id, account_id, token_digest, origin, device_hint, created_at, expires_at)
-		SELECT ${sessionId}, account.id, ${digestOf(token)}, 'transfer', ${receiverHint}, ${now},
-			LEAST(account.expires_at, ${new Date(now.getTime() + DEMO_SESSION_TTL_MS)}::timestamptz)
-		FROM account
-		RETURNING id AS session_id, expires_at, (SELECT label FROM account) AS label
-	`);
-	const [issued] = rowsOf<{ session_id: string; expires_at: Date | string; label: string }>(result);
+				SELECT issued.id AS session_id, issued.expires_at, account.label,
+					(SELECT id FROM replaced) AS replaced_id
+				FROM issued CROSS JOIN account
+			`);
+			return rowsOf<RedeemedRow>(result)[0] ?? null;
+		},
+	);
+	if (!placed.ok) return { ok: false, reason: 'session-limit' };
+	const issued = placed.value;
 	if (!issued) return { ok: false, reason: 'unavailable' };
 	return {
 		ok: true,
 		session: { sessionId: issued.session_id, token, expiresAt: new Date(issued.expires_at) },
 		accountLabel: issued.label,
+		replacedSessionId: issued.replaced_id,
 	};
 }

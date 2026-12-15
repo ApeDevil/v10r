@@ -16,6 +16,7 @@ vi.mock('#lib/server/db/index.ts', async () => {
 
 const passkeys = await import('./demo-passkeys.ts');
 const sessions = await import('./demo-sessions.ts');
+const { MAX_PASSKEYS_PER_ACCOUNT } = await import('./config.ts');
 
 const SITE = new URL('https://www.v10r.dev');
 const RP = passkeys.demoRelyingParty(SITE);
@@ -55,13 +56,14 @@ function register(
 	options: { challenge: string; user: { id: string } },
 	rpId: string,
 	origin = SITE.origin,
+	userVerified = true,
 ) {
 	authenticator.userHandle = options.user.id;
 	const idLength = Buffer.alloc(2);
 	idLength.writeUInt16BE(authenticator.credentialId.length);
 	const authData = Buffer.concat([
 		sha256(rpId),
-		Buffer.from([0x45]),
+		Buffer.from([userVerified ? 0x45 : 0x41]),
 		Buffer.alloc(4),
 		Buffer.alloc(16),
 		idLength,
@@ -89,11 +91,17 @@ function register(
 	};
 }
 
-function assert(authenticator: SoftwareAuthenticator, challenge: string, rpId: string, origin = SITE.origin) {
+function assert(
+	authenticator: SoftwareAuthenticator,
+	challenge: string,
+	rpId: string,
+	origin = SITE.origin,
+	userVerified = true,
+) {
 	authenticator.signCount += 1;
 	const counter = Buffer.alloc(4);
 	counter.writeUInt32BE(authenticator.signCount);
-	const authData = Buffer.concat([sha256(rpId), Buffer.from([0x05]), counter]);
+	const authData = Buffer.concat([sha256(rpId), Buffer.from([userVerified ? 0x05 : 0x01]), counter]);
 	const clientDataJSON = clientData('webauthn.get', challenge, origin);
 	const signature = sign('sha256', Buffer.concat([authData, sha256(clientDataJSON)]), authenticator.privateKey);
 	return {
@@ -229,5 +237,78 @@ describe('demo passkeys', () => {
 			RP,
 		);
 		expect(replay).toEqual({ ok: false, reason: 'unavailable' });
+	});
+});
+
+describe('user verification', () => {
+	it('requires user verification in both ceremonies', async () => {
+		const { ceremony } = await accountWithPasskey();
+		if (!ceremony.ok) return;
+		expect(ceremony.options.authenticatorSelection?.userVerification).toBe('required');
+		expect((await passkeys.beginPasskeySignIn(null, RP)).options.userVerification).toBe('required');
+	});
+
+	it('refuses a registration made without user verification and stores no passkey', async () => {
+		const started = await sessions.startDemoAccount('Chrome on Windows');
+		if (!started.ok) throw new Error('setup failed');
+		const session = await sessions.resolveSession(started.session.token);
+		if (!session) throw new Error('setup failed');
+		const ceremony = await passkeys.beginPasskeyRegistration(session, 'phone', RP);
+		if (!ceremony.ok) throw new Error('setup failed');
+		const unverified = register(newAuthenticator(), ceremony.options, RP.id, SITE.origin, false);
+		expect(await passkeys.finishPasskeyRegistration(session, ceremony.challengeId, unverified, RP)).toEqual({
+			ok: false,
+			reason: 'not-verified',
+		});
+		expect((await sessions.describeDemoAccount(session)).passkeys).toHaveLength(0);
+	});
+
+	it('refuses a sign-in without user verification, issues no session and leaves ordinary sign-in working', async () => {
+		const { session, authenticator } = await accountWithPasskey();
+		const before = (await sessions.describeDemoAccount(session)).sessions.length;
+		const ceremony = await passkeys.beginPasskeySignIn('phone', RP);
+		const unverified = assert(authenticator, ceremony.options.challenge, RP.id, SITE.origin, false);
+		expect(await passkeys.finishPasskeySignIn(ceremony.challengeId, unverified, RP, 'Chrome on Windows')).toEqual({
+			ok: false,
+			reason: 'not-verified',
+		});
+		expect((await sessions.describeDemoAccount(session)).sessions).toHaveLength(before);
+		expect(await sessions.resolveSession(undefined)).toBeNull();
+		expect((await sessions.startDemoAccount('Chrome on Windows')).ok).toBe(true);
+	});
+});
+
+describe('passkey capacity', () => {
+	it('stores exactly the cap when more registrations finish at once than there is room for', async () => {
+		const started = await sessions.startDemoAccount('Chrome on Windows');
+		if (!started.ok) throw new Error('setup failed');
+		const session = await sessions.resolveSession(started.session.token);
+		if (!session) throw new Error('setup failed');
+		const ceremonies = [];
+		for (let i = 0; i < MAX_PASSKEYS_PER_ACCOUNT + 2; i++) {
+			const ceremony = await passkeys.beginPasskeyRegistration(session, 'phone', RP);
+			if (!ceremony.ok) throw new Error('setup failed');
+			ceremonies.push(ceremony);
+		}
+		const results = await Promise.all(
+			ceremonies.map((ceremony) =>
+				passkeys.finishPasskeyRegistration(
+					session,
+					ceremony.challengeId,
+					register(newAuthenticator(), ceremony.options, RP.id),
+					RP,
+				),
+			),
+		);
+		expect(results.filter((result) => result.ok)).toHaveLength(MAX_PASSKEYS_PER_ACCOUNT);
+		expect(results.filter((result) => !result.ok)).toEqual([
+			{ ok: false, reason: 'passkey-limit' },
+			{ ok: false, reason: 'passkey-limit' },
+		]);
+		expect((await sessions.describeDemoAccount(session)).passkeys).toHaveLength(MAX_PASSKEYS_PER_ACCOUNT);
+		expect(await passkeys.beginPasskeyRegistration(session, 'phone', RP)).toEqual({
+			ok: false,
+			reason: 'passkey-limit',
+		});
 	});
 });

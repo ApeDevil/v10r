@@ -28,7 +28,7 @@ export const POST: RequestHandler = async (event) => {
 	if (!session) return refusal;
 	const body = await readCrossDeviceBody(event);
 	if (body instanceof Response) return body;
-	const approval = await approveTransfer(session, event.params.id, body.choice);
+	const approval = await approveTransfer(session, event.params.id, body.code);
 	if (approval.outcome === 'unavailable') {
 		return apiError(409, 'transfer_closed', 'This request is no longer waiting for approval.');
 	}
