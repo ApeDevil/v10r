@@ -7,6 +7,7 @@ import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
+import { paymentsSimulatorListener } from './scripts/dev/payments-simulator-listener.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
 
 const licenses = thirdPartyLicenses();
@@ -44,6 +45,7 @@ const PARAGLIDE = {
 
 export default defineConfig({
 	plugins: [
+		paymentsSimulatorListener(),
 		a2uiZodDedupe(),
 		UnoCSS(),
 		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).

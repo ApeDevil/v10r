@@ -4,6 +4,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { render } from 'svelte/server';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import {
+	arrivedOnSimulatorListener,
 	CONTRIBUTION_MAX_CENTS,
 	CONTRIBUTION_MIN_CENTS,
 	CONTRIBUTION_PRESET_CENTS,
@@ -53,7 +54,12 @@ async function guardLocalAccess(event: RequestEvent) {
 		.catch(() => null)
 		.then((table) => simulatorLocalPeers(table, PAYMENTS_SIMULATOR_PEERS));
 	const access = decideSimulatorAccess(
-		{ hostname: event.url.hostname, peerAddress: getClientIp(event), headers: event.request.headers },
+		{
+			listener: arrivedOnSimulatorListener(event.request.headers),
+			hostname: event.url.hostname,
+			peerAddress: getClientIp(event),
+			headers: event.request.headers,
+		},
 		await localPeers,
 	);
 	if (!access.allowed) refuseNonlocal(access.reason, access.peerAddress);
@@ -150,20 +156,27 @@ async function start(store: PaymentStore, form: FormData, browser: SimulatorSess
 	const cents = form.get('cents');
 	const amount = parseContributionAmount(typeof cents === 'string' ? cents.trim() : cents);
 	if (!amount.ok) return page(await startView(store, browser, amount.refusal), 400);
-	const admission = browserSessions.admit(browser);
+	const requestKey = browserSessions.requestKey(browser, form.get('requestKey'));
+	const admission = browserSessions.reserve(browser, requestKey);
 	if (!admission.admitted) return page(await startView(store, browser, admission.reason), 429);
 
-	const started = await startContribution(
-		{ store, provider: createSimulatorProvider(SIMULATOR_PATH) },
-		{ cents: amount.amount.cents, requestKey: browserSessions.requestKey(browser, form.get('requestKey')) },
-	);
-	if (started.kind !== 'redirect') return page(await startView(store, browser, started.kind), 409);
-
-	for (const id of browser.attempts) {
-		if (id !== started.attemptId) await expireSimulatedCheckout(store, id);
+	let bound: string | null = null;
+	let checkoutUrl: string;
+	try {
+		const started = await startContribution(
+			{ store, provider: createSimulatorProvider(SIMULATOR_PATH) },
+			{ cents: amount.amount.cents, requestKey },
+		);
+		if (started.kind !== 'redirect') return page(await startView(store, browser, started.kind), 409);
+		bound = started.attemptId;
+		checkoutUrl = started.checkoutUrl;
+		for (const id of [...browser.attempts]) {
+			if (id !== started.attemptId) await expireSimulatedCheckout(store, id);
+		}
+	} finally {
+		browserSessions.settle(admission.reservation, bound);
 	}
-	browserSessions.bind(browser, started.attemptId);
-	redirect(303, started.checkoutUrl);
+	redirect(303, checkoutUrl);
 }
 
 async function settle(store: PaymentStore, attempt: PaymentAttempt, intent: FormDataEntryValue | null) {

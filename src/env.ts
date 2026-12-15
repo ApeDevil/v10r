@@ -75,6 +75,7 @@ export const variables = defineEnvVars({
 	EXPERIENCES_SURFACE: { schema: optional },
 	PAYMENTS_SURFACE: { schema: optional },
 	PAYMENTS_SIMULATOR_PEERS: { schema: optional },
+	PAYMENTS_SIMULATOR_LISTEN: { schema: optional },
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },

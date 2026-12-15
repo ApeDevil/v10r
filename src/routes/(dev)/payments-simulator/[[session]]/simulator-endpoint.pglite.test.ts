@@ -1,7 +1,8 @@
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SIMULATOR_LISTENER_HEADER, simulatorListenerSecret } from '#lib/server/payments/simulator-listener.ts';
 
-const ORIGIN = 'http://localhost:5173';
+const ORIGIN = 'http://localhost:5174';
 const SESSION_COOKIE = 'payments_simulator_session';
 
 type Endpoint = typeof import('./+server');
@@ -10,6 +11,7 @@ type Event = Parameters<Endpoint['GET']>[0];
 interface Browser {
 	jar: Map<string, string>;
 	peer: string;
+	listener: boolean;
 }
 
 interface Reply {
@@ -20,8 +22,8 @@ interface Reply {
 
 const outbound = vi.fn(() => Promise.reject(new Error('the simulator must not reach the network')));
 
-function browser(peer = '127.0.0.1'): Browser {
-	return { jar: new Map(), peer };
+function browser(peer = '127.0.0.1', listener = true): Browser {
+	return { jar: new Map(), peer, listener };
 }
 
 function eventFor(
@@ -36,6 +38,7 @@ function eventFor(
 ): Event {
 	const url = new URL(path, ORIGIN);
 	const requestHeaders = new Headers(headers);
+	if (client.listener) requestHeaders.set(SIMULATOR_LISTENER_HEADER, simulatorListenerSecret());
 	if (method === 'POST' && origin !== null) requestHeaders.set('origin', origin);
 	const request = new Request(url, {
 		method,
@@ -183,6 +186,28 @@ describe('payments simulator endpoint: two independent browsers', () => {
 });
 
 describe('payments simulator endpoint: only this machine', () => {
+	it('refuses a loopback request that did not arrive on the simulator listener', async () => {
+		const endpoint = await freshEndpoint();
+		const mainPort = browser('127.0.0.1', false);
+		const reply = await call(endpoint, eventFor(mainPort, 'GET', 'http://localhost:5173/payments-simulator'));
+		expect(reply).toMatchObject({ status: 403 });
+		expect(reply.body).toContain('not_simulator_listener');
+		const post = eventFor(mainPort, 'POST', 'http://localhost:5173/payments-simulator', {
+			origin: 'http://localhost:5173',
+			form: { cents: '1000' },
+		});
+		expect(await call(endpoint, post)).toMatchObject({ status: 403 });
+	});
+
+	it('refuses a listener stamp the server did not issue', async () => {
+		const endpoint = await freshEndpoint();
+		const forged = browser('127.0.0.1', false);
+		const headers = { [SIMULATOR_LISTENER_HEADER]: 'x'.repeat(43) };
+		expect(await call(endpoint, eventFor(forged, 'GET', '/payments-simulator', { headers }))).toMatchObject({
+			status: 403,
+		});
+	});
+
 	it.each([
 		['a LAN peer', browser('192.168.77.5'), {}, '/payments-simulator'],
 		['a spoofed localhost Host from a LAN peer', browser('::ffff:192.168.77.5'), {}, '/payments-simulator'],
@@ -244,6 +269,48 @@ describe('payments simulator endpoint: attempt limit', () => {
 		expect(refused.body).toContain('This browser reached its attempt allowance');
 
 		expect((await contribute(endpoint, browser())).status).toBe(303);
+	});
+
+	it('holds the limit when starts arrive at once: one slot left, six concurrent starts, one attempt', async () => {
+		const endpoint = await freshEndpoint();
+		const alice = browser();
+		for (let attempt = 0; attempt < 19; attempt += 1) {
+			expect((await contribute(endpoint, alice)).status).toBe(303);
+		}
+		const forms = await Promise.all(
+			Array.from({ length: 6 }, () => call(endpoint, eventFor(alice, 'GET', '/payments-simulator'))),
+		);
+		const burst = await Promise.all(
+			forms.map((form) =>
+				call(
+					endpoint,
+					eventFor(alice, 'POST', '/payments-simulator', {
+						form: { cents: '1000', requestKey: requestKeyOf(form.body) },
+					}),
+				),
+			),
+		);
+		expect(burst.filter((reply) => reply.status === 303)).toHaveLength(1);
+		expect(burst.filter((reply) => reply.status === 429)).toHaveLength(5);
+		expect((await contribute(endpoint, alice)).status).toBe(429);
+		const admitted = burst.find((reply) => reply.status === 303)?.location ?? '';
+		expect(statusOf((await call(endpoint, eventFor(alice, 'GET', admitted))).body)).toBe('open');
+	});
+
+	it('keeps a repeated request key idempotent at the limit, even when its copies arrive at once', async () => {
+		const endpoint = await freshEndpoint();
+		const alice = browser();
+		for (let attempt = 0; attempt < 19; attempt += 1) {
+			expect((await contribute(endpoint, alice)).status).toBe(303);
+		}
+		const key = requestKeyOf((await call(endpoint, eventFor(alice, 'GET', '/payments-simulator'))).body);
+		const post = () =>
+			call(endpoint, eventFor(alice, 'POST', '/payments-simulator', { form: { cents: '1000', requestKey: key } }));
+		const copies = await Promise.all([post(), post(), post(), post()]);
+		expect(copies.map((reply) => reply.status)).toEqual([303, 303, 303, 303]);
+		expect(new Set(copies.map((reply) => reply.location)).size).toBe(1);
+		expect((await post()).location).toBe(copies[0]?.location);
+		expect((await contribute(endpoint, alice)).status).toBe(429);
 	});
 });
 

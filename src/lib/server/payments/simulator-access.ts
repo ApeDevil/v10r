@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import { isLoopbackAddress } from '#lib/server/http/egress-address.ts';
 
 export interface SimulatorAccessRequest {
+	listener: boolean;
 	hostname: string;
 	peerAddress: string | null;
 	headers: Headers;
@@ -9,7 +10,11 @@ export interface SimulatorAccessRequest {
 
 export type SimulatorAccess =
 	| { allowed: true }
-	| { allowed: false; reason: 'nonlocal_host' | 'forwarded' | 'nonlocal_peer'; peerAddress: string | null };
+	| {
+			allowed: false;
+			reason: 'not_simulator_listener' | 'nonlocal_host' | 'forwarded' | 'nonlocal_peer';
+			peerAddress: string | null;
+	  };
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
@@ -33,6 +38,7 @@ export function decideSimulatorAccess(
 	localPeers: ReadonlySet<string>,
 ): SimulatorAccess {
 	const peerAddress = request.peerAddress;
+	if (!request.listener) return { allowed: false, reason: 'not_simulator_listener', peerAddress };
 	if (!LOCAL_HOSTNAMES.has(request.hostname.toLowerCase())) {
 		return { allowed: false, reason: 'nonlocal_host', peerAddress };
 	}

@@ -89,6 +89,7 @@ Editing `package.json` by hand without regenerating `bun.lock` fails that frozen
 | Port | Purpose |
 |------|---------|
 | **5173** | Vite dev server (HMR multiplexed) |
+| **5174** | Payments simulator listener, host loopback only, open only with `PAYMENTS_SURFACE=simulator` (`docs/blueprint/payments/local-showcase.md`) |
 
 ## Volume Mounts
 

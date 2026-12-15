@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const SIMULATOR = '/payments-simulator';
+const SIMULATOR_ORIGIN = process.env.PAYMENTS_SIMULATOR_ORIGIN ?? 'http://localhost:5174';
 
 function watchRequests(page: Page, origin: string) {
 	const foreign: string[] = [];
@@ -24,9 +25,23 @@ const status = (page: Page) => page.getByTestId('attempt-status');
 const credit = (page: Page) => page.getByTestId('attempt-credit');
 
 test.describe('payments simulator (development only, PAYMENTS_SURFACE=simulator)', () => {
+	test.use({ baseURL: SIMULATOR_ORIGIN });
+
 	test.beforeEach(async ({ page }) => {
-		const response = await page.request.get(SIMULATOR);
-		test.skip(response.status() === 404, 'the dev server runs without PAYMENTS_SURFACE=simulator');
+		const response = await page.request.get(SIMULATOR).catch(() => null);
+		test.skip(
+			response === null || response.status() === 404,
+			'the dev server runs without PAYMENTS_SURFACE=simulator, so no simulator listener answers',
+		);
+	});
+
+	test('the ordinary dev port refuses the simulator and still serves the rest of the site', async ({ playwright }) => {
+		const devServer = await playwright.request.newContext({
+			baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:5173',
+		});
+		expect((await devServer.get(SIMULATOR)).status()).toBe(403);
+		expect((await devServer.get('/')).status()).toBe(200);
+		await devServer.dispose();
 	});
 
 	test('€10 success, a repeated notification, decline, retry and cancel stay on this machine', async ({

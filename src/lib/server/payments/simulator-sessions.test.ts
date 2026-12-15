@@ -46,17 +46,55 @@ describe('createSimulatorSessions', () => {
 		const sessions = createSimulatorSessions(LIMITS);
 		const a = sessions.open(undefined).session;
 		for (const id of ['a1', 'a2']) {
-			expect(sessions.admit(a)).toEqual({ admitted: true });
-			sessions.bind(a, id);
+			const admission = sessions.reserve(a, null);
+			if (!admission.admitted) throw new Error('expected admission');
+			sessions.settle(admission.reservation, id);
 		}
-		expect(sessions.admit(a)).toEqual({ admitted: false, reason: 'session_allowance_spent' });
+		expect(sessions.reserve(a, null)).toEqual({ admitted: false, reason: 'session_allowance_spent' });
 
 		const b = sessions.open(undefined).session;
 		const c = sessions.open(undefined).session;
-		expect(sessions.admit(b)).toEqual({ admitted: true });
-		expect(sessions.admit(b)).toEqual({ admitted: true });
-		expect(sessions.admit(c)).toEqual({ admitted: true });
-		expect(sessions.admit(c)).toEqual({ admitted: false, reason: 'allowance_spent' });
+		expect(sessions.reserve(b, null)).toMatchObject({ admitted: true });
+		expect(sessions.reserve(b, null)).toMatchObject({ admitted: true });
+		expect(sessions.reserve(c, null)).toMatchObject({ admitted: true });
+		expect(sessions.reserve(c, null)).toEqual({ admitted: false, reason: 'allowance_spent' });
+	});
+
+	it('counts starts still in flight before any of them is bound', () => {
+		const sessions = createSimulatorSessions({ ...LIMITS, attemptsPerProcess: 50 });
+		const a = sessions.open(undefined).session;
+		expect(sessions.reserve(a, 'k1')).toMatchObject({ admitted: true });
+		expect(sessions.reserve(a, 'k2')).toMatchObject({ admitted: true });
+		expect(sessions.reserve(a, 'k3')).toEqual({ admitted: false, reason: 'session_allowance_spent' });
+		expect(a.attempts).toEqual([]);
+	});
+
+	it('lets copies of one request key share a slot, in flight and after it settled', () => {
+		const sessions = createSimulatorSessions({ ...LIMITS, attemptsPerProcess: 50 });
+		const a = sessions.open(undefined).session;
+		const first = sessions.reserve(a, 'k1');
+		const copy = sessions.reserve(a, 'k1');
+		const other = sessions.reserve(a, 'k2');
+		if (!first.admitted || !copy.admitted || !other.admitted) throw new Error('expected admissions');
+		expect(sessions.reserve(a, 'k3')).toMatchObject({ admitted: false });
+		sessions.settle(first.reservation, 'attempt-1');
+		sessions.settle(copy.reservation, 'attempt-1');
+		sessions.settle(other.reservation, 'attempt-2');
+		expect(a.attempts).toEqual(['attempt-1', 'attempt-2']);
+		expect(sessions.reserve(a, 'k1')).toMatchObject({ admitted: true });
+		expect(sessions.reserve(a, 'k3')).toMatchObject({ admitted: false, reason: 'session_allowance_spent' });
+	});
+
+	it('frees the slot of a start that failed, without refunding the process bound', () => {
+		const sessions = createSimulatorSessions({ ...LIMITS, attemptsPerProcess: 3 });
+		const a = sessions.open(undefined).session;
+		for (let failed = 0; failed < 3; failed += 1) {
+			const admission = sessions.reserve(a, `k${failed}`);
+			if (!admission.admitted) throw new Error('expected admission');
+			sessions.settle(admission.reservation, null);
+		}
+		expect(a.attempts).toEqual([]);
+		expect(sessions.reserve(a, 'k9')).toEqual({ admitted: false, reason: 'allowance_spent' });
 	});
 
 	it('forgets the oldest browser beyond the session bound', () => {

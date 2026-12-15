@@ -7,6 +7,7 @@ eth0	0058580A	00000000	0001	0	0	0	00FFFFFF	0	0	0
 `;
 
 const request = (hostname: string, peerAddress: string | null, headers: Record<string, string> = {}) => ({
+	listener: true,
 	hostname,
 	peerAddress,
 	headers: new Headers(headers),
@@ -14,6 +15,13 @@ const request = (hostname: string, peerAddress: string | null, headers: Record<s
 
 describe('decideSimulatorAccess', () => {
 	const peers = simulatorLocalPeers(ROUTE_TABLE, undefined);
+
+	it('refuses a request that did not arrive on the simulator listener, however local it looks', () => {
+		expect(decideSimulatorAccess({ ...request('localhost', '127.0.0.1'), listener: false }, peers)).toMatchObject({
+			allowed: false,
+			reason: 'not_simulator_listener',
+		});
+	});
 
 	it.each([
 		['localhost', '127.0.0.1'],

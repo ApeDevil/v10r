@@ -49,6 +49,13 @@ export {
 	simulatorLocalPeers,
 } from './simulator-access';
 export {
+	arrivedOnSimulatorListener,
+	SIMULATOR_LISTENER_HEADER,
+	type SimulatorListenAddress,
+	simulatorListenAddress,
+	simulatorListenerSecret,
+} from './simulator-listener';
+export {
 	createSimulatorProvider,
 	expireSimulatedCheckout,
 	findSimulatedCheckout,
@@ -61,6 +68,7 @@ export {
 export {
 	createSimulatorSessions,
 	type SimulatorAdmission,
+	type SimulatorReservation,
 	type SimulatorSession,
 	type SimulatorSessionLimits,
 	type SimulatorSessions,
