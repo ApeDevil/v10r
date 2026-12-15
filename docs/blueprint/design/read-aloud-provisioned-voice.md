@@ -159,6 +159,9 @@ server with clear directions next to the object code while the distributor keeps
 fork under the owner's control does that without archives in this repository or the deployment.
 The general way: [third-party-source.md](../../stack/ops/third-party-source.md).
 
+*State on 2026-12-15:* neither fork exists yet, so the tags and the rebuild from the forks are
+unverified; the rebuild from the same commits upstream was byte-identical on 2026-12-14.
+
 ### Licensing obligations, checked 2026-12-15
 
 | Component, as served | License | Obligation | How it is met |
@@ -260,6 +263,13 @@ the corresponding source (GPL-3.0 §1).
   download. No watermark was added: no reviewed technique exists for this runtime, and adding one is a
   model-level change. Recommended: rely on the exception and keep the disclosure; the owner decides
   before release whether to add marking anyway.
+- **Update 2026-12-15:** the 2026-12-02 grace date has passed, and it never covered this system:
+  the showcase is put into service after 2026-08-02, so 50(2) binds it from its first day unless
+  the exception holds. The Commission's
+  [guidelines](https://digital-strategy.ec.europa.eu/en/library/guidelines-transparency-obligations-providers-and-deployers-ai-systems)
+  (published 2026-07-20, last updated 2026-11-05) give the examples of standard editing; their PDF
+  could not be read from this environment, so whether they name text-to-speech is unchecked. The
+  exception stays an escalated reading, not a clearance.
 
 ## Resource contract
 
@@ -284,8 +294,8 @@ change, with the opt-in capability counted apart:
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
 | `total_client_js_kb` | 2,741.8 | 2,729.4 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
 | `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,197.5 | 37,850 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
-| `data_total_kb` | 12,325.1 | 12,250 | the pages' data in three locales and two search entries per locale |
+| `doc_total_kb` | 38,205 | 37,850 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
+| `data_total_kb` | 12,329.4 | 12,250 | the pages' data in three locales and two search entries per locale |
 | `search_shard_kb`, `data_largest_kb` | 50.9 | 50.8 | the ru search shard, which sat at its ceiling, gains the two entries |
 | `markdown_largest_kb` | 89.5 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
 
@@ -351,8 +361,8 @@ One complete provisioning, first time, measured on the production build (`snapsh
 | this site | ONNX Runtime wasm | 14,848,852 B | 3,878,250 B | 2,449,236 B |
 | this site | German eSpeak NG data | 715,652 B | 367,204 B | 311,250 B |
 | this site | phonemizer wasm | 635,212 B | 224,462 B | 174,668 B |
-| this site | synthesis worker | 133,957 B | 43,885 B | 37,727 B |
-| **this site, total** | | **16,333,673 B** | **4,513,801 B** | **2,972,881 B** |
+| this site | synthesis worker | 133,969 B | 43,887 B | 37,751 B |
+| **this site, total** | | **16,333,685 B** | **4,513,803 B** | **2,972,905 B** |
 | Hugging Face | model | about 63.5 MB (Hub page) | not expected (binary weights) | |
 | Hugging Face | configuration | 5.03 kB (Hub page) | | |
 
@@ -375,6 +385,28 @@ them apart from page delivery: they are left out of `wasm_total_kb`, `model_tota
 that matches no built file, or a declared file that a route closure loads, fails the snapshot, so a
 capability cannot quietly become baseline.
 
+## Where the runtime could be served from (compared 2026-12-15)
+
+The runtime is 16.3 MB decoded, but about 3.0 MB brotli on the wire, once per browser and version.
+The ONNX Runtime wasm is 91 % of it and, like the phonemizer wasm, byte-identical to its npm file
+(SHA-256 `4b884c20…` and `b777cd10…`); the German eSpeak NG subset exists only in this build.
+
+| Host | Browser fetch | Verdict |
+|---|---|---|
+| This site (now) | same origin | works; bounded by the cutoff rule and the project budget |
+| GitHub Releases | refused: neither the `github.com` redirect nor `release-assets.githubusercontent.com` sends `Access-Control-Allow-Origin` (probed) | not usable without a proxy, which is excluded |
+| `raw.githubusercontent.com` | `Access-Control-Allow-Origin: *`, `max-age=300` (probed) | needs the binaries committed to a public repository; GitHub offers it for files, not as a CDN; not recommended |
+| jsDelivr `/npm/` | not probed (host outside this environment) | **smallest change**: serves the exact npm files with no publication step; terms (2026-10-05) state no bandwidth or request limits; `onnxruntime-web` 1.31.1 unpacks to 150,622,959 B, at jsDelivr's default 150 MB package limit |
+| A Hugging Face repository of the owner | as the voice | no new recipient or CSP host; needs the owner to publish the files; 3,000 anonymous resolver requests per 5 minutes per IP |
+
+With the two wasm files from jsDelivr, this site's share of a cold provisioning falls from 2,972,905 B
+to about 349,000 B brotli (the subset and the worker; a worker script must be same-origin). The
+price: a new recipient of the reader's IP address (Volentio JSD Ltd, UK, over Cloudflare, Fastly and
+Gcore; its data processing agreement names the embedding site controller and jsDelivr processor), one
+more `connect-src` host, and executable bytes from a third-party origin, acceptable only if the
+worker checks a SHA-256 pinned here before compiling them (`wasmBinary`). Not implemented: it is a
+hosting change and needs the owner's choice.
+
 ## Evidence and its limits
 
 | What | How | Real or mocked |
@@ -391,6 +423,8 @@ capability cannot quietly become baseline.
 | A second start after a reload transfers none of the runtime | `tests/browser/read-aloud-showcase.spec.ts` (reuse case) | Chromium on the dev server, real worker and cache, empty stand-in model |
 | Cold then warm through the real worker: German phonemized (70 ids for two sentences) and inferred both times; first start 33.6 MB transferred (dev serves the full eSpeak NG package), runtime ready in 530 ms; after a reload 0 B, runtime ready in 96 ms | a scratch script against the dev server (not committed) | real runtime, stand-in model |
 | The service worker leaves `no-store` requests to the network | `sw-policy.test.ts` | unit |
+| End to end on a local production build (2026-12-15): no request to a third party and no runtime file on page load or on opening the offer; after *Download and verify* two GETs to the Hub and the three runtime files, no request body anywhere; speech played (79,259 samples, RMS 0.13); after a reload every runtime file came from the cache and nothing went to the Hub; with the page open, offline, the kept voice started and spoke; *Delete the voice* removed the cache | a scratch script against `serve-build-output.ts`, upstream served by `context.route` | real build, runtime and cache; stand-in model with its pin swapped in a scratch build (not committed) |
+| A reload while offline shows the site's offline page, not the showcase | the same script | real build: the service worker keeps only the offline shell, so offline use needs the page already open |
 | Opt-in files are counted apart and never load on an ordinary route | `opt-in-capabilities.test.ts`; `snapshot.ts` refuses otherwise | unit, real build |
 
 Not verified here, because `huggingface.co` is outside this environment's network: the real
@@ -404,8 +438,8 @@ mismatch is refused and reported as such.
 Owner-only steps; none is done by this change, and each is outside the repository or a protected
 production setting:
 
-1. **The two forks** created under the owner's account, the three tags set, and `rebuild.sh`
-   run once from them (see *Where the source lives*).
+1. **The two forks** created under the owner's account (not yet, 2026-12-15); then the agent sets
+   the three tags and runs `rebuild.sh` from them (see *Where the source lives*).
 2. **Firewall cutoff rule** created, disabled, with the path expression above (Project → Firewall →
    Custom rules → *Deny*). Switching it on stops new runtime downloads; the rest of the site stays.
 3. **Project budget on `v10r`** with *pause production deployments* (Settings → Billing → Spend
