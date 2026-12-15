@@ -57,3 +57,12 @@ export function anatomyHref(id: string, address: AnatomyAddress = {}): string {
 	const { from, view, cond, q, kind, maturity, group, rel } = address;
 	return `${ATLAS_PATH}/${encodeURIComponent(id)}${query({ from, view, cond, q, kind, maturity, group, rel })}`;
 }
+
+/**
+ * What the server draws for an Atlas address: the perspective and the search. Everything else the
+ * address names is reader state, read in the browser (`atlas-reader-state.ts`).
+ */
+export const ATLAS_SERVER_QUERY = ['perspective', 'q'] as const;
+
+/** Under this dependency the Atlas loads its data again when the address asks for another perspective or search. */
+export const ATLAS_ANSWERED = 'app:atlas-answered';

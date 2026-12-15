@@ -55,7 +55,13 @@ test('a change of perspective moves each record and keeps the selection, the sea
 
 test('selecting a record lights its relationships, and Anatomy opens it and leads back', async ({ page }) => {
 	await page.goto(`${ATLAS}?perspective=wheel`);
-	await page.locator('svg.stage a.record[data-id="layered-rag"]').focus();
+	const record = page.locator('svg.stage a.record[data-id="layered-rag"]');
+	// Before the page runs the record's link opens its anatomy: wait until focus lights it.
+	await expect(async () => {
+		await record.blur();
+		await record.focus();
+		await expect(record).toHaveClass(/hot/, { timeout: 500 });
+	}).toPass();
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/id=layered-rag/);
 	expect(await page.locator('svg.stage path.relationship.hot').count()).toBeGreaterThan(0);
@@ -184,6 +190,21 @@ test('a search names how many records match and offers the best one', async ({ p
 	await expect(page).toHaveURL(/id=/);
 	expect(new URL(page.url()).searchParams.get('q')).toBe('rate limiting');
 	await expect(page.locator('aside.card h2')).toBeVisible();
+});
+
+test('a selection, the filters and the relationship types are read from the file, and a record links its anatomy', async ({
+	page,
+}) => {
+	await page.goto(`${ATLAS}?perspective=strata&id=rate-limiting&kind=pattern&rel=builds_on`);
+	await expect(page.locator('aside.card h2')).toBeVisible();
+	await expect(page.locator('aside.card p.summary')).not.toBeEmpty();
+	await expect(page.locator('svg.stage a.record.selected')).toHaveAttribute('data-id', 'rate-limiting');
+	await expect(page.locator('svg.stage path.relationship.composes')).toHaveCount(0);
+	expect(await page.locator('svg.stage a.record.match').count()).toBeGreaterThan(0);
+	await expect(page.locator('svg.stage a.record[data-id="rate-limiting"]')).toHaveAttribute(
+		'href',
+		/^\/ontology\/rate-limiting\?/,
+	);
 });
 
 test('the selected record’s card leaves the Wheel’s ring uncovered', async ({ page }) => {
