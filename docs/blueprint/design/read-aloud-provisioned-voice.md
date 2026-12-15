@@ -318,29 +318,29 @@ the corresponding source (GPL-3.0 §1).
 ### Measured in the production build
 
 `NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, 2026-12-15 at the revision named on
-PR #248. The default build is the one `validate:build` and `vr dp` produce; the local acceptance
+PR #248, after merging `main` 1f090c0. The default build is the one `validate:build` and `vr dp` produce; the local acceptance
 build is what a public release would measure.
 
 | Ratchet | `main` ceiling | Default build | Local acceptance build | Cause |
 |---|---|---|---|---|
 | `opt_in_capability_kb` (new) | none | 0 | 15,951.7 | the four runtime files above, decoded; only where the download is on |
 | `wasm_total_kb`, `model_total_kb` | 1,111 / 7,675 | 1,099.5 / 7,598.5 | same | unchanged: the runtime is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,733.5 | 2,744.5 | 2,747.0 | the showcase page and its voice demo with the source check, in three languages; the worker client and the privacy paragraphs only where the download is on |
-| `baseline_js_kb` | 99.7 | 99.75 | 99.8 | the new route's entry in the route table; the switched-on build also pulls the release-only code into a shared chunk |
-| `doc_total_kb` | 37,920 | 38,161 | 38,320 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the hosts in every page's policy and the longer license file only where the download is on |
-| `data_total_kb` | 12,280 | 12,373 | 12,373 | the pages' data in three locales and two search entries per locale |
-| `search_shard_kb`, `data_largest_kb` | 50.8 | 51.1 | 51.1 | the ru search shard gains those entries |
+| `total_client_js_kb` | 2,741 | 2,752.0 | about 2,755 | the showcase page and its voice demo with the source check, in three languages; the worker client and the privacy paragraphs only where the download is on |
+| `baseline_js_kb` | 99.9 | 99.971 | about 100.0 | the new route's entry in the route table (main measures 99.863) |
+| `doc_total_kb` | 38,038 | 38,273 | about 38,430 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the hosts in every page's policy and the longer license file only where the download is on |
+| `data_total_kb` | 12,323 | 12,415 | about 12,415 | the pages' data in three locales and two search entries per locale |
+| `search_shard_kb`, `data_largest_kb` | 51.05 | 51.3 | 51.3 | the ru search shard gains those entries |
 | `markdown_largest_kb` | 41 | 40.3 | 89.6 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts and ONNX Runtime's notices only where the runtime ships |
 
-`budgets.json` on the branch holds the default build: `opt_in_capability_kb` 0, and
-`markdown_largest_kb`, `wasm_total_kb` and `model_total_kb` at `main`'s values; raised, for the
-owner's approval, are `baseline_js_kb` 99.8 (the new route's entry leaves the build at 99.75, on the
-rounding edge), `total_client_js_kb` 2,745.5, `doc_total_kb` 38,175, `data_total_kb` 12,380 and
-`search_shard_kb`/`data_largest_kb` 51.1. A public release would further need
-`opt_in_capability_kb` about 15,952, `total_client_js_kb` about 2,748, `doc_total_kb` about 38,330
-and `markdown_largest_kb` 89.6. A local acceptance build is never gated
-(`validate:build` would refuse it at `opt_in_capability_kb` 0), and `vr dp` rebuilds before it uploads,
-so it cannot reach production.
+The `main` column is `main` 1f090c0. `budgets.json` on the branch holds the default build:
+`opt_in_capability_kb` 0, and `markdown_largest_kb`, `wasm_total_kb` and `model_total_kb` at `main`'s
+values; raised, for the owner's approval, are `baseline_js_kb` 100, `total_client_js_kb` 2,753,
+`doc_total_kb` 38,290, `data_total_kb` 12,425 and `search_shard_kb`/`data_largest_kb` 51.3. A
+public release would further need `opt_in_capability_kb` about 15,952, `markdown_largest_kb` 89.6
+and a few KB more on `total_client_js_kb` and `doc_total_kb` (the local acceptance figures are from
+the build before that merge of `main`, plus the same difference). A local acceptance build is never
+gated (`validate:build` would refuse it at `opt_in_capability_kb` 0), and `vr dp` rebuilds before it
+uploads, so it cannot reach production.
 
 ## Protecting the hosted runtime
 

@@ -33,6 +33,20 @@ const cookies = $derived([
 		basis: 'technisch notwendig, § 25 Abs. 2 TDDDG',
 	},
 	{
+		name: 'v10r_xd_session',
+		purpose:
+			'Hält diesen Browser bei einem Demo-Konto für die geräteübergreifende Anmeldung angemeldet, das Sie auf der Showcase-Seite gestartet haben (eine getrennte Demo, nie Ihr Konto hier; gespeichert werden Browser- und Systemname jeder Demo-Sitzung, keine IP-Adresse).',
+		duration: 'bis zu 2 Stunden, bis zur Abmeldung von der Demo oder zum Widerruf der Sitzung',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
+		name: 'v10r_xd_receiver',
+		purpose:
+			'Bindet einen gescannten QR-Code der geräteübergreifenden Anmeldung an das Telefon, das ihn gescannt hat, bis Sie bestätigen oder ablehnen.',
+		duration: '3 Minuten',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
 		name: 'theme, PARAGLIDE_LOCALE, v10r_style, sidebar-width',
 		purpose: 'Merken Farbschema, Sprache, Darstellungsstil und Seitenleistenbreite.',
 		duration: 'bis zu 1 Jahr',

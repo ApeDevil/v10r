@@ -71,6 +71,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | retrieval | signed in | embeddings, model, Postgres, Neo4j | ingest 5/h, 50 chunks; every embedding and per-chunk model call reserved against the token budget first | bounded |
 | search | anyone | Postgres | 40 per 10 s, CDN 60 s | bounded |
 | showcases | anyone | Postgres, Redis, Neo4j, R2, model | was open on several form actions; see findings | bounded after this change |
+| showcases/cross-device (#264) | anyone | Postgres, Redis (limiter) | per address: start 10/10 min, ceremony 30/min, status 120/min; 16 KiB bodies; 300 live demo accounts; polling stops at the 3-min transfer expiry; daily sweep | bounded |
 | style | anyone | Postgres (signed in only) | 10 to 60/min | bounded |
 
 ## Findings

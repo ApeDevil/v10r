@@ -33,6 +33,19 @@ const cookies = $derived([
 		basis: 'strictly necessary, § 25(2) TDDDG',
 	},
 	{
+		name: 'v10r_xd_session',
+		purpose:
+			'Keeps this browser signed in to a cross-device demo account you started on the showcase page (an isolated demo, never your account here; it stores the browser and system name of each demo session, no IP address).',
+		duration: 'up to 2 hours, until you sign out of the demo or a session is revoked',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
+		name: 'v10r_xd_receiver',
+		purpose: 'Binds a scanned cross-device QR code to the phone that scanned it, until you confirm or decline.',
+		duration: '3 minutes',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
 		name: 'theme, PARAGLIDE_LOCALE, v10r_style, sidebar-width',
 		purpose: 'Remember your colour scheme, language, display style and sidebar width.',
 		duration: 'up to 1 year',
