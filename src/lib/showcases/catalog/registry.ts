@@ -604,6 +604,15 @@ export const showcases: ShowcaseCard[] = [
 		docs: [{ href: '/docs/blueprint/architecture/external-service', label: 'External Service' }],
 	},
 	{
+		href: '/showcases/payment-walkthrough',
+		icon: 'i-lucide-coins',
+		title: m.showcase_payment_title,
+		description: m.showcase_payment_description,
+		ariaLabel: m.showcase_payment_aria,
+		domain: 'backend',
+		docs: [{ href: '/docs/blueprint/payments/walkthrough', label: 'Payment Walkthrough' }],
+	},
+	{
 		href: '/showcases/observability',
 		icon: 'i-lucide-gauge',
 		title: m.showcase_observability_title,
