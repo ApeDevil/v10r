@@ -9,6 +9,7 @@ them from silently regressing.
 | [threat-model.md](threat-model.md) | Assets and adversaries · trust boundaries · what is deliberately accepted · what is deliberately not built |
 | [key-ring.md](key-ring.md) | Credentials at rest under a key ring · envelopes that name their key · rotation without losing a secret · the re-seal sweep |
 | [gate-tests.md](gate-tests.md) | The static-scan-as-gate pattern · each gate and what it prevents · honest limits · how to add one |
+| [cross-device-sign-in.md](cross-device-sign-in.md) | Phone passkey (hybrid) and desktop-approved QR session transfer · RFC 10027 threat assessment · evidence · two-device test procedure · adoption prerequisites |
 
 ## The one-paragraph version
 

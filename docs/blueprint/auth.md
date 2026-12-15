@@ -1120,6 +1120,7 @@ This approach requires implementing sessions, cookies, magic link flows, and OAu
 - [db/relational.md](./db/relational.md) - Schema including Better Auth tables
 - [api.md](./api.md) - Protected API endpoints
 - [pages.md](./pages.md) - Auth routes (`/auth/*`) and protected routes (`/account/*`)
+- [security/cross-device-sign-in.md](./security/cross-device-sign-in.md) - Phone passkey sign-in and QR session transfer to a second device
 
 ---
 
