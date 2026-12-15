@@ -292,16 +292,16 @@ change, with the opt-in capability counted apart:
 | `opt_in_capability_kb` (new) | 15,950.9 | none | the four runtime files above, decoded |
 | `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
 | `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,741.8 | 2,729.4 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
-| `baseline_js_kb` | 99.7 | 99.6 | the new route's entry in the generated route table |
-| `doc_total_kb` | 38,205 | 37,850 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
-| `data_total_kb` | 12,329.4 | 12,250 | the pages' data in three locales and two search entries per locale |
-| `search_shard_kb`, `data_largest_kb` | 50.9 | 50.8 | the ru search shard, which sat at its ceiling, gains the two entries |
+| `total_client_js_kb` | 2,745.8 | 2,733.5 | the showcase page, its voice demo and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
+| `baseline_js_kb` | 99.767 | 99.7 | the new route's entry in the generated route table (about 72 B); main sits at 99.696 after its own new route |
+| `doc_total_kb` | 38,268.2 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the Hub hosts in every page's policy; the license file |
+| `data_total_kb` | 12,353 | 12,280 | the pages' data in three locales and two search entries per locale |
+| `search_shard_kb`, `data_largest_kb` | 51.1 | 50.8 | the ru search shard gains those entries |
 | `markdown_largest_kb` | 89.5 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
 
 Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
-owner's approval; the baseline holds within 0.1 and the general wasm and model ceilings are not
-loosened for the capability.
+owner's approval; the general wasm and model ceilings are not loosened for the capability. The
+baseline cannot stay at 99.7: main's own new route left 0.054 KB, and this route's entry needs 0.07.
 
 ## Protecting the hosted runtime
 
