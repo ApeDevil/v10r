@@ -737,6 +737,15 @@ export const showcases: ShowcaseCard[] = [
 		],
 	},
 	{
+		href: '/showcases/cross-device',
+		icon: 'i-lucide-smartphone',
+		title: m.showcase_cross_device_title,
+		description: m.showcase_cross_device_description,
+		ariaLabel: m.showcase_cross_device_aria,
+		domain: 'security',
+		docs: [{ href: '/docs/blueprint/security/cross-device-sign-in', label: 'Cross-device sign-in' }],
+	},
+	{
 		href: '/showcases/abuse',
 		icon: 'i-lucide-shield-alert',
 		title: m.showcase_abuse_title,
