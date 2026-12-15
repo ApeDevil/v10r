@@ -82,6 +82,11 @@ export const tableEndings: Record<string, TableEnding> = {
 	'showcase.range_booking': { kind: 'bounded', note: 'Showcase specimen data, seeded.' },
 	'showcase.temporal_record': { kind: 'bounded', note: 'Showcase specimen data, seeded.' },
 	'showcase.type_specimen': { kind: 'bounded', note: 'Showcase specimen data, seeded.' },
+	'showcase.cross_device_account': {
+		kind: 'swept',
+		job: 'session-cleanup',
+		note: 'Cross-device demo accounts live two hours; the daily sweep (and each new demo account) deletes expired ones, and their sessions, passkeys and transfers cascade. Unclaimed sign-in challenges go in the same sweep.',
+	},
 	'showcase.audit_log': {
 		kind: 'unbounded',
 		note: 'A type specimen of an audit table, not an audit trail (P-24); written by the showcase only.',

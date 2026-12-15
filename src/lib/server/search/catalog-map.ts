@@ -34,7 +34,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/scalability':
 		'Scalability: Scale-Appropriate Architecture, from static site to multi-region, with a bottleneck laboratory and six perspectives',
 	'/assurance': 'Software Assurance: verification, validation, formal verification and risk-proportionate evidence',
-	'/showcases': 'working demos of the patterns, one per feature, grouped by domain, each linked to its docs',
+	'/showcases': 'demos of the patterns, one per feature, grouped by domain, linked to docs',
 	'/workflows':
 		'step-by-step tutorials for everyday office work with any AI tool, written for people who do not code: no git, no repository, nothing to install, each with a downloadable example folder',
 	'/studio':
