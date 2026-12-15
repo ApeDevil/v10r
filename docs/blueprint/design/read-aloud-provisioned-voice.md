@@ -93,12 +93,17 @@ A site update does not: the service worker drops only its own caches of earlier 
 (`isStaleWorkerCache`); before this prototype it dropped every cache on the origin at each
 activation. There is no cloud fallback: without the kept voice, the device's own voices read.
 
-The download is on in production builds and only on this showcase: no other page imports the
-voice demo, and the worker client (`worker-synthesis.ts`) is a dynamic import reached only through
-`openWorkerSynthesis()` (`synthesis.ts`) after the reader agreed or with a kept voice, so no page
-loads the runtime by itself (the snapshot refuses a route whose module closure reaches one of its
-files). There is no build-time release switch any more: stopping new downloads is the firewall
-cutoff below, and withdrawing the feature is a rollback of `main`.
+The download is switched off in every default build, production included: `PROVISIONING_RELEASED`
+is a build-time constant (`provisioning-release.ts`, set in `vite.config.ts`), true in development
+and tests and in a production build only when `V10R_PROVISIONING=local-acceptance`
+(`bun run build:local-acceptance`). With it false, the offer stays readable but its download is
+disabled with a notice, the privacy policy carries no paragraph about the voice, `connect-src` names
+no extra host, and the bundler drops the worker client (`worker-synthesis.ts`, reached only through
+`releasedSynthesis()` in `synthesis.ts`), so the build emits no runtime file and no ONNX Runtime
+notice. Where it is true, only this showcase loads it, after the reader agreed or with a kept voice
+(the snapshot refuses a route whose module closure reaches a runtime file). Releasing it publicly is
+a change of that constant's production value, the owner's decision (*Before the first production
+deploy*).
 
 ### The language subset
 
@@ -111,7 +116,7 @@ holds the subset byte for byte against the original.
 
 ### Content Security Policy
 
-`connect-src` gains `https://api.github.com` (the source check) and `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
+In a build with the download switched on, `connect-src` gains `https://api.github.com` (the source check) and `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` (`PROVISIONED_VOICE_HOSTS`). A resolve URL answers with a
 redirect to one of those; which one serves this repository was not observable here (the Hub is
 outside this environment's network), so all four stay until the first real download shows which
@@ -119,9 +124,27 @@ ones are used; the first real download names the host, and the list narrows to i
 one policy for every page (a `<meta>` in each prerendered file), so the hosts appear on every page,
 about 40 B gzip each; a page cannot widen the policy for itself alone. The relaxation is for fetches
 only; it adds no script source (`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set).
-Considered and not done: running the download inside the worker, whose own script response carries
-no policy, so the pages' policy would stay as on `main`; it moves the consent-gated fetch out of the
-tested page module for 104 B per page.
+A default build carries none of these hosts.
+
+**Narrowing to the speech worker (assessed 2026-12-15, not implemented).** A dedicated worker loaded
+from a same-origin URL is governed by the policy delivered with its own script response, not by the
+page's. Checked in Chromium 158 with a page whose `connect-src` is `'self'`: the page's fetch to
+another origin was blocked, the same fetch from a worker served without a policy header was allowed,
+and from a worker served with `connect-src` naming a third origin it was blocked. Firefox and
+Safari were not checked here. Two ways follow:
+
+| | What changes | Pages' policy | Worker's policy |
+|---|---|---|---|
+| Move the source check and the Hub download into `synthesis.worker.ts` | the worker fetches and verifies, then keeps the files; the page only asks | as on `main`, no extra host | none: static files get no policy header, so the worker's fetches are bounded by its code (fixed URLs, redirect allow-list, pins), not by a policy |
+| The same, plus a `Content-Security-Policy` header for `/_app/immutable/workers/synthesis.worker-*.js` | `vercel.json` `headers` (a protected path) | as on `main` | `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://api.github.com https://huggingface.co https://<file host>` |
+
+The minimum host list is three: `api.github.com` (source check), `huggingface.co` (both resolve
+URLs, and it serves the 5 kB configuration itself) and the one file host its redirect for the model
+names. `cas-bridge.xethub.hf.co` is the expected one for a Xet-backed repository, but the Hub is not
+reachable from the environment this was written in; the local acceptance run records it, and
+`cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` drop out unless that run shows one of them. Either way needs
+the move into the worker and its tests rewritten; the second also needs a protected change. Both
+are the owner's choice.
 
 ## Rights, privacy and AI Act findings
 
@@ -294,24 +317,30 @@ the corresponding source (GPL-3.0 §1).
 
 ### Measured in the production build
 
-`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, against the ceilings on `main` before this
-change, with the opt-in capability counted apart:
+`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, 2026-12-15 at the revision named on
+PR #248. The default build is the one `validate:build` and `vr dp` produce; the local acceptance
+build is what a public release would measure.
 
-| Ratchet | Measured | Ceiling before | Cause |
-|---|---|---|---|
-| `opt_in_capability_kb` (new) | 15,951.7 | none | the four runtime files above, decoded |
-| `wasm_total_kb` | 1,099.5 | 1,111 | unchanged: the runtime wasm is counted under the opt-in ceiling |
-| `model_total_kb` | 7,598.5 | 7,675 | unchanged: the eSpeak NG data is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,746.8 | 2,733.5 | the showcase page, its voice demo with the source check and the worker client, and the privacy policy's new paragraphs (client components, three languages) |
-| `baseline_js_kb` | 99.767 | 99.7 | the new route's entry in the generated route table (about 72 B); main sits at 99.696 after its own new route |
-| `doc_total_kb` | 38,301 | 37,920 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; api.github.com and the Hub hosts in every page's policy; the license file |
-| `data_total_kb` | 12,363.8 | 12,280 | the pages' data in three locales and two search entries per locale |
-| `search_shard_kb`, `data_largest_kb` | 51.1 | 50.8 | the ru search shard gains those entries |
-| `markdown_largest_kb` | 89.6 | 41 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts, and ONNX Runtime's license and third-party notices (about 32 KB gzip) |
+| Ratchet | `main` ceiling | Default build | Local acceptance build | Cause |
+|---|---|---|---|---|
+| `opt_in_capability_kb` (new) | none | 0 | 15,951.7 | the four runtime files above, decoded; only where the download is on |
+| `wasm_total_kb`, `model_total_kb` | 1,111 / 7,675 | 1,099.5 / 7,598.5 | same | unchanged: the runtime is counted under the opt-in ceiling |
+| `total_client_js_kb` | 2,733.5 | 2,744.5 | 2,747.0 | the showcase page and its voice demo with the source check, in three languages; the worker client and the privacy paragraphs only where the download is on |
+| `baseline_js_kb` | 99.7 | 99.75 | 99.8 | the new route's entry in the route table; the switched-on build also pulls the release-only code into a shared chunk |
+| `doc_total_kb` | 37,920 | 38,161 | 38,320 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the hosts in every page's policy and the longer license file only where the download is on |
+| `data_total_kb` | 12,280 | 12,373 | 12,373 | the pages' data in three locales and two search entries per locale |
+| `search_shard_kb`, `data_largest_kb` | 50.8 | 51.1 | 51.1 | the ru search shard gains those entries |
+| `markdown_largest_kb` | 41 | 40.3 | 89.6 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts and ONNX Runtime's notices only where the runtime ships |
 
-Every other ratchet holds. The raises are set at the narrowest fit in `budgets.json` and need the
-owner's approval; the general wasm and model ceilings are not loosened for the capability. The
-baseline cannot stay at 99.7: main's own new route left 0.054 KB, and this route's entry needs 0.07.
+`budgets.json` on the branch holds the default build: `opt_in_capability_kb` 0, and
+`markdown_largest_kb`, `wasm_total_kb` and `model_total_kb` at `main`'s values; raised, for the
+owner's approval, are `baseline_js_kb` 99.8 (the new route's entry leaves the build at 99.75, on the
+rounding edge), `total_client_js_kb` 2,745.5, `doc_total_kb` 38,175, `data_total_kb` 12,380 and
+`search_shard_kb`/`data_largest_kb` 51.1. A public release would further need
+`opt_in_capability_kb` about 15,952, `total_client_js_kb` about 2,748, `doc_total_kb` about 38,330
+and `markdown_largest_kb` 89.6. A local acceptance build is never gated
+(`validate:build` would refuse it at `opt_in_capability_kb` 0), and `vr dp` rebuilds before it uploads,
+so it cannot reach production.
 
 ## Protecting the hosted runtime
 
@@ -383,9 +412,10 @@ reload or a later visit with the runtime kept transfers **0 B** from either orig
 (`runtime-store.test.ts`; the reuse case of the browser spec).
 
 **Normal pages:** no ordinary page loads any of these files; the snapshot fails the build if a
-route's module closure reaches one. The only byte every page carries is the Content-Security-Policy
-`<meta>`: the four Hub hosts add 104 B per prerendered page, about 40 B gzip (89.6 KB gzip over the
-2,252 prerendered pages that carry the policy). The showcase page itself adds
+route's module closure reaches one. In a default build no page carries anything for the voice. Where
+the download is on, every page carries the hosts in its Content-Security-Policy `<meta>`: 104 B per
+prerendered page, about 40 B gzip (89.6 KB gzip over the 2,252 prerendered pages that carry the
+policy), which the worker variant above would remove. The showcase page itself adds
 its route to the generated route table (`baseline_js_kb` 99.6 → 99.7).
 
 **Resource contract.** Files that load only after a reader's explicit agreement are an *opt-in
@@ -437,6 +467,9 @@ hosting change and needs the owner's choice.
 | The service worker leaves `no-store` requests to the network | `sw-policy.test.ts` | unit |
 | End to end on a local production build (2026-12-15): no request to a third party and no runtime file on page load or on opening the offer; after *Download and verify* two GETs to the Hub and the three runtime files, no request body anywhere; speech played (79,259 samples, RMS 0.13); after a reload every runtime file came from the cache and nothing went to the Hub; with the page open, offline, the kept voice started and spoke; *Delete the voice* removed the cache | a scratch script against `serve-build-output.ts`, upstream served by `context.route` | real build, runtime and cache; stand-in model with its pin swapped in a scratch build (not committed) |
 | A reload while offline shows the site's offline page, not the showcase | the same script | real build: the service worker keeps only the offline shell, so offline use needs the page already open |
+| End to end on the local acceptance build (2026-12-15, `build:local-acceptance` served by `serve-build-output.ts`): nothing to a third party on load, on opening the offer or on *Not now*; a GitHub 403 with `x-ratelimit-remaining: 0` stopped after one GitHub request with the *source blocked* message, nothing kept; then three GitHub GETs, the worker, three `HEAD`s, two Hub GETs, ready in 863 ms; speech 79,259 samples; reload: no GitHub, Hub or runtime request, runtime start 32 ms; with the page open and the network offline, the kept voice spoke; delete removed the cache; no request body; no policy violation; wrong model bytes refused as *integrity* after the same order | a scratch script, GitHub and the Hub answered by `context.route` | real build, runtime, cache and policy; stand-in model with its pin swapped in a scratch build (not committed) |
+| A default production build: download disabled with the notice, a forced click sends nothing, no Hub or GitHub host in the policy, no runtime file and no ONNX Runtime notice in the output | the same script; build output inspected | real build |
+| A worker's fetches follow the worker's own policy, not the page's | a scratch page and two workers in Chromium 158 | real browser, Chromium only |
 | Opt-in files are counted apart and never load on an ordinary route | `opt-in-capabilities.test.ts`; `snapshot.ts` refuses otherwise | unit, real build |
 
 Not verified here, because `api.github.com` (proxy 403) and `huggingface.co` are outside this
@@ -452,6 +485,8 @@ mismatch is refused and reported as such.
 Owner-only steps; none is done by this change, and each is outside the repository or a protected
 production setting:
 
+0. **Release decision**: the download is off in production builds until `provisioningReleasedFor`
+   opens it there, which also raises the ceilings named under *Measured in the production build*.
 1. **Production CSP** with `https://api.github.com` and the four Hugging Face hosts in
    `connect-src` accepted (it is site-wide, see *Content Security Policy*).
 2. **Firewall cutoff rule** created, disabled, with the path expression above (Project → Firewall →
@@ -462,26 +497,78 @@ production setting:
 4. **Legal readings** confirmed or overruled: Hugging Face as sole controller of the request data,
    and the Article 50(2) exception without marking (both above, with their evidence).
 
-Then the normal release: squash to `main`, `vr dp` (its gate runs `validate:deploy`; the production
-build carries the runtime, and `validate:build` holds it under `opt_in_capability_kb`).
+Then the normal release: squash to `main`, `vr dp` (its gate runs `validate:deploy`; once released,
+the production build carries the runtime, and `validate:build` holds it under
+`opt_in_capability_kb`).
 
-## Human acceptance
+## Local acceptance on maki
 
-On `https://v10r.dev/showcases/read-aloud` after `vr dp`, in a desktop browser:
+The real voice, heard on ApeDevil's machine, before any release: a production build with the
+download switched on, served on `localhost` the way the platform serves it, the real pinned
+Thorsten CC0 model fetched from the Hub, nothing deployed. It uses the `v10r` image and its
+`node_modules` volume, the placeholder environment (no real credential or database is touched) and a
+throwaway browser profile. About 10 minutes, one 63.5 MB download and three GitHub API requests.
 
-1. Open `/showcases/read-aloud`; in the network panel, nothing goes to a third party; open the
-   offer: still nothing.
-2. *Download and verify*: three requests to `api.github.com` (the source check), the three
-   runtime files from this site, two requests to `huggingface.co` (and its file host), progress,
-   then Ready. Note the host the model came from and the figures under *Measured in this browser*.
-3. *Speak the sample*: German speech; no request while it speaks.
-4. Reload, open the offer, *Speak the sample*: the kept voice is re-verified and ready; the network
-   panel shows no request to Hugging Face and none for the runtime files, and *Measured in this
-   browser* lists each runtime file as *from this browser's storage*.
-5. Note the `content-encoding` of the three runtime files and the host that served the model (then
-   narrow `PROVISIONED_VOICE_HOSTS` to it). After a later unrelated deployment, repeat step 4: no
-   transfer unless the runtime's file names changed.
-6. *Delete the voice*; the cache is gone (Application panel, Cache Storage).
-7. Briefly switch the firewall cutoff rule on: pages and native Read aloud still work; a new start
-   says the voice is unavailable; a browser that keeps the runtime still speaks.
-8. Repeat on Firefox and Safari; on a phone, note memory and time.
+**Build and serve** (from the repository on maki, the revision PR #248 names):
+
+```bash
+vr down                                    # the dev server shares .svelte-kit and .vercel/output
+git fetch origin claude/cloud/227-neural-speech-showcase
+git switch claude/cloud/227-neural-speech-showcase && git pull --ff-only
+podman run --rm -e NODE_OPTIONS=--max-old-space-size=12288 \
+  -v "$PWD":/app -v v10r_node_modules:/app/node_modules -w /app v10r \
+  sh -c 'set -a; . ./.env.placeholder; BOT_DETECTION_MODE=live; VERCEL=1; VERCEL_ENV=production; set +a;
+         bun install --frozen-lockfile && bun run build:local-acceptance'
+podman run --rm -it -p 127.0.0.1:4180:4180 -v "$PWD":/app -v v10r_node_modules:/app/node_modules -w /app v10r \
+  sh -c 'set -a; . ./.env.placeholder; VERCEL=1; VERCEL_ENV=production; set +a;
+         node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180'
+```
+
+If `podman volume ls` names the volume differently, use that name. In a second terminal (any
+Chromium-based browser; `localhost` is a secure context, so Cache Storage and Web Crypto work):
+
+```bash
+curl -s https://api.github.com/rate_limit | grep -m1 -A3 '"core"'   # does not count; "remaining" should be ≥ 3
+google-chrome --user-data-dir=/tmp/v10r-voice-acceptance --no-first-run \
+  http://localhost:4180/showcases/read-aloud
+```
+
+Open DevTools → Network, tick *Preserve log*, and keep it open throughout.
+
+| Step | Do | Expected |
+|---|---|---|
+| 1 | Load the page, then *Show the neural voice offer* | Only `localhost:4180` in the log; the offer shows source, license, sizes, *Hosts contacted* and no "switched off" notice (if it does, the build is a default one: rebuild) |
+| 2 | *Not now* | No new request; *Show the offer again* brings it back |
+| 3 | *Download and verify* | In this order: three `GET api.github.com/…/git/commits/<sha>` (200), the worker chunk, three `HEAD` for the runtime files, `GET` of the `.onnx.json` and the `.onnx` on `huggingface.co` (the model answers 302; note the host it redirects to), the three runtime files; progress; then *Ready*. A wrong pin would stop here as *integrity* |
+| 4 | *Speak the sample with the neural voice* | German speech from the Thorsten voice; no request while it speaks; *Measured in this browser* fills in |
+| 5 | Reload, open the offer, *Speak the sample* | *Ready* without a download: no request to GitHub, the Hub or the runtime files; the measures say *from this browser's storage* |
+| 6 | Network → *Offline*, *Speak the sample* with the page still open | It speaks. (A reload while offline shows the site's offline page: the service worker keeps only the offline shell.) Switch back to *No throttling* |
+| 7 | *Delete the voice from this browser* | Application → Cache Storage: `v10r-provisioned-voice-v1` is gone; the offer returns |
+
+Throughout, no request carries a body (Network → a request → *Payload* is absent) and the console
+shows no "Refused to connect" line.
+
+**Telling failures apart.** Every failure stops before anything is kept; never retry in a loop
+(each attempt costs three of the 60 GitHub requests an IP gets per hour) and never edit a pin to
+get past one.
+
+| What the page says | What the log shows | Meaning |
+|---|---|---|
+| *source could not be verified … not a removal* | `api.github.com` 403 or 429 with `x-ratelimit-remaining: 0` | GitHub rate limit; `rate_limit` above says when it resets |
+| the same | `(blocked:other)`, `ERR_BLOCKED_BY_CLIENT` or a failed request | an extension, firewall or network refused it |
+| *source … no longer published* | `api.github.com` 404, 410 or 422 | a pinned upstream commit is gone: report it, do not continue |
+| *source could not be reached or refused* | a Hub request failed, or the console says "Refused to connect … Content Security Policy" | Hub unreachable, or it redirected to a host outside the policy: note the host |
+| *asked to slow down* | Hub 429 | Hub rate limit |
+| *sent the download somewhere this page does not trust* | a redirect to a host outside the allow-list | report the host |
+| *does not match the fixed SHA-256* | the model downloaded completely | integrity failure: the pin or the upstream bytes changed; report it |
+| *runtime file … not found* or *blocked* | `localhost:4180` 404 or a failed `HEAD` | the served build is not the one built: rebuild |
+
+**Cleanup.** Stop the server (Ctrl-C) and close the browser, then
+`rm -rf /tmp/v10r-voice-acceptance` (it holds the voice, the runtime and the service worker for
+`localhost:4180`; nothing went into the usual profile). `.vercel/output` now holds a switched-on
+build; `vr dp` builds afresh before it uploads, so it cannot ship, and `vr up` resumes development
+as before. `.env`, the database and the container are untouched.
+
+**After the run**, report: what was heard, the redirect host from step 3, the figures under
+*Measured in this browser* (start, model load, compute time per second of audio, heap), and any
+row of the failure table met. Then the host list narrows and the release decisions above follow.
