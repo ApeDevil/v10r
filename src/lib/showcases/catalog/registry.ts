@@ -605,7 +605,7 @@ export const showcases: ShowcaseCard[] = [
 	},
 	{
 		href: '/showcases/payment-walkthrough',
-		icon: 'i-lucide-route',
+		icon: 'i-lucide-coins',
 		title: m.showcase_payment_title,
 		description: m.showcase_payment_description,
 		ariaLabel: m.showcase_payment_aria,
