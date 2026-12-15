@@ -75,6 +75,19 @@ describe('account shell', () => {
 		expect(Number(storage.get(SIGNED_IN))).toBe(account.session.expiresAt.getTime());
 	});
 
+	it('a signed-in page reached from a file, with no sign-in remembered, shows and remembers its account', async () => {
+		const shell = await load();
+		shell.followAccountShell(file());
+		const account = signedIn();
+		const reached = { ...file(), ...account, staticDelivery: false };
+		expect(shell.accountShellOf(reached).session?.user.id).toBe('u1');
+		shell.followAccountShell(reached);
+		await settled();
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
+		expect(Number(storage.get(SIGNED_IN))).toBe(account.session.expiresAt.getTime());
+	});
+
 	it('a document that starts on a file asks once when a sign-in is remembered', async () => {
 		storage.set(SIGNED_IN, String(Date.now() + HOUR));
 		const shell = await load();
