@@ -47,7 +47,7 @@ const consent = setConsentContext();
 // A rendered page names the account in its data; a page served as a file names none, so the
 // browser keeps what it learned and asks the server for it once (#lib/state/account-shell.svelte.ts).
 $effect(() => {
-	followAccountShell(data);
+	followAccountShell(page.data);
 });
 
 // Sync style state when server data changes (e.g. after navigation). The data of a page served
