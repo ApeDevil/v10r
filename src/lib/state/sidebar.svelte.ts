@@ -11,7 +11,7 @@ interface SidebarState {
 	expandedWidth: number; // Derived from the width cookie (`sidebar-width.ts` owns it)
 }
 
-const STORAGE_KEY = 'sidebar-state';
+export const SIDEBAR_STORAGE_KEY = 'sidebar-state';
 const SIDEBAR_CTX = Symbol('sidebar');
 const BROADCAST_CHANNEL = 'sidebar-width';
 
@@ -19,7 +19,7 @@ const BROADCAST_CHANNEL = 'sidebar-width';
 function storedLayout(): { expanded?: boolean; pinned?: boolean } | null {
 	if (!browser) return null;
 	try {
-		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+		return JSON.parse(localStorage.getItem(SIDEBAR_STORAGE_KEY) ?? 'null');
 	} catch {
 		return null;
 	}
@@ -44,7 +44,7 @@ export function createSidebarState(initialWidth: number = SIDEBAR_WIDTH.default)
 	$effect(() => {
 		if (browser) {
 			try {
-				localStorage.setItem(STORAGE_KEY, JSON.stringify({ expanded: state.expanded, pinned: state.pinned }));
+				localStorage.setItem(SIDEBAR_STORAGE_KEY, JSON.stringify({ expanded: state.expanded, pinned: state.pinned }));
 			} catch {
 				// Storage unavailable (private mode): the preference lasts this page only.
 			}

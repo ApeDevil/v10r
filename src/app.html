@@ -21,12 +21,6 @@
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		%sveltekit.head%
-		<!-- Inline script to prevent theme flash. Allowed through CSP by a sha256
-		     hash in the vite.config.ts script-src. Do NOT switch this to the sveltekit
-		     nonce placeholder: /offline is prerendered, and a template containing
-		     that placeholder (ANYWHERE, even in a comment - kit does a substring
-		     check) fails the whole build. If you change ANYTHING between these
-		     script tags, recompute the hash - see the comment in vite.config.ts. -->
 		<script>
 			(() => {
 				const theme = document.cookie.match(/theme=(\w+)/)?.[1] ?? 'system';
@@ -63,6 +57,17 @@
 					d.setProperty('--sidebar-item-size', `${item}px`);
 					d.setProperty('--sidebar-icon-size', `${icon}px`);
 				}
+				try {
+					if (JSON.parse(localStorage.getItem('sidebar-state'))?.expanded) {
+						const r = document.documentElement;
+						r.dataset.sidebarRestore = '';
+						new MutationObserver((_, o) => {
+							o.disconnect();
+							document.body.offsetWidth;
+							delete r.dataset.sidebarRestore;
+						}).observe(r, { attributeFilter: ['style'] });
+					}
+				} catch {}
 			})();
 		</script>
 	</head>
