@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { optInCapabilityOf, partlyShippedCapabilities } from './opt-in-capabilities.ts';
+import { OPT_IN_CAPABILITIES, optInCapabilityOf, partlyShippedCapabilities } from './opt-in-capabilities.ts';
 
 const RUNTIME = [
 	'_app/immutable/workers/assets/ort-wasm-simd-threaded-qh98TCA_.wasm',
@@ -19,6 +19,19 @@ describe('opt-in capability files', () => {
 			'models/DamagedHelmet.glb',
 		]) {
 			expect(optInCapabilityOf(path)).toBeNull();
+		}
+	});
+
+	it('gives the edge rule a path expression that matches every runtime file and nothing else', () => {
+		const rule = new RegExp(OPT_IN_CAPABILITIES[0]?.edgeRulePath ?? '$^');
+		for (const path of RUNTIME) expect(rule.test(`/${path}`)).toBe(true);
+		for (const path of [
+			'/_app/immutable/assets/manifold.B_yLhOkb.wasm',
+			'/_app/immutable/workers/model-evaluation.worker-Dwu5KDMm.js',
+			'/_app/immutable/nodes/185.B0OnF71g.js',
+			'/showcases/read-aloud',
+		]) {
+			expect(rule.test(path)).toBe(false);
 		}
 	});
 

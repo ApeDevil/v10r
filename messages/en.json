@@ -5711,7 +5711,7 @@
 	"showcase_read_aloud_delete": "Delete the voice from this browser",
 	"showcase_read_aloud_native_setup": "Set up a system voice instead",
 	"showcase_read_aloud_offer_again": "Show the offer again",
-	"showcase_read_aloud_unreleased": "Downloading is switched off in this build of the site until the neural voice is released. The offer and the flow below describe what would happen; nothing can be fetched.",
+	"showcase_read_aloud_unreleased": "Until the neural voice is released, downloading is open only to the site's testers. The offer and the flow below describe what would happen; from this browser nothing can be fetched.",
 	"showcase_read_aloud_status_declined": "Nothing was downloaded. Your device's voice stays available.",
 	"showcase_read_aloud_status_checking": "Checking that the runtime source is still published and the runtime is available…",
 	"showcase_read_aloud_status_downloading": "Downloading {role}: {received} of {total}",

@@ -2,6 +2,7 @@ export interface OptInCapability {
 	name: string;
 	loadedWhen: string;
 	files: readonly RegExp[];
+	edgeRulePath: string;
 }
 
 export const OPT_IN_CAPABILITIES: readonly OptInCapability[] = [
@@ -15,6 +16,8 @@ export const OPT_IN_CAPABILITIES: readonly OptInCapability[] = [
 			/^_app\/immutable\/assets\/espeak-ng-data-de\.[\w-]+\.data$/,
 			/^_app\/immutable\/workers\/synthesis\.worker-[\w-]+\.js$/,
 		],
+		edgeRulePath:
+			'^/_app/immutable/(workers/assets/(ort-wasm-simd-threaded|piper_phonemize)-|assets/espeak-ng-data-de\\.|workers/synthesis\\.worker-)',
 	},
 ];
 

@@ -8,8 +8,9 @@ import DataFlow from '#lib/components/showcases/read-aloud/DataFlow.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { scenarioOfPhase } from '#lib/showcases/read-aloud/data-flow.ts';
+import { provisioningOpen } from '#lib/showcases/read-aloud/provisioning-release.ts';
 import { RUNTIME_SOURCES, sourcePage } from '#lib/showcases/read-aloud/source-availability.ts';
-import { releasedSynthesis } from '#lib/showcases/read-aloud/synthesis.ts';
+import { openWorkerSynthesis } from '#lib/showcases/read-aloud/synthesis.ts';
 import { createVoiceDemo, type DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
 import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
 import { getShowcaseCard } from '../showcases';
@@ -42,7 +43,17 @@ let demo = $state<DemoState>({
 		heapBytes: null,
 	},
 });
-const controller = createVoiceDemo(voice, (next) => (demo = next), PROVISIONING_RELEASED, releasedSynthesis);
+let open = $state(PROVISIONING_STAGE === 'public');
+const controller = createVoiceDemo(
+	voice,
+	(next) => (demo = next),
+	() => open,
+	openWorkerSynthesis,
+);
+
+$effect(() => {
+	open = provisioningOpen(PROVISIONING_STAGE, document.cookie);
+});
 
 $effect(() => {
 	if (!root) return;
@@ -195,13 +206,13 @@ async function openSetup() {
 							<dd>{copy.fact_limits}</dd>
 						</dl>
 
-						{#if !PROVISIONING_RELEASED}
+						{#if !open}
 							<p class="notice" data-voice-unreleased>{copy.unreleased}</p>
 						{/if}
 
 						<div class="actions">
 							{#if demo.phase === 'offer' || demo.phase === 'declined' || demo.phase === 'deleted' || (demo.phase === 'failed' && demo.failure !== 'unsupported')}
-								<Button onclick={() => controller.provision()} disabled={!PROVISIONING_RELEASED} data-voice-download>
+								<Button onclick={() => controller.provision()} disabled={!open} data-voice-download>
 									{copy.download}
 								</Button>
 								{#if demo.phase !== 'declined'}

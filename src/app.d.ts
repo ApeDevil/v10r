@@ -1,5 +1,5 @@
 declare global {
-	const PROVISIONING_RELEASED: boolean;
+	const PROVISIONING_STAGE: import('#lib/showcases/read-aloud/provisioning-release.ts').ProvisioningStage;
 
 	namespace App {
 		interface Error {

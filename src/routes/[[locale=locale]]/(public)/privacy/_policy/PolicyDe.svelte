@@ -237,7 +237,7 @@ const recipients = [
 		die Texte werden nach {retention.aiTurnBodies} Tagen entfernt, die übrigen Metadaten nach
 		{retention.aiTurns} Tagen gelöscht.
 	</p>
-	{#if PROVISIONING_RELEASED}
+	{#if PROVISIONING_STAGE === 'public'}
 		<p>
 			Neuronale Stimme (Showcase „Vorlesen“): Nur wenn Sie im Angebot auf jener Seite zustimmen, lädt Ihr Browser
 			ein Stimmmodell direkt von Hugging Face, Inc. (USA). Hugging Face erhält Ihre IP-Adresse und übliche

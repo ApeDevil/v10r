@@ -5711,7 +5711,7 @@
 	"showcase_read_aloud_delete": "Stimme aus diesem Browser löschen",
 	"showcase_read_aloud_native_setup": "Stattdessen eine Systemstimme einrichten",
 	"showcase_read_aloud_offer_again": "Angebot erneut zeigen",
-	"showcase_read_aloud_unreleased": "Das Laden ist in diesem Build der Website abgeschaltet, bis die neuronale Stimme freigegeben ist. Angebot und Ablauf unten beschreiben, was geschehen würde; nichts kann geladen werden.",
+	"showcase_read_aloud_unreleased": "Bis die neuronale Stimme freigegeben ist, können nur die Tester der Website sie laden. Angebot und Ablauf unten beschreiben, was geschehen würde; aus diesem Browser kann nichts geladen werden.",
 	"showcase_read_aloud_status_declined": "Nichts wurde geladen. Die Stimme Ihres Geräts bleibt verfügbar.",
 	"showcase_read_aloud_status_checking": "Prüfe, ob der Quellcode der Laufzeit noch veröffentlicht und die Laufzeit erreichbar ist …",
 	"showcase_read_aloud_status_downloading": "Lade {role}: {received} von {total}",

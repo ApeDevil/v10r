@@ -93,17 +93,23 @@ A site update does not: the service worker drops only its own caches of earlier 
 (`isStaleWorkerCache`); before this prototype it dropped every cache on the origin at each
 activation. There is no cloud fallback: without the kept voice, the device's own voices read.
 
-The download is switched off in every default build, production included: `PROVISIONING_RELEASED`
-is a build-time constant (`provisioning-release.ts`, set in `vite.config.ts`), true in development
-and tests and in a production build only when `V10R_PROVISIONING=local-acceptance`
-(`bun run build:local-acceptance`). With it false, the offer stays readable but its download is
-disabled with a notice, the privacy policy carries no paragraph about the voice, `connect-src` names
-no extra host, and the bundler drops the worker client (`worker-synthesis.ts`, reached only through
-`releasedSynthesis()` in `synthesis.ts`), so the build emits no runtime file and no ONNX Runtime
-notice. Where it is true, only this showcase loads it, after the reader agreed or with a kept voice
-(the snapshot refuses a route whose module closure reaches a runtime file). Releasing it publicly is
-a change of that constant's production value, the owner's decision (*Before the first production
-deploy*).
+Every build ships the runtime; who may start a download is the **provisioning stage**
+(`PROVISIONING_STAGE`, a build-time constant set in `vite.config.ts` from
+`provisioningStageFor` in `provisioning-release.ts`):
+
+| Stage | Where | Who may download |
+|---|---|---|
+| `public` | development and tests | every reader who agrees |
+| `tester` | every production build, so what `vr dp` deploys | only a browser carrying the cookie `v10r_voice_tester` with a value (`provisioningOpen`); everyone else reads the offer with its download disabled and a notice, and a forced click sends nothing |
+
+The cookie only opens the button. What keeps the runtime files from everyone else is the edge
+rule under *Protecting the hosted runtime*, which denies them unless the cookie carries the owner's
+secret value, so a reader who sets the cookie by hand gets a refused runtime file and the
+*unverifiable* message, and nothing is kept. The privacy policy's paragraphs about the voice appear
+only at the `public` stage. Only this showcase loads the runtime, after the reader agreed or with a
+kept voice (the snapshot refuses a route whose module closure reaches a runtime file). Opening it to
+the public is a change of the production stage to `public`, the owner's decision (*Before the
+public release*).
 
 ### The language subset
 
@@ -116,7 +122,7 @@ holds the subset byte for byte against the original.
 
 ### Content Security Policy
 
-In a build with the download switched on, `connect-src` gains `https://api.github.com` (the source check) and `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
+In every build `connect-src` gains `https://api.github.com` (the source check) and `https://huggingface.co` and the Hub's file hosts `cas-bridge.xethub.hf.co`,
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` (`PROVISIONED_VOICE_HOSTS`). A resolve URL answers with a
 redirect to one of those; which one serves this repository was not observable here (the Hub is
 outside this environment's network), so all four stay until the first real download shows which
@@ -124,7 +130,6 @@ ones are used; the first real download names the host, and the list narrows to i
 one policy for every page (a `<meta>` in each prerendered file), so the hosts appear on every page,
 about 40 B gzip each; a page cannot widen the policy for itself alone. The relaxation is for fetches
 only; it adds no script source (`'wasm-unsafe-eval'` and `worker-src 'self' blob:` were already set).
-A default build carries none of these hosts.
 
 **Narrowing to the speech worker (assessed 2026-12-15, not implemented).** A dedicated worker loaded
 from a same-origin URL is governed by the policy delivered with its own script response, not by the
@@ -141,7 +146,7 @@ Safari were not checked here. Two ways follow:
 The minimum host list is three: `api.github.com` (source check), `huggingface.co` (both resolve
 URLs, and it serves the 5 kB configuration itself) and the one file host its redirect for the model
 names. `cas-bridge.xethub.hf.co` is the expected one for a Xet-backed repository, but the Hub is not
-reachable from the environment this was written in; the local acceptance run records it, and
+reachable from the environment this was written in; the first website test records it, and
 `cdn-lfs.hf.co` and `cdn-lfs-us-1.hf.co` drop out unless that run shows one of them. Either way needs
 the move into the worker and its tests rewritten; the second also needs a protected change. Both
 are the owner's choice.
@@ -317,30 +322,24 @@ the corresponding source (GPL-3.0 §1).
 
 ### Measured in the production build
 
-`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, 2026-12-15 at the revision named on
-PR #248, after merging `main` 1f090c0. The default build is the one `validate:build` and `vr dp` produce; the local acceptance
-build is what a public release would measure.
+`NODE_ENV=production`, `scripts/perf/snapshot.ts --check`, 2026-12-16 at the revision named on
+PR #248, after merging `main` 6c67947. This is the build `validate:build` and `vr dp` produce: the
+tester stage, runtime included. A `public` stage changes no file count; it adds only the privacy
+paragraphs (a few hundred bytes of documents).
 
-| Ratchet | `main` ceiling | Default build | Local acceptance build | Cause |
+| Ratchet | `main` ceiling | Measured | Proposed | Cause |
 |---|---|---|---|---|
-| `opt_in_capability_kb` (new) | none | 0 | 15,951.7 | the four runtime files above, decoded; only where the download is on |
-| `wasm_total_kb`, `model_total_kb` | 1,111 / 7,675 | 1,099.5 / 7,598.5 | same | unchanged: the runtime is counted under the opt-in ceiling |
-| `total_client_js_kb` | 2,741 | 2,752.0 | about 2,755 | the showcase page and its voice demo with the source check, in three languages; the worker client and the privacy paragraphs only where the download is on |
-| `baseline_js_kb` | 99.9 | 99.971 | about 100.0 | the new route's entry in the route table (main measures 99.863) |
-| `doc_total_kb` | 38,038 | 38,273 | about 38,430 | this document, the showcase page and the third-party-source doc in three locales, and as Markdown; the hosts in every page's policy and the longer license file only where the download is on |
-| `data_total_kb` | 12,323 | 12,415 | about 12,415 | the pages' data in three locales and two search entries per locale |
+| `opt_in_capability_kb` (new) | none | 15,951.7 | 15,952 | the four runtime files above, decoded |
+| `wasm_total_kb`, `model_total_kb` | 1,111 / 7,675 | 1,099.5 / 7,598.5 | unchanged | the runtime is counted under the opt-in ceiling |
+| `total_client_js_kb` | 2,741.5 | 2,753.8 | 2,755 | the showcase page, its voice demo with the source check and the worker client, in three languages |
+| `baseline_js_kb` | 99.9 | 100.0 | 100 | the new route's entry in the route table |
+| `doc_total_kb` | 38,038 | 38,437.2 | 38,445 | this document, the showcase page and the third-party-source doc in three locales and as Markdown; the hosts in every page's policy; the longer license file. It varies by a few KB between builds of one commit |
+| `data_total_kb` | 12,323 | 12,415.5 | 12,425 | the pages' data in three locales and two search entries per locale |
 | `search_shard_kb`, `data_largest_kb` | 51.05 | 51.3 | 51.3 | the ru search shard gains those entries |
-| `markdown_largest_kb` | 41 | 40.3 | 89.6 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts and ONNX Runtime's notices only where the runtime ships |
+| `markdown_largest_kb` | 41 | 89.6 | 90 | `/third-party-licenses.txt` gains the phonemizer's NOTICE, the GPL-3.0 and Unicode texts and ONNX Runtime's notices |
 
-The `main` column is `main` 1f090c0. `budgets.json` on the branch holds the default build:
-`opt_in_capability_kb` 0, and `markdown_largest_kb`, `wasm_total_kb` and `model_total_kb` at `main`'s
-values; raised, for the owner's approval, are `baseline_js_kb` 100, `total_client_js_kb` 2,753,
-`doc_total_kb` 38,290, `data_total_kb` 12,425 and `search_shard_kb`/`data_largest_kb` 51.3. A
-public release would further need `opt_in_capability_kb` about 15,952, `markdown_largest_kb` 89.6
-and a few KB more on `total_client_js_kb` and `doc_total_kb` (the local acceptance figures are from
-the build before that merge of `main`, plus the same difference). A local acceptance build is never
-gated (`validate:build` would refuse it at `opt_in_capability_kb` 0), and `vr dp` rebuilds before it
-uploads, so it cannot reach production.
+`budgets.json` on the branch holds the proposed column for the owner's approval; nothing in it is
+accepted until he says so.
 
 ## Protecting the hosted runtime
 
@@ -366,13 +365,18 @@ switch:
 
 - **Rate by design:** a browser fetches each file at most once per runtime version and keeps it;
   only after the reader agreed; no retry; a storage pre-check before any transfer.
-- **Emergency cutoff for new downloads:** a firewall custom rule, *Deny*, on the request path
-  matching
-  `^/_app/immutable/(workers/)?assets/(ort-wasm-simd-threaded|piper_phonemize|espeak-ng-data-de)[.-]`.
-  It stops every new runtime download within seconds and touches nothing else: pages, native Read
-  aloud and readers who already keep the runtime go on working; a new start then fails with the
-  plain unavailable message. It is a production setting, so it is written here and not applied;
-  creating it (disabled, ready to switch on) is the owner's step.
+- **Tester gate and emergency cutoff, one rule:** a firewall custom rule, *Deny*, when the request
+  path matches (*Request Path*, *Matches expression*)
+  `^/_app/immutable/(workers/assets/(ort-wasm-simd-threaded|piper_phonemize)-|assets/espeak-ng-data-de\.|workers/synthesis\.worker-)`
+  (`edgeRulePath` in `#lib/server/perf/opt-in-capabilities.ts`, tested against every runtime file)
+  **and** the cookie `v10r_voice_tester` does not equal the owner's secret value. At the tester stage
+  it is on: the runtime is served only to the owner's browser, so neither distribution nor transfer
+  reaches anyone else, and denied requests cost no CDN request or transfer. Dropping the cookie
+  condition turns it into the cutoff that stops every new runtime download within seconds and
+  touches nothing else: pages, native Read aloud and readers who already keep the runtime go on
+  working; a new start then fails with the plain unavailable message. At the public stage it stays
+  in place, disabled, ready to switch on. It is a production setting, so it is written here and not
+  applied; creating it is the owner's step. The secret is never in the repository.
 - **Aggregate bound, and what it is not:** Vercel Pro has no hard cap. Spend Management checks
   "every few minutes", and pausing "can trigger several minutes after your spend reaches the budget
   amount"; a product budget (for example Fast Data Transfer) only notifies. The bound is therefore a
@@ -412,8 +416,7 @@ reload or a later visit with the runtime kept transfers **0 B** from either orig
 (`runtime-store.test.ts`; the reuse case of the browser spec).
 
 **Normal pages:** no ordinary page loads any of these files; the snapshot fails the build if a
-route's module closure reaches one. In a default build no page carries anything for the voice. Where
-the download is on, every page carries the hosts in its Content-Security-Policy `<meta>`: 104 B per
+route's module closure reaches one. Every page carries the hosts in its Content-Security-Policy `<meta>`: 104 B per
 prerendered page, about 40 B gzip (89.6 KB gzip over the 2,252 prerendered pages that carry the
 policy), which the worker variant above would remove. The showcase page itself adds
 its route to the generated route table (`baseline_js_kb` 99.6 → 99.7).
@@ -467,9 +470,10 @@ hosting change and needs the owner's choice.
 | The service worker leaves `no-store` requests to the network | `sw-policy.test.ts` | unit |
 | End to end on a local production build (2026-12-15): no request to a third party and no runtime file on page load or on opening the offer; after *Download and verify* two GETs to the Hub and the three runtime files, no request body anywhere; speech played (79,259 samples, RMS 0.13); after a reload every runtime file came from the cache and nothing went to the Hub; with the page open, offline, the kept voice started and spoke; *Delete the voice* removed the cache | a scratch script against `serve-build-output.ts`, upstream served by `context.route` | real build, runtime and cache; stand-in model with its pin swapped in a scratch build (not committed) |
 | A reload while offline shows the site's offline page, not the showcase | the same script | real build: the service worker keeps only the offline shell, so offline use needs the page already open |
-| End to end on the local acceptance build (2026-12-15, `build:local-acceptance` served by `serve-build-output.ts`): nothing to a third party on load, on opening the offer or on *Not now*; a GitHub 403 with `x-ratelimit-remaining: 0` stopped after one GitHub request with the *source blocked* message, nothing kept; then three GitHub GETs, the worker, three `HEAD`s, two Hub GETs, ready in 863 ms; speech 79,259 samples; reload: no GitHub, Hub or runtime request, runtime start 32 ms; with the page open and the network offline, the kept voice spoke; delete removed the cache; no request body; no policy violation; wrong model bytes refused as *integrity* after the same order | a scratch script, GitHub and the Hub answered by `context.route` | real build, runtime, cache and policy; stand-in model with its pin swapped in a scratch build (not committed) |
+| End to end on a production build with the download open (2026-12-15, the former `build:local-acceptance`, served by `serve-build-output.ts`): nothing to a third party on load, on opening the offer or on *Not now*; a GitHub 403 with `x-ratelimit-remaining: 0` stopped after one GitHub request with the *source blocked* message, nothing kept; then three GitHub GETs, the worker, three `HEAD`s, two Hub GETs, ready in 863 ms; speech 79,259 samples; reload: no GitHub, Hub or runtime request, runtime start 32 ms; with the page open and the network offline, the kept voice spoke; delete removed the cache; no request body; no policy violation; wrong model bytes refused as *integrity* after the same order | a scratch script, GitHub and the Hub answered by `context.route` | real build, runtime, cache and policy; stand-in model with its pin swapped in a scratch build (not committed) |
 | A default production build: download disabled with the notice, a forced click sends nothing, no Hub or GitHub host in the policy, no runtime file and no ONNX Runtime notice in the output | the same script; build output inspected | real build |
 | A worker's fetches follow the worker's own policy, not the page's | a scratch page and two workers in Chromium 158 | real browser, Chromium only |
+| Tester stage on the production build (2026-12-16, served by `serve-build-output.ts`): without the cookie the download is disabled with the notice, a forced click sends nothing and nothing reaches a third party; with the cookie the button is enabled, and *Download and verify* starts with the first GitHub source check (answered 503 by the test, so it stopped as *source blocked*, nothing kept) | a scratch script | real build; the edge rule itself runs only on the platform (the owner's `curl` in *Website test*) |
 | Opt-in files are counted apart and never load on an ordinary route | `opt-in-capabilities.test.ts`; `snapshot.ts` refuses otherwise | unit, real build |
 
 Not verified here, because `api.github.com` (proxy 403) and `huggingface.co` are outside this
@@ -480,95 +484,83 @@ download, the redirect host, the configuration's bytes, the model's exact size a
 peak memory, and other browsers. The first real download on a device proves or refutes the pin: a
 mismatch is refused and reported as such.
 
-## Before the first production deploy
+## Website test (tester stage)
 
-Owner-only steps; none is done by this change, and each is outside the repository or a protected
-production setting:
+The owner hears the real voice on `v10r.dev`, beside #228, while the public cannot download it.
+Order matters: the rule goes in before the deploy, so the runtime is never served to anyone else.
 
-0. **Release decision**: the download is off in production builds until `provisioningReleasedFor`
-   opens it there, which also raises the ceilings named under *Measured in the production build*.
-1. **Production CSP** with `https://api.github.com` and the four Hugging Face hosts in
-   `connect-src` accepted (it is site-wide, see *Content Security Policy*).
-2. **Firewall cutoff rule** created, disabled, with the path expression above (Project → Firewall →
-   Custom rules → *Deny*). Switching it on stops new runtime downloads; the rest of the site stays.
-3. **Project budget on `v10r`** with *pause production deployments* (Settings → Billing → Spend
-   Management), and the spend watchdog armed (cost safety §11.3). Without them the aggregate
-   exposure has no automatic bound below the team limit.
-4. **Legal readings** confirmed or overruled: Hugging Face as sole controller of the request data,
-   and the Article 50(2) exception without marking (both above, with their evidence).
+**Once, before `vr dp`** (Vercel dashboard, project `v10r` → Firewall → Configure → New rule;
+custom rules are free and need no paid feature):
 
-Then the normal release: squash to `main`, `vr dp` (its gate runs `validate:deploy`; once released,
-the production build carries the runtime, and `validate:build` holds it under
-`opt_in_capability_kb`).
+1. Name *Provisioned voice: testers only*. **If** *Request Path* *Matches expression*
+   `^/_app/immutable/(workers/assets/(ort-wasm-simd-threaded|piper_phonemize)-|assets/espeak-ng-data-de\.|workers/synthesis\.worker-)`
+   **and** *Cookie* `v10r_voice_tester` *Does not equal* `<secret>`, **then** *Deny*. Choose the
+   secret yourself (for example `openssl rand -hex 16`) and keep it out of the repository. Save, then
+   *Review changes* → *Publish*.
+2. Deploy as usual: `vr down && git switch main && git pull --ff-only && vr dp`.
+3. Check the rule from any shell with one runtime file, whose built name
+   `src/lib/server/perf/snapshot.json` lists (at this revision
+   `_app/immutable/assets/espeak-ng-data-de.YCm62YUq.data`):
+   `curl -sI https://v10r.dev/_app/immutable/assets/espeak-ng-data-de.YCm62YUq.data` answers **403**,
+   and with `-H 'Cookie: v10r_voice_tester=<secret>'` it answers **200**.
 
-## Local acceptance on maki
-
-The real voice, heard on ApeDevil's machine, before any release: a production build with the
-download switched on, served on `localhost` the way the platform serves it, the real pinned
-Thorsten CC0 model fetched from the Hub, nothing deployed. It uses the `v10r` image and its
-`node_modules` volume, the placeholder environment (no real credential or database is touched) and a
-throwaway browser profile. About 10 minutes, one 63.5 MB download and three GitHub API requests.
-
-**Build and serve** (from the repository on maki, the revision PR #248 names):
-
-```bash
-vr down                                    # the dev server shares .svelte-kit and .vercel/output
-git fetch origin claude/cloud/227-neural-speech-showcase
-git switch claude/cloud/227-neural-speech-showcase && git pull --ff-only
-podman run --rm -e NODE_OPTIONS=--max-old-space-size=12288 \
-  -v "$PWD":/app -v v10r_node_modules:/app/node_modules -w /app v10r \
-  sh -c 'set -a; . ./.env.placeholder; BOT_DETECTION_MODE=live; VERCEL=1; VERCEL_ENV=production; set +a;
-         bun install --frozen-lockfile && bun run build:local-acceptance'
-podman run --rm -it -p 127.0.0.1:4180:4180 -v "$PWD":/app -v v10r_node_modules:/app/node_modules -w /app v10r \
-  sh -c 'set -a; . ./.env.placeholder; VERCEL=1; VERCEL_ENV=production; set +a;
-         node --experimental-strip-types scripts/perf/serve-build-output.ts --port 4180'
-```
-
-If `podman volume ls` names the volume differently, use that name. In a second terminal (any
-Chromium-based browser; `localhost` is a secure context, so Cache Storage and Web Crypto work):
-
-```bash
-curl -s https://api.github.com/rate_limit | grep -m1 -A3 '"core"'   # does not count; "remaining" should be ≥ 3
-google-chrome --user-data-dir=/tmp/v10r-voice-acceptance --no-first-run \
-  http://localhost:4180/showcases/read-aloud
-```
-
-Open DevTools → Network, tick *Preserve log*, and keep it open throughout.
+**In the browser** (Chrome or Edge on the computer, then the phone if wanted), on
+`https://v10r.dev/showcases/read-aloud`:
 
 | Step | Do | Expected |
 |---|---|---|
-| 1 | Load the page, then *Show the neural voice offer* | Only `localhost:4180` in the log; the offer shows source, license, sizes, *Hosts contacted* and no "switched off" notice (if it does, the build is a default one: rebuild) |
-| 2 | *Not now* | No new request; *Show the offer again* brings it back |
-| 3 | *Download and verify* | In this order: three `GET api.github.com/…/git/commits/<sha>` (200), the worker chunk, three `HEAD` for the runtime files, `GET` of the `.onnx.json` and the `.onnx` on `huggingface.co` (the model answers 302; note the host it redirects to), the three runtime files; progress; then *Ready*. A wrong pin would stop here as *integrity* |
+| 0 | Without the cookie, *Show the neural voice offer* | The download button is disabled with the testers-only notice; DevTools → Network shows no request to GitHub, the Hub or a runtime file |
+| 1 | In the console: `document.cookie = 'v10r_voice_tester=<secret>; Path=/; Secure; SameSite=Strict; Max-Age=2592000'`, reload, open the offer | The button is enabled, no notice; still no third-party request |
+| 2 | *Not now* | No new request |
+| 3 | *Download and verify* | Three `GET api.github.com/…/git/commits/<sha>` (200), the worker, three `HEAD` for the runtime files, then the Hub `.onnx.json` and `.onnx` (the model answers 302: note the host it redirects to), the runtime files, progress, *Ready* |
 | 4 | *Speak the sample with the neural voice* | German speech from the Thorsten voice; no request while it speaks; *Measured in this browser* fills in |
-| 5 | Reload, open the offer, *Speak the sample* | *Ready* without a download: no request to GitHub, the Hub or the runtime files; the measures say *from this browser's storage* |
-| 6 | Network → *Offline*, *Speak the sample* with the page still open | It speaks. (A reload while offline shows the site's offline page: the service worker keeps only the offline shell.) Switch back to *No throttling* |
-| 7 | *Delete the voice from this browser* | Application → Cache Storage: `v10r-provisioned-voice-v1` is gone; the offer returns |
+| 5 | Reload, *Speak the sample* | *Ready* without a download: no GitHub, Hub or runtime request |
+| 6 | DevTools → *Offline*, *Speak the sample* with the page open | It speaks; back to *No throttling* |
+| 7 | *Delete the voice from this browser* | Application → Cache Storage: `v10r-provisioned-voice-v1` is gone |
 
-Throughout, no request carries a body (Network → a request → *Payload* is absent) and the console
-shows no "Refused to connect" line.
+Throughout, no request carries a body and the console shows no "Refused to connect" line. To end
+the test, delete the cookie (Application → Cookies); the rule stays.
 
 **Telling failures apart.** Every failure stops before anything is kept; never retry in a loop
-(each attempt costs three of the 60 GitHub requests an IP gets per hour) and never edit a pin to
-get past one.
+(each attempt costs three of the 60 GitHub requests an IP gets per hour) and never edit a pin to get
+past one.
 
 | What the page says | What the log shows | Meaning |
 |---|---|---|
-| *source could not be verified … not a removal* | `api.github.com` 403 or 429 with `x-ratelimit-remaining: 0` | GitHub rate limit; `rate_limit` above says when it resets |
+| *source could not be verified … not a removal* | `api.github.com` 403 or 429 with `x-ratelimit-remaining: 0` | GitHub rate limit; `curl -s https://api.github.com/rate_limit` (free) says when it resets |
 | the same | `(blocked:other)`, `ERR_BLOCKED_BY_CLIENT` or a failed request | an extension, firewall or network refused it |
-| *source … no longer published* | `api.github.com` 404, 410 or 422 | a pinned upstream commit is gone: report it, do not continue |
-| *source could not be reached or refused* | a Hub request failed, or the console says "Refused to connect … Content Security Policy" | Hub unreachable, or it redirected to a host outside the policy: note the host |
+| *source … no longer published* | `api.github.com` 404, 410 or 422 | a pinned upstream commit is gone: report it |
+| *runtime file … blocked* | a runtime `HEAD` answered 403 | the rule refused this browser: the cookie is missing, mistyped or not the rule's value |
+| *runtime file … not found* | a runtime `HEAD` answered 404 | the deployment does not carry the runtime |
+| *source could not be reached or refused* | a Hub request failed, or "Refused to connect … Content Security Policy" | Hub unreachable, or it redirected to a host outside the policy: note the host |
 | *asked to slow down* | Hub 429 | Hub rate limit |
 | *sent the download somewhere this page does not trust* | a redirect to a host outside the allow-list | report the host |
 | *does not match the fixed SHA-256* | the model downloaded completely | integrity failure: the pin or the upstream bytes changed; report it |
-| *runtime file … not found* or *blocked* | `localhost:4180` 404 or a failed `HEAD` | the served build is not the one built: rebuild |
 
-**Cleanup.** Stop the server (Ctrl-C) and close the browser, then
-`rm -rf /tmp/v10r-voice-acceptance` (it holds the voice, the runtime and the service worker for
-`localhost:4180`; nothing went into the usual profile). `.vercel/output` now holds a switched-on
-build; `vr dp` builds afresh before it uploads, so it cannot ship, and `vr up` resumes development
-as before. `.env`, the database and the container are untouched.
+**After the test**, report what was heard, the redirect host from step 3 (the host list then narrows
+to it), and the figures under *Measured in this browser*.
 
-**After the run**, report: what was heard, the redirect host from step 3, the figures under
-*Measured in this browser* (start, model load, compute time per second of audio, heap), and any
-row of the failure table met. Then the host list narrows and the release decisions above follow.
+## Before the public release
+
+Owner decisions, none taken by this change; the first three are needed before the deploy that
+starts the website test, the rest before the stage becomes `public`:
+
+Why the split: at the tester stage the runtime reaches only the owner's own browser, and the only
+person whose request data goes to GitHub and the Hub is the owner. The obligations that point at
+other people (corresponding source for recipients of the GPL binaries, the privacy reading for
+readers, Article 50 transparency toward the public) therefore bind from the public stage; this is a
+reading of when they apply, not a legal clearance of them.
+
+1. **Ceilings** in *Measured in the production build* accepted.
+2. **Production CSP** with `https://api.github.com` and the four Hugging Face hosts in
+   `connect-src` accepted (site-wide, see *Content Security Policy*; three hosts once the test names
+   the file host).
+3. **The tester rule** created as above, before the deploy.
+4. **Project budget on `v10r`** with *pause production deployments* (Settings → Billing → Spend
+   Management), and the spend watchdog armed (cost safety §11.3). Without them the aggregate
+   exposure has no automatic bound below the team limit once the rule lets everyone through.
+5. **Legal readings** confirmed or overruled: Hugging Face and GitHub as sole controllers of the
+   request data, the Article 50(2) exception without marking, and the corresponding-source risk of
+   pinning upstream commits (all above, with their evidence).
+6. **Release:** the production stage set to `public` (`provisioningStageFor`), and the tester rule
+   changed to the cutoff (its cookie condition removed, the rule disabled).

@@ -118,7 +118,7 @@ function heapBytes(): number | null {
 export function createVoiceDemo(
 	voice: ProvisionedVoice,
 	onChange: (state: DemoState) => void,
-	released: boolean,
+	provisioningOpen: () => boolean,
 	openSynthesis: () => Promise<Synthesis | null>,
 ): VoiceDemo {
 	const state: DemoState = {
@@ -198,7 +198,7 @@ export function createVoiceDemo(
 			set({ phase: 'declined', failure: null });
 		},
 		async provision() {
-			if (!released || state.phase === 'checking' || state.phase === 'downloading') return;
+			if (!provisioningOpen() || state.phase === 'checking' || state.phase === 'downloading') return;
 			if (!(await roomFor(storageNeeded(voice)))) return fail('storage');
 			download = new AbortController();
 			const signal = download.signal;

@@ -48,10 +48,10 @@
 		"route_js_kb": 546,
 		"baseline_js_kb": 100,
 		"median_route_js_kb": 252,
-		"total_client_js_kb": 2753,
+		"total_client_js_kb": 2755,
 		"doc_html_kb": 99,
-		"doc_total_kb": 38290,
-		"markdown_largest_kb": 41,
+		"doc_total_kb": 38445,
+		"markdown_largest_kb": 90,
 		"data_total_kb": 12425,
 		"data_largest_kb": 51.3,
 		"page_data_kb": 48.5,
@@ -65,6 +65,6 @@
 		"model_total_kb": 7675,
 		"model_largest_kb": 3722,
 		"wasm_total_kb": 1111,
-		"opt_in_capability_kb": 0
+		"opt_in_capability_kb": 15952
 	}
 }
