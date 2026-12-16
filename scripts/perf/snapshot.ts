@@ -111,6 +111,17 @@ async function totalGzip(manifest: Manifest, keys: Iterable<string>): Promise<nu
 	return total;
 }
 
+function fileCount(manifest: Manifest, keys: Iterable<string>): number {
+	const files = new Set<string>();
+	for (const key of keys) {
+		const chunk = manifest[key];
+		if (!chunk) continue;
+		files.add(chunk.file);
+		for (const css of chunk.css ?? []) files.add(css);
+	}
+	return files.size;
+}
+
 const kb = (bytes: number) => Math.round((bytes / 1024) * 10) / 10;
 
 /**
@@ -299,12 +310,15 @@ async function main() {
 	// Reported as a total, not a delta, because the total is what a visitor with a
 	// cold cache actually downloads.
 	const routeTotals: { route: string; gzipKb: number }[] = [];
+	const routeFiles: number[] = [];
 	for (const { route, nodes } of await routeNodes()) {
 		const keys = closure(manifest, [...baselineKeys, ...nodes.map((n) => `${NODE_PREFIX}${n}.js`)]);
 		const preloaded = preloadsOptIn(keys);
 		if (preloaded.length > 0) throw new Error(`Route ${route} loads opt-in capability files: ${preloaded.join(', ')}`);
 		routeTotals.push({ route, gzipKb: kb(await totalGzip(manifest, keys)) });
+		routeFiles.push(fileCount(manifest, keys));
 	}
+	routeFiles.sort((a, b) => a - b);
 	routeTotals.sort((a, b) => b.gzipKb - a.gzipKb);
 
 	const median = routeTotals.length > 0 ? routeTotals[Math.floor(routeTotals.length / 2)].gzipKb : 0;
@@ -356,6 +370,8 @@ async function main() {
 			/** Every emitted client chunk, gzipped. Not per-visitor; a corpus-size trend. */
 			total_client_js_kb: kb(allJsBytes),
 			chunk_count: chunkCount,
+			median_route_files: routeFiles[Math.floor(routeFiles.length / 2)] ?? 0,
+			max_route_files: routeFiles.at(-1) ?? 0,
 			route_count: routeTotals.length,
 			/** Largest prerendered document, gzipped — catches inline-asset bloat. */
 			doc_html_kb: html.kb,

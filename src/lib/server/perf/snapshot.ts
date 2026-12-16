@@ -21,6 +21,8 @@ export interface SnapshotMetrics {
 	median_route_js_kb: number;
 	total_client_js_kb: number;
 	chunk_count: number;
+	median_route_files: number;
+	max_route_files: number;
 	route_count: number;
 	doc_html_kb: number;
 	largest_html_path: string | null;

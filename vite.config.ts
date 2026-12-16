@@ -96,18 +96,19 @@ export default defineConfig({
 			// the service worker's cache names. Vercel injects the commit SHA at build.
 			version: {
 				name: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()),
-				pollInterval: 60_000,
+				pollInterval: 300_000,
 			},
 			csp: {
 				mode: 'auto',
 				directives: {
 					'default-src': ['self'],
 					// The sha256 entry allowlists the theme-flash inline script in app.html
-					// (a nonce can't be used: /offline is prerendered — no request, no nonce).
+					// (a nonce can't be used: /offline is prerendered — no request, no nonce; and Kit fails
+					// the build when app.html contains the nonce placeholder anywhere, even in a comment).
 					// If that script's body changes, recompute from the repo root with:
 					//   python3 -c "import re,hashlib,base64;b=re.search(r'<script[^>]*>(.*?)</script>',open('src/app.html').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(b.encode()).digest()).decode())"
 					// Dev never enforces CSP, so a stale hash only surfaces in production.
-					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-M/7uS1U9t8voKTou4rcGIak0RVwyUVgFUSRbwFq58Pw='],
+					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-4EpwyQ5ywAhnKsMRTzwtd1ivlSGtS0ptKT0GXP5pXoY='],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': [
 						'self',
