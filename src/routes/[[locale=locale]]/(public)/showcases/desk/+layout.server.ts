@@ -2,6 +2,7 @@ import { getMyPendingRequest } from '#lib/server/auth/grant-requests.ts';
 import { hasGrant, listPendingGrantNotifications } from '#lib/server/auth/grants.ts';
 import { getDeskTheme, listDeskPresets } from '#lib/server/db/desk/theme-queries.ts';
 import { getActiveWorkspaceId, listWorkspaces } from '#lib/server/db/desk/workspace-queries.ts';
+import { renderedAccount } from '#lib/server/http/account-shell.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import type { LayoutServerLoad } from './$types';
 
@@ -22,6 +23,7 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		]);
 
 	return {
+		...renderedAccount(locals),
 		deskTheme: theme
 			? {
 					workspace: theme.workspace,
