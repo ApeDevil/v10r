@@ -39,6 +39,10 @@ Ceilings hold every class of bytes the site serves, not only scripts. `scripts/p
 
 Bundle weight suits a gate unusually well: invisible in review (a one-line import can add 100 KB), deterministic (same source, same number), and only catchable before shipping.
 
+## Request topology
+
+A cold view requests about 125–150 files, most of them scripts under 1 KB: every route node is a client entry, and Rolldown cuts chunks by the set of entries that reach a module. `median_route_files` and `max_route_files` in the snapshot count the script and stylesheet files a route's cold view requests; they have no ceiling, because no grouping tried so far lowers them safely. Grouping by route set cut a cold view from 126 to 88 requests but made route-node and group chunks import each other, so a chunk ran before the Svelte runtime it needed; the variants without import cycles gained nothing or grew routes and lazy features (measurements on issue #239). A grouping must keep the client chunk graph free of import cycles and every route's and lazy feature's module set unchanged.
+
 ## Regenerating the lab snapshot
 
 **Must** be a production build. A dev-mode build compiles both halves differently and inflates client JS ~9%; the snapshot records its `NODE_ENV` and the gate refuses to score anything that does not say `production`.
@@ -73,6 +77,7 @@ The panel refuses to be read as a trend below `MIN_SAMPLES_FOR_P75` per bucket. 
 | `ttfb.sh` | first-byte across representative routes |
 | `bundle.sh` | client JS chunks + prerendered HTML weight |
 | `cold-start.sh` | container vite-ready + first TTFB |
+| `update-detection-probe.ts` | version checks per open tab, and when it learns of a deploy |
 
 ## Related
 

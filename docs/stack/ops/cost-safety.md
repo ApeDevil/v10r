@@ -82,7 +82,8 @@ in `#lib/server/http/static-delivery.ts`:
   that value and nothing else of the route's state with it; the value the page's own file already
   draws (`pageDefault`) is answered by that file. Each Atlas perspective
   (`/ontology?perspective=wheel`, and a perspective remembered in the `atlas-perspective` cookie) is
-  such a file; a selection, the finder, `rel`, a personal shell and a client navigation's data
+  such a file, and it also answers the selection (`id`), the filters and `rel`, which the page
+  reads in the browser (#277); a search (`q`), a personal shell and a client navigation's data
   request are still rendered. What is still rendered spends the render budget
   (`#lib/server/http/render-budget.ts`, 60 renders per instance per minute, counted in the
   process); past it the request is redirected to the page's file.

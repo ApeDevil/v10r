@@ -64,7 +64,7 @@ export interface RenderedRequestState {
 
 export const RENDERED_REQUEST_STATE: Readonly<Record<string, RenderedRequestState>> = {
 	'/ontology': {
-		query: ['perspective', 'id', 'from', 'rel', 'q', 'kind', 'maturity', 'group', 'all'],
+		query: ['perspective', 'q'],
 		cookies: ['atlas-perspective'],
 	},
 	'/ontology/[id]': { query: ['cond'], cookies: [] },
