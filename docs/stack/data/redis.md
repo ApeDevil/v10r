@@ -31,14 +31,7 @@ See [vendors.md](../vendors.md) for pricing details and provider alternatives.
 
 ## When Upstash refuses or fails
 
-The client in `src/lib/server/cache/client.ts` guards itself, because the free database is an accelerator and every consumer has a fallback.
-
-- **Failure kinds.** `classifyRedisFailure` reads only the server's words (never the command the SDK appends): `quota` (limit, bandwidth, 429), `configuration` (bad token or URL), `transient` (unreachable, timeout, 5xx, an HTML error page), `command` (`WRONGTYPE`, `NOSCRIPT`, a syntax error, a script error) and `refused` (any other server refusal, such as a write refused while reads still answer).
-- **What is suspended.** A `command` error suspends nothing. `transient` and `configuration` suspend every command. `quota` and `refused` suspend the lane of the refused command: a refused write suspends writes only, so reads (revocation epochs, cached values) keep working.
-- **Cool-down and probes.** The first cool-down is 30 s (`transient`), 60 s (`refused`) or 10 min (`quota`, `configuration`), and each failed probe doubles it up to 1 h. After a cool-down exactly one command probes; every other command in the lane is refused locally with `RedisSuspendedError` until the probe answers. Concurrent failures count as one suspension and one log line.
-- **Bounds per instance.** Each request times out after 2 s and is retried at most once. Auto-pipelining is off, so every request is one command and one lane, and a refusal is never hidden inside a pipeline's 200 answer (that is why the guard never engaged in December 2026). Continued refusal costs at most about 730 sent writes and 730 log lines a month per instance, whatever the demand. The analytics buffers hold at most their `pendingCap` keys meanwhile and count every dropped unit.
-- **Restart.** The state is per process: a new instance sends one command, then suspends again at the first cool-down.
-- **Not suspended.** Fail-closed consumers (the shared in-flight limit, optional AI budget) see the same rejection either way and still refuse. Nothing falls back to Postgres, QStash or a paid tier.
+`src/lib/server/cache/client.ts` suspends itself: a refused write suspends writes only, an unreachable or misconfigured host suspends everything, a command error suspends nothing. After each cool-down one command probes and the rest are refused locally; failed probes back off to 1 h. Auto-pipelining is off, since it hid refusals inside a 200 answer.
 
 ## Connection latency tiers
 
