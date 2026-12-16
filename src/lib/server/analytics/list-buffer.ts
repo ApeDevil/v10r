@@ -88,7 +88,7 @@ export function createListBuffer<Entry>(spec: ListBufferSpec<Entry>): ListBuffer
 
 	async function write(): Promise<void> {
 		if (!redis) return;
-		const suspendedUntil = redisSuspendedUntil();
+		const suspendedUntil = redisSuspendedUntil('write');
 		if (suspendedUntil !== null) {
 			nextWriteAt = suspendedUntil;
 			return;
