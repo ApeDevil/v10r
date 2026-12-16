@@ -126,6 +126,8 @@ export interface RedisGuardCounts {
 export interface RedisGuard {
 	wrap(inner: Requester): Requester;
 	suspendedUntil(lane?: RedisLane): number | null;
+	/** What the last failure was while the guard has not yet healed through a probe. */
+	refusal(): Exclude<RedisFailureKind, 'command'> | null;
 	resume(): void;
 	counts(): RedisGuardCounts;
 }
@@ -136,6 +138,7 @@ export function createRedisGuard(now = () => Date.now(), log = (line: string) =>
 	let until = 0;
 	let scope: Scope = 'all';
 	let strikes = 0;
+	let lastKind: Exclude<RedisFailureKind, 'command'> | null = null;
 	let probing = false;
 	let counts: RedisGuardCounts = { sent: 0, refusedLocally: 0, probes: 0, suspensions: 0 };
 
@@ -155,6 +158,7 @@ export function createRedisGuard(now = () => Date.now(), log = (line: string) =>
 			return;
 		}
 		strikes++;
+		lastKind = kind;
 		scope = widened;
 		const ms = Math.min(COOL_DOWN_MS[kind] * 2 ** (strikes - 1), REDIS_SUSPEND_MAX_MS);
 		until = now() + ms;
@@ -168,6 +172,7 @@ export function createRedisGuard(now = () => Date.now(), log = (line: string) =>
 	function heal(probe: boolean): void {
 		if (probe) {
 			strikes = 0;
+			lastKind = null;
 			until = 0;
 			scope = 'all';
 		}
@@ -221,9 +226,11 @@ export function createRedisGuard(now = () => Date.now(), log = (line: string) =>
 			};
 		},
 		suspendedUntil,
+		refusal: () => (recovering() ? lastKind : null),
 		resume() {
 			until = 0;
 			strikes = 0;
+			lastKind = null;
 			scope = 'all';
 			probing = false;
 			counts = { sent: 0, refusedLocally: 0, probes: 0, suspensions: 0 };
@@ -237,6 +244,7 @@ const processGuard = createRedisGuard();
 export const guardRequester = (inner: Requester): Requester => processGuard.wrap(inner);
 export const redisSuspendedUntil = (lane: RedisLane = 'read'): number | null => processGuard.suspendedUntil(lane);
 export const resumeRedis = (): void => processGuard.resume();
+export const redisRefusal = (): Exclude<RedisFailureKind, 'command'> | null => processGuard.refusal();
 
 class GuardedRedis extends Redis {
 	constructor(config: RedisConfigNodejs) {

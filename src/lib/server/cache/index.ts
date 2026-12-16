@@ -9,7 +9,7 @@
  * `swr.ts` is the read path most callers want; `singleflight.ts` is what stops a
  * thousand simultaneous misses becoming a thousand identical rebuilds.
  */
-export { RedisSuspendedError, redis, redisSuspendedUntil, resumeRedis } from './client';
+export { RedisSuspendedError, redis, redisRefusal, redisSuspendedUntil, resumeRedis } from './client';
 // Public surface — see the note in `store/index.ts`; same shape, same reason.
 export { CacheError, type CacheErrorKind, classifyCacheError } from './errors';
 export { claimRefresh, coalesce, inFlightCount, RECLAIMABLE_AFTER_SECONDS } from './singleflight';

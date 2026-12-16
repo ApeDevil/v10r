@@ -197,6 +197,23 @@ describe('guard lifecycle against a fake provider and clock', () => {
 		expect(guard.suspendedUntil('write')).toBeNull();
 	});
 
+	it('names a quota refusal until a probe succeeds, past the cool-down', async () => {
+		const { time, guard, provider, client } = guarded('quota');
+		expect(guard.refusal()).toBeNull();
+		await expect(client.request(WRITE)).rejects.toThrow('limit exceeded');
+		expect(guard.refusal()).toBe('quota');
+		time.advance(REDIS_SUSPEND_QUOTA_MS);
+		expect(guard.refusal()).toBe('quota');
+		provider.mode = 'healthy';
+		await client.request(READ);
+		expect(guard.refusal()).toBe('quota');
+		await client.request(WRITE);
+		expect(guard.refusal()).toBeNull();
+		provider.mode = 'down';
+		await expect(client.request(READ)).rejects.toThrow('fetch failed');
+		expect(guard.refusal()).toBe('transient');
+	});
+
 	it('counts a burst that fails together as one suspension and one log line', async () => {
 		const { logs, guard, provider, client } = guarded('healthy');
 		let release = () => {};
