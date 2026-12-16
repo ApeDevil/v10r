@@ -47,7 +47,7 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 
 - **Tier 1 (silent, default):** pending update + user navigates ⇒ the client-side nav becomes a full-page load; `SKIP_WAITING` posted on the way. Rides a navigation the user already asked for.
 - **Tier 2 (prompt):** navigation-less sessions get ONE persistent "Reload" toast after 30 minutes, never while an input is focused.
-- `version.pollInterval: 60s` (`sveltekit()` options) powers `updated.current` from `$app/state`.
+- `version.pollInterval: 5 min` (`sveltekit()` options) powers `updated.current` from `$app/state`, hidden tabs included; focus, visibility and a failed navigation check at once, a plain in-app navigation does not. A visible tab learns of a deploy within 5 minutes (12 checks per tab-hour instead of 60), so Tier 2 can come 35 minutes after it (`scripts/perf/update-detection-probe.ts`).
 
 ## Web push contract
 

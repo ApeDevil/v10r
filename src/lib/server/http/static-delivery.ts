@@ -165,10 +165,12 @@ export function requestStateFile(pagePath: string, files: RequestStateFiles, val
  */
 export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 	// The five perspectives are files: the address that names one, and a remembered stage
-	// perspective on the bare address, are answered without a render. A selection, the finder,
-	// `rel` or `from` still is rendered.
+	// perspective on the bare address, are answered without a render. Each file holds every record
+	// and relationship; the selection, the filters and the relationship types drawn are read from
+	// the address in the browser (#lib/ontology/atlas-reader-state.ts). Only a search is rendered.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology`]: {
-		query: ['perspective', 'id', 'from', 'rel', 'q', 'kind', 'maturity', 'group', 'all'],
+		query: ['perspective', 'q'],
+		browserQuery: ['id', 'from', 'rel', 'kind', 'maturity', 'group', 'all'],
 		cookies: [ATLAS_PERSPECTIVE_COOKIE],
 		files: {
 			query: 'perspective',

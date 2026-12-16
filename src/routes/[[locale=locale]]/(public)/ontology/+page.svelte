@@ -4,9 +4,9 @@
  * Constellation place the same records and relationships on one stage (a change of perspective moves
  * each record to its new place); Anatomy opens one record at `/ontology/<id>`.
  *
- * Server-rendered from `atlasView`. The URL is the state, so the perspective, the selected record,
- * the search, the filters and the relationship types drawn each change alone and every picture is a
- * shareable link.
+ * Drawn from `atlasView`, one file per perspective. The URL is the state, so the perspective, the
+ * selected record, the search, the filters and the relationship types drawn each change alone and
+ * every picture is a shareable link.
  */
 import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
@@ -16,15 +16,83 @@ import AtlasKey from '#lib/components/viz/atlas/AtlasKey.svelte';
 import AtlasPerspectives from '#lib/components/viz/atlas/AtlasPerspectives.svelte';
 import AtlasStage from '#lib/components/viz/atlas/AtlasStage.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
-import { type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
+import { ATLAS_ANSWERED, type AtlasAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
 import { ATLAS_PACE_KEY, type AtlasPace, focusTiers, isAtlasPace, PACE_REACH } from '#lib/ontology/atlas-pace.ts';
+import { atlasMatches, atlasReaderState } from '#lib/ontology/atlas-reader-state.ts';
+import { type AtlasRecordDetails, recordDetailsOf } from '#lib/ontology/atlas-record-details.ts';
 import { setCookie } from '#lib/utils/cookies.ts';
-import { goto } from '$app/navigation';
+import { goto, invalidate, preloadData } from '$app/navigation';
+import { page } from '$app/state';
 
 let { data } = $props();
-const view = $derived(data.view);
-const selected = $derived(view.selected);
+/**
+ * The page's data draws a perspective, and a search when the address asks for one. What else the
+ * address names (the selection, the filters, the relationship types drawn) is read from it once
+ * the page runs, from the records the data already holds: a file answers it, as it answers the
+ * bare address.
+ */
+let inBrowser = $state(false);
+$effect(() => {
+	inBrowser = true;
+});
+const reader = $derived(inBrowser ? atlasReaderState(page.url.searchParams, data.view.options) : null);
+const selected = $derived(data.view.atlas.records.find((entry) => entry.id === reader?.id));
+/**
+ * The summary and what adopting the record builds come with its Anatomy page's data, a file: asked
+ * once per record however often it is chosen, and kept by record, so a late answer never names another.
+ */
+const found = $state<Record<string, Partial<AtlasRecordDetails>>>({});
+$effect(() => {
+	const id = selected?.id;
+	if (id && !(id in found)) {
+		found[id] = {};
+		preloadData(anatomyHref(id)).then((result) => {
+			if (result.type === 'loaded') found[id] = recordDetailsOf(result.data);
+		});
+	}
+});
+const known = $derived(selected && found[selected.id]);
+/**
+ * A file is titled by its perspective; once the page runs, a selected record titles it, as its address
+ * did. The layout's brand suffix is kept from the title it drew, so the brand stays out of this chunk.
+ */
+$effect(() => {
+	const { title } = document;
+	document.title =
+		(selected ? `${selected.title} — Ontology Atlas` : data.title) + title.slice(title.lastIndexOf(' - '));
+});
+const chain = $derived(known?.chain ?? []);
+const view = $derived.by(() => {
+	const filters = reader ? { ...reader.narrowing, q: data.view.filters.q } : data.view.filters;
+	return {
+		...data.view,
+		filters,
+		relationshipTypes: reader?.narrowing.rel.length ? reader.narrowing.rel : data.view.relationshipTypes,
+		matches: atlasMatches(data.view.atlas.records, filters, data.view.matches),
+	};
+});
+/** A perspective or a search the data was not drawn for: the server draws it. */
+$effect(() => {
+	const asked = page.url.searchParams.get('perspective');
+	if (
+		(asked !== view.perspective && view.perspectives.some((entry) => entry.id === asked)) ||
+		(page.url.searchParams.get('q') ?? '').slice(0, 200) !== view.filters.q
+	)
+		invalidate(ATLAS_ANSWERED);
+});
+/** Anatomy with a record chosen is that record's own address. */
+$effect(() => {
+	if (view.perspective === 'anatomy' && selected) goto(open(selected.id), { replace: true });
+});
+/** A record on the stage, or named as a landmark or the best match, is selected in place; without scripts its link opens its anatomy. */
+function choose(event: MouseEvent) {
+	const id = (event.target as Element).closest('[data-id]')?.getAttribute('data-id');
+	if (!id || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+		return;
+	event.preventDefault();
+	goto(href({ id }), { reset: false });
+}
 const allTypes = $derived(view.relationshipTypes.length === view.options.relationshipTypes.length);
 const narrowing = $derived({
 	q: view.filters.q || null,
@@ -76,9 +144,9 @@ $effect(() => {
 	}
 	localStorage.setItem(ATLAS_PACE_KEY, current);
 });
-/** Without scripts the pace cannot change: the stage shows everything and offers no pace. */
+/** Without scripts the pace and the filters cannot change: the stage shows everything and offers neither. */
 const WITHOUT_SCRIPTS =
-	'<style>.pace{display:none!important}.stage.guided .record,.stage.guided .record .label.far{opacity:1!important}.stage.guided .relationship{opacity:.5!important}.stage.guided .record.landmark .label{font-size:calc(var(--size) * var(--label-scale, 1))!important}</style>';
+	'<style>.pace,.refine{display:none!important}.stage.guided .record,.stage.guided .record .label.far{opacity:1!important}.stage.guided .relationship{opacity:.5!important}.stage.guided .record.landmark .label{font-size:calc(var(--size) * var(--label-scale, 1))!important}</style>';
 const PACE_LABEL: Record<AtlasPace, string> = {
 	landmarks: 'Landmarks',
 	neighbourhood: 'Neighbourhood',
@@ -91,7 +159,7 @@ const drawnLinks = $derived(
 const guided = $derived(!selected && !view.matches && pace !== 'everything');
 const tiers = $derived(
 	selected
-		? focusTiers([selected.id], drawnLinks, 1, selected.chain)
+		? focusTiers([selected.id], drawnLinks, 1, chain)
 		: guided && pace !== 'everything'
 			? focusTiers(view.landmarks, drawnLinks, PACE_REACH[pace])
 			: null,
@@ -141,8 +209,8 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			Maturity is unassessed: the verification projection does not belong to this registry ({view.projectionRefused[0]}).
 		</p>
 	{/if}
-	{#if view.notFound}
-		<p class="notice" role="alert">No record has the id “{view.notFound}”. Ids are never aliased: search for it.</p>
+	{#if reader?.id && !selected}
+		<p class="notice" role="alert">No record has the id “{reader.id}”. Ids are never aliased: search for it.</p>
 	{/if}
 
 	<div class="controls">
@@ -164,14 +232,14 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			{#each narrowing.rel as type (type)}<Input type="hidden" name="rel" value={type} />{/each}
 		</form>
 	</div>
-	<div class="caption">
+	<div class="caption" role="presentation" onclick={choose}>
 		<p class="question">{question}</p>
 		<p class="tally" aria-live="polite">
 			{#if view.matches}
-				{view.matched} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
+				{view.matches.length} of {view.counts.records} records{view.filters.q ? ` match “${view.filters.q}”` : ' remain'}.
 				{#if view.matches.length > 0 && view.matches[0] !== selected?.id}
 					Best match:
-					<a href={href({ id: view.matches[0] })} data-sveltekit-noscroll>{titles.get(view.matches[0])}</a>.
+					<a href={open(view.matches[0])} data-id={view.matches[0]}>{titles.get(view.matches[0])}</a>.
 				{/if}
 				<a href={href({ q: null, kind: null, maturity: null, group: null })} data-sveltekit-noscroll>Clear</a>
 			{:else}
@@ -196,8 +264,10 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 			{#if guided}
 				<p class="muted" aria-live="polite">
 					{inFocus} of {view.counts.records} in focus. Start at
-					{#each view.landmarks as id, index (id)}<a href={href({ id })} data-sveltekit-noscroll>{titles.get(id)}</a
-						>{index < view.landmarks.length - 2 ? ', ' : index === view.landmarks.length - 2 ? ' or ' : '.'}{/each}
+					<span role="presentation" onclick={choose}
+						>{#each view.landmarks as id, index (id)}<a href={open(id)} data-id={id}>{titles.get(id)}</a
+							>{index < view.landmarks.length - 2 ? ', ' : index === view.landmarks.length - 2 ? ' or ' : '.'}{/each}</span
+					>
 				</p>
 			{/if}
 		</div>
@@ -205,29 +275,30 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 
 	{#if view.layout}
 		<div class="atlas" data-perspective={perspective} data-compact={fileDefault ? 'plate' : undefined}>
-			<div class="plate-frame">
+			<div class="plate-frame" role="presentation" onclick={choose}>
 				<AtlasStage
 					records={view.atlas.records}
 					relationships={view.atlas.relationships}
 					groups={view.atlas.groups.map((group) => group.id)}
 					layout={view.layout}
 					selected={selected?.id ?? null}
-					chain={selected?.chain ?? []}
+					{chain}
 					matches={view.matches}
 					relationshipTypes={view.relationshipTypes}
 					{tiers}
 					{guided}
 					landmarks={view.landmarks}
-					recordHref={(id) => href({ id })}
+					recordHref={open}
 					onopen={(id) => goto(open(id))}
 					label={`The ontology as ${perspective}: ${view.counts.records} records and ${view.counts.relationships} relationships. Every record is a link; the list below holds the same records.`}
 				/>
 			</div>
 
 			{#if selected}
+				{@const group = view.atlas.groups.find((entry) => entry.id === selected.group)}
 				<aside class="card" aria-label="Selected record">
 					<header>
-						<p class="eyebrow">{selected.filed}</p>
+						<p class="eyebrow">{group?.title} › {group?.categories.find((category) => category.id === selected.category)?.title}</p>
 						<h2>{selected.title}</h2>
 						<p class="badges">
 							<Badge variant="outline">{selected.kind}</Badge>
@@ -238,17 +309,17 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							<span class="i-lucide-x" aria-hidden="true"></span>
 						</a>
 					</header>
-					<p class="summary">{selected.summary}</p>
+					<p class="summary">{known?.summary}</p>
 					<p class="actions">
 						<Button href={open(selected.id)} size="sm">Open anatomy</Button>
-						<Button href={selected.docsUrl} size="sm" variant="outline">Pattern page</Button>
+						<Button href="/docs/pattern-library/{selected.id}" size="sm" variant="outline">Pattern page</Button>
 					</p>
-					{#if selected.outgoing.length + selected.incoming.length === 0}
+					{#if !view.atlas.relationships.some((relationship) => relationship.from === selected.id || relationship.to === selected.id)}
 						<p class="muted">In no relationship: it stands on its own.</p>
 					{/if}
 					{#each view.options.relationshipTypes as type (type)}
-						{@const out = selected.outgoing.filter((relationship) => relationship.type === type)}
-						{@const arriving = selected.incoming.filter((relationship) => relationship.type === type)}
+						{@const out = view.atlas.relationships.filter((relationship) => relationship.from === selected.id && relationship.type === type)}
+						{@const arriving = view.atlas.relationships.filter((relationship) => relationship.to === selected.id && relationship.type === type)}
 						{#if out.length > 0}
 							<h3>{RELATIONSHIP_LABEL[type].out} ({out.length})</h3>
 							<ul>
@@ -273,8 +344,8 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 							</ul>
 						{/if}
 					{/each}
-					{#if selected.chain.length > 0}
-						<p class="muted">Adopting it builds {selected.chain.length} record{selected.chain.length === 1 ? '' : 's'} beneath it, lit on the stage.</p>
+					{#if chain.length > 0}
+						<p class="muted">Adopting it builds {chain.length} record{chain.length === 1 ? '' : 's'} beneath it, lit on the stage.</p>
 					{/if}
 				</aside>
 			{/if}
@@ -295,7 +366,7 @@ const RELATIONSHIP_LABEL: Record<string, { out: string; in: string }> = {
 		</section>
 	{/if}
 
-	<details class="fold" open={Boolean(narrowing.q || narrowing.kind || narrowing.maturity || narrowing.group || narrowing.rel.length > 0)}>
+	<details class="fold refine" open={Boolean(narrowing.q || narrowing.kind || narrowing.maturity || narrowing.group || narrowing.rel.length > 0)}>
 	<summary>Refine</summary>
 	<nav class="filters" aria-label="Filters">
 		<div class="filter-row">

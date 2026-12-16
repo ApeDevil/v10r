@@ -115,6 +115,18 @@ $effect(() => {
 		height: var(--sidebar-item-size);
 	}
 
+	@media (min-width: 1024px) {
+		:global(:root[data-sidebar-restore]) aside {
+			width: var(--sidebar-expanded-width) !important;
+		}
+	}
+
+	:global(:root[data-sidebar-restore]) aside,
+	:global(:root[data-sidebar-restore]) aside :global(*),
+	:global(:root[data-sidebar-restore]) .grain-glow-right {
+		transition: none !important;
+	}
+
 	.grain-glow-right {
 		left: var(--sidebar-rail-width);
 		--grain-glow-offset: calc(var(--sidebar-expanded-width) - var(--sidebar-rail-width));

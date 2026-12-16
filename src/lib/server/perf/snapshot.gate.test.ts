@@ -47,6 +47,8 @@ describe('lab snapshot ratchet', () => {
 		);
 		expect(snapshot.metrics.route_count).toBeGreaterThan(0);
 		expect(snapshot.metrics.chunk_count).toBeGreaterThan(0);
+		expect(snapshot.metrics.median_route_files).toBeGreaterThan(0);
+		expect(snapshot.metrics.max_route_files).toBeGreaterThanOrEqual(snapshot.metrics.median_route_files);
 	});
 
 	it('scores every target metric against a real budget', () => {
