@@ -35,7 +35,7 @@ Not covered, and why:
 | Class | Operations | Runtime cost per request | Bound |
 |---|---|---|---|
 | Files | 2,026 public pages, their data files, 424 Markdown files, `llms.txt`, `robots.txt`, sitemap, glyphs, 3D models, workflow downloads | a CDN request and its bytes | none needed (CDN billed only) |
-| Request-state renders | Atlas perspectives and filters, a record's planner conditions | one render | `RENDER_BUDGET` 60/min per instance, then the file |
+| Request-state renders | an Atlas search, a record's planner conditions | one render | `RENDER_BUDGET` 60/min per instance, then the file |
 | Declared dynamic pages | 53 entries in `DYNAMIC_PUBLIC_ROUTES`: blog, search, feedback, forms and live showcases | one render, often a database, Redis, R2 or model read | `DYNAMIC_RENDER_BUDGET` 60/min per page per instance for anonymous visitors (new), plus route limiters |
 | Anonymous endpoints | analytics beacons, search, name check, MCP, A2A, Experiences, captcha, showcase APIs, webhooks | one invocation, a limiter command, sometimes a write | per-address limiters that count locally when Redis is gone |
 | Signed-in | AI chat, Desk, retrieval, image kit, account, notifications | model tokens, database, storage | per-account limiters, a daily token budget per account and one for the site |
@@ -95,7 +95,7 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 13 | Image kit embedding is budget-checked but not charged, and has no limiter | **low**, signed in | Fixed, verified: caption, image and corpus embeddings reserve against the viewer's budget, optional (refused when the budget cannot be read) |
 | 14 | `parsePagination` and the blog posts API accept any `page` (deep `OFFSET`) | **low**, signed in or author only; the public blog lists are anonymous | Fixed in #24, verified: `readPage` clamps to `MAX_PAGE` (500) on the signed-in APIs, the blog author API, the three public blog lists and account notifications; `?page=Infinity` no longer reaches SQL. Behaviour change: a deeper page answers the deepest page and says so in `pagination.page`. Admin lists keep their own parsing (admin only) |
 | 15 | The sitemap answers any query string from the function (the CDN keys on it) | **low**: one 500-row read per new query string | Fixed in #24, verified: any query is a cached 308 to the bare address before anything is read (`publication.test.ts`). Still one invocation per new query string: only the platform firewall could refuse for less |
-| 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **low**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open | Fixed in #200, verified: each value is a file, written by the build from the page's address (`RequestState.files`; the default Strata is the page's own file), and a perspective remembered in the cookie is answered by the same file; a reader still downloads only the stage they open (`static-delivery-routes.test.ts`, the build stops when a value does not answer `200`). Still rendered: a perspective with a selection, the finder or `rel`, and a client navigation's data request, inside the render budget |
+| 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **low**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open | Fixed in #200, verified: each value is a file, written by the build from the page's address (`RequestState.files`; the default Strata is the page's own file), and a perspective remembered in the cookie is answered by the same file; a reader still downloads only the stage they open (`static-delivery-routes.test.ts`, the build stops when a value does not answer `200`). Since #277 the selection, the filters and `rel` are read in the browser and answered by the same files; still rendered: a search (`q`) and a client navigation's data request, inside the render budget |
 | 17 | Every request that reaches a function is an invocation, including a refusal or a redirect | **accepted**: only the CDN or the firewall can refuse for less, and Pro has no hard cap |
 | 18 | Query embeddings (chat grounding, docs search tool, desk search, `/api/retrieval/search`) were never charged, and the anonymous request-cycle showcase was count-limited but not token-budgeted | **medium**: every grounded turn spends one embedding outside any budget | Fixed, verified: `generateEmbedding` requires a budget and reserves before the call, paid by the person asking; anonymous runs share one daily budget |
 | 19 | Per-account caps alone do not bound many accounts together | **medium**: the sum of the caps grows with sign-ups | Fixed: `SITE_DAILY_TOKEN_CAP` bounds every charge together; its value is provisional (a decision for ApeDevil) |
@@ -150,8 +150,8 @@ Reconciled with the code in #24 (December 2026, production still paused).
   Redis returns takes its unreconciled spend with it (still within its allowance).
 - **Billing lag.** Vercel usage, Gemini spend caps (about ten minutes, experimental) and Groq's
   own counters all trail the traffic; a limit that reacts to a bill reacts late.
-- **Atlas request state** (finding 16) stays rendered: inside the render budget, and no measured
-  cheaper alternative (the stage files would carry every perspective to every reader).
+- **Atlas search** (finding 16) stays rendered: a ranking needs the server, inside the render
+  budget. The selection, the filters and `rel` are files since #277.
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
   budgets are what bound them.
 
