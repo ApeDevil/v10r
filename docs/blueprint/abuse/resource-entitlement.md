@@ -138,29 +138,8 @@ withholds work before them and pauses nothing at the provider.
 
 ## Resource reserve
 
-`#lib/server/reserve/` (#286) reads how much of a metered allowance is left until its reset:
-`normal`, `economy`, `restricted`, `essential`, `exhausted`. A reading (used, limit, period, reset)
-is projected to the reset at the faster of the period average and the last hour's rate. A level is
-entered at once and left one step per hold, only when the projection, at the rate last seen one
-level down, is a margin below; this stops less work at a level from lowering it. A refusal or a
-used-up allowance is `exhausted`; a reading older than its window, or from a past period, no longer
-counts and the level moves toward the policy's unknown level. Evaluation is synchronous on
-in-process state: no provider read, no Redis command.
-
-| Level | Upstash commands: analytics buffer writes per instance | Never changes |
-|---|---|---|
-| normal | every 30 s | reading, rendering, auth, limiters, abuse and privacy controls, the cache |
-| economy | every 2 min | the same |
-| restricted | every 8 min | the same |
-| essential, exhausted | none; held units dropped and counted as `reserve` | the same |
-
-**Off by default.** `REDIS_COMMAND_RESERVE.enabled` is false and its thresholds (economy at 80 %
-projected, restricted at 100 %, essential at 125 %; margin 10 %, hold 15 min, rate memory 7 days)
-are illustrative, unapproved. Turning it on, choosing thresholds, the unknown level, and any
-reading source are separate owner decisions. With it on and no reading source, only the guard's
-quota refusal (`redisRefusal()`) moves the level. Limits: each instance keeps its own level and
-learns a refusal only from its own commands; a new instance starts at the unknown level; longer
-spacing loses more held units when an instance ends; the analytics flush job is not spaced.
+`#lib/server/reserve/` (#286): a level per metered allowance, projected to its reset; only analytics
+writes read it. Off by default; limits on #286.
 
 ## Latency and cost
 
