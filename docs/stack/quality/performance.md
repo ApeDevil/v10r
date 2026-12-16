@@ -39,6 +39,25 @@ Ceilings hold every class of bytes the site serves, not only scripts. `scripts/p
 
 Bundle weight suits a gate unusually well: invisible in review (a one-line import can add 100 KB), deterministic (same source, same number), and only catchable before shipping.
 
+## Request topology
+
+A cold view fetches its scripts and stylesheets as separate files: SvelteKit makes every route node (layout, page, error page) a client entry, and Rolldown places each module in a chunk with the modules reached by the same set of entries. Measured on main 1f5b78d in a local production build with Chromium: a cold view of `/`, `/ced`, `/ontology`, a docs page or `/scalability` makes 125–130 requests (about 106 scripts and 14–17 stylesheets), the 3D product browser 150; a repeat view makes 2 network requests and serves the rest from cache; a client navigation 8–11; opening the search palette 2. Two thirds of the scripts are under 1 KB gzipped. Two consecutive builds of the same commit emit byte-identical `_app/immutable` files.
+
+The snapshot holds the deterministic reading: `median_route_files` and `max_route_files` count the script and stylesheet files a route's nodes and the shared baseline name in the client manifest, the files its cold view requests before it runs (109 and 135 on 1f5b78d). They carry no ceiling: the count follows chunking, which features legitimately change, and no grouping has yet shown a safe lower bound.
+
+What was tried, each measured per route against the default on the same commit:
+
+| Grouping | Files per route (median) | Script per route (median gzip) | Why not |
+|---|---|---|---|
+| `bundleStrategy: 'single'` or `'inline'` | 1–3 | the whole client | loads every route's code, the 3D, speech and model code included |
+| Rolldown `entriesAware` groups, merge threshold 4 KB | 109 → 66 | 208.7 → 239.9 KB | moves code onto routes that never ran it (+403 KB on the worst), 19 lazy features grow |
+| Groups by layout set, static import closure | 109 → 52 | +300 KB | re-exporting barrels make the static closure far larger than what tree-shaking keeps |
+| Groups by exact route set, `includeDependenciesRecursively: false` | 109 → 89 (cold `/` 126 → 88 requests) | 208.7 → 208.2 KB | crashes on hydration: with `preserveEntrySignatures: 'allow-extension'` Rolldown merges modules into route-node chunks and group chunks import each other, so a chunk runs before the Svelte runtime it imports is initialised |
+| The same, restricted until no chunk import cycle is possible | 109 → 106 | +1.7 KB | the gain is gone |
+| The same, with Rolldown including dependencies (strict entry signatures) | 109 → 33 | 208.7 → 506.5 KB | every module a group reaches joins it, so lazy features grow by up to 760 KB |
+
+The default stays. Any future grouping has to keep the client chunk graph free of static import cycles (the default emits none; check the `imports` of every chunk in `generateBundle`) and keep each route's and each lazy feature's module set unchanged, which `scripts/perf/snapshot.ts` and a per-route module comparison show.
+
 ## Regenerating the lab snapshot
 
 **Must** be a production build. A dev-mode build compiles both halves differently and inflates client JS ~9%; the snapshot records its `NODE_ENV` and the gate refuses to score anything that does not say `production`.
@@ -73,6 +92,8 @@ The panel refuses to be read as a trend below `MIN_SAMPLES_FOR_P75` per bucket. 
 | `ttfb.sh` | first-byte across representative routes |
 | `bundle.sh` | client JS chunks + prerendered HTML weight |
 | `cold-start.sh` | container vite-ready + first TTFB |
+| `activation-probe.ts` | what a read-mostly page switches on after it hydrates, and its cost while scrolling |
+| `update-detection-probe.ts` | version checks an open tab makes, and when it learns of a deploy (visible, hidden, focus, navigation, reconnect) |
 
 ## Related
 

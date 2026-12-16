@@ -89,7 +89,7 @@ export default defineConfig({
 			// the service worker's cache names. Vercel injects the commit SHA at build.
 			version: {
 				name: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()),
-				pollInterval: 60_000,
+				pollInterval: 300_000,
 			},
 			csp: {
 				mode: 'auto',
