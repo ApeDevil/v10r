@@ -29,10 +29,6 @@ See [vendors.md](../vendors.md) for pricing details and provider alternatives.
 **Latency from region mismatch:**
 - Upstash routes requests to the nearest replica. If your function region and Redis region differ, expect 500ms+ latency. Co-locate regions.
 
-## When Upstash refuses or fails
-
-`src/lib/server/cache/client.ts` suspends itself: a refused write suspends writes only, an unreachable or misconfigured host suspends everything, a command error suspends nothing. After each cool-down one command probes and the rest are refused locally; failed probes back off to 1 h. Auto-pipelining is off, since it hid refusals inside a 200 answer.
-
 ## Connection latency tiers
 
 Upstash is always-on over HTTP — no cold starts, no connection warmup. Round-trip time reflects only network distance to the Upstash region:
