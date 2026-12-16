@@ -26,7 +26,8 @@ Collapsed (Rail):          Expanded (Hover):
 ```
 
 Dimensions from [../design/tokens.md](../design/tokens.md#sidebar):
-- **Rail width:** `--sidebar-rail-width` — 56px is the SSR default; at runtime it is derived from the expanded width by `railWidth()`/`itemSize()`/`iconSize()` in `state/sidebar.svelte.ts` and set on `documentElement`.
+- **Rail width:** `--sidebar-rail-width` — derived from the expanded width by `sidebarGeometry()` (`state/sidebar-width.ts`); `app.css` holds the default width's geometry, and `app.html` sets a stored width's before the first paint.
+- **Restored open sidebar:** the rail/pin preference lives in `localStorage` (`sidebar-state`), which only the browser can read, so a page is drawn with the rail closed. When the stored layout is open, `app.html` marks the root `data-sidebar-restore` before the first paint: the rail is drawn at its expanded width on desktop and nothing inside it transitions. The marker is lifted at the first root style write after it, the sidebar state's geometry effect, which runs after hydration has drawn the open shell. Lifting it forces a layout first, because a CSS transition starts from the style after a change: lifting the marker in the same style update would animate the shell open anyway. No cookie or server read is added, so file-served pages stay shared.
 - **Expanded width:** `--sidebar-expanded-width` — user-configurable 160–320px (default 240px).
 - **Trigger:** Hover or click to pin open
 - **Position:** Left side (LTR reading flow)
