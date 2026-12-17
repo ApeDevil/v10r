@@ -1,13 +1,20 @@
-# Read aloud: a provisioned voice (ACN-1 prototype)
+# Read aloud: the provisioned voice
 
 A **provisioned voice** is a neural voice that the reader's browser downloads straight from its
 public source, after the reader agreed on an offer that states the source, license, size and what
 leaves the device; the browser verifies it against a SHA-256 fixed in this site's code, keeps it in
-site storage and runs it on the device. It is the second way of [Read aloud](./read-aloud.md), after
-the device's own voices, and this page records the prototype that proves it can work: the showcase
-`/showcases/read-aloud` (#227, program #226). Site-wide adoption (#228) is described in
-[read-aloud.md](./read-aloud.md) § The downloaded voice; the pattern record, its evidence and the
-final documentation are #229.
+site storage and runs it on the device. It is the optional second layer of the pattern [Read aloud](./read-aloud.md) (record `read-aloud`,
+invariant `verified-provisioning`), after the device's own voices, which need none of it. When to
+adopt it and when not: [read-aloud.md § Native first, and when to add a provisioned
+voice](./read-aloud.md#native-first-and-when-to-add-a-provisioned-voice). This page owns its
+engine and voice decision, pins, storage, rights, privacy and AI Act findings, resource contract,
+evidence, website test and the decisions before a public release. It was built in the showcase
+(#227), shared site-wide (#228, [read-aloud.md § The downloaded voice](./read-aloud.md#the-downloaded-voice))
+and recorded in the pattern (#229), program #226. See it in the [Live showcase](/showcases/read-aloud).
+
+**Status (2026-12-17).** On `main`, not deployed. Production builds are at the `tester` stage, so
+no public reader can download it; the website test and the release decisions below are open. No
+statement here is a legal clearance.
 
 The runtime stays in `src/lib/showcases/read-aloud/`; since #228 one shared instance of it
 (`src/lib/read-aloud/provisioned-voice.ts`) serves the showcase, Voice Assistance's offer on every
@@ -454,6 +461,11 @@ worker checks a SHA-256 pinned here before compiling them (`wasmBinary`). Not im
 hosting change and needs the owner's choice.
 
 ## Evidence and its limits
+
+The record's machine checks for this layer are `voice-provisioning`, `runtime-source-check`,
+`runtime-kept-once`, `opt-in-capability-contract`, `showcase-data-flow` and
+`read-aloud-showcase-browser` (which also verifies the showcase evidence `read-aloud-showcase`); the
+rest of this table is measurement done once and recorded here, not a check that runs again.
 
 | What | How | Real or mocked |
 |---|---|---|

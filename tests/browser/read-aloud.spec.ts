@@ -575,6 +575,7 @@ test.describe('Composed pages: /ced and the landing page', () => {
 		const flow = page.locator('[data-read-aloud="flow"]');
 		await expect(flow).toBeVisible();
 		await flow.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(flow).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const { spoken } = await recordOf(page);
 		const question = await page.locator('#flow .question').innerText();
@@ -941,6 +942,7 @@ test.describe('Composed pages: the Architecture Studio overview', () => {
 		const principles = control(page, 'principles-title');
 		await expect(principles).toBeVisible();
 		await principles.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const spoken = (await recordOf(page)).spoken.map((u) => u.text);
 		const rules = await page.locator('ol.principles li').allInnerTexts();
@@ -955,6 +957,7 @@ test.describe('Composed pages: the Architecture Studio overview', () => {
 		const principles = control(page, 'principles-title');
 		await expect(principles).toHaveAccessibleName(/^Vorlesen: /);
 		await principles.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		expect(new Set((await recordOf(page)).spoken.map((u) => u.lang))).toEqual(new Set(['de']));
 		const labs = control(page, 'labs-title');

@@ -384,7 +384,10 @@ export const showcases: ShowcaseCard[] = [
 		description: m.showcase_read_aloud_description,
 		ariaLabel: m.showcase_read_aloud_aria,
 		domain: 'frontend',
-		docs: [{ href: '/docs/blueprint/design/read-aloud', label: 'Read aloud' }],
+		docs: [
+			{ href: '/docs/blueprint/design/read-aloud', label: 'Read aloud' },
+			{ href: '/docs/blueprint/design/read-aloud-provisioned-voice', label: 'Provisioned voice' },
+		],
 	},
 	{
 		href: '/showcases/cycle',

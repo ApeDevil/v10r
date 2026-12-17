@@ -14,10 +14,12 @@ describe('data flow', () => {
 		}
 	});
 
-	it('reaches the model repository only in the cases that ask for it, after authorization', () => {
+	it('reaches the model repository only in the cases that ask for it, after authorization, and reuses a kept voice without transfer', () => {
 		expect(activeEdges('native').has('request')).toBe(false);
 		expect(activeEdges('declined').has('request')).toBe(false);
 		expect(activeEdges('cached').has('request')).toBe(false);
+		expect(activeEdges('cached').has('runtime')).toBe(false);
+		expect(activeEdges('cached').has('source-check')).toBe(false);
 		expect(activeEdges('declined').has('source-check')).toBe(false);
 		expect(FLOW_SCENARIOS.provisioning.indexOf('source-check')).toBeLessThan(
 			FLOW_SCENARIOS.provisioning.indexOf('request'),
@@ -25,6 +27,9 @@ describe('data flow', () => {
 		expect(activeEdges('provisioning').has('verify-store')).toBe(true);
 		expect(FLOW_SCENARIOS.provisioning.indexOf('verify-store')).toBeLessThan(
 			FLOW_SCENARIOS.provisioning.indexOf('load'),
+		);
+		expect(FLOW_SCENARIOS.provisioning.indexOf('verify-store')).toBeLessThan(
+			FLOW_SCENARIOS.provisioning.indexOf('runtime'),
 		);
 	});
 
