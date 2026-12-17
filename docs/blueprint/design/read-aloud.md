@@ -15,9 +15,11 @@ control is automatic; a reading always starts with a reader.
 
 A reader who would rather listen than read, or wants to do both, starts a reading where the text
 is. The page sends nothing anywhere to make that happen: no speech endpoint, no key, no upload, no
-recorded audio, no SDK, no model download. Where the device cannot speak the text, the page reads
+recorded audio, no SDK, and no model download unless the reader asks for one and agrees to its
+offer (The downloaded voice, below). Where the device cannot speak the text, the page reads
 exactly as before and the control turns into Voice setup, which says what the browser reports and
-how to install a voice (Voice Assistance, below).
+how to install a voice (Voice Assistance, below). Any page can be read, not only those with
+controls of their own (Reading any page, below).
 
 ## When to use it, and when not
 
@@ -327,10 +329,13 @@ page.
 - a control already showing **Voice setup** (the state a control takes after such an activation,
   or from the start without speech synthesis): each activation opens the dialog again, it does not
   retry the reading;
-- the **voice settings** button that sits with Pause and Speed while a reading plays (an icon,
-  named "Voice settings"). It pauses the reading first; the reading resumes only when the reader
+- **Change voice**, the button that sits with Pause and Speed while a reading plays (an icon) and in
+  the page's reading bar. It pauses the reading first; the reading resumes only when the reader
   presses Resume, with the voice chosen meanwhile. There is no settings button on every section:
-  the dialog is reachable from the reading controls and from Voice setup.
+  the dialog is reachable from the reading controls, the reading bar and Voice setup;
+- **I hear nothing**, in the reading bar: it opens the checks below even when the browser reports
+  that speech plays, because a reading the browser calls successful can still be silent (muted
+  output, a wrong device, a voice that speaks nothing).
 
 **What it says.** A status line names one condition, read only from what the browser exposes
 (`speechSynthesis`, `getVoices()`, `localService`), in this order:
@@ -345,9 +350,11 @@ page.
 | error | the last reading stopped with a speech error, with the browser's code (`synthesis-failed`, `audio-busy`, …) |
 | ready | an on-device voice for every language of the text |
 
-Three views, native disclosures, one open at a time: **Status** (the facts behind the line:
+Four views, native disclosures, one open at a time: **Status** (the facts behind the line:
 speech synthesis available or not, on-device and online voice counts, the languages of the text and
-those without a voice), **Setup** (steps per platform) and **Voices** (the choice). The dialog
+those without a voice), **Setup** (steps per platform), **Voices** (the choice, and the optional
+downloaded voice) and **I hear nothing** (volume and mute, the output device, the voice list, the
+system's own speech, another browser, then a test sample with Stop). The dialog
 opens on Setup when something is missing and on Voices when everything is ready. It never claims
 what the system has installed: an empty list can mean no engine, an engine the browser cannot reach,
 or a browser that does not use it, and the dialog says only what the browser reported.
@@ -374,8 +381,10 @@ the voice. Sources, checked on 2026-12-12:
 | Other | Install a voice in the system's speech or accessibility settings; otherwise try another browser or the system's own reading tools (a screen reader) | — |
 
 **Voices.** For each language of the text and each of the site's content languages (en, de, ru),
-the on-device voices the browser lists, by name and tag, with **Automatic** first (naming the voice
-it would pick) and a **Preview** that speaks one short, fixed sentence in that language. A choice is
+the on-device voices the browser lists, by name and tag, under "Installed on this device", with
+**Automatic** first (naming the voice it would pick), the downloaded voice last once it is kept,
+and beside each a **Play sample** button that speaks the same short, fixed sentence in that
+language with that voice, so voices can be compared; **Stop sample** ends it. A choice is
 kept per language in this browser (`localStorage`, key `v10r:read-aloud-voices`), never sent and
 never synced; **Reset all to automatic** forgets it. A stored choice is a hint: it is honoured only
 while that voice is still listed, on-device and of its language; a choice that is gone, foreign,
@@ -383,7 +392,7 @@ remote or unreadable, or storage that is unavailable, falls back to the automati
 (`localVoiceFor`, `voice-choice.ts`). A voice name is not a quality score: the list is the
 browser's, in its order.
 
-Preview and narration are one controller: a preview ends any other speech first (`preview` in
+Samples and narration are one controller: a sample ends any other speech first (`preview` in
 `narration.ts`), and a paused reading resumes only on Resume; each block's voice is chosen as it is
 spoken, so a voice chosen while paused applies to the rest of the reading.
 
@@ -424,6 +433,54 @@ disclosures. The baseline +30 B is the new player button and the `Voice setup` i
 template. `total_client_js_kb` ends 1.6 KB over its ceiling (main itself sits 2 B under it); the issue forbids raising it, so the
 raise (narrowest fit 2,728, or ~3% headroom at 2,800) waits for ApeDevil. No cut found keeps every
 required part: the largest, the Voices perspective, is about 0.4 KB.
+
+### The downloaded voice
+
+Where a language has no installed voice, the reader may add one: the reviewed browser-local neural
+voice of the Read Aloud showcase (Piper, Thorsten, CC0, German only;
+[read-aloud-provisioned-voice.md](read-aloud-provisioned-voice.md) owns its runtime, pins, storage
+and limits). Voices shows it as an **optional download**, apart from the installed voices, and
+nothing about it runs until the reader opens the offer: the offer names the provider, the rights,
+the size, what the providers receive (IP address and ordinary request data, no text), where the
+speech is computed, the safeguards (pinned SHA-256 digests, source check), the resources it uses,
+offline use and how to delete it, with Download and Decline. Declining sends nothing. Downloading
+shows progress and can be cancelled; the voice is kept only once every file matches its pin.
+
+There is one copy and one runtime per browser (`src/lib/read-aloud/provisioned-voice.ts`), shared
+by the showcase, Voice Assistance and the narration: a voice downloaded on any page is the same
+voice everywhere, read from this browser's storage and verified again before it speaks, never
+downloaded again and never updated silently. It is never used where the reader did not choose it,
+except that a download for a language with no installed voice makes it that language's choice.
+Delete removes it and resets the choices that named it. Its engine reports no word boundaries, so
+pause and a new speed resume from the start of the block. It runs where the release stage opens it
+(`PROVISIONING_STAGE`: in production only for testers); elsewhere Voices says it is not offered
+here. No remote speech is used at any stage.
+
+### Reading any page
+
+The shell's **Read aloud** entry (sidebar, `SidebarTriggers.svelte`) opens a bar at the foot of any
+page (`PageReading.svelte`, `src/lib/read-aloud/page-reading.ts`). The bar reads the page's main
+region (`#main-content`) with the same narration, voices and choices as the section controls:
+
+- **From the beginning**, the bar's own Read aloud control, which also stops;
+- **Choose where to start**: a mode the reader turns on; the next click on a paragraph, item or
+  heading starts there, and Escape or the button again ends it. Until it is on, clicks, links,
+  selection and forms on the page behave as always;
+- **From the selected text**, shown while the reader has selected text in the main region;
+- **Start at a section**, a menu of the page's headings;
+- **Change voice** and **I hear nothing**, opening Voice Assistance.
+
+What is read follows the same rules as a section control, and also leaves out the page's furniture:
+footer, asides, forms and their inputs, dialogs and editable regions are never read. A page with no
+readable text says so. One reading at a time: the bar and a page's own controls stop each other; a
+route change stops the reading and refreshes the sections, and Close returns the focus to the entry.
+The bar's markup and words arrive with Voice Assistance's file for the page's language on the first
+opening, so no page carries them; the entry is one sidebar button.
+
+Coverage: every page drawn in the app shell with a `#main-content` region, the public pages, docs,
+showcases, workflows and tutorials included. Exceptions: pages without the shell (none of the
+public ones), text inside forms and editable fields by design, canvases and 3D views (no text to
+read), and text that only appears after interaction is read as it stands when the reading reaches it.
 
 ### Layout
 
@@ -548,14 +605,15 @@ localized names); every ceiling unchanged.
 | `section-eligibility` | Wherever content is narrated by the shared narration, from markdown or drawn in the build by a page's components, each section whose counted prose reaches the policy's threshold in its language, or that its author marks `always`, gets exactly one control beside its heading; shorter sections, the lead, subsections and sections marked `never` get none, and no two section controls overlap | `eligibility.test.ts`, `rehype-narration.test.ts`, `narrate-html.test.ts`, `tests/browser/read-aloud.spec.ts` |
 | `whole-reading` | A document or region whose counted prose reaches the threshold, its lead and short sections included, offers exactly one whole-reading control before its text, named apart from its section controls; it reads from the first block of its targets to the last in document order, leaves out sections marked `never`, speaks no block twice in a row, and is one reading among the others | `narrate-html.test.ts`, `tests/browser/read-aloud.spec.ts` |
 | `reader-starts-reading` | Narration starts only on a reader's activation of a control and never by itself; the same control, another control, a change of view or route, and page hide stop it, and only one reading is active | `tests/browser/read-aloud.spec.ts` |
-| `on-device-voice-only` | Only voices the browser reports as on-device are used, a chosen voice and a preview included; without one for every language of the target, nothing is spoken and the control offers Voice setup | `local-voice.test.ts`, `tests/browser/read-aloud.spec.ts` |
+| `on-device-voice-only` | Only voices that run on the device are used: those the browser reports as on-device, and the downloaded voice where the reader chose it; a chosen voice and a sample included. Without one for every language of the target, nothing is spoken and the control offers Voice setup | `local-voice.test.ts`, `tests/browser/read-aloud.spec.ts` |
 | `rendered-prose-only` | The text spoken is the rendered prose of the control's own targets in reading order, in each block's declared language; navigation, controls, tables, drawings, code listings, hidden and skipped parts are not | `tests/browser/read-aloud.spec.ts` |
-| `nothing-leaves-the-device` | Reading sends no request except the page's own narration script, and Voice Assistance only its own same-origin guidance file once needed: no endpoint, upload, server-side storage or network voice; the only thing kept is the reader's voice choice, in that browser | `tests/browser/read-aloud.spec.ts` |
+| `nothing-leaves-the-device` | Reading sends no request except the page's own narration script, and Voice Assistance and the reading bar only their own same-origin guidance file once needed: no endpoint, upload, server-side storage or network voice. The one exception is the downloaded voice, fetched by the browser from its pinned sources only after the reader agrees to its offer and kept only once it matches its digests; what is kept stays in that browser | `tests/browser/read-aloud.spec.ts`, `tests/browser/page-reading.spec.ts` |
 | `reading-without-it` | Without script or speech synthesis the page reads and navigates exactly as before; the controls are hidden, or offer Voice setup | `reading-targets.test.ts`, `tests/browser/read-aloud.spec.ts` |
-| `voice-assistance` | An activation that cannot read, a Voice setup control and the reading controls' settings open one shared dialog, never on load; it reports only what the browser exposes, gives static setup steps per platform, rechecks with the bounded discovery, and returns the control to reading without starting it once every language has an on-device voice | `voice-condition.test.ts`, `voice-assistance.test.ts`, `tests/browser/read-aloud.spec.ts` |
-| `voice-choice` | A reader may choose and preview an on-device voice per language and reset to automatic; the choice stays in that browser and is honoured only while that voice is listed, on-device and of its language; a preview ends any other speech, and a paused reading resumes only on the reader's word | `local-voice.test.ts`, `voice-choice.test.ts`, `tests/browser/read-aloud.spec.ts` |
+| `voice-assistance` | An activation that cannot read, a Voice setup control, Change voice and I hear nothing open one shared dialog, never on load; it reports only what the browser exposes, gives static setup steps per platform and checks for a reader who hears nothing even when the browser reports speech, rechecks with the bounded discovery, and returns the control to reading without starting it once every language has an on-device voice | `voice-condition.test.ts`, `voice-assistance.test.ts`, `tests/browser/read-aloud.spec.ts`, `tests/browser/page-reading.spec.ts` |
+| `voice-choice` | A reader may choose a voice per language among the installed on-device voices and the downloaded voice once kept, play and stop the same sample with each, and reset to automatic; the choice stays in that browser and is honoured only while that voice is listed, on-device and of its language (the downloaded voice: while kept); a sample ends any other speech, and a paused reading resumes only on the reader's word | `local-voice.test.ts`, `voice-choice.test.ts`, `tests/browser/read-aloud.spec.ts`, `tests/browser/page-reading.spec.ts` |
 | `reading-controls-in-place` | While a reading plays, and only then, one group of reading controls sits beside its control: pause stops the voice and resume speaks on from the last word the voice reported (from its block's start when it reports none), a new speed applies from that word at once or on resume, nothing is skipped and nothing beyond that word or block repeats; normal speed by default, kept for the page and never stored; every way a reading ends removes the group, and a focus inside it returns to the control | `tests/browser/read-aloud.spec.ts` |
 | `state-never-stuck` | Completion, failure, cancellation and late voice lists always leave each control in a true state with a matching accessible name | `tests/browser/read-aloud.spec.ts` |
+| `page-reading` | Any page with readable content can be read from the shell's Read aloud entry: from the beginning, a section, a picked paragraph or the selection, with the shared narration, controls and voice choices; picking is a mode the reader turns on and ends, so ordinary clicks, links, selection and forms are unaffected; navigation, inputs, hidden parts and page furniture are never read, and a route change stops the reading | `tests/browser/page-reading.spec.ts` |
 
 ## Evidence and its limits
 
@@ -595,12 +653,26 @@ check and stays unverified until someone records it:
    (`… espeak-ng`), the control back to Read aloud, Back to reading, then real speech. In Firefox
    the same without a switch. Optional: a Piper module in Speech Dispatcher, then Voices lists it
    only if Speech Dispatcher does. Record which browser, version and engine showed what.
-7. Voices on a working desktop and a phone: start a reading, press the voice settings button: the
-   reading pauses, Voices opens; choose another voice for the language, press Preview (one short
-   sentence, nothing else speaking), close, press Resume: the new voice continues. Reload: the
-   choice is still marked; Reset all to automatic returns to the first voice.
+7. Voices on a working desktop and a phone: start a reading, press Change voice: the reading
+   pauses, Voices opens; press Play sample beside two voices (the same sentence, one after the
+   other, nothing else speaking), Stop sample, choose one, close, press Resume: the new voice
+   continues. Reload: the choice is still marked; Reset all to automatic returns to the first voice.
+8. Reading any page (desktop, then a phone): on `/privacy` (no controls of its own) press Read aloud
+   in the sidebar: the bar opens; From the beginning reads the title and the policy, no menu, no
+   footer. Choose where to start, then a paragraph: it starts there; Start at a section; select a
+   sentence: From the selected text appears and starts there. Follow a link while it reads: silence.
+   Repeat on `/docs/foundation/cost-efficient-design`, `/showcases/read-aloud`, `/de/privacy`.
+   Press I hear nothing: the checks and a test sample.
+9. The downloaded voice (a tester's browser, on v10r.dev only after the firewall rule and the tester
+   cookie): on `/de/privacy` in a browser without a German voice, Read aloud, then Voices: the
+   download is offered as optional; open the offer, read it, Decline (nothing fetched), then
+   Download: progress, then kept; the German reading uses it. Reload: no second download (network
+   panel). Play sample with it beside an installed voice where there is one. Delete: gone, the
+   choice back to automatic. Offline (devtools): the kept voice still reads.
 
-Not verified here, and only a real device can: actual sound, the Maki diagnosis (which of no
+Not verified here, and only a real device can: actual sound, a real download of the downloaded voice
+with its reuse, deletion and offline use (its hosts are unreachable from the cloud environment, so
+the spec answers them with stand-ins), the Maki diagnosis (which of no
 engine, no Speech Dispatcher, or Chrome without the switch it is), whether eSpeak NG or a Piper
 module is listed by a given browser version, and how Android and iOS browsers report their voices'
 `localService`.

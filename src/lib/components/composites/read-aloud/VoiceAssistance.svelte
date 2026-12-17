@@ -11,10 +11,10 @@
  * so choosing among them needs no script.
  */
 import { Button } from '#lib/components/primitives/button/index.ts';
-import type { VoiceAssistanceLabels } from '#lib/read-aloud/labels.ts';
+import type { ProvisionedOfferLabels, VoiceAssistanceLabels } from '#lib/read-aloud/labels.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 
-let { labels }: { labels: VoiceAssistanceLabels } = $props();
+let { labels, offer }: { labels: VoiceAssistanceLabels; offer: ProvisionedOfferLabels } = $props();
 const surface = useSurface();
 
 const CONDITIONS = ['unsupported', 'pending', 'empty', 'remote', 'ready'] as const;
@@ -36,6 +36,22 @@ const GUIDES = {
 	piper: 'https://github.com/OHF-Voice/piper1-gpl',
 	piperSamples: 'https://rhasspy.github.io/piper-samples/',
 } as const;
+const OFFER_FACTS = [
+	['fact_voice_label', 'fact_voice'],
+	['fact_source_label', 'fact_source'],
+	['fact_license_label', 'fact_license'],
+	['fact_lineage_label', 'fact_lineage'],
+	['fact_size_label', 'fact_size'],
+	['fact_hosts_label', 'fact_hosts'],
+	['fact_transfer_label', 'fact_transfer'],
+	['fact_storage_label', 'fact_storage'],
+	['fact_integrity_label', 'fact_integrity'],
+	['fact_limits_label', 'fact_limits'],
+	['fact_basis_label', 'fact_basis'],
+] as const;
+const SAID = Object.entries(offer).filter(
+	([key]) => key.startsWith('status_') || key.startsWith('failure_') || key.startsWith('role_'),
+);
 </script>
 
 {#snippet guide(href: string, words: string = labels.source)}
@@ -152,20 +168,89 @@ chromium --enable-speech-dispatcher</code></pre>
 		{#each Object.entries(SAMPLES) as [language, sample]}
 			<span data-voice-sample={language} lang={language} hidden>{sample}</span>
 		{/each}
+
+		<section class="voice-group" data-voice-provisioned="closed" aria-labelledby="voice-provisioned-title">
+			<h3 id="voice-provisioned-title">{labels.provisionedHeading}</h3>
+			<p class="voice-quiet">{labels.provisionedIntro}</p>
+			<p data-voice-provisioned-when="closed">{offer.unreleased}</p>
+			<p data-voice-provisioned-when="unsupported">{offer.failure_unsupported}</p>
+			<p data-voice-provisioned-when="kept">{labels.provisionedKept}</p>
+			<div class="voice-row" data-voice-provisioned-when="absent">
+				<Button variant="outline" size="sm" type="button" data-voice-offer="offer">{offer.offer_open}</Button>
+			</div>
+			<div data-voice-provisioned-when="offer">
+				<dl class="voice-offer">
+					{#each OFFER_FACTS as [label, fact]}
+						<dt>{offer[label]}</dt>
+						<dd>{offer[fact]}</dd>
+					{/each}
+					<dt>{offer.fact_compute_label}</dt>
+					<dd>{labels.provisionedCompute}</dd>
+					<dt>{labels.provisionedOfflineLabel}</dt>
+					<dd>{labels.provisionedOffline}</dd>
+				</dl>
+				<div class="voice-row">
+					<Button variant="primary" size="sm" type="button" data-voice-offer="download">{offer.download}</Button>
+					<Button variant="outline" size="sm" type="button" data-voice-offer="decline">{offer.decline}</Button>
+				</div>
+			</div>
+			<div class="voice-row" data-voice-provisioned-when="busy">
+				<Button variant="outline" size="sm" type="button" data-voice-offer="cancel">{offer.cancel}</Button>
+			</div>
+			<div class="voice-row" data-voice-provisioned-when="kept">
+				<Button variant="ghost" size="sm" type="button" data-voice-offer="delete">{offer.delete}</Button>
+			</div>
+			<p role="status" data-voice-provisioned-status></p>
+			{#each SAID as [key, words]}
+				<span data-voice-said={key.replace(/^status_/, '')} hidden>{words}</span>
+			{/each}
+		</section>
+	</details>
+
+	<details name="voice-view" data-voice-view="trouble">
+		<summary>{labels.trouble}</summary>
+		<p>{labels.troubleIntro}</p>
+		<ol class="voice-steps">
+			<li>{labels.troubleVolume}</li>
+			<li>{labels.troubleOutput}</li>
+			<li>{labels.troubleVoices}</li>
+			<li>{labels.troubleSystem}</li>
+			<li>{labels.troubleBrowser}</li>
+		</ol>
+		<div class="voice-row">
+			<Button variant="outline" size="sm" type="button" data-voice-play="" data-voice-uri="">
+				<span class="i-lucide-play" aria-hidden="true"></span>
+				{labels.troubleTest}
+			</Button>
+			<Button variant="ghost" size="sm" type="button" data-voice-hush="">
+				<span class="i-lucide-square" aria-hidden="true"></span>
+				{labels.stopSample}
+			</Button>
+		</div>
 	</details>
 
 	<template>
 		<section class="voice-group">
 			<h3>{labels.voices}</h3>
-			<div class="voice-row" role="group"></div>
+			<p class="voice-quiet">{labels.installed}</p>
+			<div class="voice-options" role="group"></div>
 			<p class="voice-quiet">{labels.none}</p>
-			<Button variant="outline" size="sm" type="button">
-				<span class="i-lucide-play" aria-hidden="true"></span>
-				{labels.preview}
+			<Button variant="ghost" size="sm" type="button" data-voice-hush="">
+				<span class="i-lucide-square" aria-hidden="true"></span>
+				{labels.stopSample}
 			</Button>
 		</section>
 	</template>
-	<template data-voice-automatic={labels.automatic}>
-		<Button variant="ghost" size="sm" type="button" aria-pressed="false"><span></span></Button>
+	<template
+		data-voice-automatic={labels.automatic}
+		data-voice-play={labels.play}
+		data-voice-downloaded={labels.provisionedChoice}
+	>
+		<span class="voice-option">
+			<Button variant="ghost" size="sm" type="button" aria-pressed="false"><span></span></Button>
+			<Button variant="outline" size="icon" type="button">
+				<span class="i-lucide-play" aria-hidden="true"></span>
+			</Button>
+		</span>
 	</template>
 </dialog>

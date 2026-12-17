@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgetVoiceChoices, storedVoiceChoices, storeVoiceChoice } from './voice-choice';
+import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
+import { forgetVoiceChoices, PROVISIONED_CHOICES, storedVoiceChoices, storeVoiceChoice } from './voice-choice';
 
 function memoryStorage(initial: Record<string, string> = {}) {
 	const items = new Map(Object.entries(initial));
@@ -31,5 +32,9 @@ describe('voice choices', () => {
 		vi.stubGlobal('localStorage', undefined);
 		expect(storedVoiceChoices()).toEqual({});
 		expect(() => storeVoiceChoice('de', 'voice-de')).not.toThrow();
+	});
+
+	it('names the downloaded voice by its manifest id, for the language it speaks only', () => {
+		expect(PROVISIONED_CHOICES).toEqual({ [THORSTEN_CC0.language]: `provisioned:${THORSTEN_CC0.id}` });
 	});
 });

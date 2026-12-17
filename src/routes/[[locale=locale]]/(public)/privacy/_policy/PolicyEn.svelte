@@ -219,18 +219,18 @@ const recipients = [
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}
 		<p>
-			Neural voice (showcase "Read aloud"): only after you agree in the offer on that page, your browser downloads
+			Neural voice (Read aloud): only after you agree in the offer in the voice settings ("Change voice" on any page, or the showcase "Read aloud"), your browser downloads
 			a voice model directly from Hugging Face, Inc. (USA). Hugging Face receives your IP address and ordinary
 			request data (browser, time) and processes them under its own privacy policy; this site receives neither
 			these data nor the model, and no text or audio is sent anywhere. Just before, your browser asks GitHub, Inc.
 			(USA, api.github.com) whether the exact source code of the speech runtime is still published; GitHub likewise
 			receives your IP address and ordinary request data under its own privacy policy. The model and the software that runs it are
-			then kept in your browser's storage for this site until you delete them on that page, clear the site's data
+			then kept in your browser's storage for this site until you delete them in the voice settings, clear the site's data
 			or sign out; the speech is computed on your device and is neither kept nor sent.
 		</p>
 		<p class="basis">
 			Legal basis: your consent given in the offer (Art. 6(1)(a) GDPR; for storing on your device § 25(1)
-			TDDDG). You withdraw it by deleting the voice on that page; nothing further is then requested. Your browser
+			TDDDG). You withdraw it by deleting the voice in the voice settings; nothing further is then requested. Your browser
 			contacts Hugging Face and GitHub itself; this site transmits no personal data to a third country for this purpose.
 		</p>
 	{/if}

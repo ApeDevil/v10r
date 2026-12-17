@@ -7,7 +7,7 @@ export interface Synthesis {
 	check(): Promise<Extract<SynthesisResponse, { kind: 'checked' }>>;
 	prepare(voiceUrls: string[]): Promise<Extract<SynthesisResponse, { kind: 'prepared' }>>;
 	load(model: Uint8Array, config: VoiceConfig): Promise<Extract<SynthesisResponse, { kind: 'loaded' }>>;
-	speak(text: string): Promise<Extract<SynthesisResponse, { kind: 'spoken' }>>;
+	speak(text: string, rate?: number): Promise<Extract<SynthesisResponse, { kind: 'spoken' }>>;
 	close(): void;
 }
 

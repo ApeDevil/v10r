@@ -41,8 +41,8 @@ export function workerSynthesis(): Synthesis {
 			const buffer = (whole ? model.buffer : model.slice().buffer) as ArrayBuffer;
 			return ask({ kind: 'load', model: buffer, config }, 'loaded', SYNTHESIS_BOUNDS.loadMs, [buffer]);
 		},
-		speak(text) {
-			return ask({ kind: 'speak', text }, 'spoken', SYNTHESIS_BOUNDS.speakMs);
+		speak(text, rate) {
+			return ask({ kind: 'speak', text, rate }, 'spoken', SYNTHESIS_BOUNDS.speakMs);
 		},
 		close() {
 			worker?.terminate();

@@ -5,6 +5,7 @@
  */
 import type { Locale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { RUNTIME_SHOWN_SIZE, THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
 import { READING_RATES } from './reading-rate.ts';
 
 export interface ReadAloudLabels {
@@ -122,9 +123,131 @@ const VOICE_ASSISTANCE = {
 	voicesIntro: m.composites_voice_assistance_voices_intro,
 	automatic: m.composites_voice_assistance_automatic,
 	none: m.composites_voice_assistance_none,
-	preview: m.composites_voice_assistance_preview,
+	play: m.composites_voice_assistance_play,
+	stopSample: m.composites_voice_assistance_stop_sample,
+	installed: m.composites_voice_assistance_installed,
 	reset: m.composites_voice_assistance_reset,
+	trouble: m.composites_voice_assistance_trouble,
+	troubleIntro: m.composites_voice_assistance_trouble_intro,
+	troubleVolume: m.composites_voice_assistance_trouble_volume,
+	troubleOutput: m.composites_voice_assistance_trouble_output,
+	troubleVoices: m.composites_voice_assistance_trouble_voices,
+	troubleSystem: m.composites_voice_assistance_trouble_system,
+	troubleBrowser: m.composites_voice_assistance_trouble_browser,
+	troubleTest: m.composites_voice_assistance_trouble_test,
+	provisionedHeading: m.composites_voice_assistance_provisioned_heading,
+	provisionedIntro: m.composites_voice_assistance_provisioned_intro,
+	provisionedOfflineLabel: m.composites_voice_assistance_provisioned_offline_label,
+	provisionedOffline: m.composites_voice_assistance_provisioned_offline,
+	provisionedCompute: m.composites_voice_assistance_provisioned_compute,
+	provisionedChoice: m.composites_voice_assistance_provisioned_choice,
+	provisionedKept: m.composites_voice_assistance_provisioned_kept,
+	pageTitle: m.composites_page_reading_title,
+	pageStart: m.composites_page_reading_start,
+	pageStartAria: m.composites_page_reading_start_aria,
+	pageStopAria: m.composites_page_reading_stop_aria,
+	pageSetupAria: m.composites_page_reading_setup_aria,
+	pagePick: m.composites_page_reading_pick,
+	pagePicking: m.composites_page_reading_picking,
+	pageSelection: m.composites_page_reading_selection,
+	pageSections: m.composites_page_reading_sections,
+	pageEmpty: m.composites_page_reading_empty,
+	stop: m.composites_read_aloud_stop,
+	noVoice: m.composites_read_aloud_no_voice,
+	changeVoice: m.composites_read_aloud_settings,
 } as const;
+
+/**
+ * The showcase's words about the downloaded voice that the offer in Voice Assistance repeats, keyed
+ * as the showcase keys them (`showcase_read_aloud_<key>`), with the voice's own figures filled in.
+ */
+const PROVISIONED_OFFER_KEYS = [
+	'offer_open',
+	'fact_voice_label',
+	'fact_voice',
+	'fact_source_label',
+	'fact_source',
+	'fact_license_label',
+	'fact_license',
+	'fact_lineage_label',
+	'fact_lineage',
+	'fact_size_label',
+	'fact_size',
+	'fact_hosts_label',
+	'fact_hosts',
+	'fact_transfer_label',
+	'fact_transfer',
+	'fact_basis_label',
+	'fact_basis',
+	'fact_storage_label',
+	'fact_storage',
+	'fact_compute_label',
+	'fact_integrity_label',
+	'fact_integrity',
+	'fact_limits_label',
+	'fact_limits',
+	'download',
+	'decline',
+	'cancel',
+	'delete',
+	'unreleased',
+	'status_declined',
+	'status_checking',
+	'status_downloading',
+	'status_downloading_unknown',
+	'role_model',
+	'role_config',
+	'status_loading',
+	'status_ready',
+	'status_speaking',
+	'status_deleted',
+	'failure_cancelled',
+	'failure_unavailable',
+	'failure_rate_limited',
+	'failure_redirected',
+	'failure_too_large',
+	'failure_integrity',
+	'failure_config',
+	'failure_storage',
+	'failure_unsupported',
+	'failure_runtime',
+	'failure_synthesis',
+	'failure_corrupted',
+	'failure_source_removed',
+	'failure_source_blocked',
+	'failure_runtime_removed',
+	'failure_runtime_blocked',
+] as const;
+
+export type ProvisionedOfferLabels = Record<(typeof PROVISIONED_OFFER_KEYS)[number], string>;
+
+type FilledMessage = (inputs: Record<string, string>, options: { locale: Locale }) => string;
+
+/** The downloaded voice's figures as its messages name them; progress stays a placeholder the browser fills. */
+export function provisionedVoiceFigures(locale: Locale): Record<string, string> {
+	const voice = THORSTEN_CC0;
+	return {
+		role: '{role}',
+		received: '{received}',
+		total: '{total}',
+		host: '{host}',
+		name: voice.name,
+		rate: new Intl.NumberFormat(locale).format(voice.sampleRate),
+		revision: voice.revision.slice(0, 7),
+		model: voice.model.shownSize,
+		config: voice.config.shownSize,
+		runtime: RUNTIME_SHOWN_SIZE,
+		size: voice.model.shownSize,
+	};
+}
+
+export function provisionedOfferLabels(locale: Locale): ProvisionedOfferLabels {
+	const inputs = provisionedVoiceFigures(locale);
+	const messages = m as unknown as Record<string, FilledMessage>;
+	return Object.fromEntries(
+		PROVISIONED_OFFER_KEYS.map((key) => [key, messages[`showcase_read_aloud_${key}`](inputs, { locale })]),
+	) as ProvisionedOfferLabels;
+}
 
 /** The words of Voice Assistance (`VoiceAssistance.svelte`), for one locale. */
 export type VoiceAssistanceLabels = { -readonly [K in keyof typeof VOICE_ASSISTANCE]: string };

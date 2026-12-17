@@ -6,6 +6,15 @@
  */
 const STORAGE_KEY = 'v10r:read-aloud-voices';
 
+/**
+ * The choice that names a downloaded voice instead of one the browser lists, per language it speaks
+ * (`#lib/read-aloud/provisioned-voice.ts`). Kept like any other choice; honoured only while that
+ * voice is kept in this browser.
+ */
+export const PROVISIONED_CHOICES: Readonly<Partial<Record<string, string>>> = {
+	de: 'provisioned:de_DE-thorsten_cc0-medium',
+};
+
 export type VoiceChoices = Partial<Record<string, string>>;
 
 export function storedVoiceChoices(): VoiceChoices {

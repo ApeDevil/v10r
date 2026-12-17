@@ -49,13 +49,16 @@ export interface DemoState {
 	measures: DemoMeasures;
 }
 
+export type SpeechEnd = 'ended' | 'stopped' | 'failed';
+
 export interface VoiceDemo {
 	readonly state: DemoState;
 	open(): Promise<void>;
 	decline(): void;
 	provision(): Promise<void>;
 	cancel(): void;
-	speak(text: string): Promise<void>;
+	/** Speak `text` at `rate` (1 is the voice's own pace); settles when playback ends, is stopped or fails. */
+	speak(text: string, rate?: number): Promise<SpeechEnd>;
 	stop(): void;
 	remove(): Promise<void>;
 	close(): void;
@@ -226,31 +229,38 @@ export function createVoiceDemo(
 		cancel() {
 			download?.abort();
 		},
-		async speak(text) {
-			if (!synthesis || state.phase !== 'ready') return;
+		async speak(text, rate = 1) {
+			if (!synthesis || state.phase !== 'ready') return 'failed';
 			set({ phase: 'speaking' });
 			try {
-				const spoken = await synthesis.speak(text);
+				const spoken = await synthesis.speak(text, rate);
 				measure({
 					phonemizeMs: spoken.phonemizeMs,
 					inferenceMs: spoken.inferenceMs,
 					audioSeconds: spoken.audio.length / voice.sampleRate,
 					heapBytes: heapBytes(),
 				});
-				if (phase() !== 'speaking') return;
-				stopPlayback = playSamples(spoken.audio, voice.sampleRate, () => {
-					stopPlayback = null;
-					if (phase() === 'speaking') set({ phase: 'ready' });
+				if (phase() !== 'speaking') return 'stopped';
+				return await new Promise<SpeechEnd>((resolve) => {
+					stopPlayback = playSamples(spoken.audio, voice.sampleRate, () => {
+						stopPlayback = null;
+						if (phase() !== 'speaking') return resolve('stopped');
+						set({ phase: 'ready' });
+						resolve('ended');
+					});
 				});
 			} catch {
+				if (phase() !== 'speaking') return 'stopped';
 				fail('synthesis');
+				return 'failed';
 			}
 		},
 		stop() {
-			stopPlayback?.();
 			if (state.phase === 'speaking') set({ phase: 'ready' });
+			stopPlayback?.();
 		},
 		async remove() {
+			if (state.phase === 'speaking') state.phase = 'deleted';
 			stopPlayback?.();
 			download?.abort();
 			synthesis?.close();
@@ -267,10 +277,12 @@ export function createVoiceDemo(
 			});
 		},
 		close() {
+			state.phase = 'closed';
 			stopPlayback?.();
 			download?.abort();
 			synthesis?.close();
 			synthesis = null;
+			set({ progress: null });
 		},
 	};
 }
