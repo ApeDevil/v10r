@@ -12379,17 +12379,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-17T13:29:42.573Z",
-			"contentIdentity": "32425ca0284a3be465ac2020b99b59fa",
+			"executedAt": "2026-12-17T14:45:59.689Z",
+			"contentIdentity": "0bc8f068c8642925982db3b5d8b77e6d",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "946ffc23-ee6d-4342-9922-8bf1714acc71"
+			"run": "f03c74a8-fd36-4a3d-ba60-75a4068de5b9"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -12419,15 +12419,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-17T13:29:42.573Z",
-			"contentIdentity": "c0bc8f3585850f7ef8692546bfe9795c",
+			"executedAt": "2026-12-17T14:45:59.689Z",
+			"contentIdentity": "595317bef7fc4bbfb77994de3838caaa",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "946ffc23-ee6d-4342-9922-8bf1714acc71"
+			"run": "f03c74a8-fd36-4a3d-ba60-75a4068de5b9"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -12457,15 +12457,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-17T13:29:42.573Z",
-			"contentIdentity": "4f6f562534e3185e52c9b019132b5ee1",
+			"executedAt": "2026-12-17T14:45:59.689Z",
+			"contentIdentity": "3798a149ea66d766c21bbc951bd15048",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "946ffc23-ee6d-4342-9922-8bf1714acc71"
+			"run": "f03c74a8-fd36-4a3d-ba60-75a4068de5b9"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -12500,17 +12500,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-17T13:29:42.573Z",
-			"contentIdentity": "c7bbb1ba5431d48f9e58524a8f9f96dc",
+			"executedAt": "2026-12-17T14:45:59.689Z",
+			"contentIdentity": "3ba62d9085ba573d2e355cd3eb7877f6",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
 			},
 			"provenance": {
 				"by": "cloud",
-				"command": "bun run patterns:evidence --run"
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "946ffc23-ee6d-4342-9922-8bf1714acc71"
+			"run": "f03c74a8-fd36-4a3d-ba60-75a4068de5b9"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",

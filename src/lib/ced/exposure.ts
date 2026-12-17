@@ -72,7 +72,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.failure,
 		records: ['hierarchical-cache', 'resilience-policy'],
 		contracts: ['createLimiter'],
-		findings: [4, 20, 26, 27, 28],
+		findings: [4, 20, 26, 27, 28, 44],
 		example: 'quota',
 	},
 	{
@@ -127,7 +127,7 @@ export type ContractKind = 'admission' | 'budget' | 'rate' | 'size' | 'degradati
  */
 export const CONTRACT_KINDS: readonly { kind: ContractKind; where: readonly string[] }[] = [
 	{ kind: 'admission', where: ['DYNAMIC_PUBLIC_ROUTES', 'REQUEST_STATE', 'browserQuery', 'CRAWLABLE_QUERY'] },
-	{ kind: 'budget', where: ['RENDER_BUDGET'] },
+	{ kind: 'budget', where: ['RENDER_BUDGET', 'CRAWL_PLAN'] },
 	{ kind: 'rate', where: ['createLimiter'] },
 	{ kind: 'size', where: ['ContentLength', 'maxDuration', 'ceilings'] },
 	{ kind: 'degradation', where: ['logRepeatedFailure'] },

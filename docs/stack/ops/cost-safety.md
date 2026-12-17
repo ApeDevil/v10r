@@ -44,9 +44,9 @@ client addresses, and some of it named OpenAI's and Perplexity's crawlers.
 ### 1. Money
 
 - No paid add-on, plan upgrade or metered feature without the owner's written yes.
-- A spend limit that pauses is set on every team, at a small amount. It is not trusted alone:
-  `scripts/cost/spend-watchdog.ts` runs on a schedule on a machine the owner controls and pauses
-  the team's projects when on-demand spend passes the limit.
+- A spend limit that pauses belongs on every team, at a small amount, and is not trusted alone:
+  `scripts/cost/spend-watchdog.ts`, run on a machine the owner controls, is the second line. Neither
+  is armed and verified today, and the watchdog cannot be armed as written (§12, #284).
 - Anything metered per request that is not needed is off (Observability Plus, Speed Insights,
   Web Analytics, image optimization).
 
@@ -179,7 +179,8 @@ finite and small, whatever links it follows.
 
 Before a release that adds a public route, a query parameter or a link that changes the address:
 
-1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it).
+1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it), and `validate:build` runs
+   `cost:crawl` (#285), a bounded crawl of the build's routing table.
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
 3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
@@ -215,10 +216,38 @@ The prerequisites, each a person's step outside this repository:
 The release itself, its checks before and after, the watch on spend and the conditions to pause
 again: [production-acceptance.md](./production-acceptance.md).
 
+### 12. Safeguards by layer
+
+Program #281. **Tested**: held by a check on `main`, not yet live. **Deployed**: live.
+**Inactive**: built, off or unarmed. **Proposed**: the owner's decision. **Unknown**: not readable.
+
+| Layer | Safeguard | Held by | Status |
+|---|---|---|---|
+| Prevention | Public pages and reader state are files, the Atlas included (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | deployed |
+| Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
+| Prevention | Settled conditions as GET forms, not links (#283) | — | proposed |
+| Prevention | Bot Protection, on Log first | provider | proposed |
+| Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
+| Containment | Reserve levels (#286) | `reserve-level.test.ts` | inactive |
+| Containment | Provider budget with pause | provider | unknown; failed on 3 December |
+| Containment | Spend watchdog | replayed in #284 | inactive; as written it would pause every team project |
+| Observability | One log line per repeating failure; Redis failures by class | `repeated-failure.test.ts`, `client.test.ts` | deployed; classes tested |
+| Observability | Hourly rate warnings with a heartbeat (#284) | replay | proposed |
+| Resilience | Redis client times out at 2 s, suspends on refusal (writes only for a refused write), one probe per cool-down (#282) | `client.test.ts` | tested |
+| Resilience | Crawl regression check (#285) | `cost:crawl` in `validate:build` | tested |
+| Recovery | Pause by hand (§10), rollback | used 5 December | deployed |
+
+Thresholds in #284 and #286 are illustrative; activating a line is the owner's decision.
+
+**Incident response.** Pause (§10); group runtime logs by path within their 24 hours; contain;
+prove it with `cost:crawl --seed`; rebaseline the watchdog; unpause; compare the first whole billing
+day after the fix with the last comparable one, in shares.
+
 ## What this does not guarantee
 
 Vercel Pro has no hard cap. Spend Management is checked periodically and has failed here once;
-the watchdog reacts in minutes, not instantly; a paused project stops costing, an unpaused one can
+billing records trail usage by hours, sometimes a day, so every control that reads the bill acts
+after part of a crawl is spent; the watchdog adds its own interval; a paused project stops costing, an unpaused one can
 still be driven by traffic that looks like browsers. A plan with a hard limit (Vercel Hobby, or a
 host that stops serving at a quota) is the only arrangement in which the bill cannot exceed the
 subscription by construction.
