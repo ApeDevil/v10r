@@ -13,7 +13,7 @@ export type SynthesisRequest =
 	| { kind: 'check'; languageData: LanguageData }
 	| { kind: 'prepare'; languageData: LanguageData; voiceUrls: string[] }
 	| { kind: 'load'; model: ArrayBuffer; config: VoiceConfig }
-	| { kind: 'speak'; text: string };
+	| { kind: 'speak'; text: string; rate?: number };
 
 export type SynthesisResponse =
 	| { kind: 'checked' }
@@ -136,7 +136,7 @@ function phonemize(text: string, voice: string): Promise<string[]> {
 	});
 }
 
-async function speak(text: string) {
+async function speak(text: string, rate = 1) {
 	if (!session || !config) {
 		post({ kind: 'failed', stage: 'session', message: 'not loaded' });
 		return;
@@ -164,7 +164,7 @@ async function speak(text: string) {
 				input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(sentenceIds.length)]), [1]),
 				scales: new ort.Tensor(
 					'float32',
-					Float32Array.from([config.noiseScale, config.lengthScale, config.noiseW]),
+					Float32Array.from([config.noiseScale, config.lengthScale / Math.min(Math.max(rate, 0.5), 2), config.noiseW]),
 					[3],
 				),
 			});
@@ -190,5 +190,5 @@ self.onmessage = (event: MessageEvent<SynthesisRequest>) => {
 	if (request.kind === 'check') void check(request);
 	else if (request.kind === 'prepare') void prepare(request);
 	else if (request.kind === 'load') void load(request);
-	else void speak(request.text);
+	else void speak(request.text, request.rate);
 };

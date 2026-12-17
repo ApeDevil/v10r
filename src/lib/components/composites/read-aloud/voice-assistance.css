@@ -111,3 +111,123 @@
 		min-width: 2.75rem;
 	}
 }
+.voice-options {
+	display: grid;
+	gap: var(--spacing-1);
+	margin-bottom: var(--spacing-2);
+}
+.voice-option {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-2);
+}
+.voice-option [aria-pressed] {
+	flex: 1;
+	justify-content: flex-start;
+	text-align: start;
+	white-space: normal;
+}
+.voice-option [aria-pressed="true"] {
+	background: var(--color-fg);
+	color: var(--color-bg);
+}
+.voice-offer {
+	display: grid;
+	gap: var(--spacing-1);
+}
+.voice-offer dt {
+	font-weight: 600;
+}
+.voice-offer dd {
+	margin: 0 0 var(--spacing-2);
+}
+.voice-steps {
+	margin: 0 0 var(--spacing-3);
+	padding-inline-start: var(--spacing-5);
+}
+[data-voice-provisioned]:not([data-voice-provisioned="closed"]) [data-voice-provisioned-when="closed"],
+[data-voice-provisioned]:not([data-voice-provisioned="unsupported"]) [data-voice-provisioned-when="unsupported"],
+[data-voice-provisioned]:not([data-voice-provisioned="absent"]) [data-voice-provisioned-when="absent"],
+[data-voice-provisioned]:not([data-voice-provisioned="offer"]) [data-voice-provisioned-when="offer"],
+[data-voice-provisioned]:not([data-voice-provisioned="busy"]) [data-voice-provisioned-when="busy"],
+[data-voice-provisioned]:not([data-voice-provisioned="kept"]) [data-voice-provisioned-when="kept"] {
+	display: none;
+}
+[data-voice-provisioned-status]:empty {
+	display: none;
+}
+.page-reading {
+	position: fixed;
+	z-index: var(--z-panel);
+	inset-inline: var(--spacing-2);
+	bottom: var(--spacing-2);
+	max-width: 48rem;
+	max-height: 70dvh;
+	margin-inline: auto;
+	overflow-y: auto;
+	padding: var(--spacing-3) var(--spacing-4);
+	border-radius: var(--radius-lg);
+	color: var(--color-fg);
+}
+.page-reading[hidden],
+[data-page-reading-when],
+[data-page-reading-state="empty"]
+	.page-reading-row
+	> :not([data-page-reading="voices"], [data-page-reading="trouble"]) {
+	display: none;
+}
+[data-page-reading-state="empty"] [data-page-reading-when="empty"],
+[data-page-reading-picking] [data-page-reading-when="picking"] {
+	display: block;
+}
+.page-reading h2 {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+.page-reading p {
+	margin: 0 0 var(--spacing-2);
+}
+.page-reading-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--spacing-2);
+}
+.page-reading-row .read-aloud-player {
+	flex-basis: auto;
+}
+.page-reading-sections summary {
+	cursor: pointer;
+	padding: var(--spacing-2);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+.page-reading-sections[open] {
+	flex-basis: 100%;
+}
+.page-reading-sections .voice-options {
+	max-height: 40dvh;
+	overflow-y: auto;
+}
+.page-reading-sections button {
+	justify-content: flex-start;
+	text-align: start;
+	white-space: normal;
+}
+.page-reading [aria-pressed="true"] {
+	background: var(--color-fg);
+	color: var(--color-bg);
+}
+[data-read-aloud-picking] :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, dt, dd, figcaption):hover {
+	outline: 2px dashed var(--color-primary);
+	outline-offset: 2px;
+	cursor: pointer;
+}
+@media (pointer: coarse) {
+	.page-reading button,
+	.page-reading summary {
+		min-height: 2.75rem;
+	}
+}

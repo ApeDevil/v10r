@@ -31,8 +31,7 @@ export function attachReadAloud(root: HTMLElement): () => void {
 		const control = (event.target as Element | null)?.closest<HTMLElement>('[data-read-aloud]');
 		if (!control || !root.contains(control)) return;
 		if (!supported) return void import('./narration.ts').then((module) => module.showVoiceAssistance(control));
-		narration ??= import('./narration.ts').then((module) => module.browserNarration());
-		void narration.then((loaded) => loaded.activate(control));
+		void loadNarration().then((loaded) => loaded.activate(control));
 	};
 	root.addEventListener('click', onClick);
 	window.addEventListener('pagehide', stopReadAloud);
@@ -61,6 +60,12 @@ function dress(control: HTMLElement, model: HTMLElement): void {
 		const name = model.dataset[key];
 		if (name) control.dataset[key] = name.replace(SECTION_PLACEHOLDER, heading);
 	}
+}
+
+/** The page's one narration, loaded on the first activation of any control or of the page reading. */
+export function loadNarration(): Promise<Narration> {
+	narration ??= import('./narration.ts').then((module) => module.browserNarration());
+	return narration;
 }
 
 /** Stop any reading: on a change of view, route or page. Loads nothing when nothing was read. */

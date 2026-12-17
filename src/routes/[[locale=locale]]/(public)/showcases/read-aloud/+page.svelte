@@ -6,12 +6,12 @@ import Button from '#lib/components/primitives/button/Button.svelte';
 import Progress from '#lib/components/primitives/progress/Progress.svelte';
 import DataFlow from '#lib/components/showcases/read-aloud/DataFlow.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
-import { attachReadAloud } from '#lib/read-aloud/attach.ts';
+import { attachReadAloud, loadNarration } from '#lib/read-aloud/attach.ts';
+import { followProvisionedVoice, provisionedVoice } from '#lib/read-aloud/provisioned-voice.ts';
 import { scenarioOfPhase } from '#lib/showcases/read-aloud/data-flow.ts';
 import { provisioningOpen } from '#lib/showcases/read-aloud/provisioning-release.ts';
 import { RUNTIME_SOURCES, sourcePage } from '#lib/showcases/read-aloud/source-availability.ts';
-import { openWorkerSynthesis } from '#lib/showcases/read-aloud/synthesis.ts';
-import { createVoiceDemo, type DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
+import type { DemoState } from '#lib/showcases/read-aloud/voice-demo.ts';
 import { THORSTEN_CC0 } from '#lib/showcases/read-aloud/voice-manifest.ts';
 import { getShowcaseCard } from '../showcases';
 
@@ -23,33 +23,11 @@ const copy = $derived(view.copy);
 const voice = THORSTEN_CC0;
 
 let root: HTMLElement | undefined = $state();
-let demo = $state<DemoState>({
-	phase: 'closed',
-	stored: false,
-	progress: null,
-	failure: null,
-	measures: {
-		transfers: [],
-		runtime: [],
-		verifyMs: null,
-		storageReadMs: null,
-		runtimeMs: null,
-		sessionMs: null,
-		start: null,
-		phonemizeMs: null,
-		inferenceMs: null,
-		audioSeconds: null,
-		storageBytes: null,
-		heapBytes: null,
-	},
-});
+let demo = $state<DemoState>({ ...provisionedVoice.state, measures: { ...provisionedVoice.state.measures } });
 let open = $state(PROVISIONING_STAGE === 'public');
-const controller = createVoiceDemo(
-	voice,
-	(next) => (demo = next),
-	() => open,
-	openWorkerSynthesis,
-);
+const controller = provisionedVoice;
+
+$effect(() => followProvisionedVoice((next) => (demo = next)));
 
 $effect(() => {
 	open = provisioningOpen(PROVISIONING_STAGE, document.cookie);
@@ -123,24 +101,11 @@ const audioRatio = $derived(
 async function openSetup() {
 	const control = root?.querySelector<HTMLElement>('[data-read-aloud="voice-sample"]');
 	if (!control) return;
-	const { showVoiceAssistance } = await import('#lib/read-aloud/voice-assistance.ts');
-	const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-	await showVoiceAssistance(
-		control,
-		synth
-			? {
-					synth,
-					languagesOf: () => [voice.language],
-					preview(chosen, text) {
-						synth.cancel();
-						const utterance = new SpeechSynthesisUtterance(text);
-						utterance.voice = chosen;
-						utterance.lang = chosen.lang;
-						synth.speak(utterance);
-					},
-				}
-			: undefined,
-	);
+	if (!('speechSynthesis' in window)) {
+		const { showVoiceAssistance } = await import('#lib/read-aloud/voice-assistance.ts');
+		return showVoiceAssistance(control);
+	}
+	(await loadNarration()).assist(control, 'setup');
 }
 </script>
 

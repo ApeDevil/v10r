@@ -4251,6 +4251,11 @@
 					"path": "src/lib/components/composites/read-aloud/VoiceAssistance.svelte",
 					"kind": "file",
 					"note": "Voice Assistance: the dialog drawn in the build, one per locale, with every word, the per-platform steps and its own stylesheet; served from /api/voice-assistance/[locale] and wired by src/lib/read-aloud/voice-assistance.ts on first need"
+				},
+				{
+					"path": "src/lib/components/composites/read-aloud/PageReading.svelte",
+					"kind": "file",
+					"note": "The page's reading bar: from the beginning, choose where to start, the selection, a section menu, Change voice and I hear nothing; drawn in the build with Voice Assistance and placed by src/lib/read-aloud/page-reading.ts from the shell's Read aloud entry"
 				}
 			],
 			"invariants": [
@@ -4268,7 +4273,7 @@
 				},
 				{
 					"key": "on-device-voice-only",
-					"text": "Only voices the browser reports as on-device (localService) are used, a reader's chosen voice and a preview included; without one for every language of the target nothing is spoken, no network voice is used instead, and the control offers Voice setup."
+					"text": "Only voices that run on the device are used: those the browser reports as on-device (localService), and the downloaded voice where the reader chose it, computed in the browser; a reader's chosen voice and a sample included. Without one for every language of the target nothing is spoken, no network voice is used instead, and the control offers Voice setup."
 				},
 				{
 					"key": "rendered-prose-only",
@@ -4276,7 +4281,7 @@
 				},
 				{
 					"key": "nothing-leaves-the-device",
-					"text": "Reading sends no request except the page's own narration script, and Voice Assistance only its own same-origin guidance file once it is needed: no speech endpoint, key, upload, server-side storage or network voice; the only thing kept is the reader's voice choice, in that browser."
+					"text": "Reading sends no request except the page's own narration script, and Voice Assistance and the page's reading bar only their own same-origin guidance file once it is needed: no speech endpoint, key, upload, server-side storage or network voice. The one exception is the optional downloaded voice: only after the reader agrees to its offer, which names the provider, rights, size, data exposure and limits, does the browser fetch the pinned runtime and model from their declared sources itself, and it keeps them only once they match their pinned digests. What is kept stays in that browser: the reader's voice choices and, once agreed, the downloaded voice until the reader deletes it."
 				},
 				{
 					"key": "reading-without-it",
@@ -4292,11 +4297,15 @@
 				},
 				{
 					"key": "voice-assistance",
-					"text": "An activation that cannot read (no speech synthesis, no on-device voice for a language of the target, or a failed utterance), a Voice setup control and the reading controls' settings open one shared dialog, never on load and never for a reading that works; it reports only what the browser exposes (API support, discovery, on-device and network voice counts, the target's languages and those without an on-device voice, the last error) without claiming what the system has installed, offers static setup steps per platform, rechecks with the bounded discovery, and once every language has an on-device voice returns the control to reading without starting it."
+					"text": "An activation that cannot read (no speech synthesis, no on-device voice for a language of the target, or a failed utterance), a Voice setup control, Change voice and I hear nothing open one shared dialog, never on load; it reports only what the browser exposes (API support, discovery, on-device and network voice counts, the target's languages and those without an on-device voice, the last error) without claiming what the system has installed, offers static setup steps per platform and checks for a reader who hears nothing even while the browser reports speech, rechecks with the bounded discovery, and once every language has an on-device voice returns the control to reading without starting it."
 				},
 				{
 					"key": "voice-choice",
-					"text": "A reader may choose an on-device voice per language, preview it with a short fixed sentence in that language and reset to automatic; the choice is kept in that browser only and honoured only while that voice is still listed, on-device and of its language, otherwise the automatic choice applies; a preview ends any other speech first, a reading paused for the settings resumes only on the reader's word, with the chosen voice."
+					"text": "A reader may choose a voice per language among the installed on-device voices and the downloaded voice once kept, play and stop the same short fixed sample in that language with each, and reset to automatic; the choice is kept in that browser only and honoured only while that voice is still listed, on-device and of its language (the downloaded voice: while kept), otherwise the automatic choice applies; a sample ends any other speech first, and a reading paused for the settings resumes only on the reader's word, with the chosen voice."
+				},
+				{
+					"key": "page-reading",
+					"text": "Any page with readable content can be read from the shell's Read aloud entry: a bar reads the page's main region from the beginning, from a section, from a paragraph the reader picks or from the text they selected, with the shared narration, controls and voice choices; picking is a mode the reader turns on and ends, so until then clicks, links, selection and forms behave as always; navigation, inputs, hidden parts and the page's furniture are never read, and a route change stops the reading."
 				}
 			],
 			"evidence": [
@@ -4438,6 +4447,37 @@
 						{
 							"scope": "capability",
 							"claim": "In Chromium, with speech synthesis mocked, /code-garden's eight controls, the landing page's reading, /ced's perspective and section controls, and the automatically placed section and whole-document controls of docs and workflow pages read only their own prose with on-device voices per language, sit beside their headings or before their text without overflow at phone and desktop widths, and are 44 px on touch screens; actual audio is not verified. Voice Assistance opens only on a reader's need, reports the mocked browser's conditions and keeps a per-language voice choice in that browser; real voices, engines and platform setup steps are not verified."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "page-reading-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/page-reading.spec.ts",
+					"routes": ["/privacy", "/docs/foundation/[slug]"],
+					"covers": [
+						{
+							"invariant": "page-reading",
+							"partial": "a page without controls of its own read from the beginning, its main text only; a section, a picked paragraph and the selection as starts; ordinary clicks unaffected; Escape ends picking; one reading with the document's own controls; a navigation stops it; mocked speech, Chromium only"
+						},
+						{
+							"invariant": "nothing-leaves-the-device",
+							"partial": "reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
+						},
+						{
+							"invariant": "voice-choice",
+							"partial": "the same sample played and stopped with each voice, a chosen voice kept and used by the next reading; mocked voices"
+						},
+						{
+							"invariant": "voice-assistance",
+							"partial": "Change voice and I hear nothing open the shared dialog while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices"
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium, with speech synthesis mocked, the shell's Read aloud entry reads a page's main text from the beginning, a section, a picked paragraph or the selection, leaves ordinary clicks alone and stops on navigation; Change voice plays and stops one sample per voice and keeps a choice; I hear nothing opens the checks; the optional download contacts nothing before agreement and refuses a model that is not the pinned one. Actual audio, a real download, reuse and deletion of the downloaded voice are not verified."
 						}
 					],
 					"environments": ["browser"]

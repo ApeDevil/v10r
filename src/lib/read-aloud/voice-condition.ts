@@ -22,21 +22,30 @@ export interface VoiceSituation {
 	pending?: boolean;
 	voices: readonly VoiceCandidate[];
 	languages: readonly string[];
+	/** Languages a downloaded voice the reader chose speaks, kept in this browser. */
+	served?: readonly string[];
 	/** The error code of the last failed utterance (`SpeechSynthesisErrorEvent.error`), if any. */
 	error?: string;
 }
 
-export function reportVoices({ supported, pending, voices, languages, error }: VoiceSituation): VoiceReport {
+export function reportVoices({
+	supported,
+	pending,
+	voices,
+	languages,
+	served = [],
+	error,
+}: VoiceSituation): VoiceReport {
 	const needed = [...new Set(languages.map(primaryLanguage))];
 	const local = voices.filter((voice) => voice.localService).length;
-	const missing = needed.filter((language) => !localVoiceFor(voices, language));
+	const missing = needed.filter((language) => !served.includes(language) && !localVoiceFor(voices, language));
 	const condition: VoiceCondition = !supported
 		? 'unsupported'
 		: pending
 			? 'pending'
-			: voices.length === 0
+			: voices.length === 0 && missing.length > 0
 				? 'empty'
-				: local === 0
+				: local === 0 && missing.length > 0
 					? 'remote'
 					: missing.length > 0
 						? 'missing'

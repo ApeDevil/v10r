@@ -5,11 +5,14 @@ public source, after the reader agreed on an offer that states the source, licen
 leaves the device; the browser verifies it against a SHA-256 fixed in this site's code, keeps it in
 site storage and runs it on the device. It is the second way of [Read aloud](./read-aloud.md), after
 the device's own voices, and this page records the prototype that proves it can work: the showcase
-`/showcases/read-aloud` (#227, program #226). Site-wide adoption is #228; the pattern record, its
-evidence and the final documentation are #229.
+`/showcases/read-aloud` (#227, program #226). Site-wide adoption (#228) is described in
+[read-aloud.md](./read-aloud.md) § The downloaded voice; the pattern record, its evidence and the
+final documentation are #229.
 
-The prototype is isolated: its code is `src/lib/showcases/read-aloud/`, its page the showcase
-route, and no narrated page loads any of it. The device voice still comes first; the showcase reads
+The runtime stays in `src/lib/showcases/read-aloud/`; since #228 one shared instance of it
+(`src/lib/read-aloud/provisioned-voice.ts`) serves the showcase, Voice Assistance's offer on every
+page and the narration, and no page loads any of it before a reader opens Voice Assistance or
+reads with the kept voice. The device voice still comes first; the showcase reads
 its sample with the one shared narration (`ReadAloud`, `attachReadAloud`) and opens the shared Voice
 Assistance dialog for the native setup alternative.
 

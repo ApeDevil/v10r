@@ -50,3 +50,6 @@ export const SECTION_PLACEHOLDER = '{section}';
  * reads them reads the document from its title to its end.
  */
 export const DOCUMENT_TARGETS = ['reading-head', 'reading-body'] as const;
+
+/** The region a page is read from when a reader reads the page itself (`page-reading.ts`): the shell's main region. */
+export const PAGE_READING_ROOT = 'main-content';
