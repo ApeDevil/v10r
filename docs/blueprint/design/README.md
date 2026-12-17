@@ -468,6 +468,7 @@ docs/blueprint/
 - [explosive-discovery.md](./explosive-discovery.md) - Nested Depth: the review heuristic for dense menus and pages (choice trigger, context promotion, projections, the five-part review output)
 - [latent-cards.md](./latent-cards.md) - Latent Cards: actions that rest neutral and wake on hover, focus or a touch tap; depth opens only on purpose
 - [read-aloud.md](./read-aloud.md) - Read aloud as Adaptive Content Narration: substantial sections of rendered content get a control automatically, by one language-weighed policy decided in the build; on-device voices only; the control, scoping, language, overrides, fallback and invariants
+- [read-aloud-provisioned-voice.md](./read-aloud-provisioned-voice.md) - A provisioned voice: the browser-local neural voice prototype of Read aloud (showcase, engine and voice decision, flow, rights and privacy findings, resource contract, evidence)
 - [app-shell/](../app-shell/README.md) - Layout structure and navigation
 
 ---

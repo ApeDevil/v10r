@@ -39,6 +39,7 @@ const BY_EXTENSION: Readonly<Record<string, { byteClass: ByteClass; encoding: Tr
 	ico: { byteClass: 'icon', encoding: 'unknown' },
 	glb: { byteClass: 'model', encoding: 'unknown' },
 	gltf: { byteClass: 'model', encoding: 'gzip' },
+	data: { byteClass: 'model', encoding: 'unknown' },
 };
 
 const EXTENSIONLESS_DATA = /^api\//;

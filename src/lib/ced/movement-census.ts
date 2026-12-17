@@ -48,6 +48,7 @@ export const CEILING_CLASSES: Readonly<Record<string, readonly ByteClass[]>> = {
 	model_total_kb: ['model'],
 	model_largest_kb: ['model'],
 	wasm_total_kb: ['script'],
+	opt_in_capability_kb: ['script', 'model'],
 };
 
 /** One transfer (or a group of transfers of one class and one need) of a measured operation. */
