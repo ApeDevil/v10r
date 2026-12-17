@@ -33,6 +33,40 @@ must start by itself (this never autoplays), text the device has no voice for (i
 says so), or an app that must read on every device (a cloud voice would, at the price of sending
 the text away, which this pattern refuses).
 
+### Native first, and when to add a provisioned voice
+
+The pattern has two layers, and only the first is required:
+
+| Layer | What it needs | What it costs the site | Adopt |
+|---|---|---|---|
+| **Installed voices** (native narration) | the browser's `speechSynthesis` and an on-device voice per language | the narration script on first activation; nothing at startup; no third party | always, wherever the pattern is adopted |
+| **A provisioned voice** (optional, the downloaded voice) | a voice with verified rights and lineage for a language readers lack; files that can be pinned by SHA-256 and fetched by the browser from their source; a reviewed browser-local runtime | a hosted runtime (about 3 MB on the wire per browser and version), a `connect-src` widening, an edge rule as cutoff, a release stage, and the legal readings its public release needs | only where readers of a language you serve commonly have no installed voice, and every row of the list below holds |
+
+Native narration works without the second layer: nothing in it depends on the runtime, the
+release stage or a third party, and a site that never adopts a provisioned voice keeps every
+invariant but `verified-provisioning`, which then has nothing to hold. The decision for the second
+layer, in order:
+
+1. **Is there a gap?** Voice Assistance's condition says which languages a browser lists no
+   on-device voice for. Setup steps come first: a reader who can install a system voice gets a voice
+   every site and app can use.
+2. **Is there a voice whose rights are verified?** Its license, the license of its training data
+   and its lineage (a voice fine-tuned from another inherits that one's terms), from primary
+   sources, dated. Here one voice qualified: Thorsten CC0 for German
+   ([decision](read-aloud-provisioned-voice.md#decision-engine-and-voice)).
+3. **Can the browser fetch it from its source, and can you pin it?** Fixed revision, byte cap,
+   SHA-256 per file, CORS from the source, no proxy through your site.
+4. **Can you bound the runtime you host?** A static file is not bounded by the application: an edge
+   rule that denies it (free when it denies) and a project budget are the bounds
+   ([Protecting the hosted runtime](read-aloud-provisioned-voice.md#protecting-the-hosted-runtime)).
+5. **Are the release decisions taken?** Corresponding source of copyleft binaries, the privacy
+   reading of the request data the sources receive, storage consent, and synthetic-audio
+   transparency. Until they are, the capability stays behind a stage that opens it only to testers
+   ([Before the public release](read-aloud-provisioned-voice.md#before-the-public-release)).
+
+Avoid a provisioned voice where any answer is no: keep installed voices and Voice setup. Never
+replace it with a cloud voice: that sends the text away, which neither layer allows.
+
 ## Adaptive Content Narration
 
 ### Content-origin independence
@@ -614,8 +648,26 @@ localized names); every ceiling unchanged.
 | `reading-controls-in-place` | While a reading plays, and only then, one group of reading controls sits beside its control: pause stops the voice and resume speaks on from the last word the voice reported (from its block's start when it reports none), a new speed applies from that word at once or on resume, nothing is skipped and nothing beyond that word or block repeats; normal speed by default, kept for the page and never stored; every way a reading ends removes the group, and a focus inside it returns to the control | `tests/browser/read-aloud.spec.ts` |
 | `state-never-stuck` | Completion, failure, cancellation and late voice lists always leave each control in a true state with a matching accessible name | `tests/browser/read-aloud.spec.ts` |
 | `page-reading` | Any page with readable content can be read from the shell's Read aloud entry: from the beginning, a section, a picked paragraph or the selection, with the shared narration, controls and voice choices; picking is a mode the reader turns on and ends, so ordinary clicks, links, selection and forms are unaffected; navigation, inputs, hidden parts and page furniture are never read, and a route change stops the reading | `tests/browser/page-reading.spec.ts` |
+| `verified-provisioning` | The provisioned voice (the downloaded voice) is an opt-in capability: nothing of it is requested before the reader agrees; after agreement the browser confirms the runtime's pinned source is still published, then fetches the voice directly from its pinned upstream source (never through this site) and the reviewed runtime from this site, each under a fixed byte cap, cancellable, without automatic retry; a file is kept only when it matches its pinned SHA-256, verified again before use and deleted on a mismatch or on request; a later start transfers none of them, and no ordinary page loads any of its files | `provisioning.test.ts`, `source-availability.test.ts`, `runtime-store.test.ts`, `opt-in-capabilities.test.ts`, `tests/browser/read-aloud-showcase.spec.ts` |
 
 ## Evidence and its limits
+
+The record's maturity is derived from the checks that ran, never set by hand
+(`pattern-library/evidence/derive-maturity.ts`); the Ontology Atlas and the Pattern MCP show the
+current value. Every invariant is covered only in part: the browser checks mock speech and answer
+the provisioned voice's sources with stand-ins, so none is verified on real sound, a real download or
+a real device. What is measured and what is only proposed:
+
+| | Status | Where |
+|---|---|---|
+| Section and whole eligibility, reading order, language per block, controls, Voice Assistance, voice choice, page reading | machine-checked: unit tests and Chromium with mocked speech | the invariants table above |
+| The provisioned voice: order of requests, caps, pins, refusals, cancel, kept-file re-verification, runtime reuse at 0 B | machine-checked: unit tests with injected fetch and real SHA-256; Chromium with stand-in upstream answers | `verified-provisioning` |
+| The data-flow view of the showcase: no text or audio leaves the device in any case, authorization before any third party, the current case derived from state | machine-checked: unit test and Chromium | `data-flow.test.ts`, the showcase spec |
+| Runtime sizes and transfer by origin; opt-in capability counted apart from page delivery | measured on the production build (`snapshot.ts`) and held by ceilings | [resource contract](read-aloud-provisioned-voice.md#resource-contract) |
+| Real runtime: German phonemized, inferred and played, cold then warm | measured once, on a dev server and a local production build, with a stand-in model | [evidence of the provisioned voice](read-aloud-provisioned-voice.md#evidence-and-its-limits) |
+| The real model's bytes against the pin, the redirect host, synthesis speed and memory, other browsers | **not measured**: the sources are outside the cloud environment's network | the website test (step 9 below) |
+| Rights and lineage of the voice and runtime, corresponding source, privacy roles, storage consent, Article 50 | **findings and readings, not clearance**, dated with their primary sources; the readings are the owner's | [findings](read-aloud-provisioned-voice.md#rights-privacy-and-ai-act-findings) |
+| Edge rule, project budget, public stage | **proposed**, not applied: production settings and the release are the owner's | [Before the public release](read-aloud-provisioned-voice.md#before-the-public-release) |
 
 The browser specs replace `speechSynthesis` with a recorder: they prove what would be spoken, in
 which language, with which voice, and how the controls behave. They do not prove sound. Headless
@@ -684,6 +736,12 @@ the database was not touched here).
 
 ## Adopting it
 
+The showcase [`/showcases/read-aloud`](/showcases/read-aloud) shows both layers side by side: the
+sample read with an installed voice through the shared narration, the provisioned voice's offer, its
+download, kept reuse and deletion, and a data-flow view of the device as a trust boundary in each
+case (installed voice, first download, kept voice, declined, unavailable or error, deleted), the
+current one derived from the page's state.
+
 **Content that renders through the markdown pipeline needs nothing.** A new document under `docs/`,
 a new workflow tutorial or a new blog post inherits narration; so does a new section in any of
 them. Write ordinary sections under ordinary headings; use `<!-- narration: never -->` where a
@@ -717,6 +775,16 @@ component nor its words ship in its script):
    from `#lib/server/narration/` inside markup the page already places with `{@html}` (the landing
    page appends it to its control, Code Garden to its first perspective). Without it a reading plays
    without Pause and Speed. Pages narrated by the pipeline or `narrationTemplateHtml` have it.
+
+**A provisioned voice** is adopted as a whole or not at all (Native first, above). Keep its parts
+in one place: one instance per browser (`provisioned-voice.ts`) that every page shares; a manifest of
+pinned sources, sizes and digests (`voice-manifest.ts`); provisioning that refuses anything off the
+pins and keeps nothing until verified (`provisioning.ts`, `runtime-store.ts`); the source check of
+the copyleft runtime (`source-availability.ts`); a build-time release stage
+(`provisioning-release.ts`); and its runtime declared an opt-in capability with its own ceiling and
+edge-rule path (`opt-in-capabilities.ts`). Record the voice's rights, the privacy and storage reading
+and the resource contract in its own document before the release, as
+[read-aloud-provisioned-voice.md](read-aloud-provisioned-voice.md) does.
 
 ## Related doctrine
 
