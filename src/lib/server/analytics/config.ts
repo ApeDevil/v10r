@@ -3,6 +3,8 @@
  * Retention windows live in `retention/schedule.ts`.
  */
 
+import type { ReserveLevel } from '#lib/server/reserve/index.ts';
+
 export const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 
 /**
@@ -59,6 +61,18 @@ export const BOT_HIT_PENDING_CAP = 100;
 
 /** After a write that finds the backlog at its ceiling, nobody is draining it: write rarely. */
 export const BOT_HIT_FULL_BACKLOG_INTERVAL_MS = 600_000;
+
+/**
+ * How many write intervals apart a buffer writes at each level of the Upstash command reserve.
+ * Infinity writes nothing: held units are dropped and counted as `reserve`.
+ */
+export const ANALYTICS_WRITE_SPACING: Readonly<Record<ReserveLevel, number>> = {
+	normal: 1,
+	economy: 4,
+	restricted: 16,
+	essential: Number.POSITIVE_INFINITY,
+	exhausted: Number.POSITIVE_INFINITY,
+};
 
 /** Rows per INSERT while flushing (9 columns × 500 sits well under the 65,535-parameter ceiling). */
 export const BOT_HIT_FLUSH_BATCH = 500;
