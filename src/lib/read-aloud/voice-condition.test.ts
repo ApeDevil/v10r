@@ -30,4 +30,12 @@ describe('reportVoices', () => {
 			missing: ['de', 'ru'],
 		});
 	});
+
+	it('counts a language as served by a downloaded voice the reader chose, and by nothing else', () => {
+		const situation = { supported: true, voices: [device('en-US')], languages: ['en', 'de-DE'] };
+		expect(reportVoices(situation)).toMatchObject({ condition: 'missing', missing: ['de'] });
+		expect(reportVoices({ ...situation, served: ['de'] })).toMatchObject({ condition: 'ready', missing: [] });
+		expect(reportVoices({ ...situation, voices: [], languages: ['de'], served: ['de'] }).condition).toBe('ready');
+		expect(reportVoices({ ...situation, voices: [], served: ['de'] }).condition).toBe('empty');
+	});
 });

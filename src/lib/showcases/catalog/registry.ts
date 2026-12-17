@@ -378,6 +378,18 @@ export const showcases: ShowcaseCard[] = [
 		docs: [{ href: '/docs/blueprint/architecture/wasm', label: 'WebAssembly' }],
 	},
 	{
+		href: '/showcases/read-aloud',
+		icon: 'i-lucide-play',
+		title: m.showcase_read_aloud_title,
+		description: m.showcase_read_aloud_description,
+		ariaLabel: m.showcase_read_aloud_aria,
+		domain: 'frontend',
+		docs: [
+			{ href: '/docs/blueprint/design/read-aloud', label: 'Read aloud' },
+			{ href: '/docs/blueprint/design/read-aloud-provisioned-voice', label: 'Provisioned voice' },
+		],
+	},
+	{
 		href: '/showcases/cycle',
 		icon: 'i-lucide-orbit',
 		title: m.showcase_cycle_title,

@@ -17,7 +17,15 @@
  *   old tabs keep loading old chunks from the old cache.
  */
 
-import { isImmutableAsset, manifestPathname, mayCache, offlineShellAssets, shouldHandle } from '#lib/pwa/sw-policy.ts';
+import {
+	isImmutableAsset,
+	isStaleWorkerCache,
+	manifestPathname,
+	mayCache,
+	offlineShellAssets,
+	shouldHandle,
+	workerCacheName,
+} from '#lib/pwa/sw-policy.ts';
 import { version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { self as sw } from '$app/service-worker';
@@ -33,7 +41,7 @@ const pathname = (path: string) => manifestPathname(path, sw.location.href);
  */
 const KILL_SWITCH = false;
 
-const CACHE = `cache-${version}`;
+const CACHE = workerCacheName(version);
 
 /** The prerendered offline fallback (built from src/routes/offline). */
 const OFFLINE_URL = pathname(prerendered.find(({ path }) => path === 'offline')?.path ?? 'offline');
@@ -83,7 +91,7 @@ sw.addEventListener('activate', (event) => {
 	event.waitUntil(
 		(async () => {
 			for (const key of await caches.keys()) {
-				if (key !== CACHE) await caches.delete(key);
+				if (isStaleWorkerCache(key, CACHE)) await caches.delete(key);
 			}
 			// Navigation preload: the browser starts the SSR request in parallel
 			// with worker boot — the single best perf lever for an SSR app + SW.
@@ -154,15 +162,15 @@ sw.addEventListener('message', (event) => {
 		sw.skipWaiting();
 		return;
 	}
-	// Sign-out hygiene: drop any cache that isn't the current precache.
+	// Sign-out hygiene: drop this worker's caches of earlier builds.
 	// (The precache holds only anonymous build assets; authed content is
-	// structurally never cached — this guards future runtime caches and
+	// structurally never cached — this guards
 	// stale versions on browsers that ignore Clear-Site-Data.)
 	if (event.data === 'FLUSH') {
 		event.waitUntil?.(
 			(async () => {
 				for (const key of await caches.keys()) {
-					if (key !== CACHE) await caches.delete(key);
+					if (isStaleWorkerCache(key, CACHE)) await caches.delete(key);
 				}
 			})(),
 		);

@@ -192,6 +192,8 @@ Before a release that adds a public route, a query parameter or a link that chan
 - While it is paused, set the firewall's Attack Challenge Mode on before unpausing if the cause is
   not yet removed.
 - Unpausing is a person's decision, made after the cause is fixed and the watchdog is running.
+- To stop only new downloads of the provisioned-voice runtime and keep the site up: the firewall
+  deny rule in [the provisioned voice design](../../blueprint/design/read-aloud-provisioned-voice.md#protecting-the-hosted-runtime).
 
 ### 11. Before unpausing
 

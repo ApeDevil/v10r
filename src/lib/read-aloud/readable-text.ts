@@ -10,8 +10,24 @@ import { HEADING_TAG, PROSE_BLOCK_TAGS, SKIP_ATTRIBUTE, UNSPOKEN_TAGS } from './
 /** The blocks a target's prose is made of; one block becomes one utterance. */
 const BLOCKS = PROSE_BLOCK_TAGS.join(', ');
 
-/** What is never read, nor anything inside it. */
-const UNSPOKEN = [...UNSPOKEN_TAGS, '[hidden]', '[aria-hidden="true"]', `[${SKIP_ATTRIBUTE}]`].join(', ');
+/**
+ * What is never read, nor anything inside it: besides the unspoken tags, a page's furniture and its
+ * form controls, whose values are the reader's own (a page read whole starts from its main region).
+ */
+const UNSPOKEN = [
+	...UNSPOKEN_TAGS,
+	'footer',
+	'aside',
+	'form',
+	'input',
+	'textarea',
+	'select',
+	'dialog',
+	'[contenteditable]',
+	'[hidden]',
+	'[aria-hidden="true"]',
+	`[${SKIP_ATTRIBUTE}]`,
+].join(', ');
 
 /** What a block may sit inside: another block (which reads it) or an unspoken part (which hides it). */
 const ENCLOSING = `${BLOCKS}, ${UNSPOKEN}`;
@@ -31,6 +47,8 @@ export interface ReadableSegment {
 	/** The BCP 47 language the page declares for this block. */
 	lang: string;
 	text: string;
+	/** The element the text was read from. */
+	block: Element;
 }
 
 /**
@@ -49,7 +67,7 @@ export function readableSegments(targets: readonly Element[], fallbackLang: stri
 			if (!said || text === previous) return [];
 			previous = text;
 			const lang = block.closest('[lang]')?.getAttribute('lang')?.trim() || fallbackLang;
-			return [{ lang, text }];
+			return [{ lang, text, block }];
 		}),
 	);
 }

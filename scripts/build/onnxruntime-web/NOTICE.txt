@@ -1,0 +1,7 @@
+ONNX Runtime Web 1.31.1 (ort-wasm-simd-threaded.wasm and its loader), as served by v10r for
+/showcases/read-aloud. MIT, Copyright (c) Microsoft Corporation; the license and Microsoft's
+third-party notices for ONNX Runtime at tag v1.31.1 follow.
+
+Source: https://github.com/microsoft/onnxruntime/tree/v1.31.1
+Eigen (MPL-2.0), as the build pins it in cmake/deps.txt:
+https://github.com/eigen-mirror/eigen/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip

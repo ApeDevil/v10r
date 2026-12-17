@@ -136,6 +136,11 @@ and is answered prepared (no model, no stored run) when critical or unknown. Aut
 abuse, privacy and audit never import it (a test). The hard caps stay the limit; pressure only
 withholds work before them and pauses nothing at the provider.
 
+## Resource reserve
+
+`#lib/server/reserve/` (#286): a level per metered allowance, projected to its reset; only analytics
+writes read it. Off by default; limits on #286.
+
 ## Latency and cost
 
 - `resolveCaller` does no I/O. It reads two `locals` fields and runs one user-agent match:

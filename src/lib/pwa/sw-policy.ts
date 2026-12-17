@@ -15,12 +15,19 @@
 /** Should the service worker handle this request at all? */
 export function shouldHandle(request: Request): boolean {
 	if (request.method !== 'GET') return false;
+	if (request.cache === 'no-store') return false;
 	const url = new URL(request.url);
 	if (url.pathname.startsWith('/api/')) return false;
 	// SSE must never pass through respondWith — buffering kills the stream.
 	if (request.headers.get('accept')?.includes('text/event-stream')) return false;
 	return true;
 }
+
+/** The worker's own cache for a build version; other caches on the origin belong to features that manage them. */
+export const workerCacheName = (version: string) => `cache-${version}`;
+
+/** Is this a cache of an earlier build of this worker, safe to drop on activation or sign-out? */
+export const isStaleWorkerCache = (key: string, current: string) => key.startsWith('cache-') && key !== current;
 
 /** Content-hashed Vite output — immortal by URL, safe to serve cache-first. */
 export function isImmutableAsset(url: URL): boolean {

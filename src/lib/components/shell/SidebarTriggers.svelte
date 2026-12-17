@@ -1,3 +1,7 @@
+<script lang="ts" module>
+let pageReading: Promise<typeof import('#lib/read-aloud/page-reading.ts')> | undefined;
+</script>
+
 <script lang="ts">
 /**
  * Quick access triggers for command palette + Vely (AI assistant).
@@ -6,10 +10,12 @@
  */
 
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { afterNavigate } from '$app/navigation';
 import SidebarAction from './SidebarAction.svelte';
 
 interface Props {
@@ -23,6 +29,14 @@ const sidebar = getSidebar();
 const modals = getModals();
 
 const isExpanded = $derived(forceExpanded || sidebar.expanded);
+
+function readPage(event: MouseEvent) {
+	const from = event.currentTarget as HTMLElement;
+	if (forceExpanded) sidebar.closeMobile();
+	pageReading ??= import('#lib/read-aloud/page-reading.ts');
+	void pageReading.then((module) => module.openPageReading(from));
+}
+afterNavigate(() => void pageReading?.then((module) => module.pageNavigated()));
 
 const cmdKey = 'Ctrl+';
 
@@ -76,6 +90,8 @@ const velyLabel = $derived(
 			{/if}
 		{/snippet}
 	</SidebarAction>
+
+	<SidebarAction expanded={isExpanded} look="field" label={m.shell_read_aloud()} icon="i-lucide-play" onclick={readPage} />
 </div>
 
 <style>
