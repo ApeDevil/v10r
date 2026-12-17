@@ -77,7 +77,7 @@ week. Each look is read-only.
 |---|---|---|
 | Vercel → Usage, this project | Function invocations, Active CPU, Fast Origin Transfer, CDN requests | invocations a small fraction of CDN requests; no step change between looks |
 | Vercel → Observability → top paths (if available on the plan) | which paths run functions | dynamic pages and APIs only; no file page |
-| Watchdog report (maki) | on-demand spend this period | `0` beyond the plan credit |
+| Watchdog report (maki), report-only | on-demand spend this period | `0` beyond the plan credit; after an incident in the period its sum stays over any small limit, so read the day's units with `billing-units.ts` instead ([cost-safety §12](./cost-safety.md#12-safeguards-by-layer)) |
 | Upstash console | daily commands | far below the free quota |
 | Neon console | compute hours | inside the free allowance; the endpoint still reaches scale-to-zero |
 | AI providers (AI Studio, Groq console) | requests and tokens | under the free quotas; 429s are acceptable, charges are not |

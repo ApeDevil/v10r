@@ -123,6 +123,10 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 41 | The blog search computed `ts_rank_cd` twice per matched row (issue #109, PGlite: 2–18 % of the query) | **low**: database CPU per blog search | Fixed in #232, verified: ordered by the selected rank, identical rows and ties; Neon unmeasured |
 | 42 | A cold view makes about 130 requests, four in five script chunks, and no ceiling counts them; the binding CDN limit is requests (issue #121) | **low** today: the flat request allowance per month | Open, measured in #239: `median_route_files` 123, uncapped; no grouping was safe and smaller. Deploy checks 60 → 12 per tab-hour |
 | 43 | A docs page carries its body twice, as markup and as hydration data: 22 % of docs gzip, about 6 KB brotli per load (issues #238, #260) | **low**: CDN transfer per docs view | Open: sending it once needs SSR-only load data SvelteKit lacks |
+| 44 | The Redis SDK pipelined every command, so quota refusals came back inside `200` answers and the client never suspended: about one write attempt per instance every 30 s through a month over quota (issues #253, #282) | **medium**: free-tier commands and an error line per attempt | Fixed in #282, tested: refusals classified, writes suspended while reads go on, one probe per cool-down; 2 h of refusal sends 7 writes instead of 240. Not deployed |
+| 45 | A record's Anatomy page links every settled-condition set (`cond`): `agentic-architecture` alone reaches 3^11 addresses, each a function run or a refusal that still runs one (issue #283) | **medium**: invocations bounded per instance by the render budget, not per site | Open: GET forms instead of links proposed; `cost:crawl` holds the family under its ceiling (#285) |
+| 46 | The spend watchdog sums the whole billing period and pauses every team project; empty data reads as nothing spent (issue #284) | **high** if armed: a pause loop across projects, or blindness until the period ends | Open: an armable monitor needs a per-project, rebaselined, rate-based design; report-only until the owner decides |
+| 47 | The localized bare `/de` and `/ru` Explorer address answers its redirect from a function (issue #285) | **low**: nothing links to it | Open |
 
 ## Remaining exposure
 
@@ -140,8 +144,8 @@ Reconciled with the code in #24 (December 2026, production still paused).
   declared-dynamic pages) and every limiter's fallback count in the process: under scale-out the
   bound is that figure times the running instances, which the platform chooses. The shared
   limiters count in Redis, one command per limited request, and fall back per instance only when
-  Redis is gone (`cache/client.ts` suspends the client after a quota error, so an outage does
-  not cost a round trip per request).
+  Redis is gone (`cache/client.ts` suspends the client on any provider refusal, finding 44, so an
+  outage does not cost a round trip per request).
 - **AI budgets are this application's, not the provider's.** Reservations are conservative (one
   token per three characters, every output token allowed), settled to reported usage; unknown
   usage keeps the estimate. The site cap bounds what this application asks for; it does not bound
@@ -150,7 +154,8 @@ Reconciled with the code in #24 (December 2026, production still paused).
   before: instances do not see each other's outage spend, and an instance that stops before
   Redis returns takes its unreconciled spend with it (still within its allowance).
 - **Billing lag.** Vercel usage, Gemini spend caps (about ten minutes, experimental) and Groq's
-  own counters all trail the traffic; a limit that reacts to a bill reacts late.
+  own counters all trail the traffic; a limit that reacts to a bill reacts late. Vercel's billing
+  records trailed a closed day by hours to about a day in #284.
 - **Atlas search** (finding 16) stays rendered: a ranking needs the server, inside the render
   budget. The selection, the filters and `rel` are files since #277.
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
@@ -232,7 +237,7 @@ Programme #37 (December 2026) ended with production still paused. What it is, by
 |---|---|---|
 | Engineering in this repository | Complete: both review findings fixed (26, 27); readiness probe findings fixed (28, 29); cost comparisons in Architecture Engineering and in `explore_architecture`; adoption guidance | Findings above; [cost-efficient-design.md](./cost-efficient-design.md); [adoption](./cost-efficient-design-adoption.md) |
 | Application protection | Bounds what this application asks for (render budgets, limiters, token budgets), per instance where it counts in the process | [Remaining exposure](#remaining-exposure) |
-| External spending caps | None verified: Vercel Pro has no hard cap; Spend Management and the watchdog are owner steps, the watchdog unscheduled and unarmed | [cost-safety.md §11](../stack/ops/cost-safety.md#11-before-unpausing) |
+| External spending caps | None armed and verified (#284): Vercel Pro has no hard cap; Spend Management and the watchdog are owner steps, the watchdog unscheduled, unarmed and unarmable as written (finding 46) | [cost-safety.md §11](../stack/ops/cost-safety.md#11-before-unpausing) |
 | Local evidence | Gates in `bun run validate` and `validate:build`; the readiness probe on the built output with every dependency unset | [Local readiness evidence](#local-readiness-evidence) |
 | Provider and production verification | Not done: the data-backed walk, Vercel's own router, instance counts and the bill are seen only after a release | [production-acceptance.md](../stack/ops/production-acceptance.md) |
 

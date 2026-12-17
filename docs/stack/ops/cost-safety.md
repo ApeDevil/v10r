@@ -44,9 +44,9 @@ client addresses, and some of it named OpenAI's and Perplexity's crawlers.
 ### 1. Money
 
 - No paid add-on, plan upgrade or metered feature without the owner's written yes.
-- A spend limit that pauses is set on every team, at a small amount. It is not trusted alone:
-  `scripts/cost/spend-watchdog.ts` runs on a schedule on a machine the owner controls and pauses
-  the team's projects when on-demand spend passes the limit.
+- A spend limit that pauses belongs on every team, at a small amount, and is not trusted alone:
+  `scripts/cost/spend-watchdog.ts`, run on a machine the owner controls, is the second line. Neither
+  is armed and verified today, and the watchdog cannot be armed as written (§12, #284).
 - Anything metered per request that is not needed is off (Observability Plus, Speed Insights,
   Web Analytics, image optimization).
 
@@ -137,6 +137,13 @@ finite and small, whatever links it follows.
 ### 5. Services the app depends on
 
 - When a service fails or runs out of quota, the app does less. It does not retry per request.
+- The Redis client suspends itself on a provider failure (`cache/client.ts`, #282). A request
+  times out after 2 s; a quota, configuration or refused answer suspends it, a refused write only
+  the writes, so reads go on. After each cool-down one probe per instance runs, the cool-down
+  doubling up to an hour. A command error is the caller's and suspends nothing.
+- Optional work slows before a metered allowance runs out: a reserve level per allowance
+  (`#lib/server/reserve/`, #286) spaces analytics writes and stops them at `essential`. It is off
+  until the owner approves its thresholds.
 - A limiter whose Redis is gone counts in the process instead (`onError: 'local'`, the default).
   None of them stops counting.
 - Work that exists only for dashboards (crawler records, counters) is batched per instance and
@@ -179,7 +186,10 @@ finite and small, whatever links it follows.
 
 Before a release that adds a public route, a query parameter or a link that changes the address:
 
-1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it).
+1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it), and `bun run validate:build`
+   runs `bun run cost:crawl` (#285): a bounded crawl of the build's own routing table fails on a
+   static address that runs a function, an undeclared function family, a redirect loop, a
+   truncated crawl or a service call. `--seed <name>` shows it failing.
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
 3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
@@ -203,7 +213,8 @@ The prerequisites, each a person's step outside this repository:
 2. A spend limit set on the team, at a small amount (it pauses late; it is not the only line).
 3. The watchdog scheduled and armed on a machine the owner controls, with its limit and its
    Vercel token, after one more report-only run against the current bill. Today it is report-only,
-   unscheduled and unarmed: it stops nothing.
+   unscheduled and unarmed: it stops nothing. Its period sum latches after an incident, so it is
+   rebaselined or disarmed before every unpause (§12).
 4. The firewall's bot challenge for non-browser traffic that is not a verified crawler, and Attack
    Challenge Mode ready to switch on.
 5. Every connected AI key confirmed free-tier, or a spend cap set at the provider for each paid one,
@@ -215,10 +226,54 @@ The prerequisites, each a person's step outside this repository:
 The release itself, its checks before and after, the watch on spend and the conditions to pause
 again: [production-acceptance.md](./production-acceptance.md).
 
+### 12. Safeguards by layer
+
+Every safeguard, the check that holds it and how far it has come (program #281). **Tested**: held
+by a check on `main`, not yet in production. **Deployed**: live on the production domain.
+**Inactive**: built, but off or unarmed. **Proposed**: the owner's decision, not in place.
+**Unknown**: not readable from here.
+
+| Layer | Safeguard | Held by | Status |
+|---|---|---|---|
+| Prevention | Public pages are files; reader state the file can answer is read in the browser, Atlas included (#278) | `static-delivery.gate.test.ts`, the routing-table test, `cost:crawl` | deployed |
+| Prevention | A crawler gets only the crawlable address; reader state is `nofollow` and disallowed | `crawlable-address.gate.test.ts` | deployed |
+| Prevention | Settled conditions as GET forms instead of links: no page publishes a `cond` address (#283) | — | proposed |
+| Prevention | The platform's bot challenge, Bot Protection on Log first | provider setting | proposed (off) |
+| Containment | Render budgets, limiters, token caps and the outage allowance (§4, §5) | their tests | deployed |
+| Containment | Reserve levels for a metered allowance (#286) | `reserve-level.test.ts`, `list-buffer.test.ts` | inactive |
+| Containment | A project budget with pause at the provider | provider configuration | unknown (failed to pause on 3 December) |
+| Containment | The spend watchdog | `spend-watchdog.ts`, replayed offline in #284 | inactive: unscheduled; arming it as written pauses every team project |
+| Observability | A repeating failure logs once per instance per minute; a Redis failure names its class and the provider's words | `repeated-failure.test.ts`, `client.test.ts` | deployed; class lines tested |
+| Observability | Billing units per day from the FOCUS export | `scripts/cost/billing-units.ts` | tested, read by hand |
+| Observability | Short-window rate warnings (invocations in the last hour, serving cost over 6 h) with a heartbeat | replay in #284 | proposed |
+| Resilience | The Redis client suspends on refusal and recovers through one probe (#282) | `client.test.ts`, `redis-refusal.test.ts` | tested |
+| Resilience | Crawl regression check before every release (#285) | `cost:crawl` in `validate:build` | tested |
+| Recovery | Pausing by hand (§10) | used on 5 December | deployed |
+| Recovery | Rollback | [production-acceptance §6](./production-acceptance.md#6-rollback) | deployed |
+
+Thresholds named in #284 and #286 are illustrative. Activating any proposed or inactive line is a
+decision for the owner; none is implied by its code being on `main`.
+
+**Responding to an incident.** In this order:
+
+1. Pause first (§10) when a stop condition of
+   [production-acceptance §5](./production-acceptance.md#5-when-to-stop) holds.
+2. Attribute within a day: runtime logs keep 24 hours, so group them by path before they go. A
+   "requests not recorded" warn line carries a per-instance count; requests are the sum of those
+   counts, not the number of lines.
+3. Contain: make the address a file, stop publishing it, or bound it; Attack Challenge Mode while
+   the fix is built.
+4. Prove the fix offline: `bun run cost:crawl`, with a `--seed` that reproduces the case.
+5. Rebaseline or disarm the watchdog, then unpause; raising a budget resumes nothing.
+6. Read the first whole billing day after the fix at least a day after it closes, beside the last
+   comparable day, with `billing-units.ts`. Keep amounts in the owner's private files; a public
+   report gives shares.
+
 ## What this does not guarantee
 
 Vercel Pro has no hard cap. Spend Management is checked periodically and has failed here once;
-the watchdog reacts in minutes, not instantly; a paused project stops costing, an unpaused one can
+billing records trail usage by hours, sometimes a day, so every control that reads the bill acts
+after part of a crawl is spent; the watchdog adds its own interval; a paused project stops costing, an unpaused one can
 still be driven by traffic that looks like browsers. A plan with a hard limit (Vercel Hobby, or a
 host that stops serving at a quota) is the only arrangement in which the bill cannot exceed the
 subscription by construction.
