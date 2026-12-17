@@ -8,10 +8,8 @@ Two things are meant, and both are required:
 
 - **Cost efficiency** is using less to get the same outcome.
 - **Cost safety** is a limit on what can be spent when demand, abuse or a failure is far outside
-  the plan. The rules for that are in [cost-safety.md](../stack/ops/cost-safety.md); its
-  safeguards by layer (prevention, containment, observability, resilience, recovery), each with
-  its check and status, and the order of an incident response are its
-  [§12](../stack/ops/cost-safety.md#12-safeguards-by-layer).
+  the plan. The rules for that are in [cost-safety.md](../stack/ops/cost-safety.md), its
+  safeguards by layer with their status in [§12](../stack/ops/cost-safety.md#12-safeguards-by-layer).
 
 Efficient code does not fix an invoice. A host that bills per use and has no hard cap can bill
 any amount; only a limit outside the application bounds it.
@@ -119,7 +117,7 @@ is no contract framework; the existing ones are:
 | Which addresses a crawler can make the server render | `CRAWLABLE_QUERY` in `#lib/server/http/crawlable-address.ts` | `crawlable-address.gate.test.ts`; the crawl probe must end |
 | How long a function may run | `maxDuration` (30 s default in `vite.config.ts`, per-route `config`) | The deployment: `.vc-config.json` of each function |
 | How often a caller may ask | `createLimiter(name, max, window)` at the call site | `authz-coverage.gate.test.ts` requires a guard or a written reason for every API method |
-| Which function families a link-following client can reach from the build, and how many | `CRAWL_PLAN` (its static cases and function allowances) in `scripts/cost/crawl-regression.ts` | `bun run cost:crawl` in `validate:build`: a static case that runs a function, an undeclared or over-ceiling family, a redirect loop, truncation or a service call fails the build |
+| Which function families a crawl of the build reaches | `CRAWL_PLAN` in `scripts/cost/crawl-regression.ts` | `cost:crawl` in `validate:build` |
 | How much script a visitor downloads | `ceilings` in `#lib/server/perf/budgets.json` | `scripts/perf/snapshot.ts --check` on the production build |
 
 A new kind of contract is added the same way: a declaration next to the code, and a gate. If no
@@ -516,7 +514,7 @@ quietly unbounded path.
 
 | Dependency | Reading and rendering | Optional work | Bound kept | Held by | Status |
 |---|---|---|---|---|---|
-| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself and probes once per cool-down (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | tested |
+| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | tested |
 | Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | tested |
 | Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
 | Hosting spend past the owner's budget | The whole site stops when the provider pauses it | — | The pause: the provider's, not the application's | provider configuration (#207) | proposed |
@@ -525,8 +523,7 @@ quietly unbounded path.
 
 The safety and privacy claims of the program, with the kind of harm they prevent and how far each
 has come. **Status** uses the same words as above: tested on `main`, deployed on the production
-domain, proposed where only the owner can act. Built but off (the reserve levels of #286, the
-watchdog) is **inactive** in [cost-safety §12](../stack/ops/cost-safety.md#12-safeguards-by-layer).
+domain, proposed where only the owner can act.
 
 | Claim | Kind | Criticality | Held by | Status |
 |---|---|---|---|---|
@@ -563,12 +560,6 @@ The quiet floor (9 December) costs most per invocation: a few runs carry the fix
 days cost least per invocation and most in total: 12 December's Atlas reader-parameter renders ran
 on the deployment before #200 made them files, and ended half an hour before it went live. The first
 billed day on one deployment alone is 14 December; read it a day after it closes.
-
-The Atlas reader-state files (#278) went live on 16 December at 07:31 UTC. Read on 17 December,
-the first day after them shows about 3 % of 15 December's invocations, 10 % of its CPU and 7 % of
-its origin transfer. The same invocation figure was read at 20:10 UTC while the day still ran, so
-later hours may be missing: it is **provisional** until read after 18 December 08:00 UTC, and the remaining traffic is the condition crawl of #283,
-not yet contained.
 
 ### Intent-driven execution
 

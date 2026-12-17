@@ -137,13 +137,6 @@ finite and small, whatever links it follows.
 ### 5. Services the app depends on
 
 - When a service fails or runs out of quota, the app does less. It does not retry per request.
-- The Redis client suspends itself on a provider failure (`cache/client.ts`, #282). A request
-  times out after 2 s; a quota, configuration or refused answer suspends it, a refused write only
-  the writes, so reads go on. After each cool-down one probe per instance runs, the cool-down
-  doubling up to an hour. A command error is the caller's and suspends nothing.
-- Optional work slows before a metered allowance runs out: a reserve level per allowance
-  (`#lib/server/reserve/`, #286) spaces analytics writes and stops them at `essential`. It is off
-  until the owner approves its thresholds.
 - A limiter whose Redis is gone counts in the process instead (`onError: 'local'`, the default).
   None of them stops counting.
 - Work that exists only for dashboards (crawler records, counters) is batched per instance and
@@ -186,10 +179,8 @@ finite and small, whatever links it follows.
 
 Before a release that adds a public route, a query parameter or a link that changes the address:
 
-1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it), and `bun run validate:build`
-   runs `bun run cost:crawl` (#285): a bounded crawl of the build's own routing table fails on a
-   static address that runs a function, an undeclared function family, a redirect loop, a
-   truncated crawl or a service call. `--seed <name>` shows it failing.
+1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it), and `validate:build` runs
+   `cost:crawl` (#285), a bounded crawl of the build's routing table.
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
 3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
@@ -213,8 +204,7 @@ The prerequisites, each a person's step outside this repository:
 2. A spend limit set on the team, at a small amount (it pauses late; it is not the only line).
 3. The watchdog scheduled and armed on a machine the owner controls, with its limit and its
    Vercel token, after one more report-only run against the current bill. Today it is report-only,
-   unscheduled and unarmed: it stops nothing. Its period sum latches after an incident, so it is
-   rebaselined or disarmed before every unpause (§12).
+   unscheduled and unarmed: it stops nothing.
 4. The firewall's bot challenge for non-browser traffic that is not a verified crawler, and Attack
    Challenge Mode ready to switch on.
 5. Every connected AI key confirmed free-tier, or a spend cap set at the provider for each paid one,
@@ -228,46 +218,30 @@ again: [production-acceptance.md](./production-acceptance.md).
 
 ### 12. Safeguards by layer
 
-Every safeguard, the check that holds it and how far it has come (program #281). **Tested**: held
-by a check on `main`, not yet in production. **Deployed**: live on the production domain.
-**Inactive**: built, but off or unarmed. **Proposed**: the owner's decision, not in place.
-**Unknown**: not readable from here.
+Program #281. **Tested**: held by a check on `main`, not yet live. **Deployed**: live.
+**Inactive**: built, off or unarmed. **Proposed**: the owner's decision. **Unknown**: not readable.
 
 | Layer | Safeguard | Held by | Status |
 |---|---|---|---|
-| Prevention | Public pages are files; reader state the file can answer is read in the browser, Atlas included (#278) | `static-delivery.gate.test.ts`, the routing-table test, `cost:crawl` | deployed |
-| Prevention | A crawler gets only the crawlable address; reader state is `nofollow` and disallowed | `crawlable-address.gate.test.ts` | deployed |
-| Prevention | Settled conditions as GET forms instead of links: no page publishes a `cond` address (#283) | — | proposed |
-| Prevention | The platform's bot challenge, Bot Protection on Log first | provider setting | proposed (off) |
-| Containment | Render budgets, limiters, token caps and the outage allowance (§4, §5) | their tests | deployed |
-| Containment | Reserve levels for a metered allowance (#286) | `reserve-level.test.ts`, `list-buffer.test.ts` | inactive |
-| Containment | A project budget with pause at the provider | provider configuration | unknown (failed to pause on 3 December) |
-| Containment | The spend watchdog | `spend-watchdog.ts`, replayed offline in #284 | inactive: unscheduled; arming it as written pauses every team project |
-| Observability | A repeating failure logs once per instance per minute; a Redis failure names its class and the provider's words | `repeated-failure.test.ts`, `client.test.ts` | deployed; class lines tested |
-| Observability | Billing units per day from the FOCUS export | `scripts/cost/billing-units.ts` | tested, read by hand |
-| Observability | Short-window rate warnings (invocations in the last hour, serving cost over 6 h) with a heartbeat | replay in #284 | proposed |
-| Resilience | The Redis client suspends on refusal and recovers through one probe (#282) | `client.test.ts`, `redis-refusal.test.ts` | tested |
-| Resilience | Crawl regression check before every release (#285) | `cost:crawl` in `validate:build` | tested |
-| Recovery | Pausing by hand (§10) | used on 5 December | deployed |
-| Recovery | Rollback | [production-acceptance §6](./production-acceptance.md#6-rollback) | deployed |
+| Prevention | Public pages and reader state are files, the Atlas included (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | deployed |
+| Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
+| Prevention | Settled conditions as GET forms, not links (#283) | — | proposed |
+| Prevention | Bot Protection, on Log first | provider | proposed |
+| Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
+| Containment | Reserve levels (#286) | `reserve-level.test.ts` | inactive |
+| Containment | Provider budget with pause | provider | unknown; failed on 3 December |
+| Containment | Spend watchdog | replayed in #284 | inactive; as written it would pause every team project |
+| Observability | One log line per repeating failure; Redis failures by class | `repeated-failure.test.ts`, `client.test.ts` | deployed; classes tested |
+| Observability | Hourly rate warnings with a heartbeat (#284) | replay | proposed |
+| Resilience | Redis client times out at 2 s, suspends on refusal (writes only for a refused write), one probe per cool-down (#282) | `client.test.ts` | tested |
+| Resilience | Crawl regression check (#285) | `cost:crawl` in `validate:build` | tested |
+| Recovery | Pause by hand (§10), rollback | used 5 December | deployed |
 
-Thresholds named in #284 and #286 are illustrative. Activating any proposed or inactive line is a
-decision for the owner; none is implied by its code being on `main`.
+Thresholds in #284 and #286 are illustrative; activating a line is the owner's decision.
 
-**Responding to an incident.** In this order:
-
-1. Pause first (§10) when a stop condition of
-   [production-acceptance §5](./production-acceptance.md#5-when-to-stop) holds.
-2. Attribute within a day: runtime logs keep 24 hours, so group them by path before they go. A
-   "requests not recorded" warn line carries a per-instance count; requests are the sum of those
-   counts, not the number of lines.
-3. Contain: make the address a file, stop publishing it, or bound it; Attack Challenge Mode while
-   the fix is built.
-4. Prove the fix offline: `bun run cost:crawl`, with a `--seed` that reproduces the case.
-5. Rebaseline or disarm the watchdog, then unpause; raising a budget resumes nothing.
-6. Read the first whole billing day after the fix at least a day after it closes, beside the last
-   comparable day, with `billing-units.ts`. Keep amounts in the owner's private files; a public
-   report gives shares.
+**Incident response.** Pause (§10); group runtime logs by path within their 24 hours; contain;
+prove it with `cost:crawl --seed`; rebaseline the watchdog; unpause; compare the first whole billing
+day after the fix with the last comparable one, in shares.
 
 ## What this does not guarantee
 

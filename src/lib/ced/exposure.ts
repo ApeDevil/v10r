@@ -40,7 +40,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.addressSpace,
 		records: ['bounded-address-space', 'static-delivery'],
 		contracts: ['CRAWLABLE_QUERY'],
-		findings: [6, 15, 29, 45],
+		findings: [6, 15, 29],
 		example: 'address-space',
 	},
 	{
@@ -48,7 +48,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.constant,
 		records: ['static-delivery', 'hierarchical-cache'],
 		contracts: ['DYNAMIC_PUBLIC_ROUTES', 'DYNAMIC_RENDER_BUDGET'],
-		findings: [2, 7, 16, 17, 30, 47],
+		findings: [2, 7, 16, 17, 30],
 		example: null,
 	},
 	{
@@ -104,7 +104,7 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		growth: GROWTH.failure,
 		records: ['bounded-observability'],
 		contracts: ['logRepeatedFailure'],
-		findings: [5, 10, 11, 28, 46],
+		findings: [5, 10, 11, 28],
 		example: null,
 	},
 	{
