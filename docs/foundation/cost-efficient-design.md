@@ -288,14 +288,14 @@ invariants, evidence and derived maturity are in the records; this section is th
 | Lens | Data movement efficiency | Data computation efficiency |
 |---|---|---|
 | Question | What crosses a boundary for this operation, and is any of it unused, repeated or larger than it must be? | What is computed for this operation, and is any of it repeated, done for rows nobody gets, or done where its inputs are not? |
-| Unit per useful operation | Requests, and decoded and encoded bytes, per class of bytes | CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements |
+| Unit per useful operation | Requests, and decoded and encoded bytes, per class of bytes; bytes handed to the GPU | CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements; at rest, frames and CPU per second |
 | Eliminate and reuse | Do not move what the view does not use; reuse what moved while it is valid (immutable files, the client's cache) | Compute at build time or once per change; reuse a result keyed by every input that changes it |
 | Place and reduce | Select and limit at the source; send a large value once; encode for how often a body is served | Run where the inputs are and the output is smallest; evaluate expensive output after the limit |
 | Bound and verify | A ceiling per class of bytes on the built output | A budget per frame, render or statement; the plan or profile before a rewrite |
-| Found here | The search shard on every page load, a 407 KB favicon, no ceiling on fonts, icons, images or data (all fixed, findings 31–33) | Style and layout outweigh script on file pages; a shell transition on hydration; a 3D loop drawing nothing at 60 frames a second; every file page view still runs one function (the landing ping) |
+| Found here | The search shard on every page load, a 407 KB favicon, unbounded classes, a whole thread read per chat turn, every glyph buffer re-sent per picture (fixed, findings 31–39) | Style and layout outweigh script on file pages; a shell transition on hydration; 3D loops drawing nothing at 60 frames a second; a rank computed twice (fixed, 36–41); every file page view still runs one function |
 | Measured with | A request census per operation: the browser's network log against `scripts/perf/serve-build-output.ts`, encodings estimated where none was sent | CDP `Performance.getMetrics` per layer, `EXPLAIN (VERBOSE)` for where in a plan work is done, CPU per function run from the same server |
 | Risk when overdone | Moving less by computing more on a weak device; a cache that serves what changed; an encoding that breaks a fallback | Rewriting what a planner or compiler already does; trading the output for speed; optimizing the layer that is easy to see instead of the largest |
-| Held here by | The shard loaded on first use (`search.svelte.test.ts`); a ceiling for every served class (`served-file-class.ts`, `budgets.json`); the graph seed vector bound once (`graph.pglite.test.ts`); `listPosts` projection (`queries.pglite.test.ts`); the census reader (`src/lib/ced/movement-census.ts`) | The planner's postponement of `ts_headline` (`queries.pglite.test.ts`); the docs lane's token prefilter (`adapters/docs.test.ts`); the static scene's sleeping frame loop (`frame-loop-sleep.test.ts`); static delivery's gate |
+| Held here by | The shard loaded on first use (`search.svelte.test.ts`); a ceiling for every served class (`served-file-class.ts`, `budgets.json`); the graph seed vector bound once (`graph.pglite.test.ts`); `listPosts` projection; the window-scoped turn read; changed glyph ranges only (`upload-ranges.test.ts`); the census reader | The planner's postponement of `ts_headline` and the rank computed once (`queries.pglite.test.ts`); the docs lane's token prefilter; the sleeping frame loop of every 3D canvas (`frame-loop-sleep.test.ts`); static delivery's gate |
 
 Three rules hold for both:
 
@@ -346,17 +346,13 @@ size because its encoding was unknown; the range gives both readings.
 | `/ced` repeat | 5 → 4 not cached | 913 → 257 | 205–447 → 58 | 23, 60, 33 → 13, 34, 17 |
 | `/`→`/ced` client navigation | 8 → 8 | 511 → 125 | 132 → 30 | 18, 27, 17 → 18, 24, 12 |
 
-What was eliminated: the shard on every full load (287 KB decoded, 44 KB brotli) and 405 KB of
-favicon SVG on every load and, locally, every client navigation. What moved elsewhere: the shard,
-to the palette's first use. What was left: about 130 requests per cold view, two thirds of them
-script chunks, which no ceiling counts; the documents grew where features were added (`/` 148 → 213
-KB decoded, the landing chapters of #155 and #156), so a document comparison is not like for like.
-The lower browser times are consistent with no longer decoding a 559-path SVG and parsing the
-shard, but no trace attributes them, and differences under about 40 ms are inside the run spread.
-On `/ontology` the largest removable cost is still the shell's rail transition on hydration (about
-230 ms of main thread, measured in #108, unchanged). Computation measured per piece: the docs
-search lane 12.4 → 6.5 ms per query (#109), the static scene at rest 19 → 0.2 ms of CPU per second
-(#110). GPU time, low-end devices, production encodings and cold starts were not measured.
+Eliminated: the shard on every full load (287 KB decoded) and 405 KB of favicon SVG. Moved
+elsewhere: the shard, to the palette's first use. Left: about 130 requests per cold view, which no
+ceiling counts. Documents grew with features (`/` 148 → 213 KB), so they do not compare like for
+like, and browser differences under about 40 ms are inside the run spread. Since then the shell's
+rail transition on hydration (about 230 ms on `/ontology`, #108) is gone (#236), the docs search
+lane went 12.4 → 6.5 ms per query (#109) and a 3D scene at rest 19 → 0.2 ms of CPU per second
+(#110, #233). GPU time, low-end devices, production encodings and cold starts were not measured.
 
 **Against the scale model.** The binding limits measured in the scalability work (#84) are counts,
 not bytes: the CDN's flat request allowance at about 127 requests per cold view, and the database's
@@ -375,7 +371,8 @@ cold view, not its size.
 | Search placement | The palette sends a query and gets 4 KB back | About 6.5 ms of docs-lane CPU per query (12.4 before #109); the whole request about 20 ms locally | Full bodies stay on the server; only titles travel, in the shard, once the palette opens |
 | Raster icon | The shell's 32 px PNG is 2 KB against 108 KB of brotli SVG (#105) | A raster per size, made once in the build | When the sizes shown are known; a vector icon at any size needs a simpler source |
 | Derived match text | The docs lane lowercases its corpus once per instance (#109) | About 9 ms once and 3.7 M characters held per instance | When queries outnumber instance starts; a query every document matches still costs the scan |
-| Idle frame loop | — | A loop that stops after 30 frames that draw nothing and wakes on input (#110) | Always for a scene that draws on demand; a scene in motion draws anyway |
+| Idle frame loop | — | A loop that stops after 30 frames that draw nothing and wakes on input (#110, every canvas since #233) | Always for a scene that draws on demand; a scene in motion draws anyway |
+| Check interval | 12 deploy checks per open tab-hour, not 60 (#239) | A focused tab may run the old build 5 minutes longer | When freshness within minutes is enough |
 
 ### Applying them to a change
 
@@ -390,9 +387,8 @@ cold view, not its size.
   choosing what to optimize.
 - A saving claimed: name the operation, the units, the equivalence check and the environment.
 
-Findings 31–34 of the [inventory](./cost-exposure-inventory.md#findings) are closed with the
-evidence above; 35 is the accepted floor. What the deep investigations left open is in findings
-36–42 there, each a candidate for its own change.
+Findings 31–34, 36–39 and 41 of the [inventory](./cost-exposure-inventory.md#findings) are closed
+with their evidence; 35 is the accepted floor; 40, 42 and 43 stay open with their reasons.
 
 ## Resource entitlement and data meaning
 
