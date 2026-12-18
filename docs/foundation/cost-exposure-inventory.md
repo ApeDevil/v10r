@@ -171,7 +171,7 @@ What bounds spend at each boundary where a bill is made, and what kind of claim 
 | Active CPU and memory | about 5 to 25 ms of local CPU per render; render budgets cap renders per page per instance | measured locally, not on Vercel hardware | the count of instances, which Vercel chooses |
 | Scale-out | every per-instance figure (render budgets, limiter fallbacks, `OUTAGE_INSTANCE_TOKEN_CAP`) multiplies by running instances | assumption: the instance count is not observable before release | nothing in this repository |
 | Third-party quotas | Upstash, Neon, R2, Resend, Neo4j Aura on free plans that refuse past quota; AI keys free tier (owner, 2026-12-06) | owner's statement + code assumptions; Groq and Gemini re-read (below) | a key or plan changed to paid outside this repository |
-| Spend as a whole | Spend Management pause (late, failed once), the watchdog (report-only, unarmed), the owner pausing by hand | external, owner-operated | Vercel Pro has no hard cap; no amount here is a guarantee |
+| Spend as a whole | Spend Management pause (late, failed once), the watchdog (report-only by design, #297), the owner pausing by hand | external, owner-operated | Vercel Pro has no hard cap; no amount here is a guarantee |
 
 ## Local readiness evidence
 

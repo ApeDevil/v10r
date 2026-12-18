@@ -33,7 +33,7 @@ Done in this order; stop at the first step that fails.
    expected status and cache header, and prints the function runs, bytes and CPU per group.
    Compare with § Evidence; a page that moved from `file` to `function` is a cost change.
    `VERCEL=1` keeps the in-process job schedulers off, as on the platform; `VERCEL_ENV=production` serves the production `robots.txt`.
-5. **Watchdog report-only run** against the current bill (cost-safety §11.3), then armed.
+5. **Watchdog run** against the current bill (cost-safety §11.3). It reports and never pauses.
 
 ## 2. The release
 
@@ -77,8 +77,8 @@ week. Each look is read-only.
 |---|---|---|
 | Vercel → Usage, this project | Function invocations, Active CPU, Fast Origin Transfer, CDN requests | invocations a small fraction of CDN requests; no step change between looks |
 | Vercel → Observability → top paths (if available on the plan) | which paths run functions | dynamic pages and APIs only; no file page |
-| Watchdog report (maki) | on-demand spend this period | `0` beyond the plan credit |
-| Upstash console | daily commands | far below the free quota |
+| Watchdog report (maki), billing per day | this project's invocations and spend | no step change between days; the credit is spent, so usage is billed daily |
+| Upstash console | daily commands | below the free quota; once it is spent, runtime logs show one suspension line per probe, not per request |
 | Neon console | compute hours | inside the free allowance; the endpoint still reaches scale-to-zero |
 | AI providers (AI Studio, Groq console) | requests and tokens | under the free quotas; 429s are acceptable, charges are not |
 
@@ -90,7 +90,8 @@ looks react late by construction.
 Pause the project ([cost-safety.md §10](./cost-safety.md#10-stopping-a-project-by-hand)) at once,
 before diagnosing, on any of:
 
-- any on-demand charge beyond the plan credit, or the watchdog pausing on its own;
+- any on-demand charge beyond the plan credit, or a watchdog report proposing a pause. Not followed
+  while the credit is spent and usage is billed daily: decision D6 (cost-safety §12);
 - function invocations rising faster than CDN requests between two looks, or above about
   10,000 an hour for a site with no known campaign (the December crawl ran at about 200,000);
 - a file page (docs, ontology, showcase hub) answered by a function on repeat;

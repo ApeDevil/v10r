@@ -18,6 +18,17 @@ export type AdaptationKind = (typeof ADAPTATION_KINDS)[number];
 export const COUNT_SCOPES = ['per instance', 'shared', 'at the provider'] as const;
 export type CountScope = (typeof COUNT_SCOPES)[number];
 
+export const SAFEGUARD_STATUSES = [
+	'proposed',
+	'implemented',
+	'tested',
+	'deployed',
+	'enabled',
+	'verified',
+	'unknown',
+] as const;
+export type SafeguardStatus = (typeof SAFEGUARD_STATUSES)[number];
+
 export const CRITICALITY_LEVELS = ['essential', 'required', 'optional'] as const;
 export type CriticalityLevel = (typeof CRITICALITY_LEVELS)[number];
 
@@ -50,7 +61,7 @@ export interface AssuranceClaim {
 	kind: AdaptationKind;
 	criticality: CriticalityLevel;
 	heldBy: string;
-	status: ChangeStatus;
+	status: SafeguardStatus;
 }
 
 /** One billed day of the project, in the provider's units. */
@@ -138,7 +149,7 @@ export function readResourceAdaptation(markdown: string): ResourceAdaptation {
 			kind: oneOf(kind, ADAPTATION_KINDS),
 			criticality: oneOf(criticality, CRITICALITY_LEVELS),
 			heldBy,
-			status: oneOf(status, CHANGE_STATUSES),
+			status: oneOf(status, SAFEGUARD_STATUSES),
 		}),
 	);
 	const days = rows(subsection(body, 'Units per billed day'), '| Day |').map(

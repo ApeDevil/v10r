@@ -3,7 +3,6 @@ import { render } from 'svelte/server';
 import type { DocEntry } from '#lib/docs/types.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { anatomyHref } from '#lib/ontology/atlas-address.ts';
-import * as m from '#lib/paraglide/messages.js';
 import {
 	ASSURANCE_SOURCE,
 	assuranceDoctrine,
@@ -11,7 +10,7 @@ import {
 } from '#lib/server/docs/assurance-doctrine.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
-import { ADAPTATION_KINDS, resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
+import { ADAPTATION_KINDS, resourceAdaptation, SAFEGUARD_STATUSES } from '#lib/server/docs/resource-adaptation.ts';
 import { OPERATION_CRITICALITY, RESOURCE_OPERATIONS } from '#lib/server/entitlement/index.ts';
 import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor, PATTERN_BY_ID, REGISTRY } from '#lib/server/patterns/index.ts';
@@ -68,11 +67,10 @@ export const load = ({ locals }) => {
 
 	const adaptation = resourceAdaptation();
 	const count = (status: string) => adaptation.claims.filter((claim) => claim.status === status).length;
-	const statuses = (['deployed', 'tested', 'proposed'] as const).map((status) => ({
-		status,
-		count: count(status),
-		share: count(status) / adaptation.claims.length,
-	}));
+	const statuses = [...SAFEGUARD_STATUSES]
+		.reverse()
+		.map((status) => ({ status, count: count(status), share: count(status) / adaptation.claims.length }))
+		.filter((entry) => entry.count > 0);
 	const criticality: AssuranceView['criticality'] = {
 		levels: adaptation.criticality.map((row) => ({
 			...row,
@@ -83,10 +81,7 @@ export const load = ({ locals }) => {
 			rows: adaptation.claims.filter((claim) => claim.kind === kind),
 		})).filter((group) => group.rows.length > 0),
 		statuses,
-		summary: m.assurance_cr_summary(
-			{ deployed: count('deployed'), tested: count('tested'), proposed: count('proposed') },
-			{ locale },
-		),
+		summary: statuses.map((entry) => `${copy[entry.status]}: ${entry.count}`).join(', '),
 	};
 
 	const costSafetyHref = docHref(COST_SAFETY_SOURCE);
