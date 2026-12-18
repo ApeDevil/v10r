@@ -357,17 +357,23 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 	.assurance :global(.claims .tag:first-child) {
 		margin-left: 0;
 	}
-	.assurance :global([data-status='deployed']),
-	.assurance :global([data-status='tested']) {
+	.assurance :global(:is(.claims, .status-stack) [data-status]) {
 		--tag: var(--color-success);
 		--fill: var(--color-success);
 	}
-	.assurance :global([data-status='tested']) {
+	.assurance :global(:is(.claims, .status-stack) :is([data-status='deployed'], [data-status='enabled'])) {
+		--fill: color-mix(in srgb, var(--color-success) 75%, transparent);
+	}
+	.assurance :global(:is(.claims, .status-stack) :is([data-status='tested'], [data-status='implemented'])) {
 		--fill: color-mix(in srgb, var(--color-success) 50%, transparent);
 	}
-	.assurance :global([data-status='proposed']) {
+	.assurance :global(:is(.claims, .status-stack) [data-status='proposed']) {
 		--tag: var(--color-warning);
 		--fill: var(--color-warning);
+	}
+	.assurance :global(:is(.claims, .status-stack) [data-status='unknown']) {
+		--tag: var(--color-muted);
+		--fill: var(--color-muted);
 	}
 	.assurance :global(.status-stack) {
 		display: flex;

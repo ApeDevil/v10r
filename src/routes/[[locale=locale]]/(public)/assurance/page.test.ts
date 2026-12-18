@@ -257,5 +257,8 @@ describe('the /assurance page', () => {
 		expect(risk).toContain('data-side="event"');
 		expect(risk).toContain('href="/de/docs/stack/cost-safety"');
 		expect(risk).not.toMatch(/\bscore\s*[:=]|\d+\s*%/i);
+		expect(risk).toContain('data-status="verified"');
+		expect(risk).toContain('data-status="unknown"');
+		expect(risk).toMatch(/nachgewiesen: \d+, eingeschaltet|nachgewiesen: \d+, ausgeliefert/);
 	});
 });
