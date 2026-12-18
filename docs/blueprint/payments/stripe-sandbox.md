@@ -14,7 +14,7 @@ is off in production.
 
 | Part | Where | Does |
 |---|---|---|
-| Owner-only test page | `src/routes/[[locale=locale]]/admin/payments/` | Shows whether the sandbox is ready (or why not), a €10 button that starts hosted Checkout, the verified result of the owner's own attempt, and a link to the Stripe Sandbox dashboard |
+| Owner-only test page | `src/routes/[[locale=locale]]/admin/payments/+server.ts` (server-rendered HTML, no client script, deny-all CSP) | Shows whether the sandbox is ready (or why not), a €10 button that starts hosted Checkout, the verified result of the owner's own attempt, and a link to the Stripe Sandbox dashboard |
 | Webhook | `src/routes/api/webhooks/stripe/+server.ts` | The only unauthenticated provider POST: rate limit, 64 KB body cap, `Stripe-Signature` on the raw body, live events refused, then `recordProviderEvent` |
 | Configuration | `#lib/server/payments/stripe-sandbox.ts` | `resolveStripeSandbox`: decides from the environment and the request host whether the surface exists at all |
 | Stripe adapter | `#lib/server/payments/stripe.adapter.ts` | The only importer of `stripe` (architecture gate): creates the Checkout Session, reads a signed delivery into a provider-neutral `ProviderEvent` |
@@ -44,10 +44,10 @@ URL exist only in the isolated deployment's environment, never in production's.
 
 Then the server, not the browser, decides everything that matters:
 
-- **Owner and attempt access.** Load and action call `requireAdmin`; an attempt carries the
+- **Owner and attempt access.** `GET` and `POST` call `requireAdmin`; an attempt carries the
   `ownerId` of the admin who started it and `readOwnedAttempt` shows it to nobody else.
-- **CSRF.** The start action is a same-origin form; it checks `Origin` itself and the
-  production hook checks it again.
+- **CSRF.** The start form posts to the same address; the handler refuses any other `Origin`, and
+  the production hook checks it again.
 - **Amount.** `parseContributionAmount`: integer cents, EUR only, €1 to €100; the page offers €10.
 - **Idempotency bound to the amount.** Each render issues a request key; a repeated submit returns
   the same attempt and Checkout Session, the same key with another amount is refused, and the
