@@ -211,9 +211,8 @@ verändert.
 3D-Ansicht, warum das Lager zwischen Wareneingang und Kommissionierung liegt und wie hoch die Regale
 sind. Jeder Schritt spielt eine Bewegung: Der Lkw setzt zurück, der Stapler hebt die Palette auf
 ihren Regalplatz, das Paket kommt auf den Lkw. Die Kamera folgt, die Wege bleiben auf dem Boden
-sichtbar. Ein optionales `action` je Schritt (`unload`, `store`, `pack`, `depart`, …) wählt die
-Bewegung. Ziehen zum Umsehen, Mausrad zum Zoomen; **Ansicht zurücksetzen** holt die Kamera zurück.
-Ist in Windows „Animationen reduzieren“ eingeschaltet, springt jeder Schritt gleich an sein Ende.
+sichtbar. Ziehen zum Umsehen, Mausrad zum Zoomen; **Ansicht zurücksetzen** holt die Kamera zurück.
+Mit reduzierter Bewegung springt jeder Schritt an sein Ende.
 
 Um die echte Halle nachzubilden:
 

@@ -197,9 +197,8 @@ changed.
 distances, heights, which dock is next to which. In the warehouse, the 3D view shows why storage
 sits between receiving and picking, and how high the racks are. Each step plays a movement: the truck
 backs in, the forklift lifts the pallet into its rack place, the parcel goes onto the truck. The
-camera follows, and the routes stay on the floor. A step's optional `action` (`unload`, `store`,
-`pack`, `depart`, …) picks its movement. Drag to look around, use the mouse wheel to zoom; **Reset
-view** brings the camera back. With reduced motion turned on in Windows, each step jumps to its end.
+camera follows, and the routes stay on the floor. Drag to look around, use the mouse wheel to zoom; **Reset
+view** brings the camera back. With reduced motion on, steps jump to their end.
 
 To match the real hall:
 
