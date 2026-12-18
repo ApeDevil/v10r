@@ -1,14 +1,23 @@
 import { type AmountRefusal, parseContributionAmount } from './amount';
 import { decideProviderEvent } from './attempt-lifecycle';
-import type { EventRecording, PaymentAttempt, PaymentProvider, PaymentStore, ProviderEvent } from './contract';
+import type {
+	AttemptLimit,
+	EventRecording,
+	PaymentAttempt,
+	PaymentProvider,
+	PaymentStore,
+	ProviderEvent,
+} from './contract';
 
 export interface ContributionDependencies {
 	store: PaymentStore;
 	provider: PaymentProvider;
+	attemptLimit: AttemptLimit;
 	newAttemptId?: () => string;
 }
 
 export interface ContributionRequest {
+	ownerId: string;
 	cents: unknown;
 	currency?: unknown;
 	requestKey?: string | null;
@@ -19,6 +28,7 @@ export type ContributionStart =
 	| { kind: 'invalid_amount'; refusal: AmountRefusal }
 	| { kind: 'invalid_request_key' }
 	| { kind: 'request_key_conflict' }
+	| { kind: 'attempt_limit_reached' }
 	| { kind: 'not_open'; attempt: PaymentAttempt }
 	| { kind: 'start_failed'; attemptId: string }
 	| { kind: 'start_unconfirmed'; attemptId: string }
@@ -27,7 +37,7 @@ export type ContributionStart =
 const REQUEST_KEY = /^[A-Za-z0-9_-]{8,128}$/;
 
 export async function startContribution(
-	{ store, provider, newAttemptId = () => crypto.randomUUID() }: ContributionDependencies,
+	{ store, provider, attemptLimit, newAttemptId = () => crypto.randomUUID() }: ContributionDependencies,
 	request: ContributionRequest,
 ): Promise<ContributionStart> {
 	const parsed = parseContributionAmount(request.cents, request.currency);
@@ -35,14 +45,19 @@ export async function startContribution(
 	const requestKey = request.requestKey ?? null;
 	if (requestKey !== null && !REQUEST_KEY.test(requestKey)) return { kind: 'invalid_request_key' };
 
-	const creation = await store.createAttempt({
-		id: newAttemptId(),
-		purpose: 'contribution',
-		amount: parsed.amount,
-		provider: provider.id,
-		requestKey,
-	});
+	const creation = await store.createAttempt(
+		{
+			id: newAttemptId(),
+			ownerId: request.ownerId,
+			purpose: 'contribution',
+			amount: parsed.amount,
+			provider: provider.id,
+			requestKey,
+		},
+		attemptLimit,
+	);
 	if (creation.kind === 'request_key_conflict') return { kind: 'request_key_conflict' };
+	if (creation.kind === 'attempt_limit_reached') return { kind: 'attempt_limit_reached' };
 
 	const attempt = creation.attempt;
 	if (attempt.status !== 'open') return { kind: 'not_open', attempt };
@@ -90,4 +105,13 @@ export async function expireAttempt(store: PaymentStore, attemptId: string): Pro
 
 export function readAttempt(store: PaymentStore, attemptId: string): Promise<PaymentAttempt | null> {
 	return store.findAttempt(attemptId);
+}
+
+export async function readOwnedAttempt(
+	store: PaymentStore,
+	ownerId: string,
+	attemptId: string,
+): Promise<PaymentAttempt | null> {
+	const attempt = await store.findAttempt(attemptId);
+	return attempt?.ownerId === ownerId ? attempt : null;
 }

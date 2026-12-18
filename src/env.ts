@@ -73,6 +73,12 @@ export const variables = defineEnvVars({
 	// Portable experiences (experimental): `off` withdraws the experiences MCP, its state and
 	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
 	EXPERIENCES_SURFACE: { schema: optional },
+	// Stripe Sandbox payments (development only, `#lib/server/payments/stripe-sandbox.ts`): off unless
+	// PAYMENTS_SURFACE is `stripe-sandbox`, never in production, test keys and isolated storage only.
+	PAYMENTS_SURFACE: { schema: optional },
+	STRIPE_SANDBOX_SECRET_KEY: { schema: optional },
+	STRIPE_SANDBOX_WEBHOOK_SECRET: { schema: optional },
+	PAYMENTS_SANDBOX_DATABASE_URL: { schema: optional },
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },

@@ -5,10 +5,11 @@ import type { PaymentAttempt, PaymentAttemptStatus, ProviderEvent } from './cont
 function attempt(status: PaymentAttemptStatus): PaymentAttempt {
 	return {
 		id: 'att-1',
+		ownerId: 'owner-a',
 		purpose: 'contribution',
 		amount: { cents: 1000, currency: 'eur' },
 		status,
-		provider: 'simulator',
+		provider: 'stripe-sandbox',
 		requestKey: null,
 		providerSessionId: 'cs-1',
 		checkoutUrl: 'https://checkout.invalid/cs-1',
@@ -20,7 +21,7 @@ function attempt(status: PaymentAttemptStatus): PaymentAttempt {
 
 function event(overrides: Partial<ProviderEvent> = {}): ProviderEvent {
 	return {
-		provider: 'simulator',
+		provider: 'stripe-sandbox',
 		eventId: 'evt-1',
 		type: 'checkout_completed',
 		sessionId: 'cs-1',

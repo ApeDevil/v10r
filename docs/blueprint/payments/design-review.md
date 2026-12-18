@@ -10,7 +10,9 @@ Stripe Sandbox. Written 2026-12-14 for PAY-01 (#266) of program #265. It is a de
 nothing here was built, no Stripe account or key was created or read, and nothing touched
 production.
 
-What this page decides, and what it leaves to the owner, is in §13 and §14. The pieces that build
+What this page decides, and what it leaves to the owner, is in §13 and §14. Revised 2026-12-18:
+the simulator is retired and the sandbox runs on an isolated nonproduction deployment with its own
+Postgres database; [stripe-sandbox.md](./stripe-sandbox.md) supersedes §5 layer 2, §7 and §14. The pieces that build
 it are #267 to #270 (§12).
 
 ## 1. Scope

@@ -10,6 +10,7 @@ export {
 export { ATTEMPT_TRANSITIONS, canTransition, decideProviderEvent, isSettledStatus } from './attempt-lifecycle';
 export type {
 	AttemptCreation,
+	AttemptLimit,
 	AttemptTransition,
 	CheckoutBinding,
 	CheckoutRequest,
@@ -30,6 +31,7 @@ export type {
 	ProviderEvent,
 	ProviderEventType,
 	ProviderPaymentStatus,
+	ReportedAmount,
 } from './contract';
 export {
 	type ContributionDependencies,
@@ -37,6 +39,7 @@ export {
 	type ContributionStart,
 	expireAttempt,
 	readAttempt,
+	readOwnedAttempt,
 	recordProviderEvent,
 	startContribution,
 } from './contribution';
@@ -48,3 +51,15 @@ export {
 	type PaymentSqlSession,
 	preparePaymentStore,
 } from './sql-payment-store';
+export {
+	isStripeSandboxKey,
+	PRODUCTION_HOSTS,
+	resolveStripeSandbox,
+	STRIPE_SANDBOX_ATTEMPT_LIMIT,
+	STRIPE_SANDBOX_DASHBOARD_URL,
+	STRIPE_SANDBOX_SURFACE,
+	type StripeSandbox,
+	type StripeSandboxEnvironment,
+	type StripeSandboxRefusal,
+} from './stripe-sandbox';
+export { openStripeSandboxStore } from './stripe-sandbox-store';
