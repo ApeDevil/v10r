@@ -70,7 +70,7 @@ async function checkout(
 
 async function deliver(fixture: CheckoutSessionFixture) {
 	const body = checkoutEventBody(fixture);
-	const delivery = await readStripeSandboxDelivery(body, await signFixture(body), FIXTURE_WEBHOOK_SECRET);
+	const delivery = await readStripeSandboxDelivery(body, signFixture(body), FIXTURE_WEBHOOK_SECRET);
 	if (delivery.kind !== 'event') return delivery;
 	return recordProviderEvent(store, delivery.event);
 }
@@ -116,7 +116,7 @@ describe('€10 through hosted Checkout, recorded only by the signed webhook', (
 			deliver({ sessionId, attemptId, type: 'checkout.session.async_payment_succeeded' }),
 		]);
 		expect(outcomes.filter((outcome) => 'credited' in outcome && outcome.credited)).toHaveLength(1);
-		expect(outcomes.filter((outcome) => outcome.outcome === 'duplicate')).toHaveLength(2);
+		expect(outcomes.filter((outcome) => 'outcome' in outcome && outcome.outcome === 'duplicate')).toHaveLength(2);
 		expect(await credits()).toBe(1);
 	});
 

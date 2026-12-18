@@ -102,7 +102,7 @@ describe('reading a Stripe sandbox delivery', () => {
 
 	it('turns a signed checkout event into a provider-neutral event', async () => {
 		const body = checkoutEventBody(fixture);
-		expect(await readStripeSandboxDelivery(body, await signFixture(body), FIXTURE_WEBHOOK_SECRET)).toEqual({
+		expect(await readStripeSandboxDelivery(body, signFixture(body), FIXTURE_WEBHOOK_SECRET)).toEqual({
 			kind: 'event',
 			event: {
 				provider: 'stripe-sandbox',
@@ -119,9 +119,9 @@ describe('reading a Stripe sandbox delivery', () => {
 
 	it('refuses a missing, forged or stale signature and a tampered body', async () => {
 		const body = checkoutEventBody(fixture);
-		const signature = await signFixture(body);
-		const forged = await signFixture(body, { secret: `whsec_${'other'.repeat(6)}` });
-		const stale = await signFixture(body, { timestamp: Math.floor(Date.now() / 1000) - 600 });
+		const signature = signFixture(body);
+		const forged = signFixture(body, { secret: `whsec_${'other'.repeat(6)}` });
+		const stale = signFixture(body, { timestamp: Math.floor(Date.now() / 1000) - 600 });
 		const tampered = body.replace('"amount_total":1000', '"amount_total":1');
 		for (const [payload, header] of [
 			[body, null],
@@ -139,7 +139,7 @@ describe('reading a Stripe sandbox delivery', () => {
 	it('refuses live events, whether the event or its session says live', async () => {
 		for (const live of [{ livemode: true }, { sessionLivemode: true }]) {
 			const body = checkoutEventBody({ ...fixture, ...live });
-			expect(await readStripeSandboxDelivery(body, await signFixture(body), FIXTURE_WEBHOOK_SECRET)).toEqual({
+			expect(await readStripeSandboxDelivery(body, signFixture(body), FIXTURE_WEBHOOK_SECRET)).toEqual({
 				kind: 'live',
 			});
 		}
@@ -148,7 +148,7 @@ describe('reading a Stripe sandbox delivery', () => {
 	it('ignores events outside hosted Checkout payments', async () => {
 		for (const extra of [{ type: 'payment_intent.succeeded' }, { mode: 'subscription' }]) {
 			const body = checkoutEventBody({ ...fixture, ...extra });
-			expect(await readStripeSandboxDelivery(body, await signFixture(body), FIXTURE_WEBHOOK_SECRET)).toMatchObject({
+			expect(await readStripeSandboxDelivery(body, signFixture(body), FIXTURE_WEBHOOK_SECRET)).toMatchObject({
 				kind: 'ignored',
 			});
 		}
@@ -156,7 +156,7 @@ describe('reading a Stripe sandbox delivery', () => {
 
 	it('passes a missing amount or a foreign currency on unchanged, for the core to refuse', async () => {
 		const body = checkoutEventBody({ ...fixture, amountTotal: null, currency: 'usd', paymentStatus: 'surprise' });
-		const delivery = await readStripeSandboxDelivery(body, await signFixture(body), FIXTURE_WEBHOOK_SECRET);
+		const delivery = await readStripeSandboxDelivery(body, signFixture(body), FIXTURE_WEBHOOK_SECRET);
 		expect(delivery).toMatchObject({
 			kind: 'event',
 			event: { amount: { cents: null, currency: 'usd' }, paymentStatus: 'unpaid' },

@@ -1,4 +1,4 @@
-import Stripe from 'stripe';
+import { createHmac } from 'node:crypto';
 
 export const FIXTURE_WEBHOOK_SECRET = `whsec_${'fixture'.repeat(5)}`;
 export const FIXTURE_SECRET_KEY = `sk_test_${'fixture'.repeat(4)}`;
@@ -53,7 +53,11 @@ export function checkoutEventBody({
 
 export function signFixture(
 	payload: string,
-	{ secret = FIXTURE_WEBHOOK_SECRET, timestamp }: { secret?: string; timestamp?: number } = {},
-): Promise<string> {
-	return Stripe.webhooks.generateTestHeaderStringAsync({ payload, secret, timestamp });
+	{
+		secret = FIXTURE_WEBHOOK_SECRET,
+		timestamp = Math.floor(Date.now() / 1000),
+	}: { secret?: string; timestamp?: number } = {},
+): string {
+	const signature = createHmac('sha256', secret).update(`${timestamp}.${payload}`).digest('hex');
+	return `t=${timestamp},v1=${signature}`;
 }

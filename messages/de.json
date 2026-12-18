@@ -178,6 +178,7 @@
 	"admin_nav_cache": "Cache",
 	"admin_nav_mcp": "MCP-Test",
 	"admin_nav_mcp_usage": "MCP-Nutzung",
+	"admin_nav_payments": "Zahlungs-Sandbox",
 	"admin_nav_name_check": "Namensprüfung",
 	"admin_name_check_title": "Quellen der Namensprüfung",
 	"admin_name_check_intro": "Verbinde die externen Anbieter, die die Namensprüfung abfragen darf. Geheimnisse werden mit dem Verschlüsselungsschlüssel des Deployments versiegelt und verlassen den Server nie; eine gespeicherte Verbindung gilt ab der nächsten Prüfung.",

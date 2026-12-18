@@ -178,6 +178,7 @@
 	"admin_nav_cache": "Cache",
 	"admin_nav_mcp": "MCP Test",
 	"admin_nav_mcp_usage": "MCP Usage",
+	"admin_nav_payments": "Payments sandbox",
 	"admin_nav_name_check": "Name check",
 	"admin_name_check_title": "Name check sources",
 	"admin_name_check_intro": "Connect the external vendors the name check may query. Secrets are sealed under the deployment's encryption key and never leave the server; a saved connection is used by the very next check.",
