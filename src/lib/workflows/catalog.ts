@@ -73,10 +73,10 @@ export const workflows: WorkflowCard[] = [
 	{
 		slug: 'animated-explanations',
 		category: 'office',
-		icon: 'i-lucide-clapperboard',
+		icon: 'i-lucide-circle-play',
 		title: m.workflow_animated_explanations_title,
 		description: m.workflow_animated_explanations_description,
-		keywords: ['Office', 'Copilot', 'animation', 'SVG', 'CSS', 'Three.js', '3D', 'video', 'PowerPoint'],
+		keywords: ['Copilot', 'animation', '3D', 'video'],
 	},
 ];
 
