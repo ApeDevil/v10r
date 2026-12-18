@@ -133,17 +133,18 @@ Press **Check** in the preview. It tests what is easy to get wrong and tedious t
 |---|---|
 | Every step names a station that exists | A step pointing at a station that was renamed |
 | The steps follow the order receiving → storage → picking → dispatch | A pallet that goes back to receiving after picking |
-| Every station label fits its box | "Goods receiving and quality inspection" on a projector |
-| Labels are at least 12 px high on this screen | A window too small to read from the back of the room |
-| Every step stays long enough to read | 40 words shown for 5 seconds during autoplay |
-| Nothing is loaded from the internet | A logo or font from a web address |
+| Process view: every label fits its box | "Goods receiving and quality inspection" on a projector |
+| Labels are at least 12 px high in this window | A window too small to read from the back of the room |
+| Space view: the current label is visible and not covered | A label cut off at the edge or hidden behind another |
+| Every step stays long enough to read and to move | 40 words in 5 seconds; a truck still driving at the next step |
+| Everything loaded came from this folder | A logo or font from a web address |
 | Every icon loads | An icon that was named but never put in `assets/` |
 
 **What you should see:** a list of green ticks. If anything is red, paste the red lines into the
 chat: "The Check button in preview.html reports these problems: … Fix them in explainer/content.js
 only."
 
-Then check what no button can check:
+Then check what no button can check, including a computer without internet:
 
 - **Facts:** pick three numbers on the screen and find them in `input/warehouse-facts.md`.
 - **Story:** read only the step titles, one after the other. They should tell the whole story.
@@ -194,8 +195,11 @@ changed.
 **The space view is Three.js**, a widely used library for 3D in the browser, included in
 `explainer/engine/` so it works offline. It is worth it when **where** things happen matters: walking
 distances, heights, which dock is next to which. In the warehouse, the 3D view shows why storage
-sits between receiving and picking, and how high the racks are. Drag to look around, use the mouse
-wheel to zoom; the next step brings the camera back.
+sits between receiving and picking, and how high the racks are. Each step plays a movement: the truck
+backs in, the forklift lifts the pallet into its rack place, the parcel goes onto the truck. The
+camera follows, and the routes stay on the floor. A step's optional `action` (`unload`, `store`,
+`pack`, `depart`, …) picks its movement. Drag to look around, use the mouse wheel to zoom; **Reset
+view** brings the camera back. With reduced motion turned on in Windows, each step jumps to its end.
 
 To match the real hall:
 
@@ -204,7 +208,8 @@ To match the real hall:
 > in explainer/content.js.
 
 **What you should see:** the four zones arranged in a U, the pallet taking the longer way round.
-Copilot only adds a `place: [x, z]` to each station; the engine does the rest.
+Copilot only adds a `place: [x, z]` to each station; the engine does the rest. Longer routes take
+longer, so **Check** may ask for more seconds on some steps: prompt 2 fixes that.
 
 When depth adds nothing, a sequence of steps, an approval chain, a timeline, stay with the process
 view. A 3D view of a flat process is slower to read, not clearer.
@@ -219,6 +224,7 @@ view. A 3D view of a flat process is slower to read, not clearer.
 | Full screen | **F** |
 | Hide all buttons (recording mode) | **R**; **Esc** shows them again |
 | Run the checks | **C** |
+| Bring the 3D camera back | **0**, or Reset view |
 
 Each step's `seconds` in `content.js` sets how long autoplay waits. In a live presentation you will
 usually click through yourself and switch to the space view when someone asks "where exactly is
@@ -258,7 +264,7 @@ end before it goes into the deck.
 Two different things happen in this tutorial, and they have different rules:
 
 - **Viewing** the explanation needs no network. `preview.html` reads only files in its own folder;
-  the **Check** button confirms that nothing comes from the internet. You can present it on a
+  the **Check** button confirms that everything it loaded came from that folder. You can present it on a
   laptop with Wi-Fi off.
 - **Writing** it with Copilot needs a Copilot licence, a sign-in and a network connection. Copilot
   sends your prompt and parts of the open files and folder to the service to answer. That is why

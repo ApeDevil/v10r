@@ -140,10 +140,11 @@ Auge mühsam zu prüfen ist:
 |---|---|
 | Jeder Schritt nennt eine Station, die es gibt | Einen Schritt, der auf eine umbenannte Station zeigt |
 | Die Schritte folgen der Reihenfolge receiving → storage → picking → dispatch | Eine Palette, die nach der Kommissionierung zurück zum Wareneingang geht |
-| Jeder Stationsname passt in sein Feld | „Wareneingang und Qualitätsprüfung“ auf dem Beamer |
-| Die Namen sind auf diesem Bildschirm mindestens 12 px hoch | Ein Fenster, das aus der letzten Reihe nicht lesbar ist |
-| Jeder Schritt bleibt lange genug stehen | 40 Wörter, die beim Abspielen 5 Sekunden stehen |
-| Nichts wird aus dem Internet geladen | Ein Logo oder eine Schrift von einer Webadresse |
+| Ablaufansicht: Jeder Name passt in sein Feld | „Wareneingang und Qualitätsprüfung“ auf dem Beamer |
+| Die Namen sind in diesem Fenster mindestens 12 px hoch | Ein Fenster, das aus der letzten Reihe nicht lesbar ist |
+| Raumansicht: Der aktuelle Name ist sichtbar und nicht verdeckt | Ein Name, der am Rand abgeschnitten oder von einem anderen verdeckt ist |
+| Jeder Schritt bleibt lange genug zum Lesen und für die Bewegung | 40 Wörter in 5 Sekunden; ein Lkw, der beim nächsten Schritt noch fährt |
+| Alles Geladene kam aus diesem Ordner | Ein Logo oder eine Schrift von einer Webadresse |
 | Jedes Symbol lädt | Ein Symbol, das genannt, aber nie nach `assets/` gelegt wurde |
 
 Die Reihenfolge nennt die Kurznamen (`id`) der Stationen, nicht die angezeigten Namen.
@@ -152,7 +153,7 @@ Die Reihenfolge nennt die Kurznamen (`id`) der Stationen, nicht die angezeigten 
 den Chat ein: „Die Schaltfläche Prüfen in preview.html meldet diese Probleme: … Behebe sie nur in
 explainer/content.js.“
 
-Dann prüfen Sie, was keine Schaltfläche prüfen kann:
+Dann prüfen Sie, was keine Schaltfläche prüfen kann, auch einen Computer ohne Internet:
 
 - **Fakten:** Suchen Sie drei Zahlen vom Bildschirm in `input/lager-fakten.md`.
 - **Geschichte:** Lesen Sie nur die Schritt-Titel nacheinander. Sie sollten die ganze Geschichte
@@ -208,7 +209,11 @@ verändert.
 `explainer/engine/` liegt und deshalb offline funktioniert. Sie lohnt sich, wenn es darauf ankommt,
 **wo** etwas passiert: Laufwege, Höhen, welches Tor neben welchem liegt. Im Lager zeigt die
 3D-Ansicht, warum das Lager zwischen Wareneingang und Kommissionierung liegt und wie hoch die Regale
-sind. Ziehen zum Umsehen, Mausrad zum Zoomen; der nächste Schritt holt die Kamera zurück.
+sind. Jeder Schritt spielt eine Bewegung: Der Lkw setzt zurück, der Stapler hebt die Palette auf
+ihren Regalplatz, das Paket kommt auf den Lkw. Die Kamera folgt, die Wege bleiben auf dem Boden
+sichtbar. Ein optionales `action` je Schritt (`unload`, `store`, `pack`, `depart`, …) wählt die
+Bewegung. Ziehen zum Umsehen, Mausrad zum Zoomen; **Ansicht zurücksetzen** holt die Kamera zurück.
+Ist in Windows „Animationen reduzieren“ eingeschaltet, springt jeder Schritt gleich an sein Ende.
 
 Um die echte Halle nachzubilden:
 
@@ -218,7 +223,8 @@ Um die echte Halle nachzubilden:
 
 **Was Sie sehen sollten:** die vier Zonen als U angeordnet, die Palette nimmt den längeren Weg
 außen herum. Copilot ergänzt nur bei jeder Station ein `place: [x, z]`; den Rest erledigt die
-Vorlage.
+Vorlage. Längere Wege dauern länger, deshalb fordert **Prüfen** vielleicht mehr Sekunden für
+einige Schritte: Prompt 2 behebt das.
 
 Wenn Tiefe nichts hinzufügt, bei einer Schrittfolge, einer Freigabekette, einer Zeitleiste, bleiben
 Sie bei der Ablaufansicht. Eine 3D-Ansicht eines flachen Ablaufs liest sich langsamer, nicht klarer.
@@ -233,6 +239,7 @@ Sie bei der Ablaufansicht. Eine 3D-Ansicht eines flachen Ablaufs liest sich lang
 | Vollbild | **F** |
 | Alle Schaltflächen auszublenden (Aufnahmemodus) | **R**; **Esc** zeigt sie wieder |
 | Die Prüfungen zu starten | **C** |
+| Die 3D-Kamera zurückzuholen | **0** oder Ansicht zurücksetzen |
 
 `seconds` jedes Schritts in `content.js` legt fest, wie lange beim Abspielen gewartet wird. In
 einer Live-Präsentation klicken Sie meist selbst weiter und wechseln in den Raum, wenn jemand fragt:
@@ -275,7 +282,7 @@ Video einmal von Anfang bis Ende ab, bevor es in die Präsentation kommt.
 In diesem Tutorial passieren zwei verschiedene Dinge, und für sie gelten verschiedene Regeln:
 
 - **Ansehen** der Erklärung braucht kein Netzwerk. `preview.html` liest nur Dateien aus dem eigenen
-  Ordner; die Schaltfläche **Prüfen** bestätigt, dass nichts aus dem Internet kommt. Sie können sie
+  Ordner; die Schaltfläche **Prüfen** bestätigt, dass alles Geladene aus diesem Ordner kam. Sie können sie
   auf einem Laptop mit ausgeschaltetem WLAN vorführen.
 - **Schreiben** mit Copilot braucht eine Copilot-Lizenz, eine Anmeldung und eine
   Netzwerkverbindung. Copilot schickt Ihren Prompt und Teile der geöffneten Dateien und des Ordners

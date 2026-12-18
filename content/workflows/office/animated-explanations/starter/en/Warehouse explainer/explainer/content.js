@@ -22,18 +22,20 @@ window.EXPLAINER = {
 	token: { icon: 'assets/pallet.svg' },
 
 	// The steps, one per click or per autoplay pause. "seconds" is how long autoplay waits.
+	// An optional "action" picks the movement in the space view: unload, inspect, store, locate,
+	// retrieve, pack, label, depart, move or stay. Without it, each station plays its usual one.
 	steps: [
 		{
 			station: 'start',
 			title: 'Something arrives at the start',
 			text: 'Each step has a title and a short text.',
-			seconds: 5,
+			seconds: 12,
 		},
 		{
 			station: 'middle',
 			title: 'It moves to the middle',
 			text: 'The token and the pallet move to the station the step names.',
-			seconds: 6,
+			seconds: 11,
 		},
 		{
 			station: 'middle',
@@ -45,7 +47,7 @@ window.EXPLAINER = {
 			station: 'end',
 			title: 'It reaches the end',
 			text: 'Press Check to test the order, the labels and the reading time.',
-			seconds: 6,
+			seconds: 12,
 		},
 	],
 

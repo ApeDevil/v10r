@@ -18,20 +18,35 @@
 		recordHint: "This browser cannot record itself. Use your computer's screen recording instead (see README.md).",
 		recordWebm: "Saved as WebM. If PowerPoint will not play it, record with your computer's screen recording instead.",
 		noSpace: 'The space view is not available:',
+		resetView: 'Reset view',
+		noEngine: 'engine/three.min.js did not load',
+		noWebGL: 'this browser has 3D graphics (WebGL) switched off',
 		checks: {
 			stations: 'Every step names a station that exists',
 			unknownStation: 'Step {step} names a station that does not exist: {station}',
 			sequence: 'The steps follow the order {order}',
 			outOfOrder: 'Step {step} goes back to {station} after a later station',
 			missing: 'No step shows the station {station}',
-			labelsFit: 'Every station label fits its box',
+			labelsFit: 'Process view: every station label fits its box',
 			labelTooLong: 'The label \u201c{label}\u201d does not fit its box: shorten it',
-			labelsReadable: 'Station labels are at least {min} px high on this screen',
-			labelTooSmall: 'Labels are only {px} px high on this screen: make the window larger or --label-size bigger',
+			labelsReadable: 'Process view: station labels are at least {min} px high in this window',
+			labelTooSmall:
+				'Process view: labels are only {px} px high in this window: make the window larger or --label-size bigger',
+			space: 'Space view: the current station\u2019s label is on screen, readable and not covered at every step',
+			spaceOff: 'Space view, step {step}: the label \u201c{label}\u201d is partly off screen',
+			spaceSmall: 'Space view, step {step}: the label \u201c{label}\u201d is only {px} px high in this window',
+			spaceCovered: 'Space view, step {step}: the label \u201c{label}\u201d overlaps \u201c{other}\u201d',
+			spaceSqueezed: 'Space view: the label \u201c{label}\u201d is squeezed to fit: shorten it',
+			spaceNotChecked: 'Space view not checked: {reason}',
+			movement: 'Every step stays long enough for its movement in the space view',
+			tooShortForMove: 'Step {step} stays {seconds} s, but its movement takes {need} s: give it at least {need} s',
+			unknownAction: 'Step {step} names a movement that does not exist: {action}. Use one of: {list}',
 			reading: 'Every step stays long enough to read',
 			tooFast: 'Step {step} has {words} words for {seconds} s: give it at least {need} s, or shorten the text',
-			local: 'Everything comes from this folder; nothing is loaded from the internet',
+			local: 'Everything this page loaded came from this folder, and content.js names no internet address',
 			remote: 'content.js names an internet address: {address}',
+			loadedRemote: 'The page loaded something from outside this folder: {address}',
+			offlineNote: 'Not tested here: a computer without internet. To be sure, open preview.html once with Wi-Fi off.',
 			icons: 'Every icon in assets/ loads',
 			iconMissing: 'The icon {icon} does not load',
 		},
@@ -79,6 +94,8 @@
 		$('record').textContent = words.record;
 		$('check-heading').textContent = words.checkHeading;
 		$('check-close').textContent = words.close;
+		$('reset-view').textContent = words.resetView;
+		const labelOf = (id) => content.stations.find((station) => station.id === id)?.label ?? id;
 
 		const process = window.ProcessView.create($('view-process'), content);
 		let space = null;
@@ -87,17 +104,21 @@
 		let timer = 0;
 		let recorder = null;
 
+		function ensureSpace() {
+			if (!space) {
+				space = window.SpaceView.create($('view-space'), content);
+				if (space.available) space.show(index, { animate: false });
+			}
+			return space;
+		}
+
 		function selectView(name) {
 			view = name;
-			if (name === 'space' && !space) {
-				space = window.SpaceView.create($('view-space'), content);
-				if (!space.available) {
-					showProblem(`${words.noSpace} ${space.reason}.`);
-					view = 'process';
-				} else {
-					space.show(index, { animate: false });
-				}
+			if (name === 'space' && !ensureSpace().available) {
+				showProblem(`${words.noSpace} ${words[space.reason]}.`);
+				view = 'process';
 			}
+			$('reset-view').hidden = view !== 'space';
 			$('view-process').hidden = view !== 'process';
 			$('view-space').hidden = view !== 'space';
 			$('tab-process').setAttribute('aria-selected', String(view === 'process'));
@@ -159,23 +180,26 @@
 			steps.forEach((step, i) => {
 				const at = order.indexOf(step.station);
 				if (at < 0) return;
-				if (at < reached) sequenceProblems.push(fill(words.checks.outOfOrder, { step: i + 1, station: step.station }));
+				if (at < reached) {
+					sequenceProblems.push(fill(words.checks.outOfOrder, { step: i + 1, station: labelOf(step.station) }));
+				}
 				reached = Math.max(reached, at);
 			});
 			for (const id of order) {
 				if (!steps.some((step) => step.station === id)) {
-					sequenceProblems.push(fill(words.checks.missing, { station: id }));
+					sequenceProblems.push(fill(words.checks.missing, { station: labelOf(id) }));
 				}
 			}
 			results.push({
 				ok: sequenceProblems.length === 0,
-				text: fill(words.checks.sequence, { order: order.join(' \u2192 ') }),
+				text: fill(words.checks.sequence, { order: order.map(labelOf).join(' \u2192 ') }),
 				problems: sequenceProblems,
 			});
 
 			const shownView = view;
 			selectView('process');
 			const labels = process.measureLabels();
+			const stage = $('view-process').getBoundingClientRect();
 			selectView(shownView);
 			const tooLong = labels.filter((label) => !label.fits);
 			results.push({
@@ -190,6 +214,38 @@
 				problems: smallest >= MIN_LABEL_PX ? [] : [fill(words.checks.labelTooSmall, { px: smallest.toFixed(1) })],
 			});
 
+			if (ensureSpace().available) {
+				const spaceProblems = space.squeezed.map((id) => fill(words.checks.spaceSqueezed, { label: labelOf(id) }));
+				for (const seen of space.measureLabels(stage.width, stage.height)) {
+					const values = { step: seen.index + 1, label: labelOf(seen.id) };
+					if (!seen.onScreen) spaceProblems.push(fill(words.checks.spaceOff, values));
+					else if (seen.pixels < MIN_LABEL_PX) {
+						spaceProblems.push(fill(words.checks.spaceSmall, { ...values, px: seen.pixels.toFixed(1) }));
+					}
+					for (const other of seen.overlaps) {
+						spaceProblems.push(fill(words.checks.spaceCovered, { ...values, other: labelOf(other) }));
+					}
+				}
+				results.push({ ok: spaceProblems.length === 0, text: words.checks.space, problems: spaceProblems });
+
+				const moveProblems = space.unknownActions.map((entry) =>
+					fill(words.checks.unknownAction, {
+						step: entry.index + 1,
+						action: entry.action,
+						list: window.SpaceView.ACTIONS.join(', '),
+					}),
+				);
+				steps.forEach((step, i) => {
+					const need = Math.ceil(space.movementSeconds[i] + 1);
+					if (secondsOf(step) < need) {
+						moveProblems.push(fill(words.checks.tooShortForMove, { step: i + 1, seconds: secondsOf(step), need }));
+					}
+				});
+				results.push({ ok: moveProblems.length === 0, text: words.checks.movement, problems: moveProblems });
+			} else {
+				results.push({ note: true, text: fill(words.checks.spaceNotChecked, { reason: words[space.reason] }) });
+			}
+
 			const tooFast = steps.flatMap((step, i) => {
 				const count = `${step.title} ${step.text || ''}`.trim().split(/\s+/).length;
 				const need = Math.ceil(count / WORDS_PER_SECOND);
@@ -200,11 +256,22 @@
 			results.push({ ok: tooFast.length === 0, text: words.checks.reading, problems: tooFast });
 
 			const addresses = JSON.stringify(content).match(/https?:\/\/[^"\s]+/g) || [];
-			results.push({
-				ok: addresses.length === 0,
-				text: words.checks.local,
-				problems: addresses.map((address) => fill(words.checks.remote, { address })),
+			const loaded = [
+				...performance.getEntriesByType('resource').map((entry) => entry.name),
+				...[...document.querySelectorAll('[src], link[href]')].map((element) => element.src || element.href),
+			].filter((address) => {
+				const url = new URL(address, location.href);
+				return !['data:', 'blob:'].includes(url.protocol) && url.origin !== location.origin;
 			});
+			results.push({
+				ok: addresses.length === 0 && loaded.length === 0,
+				text: words.checks.local,
+				problems: [
+					...addresses.map((address) => fill(words.checks.remote, { address })),
+					...[...new Set(loaded)].map((address) => fill(words.checks.loadedRemote, { address })),
+				],
+			});
+			results.push({ note: true, text: words.checks.offlineNote });
 
 			const icons = [...new Set([content.token?.icon, ...content.stations.map((station) => station.icon)])].filter(
 				Boolean,
@@ -231,15 +298,15 @@
 				const list = $('check-list');
 				list.replaceChildren();
 				for (const result of results) {
-					const lines = result.ok ? [result.text] : result.problems;
+					const lines = result.ok || result.note ? [result.text] : result.problems;
 					for (const line of lines) {
 						const item = document.createElement('li');
-						item.className = result.ok ? 'ok' : 'problem';
+						item.className = result.note ? 'note' : result.ok ? 'ok' : 'problem';
 						item.textContent = line;
 						list.appendChild(item);
 					}
 				}
-				document.body.dataset.checks = results.every((result) => result.ok) ? 'ok' : 'problems';
+				document.body.dataset.checks = results.every((result) => result.ok || result.note) ? 'ok' : 'problems';
 				$('check-dialog').showModal();
 			});
 		}
@@ -300,6 +367,7 @@
 			go(0, { animate: false });
 			recorder.start(1000);
 			setTimeout(() => {
+				go(0);
 				play({ onEnd: () => setTimeout(() => recorder?.stop(), 1500) });
 			}, 1000);
 		}
@@ -317,11 +385,12 @@
 		$('play').addEventListener('click', () => {
 			if (playing()) pause();
 			else {
-				if (index === steps.length - 1) go(0, { animate: false });
+				if (index === steps.length - 1) go(0);
 				play();
 			}
 		});
 		$('check').addEventListener('click', showChecks);
+		$('reset-view').addEventListener('click', () => space?.resetView());
 		$('record').addEventListener('click', recordVideo);
 		document.addEventListener('keydown', (event) => {
 			if (event.target instanceof HTMLButtonElement && (event.key === ' ' || event.key === 'Enter')) return;
@@ -339,6 +408,8 @@
 				selectView('process');
 			} else if (event.key === '2') {
 				selectView('space');
+			} else if (event.key === '0') {
+				space?.resetView?.();
 			} else if (event.key === 'c') {
 				showChecks();
 			} else if (event.key === 'r') {
