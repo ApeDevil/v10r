@@ -1,4 +1,4 @@
-# Explain a process with an animated view
+# Explain a process with animation
 
 A process that is clear to the people who run it is often a mystery to everyone else. Slides with
 boxes and arrows help a little; watching the thing move through the process helps a lot. An AI
