@@ -70,6 +70,14 @@ export const workflows: WorkflowCard[] = [
 		description: m.workflow_powerpoint_with_ai_description,
 		keywords: ['Office', 'PowerPoint', 'slides', 'deck', 'pptx'],
 	},
+	{
+		slug: 'animated-explanations',
+		category: 'office',
+		icon: 'i-lucide-clapperboard',
+		title: m.workflow_animated_explanations_title,
+		description: m.workflow_animated_explanations_description,
+		keywords: ['Office', 'Copilot', 'animation', 'SVG', 'CSS', 'Three.js', '3D', 'video', 'PowerPoint'],
+	},
 ];
 
 export function workflowHref(card: WorkflowCard): `/workflows/${string}` {

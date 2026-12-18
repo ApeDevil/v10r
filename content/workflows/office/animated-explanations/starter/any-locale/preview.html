@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Preview</title>
+		<link rel="stylesheet" href="explainer/look.css" />
+	</head>
+	<body>
+		<header class="masthead">
+			<h1 id="title"></h1>
+			<p id="subtitle"></p>
+		</header>
+
+		<main class="stage">
+			<div class="view-switch" role="tablist">
+				<button type="button" role="tab" data-view="process" id="tab-process"></button>
+				<button type="button" role="tab" data-view="space" id="tab-space"></button>
+			</div>
+			<section class="view" id="view-process" aria-labelledby="tab-process"></section>
+			<section class="view" id="view-space" aria-labelledby="tab-space" hidden></section>
+		</main>
+
+		<section class="caption" aria-live="polite">
+			<p class="caption-count" id="caption-count"></p>
+			<h2 id="caption-title"></h2>
+			<p id="caption-text"></p>
+		</section>
+
+		<nav class="controls">
+			<button type="button" id="back"></button>
+			<button type="button" id="play"></button>
+			<button type="button" id="next"></button>
+			<span class="controls-gap"></span>
+			<button type="button" id="check"></button>
+			<button type="button" id="record"></button>
+		</nav>
+
+		<dialog id="check-dialog">
+			<h2 id="check-heading"></h2>
+			<ul id="check-list"></ul>
+			<form method="dialog"><button type="submit" id="check-close"></button></form>
+		</dialog>
+
+		<p class="problem" id="problem" hidden></p>
+
+		<script>
+			window.addEventListener("error", (event) => {
+				if (event.filename?.endsWith("content.js")) window.CONTENT_ERROR = `${event.message} (line ${event.lineno})`;
+			});
+		</script>
+		<script src="explainer/content.js"></script>
+		<script src="explainer/engine/three.min.js"></script>
+		<script src="explainer/engine/process-view.js"></script>
+		<script src="explainer/engine/space-view.js"></script>
+		<script src="explainer/engine/presenter.js"></script>
+	</body>
+</html>

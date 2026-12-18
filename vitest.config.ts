@@ -43,6 +43,8 @@ export default defineConfig({
 					name: 'unit',
 					// Inlined so its imports go through the resolver above instead of Node's.
 					server: { deps: { inline: [/\/node_modules\/@a2ui\/web_core\//] } },
+					// Starter folders zip their stylesheets as text; vitest empties CSS it does not process.
+					css: { include: [/\/content\/workflows\//] },
 					include: [
 						'src/**/*.test.ts',
 						'pattern-library/**/*.test.ts',

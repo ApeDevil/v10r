@@ -50,6 +50,7 @@ export const WORKFLOW_PATTERNS: Readonly<Record<string, WorkflowPatterns>> = {
 		],
 	},
 	'powerpoint-with-ai': NONE,
+	'animated-explanations': NONE,
 };
 
 /** How a page relates to a record: the registry relationship it declares. */

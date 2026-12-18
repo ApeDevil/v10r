@@ -3506,6 +3506,8 @@
 	"workflow_excel_with_ai_description": "Die Tabelle beschreiben, ein Python-Skript die Zeilen bearbeiten lassen und das Ergebnis mit Zahlen prüfen, am Beispiel eines echten Lieferanten-Exports.",
 	"workflow_powerpoint_with_ai_title": "Eine stimmige Präsentation mit KI erstellen",
 	"workflow_powerpoint_with_ai_description": "Zuerst Briefing, Kernbotschaft und Storyline, dann Folien aus der Firmenvorlage, jede Zahl bis zu ihrer Quelle nachvollziehbar.",
+	"workflow_animated_explanations_title": "Einen Ablauf animiert erklären",
+	"workflow_animated_explanations_description": "Einen Ablauf in Alltagssprache beschreiben, Copilot eine animierte Erklärung in 2D und 3D bauen lassen, die ohne Internet läuft, prüfen, Schritt für Schritt vorführen und als Video für PowerPoint speichern.",
 	"attributes_add": "Hinzufügen",
 	"attributes_boolean_yes": "Ja",
 	"attributes_boolean_no": "Nein",

@@ -3506,6 +3506,8 @@
 	"workflow_excel_with_ai_description": "Описать таблицу, поручить строки скрипту на Python и проверить результат по числам на примере реальной выгрузки поставщика.",
 	"workflow_powerpoint_with_ai_title": "Собрать связную презентацию с ИИ",
 	"workflow_powerpoint_with_ai_description": "Сначала бриф, ключевая мысль и сюжет, затем слайды по шаблону компании, и каждое число со ссылкой на источник.",
+	"workflow_animated_explanations_title": "Объяснить процесс анимацией",
+	"workflow_animated_explanations_description": "Описать процесс простыми словами, поручить Copilot анимированное объяснение в 2D и 3D, работающее без интернета, проверить его, показать по шагам и сохранить видео для PowerPoint.",
 	"attributes_add": "Добавить",
 	"attributes_boolean_yes": "Да",
 	"attributes_boolean_no": "Нет",

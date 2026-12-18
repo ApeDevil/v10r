@@ -3506,6 +3506,8 @@
 	"workflow_excel_with_ai_description": "Describe the sheet, let a Python script touch the rows, and check the result by numbers, using a real supplier export as the example.",
 	"workflow_powerpoint_with_ai_title": "Build a coherent presentation with AI",
 	"workflow_powerpoint_with_ai_description": "Brief, key message and storyline first, then slides from the company template, with every number traced to its source.",
+	"workflow_animated_explanations_title": "Explain a process with an animated view",
+	"workflow_animated_explanations_description": "Describe a process in plain words, let Copilot build an offline animated explanation in 2D and 3D, check it, present it step by step and save a video for PowerPoint.",
 	"attributes_add": "Add",
 	"attributes_boolean_yes": "Yes",
 	"attributes_boolean_no": "No",
