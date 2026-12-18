@@ -225,7 +225,7 @@ Program #281. **Tested**: held by a check on `main`, not yet live. **Deployed**:
 |---|---|---|---|
 | Prevention | Public pages and reader state are files, the Atlas included (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | deployed |
 | Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
-| Prevention | Settled conditions as GET forms, not links (#283) | — | proposed |
+| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | tested |
 | Prevention | Bot Protection, on Log first | provider | proposed |
 | Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
 | Containment | Reserve levels (#286) | `reserve-level.test.ts` | inactive |

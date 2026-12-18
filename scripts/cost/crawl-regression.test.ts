@@ -9,6 +9,7 @@ import {
 	type CrawlCase,
 	type CrawlPlan,
 	checkCrawl,
+	formAddresses,
 	formatCrawlReport,
 	functionFamily,
 } from './crawl-regression.ts';
@@ -174,6 +175,34 @@ describe('crawl regression check', () => {
 			expect.stringContaining('/ontology/a?cond=c2: called api.example.com'),
 			'cold start: 1 database call(s) over 1 instance start(s), allowed 0 each (none in the fixture)',
 		]);
+	});
+
+	it('reads the addresses a GET form submits to, one per submit button, and never follows them', async () => {
+		const form =
+			'<form class="settle" method="get" action="/de/ontology/a" data-sveltekit-noscroll="">' +
+			'<input type="hidden" name="from" value="strata"/><input type="hidden" name="cond" value="a/x:satisfied"/>' +
+			'<button class="b" type="submit" name="cond" value="a/y:unsatisfied">unsatisfied</button>' +
+			'<button type="submit">unknown</button><button type="button">help</button></form>' +
+			'<form method="post" action="/ontology/a"><button>post</button></form>';
+		expect(formAddresses(form, '/de/ontology/a')).toEqual([
+			'/de/ontology/a?from=strata&cond=a%2Fx%3Asatisfied&cond=a%2Fy%3Aunsatisfied',
+			'/de/ontology/a?from=strata&cond=a%2Fx%3Asatisfied',
+		]);
+
+		const files = {
+			...FILES,
+			'ontology/a.html':
+				'<a href="/ontology?id=a&amp;from=strata">atlas</a><form method="get" action="/ontology/a"><button name="cond" value="c1">c1</button></form>',
+		};
+		const report = await checkCrawl(
+			buildOutputSite(fixture([RENDERED_COND], RENDER, files)),
+			plan({ allowances: { [`${RECORD_ROUTE}?cond`]: { max: 0, reason: 'conditions are settled by a form' } } }),
+		);
+		expect(report.failures).toEqual([]);
+		expect(report.crawl).toMatchObject({ functionAddresses: 0, forms: { addresses: 1, functionAddresses: 1 } });
+		expect(formatCrawlReport(report)).toContain(
+			'forms: 1 GET-form addresses in the files read (1 answered by a function), not followed',
+		);
 	});
 
 	it('names a function family by route and the set of query keys, in any order or repetition', () => {
