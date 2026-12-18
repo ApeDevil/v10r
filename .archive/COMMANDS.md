@@ -7,6 +7,9 @@ vr ref (refresh nRAG & MCP)
 
 podman kill $(podman ps -q)
 
+
+
+
 # -------------------run
 podman-compose up
 podman-compose up -d
