@@ -27,6 +27,9 @@
  *  - Service calls outside `fetch` (a TCP driver such as Neo4j's, a WebSocket): not intercepted.
  *  - Links a function-rendered page publishes: functions run only for the dynamic controls, never
  *    inside the crawl, so the condition space behind `?cond=` (#283) is counted at its first hop.
+ *  - Form submissions: a link-following client does not submit forms, so the crawl never follows
+ *    one. The addresses a GET form's submit buttons produce are counted, routed but not run, to
+ *    show what a form-submitting client could still reach (#296 settles conditions this way).
  *  - CDN requests, caching and the platform's router beyond its documented Build Output API, and
  *    anything a browser does after the HTML (scripts, `__data.json`, beacons): see
  *    `scripts/perf/activation-probe.ts`.
@@ -129,6 +132,7 @@ export interface CrawlPlan {
 const LOCALES = ['', '/de', '/ru'] as const;
 const RECORDS = ['agentic-architecture', 'rate-limiting', 'toasts'] as const;
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
+const COND_SECOND = 'agentic-architecture%2Fcomposes%2Fagent-to-agent%3Aunsatisfied';
 
 function staticCases(): CrawlCase[] {
 	const cases: CrawlCase[] = [];
@@ -170,6 +174,10 @@ function dynamicCases(): CrawlCase[] {
 	for (const locale of LOCALES) {
 		add('atlas search', `${locale}/ontology?q=rate`);
 		add('settled condition', `${locale}/ontology/agentic-architecture?cond=${COND}`);
+		add(
+			'settled condition, as its form submits it',
+			`${locale}/ontology/agentic-architecture?from=strata&view=adoption&cond=${COND}&q=agent&cond=${COND_SECOND}`,
+		);
 	}
 	add('settled condition, crawler', `/ontology/agentic-architecture?cond=${COND}`, { client: CRAWLER_CLIENT });
 	add('atlas search, crawler', '/ru/ontology?q=rate&id=toasts', { client: CRAWLER_CLIENT });
@@ -199,8 +207,8 @@ export const CRAWL_PLAN: CrawlPlan = {
 	},
 	allowances: {
 		'/[[locale=locale]]/(public)/ontology/[id]?cond&from': {
-			max: 900,
-			reason: '#283: a settled condition is rendered (nofollow links, bounded per instance by the render budget)',
+			max: 0,
+			reason: '#296: a condition is settled by a GET form, so no file links an address into the condition space (#283)',
 		},
 	},
 };
@@ -214,6 +222,34 @@ function linkAddress(href: string, base: string): string | null {
 	}
 	if (url.origin !== 'http://crawl.local') return null;
 	return url.pathname + url.search;
+}
+
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>' };
+const decoded = (text: string) => text.replace(/&(amp|quot|#39|lt|gt);/g, (_, entity: string) => ENTITIES[entity]);
+const attribute = (tag: string, name: string) => new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(tag)?.[1];
+
+/** The addresses a file's GET forms submit to: one per submit button, carrying the form's other named fields. */
+export function formAddresses(body: string, base: string): string[] {
+	const found: string[] = [];
+	for (const [, open, inner] of body.matchAll(/<form\b([^>]*)>([\s\S]*?)<\/form>/g)) {
+		if ((attribute(open, 'method') ?? 'get').toLowerCase() !== 'get') continue;
+		const action = linkAddress(decoded(attribute(open, 'action') ?? base), base);
+		if (!action) continue;
+		const fields: [string, string][] = [];
+		for (const [, tag] of inner.matchAll(/<input\b([^>]*)>/g)) {
+			const name = attribute(tag, 'name');
+			if (name) fields.push([decoded(name), decoded(attribute(tag, 'value') ?? '')]);
+		}
+		for (const [, tag] of inner.matchAll(/<button\b([^>]*)>/g)) {
+			if ((attribute(tag, 'type') ?? 'submit') !== 'submit') continue;
+			const params = new URLSearchParams(fields);
+			const name = attribute(tag, 'name');
+			if (name) params.append(decoded(name), decoded(attribute(tag, 'value') ?? ''));
+			const query = params.toString();
+			found.push(`${action.split('?')[0]}${query ? `?${query}` : ''}`);
+		}
+	}
+	return found;
 }
 
 function links(body: string, base: string): string[] {
@@ -258,6 +294,8 @@ export interface CrawlReport {
 		deepest: number;
 		millis: number;
 		families: Record<string, { addresses: number; example: string }>;
+		/** Addresses the files' GET forms submit to, never followed; how many of them a function answers. */
+		forms: { addresses: number; functionAddresses: number };
 		/** The paths with the most distinct addresses: where a growing address space shows first. */
 		busiestPaths: { path: string; addresses: number }[];
 		truncated: string | null;
@@ -342,6 +380,7 @@ async function crawl(site: CrawlSite, plan: CrawlPlan): Promise<[CrawlReport['cr
 	const startedAt = performance.now();
 	const seen = new Set<string>(plan.starts);
 	const parsed = new Set<string>();
+	const submitted = new Set<string>();
 	let frontier = [...plan.starts];
 	const report: CrawlReport['crawl'] = {
 		addresses: 0,
@@ -355,6 +394,7 @@ async function crawl(site: CrawlSite, plan: CrawlPlan): Promise<[CrawlReport['cr
 		deepest: 0,
 		millis: 0,
 		families: {},
+		forms: { addresses: 0, functionAddresses: 0 },
 		busiestPaths: [],
 		truncated: null,
 	};
@@ -419,6 +459,12 @@ async function crawl(site: CrawlSite, plan: CrawlPlan): Promise<[CrawlReport['cr
 			for (const match of answer.body.matchAll(/<a\b[^>]*?\bhref="([^"]*)"/g))
 				if (!linkAddress(match[1], address) && /^(?:https?:)?\/\//.test(match[1])) report.external++;
 			for (const link of links(answer.body, address)) enqueue(link);
+			for (const form of formAddresses(answer.body, address)) {
+				if (submitted.has(form)) continue;
+				submitted.add(form);
+				report.forms.addresses++;
+				if ((await site.answer(form, plan.client, false)).answeredBy === 'function') report.forms.functionAddresses++;
+			}
 		}
 		if (report.truncated) break;
 		frontier = next;
@@ -498,6 +544,7 @@ export function formatCrawlReport(report: CrawlReport): string {
 			`${crawled.functionAddresses} function addresses, ${crawled.redirects} redirects, ${crawled.bytes} bytes, ` +
 			`${crawled.outOfScope} out-of-scope and ${crawled.external} external links not fetched, ${crawled.millis} ms` +
 			(crawled.truncated ? `, TRUNCATED: ${crawled.truncated}` : ', exhausted'),
+		`forms: ${crawled.forms.addresses} GET-form addresses in the files read (${crawled.forms.functionAddresses} answered by a function), not followed`,
 		...Object.entries(crawled.families).map(
 			([family, { addresses, example }]) => `  function family ${family}: ${addresses} (e.g. ${example})`,
 		),
@@ -532,13 +579,20 @@ function redisAnswer(url: URL, body: unknown): Response {
 	return Response.json(Array.from({ length: commands }, () => ({ result: null })));
 }
 
-export type CrawlSeed = 'atlas-selection-rendered' | 'explorer-reading-rendered' | 'redirect-cycle' | 'link-explosion';
+export type CrawlSeed =
+	| 'atlas-selection-rendered'
+	| 'explorer-reading-rendered'
+	| 'redirect-cycle'
+	| 'link-explosion'
+	| 'condition-links';
 
 export const CRAWL_SEEDS: Readonly<Record<CrawlSeed, string>> = {
 	'atlas-selection-rendered': 'the Atlas renders ?id= again (the state before #277)',
 	'explorer-reading-rendered': 'an Explorer reading (?view=) is rendered instead of read from the file',
 	'redirect-cycle': '/de/ontology and /de/ontology/ redirect to each other',
 	'link-explosion': 'every record file links to 100 searches of itself (?q=0 … ?q=99)',
+	'condition-links':
+		'record files link every condition setting again instead of submitting a form (the state before #296)',
 };
 
 function seededRoutes(seed: CrawlSeed): BuildOutputRoute[] {
@@ -627,6 +681,10 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 				}
 				if (seed === 'link-explosion' && /^(?:(?:de|ru)\/)?ontology\/[^/_]+\.html$/.test(decision.target))
 					body += Array.from({ length: 100 }, (_, n) => `<a href="${url.pathname}?q=${n}">${n}</a>`).join('');
+				if (seed === 'condition-links' && /^(?:(?:de|ru)\/)?ontology\/[^/_]+\.html$/.test(decision.target))
+					body += formAddresses(body, url.pathname)
+						.map((address) => `<a rel="nofollow" href="${address.replaceAll('&', '&amp;')}">c</a>`)
+						.join('');
 				const contentType = decision.target.endsWith('.html') ? 'text/html' : 'application/octet-stream';
 				return {
 					answeredBy: 'file',

@@ -636,6 +636,8 @@ Model inference is the most expensive unit here and the easiest to reach by acci
 - A new public page: it is a file unless it is declared in `DYNAMIC_PUBLIC_ROUTES` with a reason.
 - A page that reads the query: list the parameters (`CRAWLABLE_QUERY`, and `REQUEST_STATE` if the
   page is a file). A parameter with unbounded values is reader state: `nofollow` and `robots.txt`.
+  A parameter whose values combine (a set of settled conditions) is settled by a GET form, never
+  by links: a link-following client does not submit forms (#296).
   If what the parameter selects can be in the file, put it there and read the parameter in the
   browser (`browserQuery`). If its values are a small closed set and each needs the server's
   drawing, write each as a file (`files`). If only the server can answer it, the load starts with

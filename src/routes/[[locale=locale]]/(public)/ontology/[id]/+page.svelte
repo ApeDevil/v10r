@@ -80,6 +80,13 @@ function read(change: AnatomyAddress): string {
 		}),
 	);
 }
+/**
+ * What a condition's form carries: this record's address with that condition left out. The form,
+ * not a link, settles a condition, so no file publishes an address into the condition space.
+ */
+const carried = (others: string[]) => [...new URL(read({ cond: others }), 'http://record').searchParams];
+/** The fields an address spells before a settled condition; the finder's state follows it. */
+const SETTLED_BEFORE = new Set(['from', 'view', 'cond']);
 /** Another record's anatomy, read the same way; its conditions are its own. */
 const select = (id: string) => localizeHref(anatomyHref(id, { from: reader.stage, view: reader.view, ...narrowing }));
 /** The stage, in the given perspective, with this record still selected. */
@@ -539,11 +546,16 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 				<ul class="plain">
 					{#each a.conditions as condition (condition.id)}
 						{@const others = reading.conditions.filter((c) => c.id !== condition.id).map((c) => `${c.id}:${c.state}`)}
+						{@const fields = carried(others)}
 						<li>
 							<code>{condition.id}</code> — {condition.when} · <strong>{condition.state}</strong>
-							<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:satisfied`] })}>satisfied</a>
-							<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: [...others, `${condition.id}:unsatisfied`] })}>unsatisfied</a>
-							{#if condition.state !== 'unknown'}<a rel="nofollow" data-sveltekit-noscroll href={read({ cond: others })}>unknown</a>{/if}
+							<form class="settle" method="get" action={localizeHref(anatomyHref(anatomy.id))} data-sveltekit-noscroll>
+								{#each fields.filter(([name]) => SETTLED_BEFORE.has(name)) as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
+								<Button type="submit" variant="link" size="inline" name="cond" value={`${condition.id}:satisfied`}>satisfied</Button>
+								<Button type="submit" variant="link" size="inline" name="cond" value={`${condition.id}:unsatisfied`}>unsatisfied</Button>
+								{#if condition.state !== 'unknown'}<Button type="submit" variant="link" size="inline">unknown</Button>{/if}
+								{#each fields.filter(([name]) => !SETTLED_BEFORE.has(name)) as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
+							</form>
 						</li>
 					{/each}
 				</ul>
@@ -997,7 +1009,9 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 		flex-direction: column;
 		gap: var(--spacing-2);
 	}
-	.plain a {
+	.settle {
+		display: inline-flex;
+		gap: var(--spacing-2);
 		margin-left: var(--spacing-2);
 	}
 	.facts {
