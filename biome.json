@@ -29,7 +29,8 @@
 			"!**/static/showcases/3d/product-browser/experience.{json,js}",
 			"!**/static/showcases/3d/product-browser/*.glyph.{html,mesh.json}",
 			"!**/static/showcases/3d/product-browser/package-browser.html",
-			"!**/static/showcases/3d/product-browser/package-browser.js"
+			"!**/static/showcases/3d/product-browser/package-browser.js",
+			"!**/content/workflows/office/animated-explanations/starter/any-locale/explainer/engine/three.min.js"
 		]
 	},
 	"formatter": {
