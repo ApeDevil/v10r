@@ -13,12 +13,16 @@ import { findWorkflow } from '#lib/workflows/catalog.ts';
  * workbook source (`WorkbookSource`) written into the zip as `name.xlsx`, and `name.docx.md`
  * is a plain document (`#`/`##` headings, `-` list items, paragraphs) written as `name.docx`.
  * Every starter has the folder skeleton the tutorials teach, even where a folder starts empty.
+ * Files under `starter/any-locale/` belong to every locale's folder: the code a prepared
+ * template runs is the same whatever language its words are in. Sources load only when their
+ * starter is zipped, so a large file (a vendored library) stays out of the tutorial pages.
  */
 const starterSources = import.meta.glob('/content/workflows/*/*/starter/*/**/*', {
 	query: '?raw',
 	import: 'default',
-	eager: true,
-}) as Record<string, string>;
+}) as Record<string, () => Promise<string>>;
+
+const ANY_LOCALE = 'any-locale';
 
 /** The folders every job folder has, whether or not the starter puts files in them. */
 const JOB_FOLDER_SKELETON = ['input', 'tools', 'output'];
@@ -37,16 +41,15 @@ export interface StarterFolder {
 	zip: Uint8Array;
 }
 
-function starterRoot(category: string, slug: string, locale: Locale): string {
+function starterRoot(category: string, slug: string, locale: Locale | typeof ANY_LOCALE): string {
 	return `/content/workflows/${category}/${slug}/starter/${locale}/`;
 }
 
-/** The starter's files for one locale, keyed by their path inside the folder name. */
-function starterFiles(category: string, slug: string, locale: Locale): Map<string, string> {
-	const root = starterRoot(category, slug, locale);
+/** The starter's files under `root`, keyed by their path below it. */
+async function filesUnder(root: string): Promise<Map<string, string>> {
 	const files = new Map<string, string>();
-	for (const [path, text] of Object.entries(starterSources)) {
-		if (path.startsWith(root)) files.set(path.slice(root.length), text);
+	for (const [path, load] of Object.entries(starterSources)) {
+		if (path.startsWith(root)) files.set(path.slice(root.length), await load());
 	}
 	return files;
 }
@@ -133,7 +136,7 @@ function writeDocumentSource(source: string): Uint8Array {
 export async function buildStarterFolder(slug: string, locale: Locale): Promise<StarterFolder | null> {
 	const card = findWorkflow(slug);
 	if (!card) return null;
-	const files = starterFiles(card.category, slug, locale);
+	const files = await filesUnder(starterRoot(card.category, slug, locale));
 	if (files.size === 0) return null;
 
 	const folderNames = new Set([...files.keys()].map((path) => path.split('/')[0]));
@@ -141,6 +144,10 @@ export async function buildStarterFolder(slug: string, locale: Locale): Promise<
 		throw new Error(`starter ${slug}/${locale} must hold exactly one folder, found ${[...folderNames].join(', ')}`);
 	}
 	const [folderName] = folderNames;
+
+	for (const [path, text] of await filesUnder(starterRoot(card.category, slug, ANY_LOCALE))) {
+		files.set(`${folderName}/${path}`, text);
+	}
 
 	const entries: Zippable = {};
 	for (const folder of JOB_FOLDER_SKELETON) entries[`${folderName}/${folder}/`] = new Uint8Array();

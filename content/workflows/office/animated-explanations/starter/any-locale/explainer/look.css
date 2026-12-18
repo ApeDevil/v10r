@@ -1,0 +1,260 @@
+/* Colours, fonts and sizes of the explanation. Change them here, or ask Copilot to. */
+:root {
+	--page: #f6f4ef;
+	--ink: #1d232b;
+	--muted: #5b6470;
+	--panel: #ffffff;
+	--line: #c9ced6;
+	--accent: #1f6fd1;
+	--done: #2e8b57;
+	--token: #b7791f;
+	--font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+	--label-size: 18px;
+	--move-time: 1.2s;
+	color-scheme: light;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: grid;
+	grid-template-rows: auto 1fr auto auto;
+	background: var(--page);
+	color: var(--ink);
+	font-family: var(--font);
+}
+
+.masthead {
+	padding: 1.25rem 2rem 0.5rem;
+}
+
+.masthead h1 {
+	margin: 0;
+	font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+}
+
+.masthead p {
+	margin: 0.25rem 0 0;
+	color: var(--muted);
+}
+
+.stage {
+	position: relative;
+	margin: 0 2rem;
+	min-height: 320px;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	overflow: hidden;
+}
+
+.view {
+	position: absolute;
+	inset: 0;
+}
+
+.view[hidden] {
+	display: none;
+}
+
+.view-switch {
+	position: absolute;
+	z-index: 2;
+	top: 0.75rem;
+	right: 0.75rem;
+	display: flex;
+	gap: 0.25rem;
+}
+
+.view-switch button[aria-selected="true"] {
+	background: var(--ink);
+	color: var(--panel);
+}
+
+/* The process view: one SVG drawing, moved by CSS transitions. */
+#view-process svg {
+	width: 100%;
+	height: 100%;
+}
+
+.station rect {
+	fill: var(--panel);
+	stroke: var(--line);
+	stroke-width: 2;
+	transition:
+		stroke var(--move-time),
+		fill var(--move-time);
+}
+
+.station text {
+	font-family: var(--font);
+	font-size: var(--label-size);
+	font-weight: 600;
+	fill: var(--ink);
+	text-anchor: middle;
+}
+
+.station.is-active rect {
+	stroke: var(--accent);
+	stroke-width: 4;
+	fill: #eaf2fc;
+}
+
+.station.is-done rect {
+	stroke: var(--done);
+}
+
+.station .tick {
+	opacity: 0;
+	transition: opacity var(--move-time);
+	fill: var(--done);
+}
+
+.station.is-done .tick {
+	opacity: 1;
+}
+
+.arrow {
+	stroke: var(--line);
+	stroke-width: 3;
+	fill: none;
+	marker-end: url(#arrowhead);
+}
+
+#arrowhead path {
+	fill: var(--line);
+}
+
+.token {
+	transition: transform var(--move-time) ease-in-out;
+}
+
+.token circle {
+	fill: var(--token);
+}
+
+/* The 3D view fills its box; the labels are drawn inside the scene. */
+#view-space canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	touch-action: none;
+}
+
+#view-space canvas:active {
+	cursor: grabbing;
+}
+
+.caption {
+	margin: 1rem 2rem 0;
+	min-height: 7.5rem;
+}
+
+.caption-count {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
+.caption h2 {
+	margin: 0.2rem 0;
+	font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+}
+
+.caption p {
+	margin: 0;
+	max-width: 60rem;
+	font-size: clamp(1rem, 1.5vw, 1.25rem);
+	line-height: 1.45;
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 1rem 2rem 1.25rem;
+}
+
+.controls-gap {
+	flex: 1;
+}
+
+button {
+	font: inherit;
+	padding: 0.5rem 1rem;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	color: var(--ink);
+	cursor: pointer;
+}
+
+button:hover {
+	border-color: var(--accent);
+}
+
+button:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+
+dialog {
+	max-width: 42rem;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	font-family: var(--font);
+}
+
+dialog li {
+	margin: 0.4rem 0;
+	list-style: none;
+}
+
+dialog li.ok::before {
+	content: "✓ ";
+	color: var(--done);
+	font-weight: 700;
+}
+
+dialog li.problem::before {
+	content: "✗ ";
+	color: #b42318;
+	font-weight: 700;
+}
+
+dialog li.note {
+	color: #4b5563;
+}
+
+dialog li.note::before {
+	content: "ⓘ ";
+	font-weight: 700;
+}
+
+.problem {
+	margin: 0 2rem 1rem;
+	padding: 0.75rem 1rem;
+	border-left: 4px solid #b42318;
+	background: #fdecea;
+}
+
+/* Recording mode: only the picture and the caption, nothing to click. */
+body.is-recording .controls,
+body.is-recording .view-switch {
+	display: none;
+}
+
+body.is-recording .caption {
+	margin-bottom: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--move-time: 0s;
+	}
+}
