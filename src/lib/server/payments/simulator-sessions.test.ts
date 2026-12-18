@@ -11,7 +11,7 @@ describe('createSimulatorSessions', () => {
 		expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
 		expect(sessions.verify(token)).toBe(session);
 		expect(sessions.open(token)).toMatchObject({ token, session, issued: false });
-		expect(sessions.verify(`${token.slice(0, -1)}A`)).toBeNull();
+		expect(sessions.verify(`${token.slice(0, -1)}${token.endsWith('A') ? 'B' : 'A'}`)).toBeNull();
 		expect(sessions.verify('a'.repeat(43))).toBeNull();
 		expect(sessions.verify(undefined)).toBeNull();
 	});
