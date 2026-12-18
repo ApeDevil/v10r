@@ -7,8 +7,10 @@
 
 import { redis, redisSuspendedUntil } from '#lib/server/cache/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { redisCommandReserve } from '#lib/server/reserve/index.ts';
 import {
 	ANALYTICS_BUFFER_FLUSH_DEADLINE_MS,
+	ANALYTICS_WRITE_SPACING,
 	BOT_HIT_FULL_BACKLOG_INTERVAL_MS,
 	BOT_HIT_WRITE_INTERVAL_MS,
 } from './config';
@@ -34,7 +36,7 @@ export type StoreBatch = (entries: unknown[]) => Promise<number>;
 export interface ListBufferCoverage {
 	heldUnits: number;
 	writtenUnits: number;
-	droppedUnits: { pendingCap: number; unconfigured: number; unavailable: number };
+	droppedUnits: { pendingCap: number; unconfigured: number; unavailable: number; reserve: number };
 	droppedEntries: { backlogCap: number; malformed: number; lostAfterTake: number };
 }
 
@@ -51,7 +53,7 @@ function emptyCoverage(): ListBufferCoverage {
 	return {
 		heldUnits: 0,
 		writtenUnits: 0,
-		droppedUnits: { pendingCap: 0, unconfigured: 0, unavailable: 0 },
+		droppedUnits: { pendingCap: 0, unconfigured: 0, unavailable: 0, reserve: 0 },
 		droppedEntries: { backlogCap: 0, malformed: 0, lostAfterTake: 0 },
 	};
 }
@@ -67,7 +69,10 @@ export function createListBuffer<Entry>(spec: ListBufferSpec<Entry>): ListBuffer
 
 	const unitsOf = (entries: readonly Entry[]) => entries.reduce((sum, entry) => sum + spec.weight(entry), 0);
 	const writerDrops = () =>
-		coverage.droppedUnits.pendingCap + coverage.droppedUnits.unconfigured + coverage.droppedUnits.unavailable;
+		coverage.droppedUnits.pendingCap +
+		coverage.droppedUnits.unconfigured +
+		coverage.droppedUnits.unavailable +
+		coverage.droppedUnits.reserve;
 
 	function reportUnavailable(err: unknown): void {
 		if (Date.now() - warnedUnavailableAt < 60_000) return;
@@ -78,22 +83,32 @@ export function createListBuffer<Entry>(spec: ListBufferSpec<Entry>): ListBuffer
 	function reportDrops(): void {
 		const total = writerDrops();
 		if (total === reportedDrops) return;
-		const { pendingCap, unavailable } = coverage.droppedUnits;
+		const { pendingCap, unavailable, reserve } = coverage.droppedUnits;
 		console.warn(
 			`[analytics] ${spec.name}: ${total - reportedDrops} ${spec.unit} not recorded ` +
-				`(since start: ${pendingCap} over the key cap, ${unavailable} with Redis unavailable)`,
+				`(since start: ${pendingCap} over the key cap, ${unavailable} with Redis unavailable, ` +
+				`${reserve} to keep the command reserve)`,
 		);
 		reportedDrops = total;
 	}
 
 	async function write(): Promise<void> {
 		if (!redis) return;
-		const suspendedUntil = redisSuspendedUntil();
+		const suspendedUntil = redisSuspendedUntil('write');
 		if (suspendedUntil !== null) {
 			nextWriteAt = suspendedUntil;
 			return;
 		}
-		nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS;
+		const spacing = ANALYTICS_WRITE_SPACING[redisCommandReserve()];
+		if (!Number.isFinite(spacing)) {
+			nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS;
+			coverage.droppedUnits.reserve += unitsOf(retained) + unitsOf([...pending.values()]);
+			retained = [];
+			pending.clear();
+			reportDrops();
+			return;
+		}
+		nextWriteAt = Date.now() + BOT_HIT_WRITE_INTERVAL_MS * spacing;
 		const carried = retained;
 		const fresh = [...pending.values()];
 		retained = [];

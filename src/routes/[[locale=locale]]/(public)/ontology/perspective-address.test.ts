@@ -17,6 +17,7 @@ async function answer(path: string): Promise<{ status: number; location: string 
 		cookies: { get: () => undefined },
 		request: new Request('https://www.v10r.dev'),
 		locals: {},
+		depends: () => {},
 	};
 	try {
 		await (load as unknown as (e: typeof event) => Promise<unknown>)(event);

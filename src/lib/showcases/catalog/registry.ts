@@ -378,6 +378,18 @@ export const showcases: ShowcaseCard[] = [
 		docs: [{ href: '/docs/blueprint/architecture/wasm', label: 'WebAssembly' }],
 	},
 	{
+		href: '/showcases/read-aloud',
+		icon: 'i-lucide-play',
+		title: m.showcase_read_aloud_title,
+		description: m.showcase_read_aloud_description,
+		ariaLabel: m.showcase_read_aloud_aria,
+		domain: 'frontend',
+		docs: [
+			{ href: '/docs/blueprint/design/read-aloud', label: 'Read aloud' },
+			{ href: '/docs/blueprint/design/read-aloud-provisioned-voice', label: 'Provisioned voice' },
+		],
+	},
+	{
 		href: '/showcases/cycle',
 		icon: 'i-lucide-orbit',
 		title: m.showcase_cycle_title,
@@ -735,6 +747,15 @@ export const showcases: ShowcaseCard[] = [
 				],
 			},
 		],
+	},
+	{
+		href: '/showcases/cross-device',
+		icon: 'i-lucide-smartphone',
+		title: m.showcase_cross_device_title,
+		description: m.showcase_cross_device_description,
+		ariaLabel: m.showcase_cross_device_aria,
+		domain: 'security',
+		docs: [{ href: '/docs/blueprint/security/cross-device-sign-in', label: 'Cross-device sign-in' }],
 	},
 	{
 		href: '/showcases/abuse',

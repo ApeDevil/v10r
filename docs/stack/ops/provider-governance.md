@@ -25,7 +25,7 @@ The rules this page serves are in [cost-safety.md](./cost-safety.md); the releas
 | Firewall | no custom configuration (`configured: false`): no custom rule, and the Bot Protection and AI Bots managed rulesets are at their default, which is off |
 | Attack Mode | **unknown**: the firewall API does not report it; dashboard only |
 | Spend Management budgets | **unknown**: no read-only tool reaches them; `vercel billing budgets` or the dashboard, Owner or Billing role |
-| Spend watchdog | **unknown** whether scheduled on maki; the repository version is report-only unless run with `--pause` |
+| Spend watchdog | **unknown** whether scheduled on maki; the repository version reports one project and never pauses (#297) |
 | Deployments kept | 42 for `v10r` (40 READY, 2 BLOCKED), the oldest from 2026-11-19; every READY one is a rollback candidate |
 | Storage billed (charge day 10 → 11 Dec) | Deployment Storage $0.0305 for the team (per-project split not in the returned sample); Function Storage $0.0219 for the team, of it `v10r` 4.23 GB = $0.0141 |
 | Vercel Web Analytics | on for `v10r`: 27 events billed that day ($0.0008) |
@@ -175,7 +175,7 @@ none was done here.
 |---|---|---|---|
 | 1 | Read the current budgets (`vercel billing budgets`) and record whether a team or project budget exists, its amount and whether pause is on | the one control whose state is unknown (§1) | none (read only) |
 | 2 | Set a **project** budget on `v10r` with pause and the webhook, at an amount above its normal metered month; keep a **team** budget without pause for notifications | pauses only `v10r`; the team budget still warns for the other projects | the project budget counts usage the credit covers, so too low an amount pauses a normal month; minutes of delay and overshoot remain |
-| 3 | Keep the watchdog as the second line and confirm it runs on maki (cost-safety §11.3) | Spend Management failed once and reacts in minutes | a watchdog without `--pause` only reports |
+| 3 | Keep the watchdog as the second line and confirm it runs on maki (cost-safety §11.3) | Spend Management failed once and reacts in minutes | the watchdog only reports (#297) |
 | 4 | Switch the Bot Protection managed ruleset to **Log**; after a week of logs, decide on **Challenge** with bypass rules for agent surfaces | first line against unverified scrapers at no listed price; challenged requests are not billed as CDN traffic | Challenge without bypasses blocks MCP clients and unverified agents |
 | 5 | Leave AI Bots on Allow; keep Attack Mode for incidents | crawlers are wanted; Attack Mode is free | Attack Mode challenges people too |
 | 6 | Leave deployment retention at the 30-day default; do not delete deployments | rollback covered by the last 20 READY production deployments and `vr dp` | none |

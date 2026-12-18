@@ -185,7 +185,7 @@ describe('staticDeliveryRoutes', () => {
 		expect(request('/ontology/toasts/__data.json?view=evidence').answeredBy).toBe('file');
 		expect(request('/ontology/toasts', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
 		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('function');
-		expect(request('/ontology?perspective=wheel&id=caching').answeredBy).toBe('function');
+		expect(request('/ontology?q=cache&id=caching').answeredBy).toBe('function');
 		// The Atlas reads a phone's screen in the browser (#166).
 		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
 		expect(
@@ -220,14 +220,24 @@ describe('staticDeliveryRoutes', () => {
 	it('renders an Atlas perspective with more state, an unknown value, a personal shell or a data request (#200)', () => {
 		const rendered = { answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/ontology` };
 		expect(request('/ontology?perspective=wheel&q=cache')).toMatchObject(rendered);
-		expect(request('/ontology?perspective=wheel&rel=composes')).toMatchObject(rendered);
 		expect(request('/ontology?perspective=x1')).toMatchObject(rendered);
 		expect(request('/ontology?perspective=wheelx')).toMatchObject(rendered);
 		expect(request('/ontology', { cookie: 'atlas-perspective=anatomy' })).toMatchObject(rendered);
 		expect(request('/ontology', { cookie: 'atlas-perspective=wheel; v10r_debug_owner=1' })).toMatchObject(rendered);
 		expect(request('/ontology?perspective=wheel', { cookie: 'v10r_debug_owner=1' })).toMatchObject(rendered);
 		expect(request('/ontology/__data.json?perspective=wheel')).toMatchObject(rendered);
-		expect(request('/ontology?id=caching', { cookie: 'atlas-perspective=wheel' })).toMatchObject(rendered);
+	});
+
+	it('answers the Atlas selection, filters and relationship types from the perspective files (#277)', () => {
+		const wheel = { answeredBy: 'file', target: '/ontology/_perspective/wheel.html' };
+		expect(request('/ontology?id=caching').answeredBy).toBe('file');
+		expect(request('/ontology?kind=pattern&maturity=proven&group=ai').answeredBy).toBe('file');
+		expect(request('/ontology?perspective=wheel&id=caching&rel=composes')).toMatchObject(wheel);
+		expect(request('/ontology?id=caching&from=wheel&all=1', { cookie: 'atlas-perspective=wheel' })).toMatchObject(wheel);
+		expect(request('/de/ontology?perspective=anatomy&id=caching')).toMatchObject({
+			answeredBy: 'file',
+			target: '/de/ontology/_perspective/anatomy.html',
+		});
 	});
 
 	it('keeps the docs Markdown contract', () => {

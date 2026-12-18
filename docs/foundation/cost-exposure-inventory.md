@@ -35,7 +35,7 @@ Not covered, and why:
 | Class | Operations | Runtime cost per request | Bound |
 |---|---|---|---|
 | Files | 2,026 public pages, their data files, 424 Markdown files, `llms.txt`, `robots.txt`, sitemap, glyphs, 3D models, workflow downloads | a CDN request and its bytes | none needed (CDN billed only) |
-| Request-state renders | Atlas perspectives and filters, a record's planner conditions | one render | `RENDER_BUDGET` 60/min per instance, then the file |
+| Request-state renders | an Atlas search, a record's planner conditions | one render | `RENDER_BUDGET` 60/min per instance, then the file |
 | Declared dynamic pages | 53 entries in `DYNAMIC_PUBLIC_ROUTES`: blog, search, feedback, forms and live showcases | one render, often a database, Redis, R2 or model read | `DYNAMIC_RENDER_BUDGET` 60/min per page per instance for anonymous visitors (new), plus route limiters |
 | Anonymous endpoints | analytics beacons, search, name check, MCP, A2A, Experiences, captcha, showcase APIs, webhooks | one invocation, a limiter command, sometimes a write | per-address limiters that count locally when Redis is gone |
 | Signed-in | AI chat, Desk, retrieval, image kit, account, notifications | model tokens, database, storage | per-account limiters, a daily token budget per account and one for the site |
@@ -71,6 +71,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | retrieval | signed in | embeddings, model, Postgres, Neo4j | ingest 5/h, 50 chunks; every embedding and per-chunk model call reserved against the token budget first | bounded |
 | search | anyone | Postgres | 40 per 10 s, CDN 60 s | bounded |
 | showcases | anyone | Postgres, Redis, Neo4j, R2, model | was open on several form actions; see findings | bounded after this change |
+| showcases/cross-device (#264) | anyone | Postgres, Redis (limiter) | per address: start 10/10 min, ceremony 30/min, status 120/min; 16 KiB bodies; 300 live demo accounts; polling stops at the 3-min transfer expiry; daily sweep | bounded |
 | style | anyone | Postgres (signed in only) | 10 to 60/min | bounded |
 
 ## Findings
@@ -94,7 +95,7 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 13 | Image kit embedding is budget-checked but not charged, and has no limiter | **low**, signed in | Fixed, verified: caption, image and corpus embeddings reserve against the viewer's budget, optional (refused when the budget cannot be read) |
 | 14 | `parsePagination` and the blog posts API accept any `page` (deep `OFFSET`) | **low**, signed in or author only; the public blog lists are anonymous | Fixed in #24, verified: `readPage` clamps to `MAX_PAGE` (500) on the signed-in APIs, the blog author API, the three public blog lists and account notifications; `?page=Infinity` no longer reaches SQL. Behaviour change: a deeper page answers the deepest page and says so in `pagination.page`. Admin lists keep their own parsing (admin only) |
 | 15 | The sitemap answers any query string from the function (the CDN keys on it) | **low**: one 500-row read per new query string | Fixed in #24, verified: any query is a cached 308 to the bare address before anything is read (`publication.test.ts`). Still one invocation per new query string: only the platform firewall could refuse for less |
-| 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **low**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open | Fixed in #200, verified: each value is a file, written by the build from the page's address (`RequestState.files`; the default Strata is the page's own file), and a perspective remembered in the cookie is answered by the same file; a reader still downloads only the stage they open (`static-delivery-routes.test.ts`, the build stops when a value does not answer `200`). Still rendered: a perspective with a selection, the finder or `rel`, and a client navigation's data request, inside the render budget |
+| 16 | Atlas stage perspectives (`/ontology?perspective=`) are rendered, not files | **low**: 5 values × 3 languages, inside the render budget; five full stages in one file would cost every reader the bytes of four they do not open | Fixed in #200, verified: each value is a file, written by the build from the page's address (`RequestState.files`; the default Strata is the page's own file), and a perspective remembered in the cookie is answered by the same file; a reader still downloads only the stage they open (`static-delivery-routes.test.ts`, the build stops when a value does not answer `200`). Since #277 the selection, the filters and `rel` are read in the browser and answered by the same files; still rendered: a search (`q`) and a client navigation's data request, inside the render budget |
 | 17 | Every request that reaches a function is an invocation, including a refusal or a redirect | **accepted**: only the CDN or the firewall can refuse for less, and Pro has no hard cap |
 | 18 | Query embeddings (chat grounding, docs search tool, desk search, `/api/retrieval/search`) were never charged, and the anonymous request-cycle showcase was count-limited but not token-budgeted | **medium**: every grounded turn spends one embedding outside any budget | Fixed, verified: `generateEmbedding` requires a budget and reserves before the call, paid by the person asking; anonymous runs share one daily budget |
 | 19 | Per-account caps alone do not bound many accounts together | **medium**: the sum of the caps grows with sign-ups | Fixed: `SITE_DAILY_TOKEN_CAP` bounds every charge together; its value is provisional (a decision for ApeDevil) |
@@ -114,13 +115,15 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 33 | No ceiling holds fonts, icons, images or prerendered data: the ratchets in `budgets.json` cover scripts with their stylesheets and documents (`CEILING_CLASSES` in `src/lib/ced/movement-census.ts`) | **low**: findings 31 and 32 could come back unnoticed | Fixed in #120, verified: `served-file-class.ts` classifies every served file (an undeclared kind fails the snapshot) and 15 ceilings hold data, documents, fonts, icons, images, models and Wasm, with the search shard and one client navigation as operations. Request counts per view are not ratcheted (finding 42) |
 | 34 | The graph retrieval tier binds the 1,536-dimension query vector as text twice in one statement (select list and `ORDER BY`, about 32 KB each); the contextual tier binds it once (issue #75) | **low**, signed in: bytes to the database per graph query; what the Neon driver's framing costs is not measured | Fixed in #107, verified: the seed query orders by the distance alias and binds the vector once, 32,466 B less per statement on the fixture, same plan and results (`graph.pglite.test.ts`). A compact encoding (float4 text about 21 KB, binary 6 KB) stays unmeasured on Neon |
 | 35 | Every page view of a page served as a file still runs one function: the landing ping that records the page view (4–15 ms CPU locally, issue #75) | **accepted**: the page view record is the analytics pattern's purpose; it is the runtime floor of a file page, stated in `data-computation-efficiency` | Accepted. Re-measured in #121: one run per view, 3.6–5.7 ms CPU locally |
-| 36 | The shell's sidebar rail resizes on hydration for every reader without a `sidebar-width` cookie (`app.css` 56 px against the 51 px the state computes): about 230 ms of main thread on `/ontology`, 65–113 ms on `/ced`, and a 5 px layout shift (issue #108) | **low**: device CPU per desktop view, no provider cost | Open, candidate: make the CSS default equal the computed width, or keep the transition off until after first paint; shell scope |
-| 37 | Every motion picture of the product browser's 3D stage re-uploads every glyph's buffers, about 311 KB, while one or two glyphs move (issue #110) | **low**: device GPU bus traffic while motion is on | Open, candidate: upload only the moving ranges in the shared `GlyphCanvas`; needs physical-GPU evidence |
-| 38 | Other 3D canvases (customizer, compose, scene cards, explainers) keep a frame loop running at the display rate while nothing draws; the static scene's no longer does (#110, 19 → 0.2 ms CPU per second at rest) | **low**: device CPU per open tab | Open, candidate: apply the same sleeping loop per canvas, each with its own equivalence check |
-| 39 | The chatbot's turn reads every message and every turn summary of the conversation to use the tool parts of its last ten messages: 318 KB at 50 turns where a window-scoped read moves 18.6 KB with an equal result (issue #111, PGlite) | **low**, signed in: database transfer and CPU per turn, growing with the conversation | Open, candidate: the window-scoped read for the turn, keeping the full read for the page that shows the thread |
-| 40 | `generative-ui-guidance` is 61 % of the chatbot's stable prompt (10.8k characters) and is sent on every step of every turn, greetings included (issue #111) | **medium**, signed in: input tokens per step against the site's AI allowance | Open, candidate: send it when the turn can render a surface; changes what the model is told, so it needs a paired provider comparison (a person's step) |
-| 41 | The blog search computes `ts_rank_cd` twice per matched row, because Drizzle binds the query text separately in the select list and `ORDER BY` (issue #109, PGlite: 2–18 % of the query) | **low**: database CPU per blog search | Open, candidate: order by the selected rank; tie order and the Neon effect are unverified |
-| 42 | A cold view still makes about 130 requests, four in five of them script chunks, and no ceiling counts requests; the scalability model's binding CDN limit is requests, not bytes (issue #121) | **low** today: the flat request allowance per month | Open, candidate: a request-count reading per representative view in the snapshot, before any bundling change; a ceiling only with an evidenced lower bound |
+| 36 | The shell's sidebar rail resized on hydration without a `sidebar-width` cookie, and a pinned rail slid open on every load: about 230 ms of main thread on `/ontology`, a 5 px shift (issue #108) | **low**: device CPU per desktop view | Fixed in #236 and #262, verified: CSS defaults equal the computed geometry, a pinned rail is drawn open; shell load transitions 25 → 0, `/ontology` cold 720 → 487 ms (Chromium) |
+| 37 | Every motion picture of the product browser's 3D stage re-uploaded every glyph's buffers, about 311 KB (issue #110) | **low**: device GPU bus traffic while motion is on | Fixed in #235, verified: only changed ranges upload, about 48 KB per picture, 0 per turn, same pictures (software WebGL; real GPUs unmeasured) |
+| 38 | Other 3D canvases kept a frame loop running at the display rate while nothing draws (issue #110) | **low**: device CPU per open tab | Fixed in #233, verified: every Threlte canvas sleeps through `DemandCanvas`, still model ~1,000 → 0.2 ms CPU/s, same pictures |
+| 39 | A chatbot turn read the whole conversation to use its last ten messages' tool parts (318 KB at 50 turns), and tier-1 retrieval moved 72 content rows for 4 prompt chunks (issue #111, PGlite) | **low**, signed in: database transfer per turn | Fixed in #231 and #234, verified: one statement reads the window's rows (18.6 KB), tier 1 the fused pool (112 → 19 KB), equal results; Neon unmeasured |
+| 40 | `generative-ui-guidance` is 61 % of the chatbot's stable prompt (10.8k characters), sent on every step of every turn (issue #111) | **medium**, signed in: input tokens per step against the site's AI allowance | Open, deferred in #237: the stable prefix stays cache-eligible (`prompt-cache-audit.test.ts`) and trace frames send only changes (−75 %); a conditional guidance (a paired provider run) and deduplicated stored traces (a schema change) are a person's decision |
+| 41 | The blog search computed `ts_rank_cd` twice per matched row (issue #109, PGlite: 2–18 % of the query) | **low**: database CPU per blog search | Fixed in #232, verified: ordered by the selected rank, identical rows and ties; Neon unmeasured |
+| 42 | A cold view makes about 130 requests, four in five script chunks, and no ceiling counts them; the binding CDN limit is requests (issue #121) | **low** today: the flat request allowance per month | Open, measured in #239: `median_route_files` 123, uncapped; no grouping was safe and smaller. Deploy checks 60 → 12 per tab-hour |
+| 43 | A docs page carries its body twice, as markup and as hydration data: 22 % of docs gzip, about 6 KB brotli per load (issues #238, #260) | **low**: CDN transfer per docs view | Open: sending it once needs SSR-only load data SvelteKit lacks |
+| 44 | The Redis SDK pipelined commands, so quota refusals arrived inside `200` answers and the client never suspended (issues #253, #282) | **medium**: free-tier commands and log lines through an outage | Fixed in #282, tested, not deployed |
 
 ## Remaining exposure
 
@@ -138,8 +141,8 @@ Reconciled with the code in #24 (December 2026, production still paused).
   declared-dynamic pages) and every limiter's fallback count in the process: under scale-out the
   bound is that figure times the running instances, which the platform chooses. The shared
   limiters count in Redis, one command per limited request, and fall back per instance only when
-  Redis is gone (`cache/client.ts` suspends the client after a quota error, so an outage does
-  not cost a round trip per request).
+  Redis is gone (`cache/client.ts` suspends the client on any provider refusal, finding 44, so an
+  outage does not cost a round trip per request).
 - **AI budgets are this application's, not the provider's.** Reservations are conservative (one
   token per three characters, every output token allowed), settled to reported usage; unknown
   usage keeps the estimate. The site cap bounds what this application asks for; it does not bound
@@ -149,8 +152,8 @@ Reconciled with the code in #24 (December 2026, production still paused).
   Redis returns takes its unreconciled spend with it (still within its allowance).
 - **Billing lag.** Vercel usage, Gemini spend caps (about ten minutes, experimental) and Groq's
   own counters all trail the traffic; a limit that reacts to a bill reacts late.
-- **Atlas request state** (finding 16) stays rendered: inside the render budget, and no measured
-  cheaper alternative (the stage files would carry every perspective to every reader).
+- **Atlas search** (finding 16) stays rendered: a ranking needs the server, inside the render
+  budget. The selection, the filters and `rel` are files since #277.
 - **Header-copying clients** are treated as browsers by the crawlable-address hook; the render
   budgets are what bound them.
 
@@ -168,7 +171,7 @@ What bounds spend at each boundary where a bill is made, and what kind of claim 
 | Active CPU and memory | about 5 to 25 ms of local CPU per render; render budgets cap renders per page per instance | measured locally, not on Vercel hardware | the count of instances, which Vercel chooses |
 | Scale-out | every per-instance figure (render budgets, limiter fallbacks, `OUTAGE_INSTANCE_TOKEN_CAP`) multiplies by running instances | assumption: the instance count is not observable before release | nothing in this repository |
 | Third-party quotas | Upstash, Neon, R2, Resend, Neo4j Aura on free plans that refuse past quota; AI keys free tier (owner, 2026-12-06) | owner's statement + code assumptions; Groq and Gemini re-read (below) | a key or plan changed to paid outside this repository |
-| Spend as a whole | Spend Management pause (late, failed once), the watchdog (report-only, unarmed), the owner pausing by hand | external, owner-operated | Vercel Pro has no hard cap; no amount here is a guarantee |
+| Spend as a whole | Spend Management pause (late, failed once), the watchdog (report-only by design, #297), the owner pausing by hand | external, owner-operated | Vercel Pro has no hard cap; no amount here is a guarantee |
 
 ## Local readiness evidence
 
@@ -230,7 +233,7 @@ Programme #37 (December 2026) ended with production still paused. What it is, by
 |---|---|---|
 | Engineering in this repository | Complete: both review findings fixed (26, 27); readiness probe findings fixed (28, 29); cost comparisons in Architecture Engineering and in `explore_architecture`; adoption guidance | Findings above; [cost-efficient-design.md](./cost-efficient-design.md); [adoption](./cost-efficient-design-adoption.md) |
 | Application protection | Bounds what this application asks for (render budgets, limiters, token budgets), per instance where it counts in the process | [Remaining exposure](#remaining-exposure) |
-| External spending caps | None verified: Vercel Pro has no hard cap; Spend Management and the watchdog are owner steps, the watchdog unscheduled and unarmed | [cost-safety.md §11](../stack/ops/cost-safety.md#11-before-unpausing) |
+| External spending caps | None armed and verified (#284): Vercel Pro has no hard cap; Spend Management and the watchdog are owner steps, the watchdog unscheduled, unarmed and unarmable as written | [cost-safety.md §11](../stack/ops/cost-safety.md#11-before-unpausing) |
 | Local evidence | Gates in `bun run validate` and `validate:build`; the readiness probe on the built output with every dependency unset | [Local readiness evidence](#local-readiness-evidence) |
 | Provider and production verification | Not done: the data-backed walk, Vercel's own router, instance counts and the bill are seen only after a release | [production-acceptance.md](../stack/ops/production-acceptance.md) |
 

@@ -1,0 +1,44 @@
+Piper phonemizer for the web (piper_phonemize.wasm, piper_phonemize.js) and the German
+eSpeak NG data (espeak-ng-data-de.*.data), as served by v10r for /showcases/read-aloud.
+
+The npm package @diffusionstudio/piper-wasm 1.0.0 declares "MIT". That covers its own packaging
+only. The files it ships are a compiled combination whose license as a whole is
+GPL-3.0-or-later, because they contain eSpeak NG:
+
+  - eSpeak NG (library and data): GPL-3.0-or-later. Copyright (C) 2005 to 2014 Jonathan
+    Duddington, Copyright (C) 2015 onwards Reece H. Dunn and the eSpeak NG contributors. Includes ucd-tools (GPL-3.0-or-later; Unicode
+    Character Database files under the Unicode license) and NV Speech Player (GPL-3.0-or-later,
+    Copyright 2014 NV Access Limited).
+  - piper-phonemize: MIT, Copyright (c) 2023 Michael Hansen; with nlohmann/json (MIT) and
+    uni-algo (MIT).
+  - Emscripten runtime (in the loader): MIT / University of Illinois NCSA.
+
+The full text of the GNU General Public License version 3 follows this notice.
+
+Corresponding source
+--------------------
+The served files are byte-identical to the build from these sources (wasm SHA-256
+b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6, loader SHA-256
+fef0c2fc442d24fdef5c7c7cc37d5da2314407640fe11ab1bfe347c723dff19b); the German data are cut, byte for
+byte, from the package's data file by scripts/build/espeak-language-subset.ts. Each source is named
+by its exact upstream commit; v10r keeps no copy of its own:
+
+  - piper-phonemize, commit cfff8e52ebaea37c7e953ae2d06b174acb827ac4
+    https://github.com/wide-video/piper-phonemize/tree/cfff8e52ebaea37c7e953ae2d06b174acb827ac4
+  - eSpeak NG library, commit 0f65aa301e0d6bae5e172cc74197d32a6182200f
+    https://github.com/rhasspy/espeak-ng/tree/0f65aa301e0d6bae5e172cc74197d32a6182200f
+  - eSpeak NG data, commit 8593723f10cfd9befd50de447f14bf0a9d2a14a4, compiled from
+    dictsource/de_list, de_rules, de_extra and phsource/
+    https://github.com/rhasspy/espeak-ng/tree/8593723f10cfd9befd50de447f14bf0a9d2a14a4
+  - Emscripten SDK 3.1.47 (https://github.com/emscripten-core/emsdk), used unmodified except
+    for the header patch in the build script
+  - the build script, with the two source patches it applies (the only modifications):
+    https://github.com/ApeDevil/v10r/blob/main/scripts/build/piper-phonemize/rebuild.sh
+
+Each tree page offers the exact source as a zip or tar.gz download. Before it downloads anything,
+the showcase checks that these three commits are still published and stops if they are not.
+
+The synthesis worker that loads the phonemizer in the same module (src/lib/showcases/read-aloud/
+synthesis.worker.ts, with ONNX Runtime Web, MIT) is v10r's own code under the MIT license, which is
+compatible with GPL-3.0; as part of that combination it is offered under GPL-3.0-or-later as well,
+and its source is https://github.com/ApeDevil/v10r/tree/main/src/lib/showcases/read-aloud.

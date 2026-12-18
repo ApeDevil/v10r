@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isImmutableAsset, manifestPathname, mayCache, offlineShellAssets, shouldHandle } from './sw-policy';
+import {
+	isImmutableAsset,
+	isStaleWorkerCache,
+	manifestPathname,
+	mayCache,
+	offlineShellAssets,
+	shouldHandle,
+	workerCacheName,
+} from './sw-policy';
 
 const ORIGIN = 'https://www.v10r.dev';
 
@@ -12,6 +20,12 @@ describe('shouldHandle', () => {
 		for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
 			expect(shouldHandle(new Request(`${ORIGIN}/anything`, { method }))).toBe(false);
 		}
+	});
+
+	it('leaves a request that asks not to be stored to the network, for the feature that keeps it itself', () => {
+		const asset = `${ORIGIN}/_app/immutable/workers/assets/ort-wasm-simd-threaded-x.wasm`;
+		expect(shouldHandle(new Request(asset, { cache: 'no-store' }))).toBe(false);
+		expect(shouldHandle(new Request(asset))).toBe(true);
 	});
 
 	it('refuses all /api/ paths (REST, auth, cron, SSE endpoints)', () => {
@@ -125,5 +139,14 @@ describe('manifestPathname', () => {
 		expect(offlineShellAssets(`"./_app/immutable/nodes/0.def.js"`, immutable)).toEqual([
 			'/_app/immutable/nodes/0.def.js',
 		]);
+	});
+});
+
+describe('isStaleWorkerCache', () => {
+	it('drops earlier builds of the worker and keeps caches other features own', () => {
+		const current = workerCacheName('2');
+		expect(isStaleWorkerCache(workerCacheName('1'), current)).toBe(true);
+		expect(isStaleWorkerCache(current, current)).toBe(false);
+		expect(isStaleWorkerCache('v10r-provisioned-voice-v1', current)).toBe(false);
 	});
 });

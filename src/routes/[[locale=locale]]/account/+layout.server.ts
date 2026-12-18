@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { consumeTransparencyMarker, hasSeenTransparency } from '#lib/server/db/preferences/index.ts';
+import { renderedAccount } from '#lib/server/http/account-shell.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import type { LayoutServerLoad } from './$types';
 
@@ -20,5 +21,5 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		}
 	}
 
-	return { user };
+	return { user, ...renderedAccount(locals) };
 };

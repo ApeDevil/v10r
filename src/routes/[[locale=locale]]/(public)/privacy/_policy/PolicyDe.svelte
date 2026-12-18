@@ -33,6 +33,20 @@ const cookies = $derived([
 		basis: 'technisch notwendig, § 25 Abs. 2 TDDDG',
 	},
 	{
+		name: 'v10r_xd_session',
+		purpose:
+			'Hält diesen Browser bei einem Demo-Konto für die geräteübergreifende Anmeldung angemeldet, das Sie auf der Showcase-Seite gestartet haben (eine getrennte Demo, nie Ihr Konto hier; gespeichert werden Browser- und Systemname jeder Demo-Sitzung, keine IP-Adresse).',
+		duration: 'bis zu 2 Stunden, bis zur Abmeldung von der Demo oder zum Widerruf der Sitzung',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
+		name: 'v10r_xd_receiver',
+		purpose:
+			'Bindet einen gescannten QR-Code der geräteübergreifenden Anmeldung an das Telefon, das ihn gescannt hat, bis Sie bestätigen oder ablehnen.',
+		duration: '3 Minuten',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
 		name: 'theme, PARAGLIDE_LOCALE, v10r_style, sidebar-width',
 		purpose: 'Merken Farbschema, Sprache, Darstellungsstil und Seitenleistenbreite.',
 		duration: 'bis zu 1 Jahr',
@@ -223,6 +237,26 @@ const recipients = [
 		die Texte werden nach {retention.aiTurnBodies} Tagen entfernt, die übrigen Metadaten nach
 		{retention.aiTurns} Tagen gelöscht.
 	</p>
+	{#if PROVISIONING_STAGE === 'public'}
+		<p>
+			Neuronale Stimme (Vorlesen): Nur wenn Sie im Angebot in den Stimmeinstellungen zustimmen („Stimme ändern“ auf jeder Seite oder im Showcase „Vorlesen“), lädt Ihr Browser
+			ein Stimmmodell direkt von Hugging Face, Inc. (USA). Hugging Face erhält Ihre IP-Adresse und übliche
+			Anfragedaten (Browser, Zeitpunkt) und verarbeitet sie nach seiner eigenen Datenschutzerklärung; diese
+			Website erhält weder diese Daten noch das Modell, und es werden weder Text noch Audio versendet. Unmittelbar
+			davor fragt Ihr Browser bei GitHub, Inc. (USA, api.github.com) an, ob der genaue Quellcode der Sprachlaufzeit
+			noch veröffentlicht ist; auch GitHub erhält dabei Ihre IP-Adresse und übliche Anfragedaten nach seiner eigenen
+			Datenschutzerklärung. Das Modell
+			und die Software, die es ausführt, werden anschließend im Speicher Ihres Browsers für diese Website
+			aufbewahrt, bis Sie sie in den Stimmeinstellungen löschen, die Websitedaten löschen oder sich abmelden; die Sprache
+			wird auf Ihrem Gerät berechnet und weder gespeichert noch versendet.
+		</p>
+		<p class="basis">
+			Rechtsgrundlage: Ihre im Angebot erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO; für die Speicherung auf
+			Ihrem Gerät § 25 Abs. 1 TDDDG). Sie widerrufen sie, indem Sie die Stimme in den Stimmeinstellungen löschen; danach wird
+			nichts mehr abgerufen. Ihr Browser wendet sich selbst an Hugging Face und GitHub; diese Website übermittelt dafür keine
+			personenbezogenen Daten in ein Drittland.
+		</p>
+	{/if}
 </section>
 
 <section>

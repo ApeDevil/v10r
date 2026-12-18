@@ -8,7 +8,8 @@ Two things are meant, and both are required:
 
 - **Cost efficiency** is using less to get the same outcome.
 - **Cost safety** is a limit on what can be spent when demand, abuse or a failure is far outside
-  the plan. The rules for that are in [cost-safety.md](../stack/ops/cost-safety.md).
+  the plan. The rules for that are in [cost-safety.md](../stack/ops/cost-safety.md), its
+  safeguards by layer with their status in [§12](../stack/ops/cost-safety.md#12-safeguards-by-layer).
 
 Efficient code does not fix an invoice. A host that bills per use and has no hard cap can bill
 any amount; only a limit outside the application bounds it.
@@ -107,7 +108,7 @@ is no contract framework; the existing ones are:
 |---|---|---|
 | Which public pages are rendered per request, and why | `DYNAMIC_PUBLIC_ROUTES` in `#lib/server/http/static-delivery.ts` | `static-delivery.gate.test.ts`: every other public page is written as a file; a page cannot opt out without a declared reason |
 | What a request may carry to get a render instead of the file | `REQUEST_STATE`, `VISITOR_COOKIE_PATTERN` (same file) | The gate (declared state covers the crawlable parameters) and `scripts/build/static-delivery-routes.test.ts` (the routing table sends exactly those requests to a function) |
-| Which query parameters a file answers by itself, in the browser | `browserQuery` in `REQUEST_STATE` (a record's page holds all five readings; `#lib/ontology/anatomy-reader-state.ts` opens one) | The gate (one parameter has one reader) and the routing-table test (`?view=` is answered by the file) |
+| Which query parameters a file answers by itself, in the browser | `browserQuery` in `REQUEST_STATE` (a record's page holds all five readings; `#lib/ontology/anatomy-reader-state.ts` opens one; the Atlas reads its selection, filters and `rel` with `atlas-reader-state.ts`) | The gate (one parameter has one reader) and the routing-table test (`?view=` is answered by the file) |
 | Which request-state values are files of their own | `files` in `REQUEST_STATE` (the five Atlas perspectives, asked or remembered; `scripts/build/request-state-files.ts` writes four, the default is the page's own file) | The routing-table test (a value alone is its file; with more state, an unknown value, a personal shell or a data request it is rendered) and the build, which stops when a value does not answer `200` |
 | How many request-state renders one instance does per minute | `RENDER_BUDGET` in `#lib/server/http/render-budget.ts` | The gate: every `REQUEST_STATE` route's load calls `admitRender`; past the budget the request is sent to the page's file |
 | How many anonymous renders one instance does of a page declared dynamic | `DYNAMIC_RENDER_BUDGET` (same file), applied to every `DYNAMIC_PUBLIC_ROUTES` entry by the hook `dynamicRenderBudget` | `render-budget.hook.test.ts`; the handle-chain gate holds it right after the session is read. The hook reads the declaration itself, so a new dynamic page cannot miss it |
@@ -116,6 +117,7 @@ is no contract framework; the existing ones are:
 | Which addresses a crawler can make the server render | `CRAWLABLE_QUERY` in `#lib/server/http/crawlable-address.ts` | `crawlable-address.gate.test.ts`; the crawl probe must end |
 | How long a function may run | `maxDuration` (30 s default in `vite.config.ts`, per-route `config`) | The deployment: `.vc-config.json` of each function |
 | How often a caller may ask | `createLimiter(name, max, window)` at the call site | `authz-coverage.gate.test.ts` requires a guard or a written reason for every API method |
+| Which function families a crawl of the build reaches | `CRAWL_PLAN` in `scripts/cost/crawl-regression.ts` | `cost:crawl` in `validate:build` |
 | How much script a visitor downloads | `ceilings` in `#lib/server/perf/budgets.json` | `scripts/perf/snapshot.ts --check` on the production build |
 
 A new kind of contract is added the same way: a declaration next to the code, and a gate. If no
@@ -288,14 +290,14 @@ invariants, evidence and derived maturity are in the records; this section is th
 | Lens | Data movement efficiency | Data computation efficiency |
 |---|---|---|
 | Question | What crosses a boundary for this operation, and is any of it unused, repeated or larger than it must be? | What is computed for this operation, and is any of it repeated, done for rows nobody gets, or done where its inputs are not? |
-| Unit per useful operation | Requests, and decoded and encoded bytes, per class of bytes | CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements |
+| Unit per useful operation | Requests, and decoded and encoded bytes, per class of bytes; bytes handed to the GPU | CPU time per layer (script, style, layout, function, query), memory peak, function runs, statements; at rest, frames and CPU per second |
 | Eliminate and reuse | Do not move what the view does not use; reuse what moved while it is valid (immutable files, the client's cache) | Compute at build time or once per change; reuse a result keyed by every input that changes it |
 | Place and reduce | Select and limit at the source; send a large value once; encode for how often a body is served | Run where the inputs are and the output is smallest; evaluate expensive output after the limit |
 | Bound and verify | A ceiling per class of bytes on the built output | A budget per frame, render or statement; the plan or profile before a rewrite |
-| Found here | The search shard on every page load, a 407 KB favicon, no ceiling on fonts, icons, images or data (all fixed, findings 31–33) | Style and layout outweigh script on file pages; a shell transition on hydration; a 3D loop drawing nothing at 60 frames a second; every file page view still runs one function (the landing ping) |
+| Found here | The search shard on every page load, a 407 KB favicon, unbounded classes, a whole thread read per chat turn, every glyph buffer re-sent per picture (fixed, findings 31–39) | Style and layout outweigh script on file pages; a shell transition on hydration; 3D loops drawing nothing at 60 frames a second; a rank computed twice (fixed, 36–41); every file page view still runs one function |
 | Measured with | A request census per operation: the browser's network log against `scripts/perf/serve-build-output.ts`, encodings estimated where none was sent | CDP `Performance.getMetrics` per layer, `EXPLAIN (VERBOSE)` for where in a plan work is done, CPU per function run from the same server |
 | Risk when overdone | Moving less by computing more on a weak device; a cache that serves what changed; an encoding that breaks a fallback | Rewriting what a planner or compiler already does; trading the output for speed; optimizing the layer that is easy to see instead of the largest |
-| Held here by | The shard loaded on first use (`search.svelte.test.ts`); a ceiling for every served class (`served-file-class.ts`, `budgets.json`); the graph seed vector bound once (`graph.pglite.test.ts`); `listPosts` projection (`queries.pglite.test.ts`); the census reader (`src/lib/ced/movement-census.ts`) | The planner's postponement of `ts_headline` (`queries.pglite.test.ts`); the docs lane's token prefilter (`adapters/docs.test.ts`); the static scene's sleeping frame loop (`frame-loop-sleep.test.ts`); static delivery's gate |
+| Held here by | The shard loaded on first use (`search.svelte.test.ts`); a ceiling for every served class (`served-file-class.ts`, `budgets.json`); the graph seed vector bound once (`graph.pglite.test.ts`); `listPosts` projection; the window-scoped turn read; changed glyph ranges only (`upload-ranges.test.ts`); the census reader | The planner's postponement of `ts_headline` and the rank computed once (`queries.pglite.test.ts`); the docs lane's token prefilter; the sleeping frame loop of every 3D canvas (`frame-loop-sleep.test.ts`); static delivery's gate |
 
 Three rules hold for both:
 
@@ -346,17 +348,13 @@ size because its encoding was unknown; the range gives both readings.
 | `/ced` repeat | 5 → 4 not cached | 913 → 257 | 205–447 → 58 | 23, 60, 33 → 13, 34, 17 |
 | `/`→`/ced` client navigation | 8 → 8 | 511 → 125 | 132 → 30 | 18, 27, 17 → 18, 24, 12 |
 
-What was eliminated: the shard on every full load (287 KB decoded, 44 KB brotli) and 405 KB of
-favicon SVG on every load and, locally, every client navigation. What moved elsewhere: the shard,
-to the palette's first use. What was left: about 130 requests per cold view, two thirds of them
-script chunks, which no ceiling counts; the documents grew where features were added (`/` 148 → 213
-KB decoded, the landing chapters of #155 and #156), so a document comparison is not like for like.
-The lower browser times are consistent with no longer decoding a 559-path SVG and parsing the
-shard, but no trace attributes them, and differences under about 40 ms are inside the run spread.
-On `/ontology` the largest removable cost is still the shell's rail transition on hydration (about
-230 ms of main thread, measured in #108, unchanged). Computation measured per piece: the docs
-search lane 12.4 → 6.5 ms per query (#109), the static scene at rest 19 → 0.2 ms of CPU per second
-(#110). GPU time, low-end devices, production encodings and cold starts were not measured.
+Eliminated: the shard on every full load (287 KB decoded) and 405 KB of favicon SVG. Moved
+elsewhere: the shard, to the palette's first use. Left: about 130 requests per cold view, which no
+ceiling counts. Documents grew with features (`/` 148 → 213 KB), so they do not compare like for
+like, and browser differences under about 40 ms are inside the run spread. Since then the shell's
+rail transition on hydration (about 230 ms on `/ontology`, #108) is gone (#236), the docs search
+lane went 12.4 → 6.5 ms per query (#109) and a 3D scene at rest 19 → 0.2 ms of CPU per second
+(#110, #233). GPU time, low-end devices, production encodings and cold starts were not measured.
 
 **Against the scale model.** The binding limits measured in the scalability work (#84) are counts,
 not bytes: the CDN's flat request allowance at about 127 requests per cold view, and the database's
@@ -375,7 +373,8 @@ cold view, not its size.
 | Search placement | The palette sends a query and gets 4 KB back | About 6.5 ms of docs-lane CPU per query (12.4 before #109); the whole request about 20 ms locally | Full bodies stay on the server; only titles travel, in the shard, once the palette opens |
 | Raster icon | The shell's 32 px PNG is 2 KB against 108 KB of brotli SVG (#105) | A raster per size, made once in the build | When the sizes shown are known; a vector icon at any size needs a simpler source |
 | Derived match text | The docs lane lowercases its corpus once per instance (#109) | About 9 ms once and 3.7 M characters held per instance | When queries outnumber instance starts; a query every document matches still costs the scan |
-| Idle frame loop | — | A loop that stops after 30 frames that draw nothing and wakes on input (#110) | Always for a scene that draws on demand; a scene in motion draws anyway |
+| Idle frame loop | — | A loop that stops after 30 frames that draw nothing and wakes on input (#110, every canvas since #233) | Always for a scene that draws on demand; a scene in motion draws anyway |
+| Check interval | 12 deploy checks per open tab-hour, not 60 (#239) | A focused tab may run the old build 5 minutes longer | When freshness within minutes is enough |
 
 ### Applying them to a change
 
@@ -390,9 +389,8 @@ cold view, not its size.
   choosing what to optimize.
 - A saving claimed: name the operation, the units, the equivalence check and the environment.
 
-Findings 31–34 of the [inventory](./cost-exposure-inventory.md#findings) are closed with the
-evidence above; 35 is the accepted floor. What the deep investigations left open is in findings
-36–42 there, each a candidate for its own change.
+Findings 31–34, 36–39 and 41 of the [inventory](./cost-exposure-inventory.md#findings) are closed
+with their evidence; 35 is the accepted floor; 40, 42 and 43 stay open with their reasons.
 
 ## Resource entitlement and data meaning
 
@@ -516,7 +514,7 @@ quietly unbounded path.
 
 | Dependency | Reading and rendering | Optional work | Bound kept | Held by | Status |
 |---|---|---|---|---|---|
-| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | Limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | tested |
+| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | deployed |
 | Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | tested |
 | Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
 | Hosting spend past the owner's budget | The whole site stops when the provider pauses it | — | The pause: the provider's, not the application's | provider configuration (#207) | proposed |
@@ -524,8 +522,8 @@ quietly unbounded path.
 ### What each claim rests on
 
 The safety and privacy claims of the program, with the kind of harm they prevent and how far each
-has come. **Status** uses the same words as above: tested on `main`, deployed on the production
-domain, proposed where only the owner can act.
+has come. **Status**: implemented, tested on `main`, deployed, enabled in production, verified there
+by production evidence, proposed where only the owner can act, unknown where nothing readable shows it.
 
 | Claim | Kind | Criticality | Held by | Status |
 |---|---|---|---|---|
@@ -537,14 +535,19 @@ domain, proposed where only the owner can act.
 | Optional model work spends no token while the shared budget cannot be read | financial | optional | `budget.test.ts` | deployed |
 | A bound called shared refuses rather than counting per instance | financial | required | `shared-in-flight-limit.test.ts` | tested |
 | Pressure withholds optional work before the hard cap is reached | financial | optional | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
-| Hosting spend is capped at the provider | financial | essential | the owner's configuration (#207, actions 1–9) | proposed |
+| Atlas reader state is answered from files (#278) | financial | essential | `cost:crawl`; billing 16 Dec | verified |
+| A crawl finds no condition address on a record page (#296) | financial | essential | `cost:crawl` | tested |
+| A Redis refusal suspends the client until a probe (#282) | financial | required | `client.test.ts`; runtime logs 17–18 Dec | verified |
+| Analytics writes keep a Redis reserve (#286; off, #298) | financial | optional | `redis-reserve-operation.test.ts` | deployed |
+| The spend watchdog reports one project, never pauses (#297) | financial | required | `spend-watchdog.test.ts` | tested |
+| Hosting spend is capped at the provider | financial | essential | the owner's budget (#207, D1) | unknown |
 
 ### Units per billed day
 
 What a day of the project cost in the units the provider bills, read offline from the FOCUS export
 with `scripts/cost/billing-units.ts` (#208). Days run from 08:00 UTC. Invocations, CPU and memory
 are complete per project; origin transfer is bounded within 0.8 %; CDN requests and deployment
-storage per project are unknown, never zero. 12 December was read 8 hours after it closed and is
+storage per project are unknown, never zero. 17 December was read 3 hours after it closed and is
 **provisional**; the others are settled. The days mix deployments, so a row is a reading of the
 traffic, not of a change: no saving is attributed to any piece.
 
@@ -556,12 +559,17 @@ traffic, not of a change: no saving is attributed to any piece.
 | 9 Dec | 2,734 | 0.168 | 0.083 | 222 | 30 | settled |
 | 10 Dec | 15,119 | 0.411 | 0.683 | 98 | 45 | settled |
 | 11 Dec | 97,010 | 1.990 | 5.83 | 74 | 60 | settled |
-| 12 Dec | 503,479 | 4.595 | 13.26 | 33 | 26 | provisional |
+| 12 Dec | 503,479 | 4.595 | 13.26 | 33 | 26 | settled |
+| 13 Dec | 1,080,556 | 6.122 | 16.83 | 20 | 16 | settled |
+| 14 Dec | 1,925,737 | 10.254 | 29.73 | 19 | 15 | settled |
+| 15 Dec | 1,484,684 | 8.461 | 24.25 | 21 | 16 | settled |
+| 16 Dec | 124,199 | 1.824 | 3.20 | 53 | 26 | settled |
+| 17 Dec | 469,067 | 4.869 | 8.19 | 37 | 17 | provisional |
 
 The quiet floor (9 December) costs most per invocation: a few runs carry the fixed work. The crawl
-days cost least per invocation and most in total: 12 December's Atlas reader-parameter renders ran
-on the deployment before #200 made them files, and ended half an hour before it went live. The first
-billed day on one deployment alone is 14 December; read it a day after it closes.
+days cost least per invocation and most in total. 16 December, the first whole day with Atlas reader
+state in files (#278), ran 8 % of 15 December's invocations; 17 December rose again on the Anatomy
+condition crawl that #296 removes once deployed.
 
 ### Intent-driven execution
 

@@ -33,6 +33,13 @@ const upstash = vi.hoisted(() => {
 	};
 	return { list, commands, state, redis };
 });
+const reserve = vi.hoisted(() => ({ level: 'normal' as string, reads: 0 }));
+vi.mock('#lib/server/reserve/index.ts', () => ({
+	redisCommandReserve: () => {
+		reserve.reads++;
+		return reserve.level;
+	},
+}));
 vi.mock('#lib/server/cache/index.ts', () => ({
 	redis: upstash.redis,
 	redisSuspendedUntil: () => (upstash.state.suspendedUntil > Date.now() ? upstash.state.suspendedUntil : null),
@@ -80,6 +87,8 @@ describe('list buffer lifecycle', () => {
 		upstash.state.suspendedUntil = 0;
 		upstash.state.refuse = null;
 		upstash.state.takeDelay = null;
+		reserve.level = 'normal';
+		reserve.reads = 0;
 		vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 		vi.spyOn(console, 'error').mockImplementation(() => undefined);
 	});
@@ -234,5 +243,49 @@ describe('list buffer lifecycle', () => {
 		vi.setSystemTime(Date.now() + BOT_HIT_FULL_BACKLOG_INTERVAL_MS);
 		await count(buffer, 'c');
 		expect(upstash.commands.filter((c) => c === 'RPUSH')).toHaveLength(2);
+	});
+
+	async function hourOfTraffic(buffer: ListBuffer<Counted>): Promise<number> {
+		for (let second = 0; second < 3_600; second += 5) {
+			await count(buffer, `k${second % 7}`);
+			vi.setSystemTime(Date.now() + 5_000);
+		}
+		return upstash.commands.filter((c) => c === 'RPUSH').length;
+	}
+
+	it.each([
+		['normal', 120],
+		['economy', 30],
+		['restricted', 8],
+		['essential', 0],
+		['exhausted', 0],
+	] as const)('writes at most %s cadence: %i RPUSH an hour per instance', async (level, writes) => {
+		reserve.level = level;
+		const buffer = instance();
+		expect(await hourOfTraffic(buffer)).toBe(writes);
+		expect(upstash.commands.every((c) => c === 'RPUSH')).toBe(true);
+		const { heldUnits, writtenUnits, droppedUnits } = buffer.coverage();
+		if (writes === 0) expect(heldUnits - droppedUnits.reserve).toBeLessThanOrEqual(BOT_HIT_WRITE_INTERVAL_MS / 5_000);
+		else expect(droppedUnits.reserve).toBe(0);
+		expect(writtenUnits + droppedUnits.reserve).toBeLessThanOrEqual(heldUnits);
+	});
+
+	it('reads the reserve once per write interval, not per held unit, and never asks Redis for it', async () => {
+		const buffer = instance();
+		await hourOfTraffic(buffer);
+		expect(reserve.reads).toBe(120);
+		expect(upstash.commands).toHaveLength(120);
+	});
+
+	it('resumes writing what it holds once the level falls back to normal', async () => {
+		const buffer = instance();
+		reserve.level = 'essential';
+		await count(buffer, 'a');
+		expect(upstash.list).toHaveLength(0);
+		reserve.level = 'normal';
+		vi.setSystemTime(Date.now() + BOT_HIT_WRITE_INTERVAL_MS);
+		await count(buffer, 'b');
+		expect(upstash.list).toEqual([{ key: 'b', n: 1 }]);
+		expect(buffer.coverage().droppedUnits.reserve).toBe(1);
 	});
 });

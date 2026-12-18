@@ -14,6 +14,10 @@ describe('served file class', () => {
 		expect(classifyServedFile('icons/apple-touch-icon-180.png').byteClass).toBe('icon');
 		expect(classifyServedFile('showcases/3d/product-browser/heat-pump.png').byteClass).toBe('image');
 		expect(classifyServedFile('models/Fox.glb')).toMatchObject({ byteClass: 'model', encoding: 'unknown' });
+		expect(classifyServedFile('_app/immutable/assets/espeak-ng-data-de.x.data')).toMatchObject({
+			byteClass: 'model',
+			encoding: 'unknown',
+		});
 		expect(classifyServedFile('api/search-index/en')).toMatchObject({ byteClass: 'data', encoding: 'gzip' });
 		expect(classifyServedFile('de/ced/__data.json')).toMatchObject({ byteClass: 'data', cache: 'revalidated' });
 		expect(classifyServedFile('docs/foundation/prd.md').byteClass).toBe('document');

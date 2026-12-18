@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { ON_DEVICE, recordOf, type SpeechOptions, type SpeechRecord, speech } from './speech-recorder.ts';
 
 /**
  * Read aloud, piloted on /code-garden (`docs/blueprint/design/read-aloud.md`): a ghost button in
@@ -13,128 +14,6 @@ import { expect, type Page, test } from '@playwright/test';
 
 const PAGE = '/code-garden';
 
-interface Spoken {
-	text: string;
-	lang: string;
-	voice: string | undefined;
-	rate: number;
-}
-
-interface SpeechOptions {
-	/** The voices listed; `localService` true means on-device. `voiceURI` is the name unless given. */
-	voices?: Array<{ name: string; lang: string; localService: boolean; default?: boolean; voiceURI?: string }>;
-	/** List no voices until `voiceschanged`, after this many milliseconds. */
-	lateMs?: number;
-	/** Keep each utterance speaking until the spec ends it. */
-	hold?: boolean;
-	/** No speech synthesis at all. */
-	absent?: boolean;
-}
-
-const ON_DEVICE = [
-	{ name: 'Device English', lang: 'en-US', localService: true, default: true },
-	{ name: 'Device German', lang: 'de-DE', localService: true },
-	{ name: 'Device Russian', lang: 'ru-RU', localService: true },
-];
-
-function speech(page: Page, options: SpeechOptions = {}) {
-	return page.addInitScript((options: SpeechOptions) => {
-		if (options.absent) {
-			delete (window as unknown as Record<string, unknown>).speechSynthesis;
-			return;
-		}
-		type Utterance = {
-			text: string;
-			lang: string;
-			voice: { name: string } | null;
-			rate: number;
-			onboundary: ((event: unknown) => void) | null;
-			onend: ((event: unknown) => void) | null;
-			onerror: ((event: unknown) => void) | null;
-		};
-		const listeners = new Map<string, Set<(event: Event) => void>>();
-		let listed = options.lateMs ? [] : (options.voices ?? []);
-		let current: Utterance | null = null;
-		const record = { spoken: [] as Array<Record<string, unknown>>, cancels: 0, speaking: false, voiceLists: 0 };
-		const fire = (type: string) => {
-			for (const listener of listeners.get(type) ?? []) listener(new Event(type));
-		};
-		const settle = (how: 'end' | 'fail') => {
-			const utterance = current;
-			current = null;
-			record.speaking = false;
-			if (how === 'end') utterance?.onend?.({});
-			else utterance?.onerror?.({ error: 'synthesis-failed' });
-		};
-		Object.assign(window, {
-			__speech: {
-				record,
-				end: () => settle('end'),
-				fail: () => settle('fail'),
-				/** The voice reaches the word at this character of the utterance being spoken. */
-				boundary: (charIndex: number) => current?.onboundary?.({ name: 'word', charIndex }),
-				listVoices: (voices: SpeechOptions['voices']) => {
-					listed = voices ?? [];
-					fire('voiceschanged');
-				},
-			},
-			SpeechSynthesisUtterance: class {
-				lang = '';
-				voice = null;
-				rate = 1;
-				onboundary = null;
-				onend = null;
-				onerror = null;
-				constructor(public text: string) {}
-			},
-		});
-		Object.defineProperty(window, 'speechSynthesis', {
-			configurable: true,
-			value: {
-				getVoices: () => {
-					record.voiceLists += 1;
-					return listed.map((voice) => ({ default: false, voiceURI: voice.name, ...voice }));
-				},
-				speak(utterance: Utterance) {
-					record.spoken.push({
-						text: utterance.text,
-						lang: utterance.lang,
-						voice: utterance.voice?.name,
-						rate: utterance.rate,
-					});
-					current = utterance;
-					record.speaking = true;
-					if (!options.hold)
-						setTimeout(() => {
-							if (current === utterance) settle('end');
-						}, 5);
-				},
-				cancel() {
-					record.cancels += 1;
-					const utterance = current;
-					current = null;
-					record.speaking = false;
-					utterance?.onerror?.({ error: 'interrupted' });
-				},
-				addEventListener(type: string, listener: (event: Event) => void) {
-					listeners.set(type, (listeners.get(type) ?? new Set()).add(listener));
-				},
-				removeEventListener(type: string, listener: (event: Event) => void) {
-					listeners.get(type)?.delete(listener);
-				},
-			},
-		});
-		if (options.lateMs)
-			setTimeout(() => {
-				listed = options.voices ?? [];
-				fire('voiceschanged');
-			}, options.lateMs);
-	}, options);
-}
-
-type SpeechRecord = { spoken: Spoken[]; cancels: number; speaking: boolean; voiceLists: number };
-const recordOf = (page: Page) =>
-	page.evaluate(() => (window as unknown as { __speech: { record: SpeechRecord } }).__speech.record);
 const control = (page: Page, target: string) => page.locator(`[data-read-aloud="${target}"]`);
 const assistance = (page: Page) => page.locator('dialog[data-voice-assistance]');
 const condition = (page: Page, name: string) =>
@@ -696,6 +575,7 @@ test.describe('Composed pages: /ced and the landing page', () => {
 		const flow = page.locator('[data-read-aloud="flow"]');
 		await expect(flow).toBeVisible();
 		await flow.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(flow).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const { spoken } = await recordOf(page);
 		const question = await page.locator('#flow .question').innerText();
@@ -1062,6 +942,7 @@ test.describe('Composed pages: the Architecture Studio overview', () => {
 		const principles = control(page, 'principles-title');
 		await expect(principles).toBeVisible();
 		await principles.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		const spoken = (await recordOf(page)).spoken.map((u) => u.text);
 		const rules = await page.locator('ol.principles li').allInnerTexts();
@@ -1076,6 +957,7 @@ test.describe('Composed pages: the Architecture Studio overview', () => {
 		const principles = control(page, 'principles-title');
 		await expect(principles).toHaveAccessibleName(/^Vorlesen: /);
 		await principles.click();
+		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
 		await expect(principles).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 20_000 });
 		expect(new Set((await recordOf(page)).spoken.map((u) => u.lang))).toEqual(new Set(['de']));
 		const labs = control(page, 'labs-title');
@@ -1266,15 +1148,13 @@ test.describe('Voice Assistance', () => {
 			'true',
 		);
 		await expect(english.getByRole('button', { name: /Cloud English/ })).toHaveCount(0);
-		await english.getByRole('button', { name: 'Device English Two · en-GB' }).click();
-		await expect(english.getByRole('button', { name: 'Device English Two · en-GB' })).toHaveAttribute(
-			'aria-pressed',
-			'true',
-		);
-		await english.getByRole('button', { name: 'Preview' }).click();
+		const two = english.getByRole('button', { name: 'Device English Two · en-GB', exact: true });
+		await two.click();
+		await expect(two).toHaveAttribute('aria-pressed', 'true');
+		await english.getByRole('button', { name: 'Play sample: Device English Two · en-GB' }).click();
 		const preview = (await recordOf(page)).spoken.at(-1);
 		expect(preview).toMatchObject({ text: 'This is how this voice reads aloud.', voice: 'Device English Two' });
-		await expect(view(page, 'voices').locator('.voice-group h3')).toHaveText(['English', 'German', 'Russian']);
+		await expect(view(page, 'voices').locator('[data-voice-groups] h3')).toHaveText(['English', 'German', 'Russian']);
 
 		await page.keyboard.press('Escape');
 		await expect(player(page).locator('[data-read-aloud-settings]')).toBeFocused();

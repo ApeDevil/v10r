@@ -5,10 +5,13 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import UnoCSS from 'unocss/vite';
 import { defineConfig } from 'vite';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
 import { paymentsSimulatorListener } from './scripts/dev/payments-simulator-listener.ts';
 import { SITE_ORIGIN } from './src/lib/experiences/experience-address.ts';
+import { provisioningStageFor } from './src/lib/showcases/read-aloud/provisioning-release.ts';
+import { PROVISIONED_VOICE_HOSTS, SOURCE_HOST } from './src/lib/showcases/read-aloud/voice-manifest.ts';
 
 const licenses = thirdPartyLicenses();
 
@@ -43,10 +46,14 @@ const PARAGLIDE = {
 	strategy: ['url', 'cookie', 'baseLocale'],
 } satisfies Parameters<typeof paraglideVitePlugin>[0];
 
+const provisioningStage = provisioningStageFor(process.env.NODE_ENV);
+
 export default defineConfig({
+	define: { PROVISIONING_STAGE: JSON.stringify(provisioningStage) },
 	plugins: [
 		paymentsSimulatorListener(),
 		a2uiZodDedupe(),
+		espeakLanguageSubset('de'),
 		UnoCSS(),
 		// One compile per production build, not one per environment (scripts/build/paraglide-compile-once.ts).
 		...compileOncePerBuild(paraglideVitePlugin(PARAGLIDE), JSON.stringify(PARAGLIDE)),
@@ -91,18 +98,19 @@ export default defineConfig({
 			// the service worker's cache names. Vercel injects the commit SHA at build.
 			version: {
 				name: process.env.VERCEL_GIT_COMMIT_SHA ?? String(Date.now()),
-				pollInterval: 60_000,
+				pollInterval: 300_000,
 			},
 			csp: {
 				mode: 'auto',
 				directives: {
 					'default-src': ['self'],
 					// The sha256 entry allowlists the theme-flash inline script in app.html
-					// (a nonce can't be used: /offline is prerendered — no request, no nonce).
+					// (a nonce can't be used: /offline is prerendered — no request, no nonce; and Kit fails
+					// the build when app.html contains the nonce placeholder anywhere, even in a comment).
 					// If that script's body changes, recompute from the repo root with:
 					//   python3 -c "import re,hashlib,base64;b=re.search(r'<script[^>]*>(.*?)</script>',open('src/app.html').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(b.encode()).digest()).decode())"
 					// Dev never enforces CSP, so a stale hash only surfaces in production.
-					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-M/7uS1U9t8voKTou4rcGIak0RVwyUVgFUSRbwFq58Pw='],
+					'script-src': ['self', 'wasm-unsafe-eval', 'sha256-4EpwyQ5ywAhnKsMRTzwtd1ivlSGtS0ptKT0GXP5pXoY='],
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': [
 						'self',
@@ -124,6 +132,7 @@ export default defineConfig({
 						'https://basemaps.cartocdn.com',
 						'https://maplibre.org',
 						'https://*.r2.cloudflarestorage.com',
+						...[SOURCE_HOST, ...PROVISIONED_VOICE_HOSTS].map((host) => `https://${host}` as const),
 					],
 					'worker-src': ['self', 'blob:'],
 					'object-src': ['none'],
@@ -158,7 +167,7 @@ export default defineConfig({
 		// 'module' })` — therefore work in dev (native ESM, no bundling) and break
 		// only in the production build. See src/lib/workers/.
 		format: 'es',
-		plugins: () => [licenses.workerPlugin()],
+		plugins: () => [espeakLanguageSubset('de'), licenses.workerPlugin()],
 	},
 	server: {
 		host: '0.0.0.0',

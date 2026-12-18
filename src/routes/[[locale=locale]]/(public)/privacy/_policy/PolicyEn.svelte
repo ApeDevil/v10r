@@ -33,6 +33,19 @@ const cookies = $derived([
 		basis: 'strictly necessary, § 25(2) TDDDG',
 	},
 	{
+		name: 'v10r_xd_session',
+		purpose:
+			'Keeps this browser signed in to a cross-device demo account you started on the showcase page (an isolated demo, never your account here; it stores the browser and system name of each demo session, no IP address).',
+		duration: 'up to 2 hours, until you sign out of the demo or a session is revoked',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
+		name: 'v10r_xd_receiver',
+		purpose: 'Binds a scanned cross-device QR code to the phone that scanned it, until you confirm or decline.',
+		duration: '3 minutes',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
 		name: 'theme, PARAGLIDE_LOCALE, v10r_style, sidebar-width',
 		purpose: 'Remember your colour scheme, language, display style and sidebar width.',
 		duration: 'up to 1 year',
@@ -204,6 +217,23 @@ const recipients = [
 		Legal basis: Art. 6(1)(f) GDPR, for signed-in users Art. 6(1)(b). Storage period: the texts are removed after
 		{retention.aiTurnBodies} days, the remaining metadata is deleted after {retention.aiTurns} days.
 	</p>
+	{#if PROVISIONING_STAGE === 'public'}
+		<p>
+			Neural voice (Read aloud): only after you agree in the offer in the voice settings ("Change voice" on any page, or the showcase "Read aloud"), your browser downloads
+			a voice model directly from Hugging Face, Inc. (USA). Hugging Face receives your IP address and ordinary
+			request data (browser, time) and processes them under its own privacy policy; this site receives neither
+			these data nor the model, and no text or audio is sent anywhere. Just before, your browser asks GitHub, Inc.
+			(USA, api.github.com) whether the exact source code of the speech runtime is still published; GitHub likewise
+			receives your IP address and ordinary request data under its own privacy policy. The model and the software that runs it are
+			then kept in your browser's storage for this site until you delete them in the voice settings, clear the site's data
+			or sign out; the speech is computed on your device and is neither kept nor sent.
+		</p>
+		<p class="basis">
+			Legal basis: your consent given in the offer (Art. 6(1)(a) GDPR; for storing on your device § 25(1)
+			TDDDG). You withdraw it by deleting the voice in the voice settings; nothing further is then requested. Your browser
+			contacts Hugging Face and GitHub itself; this site transmits no personal data to a third country for this purpose.
+		</p>
+	{/if}
 </section>
 
 <section>

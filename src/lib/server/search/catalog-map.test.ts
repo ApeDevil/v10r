@@ -42,7 +42,7 @@ describe('formatCatalogMap', () => {
 		expect(formatCatalogMap('de')).not.toContain('Set up a folder for AI work');
 	});
 
-	it('stays compact (well under ~450 words in the cache-stable prefix)', () => {
-		expect(map.split(/\s+/).length).toBeLessThan(450);
+	it('stays compact (under ~460 words in the cache-stable prefix)', () => {
+		expect(map.split(/\s+/).length).toBeLessThan(460);
 	});
 });

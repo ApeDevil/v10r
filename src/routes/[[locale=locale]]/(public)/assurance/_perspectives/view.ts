@@ -1,7 +1,6 @@
 import type { Locale } from '#lib/i18n/index.ts';
 import type { AssuranceDoctrine } from '#lib/server/docs/assurance-doctrine.ts';
-import type { ChangeStatus } from '#lib/server/docs/cost-discipline.ts';
-import type { AdaptationKind, CriticalityLevel } from '#lib/server/docs/resource-adaptation.ts';
+import type { AdaptationKind, CriticalityLevel, SafeguardStatus } from '#lib/server/docs/resource-adaptation.ts';
 import type { AssuranceCopy } from '../page-copy.ts';
 import type { TeachingFigures } from './teaching-figures.ts';
 
@@ -30,9 +29,9 @@ export interface AssuranceView {
 		levels: { level: CriticalityLevel; operations: string[]; underPressure: string; neverLoses: string }[];
 		claims: {
 			kind: AdaptationKind;
-			rows: { claim: string; criticality: CriticalityLevel; heldBy: string; status: ChangeStatus }[];
+			rows: { claim: string; criticality: CriticalityLevel; heldBy: string; status: SafeguardStatus }[];
 		}[];
-		statuses: { status: ChangeStatus; count: number; share: number }[];
+		statuses: { status: SafeguardStatus; count: number; share: number }[];
 		summary: string;
 	};
 	figures: TeachingFigures;
