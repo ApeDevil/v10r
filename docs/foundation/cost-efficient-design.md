@@ -514,7 +514,7 @@ quietly unbounded path.
 
 | Dependency | Reading and rendering | Optional work | Bound kept | Held by | Status |
 |---|---|---|---|---|---|
-| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | tested |
+| Redis unreadable or over quota | Files and renders served; page-request counts dropped and reported as a coverage gap | Resource pressure `unknown`: the model showcase answers prepared; wake checks refused | The client suspends itself (#282); limiters count per instance (at most N times their value); required model work within `OUTAGE_INSTANCE_TOKEN_CAP` per instance | `client.test.ts`, `resource-pressure.test.ts`, `shared-in-flight-limit.test.ts`, `budget.test.ts` | deployed |
 | Neon suspended or unreachable | Files served; counts wait in their Redis list | — | One command per batch while draining; backlog capped, the oldest dropped and counted | `list-buffer.test.ts` (#204) | tested |
 | Site token cap near | Unchanged | Prepared for visitors without an account from 70 %, for everyone from 90 % | The hard caps; pressure withholds work before them and pauses nothing at the provider | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
 | Hosting spend past the owner's budget | The whole site stops when the provider pauses it | — | The pause: the provider's, not the application's | provider configuration (#207) | proposed |
@@ -522,8 +522,8 @@ quietly unbounded path.
 ### What each claim rests on
 
 The safety and privacy claims of the program, with the kind of harm they prevent and how far each
-has come. **Status** uses the same words as above: tested on `main`, deployed on the production
-domain, proposed where only the owner can act.
+has come. **Status**: implemented, tested on `main`, deployed, enabled in production, verified there
+by production evidence, proposed where only the owner can act, unknown where nothing readable shows it.
 
 | Claim | Kind | Criticality | Held by | Status |
 |---|---|---|---|---|
@@ -535,14 +535,19 @@ domain, proposed where only the owner can act.
 | Optional model work spends no token while the shared budget cannot be read | financial | optional | `budget.test.ts` | deployed |
 | A bound called shared refuses rather than counting per instance | financial | required | `shared-in-flight-limit.test.ts` | tested |
 | Pressure withholds optional work before the hard cap is reached | financial | optional | `resource-pressure.test.ts`, `ai-handlers.test.ts` | tested |
-| Hosting spend is capped at the provider | financial | essential | the owner's configuration (#207, actions 1–9) | proposed |
+| Atlas reader state is answered from files (#278) | financial | essential | `cost:crawl`; billing 16 Dec | verified |
+| A crawl finds no condition address on a record page (#296) | financial | essential | `cost:crawl` | tested |
+| A Redis refusal suspends the client until a probe (#282) | financial | required | `client.test.ts`; runtime logs 17–18 Dec | verified |
+| Analytics writes keep a Redis reserve (#286; off, #298) | financial | optional | `redis-reserve-operation.test.ts` | deployed |
+| The spend watchdog reports one project, never pauses (#297) | financial | required | `spend-watchdog.test.ts` | tested |
+| Hosting spend is capped at the provider | financial | essential | the owner's budget (#207, D1) | unknown |
 
 ### Units per billed day
 
 What a day of the project cost in the units the provider bills, read offline from the FOCUS export
 with `scripts/cost/billing-units.ts` (#208). Days run from 08:00 UTC. Invocations, CPU and memory
 are complete per project; origin transfer is bounded within 0.8 %; CDN requests and deployment
-storage per project are unknown, never zero. 12 December was read 8 hours after it closed and is
+storage per project are unknown, never zero. 17 December was read 3 hours after it closed and is
 **provisional**; the others are settled. The days mix deployments, so a row is a reading of the
 traffic, not of a change: no saving is attributed to any piece.
 
@@ -554,12 +559,17 @@ traffic, not of a change: no saving is attributed to any piece.
 | 9 Dec | 2,734 | 0.168 | 0.083 | 222 | 30 | settled |
 | 10 Dec | 15,119 | 0.411 | 0.683 | 98 | 45 | settled |
 | 11 Dec | 97,010 | 1.990 | 5.83 | 74 | 60 | settled |
-| 12 Dec | 503,479 | 4.595 | 13.26 | 33 | 26 | provisional |
+| 12 Dec | 503,479 | 4.595 | 13.26 | 33 | 26 | settled |
+| 13 Dec | 1,080,556 | 6.122 | 16.83 | 20 | 16 | settled |
+| 14 Dec | 1,925,737 | 10.254 | 29.73 | 19 | 15 | settled |
+| 15 Dec | 1,484,684 | 8.461 | 24.25 | 21 | 16 | settled |
+| 16 Dec | 124,199 | 1.824 | 3.20 | 53 | 26 | settled |
+| 17 Dec | 469,067 | 4.869 | 8.19 | 37 | 17 | provisional |
 
 The quiet floor (9 December) costs most per invocation: a few runs carry the fixed work. The crawl
-days cost least per invocation and most in total: 12 December's Atlas reader-parameter renders ran
-on the deployment before #200 made them files, and ended half an hour before it went live. The first
-billed day on one deployment alone is 14 December; read it a day after it closes.
+days cost least per invocation and most in total. 16 December, the first whole day with Atlas reader
+state in files (#278), ran 8 % of 15 December's invocations; 17 December rose again on the Anatomy
+condition crawl that #296 removes once deployed.
 
 ### Intent-driven execution
 

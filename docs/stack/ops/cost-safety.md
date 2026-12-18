@@ -44,9 +44,10 @@ client addresses, and some of it named OpenAI's and Perplexity's crawlers.
 ### 1. Money
 
 - No paid add-on, plan upgrade or metered feature without the owner's written yes.
-- A spend limit that pauses belongs on every team, at a small amount, and is not trusted alone:
-  `scripts/cost/spend-watchdog.ts`, run on a machine the owner controls, is the second line. Neither
-  is armed and verified today, and the watchdog cannot be armed as written (§12, #284).
+- A spend limit that pauses belongs on every team, at a small amount, and is not trusted alone.
+  `scripts/cost/spend-watchdog.ts` reports one project's spend and never pauses (#297). Today the
+  budget is unknown, the watchdog is not scheduled, and the plan credit is spent: usage is billed
+  daily (§12).
 - Anything metered per request that is not needed is off (Observability Plus, Speed Insights,
   Web Analytics, image optimization).
 
@@ -202,9 +203,8 @@ The prerequisites, each a person's step outside this repository:
 
 1. A build of `main` that carries the hardening, deployed by `vr dp`.
 2. A spend limit set on the team, at a small amount (it pauses late; it is not the only line).
-3. The watchdog scheduled and armed on a machine the owner controls, with its limit and its
-   Vercel token, after one more report-only run against the current bill. Today it is report-only,
-   unscheduled and unarmed: it stops nothing.
+3. The watchdog scheduled on a machine the owner controls, with its limit and its Vercel token. It
+   is report-only by design (#297) and stops nothing; today it is not scheduled.
 4. The firewall's bot challenge for non-browser traffic that is not a verified crawler, and Attack
    Challenge Mode ready to switch on.
 5. Every connected AI key confirmed free-tier, or a spend cap set at the provider for each paid one,
@@ -218,26 +218,41 @@ again: [production-acceptance.md](./production-acceptance.md).
 
 ### 12. Safeguards by layer
 
-Program #281. **Tested**: held by a check on `main`, not yet live. **Deployed**: live.
-**Inactive**: built, off or unarmed. **Proposed**: the owner's decision. **Unknown**: not readable.
+Read 18 December 2026 on production `fabeb02` (#299). Each status includes the ones before it:
+**implemented** (on `main`), **tested** (checked on `main`), **deployed** (live), **enabled**
+(switched on), **verified** (production evidence). **Proposed**: the owner's; **unknown**: unreadable.
 
 | Layer | Safeguard | Held by | Status |
 |---|---|---|---|
-| Prevention | Public pages and reader state are files, the Atlas included (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | deployed |
+| Prevention | Public pages and Atlas reader state are files (#278) | `static-delivery.gate.test.ts`, `cost:crawl` | verified: 16 Dec billed 8 % of 15 Dec's invocations |
 | Prevention | Crawlable address only; reader state `nofollow` | `crawlable-address.gate.test.ts` | deployed |
-| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | tested |
-| Prevention | Bot Protection, on Log first | provider | proposed |
+| Prevention | Conditions settled by GET forms (#296) | `cost:crawl` | tested; `98a10e6` not deployed |
+| Prevention | Bot Protection, on Log first | provider | proposed (D5) |
 | Containment | Render budgets, limiters, token caps (§4, §5) | their tests | deployed |
-| Containment | Reserve levels (#286) | `reserve-level.test.ts` | inactive |
-| Containment | Provider budget with pause | provider | unknown; failed on 3 December |
-| Containment | Spend watchdog | replayed in #284 | inactive; as written it would pause every team project |
-| Observability | One log line per repeating failure; Redis failures by class | `repeated-failure.test.ts`, `client.test.ts` | deployed; classes tested |
-| Observability | Hourly rate warnings with a heartbeat (#284) | replay | proposed |
-| Resilience | Redis client times out at 2 s, suspends on refusal (writes only for a refused write), one probe per cool-down (#282) | `client.test.ts` | tested |
+| Containment | Reserve levels (#286) | `redis-reserve-operation.test.ts` | deployed, not enabled: no-go (#298) |
+| Containment | Provider budget with pause | provider | unknown (D1); failed on 3 December |
+| Containment | Spend watchdog, one project, report-only (#297) | `spend-watchdog.test.ts` | tested; not scheduled (D2–D4) |
+| Observability | One log line per repeating failure; Redis failures by class | `repeated-failure.test.ts`, `client.test.ts` | verified |
+| Observability | Hourly rate warnings with a heartbeat (#284) | replay | proposed (D3, D4) |
+| Resilience | Redis client suspends on refusal, one probe per cool-down, 10 min doubling to 1 h (#282) | `client.test.ts` | verified 17 Dec 13:26 → 18 Dec 11:20 UTC |
 | Resilience | Crawl regression check (#285) | `cost:crawl` in `validate:build` | tested |
-| Recovery | Pause by hand (§10), rollback | used 5 December | deployed |
+| Recovery | Pause by hand (§10), rollback | used 5 December | verified |
 
-Thresholds in #284 and #286 are illustrative; activating a line is the owner's decision.
+**Since #282 a log line is not a request**: a suspended client logs once per probe. The
+`requests not recorded` warnings count page requests only up to each probe. Billing is the measure.
+
+**Residual exposure.** No hard cap on Pro; billing trails usage by hours to a day. Each new instance
+makes one refused Redis probe and one Better Auth database call, which failed on cold starts on
+17–18 December (cause unknown). Upstash's December quota is spent. The unlinked localized
+`/de|ru/docs/pattern-library/explorer` 308 still runs a function.
+
+**Owner decisions (#284).** D1 project budget; D2 schedule the watchdog; D3 notification channel;
+D4 thresholds, and whether a wave like 11–16 Dec warns or pauses; D5 Bot Protection on Log; D6 the
+production-acceptance §5 stop rule, unused while usage is billed daily. Redis reserve: keep off (#298).
+
+**Next checks.** After `vr dp` of `98a10e6` or later: 24 h of runtime logs show no condition
+`/ontology/<id>` function lines; the first whole billing day after it, read after 08:00 UTC the next
+day, against 16 December in shares. Re-read 17 December after 19 December 08:00 UTC.
 
 **Incident response.** Pause (§10); group runtime logs by path within their 24 hours; contain;
 prove it with `cost:crawl --seed`; rebaseline the watchdog; unpause; compare the first whole billing
