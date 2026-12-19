@@ -15,7 +15,7 @@ export const FIXTURE_SANDBOX_ENVIRONMENT: Readonly<Record<string, string>> = {
 	NEON_DATABASE_URL_PROD: 'postgresql://neondb_owner:pw@ep-sandbox-app-654321.eu-central-1.aws.neon.tech/neondb',
 	VERCEL_ENV: 'preview',
 	VERCEL_TARGET_ENV: 'payments-sandbox',
-	VERCEL_PROJECT_PRODUCTION_URL: 'v10r.dev',
+	VERCEL_PROJECT_PRODUCTION_URL: 'v10r-payments-sandbox.vercel.app',
 };
 
 export const FIXTURE_SANDBOX_REFUSALS: ReadonlyArray<{ name: string; change: Record<string, string | undefined> }> = [
@@ -24,6 +24,8 @@ export const FIXTURE_SANDBOX_REFUSALS: ReadonlyArray<{ name: string; change: Rec
 	{ name: 'production target', change: { VERCEL_TARGET_ENV: 'production' } },
 	{ name: 'missing deployment identity', change: { VERCEL_ENV: undefined, VERCEL_TARGET_ENV: undefined } },
 	{ name: 'unapproved preview', change: { VERCEL_TARGET_ENV: 'preview' } },
+	{ name: 'inside the v10r project', change: { VERCEL_PROJECT_PRODUCTION_URL: 'v10r.dev' } },
+	{ name: 'unknown project', change: { VERCEL_PROJECT_PRODUCTION_URL: undefined } },
 	{ name: 'no approved origin', change: { PAYMENTS_SANDBOX_ORIGIN: undefined } },
 	{ name: 'another host', change: { PAYMENTS_SANDBOX_ORIGIN: 'https://other-sandbox.v10r-team.vercel.app' } },
 	{ name: 'live key', change: { STRIPE_SANDBOX_SECRET_KEY: `sk_live_${'fixture'.repeat(4)}` } },

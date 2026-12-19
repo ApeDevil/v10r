@@ -25,8 +25,8 @@ page.
 
 ## Fail closed
 
-The surface exists on exactly one deployment: the approved Vercel custom environment, at its one
-configured origin. Everywhere else the page and the webhook answer 404 before they read a body, open
+The surface exists on exactly one deployment: the approved Vercel custom environment of a dedicated
+sandbox project, at its one configured origin. Everywhere else the page and the webhook answer 404 before they read a body, open
 a database or call Stripe. On that deployment, a missing or wrong setting keeps the page up for the
 owner with the reason, and the webhook still answers 404. The first rule that fails names the reason.
 
@@ -35,6 +35,7 @@ owner with the reason, and the webhook still answers 404. The first rule that fa
 | `switched_off` | `PAYMENTS_SURFACE` is exactly `stripe-sandbox`. There is no `live` value. | 404 |
 | `production` | `VERCEL_ENV` and `VERCEL_TARGET_ENV` are not `production`; the request host is not `v10r.dev`, `www.v10r.dev` or `VERCEL_PROJECT_PRODUCTION_URL`. | 404 |
 | `deployment_not_approved` | `VERCEL_ENV` is set and is not `development`; `PAYMENTS_SANDBOX_DEPLOYMENT` names a custom environment (lowercase slug, never `production`, `preview` or `development`); `VERCEL_TARGET_ENV` equals it. A plain preview, a local run and an unknown platform are refused. | 404 |
+| `project_not_dedicated` | `VERCEL_PROJECT_PRODUCTION_URL` is set and is not `v10r.dev` or `www.v10r.dev`: the deployment belongs to its own Vercel project, never to the v10r project (see [Webhook reachability](#webhook-reachability)). | 404 |
 | `origin_not_approved` | `PAYMENTS_SANDBOX_ORIGIN` is one exact `https://host` origin (no path, slash, user or port other than the scheme's), and not a production host. | 404 |
 | `host_mismatch` | The request's origin equals `PAYMENTS_SANDBOX_ORIGIN`. | 404 |
 | `key_not_sandbox` | `STRIPE_SANDBOX_SECRET_KEY` starts `sk_test_` or `rk_test_` (allowlist). The adapter checks again before it builds a client. | page |
@@ -52,9 +53,10 @@ Return URLs, the CSRF check on the start form and the webhook address are all bo
 `PAYMENTS_SANDBOX_ORIGIN`, never to the request's `Host`.
 
 This revises layer 2 of the [design review](./design-review.md#5-sandbox-isolation-fail-closed-in-five-layers):
-one approved custom environment is allowed, production stays refused by platform identity and by
-host. Layers 3 and 4 are as designed. Layer 5 now means: the Stripe keys and the sandbox database
-address exist only in that custom environment's variables, never in production's.
+one approved custom environment of a dedicated project is allowed, production stays refused by
+platform identity and by host. Layers 3 and 4 are as designed. Layer 5 now means: the Stripe keys,
+the sandbox database address and the bypass secret exist only in that dedicated project, never in
+the v10r project.
 
 ### Why the role cannot reach production
 
@@ -126,13 +128,47 @@ Claude provisions nothing and deploys nothing. These are the owner's steps, afte
 approval of a nonproduction deployment. Nothing in them comes from production: no secret, no
 database record, no account.
 
+### Webhook reachability
+
+Stripe sends webhooks as plain POSTs: it cannot sign in to Vercel or set a header. Checked against
+Vercel's Deployment Protection docs on 2026-12-19:
+
+- **No path exception for POST.** The only path-based exception is the OPTIONS Allowlist, which
+  lets `OPTIONS` requests through for CORS preflight; a `POST` to `/api/webhooks/stripe` is not
+  covered.
+- **Protection Bypass for Automation is project-wide.** A secret "works on all deployments in the
+  project until you revoke it"; it cannot be scoped to an environment, a path or a deployment.
+  Webhooks must pass it as `?x-vercel-protection-bypass=…`. A project may hold several secrets.
+- **Deployment Protection Exceptions** make a whole *preview* domain public; the docs do not say
+  they apply to a custom environment's domain, and they would expose every route on it.
+- **Standard Protection** covers all domains except the Production environment's, so a custom
+  environment's domain is protected (inferred from the wording; no page names custom environments).
+
+So Stripe cannot reach *only* the webhook on Vercel. The narrowest option within included capacity
+is to shrink what the secret can reach to the sandbox alone:
+
+| Option | What a leaked secret opens | Cost | Chosen |
+|---|---|---|---|
+| Bypass secret of the v10r project | every preview deployment of v10r | none | no: too broad |
+| **Dedicated Vercel project `v10r-payments-sandbox`, not connected to Git, with its own bypass secret** | that project's deployments only: a copy of v10r's public pages, the admin page behind sign-in, and the signed webhook | none: Pro has unlimited projects and includes one custom environment per project | **yes** |
+| Dedicated project with protection off | nothing to leak, but every route is public on the sandbox domain | none | no: no owner-only layer in front of the app |
+| A relay (EventBridge, a separate worker) that forwards with a header | the relay | a new service | no: out of scope (#265) |
+
+The code enforces the choice: `project_not_dedicated` refuses the surface inside the v10r project, so
+the v10r project's secret can never be the one Stripe needs. Behind the bypass, the webhook still
+refuses anything without a valid `Stripe-Signature`, and the page still requires the admin. What
+remains exposed if the secret leaks is function usage on the sandbox deployment, billed to the team:
+keep the secret only in the Stripe endpoint, give it the note `stripe-webhook`, rotate it after each
+test run, and revoke it at teardown.
+
 ### Cost
 
 | Service | What is used | Expected cost | Check |
 |---|---|---|---|
 | Stripe | A sandbox: test keys, test cards, test webhooks | none; sandboxes move no money | none needed |
 | Neon | Two projects on the Free plan: `v10r-sandbox-app` and `v10r-payments-sandbox` (Free, as read on 2026-12-19: 100 projects, 100 CU-hours, 1 GB storage and 5 GB transfer per project a month) | none on Free; over a limit Neon suspends the compute, it does not bill; never add a card or prepaid credits | the limits on Neon's plan page on the day |
-| Vercel | One custom environment `payments-sandbox` in the v10r project (Pro includes one per project) | none if it is the first; more cost $50 a month per pack of five | **unverified**: whether the project already uses its included custom environment |
+| Vercel | A new project `v10r-payments-sandbox` (Pro: unlimited projects) with one custom environment `payments-sandbox` (Pro includes one per project; more cost $50 a month per pack of five) | none: the new project's included custom environment is unused | Vercel's environments page on the day; stop if creating it shows a price |
+| Vercel builds | none from Git: the project is not connected to the repository; deploys are prebuilt from maki | none | — |
 | Vercel usage | A few function calls per test run, owner only | inside the Pro included usage | the existing spend safeguards stay on |
 | Upstash | none: leave the Upstash variables unset; the webhook limiter then lets requests through | none | — |
 
@@ -159,11 +195,14 @@ Stop and ask before any step that shows a price. Never add a payment card for th
 3. **Neon, app database.** The deployment needs its own app database for sign-in. Create a second
    Free project `v10r-sandbox-app`, run `bun run db:push` against it from maki, and use its address
    as this environment's `NEON_DATABASE_URL_PROD`. Never copy production's address or records.
-4. **Vercel custom environment.** In the v10r project, create the custom environment
-   `payments-sandbox` and attach a domain (a `*.vercel.app` name or a subdomain such as
+4. **Vercel project and custom environment.** In the team, create a new project
+   `v10r-payments-sandbox` from the CLI (`vercel link --project v10r-payments-sandbox` in a clean
+   checkout), **not** from the Git import: no Git connection, so pushes build nothing. Never use the
+   v10r project; the page refuses it. Keep Deployment Protection at Standard. Create the custom
+   environment `payments-sandbox` and attach a domain (a `*.vercel.app` name or a subdomain such as
    `payments-sandbox.v10r.dev`). Keep "Enable access to System Environment Variables" on, so
    `VERCEL_ENV`, `VERCEL_TARGET_ENV` and `VERCEL_PROJECT_PRODUCTION_URL` reach the function.
-5. **Variables, scoped to `payments-sandbox` only.** New values, never production's:
+5. **Variables, in the new project, scoped to `payments-sandbox` only.** New values, never production's:
 
    | Variable | Value |
    |---|---|
@@ -181,19 +220,22 @@ Stop and ask before any step that shows a price. Never add a payment card for th
    | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | a separate GitHub OAuth app whose callback is on the origin |
    | `ADMIN_USER_ID` | the owner's user id in the sandbox app database, after the first sign-in |
 
-6. **Owner-only access.** Keep Vercel Deployment Protection on for the environment, so only the
-   owner's Vercel account opens the page; the page also requires the admin. Stripe cannot sign in
-   to Vercel, so create a *Protection Bypass for Automation* secret and give Stripe the webhook
-   address with it as a query parameter (step 7). The bypass reaches the function; the webhook
-   still refuses anything unsigned. **Unverified** until the first delivery: that the bypass as a
-   query parameter applies to this environment's domain.
+6. **Owner-only access.** Standard Deployment Protection keeps the environment's domain behind
+   the owner's Vercel sign-in; the page also requires the admin. Stripe cannot sign in, so in the
+   **new project's** settings create one *Protection Bypass for Automation* secret with the note
+   `stripe-webhook` and use it only in step 7. It opens only this project's deployments (see
+   [Webhook reachability](#webhook-reachability)); the webhook still refuses anything unsigned.
+   **Unverified** until the first delivery: that Standard Protection covers the custom
+   environment's domain and that the query-parameter bypass applies to it. Check both: the page
+   asks for Vercel sign-in in a private window, and the first Stripe delivery answers 200.
 7. **Webhook.** In the sandbox, add the endpoint
    `https://<origin>/api/webhooks/stripe?x-vercel-protection-bypass=<bypass secret>` for
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed` and `checkout.session.expired`; put its `whsec_…` into
    `STRIPE_SANDBOX_WEBHOOK_SECRET`.
 8. **Deploy to the custom environment only** (separately approved; never `vr dp`, which is
-   production): `vercel pull --environment=payments-sandbox`, `vercel build --target=payments-sandbox`,
+   production), from the checkout linked to the new project:
+   `vercel pull --environment=payments-sandbox`, `vercel build --target=payments-sandbox`,
    `vercel deploy --prebuilt --target=payments-sandbox`. **Unverified** in this repository.
 9. **Run.** Sign in on the origin, open `/admin/payments`, check that it says "Sandbox ready", then:
    - pay €10 with `4242 4242 4242 4242`: the result shows `paid`, credited once;
@@ -202,10 +244,11 @@ Stop and ask before any step that shows a price. Never add a payment card for th
    - start again and press back on Checkout: nothing is credited; the attempt expires when Stripe
      sends `checkout.session.expired` (24 hours by default);
    - resend the paid event from the dashboard: the webhook answers `duplicate`, still one credit;
-   - open the page on another deployment address of the project: 404.
+   - open the page on another deployment address of the project: 404;
+   - after rotating the bypass secret, an old-secret delivery is stopped by Vercel, not the app.
 10. **Teardown.** In Stripe, delete the webhook endpoint, revoke the key, then delete the sandbox. In
-    Vercel, remove the bypass secret, the domain and the `payments-sandbox` environment with its
-    variables. In Neon, delete both projects. Remove the separate GitHub OAuth app.
+    Vercel, revoke the bypass secret, then delete the `v10r-payments-sandbox` project (its domain,
+    environment and variables go with it). In Neon, delete both projects. Remove the separate GitHub OAuth app.
 
 The dashboard link on the page opens `https://dashboard.stripe.com/test/payments`; Stripe's switch
 to the right sandbox is the owner's, and the link is unverified until that run.
@@ -222,7 +265,7 @@ to the right sandbox is the owner's, and the link is unverified until that run.
 | Checkout Session request (amount, EUR, attempt id, idempotency key) | `stripe.adapter.test.ts` (recorded request, no network) | pending |
 | Owner isolation, retries with one key, attempt limit, concurrent starts, failed starts | `stripe-sandbox.pglite.test.ts` | pending |
 | Off in production and on any missing or inconsistent setting | `stripe-sandbox.test.ts` | pending |
-| Approved custom environment and exact origin only; production, unknown identity, plain previews and other hosts answer 404 | `stripe-sandbox.test.ts`, `admin/payments/refusal.test.ts`, `api/webhooks/stripe/refusal.test.ts` | pending (step 9, last case) |
+| Approved custom environment of a dedicated project and exact origin only; production, the v10r project, unknown identity, plain previews and other hosts answer 404 | `stripe-sandbox.test.ts`, `admin/payments/refusal.test.ts`, `api/webhooks/stripe/refusal.test.ts` | pending (step 9, last case) |
 | Sandbox database identified positively: direct and pooled addresses, default port, overrides, declared endpoint, database and role | `stripe-sandbox.test.ts` | pending |
 | A refusal opens no database connection, creates no schema and calls no provider | both `refusal.test.ts` files (a recording `Pool` and adapter) | — |
 | A privileged or unexpected connected role is refused before the schema | `stripe-sandbox-store.pglite.test.ts` (Postgres catalog), both `refusal.test.ts` files | pending (real Neon role) |
@@ -230,8 +273,9 @@ to the right sandbox is the owner's, and the link is unverified until that run.
 ### What the fixtures do not prove
 
 - **Actual Stripe delivery.** Fixtures are signed with the same HMAC scheme, not sent by Stripe.
-  That Stripe reaches the webhook through Deployment Protection, with the real `whsec_`, and that
-  its event shape still matches, is shown only by the owner run.
+  That Stripe reaches the webhook through Deployment Protection with the dedicated project's bypass
+  secret, with the real `whsec_`, and that its event shape still matches, is shown only by the
+  owner run.
 - **PostgreSQL concurrency.** PGlite runs one connection, so the concurrency cases prove the logic
   serialised, not two database sessions racing. Under real Postgres the same guarantees rest on the
   advisory lock, the row lock in `recordEvent` and the unique keys; two simultaneous deliveries on

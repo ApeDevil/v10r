@@ -29,7 +29,7 @@ const ready: StripeSandboxEnvironment = {
 	NEON_DATABASE_URL_PROD: APP_DATABASE,
 	VERCEL_ENV: 'preview',
 	VERCEL_TARGET_ENV: 'payments-sandbox',
-	VERCEL_PROJECT_PRODUCTION_URL: 'v10r.dev',
+	VERCEL_PROJECT_PRODUCTION_URL: 'v10r-payments-sandbox.vercel.app',
 };
 
 function refusal(environment: StripeSandboxEnvironment, origin = ORIGIN): StripeSandboxRefusal | null {
@@ -87,6 +87,12 @@ describe('resolveStripeSandbox', () => {
 			{ ...ready, PAYMENTS_SANDBOX_DEPLOYMENT: 'payments sandbox', VERCEL_TARGET_ENV: 'payments sandbox' },
 		]) {
 			expect(refusal(environment)).toBe('deployment_not_approved');
+		}
+	});
+
+	it('runs only in a dedicated Vercel project, never inside the v10r project or an unknown one', () => {
+		for (const projectUrl of [undefined, '', 'v10r.dev', 'www.v10r.dev', 'https://V10R.dev']) {
+			expect(refusal({ ...ready, VERCEL_PROJECT_PRODUCTION_URL: projectUrl })).toBe('project_not_dedicated');
 		}
 	});
 
@@ -208,6 +214,7 @@ describe('resolveStripeSandbox', () => {
 			'switched_off',
 			'production',
 			'deployment_not_approved',
+			'project_not_dedicated',
 			'origin_not_approved',
 			'host_mismatch',
 		])

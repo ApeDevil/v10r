@@ -20,6 +20,7 @@ export type StripeSandboxAbsence =
 	| 'switched_off'
 	| 'production'
 	| 'deployment_not_approved'
+	| 'project_not_dedicated'
 	| 'origin_not_approved'
 	| 'host_mismatch';
 
@@ -56,6 +57,7 @@ const STRIPE_SANDBOX_ABSENCES: ReadonlySet<StripeSandboxRefusal> = new Set<Strip
 	'switched_off',
 	'production',
 	'deployment_not_approved',
+	'project_not_dedicated',
 	'origin_not_approved',
 	'host_mismatch',
 ]);
@@ -200,6 +202,8 @@ export function resolveStripeSandbox(environment: StripeSandboxEnvironment, requ
 	) {
 		return { enabled: false, reason: 'deployment_not_approved' };
 	}
+	if (!projectProductionHost || PRODUCTION_HOSTS.has(projectProductionHost))
+		return { enabled: false, reason: 'project_not_dedicated' };
 
 	const origin = approvedOrigin(environment.PAYMENTS_SANDBOX_ORIGIN);
 	if (!origin || productionHosts.has(new URL(origin).hostname))
