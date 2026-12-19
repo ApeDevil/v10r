@@ -14,7 +14,8 @@
  *  - Deferral goes through `deferAfterResponse`, which owns the survival rule and the
  *    catch-before-handoff rule — attached after the handoff, a rejection becomes an unhandled
  *    rejection on an instance that may already be frozen.
- *  - ONE row per POST, written once at the terminating edge — never a "begin" row plus an "end"
+ *  - ONE row per POST (an answered `ping` is folded instead: hosted-mcp.md §E), written once at the
+ *    terminating edge — never a "begin" row plus an "end"
  *    UPDATE, where losing the second write leaves rows that look like hangs but were successes.
  *
  * ## A property worth not "fixing"
@@ -30,6 +31,7 @@ import { MCP_SELF_TRAFFIC_TOKEN, MCP_TELEMETRY_SALT, VERCEL_ENV } from '$app/env
 import type { McpCallObservation, McpCallObserver } from '../types';
 import { deriveClientKey } from './client-key';
 import { inferOutcome, type McpGateReason, normalizeMethod } from './outcome';
+import { createPingFold, isFoldablePing } from './ping-fold';
 import { normalizeQueryText, normalizeResponseText } from './scrub';
 import { classifyClientFamily, classifyTraffic } from './self-traffic';
 import { resolveTraceId } from './traceparent';
@@ -170,9 +172,7 @@ export function createMcpObserver(context: McpObserverContext): McpCallObserver 
 	return {
 		observe(observation) {
 			deferAfterResponse('mcp-telemetry:call-log', async () => {
-				const row = buildCallLogRow(observation, context, new Date());
-				if (await overBudget()) return;
-				await writeCallLog(row);
+				await recordCallLogRow(buildCallLogRow(observation, context, new Date()));
 			});
 		},
 	};
@@ -226,9 +226,20 @@ export function recordMcpGateRejection(context: McpObserverContext, reason: McpG
 			dispatchMs: null,
 			startedAt: now,
 		};
-		if (await overBudget()) return;
-		await writeCallLog(row);
+		await recordCallLogRow(row);
 	});
+}
+
+const pingFold = createPingFold();
+
+export async function recordCallLogRow(row: McpCallLogInsert): Promise<void> {
+	let ownRows: McpCallLogInsert[] = [row];
+	if (isFoldablePing(row) && pingFold.hold(row)) {
+		if (!pingFold.due()) return;
+		ownRows = [];
+	}
+	if (await overBudget()) return;
+	await writeCallLog([...ownRows, ...pingFold.take()]);
 }
 
 /** Cheap guard so a flood cannot turn the log into a storage-exhaustion vector. */
