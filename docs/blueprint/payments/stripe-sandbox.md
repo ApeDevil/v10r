@@ -74,8 +74,8 @@ Then the server, not the browser, decides everything that matters:
 
 - **Owner and attempt access.** `GET` and `POST` call `requireAdmin`; an attempt carries the
   `ownerId` of the admin who started it and `readOwnedAttempt` shows it to nobody else.
-- **CSRF.** The start form posts to the same address; the handler refuses any other `Origin`, and
-  the production hook checks it again.
+- **CSRF.** The start form posts to the same address; the handler refuses any `Origin` other than
+  `PAYMENTS_SANDBOX_ORIGIN`, and the production hook checks it again.
 - **Amount.** `parseContributionAmount`: integer cents, EUR only, €1 to €100; the page offers €10.
 - **Idempotency bound to the amount.** Each render issues a request key; a repeated submit returns
   the same attempt and Checkout Session, the same key with another amount is refused, and the
