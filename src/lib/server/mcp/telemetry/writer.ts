@@ -54,16 +54,17 @@ function writeFailureContext(cause: unknown): { constraint?: string; table?: str
 }
 
 /**
- * Insert one row, bounded by a deadline, never throwing.
+ * Insert the rows in one statement, bounded by a deadline, never throwing.
  *
  * Returns whether the row was written, which the caller may log but must not act on: telemetry is
  * best-effort by construction, and a caller that branches on this would be treating usage analytics
  * as an audit trail.
  */
-export async function writeCallLog(row: McpCallLogInsert): Promise<boolean> {
+export async function writeCallLog(rows: McpCallLogInsert[]): Promise<boolean> {
+	if (rows.length === 0) return true;
 	try {
 		const raced = await Promise.race([
-			db.insert(mcpCallLog).values(row),
+			db.insert(mcpCallLog).values(rows),
 			new Promise<typeof TIMED_OUT>((resolve) => setTimeout(() => resolve(TIMED_OUT), WRITE_DEADLINE_MS)),
 		]);
 		if (raced === TIMED_OUT) {
