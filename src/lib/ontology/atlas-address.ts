@@ -6,7 +6,8 @@
  * record), the finder's `q`, `kind`, `maturity` and `group`, and repeated `rel` (the relationship
  * types drawn). `/ontology/<id>` opens one record (Anatomy): `from` names the stage perspective to
  * return to, `view` and `cond` are the Explorer's own reading state, and the finder's state rides
- * along so the way back loses nothing.
+ * along so the way back loses nothing. `settle` is what a condition's form submits: the same
+ * conditions as `cond`, but asked of the server, which renders the plan for them.
  *
  * Client-safe: plain values only.
  */
@@ -35,6 +36,8 @@ export interface AnatomyAddress extends AtlasNarrowing {
 	view?: string | null;
 	/** Settled planner conditions, `<condition id>:<satisfied|unsatisfied>`. */
 	cond?: readonly string[];
+	/** The same, submitted by a condition's form for the server to plan. */
+	settle?: readonly string[];
 }
 
 function query(entries: Record<string, string | null | undefined | readonly string[]>): string {
@@ -54,8 +57,8 @@ export function atlasHref(address: AtlasAddress = {}): string {
 }
 
 export function anatomyHref(id: string, address: AnatomyAddress = {}): string {
-	const { from, view, cond, q, kind, maturity, group, rel } = address;
-	return `${ATLAS_PATH}/${encodeURIComponent(id)}${query({ from, view, cond, q, kind, maturity, group, rel })}`;
+	const { from, view, cond, settle, q, kind, maturity, group, rel } = address;
+	return `${ATLAS_PATH}/${encodeURIComponent(id)}${query({ from, view, cond, settle, q, kind, maturity, group, rel })}`;
 }
 
 /**

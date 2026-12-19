@@ -26,10 +26,11 @@
  *    deterministic; `scripts/perf/crawl-cost.ts` reports server CPU for a live probe.
  *  - Service calls outside `fetch` (a TCP driver such as Neo4j's, a WebSocket): not intercepted.
  *  - Links a function-rendered page publishes: functions run only for the dynamic controls, never
- *    inside the crawl, so the condition space behind `?cond=` (#283) is counted at its first hop.
+ *    inside the crawl, so the condition space behind `?settle=` (#283) is counted at its first hop.
  *  - Form submissions: a link-following client does not submit forms, so the crawl never follows
  *    one. The addresses a GET form's submit buttons produce are counted, routed but not run, to
- *    show what a form-submitting client could still reach (#296 settles conditions this way).
+ *    show what a form-submitting client could still reach (#296 settles conditions this way; since
+ *    #311 they submit `settle`, and a `cond` address from a link is the file).
  *  - CDN requests, caching and the platform's router beyond its documented Build Output API, and
  *    anything a browser does after the HTML (scripts, `__data.json`, beacons): see
  *    `scripts/perf/activation-probe.ts`.
@@ -162,6 +163,14 @@ function staticCases(): CrawlCase[] {
 			add('record signed in', page, { cookie: SIGNED_IN_COOKIE });
 			add('record crawler', `${page}?view=wheel`, { client: CRAWLER_CLIENT });
 		}
+		const record = `${locale}/ontology/agentic-architecture`;
+		add('settled condition from a link', `${record}?cond=${COND}`);
+		add(
+			'settled conditions from a link, with the reading and the finder',
+			`${record}?from=strata&view=adoption&cond=${COND}&q=agent&cond=${COND_SECOND}`,
+		);
+		add('settled condition, empty', `${record}?cond=`);
+		add('settled condition, data', `${record}/__data.json?cond=${COND}`);
 	}
 	add('explorer docs page redirect', '/docs/pattern-library/explorer');
 	return cases;
@@ -173,13 +182,13 @@ function dynamicCases(): CrawlCase[] {
 		cases.push({ name, address, client: BROWSER_CLIENT, expect: 'function', ...extra });
 	for (const locale of LOCALES) {
 		add('atlas search', `${locale}/ontology?q=rate`);
-		add('settled condition', `${locale}/ontology/agentic-architecture?cond=${COND}`);
+		add('settled condition, asked of the server', `${locale}/ontology/agentic-architecture?settle=${COND}`);
 		add(
 			'settled condition, as its form submits it',
-			`${locale}/ontology/agentic-architecture?from=strata&view=adoption&cond=${COND}&q=agent&cond=${COND_SECOND}`,
+			`${locale}/ontology/agentic-architecture?from=strata&view=adoption&settle=${COND}&q=agent&settle=${COND_SECOND}`,
 		);
 	}
-	add('settled condition, crawler', `/ontology/agentic-architecture?cond=${COND}`, { client: CRAWLER_CLIENT });
+	add('settled condition, crawler', `/ontology/agentic-architecture?settle=${COND}`, { client: CRAWLER_CLIENT });
 	add('atlas search, crawler', '/ru/ontology?q=rate&id=toasts', { client: CRAWLER_CLIENT });
 	add('explorer docs redirect', '/docs/pattern-library/explorer?id=rate-limiting&view=wheel');
 	add('debug pairing visitor', '/de/ontology', { cookie: 'v10r_debug_owner=1' });
@@ -206,7 +215,7 @@ export const CRAWL_PLAN: CrawlPlan = {
 		maxLogLinesPerRequest: 0,
 	},
 	allowances: {
-		'/[[locale=locale]]/(public)/ontology/[id]?cond&from': {
+		'/[[locale=locale]]/(public)/ontology/[id]?from&settle': {
 			max: 0,
 			reason: '#296: a condition is settled by a GET form, so no file links an address into the condition space (#283)',
 		},

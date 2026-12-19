@@ -29,7 +29,7 @@ export const PUBLIC_ROUTE_PREFIX = '/[[locale=locale]]/(public)';
 export const CRAWLABLE_QUERY: Readonly<Record<string, readonly string[] | typeof WHOLE_QUERY>> = {
 	// Five Atlas perspectives. `id`, the finder and `rel` narrow what is drawn: reader state.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology`]: ['perspective'],
-	// Five Explorer perspectives. `cond`, `from` and the finder's state are reader state.
+	// Five Explorer perspectives. `cond`, `settle`, `from` and the finder's state are reader state.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`]: ['view'],
 	// A redirect into the Atlas; it only needs to know which record and which perspective.
 	[`${PUBLIC_ROUTE_PREFIX}/docs/pattern-library/explorer`]: ['id', 'view'],

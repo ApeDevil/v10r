@@ -34,7 +34,8 @@ describe('dataPreloadIsFile', () => {
 
 	it('holds back a file page when the request carries state only the server answers', () => {
 		expect(preloadsFile('/ontology?perspective=wheel')).toBe(false);
-		expect(preloadsFile('/ontology/static-delivery?cond=x')).toBe(false);
+		expect(preloadsFile('/ontology/static-delivery?settle=x')).toBe(false);
+		expect(preloadsFile('/ontology/static-delivery?cond=x')).toBe(true);
 		expect(preloadsFile('/ontology/static-delivery?view=anatomy')).toBe(true);
 		expect(preloadsFile('/ontology', 'theme=dark; atlas-perspective=wheel')).toBe(false);
 		expect(preloadsFile('/ontology', 'theme=dark')).toBe(true);
