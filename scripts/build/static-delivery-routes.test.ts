@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_ROUTE_PREFIX } from '../../src/lib/server/http/crawlable-address.ts';
+import { LEGAL_PAGE_HEADERS } from '../../src/lib/server/legal/legal-page-headers.ts';
 import type { BuildOutputConfig } from './carry-vercel-json.ts';
 import { decide } from '../perf/serve-build-output.ts';
 import {
@@ -26,9 +27,16 @@ const adapterConfig = (): BuildOutputConfig => ({
 		{ src: '^/service-worker\\.js$', headers: { 'Cache-Control': 'no-cache' }, continue: true },
 		{ src: '/de/docs/stack/redis.md/?', status: 308, headers: { Location: '/docs/stack/redis.md' } },
 		{ src: '/showcases/ai/?', status: 303, headers: { Location: '/showcases/ai/chatbot' } },
-		...['/docs/stack/redis', '/de/docs/stack/redis', '/ru/docs/stack/redis', '/ontology', '/ontology/toasts', '/offline'].flatMap(
-			page,
-		),
+		...[
+			'/docs/stack/redis',
+			'/de/docs/stack/redis',
+			'/ru/docs/stack/redis',
+			'/ontology',
+			'/ontology/toasts',
+			'/offline',
+			'/impressum',
+			'/de/impressum',
+		].flatMap(page),
 		{ src: '/_app/immutable/.+', headers: { 'cache-control': 'public, immutable, max-age=31536000' } },
 		{ handle: 'filesystem' },
 		functionRoute('/docs/stack/([^/]+?)', '/docs/stack/[slug]'),
@@ -36,6 +44,7 @@ const adapterConfig = (): BuildOutputConfig => ({
 		functionRoute('/ontology', '/ontology'),
 		functionRoute('/ontology/([^/]+?)', '/ontology/[id]'),
 		functionRoute('/search', '/search'),
+		functionRoute('/impressum', '/impressum'),
 		functionRoute('/showcases/3d/product-browser(?:/([^]*))?', '/showcases/3d/product-browser/[...class]'),
 		{ src: '^(?:/([^/]+))?/?(?:/__data.json)?$', dest: `${PUBLIC_ROUTE_PREFIX}` },
 		{ src: '^/api/health/?$', dest: '/api/health' },
@@ -56,6 +65,10 @@ const FILES = new Set([
 		['wheel', 'plate', 'constellation', 'anatomy'].map((value) => `${prefix}/ontology/_perspective/${value}.html`),
 	),
 	'/offline',
+	'/impressum',
+	'/de/impressum',
+	'/manifest.webmanifest',
+	'/de/manifest.webmanifest',
 	'/favicon.svg',
 	'/showcases/3d/product-browser/package-browser.html',
 	'/showcases/3d/product-browser/package-browser.md',
@@ -98,6 +111,25 @@ describe('staticDeliveryRoutes', () => {
 		expect(answer.headers['content-type']).toBe('application/json; charset=utf-8');
 		expect(request('/api/search-index/ru').headers['content-type']).toBeUndefined();
 		expect(request('/docs/stack/redis').headers['content-type']).toBeUndefined();
+	});
+
+	it('sends a page file with the headers it declares, in every language (#317)', () => {
+		for (const address of ['/impressum', '/de/impressum']) {
+			const answer = request(address);
+			expect(answer.answeredBy).toBe('file');
+			expect(answer.headers['X-Robots-Tag']).toBe(LEGAL_PAGE_HEADERS['X-Robots-Tag']);
+		}
+		expect(request('/docs/stack/redis').headers['X-Robots-Tag']).toBeUndefined();
+		const personal = request('/de/impressum', { cookie: 'v10r_debug_owner=1' });
+		expect(personal).toMatchObject({ answeredBy: 'function', target: `${PUBLIC_ROUTE_PREFIX}/impressum` });
+	});
+
+	it('sends the web app manifest of each language as a manifest (#317)', () => {
+		for (const address of ['/manifest.webmanifest', '/de/manifest.webmanifest']) {
+			const answer = request(address);
+			expect(answer).toMatchObject({ answeredBy: 'file', target: address });
+			expect(answer.headers['content-type']).toBe('application/manifest+json');
+		}
 	});
 
 	it('redirects the trailing-slash address of a page file', () => {

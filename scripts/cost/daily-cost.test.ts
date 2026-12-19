@@ -24,6 +24,7 @@ function answer(answeredBy: AnsweredBy, extra: Partial<SiteAnswer> = {}): SiteAn
 		status: 200,
 		location: null,
 		contentType: 'text/html',
+		headers: {},
 		body: '',
 		bytes: answeredBy === 'file' ? FILE_BYTES : 0,
 		serviceCalls: [],
@@ -83,18 +84,18 @@ describe('daily cost model', () => {
 	});
 
 	it('asks to bank a function class that became a file', async () => {
-		const manifest = classOf('web app manifest');
-		const report = await checkDailyCost(site({ [manifest.address]: 'file' }), STORAGE);
+		const probe = classOf('scanner probe');
+		const report = await checkDailyCost(site({ [probe.address]: 'file' }), STORAGE);
 		expect(report.failures).toEqual([
-			expect.stringContaining('web app manifest /manifest.webmanifest: declared a function, now answered without one'),
+			expect.stringContaining('scanner probe /.aws/config: declared a function, now answered without one'),
 		]);
 	});
 
 	it('prints a declared miss with its reason without failing', async () => {
 		const report = await checkDailyCost(site(), STORAGE);
-		const ordinary = report.days.find((day) => day.name === 'ordinary');
-		expect(ordinary && targetMet(ordinary.today.central)).toBeNull();
-		expect(formatDailyCostReport(report)).toMatch(/^ordinary .* TARGET MISS \(declared: storage of 48 retained/m);
+		const deployDay = report.days.find((day) => day.name === 'deploy-day');
+		expect(deployDay && targetMet(deployDay.today.central)).toBeNull();
+		expect(formatDailyCostReport(report)).toMatch(/^deploy-day .* TARGET MISS \(declared: build minutes/m);
 	});
 
 	it('follows routing-table redirects and counts each hop as a request', async () => {

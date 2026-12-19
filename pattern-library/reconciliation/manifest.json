@@ -10172,7 +10172,23 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "code",
+					"value": "src/routes/manifest.webmanifest",
+					"reason": "the manifest route moved under the locale segment to be prerendered once per language (src/routes/[[locale=locale]]/manifest.webmanifest, #317)"
+				},
+				{
+					"field": "summary",
+					"value": "The web manifest is served dynamically so name/description follow the Paraglide locale cookie, with maskable icons and an explicit cache header that pre-empts the hooks' no-store stamp.",
+					"reason": "the manifest is no longer rendered per request from a cookie: it is a file per language, linked by each page (#317)"
+				},
+				{
+					"field": "when_to_use",
+					"value": "Use when the app must be installable across locales with a manifest that stays consistent with the visitor's language.",
+					"reason": "the manifest now follows the page's language, not the visitor's cookie (#317)"
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "pwa-manifest",

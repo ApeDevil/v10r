@@ -73,12 +73,12 @@ export const COLOR_LITERAL_EXCEPTIONS: readonly ColorLiteralException[] = [
 		reason: 'canvas probe reset before parsing a colour string, never rendered.',
 	},
 	{
-		id: 'src/routes/manifest.webmanifest/+server.ts::#cfd9e1::2e60b78b',
+		id: 'src/routes/[[locale=locale]]/manifest.webmanifest/+server.ts::#cfd9e1::2e60b78b',
 		kind: 'manifest',
 		reason: 'the web manifest takes literal colours (light --color-bg resolved to sRGB) at install time.',
 	},
 	{
-		id: 'src/routes/manifest.webmanifest/+server.ts::#cfd9e1::a563834a',
+		id: 'src/routes/[[locale=locale]]/manifest.webmanifest/+server.ts::#cfd9e1::a563834a',
 		kind: 'manifest',
 		reason: 'the web manifest takes literal colours (light --color-bg resolved to sRGB) at install time.',
 	},
