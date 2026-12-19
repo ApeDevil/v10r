@@ -1,0 +1,71 @@
+{
+	"provider": "vercel",
+	"plan": "pro",
+	"region": "fra1",
+	"checked": "2026-12-19",
+	"currency": "USD",
+	"targets": { "acceptance": 0.05, "goal": 0.02 },
+	"sources": [
+		"https://vercel.com/docs/pricing/regional-pricing/fra1",
+		"https://vercel.com/docs/fluid-compute/pricing",
+		"v10r billing records of 17 and 18 December 2026, read with scripts/cost/billing-units.ts (#310); only unit prices and ratios leave them"
+	],
+	"traffic": {
+		"invocations": { "per": 1000000, "price": 0.6, "basis": "list price; billed records match" },
+		"activeCpuHours": { "per": 1, "price": 0.184, "basis": "fra1 rate implied by billed records" },
+		"provisionedMemoryGbHours": { "per": 1, "price": 0.0152, "basis": "fra1 rate implied by billed records" },
+		"originTransferGb": { "per": 1, "price": 0.081, "basis": "fra1 rate implied by billed records, rounded" },
+		"cdnRequests": {
+			"per": 1000000,
+			"price": 2.0,
+			"basis": "list price after the team's included allowance; priced only in the high bound, because the allowance is shared by the team and read at month end"
+		},
+		"dataTransferGb": {
+			"per": 1,
+			"price": 0.15,
+			"basis": "list price after the team's included allowance; priced only in the high bound, as cdnRequests"
+		}
+	},
+	"functionRun": {
+		"basis": "per-run averages of the 18 December mix (#310): active CPU 28 ms, 12 KB from origin, provisioned memory 0.063 GB-s. Per-route values are unknown (Observability Plus is off), so low and high bounds halve and double them.",
+		"activeCpuMs": 28,
+		"originKb": 12,
+		"memoryGbSeconds": 0.063,
+		"low": 0.5,
+		"high": 2
+	},
+	"storage": {
+		"functionStorageGbDay": {
+			"price": 0.00334,
+			"basis": "Function Storage rate implied by billed records (GB held a day)"
+		},
+		"billedPerRawFunctionGb": {
+			"ratio": 0.34,
+			"basis": "a retained deployment added ~0.105 GB of billed Function Storage while its function bundles measure ~0.31 GB on disk (#310)"
+		},
+		"deploymentStorageDayPerDeployment": {
+			"low": 0,
+			"high": 0.000625,
+			"basis": "Deployment Storage is billed per team: the project's share is bounded by subtracting the other projects, then divided by the 48 deployments it retained (#310). Central is the midpoint."
+		},
+		"retainedDeployments": {
+			"today": 48,
+			"floor": 2,
+			"basis": "48 production deployments retained on 19 December (#310); the floor is the live deployment and one rollback. Retention is an owner decision (#310 C1)."
+		}
+	},
+	"build": {
+		"minutesPerDeploy": 4,
+		"pricePerMinute": 0.0035,
+		"basis": "Build CPU Minutes billed per `vr dp` although the output is prebuilt (#310)"
+	},
+	"unknowns": [
+		"Per-route CPU, memory and origin bytes: every function run is priced at the mix average with a 0.5×–2× range.",
+		"CDN requests and transfer: inside the team's included allowance in December so far; whether the allowance lasts the month is read at month end.",
+		"Deployment Storage: only bounded per project, by subtraction from the team total.",
+		"Image optimization and Web Analytics events: team-level and below 1 % of the acceptance target; left out.",
+		"Cold starts: each new instance makes one database and one Redis call (#310); they spend Neon's and Upstash's free quotas, not Vercel money, and are not modeled.",
+		"Requests that leave no record (405, 429, a manifest fetch) have unknown real volume: the workload's counts for them are assumptions.",
+		"The Pro subscription is fixed and outside the targets."
+	]
+}
