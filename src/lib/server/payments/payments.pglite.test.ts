@@ -22,7 +22,7 @@ beforeEach(async () => {
 function countingProvider(answer?: (request: CheckoutRequest) => CheckoutStart | Promise<CheckoutStart>) {
 	const requests: CheckoutRequest[] = [];
 	const provider: PaymentProvider = {
-		id: 'simulator',
+		id: 'stripe-sandbox',
 		async startCheckout(request) {
 			requests.push(request);
 			if (answer) return answer(request);
@@ -36,12 +36,18 @@ function countingProvider(answer?: (request: CheckoutRequest) => CheckoutStart |
 	return { provider, requests };
 }
 
+const OWNER = 'owner-a';
+const attemptLimit = { attempts: 1000, windowSeconds: 3600 };
+
 let ids = 0;
 const newAttemptId = () => `att-${++ids}`;
 
 async function opened(cents: unknown = 1000, requestKey: string | null = null) {
 	const { provider, requests } = countingProvider();
-	const start = await startContribution({ store, provider, newAttemptId }, { cents, requestKey });
+	const start = await startContribution(
+		{ store, provider, newAttemptId, attemptLimit },
+		{ ownerId: OWNER, cents, requestKey },
+	);
 	if (start.kind !== 'redirect') throw new Error(`expected a redirect, got ${start.kind}`);
 	const attempt = await readAttempt(store, start.attemptId);
 	if (!attempt?.providerSessionId) throw new Error('attempt has no session');
@@ -50,7 +56,7 @@ async function opened(cents: unknown = 1000, requestKey: string | null = null) {
 
 function eventFor(sessionId: string, attemptId: string, overrides: Partial<ProviderEvent> = {}): ProviderEvent {
 	return {
-		provider: 'simulator',
+		provider: 'stripe-sandbox',
 		eventId: `evt-${sessionId}`,
 		type: 'checkout_completed',
 		sessionId,
@@ -71,10 +77,13 @@ describe('starting a contribution', () => {
 	it('validates the amount on the server before anything is written or sent', async () => {
 		const { provider, requests } = countingProvider();
 		for (const cents of ['10.00', 99, 10_001, -1000, 'abc']) {
-			const start = await startContribution({ store, provider, newAttemptId }, { cents });
+			const start = await startContribution({ store, provider, newAttemptId, attemptLimit }, { ownerId: OWNER, cents });
 			expect(start.kind).toBe('invalid_amount');
 		}
-		const usd = await startContribution({ store, provider, newAttemptId }, { cents: 1000, currency: 'usd' });
+		const usd = await startContribution(
+			{ store, provider, newAttemptId, attemptLimit },
+			{ ownerId: OWNER, cents: 1000, currency: 'usd' },
+		);
 		expect(usd).toEqual({ kind: 'invalid_amount', refusal: 'unsupported_currency' });
 		expect(requests).toHaveLength(0);
 		const { rows } = await client.query('SELECT 1 FROM payments.payment_attempt');
@@ -100,28 +109,31 @@ describe('starting a contribution', () => {
 
 	it('answers a repeated request with the same key by the same attempt and checkout, without a second provider call', async () => {
 		const { provider, requests } = countingProvider();
-		const deps = { store, provider, newAttemptId };
-		const first = await startContribution(deps, { cents: 1000, requestKey: 'request-key-1' });
-		const again = await startContribution(deps, { cents: '1000', requestKey: 'request-key-1' });
+		const deps = { store, provider, newAttemptId, attemptLimit };
+		const first = await startContribution(deps, { ownerId: OWNER, cents: 1000, requestKey: 'request-key-1' });
+		const again = await startContribution(deps, { ownerId: OWNER, cents: '1000', requestKey: 'request-key-1' });
 		expect(again).toEqual(first);
 		expect(requests).toHaveLength(1);
 	});
 
 	it('refuses to reuse a request key for another amount', async () => {
 		const { provider } = countingProvider();
-		const deps = { store, provider, newAttemptId };
-		await startContribution(deps, { cents: 1000, requestKey: 'request-key-2' });
-		expect(await startContribution(deps, { cents: 2000, requestKey: 'request-key-2' })).toEqual({
+		const deps = { store, provider, newAttemptId, attemptLimit };
+		await startContribution(deps, { ownerId: OWNER, cents: 1000, requestKey: 'request-key-2' });
+		expect(await startContribution(deps, { ownerId: OWNER, cents: 2000, requestKey: 'request-key-2' })).toEqual({
 			kind: 'request_key_conflict',
 		});
-		expect(await startContribution(deps, { cents: 1000, requestKey: 'bad key!' })).toEqual({
+		expect(await startContribution(deps, { ownerId: OWNER, cents: 1000, requestKey: 'bad key!' })).toEqual({
 			kind: 'invalid_request_key',
 		});
 	});
 
 	it('marks an attempt failed when the provider refused it, and a retry is a new attempt', async () => {
 		const refusing = countingProvider(() => ({ ok: false, delivery: 'not_sent', reason: 'declined to start' }));
-		const failed = await startContribution({ store, provider: refusing.provider, newAttemptId }, { cents: 1000 });
+		const failed = await startContribution(
+			{ store, provider: refusing.provider, newAttemptId, attemptLimit },
+			{ ownerId: OWNER, cents: 1000 },
+		);
 		expect(failed.kind).toBe('start_failed');
 		if (failed.kind !== 'start_failed') return;
 		expect(await readAttempt(store, failed.attemptId)).toMatchObject({
@@ -140,10 +152,10 @@ describe('starting a contribution', () => {
 			if (calls === 1) throw new Error('timeout');
 			return { ok: true, sessionId: `cs-${request.idempotencyKey}`, checkoutUrl: 'https://checkout.invalid/x' };
 		});
-		const deps = { store, provider: flaky.provider, newAttemptId };
-		const first = await startContribution(deps, { cents: 1000, requestKey: 'request-key-3' });
+		const deps = { store, provider: flaky.provider, newAttemptId, attemptLimit };
+		const first = await startContribution(deps, { ownerId: OWNER, cents: 1000, requestKey: 'request-key-3' });
 		expect(first.kind).toBe('start_unconfirmed');
-		const second = await startContribution(deps, { cents: 1000, requestKey: 'request-key-3' });
+		const second = await startContribution(deps, { ownerId: OWNER, cents: 1000, requestKey: 'request-key-3' });
 		expect(second.kind).toBe('redirect');
 		expect(flaky.requests.map((r) => r.idempotencyKey)).toEqual([
 			flaky.requests[0]?.attemptId,
@@ -156,8 +168,8 @@ describe('starting a contribution', () => {
 		await recordProviderEvent(store, eventFor(sessionId, attempt.id));
 		const { provider, requests } = countingProvider();
 		const again = await startContribution(
-			{ store, provider, newAttemptId },
-			{ cents: 1000, requestKey: 'request-key-4' },
+			{ store, provider, newAttemptId, attemptLimit },
+			{ ownerId: OWNER, cents: 1000, requestKey: 'request-key-4' },
 		);
 		expect(again.kind).toBe('not_open');
 		expect(requests).toHaveLength(0);

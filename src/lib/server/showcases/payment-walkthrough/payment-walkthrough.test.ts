@@ -12,10 +12,11 @@ const EUR_10 = { cents: 1000, currency: 'eur' as const };
 function attempt(id: string, status: PaymentAttemptStatus): PaymentAttempt {
 	return {
 		id,
+		ownerId: 'walkthrough-visitor',
 		purpose: 'contribution',
 		amount: EUR_10,
 		status,
-		provider: 'simulator',
+		provider: 'stripe-sandbox',
 		requestKey: null,
 		providerSessionId: `session-${id}`,
 		checkoutUrl: null,
@@ -44,7 +45,7 @@ describe('payment walkthrough', () => {
 				const { id, attempt: attemptId, type } = effect.event;
 				const status = statuses.get(attemptId) ?? 'open';
 				const decision = decideProviderEvent(attempt(attemptId, status), {
-					provider: 'simulator',
+					provider: 'stripe-sandbox',
 					eventId: id,
 					type: type === 'expired' ? 'checkout_expired' : 'checkout_completed',
 					sessionId: `session-${attemptId}`,

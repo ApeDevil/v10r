@@ -73,6 +73,18 @@ export const variables = defineEnvVars({
 	// Portable experiences (experimental): `off` withdraws the experiences MCP, its state and
 	// picture routes, discovery entries and site tools at once (`#lib/server/experiences/`).
 	EXPERIENCES_SURFACE: { schema: optional },
+	// Stripe Sandbox payments (development only, `#lib/server/payments/stripe-sandbox.ts`): off unless
+	// PAYMENTS_SURFACE is `stripe-sandbox`, never in production, only on the approved custom environment
+	// and origin, with test keys and a positively identified sandbox database.
+	PAYMENTS_SURFACE: { schema: optional },
+	PAYMENTS_SANDBOX_DEPLOYMENT: { schema: optional },
+	PAYMENTS_SANDBOX_ORIGIN: { schema: optional },
+	STRIPE_SANDBOX_SECRET_KEY: { schema: optional },
+	STRIPE_SANDBOX_WEBHOOK_SECRET: { schema: optional },
+	PAYMENTS_SANDBOX_DATABASE_URL: { schema: optional },
+	PAYMENTS_SANDBOX_NEON_ENDPOINT: { schema: optional },
+	PAYMENTS_SANDBOX_DATABASE_NAME: { schema: optional },
+	PAYMENTS_SANDBOX_DATABASE_ROLE: { schema: optional },
 	CRON_SECRET: { schema: optional },
 	JOBS_DEV_ENABLED: { schema: optional },
 	JOB_INTERVAL_MS: { schema: optional },
@@ -87,6 +99,8 @@ export const variables = defineEnvVars({
 	NODE_ENV: { schema: optional },
 	VERCEL: { schema: optional },
 	VERCEL_ENV: { schema: optional },
+	VERCEL_TARGET_ENV: { schema: optional },
+	VERCEL_PROJECT_PRODUCTION_URL: { schema: optional },
 	VERCEL_GIT_COMMIT_SHA: { schema: optional },
 	FLY_APP_NAME: { schema: optional },
 	RAILWAY_ENVIRONMENT: { schema: optional },
