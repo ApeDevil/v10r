@@ -28,4 +28,10 @@ describe('Atlas addresses', () => {
 		});
 		expect(href).toBe('/ontology/a%20b?from=strata&view=adoption&cond=c1%3Asatisfied&cond=c2%3Aunsatisfied&q=x');
 	});
+
+	it('asks the server to settle conditions with `settle`, after the reading state', () => {
+		expect(anatomyHref('a', { from: 'strata', settle: ['c1:satisfied'], q: 'x' })).toBe(
+			'/ontology/a?from=strata&settle=c1%3Asatisfied&q=x',
+		);
+	});
 });

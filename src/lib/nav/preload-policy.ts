@@ -67,7 +67,7 @@ export const RENDERED_REQUEST_STATE: Readonly<Record<string, RenderedRequestStat
 		query: ['perspective', 'q'],
 		cookies: ['atlas-perspective'],
 	},
-	'/ontology/[id]': { query: ['cond'], cookies: [] },
+	'/ontology/[id]': { query: ['settle'], cookies: [] },
 	'/docs/pattern-library/explorer': { query: ['id', 'view', 'cond', 'q', 'kind', 'maturity', 'group'], cookies: [] },
 };
 

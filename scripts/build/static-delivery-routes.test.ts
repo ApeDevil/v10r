@@ -179,12 +179,17 @@ describe('staticDeliveryRoutes', () => {
 	});
 
 	it('sends request state to the function, and only on the routes that declare it', () => {
-		expect(request('/ontology/toasts?cond=a.b').target).toBe(`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`);
+		expect(request('/ontology/toasts?settle=a.b').target).toBe(`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`);
 		// A record's page holds every reading: the browser opens the one the address asks for.
 		expect(request('/ontology/toasts?view=evidence&from=wheel&q=cache').answeredBy).toBe('file');
 		expect(request('/ontology/toasts/__data.json?view=evidence').answeredBy).toBe('file');
 		expect(request('/ontology/toasts', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');
-		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('function');
+		expect(request('/ontology/toasts?view=adoption&settle=a.b:satisfied').answeredBy).toBe('function');
+		expect(request('/ontology/toasts/__data.json?settle=a.b:satisfied').answeredBy).toBe('function');
+		// A settled condition from a link is read in the browser: the file answers it (#311).
+		expect(request('/ontology/toasts?view=adoption&cond=a.b:satisfied').answeredBy).toBe('file');
+		expect(request('/ontology/toasts?cond=').answeredBy).toBe('file');
+		expect(request('/ontology/toasts/__data.json?cond=a.b:satisfied').answeredBy).toBe('file');
 		expect(request('/ontology?q=cache&id=caching').answeredBy).toBe('function');
 		// The Atlas reads a phone's screen in the browser (#166).
 		expect(request('/ontology', { 'sec-ch-ua-mobile': '?1' }).answeredBy).toBe('file');

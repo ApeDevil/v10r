@@ -181,10 +181,12 @@ export const REQUEST_STATE: Readonly<Record<string, RequestState>> = {
 	},
 	// The file holds all five Explorer readings; the reading, the stage to go back to and the
 	// finder's narrowing are read from the address in the browser
-	// (#lib/ontology/anatomy-reader-state.ts). A settled condition changes what the planner computes.
+	// (#lib/ontology/anatomy-reader-state.ts). A settled condition changes only the adoption reading:
+	// on a `cond` address the file answers and the browser asks for that plan once the reading is
+	// open; a condition's form submits `settle`, which is rendered.
 	[`${PUBLIC_ROUTE_PREFIX}/ontology/[id]`]: {
-		query: ['cond'],
-		browserQuery: ['view', 'from', 'rel', 'q', 'kind', 'maturity', 'group'],
+		query: ['settle'],
+		browserQuery: ['cond', 'view', 'from', 'rel', 'q', 'kind', 'maturity', 'group'],
 	},
 	[`${PUBLIC_ROUTE_PREFIX}/docs/pattern-library/explorer`]: {
 		query: ['id', 'view', 'cond', 'q', 'kind', 'maturity', 'group'],
