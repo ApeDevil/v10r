@@ -52,14 +52,24 @@ export {
 	preparePaymentStore,
 } from './sql-payment-store';
 export {
+	isStripeSandboxAbsence,
 	isStripeSandboxKey,
+	type NeonDatabaseIdentity,
 	PRODUCTION_HOSTS,
+	readNeonDatabaseIdentity,
 	resolveStripeSandbox,
+	type SandboxDatabase,
 	STRIPE_SANDBOX_ATTEMPT_LIMIT,
 	STRIPE_SANDBOX_DASHBOARD_URL,
 	STRIPE_SANDBOX_SURFACE,
 	type StripeSandbox,
+	type StripeSandboxAbsence,
 	type StripeSandboxEnvironment,
 	type StripeSandboxRefusal,
 } from './stripe-sandbox';
-export { openStripeSandboxStore } from './stripe-sandbox-store';
+export {
+	openStripeSandboxStore,
+	type SandboxDatabaseRefusal,
+	SandboxDatabaseRefusedError,
+	verifySandboxDatabase,
+} from './stripe-sandbox-store';

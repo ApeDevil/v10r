@@ -28,11 +28,17 @@ const euros = new Intl.NumberFormat('en', { style: 'currency', currency: 'EUR' }
 const amountOf = (cents: number) => euros.format(cents / 100);
 
 const REASONS: Record<string, string> = {
-	switched_off: 'PAYMENTS_SURFACE is not stripe-sandbox.',
 	key_not_sandbox: 'STRIPE_SANDBOX_SECRET_KEY is missing or not a sk_test_ / rk_test_ key.',
 	webhook_secret_missing: 'STRIPE_SANDBOX_WEBHOOK_SECRET is missing or not a whsec_ secret.',
-	storage_missing: 'PAYMENTS_SANDBOX_DATABASE_URL is missing or not a Postgres URL.',
-	storage_not_isolated: 'PAYMENTS_SANDBOX_DATABASE_URL points at the production database host.',
+	storage_missing:
+		'PAYMENTS_SANDBOX_DATABASE_URL, PAYMENTS_SANDBOX_NEON_ENDPOINT, PAYMENTS_SANDBOX_DATABASE_NAME or PAYMENTS_SANDBOX_DATABASE_ROLE is missing.',
+	storage_ambiguous:
+		'PAYMENTS_SANDBOX_DATABASE_URL is not one unambiguous Neon address (direct or -pooler host, port 5432, no host, port, user or endpoint overrides).',
+	storage_identity_mismatch:
+		'The database address, or the connected session, is not the declared sandbox endpoint, database and role.',
+	storage_not_isolated: "The sandbox database shares the app database's endpoint or role.",
+	storage_privileged_role:
+		'The sandbox role is privileged (superuser, neon_superuser, CREATEROLE, CREATEDB or BYPASSRLS). Use a role created in SQL.',
 };
 
 const REFUSALS: Record<string, string> = {

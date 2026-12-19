@@ -25,22 +25,50 @@ page.
 
 ## Fail closed
 
-The page answers 404 in production; the webhook answers 404 whenever the sandbox is not ready. Every
-condition below must hold; the first that fails names the reason the page shows the owner.
+The surface exists on exactly one deployment: the approved Vercel custom environment, at its one
+configured origin. Everywhere else the page and the webhook answer 404 before they read a body, open
+a database or call Stripe. On that deployment, a missing or wrong setting keeps the page up for the
+owner with the reason, and the webhook still answers 404. The first rule that fails names the reason.
 
-| Reason | Rule |
-|---|---|
-| `switched_off` | `PAYMENTS_SURFACE` is exactly `stripe-sandbox`. There is no `live` value. |
-| `production` | `VERCEL_ENV` is not `production` and the request host is not `v10r.dev` or `www.v10r.dev`. |
-| `key_not_sandbox` | `STRIPE_SANDBOX_SECRET_KEY` starts `sk_test_` or `rk_test_` (allowlist). The adapter checks again before it builds a client. |
-| `webhook_secret_missing` | `STRIPE_SANDBOX_WEBHOOK_SECRET` is a `whsec_` secret. |
-| `storage_missing` | `PAYMENTS_SANDBOX_DATABASE_URL` is a `postgres://` or `postgresql://` URL. |
-| `storage_not_isolated` | That URL is not `NEON_DATABASE_URL_PROD` and does not share its host and port. |
+| Reason | Rule | Answer |
+|---|---|---|
+| `switched_off` | `PAYMENTS_SURFACE` is exactly `stripe-sandbox`. There is no `live` value. | 404 |
+| `production` | `VERCEL_ENV` and `VERCEL_TARGET_ENV` are not `production`; the request host is not `v10r.dev`, `www.v10r.dev` or `VERCEL_PROJECT_PRODUCTION_URL`. | 404 |
+| `deployment_not_approved` | `VERCEL_ENV` is set and is not `development`; `PAYMENTS_SANDBOX_DEPLOYMENT` names a custom environment (lowercase slug, never `production`, `preview` or `development`); `VERCEL_TARGET_ENV` equals it. A plain preview, a local run and an unknown platform are refused. | 404 |
+| `origin_not_approved` | `PAYMENTS_SANDBOX_ORIGIN` is one exact `https://host` origin (no path, slash, user or port other than the scheme's), and not a production host. | 404 |
+| `host_mismatch` | The request's origin equals `PAYMENTS_SANDBOX_ORIGIN`. | 404 |
+| `key_not_sandbox` | `STRIPE_SANDBOX_SECRET_KEY` starts `sk_test_` or `rk_test_` (allowlist). The adapter checks again before it builds a client. | page |
+| `webhook_secret_missing` | `STRIPE_SANDBOX_WEBHOOK_SECRET` is a `whsec_` secret. | page |
+| `storage_missing` | `PAYMENTS_SANDBOX_DATABASE_URL`, `PAYMENTS_SANDBOX_NEON_ENDPOINT`, `PAYMENTS_SANDBOX_DATABASE_NAME` and `PAYMENTS_SANDBOX_DATABASE_ROLE` are all set. | page |
+| `storage_ambiguous` | The address is one Neon host, direct or `-pooler`, on port 5432 or none, with no `host`, `hostaddr`, `port`, `dbname`, `user` or `service` parameter, at most one `options`, and any `endpoint=` in it equal to the host's; the declared endpoint is an `ep-…` id without `-pooler`. | page |
+| `storage_identity_mismatch` | The address's endpoint, database and role equal the declared ones; after connecting, `current_user` and `current_database()` equal them too. | page |
+| `storage_not_isolated` | The endpoint and the role differ from those of the deployment's app database (`NEON_DATABASE_URL_PROD`). | page |
+| `storage_privileged_role` | After connecting, the role is not a superuser, not a member of `neon_superuser`, and has no `CREATEROLE`, `CREATEDB` or `BYPASSRLS`. | page |
+
+The last two connected checks run in `verifySandboxDatabase` before `preparePaymentStore`: a refused
+session creates no schema and writes nothing. The webhook answers 503 then.
+
+Return URLs, the CSRF check on the start form and the webhook address are all bound to
+`PAYMENTS_SANDBOX_ORIGIN`, never to the request's `Host`.
 
 This revises layer 2 of the [design review](./design-review.md#5-sandbox-isolation-fail-closed-in-five-layers):
-a nonproduction Vercel deployment is now allowed, production stays refused by environment and by
+one approved custom environment is allowed, production stays refused by platform identity and by
 host. Layers 3 and 4 are as designed. Layer 5 now means: the Stripe keys and the sandbox database
-URL exist only in the isolated deployment's environment, never in production's.
+address exist only in that custom environment's variables, never in production's.
+
+### Why the role cannot reach production
+
+The identity is read from the sandbox's own configuration, not by comparing with production
+credentials: the declared endpoint, database and role must match both the address and the live
+session. Production cannot be reached with it, for three independent reasons:
+
+1. **Another Postgres.** The sandbox database lives in its own Neon project. Roles belong to a
+   project's branch; a role in one project has no login on another project's endpoint.
+2. **Another address.** The endpoint id is pinned, so a pooled and a direct address of the same
+   endpoint both pass and any other endpoint fails; host, port and endpoint overrides are refused.
+3. **No administrator rights.** The role is created in SQL, so it is not in `neon_superuser`
+   (Console and API roles are). It can connect to one database and create the `payments` schema in
+   it, nothing else. The connected check refuses any role with more.
 
 Then the server, not the browser, decides everything that matters:
 
@@ -95,30 +123,89 @@ idempotency key).
 ## Owner setup on an isolated deployment
 
 Claude provisions nothing and deploys nothing. These are the owner's steps, after the separate
-approval of a nonproduction deployment.
+approval of a nonproduction deployment. Nothing in them comes from production: no secret, no
+database record, no account.
 
-1. **Sandbox.** In the Stripe Dashboard, create a sandbox for v10r development. Do not activate live
-   payments.
-2. **Key.** Create a restricted key `rk_test_…` with write access to Checkout Sessions (an `sk_test_`
-   key also works for a first run).
-3. **Storage.** Create a separate Neon project or branch for payment tests. Its endpoint host must
-   differ from production's. The payment schema creates itself on first use.
-4. **Deployment environment** (the isolated deployment only, never production):
-   `PAYMENTS_SURFACE=stripe-sandbox`, `STRIPE_SANDBOX_SECRET_KEY`, `PAYMENTS_SANDBOX_DATABASE_URL`,
-   and `ADMIN_USER_ID` for the owner's account.
-5. **Webhook.** In the sandbox, add an endpoint `https://<deployment>/api/webhooks/stripe` for
+### Cost
+
+| Service | What is used | Expected cost | Check |
+|---|---|---|---|
+| Stripe | A sandbox: test keys, test cards, test webhooks | none; sandboxes move no money | none needed |
+| Neon | Two projects on the Free plan: `v10r-sandbox-app` and `v10r-payments-sandbox` (Free, as read on 2026-12-19: 100 projects, 100 CU-hours, 1 GB storage and 5 GB transfer per project a month) | none on Free; over a limit Neon suspends the compute, it does not bill; never add a card or prepaid credits | the limits on Neon's plan page on the day |
+| Vercel | One custom environment `payments-sandbox` in the v10r project (Pro includes one per project) | none if it is the first; more cost $50 a month per pack of five | **unverified**: whether the project already uses its included custom environment |
+| Vercel usage | A few function calls per test run, owner only | inside the Pro included usage | the existing spend safeguards stay on |
+| Upstash | none: leave the Upstash variables unset; the webhook limiter then lets requests through | none | — |
+
+Stop and ask before any step that shows a price. Never add a payment card for this.
+
+### Steps
+
+1. **Stripe Sandbox.** In the Stripe Dashboard, create a sandbox for v10r development. Do not
+   activate live payments. Create a restricted key `rk_test_…` with write access to Checkout
+   Sessions only.
+2. **Neon, payments storage.** Create a Free project `v10r-payments-sandbox`. In its SQL editor, as
+   the project owner, create the database and a role that is not an administrator:
+
+   ```sql
+   CREATE DATABASE payments;
+   CREATE ROLE payments_sandbox WITH LOGIN PASSWORD '<new random password>';
+   REVOKE ALL ON DATABASE payments FROM PUBLIC;
+   GRANT CONNECT, CREATE ON DATABASE payments TO payments_sandbox;
+   ```
+
+   Create the role in SQL, never in the Console or with the API: those roles join `neon_superuser`
+   and the page refuses them. Note the endpoint id (`ep-…`, without `-pooler`). The `payments`
+   schema creates itself on first use. Store only synthetic data.
+3. **Neon, app database.** The deployment needs its own app database for sign-in. Create a second
+   Free project `v10r-sandbox-app`, run `bun run db:push` against it from maki, and use its address
+   as this environment's `NEON_DATABASE_URL_PROD`. Never copy production's address or records.
+4. **Vercel custom environment.** In the v10r project, create the custom environment
+   `payments-sandbox` and attach a domain (a `*.vercel.app` name or a subdomain such as
+   `payments-sandbox.v10r.dev`). Keep "Enable access to System Environment Variables" on, so
+   `VERCEL_ENV`, `VERCEL_TARGET_ENV` and `VERCEL_PROJECT_PRODUCTION_URL` reach the function.
+5. **Variables, scoped to `payments-sandbox` only.** New values, never production's:
+
+   | Variable | Value |
+   |---|---|
+   | `PAYMENTS_SURFACE` | `stripe-sandbox` |
+   | `PAYMENTS_SANDBOX_DEPLOYMENT` | `payments-sandbox` |
+   | `PAYMENTS_SANDBOX_ORIGIN` | `https://<the attached domain>` |
+   | `STRIPE_SANDBOX_SECRET_KEY` | the `rk_test_…` key |
+   | `STRIPE_SANDBOX_WEBHOOK_SECRET` | from step 7 |
+   | `PAYMENTS_SANDBOX_DATABASE_URL` | the `payments_sandbox` address of step 2 (pooled or direct) |
+   | `PAYMENTS_SANDBOX_NEON_ENDPOINT` | the `ep-…` id of step 2 |
+   | `PAYMENTS_SANDBOX_DATABASE_NAME` | `payments` |
+   | `PAYMENTS_SANDBOX_DATABASE_ROLE` | `payments_sandbox` |
+   | `NEON_DATABASE_URL_PROD` | the app database of step 3 |
+   | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `ENCRYPTION_KEY` | new values for this environment; the URL is the origin |
+   | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | a separate GitHub OAuth app whose callback is on the origin |
+   | `ADMIN_USER_ID` | the owner's user id in the sandbox app database, after the first sign-in |
+
+6. **Owner-only access.** Keep Vercel Deployment Protection on for the environment, so only the
+   owner's Vercel account opens the page; the page also requires the admin. Stripe cannot sign in
+   to Vercel, so create a *Protection Bypass for Automation* secret and give Stripe the webhook
+   address with it as a query parameter (step 7). The bypass reaches the function; the webhook
+   still refuses anything unsigned. **Unverified** until the first delivery: that the bypass as a
+   query parameter applies to this environment's domain.
+7. **Webhook.** In the sandbox, add the endpoint
+   `https://<origin>/api/webhooks/stripe?x-vercel-protection-bypass=<bypass secret>` for
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed` and `checkout.session.expired`; put its `whsec_…` into
-   `STRIPE_SANDBOX_WEBHOOK_SECRET` and redeploy.
-6. **Run.** Sign in, open `/admin/payments`, check that it says "Sandbox ready", then:
+   `STRIPE_SANDBOX_WEBHOOK_SECRET`.
+8. **Deploy to the custom environment only** (separately approved; never `vr dp`, which is
+   production): `vercel pull --environment=payments-sandbox`, `vercel build --target=payments-sandbox`,
+   `vercel deploy --prebuilt --target=payments-sandbox`. **Unverified** in this repository.
+9. **Run.** Sign in on the origin, open `/admin/payments`, check that it says "Sandbox ready", then:
    - pay €10 with `4242 4242 4242 4242`: the result shows `paid`, credited once;
    - start again and pay with `4000 0000 0000 0002`: Checkout shows the decline, the attempt stays
      `open`, nothing is credited;
    - start again and press back on Checkout: nothing is credited; the attempt expires when Stripe
      sends `checkout.session.expired` (24 hours by default);
-   - resend the paid event from the dashboard: the webhook answers `duplicate`, still one credit.
-7. **Teardown.** Remove the webhook endpoint, revoke the key, delete the test database, and unset
-   the variables.
+   - resend the paid event from the dashboard: the webhook answers `duplicate`, still one credit;
+   - open the page on another deployment address of the project: 404.
+10. **Teardown.** In Stripe, delete the webhook endpoint, revoke the key, then delete the sandbox. In
+    Vercel, remove the bypass secret, the domain and the `payments-sandbox` environment with its
+    variables. In Neon, delete both projects. Remove the separate GitHub OAuth app.
 
 The dashboard link on the page opens `https://dashboard.stripe.com/test/payments`; Stripe's switch
 to the right sandbox is the owner's, and the link is unverified until that run.
@@ -135,10 +222,26 @@ to the right sandbox is the owner's, and the link is unverified until that run.
 | Checkout Session request (amount, EUR, attempt id, idempotency key) | `stripe.adapter.test.ts` (recorded request, no network) | pending |
 | Owner isolation, retries with one key, attempt limit, concurrent starts, failed starts | `stripe-sandbox.pglite.test.ts` | pending |
 | Off in production and on any missing or inconsistent setting | `stripe-sandbox.test.ts` | pending |
+| Approved custom environment and exact origin only; production, unknown identity, plain previews and other hosts answer 404 | `stripe-sandbox.test.ts`, `admin/payments/refusal.test.ts`, `api/webhooks/stripe/refusal.test.ts` | pending (step 9, last case) |
+| Sandbox database identified positively: direct and pooled addresses, default port, overrides, declared endpoint, database and role | `stripe-sandbox.test.ts` | pending |
+| A refusal opens no database connection, creates no schema and calls no provider | both `refusal.test.ts` files (a recording `Pool` and adapter) | — |
+| A privileged or unexpected connected role is refused before the schema | `stripe-sandbox-store.pglite.test.ts` (Postgres catalog), both `refusal.test.ts` files | pending (real Neon role) |
 
-PGlite runs one connection, so the concurrency cases prove the logic serialised, not two database
-sessions racing. Under real Postgres the same guarantees rest on the advisory lock, the row lock in
-`recordEvent` and the unique keys.
+### What the fixtures do not prove
+
+- **Actual Stripe delivery.** Fixtures are signed with the same HMAC scheme, not sent by Stripe.
+  That Stripe reaches the webhook through Deployment Protection, with the real `whsec_`, and that
+  its event shape still matches, is shown only by the owner run.
+- **PostgreSQL concurrency.** PGlite runs one connection, so the concurrency cases prove the logic
+  serialised, not two database sessions racing. Under real Postgres the same guarantees rest on the
+  advisory lock, the row lock in `recordEvent` and the unique keys; two simultaneous deliveries on
+  Neon are part of the owner run (resend twice quickly).
+- **Neon and Vercel identity.** The fixtures use the documented shapes of Neon hosts and Vercel
+  system variables. That `VERCEL_TARGET_ENV` carries the custom environment's name at run time,
+  and that a SQL-created Neon role is outside `neon_superuser`, is confirmed only when the page says
+  "Sandbox ready" on the real deployment.
+- **Desktop and mobile acceptance.** Hosted Checkout on a phone and a desktop browser, end to end,
+  belongs to #270 and is not claimed here.
 
 ## Retained from the simulator (#273 at 229552a)
 
