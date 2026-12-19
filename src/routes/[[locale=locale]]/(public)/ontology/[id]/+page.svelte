@@ -57,7 +57,7 @@ const settled = $derived(
 /** The file cannot hold the plan for a `cond` address: once the adoption reading is open, the server is asked for it. */
 $effect(() => {
 	if (reader.view === 'adoption' && settled.length > 0 && !page.url.searchParams.has('settle'))
-		goto(read({ cond: [], settle: settled }), { replaceState: true, noScroll: true });
+		goto(read({ cond: [], settle: settled }), { replace: true, reset: false });
 });
 const narrowing = $derived({
 	q: reader.narrowing.q || null,
