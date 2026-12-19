@@ -9,8 +9,10 @@
  * The data is `anatomyPage`'s, and the page is a file (#lib/server/http/static-delivery.ts): it
  * holds all five readings, and the one the address asks for is opened here, in the browser. The
  * URL is the state: `from` is the stage perspective to return to, `view` and `cond` are the
- * Explorer's, and the finder's state rides along. Only `cond` needs the server: it changes what
- * the planner computes.
+ * Explorer's, and the finder's state rides along. Settled conditions change only the adoption
+ * reading: on a `cond` address the file answers, and the plan for those conditions is asked of the
+ * server once that reading is open. A condition's form submits `settle`, which the server renders,
+ * so a reader without scripts gets the plan too.
  */
 import { PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
@@ -22,6 +24,7 @@ import { anatomyReaderState } from '#lib/ontology/anatomy-reader-state.ts';
 import { type AnatomyAddress, anatomyHref, atlasHref } from '#lib/ontology/atlas-address.ts';
 import { ATLAS_PERSPECTIVE_COOKIE } from '#lib/ontology/atlas-layout.ts';
 import { getCookie } from '#lib/utils/cookies.ts';
+import { goto } from '$app/navigation';
 import { page } from '$app/state';
 
 let { data } = $props();
@@ -47,6 +50,15 @@ const reader = $derived(
 			)
 		: { view: reading.perspective, stage: data.stage, narrowing: data.narrowing },
 );
+/** The conditions the address settles: asked of the server (`settle`), or carried by a link (`cond`). */
+const settled = $derived(
+	inBrowser ? [...page.url.searchParams.getAll('settle'), ...page.url.searchParams.getAll('cond')] : [],
+);
+/** The file cannot hold the plan for a `cond` address: once the adoption reading is open, the server is asked for it. */
+$effect(() => {
+	if (reader.view === 'adoption' && settled.length > 0 && !page.url.searchParams.has('settle'))
+		goto(read({ cond: [], settle: settled }), { replaceState: true, noScroll: true });
+});
 const narrowing = $derived({
 	q: reader.narrowing.q || null,
 	kind: reader.narrowing.kind || null,
@@ -74,7 +86,7 @@ function read(change: AnatomyAddress): string {
 		anatomyHref(anatomy.id, {
 			from: reader.stage,
 			view: reader.view,
-			cond: reading.conditions.map((c) => `${c.id}:${c.state}`),
+			cond: settled,
 			...narrowing,
 			...change,
 		}),
@@ -84,9 +96,7 @@ function read(change: AnatomyAddress): string {
  * What a condition's form carries: this record's address with that condition left out. The form,
  * not a link, settles a condition, so no file publishes an address into the condition space.
  */
-const carried = (others: string[]) => [...new URL(read({ cond: others }), 'http://record').searchParams];
-/** The fields an address spells before a settled condition; the finder's state follows it. */
-const SETTLED_BEFORE = new Set(['from', 'view', 'cond']);
+const carried = (others: string[]) => [...new URL(read({ cond: [], settle: others }), 'http://record').searchParams];
 /** Another record's anatomy, read the same way; its conditions are its own. */
 const select = (id: string) => localizeHref(anatomyHref(id, { from: reader.stage, view: reader.view, ...narrowing }));
 /** The stage, in the given perspective, with this record still selected. */
@@ -550,11 +560,10 @@ const STATE_VARIANT: Record<string, 'success' | 'default' | 'muted' | 'error' | 
 						<li>
 							<code>{condition.id}</code> — {condition.when} · <strong>{condition.state}</strong>
 							<form class="settle" method="get" action={localizeHref(anatomyHref(anatomy.id))} data-sveltekit-noscroll>
-								{#each fields.filter(([name]) => SETTLED_BEFORE.has(name)) as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
-								<Button type="submit" variant="link" size="inline" name="cond" value={`${condition.id}:satisfied`}>satisfied</Button>
-								<Button type="submit" variant="link" size="inline" name="cond" value={`${condition.id}:unsatisfied`}>unsatisfied</Button>
+								{#each fields as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
+								<Button type="submit" variant="link" size="inline" name="settle" value={`${condition.id}:satisfied`}>satisfied</Button>
+								<Button type="submit" variant="link" size="inline" name="settle" value={`${condition.id}:unsatisfied`}>unsatisfied</Button>
 								{#if condition.state !== 'unknown'}<Button type="submit" variant="link" size="inline">unknown</Button>{/if}
-								{#each fields.filter(([name]) => !SETTLED_BEFORE.has(name)) as [name, value], index (index)}<input type="hidden" {name} {value} />{/each}
 							</form>
 						</li>
 					{/each}
