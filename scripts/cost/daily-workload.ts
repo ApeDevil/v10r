@@ -1,0 +1,246 @@
+import { BROWSER_CLIENT, CRAWLER_CLIENT, type CrawlClient } from './crawl-regression.ts';
+
+export type ModeledDayName = 'idle' | 'quiet' | 'ordinary' | 'crawler-wave' | 'deploy-day';
+
+export type CostTarget = 'goal' | 'acceptance';
+
+export interface RequestClass {
+	name: string;
+	address: string;
+	client: CrawlClient;
+	expect: 'file' | 'function';
+	why: string;
+	perDay: Readonly<Partial<Record<ModeledDayName, number>>>;
+}
+
+export interface ModeledDay {
+	name: ModeledDayName;
+	description: string;
+	deploys: number;
+	maxFunctionRuns: number;
+	meets: CostTarget | null;
+	missReason?: string;
+}
+
+const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
+
+export const MODELED_DAYS: readonly ModeledDay[] = [
+	{
+		name: 'idle',
+		description: 'no visitors: crawlers on files, scanner probes, the MCP keep-alive and the two cron jobs',
+		deploys: 0,
+		maxFunctionRuns: 782,
+		meets: 'acceptance',
+	},
+	{
+		name: 'quiet',
+		description: 'about 300 human visitors on top of the idle traffic',
+		deploys: 0,
+		maxFunctionRuns: 2_627,
+		meets: 'acceptance',
+	},
+	{
+		name: 'ordinary',
+		description: 'about 1,000 human visitors, the classes that still run a function included',
+		deploys: 0,
+		maxFunctionRuns: 7_612,
+		meets: null,
+		missReason:
+			'storage of 48 retained deployments (#310 C1, owner decision) plus the dynamic classes that could be files (#310 C3–C6)',
+	},
+	{
+		name: 'crawler-wave',
+		description: 'an ordinary day plus a crawler wave of 500,000 requests on Ontology and Atlas addresses',
+		deploys: 0,
+		maxFunctionRuns: 9_612,
+		meets: null,
+		missReason: 'as ordinary; the wave itself is answered by files',
+	},
+	{
+		name: 'deploy-day',
+		description: 'an ordinary day with one `vr dp`',
+		deploys: 1,
+		maxFunctionRuns: 7_612,
+		meets: null,
+		missReason: 'as ordinary, plus build minutes and one more retained deployment (#310 C8)',
+	},
+];
+
+const ordinary = (quiet: number, ordinaryDay: number, idle = 0) => ({
+	idle,
+	quiet,
+	ordinary: ordinaryDay,
+	'crawler-wave': ordinaryDay,
+	'deploy-day': ordinaryDay,
+});
+
+export const REQUEST_CLASSES: readonly RequestClass[] = [
+	{
+		name: 'home page',
+		address: '/',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'prerendered',
+		perDay: ordinary(900, 3_000),
+	},
+	{
+		name: 'localized page',
+		address: '/de/ced',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'prerendered per locale',
+		perDay: ordinary(300, 1_000),
+	},
+	{
+		name: 'page asset',
+		address: '/favicon.svg',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'static asset',
+		perDay: ordinary(3_000, 10_000),
+	},
+	{
+		name: 'Atlas reader state',
+		address: '/ontology?perspective=wheel&id=rate-limiting',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'reader state is a file (#278)',
+		perDay: ordinary(150, 500),
+	},
+	{
+		name: 'Explorer reading',
+		address: '/ontology/agentic-architecture?view=wheel',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'readings are files',
+		perDay: ordinary(150, 500),
+	},
+	{
+		name: 'crawler on records',
+		address: '/de/ontology/rate-limiting?view=plate',
+		client: CRAWLER_CLIENT,
+		expect: 'file',
+		why: 'records and readings are files for crawlers too',
+		perDay: { idle: 20_000, quiet: 20_000, ordinary: 20_000, 'crawler-wave': 220_000, 'deploy-day': 20_000 },
+	},
+	{
+		name: 'crawler on Atlas reader state',
+		address: '/ru/ontology?id=toasts&from=strata',
+		client: CRAWLER_CLIENT,
+		expect: 'file',
+		why: 'reader state is a file (#278)',
+		perDay: { idle: 5_000, quiet: 5_000, ordinary: 5_000, 'crawler-wave': 105_000, 'deploy-day': 5_000 },
+	},
+	{
+		name: 'crawler on legacy condition links',
+		address: `/ontology/agentic-architecture?from=strata&view=adoption&cond=${COND}`,
+		client: CRAWLER_CLIENT,
+		expect: 'file',
+		why: 'a `cond` address is the record file (#311)',
+		perDay: { idle: 5_000, quiet: 5_000, ordinary: 5_000, 'crawler-wave': 155_000, 'deploy-day': 5_000 },
+	},
+	{
+		name: 'robots and sitemap',
+		address: '/sitemap.xml',
+		client: CRAWLER_CLIENT,
+		expect: 'file',
+		why: 'static',
+		perDay: { idle: 250, quiet: 250, ordinary: 250, 'crawler-wave': 1_000, 'deploy-day': 250 },
+	},
+	{
+		name: 'web app manifest',
+		address: '/manifest.webmanifest',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'localized from a cookie, about one run per browser-hour (#310 C3)',
+		perDay: ordinary(800, 3_000),
+	},
+	{
+		name: 'legal page',
+		address: '/impressum',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'rendered only to send X-Robots-Tag (#310 C4)',
+		perDay: ordinary(15, 50),
+	},
+	{
+		name: 'scanner probe',
+		address: '/.aws/config',
+		client: CRAWLER_CLIENT,
+		expect: 'function',
+		why: 'unknown addresses render a 404 (#310 C5)',
+		perDay: { idle: 300, quiet: 600, ordinary: 1_500, 'crawler-wave': 3_500, 'deploy-day': 1_500 },
+	},
+	{
+		name: 'unknown docs page',
+		address: '/docs/no-such-page',
+		client: CRAWLER_CLIENT,
+		expect: 'function',
+		why: 'unknown slugs of a prerendered family render a 404 (#310 C5)',
+		perDay: ordinary(100, 300),
+	},
+	{
+		name: 'old privacy address',
+		address: '/datenschutz',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'a function answers the 308 (#310 C6)',
+		perDay: ordinary(5, 20),
+	},
+	{
+		name: 'Atlas search',
+		address: '/ontology?q=rate',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'a search is computed',
+		perDay: ordinary(30, 150),
+	},
+	{
+		name: 'settled condition',
+		address: `/ontology/agentic-architecture?view=adoption&settle=${COND}`,
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'the planner settles a submitted condition (#311)',
+		perDay: ordinary(15, 60),
+	},
+	{
+		name: 'consent choice',
+		address: '/api/consent',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'stores a visitor decision',
+		perDay: ordinary(300, 1_000),
+	},
+	{
+		name: 'journey beacon',
+		address: '/api/analytics/journey/landing',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'only after consent',
+		perDay: ordinary(250, 900),
+	},
+	{
+		name: 'blog',
+		address: '/blog',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'reads live posts',
+		perDay: ordinary(30, 150),
+	},
+	{
+		name: 'MCP keep-alive',
+		address: '/api/mcp/public',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'one client pings every 180 s (#309, owner decision S2)',
+		perDay: { idle: 480, quiet: 480, ordinary: 480, 'crawler-wave': 480, 'deploy-day': 480 },
+	},
+	{
+		name: 'cron job',
+		address: '/api/cron/due',
+		client: BROWSER_CLIENT,
+		expect: 'function',
+		why: 'two scheduled runs a day',
+		perDay: { idle: 2, quiet: 2, ordinary: 2, 'crawler-wave': 2, 'deploy-day': 2 },
+	},
+];
