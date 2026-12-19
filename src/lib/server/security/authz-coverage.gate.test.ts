@@ -96,6 +96,8 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 		'A standalone SVG of one experience state, drawn from bundled data; id and parameters checked against closed lists and ranges. No data access; CDN-cacheable; per-instance read limit; served with a deny-all CSP.',
 	'experiences/round/[round]/+server.ts':
 		'Pins a presentation round for the experiences pages in a session cookie (never a grant: every exposure stays public and read-only); the round is checked against a closed list and the return path must be same-site.',
+	'webhooks/stripe/+server.ts':
+		'Stripe Sandbox webhook: anonymous by definition (Stripe posts it), authenticated by the Stripe-Signature HMAC over the raw body (readStripeSandboxDelivery, 5-minute tolerance). Answers 404 unless PAYMENTS_SURFACE=stripe-sandbox with a test key, a webhook secret and isolated storage, and never in production; IP-rate-limited and body-capped before verification; live events refused before any write; credits only through the attempt it matches (session, attempt id, amount, EUR, paid).',
 	'captcha/challenge/+server.ts': 'ALTCHA issuance must precede any session by definition.',
 	'search/+server.ts': 'Searches published content only. Rate-limited and CDN-cacheable.',
 	'search-index/[locale]/+server.ts': 'Prerendered static index of public titles.',

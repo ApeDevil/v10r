@@ -2,6 +2,7 @@ import { sameAmount } from './amount';
 import { canTransition, isSettledStatus } from './attempt-lifecycle';
 import type {
 	AttemptCreation,
+	AttemptLimit,
 	AttemptTransition,
 	CheckoutBinding,
 	ContributionCredit,
@@ -31,21 +32,24 @@ CREATE SCHEMA IF NOT EXISTS payments;
 
 CREATE TABLE IF NOT EXISTS payments.payment_attempt (
 	id text PRIMARY KEY,
+	owner_id text NOT NULL CHECK (length(owner_id) > 0),
 	purpose text NOT NULL CHECK (purpose IN ('contribution')),
 	amount_cents integer NOT NULL CHECK (amount_cents > 0),
 	currency text NOT NULL CHECK (currency IN ('eur')),
 	status text NOT NULL CHECK (status IN ('open', 'processing', 'paid', 'failed', 'expired')),
-	provider text NOT NULL CHECK (provider IN ('simulator', 'stripe-sandbox')),
+	provider text NOT NULL CHECK (provider IN ('stripe-sandbox')),
 	request_key text,
 	provider_session_id text,
 	checkout_url text,
 	failure_reason text,
 	created_at timestamptz NOT NULL DEFAULT now(),
 	settled_at timestamptz,
-	UNIQUE (purpose, request_key),
+	UNIQUE (purpose, owner_id, request_key),
 	UNIQUE (provider, provider_session_id),
 	CHECK ((status IN ('paid', 'failed', 'expired')) = (settled_at IS NOT NULL))
 );
+
+CREATE INDEX IF NOT EXISTS payment_attempt_owner_created ON payments.payment_attempt (owner_id, created_at);
 
 CREATE TABLE IF NOT EXISTS payments.provider_event (
 	provider text NOT NULL,
@@ -69,7 +73,7 @@ CREATE TABLE IF NOT EXISTS payments.contribution_credit (
 CREATE OR REPLACE FUNCTION payments.attempt_amount_is_bound() RETURNS trigger AS $$
 BEGIN
 	IF NEW.amount_cents <> OLD.amount_cents OR NEW.currency <> OLD.currency OR NEW.purpose <> OLD.purpose
-		OR NEW.provider <> OLD.provider OR OLD.status IN ('paid', 'failed', 'expired') THEN
+		OR NEW.provider <> OLD.provider OR NEW.owner_id <> OLD.owner_id OR OLD.status IN ('paid', 'failed', 'expired') THEN
 		RAISE EXCEPTION 'payment attempt % is bound to its amount and final once settled', OLD.id;
 	END IF;
 	RETURN NEW;
@@ -83,6 +87,7 @@ CREATE TRIGGER attempt_amount_is_bound BEFORE UPDATE ON payments.payment_attempt
 
 interface AttemptRow {
 	id: string;
+	owner_id: string;
 	purpose: PaymentPurpose;
 	amount_cents: number;
 	currency: PaymentCurrency;
@@ -109,6 +114,7 @@ const ATTEMPT = 'payments.payment_attempt';
 function attemptOf(row: AttemptRow): PaymentAttempt {
 	return {
 		id: row.id,
+		ownerId: row.owner_id,
 		purpose: row.purpose,
 		amount: { cents: row.amount_cents, currency: row.currency },
 		status: row.status,
@@ -174,32 +180,50 @@ export function createSqlPaymentStore(db: PaymentSqlSession): PaymentStore {
 	return {
 		findAttempt,
 
-		async createAttempt(attempt: NewPaymentAttempt): Promise<AttemptCreation> {
-			const { rows } = await db.query<AttemptRow>(
-				`INSERT INTO ${ATTEMPT} (id, purpose, amount_cents, currency, status, provider, request_key)
-				 VALUES ($1, $2, $3, $4, 'open', $5, $6)
-				 ON CONFLICT (purpose, request_key) DO NOTHING
-				 RETURNING *`,
-				[
-					attempt.id,
-					attempt.purpose,
-					attempt.amount.cents,
-					attempt.amount.currency,
-					attempt.provider,
-					attempt.requestKey,
-				],
-			);
-			if (rows[0]) return { kind: 'created', attempt: attemptOf(rows[0]) };
+		createAttempt(attempt: NewPaymentAttempt, attemptLimit: AttemptLimit): Promise<AttemptCreation> {
+			return db.transaction(async (tx) => {
+				await tx.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+					`payments.payment_attempt:${attempt.ownerId}`,
+				]);
 
-			const existing = await db.query<AttemptRow>(`SELECT * FROM ${ATTEMPT} WHERE purpose = $1 AND request_key = $2`, [
-				attempt.purpose,
-				attempt.requestKey,
-			]);
-			const found = existing.rows[0];
-			if (!found) throw new Error('payment attempt vanished after a request-key conflict');
-			const prior = attemptOf(found);
-			const same = sameAmount(prior.amount, attempt.amount) && prior.provider === attempt.provider;
-			return { kind: same ? 'existing' : 'request_key_conflict', attempt: prior };
+				if (attempt.requestKey !== null) {
+					const keyed = await tx.query<AttemptRow>(
+						`SELECT * FROM ${ATTEMPT} WHERE purpose = $1 AND owner_id = $2 AND request_key = $3`,
+						[attempt.purpose, attempt.ownerId, attempt.requestKey],
+					);
+					const found = keyed.rows[0];
+					if (found) {
+						const prior = attemptOf(found);
+						const same = sameAmount(prior.amount, attempt.amount) && prior.provider === attempt.provider;
+						return { kind: same ? 'existing' : 'request_key_conflict', attempt: prior };
+					}
+				}
+
+				const used = await tx.query<{ n: number }>(
+					`SELECT count(*)::int AS n FROM ${ATTEMPT}
+					 WHERE owner_id = $1 AND created_at > now() - make_interval(secs => $2)`,
+					[attempt.ownerId, attemptLimit.windowSeconds],
+				);
+				if ((used.rows[0]?.n ?? 0) >= attemptLimit.attempts) return { kind: 'attempt_limit_reached' };
+
+				const { rows } = await tx.query<AttemptRow>(
+					`INSERT INTO ${ATTEMPT} (id, owner_id, purpose, amount_cents, currency, status, provider, request_key)
+					 VALUES ($1, $2, $3, $4, $5, 'open', $6, $7)
+					 RETURNING *`,
+					[
+						attempt.id,
+						attempt.ownerId,
+						attempt.purpose,
+						attempt.amount.cents,
+						attempt.amount.currency,
+						attempt.provider,
+						attempt.requestKey,
+					],
+				);
+				const created = rows[0];
+				if (!created) throw new Error('payment attempt insert returned no row');
+				return { kind: 'created', attempt: attemptOf(created) };
+			});
 		},
 
 		async bindCheckout(attemptId: string, sessionId: string, checkoutUrl: string): Promise<CheckoutBinding> {

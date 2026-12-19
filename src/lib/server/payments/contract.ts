@@ -9,10 +9,11 @@ export interface PaymentAmount {
 
 export type PaymentAttemptStatus = 'open' | 'processing' | 'paid' | 'failed' | 'expired';
 
-export type PaymentProviderId = 'simulator' | 'stripe-sandbox';
+export type PaymentProviderId = 'stripe-sandbox';
 
 export interface PaymentAttempt {
 	id: string;
+	ownerId: string;
 	purpose: PaymentPurpose;
 	amount: PaymentAmount;
 	status: PaymentAttemptStatus;
@@ -49,13 +50,18 @@ export type ProviderEventType =
 
 export type ProviderPaymentStatus = 'paid' | 'unpaid' | 'no_payment_required';
 
+export interface ReportedAmount {
+	cents: number | null;
+	currency: string | null;
+}
+
 export interface ProviderEvent {
 	provider: PaymentProviderId;
 	eventId: string;
 	type: ProviderEventType;
 	sessionId: string;
 	attemptId: string | null;
-	amount: PaymentAmount;
+	amount: ReportedAmount;
 	paymentStatus: ProviderPaymentStatus;
 	livemode: boolean;
 }
@@ -76,6 +82,7 @@ export type EventRecording =
 
 export interface NewPaymentAttempt {
 	id: string;
+	ownerId: string;
 	purpose: PaymentPurpose;
 	amount: PaymentAmount;
 	provider: PaymentProviderId;
@@ -85,7 +92,13 @@ export interface NewPaymentAttempt {
 export type AttemptCreation =
 	| { kind: 'created'; attempt: PaymentAttempt }
 	| { kind: 'existing'; attempt: PaymentAttempt }
-	| { kind: 'request_key_conflict'; attempt: PaymentAttempt };
+	| { kind: 'request_key_conflict'; attempt: PaymentAttempt }
+	| { kind: 'attempt_limit_reached' };
+
+export interface AttemptLimit {
+	attempts: number;
+	windowSeconds: number;
+}
 
 export type CheckoutBinding =
 	| { kind: 'bound'; attempt: PaymentAttempt }
@@ -106,7 +119,7 @@ export interface ContributionCredit {
 }
 
 export interface PaymentStore {
-	createAttempt(attempt: NewPaymentAttempt): Promise<AttemptCreation>;
+	createAttempt(attempt: NewPaymentAttempt, attemptLimit: AttemptLimit): Promise<AttemptCreation>;
 	findAttempt(attemptId: string): Promise<PaymentAttempt | null>;
 	bindCheckout(attemptId: string, sessionId: string, checkoutUrl: string): Promise<CheckoutBinding>;
 	transitionAttempt(transition: AttemptTransition): Promise<PaymentAttempt | null>;

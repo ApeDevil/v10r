@@ -1,4 +1,4 @@
-import type { PaymentAmount, PaymentCurrency } from './contract';
+import type { PaymentAmount, PaymentCurrency, ReportedAmount } from './contract';
 
 export const CONTRIBUTION_CURRENCY: PaymentCurrency = 'eur';
 export const CONTRIBUTION_MIN_CENTS = 100;
@@ -26,6 +26,6 @@ export function parseContributionAmount(cents: unknown, currency: unknown = CONT
 	return { ok: true, amount: { cents: value, currency: CONTRIBUTION_CURRENCY } };
 }
 
-export function sameAmount(a: PaymentAmount, b: PaymentAmount): boolean {
+export function sameAmount(a: ReportedAmount, b: PaymentAmount): boolean {
 	return a.cents === b.cents && a.currency === b.currency;
 }
