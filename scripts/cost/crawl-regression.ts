@@ -38,6 +38,7 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { LEGAL_PAGE_HEADERS } from '../../src/lib/server/legal/legal-page-headers.ts';
 import type { BuildOutputConfig, BuildOutputRoute } from '../build/carry-vercel-json.ts';
 import { decide } from '../perf/serve-build-output.ts';
 
@@ -55,6 +56,8 @@ export interface SiteAnswer {
 	status: number;
 	location: string | null;
 	contentType: string;
+	/** Response headers by lower-case name: the route's, and a function's own over them. */
+	headers: Readonly<Record<string, string>>;
 	body: string;
 	bytes: number;
 	serviceCalls: readonly OutboundCall[];
@@ -101,6 +104,8 @@ export interface CrawlCase {
 	cookie?: string;
 	/** Database calls a function case may make; every other case makes none. */
 	databaseCalls?: number;
+	/** Response headers the final answer must carry. */
+	headers?: Readonly<Record<string, string>>;
 }
 
 export interface CrawlLimits {
@@ -171,8 +176,16 @@ function staticCases(): CrawlCase[] {
 		);
 		add('settled condition, empty', `${record}?cond=`);
 		add('settled condition, data', `${record}/__data.json?cond=${COND}`);
+		add('explorer docs page redirect', `${locale}/docs/pattern-library/explorer`);
+		add('old privacy address', `${locale}/datenschutz`);
+		add('web app manifest', `${locale}/manifest.webmanifest`, {
+			headers: { 'content-type': 'application/manifest+json' },
+		});
+		for (const legal of ['impressum', 'privacy'])
+			for (const client of [BROWSER_CLIENT, CRAWLER_CLIENT])
+				add(`legal page ${legal}`, `${locale}/${legal}`, { client, headers: LEGAL_PAGE_HEADERS });
+		add('legal page signed in', `${locale}/privacy`, { cookie: SIGNED_IN_COOKIE, headers: LEGAL_PAGE_HEADERS });
 	}
-	add('explorer docs page redirect', '/docs/pattern-library/explorer');
 	return cases;
 }
 
@@ -192,8 +205,10 @@ function dynamicCases(): CrawlCase[] {
 	add('atlas search, crawler', '/ru/ontology?q=rate&id=toasts', { client: CRAWLER_CLIENT });
 	add('explorer docs redirect', '/docs/pattern-library/explorer?id=rate-limiting&view=wheel');
 	add('debug pairing visitor', '/de/ontology', { cookie: 'v10r_debug_owner=1' });
-	add('localized explorer docs redirect, unlinked', '/de/docs/pattern-library/explorer');
-	add('localized explorer docs redirect, unlinked', '/ru/docs/pattern-library/explorer');
+	add('debug pairing visitor on a legal page', '/ru/impressum', {
+		cookie: 'v10r_debug_owner=1',
+		headers: LEGAL_PAGE_HEADERS,
+	});
 	return cases;
 }
 
@@ -369,6 +384,11 @@ async function runCase(site: CrawlSite, plan: CrawlPlan, testCase: CrawlCase): P
 		);
 	if (final && final.status !== 200 && failures.length === 0)
 		failures.push(`${label}: ended in ${final.status}, not 200 [${chain}]`);
+	for (const [name, value] of Object.entries(testCase.headers ?? {}))
+		if (final && final.headers[name.toLowerCase()] !== value)
+			failures.push(
+				`${label}: answered ${name}: ${final.headers[name.toLowerCase()] ?? '(none)'}, expected ${value} [${chain}]`,
+			);
 	const database = result.serviceCalls.filter((call) => call.service === 'database').length;
 	if (database > (testCase.databaseCalls ?? 0))
 		failures.push(`${label}: ${database} database call(s), allowed ${testCase.databaseCalls ?? 0}`);
@@ -682,6 +702,9 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 			const headers = new Headers({ ...client.headers, 'x-forwarded-for': '127.0.0.1', 'x-forwarded-proto': 'https' });
 			const decision = decide(config, { path: url.pathname, query: url.searchParams, headers }, fileAt, functionAt);
 			const location = (decision.headers.Location ?? decision.headers.location ?? null) as string | null;
+			const routeHeaders = Object.fromEntries(
+				Object.entries(decision.headers).map(([name, value]) => [name.toLowerCase(), value]),
+			);
 			if (decision.answeredBy === 'file' && decision.target) {
 				let body = fileBodies.get(decision.target);
 				if (body === undefined) {
@@ -701,6 +724,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 					status: 200,
 					location: null,
 					contentType,
+					headers: { 'content-type': contentType, ...routeHeaders },
 					body,
 					bytes: Buffer.byteLength(body),
 					serviceCalls: [],
@@ -718,6 +742,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 					status: response.status,
 					location: response.headers.get('location'),
 					contentType: response.headers.get('content-type') ?? '',
+					headers: { ...routeHeaders, ...Object.fromEntries(response.headers) },
 					body,
 					bytes: Buffer.byteLength(body),
 					serviceCalls: calls,
@@ -731,6 +756,7 @@ export function buildOutputSite(outputDir = resolve('.vercel/output'), seed?: Cr
 				status: decision.status,
 				location,
 				contentType: '',
+				headers: routeHeaders,
 				body: '',
 				bytes: 0,
 				serviceCalls: [],

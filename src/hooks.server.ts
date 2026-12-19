@@ -3,6 +3,7 @@ import { type Handle, sequence } from '@sveltejs/kit/hooks';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { cookieMaxAge, locales, localizeHref, cookieName as PARAGLIDE_LOCALE_COOKIE } from '#lib/i18n/index.ts';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { webAppManifestHref } from '#lib/pwa/web-app-manifest.ts';
 import { authDecisionResponse } from '#lib/server/abuse/decision.adapter.ts';
 import {
 	checkEmailRateLimit,
@@ -541,6 +542,7 @@ const i18n: Handle = ({ event, resolve }) =>
 			transformPageChunk: ({ html }) => {
 				let result = html
 					.replace('%lang%', safeLocale)
+					.replace('%manifest%', webAppManifestHref(safeLocale))
 					.replace('%palette%', paletteId)
 					.replace('%typography%', typographyId)
 					.replace('%radius%', radiusId);
