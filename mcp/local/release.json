@@ -1,0 +1,43 @@
+{
+	"name": "v10r-patterns-local",
+	"version": "0.1.0",
+	"bun": "1.4.4",
+	"inputs": "33ab53a1284ed16aff36d4be2b6173caefe586ff91f796ff383d2fa9c7510625",
+	"integrity": "471b4e1870be48a4b841073d240045530592f96916325f5a90ecff3b6821254f",
+	"snapshot": {
+		"registryDigest": "964fd285eb560416",
+		"tools": [
+			"search_patterns",
+			"get_pattern",
+			"get_file_excerpt",
+			"trace_capability",
+			"recommend_emulation_plan",
+			"explore_patterns",
+			"explore_architecture",
+			"check_architecture",
+			"validate_snippet"
+		]
+	},
+	"files": [
+		{
+			"path": "README.md",
+			"bytes": 5016,
+			"sha256": "ec52df16420c6b06b67d7dd446a2c6e5bdbace9e8b044f46c2d49fb5ed99588e"
+		},
+		{
+			"path": "launcher.mjs",
+			"bytes": 5767,
+			"sha256": "dc6de89929c3239e36cc371ad36545db6c4698e5b54db0f754b8ab3b3efe94f5"
+		},
+		{
+			"path": "package.json",
+			"bytes": 358,
+			"sha256": "7ab64bb590160576500ee1dc819176c0768b5643c3ca7224c56f3bdca1ec3f71"
+		},
+		{
+			"path": "server.mjs",
+			"bytes": 8290883,
+			"sha256": "4dd185fa6bcab6cbdbbabbbd6b7e69b2bd99505d4337f6651245db31dbd52bfe"
+		}
+	]
+}

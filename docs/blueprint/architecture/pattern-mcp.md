@@ -163,6 +163,52 @@ A second, unrelated surface, the private admin MCP at `POST /api/mcp/admin`, liv
 
 Full detail — trust-surface boundaries, auth, rate limits, the persistent demo state, the protected `/admin/mcp` page, env vars, and deployment caveats — lives in [hosted-mcp.md](./hosted-mcp.md).
 
+## Offline package
+
+`mcp/local/` turns the hosted public registry into a standalone stdio package for people who want the
+tools without a clone, a container or a request per call (#334 evaluated it, #351 built it). It is
+the hosted code, not a third reader: `server-entry.ts` serves `publicPatternRegistry` through the
+shared `tool-server.ts`, and `bun run mcp:local:build` bundles it for Node with everything inlined: the
+SDK, the registry, the excerpt snapshot and the verification projection. The one build-time change is
+`src/app.css`, which `snippet/rules.ts` reads through Vite's `import.meta.glob`: the build inlines it.
+`server.mjs` is about 8 MB, 89% data; the `.tgz` is about 2.3 MB.
+
+What a release is: `server.mjs`, `launcher.mjs` (Node built-ins only), `package.json` (`private`, no
+dependencies), the user guide `README.md`, and `integrity.json` with the size and SHA-256 of each and
+the registry snapshot digest. The SHA-256 of `integrity.json` is the **trusted integrity digest**.
+`mcp/local/release.json` records it in the repository with the input digest and Bun version, so the
+commit that records a release is its trust anchor until releases are signed. The package's
+dependencies stay out of the web app and the main lockfile: it has none, and the build uses the
+SDK version the app already pins.
+
+- **Reproducible:** `bun run mcp:local:check` builds twice and archives twice (sorted entries, zero
+  mtimes and owners, `gzip -n`) and fails on any byte difference; with unchanged inputs and the same
+  Bun it also reproduces the recorded digest. `bun run mcp:local:build --record` records a new release.
+- **Parity:** `src/lib/server/mcp/patterns/local-package.test.ts` (in `validate`) builds the package,
+  starts `server.mjs` under `unshare -rn` (no network namespace, where the kernel allows it) and
+  `node --permission` (it may read only itself), and requires byte-identical answers to the hosted
+  registry for valid calls, a refusal for every invalid one, the same nine tool definitions, and
+  `-32602` for tools the public surface does not have.
+- **Tamper and rollback:** `launcher.mjs install <dir> --expect <digest>` refuses anything but the
+  published manifest and its exact files, and keeps the three newest releases in a store. Each start
+  verifies again; a release that no longer verifies is refused and the newest earlier one that does is
+  served. `rollback` and `status` are explicit. `mcp/local/launcher.test.ts` (in `test:mcp`) pins it.
+
+Not carried over: the `explore_patterns` MCP App view, `subscriptions/listen`, hosted telemetry and
+rate limits (nothing to protect). Unsupported hosts: anything that only connects to remote servers,
+ChatGPT on the web among them.
+
+Decisions before anything is published (none taken):
+
+- **Identity:** the name `v10r-patterns-local`, kept `private` so nothing reaches npm by accident.
+  Where it is downloaded from is open: GitHub release assets need a Git tag, which this repository does
+  not use; a separate distribution repository or npm avoids that.
+- **Signing (proposed):** an SSH signature over `integrity.json` (`ssh-keygen -Y sign -n
+  v10r-patterns-local`), with the owner's public key in the repository as an `allowed_signers` file.
+  It needs no CI, no tag and no new tool (OpenSSH verifies it offline), and `install` can check it
+  before the digest. npm provenance and GitHub artifact attestations would need a release workflow on
+  GitHub Actions, which this repository does not run.
+
 ## Where to go next
 
 - **See it live:** [/showcases/mcp](/showcases/mcp) — interactive dependency graph, architecture diagram, and protocol walkthrough

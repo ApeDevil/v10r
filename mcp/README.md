@@ -30,6 +30,7 @@ podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bu
 | `tools.ts` | The eight tools — a thin stdio adapter over the shared query layer in `../pattern-library/query.ts` (the hosted transport reads the same module) |
 | `snippet.ts` + `snippet-rules.json` | `validate_snippet` rule engine |
 | `public-excerpts.snapshot.json` | Generated excerpt snapshot served by the hosted transport |
+| `local/` | The offline package: the hosted public registry bundled for Node with its snapshot, a verifying launcher, and the user guide (`local/README.md`). `bun run mcp:local:build` writes `local/dist/`; design and trust model in [pattern-mcp.md § Offline package](../docs/blueprint/architecture/pattern-mcp.md#offline-package) |
 | `server.test.ts` / `smoke.ts` | `bun:test` units (SDK in-memory connections, both eras) / spawned-subprocess test of `server.ts`, the bundle and the source |
 
 The records, their schema, and the drift guard (`bun run patterns:validate`) live in
