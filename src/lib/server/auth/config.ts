@@ -66,3 +66,24 @@ export const OAUTH_MACHINE_RATE_LIMIT_MAX = 300;
 
 /** OAuth machine-endpoint rate limit: window duration */
 export const OAUTH_MACHINE_RATE_LIMIT_WINDOW = '60 s';
+
+/** Lifetime of a device sign-in request, from code display to session issue (milliseconds). */
+export const DEVICE_SIGN_IN_TTL_MS = 5 * 60 * 1000;
+
+/** Device sign-in requests open at once across the whole site, so anonymous starts stay bounded. */
+export const MAX_OPEN_DEVICE_SIGN_INS = 100;
+
+/** Device sign-ins one account may approve per rolling day. */
+export const MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY = 10;
+
+/** How long finished device sign-in requests are kept before the daily sweep deletes them (milliseconds). */
+export const DEVICE_SIGN_IN_RETENTION_MS = 24 * 60 * 60 * 1000;
+
+/** Per-IP starts of a device sign-in request. */
+export const DEVICE_SIGN_IN_START_LIMIT = { max: 10, window: '600 s' } as const;
+
+/** Per-account code entries on the approving device. */
+export const DEVICE_SIGN_IN_CODE_ENTRY_LIMIT = { max: 10, window: '600 s' } as const;
+
+/** Per-IP status reads, decisions and redemptions. */
+export const DEVICE_SIGN_IN_STEP_LIMIT = { max: 120, window: '60 s' } as const;

@@ -2,6 +2,7 @@
 import { Alert, Card } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Button, Input, ModeChip } from '#lib/components/primitives/index.ts';
+import { SIGN_IN_CODE_LENGTH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import { fillCopy } from '#lib/showcases/cross-device/cross-device-client.ts';
 import type { CrossDeviceCopy } from '#lib/showcases/cross-device/cross-device-view.ts';
 import {
@@ -14,7 +15,6 @@ import {
 	normalizeSignInCode,
 	refuseSignInCode,
 	requestSignInCode,
-	SIGN_IN_CODE_LENGTH,
 	SIGN_IN_CODE_LIFETIME_MS,
 	type SignInCodeOrigin,
 	signInMinutesLeft,

@@ -16,7 +16,14 @@ import type { Registry } from './schema.ts';
  * generated from the registry and carries this digest, so including it would make the digest depend
  * on itself. One digest names the registry everywhere — the projection, tool responses, skills, benches.
  */
+const digests = new WeakMap<Registry, string>();
+
 export function registryDigest(registry: Registry): string {
-	const { verification: _verification, verificationRefused: _refused, ...authored } = registry;
-	return createHash('sha256').update(JSON.stringify(authored)).digest('hex').slice(0, 16);
+	let digest = digests.get(registry);
+	if (digest === undefined) {
+		const { verification: _verification, verificationRefused: _refused, ...authored } = registry;
+		digest = createHash('sha256').update(JSON.stringify(authored)).digest('hex').slice(0, 16);
+		digests.set(registry, digest);
+	}
+	return digest;
 }
