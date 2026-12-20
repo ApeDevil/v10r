@@ -11,13 +11,8 @@ import {
 	DEVICE_SIGN_IN_STEP_LIMIT,
 	DEVICE_SIGN_IN_TTL_MS,
 } from '#lib/server/auth/config.ts';
-import {
-	type ApproverView,
-	type DeviceSignInApprover,
-	isFreshlyAuthenticated,
-	type RequesterView,
-} from '#lib/server/auth/device-sign-in.ts';
-import { isStepUpFresh } from '#lib/server/auth/step-up.ts';
+import type { ApproverView, DeviceSignInApprover, RequesterView } from '#lib/server/auth/device-sign-in.ts';
+import { isSessionFreshlyAuthenticated } from '#lib/server/auth/step-up.ts';
 import { readJsonBounded } from '#lib/server/http/body.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { isAdmin } from '#lib/server/http/guards.ts';
@@ -85,7 +80,7 @@ export async function approverOf(locals: App.Locals): Promise<DeviceSignInApprov
 		userId: locals.user.id,
 		sessionId: locals.session.id,
 		isAdmin: admin,
-		freshlyVerified: admin && isFreshlyAuthenticated(locals.session.createdAt, await isStepUpFresh(locals.user.id)),
+		freshlyVerified: admin && (await isSessionFreshlyAuthenticated(locals.session.id)),
 	};
 }
 

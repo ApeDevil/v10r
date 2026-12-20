@@ -66,6 +66,16 @@ async function approved(approver?: Approver) {
 	return flow;
 }
 
+async function redeem(browserSecret: unknown, now = new Date()) {
+	const found = await signIn.findRedeemableDeviceSignIn(browserSecret, now);
+	if (!found.ok) return found;
+	const issued = await anotherSessionOf(found.userId);
+	const redeemed = await signIn.redeemDeviceSignIn(found.requestId, found.userId, issued.sessionId, now);
+	return redeemed
+		? { ...found, issuedSessionId: issued.sessionId }
+		: { ok: false as const, reason: 'unavailable' as const };
+}
+
 async function stored(requestId: string) {
 	const [row] = await db.select().from(deviceSignIn).where(eq(deviceSignIn.id, requestId));
 	return row;
@@ -89,7 +99,7 @@ describe('device sign-in request', () => {
 		if (!entry.ok) return;
 		expect(entry.view.requesterDevice).toBe(LAPTOP);
 		expect(entry.view.needsFreshVerification).toBe(false);
-		expect(await signIn.redeemDeviceSignIn(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
 		expect((await signIn.readRequesterView(request.browserSecret))?.approvingAccount).toBeNull();
 
 		expect(await signIn.decideDeviceSignIn(approver, request.requestId, 'approve')).toEqual({ outcome: 'approved' });
@@ -97,9 +107,11 @@ describe('device sign-in request', () => {
 		expect(view?.stage).toBe('approved');
 		expect(view?.approvingAccount?.email).toBe(`${approver.userId}@example.test`);
 
-		const redeemed = await signIn.redeemDeviceSignIn(request.browserSecret);
-		expect(redeemed).toEqual({ ok: true, requestId: request.requestId, userId: approver.userId });
-		expect((await signIn.readRequesterView(request.browserSecret))?.stage).toBe('redeemed');
+		const redeemed = await redeem(request.browserSecret);
+		expect(redeemed).toMatchObject({ ok: true, requestId: request.requestId, userId: approver.userId });
+		const row = await stored(request.requestId);
+		expect(row.stage).toBe('redeemed');
+		expect(row.issuedSessionId).toBe(redeemed.ok ? redeemed.issuedSessionId : null);
 	});
 
 	it('accepts the code typed in lower case, with spaces or without the dash', async () => {
@@ -112,10 +124,10 @@ describe('device sign-in request', () => {
 	it('refuses a browser that does not hold the secret, and a replayed redemption', async () => {
 		const { request } = await approved();
 		const other = await started();
-		expect(await signIn.redeemDeviceSignIn(other.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
-		expect(await signIn.redeemDeviceSignIn('not-a-secret')).toEqual({ ok: false, reason: 'unavailable' });
-		expect((await signIn.redeemDeviceSignIn(request.browserSecret)).ok).toBe(true);
-		expect(await signIn.redeemDeviceSignIn(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem(other.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem('not-a-secret')).toEqual({ ok: false, reason: 'unavailable' });
+		expect((await redeem(request.browserSecret)).ok).toBe(true);
+		expect(await redeem(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
 	});
 
 	it('lets only the session that entered the code decide, never another account or another session', async () => {
@@ -141,7 +153,7 @@ describe('device sign-in request', () => {
 		const { approver, request } = await claimed();
 		expect(await signIn.decideDeviceSignIn(approver, request.requestId, 'deny')).toEqual({ outcome: 'denied' });
 		expect(await signIn.decideDeviceSignIn(approver, request.requestId, 'approve')).toEqual({ outcome: 'unavailable' });
-		expect(await signIn.redeemDeviceSignIn(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
 		expect((await signIn.readRequesterView(request.browserSecret))?.stage).toBe('denied');
 	});
 
@@ -154,7 +166,7 @@ describe('device sign-in request', () => {
 
 		const flow = await approved();
 		const lateRedeem = new Date(flow.request.expiresAt.getTime() + 1);
-		expect(await signIn.redeemDeviceSignIn(flow.request.browserSecret, lateRedeem)).toEqual({
+		expect(await redeem(flow.request.browserSecret, lateRedeem)).toEqual({
 			ok: false,
 			reason: 'unavailable',
 		});
@@ -175,7 +187,7 @@ describe('device sign-in request', () => {
 		const { approver, request } = await claimed();
 		expect(await signIn.cancelDeviceSignIn(request.browserSecret)).toBe(true);
 		expect(await signIn.decideDeviceSignIn(approver, request.requestId, 'approve')).toEqual({ outcome: 'unavailable' });
-		expect(await signIn.redeemDeviceSignIn(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
 		expect(await signIn.cancelDeviceSignIn(request.browserSecret)).toBe(false);
 	});
 
@@ -190,10 +202,21 @@ describe('device sign-in request', () => {
 		});
 	});
 
+	it('an approved request can still be cancelled by its browser or run out, and then issues nothing', async () => {
+		const cancelled = await approved();
+		expect(await signIn.cancelDeviceSignIn(cancelled.request.browserSecret)).toBe(true);
+		expect(await redeem(cancelled.request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+
+		const lapsed = await approved();
+		const late = new Date(lapsed.request.expiresAt.getTime() + 1);
+		expect((await signIn.startDeviceSignIn(LAPTOP, undefined, late)).ok).toBe(true);
+		expect((await stored(lapsed.request.requestId)).stage).toBe('expired');
+	});
+
 	it('refuses redemption once the approving session has ended', async () => {
 		const { approver, request } = await approved();
 		await db.delete(session).where(eq(session.id, approver.sessionId));
-		expect(await signIn.redeemDeviceSignIn(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await redeem(request.browserSecret)).toEqual({ ok: false, reason: 'unavailable' });
 	});
 
 	it('malformed codes match nothing and never reach a request', async () => {
@@ -220,17 +243,6 @@ describe('administrators', () => {
 
 		const another = await claimed(stale);
 		expect(await signIn.decideDeviceSignIn(stale, another.request.requestId, 'deny')).toEqual({ outcome: 'denied' });
-	});
-});
-
-describe('fresh authentication', () => {
-	it('counts a recent step-up or a sign-in within the step-up window, nothing older', () => {
-		const now = new Date('2026-12-20T10:00:00Z');
-		const minutesAgo = (m: number) => new Date(now.getTime() - m * 60 * 1000);
-		expect(signIn.isFreshlyAuthenticated(minutesAgo(3), false, now)).toBe(true);
-		expect(signIn.isFreshlyAuthenticated(minutesAgo(60), false, now)).toBe(false);
-		expect(signIn.isFreshlyAuthenticated(minutesAgo(60), true, now)).toBe(true);
-		expect(signIn.isFreshlyAuthenticated(minutesAgo(60).toISOString(), false, now)).toBe(false);
 	});
 });
 
@@ -285,28 +297,58 @@ describe('limits and races', () => {
 		expect(row.stage).toBe(decided[0]?.outcome);
 	});
 
-	it('racing redemptions issue at most once', async () => {
-		const { request } = await approved();
+	it('racing redemptions record exactly one issued session, and the losers are told unavailable', async () => {
+		const { approver, request } = await approved();
+		const found = await signIn.findRedeemableDeviceSignIn(request.browserSecret);
+		if (!found.ok) throw new Error('not redeemable');
+		const candidates = await Promise.all(Array.from({ length: 4 }, () => anotherSessionOf(approver.userId)));
 		const results = await Promise.all(
-			Array.from({ length: 4 }, () => signIn.redeemDeviceSignIn(request.browserSecret)),
+			candidates.map((c) => signIn.redeemDeviceSignIn(found.requestId, approver.userId, c.sessionId)),
 		);
-		expect(results.filter((r) => r.ok)).toHaveLength(1);
+		expect(results.filter(Boolean)).toHaveLength(1);
+		const winner = candidates[results.indexOf(true)];
+		expect((await stored(request.requestId)).issuedSessionId).toBe(winner?.sessionId);
+		expect(await signIn.findRedeemableDeviceSignIn(request.browserSecret)).toEqual({
+			ok: false,
+			reason: 'unavailable',
+		});
 	});
 
-	it('records the issued session, and the sweep deletes only requests past retention', async () => {
+	it('redeems only for the approving account and only while the request is still approved', async () => {
 		const { approver, request } = await approved();
-		const redeemed = await signIn.redeemDeviceSignIn(request.browserSecret);
-		if (!redeemed.ok) throw new Error('redeem refused');
-		const issued = await anotherSessionOf(approver.userId);
-		await signIn.recordIssuedSession(redeemed.requestId, issued.sessionId);
-		expect((await stored(request.requestId)).issuedSessionId).toBe(issued.sessionId);
+		const found = await signIn.findRedeemableDeviceSignIn(request.browserSecret);
+		if (!found.ok) throw new Error('not redeemable');
+		const stranger = await signedInAccount();
+		expect(await signIn.redeemDeviceSignIn(found.requestId, stranger.userId, stranger.sessionId)).toBe(false);
+		await signIn.cancelDeviceSignIn(request.browserSecret);
+		const late = await anotherSessionOf(approver.userId);
+		expect(await signIn.redeemDeviceSignIn(found.requestId, approver.userId, late.sessionId)).toBe(false);
+		expect((await stored(request.requestId)).issuedSessionId).toBeNull();
+	});
 
-		await db.delete(session).where(eq(session.id, issued.sessionId));
+	it('a request is redeemed only together with its issued session, and the sweep deletes only requests past retention', async () => {
+		const { request } = await approved();
+		const redeemed = await redeem(request.browserSecret);
+		if (!redeemed.ok) throw new Error('redeem refused');
+		expect((await stored(request.requestId)).issuedSessionId).toBe(redeemed.issuedSessionId);
+
+		await db.delete(session).where(eq(session.id, redeemed.issuedSessionId));
 		expect((await stored(request.requestId)).issuedSessionId).toBeNull();
 
 		await sessionCleanup(new Date());
 		expect(await stored(request.requestId)).toBeDefined();
 		await sessionCleanup(new Date(Date.now() + 2 * 24 * 60 * 60 * 1000));
 		expect(await stored(request.requestId)).toBeUndefined();
+	});
+
+	it('approvals of distinct requests racing at the daily cap never exceed it', async () => {
+		const approver = await signedInAccount();
+		for (let i = 0; i < MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY - 2; i++) await approved(approver);
+		const waiting = await Promise.all(Array.from({ length: 6 }, () => claimed(approver)));
+		const outcomes = await Promise.all(
+			waiting.map((w) => signIn.decideDeviceSignIn(approver, w.request.requestId, 'approve')),
+		);
+		expect(outcomes.filter((o) => o.outcome === 'approved')).toHaveLength(2);
+		expect(outcomes.filter((o) => o.outcome === 'limit-reached')).toHaveLength(4);
 	});
 });

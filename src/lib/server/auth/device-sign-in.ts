@@ -3,12 +3,7 @@ import { and, eq, gt, inArray, isNotNull, lte, sql } from 'drizzle-orm';
 import type { DeviceSignInStage } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import { db } from '#lib/server/db/index.ts';
 import { deviceSignIn, session as sessionTable, user as userTable } from '#lib/server/db/schema/auth/index.ts';
-import {
-	DEVICE_SIGN_IN_TTL_MS,
-	MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY,
-	MAX_OPEN_DEVICE_SIGN_INS,
-	STEPUP_TTL,
-} from './config';
+import { DEVICE_SIGN_IN_TTL_MS, MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY, MAX_OPEN_DEVICE_SIGN_INS } from './config';
 import {
 	displaySignInCode,
 	isBrowserSecretShaped,
@@ -24,7 +19,6 @@ const LIVE_STAGES = ['pending', 'claimed', 'approved'] as const;
 const TERMINAL_STAGES: readonly DeviceSignInStage[] = ['denied', 'redeemed', 'cancelled', 'expired'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_REQUESTER_DEVICE_LENGTH = 120;
-const FRESH_SIGN_IN_MS = STEPUP_TTL * 1000;
 
 export interface DeviceSignInApprover {
 	userId: string;
@@ -67,7 +61,7 @@ export type DeviceSignInDecision =
 	| { outcome: 'limit-reached' }
 	| { outcome: 'unavailable' };
 
-export type Redemption = { ok: true; requestId: string; userId: string } | { ok: false; reason: 'unavailable' };
+export type Redeemable = { ok: true; requestId: string; userId: string } | { ok: false; reason: 'unavailable' };
 
 function stageAt(stage: string, expiresAt: Date, now: Date): DeviceSignInStage {
 	const known = stage as DeviceSignInStage;
@@ -104,14 +98,6 @@ async function takenSlots(): Promise<number[]> {
 		.from(deviceSignIn)
 		.where(inArray(deviceSignIn.stage, [...OPEN_STAGES]));
 	return rows.map((row) => row.slot);
-}
-
-export function isFreshlyAuthenticated(
-	sessionCreatedAt: Date | string,
-	stepUpFresh: boolean,
-	now = new Date(),
-): boolean {
-	return stepUpFresh || now.getTime() - new Date(sessionCreatedAt).getTime() <= FRESH_SIGN_IN_MS;
 }
 
 export function describeRequester(device: string): string {
@@ -256,48 +242,61 @@ export async function decideDeviceSignIn(
 	if (approver.isAdmin && !approver.freshlyVerified) return { outcome: 'verification-required' };
 
 	const dayStart = new Date(now.getTime() - DAY_MS);
-	const issuedToday = sql`(
-		SELECT count(*) FROM ${deviceSignIn} AS issued
-		WHERE issued.approver_user_id = ${approver.userId}
-			AND issued.stage IN ('approved', 'redeemed')
-			AND issued.decided_at > ${dayStart}
-	)`;
-	const approved = await db
-		.update(deviceSignIn)
-		.set({ stage: 'approved', decidedAt: now })
-		.where(and(awaitingDecision, sql`${issuedToday} < ${MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY}`))
-		.returning({ id: deviceSignIn.id });
+	const approved = await db.transaction(async (tx) => {
+		await tx.execute(
+			sql`SELECT pg_advisory_xact_lock(hashtextextended(${`device-sign-in-issuance:${approver.userId}`}, 0))`,
+		);
+		const issuedToday = sql`(
+			SELECT count(*) FROM ${deviceSignIn} AS issued
+			WHERE issued.approver_user_id = ${approver.userId}
+				AND issued.stage IN ('approved', 'redeemed')
+				AND issued.decided_at > ${dayStart}
+		)`;
+		return tx
+			.update(deviceSignIn)
+			.set({ stage: 'approved', decidedAt: now })
+			.where(and(awaitingDecision, sql`${issuedToday} < ${MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY}`))
+			.returning({ id: deviceSignIn.id });
+	});
 	if (approved.length === 1) return { outcome: 'approved' };
 
 	const [stillAwaiting] = await db.select({ id: deviceSignIn.id }).from(deviceSignIn).where(awaitingDecision).limit(1);
 	return stillAwaiting ? { outcome: 'limit-reached' } : { outcome: 'unavailable' };
 }
 
-export async function redeemDeviceSignIn(browserSecret: unknown, now = new Date()): Promise<Redemption> {
-	if (!isBrowserSecretShaped(browserSecret)) return { ok: false, reason: 'unavailable' };
-	const [won] = await db
-		.update(deviceSignIn)
-		.set({ stage: 'redeemed' })
-		.where(
-			and(
-				eq(deviceSignIn.browserDigest, signInDigest(browserSecret)),
-				eq(deviceSignIn.stage, 'approved'),
-				gt(deviceSignIn.expiresAt, now),
-				isNotNull(deviceSignIn.approverSessionId),
-				sql`EXISTS (
-					SELECT 1 FROM ${sessionTable} AS s
-					WHERE s.id = ${deviceSignIn.approverSessionId} AND s.expires_at > ${now}
-				)`,
-			),
-		)
-		.returning({ id: deviceSignIn.id, userId: deviceSignIn.approverUserId });
-	if (!won?.userId) return { ok: false, reason: 'unavailable' };
-	return { ok: true, requestId: won.id, userId: won.userId };
+function redeemableNow(now: Date) {
+	return and(
+		eq(deviceSignIn.stage, 'approved'),
+		gt(deviceSignIn.expiresAt, now),
+		isNotNull(deviceSignIn.approverSessionId),
+		sql`EXISTS (
+			SELECT 1 FROM ${sessionTable} AS s
+			WHERE s.id = ${deviceSignIn.approverSessionId} AND s.expires_at > ${now}
+		)`,
+	);
 }
 
-export async function recordIssuedSession(requestId: string, sessionId: string): Promise<void> {
-	await db
+export async function findRedeemableDeviceSignIn(browserSecret: unknown, now = new Date()): Promise<Redeemable> {
+	if (!isBrowserSecretShaped(browserSecret)) return { ok: false, reason: 'unavailable' };
+	const [found] = await db
+		.select({ id: deviceSignIn.id, userId: deviceSignIn.approverUserId })
+		.from(deviceSignIn)
+		.where(and(eq(deviceSignIn.browserDigest, signInDigest(browserSecret)), redeemableNow(now)))
+		.limit(1);
+	if (!found?.userId) return { ok: false, reason: 'unavailable' };
+	return { ok: true, requestId: found.id, userId: found.userId };
+}
+
+export async function redeemDeviceSignIn(
+	requestId: string,
+	userId: string,
+	issuedSessionId: string,
+	now = new Date(),
+): Promise<boolean> {
+	const redeemed = await db
 		.update(deviceSignIn)
-		.set({ issuedSessionId: sessionId })
-		.where(and(eq(deviceSignIn.id, requestId), eq(deviceSignIn.stage, 'redeemed')));
+		.set({ stage: 'redeemed', issuedSessionId })
+		.where(and(eq(deviceSignIn.id, requestId), eq(deviceSignIn.approverUserId, userId), redeemableNow(now)))
+		.returning({ id: deviceSignIn.id });
+	return redeemed.length === 1;
 }

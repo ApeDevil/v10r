@@ -37,7 +37,7 @@ export const deviceSignIn = authSchema.table(
 		),
 		check(
 			'auth_device_sign_in_decided',
-			sql`(${table.stage} IN ('approved', 'denied', 'redeemed')) = (${table.decidedAt} IS NOT NULL)`,
+			sql`${table.stage} NOT IN ('approved', 'denied', 'redeemed') OR ${table.decidedAt} IS NOT NULL`,
 		),
 	],
 );

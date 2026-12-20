@@ -1,8 +1,7 @@
+import { APIError } from 'better-auth/api';
 import type { DeviceSignInRedemptionWire } from '#lib/device-sign-in/device-sign-in-wire.ts';
-import { readRequesterView, recordIssuedSession, redeemDeviceSignIn } from '#lib/server/auth/device-sign-in.ts';
 import { auth } from '#lib/server/auth/index.ts';
 import { forwardSetCookies } from '#lib/server/auth/session.adapter.ts';
-import { clearStepUp } from '#lib/server/auth/step-up.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
 import { browserSecretOf, clearBrowserSecretCookie, limitStep } from '../device-sign-in-request.ts';
 import type { RequestHandler } from './$types';
@@ -13,30 +12,25 @@ export const POST: RequestHandler = async (event) => {
 	}
 	const limited = await limitStep(event);
 	if (limited) return limited;
-	const secret = browserSecretOf(event);
-	const redeemed = await redeemDeviceSignIn(secret);
-	if (!redeemed.ok) {
-		return apiError(410, 'request_unavailable', 'This sign-in request is not approved, was used, or has expired.');
-	}
-	let issued: { headers: Headers; response: { sessionId: string } };
+	let issued: Awaited<ReturnType<typeof issueSession>>;
 	try {
-		issued = await auth.api.issueDeviceSignInSession({
-			body: { userId: redeemed.userId },
-			headers: event.request.headers,
-			returnHeaders: true,
-		});
-	} catch {
+		issued = await issueSession(event.request.headers, browserSecretOf(event) ?? '');
+	} catch (error) {
+		if (!(error instanceof APIError)) {
+			return apiError(503, 'sign_in_failed', 'The sign-in could not be completed. Try again.');
+		}
 		clearBrowserSecretCookie(event);
+		if (error.status === 'GONE') {
+			return apiError(410, 'request_unavailable', 'This sign-in request is not approved, was used, or has expired.');
+		}
 		return apiError(403, 'sign_in_refused', 'This account cannot be signed in here.');
 	}
 	forwardSetCookies(issued.headers, event.cookies);
-	await recordIssuedSession(redeemed.requestId, issued.response.sessionId);
-	await clearStepUp(redeemed.userId);
-	const view = await readRequesterView(secret);
 	clearBrowserSecretCookie(event);
 	event.setHeaders({ 'cache-control': 'no-store' });
-	return apiOk<DeviceSignInRedemptionWire>({
-		signedIn: true,
-		account: view?.approvingAccount ?? { name: '', email: '' },
-	});
+	return apiOk<DeviceSignInRedemptionWire>({ signedIn: true, account: issued.response.account });
 };
+
+function issueSession(headers: Headers, browserSecret: string) {
+	return auth.api.issueDeviceSignInSession({ body: { browserSecret }, headers, returnHeaders: true });
+}
