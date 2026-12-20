@@ -7,19 +7,36 @@ import { notifications } from '#lib/server/db/schema/notifications/notifications
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-interface DeliveryInfo {
-	channel: string;
+type DeliveryBadgeVariant = 'success' | 'secondary' | 'warning' | 'error';
+
+interface ChannelDelivery {
 	status: string;
-	errorCode: string | null;
+	variant: DeliveryBadgeVariant;
 }
 
 interface GroupedNotification {
 	id: string;
 	type: string;
 	title: string;
-	isRead: boolean;
-	createdAt: string;
-	deliveries: DeliveryInfo[];
+	age: string;
+	channels: (ChannelDelivery | null)[];
+}
+
+const EXTERNAL_CHANNELS = ['email', 'telegram', 'discord'];
+
+const DELIVERY_VARIANT: Record<string, DeliveryBadgeVariant> = {
+	processing: 'warning',
+	sent: 'success',
+	failed: 'error',
+};
+
+function age(createdAt: Date, now: number): string {
+	const mins = Math.floor((now - createdAt.getTime()) / 60000);
+	if (mins < 1) return 'just now';
+	if (mins < 60) return `${mins}m ago`;
+	const hours = Math.floor(mins / 60);
+	if (hours < 24) return `${hours}h ago`;
+	return `${Math.floor(hours / 24)}d ago`;
 }
 
 async function loadRecentNotifications(userId: string, locale: string): Promise<GroupedNotification[]> {
@@ -29,11 +46,9 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 			type: notifications.type,
 			messageKey: notifications.messageKey,
 			messageParams: notifications.messageParams,
-			isRead: notifications.isRead,
 			createdAt: notifications.createdAt,
 			deliveryChannel: notificationDeliveries.channel,
 			deliveryStatus: notificationDeliveries.status,
-			errorCode: notificationDeliveries.errorCode,
 		})
 		.from(notifications)
 		.leftJoin(notificationDeliveries, eq(notificationDeliveries.notificationId, notifications.id))
@@ -41,26 +56,26 @@ async function loadRecentNotifications(userId: string, locale: string): Promise<
 		.orderBy(desc(notifications.createdAt))
 		.limit(100);
 
+	const now = Date.now();
 	const map = new Map<string, GroupedNotification>();
 
 	for (const row of rows) {
-		if (!map.has(row.id)) {
-			map.set(row.id, {
+		let grouped = map.get(row.id);
+		if (!grouped) {
+			grouped = {
 				id: row.id,
 				type: row.type,
 				title: renderNotification(row.messageKey, row.messageParams, locale),
-				isRead: row.isRead,
-				createdAt: row.createdAt.toISOString(),
-				deliveries: [],
-			});
+				age: age(row.createdAt, now),
+				channels: EXTERNAL_CHANNELS.map(() => null),
+			};
+			map.set(row.id, grouped);
 		}
 
-		if (row.deliveryChannel) {
-			map.get(row.id)?.deliveries.push({
-				channel: row.deliveryChannel,
-				status: row.deliveryStatus ?? 'pending',
-				errorCode: row.errorCode,
-			});
+		const slot = row.deliveryChannel ? EXTERNAL_CHANNELS.indexOf(row.deliveryChannel) : -1;
+		if (slot >= 0 && !grouped.channels[slot]) {
+			const status = row.deliveryStatus ?? 'pending';
+			grouped.channels[slot] = { status, variant: DELIVERY_VARIANT[status] ?? 'secondary' };
 		}
 	}
 
