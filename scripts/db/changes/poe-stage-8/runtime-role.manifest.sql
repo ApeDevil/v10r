@@ -56,6 +56,7 @@ INSERT INTO runtime_manifest (relation, privileges) VALUES
 	('analytics.bot_hits', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.bot_ip_ranges', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.consent_events', 'SELECT,INSERT,UPDATE,DELETE'),
+	('analytics.crawler_census', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.daily_page_stats', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.datacenter_ip_ranges', 'SELECT,INSERT,UPDATE,DELETE'),
 	('analytics.events', 'SELECT,INSERT,UPDATE,DELETE'),

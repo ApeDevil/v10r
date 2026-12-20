@@ -108,5 +108,6 @@ export const adminSectionTabs = {
 	'/admin/analytics': [
 		{ href: '/admin/analytics/human', label: m.admin_analytics_tab_human },
 		{ href: '/admin/analytics/bots', label: m.admin_analytics_tab_bots },
+		{ href: '/admin/analytics/crawlers', label: m.admin_analytics_tab_crawlers },
 	],
 } satisfies Record<string, SectionTab[]>;
