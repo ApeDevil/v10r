@@ -27,6 +27,7 @@ import {
 	TRANSFER_FRAGMENT_KEY,
 } from '#lib/showcases/cross-device/cross-device-view.ts';
 import { getShowcaseCard } from '../showcases';
+import SignInCodeSimulation from './_components/SignInCodeSimulation.svelte';
 
 let { data } = $props();
 const card = getShowcaseCard('/showcases/cross-device');
@@ -569,6 +570,8 @@ const trySteps = $derived(copy.trySteps.split('|').map((step) => step.trim()));
 					{/if}
 				</Stack>
 			</Card>
+
+			<SignInCodeSimulation {copy} />
 
 			<Card>
 				{#snippet header()}

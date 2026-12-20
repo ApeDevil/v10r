@@ -1,8 +1,8 @@
 {
 	"git": {
-		"deploymentEnabled": false
+		"deploymentEnabled": { "**": false, "main": true }
 	},
-	"ignoreCommand": "[ -f .github/deploy-prebuilt ] || [ -f ../.github/deploy-prebuilt ]",
+	"ignoreCommand": "[ \"$VERCEL_ENV\" = production ] && echo \"$VERCEL_GIT_COMMIT_MESSAGE\" | grep -qF '[deploy]' && exit 1 || exit 0",
 	"headers": [
 		{
 			"source": "/service-worker.js",
@@ -22,6 +22,10 @@
 		{
 			"path": "/api/cron/bot-ranges-refresh",
 			"schedule": "45 4 * * *"
+		},
+		{
+			"path": "/api/cron/crawler-census",
+			"schedule": "50 4 * * *"
 		}
 	]
 }

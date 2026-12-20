@@ -5,6 +5,7 @@ import { auditLogRetention } from './audit-log-retention';
 import { blogOrphanReaper } from './blog-orphan-reaper';
 import { botHitsFlush } from './bot-hits-flush';
 import { botRangesRefresh } from './bot-ranges-refresh';
+import { takeDailyCrawlerCensus } from './crawler-census';
 import { dbopsReaper } from './dbops-reaper';
 import { dbopsRefresh } from './dbops-refresh';
 import { deskRetention } from './desk-retention';
@@ -86,6 +87,7 @@ export const jobs: Record<string, Job> = {
 	// this stops running, verification degrades to `unchecked` — never to a false
 	// `spoofed` — because the job replaces per source and only on a good fetch.
 	'bot-ranges-refresh': { execute: botRangesRefresh, cadence: 'daily', standalone: true },
+	'crawler-census': { execute: takeDailyCrawlerCensus, cadence: 'daily', standalone: true },
 };
 
 /** Slugs the due-jobs sweep runs on `date`, in registry order. Standalone jobs never appear. */

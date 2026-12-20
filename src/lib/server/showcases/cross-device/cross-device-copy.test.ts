@@ -16,6 +16,10 @@ describe('cross-device copy', () => {
 			expect(copy.receiverAccept).toContain('{label}');
 			expect(copy.receiverReplacing).toContain('{current}');
 			expect(copy.trySteps.split('|')).toHaveLength(5);
+			expect(copy.codeShown).toContain('{minutes}');
+			expect(copy.codeTimePass).toContain('{minutes}');
+			expect(copy.codeWrong).toContain('{left}');
+			expect(copy.codeStrangerMessage).toContain('{code}');
 		}
 	});
 });
