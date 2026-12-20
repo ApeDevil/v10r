@@ -46,6 +46,11 @@ const COPY: Record<RetentionRuleId, RetentionCopy> = {
 		rationale:
 			'Crawler and agent traffic. Holds no identifier of any kind — no IP, no hash, no session — so the window is set by what makes crawl cadence legible, not by minimisation.',
 	},
+	'crawler-census': {
+		icon: 'i-lucide-radar',
+		rationale:
+			'One row per day of crawler traffic read from the hosting platform: counts by caller, path family and network. No address, no identifier; a year of days shows how crawling changes with the site.',
+	},
 	'page-request-counts': {
 		icon: 'i-lucide-hash',
 		rationale:

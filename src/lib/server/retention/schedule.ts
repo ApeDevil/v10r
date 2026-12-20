@@ -70,6 +70,7 @@ export const retentionSchedule = [
 	// because an append-only table fed by anything that points itself at the site grows
 	// without limit.
 	{ id: 'bot-hits', dataset: 'analytics.bot_hits', days: 180, action: 'delete', job: 'analytics-cleanup' },
+	{ id: 'crawler-census', dataset: 'analytics.crawler_census', days: 400, action: 'delete', job: 'crawler-census' },
 
 	{
 		id: 'page-request-counts',
