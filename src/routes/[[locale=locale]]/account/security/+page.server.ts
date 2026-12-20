@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fail, redirect } from '@sveltejs/kit';
+import { requesterDevice } from '#lib/device-sign-in/requester-device.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
@@ -7,6 +8,12 @@ import { getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { maskIp } from '#lib/server/privacy/index.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+function deviceLabel(userAgent: string | null): string | null {
+	if (!userAgent) return null;
+	const { browser, system } = requesterDevice(userAgent);
+	return browser || system ? [browser, system].filter(Boolean).join(' · ') : null;
+}
 
 /** Sessions are shown by an opaque digest — the raw token id never reaches the client list. */
 function hashForDisplay(id: string): string {
@@ -29,6 +36,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 		title: 'Security',
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
+		deviceSignInHref: localizeHref('/auth/device'),
 		passkeys: passkeys.map((p) => ({
 			id: p.id,
 			name: p.name,
@@ -47,6 +55,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 				// Only the viewer's current connection shows its raw IP; prior sessions
 				// are masked (matches the GDPR export — Art 15(4), third-party IPs).
 				ipAddress: s.ipAddress ? (isCurrent ? s.ipAddress : maskIp(s.ipAddress)) : null,
+				device: deviceLabel(s.userAgent),
 				isCurrent,
 			};
 		}),
