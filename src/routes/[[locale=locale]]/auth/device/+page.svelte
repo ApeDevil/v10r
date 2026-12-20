@@ -1,5 +1,6 @@
 <script lang="ts">
 import { onMount } from 'svelte';
+import { authClient } from '#lib/auth-client.ts';
 import { Alert, Card, StepUpDialog } from '#lib/components/composites/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import {
@@ -13,7 +14,7 @@ import {
 } from '#lib/device-sign-in/device-sign-in-client.ts';
 import type { DeviceSignInApprovalWire, DeviceSignInDecisionWire } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import { requesterDevice } from '#lib/device-sign-in/requester-device.ts';
-import { signOutAndFlush } from '#lib/pwa/sign-out.ts';
+import { forgetAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { goto } from '$app/navigation';
 
 let { data } = $props();
@@ -114,8 +115,13 @@ const decide = (decision: 'approve' | 'deny') =>
 const signInAgain = () =>
 	act(async () => {
 		if (request === null && code) keepScannedCode(code);
-		if (await signOutAndFlush()) await goto(data.signInHref, { invalidateAll: true });
-		else notice = copy.errorGeneric;
+		const { error } = await authClient.signOut();
+		if (error) {
+			notice = copy.errorGeneric;
+			return;
+		}
+		forgetAccountShell();
+		await goto(data.signInHref, { invalidateAll: true });
 	});
 
 function onVerified() {

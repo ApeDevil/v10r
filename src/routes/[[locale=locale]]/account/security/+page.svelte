@@ -469,12 +469,12 @@ function formatPasskeyDate(iso: string | null): string {
 
 	<Card>
 		{#snippet header()}
-			<h2 class="text-fluid-lg font-semibold">{m.account_device_sign_in_heading()}</h2>
+			<h2 class="text-fluid-lg font-semibold">{data.deviceSignIn.heading}</h2>
 		{/snippet}
 		<Stack gap="3">
-			<p class="text-sm text-muted">{m.account_device_sign_in_body()}</p>
+			<p class="text-sm text-muted">{data.deviceSignIn.body}</p>
 			<div>
-				<Button href={data.deviceSignInHref} variant="outline" size="sm">{m.account_device_sign_in_open()}</Button>
+				<Button href={data.deviceSignIn.href} variant="outline" size="sm">{data.deviceSignIn.open}</Button>
 			</div>
 		</Stack>
 	</Card>

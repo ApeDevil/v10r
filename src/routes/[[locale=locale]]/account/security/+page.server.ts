@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { fail, redirect } from '@sveltejs/kit';
 import { requesterDevice } from '#lib/device-sign-in/requester-device.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
@@ -36,7 +37,12 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 		title: 'Security',
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
-		deviceSignInHref: localizeHref('/auth/device'),
+		deviceSignIn: {
+			heading: m.account_device_sign_in_heading({}, { locale: locals.locale }),
+			body: m.account_device_sign_in_body({}, { locale: locals.locale }),
+			open: m.account_device_sign_in_open({}, { locale: locals.locale }),
+			href: localizeHref('/auth/device'),
+		},
 		passkeys: passkeys.map((p) => ({
 			id: p.id,
 			name: p.name,
