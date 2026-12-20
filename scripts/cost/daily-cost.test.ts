@@ -7,6 +7,7 @@ import {
 	answerClass,
 	checkDailyCost,
 	formatDailyCostReport,
+	functionBundleFailures,
 	measureBuildStorage,
 	modelDay,
 	targetMet,
@@ -160,6 +161,13 @@ describe('modeled day cost', () => {
 });
 
 describe('build storage', () => {
+	it('fails function bundles above their ceiling and names the bytes', () => {
+		expect(functionBundleFailures({ functionBytes: 264_000_000, staticBytes: 0 }, 264_000_000)).toEqual([]);
+		expect(functionBundleFailures({ functionBytes: 300_000_000, staticBytes: 0 }, 264_000_000)).toEqual([
+			expect.stringMatching(/^function bundles: 300000000 bytes, ceiling 264000000\. /),
+		]);
+	});
+
 	it('counts a bundle shared by symlinked function entries once', () => {
 		const dir = mkdtempSync(join(tmpdir(), 'daily-cost-'));
 		const bundle = join(dir, 'functions', 'a.func');

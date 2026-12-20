@@ -22,6 +22,8 @@ export interface ModeledDay {
 	missReason?: string;
 }
 
+export const MAX_FUNCTION_BUNDLE_BYTES = 264_000_000;
+
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
 
 export const MODELED_DAYS: readonly ModeledDay[] = [

@@ -183,8 +183,9 @@ Before a release that adds a public route, a query parameter or a link that chan
 1. `bun run test` passes (`crawlable-address.gate.test.ts` is in it), and `validate:build` runs
    `cost:crawl` (#285), a bounded crawl of the build's routing table.
    It then runs `cost:daily` (#312): a synthetic day routed through the same table, priced at
-   `scripts/cost/daily-rates.json`. Function-run ceilings and declared targets fail it; a known
-   target miss is printed with its reason. `--assumptions` lists what the model cannot know.
+   `scripts/cost/daily-rates.json`. Function-run ceilings, the function-bundle byte ceiling and
+   declared targets fail it; a known target miss is printed with its reason. `--assumptions`
+   lists what the model cannot know.
 2. For a new state-in-address page, run the crawl probe against `vite preview` with the page as
    start and scope. It must report `exhausted: true` for a crawler user agent.
 3. Serve the build (`node --experimental-strip-types scripts/perf/serve-build-output.ts`) and
