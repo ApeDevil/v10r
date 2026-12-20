@@ -163,13 +163,6 @@ A second, unrelated surface, the private admin MCP at `POST /api/mcp/admin`, liv
 
 Full detail — trust-surface boundaries, auth, rate limits, the persistent demo state, the protected `/admin/mcp` page, env vars, and deployment caveats — lives in [hosted-mcp.md](./hosted-mcp.md).
 
-## Offline package
-
-`mcp/local/` serves the hosted public registry as a standalone stdio package: one Node file with the
-snapshot inlined, a launcher that verifies each release against its published integrity digest, and
-rollback to the previous release that verifies. Its answers are gated byte-identical to the hosted
-registry with the network removed. Design, trust model and open decisions: [mcp/README.md](../../../mcp/README.md#offline-package-local).
-
 ## Where to go next
 
 - **See it live:** [/showcases/mcp](/showcases/mcp) — interactive dependency graph, architecture diagram, and protocol walkthrough

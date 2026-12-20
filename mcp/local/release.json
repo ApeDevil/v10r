@@ -2,10 +2,10 @@
 	"name": "v10r-patterns-local",
 	"version": "0.1.0",
 	"bun": "1.4.4",
-	"inputs": "33ab53a1284ed16aff36d4be2b6173caefe586ff91f796ff383d2fa9c7510625",
-	"integrity": "471b4e1870be48a4b841073d240045530592f96916325f5a90ecff3b6821254f",
+	"inputs": "998d872dba68d048f95355db2a10295b176edccde55f5023a421414831a73529",
+	"integrity": "d37e9d2ae405e7140afad1f831c53930a74efae6c0e4b74404c309f1aa30ccaf",
 	"snapshot": {
-		"registryDigest": "964fd285eb560416",
+		"registryDigest": "dc75c47741a6afe9",
 		"tools": [
 			"search_patterns",
 			"get_pattern",
@@ -36,8 +36,8 @@
 		},
 		{
 			"path": "server.mjs",
-			"bytes": 8290883,
-			"sha256": "4dd185fa6bcab6cbdbbabbbd6b7e69b2bd99505d4337f6651245db31dbd52bfe"
+			"bytes": 8291983,
+			"sha256": "89363926b55e7f5cc64bd0e5699fc56f9dbe8a9ed7f06bab09206e027900db21"
 		}
 	]
 }
