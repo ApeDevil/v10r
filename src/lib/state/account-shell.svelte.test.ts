@@ -101,12 +101,29 @@ describe('account shell', () => {
 		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
 	});
 
-	it('an expired sign-in is not asked for', async () => {
+	it('a sign-in past its remembered expiry is still asked for, since the server slides it forward', async () => {
 		storage.set(SIGNED_IN, String(Date.now() - 1));
+		const later = new Date(Date.now() + 6 * 24 * HOUR);
+		fetchMock.mockResolvedValueOnce(Response.json({ data: signedIn(later) }));
 		const shell = await load();
 		shell.followAccountShell(file());
 		await settled();
-		expect(fetchMock).not.toHaveBeenCalled();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(shell.accountShellOf(file()).session?.user.id).toBe('u1');
+		expect(storage.get(SIGNED_IN)).toBe(String(later.getTime()));
+	});
+
+	it('a lapsed sign-in costs one request: the 401 forgets it and later files ask nothing', async () => {
+		storage.set(SIGNED_IN, String(Date.now() - 1));
+		fetchMock.mockResolvedValueOnce(Response.json({ error: { code: 'unauthorized' } }, { status: 401 }));
+		let shell = await load();
+		shell.followAccountShell(file());
+		await settled();
+		expect(shell.accountShellOf(file())).toEqual(anonymous);
+		shell = await load();
+		shell.followAccountShell(file());
+		await settled();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('a cookie the server does not accept leaves the anonymous shell and forgets the sign-in', async () => {
