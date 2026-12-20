@@ -10,6 +10,7 @@ export interface StartedDeviceSignInWire {
 	code: string;
 	expiresAt: string;
 	approvalAddress: string;
+	qrSvg: string;
 }
 
 export interface DeviceSignInStatusWire {

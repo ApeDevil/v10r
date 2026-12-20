@@ -56,18 +56,43 @@ expired issues nothing and no longer counts against the daily cap.
 **Remote phishing (RFC 8628 §5.4) is the residual risk.** An attacker can start a request on
 their own browser and talk a victim into entering the code. Approval is deliberate (typing a code,
 then approving after seeing the requesting browser), short-lived and capped, but it cannot be made
-impossible. The approval screen (#345) must say to enter only a code shown on a device in front of
-you, that the browser named will get full access to the account, and must make Deny as prominent
-as Approve. The QR flow is the same request: scanning only fills in the code, so QR and typed entry share
-every guarantee above (same binding, decision, cap and redemption).
+impossible. The approval screen says to approve only a sign-in started on a device in front of you, that the
+browser named gets full access to the account, and draws Deny at least as prominently as Approve.
+The QR flow is the same request: scanning only fills in the code, so QR and typed entry share every
+guarantee above (same binding, decision, cap and redemption).
 
-Polling: the requesting page checks status only while a request is open, with backoff, and stops
-at a final stage, at expiry, on cancel and when the page is hidden or left (as the showcase does,
-[cross-device-sign-in.md](cross-device-sign-in.md)).
+## Screens
 
-For the approval and requesting screens (#345): an admin answered `fresh_verification_required`
-re-verifies on the approving device (second factor, or sign in again there); a redemption answered
-`503` may retry while the request lives, `410` and `403` start over.
+**Requesting browser** (the sign-in screen, `/auth/login`, beside email, OAuth and passkeys,
+which stay as they are): *Show a sign-in code* starts a request and shows the code, the approval
+address to type (`<host>/auth/device`), the same address as a QR code (drawn on the server with
+the start answer), the expiry time and a note never to read the code to anyone. While the request
+is open the page checks its status with backoff (1 s growing to 5 s, at most 80 checks), pauses
+while the page is hidden, and stops for good at a final stage, at expiry (then it says the code
+expired), on cancel and when the page is left. Once approved it names the approving account
+(name and email) and signs in only when the person chooses *Sign in as …*; *Not my account,
+cancel* withdraws the request. A `503` keeps the request and offers *Try again*; `410`, `409` and
+`403` end it with a new-code button.
+
+**Approving device** (`/auth/device`, linked from Account → Security): a signed-out visitor is
+asked to sign in first, and a scanned code is kept in this tab's session storage for five minutes
+so it survives that sign-in. Signed in, the person sees which account is signed in here, types the
+code (letters only, case and spacing ignored) or has it filled from the QR fragment, which is then
+removed from the address bar. The review shows the requesting device (browser and system read from
+its user agent, the full agent under *Browser details*), when it was requested and until when it
+is valid, that the device will get full access to the named account, and the remote-phishing
+warning (approve only a sign-in started yourself on a device in front of you). *Deny* is drawn as
+the primary button, *Approve sign-in* beside it at the same size. An administrator who is not
+freshly authenticated on this session is told so before typing the code and again on
+`fresh_verification_required`: *Verify with your second factor* (the step-up dialog, then the
+approval is retried on the same request) or *Sign in again on this device* (signs out and in; the
+request was bound to the old session, so the other device shows a new code). Approved, denied, the
+daily cap and a request that is no longer waiting each end with their own message; approval links
+to the session list, where every session, the device-issued ones included, shows its browser and
+system and is revoked on its own.
+
+Both screens take their words from the server for the page's language (`device-sign-in-copy.ts`
+beside the auth routes), so no message travels in all three languages in client code.
 
 Evidence: `device-sign-in.pglite.test.ts` (database: wrong browser and account, denial, replay,
 expiry, cancel after approval, races, limits, admin freshness), `device-sign-in-session.test.ts`
@@ -75,6 +100,9 @@ expiry, cancel after approval, races, limits, admin freshness), `device-sign-in-
 cookie and no session left when recording fails or loses), `step-up.test.ts` and
 `device-sign-in-request.test.ts` (proofs bound to one session, a device-issued session starts
 without one, stale proofs, missing freshness store), `session/server.test.ts` (redemption
-answers). PGlite runs one connection, so the cap and redemption races were also rehearsed on
+answers), `device-sign-in-journey.pglite.test.ts` (both screens' client calls through the real
+routes: Maki → laptop by typed code, phone → desktop by the QR address, desktop → phone, an
+administrator sent to verify again, denial, cancel, another account), `device-sign-in-poll.test.ts`
+(status checks stop at a final stage, at expiry and on cancel, and pause while hidden). PGlite runs one connection, so the cap and redemption races were also rehearsed on
 PostgreSQL 16 with 16 concurrent connections: the locked approval held the cap in every round,
 while the same statement without the lock exceeded it in every round.

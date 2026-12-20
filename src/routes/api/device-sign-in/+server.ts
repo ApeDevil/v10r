@@ -6,6 +6,7 @@ import {
 import { cancelDeviceSignIn, readRequesterView, startDeviceSignIn } from '#lib/server/auth/device-sign-in.ts';
 import { siteUrl } from '#lib/server/auth/index.ts';
 import { apiError, apiNoContent, apiOk } from '#lib/server/http/response.ts';
+import { qrSvg } from '#lib/server/pairing/qr.ts';
 import type { RequestHandler } from './$types';
 import {
 	browserSecretOf,
@@ -32,6 +33,7 @@ export const POST: RequestHandler = async (event) => {
 		code: started.code,
 		expiresAt: started.expiresAt.toISOString(),
 		approvalAddress,
+		qrSvg: await qrSvg(approvalAddress),
 	});
 };
 
