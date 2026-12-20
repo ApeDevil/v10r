@@ -104,6 +104,10 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 	'voice-assistance/[locale]/+server.ts':
 		'Prerendered static Voice Assistance dialog per locale: public words and markup drawn in the build, no data access, no parameters beyond the closed locale list.',
 	'showcases/check-username/+server.ts': 'Fixed word list, no database access.',
+	'device-sign-in/+server.ts':
+		'Requesting side of a device sign-in: anonymous by definition (this browser has no session yet). Start shows a short-lived single-use code and binds the request to this browser by an HttpOnly secret cookie; status and cancel answer only for the browser holding that cookie. Refused for a browser that is already signed in; IP-rate-limited; open requests capped site-wide.',
+	'device-sign-in/session/+server.ts':
+		"Redeems a device sign-in into a new, independently revocable session, only for the browser holding the request's secret cookie, only after the signed-in account entered the code and approved, atomically and once; never for a browser that is already signed in. Step-up freshness is withdrawn on issue. IP-rate-limited.",
 	'showcases/cross-device/state/+server.ts':
 		"Cross-device demo state: answers signed-out without a demo session; with one, lists only that demo account's sessions and passkeys. Demo data only, never a v10r session or account: it reads and writes only the showcase.cross_device_* tables, keyed to the isolated demo session cookie (requireDemoSession) or the single-use receiver cookie. IP-rate-limited.",
 	'showcases/cross-device/account/+server.ts':

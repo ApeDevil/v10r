@@ -1,11 +1,5 @@
-/**
- * Step-up freshness contracts:
- * 1. A stamp makes the gate pass; absence makes it fail.
- * 2. Redis unavailable → dev passes (warn); prod gates on this instance's own
- *    stamps — never passes without a real verification, never locks everyone out.
- * 3. requireStepUp bypasses entirely for users without TOTP enrolled.
- */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { STEPUP_TTL } from './config';
 
 afterEach(() => {
 	vi.resetModules();
@@ -25,7 +19,7 @@ function fakeRedis(store = new Map<string, unknown>()) {
 			store.set(key, value);
 			return 'OK';
 		}),
-		exists: vi.fn(async (key: string) => (store.has(key) ? 1 : 0)),
+		exists: vi.fn(async (...keys: string[]) => keys.filter((key) => store.has(key)).length),
 	};
 }
 
@@ -34,22 +28,22 @@ describe('step-up freshness', () => {
 		const redis = fakeRedis();
 		const { stampStepUp, isStepUpFresh } = await loadWith({ redis, dev: false });
 
-		expect(await isStepUpFresh('usr_1')).toBe(false);
+		expect(await isStepUpFresh('ses_1')).toBe(false);
 
-		await stampStepUp('usr_1');
-		expect(redis.set).toHaveBeenCalledWith('stepup:usr_1', expect.any(Number), { ex: expect.any(Number) });
-		expect(await isStepUpFresh('usr_1')).toBe(true);
+		await stampStepUp('ses_1');
+		expect(redis.set).toHaveBeenCalledWith('stepup:session:ses_1', expect.any(Number), { ex: expect.any(Number) });
+		expect(await isStepUpFresh('ses_1')).toBe(true);
 
-		expect(await isStepUpFresh('usr_2')).toBe(false);
+		expect(await isStepUpFresh('ses_2')).toBe(false);
 	});
 
 	it('gates on local stamps in prod when Redis is unconfigured', async () => {
 		const { isStepUpFresh, stampStepUp } = await loadWith({ redis: null, dev: false });
 
-		expect(await isStepUpFresh('usr_1')).toBe(false);
-		await expect(stampStepUp('usr_1')).resolves.toBeUndefined();
-		expect(await isStepUpFresh('usr_1')).toBe(true);
-		expect(await isStepUpFresh('usr_2')).toBe(false);
+		expect(await isStepUpFresh('ses_1')).toBe(false);
+		await expect(stampStepUp('ses_1')).resolves.toBeUndefined();
+		expect(await isStepUpFresh('ses_1')).toBe(true);
+		expect(await isStepUpFresh('ses_2')).toBe(false);
 	});
 
 	it('gates on local stamps when Redis fails at runtime, without throwing', async () => {
@@ -63,14 +57,14 @@ describe('step-up freshness', () => {
 		};
 		const { isStepUpFresh, stampStepUp } = await loadWith({ redis: down, dev: false });
 
-		expect(await isStepUpFresh('usr_1')).toBe(false);
-		await expect(stampStepUp('usr_1')).resolves.toBeUndefined();
-		expect(await isStepUpFresh('usr_1')).toBe(true);
+		expect(await isStepUpFresh('ses_1')).toBe(false);
+		await expect(stampStepUp('ses_1')).resolves.toBeUndefined();
+		expect(await isStepUpFresh('ses_1')).toBe(true);
 	});
 
 	it('passes through in dev when Redis is unavailable', async () => {
 		const { isStepUpFresh } = await loadWith({ redis: null, dev: true });
-		expect(await isStepUpFresh('usr_1')).toBe(true);
+		expect(await isStepUpFresh('ses_1')).toBe(true);
 	});
 });
 
@@ -94,9 +88,9 @@ describe('requireStepUp', () => {
 		const redis = fakeRedis();
 		const { requireStepUp } = await loadWith({ redis, dev: false });
 
-		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: false })).toBe(true);
-		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: null })).toBe(true);
-		expect(await requireStepUp({ id: 'usr_1' })).toBe(true);
+		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: false }, 'ses_1')).toBe(true);
+		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: null }, 'ses_1')).toBe(true);
+		expect(await requireStepUp({ id: 'usr_1' }, 'ses_1')).toBe(true);
 		expect(redis.exists).not.toHaveBeenCalled();
 	});
 
@@ -104,9 +98,82 @@ describe('requireStepUp', () => {
 		const redis = fakeRedis();
 		const { requireStepUp, stampStepUp } = await loadWith({ redis, dev: false });
 
-		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: true })).toBe(false);
+		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: true }, 'ses_1')).toBe(false);
 
-		await stampStepUp('usr_1');
-		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: true })).toBe(true);
+		await stampStepUp('ses_1');
+		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: true }, 'ses_1')).toBe(true);
+	});
+});
+
+describe('proof is bound to the session it was made on', () => {
+	it("a second factor verified on one session leaves the account's other sessions unverified", async () => {
+		const { stampStepUp, isStepUpFresh, isSessionFreshlyAuthenticated, requireStepUp } = await loadWith({
+			redis: fakeRedis(),
+			dev: false,
+		});
+		await stampStepUp('ses_phone');
+		expect(await isStepUpFresh('ses_phone')).toBe(true);
+		expect(await isStepUpFresh('ses_laptop')).toBe(false);
+		expect(await isSessionFreshlyAuthenticated('ses_laptop')).toBe(false);
+		expect(await requireStepUp({ id: 'usr_1', twoFactorEnabled: true }, 'ses_laptop')).toBe(false);
+	});
+
+	it('counts interactive sign-ins that created the session; a session minted any other way proves nothing', async () => {
+		const { recordAuthentication, isSessionFreshlyAuthenticated, isStepUpFresh } = await loadWith({
+			redis: fakeRedis(),
+			dev: false,
+		});
+		await recordAuthentication('/magic-link/verify', 'ses_signed_in', true);
+		expect(await isSessionFreshlyAuthenticated('ses_signed_in')).toBe(true);
+		expect(await isStepUpFresh('ses_signed_in')).toBe(false);
+
+		await recordAuthentication('/passkey/verify-authentication', 'ses_existing', false);
+		await recordAuthentication(undefined, 'ses_device', true);
+		await recordAuthentication('/issue-device-sign-in-session', 'ses_device', true);
+		await recordAuthentication('/get-session', 'ses_device', true);
+		expect(await isSessionFreshlyAuthenticated('ses_existing')).toBe(false);
+		expect(await isSessionFreshlyAuthenticated('ses_device')).toBe(false);
+
+		await recordAuthentication('/two-factor/verify-totp', 'ses_existing', false);
+		expect(await isStepUpFresh('ses_existing')).toBe(true);
+		expect(await isSessionFreshlyAuthenticated('ses_existing')).toBe(true);
+	});
+
+	it('a stale proof no longer counts', async () => {
+		vi.useFakeTimers();
+		try {
+			const { recordAuthentication, isSessionFreshlyAuthenticated } = await loadWith({ redis: null, dev: false });
+			await recordAuthentication('/callback/:id', 'ses_1', true);
+			expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(true);
+			vi.advanceTimersByTime(STEPUP_TTL * 1000 + 1);
+			expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("without its freshness store, fresh authentication rests on this instance's own proofs, even in dev", async () => {
+		for (const dev of [true, false]) {
+			const { recordAuthentication, isSessionFreshlyAuthenticated } = await loadWith({ redis: null, dev });
+			expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(false);
+			await recordAuthentication('/sign-in/email-otp', 'ses_1', true);
+			expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(true);
+			expect(await isSessionFreshlyAuthenticated('ses_2')).toBe(false);
+			vi.resetModules();
+		}
+
+		const down = {
+			set: vi.fn(async () => {
+				throw new Error('ERR max requests limit exceeded');
+			}),
+			exists: vi.fn(async () => {
+				throw new Error('ERR max requests limit exceeded');
+			}),
+		};
+		const { stampStepUp, isSessionFreshlyAuthenticated } = await loadWith({ redis: down, dev: false });
+		expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(false);
+		await stampStepUp('ses_1');
+		expect(await isSessionFreshlyAuthenticated('ses_1')).toBe(true);
+		expect(await isSessionFreshlyAuthenticated('ses_2')).toBe(false);
 	});
 });
