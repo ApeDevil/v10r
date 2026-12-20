@@ -5,8 +5,13 @@
  * signed-in and anonymous readers get the same file (#lib/server/http/static-delivery.ts), so the
  * browser fills the shell in itself. What a rendered page showed is kept for the files that follow
  * it, and a document that starts on a file asks `GET /api/account/shell` once, only when this
- * browser remembers a sign-in that has not yet expired or one that is under way. An anonymous
- * reader never asks, so a file costs them nothing.
+ * browser remembers a sign-in or one is under way. An anonymous reader never asks, so a file costs
+ * them nothing.
+ *
+ * A remembered sign-in is asked for even after the expiry it remembers: the session slides forward
+ * on any request the server answers (`updateAge`), the beacons and API calls of a file page among
+ * them, so the cookie routinely outlives the last expiry this browser saw. The server's 401 is what
+ * ends a sign-in here, at the cost of one request per lapsed session.
  *
  * The account goes stale in two ways, and both are caught when the window wakes: a bfcache restore
  * predates a sign-in or sign-out made meanwhile, and in an installed PWA an OAuth or magic-link
@@ -84,9 +89,9 @@ function authPending(): boolean {
 	return false;
 }
 
-function expectsAccount(): boolean {
+function remembersSignIn(): boolean {
 	try {
-		return Number(localStorage.getItem(SIGNED_IN_KEY)) > Date.now();
+		return localStorage.getItem(SIGNED_IN_KEY) != null;
 	} catch {
 		return false;
 	}
@@ -98,7 +103,7 @@ function expectsAccount(): boolean {
  */
 function ask(locale: string, again: boolean): Promise<void> {
 	if (asking) return asking;
-	if (!again && (known || !expectsAccount())) return Promise.resolve();
+	if (!again && (known || !remembersSignIn())) return Promise.resolve();
 	asking = fetch(`/api/account/shell?locale=${encodeURIComponent(locale)}`, { credentials: 'same-origin' })
 		.then(async (response) => {
 			if (response.status === 401) remember(ANONYMOUS_SHELL);
