@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { SIGN_IN_CODE_ALPHABET, SIGN_IN_CODE_LENGTH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import {
 	displaySignInCode,
 	isBrowserSecretShaped,
 	newBrowserSecret,
 	newSignInCode,
 	readEnteredSignInCode,
-	SIGN_IN_CODE_ALPHABET,
-	SIGN_IN_CODE_LENGTH,
 } from './device-sign-in-code';
 
 describe('sign-in code', () => {

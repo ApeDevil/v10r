@@ -1,3 +1,5 @@
+export const SIGN_IN_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
+export const SIGN_IN_CODE_LENGTH = 8;
 export const DEVICE_SIGN_IN_API = '/api/device-sign-in';
 export const DEVICE_SIGN_IN_APPROVAL_PATH = '/auth/device';
 export const DEVICE_SIGN_IN_CODE_FRAGMENT_KEY = 'code';

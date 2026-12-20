@@ -17,7 +17,7 @@ const { DEVICE_SIGN_IN_TTL_MS, MAX_DEVICE_SIGN_INS_PER_ACCOUNT_PER_DAY, MAX_OPEN
 );
 
 const LAPTOP = 'Firefox on Linux';
-type Approver = Parameters<typeof signIn.enterSignInCode>[0];
+type Approver = Parameters<typeof signIn.bindSignInCode>[0];
 
 function uid(prefix: string): string {
 	return `${prefix}_${randomBytes(8).toString('hex')}`;
@@ -53,7 +53,7 @@ async function started() {
 async function claimed(approver?: Approver) {
 	const by = approver ?? (await signedInAccount());
 	const request = await started();
-	const entry = await signIn.enterSignInCode(by, request.code);
+	const entry = await signIn.bindSignInCode(by, request.code);
 	if (!entry.ok) throw new Error('code refused');
 	return { approver: by, request, entry };
 }
@@ -106,7 +106,7 @@ describe('device sign-in request', () => {
 		const approver = await signedInAccount();
 		const request = await started();
 		const typed = ` ${request.code.replace('-', ' ').toLowerCase()} `;
-		expect((await signIn.enterSignInCode(approver, typed)).ok).toBe(true);
+		expect((await signIn.bindSignInCode(approver, typed)).ok).toBe(true);
 	});
 
 	it('refuses a browser that does not hold the secret, and a replayed redemption', async () => {
@@ -126,7 +126,7 @@ describe('device sign-in request', () => {
 		expect(await signIn.decideDeviceSignIn(sameAccountOtherDevice, request.requestId, 'approve')).toEqual({
 			outcome: 'unavailable',
 		});
-		expect(await signIn.enterSignInCode(stranger, request.code)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await signIn.bindSignInCode(stranger, request.code)).toEqual({ ok: false, reason: 'unavailable' });
 		expect((await stored(request.requestId)).approverUserId).toBe(approver.userId);
 	});
 
@@ -134,7 +134,7 @@ describe('device sign-in request', () => {
 		const approver = await signedInAccount();
 		await db.delete(session).where(eq(session.id, approver.sessionId));
 		const request = await started();
-		expect(await signIn.enterSignInCode(approver, request.code)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await signIn.bindSignInCode(approver, request.code)).toEqual({ ok: false, reason: 'unavailable' });
 	});
 
 	it('denial ends the request and nothing can be issued from it', async () => {
@@ -149,7 +149,7 @@ describe('device sign-in request', () => {
 		const approver = await signedInAccount();
 		const request = await started();
 		const late = new Date(request.expiresAt.getTime() + 1);
-		expect(await signIn.enterSignInCode(approver, request.code, late)).toEqual({ ok: false, reason: 'unavailable' });
+		expect(await signIn.bindSignInCode(approver, request.code, late)).toEqual({ ok: false, reason: 'unavailable' });
 		expect((await signIn.readRequesterView(request.browserSecret, late))?.stage).toBe('expired');
 
 		const flow = await approved();
@@ -184,7 +184,7 @@ describe('device sign-in request', () => {
 		const second = await signIn.startDeviceSignIn(LAPTOP, first.browserSecret);
 		expect(second.ok).toBe(true);
 		expect((await stored(first.requestId)).stage).toBe('cancelled');
-		expect(await signIn.enterSignInCode(await signedInAccount(), first.code)).toEqual({
+		expect(await signIn.bindSignInCode(await signedInAccount(), first.code)).toEqual({
 			ok: false,
 			reason: 'unavailable',
 		});
@@ -199,7 +199,7 @@ describe('device sign-in request', () => {
 	it('malformed codes match nothing and never reach a request', async () => {
 		const approver = await signedInAccount();
 		for (const entered of [null, 42, '', 'AAAA-AAAA', 'BCDF-GHJ', 'BCDF-GHJKL', 'x'.repeat(200)]) {
-			expect(await signIn.enterSignInCode(approver, entered)).toEqual({ ok: false, reason: 'unavailable' });
+			expect(await signIn.bindSignInCode(approver, entered)).toEqual({ ok: false, reason: 'unavailable' });
 		}
 	});
 });
@@ -269,7 +269,7 @@ describe('limits and races', () => {
 	it('two accounts racing for one code: exactly one binds it', async () => {
 		const request = await started();
 		const contenders = await Promise.all([signedInAccount(), signedInAccount(), signedInAccount()]);
-		const entries = await Promise.all(contenders.map((a) => signIn.enterSignInCode(a, request.code)));
+		const entries = await Promise.all(contenders.map((a) => signIn.bindSignInCode(a, request.code)));
 		expect(entries.filter((e) => e.ok)).toHaveLength(1);
 	});
 

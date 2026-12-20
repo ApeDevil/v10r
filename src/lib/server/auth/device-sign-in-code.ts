@@ -1,7 +1,5 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
-
-export const SIGN_IN_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
-export const SIGN_IN_CODE_LENGTH = 8;
+import { SIGN_IN_CODE_ALPHABET, SIGN_IN_CODE_LENGTH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 
 const BROWSER_SECRET_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 const ENTERED_CODE_NOISE = /[\s-]/g;

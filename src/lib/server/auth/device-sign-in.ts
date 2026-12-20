@@ -194,7 +194,7 @@ function liveApproverSession(approver: DeviceSignInApprover, now: Date) {
 	)`;
 }
 
-export async function enterSignInCode(
+export async function bindSignInCode(
 	approver: DeviceSignInApprover,
 	entered: unknown,
 	now = new Date(),
