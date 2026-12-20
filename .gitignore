@@ -34,6 +34,3 @@ crates/kernel/target
 # services/runtime-lab builds in its own container (Containerfile) or with local cargo
 services/runtime-lab/target
 /mcp/chatgpt-plugin/*.zip
-
-# Crawler study readings (bun run crawler:collect): private, never committed
-/.crawler-study
