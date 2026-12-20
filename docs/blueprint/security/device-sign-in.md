@@ -102,7 +102,63 @@ cookie and no session left when recording fails or loses), `step-up.test.ts` and
 without one, stale proofs, missing freshness store), `session/server.test.ts` (redemption
 answers), `device-sign-in-journey.pglite.test.ts` (both screens' client calls through the real
 routes: Maki → laptop by typed code, phone → desktop by the QR address, desktop → phone, an
-administrator sent to verify again, denial, cancel, another account), `device-sign-in-poll.test.ts`
+administrator sent to verify again, denial, cancel, another account, expiry of an entered and an
+unentered code, and Account → Security revoking the device-issued session while the device-issued
+session of a two-factor account is refused revoking the approver's until it verifies its own second
+factor), `showcase-isolation.test.ts` (the showcase and real sign-in share no server code, table or
+endpoint, and the code simulation sends no request), `device-sign-in-poll.test.ts`
 (status checks stop at a final stage, at expiry and on cancel, and pause while hidden). PGlite runs one connection, so the cap and redemption races were also rehearsed on
 PostgreSQL 16 with 16 concurrent connections: the locked approval held the cap in every round,
 while the same statement without the lock exceeded it in every round.
+
+## Verified, and what is still open
+
+| Area | State | Evidence |
+|---|---|---|
+| QR and typed code, both directions, ordinary and admin accounts | Verified offline | journey test through the real routes on PGlite |
+| Deny, cancel, expiry, wrong browser or account, replay, races, daily and site caps | Verified offline | domain and journey tests; cap and redemption races also on PostgreSQL 16 |
+| Fresh admin verification bound to the approving session | Verified offline | journey, `step-up.test.ts`, `device-sign-in-request.test.ts` |
+| Independent revocation from Account → Security | Verified offline | journey (the real `revokeSession` action) |
+| Passkeys and the other sign-in methods unchanged | Rendered | `/auth/login` on the dev server shows magic link, code, GitHub, Google and Passkey beside *Sign in with another device*; passkey proofs still count (`step-up.test.ts`) |
+| Scanned code survives a signed-out visit | Rendered | `/auth/device#code=…` signed out: the fragment leaves the address bar, the code is kept in session storage |
+| Showcase isolation | Verified offline | `showcase-isolation.test.ts`; the showcase stays on demo accounts |
+| Schema push and `GRANT` on `auth.device_sign_in` in production | **Open (owner)** | the grant is listed in `runtime-role.manifest.sql`; nothing was applied |
+| Deployment | **Open (owner)** | `vr dp` after the schema |
+| Signed-in approval screen in a real browser, browser suite | **Not run** | needs a database and a signed-in account |
+| Real devices, real camera scan, platform passkey prompts | **Not run** | owner walkthrough below |
+
+## Owner walkthrough (real devices)
+
+Before: the schema is pushed, `auth.device_sign_in` is granted to the runtime role, `vr dp` has
+deployed it. Use v10r.dev, not a preview (passkeys are off there). Record for each step the
+devices, browsers, pass or fail.
+
+1. **Maki → laptop, no camera (Maki approves, admin).** Laptop, signed out: `/auth/login` →
+   *Show a sign-in code*. Maki, signed in as admin: Account → Security → *Enter a sign-in code*
+   (`/auth/device`). If it says you must verify again, use *Verify with your second factor*. Type
+   the laptop's code (case and spaces do not matter). Expect the laptop's browser and system,
+   the phishing warning, *Deny* as the primary button. *Approve sign-in*. Laptop: expect
+   "approved by <your name and email>", then *Sign in as …*. Expect the laptop signed in.
+2. **Laptop → Maki (laptop approves).** Sign Maki out, show a code on Maki, approve it on the
+   laptop. The laptop session was itself issued by a device sign-in, so as admin it is not fresh:
+   expect *Verify with your second factor* (or *Sign in again on this device* without one), then
+   approval.
+3. **Phone → desktop (phone approves, QR).** Desktop signed out: show a code. Phone signed in:
+   scan the QR with the camera app; expect `/auth/device` with the code filled in. Approve, then
+   *Sign in as …* on the desktop.
+4. **Desktop → phone (desktop approves, typed).** Phone signed out: show a code; type it on the
+   signed-in desktop's `/auth/device`; approve; sign in on the phone.
+5. **Ordinary account.** Repeat step 3 with a non-admin account: no verification prompt.
+6. **Deny, cancel, expiry.** Deny once (the requester says denied, nothing signs in). Cancel with
+   *Not my account, cancel* after approval (nothing signs in). Leave a code for 5 minutes (the
+   requester says expired and stops checking: no further `GET /api/device-sign-in` in the network
+   panel).
+7. **Revocation.** On the approving device, Account → Security: the new session shows its browser
+   and system; revoke it; the other device is signed out at its next request, the approver stays
+   signed in.
+8. **Passkeys still work.** Sign out, sign in with *Passkey* on the login page.
+9. **Phishing rule.** Check the approval screen reads clearly enough that you would refuse a code
+   someone sent you.
+
+The showcase `/showcases/cross-device` stays a separate demo on its own accounts; nothing done
+there touches these sessions.
