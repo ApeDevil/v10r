@@ -9,7 +9,7 @@
  * (`buildOutputSite` of the #285 crawl check, functions not run). Two results stay apart:
  *  - measured: which classes a function answers, the function runs and file bytes of each modeled
  *    day, and the bytes of the build's function bundles and static tree. Ceilings on function runs
- *    and the classes declared as files fail the check.
+ *    and function bundle bytes, and the classes declared as files, fail the check.
  *  - modeled: daily dollars from `daily-rates.json`, with low, central and high bounds, at today's
  *    retention and at the two-deployment floor. A modeled day that misses the target it declares
  *    fails; a declared miss is printed with its reason on every run.
@@ -22,6 +22,7 @@ import { type AnsweredBy, buildOutputSite, CRAWL_SEEDS, type CrawlSeed, type Cra
 import rates from './daily-rates.json' with { type: 'json' };
 import {
 	type CostTarget,
+	MAX_FUNCTION_BUNDLE_BYTES,
 	MODELED_DAYS,
 	type ModeledDay,
 	type ModeledDayName,
@@ -100,6 +101,15 @@ export function measureBuildStorage(outputDir: string): BuildStorage {
 		functionBytes: treeBytes(join(outputDir, 'functions'), new Set()),
 		staticBytes: treeBytes(join(outputDir, 'static'), new Set()),
 	};
+}
+
+export function functionBundleFailures(storage: BuildStorage, maxBytes = MAX_FUNCTION_BUNDLE_BYTES): string[] {
+	if (storage.functionBytes <= maxBytes) return [];
+	return [
+		`function bundles: ${storage.functionBytes} bytes, ceiling ${maxBytes}. Every retained deployment holds them ` +
+			'each day: find what the build newly traced (a native binary for another libc, an entry that names every ' +
+			'grammar or locale) before raising MAX_FUNCTION_BUNDLE_BYTES in daily-workload.ts.',
+	];
 }
 
 export async function answerClass(site: CrawlSite, requestClass: RequestClass, maxHops = 3): Promise<ClassAnswer> {
@@ -346,7 +356,9 @@ if (process.argv[1]?.endsWith('daily-cost.ts')) {
 		process.exit(2);
 	}
 	if (seed) console.log(`seeded regression: ${seed}: ${CRAWL_SEEDS[seed]}`);
-	const report = await checkDailyCost(buildOutputSite(outputDir, seed), measureBuildStorage(outputDir));
+	const storage = measureBuildStorage(outputDir);
+	const report = await checkDailyCost(buildOutputSite(outputDir, seed), storage);
+	report.failures.push(...functionBundleFailures(storage));
 	if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 1));
 	console.log(formatDailyCostReport(report));
 	process.exit(report.failures.length > 0 ? 1 : 0);
