@@ -1,11 +1,13 @@
 /**
- * STEP-UP FRESHNESS — Redis-backed "recently re-verified" gate.
+ * STEP-UP FRESHNESS — Redis-backed "recently authenticated on this session" gate.
  *
- * A successful TOTP / backup-code verification stamps `stepup:<userId>` with a
- * STEPUP_TTL expiry (set by the auth after-hook). Sensitive actions check the
- * key instead of the session: freshness must never ride the cookie cache, and
- * Upstash TTL expiry is unambiguously fail-closed (a missing key can only
- * block, never permit).
+ * Every proof is bound to the session it was made on: `stepup:session:<id>` after a
+ * TOTP / backup-code verification, `signin:session:<id>` when an interactive sign-in
+ * created that session. Both live STEPUP_TTL seconds (set by the auth after-hook).
+ * A proof made on one session never vouches for another, so a session issued to a
+ * second device starts with none. Sensitive actions check the key instead of the
+ * session: freshness must never ride the cookie cache, and Upstash TTL expiry is
+ * unambiguously fail-closed (a missing key can only block, never permit).
  *
  * Every stamp is also kept in process memory with the same expiry. When Redis
  * is unconfigured, out of quota or unreachable, the gate reads that copy: a
@@ -13,7 +15,8 @@
  * meaning. It is per-instance, so a request that lands on another instance
  * asks for a re-verification — the safe direction, and one that can succeed,
  * where failing closed would make gated actions impossible for the whole
- * outage. Dev without Redis passes with a warning (mirrors rate-limit.ts).
+ * outage. Dev without Redis passes the second-factor gate with a warning
+ * (mirrors rate-limit.ts); the fresh-authentication check never passes without a proof.
  *
  * This module must never import the Better Auth instance (cycle risk:
  * auth/index.ts imports from here via its hooks).
@@ -24,25 +27,59 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 import { STEPUP_TTL } from './config';
 
-const key = (userId: string) => `stepup:${userId}`;
+type Proof = 'stepup' | 'signin';
 
-/** Users with a live local stamp; expired ones are swept on write. */
+const proofKey = (proof: Proof, sessionId: string) => `${proof}:session:${sessionId}`;
+
+const SECOND_FACTOR_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
+
+const SIGN_IN_PATHS = new Set([
+	'/callback/:id',
+	'/sign-in/social',
+	'/magic-link/verify',
+	'/sign-in/email-otp',
+	'/passkey/verify-authentication',
+	...SECOND_FACTOR_PATHS,
+]);
+
+/** Proofs with a live local copy; expired ones are swept on write. */
 const LOCAL_MAX_STAMPS = 5_000;
-/** userId → epoch ms the local stamp expires. */
+/** proof key → epoch ms the local stamp expires. */
 const localStamps = new Map<string, number>();
 
-function stampLocally(userId: string): void {
+function stampLocally(key: string): void {
 	const now = Date.now();
-	localStamps.delete(userId);
-	localStamps.set(userId, now + STEPUP_TTL * 1000);
+	localStamps.delete(key);
+	localStamps.set(key, now + STEPUP_TTL * 1000);
 	for (const [id, expiresAt] of localStamps) {
 		if (localStamps.size <= LOCAL_MAX_STAMPS && expiresAt > now) break;
 		localStamps.delete(id);
 	}
 }
 
-function isLocallyFresh(userId: string): boolean {
-	return (localStamps.get(userId) ?? 0) > Date.now();
+function isLocallyFresh(keys: readonly string[]): boolean {
+	const now = Date.now();
+	return keys.some((key) => (localStamps.get(key) ?? 0) > now);
+}
+
+async function stamp(key: string): Promise<void> {
+	stampLocally(key);
+	if (!redis) return;
+	try {
+		await redis.set(key, Date.now(), { ex: STEPUP_TTL });
+	} catch (err) {
+		console.error(`[step-up] proof kept locally only ${describeFailure(err)}`);
+	}
+}
+
+async function isStamped(keys: readonly string[]): Promise<boolean> {
+	if (!redis) return isLocallyFresh(keys);
+	try {
+		return (await redis.exists(...keys)) > 0 || isLocallyFresh(keys);
+	} catch (err) {
+		console.error(`[step-up] Redis unavailable — checking this instance's proofs ${describeFailure(err)}`);
+		return isLocallyFresh(keys);
+	}
 }
 
 /**
@@ -54,39 +91,48 @@ export function twoFactorVerifyLimitKey(userId: string | null | undefined, clien
 	return userId ?? clientIp ?? 'anon';
 }
 
-/** Record a successful second-factor verification for STEPUP_TTL seconds. */
-export async function stampStepUp(userId: string): Promise<void> {
-	stampLocally(userId);
-	if (!redis) return;
-	try {
-		await redis.set(key(userId), Date.now(), { ex: STEPUP_TTL });
-	} catch (err) {
-		console.error(`[step-up] stamp kept locally only ${describeFailure(err)}`);
-	}
+/** Record a successful second-factor verification on this session for STEPUP_TTL seconds. */
+export async function stampStepUp(sessionId: string): Promise<void> {
+	await stamp(proofKey('stepup', sessionId));
 }
 
-/** True when the user verified a second factor within the freshness window. */
-export async function isStepUpFresh(userId: string): Promise<boolean> {
-	if (!redis) {
-		if (dev) {
-			console.warn('[step-up] Redis unavailable — step-up gate DISABLED (dev passthrough)');
-			return true;
-		}
-		return isLocallyFresh(userId);
+/**
+ * Record what a Better Auth endpoint proved about the session it answered with. Only
+ * interactive sign-ins that created the session count as a sign-in proof; a session
+ * minted any other way (a device sign-in, a refresh) proves nothing.
+ */
+export async function recordAuthentication(
+	path: string | undefined,
+	sessionId: string,
+	created: boolean,
+): Promise<void> {
+	if (!path) return;
+	if (SECOND_FACTOR_PATHS.has(path)) await stampStepUp(sessionId);
+	if (created && SIGN_IN_PATHS.has(path)) await stamp(proofKey('signin', sessionId));
+}
+
+/** True when a second factor was verified on this session within the freshness window. */
+export async function isStepUpFresh(sessionId: string): Promise<boolean> {
+	if (!redis && dev) {
+		console.warn('[step-up] Redis unavailable — step-up gate DISABLED (dev passthrough)');
+		return true;
 	}
-	try {
-		return (await redis.exists(key(userId))) === 1 || isLocallyFresh(userId);
-	} catch (err) {
-		console.error(`[step-up] Redis unavailable — checking this instance's stamps ${describeFailure(err)}`);
-		return isLocallyFresh(userId);
-	}
+	return isStamped([proofKey('stepup', sessionId)]);
+}
+
+/** True when this session verified a second factor or was signed in interactively within the window. */
+export async function isSessionFreshlyAuthenticated(sessionId: string): Promise<boolean> {
+	return isStamped([proofKey('stepup', sessionId), proofKey('signin', sessionId)]);
 }
 
 /**
  * Gate check for sensitive actions: passes outright for users without TOTP
- * enrolled (nothing to step up with), otherwise requires a fresh stamp.
+ * enrolled (nothing to step up with), otherwise requires a fresh stamp on this session.
  */
-export async function requireStepUp(user: { id: string; twoFactorEnabled?: boolean | null }): Promise<boolean> {
+export async function requireStepUp(
+	user: { id: string; twoFactorEnabled?: boolean | null },
+	sessionId: string,
+): Promise<boolean> {
 	if (!user.twoFactorEnabled) return true;
-	return isStepUpFresh(user.id);
+	return isStepUpFresh(sessionId);
 }
