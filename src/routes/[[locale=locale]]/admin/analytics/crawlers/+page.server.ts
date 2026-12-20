@@ -1,12 +1,13 @@
 import { parseAnalyticsRange } from '#lib/server/admin/index.ts';
 import { insightsScope, readCensusDays, summarizeCensus, wavesOn } from '#lib/server/crawler-census/index.ts';
 import { getBotHitWeeks } from '#lib/server/db/analytics/bot-queries.ts';
-import { safeDeferPromise } from '#lib/server/http/defer.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import type { PageServerLoad } from './$types';
 import { crawlerCensusCopy } from './page-copy.ts';
 
 const DAY_MS = 86_400_000;
+
+export const csr = false;
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdmin(locals);
@@ -37,6 +38,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 					failures: latest.health.failures,
 				}
 			: null,
-		history: safeDeferPromise(getBotHitWeeks(), []),
+		history: await getBotHitWeeks().catch(() => []),
 	};
 };

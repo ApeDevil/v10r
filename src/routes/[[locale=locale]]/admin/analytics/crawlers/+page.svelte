@@ -148,8 +148,7 @@ function percent(share: number | null): string {
 		{/each}
 	{/if}
 
-	{#await data.history then weeks}
-		{#if weeks.length > 0}
+	{#if data.history.length > 0}
 			<Card>
 				{#snippet header()}
 					<h2 class="text-fluid-lg font-semibold">{words.historyTitle}</h2>
@@ -165,7 +164,7 @@ function percent(share: number | null): string {
 							</tr>
 						</thead>
 						<tbody>
-							{#each weeks as week (week.week + week.category)}
+							{#each data.history as week (week.week + week.category)}
 								<tr>
 									<td class="mono">{week.week}</td>
 									<td>{week.category}</td>
@@ -176,8 +175,7 @@ function percent(share: number | null): string {
 					</table>
 				</div>
 			</Card>
-		{/if}
-	{/await}
+	{/if}
 </Stack>
 
 <style>
