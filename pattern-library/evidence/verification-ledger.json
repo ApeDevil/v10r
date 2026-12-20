@@ -10149,15 +10149,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T09:07:09.549Z",
-			"contentIdentity": "fed4731e74a4c578613d37bc681c06fb",
+			"executedAt": "2026-12-20T09:43:27.736Z",
+			"contentIdentity": "3faf5f3f32dee6682c11025c38561690",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0602d7ff-7add-46b8-93d9-a15e5aa49880"
+			"run": "8e007f91-0541-497e-89d2-388d49b5a90a"
 		},
 		{
 			"evidence": "job-scheduling/jobs-due-on",
@@ -10200,8 +10200,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T09:07:09.549Z",
-			"contentIdentity": "e495de733c598c7faac7431f448381d4",
+			"executedAt": "2026-12-20T09:43:27.736Z",
+			"contentIdentity": "91c7ed3ef3dd89dba2e092268ed8c89d",
 			"packages": {},
 			"invariantDigests": {
 				"job-scheduling#registry-owns-cadence": "97b7a85dd0b3cf80",
@@ -10212,7 +10212,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0602d7ff-7add-46b8-93d9-a15e5aa49880"
+			"run": "8e007f91-0541-497e-89d2-388d49b5a90a"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-idempotent",
@@ -10249,8 +10249,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-20T09:07:09.549Z",
-			"contentIdentity": "8823db05b2a9bdbffe529e36fa39e4a6",
+			"executedAt": "2026-12-20T09:43:27.736Z",
+			"contentIdentity": "2325bdf440fabb4c99f629d92c1e442b",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -10262,7 +10262,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0602d7ff-7add-46b8-93d9-a15e5aa49880"
+			"run": "8e007f91-0541-497e-89d2-388d49b5a90a"
 		},
 		{
 			"evidence": "job-scheduling/retention-sweeps-live-rows",
@@ -10294,8 +10294,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-20T09:07:09.549Z",
-			"contentIdentity": "3fd0b4ca3efc0ca49c7fa31eb4f80263",
+			"executedAt": "2026-12-20T09:43:27.736Z",
+			"contentIdentity": "bf4ee1dd2abe08d9f73ddfe40b9f21e8",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -10305,7 +10305,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "0602d7ff-7add-46b8-93d9-a15e5aa49880"
+			"run": "8e007f91-0541-497e-89d2-388d49b5a90a"
 		},
 		{
 			"evidence": "latency-tracing/handle-chain-tracer-outermost",
