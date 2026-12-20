@@ -1840,6 +1840,7 @@
 	"showcase_notifications_pipeline_card_sse": "SSE-Stream",
 	"showcase_notifications_pipeline_card_deliveries": "Aktuelle Zustellungen",
 	"showcase_notifications_pipeline_btn_refresh": "Aktualisieren",
+	"showcase_notifications_pipeline_btn_reconnect": "Neu verbinden",
 	"showcase_notifications_pipeline_col_title": "Titel",
 	"showcase_notifications_pipeline_col_type": "Typ",
 	"showcase_notifications_pipeline_col_inapp": "In-App",

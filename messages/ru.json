@@ -1840,6 +1840,7 @@
 	"showcase_notifications_pipeline_card_sse": "SSE-поток",
 	"showcase_notifications_pipeline_card_deliveries": "Последние доставки",
 	"showcase_notifications_pipeline_btn_refresh": "Обновить",
+	"showcase_notifications_pipeline_btn_reconnect": "Переподключить",
 	"showcase_notifications_pipeline_col_title": "Заголовок",
 	"showcase_notifications_pipeline_col_type": "Тип",
 	"showcase_notifications_pipeline_col_inapp": "В приложении",

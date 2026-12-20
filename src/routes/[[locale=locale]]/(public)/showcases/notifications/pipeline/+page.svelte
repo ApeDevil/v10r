@@ -3,73 +3,38 @@ import { Card, DiagGrid, DiagRow, EmptyState, NavSection } from '#lib/components
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Spinner } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import {
+	followNotificationStream,
+	type NotificationStreamStatus,
+} from '#lib/showcases/notifications/notification-stream.ts';
 import { enhance } from '$app/forms';
 
 let { data } = $props();
 
 let refreshing = $state(false);
 
-let sseStatus = $state<'connecting' | 'connected' | 'disconnected'>('disconnected');
+let sseStatus = $state<NotificationStreamStatus>('connecting');
 let unreadCount = $state(0);
 let lastEvent = $state<{ type: string; time: string } | null>(null);
+let reconnect = $state<() => void>();
 
 $effect(() => {
-	const es = new EventSource('/api/notifications/stream');
-
-	es.onopen = () => {
-		sseStatus = 'connected';
-	};
-
-	es.addEventListener('init', (e) => {
-		try {
-			const payload = JSON.parse(e.data);
-			unreadCount = payload.unreadCount ?? 0;
-		} catch {}
+	const stream = followNotificationStream({
+		onStatus: (status) => {
+			sseStatus = status;
+		},
+		onUnread: (count) => {
+			unreadCount = count;
+		},
+		onNew: () => {
+			unreadCount++;
+			lastEvent = { type: 'new', time: new Date().toLocaleTimeString() };
+		},
 	});
-
-	es.addEventListener('new', (_e) => {
-		unreadCount++;
-		lastEvent = { type: 'new', time: new Date().toLocaleTimeString() };
-	});
-
-	es.onerror = () => {
-		sseStatus = 'disconnected';
-	};
-
-	return () => {
-		es.close();
-		sseStatus = 'disconnected';
-	};
+	reconnect = stream.reconnect;
+	return stream.stop;
 });
 
-function relativeTime(iso: string): string {
-	const diff = Date.now() - new Date(iso).getTime();
-	const mins = Math.floor(diff / 60000);
-	if (mins < 1) return 'just now';
-	if (mins < 60) return `${mins}m ago`;
-	const hours = Math.floor(mins / 60);
-	if (hours < 24) return `${hours}h ago`;
-	const days = Math.floor(hours / 24);
-	return `${days}d ago`;
-}
-
-type BadgeVariant = 'success' | 'secondary' | 'warning' | 'error';
-
-function statusVariant(status: string): BadgeVariant {
-	const map: Record<string, BadgeVariant> = {
-		pending: 'secondary',
-		processing: 'warning',
-		sent: 'success',
-		failed: 'error',
-		skipped: 'secondary',
-	};
-	return map[status] ?? 'secondary';
-}
-
-function channelStatus(deliveries: { channel: string; status: string }[], channel: string): string | null {
-	const d = deliveries.find((d) => d.channel === channel);
-	return d?.status ?? null;
-}
 const sections = $derived([
 	{ id: 'pipeline-sse', label: m.showcase_notifications_pipeline_card_sse() },
 	{ id: 'pipeline-deliveries', label: m.showcase_notifications_pipeline_card_deliveries() },
@@ -91,6 +56,9 @@ const sections = $derived([
 					<Badge variant="warning">Connecting</Badge>
 				{:else}
 					<Badge variant="error">Disconnected</Badge>
+					<Button variant="outline" size="sm" onclick={reconnect}>
+						{m.showcase_notifications_pipeline_btn_reconnect()}
+					</Button>
 				{/if}
 			</DiagRow>
 
@@ -157,35 +125,20 @@ const sections = $derived([
 					</thead>
 					<tbody>
 						{#each data.recentNotifications as n}
-							{@const emailStatus = channelStatus(n.deliveries, 'email')}
-							{@const telegramStatus = channelStatus(n.deliveries, 'telegram')}
-							{@const discordStatus = channelStatus(n.deliveries, 'discord')}
 							<tr>
 								<td class="title-cell">{n.title}</td>
 								<td><Badge variant="secondary">{n.type}</Badge></td>
 								<td><Badge variant="success">sent</Badge></td>
-								<td>
-									{#if emailStatus}
-										<Badge variant={statusVariant(emailStatus)}>{emailStatus}</Badge>
-									{:else}
-										&mdash;
-									{/if}
-								</td>
-								<td>
-									{#if telegramStatus}
-										<Badge variant={statusVariant(telegramStatus)}>{telegramStatus}</Badge>
-									{:else}
-										&mdash;
-									{/if}
-								</td>
-								<td>
-									{#if discordStatus}
-										<Badge variant={statusVariant(discordStatus)}>{discordStatus}</Badge>
-									{:else}
-										&mdash;
-									{/if}
-								</td>
-								<td class="time-cell">{relativeTime(n.createdAt)}</td>
+								{#each n.channels as delivery}
+									<td>
+										{#if delivery}
+											<Badge variant={delivery.variant}>{delivery.status}</Badge>
+										{:else}
+											&mdash;
+										{/if}
+									</td>
+								{/each}
+								<td class="time-cell">{n.age}</td>
 							</tr>
 						{/each}
 					</tbody>
