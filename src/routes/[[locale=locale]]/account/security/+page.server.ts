@@ -1,12 +1,20 @@
 import { createHash } from 'node:crypto';
 import { fail, redirect } from '@sveltejs/kit';
+import { requesterDevice } from '#lib/device-sign-in/requester-device.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import { getUserSessions, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { maskIp } from '#lib/server/privacy/index.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+function deviceLabel(userAgent: string | null): string | null {
+	if (!userAgent) return null;
+	const { browser, system } = requesterDevice(userAgent);
+	return browser || system ? [browser, system].filter(Boolean).join(' · ') : null;
+}
 
 /** Sessions are shown by an opaque digest — the raw token id never reaches the client list. */
 function hashForDisplay(id: string): string {
@@ -29,6 +37,12 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 		title: 'Security',
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
+		deviceSignIn: {
+			heading: m.account_device_sign_in_heading({}, { locale: locals.locale }),
+			body: m.account_device_sign_in_body({}, { locale: locals.locale }),
+			open: m.account_device_sign_in_open({}, { locale: locals.locale }),
+			href: localizeHref('/auth/device'),
+		},
 		passkeys: passkeys.map((p) => ({
 			id: p.id,
 			name: p.name,
@@ -47,6 +61,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 				// Only the viewer's current connection shows its raw IP; prior sessions
 				// are masked (matches the GDPR export — Art 15(4), third-party IPs).
 				ipAddress: s.ipAddress ? (isCurrent ? s.ipAddress : maskIp(s.ipAddress)) : null,
+				device: deviceLabel(s.userAgent),
 				isCurrent,
 			};
 		}),
@@ -55,11 +70,11 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 
 export const actions: Actions = {
 	revokeSession: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user || !locals.session) redirect(303, localizeHref('/auth/login'));
 
 		// Sensitive action: needs a fresh second-factor check when TOTP is enrolled.
 		// The client opens StepUpDialog on `stepUpRequired` and resubmits.
-		if (!(await requireStepUp(locals.user))) {
+		if (!(await requireStepUp(locals.user, locals.session.id))) {
 			return fail(403, { stepUpRequired: true });
 		}
 

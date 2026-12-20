@@ -1,0 +1,15 @@
+{
+	"name": "v10r-patterns-local",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Offline, read-only v10r pattern library MCP server over stdio: a bundled public snapshot, no network, no credentials",
+	"license": "MIT",
+	"type": "module",
+	"bin": {
+		"v10r-patterns-local": "launcher.mjs"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"dependencies": {}
+}
