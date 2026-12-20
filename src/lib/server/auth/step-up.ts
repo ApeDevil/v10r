@@ -65,6 +65,16 @@ export async function stampStepUp(userId: string): Promise<void> {
 	}
 }
 
+export async function clearStepUp(userId: string): Promise<void> {
+	localStamps.delete(userId);
+	if (!redis) return;
+	try {
+		await redis.del(key(userId));
+	} catch (err) {
+		console.error(`[step-up] stamp not withdrawn, Redis unavailable ${describeFailure(err)}`);
+	}
+}
+
 /** True when the user verified a second factor within the freshness window. */
 export async function isStepUpFresh(userId: string): Promise<boolean> {
 	if (!redis) {

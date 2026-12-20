@@ -26,10 +26,28 @@ function fakeRedis(store = new Map<string, unknown>()) {
 			return 'OK';
 		}),
 		exists: vi.fn(async (key: string) => (store.has(key) ? 1 : 0)),
+		del: vi.fn(async (key: string) => (store.delete(key) ? 1 : 0)),
 	};
 }
 
 describe('step-up freshness', () => {
+	it('clearing withdraws freshness from Redis and from this instance', async () => {
+		const redis = fakeRedis();
+		const { stampStepUp, clearStepUp, isStepUpFresh } = await loadWith({ redis, dev: false });
+		await stampStepUp('usr_clear');
+		expect(await isStepUpFresh('usr_clear')).toBe(true);
+		await clearStepUp('usr_clear');
+		expect(redis.del).toHaveBeenCalledWith('stepup:usr_clear');
+		expect(await isStepUpFresh('usr_clear')).toBe(false);
+	});
+
+	it('clearing without Redis still withdraws the local stamp', async () => {
+		const { stampStepUp, clearStepUp, isStepUpFresh } = await loadWith({ redis: null, dev: false });
+		await stampStepUp('usr_local');
+		await clearStepUp('usr_local');
+		expect(await isStepUpFresh('usr_local')).toBe(false);
+	});
+
 	it('passes after a stamp and fails without one', async () => {
 		const redis = fakeRedis();
 		const { stampStepUp, isStepUpFresh } = await loadWith({ redis, dev: false });

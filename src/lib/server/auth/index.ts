@@ -32,6 +32,7 @@ import {
 	SESSION_UPDATE_AGE,
 	TWO_FACTOR_ISSUER,
 } from './config';
+import { deviceSignInSessions } from './device-sign-in-session';
 import { type FactorChangeAction, onFactorChanged } from './factor-changes';
 import {
 	MCP_ACCESS_TOKEN_TTL,
@@ -408,6 +409,7 @@ export const auth = betterAuth({
 				userinfo: false,
 			},
 		}),
+		deviceSignInSessions(),
 		cimd({
 			fetchClientMetadataResource,
 			metadataProfile: 'mcp-2026-07-28',
