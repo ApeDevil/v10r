@@ -98,11 +98,11 @@ export const actions: Actions = {
 	},
 
 	deleteAccount: async ({ request, locals }) => {
-		if (!locals.user) redirect(303, localizeHref('/auth/login'));
+		if (!locals.user || !locals.session) redirect(303, localizeHref('/auth/login'));
 
 		// Sensitive action: needs a fresh second-factor check when TOTP is enrolled.
 		// The client opens StepUpDialog on `stepUpRequired` and resubmits.
-		if (!(await requireStepUp(locals.user))) {
+		if (!(await requireStepUp(locals.user, locals.session.id))) {
 			return fail(403, { stepUpRequired: true });
 		}
 

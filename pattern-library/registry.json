@@ -7368,7 +7368,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "isStepUpFresh is false before and true after stampStepUp for that user only (key stepup:<id> with an expiry); in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis."
+							"claim": "isStepUpFresh is false before and true after stampStepUp for that session only (key stepup:session:<id> with an expiry), and another session of the same account stays unverified; in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis."
 						},
 						{
 							"scope": "security",

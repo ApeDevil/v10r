@@ -1,5 +1,4 @@
-export const SIGN_IN_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
-export const SIGN_IN_CODE_LENGTH = 8;
+import { SIGN_IN_CODE_ALPHABET, SIGN_IN_CODE_LENGTH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 export const SIGN_IN_CODE_LIFETIME_MS = 5 * 60 * 1000;
 export const SIGN_IN_CODE_ATTEMPTS = 5;
 

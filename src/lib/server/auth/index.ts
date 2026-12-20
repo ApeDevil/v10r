@@ -32,6 +32,8 @@ import {
 	SESSION_UPDATE_AGE,
 	TWO_FACTOR_ISSUER,
 } from './config';
+import { findRedeemableDeviceSignIn, redeemDeviceSignIn } from './device-sign-in';
+import { deviceSignInSessions } from './device-sign-in-session';
 import { type FactorChangeAction, onFactorChanged } from './factor-changes';
 import {
 	MCP_ACCESS_TOKEN_TTL,
@@ -43,7 +45,7 @@ import {
 } from './protected-mcp-services';
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
 import { resolveSiteUrl } from './site-url';
-import { isStepUpFresh, stampStepUp } from './step-up';
+import { isStepUpFresh, recordAuthentication } from './step-up';
 
 function requireEnv(name: string, value: string | undefined): string {
 	if (!value) throw new Error(`Missing required environment variable: ${name}`);
@@ -103,7 +105,7 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
 	if (STEP_UP_REQUIRED_PATHS.has(ctx.path)) {
 		const session = ctx.context.session ?? (await getSessionFromCtx(ctx));
 		const user = session?.user as { id: string; twoFactorEnabled?: boolean | null } | undefined;
-		if (!user) return;
+		if (!user || !session) return;
 
 		// Step-up can only be demanded of someone who HAS a factor to prove.
 		// Requiring it to enrol a first passkey would lock every factorless user
@@ -111,7 +113,7 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
 		// stops a stolen session cookie from quietly minting durable access.
 		const hasFactor = user.twoFactorEnabled === true || (await countPasskeys(user.id)) > 0;
 
-		if (hasFactor && !(await isStepUpFresh(user.id))) {
+		if (hasFactor && !(await isStepUpFresh(session.session.id))) {
 			throw new APIError('FORBIDDEN', { message: 'step_up_required', code: 'STEP_UP_REQUIRED' });
 		}
 	}
@@ -166,10 +168,9 @@ const afterHook = createAuthMiddleware(async (ctx) => {
 		case '/two-factor/generate-backup-codes':
 			await factorChange('2fa.backup_codes_regenerated');
 			break;
-		case '/two-factor/verify-totp':
-		case '/two-factor/verify-backup-code':
-			await stampStepUp(user.id);
-			break;
+	}
+	if (session?.session?.id) {
+		await recordAuthentication(ctx.path, session.session.id, ctx.context.newSession?.session.id === session.session.id);
 	}
 });
 
@@ -408,6 +409,7 @@ export const auth = betterAuth({
 				userinfo: false,
 			},
 		}),
+		deviceSignInSessions({ find: findRedeemableDeviceSignIn, redeem: redeemDeviceSignIn }),
 		cimd({
 			fetchClientMetadataResource,
 			metadataProfile: 'mcp-2026-07-28',
