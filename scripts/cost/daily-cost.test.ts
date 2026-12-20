@@ -78,7 +78,7 @@ describe('daily cost model', () => {
 		const failures = report.failures.join('\n');
 		expect(failures).toContain(`${crawler.name} ${crawler.address}: declared a file, now runs 1 function(s)`);
 		expect(failures).toContain(
-			'idle: 5782 function runs a day, ceiling 782. Busiest: crawler on Atlas reader state 5000',
+			'idle: 5783 function runs a day, ceiling 783. Busiest: crawler on Atlas reader state 5000',
 		);
 		expect(failures).toMatch(/idle: modeled \$0\.05\d+ a day misses the acceptance target/);
 		expect(formatDailyCostReport(report)).toMatch(/^idle .* TARGET MISS$/m);

@@ -155,3 +155,19 @@ export async function getBotRangeStatus() {
 		fetchedAt: r.fetchedAt ? new Date(r.fetchedAt) : null,
 	}));
 }
+
+export interface BotHitWeek {
+	week: string;
+	category: string;
+	hits: number;
+}
+
+export async function getBotHitWeeks(): Promise<BotHitWeek[]> {
+	const week = sql<string>`to_char(date_trunc('week', ${botHits.timestamp} AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`;
+	const rows = await db
+		.select({ week, category: botHits.category, hits: hitsSum })
+		.from(botHits)
+		.groupBy(week, botHits.category)
+		.orderBy(desc(week));
+	return rows.map((row) => ({ week: row.week, category: row.category, hits: Number(row.hits ?? 0) }));
+}
