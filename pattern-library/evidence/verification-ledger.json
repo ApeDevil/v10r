@@ -1382,19 +1382,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/SKILL.md: expected '---\\nname: v10r-foundations\\ndescript…' to be '---\\nname: v10r-foundations\\ndescript…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -1415,7 +1413,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T12:31:37.178Z",
+			"executedAt": "2026-12-20T12:38:07.649Z",
 			"contentIdentity": "eecfb1e80e52777958a0c22a9ea72d27",
 			"packages": {},
 			"invariantDigests": {
@@ -1426,7 +1424,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7bba23e1-da7a-412a-b723-3020a1f9a2b7"
+			"run": "58c7aa9a-f550-46ce-94f2-794431366e1e"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -13109,22 +13107,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 787,
-				"failed": 4,
+				"passed": 791,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"heavy-dependency-quarantine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Heavy dependency quarant…' to contain '**Maturity (derived):** implemented (…'",
-				"performance-budget-ratchet reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance budget and r…' to contain '**Maturity (derived):** implemented (…'",
-				"resource-consumption-contract reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-consumption con…' to contain '**Maturity (derived):** implemented (…'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -13142,7 +13135,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T12:31:37.178Z",
+			"executedAt": "2026-12-20T12:38:07.649Z",
 			"contentIdentity": "31a2d635d03c82b3ccecda37e84a0df4",
 			"packages": {},
 			"invariantDigests": {
@@ -13152,7 +13145,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7bba23e1-da7a-412a-b723-3020a1f9a2b7"
+			"run": "58c7aa9a-f550-46ce-94f2-794431366e1e"
 		},
 		{
 			"evidence": "performance-budget-ratchet/budgets-unit",
@@ -17422,19 +17415,17 @@
 			"record": "source-of-truth-gate",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 7,
-				"failed": 1,
+				"passed": 8,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: src/lib/server/perf/budgets.json: expected { …(2) } to deeply equal { …(2) }"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "one-fact-one-owner",
@@ -17452,7 +17443,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-20T12:31:37.178Z",
+			"executedAt": "2026-12-20T12:38:07.649Z",
 			"contentIdentity": "4e0983731030dab266db6585b08f15d9",
 			"packages": {},
 			"invariantDigests": {
@@ -17462,7 +17453,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7bba23e1-da7a-412a-b723-3020a1f9a2b7"
+			"run": "58c7aa9a-f550-46ce-94f2-794431366e1e"
 		},
 		{
 			"evidence": "source-of-truth-gate/provider-projection-and-reachability",
