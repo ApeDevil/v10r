@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "2a95f4d8e60005e1"
+  registry-digest: "dc75c47741a6afe9"
   generated: "true"
 ---
 
@@ -57,7 +57,7 @@ Maturity is evidence, not opinion: **proven** = a linked test or showcase, verif
 
 ### PWA
 
-- Localized manifest & installability (`web-app-manifest`, **implemented**) — The web manifest is prerendered once per language and each page links the manifest of its own…
+- Localized manifest & installability (`web-app-manifest`, **implemented**) — The web manifest is served dynamically so name/description follow the Paraglide locale cookie…
 - Service-worker caching contract (`service-worker-caching`, **demonstrated**) — The custom service worker precaches only the icons and the offline page's own assets (parsed from…
 - Update flow (`pwa-update-flow`, **implemented**) — A pending service-worker update rides the next client-side navigation silently, or for…
 - Web push channel (`web-push`, **implemented**) — Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body…
