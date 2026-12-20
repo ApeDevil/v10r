@@ -10,16 +10,17 @@
 			"proven": 1
 		},
 		"health": {
+			"failed": 3,
 			"not-run": 7,
 			"stale": 19,
 			"unscoped": 14,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 37,
-			"partial": 262,
+			"verified": 36,
+			"partial": 259,
 			"unverified": 123,
-			"failing": 0
+			"failing": 4
 		}
 	},
 	"records": {
@@ -3269,14 +3270,18 @@
 				{
 					"invariant": "pattern-index#surfaces-agree",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
 						"pattern-index/surface-consistency"
-					],
-					"gap": "Compares the data each surface renders from (catalog rows, explorer JSON, committed pages and skill references, get_pattern text, Vely rows, showcase links); the rendered HTML of the catalog, the explorer and the MCP App View is not compared."
+					]
 				}
 			],
 			"health": [
+				{
+					"evidence": "pattern-index/surface-consistency",
+					"state": "failed",
+					"detail": "multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'; heavy-dependency-quarantine reads the same on every surface > maturity and health: expected '---\\ntitle: \"Heavy dependency quarant…' to contain '**Maturity (derived):** implemented (…'; performance-budget-ratchet reads the same on every surface > maturity and health: expected '---\\ntitle: \"Performance budget and r…' to contain '**Maturity (derived):** implemented (…'; resource-consumption-contract reads the same on every surface > maturity and health: expected '---\\ntitle: \"Resource-consumption con…' to contain '**Maturity (derived):** implemented (…'"
+				},
 				{
 					"evidence": "pattern-index/explorer-browser",
 					"state": "stale",
@@ -3323,16 +3328,12 @@
 				{
 					"evidence": "pattern-index/surface-consistency",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
-					"partial": [
-						"pattern-index#surfaces-agree"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -3560,12 +3561,12 @@
 		},
 		"agent-skills": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 2 of 3 invariants not verified",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-skills#skills-generated-gated",
 					"inherited": false,
-					"status": "verified",
+					"status": "failing",
 					"by": [
 						"agent-skills/committed-tree"
 					]
@@ -3573,13 +3574,10 @@
 				{
 					"invariant": "agent-skills#progressive-disclosure-limits",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
-						"agent-skills/committed-tree",
-						"agent-skills/renderer",
-						"agent-skills/spec-validator"
-					],
-					"gap": "Runs the validator over the committed tree, whose body check allows exactly 500 lines and 5,000 tokens (> not >=) against the invariant's \"under\", and counts tokens as characters/4; that detail lives in references/ is not asserted.; Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted.; Shows bodies of 501 lines or 5,001 estimated tokens are rejected; bodies of exactly 500 lines / 5,000 tokens are accepted, which is not \"under\", and tokens are estimated as chars/4."
+						"agent-skills/committed-tree"
+					]
 				},
 				{
 					"invariant": "agent-skills#maturity-honest",
@@ -3589,6 +3587,11 @@
 				}
 			],
 			"health": [
+				{
+					"evidence": "agent-skills/committed-tree",
+					"state": "failed",
+					"detail": "committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/SKILL.md: expected '---\\nname: v10r-foundations\\ndescript…' to be '---\\nname: v10r-foundations\\ndescript…' // Object.is equality"
+				},
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"state": "unscoped",
@@ -3609,30 +3612,22 @@
 				{
 					"evidence": "agent-skills/committed-tree",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
-					"result": "passed",
-					"verifies": [
-						"agent-skills#skills-generated-gated"
-					],
-					"partial": [
-						"agent-skills#progressive-disclosure-limits"
-					],
-					"observed": [
-						"node"
-					],
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-skills/renderer",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
+					"decision": "supports-claims",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-skills#progressive-disclosure-limits"
-					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -3641,13 +3636,11 @@
 				{
 					"evidence": "agent-skills/spec-validator",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
+					"decision": "supports-claims",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-skills#progressive-disclosure-limits"
-					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -11258,15 +11251,10 @@
 				{
 					"invariant": "source-of-truth-gate#one-fact-one-owner",
 					"inherited": false,
-					"status": "partial",
+					"status": "failing",
 					"by": [
-						"source-of-truth-gate/db-enum-mirror-drift",
-						"source-of-truth-gate/schema-filter-drift",
-						"source-of-truth-gate/retention-schedule-gate",
-						"source-of-truth-gate/credits-non-empty-control",
 						"source-of-truth-gate/mcp-runtime-parity"
-					],
-					"gap": "20 client enum mirrors are asserted equal, order included, to their pgEnum owners; that no other copy exists is not asserted.; Asserts that drizzle.config.ts schemaFilter equals the pgSchema namespaces declared under schema/; one fact only.; Asserts that no job file hard-codes RETENTION_DAYS/ARCHIVE_DAYS/DELETE_DAYS and that every job named by a rule imports the retention barrel; a textual scan, not proof that the job reads the window it publishes.; Credits are checked against package.json, installed license metadata, the docs manifest and the showcase registry, and asset files against the asset dirs; one registry only.; The stdio and hosted MCP readers return byte-identical tool definitions and answers for benchmark queries, every pattern card, plans, allowlisted excerpts and error cases; this is output parity over one query layer, not a scan for second copies."
+					]
 				},
 				{
 					"invariant": "source-of-truth-gate#four-copy-kinds",
@@ -11302,7 +11290,13 @@
 					"gap": "Asserts that an undecryptable key or a missing key ring marks the entry undecryptable and the registry degraded with no instance and no default, never empty; the loadProviderRegistry DB read path and the absence of an env fallback (src/lib/server/ai/index.ts) are not exercised."
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "source-of-truth-gate/mcp-runtime-parity",
+					"state": "failed",
+					"detail": "hosted ↔ stdio pattern-tool parity > excerpts every allowlisted file identically: src/lib/server/perf/budgets.json: expected { …(2) } to deeply equal { …(2) }"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "source-of-truth-gate/db-enum-mirror-drift",
@@ -11312,7 +11306,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#four-copy-kinds"
 					],
 					"observed": [
@@ -11323,13 +11316,11 @@
 				{
 					"evidence": "source-of-truth-gate/schema-filter-drift",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
+					"decision": "unscoped",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"source-of-truth-gate#one-fact-one-owner"
-					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -11338,13 +11329,11 @@
 				{
 					"evidence": "source-of-truth-gate/retention-schedule-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
+					"decision": "supports-claims",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"source-of-truth-gate#one-fact-one-owner"
-					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -11358,7 +11347,6 @@
 					"result": "passed",
 					"verifies": [],
 					"partial": [
-						"source-of-truth-gate#one-fact-one-owner",
 						"source-of-truth-gate#non-empty-scan"
 					],
 					"observed": [
@@ -11369,16 +11357,12 @@
 				{
 					"evidence": "source-of-truth-gate/mcp-runtime-parity",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
-					"result": "passed",
+					"decision": "failed",
+					"counts": false,
+					"result": "failed",
 					"verifies": [],
-					"partial": [
-						"source-of-truth-gate#one-fact-one-owner"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
