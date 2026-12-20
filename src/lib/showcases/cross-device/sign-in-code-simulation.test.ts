@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SIGN_IN_CODE_ALPHABET, SIGN_IN_CODE_LENGTH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import {
 	approveSignInCode,
 	drawSignInCode,
@@ -10,9 +11,7 @@ import {
 	normalizeSignInCode,
 	refuseSignInCode,
 	requestSignInCode,
-	SIGN_IN_CODE_ALPHABET,
 	SIGN_IN_CODE_ATTEMPTS,
-	SIGN_IN_CODE_LENGTH,
 	SIGN_IN_CODE_LIFETIME_MS,
 	signInMinutesLeft,
 } from './sign-in-code-simulation.ts';
