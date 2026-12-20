@@ -316,7 +316,7 @@ notifyUser(targetUserId, { type: 'new', count: newUnreadCount, title: notificati
 
 ### Client-Side SSE Consumer
 
-The in-repo consumer is the notifications pipeline showcase (`showcases/notifications/pipeline/+page.svelte`): one `EventSource('/api/notifications/stream')`, `init` sets the count from the authoritative server value, `new` increments it. The account pages do not hold a stream open — mark-read calls `invalidate('app:notifications')`, which re-runs the notifications page load (`depends('app:notifications')`) so the list and the count come back from the database.
+The in-repo consumer is the notifications pipeline showcase (`showcases/notifications/pipeline/+page.svelte`): one stream through `notification-stream.ts` (closed while hidden, three per visit, then Reconnect), `init` sets the count from the authoritative server value, `new` increments it. The account pages do not hold a stream open — mark-read calls `invalidate('app:notifications')`, which re-runs the notifications page load (`depends('app:notifications')`) so the list and the count come back from the database.
 
 ### SSE Security Hardening
 
