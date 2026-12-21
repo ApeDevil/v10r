@@ -49,8 +49,9 @@ SDK, the registry, the excerpt snapshot and the verification projection. The one
 What a release is: `server.mjs`, `launcher.mjs` (Node built-ins only), `package.json` (`private`, no
 dependencies), the user guide `README.md`, and `integrity.json` with the size and SHA-256 of each and
 the registry snapshot digest. The SHA-256 of `integrity.json` is the **trusted integrity digest**.
-`mcp/local/release.json` records it in the repository with the input digest and Bun version, so the
-commit that records a release is its trust anchor until releases are signed. The package's
+`mcp/local/release.json` records it in the repository with the input digest and Bun version. A release
+is published with the owner's SSH signature over `integrity.json` (#358): `launcher.mjs install`
+accepts only a signature by a key the user pinned with `trust`, confirmed by a fingerprint typed in. The package's
 dependencies stay out of the web app and the main lockfile: it has none, and the build uses the
 SDK version the app already pins.
 
@@ -62,8 +63,10 @@ SDK version the app already pins.
   `node --permission` (it may read only itself), and requires byte-identical answers to the hosted
   registry for valid calls, a refusal for every invalid one, the same nine tool definitions, and
   `-32602` for tools the public surface does not have.
-- **Tamper and rollback:** `launcher.mjs install <dir> --expect <digest>` refuses anything but the
-  published manifest and its exact files, and keeps the three newest releases in a store. Each start
+- **Signature, tamper and rollback:** `launcher.mjs install <dir>` refuses a release unless
+  `integrity.json` is signed (`mcp/local/signature.ts`: Ed25519 `SSHSIG`, Node's own crypto, so the
+  launcher stays built-ins only and needs no OpenSSH) by a trusted key, refuses an older or reused
+  version, and refuses anything but the signed manifest's exact files, and keeps the three newest releases in a store. Each start
   verifies again; a release that no longer verifies is refused and the newest earlier one that does is
   served. `rollback` and `status` are explicit. `mcp/local/launcher.test.ts` (in `test:mcp`) pins it.
 
@@ -71,15 +74,16 @@ Not carried over: the `explore_patterns` MCP App view, `subscriptions/listen`, h
 rate limits (nothing to protect). Unsupported hosts: anything that only connects to remote servers,
 ChatGPT on the web among them.
 
-Decisions before anything is published (none taken):
+Decisions before anything is published:
 
 - **Identity:** the name `v10r-patterns-local`, kept `private` so nothing reaches npm by accident.
-  Where it is downloaded from is open: GitHub release assets need a Git tag, which this repository does
-  not use; a separate distribution repository or npm avoids that.
-- **Signing (proposed):** an SSH signature over `integrity.json` (`ssh-keygen -Y sign -n
-  v10r-patterns-local`), with the owner's public key in the repository as an `allowed_signers` file.
-  It needs no CI, no tag and no new tool (OpenSSH verifies it offline), and `install` can check it
-  before the digest. npm provenance and GitHub artifact attestations would need a release workflow on
+- **Host (decided on #324):** GitHub Releases of a separate public distribution repository, so this
+  repository needs no tags. Its creation is an owner step.
+- **Signing (built, #358):** the owner's `ssh-keygen -Y sign -n v10r-patterns-local` over
+  `integrity.json`, the public key in `mcp/local/allowed_signers` and its fingerprint published a second
+  time as a GitHub signing key. The key, the file and the first signature are owner steps;
+  [`local/RELEASING.md`](local/RELEASING.md) lists them and `bun run mcp:local:rehearse` runs the chain
+  with temporary keys. npm provenance and GitHub artifact attestations would need a release workflow on
   GitHub Actions, which this repository does not run.
 
 ## Tools

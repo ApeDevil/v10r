@@ -83,6 +83,7 @@
 		"mcp:bundle:check": "bun run scripts/mcp/build-stdio-bundle.ts --check",
 		"mcp:local:build": "bun run scripts/mcp/build-local-package.ts",
 		"mcp:local:check": "bun run scripts/mcp/build-local-package.ts --check",
+		"mcp:local:rehearse": "bun run scripts/mcp/rehearse-local-release.ts",
 		"mcp:apps:build": "bun run scripts/mcp/build-app-views.ts",
 		"experiences:publication:build": "bun run scripts/experiences/build-product-browser-publication.ts",
 		"mcp:apps:check": "bun run scripts/mcp/build-app-views.ts --check",
