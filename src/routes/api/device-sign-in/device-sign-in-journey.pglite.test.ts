@@ -19,11 +19,13 @@ vi.mock('#lib/server/http/guards.ts', async (actual) => ({
 	...(await actual<typeof import('#lib/server/http/guards.ts')>()),
 	isAdmin: (account: { id: string } | null | undefined) => !!account?.id.startsWith('adm_'),
 }));
+vi.mock('#lib/server/privacy/index.ts', () => ({ maskIp: (ip: string) => ip }));
 vi.mock('#lib/server/auth/index.ts', async () => {
 	const signIn = await import('#lib/server/auth/device-sign-in.ts');
 	const { db } = await import('#lib/server/db/index.ts');
 	return {
 		siteUrl: new URL('https://www.v10r.test'),
+		passkeysEnabled: false,
 		auth: {
 			api: {
 				issueDeviceSignInSession: async ({ body }: { body: { browserSecret: string } }) => {
@@ -49,6 +51,7 @@ const SESSION_COOKIE = 'better-auth.session_token';
 
 const { db } = await import('#lib/server/db/index.ts');
 const { recordAuthentication } = await import('#lib/server/auth/step-up.ts');
+const securityPage = await import('../../[[locale=locale]]/account/security/+page.server');
 const startRoute = await import('./+server');
 const approvalsRoute = await import('./approvals/+server');
 const decisionRoute = await import('./approvals/[id]/+server');
@@ -77,9 +80,9 @@ async function insertSession(userId: string, userAgent?: string) {
 	return row;
 }
 
-async function account(prefix: 'usr' | 'adm', name: string) {
+async function account(prefix: 'usr' | 'adm', name: string, twoFactorEnabled = false) {
 	const id = `${prefix}_${randomBytes(8).toString('hex')}`;
-	await db.insert(user).values({ id, name, email: `${id}@example.test` });
+	await db.insert(user).values({ id, name, email: `${id}@example.test`, twoFactorEnabled });
 	return { id, name, email: `${id}@example.test` };
 }
 
@@ -180,6 +183,14 @@ async function pairing(options: { requester: Browser; approver: Browser; enter: 
 	const entered = await options.approver.call<Approval>('/approvals', 'POST', { code: options.enter(started) });
 	if (!entered.ok) throw new Error(`code refused: ${entered.status}`);
 	return { started, request: entered.data };
+}
+
+async function revokeFromSecurityPage(browser: Browser, sessionId: string) {
+	const body = new FormData();
+	body.set('sessionId', sessionId);
+	const request = new Request('https://www.v10r.test/account/security?/revokeSession', { method: 'POST', body });
+	const answer = await securityPage.actions.revokeSession({ request, locals: await browser.locals() } as never);
+	return answer && 'status' in answer ? { refused: answer.status, ...answer.data } : answer;
 }
 
 function decide(approver: Browser, requestId: string, decision: 'approve' | 'deny') {
@@ -323,5 +334,50 @@ describe('device sign-in through the real HTTP routes, both roles and every dire
 		});
 		expect(await decide(other.browser, entered.data.requestId, 'approve')).toBe('gone');
 		expect(await laptop.call<Status>('')).toMatchObject({ ok: true, data: { stage: 'claimed' } });
+	});
+
+	it('an expired code can no longer be entered, decided or redeemed, and the requesting browser is told', async () => {
+		vi.useFakeTimers({ toFake: ['Date'] });
+		try {
+			const owner = await account('usr', 'Noa');
+			const desk = await signedInBrowser(owner, UA.desktop, '192.0.2.80');
+			const laptop = new Browser(UA.laptop, '192.0.2.81');
+			const unentered = await startOn(laptop);
+
+			const phone = new Browser(UA.phone, '192.0.2.82');
+			const { started, request } = await pairing({ requester: phone, approver: desk.browser, enter: (s) => s.code });
+			expect(await decide(desk.browser, request.requestId, 'approve')).toBe('approved');
+
+			vi.setSystemTime(new Date(Date.parse(started.expiresAt) + 1));
+			expect(await laptop.call<Status>('')).toMatchObject({ ok: true, data: { stage: 'expired' } });
+			expect(await desk.browser.call('/approvals', 'POST', { code: unentered.code })).toMatchObject({
+				ok: false,
+				status: 404,
+			});
+			expect(await phone.call<Status>('')).toMatchObject({ ok: true, data: { stage: 'expired' } });
+			expect(client.redemptionOutcome(await phone.call('/session', 'POST'))).toBe('start-over');
+			expect((await phone.locals()).user).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('Account → Security revokes the device-issued session on its own; that session needs its own second factor to revoke others', async () => {
+		const owner = await account('usr', 'Sam', true);
+		const desk = await signedInBrowser(owner, UA.desktop, '192.0.2.90');
+		await recordAuthentication('/two-factor/verify-totp', desk.sessionId, false);
+		const laptop = new Browser(UA.laptop, '192.0.2.91');
+
+		const { request } = await pairing({ requester: laptop, approver: desk.browser, enter: (s) => s.code });
+		expect(await decide(desk.browser, request.requestId, 'approve')).toBe('approved');
+		expect(client.redemptionOutcome(await laptop.call('/session', 'POST'))).toBe('signed-in');
+		const laptopSession = (await laptop.locals()).session?.id ?? '';
+
+		expect(await revokeFromSecurityPage(laptop, desk.sessionId)).toMatchObject({ refused: 403, stepUpRequired: true });
+		expect((await desk.browser.locals()).session?.id).toBe(desk.sessionId);
+
+		expect(await revokeFromSecurityPage(desk.browser, laptopSession)).toEqual({ success: true });
+		expect((await laptop.locals()).user).toBeNull();
+		expect((await desk.browser.locals()).session?.id).toBe(desk.sessionId);
 	});
 });
