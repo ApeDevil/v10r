@@ -22,6 +22,7 @@ process.env.GITHUB_CLIENT_SECRET ||= 'test';
 process.env.GOOGLE_CLIENT_ID ||= 'test';
 process.env.GOOGLE_CLIENT_SECRET ||= 'test';
 delete process.env.MCP_PATTERNS_SURFACE;
+delete process.env.OAUTH_ISSUANCE_CONTROLS;
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
@@ -36,6 +37,35 @@ vi.mock('./send-auth-email', () => ({
 	magicLinkTemplate: (url: string) => url,
 	factorChangeTemplate: (label: string) => label,
 }));
+
+const issuanceStorage = vi.hoisted(() => ({ take: vi.fn(), settle: vi.fn(), coverage: vi.fn() }));
+vi.mock('./oauth-issuance-controls', async (importOriginal) => {
+	const original = await importOriginal<typeof import('./oauth-issuance-controls.ts')>();
+	return {
+		...original,
+		siteOAuthIssuanceControls: (setting: string | undefined, addressKey: string) =>
+			original.createOAuthIssuanceControls({
+				enabled: original.oauthIssuanceControlsEnabled(setting),
+				limits: {
+					issuedPerDay: { registration: 1, authorization: 1 },
+					attemptsPerAddressPerHour: 1,
+					concurrentAdmissions: 1,
+				},
+				ledger: { take: issuanceStorage.take, settle: issuanceStorage.settle },
+				addressKey,
+			}),
+	};
+});
+vi.mock('./application-authorizations', async (importOriginal) => {
+	const original = await importOriginal<typeof import('./application-authorizations.ts')>();
+	return {
+		...original,
+		authorizationAlreadyCovers: (...args: Parameters<typeof original.authorizationAlreadyCovers>) => {
+			issuanceStorage.coverage(...args);
+			return original.authorizationAlreadyCovers(...args);
+		},
+	};
+});
 
 /** A Client ID Metadata Document "hosted" at an HTTPS URL, served without network access. */
 const CIMD_CLIENT_ID = 'https://claude.ai/oauth/test-client-metadata';
@@ -818,5 +848,13 @@ describe('the authorized Pattern MCP while MCP_PATTERNS_SURFACE is unset (defaul
 			expect(location.pathname).not.toBe('/auth/authorize');
 			expect(location.searchParams.get('code')).toBeNull();
 		}
+	});
+});
+
+describe('OAuth issuance controls while OAUTH_ISSUANCE_CONTROLS is unset (default off)', () => {
+	it('every flow above (registration, metadata documents, consent, replay, refresh, revocation) made no issuance storage call', () => {
+		expect(issuanceStorage.take).not.toHaveBeenCalled();
+		expect(issuanceStorage.settle).not.toHaveBeenCalled();
+		expect(issuanceStorage.coverage).not.toHaveBeenCalled();
 	});
 });

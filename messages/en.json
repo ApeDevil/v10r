@@ -4609,6 +4609,7 @@
 	"auth_authorize_scope_mcp_3d": "build and render parametric 3D models on your behalf, within your account’s modeling allowance.",
 	"auth_authorize_scope_mcp_patterns": "read the Velociraptor pattern library on your behalf (read only), within your account’s daily Pattern MCP allowance.",
 	"auth_authorize_capped": "New application authorizations are paused for today. Applications you already allowed keep working; try again tomorrow.",
+	"auth_authorize_busy": "New application authorizations are briefly paused. Applications you already allowed keep working; try again in a few minutes.",
 	"auth_authorize_scope_generic": "use this service on your behalf.",
 	"auth_authorize_scope_offline": "stay connected without asking again, until you revoke it.",
 	"auth_authorize_denies_heading": "It will not get",

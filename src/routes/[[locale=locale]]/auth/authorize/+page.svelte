@@ -91,6 +91,8 @@ let submitting = $state<'allow' | 'deny' | null>(null);
 
 		{#if form?.capped}
 			<Alert variant="error" description={m.auth_authorize_capped()} />
+		{:else if form?.busy}
+			<Alert variant="error" description={m.auth_authorize_busy()} />
 		{:else if form?.message}
 			<Alert variant="error" description={form.message} />
 		{/if}

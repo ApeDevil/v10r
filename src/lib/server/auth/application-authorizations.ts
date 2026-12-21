@@ -65,6 +65,31 @@ export async function checkApplicationAuthorization(query: LivenessQuery): Promi
 	return row.consentId ? 'live' : 'revoked';
 }
 
+export interface AuthorizationCoverageQuery {
+	userId: string;
+	clientId: string;
+	scopes: string[];
+	resource: string | null;
+}
+
+/** Whether the user already authorized this client for every requested scope (and resource): a repeat, not a new authorization. */
+export async function authorizationAlreadyCovers(query: AuthorizationCoverageQuery): Promise<boolean> {
+	if (query.scopes.length === 0) return false;
+	const [row] = await db
+		.select({ resources: oauthConsent.resources })
+		.from(oauthConsent)
+		.where(
+			and(
+				eq(oauthConsent.userId, query.userId),
+				eq(oauthConsent.clientId, query.clientId),
+				arrayContains(oauthConsent.scopes, query.scopes),
+			),
+		)
+		.limit(1);
+	if (!row) return false;
+	return !query.resource || !row.resources || row.resources.includes(query.resource);
+}
+
 export interface ApplicationAuthorizationView {
 	/** The authorization's id — what the revoke action names. */
 	id: string;

@@ -20,7 +20,7 @@ they are; the new path is an addition, never a replacement.
 | One-command allowance charge (`CHARGE_ALLOWANCE_SCRIPT`, Redis and in-memory ledgers) | `src/lib/server/http/allowance-ledger.ts` |
 | The endpoint (`createPatternReadEndpoint`) | `src/lib/server/mcp/pattern-read/pattern-read.adapter.ts` |
 | Routes: `/api/mcp/patterns`, `/.well-known/oauth-protected-resource/api/mcp/patterns` | `src/routes/` |
-| Daily caps on new registrations and new authorizations (`OAUTH_ISSUANCE_CAPS`) | `src/lib/server/auth/oauth-issuance-caps.ts` |
+| OAuth issuance controls on new registrations and new authorizations (`OAUTH_ISSUANCE_CONTROLS`, `MEASURED_OAUTH_ISSUANCE_LIMITS`) | `src/lib/server/auth/oauth-issuance-controls.ts`, wired as the last Better Auth plugin in `auth/index.ts` |
 
 ## The switch
 
@@ -61,24 +61,43 @@ grants.
 - **No rows.** Refusals write nothing; one aggregate log line a minute
   (`mcp.pattern_read.refused`, counts by reason only).
 
-## Issuance caps
+## OAuth issuance controls
 
-Two site-wide daily counters in the authorization server's before hook, shared by every
-protected service: new client registrations (`/oauth2/register`, `/oauth2/create-client`) and
-accepted consents (`/oauth2/consent` with `accept: true`). Past a cap the request answers 429
-`OAUTH_ISSUANCE_CAPPED` with `Retry-After`, and the consent page shows its own localized
-message. Sign-in, an authorization the account already gave, token exchange, refresh,
-revocation and a denial never draw from them. They count per UTC day in Redis (one `INCR`);
-without Redis, or when it fails, they count per instance in process memory.
+A separate switch, `OAUTH_ISSUANCE_CONTROLS`, independent of `MCP_PATTERNS_SURFACE` and off by
+default. Off: the plugin's matchers answer false, so no store, database or session read happens
+on any path (`mcp-authorization.pglite.test.ts` asserts zero calls across every flow).
 
-A cap is reached by anyone who can send requests, so exhausting it delays new connections for
-everyone until the next UTC day; it never touches existing ones. That is the trade it makes
-for a bounded number of rows a day.
+On, they bound two kinds of request, shared by every protected service: new client
+registrations (`/oauth2/register`, `/oauth2/create-client`) and accepted consents
+(`/oauth2/consent` with `accept: true`). They run as the **last** plugin, so the
+authorization server has already verified the signed request before they count anything.
+
+| Stage | What | Refusal |
+|---|---|---|
+| repeat | an accepted consent the account already gave for every requested scope and resource is a repeat, not a new authorization: not counted (one indexed `oauth_consent` read) | — |
+| throttle | attempts per client address per hour (keyed by an HMAC of the address, never the address) | 429 `OAUTH_ISSUANCE_BUSY` |
+| concurrency | leases in flight per issuance kind (30 s hold) | 429 `OAUTH_ISSUANCE_BUSY` |
+| daily count | issued today + leases in flight against the day's bound, so concurrent successes cannot overshoot | 429 `OAUTH_ISSUANCE_CAPPED`, `Retry-After` to the next UTC day |
+| settle | after the endpoint: only a success adds to the day's count; a failure, a denial, an invalid or forged request only returns its lease | — |
+
+All of the first four checks are one Redis script; settling is a second. **Fail closed:** with
+no Redis, a failing Redis, or no measured limits, new registrations and new authorizations are
+refused (503 `OAUTH_ISSUANCE_UNAVAILABLE`); there is no per-instance fallback, because one
+instance's count cannot hold a global ceiling. Sign-in, an authorization the account already
+gave, token exchange, refresh and revocation are never inspected. The consent page shows its
+own message for the daily bound and another for the short pauses.
+
+Residual risks: an attacker spread over many addresses can still use up the day's bound with
+*successful* registrations (each a real `oauth_client` row), delaying new connections until the
+next UTC day; existing ones are untouched. A function that dies mid-request keeps its lease
+until the hold lapses (30 s). A settle that fails after a success under-counts that success.
 
 ## Numbers are placeholders
 
-`PATTERN_READ_ALLOWANCE` and `OAUTH_ISSUANCE_CAPS` (50 registrations, 25 new authorizations a
-day) are conservative test values, not approved live quotas (#332 D4, D7, D10). Before live
+`PATTERN_READ_ALLOWANCE` holds conservative test values, not approved live quotas (#332 D4, D7,
+D10). `MEASURED_OAUTH_ISSUANCE_LIMITS` is `null`, so the issuance controls refuse until it is
+set from measurement; switching them on before that pauses new connections, nothing else. Before live
 use, measure from production (read-only): new `oauth_client` rows per day by
 `registration source`, new `oauth_consent` rows per day, and their busiest day since MCP 3D
-shipped; set each cap above the busiest observed day with a stated margin.
+shipped; set each bound above the busiest observed day with a stated margin. Activation order:
+limits → `OAUTH_ISSUANCE_CONTROLS=on` → `MCP_PATTERNS_SURFACE=on`, each a separate approval.
