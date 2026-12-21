@@ -9,6 +9,7 @@ process.env.GITHUB_CLIENT_ID ||= 'test';
 process.env.GITHUB_CLIENT_SECRET ||= 'test';
 process.env.GOOGLE_CLIENT_ID ||= 'test';
 process.env.GOOGLE_CLIENT_SECRET ||= 'test';
+process.env.MCP_PATTERNS_SURFACE = 'on';
 
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 vi.mock('#lib/server/db/index.ts', async () => {
@@ -25,17 +26,6 @@ vi.mock('#lib/server/auth/send-auth-email.ts', () => ({
 	factorChangeTemplate: (label: string) => label,
 }));
 
-vi.mock('#lib/server/auth/protected-mcp-services.ts', async (importOriginal) => {
-	const original = await importOriginal<typeof import('#lib/server/auth/protected-mcp-services.ts')>();
-	const { PATTERN_READ_SERVICE } = await import('./pattern-read-service.ts');
-	const services = [...original.PROTECTED_MCP_SERVICES, PATTERN_READ_SERVICE];
-	return {
-		...original,
-		PROTECTED_MCP_SERVICES: services,
-		OAUTH_SCOPES: [...services.map((service) => service.scope), original.OFFLINE_ACCESS_SCOPE],
-	};
-});
-
 const liveness = vi.hoisted(() => ({ fail: false }));
 vi.mock('#lib/server/auth/application-authorizations.ts', async (importOriginal) => {
 	const original = await importOriginal<typeof import('#lib/server/auth/application-authorizations.ts')>();
@@ -51,17 +41,23 @@ vi.mock('#lib/server/auth/application-authorizations.ts', async (importOriginal)
 const { auth } = await import('#lib/server/auth/index.ts');
 const { db } = await import('#lib/server/db/index.ts');
 const { verifyResourceAccess } = await import('#lib/server/auth/resource-access.ts');
-const { MCP_3D_SERVICE, resourceIdentifier } = await import('#lib/server/auth/protected-mcp-services.ts');
-type Service = typeof MCP_3D_SERVICE;
+const { MCP_3D_SERVICE, PATTERN_READ_SERVICE, resourceIdentifier } = await import(
+	'#lib/server/auth/protected-mcp-services.ts'
+);
+const { oauthClientResource } = await import('#lib/server/db/schema/auth/oauth-provider.ts');
 const { listApplicationAuthorizations, revokeApplicationAuthorization } = await import(
 	'#lib/server/auth/application-authorizations.ts'
 );
 const { verifyAdminMcpBearer } = await import('#lib/server/mcp/auth.ts');
 const { MCP_CLIENT_HEADERS } = await import('#lib/server/mcp/mcp-post.ts');
-const { memoryAllowanceLedger } = await import('./allowance-ledger.ts');
+const { memoryAllowanceLedger } = await import('#lib/server/http/allowance-ledger.ts');
 const { createPatternReadEndpoint } = await import('./pattern-read.adapter.ts');
-const { PATTERN_READ_ALLOWANCE, PATTERN_READ_SERVICE } = await import('./pattern-read-service.ts');
+const { PATTERN_READ_ALLOWANCE } = await import('./pattern-read-allowance.ts');
 const { POST: publicPost } = await import('../../../../routes/api/mcp/public/+server');
+const patternsRoute = await import('../../../../routes/api/mcp/patterns/+server');
+const patternsDiscovery = await import(
+	'../../../../routes/.well-known/oauth-protected-resource/api/mcp/patterns/+server'
+);
 const authorizationPage = await import('../../../../routes/[[locale=locale]]/auth/authorize/+page.server');
 
 interface KitActionResult {
@@ -75,7 +71,7 @@ const kitActions = (await import(/* @vite-ignore */ KIT_ACTIONS)) as {
 const KIT_TRANSPORT = '../../../../../node_modules/@sveltejs/kit/src/runtime/app/internal/transport.js';
 ((await import(/* @vite-ignore */ KIT_TRANSPORT)) as { init_transport(transport: object): void }).init_transport({});
 
-const PATTERNS = PATTERN_READ_SERVICE as unknown as Service;
+const PATTERNS = PATTERN_READ_SERVICE;
 const RESOURCE = resourceIdentifier(PATTERNS, ORIGIN);
 const RESOURCE_3D = resourceIdentifier(MCP_3D_SERVICE, ORIGIN);
 const REDIRECT = 'http://127.0.0.1:33418/callback';
@@ -259,11 +255,78 @@ describe('discovery', () => {
 		expect(ledger.charge).not.toHaveBeenCalled();
 	});
 
+	it('the real route and its protected resource metadata answer while the surface is on', async () => {
+		type RouteEvent = Parameters<typeof patternsRoute.POST>[0];
+		const anonymous = await patternsRoute.POST({
+			request: mcpRequest(RESOURCE),
+			getClientAddress: () => '198.51.100.9',
+		} as unknown as RouteEvent);
+		expect(anonymous.status).toBe(401);
+		expect(anonymous.headers.get('www-authenticate')).toContain('scope="mcp:patterns:read"');
+		type DiscoveryEvent = Parameters<typeof patternsDiscovery.GET>[0];
+		const metadata = await patternsDiscovery.GET({} as unknown as DiscoveryEvent);
+		expect(metadata.status).toBe(200);
+		expect(await metadata.json()).toMatchObject({ resource: RESOURCE, scopes_supported: ['mcp:patterns:read'] });
+	});
+
 	it('the authorization server offers the scope once the service is registered', async () => {
 		const metadata = (await (await authApi('/.well-known/oauth-authorization-server')).json()) as {
 			scopes_supported: string[];
 		};
 		expect(metadata.scopes_supported).toContain('mcp:patterns:read');
+	});
+});
+
+describe('no implicit grants to existing clients', () => {
+	it('a client without a link to this resource cannot ask for it', async () => {
+		const older = await registerClient('Registered before');
+		await db.delete(oauthClientResource).where(eq(oauthClientResource.clientId, older));
+		const { challenge } = pkce();
+		const params = new URLSearchParams({
+			response_type: 'code',
+			client_id: older,
+			redirect_uri: REDIRECT,
+			code_challenge: challenge,
+			code_challenge_method: 'S256',
+			scope: 'mcp:patterns:read',
+			state: 'state-1',
+			resource: RESOURCE,
+		});
+		const start = await authApi(`/oauth2/authorize?${params}`, { headers: { cookie: alice.cookie } });
+		const location = new URL(start.headers.get('location') ?? `${ORIGIN}/`, ORIGIN);
+		expect(location.pathname).not.toBe('/auth/authorize');
+		expect(location.searchParams.get('code')).toBeNull();
+	});
+
+	it('an earlier MCP 3D authorization does not cover the Pattern MCP: the consent page asks again', async () => {
+		const frank = await signIn('frank@example.com');
+		const app = await registerClient('Example F');
+		const threeD = await tokensFor(frank.cookie, app, { scope: 'mcp:3d:use offline_access', resource: RESOURCE_3D });
+		const { challenge } = pkce();
+		const params = new URLSearchParams({
+			response_type: 'code',
+			client_id: app,
+			redirect_uri: REDIRECT,
+			code_challenge: challenge,
+			code_challenge_method: 'S256',
+			scope: 'mcp:patterns:read',
+			state: 'state-1',
+			resource: RESOURCE,
+		});
+		const start = await authApi(`/oauth2/authorize?${params}`, { headers: { cookie: frank.cookie } });
+		expect(new URL(start.headers.get('location') as string, ORIGIN).pathname).toBe('/auth/authorize');
+
+		const widened = await authApi(
+			'/oauth2/token',
+			form({
+				grant_type: 'refresh_token',
+				refresh_token: threeD.refresh_token,
+				client_id: app,
+				resource: RESOURCE,
+				scope: 'mcp:patterns:read',
+			}),
+		);
+		expect(widened.status).toBeGreaterThanOrEqual(400);
 	});
 });
 

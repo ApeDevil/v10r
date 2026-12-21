@@ -67,6 +67,7 @@ export const actions: Actions = {
 		try {
 			destination = await submitAuthorizationDecision(request.headers, oauthQuery, decision === 'allow');
 		} catch (cause) {
+			if (isAPIError(cause) && cause.body?.code === 'OAUTH_ISSUANCE_CAPPED') return fail(429, { capped: true });
 			if (isAPIError(cause)) return fail(400, expired);
 			throw cause;
 		}

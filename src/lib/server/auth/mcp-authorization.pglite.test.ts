@@ -21,6 +21,7 @@ process.env.GITHUB_CLIENT_ID ||= 'test';
 process.env.GITHUB_CLIENT_SECRET ||= 'test';
 process.env.GOOGLE_CLIENT_ID ||= 'test';
 process.env.GOOGLE_CLIENT_SECRET ||= 'test';
+delete process.env.MCP_PATTERNS_SURFACE;
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
@@ -56,13 +57,17 @@ vi.mock('@better-auth/cimd/node', () => ({
 const { auth } = await import('./index');
 const { db } = await import('#lib/server/db/index.ts');
 const { verifyResourceAccess, protectedResourceMetadata } = await import('./resource-access');
-const { MCP_3D_SERVICE, V10R_LAB_SERVICE, resourceIdentifier } = await import('./protected-mcp-services');
+const { MCP_3D_SERVICE, PATTERN_READ_SERVICE, V10R_LAB_SERVICE, resourceIdentifier } = await import(
+	'./protected-mcp-services'
+);
 const { listApplicationAuthorizations, revokeApplicationAuthorization, describeAuthorizationRequest } = await import(
 	'./application-authorizations'
 );
 
 const { POST: mcp3dPost } = await import('../../../routes/api/mcp/3d/+server');
 const { POST: labPost } = await import('../../../routes/api/mcp/v10r-lab/+server');
+const patternsRoute = await import('../../../routes/api/mcp/patterns/+server');
+const patternsDiscovery = await import('../../../routes/.well-known/oauth-protected-resource/api/mcp/patterns/+server');
 const authorizationPage = await import('../../../routes/[[locale=locale]]/auth/authorize/+page.server');
 const { permitFormActionSource } = await import('./callback-destination');
 
@@ -770,5 +775,48 @@ describe('the authorization page, through SvelteKit (regression: Allow answered 
 		expect(
 			permitFormActionSource("default-src 'self'; form-action 'self'; frame-ancestors 'none'", 'https://claude.ai'),
 		).toBe("default-src 'self'; form-action 'self' https://claude.ai; frame-ancestors 'none'");
+	});
+});
+
+describe('the authorized Pattern MCP while MCP_PATTERNS_SURFACE is unset (default off)', () => {
+	const PATTERNS_RESOURCE = resourceIdentifier(PATTERN_READ_SERVICE, ORIGIN);
+
+	it('the endpoint and its protected resource metadata answer 404 and do no other work', async () => {
+		type RouteEvent = Parameters<typeof patternsRoute.POST>[0];
+		const response = await patternsRoute.POST({
+			request: new Request(PATTERNS_RESOURCE, {
+				method: 'POST',
+				headers: MCP_CLIENT_HEADERS,
+				body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
+			}),
+			getClientAddress: () => '203.0.113.7',
+		} as unknown as RouteEvent);
+		expect(response.status).toBe(404);
+		expect(response.headers.get('www-authenticate')).toBeNull();
+		type DiscoveryEvent = Parameters<typeof patternsDiscovery.GET>[0];
+		expect((await patternsDiscovery.GET({} as unknown as DiscoveryEvent)).status).toBe(404);
+	});
+
+	it('a newly registered client is not linked to it and gets no code for its scope or resource', async () => {
+		const client = await registerDcrClient();
+		for (const query of [
+			{ scope: 'mcp:patterns:read', resource: PATTERNS_RESOURCE },
+			{ scope: 'mcp:patterns:read', resource: RESOURCE },
+		]) {
+			const { challenge } = pkce();
+			const params = new URLSearchParams({
+				response_type: 'code',
+				client_id: client,
+				redirect_uri: DCR_REDIRECT,
+				code_challenge: challenge,
+				code_challenge_method: 'S256',
+				state: 's',
+				...query,
+			});
+			const start = await authApi(`/oauth2/authorize?${params}`, { headers: { cookie: alice.cookie } });
+			const location = new URL(start.headers.get('location') ?? ORIGIN, ORIGIN);
+			expect(location.pathname).not.toBe('/auth/authorize');
+			expect(location.searchParams.get('code')).toBeNull();
+		}
 	});
 });

@@ -1,5 +1,6 @@
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { describeFailure, logRepeatedFailure } from '#lib/server/errors/index.ts';
+import type { AllowanceCounter, AllowanceLedger } from '#lib/server/http/allowance-ledger.ts';
 import { createInFlightLimit, type InFlightLimit } from '#lib/server/http/in-flight-limit.ts';
 import { createLocalLimiter, type Limiter } from '#lib/server/http/rate-limit.ts';
 import type { McpServerIdentity } from '#mcp/tool-server.ts';
@@ -8,8 +9,7 @@ import { respondToMcpPost } from '../http.adapter.ts';
 import { PUBLIC_MCP_INSTRUCTIONS } from '../patterns/tools.ts';
 import { publicBuildInfo } from '../server-info.ts';
 import { noopMcpObserver } from '../types.ts';
-import type { AllowanceCounter, AllowanceLedger } from './allowance-ledger.ts';
-import { PATTERN_READ_ALLOWANCE, type PatternReadAllowance } from './pattern-read-service.ts';
+import { PATTERN_READ_ALLOWANCE, type PatternReadAllowance } from './pattern-read-allowance.ts';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;

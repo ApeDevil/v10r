@@ -4607,6 +4607,8 @@
 	"auth_authorize_returns_to": "Nach deiner Entscheidung kehrst du zu {host} zurück.",
 	"auth_authorize_allows_heading": "Sie darf",
 	"auth_authorize_scope_mcp_3d": "in deinem Namen parametrische 3D-Modelle erstellen und rendern, im Rahmen des Modellierungskontingents deines Kontos.",
+	"auth_authorize_scope_mcp_patterns": "in deinem Namen die Velociraptor-Musterbibliothek lesen (nur lesend), im Rahmen des täglichen Pattern-MCP-Kontingents deines Kontos.",
+	"auth_authorize_capped": "Neue Anwendungsfreigaben sind für heute pausiert. Bereits erlaubte Anwendungen funktionieren weiter; versuche es morgen erneut.",
 	"auth_authorize_scope_generic": "diesen Dienst in deinem Namen nutzen.",
 	"auth_authorize_scope_offline": "verbunden bleiben, ohne erneut zu fragen, bis du es widerrufst.",
 	"auth_authorize_denies_heading": "Sie erhält nicht",

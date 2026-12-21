@@ -16,6 +16,7 @@ import {
 	GITHUB_CLIENT_SECRET,
 	GOOGLE_CLIENT_ID,
 	GOOGLE_CLIENT_SECRET,
+	MCP_PATTERNS_SURFACE,
 	NODE_ENV,
 	VERCEL_ENV,
 } from '$app/env/private';
@@ -35,12 +36,14 @@ import {
 import { findRedeemableDeviceSignIn, redeemDeviceSignIn } from './device-sign-in';
 import { deviceSignInSessions } from './device-sign-in-session';
 import { type FactorChangeAction, onFactorChanged } from './factor-changes';
+import { siteOAuthIssuanceRefusal } from './oauth-issuance-caps';
 import {
+	issuedMcpServices,
 	MCP_ACCESS_TOKEN_TTL,
 	MCP_REFRESH_TOKEN_TTL,
-	OAUTH_SCOPES,
 	OFFLINE_ACCESS_SCOPE,
-	PROTECTED_MCP_SERVICES,
+	oauthScopes,
+	patternReadSurfaceEnabled,
 	resourceIdentifier,
 } from './protected-mcp-services';
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
@@ -59,6 +62,10 @@ if (!BETTER_AUTH_SECRET || BETTER_AUTH_SECRET.length < 32) {
 /** The canonical site URL (`site-url.ts`): `BETTER_AUTH_URL`, or the Vite dev server in dev. */
 export const siteUrl = resolveSiteUrl(BETTER_AUTH_URL, dev);
 const baseURL = siteUrl.origin;
+
+const issuedServices = issuedMcpServices(patternReadSurfaceEnabled(MCP_PATTERNS_SURFACE));
+const issuedScopes = oauthScopes(issuedServices);
+
 const githubClientId = requireEnv('GITHUB_CLIENT_ID', GITHUB_CLIENT_ID);
 const githubClientSecret = requireEnv('GITHUB_CLIENT_SECRET', GITHUB_CLIENT_SECRET);
 const googleClientId = requireEnv('GOOGLE_CLIENT_ID', GOOGLE_CLIENT_ID);
@@ -100,6 +107,21 @@ const STEP_UP_REQUIRED_PATHS = new Set([
 ]);
 
 const beforeHook = createAuthMiddleware(async (ctx) => {
+	const capped = await siteOAuthIssuanceRefusal(ctx.path, ctx.body);
+	if (capped) {
+		throw new APIError(
+			'TOO_MANY_REQUESTS',
+			{
+				error: 'temporarily_unavailable',
+				code: 'OAUTH_ISSUANCE_CAPPED',
+				error_description:
+					capped.issuance === 'registration'
+						? 'New application registrations are paused for today.'
+						: 'New application authorizations are paused for today.',
+			},
+			{ 'Retry-After': String(capped.retryAfterSeconds) },
+		);
+	}
 	// Disabling TOTP / rotating backup codes must be proven by a live factor,
 	// not just a session (upstream gates these on a password we don't have).
 	if (STEP_UP_REQUIRED_PATHS.has(ctx.path)) {
@@ -354,16 +376,18 @@ export const auth = betterAuth({
 		 * 2025-11-25+) or by Dynamic Client Registration (kept because hosts still use it).
 		 * Registration is unauthenticated by necessity — an MCP host has no account here — so
 		 * it is bounded instead: public clients only in practice (PKCE S256 is required for
-		 * every client), exact redirect-URI matching, only the scopes in `OAUTH_SCOPES`, the
+		 * every client), exact redirect-URI matching, only the issued scopes (`oauthScopes`), the
 		 * plugin's per-IP register limit plus the app's machine-endpoint bucket (hooks), and a
-		 * client name that the authorization page labels as self-declared.
+		 * client name that the authorization page labels as self-declared. New registrations and
+		 * new authorizations also share a daily site-wide cap (`oauth-issuance-caps.ts`); sign-in,
+		 * token refresh and revocation never draw from it.
 		 */
 		jwt(),
 		oauthProvider({
 			loginPage: '/auth/login',
 			consentPage: '/auth/authorize',
-			scopes: OAUTH_SCOPES,
-			resources: PROTECTED_MCP_SERVICES.map((service) => ({
+			scopes: issuedScopes,
+			resources: issuedServices.map((service) => ({
 				identifier: resourceIdentifier(service, baseURL),
 				name: service.name,
 				// The resource's scope filter applies to every scope of the token, protocol scopes
@@ -390,10 +414,10 @@ export const auth = betterAuth({
 			// registered client — DCR or metadata document — is linked to the protected MCP
 			// services, so removing a link is a per-client kill switch for one service. The
 			// user's authorization, not the link, is what grants access.
-			clientRegistrationDefaultResources: PROTECTED_MCP_SERVICES.map((service) => resourceIdentifier(service, baseURL)),
-			clientRegistrationDefaultScopes: OAUTH_SCOPES,
-			clientRegistrationAllowedScopes: OAUTH_SCOPES,
-			advertisedMetadata: { scopes_supported: OAUTH_SCOPES },
+			clientRegistrationDefaultResources: issuedServices.map((service) => resourceIdentifier(service, baseURL)),
+			clientRegistrationDefaultScopes: issuedScopes,
+			clientRegistrationAllowedScopes: issuedScopes,
+			advertisedMetadata: { scopes_supported: issuedScopes },
 			// The RFC 8414 document is served at the origin root by
 			// routes/.well-known/oauth-authorization-server/api/auth (issuer has a path).
 			silenceWarnings: { oauthAuthServerConfig: true, openidConfig: true },

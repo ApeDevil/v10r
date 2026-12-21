@@ -1,3 +1,6 @@
+import { redis } from '#lib/server/cache/index.ts';
+import { dev } from '$app/env';
+
 export interface AllowanceCounter {
 	name: string;
 	key: string;
@@ -93,4 +96,9 @@ export function memoryAllowanceLedger(): AllowanceLedger {
 			return { charged: true };
 		},
 	};
+}
+
+export function defaultAllowanceLedger(): AllowanceLedger | null {
+	if (redis) return redisAllowanceLedger(redis);
+	return dev ? memoryAllowanceLedger() : null;
 }

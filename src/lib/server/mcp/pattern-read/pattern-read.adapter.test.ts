@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 
-const { memoryAllowanceLedger } = await import('./allowance-ledger.ts');
+const { memoryAllowanceLedger } = await import('#lib/server/http/allowance-ledger.ts');
 const { createPatternReadEndpoint, refusalTally } = await import('./pattern-read.adapter.ts');
-const { PATTERN_READ_ALLOWANCE } = await import('./pattern-read-service.ts');
+const { PATTERN_READ_ALLOWANCE } = await import('./pattern-read-allowance.ts');
 const { MCP_CLIENT_HEADERS } = await import('#lib/server/mcp/mcp-post.ts');
 type Access = Awaited<ReturnType<Parameters<typeof createPatternReadEndpoint>[0]['verifyAccess']>>;
 
