@@ -12,29 +12,51 @@ so an agent can tell how fresh its answers are.
 
 ## Requirements
 
-Node.js 22 or newer (Bun also runs it). No `npm install`: the package has no dependencies.
+Node.js 22 or newer (Bun also runs it). No `npm install`: the package has no dependencies. The launcher
+checks signatures itself; OpenSSH is needed only to cross-check one by hand.
 
 | File | What it is |
 |---|---|
 | `server.mjs` | The MCP server and its snapshot, one file (about 8 MB) |
 | `launcher.mjs` | Verifies a release, installs it, starts it, rolls it back (Node built-ins only) |
 | `integrity.json` | Size and SHA-256 of every other file, the snapshot digest and the tool list |
+| `integrity.json.sig` | The publisher's SSH signature over `integrity.json` (a separate release asset) |
 | `package.json`, `README.md` | Identity and this guide |
 
 ## Verify and install
 
-Every release publishes one **trusted integrity digest**: the SHA-256 of its `integrity.json`. Take it
-from a source other than the download itself (the release page and the repository's
-`mcp/local/release.json` at the release's commit). Then, in the unpacked release:
+A release is published as `v10r-patterns-local-<version>.tgz`, `integrity.json`, `integrity.json.sig`
+and `SHA256SUMS`. `integrity.json` lists the size and SHA-256 of every file in the archive; the
+signature proves who published that list.
+
+**1. Trust the publisher, once.** Get the publisher's `allowed_signers` file and, separately, its key
+fingerprint (`SHA256:…`) from a source the download host cannot change: the v10r repository
+(`mcp/local/allowed_signers`) and the publisher's GitHub signing keys. Then:
 
 ```bash
-node launcher.mjs install . --expect <trusted integrity digest>
+node launcher.mjs trust allowed_signers --fingerprint SHA256:<fingerprint>
 ```
 
-`install` refuses the release unless `integrity.json` has exactly that digest and every file matches
-its recorded size and digest, with no extra file. It copies the release into the store
-(`~/.v10r-patterns`, or `--home <dir>`, or `$V10R_PATTERNS_HOME`), checks the copy again and prints the
-command to register. To check a release without installing it: `node launcher.mjs verify . --expect <digest>`.
+`trust` refuses the file unless every key in it is confirmed by a `--fingerprint` you typed. A signer
+file that arrives inside a download is never used.
+
+**2. Install.** Unpack the archive, then in the unpacked release:
+
+```bash
+node launcher.mjs install . --signature ../integrity.json.sig
+```
+
+`install` refuses the release unless `integrity.json` carries a valid signature by a trusted key
+(namespace `v10r-patterns-local`), and every file matches its recorded size and digest, with no extra
+file. `--expect <sha256 of integrity.json>` pins one exact release on top. It copies the release into
+the store (`~/.v10r-patterns`, or `--home <dir>`, or `$V10R_PATTERNS_HOME`), checks the copy again and
+prints the command to register. `verify` runs the same checks without installing.
+
+To cross-check a signature with OpenSSH 8.2 or newer (`namespaces="v10r-patterns-local"` lines work too):
+
+```bash
+ssh-keygen -Y verify -f allowed_signers -I <principal> -n v10r-patterns-local -s integrity.json.sig < integrity.json
+```
 
 ## Register with a client
 
@@ -58,7 +80,11 @@ answers in text.
 
 ## Update, tamper and roll back
 
-- **Update:** install the newer release the same way. The store keeps the three newest releases.
+- **Update:** updates are never automatic. Install the newer release the same way; it must be
+  signed by a trusted key. A version older than the current one is refused, and so is a different
+  release reusing an installed version number. The store keeps the three newest releases.
+- **Change of publisher key:** run `trust` again with the new file and fingerprint(s); it replaces the
+  trusted set. Installed releases keep serving; the next `install` needs the new key.
 - **Tamper:** each start verifies the current release against the digest recorded at install. A
   changed, missing or added file is refused, the reason goes to stderr, and the newest earlier release
   that still verifies is served instead. If none verifies, the server does not start.
@@ -76,8 +102,9 @@ lets it read nothing but itself and start no process or worker.
 
 ## Trust assumptions
 
-- The trusted integrity digest reaches you over a channel the download host cannot change. A digest
-  that only comes with the download proves the files arrived intact, not who made them.
+- The signer's fingerprint reaches you over a channel the download host cannot change. A key or
+  digest that only comes with the download proves the files arrived intact, not who made them.
+- Signatures are Ed25519 in OpenSSH's `SSHSIG` format, checked with Node's built-in crypto.
 - The launcher and the store are yours: anyone who can write to them can change what runs. The start
   check catches later changes to an installed release, not an attacker with your account.
 - Answers are as correct as the published v10r registry at the snapshot; the server adds nothing.

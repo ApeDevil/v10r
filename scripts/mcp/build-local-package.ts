@@ -10,6 +10,7 @@ import { bundleWithProvenance, REPO_ROOT, sha256Hex } from './bundle-provenance.
 const SOURCE = resolve(REPO_ROOT, 'mcp/local');
 const RELEASE_RECORD = resolve(SOURCE, 'release.json');
 const APP_CSS = 'src/app.css';
+const RELEASE_CHECKSUMS = 'SHA256SUMS';
 
 interface PackageManifest {
 	name: string;
@@ -135,6 +136,22 @@ function writeArchive(built: BuiltPackage, out: string): string {
 	return archive;
 }
 
+function writeReleaseAssets(built: BuiltPackage, archive: string, out: string): string {
+	const assets = join(out, 'release');
+	rmSync(assets, { recursive: true, force: true });
+	mkdirSync(assets, { recursive: true });
+	const archiveName = `${built.directoryName}.tgz`;
+	const integrity = built.files.get(INTEGRITY_FILE) as Uint8Array;
+	const archiveBytes = readFileSync(archive);
+	writeFileSync(join(assets, archiveName), archiveBytes);
+	writeFileSync(join(assets, INTEGRITY_FILE), integrity);
+	writeFileSync(
+		join(assets, RELEASE_CHECKSUMS),
+		`${sha256Hex(archiveBytes)}  ${archiveName}\n${sha256Hex(integrity)}  ${INTEGRITY_FILE}\n`,
+	);
+	return assets;
+}
+
 function readRecordedRelease(): LocalPackageRelease | null {
 	try {
 		return JSON.parse(readFileSync(RELEASE_RECORD, 'utf8')) as LocalPackageRelease;
@@ -192,12 +209,14 @@ async function build(args: string[]): Promise<void> {
 	const built = await buildPackage();
 	const dir = writePackage(built, out);
 	const archive = writeArchive(built, out);
+	const assets = writeReleaseAssets(built, archive, out);
 	if (args.includes('--record')) writeFileSync(RELEASE_RECORD, `${JSON.stringify(built.release, null, '\t')}\n`);
 	const size = (path: string) => `${(readFileSync(path).byteLength / 1_048_576).toFixed(2)} MB`;
 	console.log(
 		[
 			`package ${dir}`,
 			`archive ${archive} (${size(archive)})`,
+			`release assets ${assets} (sign ${INTEGRITY_FILE} there; see mcp/local/RELEASING.md)`,
 			`server.mjs ${size(join(dir, 'server.mjs'))}, ${built.release.snapshot.tools.length} tools, snapshot ${built.release.snapshot.registryDigest}`,
 			`trusted integrity digest ${built.release.integrity}`,
 		].join('\n'),
