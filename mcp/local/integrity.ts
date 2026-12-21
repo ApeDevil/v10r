@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { SIGNATURE_FILE } from './signature.ts';
 
 export const INTEGRITY_FORMAT = 'v10r-patterns-local/integrity@1';
 export const INTEGRITY_FILE = 'integrity.json';
@@ -39,6 +40,7 @@ function readIntegrity(raw: Buffer): PackageIntegrity | null {
 				!file.path.includes('/') &&
 				!file.path.includes('\\') &&
 				file.path !== INTEGRITY_FILE &&
+				file.path !== SIGNATURE_FILE &&
 				/^[0-9a-f]{64}$/.test(file.sha256) &&
 				Number.isInteger(file.bytes),
 		);
@@ -61,7 +63,7 @@ export function verifyPackage(dir: string, trustedDigest: string): PackageVerdic
 	}
 	const integrity = readIntegrity(raw);
 	if (integrity === null) return { ok: false, reason: `${INTEGRITY_FILE} is not a ${INTEGRITY_FORMAT} manifest` };
-	const expected = new Set([INTEGRITY_FILE, ...integrity.files.map((file) => file.path)]);
+	const expected = new Set([INTEGRITY_FILE, SIGNATURE_FILE, ...integrity.files.map((file) => file.path)]);
 	const present = readdirSync(dir);
 	const unexpected = present.filter((name) => !expected.has(name));
 	if (unexpected.length > 0) return { ok: false, reason: `unexpected files: ${unexpected.join(', ')}` };
