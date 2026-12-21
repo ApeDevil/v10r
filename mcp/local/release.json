@@ -2,8 +2,8 @@
 	"name": "v10r-patterns-local",
 	"version": "0.1.0",
 	"bun": "1.4.4",
-	"inputs": "998d872dba68d048f95355db2a10295b176edccde55f5023a421414831a73529",
-	"integrity": "d37e9d2ae405e7140afad1f831c53930a74efae6c0e4b74404c309f1aa30ccaf",
+	"inputs": "184d916c3147368ccc03e5f00df25fc2e70aabc171b059679bb4aefb43e375bd",
+	"integrity": "a7399ffee105f055fac98987ea654c4084229053e8d2f4d107abf2c1abb85cb5",
 	"snapshot": {
 		"registryDigest": "dc75c47741a6afe9",
 		"tools": [
@@ -21,13 +21,13 @@
 	"files": [
 		{
 			"path": "README.md",
-			"bytes": 5016,
-			"sha256": "ec52df16420c6b06b67d7dd446a2c6e5bdbace9e8b044f46c2d49fb5ed99588e"
+			"bytes": 6553,
+			"sha256": "585d94b0c45dd30acace79b62fe885b787041af11bc3ba9024b6b605836bf268"
 		},
 		{
 			"path": "launcher.mjs",
-			"bytes": 5767,
-			"sha256": "dc6de89929c3239e36cc371ad36545db6c4698e5b54db0f754b8ab3b3efe94f5"
+			"bytes": 11756,
+			"sha256": "491ac079d42e84d2a93dcd1a8a870ce49e1b02c41e1be2e1171a19027e5f447e"
 		},
 		{
 			"path": "package.json",
@@ -36,8 +36,8 @@
 		},
 		{
 			"path": "server.mjs",
-			"bytes": 8291983,
-			"sha256": "89363926b55e7f5cc64bd0e5699fc56f9dbe8a9ed7f06bab09206e027900db21"
+			"bytes": 8292405,
+			"sha256": "92da27ed38da79a017afe1aff9ba8a4420ca26dc6474c875d087543187861889"
 		}
 	]
 }
