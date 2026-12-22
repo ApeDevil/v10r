@@ -24,12 +24,7 @@ const CONTENT_LANGUAGES = ['en', 'de', 'ru'];
 
 export type VoiceView = 'setup' | 'voices' | 'trouble';
 
-interface Markup {
-	dialog: HTMLDialogElement;
-	reading: HTMLElement | null;
-}
-
-const loaded: Record<string, Promise<Markup | null>> = {};
+const loaded: Record<string, Promise<HTMLDialogElement | null>> = {};
 let dialog: HTMLDialogElement;
 let control: HTMLElement;
 let narration: NarrationVoices | undefined;
@@ -39,8 +34,8 @@ let unfollow: (() => void) | undefined;
 let kept = false;
 const refresh = () => render(false);
 
-/** The dialog and the page-reading bar of the page's language, placed in the page once. */
-export function assistanceMarkup(): Promise<Markup | null> {
+/** The dialog of the page's language, placed in the page once. */
+function assistanceDialog(): Promise<HTMLDialogElement | null> {
 	const lang = document.documentElement.lang;
 	loaded[lang] ??= load(lang);
 	return loaded[lang];
@@ -51,7 +46,7 @@ export async function showVoiceAssistance(
 	opened?: NarrationVoices,
 	view?: VoiceView,
 ): Promise<void> {
-	const shown = (await assistanceMarkup())?.dialog;
+	const shown = await assistanceDialog();
 	if (!shown || shown.open) return;
 	dialog = shown;
 	control = from;
@@ -65,7 +60,7 @@ export async function showVoiceAssistance(
 	void followProvisioned();
 }
 
-async function load(lang: string): Promise<Markup | null> {
+async function load(lang: string): Promise<HTMLDialogElement | null> {
 	try {
 		const response = await fetch(`/api/voice-assistance/${lang}`);
 		if (response.ok) document.body.insertAdjacentHTML('beforeend', (await response.json()).html);
@@ -83,7 +78,7 @@ async function load(lang: string): Promise<Markup | null> {
 	};
 	loadedDialog.onkeydown = (event) => event.key === 'Escape' && event.stopPropagation();
 	loadedDialog.onclick = (event) => void act((event.target as Element).closest('button'));
-	return { dialog: loadedDialog, reading: document.body.querySelector<HTMLElement>('[data-page-reading-bar]') };
+	return loadedDialog;
 }
 
 async function act(button: HTMLButtonElement | null): Promise<void> {

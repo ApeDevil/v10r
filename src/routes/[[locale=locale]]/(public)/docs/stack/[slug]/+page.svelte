@@ -8,6 +8,7 @@ let { data } = $props();
 	entry={data.entry}
 	html={data.html}
 	toc={data.toc}
+	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
 		{ label: 'Docs', href: '/docs' },

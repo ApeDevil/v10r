@@ -35,11 +35,8 @@ export interface SpeechPlatform {
 }
 
 export interface Narration {
-	/**
-	 * Start reading the control's target, from its block at or after `from` when given, or stop it
-	 * when that control is the one reading.
-	 */
-	activate(control: HTMLElement, from?: Element): Promise<void>;
+	/** Start reading the control's target, or stop it when that control is the one reading. */
+	activate(control: HTMLElement): Promise<void>;
 	/** Stop whatever is being read; the control returns to idle. */
 	stop(): void;
 	/** Open Voice Assistance for the control, on `view`; a playing reading pauses first. */
@@ -199,16 +196,14 @@ export function createNarration(platform: SpeechPlatform): Narration {
 		if (control) assist(control);
 	}
 
-	async function activate(control: HTMLElement, from?: Element) {
+	async function activate(control: HTMLElement) {
 		// Its own control stops a reading (it shows Stop), or a start still waiting for voices.
 		if (control === reading) return stop();
 		stop();
 		if (control.dataset.readAloudState === 'unavailable') return assist(control);
 		voices.error = undefined;
-		const all = segmentsOf(control);
-		const start = from ? all.findIndex((segment) => startsAt(segment.block, from)) : 0;
-		const segments = all.slice(Math.max(start, 0));
-		if (start < 0 || segments.length === 0) return;
+		const segments = segmentsOf(control);
+		if (segments.length === 0) return;
 
 		reading = control;
 		await listedVoices(synth);
@@ -266,13 +261,6 @@ export function createNarration(platform: SpeechPlatform): Narration {
 	}
 
 	return { activate, stop, assist };
-}
-
-/** The first block a reading from `from` speaks: the block itself, one inside it or around it, or the next one after it. */
-function startsAt(block: Element, from: Element): boolean {
-	return (
-		block === from || from.contains(block) || block.contains(from) || Boolean(from.compareDocumentPosition(block) & 4)
-	);
 }
 
 /** The narration of this document, over the browser's own speech synthesis. */
