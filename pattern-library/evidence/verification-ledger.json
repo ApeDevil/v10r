@@ -5197,14 +5197,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-21T14:49:17.171Z",
-			"contentIdentity": "defddb19822c2ea46d82bef2a7a830ed",
+			"executedAt": "2026-12-22T09:37:02.575Z",
+			"contentIdentity": "58d4974c8939ecae0b6732bb0fe95811",
 			"packages": {},
 			"invariantDigests": {
 				"data-movement-efficiency#declared-type": "9d28667c47c862fc"
@@ -5213,7 +5213,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ae171229-f193-48ce-b51c-f5db17108f61"
+			"run": "938c894d-5444-4fa7-a275-e5ea20385c94"
 		},
 		{
 			"evidence": "data-movement-efficiency/glyph-upload-ranges",
@@ -17780,14 +17780,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-21T14:49:17.171Z",
-			"contentIdentity": "98fb24c31179c080a5663876d29018b3",
+			"executedAt": "2026-12-22T09:37:02.575Z",
+			"contentIdentity": "ab428a3911d7a6be26d5e304bc2d3683",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#dynamic-render-budgeted": "576ca89f78c6263a"
@@ -17796,7 +17796,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ae171229-f193-48ce-b51c-f5db17108f61"
+			"run": "938c894d-5444-4fa7-a275-e5ea20385c94"
 		},
 		{
 			"evidence": "static-delivery/render-budget",
@@ -17828,14 +17828,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-21T14:49:17.171Z",
-			"contentIdentity": "6ff6ab62abab367f19f9d2a7867e3c43",
+			"executedAt": "2026-12-22T09:37:02.575Z",
+			"contentIdentity": "3632f1fbc4416c09dec3a3cc00351442",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#request-state-budgeted": "f1cf70408f02cfd9",
@@ -17845,7 +17845,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ae171229-f193-48ce-b51c-f5db17108f61"
+			"run": "938c894d-5444-4fa7-a275-e5ea20385c94"
 		},
 		{
 			"evidence": "static-delivery/static-delivery-gate",
@@ -17878,14 +17878,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-21T14:49:17.171Z",
-			"contentIdentity": "1597472560d4555fe6418c91f113ea16",
+			"executedAt": "2026-12-22T09:37:02.575Z",
+			"contentIdentity": "f935609526b2279c50df81081c4e1396",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#file-unless-declared": "e529e3ca2d6ebddf",
@@ -17895,7 +17895,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ae171229-f193-48ce-b51c-f5db17108f61"
+			"run": "938c894d-5444-4fa7-a275-e5ea20385c94"
 		},
 		{
 			"evidence": "static-delivery/static-delivery-routes",
@@ -17924,14 +17924,14 @@
 			],
 			"observed": {
 				"runner": "vitest 4.1.12",
-				"runtime": "node 22.23.5",
+				"runtime": "node 22.24.0",
 				"platform": "linux-x64",
 				"environments": [
 					"node"
 				]
 			},
-			"executedAt": "2026-12-21T14:49:17.171Z",
-			"contentIdentity": "5d397f4892d9d1a20079683fdd8c5540",
+			"executedAt": "2026-12-22T09:37:02.575Z",
+			"contentIdentity": "e6bc88afc2675db30fd33527cab1b344",
 			"packages": {},
 			"invariantDigests": {
 				"static-delivery#declared-state-only": "b6a7795dce7cd273"
@@ -17940,7 +17940,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "ae171229-f193-48ce-b51c-f5db17108f61"
+			"run": "938c894d-5444-4fa7-a275-e5ea20385c94"
 		},
 		{
 			"evidence": "step-up-verification/step-up",

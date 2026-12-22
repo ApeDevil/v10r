@@ -11,9 +11,10 @@
  *     (`RequestState.files`, `request-state-files.ts`).
  *  2. A file leaves with the security headers the hook gives a rendered page, and a page that
  *     needs headers of its own (`PAGE_FILE_HEADERS`) with those.
- *  3. The docs Markdown layer keeps its contract: an explicit `Accept: text/markdown` on a docs
- *     page and a browser opening a `.md` address still reach the hook that answers them, and the
- *     `Link` headers the hook adds travel with the files.
+ *  3. The docs Markdown layer keeps its contract: a browser opening the `.md` address of a doc is
+ *     sent to its page by the table itself, an explicit `Accept: text/markdown` on a docs page
+ *     still reaches the hook that answers it, and the `Link` headers the hook adds travel with
+ *     the files.
  *  4. A prerendered endpoint written without an extension (`/api/search-index/en`) leaves as the
  *     JSON it is, not as `application/octet-stream`, so the CDN may compress it; the web app
  *     manifest of each language leaves as `application/manifest+json`.
@@ -219,10 +220,16 @@ export function staticDeliveryRoutes(config: BuildOutputConfig, facts: StaticDel
 
 	const markdown: Route[] = [
 		{ src: '^/(?:de|ru)(/docs/.+\\.md)$', status: 308, headers: { Location: '$1' } },
+		...alternations(facts.markdownDocs.map((path) => path.replace(/^\/docs\//, ''))).map((body) => ({
+			src: `^/docs/(${body})\\.md$`,
+			has: [{ type: 'header' as const, key: 'sec-fetch-dest', value: 'document' }],
+			status: 303,
+			headers: { Location: '/docs/$1', Vary: 'Sec-Fetch-Dest', 'Cache-Control': 'no-store' },
+		})),
 		...docsRoutes.flatMap(({ src, dest }) => [
 			// An explicit request for Markdown at a page address is answered with a redirect, by the hook.
 			{ src, has: [{ type: 'header' as const, key: 'accept', value: '.*text/(?:x-)?markdown.*' }], dest },
-			// A browser that opens a `.md` address is sent to the rendered page, by the docs layout.
+			// A browser that opens the `.md` address of a doc that has no page is answered by the docs layout.
 			{
 				src: `^(?=/docs/.+\\.md$)${src.replace(/^\^/, '')}`,
 				has: [{ type: 'header' as const, key: 'sec-fetch-dest', value: 'document' }],
