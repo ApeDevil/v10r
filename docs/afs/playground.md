@@ -118,5 +118,8 @@ reopen plus `retained` (A), `demo-storage-only`, and `eager-equivalence` of the 
   which settles first; the task script never overlaps them.
 - Against a server that does not compress, `transfer` is the uncompressed size. Compressed
   figures are estimates.
+- `docs/afs/` is not served, so the server docs glob (`src/lib/server/docs/manifest.ts`) leaves it
+  out: every file it reads is inlined into each of the five functions and counts against
+  `cost:daily`'s function-bundle ceiling (this page alone is ~41 KB there).
 - The supply inspector is not mounted here; AFS-06 connects it. The hub card and pattern record
   are AFS-08's.
