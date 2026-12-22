@@ -22,7 +22,7 @@ No documentation drift. No stale examples. The template validates itself.
 /                                    # Landing page
 │
 ├── /offline                         # Offline fallback (prerendered, top-level)
-├── /manifest.webmanifest            # Web app manifest (+server.ts, localized)
+├── /manifest.webmanifest            # Web app manifest (prerendered +server.ts, one per language)
 │
 ├── /showcases                       # Living demos
 │   ├── +page.svelte                 # Landing with recommended path
@@ -858,7 +858,7 @@ Top-level — outside the locale tree, supporting the installable app shell. See
 | Route | Purpose |
 |-------|---------|
 | `/offline` | Prerendered, self-contained, tri-lingual fallback the service worker serves for offline navigation |
-| `/manifest.webmanifest` | `+server.ts` — dynamic manifest; `name`/`description` follow the Paraglide cookie locale |
+| `/manifest.webmanifest` | prerendered `+server.ts`, one file per language (`/de/…`, `/ru/…`); each page links its own language's manifest |
 
 ---
 
@@ -886,7 +886,7 @@ src/routes/
 ├── +page.svelte                      # Landing
 │
 ├── offline/+page.svelte               # Offline fallback (prerendered)
-├── manifest.webmanifest/+server.ts    # Web app manifest
+├── [[locale=locale]]/manifest.webmanifest/+server.ts  # Web app manifest, prerendered per language
 │
 ├── showcases/
 │   ├── +page.svelte                  # Showcase landing

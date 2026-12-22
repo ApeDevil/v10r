@@ -5,8 +5,6 @@ export const RENDERED_ADDRESSES: readonly string[] = [
 	'/blog/*',
 	'/search',
 	'/feedback',
-	'/impressum',
-	'/privacy',
 	'/showcases/3d/product-browser/[...class]',
 	'/showcases/3d/product-browser/glyphs',
 	'/showcases/experiences/[[experience]]',
