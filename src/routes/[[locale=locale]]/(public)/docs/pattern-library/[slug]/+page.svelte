@@ -11,6 +11,7 @@ const RELATION = { builds_on: 'foundation', composes: 'part of the procedure', r
 	entry={data.entry}
 	html={data.html}
 	toc={data.toc}
+	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
 		{ label: 'Docs', href: '/docs' },

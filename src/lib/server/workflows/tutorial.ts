@@ -19,6 +19,7 @@ export interface RenderedWorkflowTutorial {
 	locale: Locale;
 	html: string;
 	toc: TocEntry[];
+	wholeReading?: string;
 }
 
 export function tutorialSourcePath(card: WorkflowCard, locale: Locale): string {
@@ -45,7 +46,13 @@ export async function renderWorkflowTutorial(slug: string, locale: Locale): Prom
 	const result = await renderBlogPost(raw.replace(/^\s*#\s+.+\n+/, ''), {
 		narration: { lang: sourceLocale, document: true },
 	});
-	const rendered: RenderedWorkflowTutorial = { card, locale: sourceLocale, html: result.html, toc: result.toc };
+	const rendered: RenderedWorkflowTutorial = {
+		card,
+		locale: sourceLocale,
+		html: result.html,
+		toc: result.toc,
+		wholeReading: result.wholeReading,
+	};
 	if (import.meta.env.PROD) renderCache.set(cacheKey, rendered);
 	return rendered;
 }

@@ -56,13 +56,13 @@
 		min-height: 2.75rem;
 	}
 }
-/* A whole reading (a document, a region of a page): a row of its own before the text, the control
-   at its end, its words always shown so it never reads as one more section control. */
+/* The whole page's reading, in the page header beside the title: the control, and its reading
+   controls on a line of their own beneath it while it plays. */
 .read-aloud-whole {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: flex-end;
-	margin-bottom: var(--spacing-3);
+	max-width: 24rem;
 }
 .read-aloud-whole:has(> [hidden]) {
 	display: none;

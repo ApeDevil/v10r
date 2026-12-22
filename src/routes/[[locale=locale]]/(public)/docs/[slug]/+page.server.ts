@@ -13,5 +13,6 @@ export const load = async ({ params }) => {
 		doc: rendered.doc,
 		html: rendered.html,
 		toc: rendered.toc,
+		wholeReading: rendered.wholeReading,
 	};
 };

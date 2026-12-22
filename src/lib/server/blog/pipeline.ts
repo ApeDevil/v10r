@@ -14,7 +14,9 @@ import type { Node } from 'unist';
 import { visit } from 'unist-util-visit';
 import { remarkDirectiveHandlers } from '#lib/content-syntax/remark-adapter.ts';
 import { isLocale } from '#lib/i18n/index.ts';
+import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import { wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { getHighlighter } from '#lib/server/shiki.ts';
 import {
 	type NarrationOptions,
@@ -32,6 +34,8 @@ export interface RenderResult {
 	toc: TocEntry[];
 	/** Each section's narration decision, when the render was asked for narration. */
 	narration?: NarrationReport;
+	/** The control that reads the whole document, for the page's header, when one is offered. */
+	wholeReading?: string;
 }
 
 export interface RenderOptions {
@@ -108,11 +112,15 @@ export async function renderBlogPost(markdown: string, options: RenderOptions = 
 		const processor = await getProcessor();
 		const result = await processor.process({ value: markdown, data: { narrationOptions: options.narration } });
 
+		const narration = result.data.narration as NarrationReport | undefined;
 		return {
 			html: String(result),
 			embeds: (result.data.embeds as EmbedDescriptor[]) ?? [],
 			toc: (result.data.toc as TocEntry[]) ?? [],
-			narration: result.data.narration as NarrationReport | undefined,
+			narration,
+			wholeReading: narration?.whole?.offered
+				? wholeReadingHtml({ targets: DOCUMENT_TARGETS, mode: 'document' })
+				: undefined,
 		};
 	} catch (error) {
 		console.warn('[blog/pipeline] Render failed:', describeFailure(error));

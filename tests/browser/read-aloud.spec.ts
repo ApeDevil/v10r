@@ -424,7 +424,7 @@ test.describe('Adaptive Content Narration on markdown pages', () => {
 	});
 });
 
-test.describe('Listening to a whole document', () => {
+test.describe('Reading a whole page from its header', () => {
 	const DOC = '/docs/foundation/cost-efficient-design';
 	const whole = (page: Page) => page.locator('[data-read-aloud-whole]');
 	const texts = async (page: Page) => (await recordOf(page)).spoken.map((utterance) => utterance.text);
@@ -434,12 +434,15 @@ test.describe('Listening to a whole document', () => {
 		await page.goto(DOC);
 		const control = whole(page);
 		await expect(control).toBeVisible();
-		await expect(control).toContainText('Listen to document');
-		await expect(control).toHaveAccessibleName(/^Listen to the whole document: Cost-Efficient Design/);
-		// Placed before the text, apart from the section controls beside their headings.
-		await expect(page.locator('.markdown-prose > .read-aloud-whole:first-child [data-read-aloud-whole]')).toHaveCount(
-			1,
-		);
+		await expect(control).toContainText('Read whole page');
+		await expect(control).toHaveAccessibleName(/^Read the whole page aloud: Cost-Efficient Design/);
+		// In the page header, beside the title; the text holds only the sections' controls, one each.
+		await expect(page.locator('.page-header .read-aloud-whole [data-read-aloud-whole]')).toHaveCount(1);
+		await expect(page.locator('.markdown-prose [data-read-aloud-whole]')).toHaveCount(0);
+		const perSection = await page
+			.locator('.markdown-prose .read-aloud-head')
+			.evaluateAll((rows) => rows.map((row) => row.querySelectorAll('[data-read-aloud]').length));
+		expect(perSection.every((count) => count === 1)).toBe(true);
 		await control.click();
 		await expect(control).toHaveAttribute('data-read-aloud-state', 'reading');
 		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle', { timeout: 30_000 });
@@ -451,7 +454,7 @@ test.describe('Listening to a whole document', () => {
 		const at = headings.map((heading) => reading.indexOf(heading.endsWith('.') ? heading : `${heading}.`));
 		expect(at.every((index) => index > 0)).toBe(true);
 		expect([...at].sort((a, b) => a - b)).toEqual(at);
-		expect(reading.join(' ')).not.toMatch(/Read aloud|Listen to document|```/);
+		expect(reading.join(' ')).not.toMatch(/Read aloud|Read whole page|```/);
 		// Table cells and code listings are never an utterance of their own.
 		const cells = await page.locator('.markdown-prose :is(td, th, pre)').allInnerTexts();
 		for (const cell of cells.filter((text) => text.trim().length > 3))
@@ -477,7 +480,7 @@ test.describe('Listening to a whole document', () => {
 		const section = page.locator('.read-aloud-head:has(#the-model) [data-read-aloud]');
 		await control.click();
 		await expect(control).toHaveAttribute('data-read-aloud-state', 'reading');
-		await expect(control).toHaveAccessibleName(/^Stop listening to the document: /);
+		await expect(control).toHaveAccessibleName(/^Stop reading the whole page: /);
 		await section.click();
 		await expect(control).toHaveAttribute('data-read-aloud-state', 'idle');
 		await expect(section).toHaveAttribute('data-read-aloud-state', 'reading');
@@ -513,14 +516,14 @@ test.describe('Listening to a whole document', () => {
 	}) => {
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto(`/ru${DOC}`);
-		await expect(whole(page)).toHaveAccessibleName(/^Listen to the whole document: /);
+		await expect(whole(page)).toHaveAccessibleName(/^Read the whole page aloud: /);
 		await whole(page).click();
 		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(3);
 		expect((await recordOf(page)).spoken.every((utterance) => utterance.lang === 'en')).toBe(true);
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto('/de/workflows/ai-project-folder');
-		await expect(whole(page)).toHaveAccessibleName(/^Ganzes Dokument anhören: /);
-		await expect(whole(page)).toContainText('Dokument anhören');
+		await expect(whole(page)).toHaveAccessibleName(/^Ganze Seite vorlesen: /);
+		await expect(whole(page)).toContainText('Ganze Seite vorlesen');
 	});
 
 	test('a phone: the control fits, is 44 px, and the page does not overflow', async ({ browser }) => {
@@ -547,32 +550,34 @@ test.describe('Listening to a whole document', () => {
 });
 
 test.describe('Composed pages: /ced and the landing page', () => {
-	test('/ced: each perspective reads whole, only the open one, and switching stops it', async ({ page }) => {
+	test('/ced: the header reads the open perspective whole, each section has one control, switching stops it', async ({
+		page,
+	}) => {
 		await speech(page, { voices: ON_DEVICE, hold: true });
 		await page.goto('/ced');
-		const overview = page.locator('[data-read-aloud="overview"]');
-		await expect(overview).toBeVisible();
-		await expect(overview).toHaveAccessibleName('Read aloud: Overview');
-		// Sections decided from the drawn text: substantial ones carry a control, beside their heading.
+		const whole = page.locator('.page-header [data-read-aloud-whole]');
+		await expect(whole).toBeVisible();
+		await expect(whole).toHaveAccessibleName('Read the whole page aloud: Cost-Efficient Design');
+		await expect(whole).toHaveAttribute('data-read-aloud', 'overview');
+		// Sections decided from the drawn text: substantial ones carry one control, beside their heading.
 		const sections = page.locator('#overview .read-aloud-head [data-read-aloud]');
 		expect(await sections.count()).toBeGreaterThan(0);
-		await expect(page.locator('[data-read-aloud="flow"]')).toBeHidden();
-		await overview.click();
-		await expect(overview).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(page.locator('.views [data-read-aloud="overview"], .views [data-read-aloud="flow"]')).toHaveCount(0);
+		await whole.click();
+		await expect(whole).toHaveAttribute('data-read-aloud-state', 'reading');
 		await page.locator('a[data-for="flow"]').click();
-		await expect(overview).toHaveAttribute('data-read-aloud-state', 'idle');
+		await expect(whole).toHaveAttribute('data-read-aloud-state', 'idle');
 		expect((await recordOf(page)).speaking).toBe(false);
-		const flow = page.locator('[data-read-aloud="flow"]');
-		await expect(flow).toBeVisible();
-		await flow.click();
-		await expect(flow).toHaveAttribute('data-read-aloud-state', 'reading');
+		await expect(whole).toHaveAttribute('data-read-aloud', 'flow');
+		await whole.click();
+		await expect(whole).toHaveAttribute('data-read-aloud-state', 'reading');
 		await expect(page.locator('[data-read-aloud-state="reading"]')).toHaveCount(1);
 	});
 
 	test('/ced: a perspective reading is its own text only, in each block’s language', async ({ page }) => {
 		await speech(page, { voices: ON_DEVICE });
 		await page.goto('/de/ced#flow');
-		const flow = page.locator('[data-read-aloud="flow"]');
+		const flow = page.locator('.page-header [data-read-aloud="flow"]');
 		await expect(flow).toBeVisible();
 		await flow.click();
 		await expect.poll(async () => (await recordOf(page)).spoken.length).toBeGreaterThan(0);
@@ -883,14 +888,15 @@ test.describe('Pause, resume and reading speed', () => {
 });
 
 test.describe('Composed pages: /assurance', () => {
-	test('each perspective reads whole and its sections are offered by the policy; switching stops it', async ({
+	test('the header reads the open perspective whole and its sections are offered by the policy; switching stops it', async ({
 		page,
 	}) => {
 		await speech(page, { voices: ON_DEVICE, hold: true });
 		await page.goto('/assurance');
-		const distinctions = page.locator('[data-read-aloud="distinctions"]');
+		const distinctions = page.locator('.page-header [data-read-aloud-whole]');
 		await expect(distinctions).toBeVisible();
-		await expect(distinctions).toHaveAccessibleName('Read aloud: Distinctions');
+		await expect(distinctions).toHaveAttribute('data-read-aloud', 'distinctions');
+		await expect(distinctions).toHaveAccessibleName(/^Read the whole page aloud: Software Assurance/);
 		await expect(page.locator('#distinctions [data-read-aloud="limits-heading"]')).toBeVisible();
 		await expect(page.locator('[data-read-aloud="factors-heading"]')).toHaveCount(0);
 		await distinctions.click();
@@ -898,7 +904,7 @@ test.describe('Composed pages: /assurance', () => {
 		await page.locator('nav a[href="#risk"]').click();
 		await expect(distinctions).toHaveAttribute('data-read-aloud-state', 'idle');
 		expect((await recordOf(page)).speaking).toBe(false);
-		await expect(page.locator('[data-read-aloud="risk"]')).toBeVisible();
+		await expect(distinctions).toHaveAttribute('data-read-aloud', 'risk');
 	});
 
 	test('a section reading is its own text, without the formula, in each block\u2019s language', async ({ page }) => {
