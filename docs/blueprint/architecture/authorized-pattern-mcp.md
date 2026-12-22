@@ -101,3 +101,20 @@ use, measure from production (read-only): new `oauth_client` rows per day by
 `registration source`, new `oauth_consent` rows per day, and their busiest day since MCP 3D
 shipped; set each bound above the busiest observed day with a stated margin. Activation order:
 limits → `OAUTH_ISSUANCE_CONTROLS=on` → `MCP_PATTERNS_SURFACE=on`, each a separate approval.
+
+## Function bundle cost
+
+Measured 2026-12-22 in one checkout, `NODE_ENV=production` builds, `measureBuildStorage`
+over `.vercel/output/functions` (bytes):
+
+| Build | Function bytes | Delta |
+|---|---|---|
+| main 12f4953 | 264,495,263 | — |
+| main + #353 | 264,521,253 | +25,990 |
+| main + #356 | 264,657,802 | +162,539 |
+| main + #356 + #353 | 264,683,782 | +188,519 |
+
+Most of the #356 delta is auth, manifest and endpoint code copied into each of the five
+split functions. Owner decision 2026-12-22: one shared `MAX_FUNCTION_BUNDLE_BYTES` of
+264,700,000 (was 264,500,000) covers #356 and #353 together, leaving 16,218 bytes; every
+other ceiling is unchanged.
