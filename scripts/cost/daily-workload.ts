@@ -181,6 +181,14 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 		perDay: ordinary(100, 300),
 	},
 	{
+		name: 'browser on a docs Markdown address',
+		address: '/docs/foundation/cost-efficient-design.md',
+		client: BROWSER_CLIENT,
+		expect: 'file',
+		why: 'the routing table sends a document request to the page (#331); browser-shaped crawlers follow the alternate link',
+		perDay: { idle: 40, quiet: 40, ordinary: 100, 'crawler-wave': 100, 'deploy-day': 100 },
+	},
+	{
 		name: 'old privacy address',
 		address: '/datenschutz',
 		client: BROWSER_CLIENT,
