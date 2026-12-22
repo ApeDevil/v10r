@@ -30,10 +30,61 @@ podman run -i --rm --network=none -v <repo>:/v10r:ro docker.io/oven/bun:1.4.5 bu
 | `tools.ts` | The eight tools — a thin stdio adapter over the shared query layer in `../pattern-library/query.ts` (the hosted transport reads the same module) |
 | `snippet.ts` + `snippet-rules.json` | `validate_snippet` rule engine |
 | `public-excerpts.snapshot.json` | Generated excerpt snapshot served by the hosted transport |
+| `local/` | The offline package: the hosted public registry bundled for Node with its snapshot, a verifying launcher, and the user guide (`local/README.md`). `bun run mcp:local:build` writes `local/dist/`; design and trust model below |
 | `server.test.ts` / `smoke.ts` | `bun:test` units (SDK in-memory connections, both eras) / spawned-subprocess test of `server.ts`, the bundle and the source |
 
 The records, their schema, and the drift guard (`bun run patterns:validate`) live in
 [`../pattern-library/`](../pattern-library/).
+
+## Offline package (`local/`)
+
+`mcp/local/` turns the hosted public registry into a standalone stdio package for people who want the
+tools without a clone, a container or a request per call (#334 evaluated it, #351 built it). It is
+the hosted code, not a third reader: `server-entry.ts` serves `publicPatternRegistry` through the
+shared `tool-server.ts`, and `bun run mcp:local:build` bundles it for Node with everything inlined: the
+SDK, the registry, the excerpt snapshot and the verification projection. The one build-time change is
+`src/app.css`, which `snippet/rules.ts` reads through Vite's `import.meta.glob`: the build inlines it.
+`server.mjs` is about 8 MB, 89% data; the `.tgz` is about 2.3 MB.
+
+What a release is: `server.mjs`, `launcher.mjs` (Node built-ins only), `package.json` (`private`, no
+dependencies), the user guide `README.md`, and `integrity.json` with the size and SHA-256 of each and
+the registry snapshot digest. The SHA-256 of `integrity.json` is the **trusted integrity digest**.
+`mcp/local/release.json` records it in the repository with the input digest and Bun version. A release
+is published with the owner's SSH signature over `integrity.json` (#358): `launcher.mjs install`
+accepts only a signature by a key the user pinned with `trust`, confirmed by a fingerprint typed in. The package's
+dependencies stay out of the web app and the main lockfile: it has none, and the build uses the
+SDK version the app already pins.
+
+- **Reproducible:** `bun run mcp:local:check` builds twice and archives twice (sorted entries, zero
+  mtimes and owners, `gzip -n`) and fails on any byte difference; with unchanged inputs and the same
+  Bun it also reproduces the recorded digest. `bun run mcp:local:build --record` records a new release.
+- **Parity:** `src/lib/server/mcp/patterns/local-package.test.ts` (in `validate`) builds the package,
+  starts `server.mjs` under `unshare -rn` (no network namespace, where the kernel allows it) and
+  `node --permission` (it may read only itself), and requires byte-identical answers to the hosted
+  registry for valid calls, a refusal for every invalid one, the same nine tool definitions, and
+  `-32602` for tools the public surface does not have.
+- **Signature, tamper and rollback:** `launcher.mjs install <dir>` refuses a release unless
+  `integrity.json` is signed (`mcp/local/signature.ts`: Ed25519 `SSHSIG`, Node's own crypto, so the
+  launcher stays built-ins only and needs no OpenSSH) by a trusted key, refuses an older or reused
+  version, and refuses anything but the signed manifest's exact files, and keeps the three newest releases in a store. Each start
+  verifies again; a release that no longer verifies is refused and the newest earlier one that does is
+  served. `rollback` and `status` are explicit. `mcp/local/launcher.test.ts` (in `test:mcp`) pins it.
+
+Not carried over: the `explore_patterns` MCP App view, `subscriptions/listen`, hosted telemetry and
+rate limits (nothing to protect). Unsupported hosts: anything that only connects to remote servers,
+ChatGPT on the web among them.
+
+Decisions before anything is published:
+
+- **Identity:** the name `v10r-patterns-local`, kept `private` so nothing reaches npm by accident.
+- **Host (decided on #324):** GitHub Releases of a separate public distribution repository, so this
+  repository needs no tags. Its creation is an owner step.
+- **Signing (built, #358):** the owner's `ssh-keygen -Y sign -n v10r-patterns-local` over
+  `integrity.json`, the public key in `mcp/local/allowed_signers` and its fingerprint published a second
+  time as a GitHub signing key. The key, the file and the first signature are owner steps;
+  [`local/RELEASING.md`](local/RELEASING.md) lists them and `bun run mcp:local:rehearse` runs the chain
+  with temporary keys. npm provenance and GitHub artifact attestations would need a release workflow on
+  GitHub Actions, which this repository does not run.
 
 ## Tools
 

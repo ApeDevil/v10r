@@ -469,6 +469,18 @@ function formatPasskeyDate(iso: string | null): string {
 
 	<Card>
 		{#snippet header()}
+			<h2 class="text-fluid-lg font-semibold">{data.deviceSignIn.heading}</h2>
+		{/snippet}
+		<Stack gap="3">
+			<p class="text-sm text-muted">{data.deviceSignIn.body}</p>
+			<div>
+				<Button href={data.deviceSignIn.href} variant="outline" size="sm">{data.deviceSignIn.open}</Button>
+			</div>
+		</Stack>
+	</Card>
+
+	<Card>
+		{#snippet header()}
 			<h2 class="text-fluid-lg font-semibold">{m.account_heading_sessions()}</h2>
 		{/snippet}
 
@@ -482,6 +494,9 @@ function formatPasskeyDate(iso: string | null): string {
 								<Badge variant="success">{m.account_session_badge_current()}</Badge>
 							{/if}
 						</div>
+						{#if sess.device}
+							<span class="text-xs">{sess.device}</span>
+						{/if}
 						{#if sess.ipAddress}
 							<span class="text-xs text-muted">{m.account_session_ip({ ip: sess.ipAddress })}</span>
 						{/if}

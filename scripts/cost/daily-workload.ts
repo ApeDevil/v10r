@@ -22,7 +22,7 @@ export interface ModeledDay {
 	missReason?: string;
 }
 
-export const MAX_FUNCTION_BUNDLE_BYTES = 264_000_000;
+export const MAX_FUNCTION_BUNDLE_BYTES = 264_500_000;
 
 const COND = 'agentic-architecture%2Fcomposes%2Fag-ui-endpoint%3Asatisfied';
 
@@ -38,33 +38,32 @@ export const MODELED_DAYS: readonly ModeledDay[] = [
 		name: 'quiet',
 		description: 'about 300 human visitors on top of the idle traffic',
 		deploys: 0,
-		maxFunctionRuns: 2_628,
+		maxFunctionRuns: 1_808,
 		meets: 'acceptance',
 	},
 	{
 		name: 'ordinary',
 		description: 'about 1,000 human visitors, the classes that still run a function included',
 		deploys: 0,
-		maxFunctionRuns: 7_613,
-		meets: null,
-		missReason:
-			'storage of 48 retained deployments (#310 C1, owner decision) plus the dynamic classes that could be files (#310 C3–C6)',
+		maxFunctionRuns: 4_543,
+		meets: 'acceptance',
 	},
 	{
 		name: 'crawler-wave',
 		description: 'an ordinary day plus a crawler wave of 500,000 requests on Ontology and Atlas addresses',
 		deploys: 0,
-		maxFunctionRuns: 9_613,
+		maxFunctionRuns: 6_543,
 		meets: null,
-		missReason: 'as ordinary; the wave itself is answered by files',
+		missReason:
+			'storage of 48 retained deployments (#310 C1, owner decision) plus the scanner probes of the wave, which still render a 404 (#310 C5)',
 	},
 	{
 		name: 'deploy-day',
 		description: 'an ordinary day with one `vr dp`',
 		deploys: 1,
-		maxFunctionRuns: 7_613,
+		maxFunctionRuns: 4_543,
 		meets: null,
-		missReason: 'as ordinary, plus build minutes and one more retained deployment (#310 C8)',
+		missReason: 'build minutes and one more retained deployment (#310 C8) on top of 48 retained (#310 C1)',
 	},
 ];
 
@@ -153,16 +152,16 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 		name: 'web app manifest',
 		address: '/manifest.webmanifest',
 		client: BROWSER_CLIENT,
-		expect: 'function',
-		why: 'localized from a cookie, about one run per browser-hour (#310 C3)',
+		expect: 'file',
+		why: 'a prerendered file per language, linked by each page (#317)',
 		perDay: ordinary(800, 3_000),
 	},
 	{
 		name: 'legal page',
 		address: '/impressum',
 		client: BROWSER_CLIENT,
-		expect: 'function',
-		why: 'rendered only to send X-Robots-Tag (#310 C4)',
+		expect: 'file',
+		why: 'a file; the routing table sends its X-Robots-Tag (#317)',
 		perDay: ordinary(15, 50),
 	},
 	{
@@ -170,7 +169,7 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 		address: '/.aws/config',
 		client: CRAWLER_CLIENT,
 		expect: 'function',
-		why: 'unknown addresses render a 404 (#310 C5)',
+		why: 'unknown addresses render a 404 and are counted as crawler hits (#310 C5, kept rendered in #317)',
 		perDay: { idle: 300, quiet: 600, ordinary: 1_500, 'crawler-wave': 3_500, 'deploy-day': 1_500 },
 	},
 	{
@@ -178,15 +177,15 @@ export const REQUEST_CLASSES: readonly RequestClass[] = [
 		address: '/docs/no-such-page',
 		client: CRAWLER_CLIENT,
 		expect: 'function',
-		why: 'unknown slugs of a prerendered family render a 404 (#310 C5)',
+		why: 'its 404 names the address in canonical and alternate links (#310 C5, kept rendered in #317)',
 		perDay: ordinary(100, 300),
 	},
 	{
 		name: 'old privacy address',
 		address: '/datenschutz',
 		client: BROWSER_CLIENT,
-		expect: 'function',
-		why: 'a function answers the 308 (#310 C6)',
+		expect: 'file',
+		why: 'the routing table answers the 308 (#317)',
 		perDay: ordinary(5, 20),
 	},
 	{

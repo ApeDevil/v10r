@@ -1,11 +1,11 @@
-import { siteOperator } from '#lib/server/legal/index.ts';
+import { LEGAL_PAGE_HEADERS, siteOperator } from '#lib/server/legal/index.ts';
 import type { PageServerLoad } from './$types';
 
 /**
  * IMPRESSUM — § 5 DDG / § 18 Abs. 2 MStV provider identification.
  *
- * SSR, never prerendered. The `X-Robots-Tag` below has to be a real response
- * header, and a prerendered page has no request to hang one on.
+ * A file in every language; its `X-Robots-Tag` is a real response header, sent by the routing
+ * table (#lib/server/legal/legal-page-headers.ts).
  *
  * ## Deliberately NOT rate limited
  *
@@ -22,19 +22,8 @@ import type { PageServerLoad } from './$types';
  * crawlers from fetching at all, and the headers below keep the address out of
  * search indexes and snippets.
  */
-export const prerender = false;
-
 export const load: PageServerLoad = async ({ setHeaders }) => {
-	// Paired with <meta name="robots"> in the page — the header is what a
-	// non-HTML-parsing fetcher sees, the meta is what a renderer sees.
-	//
-	//   noindex    keep the postal address out of search indexes
-	//   noarchive  no cached copy served from a results page
-	//   nosnippet  no address preview even if the URL is indexed via a backlink
-	//   noai       non-standard, honoured by a growing set of crawlers; free to send
-	setHeaders({
-		'X-Robots-Tag': 'noindex, noarchive, nosnippet, noai, noimageai',
-	});
+	setHeaders(LEGAL_PAGE_HEADERS);
 
 	return { operator: siteOperator };
 };

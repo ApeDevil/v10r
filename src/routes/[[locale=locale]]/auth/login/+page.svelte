@@ -11,6 +11,7 @@ import * as m from '#lib/paraglide/messages.js';
 import { clearAuthPendingMarker, setAuthPendingMarker } from '#lib/state/account-shell.svelte.ts';
 import { browser } from '$app/env';
 import { goto, refreshAll } from '$app/navigation';
+import DeviceSignInRequest from './_components/DeviceSignInRequest.svelte';
 
 let { data } = $props();
 
@@ -495,6 +496,15 @@ onMount(() => {
 				</div>
 				{@render passkeyButton()}
 			{/if}
+
+			<div class="divider">
+				<span>{m.auth_login_or()}</span>
+			</div>
+			<DeviceSignInRequest
+				copy={data.deviceSignIn.copy}
+				approvalPage={data.deviceSignIn.approvalPage}
+				returnTo={data.returnTo}
+			/>
 
 			<p class="text-xs text-center mt-6">
 				<a href={localizeHref('/showcases/privacy/data')} class="text-fg underline transition-colors duration-fast hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{m.auth_login_privacy_link()}</a>
