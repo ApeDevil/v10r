@@ -219,7 +219,7 @@ const recipients = [
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}
 		<p>
-			Neural voice (Read aloud): only after you agree in the offer in the voice settings ("Change voice" on any page, or the showcase "Read aloud"), your browser downloads
+			Neural voice (Read aloud): only after you agree in the offer in the voice settings ("Change voice" while a text is read aloud, or the showcase "Read aloud"), your browser downloads
 			a voice model directly from Hugging Face, Inc. (USA). Hugging Face receives your IP address and ordinary
 			request data (browser, time) and processes them under its own privacy policy; this site receives neither
 			these data nor the model, and no text or audio is sent anywhere. Just before, your browser asks GitHub, Inc.

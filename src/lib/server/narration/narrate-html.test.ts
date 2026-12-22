@@ -3,7 +3,7 @@ import { MIN_NARRATED_WORDS } from '#lib/read-aloud/eligibility.ts';
 import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import { renderBlogPost } from '#lib/server/blog/pipeline.ts';
 import { parseFragment, serializeFragment } from './html-fragment.ts';
-import { narrateHtml, narrationTemplateHtml } from './index.ts';
+import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from './index.ts';
 
 const words = (count: number) => Array.from({ length: count }, (_, index) => `word${index % 7}`).join(' ');
 const prose = (count: number) => `${words(count)}.`;
@@ -89,19 +89,21 @@ describe('Adaptive Content Narration over composed markup', () => {
 		expect(out).toContain('Vorlesen');
 	});
 
-	it('reads a region whole: one control before it, named by its label, beside the section controls', () => {
-		const { html, narration } = narrateHtml([section('one', 40), section('two', 40)].join(''), {
+	it('decides a whole reading but leaves its control to the page header: one control per section', () => {
+		const { html, narration } = narrateHtml([section('one', 80), section('two', 80)].join(''), {
 			lang: 'en',
 			template: false,
-			whole: { targets: ['flow'], mode: 'section', label: 'System flow' },
+			whole: { targets: ['flow'], mode: 'document', label: 'System flow' },
 		});
 		expect(narration.whole?.reason).toBe('substantial');
-		expect(html.startsWith('<div class="read-aloud-whole"><button')).toBe(true);
-		expect(html).toContain('data-read-aloud="flow"');
-		expect(html).toContain('data-read-aloud-section="System flow"');
-		expect(html).not.toContain('data-read-aloud-whole');
+		expect(places(html)).toEqual(['one', 'two']);
 		expect(html).not.toContain('<template');
+		const control = wholeReadingHtml({ targets: ['flow'], mode: 'document', label: 'System flow' });
+		expect(control).toMatch(/^<button[^>]*data-read-aloud="flow"[^>]*><\/button>$/);
+		expect(control).toContain('data-read-aloud-whole=""');
+		expect(control).toContain('data-read-aloud-section="System flow"');
 		expect(narrationTemplateHtml('ru')).toContain('Читать вслух');
+		expect(narrationTemplateHtml('en', 'document')).toContain('Read whole page');
 	});
 
 	it('offers no whole reading on a region without enough prose', () => {
@@ -117,28 +119,31 @@ describe('Adaptive Content Narration over composed markup', () => {
 describe('Listening to a whole document', () => {
 	const document = { narration: { lang: 'en' as const, document: true } };
 
-	it('places one document control before the lead, reading the title block and the text', async () => {
+	it('offers one whole-page control for the header, reading the title block and the text', async () => {
 		const markdown = [prose(15), '## Short one', prose(20), '## Long one', prose(80), '## Short two', prose(10)].join(
 			'\n\n',
 		);
-		const { html, narration } = await renderBlogPost(markdown, document);
-		expect(places(html)).toEqual([DOCUMENT_TARGETS.join(' '), 'long-one']);
-		expect(html.startsWith('<div class="read-aloud-whole"><button')).toBe(true);
-		expect(html).toContain('data-read-aloud-whole=""');
+		const { html, narration, wholeReading } = await renderBlogPost(markdown, document);
+		expect(places(html)).toEqual(['long-one']);
+		expect(places(wholeReading ?? '')).toEqual([DOCUMENT_TARGETS.join(' ')]);
+		expect(wholeReading).toContain('data-read-aloud-whole=""');
 		expect(narration?.whole?.words).toBeGreaterThan(MIN_NARRATED_WORDS);
 		// Two models, section first: the document control is dressed from the second.
 		const template = /<template data-read-aloud-template="">([\s\S]*?)<\/template>/.exec(html)?.[1] ?? '';
 		expect(template.match(/<button/g)).toHaveLength(2);
-		expect(template.indexOf('Read aloud: {section}')).toBeLessThan(template.indexOf('Listen to document'));
-		expect(template).toContain('data-read-aloud-name="Listen to the whole document: {section}"');
+		expect(template.indexOf('Read aloud: {section}')).toBeLessThan(template.indexOf('Read whole page'));
+		expect(template).toContain('data-read-aloud-name="Read the whole page aloud: {section}"');
 	});
 
 	it('offers it where every section is short, and not where the document is all code', async () => {
 		const short = ['## A', prose(25), '## B', prose(25), '## C', prose(25)].join('\n\n');
-		const { html } = await renderBlogPost(short, document);
-		expect(places(html)).toEqual([DOCUMENT_TARGETS.join(' ')]);
+		const { html, wholeReading } = await renderBlogPost(short, document);
+		expect(places(html)).toEqual([]);
+		expect(places(wholeReading ?? '')).toEqual([DOCUMENT_TARGETS.join(' ')]);
 		const code = ['## Commands', '```sh\nbun run validate\n```'].join('\n\n');
-		expect(places((await renderBlogPost(code, document)).html)).toEqual([]);
+		const all = await renderBlogPost(code, document);
+		expect(places(all.html)).toEqual([]);
+		expect(all.wholeReading).toBeUndefined();
 	});
 
 	it('leaves out a section its author marked never, and offers nothing on a document marked never', async () => {
@@ -146,6 +151,8 @@ describe('Listening to a whole document', () => {
 		const { html } = await renderBlogPost(markdown, document);
 		expect(html).toContain('<h2 id="changelog" data-read-aloud-skip="">');
 		const never = ['<!-- narration: never -->', '## First', prose(100)].join('\n\n');
-		expect(places((await renderBlogPost(never, document)).html)).toEqual([]);
+		const silent = await renderBlogPost(never, document);
+		expect(places(silent.html)).toEqual([]);
+		expect(silent.wholeReading).toBeUndefined();
 	});
 });

@@ -3,6 +3,7 @@ import { BackLink, createScrollSpy, MarkdownProse, NavSection, PageHeader } from
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { DOCS_LANG } from '#lib/docs/language.ts';
 import type { DocEntry } from '#lib/docs/types.ts';
+import { attachReadAloud } from '#lib/read-aloud/attach.ts';
 import { DOCUMENT_TARGETS } from '#lib/read-aloud/prose.ts';
 import type { TocEntry } from '#lib/server/blog/types.ts';
 
@@ -26,13 +27,30 @@ interface Props {
 	lang?: string;
 	/** The language of the title and description, where they are not in the document's (a tutorial's card). */
 	headLang?: string;
+	/** The control that reads the whole page, drawn by the pipeline when the document has enough to read. */
+	wholeReading?: string;
 }
 
-let { entry, html, toc, breadcrumbs, backHref, backLabel, markdownHref, lang = DOCS_LANG, headLang }: Props = $props();
+let {
+	entry,
+	html,
+	toc,
+	breadcrumbs,
+	backHref,
+	backLabel,
+	markdownHref,
+	lang = DOCS_LANG,
+	headLang,
+	wholeReading,
+}: Props = $props();
 
-// A whole reading of the document ("Listen to document", placed by the pipeline) starts at the
-// title block and runs through the text: these are its two targets.
+// The whole reading, in the header, starts at the title block and runs through the text: these are
+// its two targets. One root holds it and the sections' controls, so one narration serves them all.
 const [readingHead, readingBody] = DOCUMENT_TARGETS;
+let reading = $state<HTMLElement>();
+$effect(() => {
+	if (reading && (wholeReading || html.includes('data-read-aloud='))) return attachReadAloud(reading);
+});
 
 const mdHref = $derived(
 	markdownHref ?? (entry.section && entry.slug ? `/docs/${entry.section}/${entry.slug}.md` : null),
@@ -71,8 +89,11 @@ $effect(() => {
 </svelte:head>
 
 <PageContainer width="wide">
+	<div class="doc-reading" bind:this={reading}>
 	<div id={readingHead} lang={headLang ?? lang}>
-		<PageHeader title={entry.title} description={entry.description} {breadcrumbs} />
+		<PageHeader title={entry.title} description={entry.description} {breadcrumbs}>
+			{#if wholeReading}<div class="read-aloud-whole" {lang}>{@html wholeReading}</div>{/if}
+		</PageHeader>
 	</div>
 
 	{#if chipSections.length > 0}
@@ -82,7 +103,7 @@ $effect(() => {
 	{/if}
 
 	<div class="leaf-layout">
-		<MarkdownProse {html} {lang} id={readingBody} />
+		<MarkdownProse {html} {lang} id={readingBody} narrate={false} />
 
 		{#if navToc.length > 0}
 			<aside class="toc-desktop" aria-label="On this page" bind:this={tocEl}>
@@ -98,6 +119,7 @@ $effect(() => {
 				</ul>
 			</aside>
 		{/if}
+	</div>
 	</div>
 
 	<BackLink href={backHref} label={backLabel} />

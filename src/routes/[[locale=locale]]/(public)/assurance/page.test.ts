@@ -46,7 +46,9 @@ describe('the /assurance page', () => {
 		const narrated = data.perspectives.flatMap((entry) =>
 			[...entry.html.matchAll(/data-read-aloud="([^"]+)"/g)].map((match) => match[1]),
 		);
-		for (const entry of data.perspectives) expect(narrated, entry.id).toContain(entry.id);
+		for (const entry of data.perspectives) expect(narrated, entry.id).not.toContain(entry.id);
+		expect(data.wholeReading).toContain(`data-read-aloud="${data.perspectives[0].id}"`);
+		expect(data.narrationTemplate).toContain('Read whole page');
 		for (const heading of [
 			'what-heading',
 			'limits-heading',

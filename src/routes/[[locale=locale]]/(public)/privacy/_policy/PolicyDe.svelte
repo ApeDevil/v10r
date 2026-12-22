@@ -239,7 +239,7 @@ const recipients = [
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}
 		<p>
-			Neuronale Stimme (Vorlesen): Nur wenn Sie im Angebot in den Stimmeinstellungen zustimmen („Stimme ändern“ auf jeder Seite oder im Showcase „Vorlesen“), lädt Ihr Browser
+			Neuronale Stimme (Vorlesen): Nur wenn Sie im Angebot in den Stimmeinstellungen zustimmen („Stimme ändern“ während ein Text vorgelesen wird, oder im Showcase „Vorlesen“), lädt Ihr Browser
 			ein Stimmmodell direkt von Hugging Face, Inc. (USA). Hugging Face erhält Ihre IP-Adresse und übliche
 			Anfragedaten (Browser, Zeitpunkt) und verarbeitet sie nach seiner eigenen Datenschutzerklärung; diese
 			Website erhält weder diese Daten noch das Modell, und es werden weder Text noch Audio versendet. Unmittelbar
