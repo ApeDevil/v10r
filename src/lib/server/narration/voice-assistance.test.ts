@@ -7,9 +7,6 @@ describe('voiceAssistanceHtml', () => {
 			const html = voiceAssistanceHtml(locale);
 			expect(html).toMatch(/^<dialog[^>]*data-voice-assistance[^>]*><style>/);
 			expect(html.match(/<dialog/g)).toHaveLength(1);
-			expect(html.match(/<section class="page-reading"/g)).toHaveLength(1);
-			expect(html).toContain('data-read-aloud="main-content"');
-			expect(html).toContain('<template data-read-aloud-player="">');
 			for (const condition of ['unsupported', 'pending', 'empty', 'remote', 'missing', 'error', 'ready'])
 				expect(html).toContain(`data-voice-when="${condition}"`);
 			for (const view of ['status', 'setup', 'voices', 'trouble']) expect(html).toContain(`data-voice-view="${view}"`);
@@ -68,6 +65,5 @@ describe('voiceAssistanceHtml', () => {
 		expect(html).toContain('Auf diesem Gerät installiert');
 		expect(html).toContain('Optionaler Download');
 		expect(html).toContain('Ich höre nichts');
-		expect(html).toContain('Diese Seite vorlesen');
 	});
 });

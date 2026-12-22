@@ -11,6 +11,7 @@ export const load = async ({ params, locals }) => {
 		/** The tutorial's own language: the reader's locale, or English where it has no translation. */
 		lang: rendered.locale,
 		toc: rendered.toc,
+		wholeReading: rendered.wholeReading,
 		/** The records this page declares it applies (`pattern-references.ts`), with derived maturity. */
 		patternsApplied: patternsAppliedBy(rendered.card.slug),
 	};

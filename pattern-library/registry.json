@@ -4123,7 +4123,7 @@
 			"category": "ui",
 			"title": "Read aloud",
 			"short_title": "Read Aloud",
-			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build, from the rendered content itself and whatever produced it (a markdown pipeline or markup a page draws in the build), which sections are offered a quiet control beside their heading, and a document or region one control that reads it whole; new content inherits it without a hand-placed button. A control reads its own targets' rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before, and the control offers Voice Assistance: what the browser reports, per-platform setup steps, a recheck, and a per-language choice of on-device voice kept only in that browser. Native first: where a language has no installed voice, the reader may add one optional browser-local neural voice, offered only on request with its provider, rights, size and data exposure; after the reader agrees, the browser itself fetches the voice from its pinned upstream source and the reviewed runtime from this site, keeps them only once they match their pinned SHA-256 digests, computes speech on the device and deletes them on request. Its public release is gated by stage until the rights, privacy and cost decisions it depends on are taken.",
+			"summary": "Adaptive Content Narration: on-demand narration of substantial prose with the browser's own speech synthesis and on-device voices only. One deterministic, language-weighed policy decides in the build, from the rendered content itself and whatever produced it (a markdown pipeline or markup a page draws in the build), which sections are offered one quiet control beside their heading, and a page one control in its header that reads it whole; new content inherits it without a hand-placed button. A control reads its own targets' rendered prose in reading order, each block in its declared language, one reading at a time; without script, speech synthesis or a local voice the page reads exactly as before, and the control offers Voice Assistance: what the browser reports, per-platform setup steps, a recheck, and a per-language choice of on-device voice kept only in that browser. Native first: where a language has no installed voice, the reader may add one optional browser-local neural voice, offered only on request with its provider, rights, size and data exposure; after the reader agrees, the browser itself fetches the voice from its pinned upstream source and the reviewed runtime from this site, keeps them only once they match their pinned SHA-256 digests, computes speech on the device and deletes them on request. Its public release is gated by stage until the rights, privacy and cost decisions it depends on are taken.",
 			"when_to_use": "Use when content has substantial prose a reader may want to hear, rendered by a shared content pipeline (docs, tutorials, posts), drawn in the build by a page's own components, or composed by hand on a few pages, and the text must not leave the device: no speech service, key, upload or recorded audio. Add the optional provisioned voice only where readers lack an installed voice for a language you serve, a voice with verified rights and lineage exists for it, its files can be pinned by digest and fetched straight from their source, and the runtime you host can be bounded at the edge.",
 			"avoid_when": [
 				"Every device must be able to listen: on-device voices are missing on some browsers and languages, and this pattern refuses a cloud fallback",
@@ -4273,17 +4273,12 @@
 				{
 					"path": "src/routes/[[locale=locale]]/(public)/ced/+page.server.ts",
 					"kind": "file",
-					"note": "Composed content narrated automatically: each perspective drawn with svelte/server is passed through narrateHtml, which places its section controls and one whole reading per perspective; the page places one template"
+					"note": "Composed content narrated automatically: each perspective drawn with svelte/server is passed through narrateHtml, which places its section controls; the page header holds one whole reading of the open perspective, and the page places one template"
 				},
 				{
 					"path": "src/lib/components/composites/read-aloud/VoiceAssistance.svelte",
 					"kind": "file",
 					"note": "Voice Assistance: the dialog drawn in the build, one per locale, with every word, the per-platform steps and its own stylesheet; served from /api/voice-assistance/[locale] and wired by src/lib/read-aloud/voice-assistance.ts on first need"
-				},
-				{
-					"path": "src/lib/components/composites/read-aloud/PageReading.svelte",
-					"kind": "file",
-					"note": "The page's reading bar: from the beginning, choose where to start, the selection, a section menu, Change voice and I hear nothing; drawn in the build with Voice Assistance and placed by src/lib/read-aloud/page-reading.ts from the shell's Read aloud entry"
 				},
 				{
 					"path": "src/lib/read-aloud/provisioned-voice.ts",
@@ -4313,7 +4308,7 @@
 				},
 				{
 					"key": "whole-reading",
-					"text": "A document or region whose counted prose reaches the threshold, its lead and short sections included, offers exactly one whole-reading control before its text, named apart from its section controls; it reads from the first block of its targets to the last in document order, leaves out sections marked never, speaks no block twice in a row, and is one reading among the others: starting it stops any other."
+					"text": "A page whose counted prose reaches the threshold, its lead and short sections included, offers exactly one whole-reading control in its header, named apart from its section controls, and every offered section exactly one control beside its heading; it reads from the first block of its targets to the last in document order, leaves out sections marked never, speaks no block twice in a row, and is one reading among the others: starting it stops any other."
 				},
 				{
 					"key": "reader-starts-reading",
@@ -4329,7 +4324,7 @@
 				},
 				{
 					"key": "nothing-leaves-the-device",
-					"text": "Reading sends no request except the page's own narration script, and Voice Assistance and the page's reading bar only their own same-origin guidance file once it is needed: no speech endpoint, key, upload, server-side storage or network voice. The one exception is the optional downloaded voice: only after the reader agrees to its offer, which names the provider, rights, size, data exposure and limits, does the browser fetch the pinned runtime and model from their declared sources itself, and it keeps them only once they match their pinned digests. What is kept stays in that browser: the reader's voice choices and, once agreed, the downloaded voice until the reader deletes it."
+					"text": "Reading sends no request except the page's own narration script, and Voice Assistance only its own same-origin guidance file once it is needed: no speech endpoint, key, upload, server-side storage or network voice. The one exception is the optional downloaded voice: only after the reader agrees to its offer, which names the provider, rights, size, data exposure and limits, does the browser fetch the pinned runtime and model from their declared sources itself, and it keeps them only once they match their pinned digests. What is kept stays in that browser: the reader's voice choices and, once agreed, the downloaded voice until the reader deletes it."
 				},
 				{
 					"key": "reading-without-it",
@@ -4350,10 +4345,6 @@
 				{
 					"key": "voice-choice",
 					"text": "A reader may choose a voice per language among the installed on-device voices and the downloaded voice once kept, play and stop the same short fixed sample in that language with each, and reset to automatic; the choice is kept in that browser only and honoured only while that voice is still listed, on-device and of its language (the downloaded voice: while kept), otherwise the automatic choice applies; a sample ends any other speech first, and a reading paused for the settings resumes only on the reader's word, with the chosen voice."
-				},
-				{
-					"key": "page-reading",
-					"text": "Any page with readable content can be read from the shell's Read aloud entry: a bar reads the page's main region from the beginning, from a section, from a paragraph the reader picks or from the text they selected, with the shared narration, controls and voice choices; picking is a mode the reader turns on and ends, so until then clicks, links, selection and forms behave as always; navigation, inputs, hidden parts and the page's furniture are never read, and a route change stops the reading."
 				},
 				{
 					"key": "verified-provisioning",
@@ -4504,15 +4495,11 @@
 					"environments": ["browser"]
 				},
 				{
-					"id": "page-reading-browser",
+					"id": "voice-assistance-browser",
 					"kind": "browser-test",
-					"path": "tests/browser/page-reading.spec.ts",
-					"routes": ["/privacy", "/docs/foundation/[slug]"],
+					"path": "tests/browser/voice-assistance.spec.ts",
+					"routes": ["/docs/foundation/[slug]", "/workflows/[slug]"],
 					"covers": [
-						{
-							"invariant": "page-reading",
-							"partial": "a page without controls of its own read from the beginning, its main text only; a section, a picked paragraph and the selection as starts; ordinary clicks unaffected; Escape ends picking; one reading with the document's own controls; a navigation stops it; mocked speech, Chromium only"
-						},
 						{
 							"invariant": "nothing-leaves-the-device",
 							"partial": "reading and Voice Assistance contact no other origin; declining the download offer sends nothing and keeps nothing; after agreement only api.github.com and huggingface.co are contacted, and a model that is not the pinned one is refused and not kept (stand-in responses, no real download)"
@@ -4523,13 +4510,13 @@
 						},
 						{
 							"invariant": "voice-assistance",
-							"partial": "Change voice and I hear nothing open the shared dialog while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices"
+							"partial": "a section reading's Change voice opens the shared dialog, and I hear nothing in it shows the checks, while the browser reports speech; a missing German voice offers setup and the optional download; mocked voices"
 						}
 					],
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "In Chromium, with speech synthesis mocked, the shell's Read aloud entry reads a page's main text from the beginning, a section, a picked paragraph or the selection, leaves ordinary clicks alone and stops on navigation; Change voice plays and stops one sample per voice and keeps a choice; I hear nothing opens the checks; the optional download contacts nothing before agreement and refuses a model that is not the pinned one. Actual audio, a real download, reuse and deletion of the downloaded voice are not verified."
+							"claim": "In Chromium, with speech synthesis mocked, a section reading's Change voice plays and stops one sample per voice and keeps a choice; I hear nothing opens the checks; the optional download contacts nothing before agreement and refuses a model that is not the pinned one. Actual audio, a real download, reuse and deletion of the downloaded voice are not verified."
 						}
 					],
 					"environments": ["browser"]
@@ -4662,7 +4649,7 @@
 			"emulation_notes": [
 				"Decide eligibility once, where the text is rendered (a content pipeline or a component drawn in the build), with one deterministic policy over the prose a reader would hear, whatever produced the markup; hand-compose an inventory only where a page is hydrated and has no build-drawn markup. A control per paragraph or label is noise.",
 				"Let a heading's id stand for its section (heading to the next heading of the same or a higher rank), so the pipeline adds no wrapper and subsections are read with their section, never as overlapping controls.",
-				"Offer one whole reading per document (title block and text) beside the section controls, named differently (\"Listen to document\"), so a reader can listen through short sections without starting each one; it is one more reading, never a second engine or a queue of documents.",
+				"Offer one whole reading per page in its header (a document's title block and text; a tabbed page's open view), apart from the one control per section and named differently (\"Read whole page\"), so a reader can listen through short sections without starting each one; it is one more reading, never a second engine or a queue of documents.",
 				"Read the text the page already renders, scoped by element ids; never keep a second narration script beside the page.",
 				"Filter getVoices() by localService and refuse to speak without a match; a silent cloud fallback sends the page's text away.",
 				"Speak block by block with each block's declared lang and a voice of that language; mark mixed-language excerpts with lang in the markup.",

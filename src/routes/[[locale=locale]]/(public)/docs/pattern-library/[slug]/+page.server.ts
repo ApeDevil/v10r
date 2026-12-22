@@ -11,6 +11,7 @@ export const load = async ({ params }) => {
 		entry: rendered.entry,
 		html: rendered.html,
 		toc: rendered.toc,
+		wholeReading: rendered.wholeReading,
 		appliedBy: workflowsApplying(params.slug).map((entry) => ({
 			...entry,
 			title: findWorkflow(entry.slug)?.title() ?? entry.slug,

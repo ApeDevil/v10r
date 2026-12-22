@@ -23,16 +23,18 @@ interface Props {
 	lang?: string;
 	/** The article's id, where a reading names it as its target (a whole document, `DocPage`). */
 	id?: string;
+	/** False where the page wires the controls itself, over a root that also holds its header's (`DocPage`). */
+	narrate?: boolean;
 	class?: string;
 }
 
-let { html, lang, id, class: className }: Props = $props();
+let { html, lang, id, narrate = true, class: className }: Props = $props();
 let article = $state<HTMLElement>();
 
 $effect(() => {
 	// Re-runs when the HTML changes (a client navigation between two documents): the cleanup stops
 	// a reading of the previous one.
-	if (article && html.includes('data-read-aloud=')) return attachReadAloud(article);
+	if (narrate && article && html.includes('data-read-aloud=')) return attachReadAloud(article);
 });
 </script>
 
@@ -76,8 +78,7 @@ $effect(() => {
 		margin-block: 0;
 	}
 
-	.markdown-prose :global(:first-child),
-	.markdown-prose :global(.read-aloud-whole + *) {
+	.markdown-prose :global(:first-child) {
 		margin-top: 0;
 	}
 
