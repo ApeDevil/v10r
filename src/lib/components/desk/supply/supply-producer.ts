@@ -6,10 +6,9 @@ import type {
 	SupplyLog,
 	SupplyTrigger,
 	SupplyUnitRef,
+	SupplyVariant,
 	SupplyWork,
 } from '#lib/desk/supply-log.ts';
-
-export type SupplyVariant = 'eager' | 'adaptive';
 
 /** How one variant hands over a module: eager returns what it already holds, adaptive imports it. */
 export interface SupplyModule<T> {

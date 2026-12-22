@@ -1,6 +1,6 @@
 import type { SpreadsheetState } from '#lib/components/desk/panels/spreadsheet/spreadsheet.state.svelte.ts';
 import type { SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
-import type { SupplyVariant } from './supply-producer.ts';
+import type { SupplyVariant } from '#lib/desk/supply-log.ts';
 
 export const SUPPLY_STORAGE_PREFIX = 'afs-playground:';
 

@@ -2,7 +2,7 @@
 import { onMount } from 'svelte';
 import { DockLayout, loadDockState } from '#lib/components/desk/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
-import { createSupplyLog, type SupplyLog } from '#lib/desk/supply-log.ts';
+import { createSupplyLog, type SupplyLog, type SupplyVariant } from '#lib/desk/supply-log.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import SupplyPanelHost from './SupplyPanelHost.svelte';
@@ -16,7 +16,7 @@ import {
 	supplyPanelType,
 } from './supply-catalog.ts';
 import type { SupplyModules } from './supply-panel.ts';
-import { createSupplyProducer, type SupplyVariant } from './supply-producer.ts';
+import { createSupplyProducer } from './supply-producer.ts';
 import { createSupplySessions } from './supply-sessions.state.svelte.ts';
 
 interface Props {
