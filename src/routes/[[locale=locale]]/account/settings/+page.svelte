@@ -109,11 +109,9 @@ const densityItems = $derived([
 ]);
 
 const localeOptions = $derived([
-	{ value: 'en', label: m.account_settings_locale_lang_en() },
-	{ value: 'es', label: m.account_settings_locale_lang_es() },
-	{ value: 'fr', label: m.account_settings_locale_lang_fr() },
-	{ value: 'de', label: m.account_settings_locale_lang_de() },
-	{ value: 'ja', label: m.account_settings_locale_lang_ja() },
+	{ value: 'en', label: m.shell_language_en() },
+	{ value: 'de', label: m.shell_language_de() },
+	{ value: 'ru', label: m.shell_language_ru() },
 ]);
 
 const timezoneOptions = $derived([

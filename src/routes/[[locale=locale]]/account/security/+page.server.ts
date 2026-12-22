@@ -34,7 +34,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	]);
 
 	return {
-		title: 'Security',
+		title: m.nav_security(),
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
 		deviceSignIn: {

@@ -1,4 +1,5 @@
 <script lang="ts">
+import * as m from '#lib/paraglide/messages.js';
 import { browser } from '$app/env';
 import { createScrollSpy } from './scrollspy.state.svelte';
 
@@ -85,12 +86,7 @@ $effect(() => {
 	};
 });
 
-let scrollState = $derived.by(() => {
-	if (!canScrollLeft && !canScrollRight) return '';
-	if (!canScrollLeft) return 'Viewing first sections, scroll right for more';
-	if (!canScrollRight) return 'Viewing last sections';
-	return 'More sections available in both directions';
-});
+let scrollState = $derived(canScrollLeft || canScrollRight ? m.nav_section_scroll_more() : '');
 
 function scrollToSection(id: string) {
 	isUserClick = true;

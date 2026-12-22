@@ -1,5 +1,6 @@
 <script lang="ts">
 import { IconButton } from '#lib/components/primitives/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { layerStack, setLayerScope } from '#lib/state/layer-stack.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
@@ -126,7 +127,7 @@ function handleOverlayClick() {
 		style:height="100dvh"
 		role="dialog"
 		aria-modal="true"
-		aria-label="Main navigation"
+		aria-label={m.shell_main_navigation()}
 	>
 		<div class="flex items-center justify-between gap-3 p-4 border-b border-border">
 			<SidebarLogo forceExpanded />

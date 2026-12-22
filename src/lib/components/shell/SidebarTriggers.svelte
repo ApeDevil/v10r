@@ -6,6 +6,7 @@
  */
 
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
@@ -29,13 +30,7 @@ const cmdKey = 'Ctrl+';
 // Vely trigger doubles as the restore affordance for a minimized/active conversation.
 const chatActive = $derived(chatbotConversation.phase !== 'closed');
 const velyLabel = $derived(
-	chatActive
-		? chatbotConversation.answerReady
-			? 'Resume Vely — new reply'
-			: 'Resume Vely conversation'
-		: isExpanded
-			? 'Ask Vely'
-			: 'Ask Vely (Ctrl+J)',
+	chatActive ? m.shell_vely_resume() : isExpanded ? m.shell_vely_ask() : `${m.shell_vely_ask()} (${cmdKey}J)`,
 );
 </script>
 
@@ -43,19 +38,19 @@ const velyLabel = $derived(
 	<SidebarAction
 		expanded={isExpanded}
 		look="field"
-		label={isExpanded ? 'Search' : 'Search (Ctrl+K)'}
-		text="Search..."
+		label={isExpanded ? m.shell_search() : `${m.shell_search()} (${cmdKey}K)`}
+		text="{m.shell_search()}…"
 		icon="i-lucide-search"
 		onclick={() => modals.open('quickSearch')}
 	>
-		{#snippet trailing()}<Kbd keys="{cmdKey}K" size="sm" />{/snippet}
+		{#snippet trailing()}<Kbd keys="{cmdKey}K" size="sm" class="key-hint" />{/snippet}
 	</SidebarAction>
 
 	<SidebarAction
 		expanded={isExpanded}
 		look="field"
 		label={velyLabel}
-		text={chatActive ? 'Resume Vely' : 'Ask Vely...'}
+		text={chatActive ? m.shell_vely_resume() : `${m.shell_vely_ask()}…`}
 		onclick={() => chatbotConversation.open()}
 	>
 		{#snippet iconSnippet()}
@@ -72,13 +67,19 @@ const velyLabel = $derived(
 			{#if chatActive}
 				<span class="i-lucide-chevron-up text-icon-sm" aria-hidden="true"></span>
 			{:else}
-				<Kbd keys="{cmdKey}J" size="sm" />
+				<Kbd keys="{cmdKey}J" size="sm" class="key-hint" />
 			{/if}
 		{/snippet}
 	</SidebarAction>
 </div>
 
 <style>
+	@media (pointer: coarse) {
+		:global(.key-hint) {
+			display: none;
+		}
+	}
+
 	/* Active-conversation indicator on the Vely trigger. Non-color encoding: an active
 	 * thread is an 8px dot; an unseen reply is a larger 10px dot with a ping halo —
 	 * size + motion, not hue alone. */

@@ -25,7 +25,7 @@ const wrapperPadding = $derived(compact ? 'pt-3' : 'pt-6');
 const title = card.title();
 const description = card.description();
 const breadcrumbs = [
-	{ label: m.showcase_breadcrumb_home(), href: '/' },
+	{ label: m.nav_home(), href: '/' },
 	{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 	{ label: (card.breadcrumbLabel ?? card.title)() },
 ];

@@ -106,7 +106,7 @@ const serverData: HeatMapData = {
 		title={m.showcase_viz_plots_title()}
 		description={m.showcase_viz_plots_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_viz_breadcrumb(), href: '/showcases/viz' },
 			{ label: m.showcase_viz_plots_breadcrumb() },

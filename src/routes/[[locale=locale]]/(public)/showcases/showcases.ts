@@ -20,7 +20,7 @@ export function getShowcaseCard(basePath: string): ShowcaseCard {
 /** Home → Showcases → card trail (labels resolved) for PageHeader consumers. */
 export function showcaseBreadcrumbs(card: ShowcaseCard): { label: string; href?: string }[] {
 	return [
-		{ label: m.showcase_breadcrumb_home(), href: '/' },
+		{ label: m.nav_home(), href: '/' },
 		{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 		{ label: (card.breadcrumbLabel ?? card.title)() },
 	];

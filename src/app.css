@@ -907,6 +907,14 @@ html {
 	--font-mono: "JetBrains Mono Variable", "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
 }
 
+[data-typography="T2"]:lang(ru) {
+	--font-body: "Inter Variable", "Inter", "Inter Fallback", system-ui, sans-serif;
+}
+[data-typography="T3"]:lang(ru),
+[data-typography="T4"]:lang(ru) {
+	--font-heading: "Inter Variable", "Inter", "Inter Fallback", system-ui, sans-serif;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    RADIUS PRESETS — data-radius attribute on <html>
    R2 (Smooth) uses the default --radius-* values, no override needed.

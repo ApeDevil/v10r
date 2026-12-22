@@ -9,7 +9,7 @@ interface Props {
 let { href, label }: Props = $props();
 </script>
 
-<a href={localizeHref(href)} class="back-link">← Back to {label}</a>
+<a href={localizeHref(href)} class="back-link"><span aria-hidden="true">← </span>{label}</a>
 
 <style>
 	.back-link {

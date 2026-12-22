@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { publicUser } from '#lib/server/auth/public-user.ts';
 import { db } from '#lib/server/db/index.ts';
@@ -23,7 +24,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	]);
 
 	return {
-		title: 'Dashboard',
+		title: m.nav_dashboard(),
 		user: publicUser(locals.user),
 		showPasskeyNudge: passkeysEnabled && passkeyCount === 0,
 		accounts: accounts.map((a) => ({

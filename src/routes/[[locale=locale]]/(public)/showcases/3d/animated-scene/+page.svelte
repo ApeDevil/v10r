@@ -13,7 +13,7 @@ const animationNames = ['Survey', 'Walk', 'Run'];
 		title={m.showcase_3d_animated_title()}
 		description={m.showcase_3d_animated_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 			{ label: m.showcase_3d_breadcrumb(), href: '/showcases/3d' },
 			{ label: m.showcase_3d_animated_breadcrumb() }

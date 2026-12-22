@@ -14,7 +14,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 		title={m.showcase_index_title()}
 		description={m.showcase_index_description()}
 		breadcrumbs={[
-			{ label: m.showcase_breadcrumb_home(), href: '/' },
+			{ label: m.nav_home(), href: '/' },
 			{ label: m.showcase_breadcrumb_showcases() }
 		]}
 	/>
@@ -42,7 +42,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 		{/each}
 	</div>
 
-	<BackLink href="/" label={m.showcase_breadcrumb_home()} />
+	<BackLink href="/" label={m.nav_home()} />
 </PageContainer>
 
 <style>

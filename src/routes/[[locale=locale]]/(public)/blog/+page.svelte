@@ -12,7 +12,7 @@ let { data } = $props();
 			title={m.blog_title()}
 			description={m.blog_description()}
 			breadcrumbs={[
-				{ label: m.showcase_breadcrumb_home(), href: '/' },
+				{ label: m.nav_home(), href: '/' },
 				{ label: m.blog_breadcrumb_blog() },
 			]}
 		/>

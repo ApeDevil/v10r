@@ -16,7 +16,7 @@ const tabs = $derived(accountSections.map((s) => ({ ...s, label: s.label() })));
 	<PageContainer class="py-7">
 		<PageHeader
 			title={m.nav_account()}
-			description={m.account_welcome({ name: data.user.name })}
+			description={data.user.name.trim() ? m.account_welcome({ name: data.user.name }) : m.account_welcome_unnamed()}
 			breadcrumbs={[
 				{ label: m.nav_home(), href: '/' },
 				{ label: m.nav_account() }

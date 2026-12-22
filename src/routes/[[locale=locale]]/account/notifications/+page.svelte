@@ -2,6 +2,7 @@
 import { EmptyState, NotificationCenter } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Button, buttonVariants } from '#lib/components/primitives/button/index.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/index.ts';
 import { invalidate } from '$app/navigation';
@@ -44,7 +45,7 @@ async function handleMarkAllRead() {
 					{m.account_notifications_mark_all_read()}
 				</Button>
 			{/if}
-			<a href="/account/notifications/settings" class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+			<a href={localizeHref('/account/notifications/settings')} class={buttonVariants({ variant: 'ghost', size: 'sm' })}>
 				<span class="i-lucide-settings" aria-hidden="true"></span>
 				{m.account_notifications_settings()}
 			</a>

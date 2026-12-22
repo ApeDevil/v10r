@@ -62,7 +62,7 @@ const yesNo = (value: boolean) => (value ? m.showcase_experiences_yes() : m.show
 			title={m.showcase_experiences_title()}
 			description={m.showcase_experiences_description()}
 			breadcrumbs={[
-				{ label: m.showcase_breadcrumb_home(), href: '/' },
+				{ label: m.nav_home(), href: '/' },
 				{ label: m.showcase_breadcrumb_showcases(), href: '/showcases' },
 				{ label: m.showcase_experiences_breadcrumb() },
 			]}

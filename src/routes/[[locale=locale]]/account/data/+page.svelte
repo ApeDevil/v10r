@@ -22,6 +22,28 @@ $effect(() => {
 	heading?.focus();
 });
 
+type DataReport = Awaited<typeof data.report>;
+
+function storedRows(report: DataReport) {
+	const messaging =
+		(report.notifications.data?.telegramLinked ?? false) || (report.notifications.data?.discordLinked ?? false);
+	const counted = (label: string, value: number, why: string) => ({ label, value, collected: value > 0, why });
+	const rows = [
+		counted(m.account_data_field_ai(), report.ai.data?.conversationCount ?? 0, m.account_data_field_ai_why()),
+		counted(m.account_data_field_desk(), report.desk.data?.fileCount ?? 0, m.account_data_field_desk_why()),
+		counted(m.account_data_field_comments(), report.blogComments.data?.count ?? 0, m.account_data_field_comments_why()),
+		counted(m.account_data_field_feedback(), report.feedback.data?.count ?? 0, m.account_data_field_feedback_why()),
+		counted(m.account_data_field_palettes(), report.palettes.data?.count ?? 0, m.account_data_field_palettes_why()),
+		{
+			label: m.account_data_field_messaging(),
+			value: null,
+			collected: messaging,
+			why: m.account_data_field_messaging_why(),
+		},
+	];
+	return rows.sort((a, b) => Number(b.collected) - Number(a.collected));
+}
+
 const activeTier = $derived(consent?.tier ?? data.consentTier);
 const tiers: { id: ConsentTier; label: () => string }[] = [
 	{ id: 'necessary', label: () => m.account_data_tier_necessary() },
@@ -43,9 +65,11 @@ function formatTimestamp(iso: string): string {
 				{data.welcome ? m.account_data_welcome_body() : m.account_data_intro()}
 			</p>
 		</div>
-		<Button href={localizeHref('/account/dashboard')} variant={data.welcome ? 'default' : 'outline'}>
-			{m.account_data_continue()}
-		</Button>
+		{#if data.welcome}
+			<Button href={localizeHref('/account/dashboard')}>
+				{m.account_data_continue()}
+			</Button>
+		{/if}
 	</div>
 
 	{#if !revealed}
@@ -67,68 +91,21 @@ function formatTimestamp(iso: string): string {
 				</div>
 			</Card>
 		{:then report}
-			<!-- Emptiness first: what we DON'T have reads as reassurance -->
 			<Card>
 				{#snippet header()}
-					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_empty()}</h3>
+					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_stored()}</h3>
 				{/snippet}
 				<p class="text-sm text-muted mb-4">{m.account_data_empty_intro()}</p>
 				<div role="list">
-					<DataField
-						label={m.account_data_field_ai()}
-						value={report.ai.data?.conversationCount ?? 0}
-						collected={(report.ai.data?.conversationCount ?? 0) > 0}
-						statusLabel={(report.ai.data?.conversationCount ?? 0) > 0
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_ai_why()}
-					/>
-					<DataField
-						label={m.account_data_field_desk()}
-						value={report.desk.data?.fileCount ?? 0}
-						collected={(report.desk.data?.fileCount ?? 0) > 0}
-						statusLabel={(report.desk.data?.fileCount ?? 0) > 0
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_desk_why()}
-					/>
-					<DataField
-						label={m.account_data_field_comments()}
-						value={report.blogComments.data?.count ?? 0}
-						collected={(report.blogComments.data?.count ?? 0) > 0}
-						statusLabel={(report.blogComments.data?.count ?? 0) > 0
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_comments_why()}
-					/>
-					<DataField
-						label={m.account_data_field_feedback()}
-						value={report.feedback.data?.count ?? 0}
-						collected={(report.feedback.data?.count ?? 0) > 0}
-						statusLabel={(report.feedback.data?.count ?? 0) > 0
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_feedback_why()}
-					/>
-					<DataField
-						label={m.account_data_field_palettes()}
-						value={report.palettes.data?.count ?? 0}
-						collected={(report.palettes.data?.count ?? 0) > 0}
-						statusLabel={(report.palettes.data?.count ?? 0) > 0
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_palettes_why()}
-					/>
-					<DataField
-						label={m.account_data_field_messaging()}
-						collected={(report.notifications.data?.telegramLinked ?? false) ||
-							(report.notifications.data?.discordLinked ?? false)}
-						statusLabel={(report.notifications.data?.telegramLinked ?? false) ||
-						(report.notifications.data?.discordLinked ?? false)
-							? m.account_data_status_collected()
-							: m.account_data_status_empty()}
-						why={m.account_data_field_messaging_why()}
-					/>
+					{#each storedRows(report) as row (row.label)}
+						<DataField
+							label={row.label}
+							value={row.value}
+							collected={row.collected}
+							statusLabel={row.collected ? m.account_data_status_collected() : m.account_data_status_empty()}
+							why={row.why}
+						/>
+					{/each}
 				</div>
 			</Card>
 

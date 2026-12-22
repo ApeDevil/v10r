@@ -4,6 +4,7 @@
  */
 import { fail, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import {
 	listApplicationAuthorizations,
 	revokeApplicationAuthorization,
@@ -23,7 +24,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 
 	const authorizations = await listApplicationAuthorizations(locals.user.id);
 	return {
-		title: 'Connected applications',
+		title: m.nav_connections(),
 		authorizations: authorizations.map((authorization) => {
 			const fromResources = (authorization.resources ?? [])
 				.map((resource) => serviceForResource(resource, siteUrl.origin))
