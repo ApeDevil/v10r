@@ -1,5 +1,5 @@
 import { CONSENT_COOKIE, CONSENT_MAX_AGE, SESSION_COOKIE } from '#lib/server/analytics/config.ts';
-import { siteOperator } from '#lib/server/legal/index.ts';
+import { LEGAL_PAGE_HEADERS, siteOperator } from '#lib/server/legal/index.ts';
 import { retentionDays } from '#lib/server/retention/index.ts';
 import type { PageServerLoad } from './$types';
 
@@ -12,13 +12,10 @@ import type { PageServerLoad } from './$types';
  * retention schedule the cleanup jobs enforce, so the policy cannot promise a window
  * the code does not keep.
  *
- * SSR, never prerendered, for the same reason as /impressum: the `X-Robots-Tag`
- * keeping the postal address out of search snippets needs a real response.
+ * A file in every language, like /impressum: the routing table sends its `X-Robots-Tag`.
  */
-export const prerender = false;
-
 export const load: PageServerLoad = async ({ setHeaders }) => {
-	setHeaders({ 'X-Robots-Tag': 'noindex, noarchive, nosnippet, noai, noimageai' });
+	setHeaders(LEGAL_PAGE_HEADERS);
 
 	return {
 		operator: siteOperator,

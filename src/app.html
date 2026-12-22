@@ -3,8 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<!-- PWA: use-credentials so the manifest fetch carries the locale cookie -->
-		<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+		<link rel="manifest" href="%manifest%" />
 		<meta name="theme-color" content="#cfd9e1" media="(prefers-color-scheme: light)" />
 		<meta name="theme-color" content="#0c1014" media="(prefers-color-scheme: dark)" />
 		<!-- The icon lives here, not in the root layout's <svelte:head>: a route with `ssr = false`
