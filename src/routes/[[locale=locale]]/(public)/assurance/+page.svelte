@@ -26,6 +26,12 @@ $effect(() => {
 });
 
 $effect(() => (reading ? attachReadAloud(reading) : undefined));
+/** The header's whole reading reads the perspective in view. */
+let whole = $state<HTMLElement>();
+$effect(() => {
+	const control = whole?.querySelector<HTMLElement>('[data-read-aloud]');
+	if (control) control.dataset.readAloud = current || first;
+});
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 </script>
@@ -33,14 +39,17 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 <svelte:window onhashchange={follow} />
 
 <PageContainer width="wide" class="pt-7">
+	<div bind:this={reading}>
 	<PageHeader
 		title={copy.title}
 		description={copy.description}
 		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
 		compact
-	/>
+	>
+		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
+	</PageHeader>
 
-	<div class="assurance" bind:this={reading}>
+	<div class="assurance">
 		<blockquote class="credo" lang="en">
 			<span class="label" data-read-aloud-skip>{copy.credoLabel}</span>
 			{data.credo}
@@ -87,6 +96,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V'];
 			</section>
 		{/if}
 		{@html data.narrationTemplate}
+	</div>
 	</div>
 
 	<BackLink href="/" label={m.nav_home()} />

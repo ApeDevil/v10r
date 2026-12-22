@@ -7,7 +7,7 @@ pattern record is `read-aloud` (`pattern-library/registry.json`).
 It is **Adaptive Content Narration**: wherever content is rendered in the build, the control is
 offered automatically on every section whose prose is substantial, decided once by one policy from
 the rendered content itself, whether it came from markdown or from a page's own components. A
-document also offers one control that reads it whole. A new document, a new section in one, or a
+page also offers one control in its header that reads it whole, so each section carries one button. A new document, a new section in one, or a
 new section a page draws, inherits it without anyone placing a button. Only the availability of the
 control is automatic; a reading always starts with a reader.
 
@@ -138,10 +138,11 @@ preview is not the published page).
 ### Two reading modes
 
 - **Section**: one control beside a section's heading reads that section.
-- **Whole**: one control before a document's text ("Listen to document") reads it from its title
-  block to its last section, lead and short sections included, without the reader starting each
-  one. A composed page's region is read whole the same way (each `/ced` perspective, named by the
-  perspective: "Read aloud: System flow").
+- **Whole**: one control in the page header ("Read whole page", beside the title) reads a document
+  from its title block to its last section, lead and short sections included, without the reader
+  starting each one. A tabbed composed page (`/ced`, `/assurance`) has the same header control; it
+  reads the perspective in view, and switching perspective stops it and points it at the new one.
+  Nothing else sits in the text: each section has exactly one control (ApeDevil, 2026-12-22).
 
 The whole reading encloses the sections' text, but it is one more reading, not a second engine:
 starting it stops any other, starting a section stops it, and each block is spoken once in it (a
@@ -234,10 +235,12 @@ every control on the site, and a document with twenty sections carries the words
 `Button`'s classes once, not twenty times (on the largest docs page that saves about 1.5 KB gzip of
 HTML, twice: the page carries its HTML again as data).
 
-A whole reading's place is a row of its own before the text (`.read-aloud-whole`), its words shown
-at every width, dressed from the template's second model (`data-read-aloud-whole`), with the words
-"Listen to document" and names that say so ("Listen to the whole document: …"). A region's place
-names what it reads with `data-read-aloud-section`; otherwise a control is named by its first
+A whole reading's place is the page header's actions slot (`.read-aloud-whole`): the narration only
+decides it, and the page draws the control from `wholeReadingHtml` (the pipeline returns it as
+`wholeReading` for docs and tutorials). It is dressed from the template's second model
+(`data-read-aloud-whole`), with the words "Read whole page" and names that say so ("Read the whole
+page aloud: …"); `DocPage` wires header and text as one root. A control is named by
+`data-read-aloud-section` where it carries one (a composed page's title), otherwise by its first
 target's heading, or the first heading inside it (the document's title).
 
 It is the pipeline's own markup, added after sanitizing; the sanitizer drops every raw node of the
@@ -494,8 +497,8 @@ here. No remote speech is used at any stage.
 
 There is none. An earlier shell entry (#228) opened a bar that read a whole page's main region from
 the beginning, a section, a picked paragraph or the selection. ApeDevil removed it on 2026-12-21:
-reading belongs beside the text it reads, so a page offers section controls and, on documents, one
-whole reading; a page without either is not read aloud. The furniture rule stays in
+reading belongs beside the text it reads, so a page offers one control per section and, in its
+header, one whole reading; a page without either is not read aloud. The furniture rule stays in
 `readable-text.ts` (footer, asides, forms, inputs, dialogs and editable regions are never read).
 
 ### Layout
@@ -669,7 +672,7 @@ check and stays unverified until someone records it:
    labels in German and the English lab text in English; opening Explore while it reads stops it.
 3. Phone (iOS Safari, Android Chrome): the same pages; the control shows the icon alone, is easy to
    hit, and leaving the page stops the voice.
-4. Pause, resume and speed (each desktop browser above, then a phone): start "Listen to document" on
+4. Pause, resume and speed (each desktop browser above, then a phone): start "Read whole page" on
    `/docs/foundation/cost-efficient-design`, press Pause mid-sentence, wait ten seconds, press
    Resume: the voice goes on from about the word it stopped at (or the paragraph's start, on a
    voice without word boundaries), and nothing is skipped. Press Speed three times while it reads:

@@ -11,6 +11,7 @@ export interface RenderedDoc {
 	entry: DocEntry;
 	html: string;
 	toc: TocEntry[];
+	wholeReading?: string;
 }
 
 // Rendered docs are a pure function of the source markdown, which is bundled and
@@ -34,7 +35,7 @@ export async function renderDoc(section: DocSection, slug: string): Promise<Rend
 	// since DocPage displays the title via PageHeader already.
 	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
 	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG, document: true } });
-	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc };
+	const rendered: RenderedDoc = { entry, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) renderCache.set(entry.sourcePath, rendered);
 	return rendered;
 }
@@ -43,6 +44,7 @@ export interface RenderedRootDoc {
 	doc: RootDoc;
 	html: string;
 	toc: TocEntry[];
+	wholeReading?: string;
 }
 
 const rootRenderCache = new Map<string, RenderedRootDoc>();
@@ -65,7 +67,7 @@ export async function renderRootDoc(slug: string): Promise<RenderedRootDoc | nul
 
 	const stripped = raw.replace(/^\s*#\s+.+\n+/, '');
 	const result = await renderBlogPost(stripped, { narration: { lang: DOCS_LANG, document: true } });
-	const rendered: RenderedRootDoc = { doc, html: result.html, toc: result.toc };
+	const rendered: RenderedRootDoc = { doc, html: result.html, toc: result.toc, wholeReading: result.wholeReading };
 	if (import.meta.env.PROD) rootRenderCache.set(doc.sourcePath, rendered);
 	return rendered;
 }

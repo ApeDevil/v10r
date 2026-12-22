@@ -9,5 +9,6 @@ export const load = async ({ params }) => {
 		entry: rendered.entry,
 		html: rendered.html,
 		toc: rendered.toc,
+		wholeReading: rendered.wholeReading,
 	};
 };

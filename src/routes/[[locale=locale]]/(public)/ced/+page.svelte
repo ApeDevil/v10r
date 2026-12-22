@@ -47,20 +47,29 @@ const parts = () => import('./_components/interactive.ts');
 /** Read aloud: the controls the drawn perspectives carry (`+page.server.ts`), wired once. */
 let reading = $state<HTMLElement>();
 $effect(() => (reading ? attachReadAloud(reading) : undefined));
+/** The header's whole reading reads the perspective in view. */
+let whole = $state<HTMLElement>();
+$effect(() => {
+	const control = whole?.querySelector<HTMLElement>('[data-read-aloud]');
+	if (control) control.dataset.readAloud = current || first;
+});
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 </script>
 
 <svelte:window onhashchange={follow} />
 
 <PageContainer width="wide" class="pt-7">
+	<div bind:this={reading}>
 	<PageHeader
 		title={copy.title}
 		description={copy.description}
 		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: copy.title }]}
 		compact
-	/>
+	>
+		<div class="read-aloud-whole" bind:this={whole}>{@html data.wholeReading}</div>
+	</PageHeader>
 
-	<div class="ced" bind:this={reading}>
+	<div class="ced">
 		<blockquote class="credo" lang="en">
 			<span class="label">{copy.credoLabel}</span>
 			{data.credo}
@@ -141,6 +150,7 @@ const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
 		{@html data.references}
 		{@html data.narrationTemplate}
+	</div>
 	</div>
 
 	<BackLink href="/" label={m.nav_home()} />

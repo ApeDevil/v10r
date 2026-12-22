@@ -29,6 +29,7 @@ const applied = $derived(
 		lang={data.lang}
 		headLang={data.locale}
 		toc={data.toc}
+		wholeReading={data.wholeReading}
 		breadcrumbs={[
 			{ label: m.nav_home(), href: '/' },
 			{ label: m.nav_workflows(), href: '/workflows' },
