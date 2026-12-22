@@ -5,6 +5,7 @@
  * over the markup it drew. The same policy, sections and markup either way.
  */
 import type { Locale } from '#lib/i18n/index.ts';
+import type { ReadingMode } from '#lib/read-aloud/labels.ts';
 import { parseFragment, serializeFragment } from './html-fragment.ts';
 import {
 	type NarrateOptions,
@@ -12,6 +13,8 @@ import {
 	narrateTree,
 	narrationTemplate,
 	readingControlsTemplate,
+	type WholeReading,
+	wholePlace,
 } from './sections.ts';
 
 export type { NarrateOptions, NarrationReport, WholeReading } from './sections.ts';
@@ -20,7 +23,7 @@ export { voiceAssistanceHtml } from './voice-assistance.ts';
 
 /**
  * Narration for markup a page drew in the build (`svelte/server`): the same markup with a control
- * beside each substantial section, and before it when it asks for a whole reading. Pass
+ * beside each substantial section. Pass
  * `template: false` where the page holds several narrated parts and places one template itself
  * (`narrationTemplateHtml`).
  *
@@ -38,8 +41,16 @@ export function narrateHtml(html: string, options: NarrateOptions): { html: stri
  * The control template and the reading controls' template as markup, for a page that narrates
  * several parts and places them once.
  */
-export function narrationTemplateHtml(lang: Locale): string {
-	return serializeFragment({ type: 'root', children: [narrationTemplate(lang), readingControlsTemplate(lang)] });
+export function narrationTemplateHtml(lang: Locale, whole?: ReadingMode): string {
+	return serializeFragment({
+		type: 'root',
+		children: [narrationTemplate(lang, whole), readingControlsTemplate(lang)],
+	});
+}
+
+/** The control that reads a whole page, as markup for the page's header; hidden until script dresses it. */
+export function wholeReadingHtml(whole: WholeReading): string {
+	return serializeFragment({ type: 'root', children: [wholePlace(whole)] });
 }
 
 /**

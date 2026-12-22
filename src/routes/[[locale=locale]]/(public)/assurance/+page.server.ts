@@ -12,7 +12,7 @@ import { getManifest } from '#lib/server/docs/loader.ts';
 import { ROOT_DOCS } from '#lib/server/docs/markdown-urls.ts';
 import { ADAPTATION_KINDS, resourceAdaptation, SAFEGUARD_STATUSES } from '#lib/server/docs/resource-adaptation.ts';
 import { OPERATION_CRITICALITY, RESOURCE_OPERATIONS } from '#lib/server/entitlement/index.ts';
-import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
+import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { docsUrlFor, PATTERN_BY_ID, REGISTRY } from '#lib/server/patterns/index.ts';
 import { maturityOf } from '#patterns/schema.ts';
 import Distinctions from './_perspectives/Distinctions.svelte';
@@ -135,11 +135,11 @@ export const load = ({ locals }) => {
 				html: narrateHtml(render(DRAWN[perspective.id], { props: { view } }).body.replace(HYDRATION_MARKS, ''), {
 					lang: locale,
 					template: false,
-					whole: { targets: [perspective.id], mode: 'section', label: title },
 				}).html,
 			};
 		}),
-		narrationTemplate: narrationTemplateHtml(locale),
+		narrationTemplate: narrationTemplateHtml(locale, 'document'),
+		wholeReading: wholeReadingHtml({ targets: [ASSURANCE_PERSPECTIVES[0].id], mode: 'document', label: copy.title }),
 		further: FURTHER.flatMap((path) => {
 			const href = docHref(path);
 			return href ? [{ title: served.get(path) ?? path, href }] : [];

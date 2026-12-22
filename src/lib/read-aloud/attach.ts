@@ -62,7 +62,7 @@ function dress(control: HTMLElement, model: HTMLElement): void {
 	}
 }
 
-/** The page's one narration, loaded on the first activation of any control or of the page reading. */
+/** The page's one narration, loaded on the first activation of any control. */
 export function loadNarration(): Promise<Narration> {
 	narration ??= import('./narration.ts').then((module) => module.browserNarration());
 	return narration;

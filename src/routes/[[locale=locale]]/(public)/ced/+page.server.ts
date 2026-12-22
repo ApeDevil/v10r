@@ -14,7 +14,7 @@ import { allocationLenses, costDiscipline, costEvidence, dataLenses } from '#lib
 import { getManifest } from '#lib/server/docs/loader.ts';
 import { resourceAdaptation } from '#lib/server/docs/resource-adaptation.ts';
 import { DYNAMIC_RENDER_BUDGET, RENDER_BUDGET } from '#lib/server/http/render-budget.ts';
-import { narrateHtml, narrationTemplateHtml } from '#lib/server/narration/index.ts';
+import { narrateHtml, narrationTemplateHtml, wholeReadingHtml } from '#lib/server/narration/index.ts';
 import { principleView } from '#lib/server/patterns/index.ts';
 import budgets from '#lib/server/perf/budgets.json' with { type: 'json' };
 import Contracts from './_perspectives/Contracts.svelte';
@@ -136,14 +136,9 @@ export const load = ({ locals }) => {
 	});
 	const href = (path: string) => localizeHref(path, { locale });
 	// Read aloud decides from the drawn text itself (`#lib/server/narration/`): a substantial section
-	// gets a control beside its heading, and each perspective one that reads it whole. The page
-	// places the one template.
-	const narrated = (html: string, whole?: { id: string; title: string }) =>
-		narrateHtml(html, {
-			lang: locale,
-			template: false,
-			whole: whole && { targets: [whole.id], mode: 'section', label: whole.title },
-		}).html;
+	// gets a control beside its heading; the header holds one that reads the perspective in view. The
+	// page places the one template.
+	const narrated = (html: string) => narrateHtml(html, { lang: locale, template: false }).html;
 	const disciplineDoc = principle.docs.find((doc) => doc.path.endsWith('cost-efficient-design.md'))?.href;
 
 	return {
@@ -158,10 +153,7 @@ export const load = ({ locals }) => {
 			question: perspective.question({}, { locale }),
 			icon: perspective.icon,
 			sections: perspective.sections,
-			html: narrated(render(DRAWN[perspective.id], { props: { view } }).body, {
-				id: perspective.id,
-				title: perspective.title({}, { locale }),
-			}),
+			html: narrated(render(DRAWN[perspective.id], { props: { view } }).body),
 			/** What the perspective shows after its lazily loaded part: Trade-offs' data lenses, after the lab. */
 			after: perspective.id === 'tradeoffs' ? narrated(render(Movement, { props: { view } }).body) : null,
 		})),
@@ -170,7 +162,8 @@ export const load = ({ locals }) => {
 				props: { view, recordHref: (id: string) => href(anatomyHref(id)), docHref: href },
 			}).body,
 		),
-		narrationTemplate: narrationTemplateHtml(locale),
+		narrationTemplate: narrationTemplateHtml(locale, 'document'),
+		wholeReading: wholeReadingHtml({ targets: [CED_PERSPECTIVES[0].id], mode: 'document', label: copy.page.title }),
 		labTitle: titles.lab,
 		amplificationTitle: titles.amplification,
 		contractsHref: disciplineDoc ?? null,

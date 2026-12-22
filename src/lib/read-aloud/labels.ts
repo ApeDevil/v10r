@@ -21,7 +21,7 @@ export interface ReadAloudLabels {
 
 /**
  * What a control reads: `section`, one section or region of a page ("Read aloud: …"), or `document`,
- * a whole document from its title to its end ("Listen to document"), so the two never sound alike.
+ * a whole document from its title to its end ("Read whole page"), so the two never sound alike.
  */
 export type ReadingMode = 'section' | 'document';
 
@@ -142,19 +142,6 @@ const VOICE_ASSISTANCE = {
 	provisionedCompute: m.composites_voice_assistance_provisioned_compute,
 	provisionedChoice: m.composites_voice_assistance_provisioned_choice,
 	provisionedKept: m.composites_voice_assistance_provisioned_kept,
-	pageTitle: m.composites_page_reading_title,
-	pageStart: m.composites_page_reading_start,
-	pageStartAria: m.composites_page_reading_start_aria,
-	pageStopAria: m.composites_page_reading_stop_aria,
-	pageSetupAria: m.composites_page_reading_setup_aria,
-	pagePick: m.composites_page_reading_pick,
-	pagePicking: m.composites_page_reading_picking,
-	pageSelection: m.composites_page_reading_selection,
-	pageSections: m.composites_page_reading_sections,
-	pageEmpty: m.composites_page_reading_empty,
-	stop: m.composites_read_aloud_stop,
-	noVoice: m.composites_read_aloud_no_voice,
-	changeVoice: m.composites_read_aloud_settings,
 } as const;
 
 /**

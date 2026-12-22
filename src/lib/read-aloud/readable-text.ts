@@ -12,7 +12,7 @@ const BLOCKS = PROSE_BLOCK_TAGS.join(', ');
 
 /**
  * What is never read, nor anything inside it: besides the unspoken tags, a page's furniture and its
- * form controls, whose values are the reader's own (a page read whole starts from its main region).
+ * form controls, whose values are the reader's own.
  */
 const UNSPOKEN = [
 	...UNSPOKEN_TAGS,
@@ -47,8 +47,6 @@ export interface ReadableSegment {
 	/** The BCP 47 language the page declares for this block. */
 	lang: string;
 	text: string;
-	/** The element the text was read from. */
-	block: Element;
 }
 
 /**
@@ -67,7 +65,7 @@ export function readableSegments(targets: readonly Element[], fallbackLang: stri
 			if (!said || text === previous) return [];
 			previous = text;
 			const lang = block.closest('[lang]')?.getAttribute('lang')?.trim() || fallbackLang;
-			return [{ lang, text, block }];
+			return [{ lang, text }];
 		}),
 	);
 }

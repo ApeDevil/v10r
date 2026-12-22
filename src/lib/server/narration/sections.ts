@@ -43,7 +43,7 @@ import {
 export interface WholeReading {
 	/** The ids of the elements it reads, in reading order (a document's title block and its text). */
 	targets: readonly string[];
-	/** `document` for a document's own words ("Listen to document"), `section` for a region of a page. */
+	/** `document` for a document's own words ("Read whole page"), `section` for a region of a page. */
 	mode: ReadingMode;
 	/** What its accessible name says it reads; by default the first heading of its first target. */
 	label?: string;
@@ -56,7 +56,10 @@ export interface NarrateOptions {
 	override?: NarrationOverride;
 	/** Section overrides by a heading's position among all headings of the tree, counted from 0. */
 	sectionOverrides?: ReadonlyMap<number, NarrationOverride>;
-	/** Offer one control that reads the whole content, placed before it. */
+	/**
+	 * Decide whether the whole content may be read at once. The control is the page's to place, in its
+	 * header (`wholeReadingHtml`); the template then carries its model.
+	 */
 	whole?: WholeReading;
 	/** Append the control template; false where the page places one template for several trees. */
 	template?: boolean;
@@ -121,7 +124,6 @@ export function narrateTree(root: Root, options: NarrateOptions): NarrationRepor
 			override,
 		);
 		report.whole = whole;
-		if (whole.offered) root.children.unshift(wholePlace(options.whole));
 	}
 	if ((placed.section || report.whole?.offered) && options.template !== false)
 		root.children.push(
@@ -272,20 +274,13 @@ function headRow(heading: Element): Element {
 	};
 }
 
-/** The place of a whole reading: a row of its own before the content, the control at its end. */
-function wholePlace(whole: WholeReading): Element {
-	return {
-		type: 'element',
-		tagName: 'div',
-		properties: { className: ['read-aloud-whole'] },
-		children: [
-			place({
-				dataReadAloud: whole.targets.join(' '),
-				dataReadAloudWhole: whole.mode === 'document' ? '' : undefined,
-				dataReadAloudSection: whole.label,
-			}),
-		],
-	};
+/** The place of a whole reading, for the page's header: the control alone, dressed from the template. */
+export function wholePlace(whole: WholeReading): Element {
+	return place({
+		dataReadAloud: whole.targets.join(' '),
+		dataReadAloudWhole: whole.mode === 'document' ? '' : undefined,
+		dataReadAloudSection: whole.label,
+	});
 }
 
 function place(properties: Record<string, unknown>): Element {
